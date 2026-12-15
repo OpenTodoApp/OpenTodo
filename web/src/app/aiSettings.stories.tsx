@@ -36,7 +36,7 @@ const user = (over: Partial<Parameters<typeof UserAssistantSettings>[0]> = {}) =
     autoApply={false} suggestAfterAdd={false} onSuggestAfterAdd={noop} connected busy={false} error={null} cleared={false} onWithdraw={noop} onOwnKey={noop} onAutoApply={noop} onClear={noop}
     onSaveOwn={async () => true} onTestOwn={noop} {...over} />
 )
-const card = (children: React.ReactNode) => <section className="rounded-card border border-default bg-surface p-4 shadow-1 sm:p-6">{children}</section>
+const card = (children: React.ReactNode) => <section className="rounded-card border border-default bg-surface p-4 sm:p-6">{children}</section>
 
 const assistants = (over: Partial<AssistantsViewProps> = {}) => (
   <AssistantsView isOwner connected status={{ enabled: true, writes_enabled: true, endpoint }} access={{ allow_writes: true, owner_allows_writes: true }}

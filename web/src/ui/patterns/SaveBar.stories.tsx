@@ -4,7 +4,7 @@ import { SaveBar } from './SaveBar'
 const noop = () => {}
 const frame = (children: React.ReactNode) => <div className="max-w-xl space-y-6 pt-4">{children}</div>
 
-const meta: Meta = { title: 'UI/Save bar' }
+const meta: Meta = { title: 'UI/Save bar', component: SaveBar }
 export default meta
 export const Unsaved: StoryObj = { render: () => frame(<SaveBar dirty onSave={noop} onDiscard={noop} />) }
 export const Invalid: StoryObj = { render: () => frame(<SaveBar dirty invalid onSave={noop} onDiscard={noop} />) }

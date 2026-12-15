@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { SegmentedControl } from './SegmentedControl'
 
-const meta: Meta = { title: 'UI/Segmented control' }
+const meta: Meta = { title: 'UI/Segmented control', component: SegmentedControl }
 export default meta
 
 type Scope = 'this' | 'all'
@@ -11,7 +11,7 @@ function Scoped({ initial }: { initial: Scope }) {
   const [value, setValue] = useState<Scope>(initial)
   return (
     <SegmentedControl label="Edit scope" value={value} onChange={setValue}
-      options={[{ id: 'this', label: 'This occurrence' }, { id: 'all', label: 'All occurrences' }]} />
+      options={[{ value: 'this', label: 'This occurrence' }, { value: 'all', label: 'All occurrences' }]} />
   )
 }
 
@@ -30,7 +30,7 @@ export const ThisAndFollowing: StoryObj = {
   render: () => (
     <div className="w-72 bg-surface p-4">
       <SegmentedControl label="Edit scope" value="following" onChange={() => {}} wrap
-        options={[{ id: 'this', label: 'This occurrence' }, { id: 'following', label: 'This and following' }, { id: 'all', label: 'All occurrences' }]} />
+        options={[{ value: 'this', label: 'This occurrence' }, { value: 'following', label: 'This and following' }, { value: 'all', label: 'All occurrences' }]} />
     </div>
   ),
 }
@@ -40,16 +40,16 @@ export const ThreeAndDisabled: StoryObj = {
   render: () => (
     <div className="flex w-96 flex-col items-start gap-3 bg-surface p-4">
       <SegmentedControl label="Span" value="week" onChange={() => {}}
-        options={[{ id: 'day', label: 'Day' }, { id: 'week', label: 'Week' }, { id: 'month', label: 'Month' }]} />
+        options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
       <SegmentedControl label="Edit scope" value="this" onChange={() => {}} disabled
-        options={[{ id: 'this', label: 'This occurrence' }, { id: 'all', label: 'All occurrences' }]} />
+        options={[{ value: 'this', label: 'This occurrence' }, { value: 'all', label: 'All occurrences' }]} />
     </div>
   ),
 }
 
 const SPACES = {
-  en: [{ id: 'tasks', label: 'Tasks', icon: 'list-checks' }, { id: 'notes', label: 'Notes', icon: 'notebook-pen' }, { id: 'habits', label: 'Habits', icon: 'leaf' }],
-  de: [{ id: 'tasks', label: 'Aufgaben', icon: 'list-checks' }, { id: 'notes', label: 'Notizen', icon: 'notebook-pen' }, { id: 'habits', label: 'Gewohnheiten', icon: 'leaf' }],
+  en: [{ value: 'tasks', label: 'Tasks', icon: 'list-checks' }, { value: 'notes', label: 'Notes', icon: 'notebook-pen' }, { value: 'habits', label: 'Habits', icon: 'leaf' }],
+  de: [{ value: 'tasks', label: 'Aufgaben', icon: 'list-checks' }, { value: 'notes', label: 'Notizen', icon: 'notebook-pen' }, { value: 'habits', label: 'Gewohnheiten', icon: 'leaf' }],
 } as const
 
 function Spaces({ lang, count, initial }: { lang: 'en' | 'de'; count: 2 | 3; initial: string }) {

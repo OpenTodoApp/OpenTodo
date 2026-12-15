@@ -6,6 +6,7 @@ import { placeInAisle, reopenItem, reopenItems, reuseMatchFor } from '../lib/reu
 import type { NewTaskInput } from '../lib/ops'
 import type { Task } from '../lib/types'
 import { t } from '../lib/i18n'
+import { motionMs } from '../lib/motion'
 import { showBulkToast } from './bulk/toastStore'
 import { act } from './actionError'
 import { revealRow } from './task-list/revealRow'
@@ -21,9 +22,9 @@ export function flashRow(id: string): void {
     revealRow(row)
     row.setAttribute('data-reuse-flash', '')
     if (typeof row.animate === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      row.animate([{ backgroundColor: 'var(--ot-accent-soft)' }, { backgroundColor: 'transparent' }], { duration: 1200, easing: 'ease-out' })
+      row.animate([{ backgroundColor: 'var(--ot-accent-soft)' }, { backgroundColor: 'transparent' }], { duration: motionMs('moment'), easing: 'ease-out' })
     }
-    setTimeout(() => row.removeAttribute('data-reuse-flash'), 1200)
+    setTimeout(() => row.removeAttribute('data-reuse-flash'), motionMs('moment'))
   })
 }
 

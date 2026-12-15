@@ -22,7 +22,7 @@ export interface TruncatedTextProps {
   /** The element's own tab index while the text fits (a page title takes focus after navigation with -1). */
   tabIndex?: number
   /** The element, for a caller that focuses or measures it. */
-  elRef?: Ref<HTMLElement>
+  ref?: Ref<HTMLElement>
   /** `phone`: below 768 px the text takes two lines before it is cut, as a task row's title does (phone-titles-everywhere). */
   wrap?: 'phone'
 }
@@ -32,7 +32,7 @@ function isCut(el: HTMLElement): boolean {
   return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1
 }
 
-export function TruncatedText({ text, as: Tag = 'span', className = '', tabIndex, elRef, wrap, ...rest }: TruncatedTextProps) {
+export function TruncatedText({ text, as: Tag = 'span', className = '', tabIndex, ref: outer, wrap, ...rest }: TruncatedTextProps) {
   const ref = useRef<HTMLElement | null>(null)
   const [cut, setCut] = useState(false)
   useLayoutEffect(() => {
@@ -49,8 +49,8 @@ export function TruncatedText({ text, as: Tag = 'span', className = '', tabIndex
     <Tooltip label={text} disabled={!cut}>
       <Tag ref={(el: HTMLElement | null) => {
         ref.current = el
-        if (typeof elRef === 'function') elRef(el)
-        else if (elRef) (elRef as { current: HTMLElement | null }).current = el
+        if (typeof outer === 'function') outer(el)
+        else if (outer) (outer as { current: HTMLElement | null }).current = el
       }} {...rest} tabIndex={cut ? 0 : tabIndex}
         className={`${wrap === 'phone' ? 'title-phone' : 'truncate'} ${cut ? 'rounded-chip focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus' : ''} ${className}`}>
         {text}

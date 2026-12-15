@@ -17,7 +17,7 @@ import { PendingUntil } from './stories/pendingUntil'
 // a note with a quote, a table, an image whose attachment is gone and a mention;
 // the `/` menu open; the formatting row of touch screens; and a note on a computer
 // with its Formatting toggle at rest, focused and pressed, and the row with focus.
-const meta: Meta = { title: 'Task/Editor' }
+const meta: Meta = { title: 'Screens/Task/Editor' }
 export default meta
 
 const NOTE = [

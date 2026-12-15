@@ -89,7 +89,7 @@ export function GoalPage({ id }: { id: string }) {
       />
 
       <div className="mb-4">
-        <SegmentedControl label={t('Period')} value={period} onChange={setPeriod} options={PERIODS.map((p) => ({ id: p.id, label: p.label() }))} />
+        <SegmentedControl label={t('Period')} value={period} onChange={setPeriod} options={PERIODS.map((p) => ({ value: p.id, label: p.label() }))} />
       </div>
 
       <dl className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">

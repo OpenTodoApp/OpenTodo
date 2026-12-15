@@ -148,7 +148,7 @@ export function PreviewSurface({ resolved, kind, tab, children }: { resolved: Re
 }
 
 export function ThemePreview({ resolved, kind, tab, onTab, pending }: ThemePreviewProps) {
-  const tabs = PREVIEW_TABS.map((id) => ({ id, label: id === 'list' ? t('List') : id === 'board' ? t('Board') : id === 'calendar' ? t('Week') : t('Task') }))
+  const tabs = PREVIEW_TABS.map((id) => ({ value: id, label: id === 'list' ? t('List') : id === 'board' ? t('Board') : id === 'calendar' ? t('Week') : t('Task') }))
   return (
     <div className="flex flex-col gap-2" data-theme-preview-root aria-busy={pending || undefined}>
       <Tabs tabs={tabs} value={tab} onChange={(v) => onTab(v as PreviewTab)} label={t('Preview')}>

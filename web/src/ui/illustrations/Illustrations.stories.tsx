@@ -14,7 +14,7 @@ const DRAWINGS = { 'inbox-zero': InboxZero, 'today-clear': TodayClear, 'week-cle
 // Illustrations (inbox-means-unplaced D9, design-system "Illustrations"; the set from
 // moments-and-onboarding D1): the workbench shows each one in light and dark, alone
 // and in the empty-state pattern.
-const meta: Meta = { title: 'UI/Illustrations' }
+const meta: Meta = { title: 'UI/Illustrations', component: Illustration }
 export default meta
 
 export const InboxZeroDrawing: StoryObj = {

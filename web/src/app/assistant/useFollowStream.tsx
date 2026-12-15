@@ -40,7 +40,7 @@ export function JumpToLatest({ follow }: { follow: FollowStream }) {
   if (!follow.away) return null
   return (
     <div className="flex justify-center" data-assistant-jump>
-      <Button size="sm" icon="arrow-down" className="touch-target gap-1 shadow-1" onClick={follow.jump}>{t('Jump to latest')}</Button>
+      <Button size="sm" icon="arrow-down" className="touch-target gap-1" onClick={follow.jump}>{t('Jump to latest')}</Button>
     </div>
   )
 }

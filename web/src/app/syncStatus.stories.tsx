@@ -6,7 +6,7 @@ import { SidebarBrandLine } from './SidebarBrandLine'
 // The sync status at the sidebar's end (OpenSpec change sync-indicator-attention, app-shell
 // "Sync status is quiet"): nothing while healthy, so the brand line keeps its place; a warning
 // (offline, stale) or an error (signed out, locked, a refused change) takes that one-line slot.
-const meta: Meta = { title: 'Shell/Sync status' }
+const meta: Meta = { title: 'Screens/Sync status' }
 export default meta
 
 const now = 1_760_000_060_000

@@ -13,7 +13,7 @@ import { withDue } from '../../lib/nlp/lineDue'
 import type { Due } from '../../lib/types'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { CalendarGrid } from '../datetime/DateField'
-import { FloatingPanel, Icon } from '../../ui'
+import { FloatingPanel, Icon, Input } from '../../ui'
 import { FIELD_ICON, fieldOf } from './fields'
 import { composing } from '../../lib/composeKey'
 
@@ -114,7 +114,7 @@ export function LineDatePicker({ id, due, onPick, onKeyDown, today = logicalToda
             onClick={() => setTime(tm)}>{formatTime(tm, resolved)}</button>
         ))}
         {floating && noTime}
-        <input type="time" aria-label={t('Time')} className={`ui-input h-8 text-meta ${floating ? 'col-span-2 w-full' : 'w-28 shrink-0'}`} value={time ?? ''}
+        <Input type="time" aria-label={t('Time')} className={`h-8 text-meta ${floating ? 'col-span-2 w-full' : 'w-28 shrink-0'}`} value={time ?? ''}
           onChange={(e) => { if (e.target.value) setTime(e.target.value) }} data-line-date-time />
       </div>
     </div>

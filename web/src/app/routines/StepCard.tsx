@@ -15,7 +15,8 @@ import { addableInputs, countText, extraInputs, inputLabel, PICK_MENU, PICK_WORD
 import { conditionParts, triggerText } from '../../lib/rules/summary'
 import { stepKind } from '../../lib/rules/steps'
 import { RULE_TRIGGERS, type RoutineArg, type RoutineStep, type RuleCondition, type RuleTrigger, type RuleTriggerKind } from '../../lib/types'
-import { Badge, Button, DataChip, ErrorText, Icon, WordButton, ActionMenu, type ActionGroup } from '../../ui'
+import { Badge, Button, ErrorText, Icon, ActionMenu, type ActionGroup } from '../../ui'
+import { DataChip, WordButton } from './RoutineWords'
 import { ConditionFields, MANUAL_NOTE_LABEL, TRIGGER_LABEL, TriggerDetails, triggerHasDetails, triggerOf } from '../rules/RuleFields'
 import { isNoteTrigger } from '../../lib/rules/steps'
 import { pickerNames, useMatchCount, useNotesMatchCount } from './data'
@@ -267,7 +268,7 @@ export function StepCard({ step, index, total, state, events, depth = 0 }: {
         setTimeout(() => state.openers.get(`${step.id}.${name}`)?.(), 0)
       },
     })) }] : []),
-    { items: [{ kind: 'action', id: 'delete', label: t('Delete step'), icon: 'trash-2', tone: 'danger', onSelect: () => events.remove(step.id) }] },
+    { items: [{ kind: 'action', id: 'delete', label: t('Delete step'), icon: 'trash-2', danger: true, onSelect: () => events.remove(step.id) }] },
   ]
   return (
     <section className={`surface-card space-y-1 p-3 outline-none focus-visible:ring-2 focus-visible:ring-accent ${err ? 'border-danger' : ''}`} tabIndex={0}

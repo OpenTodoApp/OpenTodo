@@ -9,7 +9,7 @@ const targets = [{ id: 'a', name: 'Alpha' }, { id: 'b', name: 'Beta' }, { id: 'c
 
 function groups(calls: string[]): ActionGroup[] {
   return [
-    { items: [{ kind: 'confirm', id: 'delete', label: 'Delete thing', icon: 'trash-2', tone: 'danger',
+    { items: [{ kind: 'confirm', id: 'delete', label: 'Delete thing', icon: 'trash-2', danger: true,
       confirm: { title: 'Delete thing?', body: () => '3 open tasks are affected.', confirmLabel: 'Delete thing', onConfirm: () => { calls.push('deleted') } } }] },
     { items: [
       { kind: 'action', id: 'rename', label: 'Rename', icon: 'pencil', shortcut: 'F2', onSelect: () => { calls.push('rename') } },
@@ -45,7 +45,7 @@ describe('orderGroups', () => {
   it('keeps a closing group whole and last, with its danger items at its end (menus-one-order)', () => {
     const noop = () => {}
     const out = orderGroups([
-      { items: [{ kind: 'action', id: 'archive', label: 'Archive', onSelect: noop }, { kind: 'action', id: 'delete', label: 'Delete', tone: 'danger', onSelect: noop }], end: true },
+      { items: [{ kind: 'action', id: 'archive', label: 'Archive', onSelect: noop }, { kind: 'action', id: 'delete', label: 'Delete', danger: true, onSelect: noop }], end: true },
       { items: [{ kind: 'action', id: 'rename', label: 'Rename', onSelect: noop }] },
     ])
     expect(out.map((g) => g.items.map((i) => i.id))).toEqual([['rename'], ['archive', 'delete']])

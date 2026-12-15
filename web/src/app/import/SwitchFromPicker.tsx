@@ -3,7 +3,7 @@
 // its export steps from the switch guide, with a link to the full guide. The
 // list opens in place under the field, never as a dialog or sheet.
 import { useEffect, useRef, useState, type FocusEvent, type MouseEvent } from 'react'
-import { Button, ComboboxField, ComboboxList, Icon, useCombobox, useWide } from '../../ui'
+import { Button, ComboboxField, ComboboxList, Icon, useCombobox, useWide, Input } from '../../ui'
 import { SWITCH_APPS, loadExportSteps, type SwitchApp } from '../../lib/switchApps'
 import { t } from '../../lib/i18n'
 import { useLoaded } from '../../lib/useLoaded'
@@ -43,7 +43,7 @@ export function SwitchFromPicker({ value, onChange, disabled, encrypted, loadSte
         <span className="mb-1 block text-muted" id="switch-from-label">{label}</span>
         {showField ? (
           disabled ? (
-            <input className="ui-input" disabled aria-labelledby="switch-from-label" placeholder={t('Choose the app you use now')} />
+            <Input disabled aria-labelledby="switch-from-label" placeholder={t('Choose the app you use now')} />
           ) : (
             <div onBlur={onBlur} className="space-y-1">
               <ComboboxField state={state} label={label} placeholder={t('Choose the app you use now')} inputRef={input}
@@ -94,9 +94,9 @@ function ExportSteps({ app, loadSteps }: { app: SwitchApp; loadSteps: (app: Swit
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h3 className="font-semibold">{t('Export from {app}', { app: app.name })}</h3>
         {!wide && (
-          <button type="button" className="text-body text-accent underline" aria-expanded={shown} onClick={() => setShown((s) => !s)}>
+          <Button variant="link" className="text-body" aria-expanded={shown} onClick={() => setShown((s) => !s)}>
             {shown ? t('Hide steps') : t('Show steps')}
-          </button>
+          </Button>
         )}
         <a className="ms-auto text-body text-accent underline" href={`/help/${encodeURIComponent(`switch/${app.guide}`)}`}
           onClick={(e) => { e.preventDefault(); guide() }}>{t('Full guide')}</a>

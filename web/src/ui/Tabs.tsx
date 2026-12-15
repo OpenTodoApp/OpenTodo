@@ -7,14 +7,14 @@
 // With `fit` (sidebar-brand-and-row-grid D6) the row never scrolls: when the words do not fit
 // its width, every tab becomes its icon and its count, the selected one keeping its word while
 // that still fits; each tab's full name stays in its accessible name and its tooltip.
-import { type CSSProperties, Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { type CSSProperties, Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { useScrollEdges } from './patterns/Sidebar'
 import { Icon, type IconName } from './Icon'
 import { Tooltip } from './Tooltip'
 import { inlineKey } from '../lib/direction'
 
 export interface TabItem {
-  id: string
+  value: string
   label: ReactNode
   count?: number
   /** The group the tab belongs to (a phase of the review): shown before its first tab, announced with each. */
@@ -24,7 +24,7 @@ export interface TabItem {
   /** With `fit`: the word shown beside the icon while it fits (the label without its value). */
   word?: string
   /** With `fit`: the short value after the icon when narrow ("4", "1h 20m"); `count` when absent. */
-  value?: string
+  short?: string
   /** With `fit`: the tab's full name and value, read and shown in the tooltip when narrow ("Comments, 4"). */
   name?: string
 }
@@ -32,14 +32,14 @@ export interface TabItem {
 export interface TabsProps {
   tabs: TabItem[]
   value: string
-  onChange: (id: string) => void
+  onChange: (value: string) => void
   /** Accessible name of the tab list. */
   label: string
   children: ReactNode
   /** Extra classes for the tab bar around the row (a sticky bar needs its own background). */
   rowClassName?: string
   /** The tab bar element, for callers that keep it in place (the task panel's conversation). */
-  rowRef?: (el: HTMLDivElement | null) => void
+  ref?: Ref<HTMLDivElement>
   /** Extra props for the tab panel (a minimum height while switching). */
   panelStyle?: CSSProperties
   /** The row fits its width without scrolling: icons with counts when the words do not fit (the task panel). */
@@ -70,27 +70,27 @@ function useFitLevel(fit: boolean, row: React.RefObject<HTMLDivElement | null>, 
   return fit ? level : 0
 }
 
-export function Tabs({ tabs, value, onChange, label, children, rowClassName = '', rowRef, panelStyle, fit = false }: TabsProps) {
+export function Tabs({ tabs, value, onChange, label, children, rowClassName = '', ref, panelStyle, fit = false }: TabsProps) {
   const base = useId()
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
   const move = (e: KeyboardEvent) => {
-    const i = tabs.findIndex((t) => t.id === value)
+    const i = tabs.findIndex((t) => t.value === value)
     const next = inlineKey(e) === 'ArrowRight' ? (i + 1) % tabs.length
       : inlineKey(e) === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length
       : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1
     if (next < 0) return
     e.preventDefault()
-    onChange(tabs[next].id)
-    refs.current[tabs[next].id]?.focus()
+    onChange(tabs[next].value)
+    refs.current[tabs[next].value]?.focus()
   }
   const groupRefs = useRef<Record<string, HTMLSpanElement | null>>({})
   // The selected tab comes into view with its group's name when they fit, the tab itself first;
   // again from the start once a web font still loading has arrived, since it changes the tabs' widths.
-  const group = tabs.find((t) => t.id === value)?.group
+  const group = tabs.find((t) => t.value === value)?.group
   const row = useRef<HTMLDivElement>(null)
   const fullShape = useRef<HTMLDivElement>(null)
   const selectedShape = useRef<HTMLDivElement>(null)
-  const level = useFitLevel(fit, row, fullShape, selectedShape, [tabs.map((x) => `${x.word ?? ''}${x.value ?? x.count ?? ''}`).join('|'), value])
+  const level = useFitLevel(fit, row, fullShape, selectedShape, [tabs.map((x) => `${x.word ?? ''}${x.short ?? x.count ?? ''}`).join('|'), value])
   useScrollEdges(row, 'x')
   useEffect(() => {
     let live = true
@@ -118,38 +118,38 @@ export function Tabs({ tabs, value, onChange, label, children, rowClassName = ''
   }, [value, group, fit])
   return (
     <div>
-      <div ref={rowRef} className={`ui-tab-row ${rowClassName}`.trim()} data-tabs-bar>
+      <div ref={ref} className={`ui-tab-row ${rowClassName}`.trim()} data-tabs-bar>
       {/* A designated sideways scroller (data-scroll-x): a long translation scrolls here, never the page. */}
       <div ref={row} role="tablist" aria-label={label} onKeyDown={move} data-tabs-row data-tabs-fit={fit ? level : undefined} data-scroll-x={fit ? undefined : true}
         className={fit ? 'relative flex gap-1 overflow-hidden' : 'ui-scroller flex gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain'}>
         {fit && <>
           {/* The two wider shapes, measured off screen: every word, then the selected tab's word only. */}
           <div ref={fullShape} aria-hidden="true" className="pointer-events-none invisible absolute flex w-max gap-1">
-            {tabs.map((x) => <span key={x.id} className={TAB_BOX}>{x.label}{x.count != null && <span className={COUNT}>{x.count}</span>}</span>)}
+            {tabs.map((x) => <span key={x.value} className={TAB_BOX}>{x.label}{x.count != null && <span className={COUNT}>{x.count}</span>}</span>)}
           </div>
           <div ref={selectedShape} aria-hidden="true" className="pointer-events-none invisible absolute flex w-max gap-1">
-            {tabs.map((x) => <span key={x.id} className={TAB_BOX}>{narrow(x, x.id === value)}</span>)}
+            {tabs.map((x) => <span key={x.value} className={TAB_BOX}>{narrow(x, x.value === value)}</span>)}
           </div>
         </>}
         {tabs.map((t, i) => {
-          const selected = t.id === value
+          const selected = t.value === value
           const startsGroup = !!t.group && t.group !== tabs[i - 1]?.group
           return (
-            <Fragment key={t.id}>
+            <Fragment key={t.value}>
             {startsGroup && (
               <span aria-hidden="true" ref={(el) => { groupRefs.current[t.group!] = el }} data-tab-group={t.group} className={`flex shrink-0 items-center whitespace-nowrap text-hint font-semibold uppercase tracking-wide text-faint ${i > 0 ? 'ms-1 border-s border-default ps-2 sm:ms-2 sm:ps-3' : ''}`}><span className="hidden pe-1 sm:inline">{t.group}</span></span>
             )}
             {withTip(fit && level > 0 ? t.name : undefined, <button
-              ref={(el) => { refs.current[t.id] = el }}
+              ref={(el) => { refs.current[t.value] = el }}
               type="button"
               role="tab"
-              id={`${base}-tab-${t.id}`}
+              id={`${base}-tab-${t.value}`}
               aria-selected={selected}
               aria-controls={`${base}-panel`}
               aria-label={fit && level > 0 ? t.name : undefined}
-              data-tab={t.id}
+              data-tab={t.value}
               tabIndex={selected ? 0 : -1}
-              onClick={() => onChange(t.id)}
+              onClick={() => onChange(t.value)}
               className={`${TAB_BOX} transition duration-(--duration-ui)
                 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus
                 ${selected ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-default'}`}
@@ -177,7 +177,7 @@ const COUNT = 'rounded-full bg-sunken px-1.5 text-hint text-muted'
 
 /** A tab in a narrow fitting row: its icon, the word when it keeps it, then its value. */
 function narrow(t: TabItem, word: boolean): ReactNode {
-  const shown = t.value ?? (t.count != null ? String(t.count) : '')
+  const shown = t.short ?? (t.count != null ? String(t.count) : '')
   return <>
     {t.icon && <Icon name={t.icon} size="sm" />}
     {(word || !t.icon) && <span>{t.word ?? t.label}</span>}

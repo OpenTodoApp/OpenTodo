@@ -6,7 +6,7 @@ import { RULE_DUE, RULE_START, RULE_STATE, type Label, type Priority, type Proje
 import { t, msg, translatedMap } from '../../lib/i18n'
 import { customPriorityName, priorityName } from '../../lib/priority'
 import { listOf } from '../../lib/rules/match'
-import { Button, Field, Input, Switch } from '../../ui'
+import { Button, Field, Input, Switch, Select, Textarea } from '../../ui'
 import { Choice, LabelsField } from '../RuleEditor'
 import { ProjectPickerField } from '../ProjectPickerField'
 
@@ -44,10 +44,10 @@ function SectionSelect({ projectId, value, sections, onChange }: { projectId: st
   return (
     <label className={row}>
       <span>{t('Section')}</span>
-      <select className="ui-input w-44" value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
+      <Select className="w-44" value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
         <option value="">{t('No section')}</option>
         {own.map((s) => <option key={s.id} value={s.id}>{s.name || t('Untitled section')}</option>)}
-      </select>
+      </Select>
     </label>
   )
 }
@@ -61,7 +61,7 @@ function AnySectionSelect({ projects, sections, onChange }: { projects: readonly
   return (
     <label className={row}>
       <span>{t('Section')}</span>
-      <select className="ui-input w-44" value="" disabled={!groups.length} data-rule-any-section
+      <Select className="w-44" value="" disabled={!groups.length} data-rule-any-section
         onChange={(e) => { const s = byId.get(e.target.value); if (s) onChange({ project_id: s.project_id, section_id: s.id }) }}>
         <option value="">{t('Keep')}</option>
         {groups.map(({ p, own }) => (
@@ -69,7 +69,7 @@ function AnySectionSelect({ projects, sections, onChange }: { projects: readonly
             {own.map((s) => <option key={s.id} value={s.id}>{s.name || t('Untitled section')}</option>)}
           </optgroup>
         ))}
-      </select>
+      </Select>
     </label>
   )
 }
@@ -78,10 +78,10 @@ function LabelSelect({ value, labels, onChange }: { value: string | undefined; l
   return (
     <label className={row}>
       <span>{t('Label')}</span>
-      <select className="ui-input w-44" value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
+      <Select className="w-44" value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
         <option value="" disabled>{t('Choose a label')}</option>
         {labels.filter((l) => !l.deleted_at).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-      </select>
+      </Select>
     </label>
   )
 }
@@ -160,12 +160,12 @@ function DatePredicate({ label, value, overdue, onChange }: { label: string; val
     <>
       <span className={cellLabel} aria-hidden="true">{label}</span>
       <span className="flex min-w-0 items-center gap-2">
-        <select className="ui-input min-w-0 flex-1" aria-label={label} value={kind} onChange={(e) => {
+        <Select className="min-w-0 flex-1" aria-label={label} value={kind} onChange={(e) => {
           const k = e.target.value
           onChange(k === '' ? undefined : k === 'within' ? { within_days: 3 } : (k as 'none'))
         }}>
           {DATE_PRED.filter((k) => overdue || (k !== 'today' && k !== 'overdue')).map((k) => <option key={k} value={k}>{DATE_PRED_LABEL[k]}</option>)}
-        </select>
+        </Select>
         {kind === 'within' && typeof value === 'object' && (
           <Input aria-label={t('Days')} className="w-20 shrink-0" type="number" min={0} max={365} value={value.within_days}
             onChange={(e) => onChange({ within_days: Math.max(0, Math.min(365, Number(e.target.value) || 0)) })} />
@@ -219,9 +219,9 @@ function ListPredicate<T>({ label, value, noneLabel, extra, onChange, children }
     <>
       <span className={cellLabel} aria-hidden="true">{label}</span>
       <span className="flex min-w-0 flex-wrap items-center gap-2">
-        <select className={`ui-input ${chooser ? 'w-28 shrink-0' : 'w-full'}`} aria-label={t('{field} test', { field: label })} value={mode} onChange={(e) => write(e.target.value as ListMode, ids)}>
+        <Select className={`${chooser ? 'w-28 shrink-0' : 'w-full'}`} aria-label={t('{field} test', { field: label })} value={mode} onChange={(e) => write(e.target.value as ListMode, ids)}>
           {modes.map((m) => <option key={m} value={m}>{m === 'none' ? noneLabel : LIST_MODE_LABEL[m]}</option>)}
-        </select>
+        </Select>
         {chooser && <span className="flex min-w-[8rem] flex-1">{children(ids, (list) => write(mode, list))}</span>}
       </span>
     </>
@@ -267,10 +267,10 @@ export function ConditionFields({ value, onChange, names, notes }: {
         </ListPredicate>
         {!notes && <ListPredicate label={t('Section')} value={value.section} noneLabel={t('No section')} onChange={(v) => set('section', v)}>
           {(ids, pick) => (
-            <select className="ui-input w-full" aria-label={t('Section')} value={ids[0] ?? ''} onChange={(e) => pick(e.target.value ? [e.target.value] : [])}>
+            <Select className="w-full" aria-label={t('Section')} value={ids[0] ?? ''} onChange={(e) => pick(e.target.value ? [e.target.value] : [])}>
               <option value="" disabled>{t('Choose a section')}</option>
               {sectionChoices(names, project).map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-            </select>
+            </Select>
           )}
         </ListPredicate>}
         <span className={`${cellLabel} self-start pt-2`} aria-hidden="true">{t('Have every label')}</span>
@@ -282,31 +282,31 @@ export function ConditionFields({ value, onChange, names, notes }: {
         {!notes && <>
         <ListPredicate label={t('Priority')} value={value.priority} onChange={(v) => set('priority', v as RuleCondition['priority'])}>
           {(ids, pick) => (
-            <select className="ui-input w-full" aria-label={t('Priority')} value={ids.join(',')} onChange={(e) => pick(e.target.value ? e.target.value.split(',').map(Number) : [])}>
+            <Select className="w-full" aria-label={t('Priority')} value={ids.join(',')} onChange={(e) => pick(e.target.value ? e.target.value.split(',').map(Number) : [])}>
               <option value="" disabled>{t('Choose a priority')}</option>
               {PRIORITY_CHOICES.map((p) => <option key={p} value={p}>{p === '1,2' ? (customPriorityName(1) || customPriorityName(2) ? t('{first} or {second}', { first: priorityName(1), second: priorityName(2) }) : t('Priority 1 or 2')) : priorityName(Number(p))}</option>)}
-            </select>
+            </Select>
           )}
         </ListPredicate>
         <DatePredicate label={t('Date')} value={value.due} overdue onChange={(v) => set('due', v)} />
         <DatePredicate label={t('Deadline')} value={value.deadline} overdue={false} onChange={(v) => set('deadline', v as RuleCondition['deadline'])} />
         <label className="contents">
           <span className={cellLabel}>{t('Assignee')}</span>
-          <select className="ui-input" value={value.assignee ?? ''} onChange={(e) => set('assignee', (e.target.value || undefined) as RuleCondition['assignee'])}>
+          <Select value={value.assignee ?? ''} onChange={(e) => set('assignee', (e.target.value || undefined) as RuleCondition['assignee'])}>
             <option value="">{t('Any')}</option>
             <option value="me">{t('Assigned to me')}</option>
             <option value="none">{t('Unassigned')}</option>
             <option value="anyone">{t('Assigned to someone')}</option>
-          </select>
+          </Select>
         </label>
         <label className="contents">
           <span className={cellLabel}>{t('Blocked')}</span>
-          <select className="ui-input" value={value.blocked === undefined ? '' : String(value.blocked)}
+          <Select value={value.blocked === undefined ? '' : String(value.blocked)}
             onChange={(e) => set('blocked', pick(e.target.value, { true: true, false: false }) as boolean | undefined)}>
             <option value="">{t('Any')}</option>
             <option value="true">{t('Blocked')}</option>
             <option value="false">{t('Not blocked')}</option>
-          </select>
+          </Select>
         </label>
         {/* Stale tasks: no field changed in N days (routines-dynamic-data D5); empty for any. */}
         <label className="contents">
@@ -340,29 +340,29 @@ export function ActionFields({ value, onChange, names, encrypted, webhooks, shar
       <legend className="text-meta font-medium text-muted">{t('Then')}</legend>
       <label className={row}>
         <span>{t('Priority')}</span>
-        <select className="ui-input w-44" value={value.priority ?? ''} onChange={(e) => set('priority', e.target.value ? (Number(e.target.value) as Priority) : undefined)}>
+        <Select className="w-44" value={value.priority ?? ''} onChange={(e) => set('priority', e.target.value ? (Number(e.target.value) as Priority) : undefined)}>
           <option value="">{t('Keep')}</option>
           {[1, 2, 3, 4].map((p) => <option key={p} value={p}>{priorityName(p)}</option>)}
-        </select>
+        </Select>
       </label>
       <Choice label={t('Date')} value={due} options={RULE_DUE} names={DUE_LABEL} onChange={(v) => set('due', v)} />
       <Choice label={t('Start')} value={value.start} options={RULE_START} names={START_LABEL} onChange={(v) => set('start', v)} />
       <label className={row}>
         <span>{t('Deadline')}</span>
-        <select className="ui-input w-44" value={value.deadline === undefined ? '' : value.deadline === 'clear' ? 'clear' : String(value.deadline.in_days)}
+        <Select className="w-44" value={value.deadline === undefined ? '' : value.deadline === 'clear' ? 'clear' : String(value.deadline.in_days)}
           onChange={(e) => set('deadline', e.target.value === '' ? undefined : e.target.value === 'clear' ? 'clear' : { in_days: Number(e.target.value) })}>
           <option value="">{t('Keep')}</option>
           <option value="clear">{t('No deadline')}</option>
           {[1, 3, 7, 14, 30].map((n) => <option key={n} value={n}>{t('{n, plural, one {In # day} other {In # days}}', { n })}</option>)}
-        </select>
+        </Select>
       </label>
       <label className={row}>
         <span>{t('Assignee')}</span>
-        <select className="ui-input w-44" value={value.assignee ?? ''} onChange={(e) => set('assignee', (e.target.value || undefined) as RuleActions['assignee'])}>
+        <Select className="w-44" value={value.assignee ?? ''} onChange={(e) => set('assignee', (e.target.value || undefined) as RuleActions['assignee'])}>
           <option value="">{t('Keep')}</option>
           <option value="me">{t('Assign to me')}</option>
           <option value="clear">{t('Unassign')}</option>
-        </select>
+        </Select>
       </label>
       <LabelsField title={t('Add labels')} ids={value.add_labels ?? []} labels={names.labels} onChange={(ids) => set('add_labels', ids)} />
       <LabelsField title={t('Remove labels')} ids={value.remove_labels ?? []} labels={names.labels} onChange={(ids) => set('remove_labels', ids)} />
@@ -377,17 +377,17 @@ export function ActionFields({ value, onChange, names, encrypted, webhooks, shar
           onChange={(s) => set('section', s)} />}
       <Choice label={t('Status')} value={value.state} options={RULE_STATE} names={STATE_LABEL} onChange={(v) => set('state', v)} />
       <Field label={t('Comment')} description={encrypted ? t('Not available with end-to-end encryption: the server cannot encrypt a comment.') : t('Optional')}>
-        <textarea className="ui-input min-h-16 w-full" maxLength={2000} disabled={encrypted} value={value.comment?.text ?? ''}
+        <Textarea className="min-h-16 w-full" maxLength={2000} disabled={encrypted} value={value.comment?.text ?? ''}
           onChange={(e) => set('comment', e.target.value ? { text: e.target.value } : undefined)} />
       </Field>
       <Switch label={t('Notify me')} checked={!!value.notify} onChange={(on) => set('notify', on ? true : undefined)} />
       <label className={row}>
         <span>{t('Webhook')}</span>
-        <select className="ui-input w-44" value={value.webhook?.webhook_id ?? ''} disabled={!webhooks}
+        <Select className="w-44" value={value.webhook?.webhook_id ?? ''} disabled={!webhooks}
           onChange={(e) => set('webhook', e.target.value ? { webhook_id: e.target.value } : undefined)}>
           <option value="">{webhooks ? t('None') : t('Unavailable offline')}</option>
           {(webhooks ?? []).map((w) => <option key={w.id} value={w.id}>{w.url}</option>)}
-        </select>
+        </Select>
       </label>
     </fieldset>
   )

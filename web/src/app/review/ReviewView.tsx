@@ -283,7 +283,7 @@ function StepIntro({ step, steps }: { step: StepId; steps: ReviewSteps }) {
         <p className="mb-3 text-body text-muted">
           {t('{n, plural, one {You completed # task this week.} other {You completed # tasks this week.}}', { n: steps.completedThisWeek })}{' '}
           {steps.overdue.length ? t('{n} from earlier: complete them with c, or open one to give it a new date.', { n: steps.overdue.length }) : t('Nothing is open from earlier.')}{' '}
-          <button type="button" className="text-accent underline" onClick={() => navigate({ view: 'stats' })}>{t('See statistics')}</button>
+          <Button variant="link" onClick={() => navigate({ view: 'stats' })}>{t('See statistics')}</Button>
         </p>
       )
     case 'waiting':

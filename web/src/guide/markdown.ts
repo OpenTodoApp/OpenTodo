@@ -14,10 +14,12 @@ const PAGES: Record<string, string> = {
 
 function target(href: string): string {
   if (/^[a-z]+:/i.test(href) || href.startsWith('#')) return href
-  const [file, anchor] = href.split('#')
+  const [path, anchor] = href.split('#')
+  // A page under docs/contributing/ links up with ../; the Guide's pages are named from docs/.
+  const file = path.replace(/^\.\.\//, '')
   const page = PAGES[file]
   if (page) return `./?path=/docs/${page}${anchor ? `#${anchor}` : ''}`
-  return REPO + href
+  return REPO + href.replace(/^\.\.\//, '')
 }
 
 /** The Markdown of a docs/ page as the Guide shows it. */

@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react'
-import { Button, ConfirmDialog, ErrorText, Select, useCopy } from '../ui'
+import { Button, ConfirmDialog, ErrorText, Select, useCopy, Input, Notice } from '../ui'
 import { Tooltip } from '../ui'
 import { api, ApiError, isNetworkError, isUnreachable } from '../lib/api'
 import { useOnline } from '../lib/online'
@@ -82,15 +82,15 @@ export function InviteLinksView(p: InviteLinksViewProps) {
       </div>
       <p className="mt-1 text-meta text-muted">{t('A link adds whoever opens it. It works once and expires after the time you choose.')}</p>
       {p.offline && (
-        <p role="status" className="mt-2 rounded-control bg-warning-soft p-2 text-meta text-on-warning-soft">
+        <Notice tone="warning" className="mt-2">
           {t('You are offline. Invite links live on the server, so creating and revoking them needs a connection.')}
-        </p>
+        </Notice>
       )}
       {p.open && (
         <form id="invite-links-form" onSubmit={submit} className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_auto]">
           <label className="col-span-2 block text-meta sm:col-span-1">
             <span className="mb-1 block text-muted">{t.rich('Email <span>(optional, only they can use it)</span>', { span: (chunks) => <span className="text-faint">{chunks}</span> })}</span>
-            <input className="ui-input" type="email" autoComplete="off" placeholder={t('friend@example.com')} value={p.email}
+            <Input type="email" autoComplete="off" placeholder={t('friend@example.com')} value={p.email}
               onChange={(e) => p.onEmail(e.target.value)} disabled={disabled} />
           </label>
           <label className="block text-meta">
@@ -115,11 +115,11 @@ export function InviteLinksView(p: InviteLinksViewProps) {
         </form>
       )}
       {p.created && (
-        <div role="status" className="mt-2 rounded-control border border-success/40 bg-success-soft p-2 text-meta" data-testid="invite-link-created">
+        <div role="status" className="mt-2 rounded-control border border-success/40 bg-success-soft p-2 text-meta" data-testid="invite-link-created">{/* notice-lint-allow: a panel holding the link field and Copy */}
           {p.created.sentTo && <p className="mb-1 font-medium" data-invite-sent>{t('The link was sent to {sentTo}.', { sentTo: p.created.sentTo })}</p>}
           <p className="mb-1 font-medium">{t('Copy this link now. It is shown only once.')}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <input className="ui-input min-w-0 flex-1 font-mono text-meta" readOnly value={p.created.link} aria-label={t('Invite link')}
+            <Input className="min-w-0 flex-1 font-mono text-meta" readOnly value={p.created.link} aria-label={t('Invite link')}
               onFocus={(e) => e.currentTarget.select()} />
             <Button variant="ghost" size="sm" className="border border-success/40 text-meta" onClick={p.onCopy}>
               {p.copied ? t('Copied') : t('Copy link')}
@@ -215,7 +215,7 @@ export function InviteLinksSection({ projectId, myRole, onError }: { projectId: 
     {revoking && (
       <ConfirmDialog title={t('Revoke this invite link?')} confirmLabel={t('Revoke')}
         consequence={revoking.email ? t('The {role} link for {email} will stop working.', { role: roleName(revoking.role), email: revoking.email }) : t('The {role} link will stop working.', { role: roleName(revoking.role) })}
-        onConfirm={() => revoke(revoking)} onCancel={() => setRevoking(null)} />
+        onConfirm={() => revoke(revoking)} onClose={() => setRevoking(null)} />
     )}
     </>
   )

@@ -245,7 +245,7 @@ export function ProjectsTable({ rows, summaries, memberships, dimmed, folded, fo
                       className={`flex min-w-0 flex-1 items-center gap-2 rounded-control py-1.5 pe-2 text-start text-body font-medium outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus ${dimmed?.has(n.id) ? 'text-faint' : 'text-strong'}`}>
                       {/* While the boxes show, a row's box stands where its mark is (as on the Notes page). */}
                       <span className="flex w-5 shrink-0 justify-center">{tk?.shown
-                        ? <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded-[4px] border ${tk.ticked ? 'border-accent bg-accent text-on-accent' : 'border-strong'}`} data-project-tick>{tk.ticked && <Icon name="check" size={12} />}</span>
+                        ? <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded-box border ${tk.ticked ? 'border-accent bg-accent text-on-accent' : 'border-strong'}`} data-project-tick>{tk.ticked && <Icon name="check" size={12} />}</span>
                         : <ProjectMark project={p} />}</span>
                       <span className="user-text min-w-0 flex-1 truncate">{p.name}</span>
                     </button>

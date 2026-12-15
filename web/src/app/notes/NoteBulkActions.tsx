@@ -30,7 +30,7 @@ function toast(r: NoteBulkResult, trash = false): void {
 export function trashTickedNotes(ids: readonly string[], onDone: () => void): void {
   const run = () => act(trashNotes(ids).then((r) => { onDone(); toast(r, true) }))
   if (ids.length > BULK_TRASH_CONFIRM_ABOVE) {
-    askBulkConfirm({ title: t('Move {notes} to the Trash?', { notes: notesWord(ids.length) }), body: t('You can restore them from the Trash.'), confirmLabel: t('Move to Trash'), tone: 'danger', onConfirm: run })
+    askBulkConfirm({ title: t('Move {notes} to the Trash?', { notes: notesWord(ids.length) }), body: t('You can restore them from the Trash.'), confirmLabel: t('Move to Trash'), danger: true, onConfirm: run })
   } else run()
 }
 
@@ -106,11 +106,11 @@ export function noteBulkGroups(ids: readonly string[], d: { projects: readonly P
       { kind: 'action', id: 'to-tasks', label: t('Turn into tasks'), icon: 'circle-check-big', onSelect: () => after(notesToTasks(ids)) },
     ] },
     { items: [n > BULK_TRASH_CONFIRM_ABOVE
-      ? { kind: 'confirm', id: 'trash', label: t('Move to Trash'), icon: 'trash-2', shortcut: keysOf('list.delete').split(' / ')[0], tone: 'danger', confirm: {
-        title: t('Move {notes} to the Trash?', { notes: notesWord(n) }), body: t('You can restore them from the Trash.'), confirmLabel: t('Move to Trash'), tone: 'danger',
+      ? { kind: 'confirm', id: 'trash', label: t('Move to Trash'), icon: 'trash-2', shortcut: keysOf('list.delete').split(' / ')[0], danger: true, confirm: {
+        title: t('Move {notes} to the Trash?', { notes: notesWord(n) }), body: t('You can restore them from the Trash.'), confirmLabel: t('Move to Trash'), danger: true,
         onConfirm: () => after(trashNotes(ids), true),
       } }
-      : { kind: 'action', id: 'trash', label: t('Move to Trash'), icon: 'trash-2', shortcut: keysOf('list.delete').split(' / ')[0], tone: 'danger', onSelect: () => after(trashNotes(ids), true) }] },
+      : { kind: 'action', id: 'trash', label: t('Move to Trash'), icon: 'trash-2', shortcut: keysOf('list.delete').split(' / ')[0], danger: true, onSelect: () => after(trashNotes(ids), true) }] },
   ]
 }
 

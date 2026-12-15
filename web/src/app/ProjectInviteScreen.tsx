@@ -186,7 +186,7 @@ export function ProjectInviteView({ state, user, join, step, form, onRetry, onJo
               <Button variant="primary" autoFocus disabled={join.kind === 'busy'} onClick={onJoin}>{join.kind === 'busy' ? t('Joining…') : t('Join project')}</Button>
               <LinkButton href="/">{t('Not now')}</LinkButton>
             </div>
-            <p className="text-meta text-muted">{t.rich('Not you? <a>Sign out</a> and use another account.', { a: (chunks) => <button type="button" className="underline" onClick={onLogout}>{chunks}</button> })}</p>
+            <p className="text-meta text-muted">{t.rich('Not you? <a>Sign out</a> and use another account.', { a: (chunks) => <Button variant="link" className="text-current" onClick={onLogout}>{chunks}</Button> })}</p>
           </>
         )}
       </Card>

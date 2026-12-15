@@ -14,7 +14,7 @@ import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { captureFiles, type CapturedFile, isEmptyShare, parseShare, proposedDescription, proposedOrigin, proposedTitle, titleFromFiles, type SharePayload } from '../lib/share'
 import { deleteInboxEntry, getInboxEntry, type SharedFile } from '../lib/shareInbox'
-import { Button, Checkbox, ErrorText, IconButton, Input, Kbd, SegmentedControl } from '../ui'
+import { Button, Checkbox, ErrorText, IconButton, Input, Kbd, SegmentedControl, Textarea } from '../ui'
 import { Icon } from '../ui'
 import { InstanceMark, useInstanceName } from './InstanceBrand'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
@@ -264,13 +264,13 @@ export function ShareCapture() {
 
   return (
     <div className="flex min-h-full justify-center bg-canvas p-4 pt-[max(1rem,var(--safe-top))] sm:items-center">
-      <div className="w-full max-w-lg rounded-card border border-default bg-surface p-5 shadow-1">
+      <div className="w-full max-w-lg rounded-card border border-default bg-surface p-5">
         <div className="mb-4 flex items-center gap-2">
           <InstanceMark size={24} />
           <h1 className="text-body font-semibold">{t('Add to {app}', { app })}</h1>
           {ready && !withFiles && (
             <SegmentedControl className="ms-auto" label={t('Add as')} value={kind} onChange={choose} data-share-kind
-              options={[{ id: 'task', label: t('Task') }, { id: 'note', label: t('Note') }]} />
+              options={[{ value: 'task', label: t('Task') }, { value: 'note', label: t('Note') }]} />
           )}
         </div>
         {ready && isEmptyShare(payload) && shared.length === 0 && files.mode !== 'extension' && (
@@ -303,9 +303,9 @@ export function ShareCapture() {
         )}
         <label className="mt-3 block text-body">
           <span className="mb-1 block text-muted">{kind === 'note' ? t('Text') : t('Description')}</span>
-          <textarea
+          <Textarea
             rows={kind === 'note' ? 6 : 4}
-            className="ui-input min-h-28 font-normal"
+            className="min-h-28 font-normal"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             onKeyDown={(e) => {
@@ -379,7 +379,7 @@ function SharedFileRow({ file, onRemove }: { file: CapturedFile; onRemove: () =>
       <div className="min-w-0 flex-1">
         <p className="truncate text-default">{file.name}</p>
         <p className="truncate text-meta text-faint">{file.type} · {formatBytes(file.size)}</p>
-        {file.refused && <p className="text-meta text-danger">{file.refused}</p>}
+        {file.refused && <ErrorText>{file.refused}</ErrorText>}
       </div>
       <IconButton icon="x" size="sm" label={t('Remove {name}', { name: file.name })} onClick={onRemove} />
     </li>

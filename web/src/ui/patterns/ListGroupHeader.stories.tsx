@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Button, IconButton } from '../Button'
 import { ListGroupHeader } from './ListGroupHeader'
 
-const meta: Meta = { title: 'UI/Patterns/ListGroupHeader' }
+const meta: Meta = { title: 'UI/Patterns/List group header', component: ListGroupHeader }
 export default meta
 
 const Row = ({ title }: { title: string }) => (
@@ -28,7 +28,7 @@ export const Kinds: StoryObj = {
 /** Today's Earlier group keeps its two actions visible, collapsed or open; on a phone they wrap under the label. */
 export const AlwaysVisibleActions: StoryObj = {
   render: () => (
-    <div className="w-full max-w-[28rem] space-y-4">
+    <div className="w-full max-w-md space-y-4">
       <ListGroupHeader title="Earlier" count={8} collapsed onToggle={() => {}} actionsAlwaysVisible
         actions={<><Button variant="ghost" size="sm" className="text-meta">Move all to today</Button><Button variant="ghost" size="sm" className="text-meta">Reschedule…</Button></>} />
     </div>
@@ -56,7 +56,7 @@ export const Collapsible: StoryObj = {
  */
 export const FoldedWithDetail: StoryObj = {
   render: () => (
-    <div className="w-full max-w-[28rem] space-y-4">
+    <div className="w-full max-w-md space-y-4">
       <ListGroupHeader title="Waiting for a slot" count={4} collapsed onToggle={() => {}} detail="next: Send the form, 4:00 PM" />
       <ListGroupHeader title="Waiting for a slot" count={2} collapsed onToggle={() => {}} detail="next: Call the insurance about the claim for the broken window, 11:30 AM" />
     </div>

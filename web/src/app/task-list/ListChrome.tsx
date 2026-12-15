@@ -330,10 +330,10 @@ export function MissingTarget({ kind }: { kind: 'project' | 'label' | 'place' })
   return (
     <div className="p-6 text-body text-muted">
       {kind === 'project'
-        ? <>{t('This project no longer exists.')}{' '}<button className="underline" onClick={() => navigate({ view: 'inbox' })}>{t('Go to Inbox')}</button></>
+        ? <>{t('This project no longer exists.')}{' '}<Button variant="link" className="text-current" onClick={() => navigate({ view: 'inbox' })}>{t('Go to Inbox')}</Button></>
         : kind === 'place'
-          ? <>{t('This saved location no longer exists.')}{' '}<button className="underline" onClick={() => navigate({ view: 'places' })}>{t('All locations')}</button></>
-          : <>{t('This label no longer exists.')}{' '}<button className="underline" onClick={() => navigate({ view: 'labels' })}>{t('All labels')}</button></>}
+          ? <>{t('This saved location no longer exists.')}{' '}<Button variant="link" className="text-current" onClick={() => navigate({ view: 'places' })}>{t('All locations')}</Button></>
+          : <>{t('This label no longer exists.')}{' '}<Button variant="link" className="text-current" onClick={() => navigate({ view: 'labels' })}>{t('All labels')}</Button></>}
     </div>
   )
 }

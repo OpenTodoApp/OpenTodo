@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ErrorText } from './ErrorText'
 import { Field, Input } from './Field'
 
-const meta: Meta = { title: 'UI/Error text' }
+const meta: Meta = { title: 'UI/Error text', component: ErrorText }
 export default meta
 
 /** Under a control (meta), as a screen's own message (body), and inside a line of meta text. */

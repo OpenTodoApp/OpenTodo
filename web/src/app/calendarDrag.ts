@@ -19,7 +19,8 @@ export const isEventDrag = (id: string): boolean => id.startsWith('event:')
 export type DropTarget =
   | { type: 'slot'; date: string; start: number }
   | { type: 'lane'; date: string }
-  | { type: 'resize'; estimate: number }
+  /** The lower edge: the start kept, a new length (the start is there for the floating label's end time). */
+  | { type: 'resize'; start: number; estimate: number }
   /** The upper edge: a new start on the block's day, the end kept (GitHub issue 355). */
   | { type: 'resize-start'; date: string; start: number; estimate: number }
   /** Over a calendar slot: the task is added to it (calendar-slots D3). */
@@ -89,7 +90,7 @@ export function useCalendarDrag(opts: { pxPerMinute: number; scroller: React.Ref
       const col = document.querySelector<HTMLElement>(`[data-drop-day="${p.blockDate}"]`)
       if (!col) return null
       const offset = y - col.getBoundingClientRect().top
-      if (p.kind === 'resize') return { type: 'resize', estimate: resizeEstimate(p.blockStart, offset, pxPerMinute) }
+      if (p.kind === 'resize') return { type: 'resize', start: p.blockStart, estimate: resizeEstimate(p.blockStart, offset, pxPerMinute) }
       return { type: 'resize-start', date: p.blockDate, ...resizeStart(p.blockEnd, offset, pxPerMinute) }
     }
     let el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop-slot],[data-drop-day],[data-drop-lane]')

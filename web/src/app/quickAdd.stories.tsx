@@ -23,7 +23,7 @@ const labels = [label('l-errand', 'errand', HEX.orange), label('l-deep', 'deep-w
 
 /** The quick add sits under the page header, in the list's width. */
 function Frame({ children }: { children: ReactNode }) {
-  return <div className="max-w-3xl rounded-card border border-default bg-surface px-3 py-2 shadow-1">{children}</div>
+  return <div className="max-w-3xl rounded-card border border-default bg-surface px-3 py-2">{children}</div>
 }
 
 /** Empty: the placeholder names the list; nothing under the field (lean-chrome D1). */
@@ -126,7 +126,7 @@ export const UnmatchedToken: StoryObj = {
 /** The quick-add palette (palette-quick-add D2): field rows with values, hints and the token that sets each. */
 export const Palette: StoryObj = {
   render: () => (
-    <div className="max-w-[40rem] overflow-hidden rounded-popover border border-strong bg-pop shadow-3">
+    <div className="max-w-narrow overflow-hidden rounded-popover border border-strong bg-pop shadow-3">
       <QuickAdd layout="palette" placeholder="Add a task…" projects={projects} labels={labels} onAdd={noop} onAddAndOpen={noop} hideHint
         initialValue="Call the bank tomorrow 3pm #Website @errand p2" escape={{ label: 'Close', run: () => {} }} />
     </div>

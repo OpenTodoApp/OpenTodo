@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { LearnMore } from './LearnMore'
 
 // The one "Learn more" (settings-refresh D2): a button that reads and points like a link.
-const meta: Meta = { title: 'UI/Learn more' }
+const meta: Meta = { title: 'UI/Learn more', component: LearnMore }
 export default meta
 
 export const InALine: StoryObj = {

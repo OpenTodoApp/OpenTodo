@@ -10,7 +10,7 @@ import { navigate } from './router'
 import { t } from '../lib/i18n'
 import { InstanceMark, InstanceWordmark, PoweredBy } from './InstanceBrand'
 import { roleName } from '../lib/roleNames'
-import { Button, ErrorText, LinkButton } from '../ui'
+import { Button, ErrorText, LinkButton, Input, Notice } from '../ui'
 import { inviterName } from '../lib/inviterName'
 
 /** When set, the screen is the acceptance form of an invitation (OpenSpec `invitations`). */
@@ -243,9 +243,9 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
         {!sso.local && error && <ErrorText size="body" className="mt-3">{error}</ErrorText>}
         {!sso.local && <p className="mt-3 text-center text-meta text-muted">{t('This server uses single sign-on for every account.')}</p>}
         {sso.breakGlass && (
-          <p className="mb-3 rounded-control bg-warning-soft p-2 text-meta text-on-warning-soft">
+          <Notice tone="warning" className="mb-3">
             {t('Owner sign-in: only the server owner can sign in with a password while single sign-on is required.')}
-          </p>
+          </Notice>
         )}
 
         {checkEmail && (
@@ -264,20 +264,20 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
           {mode === 'register' && (
             <label className="block text-body">
               <span className="mb-1 block text-muted">{t('Name')}</span>
-              <input className="ui-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" autoFocus />
+              <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" autoFocus />
             </label>
           )}
           <label className="block text-body">
             <span className="mb-1 block text-muted">{t('Email')}{' '}{emailLocked && <span className="text-faint">{t('(set by the invitation)')}</span>}</span>
-            <input
-              className={`ui-input ${emailLocked ? 'bg-sunken dark:bg-raised text-muted' : ''}`}
+            <Input
+              className={`${emailLocked ? 'bg-sunken dark:bg-raised text-muted' : ''}`}
               type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete={passkeys ? 'username webauthn' : 'email'}
               readOnly={emailLocked} aria-readonly={emailLocked} autoFocus={mode !== 'register'}
             />
           </label>
           <label className="block text-body">
             <span className="mb-1 block text-muted">{t('Password')}{' '}{mode === 'register' && <span className="text-faint">{t('(10+ characters)')}</span>}</span>
-            <input className="ui-input" type="password" required minLength={mode === 'register' ? 10 : 1} value={password} onChange={(e) => setPassword(e.target.value)}
+            <Input type="password" required minLength={mode === 'register' ? 10 : 1} value={password} onChange={(e) => setPassword(e.target.value)}
               autoComplete={mode === 'register' ? 'new-password' : 'current-password'} />
           </label>
           {mode === 'login' && !invite && !status.setupRequired && !sso.breakGlass && status.outgoingEmail?.enabled && (
@@ -287,7 +287,7 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
           {needsSetupToken && (
             <label className="block text-body">
               <span className="mb-1 block text-muted">{needsSetupCode ? t('Setup code') : t('Setup token')}</span>
-              <input className="ui-input font-mono" required value={setupToken} onChange={(e) => setSetupToken(e.target.value)}
+              <Input className="font-mono" required value={setupToken} onChange={(e) => setSetupToken(e.target.value)}
                 autoComplete="off" spellCheck={false} aria-describedby="setup-token-help" />
               <span id="setup-token-help" className="mt-1 block text-meta text-muted">
                 {needsSetupCode && status.setupCodeForHost
@@ -323,7 +323,7 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
         )}
         {invite && invite.onSignIn && (
           <p className="mt-3 text-center text-meta text-muted">
-            {t.rich('Already have an account here? <a>Sign in to join</a> instead.', { a: (chunks) => <button type="button" className="underline" onClick={invite.onSignIn}>{chunks}</button> })}
+            {t.rich('Already have an account here? <a>Sign in to join</a> instead.', { a: (chunks) => <Button variant="link" className="text-current" onClick={invite.onSignIn}>{chunks}</Button> })}
           </p>
         )}
         {invite && !invite.onSignIn && (
@@ -340,7 +340,7 @@ export function DemoPanel({ hours, busy, error, onTry }: { hours?: { idle: numbe
   const idle = hours?.idle ?? 2
   const max = hours?.max ?? 24
   return (
-    <div className="mb-4 rounded-control bg-info-soft p-3 text-body text-on-info-soft" data-testid="demo-panel">
+    <div className="mb-4 rounded-control bg-info-soft p-3 text-body text-on-info-soft" data-testid="demo-panel">{/* notice-lint-allow: a panel holding the demo button, not a message */}
       <p className="font-medium">{t('This is a public demo of OpenTodo.')}</p>
       <p className="mt-1 text-meta">
         {t('You get a private sandbox with sample data that only you can see. It is deleted after {idle} hours of inactivity, after {max} hours at most, and every night. No sign-up; don\'t store anything personal.', { idle, max })}
@@ -372,7 +372,7 @@ function OrDivider() {
 export function AuthCard({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-full items-start justify-center bg-canvas p-6 pt-[max(1.5rem,var(--safe-top))] sm:items-center">
-      <div className="w-full max-w-sm rounded-card border border-default bg-surface p-6 shadow-1">
+      <div className="w-full max-w-sm rounded-card border border-default bg-surface p-6">
         <div className="mb-6 flex items-center gap-3">
           <InstanceMark size={32} />
           <div>
@@ -416,10 +416,10 @@ export function MfaStepView(p: MfaStepViewProps) {
       <label className="block text-body">
         <span className="mb-1 block text-muted">{p.recovery ? t('Recovery code') : t('Code')}</span>
         {p.recovery ? (
-          <input className="ui-input font-mono uppercase tracking-wider" autoComplete="off" autoCapitalize="characters" spellCheck={false}
+          <Input className="font-mono uppercase tracking-wider" autoComplete="off" autoCapitalize="characters" spellCheck={false}
             required autoFocus value={p.code} onChange={(e) => p.onCode(e.target.value)} placeholder={t('XXXXX-XXXXX')} />
         ) : (
-          <input className="ui-input font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7}
+          <Input className="font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7}
             required autoFocus value={p.code} onChange={(e) => p.onCode(e.target.value)} />
         )}
       </label>

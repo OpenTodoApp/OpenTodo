@@ -7,7 +7,7 @@ import { lazy } from '../lib/lazy'
 import { useHabitsEnabled } from '../lib/habitPrefs'
 import { useSubtasks, useTask } from '../lib/localData'
 import type { Task, User } from '../lib/types'
-import { PageBody, Skeleton } from '../ui'
+import { PageBody, Skeleton, Button } from '../ui'
 import { closePanel } from './panel'
 import { useTaskDetailData } from './PanelHost'
 import { navigate, parseRoute } from './router'
@@ -50,7 +50,7 @@ export function TaskPage({ id, user, asTask = false, View = TaskPageView }: {
   if (task === null || task.deleted_at) {
     return (
       <PageBody width="list">
-        <p className="py-6 text-body text-muted">{t('This task no longer exists.')}{' '}<button className="underline" onClick={() => navigate({ view: 'inbox' })}>{t('Go to Inbox')}</button></p>
+        <p className="py-6 text-body text-muted">{t('This task no longer exists.')}{' '}<Button variant="link" className="text-current" onClick={() => navigate({ view: 'inbox' })}>{t('Go to Inbox')}</Button></p>
       </PageBody>
     )
   }

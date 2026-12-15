@@ -118,7 +118,7 @@ ios:
 	    -derivedDataPath build -destination "platform=iOS Simulator,$$dest" \
 	    OPENTODO_VERSION=$(IOS_VERSION) CURRENT_PROJECT_VERSION=$(IOS_BUILD) test || exit 1
 	cd mobile/ios && xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -configuration Release \
-	  -derivedDataPath build -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO \
+	  -derivedDataPath build -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO \
 	  OPENTODO_VERSION=$(IOS_VERSION) CURRENT_PROJECT_VERSION=$(IOS_BUILD) build
 	@app=mobile/ios/build/Build/Products/Release-iphoneos/OpenTodo.app; \
 	  test -f "$$app/OpenTodo" || { echo "no app binary at $$app"; exit 1; }; \
@@ -208,7 +208,7 @@ ui-check:
 	node scripts/ui-check/baselines.mjs fetch
 	cd scripts/ui-check && NODE_PATH=$(PLAYWRIGHT_NODE_PATH) node $(PLAYWRIGHT_NODE_PATH)/@playwright/test/cli.js test -c playwright.config.ts
 
-## Shots of a design proposal (docs/design-system.md "Proposing a design"): every story under
+## Shots of a design proposal (docs/contributing/design-workbench.md "Proposing a design"): every story under
 ## Proposals/<NAME> in the workbench, at 1280 and 390 px, light and dark, in shots/proposals/<NAME>/.
 ## Needs Playwright with Chromium.
 proposal-shots:

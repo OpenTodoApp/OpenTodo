@@ -1,33 +1,45 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Section } from './tokens'
+import { px, Section, useComputed } from './tokens'
 
+// Each line prints the size, line height, weight and tracking its class computes to,
+// so the page cannot drift from index.css (design-system-consolidation D1).
 const SCALE = [
-  ['text-display', 'display · 28/34 · −0.02em', 'Wednesday 21 October'],
-  ['text-h1', 'h1 · 24/32 · −0.015em', 'Today'],
-  ['text-h2', 'h2 · 20/28 · −0.01em', 'Upcoming this week'],
-  ['text-h3', 'h3 · 17/24', 'Home renovation'],
-  ['text-body', 'body · 15/22', 'Call the plumber about the kitchen sink before Friday.'],
-  ['text-meta', 'meta · 13/18', 'Due tomorrow · #home · 2 comments'],
-  ['text-hint', 'hint · 11/14', 'Ctrl + Enter'],
+  ['text-display', 'display', 'Wednesday 21 October'],
+  ['text-h1', 'h1', 'Today'],
+  ['text-h2', 'h2', 'Upcoming this week'],
+  ['text-title', 'title', 'Kitchen renovation'],
+  ['text-h3', 'h3', 'Home renovation'],
+  ['text-prose', 'prose', 'Ask the plumber whether the old pipes can stay behind the new cabinet.'],
+  ['text-body', 'body', 'Call the plumber about the kitchen sink before Friday.'],
+  ['text-meta', 'meta', 'Due tomorrow · #home · 2 comments'],
+  ['text-hint', 'hint', 'Ctrl + Enter'],
 ] as const
+
+function Step({ cls, name, sample }: { cls: string; name: string; sample: string }) {
+  const { ref, text } = useComputed<HTMLSpanElement>((cs) => {
+    const track = cs.letterSpacing === 'normal' ? '' : ` · ${px(cs.letterSpacing)}px`
+    return `${name} · ${px(cs.fontSize)}/${px(cs.lineHeight)} · ${cs.fontWeight}${track}`
+  })
+  return (
+    <li className="grid gap-1 sm:grid-cols-[14rem_1fr] sm:items-baseline">
+      <span className="font-mono text-meta text-muted" data-type-step={name}>{text}</span>
+      <span ref={ref} className={`${cls} text-default`}>{sample}</span>
+    </li>
+  )
+}
 
 function Type() {
   return (
-    <Section title="Type scale (Inter, weights 400 / 500 / 600; headings 600)">
+    <Section title="Type scale">
       <ul className="space-y-4">
-        {SCALE.map(([cls, label, sample]) => (
-          <li key={cls} className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:items-baseline">
-            <span className="font-mono text-meta text-muted">{label}</span>
-            <span className={`${cls} text-default`}>{sample}</span>
-          </li>
-        ))}
+        {SCALE.map(([cls, name, sample]) => <Step key={cls} cls={cls} name={name} sample={sample} />)}
       </ul>
       <p className="text-body">
         <span className="font-normal">Regular 400</span> · <span className="font-medium">Medium 500</span> · <span className="font-semibold">Semibold 600</span> · <em>synthesised italic</em> · <span className="tabular-nums">0123456789</span>
       </p>
       <div className="grid gap-2 sm:grid-cols-2" data-optical-size>
         <div>
-          <p className="font-mono text-meta text-muted">Optical size auto (the Display cut at 28 px)</p>
+          <p className="font-mono text-meta text-muted">Optical size auto (the Display cut)</p>
           <p className="text-display text-default">Quiet desk 09:30</p>
         </div>
         <div>

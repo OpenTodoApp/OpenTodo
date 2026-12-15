@@ -6,7 +6,7 @@ import { SectorGroups } from './SectorGroups'
 // D5) on the frozen Wednesday 14 October 2026 (2026-W42, Monday weeks): the groups
 // in order with counts and estimates, a blocked task counted as waiting, Do today
 // on each row. Laid out at the panel's width.
-const meta: Meta = { title: 'Calendar/Time sectors', decorators: [withClock] }
+const meta: Meta = { title: 'Screens/Time sectors', decorators: [withClock] }
 export default meta
 
 const tasks = [

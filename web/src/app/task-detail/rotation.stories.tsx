@@ -13,7 +13,7 @@ import { RotationLine } from './RotationLine'
 // Assignee popover, the "Takes turns" line under the Who facet and the row's
 // assignee chip with its rotate mark. Check both themes and the phone width with
 // the toolbar (Theme: Side by side, Width: 375).
-const meta: Meta = { title: 'Task/Take turns', decorators: [withClock] }
+const meta: Meta = { title: 'Screens/Task/Take turns', decorators: [withClock] }
 export default meta
 
 /** A household project shared by Ada, Ben and Cleo (Ben and Cleo through the group Adults). */
@@ -31,7 +31,7 @@ async function seedHousehold(rotation: string[]) {
 }
 
 function PopoverBody({ children }: { children: ReactNode }) {
-  return <div className="w-full max-w-[22rem] rounded-card border border-default bg-surface p-3 shadow-2">{children}</div>
+  return <div className="w-full max-w-88 rounded-card border border-default bg-surface p-3 shadow-2">{children}</div>
 }
 
 function Editor() {

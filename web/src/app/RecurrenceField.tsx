@@ -1,4 +1,4 @@
-import { Button, Checkbox, ErrorText, Icon } from '../ui'
+import { Button, Checkbox, ErrorText, Icon, Input } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import { Tooltip } from '../ui'
 import { Suspense, useEffect, useMemo, useState } from 'react'
@@ -107,8 +107,7 @@ export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: st
   return (
     <div className="space-y-1">
       <div className="flex gap-2">
-        <input
-          className="ui-input"
+        <Input
           aria-label={t('Repeat rule')}
           list="recurrence-suggestions"
           // The example is in the user's language when the field reads it back, else in the stored English.

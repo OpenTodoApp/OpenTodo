@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { formatMinutes, parseDuration } from '../lib/duration'
 import type { Task } from '../lib/types'
 import { estimateFocus } from './signals'
-import { ErrorText } from '../ui'
+import { ErrorText, Input } from '../ui'
 import { t } from '../lib/i18n'
 import { estimateUndoable } from '../lib/undoActions'
 import { act } from './actionError'
@@ -78,9 +78,9 @@ export function EstimateField({ task }: { task: Task }) {
   const current = parseDuration(draft.trim())
   return (
     <div className="space-y-2" data-estimate-editor>
-      <input
+      <Input
         ref={ref}
-        className="ui-input w-full tabular-nums"
+        className="w-full tabular-nums"
         aria-label={t('Estimate')}
         aria-keyshortcuts="ArrowUp ArrowDown"
         placeholder={t('e.g. 45m, 1h30')}
@@ -113,7 +113,7 @@ export function EstimateField({ task }: { task: Task }) {
           const on = (current ?? task.estimate_minutes) === m
           return (
             <button key={m} type="button" aria-pressed={on} onClick={() => set(m)} data-estimate-preset={m}
-              className={`touch-target min-h-6 min-w-0 rounded-chip px-2 py-0.5 text-meta font-medium tabular-nums outline-none transition duration-(--duration-ui) focus-visible:ring-2 focus-visible:ring-focus ${on ? 'bg-surface text-strong shadow-1' : 'text-muted pointer-fine:hover:text-default'}`}>
+              className={`touch-target min-h-6 min-w-0 rounded-chip px-2 py-0.5 text-meta font-medium tabular-nums outline-none transition duration-(--duration-ui) focus-visible:ring-2 focus-visible:ring-focus ${on ? 'bg-surface text-strong' : 'text-muted pointer-fine:hover:text-default'}`}>
               {formatMinutes(m)}
             </button>
           )

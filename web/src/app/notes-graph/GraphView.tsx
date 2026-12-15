@@ -484,7 +484,7 @@ export function GraphView({ graph, topic, topicKey, matches, hueOf, onOpen, onCl
         <div className="notes-graph__centre" data-notes-graph-centre={centreNode.key}>
           <span className="user-text min-w-0 truncate text-meta text-default">{centreNode.title.trim() || t('Untitled note')}</span>
           <SegmentedControl<`${GraphDepth}`> label={t('Depth')} value={`${depth}`} onChange={(v) => graphDepth.set(Number(v) as GraphDepth)} data-notes-graph-depth={`${depth}`}
-            options={[{ id: '1', label: '1' }, { id: '2', label: '2' }, { id: '3', label: '3' }]} />
+            options={[{ value: '1', label: '1' }, { value: '2', label: '2' }, { value: '3', label: '3' }]} />
           <IconButton icon="x" size="sm" label={t('Clear the centre')} onClick={() => setTrail([])} data-notes-graph-clear />
         </div>
       )}

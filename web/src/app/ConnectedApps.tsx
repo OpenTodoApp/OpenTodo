@@ -48,7 +48,7 @@ export function ConnectedApps({ load = listConnectedApps, disconnect = disconnec
             await disconnect(confirming.id)
             setApps((list) => list.filter((x) => x.id !== confirming.id))
           }}
-          onCancel={() => setConfirming(null)} />
+          onClose={() => setConfirming(null)} />
       )}
     </div>
   )

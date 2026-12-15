@@ -2,7 +2,7 @@ import { Suspense } from 'react'
 import { lazy } from '../lib/lazy'
 import { useRefusal, useUpdateReason, useWorkerChanged } from '../lib/appUpdate'
 import { t } from '../lib/i18n'
-import { ToastRegion } from '../ui'
+import { ToastRegion, Button } from '../ui'
 
 const RefusedBanner = lazy(() => import('./RefusedBanner'))
 
@@ -29,7 +29,7 @@ export function UpdateBanner() {
           {reason === 'database'
             ? t('A newer version of OpenTodo is open in another tab. Reload this tab to keep working.')
             : t('A new version of OpenTodo is ready.')}{' '}
-          <button type="button" className="underline" onClick={() => window.location.reload()}>{t('Reload to update')}</button>
+          <Button variant="link" className="text-current" onClick={() => window.location.reload()}>{t('Reload to update')}</Button>
         </div>
       </ToastRegion>
     )

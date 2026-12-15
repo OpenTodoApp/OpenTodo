@@ -48,14 +48,14 @@ export function AISettings({ rule, draft, online, onDraft }: {
   const usedToday = (usage?.days ?? []).find((d) => d.day === today)?.tokens ?? 0
   const error = budgetError(budgetText)
   return (
-    <section className="surface-card mx-auto w-full max-w-[44rem] space-y-3 p-3" aria-labelledby="routine-ai-title" data-routine-ai>
+    <section className="surface-card mx-auto w-full max-w-narrow space-y-3 p-3" aria-labelledby="routine-ai-title" data-routine-ai>
       <h3 id="routine-ai-title" className="text-body font-medium text-strong">{t('AI results')}</h3>
       <Switch checked={on} onChange={toggle} disabled={!!reason} label={t('Apply without asking')}
         description={reason || t('Without it, each run’s changes wait in the Inbox as a proposal you review. With it, the routine creates tasks, comments and labels and sets task fields at once, at most {n} items a run, always listed in the Inbox with Undo.', { n: MAX_AUTO_ITEMS })} />
       {notice && <Notice tone="warning">{notice}</Notice>}
       <Field label={t('Daily AI budget (tokens)')} error={error}
         description={t('An AI step that would use more today does not run. Default {n}.', { n: formatNumber(20000) })}>
-        <Input inputMode="numeric" value={budgetText} placeholder={formatNumber(20000)} className="max-w-[12rem]" data-ai-budget
+        <Input inputMode="numeric" value={budgetText} placeholder={formatNumber(20000)} className="max-w-48" data-ai-budget
           onChange={(e) => {
             const text = e.target.value.replace(/[^\d]/g, '')
             setBudgetText(text)

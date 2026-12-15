@@ -109,7 +109,7 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
           <div className="grid gap-1 text-body text-default">
             <p className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{t('Schedule:')}</span> {status.enabled ? scheduleLabel(status.schedule) : t('Off (manual backups only)')}
-              {status.encrypted && <Badge hue="slate" title={t('Archives are encrypted with your passphrase')}><Icon name="lock" size="xs" /> {t('encrypted')}</Badge>}
+              {status.encrypted && <Badge hue="slate" tooltip={t('Archives are encrypted with your passphrase')}><Icon name="lock" size="xs" /> {t('encrypted')}</Badge>}
             </p>
             {status.nextRunAt !== null && <p><span className="font-medium">{t('Next run:')}</span> <span className="text-muted">{dt.formatInstant(status.nextRunAt, 'datetime')}</span></p>}
             {running && <p data-testid="backups-running"><StatusIndicator tone="busy">{t('Backup in progress…')}</StatusIndicator></p>}
@@ -121,7 +121,7 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
               </p>
             )}
             {/* settings-foundation D5: no backup yet keeps the owner without a way back, so it warns. */}
-            {!status.lastRun && !running && <p data-testid="backups-none"><StatusIndicator tone="warn">{t('No backup has run yet.')}</StatusIndicator></p>}
+            {!status.lastRun && !running && <p data-testid="backups-none"><StatusIndicator tone="warning">{t('No backup has run yet.')}</StatusIndicator></p>}
           </div>
         )}
         <div className="flex flex-wrap gap-2 pt-1">
@@ -142,7 +142,7 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
             control={<Button variant="secondary" icon="pencil" disabled={offline} onClick={() => setEditing(true)}>{t('Configure…')}</Button>} />
           <SettingRow {...rowCopy('backups', 'schedule')} status={schedule} />
           <SettingRow {...rowCopy('backups', 'retention')} status={retention} />
-          <SettingRow {...rowCopy('backups', 'encryption')} status={flags.hasPassphrase ? <StatusIndicator tone="ok"><Icon name="lock" size="xs" /> {t('Encrypted with your passphrase')}</StatusIndicator> : t('Not encrypted')} />
+          <SettingRow {...rowCopy('backups', 'encryption')} status={flags.hasPassphrase ? <StatusIndicator tone="success"><Icon name="lock" size="xs" /> {t('Encrypted with your passphrase')}</StatusIndicator> : t('Not encrypted')} />
         </>
       )}
 
@@ -232,11 +232,13 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
               <Input type="password" name="passphrase" autoComplete="new-password" value={secrets.passphrase} onChange={(e) => p.onSecrets({ ...secrets, passphrase: e.target.value, removePassphrase: false })} />
             </Field>
             {secrets.passphrase !== '' && (
-              <div className="space-y-2 rounded-control bg-warning-soft p-3 text-meta text-on-warning-soft" role="alert" data-testid="backups-passphrase-warning">
-                <p className="font-medium">{t('A forgotten passphrase cannot be recovered.')}</p>
-                <p>{t('Without it, encrypted backups are unreadable, for you and for anyone else. Store it in a password manager.')}</p>
-                <Checkbox name="passphrase-ack" checked={secrets.acknowledged} onChange={(e) => p.onSecrets({ ...secrets, acknowledged: e.target.checked })} label={t('I have stored the passphrase somewhere safe')} />
-              </div>
+              <Notice tone="warning" role="alert" data-testid="backups-passphrase-warning">
+                <div className="space-y-2">
+                  <p className="font-medium">{t('A forgotten passphrase cannot be recovered.')}</p>
+                  <p>{t('Without it, encrypted backups are unreadable, for you and for anyone else. Store it in a password manager.')}</p>
+                  <Checkbox name="passphrase-ack" checked={secrets.acknowledged} onChange={(e) => p.onSecrets({ ...secrets, acknowledged: e.target.checked })} label={t('I have stored the passphrase somewhere safe')} />
+                </div>
+              </Notice>
             )}
             {flags.hasPassphrase && secrets.passphrase === '' && (
               <Checkbox name="passphrase-remove" checked={secrets.removePassphrase} onChange={(e) => p.onSecrets({ ...secrets, removePassphrase: e.target.checked })} label={t('Stop encrypting future backups')} />

@@ -142,6 +142,24 @@ test('a component without a stories file beside it is reported, in web/src/ui an
   }
 })
 
+test('a UI story meta without component: is reported (design-system-consolidation D2)', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { metaProblemsIn } = await import('./ui-check.mjs')
+  const dir = mkdtempSync(join(tmpdir(), 'ui-check-'))
+  try {
+    writeFileSync(join(dir, 'Chip.stories.tsx'), "const meta: Meta = { title: 'UI/Chip' }\nexport default meta\n")
+    writeFileSync(join(dir, 'Type.stories.tsx'), "const meta: Meta = { title: 'Foundations/Type' }\nexport default meta\n")
+    writeFileSync(join(dir, 'Menu.stories.tsx'), "const meta: Meta<Args> = {\n  title: 'UI/Menu',\n  component: Menu,\n}\nexport default meta\n")
+    const found = metaProblemsIn(dir)
+    assert.equal(found.length, 1)
+    assert.match(found[0], /Chip\.stories\.tsx: a UI story meta names no component/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('a baseline whose story is gone or has no visual checks is an orphan (wave 2 storybook item 4)', async () => {
   const { orphans, storyOf } = await import('./ui-check/baselines.mjs')
   assert.equal(storyOf('screens-today--default--dark-375.png'), 'screens-today--default')

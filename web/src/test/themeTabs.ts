@@ -1,5 +1,5 @@
 // Helpers for the Appearance theme picker (settings-calm D3): under System the Light and
-// Dark lists take turns behind a tab switch, and Your themes opens from a
+// Dark lists take turns behind a segmented switch, and Your themes opens from a
 // "Customize themes…" dialog rather than sitting on the page.
 import { click, waitFor } from '../ui/test-utils'
 
@@ -7,7 +7,7 @@ const q = <T extends Element = HTMLElement>(sel: string) => document.querySelect
 
 /** The Light or Dark tab of the theme row, when the row shows the switch (System). */
 export const sideTab = (side: 'light' | 'dark') =>
-  [...document.querySelectorAll<HTMLButtonElement>('[data-theme-side-tabs] [role="tab"]')].find((b) => b.textContent === (side === 'light' ? 'Light' : 'Dark'))
+  [...document.querySelectorAll<HTMLButtonElement>('[data-theme-side-tabs] [role="radio"]')].find((b) => b.textContent === (side === 'light' ? 'Light' : 'Dark'))
 
 /** Shows one side's list: under System that is a click on its tab; a fixed mode has one list already. */
 export async function showSide(side: 'light' | 'dark') {

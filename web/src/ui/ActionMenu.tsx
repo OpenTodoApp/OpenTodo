@@ -10,7 +10,7 @@ import { Button } from './Button'
 import { Icon, type IconName } from './Icon'
 import { Menu } from './overlay/Menu'
 import { Tooltip } from './Tooltip'
-import { MenuCloseContext, MenuGroup, MenuItem, MenuSeparator } from './Menu'
+import { MenuCloseContext, MenuGroup, MenuItem, MenuSeparator } from './MenuItem'
 import { ComboboxPanel } from './Combobox/Combobox'
 import type { ComboboxConfig } from './Combobox/useCombobox'
 import { ConfirmDialog } from './patterns/ConfirmDialog'
@@ -28,7 +28,7 @@ interface ItemBase {
   reason?: string
   /** A one-line description under the label (a submenu's choices); a disabled item's reason wins. */
   description?: string
-  tone?: 'danger'
+  danger?: boolean
 }
 
 export interface ConfirmSpec {
@@ -37,7 +37,8 @@ export interface ConfirmSpec {
   body: ReactNode | (() => ReactNode | Promise<ReactNode>)
   /** The action verb ("Delete label", "Merge"). */
   confirmLabel: string
-  tone?: 'danger' | 'default'
+  /** Destructive (the default): an alert dialog that ignores outside taps; false for an impactful but safe action. */
+  danger?: boolean
   onConfirm: () => unknown
 }
 
@@ -87,10 +88,10 @@ export interface ActionGroup {
  */
 export function orderGroups(groups: ActionGroup[]): ActionGroup[] {
   const visible = groups.map((g) => ({ ...g, items: g.items })).filter((g) => g.items.length > 0)
-  const safe = visible.map((g) => ({ ...g, items: g.items.filter((i) => i.tone !== 'danger') })).filter((g) => g.items.length > 0 && !g.end)
-  const danger = visible.flatMap((g) => g.items.filter((i) => i.tone === 'danger'))
+  const safe = visible.map((g) => ({ ...g, items: g.items.filter((i) => !i.danger) })).filter((g) => g.items.length > 0 && !g.end)
+  const danger = visible.flatMap((g) => g.items.filter((i) => i.danger))
   const end = visible.find((g) => g.end)
-  if (end) return [...safe, { ...end, items: [...end.items.filter((i) => i.tone !== 'danger'), ...danger] }]
+  if (end) return [...safe, { ...end, items: [...end.items.filter((i) => !i.danger), ...danger] }]
   return danger.length ? [...safe, { items: danger }] : safe
 }
 
@@ -133,7 +134,7 @@ function Items({ groups, onPicker, onStep, onConfirm, onSubmenu }: {
             {g.items.map((item) => {
               const common = {
                 label: item.label, icon: item.icon, shortcut: item.shortcut, disabled: item.disabled,
-                description: item.disabled ? item.reason : item.description, danger: item.tone === 'danger', 'data-action': item.id,
+                description: item.disabled ? item.reason : item.description, danger: item.danger, 'data-action': item.id,
               }
               switch (item.kind) {
                 case 'action':
@@ -211,8 +212,8 @@ export function Confirmation({ spec, onClose }: { spec: ConfirmSpec; onClose: ()
   const { data: body } = useLoaded<ReactNode>(async () => (typeof spec.body === 'function' ? spec.body() : null), [spec],
     { initial: typeof given === 'function' ? null : given, when: typeof given === 'function' })
   return (
-    <ConfirmDialog title={spec.title} consequence={body ?? '…'} confirmLabel={spec.confirmLabel} tone={spec.tone ?? 'danger'}
-      onConfirm={spec.onConfirm} onCancel={onClose} />
+    <ConfirmDialog title={spec.title} consequence={body ?? '…'} confirmLabel={spec.confirmLabel} danger={spec.danger ?? true}
+      onConfirm={spec.onConfirm} onClose={onClose} />
   )
 }
 

@@ -2,7 +2,7 @@ import { type FormEvent, forwardRef, useCallback, type KeyboardEvent, type RefOb
 import { useMe } from '../lib/sharing'
 import { keysOf } from '../lib/shortcuts'
 import { useShortcutHints } from '../lib/shortcutHints'
-import { Icon, Kbd } from '../ui'
+import { Icon, Kbd, Textarea } from '../ui'
 import { parseClock } from '../lib/dates'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { dayPartsOn } from '../lib/dayParts'
@@ -376,10 +376,10 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
             field, they wrap the same text and set the height, up to five lines. */}
         <span className="quick-add-grid min-w-0 flex-1">
         <QuickAddTint ref={tints} value={value} chips={chips} className={size} />
-        <textarea
+        <Textarea
           ref={inputRef}
           rows={1}
-          className={`quick-add-field ui-input border-transparent bg-transparent px-1 shadow-none focus:border-transparent focus:ring-0 dark:bg-transparent ${size}`}
+          className={`quick-add-field min-h-0 border-transparent bg-transparent px-1 shadow-none focus:border-transparent focus:ring-0 dark:bg-transparent ${size}`}
           placeholder={placeholder}
           value={value}
           onChange={(e) => change(e.target.value)}

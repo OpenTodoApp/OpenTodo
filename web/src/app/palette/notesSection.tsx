@@ -120,7 +120,7 @@ export function Snippet({ segments, lead }: { segments: readonly SnippetSegment[
   return (
     <span data-snippet>
       {lead && <span>{lead} · </span>}
-      {segments.map((s, i) => (s.mark ? <mark key={i} className="rounded-[2px] bg-accent-soft text-on-accent-soft">{s.text}</mark> : <span key={i}>{s.text}</span>))}
+      {segments.map((s, i) => (s.mark ? <mark key={i} className="rounded-mark bg-accent-soft text-on-accent-soft">{s.text}</mark> : <span key={i}>{s.text}</span>))}
     </span>
   )
 }

@@ -13,6 +13,8 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-15 | A settings page's lead line and a setting row's description are allowed, from the settings copy table and at most 90 characters; taglines, hints and footnotes that explain a layout stay banned. | `design-system-consolidation` |
+| 2026-12-15 | The workbench prints token values read from the stylesheet, every `UI/` story names its component, and stray top-level sections live under Screens. | `design-system-consolidation` |
 | 2026-12-15 | Design is planned in the workbench, not in Figma: a new screen or pattern is first a proposal under Proposals, chosen by the maintainer, then built. | `design-guide` |
 | 2026-12-15 | Settings → Features is one list of setting rows, each feature once, grouped Planning, Work, Notes and habits. "Plan" was rejected as a group name because it clashes with the Plan screen. | `features-one-list`, #3016 |
 | 2026-12-15 | Habits is one row: on turns on the workspace's switch too (for someone who may), off turns off only the person's own preference. | `features-one-list`, #3016 |

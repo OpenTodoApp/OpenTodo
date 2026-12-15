@@ -18,7 +18,7 @@ function Colours() {
       <Section title="Surfaces">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {SURFACES.map((s) => (
-            <div key={s} className="rounded-card border border-default p-4 shadow-1" style={{ background: `var(--ot-${s})` }}>
+            <div key={s} className="rounded-card border border-default p-4" style={{ background: `var(--ot-${s})` }}>
               <div className="text-body font-medium">{s}</div>
               <div className="font-mono text-meta text-muted">{hex(values[s])}</div>
             </div>

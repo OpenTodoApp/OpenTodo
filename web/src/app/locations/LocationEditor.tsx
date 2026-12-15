@@ -11,7 +11,7 @@ import {
   reverseAddress, searchAddress, setTaskLocation, useLivePlaces, useMapsOn, useShownLocation,
 } from '../../lib/locations'
 import type { Geo, Place, Task, TaskLocation } from '../../lib/types'
-import { Button, coarsePointer, ComboboxPanel, Icon, Input, type AsyncSource } from '../../ui'
+import { Button, coarsePointer, ComboboxPanel, Icon, Input, type AsyncSource, ErrorText } from '../../ui'
 import { t } from '../../lib/i18n'
 import { act, reportActionError } from '../actionError'
 import { LocationMap } from './LocationMap'
@@ -175,7 +175,7 @@ export function LocationEditor({ task, onClose }: { task: Task; onClose: () => v
           emptyText={mapsOn ? t('Type a name, an address, a saved location or coordinates such as 45.4642, 9.19.') : t('Type a name, a saved location or coordinates such as 45.4642, 9.19.')}
           onPick={pick} onClose={onClose} />
         {mapsOn && <p className="text-meta text-faint" data-privacy-line>{t('What you type here is sent to the map provider through this server.')}</p>}
-        {message && <p role="status" className="text-meta text-danger" data-location-message>{message}</p>}
+        {message && <ErrorText role="status" data-location-message>{message}</ErrorText>}
       </div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="secondary" icon="locate-fixed" onClick={useMyLocation}>{t('Use my location')}</Button>

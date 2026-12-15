@@ -11,7 +11,8 @@ import type { ContrastFailure } from '../../lib/theme/check'
 import type { ResolvedTheme } from '../../lib/theme/derive'
 import type { FontFamily, ThemeDocument } from '../../lib/theme/format'
 import { DEFAULT_RADIUS, LIST_SIZES, LOCAL_FONT, RADIUS_STEPS, TITLE_WEIGHTS, type RadiusStep } from '../../lib/theme/tokens'
-import { Field, Input, LazyColourField as ColourField, SegmentedControl, Textarea } from '../../ui'
+import { Field, Input, SegmentedControl, Textarea } from '../../ui'
+import { LazyColourField as ColourField } from './themeKitLazy'
 import { failingText } from './ContrastPanel'
 import { SEEDS, STATUS_SEEDS, tokenName } from './tokenNames'
 
@@ -118,7 +119,7 @@ export function ShapeTypeSection({ doc, onChange }: { doc: ThemeDocument; onChan
       <div className="grid gap-3 @min-[30rem]/theme-controls:grid-cols-2">
         <Labelled label={t('Corners')} className="@min-[30rem]/theme-controls:col-span-2">
           <SegmentedControl label={t('Corners')} value={preset} data-theme-radius className="w-full"
-            options={[{ id: 'square', label: t('Square') }, { id: 'default', label: t('Default') }, { id: 'round', label: t('Round') }, { id: 'custom', label: t('Custom') }]}
+            options={[{ value: 'square', label: t('Square') }, { value: 'default', label: t('Default') }, { value: 'round', label: t('Round') }, { value: 'custom', label: t('Custom') }]}
             onChange={(p) => { setCustom(p === 'custom'); if (p !== 'custom') setRadius(PRESETS[p]) }} />
         </Labelled>
         {preset === 'custom' && (
@@ -133,7 +134,7 @@ export function ShapeTypeSection({ doc, onChange }: { doc: ThemeDocument; onChan
         )}
         <Labelled label={t('Font')} className="@min-[30rem]/theme-controls:col-span-2">
           <SegmentedControl label={t('Font')} value={font} wrap data-theme-font className="w-full"
-            options={[{ id: 'inter', label: t('OpenTodo Inter') }, { id: 'system', label: t('System') }, { id: 'serif', label: t('Serif') }, { id: 'mono', label: t('Monospace') }, { id: 'local', label: t('Installed font') }]}
+            options={[{ value: 'inter', label: t('OpenTodo Inter') }, { value: 'system', label: t('System') }, { value: 'serif', label: t('Serif') }, { value: 'mono', label: t('Monospace') }, { value: 'local', label: t('Installed font') }]}
             onChange={(f) => { setWantLocal(f === 'local'); if (f !== 'local') setType(f); else if (localOk) setType({ local }) }} />
         </Labelled>
         {font === 'local' && (
@@ -148,12 +149,12 @@ export function ShapeTypeSection({ doc, onChange }: { doc: ThemeDocument; onChan
         )}
         <Labelled label={t('List text size')}>
           <SegmentedControl label={t('List text size')} value={String(doc.type?.list ?? 13)} className="w-full" data-theme-list-size
-            options={LIST_SIZES.map((n) => ({ id: String(n), label: `${n} px` }))}
+            options={LIST_SIZES.map((n) => ({ value: String(n), label: `${n} px` }))}
             onChange={(v) => setType(doc.type?.family, Number(v) as 13 | 14 | 15)} />
         </Labelled>
         <Labelled label={t('Task title weight')} className="@min-[30rem]/theme-controls:col-span-2">
           <SegmentedControl label={t('Task title weight')} value={String(doc.titleWeight ?? 400)} fill data-theme-title-weight
-            options={TITLE_WEIGHTS.map((n) => ({ id: String(n), label: WEIGHT_LABEL[n]() }))}
+            options={TITLE_WEIGHTS.map((n) => ({ value: String(n), label: WEIGHT_LABEL[n]() }))}
             onChange={(v) => {
               const { titleWeight: _w, ...rest } = doc
               void _w
@@ -188,7 +189,7 @@ export function DetailsSection({ doc, encrypted, onChange }: { doc: ThemeDocumen
       {encrypted && <p className="text-meta text-muted" role="note" data-theme-encryption-note>{t('Themes are not encrypted. Don\'t put private information in a theme\'s name or notes.')}</p>}
       <div className="grid gap-3 @min-[30rem]/theme-controls:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[30rem]/theme-controls:items-end">
         <Labelled label={t('Kind')}>
-          <SegmentedControl label={t('Kind')} value={doc.kind} className="w-full @min-[30rem]/theme-controls:w-40" options={[{ id: 'light', label: t('Light') }, { id: 'dark', label: t('Dark') }]}
+          <SegmentedControl label={t('Kind')} value={doc.kind} className="w-full @min-[30rem]/theme-controls:w-40" options={[{ value: 'light', label: t('Light') }, { value: 'dark', label: t('Dark') }]}
             onChange={(k) => onChange({ ...doc, kind: k })} data-theme-kind />
         </Labelled>
         <Field label={t('Author')}><Input value={doc.author} maxLength={120} onChange={(e) => set('author', e.target.value)} /></Field>

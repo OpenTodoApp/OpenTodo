@@ -13,6 +13,7 @@ import type { EditorView, NodeView } from 'prosemirror-view'
 import { t } from '../lib/i18n'
 import { EmbeddedImage } from './Markdown'
 import { composing } from '../lib/composeKey'
+import { Input } from '../ui'
 
 // Writing down a recording (voice-notes-transcribe D4): its sheet is a chunk of its own.
 const TranscribeDialog = lazy(() => import('./notes/TranscribeDialog'))
@@ -67,7 +68,7 @@ class ImageView implements NodeView {
           </Suspense>
         )}
         <EmbeddedImage id={id} alt={alt} taskId={this.taskId} onTranscribe={editable ? (src) => this.setTranscribing(src) : undefined} onTidy={editable && noteId ? () => tidyVoiceNote(noteId) : undefined} altEditor={this.selected && editable && (
-          <input className="ui-input mt-1 text-meta" aria-label={t('Alternative text')} placeholder={t('Describe the image')} defaultValue={alt}
+          <Input className="mt-1 text-meta" aria-label={t('Alternative text')} placeholder={t('Describe the image')} defaultValue={alt}
             onKeyDown={(e) => {
               if (composing(e)) return
               if (e.key === 'Enter' || e.key === 'Escape') {

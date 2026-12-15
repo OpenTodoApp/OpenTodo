@@ -1,6 +1,6 @@
 // Switch and Checkbox (OpenSpec change ui-primitives, design D4). A setting that
 // applies at once is a switch (role="switch"); a choice submitted with a form is a checkbox.
-import { forwardRef, useEffect, useImperativeHandle, useRef, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useImperativeHandle, useRef, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { selectionHaptic, useTouchPress } from './touchPress'
 
 export interface SwitchProps {
@@ -38,7 +38,7 @@ export function Switch({ checked, onChange, label, description, disabled, hideLa
       >
         <span aria-hidden="true" className={`relative inline-flex h-[1.125rem] w-8 items-center rounded-full border transition duration-(--duration-ui) ease-calm
           ${checked ? 'border-accent bg-accent' : 'border-strong bg-selected'}`}>
-          <span className={`inline-block h-3.5 w-3.5 rounded-full shadow-1 transition-transform duration-(--duration-ui) ease-calm ${checked ? 'translate-x-[0.9375rem] rtl:-translate-x-[0.9375rem] bg-on-accent' : 'translate-x-px rtl:-translate-x-px bg-muted'}`} />
+          <span className={`inline-block h-3.5 w-3.5 rounded-full transition-transform duration-(--duration-ui) ease-calm ${checked ? 'translate-x-[0.9375rem] rtl:-translate-x-[0.9375rem] bg-on-accent' : 'translate-x-px rtl:-translate-x-px bg-muted'}`} />
         </span>
       </button>
       {/* A disabled control fades; its label stays readable (AA) in the muted colour. */}
@@ -56,7 +56,7 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
   indeterminate?: boolean
 }
 
-export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox({ label, description, indeterminate, className, ...rest }, ref) {
+export function Checkbox({ label, description, indeterminate, className, ref, ...rest }: CheckboxProps & { ref?: Ref<HTMLInputElement> }) {
   const inner = useRef<HTMLInputElement>(null)
   useImperativeHandle(ref, () => inner.current!)
   useEffect(() => {
@@ -71,4 +71,4 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
       </span>
     </label>
   )
-})
+}

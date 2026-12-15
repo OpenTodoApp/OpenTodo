@@ -16,7 +16,7 @@ import { matchSidebar } from '../lib/sidebarFind'
 import { flattenTree } from '../lib/tree'
 import { useMinuteNow } from '../lib/timeEntries'
 import { t } from '../lib/i18n'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState, IconButton, MenuItem, PageBody, PageHeader, Skeleton, Tabs, useMediaQuery } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState, IconButton, MenuItem, PageBody, PageHeader, Skeleton, Tabs, useMediaQuery, Input } from '../ui'
 import { ArchivedProjectsSection } from './ArchivedProjects'
 import { NamePrompt } from './NamePrompt'
 import { useProjectBulk } from './projectBulk'
@@ -126,10 +126,10 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
           // The fragment follows the tab, so a reload or a shared link opens the same one.
           history.replaceState(history.state, '', id === 'archived' ? '#archived' : location.pathname + location.search)
         }}
-        tabs={[{ id: 'active', label: t('Active'), count: projects.length }, { id: 'archived', label: t('Archived'), count: archivedCount }]}>
+        tabs={[{ value: 'active', label: t('Active'), count: projects.length }, { value: 'archived', label: t('Archived'), count: archivedCount }]}>
         {tab === 'active' ? <>
           <div className="mb-3 max-w-sm">
-            <input className="ui-input" type="search" placeholder={t('Find a project…')} aria-label={t('Find a project')} value={query}
+            <Input type="search" placeholder={t('Find a project…')} aria-label={t('Find a project')} value={query}
               onChange={(e) => setQuery(e.target.value)} onKeyDown={onFindKey} autoFocus={autoFocus} enterKeyHint="go" autoComplete="off" data-projects-find />
             {found?.empty && <p className="px-2 pt-2 text-meta text-faint" role="status">{t('Nothing matches.')}</p>}
           </div>

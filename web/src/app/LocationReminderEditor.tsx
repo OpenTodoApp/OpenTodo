@@ -20,13 +20,13 @@ export function LocationReminderEditor({ kind: startKind, place, point, initial,
 }) {
   const [kind, setKind] = useState<LocationKind>(startKind)
   const [radius, setRadius] = useState(initial ? radiusOf(initial) : DEFAULT_RADIUS)
-  const presets = RADIUS_PRESETS.map((m) => ({ id: String(m), label: radiusText(m) }))
+  const presets = RADIUS_PRESETS.map((m) => ({ value: String(m), label: radiusText(m) }))
   return (
     <form className="w-full space-y-2 rounded-control border border-default p-2.5" data-location-reminder-editor
       onSubmit={(e) => { e.preventDefault(); onSave({ kind, radius_m: radius }) }}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onCancel() } }}>
       <SegmentedControl label={t('Remind me')} value={kind} onChange={setKind} className="w-full"
-        options={[{ id: 'arrive', label: t('When I arrive') }, { id: 'leave', label: t('When I leave') }]} />
+        options={[{ value: 'arrive', label: t('When I arrive') }, { value: 'leave', label: t('When I leave') }]} />
       <p className="flex min-w-0 items-start gap-1.5 text-body text-default">
         <Icon name="map-pin" className="mt-0.5 shrink-0 text-faint" />
         <span className="min-w-0">

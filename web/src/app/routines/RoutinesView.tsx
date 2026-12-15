@@ -98,10 +98,10 @@ function RoutineRow({ rule, index, total, status, catalogue, names, onEdit, onHi
       { kind: 'action', id: 'down', label: t('Move down'), icon: 'arrow-down', disabled: index === total - 1 || !editable, onSelect: () => act(reorderRule(rule.id, 1)) },
     ] },
     { items: editable ? [
-      { kind: 'confirm', id: 'delete', label: t('Delete routine'), icon: 'trash-2', tone: 'danger', confirm: {
+      { kind: 'confirm', id: 'delete', label: t('Delete routine'), icon: 'trash-2', danger: true, confirm: {
         title: t('Delete “{name}”?', { name }),
         body: t('The routine stops running. Changes it already made stay, and each task’s history keeps them.'),
-        confirmLabel: t('Delete routine'), tone: 'danger', onConfirm: () => deleteRule(rule.id),
+        confirmLabel: t('Delete routine'), danger: true, onConfirm: () => deleteRule(rule.id),
       } },
     ] : [] },
   ]
@@ -232,7 +232,7 @@ function RoutinesList({ route }: { route?: Extract<Route, { view: 'rules' }> }) 
           <Button size="sm" variant="ghost" icon="x" onClick={() => navigate({ view: 'rules' }, { replace: true })}>{t('Show all routines')}</Button>
         </div>
       )}
-      <Tabs label={t('Routines')} value={tab} onChange={setTab} tabs={[{ id: 'routines', label: t('Routines'), count: rules.length }, { id: 'runs', label: t('Runs') }]}>
+      <Tabs label={t('Routines')} value={tab} onChange={setTab} tabs={[{ value: 'routines', label: t('Routines'), count: rules.length }, { value: 'runs', label: t('Runs') }]}>
         {tab === 'routines' ? (
           <>
             {!status && <p className="mb-3 text-meta text-muted">{t('Offline: routines are saved here and run on the server after the next sync.')}</p>}

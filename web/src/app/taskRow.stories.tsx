@@ -27,7 +27,7 @@ const deepWork = label('l-deep', 'deep-work', HEX.violet)
 const base = { selected: false, showProject: false, onToggle: noop, onOpen: noop }
 
 function List({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
-  return <ul className={`${wide ? 'max-w-3xl' : 'max-w-2xl'} space-y-0.5 rounded-card border border-default bg-surface p-2 shadow-1`}>{children}</ul>
+  return <ul className={`${wide ? 'max-w-3xl' : 'max-w-2xl'} space-y-0.5 rounded-card border border-default bg-surface p-2`}>{children}</ul>
 }
 
 /** A bare task: the leading slot, the checkbox in the priority ring, the title, no metadata line. */
@@ -447,7 +447,7 @@ export const EveryMetadata: StoryObj = {
  */
 export const SlotGrid: StoryObj = {
   render: () => (
-    <ul className="max-w-5xl space-y-0.5 rounded-card border border-default bg-surface p-2 shadow-1">
+    <ul className="max-w-5xl space-y-0.5 rounded-card border border-default bg-surface p-2">
       {[
         <TaskRow key="a" {...base} showProject timeColumn slotsOff="assignee" project={home} labels={[errand]} task={task({ id: 'g1', title: 'Fix the bike light', project_id: home.id, labels: [errand.id], estimate_minutes: 45, due: { date: TOMORROW, time: '09:30' } })} />,
         <TaskRow key="b" {...base} showProject timeColumn slotsOff="assignee" project={home} task={task({ id: 'g2', title: 'Pay the water bill', project_id: home.id, due: { date: '2026-10-20' } })} />,
@@ -527,7 +527,7 @@ export const ImportedAlignment: StoryObj = {
     const page = { kind: 'url' as const, url: 'https://docs.example-company.org/handbook/onboarding', title: 'Onboarding handbook' }
     const row = { ...base, onExpand: noop }
     return (
-      <ul data-alignment-list="" className="w-full space-y-0.5 rounded-card border border-default bg-surface p-2 shadow-1">
+      <ul data-alignment-list="" className="w-full space-y-0.5 rounded-card border border-default bg-surface p-2">
         <TaskRow {...row} task={task({ id: 'ia-1', title: 'Küche aufräumen', due: { date: TOMORROW }, labels: [errand.id], origin: todoist('dfc92cb10aed05a4:1') })} labels={[errand]} />
         <TaskRow {...row} task={task({ id: 'ia-2', title: 'Fix the login timeout', due: { date: '2026-10-20' }, labels: [deepWork.id], origin: issue })} labels={[deepWork]} />
         <TaskRow {...row} task={task({ id: 'ia-3', title: 'Geschenke für die Familie besorgen', due: { date: TODAY }, labels: [errand.id, deepWork.id], origin: todoist('32dc159c4ebf721d:1') })} labels={[errand, deepWork]} />

@@ -82,7 +82,7 @@ function Large() {
   )
 }
 
-const meta: Meta = { title: 'UI/Combobox' }
+const meta: Meta = { title: 'UI/Combobox', component: Combobox }
 export default meta
 export const PeopleWithAvatars: StoryObj = { render: () => <People /> }
 export const LabelsWithCreate: StoryObj = { render: () => <Labels /> }

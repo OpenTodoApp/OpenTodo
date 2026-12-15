@@ -79,7 +79,7 @@ export default function TimelineBlock({ block }: { block: Extract<AssistantBlock
                     <span data-bar={task.id} data-hue={hue} className={`ui-block ui-block--row absolute top-1/2 h-4 -translate-y-1/2 ${span.late ? 'ui-block--late' : ''} ${past ? 'ui-block--past' : ''}`}
                       style={{ left: `${left}%`, width: `${width}%` }} />
                     {span.deadlineAt && span.deadlineAt >= ax.from && span.deadlineAt <= last && (
-                      <span data-deadline-marker className={`absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[2px] ${span.late ? 'bg-danger' : 'bg-warning'}`}
+                      <span data-deadline-marker className={`absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-mark ${span.late ? 'bg-danger' : 'bg-warning'}`}
                         style={{ left: `${((daysBetweenISO(ax.from, span.deadlineAt) + 0.5) / ax.days) * 100}%` }} />
                     )}
                   </div>

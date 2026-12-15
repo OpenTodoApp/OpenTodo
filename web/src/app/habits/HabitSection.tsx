@@ -55,8 +55,8 @@ export function HabitSection({ task, related, today }: { task: Task; related: re
       {turnedOn && (
         <p className="text-meta text-muted" role="status" data-habits-turned-on>
           {t('Habits is on.')}{' '}
-          <button type="button" className="text-accent underline" onClick={() => navigate({ view: 'habits' })}>{t('Open Habits')}</button>{' · '}
-          <button type="button" className="text-accent underline" onClick={() => navigate({ view: 'settings', section: 'account', page: 'profile', anchor: 'how-you-work' })}>{t('Turn it off in How you work')}</button>
+          <Button variant="link" onClick={() => navigate({ view: 'habits' })}>{t('Open Habits')}</Button>{' · '}
+          <Button variant="link" onClick={() => navigate({ view: 'settings', section: 'account', page: 'profile', anchor: 'how-you-work' })}>{t('Turn it off in How you work')}</Button>
         </p>
       )}
       {enabled && task.habit && graduated && (

@@ -151,7 +151,7 @@ Every screen, and every overlay on its own, is also run through axe-core in ligh
 
 ## `ux-audit/`
 
-The interface audit (OpenSpec change `ux-audit-three-widths`); what it measures is in [Design system](../docs/design-system.md#the-interface-audit).
+The interface audit (OpenSpec change `ux-audit-three-widths`); what it measures is in [Design system](../docs/contributing/design-workbench.md#the-interface-audit).
 
 - `screens.json`: the screen inventory, one entry per screen or overlay: `id`, `route` (a router view), `kind` (`screen`, `overlay`, `settings`, `signed-out`, `display`), `seed`, `frequency` (`daily`, `weekly`, `rare`), `core` (true exactly for daily and weekly), `layoutCheck` (the layout check's screen name or overlay key) or `layoutCheckReason` with `path` and `ready` (a CSS selector), `story` (the story title that shows it), and for overlays `on` (the screen it opens on) and `open` (`overlay`, a layout-check opener, and `steps`: `click`, `clickIfVisible`, `focus`, `type`). `tour: false` marks the two entries no tour can reach.
 - To add a route: add its entry; if the layout check opens it, name its screen; otherwise give the reason, a `path` (`{home}`, `{quotes}` and the other seed ids are filled in) and a `ready` selector. Mark it daily or weekly only if it is, and then give it a story.

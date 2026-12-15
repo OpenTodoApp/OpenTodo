@@ -21,7 +21,7 @@ const home = project({ id: 'p-home', name: 'Home', color: HEX.green })
 const base = { selected: false, showProject: false, onToggle: noop, onOpen: noop, swipe: true }
 
 function List({ children }: { children: ReactNode }) {
-  return <ul className="space-y-0.5 rounded-card border border-default bg-surface p-2 shadow-1">{children}</ul>
+  return <ul className="space-y-0.5 rounded-card border border-default bg-surface p-2">{children}</ul>
 }
 
 /** Mid-swipe (design D3): right uncovers the complete edge past the reveal, left the schedule edge. */

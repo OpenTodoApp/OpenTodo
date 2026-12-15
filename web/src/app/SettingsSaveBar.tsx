@@ -45,7 +45,7 @@ export function useSettingsLeaveGuard(on: boolean, discard: () => void) {
         setLeaveGuard(null)
         go()
       }}
-      onCancel={() => setLeave(null)} />
+      onClose={() => setLeave(null)} />
   )
 }
 

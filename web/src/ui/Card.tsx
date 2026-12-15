@@ -24,23 +24,23 @@ export interface BadgeProps {
   hue?: HueName
   color?: string | null
   /** soft: tinted background with readable text; solid: a coloured dot before the text. */
-  tone?: 'soft' | 'solid'
+  look?: 'soft' | 'solid'
   className?: string
-  title?: string
+  /** An explanation, shown as a tooltip and reachable by keyboard (never the native title). */
+  tooltip?: string
 }
 
-export function Badge({ children, hue, color, tone = 'soft', className, title }: BadgeProps) {
+export function Badge({ children, hue, color, look = 'soft', className, tooltip }: BadgeProps) {
   const name = hue ?? (color ? hueFor(color) : 'slate')
   const badge = (
     <span
       data-hue={name}
-      tabIndex={title ? 0 : undefined}
-      className={`inline-flex max-w-full items-center gap-1.5 rounded-chip px-2 py-0.5 text-meta font-medium ${tone === 'soft' ? 'bg-hue-soft text-hue' : 'border border-default text-default'}${className ? ` ${className}` : ''}`}
+      tabIndex={tooltip ? 0 : undefined}
+      className={`inline-flex max-w-full items-center gap-1.5 rounded-chip px-2 py-0.5 text-meta font-medium ${look === 'soft' ? 'bg-hue-soft text-hue' : 'border border-default text-default'}${className ? ` ${className}` : ''}`}
     >
-      {tone === 'solid' && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-hue-solid" />}
+      {look === 'solid' && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-hue-solid" />}
       <span className="truncate">{children}</span>
     </span>
   )
-  // An explanation shows as a tooltip (design-system "Tooltip primitive"), reachable by keyboard.
-  return title ? <Tooltip label={title}>{badge}</Tooltip> : badge
+  return tooltip ? <Tooltip label={tooltip}>{badge}</Tooltip> : badge
 }

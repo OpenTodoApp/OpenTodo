@@ -48,7 +48,7 @@ export function AiAccessLine({ isOwner, ownerSwitches = true, load = true, state
   return (
     <div role="group" aria-label={t('What AI may do')} className="divide-y divide-soft" data-ai-access={shared.status ? answer : undefined} data-ai-access-missing={shared.status && missing ? missing : undefined}>
       <SettingRow label={t('What AI may do')} description={shared.status ? why : undefined}
-        status={shared.status ? <StatusIndicator tone={answer === 'change' ? 'ok' : answer === 'read' ? 'warn' : 'off'}>{words}</StatusIndicator> : undefined} />
+        status={shared.status ? <StatusIndicator tone={answer === 'change' ? 'success' : answer === 'read' ? 'warning' : 'off'}>{words}</StatusIndicator> : undefined} />
       {isOwner && ownerSwitches && missing === 'endpoint' && shared.status && (
         <SettingRow label={t('AI apps may connect')} scope="server"
           control={<Switch checked={false} disabled={disabled} onChange={setEndpoint} label={t('AI apps may connect')} hideLabel />} />

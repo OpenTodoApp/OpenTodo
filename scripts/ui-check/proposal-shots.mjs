@@ -1,5 +1,5 @@
 // Shots of a design proposal (OpenSpec design-system "Design proposals before code";
-// docs/design-system.md "Proposing a design"): every story under Proposals/<NAME> from the
+// docs/contributing/design-workbench.md "Proposing a design"): every story under Proposals/<NAME> from the
 // static workbench build, at 1280 and 390 px, light and dark, for the maintainer to choose from.
 //
 //   make proposal-shots NAME=<change>     (builds the workbench first)

@@ -64,7 +64,7 @@ function Harness({ onConfirm }: { onConfirm: () => void }) {
   return (
     <>
       <button ref={ref} onClick={() => setOpen(true)}>Delete label</button>
-      {open && <ConfirmDialog title="Delete label?" consequence="3 open tasks lose this label." confirmLabel="Delete label" onConfirm={onConfirm} onCancel={() => setOpen(false)} />}
+      {open && <ConfirmDialog title="Delete label?" consequence="3 open tasks lose this label." confirmLabel="Delete label" onConfirm={onConfirm} onClose={() => setOpen(false)} />}
     </>
   )
 }
@@ -159,7 +159,7 @@ describe('EmptyState (lean-chrome D7, task-list-presentation "Empty views")', ()
     expect(region.getAttribute('aria-labelledby')).toBe(heading.id)
     expect(region.querySelector('svg')).toBeNull()
     expect(region.querySelector('[data-empty-action]')!.textContent).toBe('Add a task')
-    expect(region.querySelectorAll('.ui-btn')).toHaveLength(1)
+    expect(region.querySelectorAll('.ui-btn:not(.ui-btn--link)')).toHaveLength(1)
     expect(region.querySelector('kbd')).toBeNull()
     await click(region.querySelector('[data-empty-action]')!)
     await click(region.querySelector('[data-empty-secondary]')!)

@@ -229,7 +229,7 @@ export function SsoPanelView(p: SsoPanelViewProps & { configuring?: boolean }) {
           {confirmSsoOnly && (
             <ConfirmDialog title={t('Require single sign-on?')} confirmLabel={t('Require single sign-on')}
               consequence={t('Once you save, members can sign in only with {name}: their passwords and passkeys stop working. If the provider is down, they cannot sign in until you turn this off. You keep your password at {path}.', { name, path: '/?owner=1' })}
-              onConfirm={() => { p.onChange({ ssoOnly: true }); setConfirmSsoOnly(false) }} onCancel={() => setConfirmSsoOnly(false)} />
+              onConfirm={() => { p.onChange({ ssoOnly: true }); setConfirmSsoOnly(false) }} onClose={() => setConfirmSsoOnly(false)} />
           )}
           {/* settings-foundation D8: Save and Discard are in the save bar once something changed. */}
           <div className="flex flex-wrap justify-end gap-2">
@@ -304,7 +304,7 @@ export function LinkedAccountsPanel() {
     {unlinking && (
       <ConfirmDialog title={(unlinking.email ? t('Unlink {email}?', { email: unlinking.email }) : t('Unlink this identity?'))} confirmLabel={t('Unlink')}
         consequence={t('You will no longer be able to sign in with {provider} using this account. Your password and passkeys keep working.', { provider: provider.displayName || 'SSO' })}
-        onCancel={() => setConfirmId(null)} onConfirm={() => {
+        onClose={() => setConfirmId(null)} onConfirm={() => {
         const id = unlinking.id
         void run(async () => {
           await api.unlinkIdentity(id)

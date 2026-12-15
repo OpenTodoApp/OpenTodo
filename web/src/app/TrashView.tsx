@@ -91,7 +91,7 @@ export function TrashView() {
         overflow={items.length > 0 ? <MenuItem label={t('Empty Trash')} icon="trash-2" danger onSelect={() => setConfirm('all')} /> : undefined} />
       {error && <ErrorText size="body" className="mb-3">{error}</ErrorText>}
       {confirm && (
-        <div role="alertdialog" aria-label={t('Confirm permanent deletion')} className="mb-3 flex flex-wrap items-center gap-2 rounded-control border border-danger bg-danger-soft px-3 py-2 text-body text-on-danger-soft">
+        <div role="alertdialog" aria-label={t('Confirm permanent deletion')} className="mb-3 flex flex-wrap items-center gap-2 rounded-control border border-danger bg-danger-soft px-3 py-2 text-body text-on-danger-soft">{/* notice-lint-allow: an inline confirmation with its buttons */}
           <span className="flex-1">
             {confirm === 'all' ? t('{n, plural, one {Permanently delete # item? This cannot be undone.} other {Permanently delete all # items? This cannot be undone.}}', { n: items.length }) : confirm.entity === 'project' ? t('Permanently delete “{title}” and its tasks? This cannot be undone.', { title: confirm.title }) : t('Permanently delete “{title}”? This cannot be undone.', { title: confirm.title })}
           </span>
@@ -120,7 +120,7 @@ export function TrashView() {
               <ActionMenu label={t('Actions for {name}', { name: it.title })} title={it.title} width="sm:w-56"
                 open={menuFor === key} onOpenChange={(open) => setMenuFor(open ? key : null)} groups={[
                   { items: [{ kind: 'action', id: 'restore', label: t('Restore'), icon: 'rotate-ccw', shortcut: keysOf('trash.restore'), onSelect: () => restore(it) }] },
-                  { items: [{ kind: 'action', id: 'purge', label: t('Delete permanently'), icon: 'trash-2', tone: 'danger', shortcut: keysOf('trash.purge'), disabled: isPending, reason: t('pending permanent deletion'), onSelect: () => setConfirm(it) }] },
+                  { items: [{ kind: 'action', id: 'purge', label: t('Delete permanently'), icon: 'trash-2', danger: true, shortcut: keysOf('trash.purge'), disabled: isPending, reason: t('pending permanent deletion'), onSelect: () => setConfirm(it) }] },
                 ]} triggerClassName={drawItem
                   ? 'touch-target flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted'
                   : 'hover-reveal touch-target flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-faint hover:bg-hover hover:text-default'} />

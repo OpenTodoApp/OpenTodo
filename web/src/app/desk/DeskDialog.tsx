@@ -71,7 +71,7 @@ export function DeskDialog({ project, role, onClose }: { project: Project; role:
       {deleting && (
         <ConfirmDialog title={t('Delete “{name}”?', { name: deleting.name || t('Untitled form') })} confirmLabel={t('Delete form')}
           consequence={t('Its link stops working. Requests it created stay.')}
-          onConfirm={() => deleteForm(deleting.id)} onCancel={() => setDeleting(null)} />
+          onConfirm={() => deleteForm(deleting.id)} onClose={() => setDeleting(null)} />
       )}
     </Dialog>
   )

@@ -432,7 +432,7 @@ function WhereTimeGoes({ model, range, words, previous, previousName: prevName }
   const choose = (b: Breakdown) => { pick.clear(); setStored(b); writeString(BREAKDOWN_KEY, b) }
   const head = offered && (
     <SegmentedControl label={t('Group by')} value={by} onChange={choose} data-breakdown
-      options={[{ id: 'project', label: t('Projects') }, { id: 'label', label: t('Labels') }]} />
+      options={[{ value: 'project', label: t('Projects') }, { value: 'label', label: t('Labels') }]} />
   )
   if (rows.length === 0) return <EmptyPanel title={title} testId="time">{t('No time tracked and nothing completed in this period.')}</EmptyPanel>
   // Without tracked time the bars count completed tasks, and say so in each value (quiet-interface).
@@ -612,7 +612,7 @@ export function StatsView() {
   const chooser = <PeriodChooser value={period} onChange={choose} />
   const exportItem = <MenuItem label={t('Export time entries')} icon="download" description={t('A CSV of the period, made on this device')} onSelect={exportCsv} data-export-time />
   return (
-    <PageBody width="full" className="max-w-[100rem]" data-stats-page>
+    <PageBody width="full" className="max-w-400" data-stats-page>
       {/* One row: the title, the period button and the page's menu (header-diet). */}
       <PageHeader title={t('Statistics')} titleRef={title} titleTabIndex={-1} actions={chooser} barActions overflow={exportItem} />
       {ready && <StatsContent tasks={tasks} projects={projects} labels={labels} memberships={memberships} me={me} today={today} weekStart={weekStart}

@@ -37,7 +37,7 @@ describe('TwoFactorPanelView', () => {
     const html = panel({})
     expect(html).toContain('Two-factor authentication')
     // settings-foundation D5: two-factor off leaves no way back in after a stolen password, so it warns.
-    expect(html).toMatch(/data-status="warn"[^>]*><span[^>]*><\/span><span[^>]*>Off<\/span>/)
+    expect(html).toMatch(/data-status="warning"[^>]*><span[^>]*><\/span><span[^>]*>Off<\/span>/)
     expect(html).toContain('Set up two-factor authentication')
     expect(disabledButtons(html)).toBe(0)
     expect(html).not.toContain('Remembered browsers')
@@ -45,7 +45,7 @@ describe('TwoFactorPanelView', () => {
 
   it('shows remaining codes, remembered browsers and actions when on', () => {
     const html = panel({ status: on, devices })
-    expect(html).toMatch(/data-status="ok"[^>]*><span[^>]*><\/span><span[^>]*>On<\/span>/)
+    expect(html).toMatch(/data-status="success"[^>]*><span[^>]*><\/span><span[^>]*>On<\/span>/)
     expect(html).toContain('9 of 10 recovery codes left')
     expect(html).toContain('New recovery codes')
     expect(html).toContain('Turn off')
@@ -59,7 +59,7 @@ describe('TwoFactorPanelView', () => {
   it('warns when few recovery codes are left', () => {
     const few = panel({ status: { ...on, recoveryCodesRemaining: 2 } })
     expect(few).toContain('Few recovery codes left')
-    expect(few).toContain('data-status="warn"')
+    expect(few).toContain('data-status="warning"')
     expect(few).toMatch(/ui-btn--primary[^"]*"[^>]*>New recovery codes/)
   })
 

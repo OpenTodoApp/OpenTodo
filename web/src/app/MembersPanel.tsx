@@ -107,7 +107,7 @@ export function MembersPanel({ inviteSignal = 0 }: { inviteSignal?: number }) {
       )}
       {revoking && (
         <ConfirmDialog title={(revoking.email ? t('Revoke the invitation for {email}?', { email: revoking.email }) : t('Revoke the invitation?'))} confirmLabel={t('Revoke')}
-          consequence={t('The link stops working. Nobody can create an account with it.')} onConfirm={() => revoke(revoking)} onCancel={() => setRevoking(null)} />
+          consequence={t('The link stops working. Nobody can create an account with it.')} onConfirm={() => revoke(revoking)} onClose={() => setRevoking(null)} />
       )}
     </>
   )

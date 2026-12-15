@@ -26,9 +26,9 @@ export function CalendarsSettings({ isOwner, email }: { isOwner: boolean; email:
         value={part}
         onChange={setPart}
         options={[
-          { id: 'apps', label: t('CalDAV apps') },
-          { id: 'feeds', label: t('Feeds') },
-          { id: 'sync', label: t('Sync') },
+          { value: 'apps', label: t('CalDAV apps') },
+          { value: 'feeds', label: t('Feeds') },
+          { value: 'sync', label: t('Sync') },
         ]}
       />
       {part === 'apps' && <CaldavPanel isOwner={isOwner} email={email} />}

@@ -476,12 +476,12 @@ export function RoutineEditor({ rule, draft: initial, project, dropped, describe
   const crumbs = <Crumbs name={name} onBack={onBack} />
   const testPanel = <TestPanel result={result} draft={draft} names={names} online={online} testing={testing} disabled={!!blocked || !draft.steps.length} onTest={test} ask={ask} />
   const historyPanel = <HistoryPanel rule={rule} openRun={openRun} onOpen={setOpenRun} />
-  const sideTabs = [{ id: 'test', label: t('Test') }, ...(saved ? [{ id: 'history', label: t('History') }] : [])]
+  const sideTabs = [{ value: 'test', label: t('Test') }, ...(saved ? [{ value: 'history', label: t('History') }] : [])]
   const sidePane: Pane = pane === 'history' && saved ? 'history' : 'test'
   let body: ReactNode
   if (wide) {
     body = (
-      <div className="mx-auto grid w-full max-w-[69rem] grid-cols-[minmax(0,44rem)_22rem] justify-center gap-12 pb-[min(40vh,20rem)] pt-4">
+      <div className="mx-auto grid w-full grid-cols-[minmax(0,var(--container-narrow))_22rem] justify-center gap-12 pb-[min(40vh,20rem)] pt-4">
         <div className="min-w-0 space-y-4">
           <NameField draft={draft} edit={edit} />
           {notices}
@@ -495,9 +495,9 @@ export function RoutineEditor({ rule, draft: initial, project, dropped, describe
       </div>
     )
   } else {
-    const tabs = [{ id: 'steps', label: t('Steps') }, ...sideTabs]
+    const tabs = [{ value: 'steps', label: t('Steps') }, ...sideTabs]
     body = (
-      <div className="mx-auto w-full max-w-[44rem] space-y-4 pb-6 pt-3">
+      <div className="mx-auto w-full max-w-narrow space-y-4 pb-6 pt-3">
         <NameField draft={draft} edit={edit} />
         {notices}
         <Tabs label={t('Routine')} value={pane === 'history' && !saved ? 'test' : pane} onChange={(id) => setPane(id as Pane)} tabs={tabs}>
@@ -522,7 +522,7 @@ export function RoutineEditor({ rule, draft: initial, project, dropped, describe
       )}
       {leave && (
         <ConfirmDialog title={t('Discard your changes?')} consequence={t('The routine stays as it was saved.')} confirmLabel={t('Discard')}
-          onConfirm={() => { const go = leave; setLeave(null); go() }} onCancel={() => setLeave(null)} />
+          onConfirm={() => { const go = leave; setLeave(null); go() }} onClose={() => setLeave(null)} />
       )}
     </div>
   )

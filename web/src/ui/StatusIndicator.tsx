@@ -1,15 +1,16 @@
 // Status dot (OpenSpec change precision-settings, design-system "Status dot", design
 // D4): a small dot in a tone, then the word that states the status, so colour is never
 // alone. State (on/off, working/failing, configured) uses it; a category (a role, a
-// token scope) keeps a Badge.
+// token scope) keeps a Badge. Its tones are the status tones of every primitive
+// (`success`, `warning`, `danger`), plus `busy` and `off` (design-system-consolidation D11).
 import type { ReactNode } from 'react'
 
-export type StatusTone = 'ok' | 'warn' | 'danger' | 'busy' | 'off'
+export type StatusTone = 'success' | 'warning' | 'danger' | 'busy' | 'off'
 
 /** The dot's fill per tone; busy pulses unless motion is reduced (index.css covers `data-motion="none"`). */
 const DOT: Record<StatusTone, string> = {
-  ok: 'bg-success',
-  warn: 'bg-warning',
+  success: 'bg-success',
+  warning: 'bg-warning',
   danger: 'bg-danger',
   busy: 'bg-info animate-pulse motion-reduce:animate-none',
   off: 'bg-faint',
@@ -33,8 +34,8 @@ export function StatusIndicator({ tone, children, className }: StatusIndicatorPr
 
 /** The status tone for a Badge hue of the earlier settings (precision-settings D5). */
 export function toneForHue(hue: 'green' | 'orange' | 'red' | 'blue' | 'slate' | string | undefined): StatusTone {
-  if (hue === 'green') return 'ok'
-  if (hue === 'orange' || hue === 'amber' || hue === 'yellow') return 'warn'
+  if (hue === 'green') return 'success'
+  if (hue === 'orange' || hue === 'amber' || hue === 'yellow') return 'warning'
   if (hue === 'red') return 'danger'
   if (hue === 'blue' || hue === 'indigo' || hue === 'cyan') return 'busy'
   return 'off'

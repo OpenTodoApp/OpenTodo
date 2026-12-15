@@ -1,6 +1,6 @@
 import { type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { lazy, preloadable } from '../lib/lazy'
-import { Button, ErrorText, Skeleton } from '../ui'
+import { Button, ErrorText, Skeleton, Notice } from '../ui'
 import { AppearanceProvider } from './AppearanceProvider'
 import { DateTimePrefsProvider } from './DateTimePrefsProvider'
 import { LanguageProvider } from './LanguageProvider'
@@ -134,7 +134,7 @@ function useRefreshOnEvent(event: string, refresh: () => void, subscribe?: (agai
 function ColdStart({ route }: { route: Route }) {
   return (
     <PhoneFrameSkeleton route={route} signedIn={localStorage.getItem('opentodo.user') !== null}>
-      <div className="w-full max-w-[62rem] px-page-gutter pt-page-top pb-6 md:max-w-[64rem]"><Skeleton shape="row" count={8} label={t('Loading your tasks')} /></div>
+      <div className="w-full max-w-wide px-page-gutter pt-page-top pb-6 md:max-w-5xl"><Skeleton shape="row" count={8} label={t('Loading your tasks')} /></div>
     </PhoneFrameSkeleton>
   )
 }
@@ -391,9 +391,9 @@ export function App() {
     return (
       <>
         {enc.updateRequired && (
-          <div role="alert" className="border-b border-warning bg-warning-soft px-4 py-2 text-body text-on-warning-soft">
-            {t('A newer version of OpenTodo is required to read your data.')}{' '}<button className="underline" onClick={() => window.location.reload()}>{t('Reload to update')}</button>
-          </div>
+          <Notice tone="warning" flush role="alert" action={<Button variant="link" className="text-current" onClick={() => window.location.reload()}>{t('Reload to update')}</Button>}>
+            {t('A newer version of OpenTodo is required to read your data.')}
+          </Notice>
         )}
         {demo ? (
           // The banner takes its own row so the shell still fills the rest of the screen.

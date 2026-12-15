@@ -4,7 +4,7 @@ import { ZoneControl } from './ZoneControl'
 
 // Zone control of the task panel (OpenSpec change task-detail-redesign, design D4).
 // Fixed dates and a fixed viewer zone, so nothing depends on the clock.
-const meta: Meta = { title: 'Task/Zone control' }
+const meta: Meta = { title: 'Screens/Task/Zone control' }
 export default meta
 
 const VIEWER = 'Europe/Berlin'

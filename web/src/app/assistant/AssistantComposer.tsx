@@ -7,7 +7,7 @@ import { type KeyboardEvent, useRef } from 'react'
 import type { PreparedPhoto } from '../../lib/assistantImages'
 import { isMaterial, type AssistantSkill } from '../../lib/assistantSkills'
 import { t } from '../../lib/i18n'
-import { Button, ComposerFrame, Icon, Menu, MenuGroup, MenuItem, MenuSeparator } from '../../ui'
+import { Button, ComposerFrame, Icon, Menu, MenuGroup, MenuItem, MenuSeparator, Textarea } from '../../ui'
 import { hideStarters, starterSkills, useStartersHidden } from './AssistantWelcome'
 import { OFFLINE_MESSAGE } from './assistantHints'
 import { useComposerCapture } from './ComposerCapture'
@@ -101,7 +101,7 @@ export function Composer({ draft, onDraft, onSend, onStop, streaming, connected,
       send={{ label: t('Send'), onSend: () => { if (!streaming && ready) { capture.stop(); onSend() } }, disabled: off || !ready || streaming, shortcut: 'Enter' }}>
       <label className="block">
         <span className="sr-only">{t('Message to the assistant')}</span>
-        <textarea ref={field} className={`ui-input max-h-40 resize-none ${large ? 'min-h-16' : 'min-h-11'}`} rows={large ? 2 : 1} value={draft} disabled={off} data-autofocus data-assistant-composer
+        <Textarea ref={field} className={`max-h-40 resize-none ${large ? 'min-h-16' : 'min-h-11'}`} rows={large ? 2 : 1} value={draft} disabled={off} data-autofocus data-assistant-composer
           placeholder={!connected ? t(OFFLINE_MESSAGE) : skill ? t('Add details, or send as it is…') : placeholder ?? t('Ask about your tasks…')} onChange={(e) => onDraft(e.target.value)} onKeyDown={onKeyDown}
           onPaste={(e) => {
             // A pasted image is a photo for this message (voice-ramble D3).

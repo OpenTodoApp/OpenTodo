@@ -166,7 +166,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
               activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} onOpenResult={openRanked}
               onEscapeEmpty={() => paneRef.current?.querySelector<HTMLElement>('[data-settings-link]')?.focus()} />
           </aside>
-          <div className="min-w-0 space-y-8 px-page-gutter pt-page-section pb-10 lg:max-w-[59rem]" data-settings-width="wide">
+          <div className="min-w-0 space-y-8 px-page-gutter pt-page-section pb-10 lg:max-w-wide" data-settings-width="wide">
             {searchQuery.trim() ? (
               <SettingsSearchResults user={user} query={searchQuery} hits={rankedHits} activeIndex={activeIndex}
                 onActiveIndexChange={setActiveIndex} onOpen={openRanked} onSuggest={onSearchChange} />
@@ -218,7 +218,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
           </aside>
         )}
         {/* workspaces-settings-v2 D2: the Workspaces page's two panes need 56 rem; every other section keeps 45 (precision-settings D3). */}
-        <div className={`min-w-0 space-y-8 px-page-gutter pt-page-section pb-16 lg:ps-8 ${wide ? 'lg:max-w-[60rem]' : 'lg:max-w-[49rem]'}`} data-settings-width={wide ? 'wide' : 'form'}>
+        <div className={`min-w-0 space-y-8 px-page-gutter pt-page-section pb-16 lg:ps-8 ${wide ? 'lg:max-w-wide' : 'lg:max-w-reading'}`} data-settings-width={wide ? 'wide' : 'form'}>
           {twoColumn && searchQuery.trim() ? (
             <SettingsSearchResults user={user} query={searchQuery} hits={rankedHits} activeIndex={activeIndex}
               onActiveIndexChange={setActiveIndex} onOpen={openRanked} onSuggest={onSearchChange} />
@@ -280,7 +280,7 @@ function SettingsPageHead({ title, showTitle, lead, scope }: { title: string; sh
     <div data-settings-page-head>
       {showTitle && <p aria-hidden="true" className="text-h1 text-strong">{title}</p>}
       {(line || sectionLead?.learnMore) && (
-        <p className={`${showTitle ? 'mt-2 ' : ''}max-w-[72ch] text-body text-muted`} data-settings-lead>
+        <p className={`${showTitle ? 'mt-2 ' : ''}max-w-text text-body text-muted`} data-settings-lead>
           {line}
           {!lead && sectionLead?.learnMore && <>{line ? ' ' : ''}<LearnMore screen={sectionLead.learnMore} topic={title} className="text-body" /></>}
         </p>
@@ -365,7 +365,7 @@ export function SettingsList({
         {groupedSections(user).map(({ group, sections }) => (
           <section key={group.id} aria-labelledby={`group-${group.id}`}>
             <h2 id={`group-${group.id}`} className={compact ? 'px-2 pb-1 text-hint text-faint' : 'mb-2 px-1 text-hint font-semibold uppercase tracking-wide text-faint'}>{group.label}</h2>
-            <ul className={compact ? 'space-y-0.5' : 'divide-y divide-(--ot-border) overflow-hidden rounded-card border border-default bg-surface shadow-1'}>{/* surface-lint-allow: the section list, not a section */}
+            <ul className={compact ? 'space-y-0.5' : 'divide-y divide-(--ot-border) overflow-hidden rounded-card border border-default bg-surface'}>{/* surface-lint-allow: the section list, not a section */}
               {sections.map((s) => {
                 const on = s.id === current
                 return (
@@ -552,7 +552,7 @@ function SettingsSearchResults({
 /** Who is signed in: avatar initials, name, email and role (the list and Account). */
 export function ProfileCard({ user, compact = false }: { user: User; compact?: boolean }) {
   return (
-    <div id="profile" className={`flex flex-wrap items-center gap-3 rounded-card border border-default bg-surface ${compact ? 'p-3' : 'gap-4 p-4'} shadow-1`} data-profile-card>{/* surface-lint-allow: the profile card above the list */}
+    <div id="profile" className={`flex flex-wrap items-center gap-3 rounded-card border border-default bg-surface ${compact ? 'p-3' : 'gap-4 p-4'}`} data-profile-card>{/* surface-lint-allow: the profile card above the list */}
       <PersonAvatar id={user.id} name={user.name || user.email} size={compact ? 'md' : 'lg'} />
       {/* The role wraps under the card when the name needs the width (a phone with a large
           text size, precision-polish-2), so the name is not cut to a letter. */}

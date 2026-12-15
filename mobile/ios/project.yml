@@ -123,6 +123,7 @@ targets:
     dependencies:
       - target: OpenTodoWidget
       - target: OpenTodoShare
+      - target: OpenTodoWatch
     scheme:
       testTargets:
         - OpenTodoTests
@@ -194,8 +195,7 @@ targets:
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
 
-  # The Apple Watch companion (watch-companion-ios). Not embedded in the iPhone app yet: it is
-  # built and checked by CI, and joins the TestFlight build once its App ID is registered.
+  # The Apple Watch companion (watch-companion-ios), embedded in the iPhone app (Watch/).
   OpenTodoWatch:
     type: application
     platform: watchOS

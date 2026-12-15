@@ -60,7 +60,7 @@ const withPhotos = (n: number) => (
 export const PhotosPhone: StoryObj = { render: () => <Width px={360}>{withPhotos(3)}</Width> }
 
 /** The same at desktop width. */
-export const PhotosDesktop: StoryObj = { render: () => <div className="w-full max-w-[46rem] bg-surface p-3">{withPhotos(3)}</div> }
+export const PhotosDesktop: StoryObj = { render: () => <div className="w-full max-w-reading bg-surface p-3">{withPhotos(3)}</div> }
 
 /** The first photo on this device waits for the note naming the provider. */
 export const FirstPhotoNote: StoryObj = {

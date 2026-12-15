@@ -1557,10 +1557,10 @@
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Adjusted for contrast": [
-    "web/src/ui/AccentPicker.tsx"
+    "web/src/app/themes/AccentPicker.tsx"
   ],
   "Adjusted to a displayable colour": [
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/ColourField.tsx"
   ],
   "Admin": [
     "web/src/app/TokensSection.tsx",
@@ -3302,7 +3302,7 @@
     "web/src/app/EmailScreens.tsx"
   ],
   "Change {name}, {value}, {state}": [
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/ColourField.tsx"
   ],
   "Change {notes}": [
     "web/src/lib/rules/sentence.ts"
@@ -3666,10 +3666,10 @@
     "web/src/app/filter/ConditionEditor.tsx"
   ],
   "Chroma": [
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/ColourField.tsx"
   ],
   "Chroma {n}": [
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/ColourField.tsx"
   ],
   "Clarify|method": [
     "web/src/lib/method/vocabulary.json"
@@ -3928,7 +3928,7 @@
     "web/src/lib/assistant.ts"
   ],
   "Colours": [
-    "web/src/ui/AccentPicker.tsx"
+    "web/src/app/themes/AccentPicker.tsx"
   ],
   "Column menu for {title}": [
     "web/src/app/views/ViewResults.tsx"
@@ -4812,8 +4812,8 @@
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/ClosedListSettings.tsx",
     "web/src/app/task-list/ListFilter.tsx",
-    "web/src/app/themes/EditorSections.tsx",
-    "web/src/ui/AccentPicker.tsx"
+    "web/src/app/themes/AccentPicker.tsx",
+    "web/src/app/themes/EditorSections.tsx"
   ],
   "Custom before the deadline…": [
     "web/src/app/RemindersField.tsx"
@@ -4905,10 +4905,10 @@
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/FirstRun.tsx",
     "web/src/app/ThemeRow.tsx",
+    "web/src/app/themes/AccentPicker.tsx",
     "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/EditorSections.tsx",
-    "web/src/app/themes/YourThemes.tsx",
-    "web/src/ui/AccentPicker.tsx"
+    "web/src/app/themes/YourThemes.tsx"
   ],
   "Dashboard": [
     "web/src/app/palette/index.ts"
@@ -5446,8 +5446,8 @@
     "web/src/app/notes-graph/GraphView.tsx"
   ],
   "Derived": [
-    "web/src/ui/ColourField.tsx",
-    "web/src/ui/TokenRow.tsx"
+    "web/src/app/themes/ColourField.tsx",
+    "web/src/app/themes/TokenRow.tsx"
   ],
   "Derived from the address you are using now. Providers reject mismatches: set OPENTODO_BASE_URL so it never changes.": [
     "web/src/app/SsoPanel.tsx"
@@ -5745,11 +5745,11 @@
     "web/src/app/routines/RunHistory.tsx",
     "web/src/app/routines/StepCard.tsx",
     "web/src/app/routines/pickers.tsx",
+    "web/src/app/themes/AccentPicker.tsx",
     "web/src/app/themes/previewData.ts",
     "web/src/lib/assistant.ts",
     "web/src/page/TaskPageScreen.tsx",
-    "web/src/phone/screens/PhoneHabits.tsx",
-    "web/src/ui/AccentPicker.tsx"
+    "web/src/phone/screens/PhoneHabits.tsx"
   ],
   "Done already": [
     "web/src/app/review/CarryOver.tsx"
@@ -6435,8 +6435,8 @@
     "web/src/app/QuickAddSettings.tsx"
   ],
   "Enter a colour as #rrggbb or #rgb.": [
-    "web/src/ui/AccentPicker.tsx",
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/AccentPicker.tsx",
+    "web/src/app/themes/ColourField.tsx"
   ],
   "Enter a date.": [
     "web/src/app/assistant/ItemEditor.tsx",
@@ -8352,8 +8352,8 @@
     "web/src/app/help/HelpLink.tsx"
   ],
   "Hex colour": [
-    "web/src/ui/AccentPicker.tsx",
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/AccentPicker.tsx",
+    "web/src/app/themes/ColourField.tsx"
   ],
   "Hidden from Today": [
     "web/src/app/calendar/HideEventActions.tsx"
@@ -8562,10 +8562,10 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Hue": [
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/ColourField.tsx"
   ],
   "Hue {n} degrees": [
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/ColourField.tsx"
   ],
   "I have an account: sign in to join": [
     "web/src/app/ProjectInviteScreen.tsx",
@@ -9918,10 +9918,10 @@
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/FirstRun.tsx",
     "web/src/app/ThemeRow.tsx",
+    "web/src/app/themes/AccentPicker.tsx",
     "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/EditorSections.tsx",
-    "web/src/app/themes/YourThemes.tsx",
-    "web/src/ui/AccentPicker.tsx"
+    "web/src/app/themes/YourThemes.tsx"
   ],
   "Light or dark, colour and row density, on all your devices.": [
     "web/src/lib/settingsCopy.ts"
@@ -9930,10 +9930,10 @@
     "web/src/app/settingsSections.ts"
   ],
   "Lightness": [
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/ColourField.tsx"
   ],
   "Lightness {n} percent": [
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/ColourField.tsx"
   ],
   "Limit Today…": [
     "web/src/app/palette/registry.ts",
@@ -9967,8 +9967,8 @@
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
-    "web/src/lib/fields.ts",
-    "web/src/ui/AccentPicker.tsx"
+    "web/src/app/themes/AccentPicker.tsx",
+    "web/src/lib/fields.ts"
   ],
   "Link address": [
     "web/src/app/LinkDialog.tsx",
@@ -14328,7 +14328,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Picked {picked}, shown as {used}": [
-    "web/src/ui/AccentPicker.tsx"
+    "web/src/app/themes/AccentPicker.tsx"
   ],
   "Picture": [
     "web/src/lib/settingsCopy.ts"
@@ -15950,7 +15950,7 @@
     "web/src/app/UsersPanel.tsx"
   ],
   "Reset to derived": [
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/ColourField.tsx"
   ],
   "Reset two-factor": [
     "web/src/app/UsersPanel.tsx"
@@ -15965,8 +15965,8 @@
     "web/src/app/EmailScreens.tsx"
   ],
   "Reset {name} to derived": [
-    "web/src/ui/ColourField.tsx",
-    "web/src/ui/TokenRow.tsx"
+    "web/src/app/themes/ColourField.tsx",
+    "web/src/app/themes/TokenRow.tsx"
   ],
   "Resize sidebar": [
     "web/src/app/Shell.tsx"
@@ -16941,7 +16941,7 @@
     "web/src/lib/rowClickPref.ts"
   ],
   "Selected": [
-    "web/src/ui/AccentPicker.tsx"
+    "web/src/app/themes/AccentPicker.tsx"
   ],
   "Selected item": [
     "web/src/app/themes/tokenNames.ts"
@@ -17315,8 +17315,8 @@
     "web/src/app/AuthScreen.tsx"
   ],
   "Set|token": [
-    "web/src/ui/ColourField.tsx",
-    "web/src/ui/TokenRow.tsx"
+    "web/src/app/themes/ColourField.tsx",
+    "web/src/app/themes/TokenRow.tsx"
   ],
   "Shade the hours you keep for one kind of work": [
     "web/src/app/CalendarView.tsx"
@@ -18695,7 +18695,7 @@
     "web/src/app/LabelsView.tsx"
   ],
   "Swatches": [
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/ColourField.tsx"
   ],
   "Swipe right to complete, left to schedule. Also in a task's menu.": [
     "web/src/app/task-list/RowSwipe.tsx"
@@ -21915,7 +21915,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Turned away from the colour for errors": [
-    "web/src/ui/AccentPicker.tsx"
+    "web/src/app/themes/AccentPicker.tsx"
   ],
   "Turned into a task": [
     "web/src/lib/noteOps.ts"
@@ -22088,7 +22088,7 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "Undo {name}": [
-    "web/src/ui/TokenRow.tsx"
+    "web/src/app/themes/TokenRow.tsx"
   ],
   "Undo: {step}": [
     "web/src/app/palette/registry.ts"
@@ -24198,7 +24198,7 @@
   "by {name}": [
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/MembersPanel.tsx",
-    "web/src/ui/ThemeList.tsx"
+    "web/src/app/themes/ThemeList.tsx"
   ],
   "calendar apps (CalDAV)": [
     "web/src/app/settingsSections.ts"
@@ -24405,7 +24405,7 @@
     "web/src/app/auditFormat.ts"
   ],
   "deep {colour}": [
-    "web/src/ui/AccentPicker.tsx"
+    "web/src/app/themes/AccentPicker.tsx"
   ],
   "deep-work": [
     "web/src/app/themes/previewData.ts"
@@ -25256,7 +25256,7 @@
     "web/src/lib/shortcuts.ts"
   ],
   "on {name}": [
-    "web/src/ui/TokenRow.tsx"
+    "web/src/app/themes/TokenRow.tsx"
   ],
   "once something is ticked": [
     "web/src/lib/shortcuts.ts"
@@ -27598,7 +27598,7 @@
     "web/src/app/BoardView.tsx"
   ],
   "{name}, hex value": [
-    "web/src/ui/ColourField.tsx"
+    "web/src/app/themes/ColourField.tsx"
   ],
   "{name}, new notes": [
     "web/src/app/SidebarBrandLine.tsx"
@@ -27873,10 +27873,10 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "{ratio} to 1, needs {min} to 1": [
-    "web/src/ui/ContrastBadge.tsx"
+    "web/src/app/themes/ContrastBadge.tsx"
   ],
   "{ratio} to 1, passes {min} to 1": [
-    "web/src/ui/ContrastBadge.tsx"
+    "web/src/app/themes/ContrastBadge.tsx"
   ],
   "{reaction}: {count} ({names})": [
     "web/src/app/task-detail/ReactionBar.tsx"

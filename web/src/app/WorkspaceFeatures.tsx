@@ -3,7 +3,7 @@
 // and admins switch them for everyone in the workspace, online only; everyone else
 // sees them disabled. A switch writes one key through PATCH, merged on the server.
 import { useState } from 'react'
-import { Icon, type IconName } from '../ui'
+import { Icon, type IconName, Button } from '../ui'
 import { FEATURE_DISCOVERY_ORDER, FEATURES, featureLine, featureName, featureOn, type FeatureId } from '../lib/features'
 import { openHelp } from '../lib/helpRequest'
 import { t } from '../lib/i18n'
@@ -58,8 +58,8 @@ export default function WorkspaceFeatures({ ws, online, described = false }: { w
         })}
       </div>
       {described && (
-        <button type="button" className="mt-3 text-meta text-accent underline" data-features-what-else
-          onClick={(e) => openHelp('first-run/more', e.currentTarget)}>{t('What each one does')}</button>
+        <Button variant="link" className="mt-3 text-meta" data-features-what-else
+     onClick={(e) => openHelp('first-run/more', e.currentTarget)}>{t('What each one does')}</Button>
       )}
     </section>
   )

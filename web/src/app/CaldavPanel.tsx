@@ -253,7 +253,7 @@ export function CaldavPanel({ isOwner, email }: { isOwner: boolean; email: strin
       {revoking && (
         <ConfirmDialog title={t('Revoke “{name}”?', { name: revoking.name })} confirmLabel={t('Revoke app password')}
           consequence={t('Calendar apps using this app password stop syncing at once. Other devices keep working.')}
-          onConfirm={async () => { await api.revokeAppPassword(revoking.id); await load() }} onCancel={() => setRevoking(null)} />
+          onConfirm={async () => { await api.revokeAppPassword(revoking.id); await load() }} onClose={() => setRevoking(null)} />
       )}
     </>
   )

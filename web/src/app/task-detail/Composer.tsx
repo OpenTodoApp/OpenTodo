@@ -11,7 +11,7 @@ import { planFiles, type PlannedFile } from '../../lib/attachments'
 import { mentionAt, mentionCandidates, mentionsInBody, mentionToken, type MentionTarget } from '../../lib/comments'
 import { MentionOption } from './MentionOption'
 import { uuid } from '../../lib/ids'
-import { Button, ComposerFrame, IconButton, Popover, Kbd } from '../../ui'
+import { Button, ComposerFrame, IconButton, Popover, Kbd, Textarea } from '../../ui'
 import { filesFrom } from '../../lib/pastedFiles'
 import { PendingFiles } from '../quickadd/PendingFiles'
 import { t } from '../../lib/i18n'
@@ -230,11 +230,11 @@ export const Composer = forwardRef<HTMLElement | null, ComposerProps>(function C
   const key = submitKey()
   const placeholder = members.length ? t('Write a comment… (markdown, @ to mention)') : t('Write a comment… (markdown)')
   const plain = (
-      <textarea
+      <Textarea
         id={id}
         ref={area}
         rows={2}
-        className="ui-input min-h-16 resize-none text-body leading-5"
+        className="min-h-16 resize-none text-body leading-5"
         placeholder={placeholder}
         aria-label={label}
         aria-describedby={`${id}-hint`}

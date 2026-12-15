@@ -6,4 +6,4 @@ request adds or changes in this folder (from `make ui-baselines`, the UI baselin
 workflow or the CI report's `*-actual.png`, named `<story-id>--<theme>-<width>.png`); the
 check lays them over the branch's set. After the pull request merges, the UI baselines
 workflow moves them to the branch and removes them from main. See "Updating baselines"
-in docs/design-system.md.
+in docs/contributing/design-workbench.md.

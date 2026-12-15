@@ -10,7 +10,7 @@ describe('view menu groups (labels-and-menus 2.1)', () => {
   it('orders rename and pin, the moves, then its own items, and delete last (menus-one-order)', () => {
     const v = view('a')
     expect(flat(viewMenuGroups(v, [v, view('b')], false, noop)).map((i) => i.id)).toEqual(['rename', 'pin', 'down', 'start', 'delete'])
-    expect(flat(viewMenuGroups(v, [v], false, noop)).at(-1)).toMatchObject({ kind: 'confirm', tone: 'danger' })
+    expect(flat(viewMenuGroups(v, [v], false, noop)).at(-1)).toMatchObject({ kind: 'confirm', danger: true })
   })
 
   it('names the pin by its state with the pin icon (menus-one-order), and checks the start view', () => {

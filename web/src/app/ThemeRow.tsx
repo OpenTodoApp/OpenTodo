@@ -25,7 +25,8 @@ import type { CatalogueTheme } from '../lib/theme/builtin/index'
 import type { ThemeDocument } from '../lib/theme/format'
 import { msg, t, translatedMap } from '../lib/i18n'
 import { rowCopy } from '../lib/settingsCopy'
-import { Badge, Button, Dialog, Icon, IconButton, Menu, MenuItem, SettingRow, ThemeList, type ThemeCardData } from '../ui'
+import { Badge, Button, Dialog, Icon, IconButton, Menu, MenuItem, SegmentedControl, SettingRow } from '../ui'
+import { ThemeList, type ThemeCardData } from './themes/ThemeList'
 import { act } from './actionError'
 import { knownThemes, type CatalogueModule, type ThemeSettingsProps } from './themeCatalogue'
 
@@ -254,15 +255,8 @@ export function ThemeRow({ lists, onChoose, offer, creditsUrl, menuFor }: ThemeC
       {lists.length > 1 && (
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-body font-medium text-default">{label}</p>
-          <div role="tablist" aria-label={label} className="inline-flex rounded-control border border-input bg-surface p-0.5" data-theme-side-tabs>
-            {lists.map((l) => (
-              <button key={l.side} type="button" role="tab" aria-selected={activeSide === l.side}
-                className={`rounded-control px-3 py-1 text-meta touch-target ${activeSide === l.side ? 'bg-accent text-on-accent' : 'text-default hover:bg-sunken dark:hover:bg-raised'}`}
-                onClick={() => setActiveSide(l.side)}>
-                {SIDE_LABEL[l.side]}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl label={label} value={activeSide} onChange={setActiveSide} data-theme-side-tabs
+            options={lists.map((l) => ({ value: l.side, label: SIDE_LABEL[l.side] }))} />
         </div>
       )}
       <div className="flex flex-col gap-3">

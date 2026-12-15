@@ -10,7 +10,8 @@ import type { ContrastFailure } from '../../lib/theme/check'
 import type { ResolvedTheme } from '../../lib/theme/derive'
 import type { ThemeDocument } from '../../lib/theme/format'
 import { cssName, THEME_TOKENS, TOKEN_GROUPS } from '../../lib/theme/tokens'
-import { Icon, Input, LazyTokenRow as TokenRow } from '../../ui'
+import { Icon, Input } from '../../ui'
+import { LazyTokenRow as TokenRow } from './themeKitLazy'
 import { GROUP_NAME, matchesFilter, tokenName, type TokenGroup } from './tokenNames'
 
 /** Shown while the theme resolves. */

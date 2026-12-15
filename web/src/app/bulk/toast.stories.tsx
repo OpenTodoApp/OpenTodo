@@ -6,7 +6,7 @@ import { UndoToast } from './UndoToast'
 // The toast primitive (OpenSpec change moments-and-onboarding D9; design-system
 // "Toast primitive"): one sentence, at most two controls with Undo first, bottom right
 // from 640 px and bottom centre on phones. Held open here for the workbench.
-const meta: Meta = { title: 'Overlay/Toast', parameters: { layout: 'fullscreen' } }
+const meta: Meta = { title: 'Screens/Toast', parameters: { layout: 'fullscreen' } }
 export default meta
 
 const HOLD = 24 * 60 * 60 * 1000

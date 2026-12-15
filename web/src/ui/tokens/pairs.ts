@@ -10,9 +10,12 @@ export function pairsFor<T extends Pair>(pairs: readonly T[], mode: 'light' | 'd
   return pairs.filter((p) => !p.mode || p.mode === mode)
 }
 
+import { HUES } from '../../lib/theme/tokens'
+
 const SURFACES = ['canvas', 'surface', 'raised', 'sunken']
 const TEXT = ['text-strong', 'text', 'muted', 'faint']
-export const HUE_NAMES = ['red', 'orange', 'yellow', 'lime', 'green', 'teal', 'cyan', 'blue', 'indigo', 'violet', 'pink', 'slate'] as const
+/** The twelve label hues: one list, kept with the theme tokens (design-system-consolidation D9). */
+export const HUE_NAMES = HUES
 
 const text = (fg: string, bgs: string[]): Pair[] => bgs.map((bg) => ({ fg, bg, min: 4.5, kind: 'text' }))
 const ui = (fg: string, bgs: string[]): Pair[] => bgs.map((bg) => ({ fg, bg, min: 3, kind: 'ui' }))

@@ -227,7 +227,7 @@ export function DragGhost({ preview }: { preview: Preview }) {
     <div
       data-cal-id={preview.id}
       data-ghost
-      className={`pointer-events-none absolute inset-x-0.5 z-panel overflow-hidden rounded-control border-2 border-dashed border-accent bg-accent/15 px-1.5 text-strong ${height < 20 ? 'py-0 text-hint leading-[10px]' : 'py-0.5 text-meta'}`}
+      className={`pointer-events-none absolute inset-x-0.5 z-panel overflow-hidden rounded-control border-2 border-dashed border-accent bg-accent/15 px-1.5 text-strong ${height < 20 ? 'py-0 text-hint leading-none' : 'py-0.5 text-meta'}`}
       style={{ top: preview.start * pxPerMin, height }}
     >
       {height >= GHOST_TIME_LINE_FROM ? (
@@ -423,7 +423,7 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
       onClick={(e) => tapTask(e, b.id, onSelect, onOpen)}
       onDoubleClick={() => onOpen(b.id)}
       // Filled, not outlined (surfaces-v2 D1): the project's soft fill, a hue edge, strong text; dashed edge without an estimate.
-      className={`ui-block absolute z-raised ${task.completed_at ? '' : 'cursor-grab'} touch-manipulation overflow-hidden px-1.5 ${height < 20 ? 'py-0 text-hint leading-[10px]' : 'py-0.5 text-meta'} ${block.estimated ? '' : 'ui-block--dashed'} ${past || task.completed_at || movesTo !== undefined ? 'ui-block--past' : ''} ${selected ? 'ring-2 ring-accent' : ''} ${ghost}`}
+      className={`ui-block absolute z-raised ${task.completed_at ? '' : 'cursor-grab'} touch-manipulation overflow-hidden px-1.5 ${height < 20 ? 'py-0 text-hint leading-none' : 'py-0.5 text-meta'} ${block.estimated ? '' : 'ui-block--dashed'} ${past || task.completed_at || movesTo !== undefined ? 'ui-block--past' : ''} ${selected ? 'ring-2 ring-accent' : ''} ${ghost}`}
       style={{
         top, height,
         insetInlineStart: `calc(${(b.lane / b.lanes) * 100}% + 2px)`,

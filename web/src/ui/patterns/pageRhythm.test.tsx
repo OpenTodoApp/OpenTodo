@@ -108,7 +108,8 @@ describe('two frames (page-rhythm D3)', () => {
     const css = (await import('../../index.css?raw')).default
     expect(css).not.toMatch(/--page-width:\s*60rem/)
     expect(css).not.toMatch(/\.page-frame\[data-page-project\]/)
-    expect(css).toMatch(/\.page-frame\[data-page-body="form"\] > :not\(\[data-page-header\]\) \{ max-width: 42rem; \}/)
+    expect(css).toMatch(/\.page-frame\[data-page-body="form"\] > :not\(\[data-page-header\]\) \{ max-width: var\(--container-narrow\); \}/)
+    expect(css).toMatch(/--container-narrow: 42rem;/)
   })
 })
 

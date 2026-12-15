@@ -100,7 +100,7 @@ function BillingText({ task, readOnly }: { task: Task; readOnly: boolean }) {
         onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
         onBlur={() => { setFocused(false); commit(draft) }} onKeyDown={onKeyDown} />
       <ul id={listId} role="listbox" aria-label={t('Suggestions')} hidden={!open} data-billing-suggestions
-        className="rounded-control border border-default bg-surface p-1 shadow-1">
+        className="rounded-control border border-default bg-surface p-1">
         {options.map((line, i) => (
           <li key={line} id={`${listId}-${i}`} role="option" aria-selected={i === at}
             className={`cursor-pointer truncate rounded-control px-2 py-1 text-body ${i === at ? 'bg-selected text-strong' : 'text-default'}`}

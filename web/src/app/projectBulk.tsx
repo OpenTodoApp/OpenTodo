@@ -24,7 +24,7 @@ function archiveTickedProjects(ids: readonly string[], onDone: () => void): void
     title: t('Archive {projects}?', { projects: projectsWord(ids.length) }),
     body: t('They leave the sidebar with their sub-projects. You can unarchive them from Settings → Data.'),
     // Archiving is undone from Settings → Data: the neutral tone, as for one project.
-    confirmLabel: t('Archive'), tone: 'default',
+    confirmLabel: t('Archive'), danger: false,
     onConfirm: () => act(archiveProjectsUndoable(ids).then((r) => {
       onDone()
       if (r.entry) showUndoToast(r.label, r.entry.id)
@@ -42,7 +42,7 @@ function trashTickedProjects(ids: readonly string[], onDone: () => void): void {
       plan = await trashPlan(ids)
       return t('{n, plural, one {They go to the Trash with their sub-projects and # open task. You can restore them from the Trash.} other {They go to the Trash with their sub-projects and # open tasks. You can restore them from the Trash.}}', { n: plan.open })
     },
-    confirmLabel: t('Move to Trash'), tone: 'danger',
+    confirmLabel: t('Move to Trash'), danger: true,
     onConfirm: () => act((async () => {
       const r = await trashProjectsUndoable(plan ?? await trashPlan(ids), ids.length)
       onDone()

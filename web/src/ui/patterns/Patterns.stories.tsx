@@ -16,7 +16,7 @@ const MIXED: TimelineItem[] = [
   { kind: 'thread', id: 't3', author: bob, time: 'now', body: 'Reference: https://example.com/a/very/long/path/that/does/not/fit/on/a/phone/screen/segmentsegmentsegment' },
 ]
 
-const meta: Meta = { title: 'UI/Patterns/Timeline and empty state' }
+const meta: Meta = { title: 'UI/Patterns/Timeline and empty state', component: Timeline }
 export default meta
 export const Mixed: StoryObj = { render: () => <Timeline label="Comments and activity" items={MIXED} /> }
 export const Single: StoryObj = { render: () => <Timeline label="Comments" items={[MIXED[1]]} /> }

@@ -9,7 +9,7 @@ import { expect, within } from 'storybook/test'
 import { Button } from '../Button'
 import { Field, Input } from '../Field'
 import { Icon } from '../Icon'
-import { MenuItem } from '../Menu'
+import { MenuItem } from '../MenuItem'
 import { Tooltip } from '../Tooltip'
 import { Dialog, DialogFooter } from './Dialog'
 import { FloatingPanel } from './FloatingPanel'
@@ -154,7 +154,7 @@ function FloatingPanelDemo() {
   )
 }
 
-const meta: Meta = { title: 'UI/Overlay', parameters: { layout: 'padded' }, tags: ['no-visual'] }
+const meta: Meta = { title: 'UI/Overlay', component: Dialog, parameters: { layout: 'padded' }, tags: ['no-visual'] }
 export default meta
 // The play functions assert the state the story shows, in the portal (document.body), so the
 // unit test that composes this story checks the same thing as the workbench.

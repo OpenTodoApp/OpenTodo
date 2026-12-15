@@ -48,11 +48,11 @@ export function Ring({ value, total, small = false }: { value: number; total: nu
     <svg viewBox="0 0 36 36" className={`${small ? 'h-5 w-5' : 'h-12 w-12 min-[380px]:h-14 min-[380px]:w-14'} shrink-0 -rotate-90`} aria-hidden>
       <defs>
         <linearGradient id={`${id}-arc`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" style={{ stopColor: 'var(--ot-accent)' }} />
-          <stop offset="100%" style={{ stopColor: 'var(--ot-info)' }} />
+          <stop offset="0%" className="[stop-color:var(--ot-accent)]" />
+          <stop offset="100%" className="[stop-color:var(--ot-info)]" />
         </linearGradient>
       </defs>
-      <circle cx="18" cy="18" r={r} fill="none" strokeWidth={small ? 4 : 3.5} stroke="currentColor" className="text-muted opacity-15" />
+      <circle cx="18" cy="18" r={r} fill="none" strokeWidth={small ? 4 : 3.5} stroke="currentColor" className="text-muted" opacity="0.15" />
       <circle cx="18" cy="18" r={r} fill="none" strokeWidth={small ? 4 : 3.5} strokeLinecap="round" stroke={`url(#${id}-arc)`}
         className={share > 0 ? '' : 'opacity-0'} strokeDasharray={`${share * c} ${c}`} data-glance-ring />
     </svg>

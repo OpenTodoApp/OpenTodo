@@ -21,6 +21,6 @@ function OutOfRange() {
   return <NumberInput key="oor" label="Delete backups older than" unit="days" min={1} max={3650} value={0 as number} onChange={() => {}} />
 }
 
-const meta: Meta = { title: 'UI/Number input' }
+const meta: Meta = { title: 'UI/Number input', component: NumberInput }
 export default meta
 export const Default: StoryObj = { render: () => <Examples /> }

@@ -14,7 +14,7 @@ import { FRAME_DEFAULTS } from '../../lib/ops'
 import { useLabels } from '../../lib/localData'
 import { useLiveProjects } from '../../lib/liveData'
 import type { Frame } from '../../lib/types'
-import { Button, ComboboxPanel, Dialog, DialogFooter, EmptyState, ErrorText, Field, hueFor, Icon, MoveHandle, Popover, Select } from '../../ui'
+import { Button, ComboboxPanel, Dialog, DialogFooter, EmptyState, ErrorText, Field, hueFor, Icon, MoveHandle, Popover, Select, Input } from '../../ui'
 import { actionErrorMessage } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
@@ -156,7 +156,7 @@ function FrameForm({ frame, prefill, count, onDone }: { frame?: Frame; prefill?:
   return (
     <form onSubmit={(e) => void submit(e)} className="space-y-3" noValidate>
       <Field label={t('Title')}>
-        <input className="ui-input" autoFocus maxLength={MAX_FRAME_TITLE} value={v.title} placeholder={t('Deep work')} data-frame-title
+        <Input autoFocus maxLength={MAX_FRAME_TITLE} value={v.title} placeholder={t('Deep work')} data-frame-title
           onChange={(e) => set({ title: e.target.value })} />
       </Field>
       <fieldset>
@@ -192,10 +192,10 @@ function FrameForm({ frame, prefill, count, onDone }: { frame?: Frame; prefill?:
         {more && (
           <div className="mt-2 flex gap-2">
             <Field label={t('Starts')} className="flex-1">
-              <input type="date" className="ui-input" value={v.from_date ?? ''} onChange={(e) => set({ from_date: e.target.value || null })} data-frame-from />
+              <Input type="date" value={v.from_date ?? ''} onChange={(e) => set({ from_date: e.target.value || null })} data-frame-from />
             </Field>
             <Field label={t('Ends')} className="flex-1">
-              <input type="date" className="ui-input" value={v.until_date ?? ''} onChange={(e) => set({ until_date: e.target.value || null })} data-frame-until />
+              <Input type="date" value={v.until_date ?? ''} onChange={(e) => set({ until_date: e.target.value || null })} data-frame-until />
             </Field>
           </div>
         )}

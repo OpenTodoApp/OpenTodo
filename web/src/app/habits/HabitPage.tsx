@@ -123,7 +123,7 @@ function menuItems(task: Task, graduated: boolean, choice: ReturnType<typeof use
     { kind: 'action', id: 'as-task', label: t('Open as a task'), icon: 'external-link', onSelect: () => navigate({ view: 'task', id: task.id, asTask: true }) },
     { kind: 'action', id: 'stop', label: t('Stop tracking as a habit'),
       onSelect: () => act(trackAsHabit(task, false, choice ?? 'on').then(() => navigate({ view: 'task', id: task.id }))) },
-    { kind: 'confirm', id: 'delete', label: t('Delete'), icon: 'trash-2', tone: 'danger',
+    { kind: 'confirm', id: 'delete', label: t('Delete'), icon: 'trash-2', danger: true,
       confirm: { title: t('Delete habit?'), body: t('{title} and its history move to the Trash.', { title: task.title || t('Untitled') }), confirmLabel: t('Delete'),
         onConfirm: () => { navigate({ view: 'habits' }); undo(trashUndoable(task.id)) } } },
   ]
@@ -158,7 +158,7 @@ export function HabitPage({ id }: { id: string }) {
         <PageHeader title={task.title || t('Untitled')} back={back} meta={habitFacts(task)}
           leading={<span className="h-3 w-3 shrink-0 rounded-full bg-hue-solid" aria-hidden="true" />}
           menu={<ActionMenu label={t('Habit actions')} groups={[{ items: menuItems(task, graduated, choice, today) }]} />} />
-        <div className="max-w-[72rem] space-y-4 px-1 pb-8">
+        <div className="max-w-6xl space-y-4 px-1 pb-8">
           {!graduated && <LogToday task={task} state={state} />}
           <CheckInNote seriesId={task.id} title={task.title || t('Untitled')} />
           {graduated && (

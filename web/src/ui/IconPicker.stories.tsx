@@ -16,7 +16,7 @@ function Picker(props: { value: string | null; defaultQuery?: string; color?: st
   return <IconPicker value={value} onPick={setValue} color={props.color} defaultQuery={props.defaultQuery} />
 }
 
-const meta: Meta = { title: 'UI/Icon picker' }
+const meta: Meta = { title: 'UI/Icon picker', component: IconPicker }
 export default meta
 
 export const EmptySearch: StoryObj = { render: () => <Loaded><Picker value={null} /></Loaded> }

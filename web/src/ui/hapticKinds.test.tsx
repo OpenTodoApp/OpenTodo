@@ -36,7 +36,7 @@ function OneSwitch() {
 
 function Segments() {
   const [v, setV] = useState<'list' | 'board'>('list')
-  return <SegmentedControl label="Layout" value={v} onChange={setV} options={[{ id: 'list', label: 'List' }, { id: 'board', label: 'Board' }]} />
+  return <SegmentedControl label="Layout" value={v} onChange={setV} options={[{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }]} />
 }
 
 describe('selection haptics', () => {

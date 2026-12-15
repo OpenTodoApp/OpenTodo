@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, StatusIndicator, toneForHue } from '../ui'
+import { Button, StatusIndicator, toneForHue, Textarea } from '../ui'
 import { ConfirmDialog } from '../ui'
 import { Notice } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
@@ -71,7 +71,7 @@ export function EmailInboxView(p: EmailInboxViewProps) {
             control={<Switch checked={inbox.enabled} onChange={(on) => { if (!p.busy) p.onToggle(on) }} label={t('Create tasks from email sent to this address')} hideLabel />} />
           <div className="space-y-3 py-4">
             <label className="block text-body font-medium text-default" htmlFor="email-inbox-allowlist">{t('Only accept mail from (optional)')}</label>
-            <textarea id="email-inbox-allowlist" className="ui-input font-mono text-meta" rows={3} value={p.draft}
+            <Textarea id="email-inbox-allowlist" className="min-h-0 font-mono text-meta" rows={3} value={p.draft}
               placeholder={t('you@example.com')} onChange={(e) => p.onDraftChange(e.target.value)} />
             <p className="text-meta text-muted">
               {t('One address per line. Leave empty to accept any sender. Sender addresses can be forged, so this filters mistakes and casual spam; the secret address is the real protection.')}
@@ -117,7 +117,7 @@ export function EmailInboxPanel() {
         <ConfirmDialog title={t('Create a new address?')} confirmLabel={t('Create new address')}
           consequence={t('Mail sent to your current address will no longer create tasks. Update anything that forwards to it.')}
           onConfirm={() => { resetCopied(); return run(async () => show(await api.rotateEmailInbox())) }}
-          onCancel={() => setConfirmRotate(false)} />
+          onClose={() => setConfirmRotate(false)} />
       )}
     </>
   )

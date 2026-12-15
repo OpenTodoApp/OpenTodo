@@ -2,7 +2,7 @@
 // DisplayPanel): loaded lazily with the first display button, also rendered on its own
 // in stories and tests.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Icon, Switch, type IconName } from '../../ui'
+import { Icon, Switch, type IconName, Select } from '../../ui'
 import { GROUP_BY_OPTIONS, ROW_PROPERTIES, SORT_BY_OPTIONS, VIEW_LAYOUTS, type RowProperty, type SortDir, type SortBy, type ViewLayout } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import type { ListGroupBy } from '../../lib/listDisplay'
@@ -46,49 +46,49 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
           <DisplayChoice label={t('Rows')} items={ROW_LAYOUTS} value={value.rowLayout} labels={ROW_LAYOUT_LABEL} icons={ROW_LAYOUT_ICON} attr="row-layout" onChange={(r) => onChange({ rowLayout: r })} />
         )}
         {value.laterInFull !== undefined && <OptionRow label={t('Later days')}>
-          <select className="ui-input w-full py-1 text-meta" aria-label={t('Later days')} value={value.laterInFull ? 'full' : 'summary'} data-display-later
+          <Select className="w-full py-1 text-meta" aria-label={t('Later days')} value={value.laterInFull ? 'full' : 'summary'} data-display-later
             onChange={(e) => onChange({ laterInFull: e.target.value === 'full' })}>
             <option value="summary">{t('Summarised')}</option>
             <option value="full">{t('In full')}</option>
-          </select>
+          </Select>
         </OptionRow>}
         {groupOptions.length > 0 && <OptionRow label={t('Group by')}>
-          <select className="ui-input w-full py-1 text-meta" aria-label={t('Group by')} value={value.groupBy}
+          <Select className="w-full py-1 text-meta" aria-label={t('Group by')} value={value.groupBy}
             onChange={(e) => onChange({ groupBy: e.target.value as ListGroupBy })}>
             {groupOptions.map((g) => <option key={g} value={g}>{GROUP_LABEL[g]}</option>)}
-          </select>
+          </Select>
         </OptionRow>}
         <OptionRow label={t('Order by')}>
-          <select className="ui-input w-full py-1 text-meta" aria-label={t('Order by')} value={value.sortBy}
+          <Select className="w-full py-1 text-meta" aria-label={t('Order by')} value={value.sortBy}
             // Urgency starts most urgent first, its ascending (urgency-sort D1); the direction stays under More options.
             onChange={(e) => onChange(e.target.value === 'urgency' ? { sortBy: 'urgency', sortDir: 'asc' } : { sortBy: e.target.value as SortBy })}>
             {sortOptions.map((s) => <option key={s} value={s}>{SORT_LABEL[s]}</option>)}
             {fieldOptions.length > 0 && <optgroup label={t('Custom fields')}>
               {fieldOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </optgroup>}
-          </select>
+          </Select>
         </OptionRow>
         {colorBy && (
           <OptionRow label={t('Colour by')}>
-            <select className="ui-input w-full py-1 text-meta" aria-label={t('Colour by')} value={colorBy.mode} data-display-color-by
+            <Select className="w-full py-1 text-meta" aria-label={t('Colour by')} value={colorBy.mode} data-display-color-by
               onChange={(e) => colorBy.onChange(e.target.value as ColorByMode)}>
               {COLOR_BY_MODES.map((m) => <option key={m} value={m}>{COLOR_BY_LABEL[m]}</option>)}
-            </select>
+            </Select>
           </OptionRow>
         )}
         {value.showCompleted !== undefined && <OptionRow label={t('Completed tasks')}>
-          <select className="ui-input w-full py-1 text-meta" aria-label={t('Completed tasks')} value={value.showCompleted ? 'show' : 'hide'}
+          <Select className="w-full py-1 text-meta" aria-label={t('Completed tasks')} value={value.showCompleted ? 'show' : 'hide'}
             onChange={(e) => onChange({ showCompleted: e.target.value === 'show' })}>
             <option value="hide">{t('Hide')}</option>
             <option value="show">{t('Show')}</option>
-          </select>
+          </Select>
         </OptionRow>}
         {tiles && <OptionRow label={t('Cards')}>
-          <select className="ui-input w-full py-1 text-meta" aria-label={t('Cards')} value={tiles.shown ? 'show' : 'hide'} data-display-tiles
+          <Select className="w-full py-1 text-meta" aria-label={t('Cards')} value={tiles.shown ? 'show' : 'hide'} data-display-tiles
             onChange={(e) => tiles.onChange(e.target.value === 'show')}>
             <option value="show">{t('Show')}</option>
             <option value="hide">{t('Hide')}</option>
-          </select>
+          </Select>
         </OptionRow>}
         {value.subtasks !== undefined && (
           <div className="pt-1" data-display-subtasks>
@@ -125,11 +125,11 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
         {more && (
           <div className="px-3 pb-3">
             <OptionRow label={t('Direction')}>
-              <select className="ui-input w-full py-1 text-meta" aria-label={t('Sort direction')} value={value.sortDir}
+              <Select className="w-full py-1 text-meta" aria-label={t('Sort direction')} value={value.sortDir}
                 onChange={(e) => onChange({ sortDir: e.target.value as SortDir })}>
                 <option value="asc">{value.sortBy === 'priority' ? t('Ascending (p4 first)') : value.sortBy === 'urgency' ? t('Most urgent first') : t('Ascending')}</option>
                 <option value="desc">{value.sortBy === 'priority' ? t('Descending (p1 first)') : value.sortBy === 'urgency' ? t('Least urgent first') : t('Descending')}</option>
-              </select>
+              </Select>
             </OptionRow>
           </div>
         )}

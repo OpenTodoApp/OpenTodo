@@ -24,7 +24,7 @@ function Marks() {
   )
 }
 
-const meta: Meta = { title: 'UI/Catalogue icon' }
+const meta: Meta = { title: 'UI/Catalogue icon', component: CatalogueIcon }
 export default meta
 
 export const Marks_: StoryObj = { name: 'Marks', render: () => <Marks /> }

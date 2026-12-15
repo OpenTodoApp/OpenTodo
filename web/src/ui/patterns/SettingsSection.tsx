@@ -155,7 +155,7 @@ export function SettingRow({ label, description, status, control, htmlFor, id, i
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Label {...(htmlFor ? { htmlFor } : {})} className="block text-body font-medium text-strong">{label}</Label>
-            {scope === 'server' && <Badge hue="slate" title={t('Applies to everyone on this server')}>{t('This server')}</Badge>}
+            {scope === 'server' && <Badge hue="slate" tooltip={t('Applies to everyone on this server')}>{t('This server')}</Badge>}
             {status && <span className="text-meta text-default" data-setting-status>{status}</span>}
           </div>
           {description && <p className="mt-1 text-meta leading-relaxed text-muted">{description}</p>}

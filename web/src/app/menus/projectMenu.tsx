@@ -119,13 +119,13 @@ export function projectMenuGroups(project: Project, o: { role: ProjectRole; shar
   ]
   const end: ActionItem[] = [
     ...(editable ? [{ kind: 'confirm' as const, id: 'archive', label: subCount ? t('Archive with sub-projects') : t('Archive'), icon: 'archive' as const, confirm: {
-      title: t('Archive “{name}”?', { name: project.name }), tone: 'default' as const, confirmLabel: t('Archive'),
+      title: t('Archive “{name}”?', { name: project.name }), danger: false as const, confirmLabel: t('Archive'),
       body: withCount((tasks) => subCount
         ? t('{tasks, plural, one {It leaves the sidebar with # open task} other {It leaves the sidebar with # open tasks}} {subs, plural, one {and its sub-project} other {and its # sub-projects}}. You can unarchive it from Settings → Data.', { tasks, subs: subCount })
         : t('{tasks, plural, one {It leaves the sidebar with # open task.} other {It leaves the sidebar with # open tasks.}} You can unarchive it from Settings → Data.', { tasks })),
       onConfirm: () => archiveProject(project.id).then(left),
     } }] : []),
-    ...(canDeleteProject(role) ? [{ kind: 'confirm' as const, id: 'delete', label: t('Delete project'), icon: 'trash-2' as const, tone: 'danger' as const, confirm: {
+    ...(canDeleteProject(role) ? [{ kind: 'confirm' as const, id: 'delete', label: t('Delete project'), icon: 'trash-2' as const, danger: true, confirm: {
       title: t('Delete “{name}”?', { name: project.name }), confirmLabel: t('Delete project'),
       body: withCount((n) => o.shared
         ? t('{n, plural, one {It is deleted for every member. A copy of its # open task goes to your Inbox.} other {It is deleted for every member. Copies of its # open tasks go to your Inbox.}}', { n }) + subsText

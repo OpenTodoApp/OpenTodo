@@ -39,8 +39,8 @@ describe('Warning on the overview', () => {
     vi.spyOn(api, 'attachmentSettings').mockResolvedValue({ enabled: true, max_file_mb: 25, quota_mb: 0 })
     const r = await render(<SettingsOverview section={section('server')} user={owner} />)
     await waitFor(() => !!row(r.container, 'backups'), 'the states')
-    expect(row(r.container, 'backups')).toEqual({ text: 'No backup yet', tone: 'warn' })
-    expect(row(r.container, 'outgoing-email')).toEqual({ text: 'Not configured', tone: 'warn' })
+    expect(row(r.container, 'backups')).toEqual({ text: 'No backup yet', tone: 'warning' })
+    expect(row(r.container, 'outgoing-email')).toEqual({ text: 'Not configured', tone: 'warning' })
     expect(row(r.container, 'attachments')).toEqual({ text: 'On', tone: null })
   })
 
@@ -54,7 +54,7 @@ describe('Warning on the overview', () => {
 
   it('two-factor off warns; a failing webhook is the danger tone', async () => {
     vi.spyOn(api, 'mfaStatus').mockResolvedValue({ mfa: { enrolled: false } } as Awaited<ReturnType<typeof api.mfaStatus>>)
-    expect(await pageStatus(owner, 'account', 'security')).toEqual({ text: 'Two-factor off', tone: 'warn' })
+    expect(await pageStatus(owner, 'account', 'security')).toEqual({ text: 'Two-factor off', tone: 'warning' })
     const hook = (over: Partial<Webhook>) => ({ id: 'w', enabled: true, consecutiveFailures: 0, disabledReason: '', ...over }) as Webhook
     vi.spyOn(api, 'listWebhooks').mockResolvedValueOnce({ webhooks: [hook({}), hook({ consecutiveFailures: 2 })] } as Awaited<ReturnType<typeof api.listWebhooks>>)
     expect(await pageStatus(owner, 'integrations', 'webhooks')).toEqual({ text: '2', tone: 'danger' })

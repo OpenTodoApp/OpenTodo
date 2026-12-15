@@ -1,4 +1,4 @@
-import { Button, ConfirmDialog, ErrorText, PageBody, PageHeader } from '../ui'
+import { Button, ConfirmDialog, ErrorText, PageBody, PageHeader, Input, Select, Notice } from '../ui'
 import { Skeleton } from '../ui'
 import { requestTemplateDialog } from './TemplateDialogHost'
 import { ProjectPickerField } from './ProjectPickerField'
@@ -123,7 +123,7 @@ function TodoistToken({ disabled, onFetch }: { disabled: boolean; onFetch: (toke
       <label className="block text-body font-medium" htmlFor="todoist-token">{t('Or import with a Todoist API token')}</label>
       <p className="text-meta text-muted">{t('No backup needed: in Todoist, open Settings → Integrations → Developer and copy the API token. It is used once to read your projects, tasks and comments, and never stored.')}</p>
       <div className="flex gap-2">
-        <input id="todoist-token" type="password" autoComplete="off" className="ui-input min-w-0 flex-1" value={token} disabled={disabled} onChange={(e) => setToken(e.target.value)} />
+        <Input id="todoist-token" type="password" autoComplete="off" className="min-w-0 flex-1" value={token} disabled={disabled} onChange={(e) => setToken(e.target.value)} />
         <Button type="submit" variant="secondary" disabled={disabled || !token.trim()} data-todoist-fetch>{t('Fetch from Todoist')}</Button>
       </div>
     </form>
@@ -228,9 +228,9 @@ export function ImportView(p: ImportViewProps) {
       </section>
 
       {p.offline && (
-        <p role="status" className="rounded-control border border-warning bg-warning-soft p-3 text-body text-on-warning-soft">
+        <Notice tone="warning">
           {t('You are offline. Import needs a connection to your server; the file picker is disabled until you are back online.')}
-        </p>
+        </Notice>
       )}
 
       <SwitchFromPicker value={p.switchFrom} onChange={p.onSwitchFrom} disabled={disabled} encrypted={p.encrypted} />
@@ -245,18 +245,18 @@ export function ImportView(p: ImportViewProps) {
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-body">
             <span className="mb-1 block text-muted">{t('Format')}</span>
-            <select className="ui-input" value={p.format} disabled={disabled} onChange={(e) => p.onFormat(e.target.value as ImportFormat | '')}>
+            <Select value={p.format} disabled={disabled} onChange={(e) => p.onFormat(e.target.value as ImportFormat | '')}>
               <option value="">{t('Detect automatically')}{p.preview && !p.format ? ` (${FORMAT_LABELS[p.preview.format]})` : ''}</option>
               {IMPORT_FORMATS.map((f) => <option key={f} value={f}>{FORMAT_LABELS[f]}</option>)}
-            </select>
+            </Select>
           </label>
           {p.workspaces.length > 1 && (
             <label className="text-body">
               <span className="mb-1 block text-muted">{t('Workspace')}</span>
-              <select className="ui-input" value={p.workspace} disabled={disabled} onChange={(e) => p.onWorkspace(e.target.value)} data-import-workspace>
+              <Select value={p.workspace} disabled={disabled} onChange={(e) => p.onWorkspace(e.target.value)} data-import-workspace>
                 {(isOwn || p.workspace === '') && <option value="">{t('As in the export')}</option>}
                 {p.workspaces.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
-              </select>
+              </Select>
             </label>
           )}
           <div className="text-body">
@@ -266,38 +266,38 @@ export function ImportView(p: ImportViewProps) {
           </div>
           <label className="text-body">
             <span className="mb-1 block text-muted">{t('Time zone for date-times with a zone')}</span>
-            <input className="ui-input" list="import-zones" value={o.timeZone} disabled={disabled} onChange={(e) => p.onOption('timeZone', e.target.value)} />
+            <Input list="import-zones" value={o.timeZone} disabled={disabled} onChange={(e) => p.onOption('timeZone', e.target.value)} />
             <datalist id="import-zones">{p.zones.map((z) => <option key={z} value={z} />)}</datalist>
           </label>
           <label className="text-body">
             <span className="mb-1 block text-muted">{t('Sections')}</span>
-            <select className="ui-input" value={o.sections} disabled={disabled} onChange={(e) => p.onOption('sections', e.target.value as 'section' | 'label' | 'ignore')}>
+            <Select value={o.sections} disabled={disabled} onChange={(e) => p.onOption('sections', e.target.value as 'section' | 'label' | 'ignore')}>
               <option value="section">{t('Keep as sections')}</option>
               <option value="label">{t('Turn into labels')}</option>
               <option value="ignore">{t('Ignore')}</option>
-            </select>
+            </Select>
           </label>
           <label className="text-body">
             <span className="mb-1 block text-muted">{t('Possible duplicates')}</span>
-            <select className="ui-input" value={o.duplicates} disabled={disabled} onChange={(e) => p.onOption('duplicates', e.target.value as 'skip' | 'import')}>
+            <Select value={o.duplicates} disabled={disabled} onChange={(e) => p.onOption('duplicates', e.target.value as 'skip' | 'import')}>
               <option value="skip">{t('Skip them')}</option>
               <option value="import">{t('Import them anyway')}</option>
-            </select>
+            </Select>
           </label>
           <label className="text-body">
             <span className="mb-1 block text-muted">{t('Rows with errors')}</span>
-            <select className="ui-input" value={o.errors} disabled={disabled} onChange={(e) => p.onOption('errors', e.target.value as 'skip_rows' | 'abort')}>
+            <Select value={o.errors} disabled={disabled} onChange={(e) => p.onOption('errors', e.target.value as 'skip_rows' | 'abort')}>
               <option value="skip_rows">{t('Skip those rows')}</option>
               <option value="abort">{t('Abort the whole import')}</option>
-            </select>
+            </Select>
           </label>
           {isOwn && (
             <label className="text-body">
               <span className="mb-1 block text-muted">{t('Items that already exist')}</span>
-              <select className="ui-input" value={o.existing} disabled={disabled} onChange={(e) => p.onOption('existing', e.target.value as 'skip' | 'overwrite')}>
+              <Select value={o.existing} disabled={disabled} onChange={(e) => p.onOption('existing', e.target.value as 'skip' | 'overwrite')}>
                 <option value="skip">{t('Keep mine (skip)')}</option>
                 <option value="overwrite">{t('Overwrite changed fields')}</option>
-              </select>
+              </Select>
             </label>
           )}
         </div>
@@ -323,7 +323,7 @@ export function ImportView(p: ImportViewProps) {
           {p.job.status === 'running' && p.job.totals.entities > 0 && (
             <progress className="mt-2 w-full" max={p.job.totals.entities} value={p.job.totals.written} />
           )}
-          {p.job.message && <p className="mt-1 text-danger">{p.job.message}</p>}
+          {p.job.message && <ErrorText size="inherit" className="mt-1">{p.job.message}</ErrorText>}
           {p.content && contentLine(p.content) && <p className="mt-1 text-muted" data-import-content>{contentLine(p.content)}</p>}
         </section>
       )}
@@ -339,9 +339,9 @@ export function ImportView(p: ImportViewProps) {
           {p.preview.detected && p.preview.detected !== p.preview.format && (
             <p role="status" className="text-body text-warning" data-import-detected>
               {t('This file looks like {format}, not the format you chose.', { format: FORMAT_LABELS[p.preview.detected] ?? p.preview.detected })}{' '}
-              <button type="button" className="text-accent underline" disabled={disabled} onClick={() => p.onFormat(p.preview!.detected!)}>
+              <Button variant="link" disabled={disabled} onClick={() => p.onFormat(p.preview!.detected!)}>
                 {t('Read it as {format}', { format: FORMAT_LABELS[p.preview.detected] ?? p.preview.detected })}
-              </button>
+              </Button>
             </p>
           )}
           <Totals t={p.preview.totals} />
@@ -349,7 +349,7 @@ export function ImportView(p: ImportViewProps) {
           {p.preview.template && (
             <p className="text-body text-muted" data-template-hint>
               {t('This file is a template. Importing it creates it once, with the ids and dates in the file. To start a fresh copy with dates moved to a start day, use')}{' '}
-              <button type="button" className="text-accent underline" onClick={requestTemplateDialog}>{t('From a template…')}</button>
+              <Button variant="link" onClick={requestTemplateDialog}>{t('From a template…')}</Button>
             </p>
           )}
           {p.preview.notes?.filter((n) => !(p.preview?.template && n.startsWith('This file is a template'))).map((n) => <p key={n} className="text-body text-warning">{n}</p>)}
@@ -359,11 +359,11 @@ export function ImportView(p: ImportViewProps) {
               {NOTION_ROLES.map((role) => (
                 <label key={role} className="text-body">
                   <span className="mb-1 block text-muted">{ROLE_LABELS[role]}</span>
-                  <select className="ui-input" value={p.preview?.columns?.roles?.[role] ?? ''} disabled={disabled}
+                  <Select value={p.preview?.columns?.roles?.[role] ?? ''} disabled={disabled}
                     onChange={(e) => p.onColumn(role, e.target.value === '' ? null : e.target.value)}>
                     <option value="">{t('Not imported')}</option>
                     {(p.preview?.columns?.available ?? []).map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  </Select>
                 </label>
               ))}
             </fieldset>
@@ -716,7 +716,7 @@ export function ImportScreen() {
     {undoing && (
       <ConfirmDialog title={t('Undo this import?')} confirmLabel={t('Undo import')}
         consequence={t('{n, plural, one {The # item it created will be deleted on every device. Items it updated are kept.} other {The # items it created will be deleted on every device. Items it updated are kept.}}', { n: created })}
-        onConfirm={() => undo(undoing)} onCancel={() => setUndoing(null)} />
+        onConfirm={() => undo(undoing)} onClose={() => setUndoing(null)} />
     )}
     </>
   )

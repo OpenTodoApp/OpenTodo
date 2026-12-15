@@ -3,17 +3,16 @@
 // footer that names the keys and the prefixes (a fine pointer), Add mode (the quick-add
 // palette with the opening screen's defaults) and Ask mode (one line handed to the
 // assistant panel on Enter; nothing is sent before).
-import { useMemo, useRef, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useLabels, useMemberships, useProjects } from '../../lib/localData'
 import { canEditTasks, roleOf } from '../../lib/sharing'
 import { t } from '../../lib/i18n'
-import { Icon, Kbd, KeySequence, Switch } from '../../ui'
+import { Icon, Kbd, KeySequence, SegmentedControl, Switch, Input } from '../../ui'
 import { HelpLink } from '../help/HelpLink'
 import { QuickAdd, type QuickAddInput } from '../QuickAdd'
 import { QUICK_ADD_DRAFT_KEYS } from '../quickadd/draft'
 import { openAssistantWith } from '../../lib/assistantStatus'
 import { MODE_LABEL, type BarMode } from './modes'
-import { inlineKey } from '../../lib/direction'
 
 /** A command's keys at the right of its row (palette-quick-add D5): each alternative as keycaps, a sequence with "then". */
 export function ShortcutKeys({ keys }: { keys: string }) {
@@ -27,29 +26,12 @@ export function ShortcutKeys({ keys }: { keys: string }) {
 
 /** Search, Add, Commands and (when available) Ask, as one radio group under the field. */
 export function ModeSwitch({ modes, mode, onMode }: { modes: BarMode[]; mode: BarMode; onMode: (m: BarMode) => void }) {
-  const refs = useRef<Record<string, HTMLButtonElement | null>>({})
-  const move = (e: React.KeyboardEvent) => {
-    if (inlineKey(e) !== 'ArrowRight' && inlineKey(e) !== 'ArrowLeft') return
-    e.preventDefault()
-    const i = modes.indexOf(mode)
-    const next = modes[(i + (inlineKey(e) === 'ArrowRight' ? 1 : modes.length - 1)) % modes.length]
-    onMode(next)
-    refs.current[next]?.focus()
-  }
   return (
     // On a desktop with a mouse the footer names the prefixes instead (palette-quick-add D6).
-    // With a large text size the modes wrap to a second line instead of overflowing (precision-polish-2).
-    <div role="radiogroup" aria-label={t('Mode')} onKeyDown={move} className="mx-3 mt-2 flex flex-wrap gap-1 rounded-control bg-sunken p-0.5 sm:pointer-fine:hidden" data-bar-modes>
-      {modes.map((m) => {
-        const checked = m === mode
-        return (
-          <button key={m} ref={(el) => { refs.current[m] = el }} type="button" role="radio" aria-checked={checked} tabIndex={checked ? 0 : -1}
-            onClick={() => onMode(m)} data-bar-mode={m}
-            className={`min-h-8 min-w-fit flex-1 rounded-chip px-2 text-meta font-medium ${checked ? 'bg-surface text-strong shadow-1' : 'text-muted hover:text-default'}`}>
-            {MODE_LABEL[m]}
-          </button>
-        )
-      })}
+    // With a large text size a mode's word wraps inside its part instead of overflowing (precision-polish-2).
+    <div className="mx-3 mt-2 sm:pointer-fine:hidden">
+      <SegmentedControl label={t('Mode')} value={mode} onChange={onMode} fill wrap optionAttr="bar-mode" data-bar-modes
+        options={modes.map((m) => ({ value: m, label: MODE_LABEL[m] }))} />
     </div>
   )
 }
@@ -126,7 +108,7 @@ export function AskPanel({ onSent }: { onSent: () => void }) {
   return (
     <form onSubmit={submit} className="flex items-center gap-2.5 border-b border-default px-4 py-2.5 sm:pe-11" data-bar-ask>
       <Icon name="message-circle" className="shrink-0 text-accent" />
-      <input className="ui-input border-transparent bg-transparent px-1 text-prose shadow-none focus:border-transparent focus:ring-0 dark:bg-transparent" autoFocus
+      <Input className="border-transparent bg-transparent px-1 text-prose shadow-none focus:border-transparent focus:ring-0 dark:bg-transparent" autoFocus
         value={text} onChange={(e) => setText(e.target.value)} aria-label={t('Ask the assistant')} placeholder={t('Ask about your tasks…')} enterKeyHint="send" data-bar-ask-input />
     </form>
   )

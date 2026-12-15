@@ -12,31 +12,32 @@ export interface ConfirmDialogProps {
   consequence: ReactNode
   confirmLabel: string
   cancelLabel?: string
-  tone?: 'danger' | 'default'
+  /** Destructive (the default): an alert dialog that ignores outside taps. */
+  danger?: boolean
   /** May return a promise; the confirm button is busy until it settles, then the dialog closes. */
   onConfirm: () => unknown
-  onCancel: () => void
+  onClose: () => void
 }
 
-export function ConfirmDialog({ title, consequence, confirmLabel, cancelLabel = t('Cancel'), tone = 'danger', onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ title, consequence, confirmLabel, cancelLabel = t('Cancel'), danger = true, onConfirm, onClose }: ConfirmDialogProps) {
   const [error, setError] = useState<string | null>(null)
   const confirm = async () => {
     setError(null)
     try {
       await onConfirm()
-      onCancel()
+      onClose()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     }
   }
   return (
-    <Dialog title={title} onClose={onCancel} dismissable={tone !== 'danger'} role={tone === 'danger' ? 'alertdialog' : 'dialog'} testId="confirm-dialog">
+    <Dialog title={title} onClose={onClose} dismissable={!danger} role={danger ? 'alertdialog' : 'dialog'} testId="confirm-dialog">
       <div className="space-y-4">
         <div className="text-body text-default">{consequence}</div>
         {error && <ErrorText>{error}</ErrorText>}
         <DialogFooter>
-          <Button variant="secondary" onClick={onCancel} data-autofocus>{cancelLabel}</Button>
-          <Button variant={tone === 'danger' ? 'danger' : 'primary'} onClick={confirm} className={tone === 'danger' ? 'border border-current' : undefined}>
+          <Button variant="secondary" onClick={onClose} data-autofocus>{cancelLabel}</Button>
+          <Button variant={danger ? 'danger' : 'primary'} onClick={confirm} className={danger ? 'border border-current' : undefined}>
             {confirmLabel}
           </Button>
         </DialogFooter>

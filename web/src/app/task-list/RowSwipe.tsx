@@ -20,6 +20,7 @@ import { showBulkToast } from '../bulk/toastStore'
 import { createStore } from '../../lib/store'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { inlineDelta } from '../../lib/direction'
+import { motionMs } from '../../lib/motion'
 import { ScheduleSheetDrawContext } from './rowDraw'
 
 const EDGE = 'data-swipe-edge'
@@ -236,7 +237,7 @@ export function useSwipeCue(root: React.RefObject<HTMLElement | null>, enabled: 
       writeString(CUE_KEY, '1')
       if (!prefersReducedMotion()) {
         const peek = inlineDelta(40, first)
-        for (const c of movable(first)) c.animate?.([{ transform: 'translateX(0)' }, { transform: `translateX(${peek}px)` }, { transform: 'translateX(0)' }], { duration: 400, easing: 'ease-in-out' })
+        for (const c of movable(first)) c.animate?.([{ transform: 'translateX(0)' }, { transform: `translateX(${peek}px)` }, { transform: 'translateX(0)' }], { duration: motionMs('moment'), easing: 'ease-in-out' })
       }
       showBulkToast(t('Swipe right to complete, left to schedule. Also in a task\'s menu.'), null)
     }

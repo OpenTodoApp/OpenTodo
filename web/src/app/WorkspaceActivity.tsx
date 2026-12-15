@@ -15,7 +15,7 @@ import { memberName, useCurrentUserId } from '../lib/sharing'
 import type { ActivityEvent } from '../lib/types'
 import { fetchWorkspaceActivity, filterWorkspace, NO_FILTER, useWorkspaceEvents, readFilter, writeFilter, type WorkspaceFilter } from '../lib/workspaceActivity'
 import { Partition } from '../lib/workspaces'
-import { Button, ErrorText, Input, PageBody, PageHeader, Skeleton, Tooltip } from '../ui'
+import { Button, ErrorText, Input, PageBody, PageHeader, Skeleton, Tooltip, Select, EmptyState } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { KindsMenu } from './KindsMenu'
 import { navigate } from './router'
@@ -121,22 +121,22 @@ export default function WorkspaceActivity({ id }: { id: string }) {
         </span>
         <label className="flex items-center gap-1 text-meta text-muted">
           {t('Project')}
-          <select className="ui-input w-40 py-0.5 text-meta" value={filter.project} onChange={(e) => setFilter({ project: e.target.value })} aria-label={t('Filter activity by project')}>
+          <Select className="w-40 py-0.5 text-meta" value={filter.project} onChange={(e) => setFilter({ project: e.target.value })} aria-label={t('Filter activity by project')}>
             <option value="">{t('All projects')}</option>
             <option value="inbox">{t('Inbox')}</option>
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="flex items-center gap-1 text-meta text-muted">
           {t('Person')}
-          <select className="ui-input w-40 py-0.5 text-meta" value={filter.actor} onChange={(e) => setFilter({ actor: e.target.value })} aria-label={t('Filter activity by person')}>
+          <Select className="w-40 py-0.5 text-meta" value={filter.actor} onChange={(e) => setFilter({ actor: e.target.value })} aria-label={t('Filter activity by person')}>
             <option value="">{t('Everyone')}</option>
             {actors.map((a) => <option key={a} value={a}>{name(a)}</option>)}
-          </select>
+          </Select>
         </label>
       </PageHeader>
       {local === undefined ? <Skeleton shape="row" count={6} label={t('Loading activity')} /> : shown.length === 0 && state_ !== 'loading' ? (
-        <p className="py-12 text-center text-body text-faint">{filtered ? t('No activity matches these filters.') : t('No activity on this device yet.')}</p>
+        <EmptyState title={filtered ? t('No activity matches these filters.') : t('No activity on this device yet.')} />
       ) : null}
       <div className="space-y-4" data-workspace-activity>
         {groups.map((g) => (

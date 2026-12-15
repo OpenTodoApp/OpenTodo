@@ -19,7 +19,7 @@ export function AppBadgeView({ mode, permission, onChange }: { mode: BadgeMode; 
     <SettingsSection {...cardCopy('app-badge')}>
       <SettingRow {...row} id="app-badge"
         control={<SegmentedControl<BadgeMode> label={row.label} value={mode} onChange={onChange}
-          options={BADGE_MODES.map((m) => ({ id: m, label: MODE_LABEL[m]() }))} data-app-badge-mode />} />
+          options={BADGE_MODES.map((m) => ({ value: m, label: MODE_LABEL[m]() }))} data-app-badge-mode />} />
       {mode !== 'off' && permission !== 'granted' && <Notice>{noticeCopy('app-badge', 'permission')}</Notice>}
     </SettingsSection>
   )

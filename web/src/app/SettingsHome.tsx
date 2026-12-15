@@ -89,7 +89,7 @@ export function SettingsHome({ user, stateOverride, onlineOverride }: { user: Us
     <div className="space-y-8" data-settings-home>
       <div data-settings-page-head>
         <p aria-hidden="true" className="text-h1 text-strong">{t('Settings')}</p>
-        <p className="mt-2 max-w-[72ch] text-body text-muted" data-settings-lead>
+        <p className="mt-2 max-w-text text-body text-muted" data-settings-lead>
           {t('Your account, how the app behaves, your data and this server.')}
         </p>
       </div>

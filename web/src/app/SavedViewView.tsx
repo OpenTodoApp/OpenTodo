@@ -72,7 +72,7 @@ export function SavedViewRoute({ id }: { id: string }) {
   const data = useViewData()
   const view = data.views.find((v) => v.id === id)
   if (!view) {
-    return <p className="px-4 py-10 text-center text-body text-faint">{t('This view does not exist (it may have been deleted on another device).')}</p>
+    return <EmptyState title={t('This view does not exist (it may have been deleted on another device).')} />
   }
   return view.kind === 'dashboard' ? <DashboardView key={id} dashboard={view} data={data} /> : <SavedViewView key={id} view={view} data={data} />
 }

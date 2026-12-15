@@ -144,7 +144,7 @@ export function TimeOfDay({ task, readOnly, zone, viewer }: { task: Task; readOn
     <div className="space-y-1.5" onClickCapture={() => { arrowed.current = false }} onKeyDownCapture={(e) => { arrowed.current = ARROWS.has(e.key) }}>
       <SegmentedControl<RowChoice> fill label={view ? t('Time of day') : t('Time of day (choose a date first)')} disabled={!view || readOnly}
         value={view ? selected : ('' as RowChoice)} onChange={choose}
-        options={offered.map((c) => ({ id: c, label: label(c) }))} data-time-of-day />
+        options={offered.map((c) => ({ value: c, label: label(c) }))} data-time-of-day />
       {view && (picking || !!time) && (
         <div ref={line} className="flex min-h-9 flex-wrap items-center gap-1" data-due-time>
           {/* Emptying the time keeps the part the row shows (or Any time), as choosing it would. */}

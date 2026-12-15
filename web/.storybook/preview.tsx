@@ -102,6 +102,8 @@ const preview: Preview = {
   // gate selects them by key (`viewport:phone`, `viewport:desktop` in the story URL).
   initialGlobals: { theme: 'light', viewport: { value: 'desktop', isRotated: false }, locale: 'en' },
   // Every story page gets a props table (addon-docs); the sections are listed first, in this order.
+  // Storybook reads storySort from this file's text, so the order stays inline here;
+  // src/ui/workbench.test.ts reads it back and fails on a story outside these sections.
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',

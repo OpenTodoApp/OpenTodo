@@ -27,7 +27,7 @@ function List() {
   )
 }
 
-const meta: Meta = { title: 'UI/Radio group' }
+const meta: Meta = { title: 'UI/Radio group', component: RadioGroup }
 export default meta
 export const CardsVariant: StoryObj = { name: 'Cards', render: () => <Cards /> }
 export const ListVariant: StoryObj = { name: 'List', render: () => <List /> }

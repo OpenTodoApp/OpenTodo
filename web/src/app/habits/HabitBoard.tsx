@@ -127,7 +127,7 @@ export function HabitBoard({ groups, rowsOf, hue, today, opts }: {
     return Array.from({ length: 7 }, (_, i) => new Date(d.getTime() - (6 - i) * 86_400_000).toISOString().slice(0, 10))
   }, [today])
   return (
-    <div className="@container max-w-[60rem]" data-habit-board>
+    <div className="@container max-w-wide" data-habit-board>
       <Header days={days} today={today} />
       {groups.map(({ g, items }) => (
         <section key={g} aria-label={GROUP_TITLE[g]()} data-habit-group={g} className="mt-2">

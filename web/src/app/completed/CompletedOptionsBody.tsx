@@ -6,7 +6,7 @@ import { setCompletedDisplay, type CompletedDisplay, type CompletedGroupBy } fro
 import { t } from '../../lib/i18n'
 import { useProjects } from '../../lib/localData'
 import { INBOX_KEY, itemKeywords, projectSource, type PickerItem } from '../../lib/pickerSources'
-import { Button, ComboboxPanel, Icon } from '../../ui'
+import { Button, ComboboxPanel, Icon, Select } from '../../ui'
 import { ProjectMark } from '../ProjectMark'
 
 export default function CompletedOptionsBody({ value }: { value: CompletedDisplay }) {
@@ -24,11 +24,11 @@ export default function CompletedOptionsBody({ value }: { value: CompletedDispla
       <div className="space-y-2 p-3">
         <div className="grid grid-cols-[1fr_10rem] items-center gap-3">
           <span className="text-muted" aria-hidden>{t('Group by')}</span>
-          <select className="ui-input w-full py-1 text-meta" aria-label={t('Group by')} value={value.groupBy} data-completed-group
+          <Select className="w-full py-1 text-meta" aria-label={t('Group by')} value={value.groupBy} data-completed-group
             onChange={(e) => setCompletedDisplay({ groupBy: e.target.value as CompletedGroupBy })}>
             <option value="day">{t('Day')}</option>
             <option value="project">{t('Project')}</option>
-          </select>
+          </Select>
         </div>
       </div>
       <div className="border-t border-default p-2" data-completed-projects>

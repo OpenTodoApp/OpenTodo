@@ -1,4 +1,4 @@
-import { Select, SettingRow, SettingsSection, Dialog, Menu, StatusIndicator, toneForHue, useCopy, ErrorText } from '../ui'
+import { Select, SettingRow, SettingsSection, Dialog, Menu, StatusIndicator, toneForHue, useCopy, ErrorText, Input } from '../ui'
 import { Button } from '../ui'
 import { Icon } from '../ui'
 import { MenuItem } from '../ui'
@@ -68,7 +68,7 @@ export interface RecoveryCodesViewProps {
 /** The recovery codes, shown once, with copy, download and an acknowledgement. */
 export function RecoveryCodesView(p: RecoveryCodesViewProps) {
   return (
-    <div className="space-y-3 rounded-control bg-success-soft p-3 text-body" data-testid="recovery-codes">
+    <div className="space-y-3 rounded-control bg-success-soft p-3 text-body" data-testid="recovery-codes">{/* notice-lint-allow: a panel holding the recovery codes */}
       <p className="font-medium">{t('Save these recovery codes now. They will not be shown again.')}</p>
       <p className="text-muted">
         {t('Each code signs you in once if you lose your phone. Keep them somewhere safe, away from this device.')}
@@ -140,8 +140,8 @@ export function EnrolmentStepView(p: EnrolmentStepViewProps) {
       <form className="flex flex-wrap items-end gap-2" onSubmit={submit}>
         <label className="text-body">
           <span className="mb-1 block text-muted">{t('Code from the app')}</span>
-          <input
-            className="ui-input w-36 font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7}
+          <Input
+            className="w-36 font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7}
             required autoFocus value={p.code} onChange={(e) => p.onCode(e.target.value)} disabled={p.disabled} aria-label={t('Code from the app')}
           />
         </label>
@@ -240,7 +240,7 @@ export function TwoFactorPanelView(p: TwoFactorPanelViewProps) {
       {st && (
         <SettingRow {...rowCopy('mfa', 'status')} status={
           <span className="flex flex-wrap items-center gap-2" data-testid="mfa-status">
-            <StatusIndicator tone={st.enrolled && !few ? 'ok' : 'warn'}>{st.enrolled ? t('On') : t('Off')}</StatusIndicator>
+            <StatusIndicator tone={st.enrolled && !few ? 'success' : 'warning'}>{st.enrolled ? t('On') : t('Off')}</StatusIndicator>
             {st.enrolled && <span>{t('{recoveryCodesRemaining} of 10 recovery codes left', { recoveryCodesRemaining: st.recoveryCodesRemaining })}</span>}
             {st.required && <span className="text-muted">{t('Required by the server owner')}</span>}
           </span>
@@ -298,7 +298,7 @@ export function EnrolmentGate({ user, onEnrolled, onLogout }: { user: User; onEn
   const online = useOnline()
   return (
     <div className="flex min-h-full items-start justify-center bg-canvas p-6 pt-[max(1.5rem,var(--safe-top))] sm:items-center">
-      <div className="w-full max-w-lg space-y-4 rounded-card border border-default bg-surface p-6 shadow-1" data-testid="enrolment-gate">{/* surface-lint-allow: the enrolment gate replaces the page */}
+      <div className="w-full max-w-lg space-y-4 rounded-card border border-default bg-surface p-6" data-testid="enrolment-gate">{/* surface-lint-allow: the enrolment gate replaces the page */}
         <div>
           <h1 className="text-h3 font-semibold">{t('Set up two-factor authentication')}</h1>
           <p className="mt-1 text-body text-muted">
@@ -376,12 +376,12 @@ export function TwoFactorPanel({ user }: { user: User }) {
       {confirming === 'disable' && (
         <ConfirmDialog title={t('Turn off two-factor authentication?')} confirmLabel={t('Turn off')}
           consequence={t('Sign-in will need only your password, and remembered browsers are forgotten.')}
-          onConfirm={() => run(() => api.disableTotp())} onCancel={() => setConfirming(null)} />
+          onConfirm={() => run(() => api.disableTotp())} onClose={() => setConfirming(null)} />
       )}
       {confirming === 'regenerate' && (
         <ConfirmDialog title={t('Create new recovery codes?')} confirmLabel={t('Create new codes')}
           consequence={t('Your current recovery codes stop working. Store the new set somewhere safe.')}
-          onConfirm={() => run(async () => setMode({ codes: (await api.regenerateRecoveryCodes()).recoveryCodes }))} onCancel={() => setConfirming(null)} />
+          onConfirm={() => run(async () => setMode({ codes: (await api.regenerateRecoveryCodes()).recoveryCodes }))} onClose={() => setConfirming(null)} />
       )}
     </>
   )
@@ -435,9 +435,9 @@ export function MfaPolicyPanel() {
       <MfaPolicyPanelView policy={policy} online={online} busy={busy} error={error}
         onPolicy={(p) => { if (p !== 'none' && enrolled === false) setPending(p); else apply(p) }} />
       {pending && (
-        <ConfirmDialog title={t('Require two-factor authentication?')} confirmLabel={t('Continue')} tone="default"
+        <ConfirmDialog title={t('Require two-factor authentication?')} confirmLabel={t('Continue')} danger={false}
           consequence={t('You have not set up two-factor authentication yourself. After this change you must set it up before you can continue.')}
-          onConfirm={() => apply(pending)} onCancel={() => setPending(null)} />
+          onConfirm={() => apply(pending)} onClose={() => setPending(null)} />
       )}
     </>
   )

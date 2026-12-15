@@ -97,7 +97,7 @@ export function SecurityPanel() {
     {removing && (
       <ConfirmDialog title={t('Remove the passkey “{name}”?', { name: removing.name })} confirmLabel={t('Remove passkey')}
         consequence={t('It will no longer sign you in. Your password and other passkeys keep working.')}
-        onConfirm={() => run(() => api.deletePasskey(removing.id))} onCancel={() => setRemoving(null)} />
+        onConfirm={() => run(() => api.deletePasskey(removing.id))} onClose={() => setRemoving(null)} />
     )}
     </>
   )
@@ -203,7 +203,7 @@ export function SecurityPanelView(p: SecurityPanelViewProps) {
               <ListRow key={k.id} leading={<Icon name="key-round" size="md" />} label={k.name}
                 meta={t('Created {instant} · used {relativeTime}', { instant: dt.formatInstant(k.createdAt, 'date'), relativeTime: relativeTime(k.lastUsedAt, p.now) })}
                 badges={k.suspiciousAt !== null ? (
-                  <Badge hue="red" title={t('A sign-in with this passkey was refused because its counter went backwards. It may have been copied. Delete it unless you can explain this.')}>{t('Suspicious')}</Badge>
+                  <Badge hue="red" tooltip={t('A sign-in with this passkey was refused because its counter went backwards. It may have been copied. Delete it unless you can explain this.')}>{t('Suspicious')}</Badge>
                 ) : undefined}
                 menu={(
                   <Menu label={t('Actions for {name}', { name: k.name })} trigger={<Icon name="ellipsis" />} kind="menu" triggerClassName="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon">

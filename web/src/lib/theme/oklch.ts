@@ -2,7 +2,7 @@
 // read a document colour (`#rrggbb` or `oklch(L C H)`), write one in the
 // document grammar, keep it inside the sRGB gamut by lowering its chroma at the
 // same lightness and hue, and show it as hex. Small and dependency-free: the
-// colour field primitive (ui/ColourField) and the editor's lazy chunk share it.
+// colour field primitive (app/themes/ColourField) and the editor's lazy chunk share it.
 import { hexToRgb, labToRgbRaw, lchToLab, rgbToLab, toHex } from '../colourMath'
 
 export interface Oklch {

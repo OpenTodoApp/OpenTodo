@@ -22,7 +22,8 @@ import { loadStarters, missingChoices, pick, searchStarters, starterDraft, start
 import { conditionParts, triggerText } from '../../lib/rules/summary'
 import type { Label, Project, RoutineStep } from '../../lib/types'
 import type { TemplateCategory } from '../../lib/templateLibrary'
-import { Button, ErrorText, Icon, Input, isIconName, PageBody, PageHeader, Skeleton, WordButton } from '../../ui'
+import { Button, ErrorText, Icon, Input, isIconName, PageBody, PageHeader, Skeleton } from '../../ui'
+import { WordButton } from './RoutineWords'
 import { Markdown } from '../Markdown'
 import { navigate } from '../router'
 import { useShortcutScope } from '../shortcuts'
@@ -128,7 +129,7 @@ export function StartersPage({ slug }: { slug?: string }) {
       <PageBody width="list">
         <p className="py-6 text-body text-muted" data-starter-missing>
           {t('This starter is not in this version.')}{' '}
-          <button type="button" className="underline" onClick={() => navigate({ view: 'rules', starters: true })}>{t('All starters')}</button>
+          <Button variant="link" className="text-current" onClick={() => navigate({ view: 'rules', starters: true })}>{t('All starters')}</Button>
         </p>
       </PageBody>
     )

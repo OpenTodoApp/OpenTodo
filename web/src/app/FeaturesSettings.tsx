@@ -22,7 +22,7 @@ import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import type { Workspace } from '../lib/types'
 import { formattingButtonOn, setFormattingButton, setUnlinkedMentions, unlinkedMentionsOn } from '../lib/userPrefs'
 import { workspaceApi } from '../lib/workspaceApi'
-import { LearnMore, SettingRow, SettingsSection, Switch, type IconName } from '../ui'
+import { LearnMore, SettingRow, SettingsSection, Switch, type IconName, Button } from '../ui'
 import { act } from './actionError'
 import { BillingSnippetsRow } from './method/BillingSnippetsRow'
 import { navigate } from './router'
@@ -112,7 +112,7 @@ function HabitsRow({ scope }: { scope: Scope }) {
   return (
     <FeatureRow feature="habits" checked={on} disabled={locked} onChange={(v) => act(flip(v))}
       status={locked && !scope.manager ? <SetByOwner />
-        : said && on ? <span data-habits-on-note>{t('Habits has its own space in the sidebar.')} <button type="button" className="text-accent underline" onClick={() => navigate({ view: 'habits' })}>{t('Open Habits')}</button></span> : null} />
+        : said && on ? <span data-habits-on-note>{t('Habits has its own space in the sidebar.')} <Button variant="link" onClick={() => navigate({ view: 'habits' })}>{t('Open Habits')}</Button></span> : null} />
   )
 }
 

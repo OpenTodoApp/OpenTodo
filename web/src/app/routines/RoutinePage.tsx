@@ -5,7 +5,7 @@
 // editor, so undo and focus survive (D3).
 import { useEffect, useMemo, useState } from 'react'
 import { t } from '../../lib/i18n'
-import { PageBody, Skeleton } from '../../ui'
+import { PageBody, Skeleton, Button } from '../../ui'
 import { navigate, type Route } from '../router'
 import { RoutineEditor, routineDraftOf } from './RoutineEditor'
 import { clearHandover, historyRequested, pendingDescription, pendingDraft, pendingStarter, setReturnFocus } from './routineNav'
@@ -41,7 +41,7 @@ export function RoutinePage({ route }: { route: Extract<Route, { view: 'rules' }
       <PageBody width="list">
         <p className="py-6 text-body text-muted" data-routine-missing>
           {rule ? t('Made with a newer version') : t('This routine no longer exists.')}{' '}
-          <button type="button" className="underline" onClick={() => navigate({ view: 'rules' })}>{t('Go to Routines')}</button>
+          <Button variant="link" className="text-current" onClick={() => navigate({ view: 'rules' })}>{t('Go to Routines')}</Button>
         </p>
       </PageBody>
     )

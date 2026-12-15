@@ -116,7 +116,7 @@ export function MonthlyLook() {
                 </div>
               ))}
             </dl>
-            <p className="mt-2 text-meta"><button type="button" className="text-accent underline" onClick={() => navigate({ view: 'stats' })}>{t('See statistics')}</button></p>
+            <p className="mt-2 text-meta"><Button variant="link" onClick={() => navigate({ view: 'stats' })}>{t('See statistics')}</Button></p>
           </section>
         </>
       )}

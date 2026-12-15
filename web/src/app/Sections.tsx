@@ -1,7 +1,7 @@
 // Section headings, per-section quick add and "Add section" (OpenSpec `board-view`).
 // Shared by the grouped list and the board columns. Every write goes through
 // lib/sections, so all of it works offline and converges like any other edit.
-import { Button, CatalogueIcon, DESKTOP_HEADER_QUERY, hueFor, Icon, IconButton, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
+import { Button, CatalogueIcon, DESKTOP_HEADER_QUERY, hueFor, Icon, IconButton, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, Input } from '../ui'
 import { sectionFlowItem } from './menus/flowMenu'
 import { useMethodMode } from '../lib/method/mode'
 import { useProjects } from '../lib/localData'
@@ -36,7 +36,7 @@ export function sectionMenuGroups(title: string, o: { first: boolean; last: bool
     head: [renameItem(a.rename, { key: o.keys }), ...appearance],
     moves: moveItems(a.move, o, { board: o.layout === 'board', keys: o.keys }),
     groups: a.flow ? [{ items: [a.flow] }] : [],
-    end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', tone: 'danger', confirm: {
+    end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', danger: true, confirm: {
       title: t('Delete section “{name}”?', { name: title }),
       body: !o.count ? t('It has no open tasks.')
         // An Inbox section's tasks stay in the Inbox (inbox-sections D2).
@@ -117,7 +117,7 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
   })
 
   const titleNode = renaming && section ? (
-    <input className="ui-input max-w-xs py-0.5 text-body font-semibold" autoFocus aria-label={t('Section name')} value={name}
+    <Input className="max-w-xs py-0.5 text-body font-semibold" autoFocus aria-label={t('Section name')} value={name}
       onChange={(e) => setName(e.target.value)} onBlur={() => void commit()}
       onKeyDown={(e) => {
         if (composing(e)) return
@@ -235,7 +235,7 @@ export function AddSection({ projectId, layout }: { projectId: string; layout: '
   }
   return (
     <form onSubmit={(e) => void submit(e)} className={layout === 'board' ? 'ui-column-add' : 'max-w-xs'}>
-      <input className="ui-input py-1 text-body" autoFocus placeholder={t('Section name, Enter to add')} aria-label={t('New section name')} value={name}
+      <Input className="py-1 text-body" autoFocus placeholder={t('Section name, Enter to add')} aria-label={t('New section name')} value={name}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); setName('') } }}
         onBlur={() => { if (!name.trim()) setOpen(false) }} />

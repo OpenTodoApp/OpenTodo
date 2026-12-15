@@ -18,7 +18,7 @@ import { triggerText } from '../../lib/rules/summary'
 import { walkSteps } from '../../lib/rules/steps'
 import { useMe } from '../../lib/timeEntries'
 import type { Rule, RoutineRun, RoutineStep, RoutineStepRecord } from '../../lib/types'
-import { Badge, Button, Dialog, Notice, Skeleton } from '../../ui'
+import { Badge, Button, Dialog, Notice, Skeleton, Select, ErrorText } from '../../ui'
 import { useRoutineNames, valueNamer, type RoutineNames } from './data'
 import { ProposalReview } from './ProposalReview'
 import { sentenceText } from './StepCard'
@@ -104,22 +104,22 @@ export function RunsList({ rules, ruleId, onOpen }: { rules: readonly Rule[]; ru
     <div className="space-y-3" data-runs-list>
       {!ruleId && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('Filter runs')}>
-          <select className="ui-input w-auto" aria-label={t('Routine')} value={filter.rule} onChange={(e) => setFilter({ ...filter, rule: e.target.value })}>
+          <Select className="w-auto" aria-label={t('Routine')} value={filter.rule} onChange={(e) => setFilter({ ...filter, rule: e.target.value })}>
             <option value="">{t('Every routine')}</option>
             {rules.map((r) => <option key={r.id} value={r.id}>{r.name || t('Untitled routine')}</option>)}
-          </select>
-          <select className="ui-input w-auto" aria-label={t('Outcome')} value={filter.outcome} onChange={(e) => setFilter({ ...filter, outcome: e.target.value })}>
+          </Select>
+          <Select className="w-auto" aria-label={t('Outcome')} value={filter.outcome} onChange={(e) => setFilter({ ...filter, outcome: e.target.value })}>
             <option value="">{t('Any outcome')}</option>
             {['applied', 'partial', 'ended', 'failed', 'skipped', 'already_matched'].map((o) => <option key={o} value={o}>{OUTCOME[o]}</option>)}
-          </select>
-          <select className="ui-input w-auto" aria-label={t('Source')} value={filter.source} onChange={(e) => setFilter({ ...filter, source: e.target.value })}>
+          </Select>
+          <Select className="w-auto" aria-label={t('Source')} value={filter.source} onChange={(e) => setFilter({ ...filter, source: e.target.value })}>
             <option value="">{t('Any source')}</option>
             <option value="schedule">{t('Scheduled')}</option>
             <option value="event">{t('By its trigger')}</option>
             <option value="manual">{t('Run by hand')}</option>
             <option value="mcp">{t('An AI assistant ran it')}</option>
             <option value="test">{t('Test')}</option>
-          </select>
+          </Select>
         </div>
       )}
       {offline && <Notice tone="info">{cached ? `${t('Needs a connection')} · ${age(cached.at)}` : t('The runs are on the server: connect to see them.')}</Notice>}
@@ -249,7 +249,7 @@ export function RunDetailBody({ rule, ruleId: givenRule, runId, initial }: RunDe
                     {r && <span>{duration(r.duration_ms)}</span>}
                     {r && r.output !== 'none' && r.output && <span>{t('{n, plural, one {# item} other {# items}}', { n: r.items })}</span>}
                   </p>
-                  {r?.error && r.status !== 'unavailable' && <p className="text-meta text-danger">{reasonText(r.error) !== t('not available here') ? reasonText(r.error) : r.error}</p>}
+                  {r?.error && r.status !== 'unavailable' && <ErrorText role={undefined}>{reasonText(r.error) !== t('not available here') ? reasonText(r.error) : r.error}</ErrorText>}
                   {r?.error && settingPath(r.warning?.setting) && <a className="text-meta text-accent underline" href={settingPath(r.warning?.setting)}>{t('Open the setting')}</a>}
                   {r && <Touched ids={r.ids} output={r.output} names={names} />}
                 </li>

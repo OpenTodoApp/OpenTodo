@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 import { Button, IconButton } from '../Button'
-import { MenuItem, MenuSeparator } from '../Menu'
+import { MenuItem, MenuSeparator } from '../MenuItem'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../useMediaQuery'
 import { usePageBar } from './pageBar'
 import { PageActions, PageBarTitle, PageBody, PageHeader, type PageWidth } from './PageHeader'
@@ -10,7 +10,7 @@ import { PageActions, PageBarTitle, PageBody, PageHeader, type PageWidth } from 
 // "No desktop top bar"): one title size, optional meta, at most two visible actions, the
 // overflow menu and Help. Below 768 px the title, the overflow and Help move to the shell's
 // bar, mirrored here by `PhoneBar`, and the page's own actions stay in the page.
-const meta: Meta = { title: 'UI/Patterns/Page template' }
+const meta: Meta = { title: 'UI/Patterns/Page template', component: PageHeader }
 export default meta
 
 const noop = () => {}
@@ -99,7 +99,7 @@ export const FormPage: StoryObj = {
   render: () => (
     <Page width="form">
       <PageHeader title="General" back={{ label: 'Settings', onClick: noop }} help="settings/preferences" />
-      <div className="rounded-card border border-default bg-surface p-6 shadow-1 text-body text-muted">Sections and rows go here.</div>
+      <div className="rounded-card border border-default bg-surface p-6 text-body text-muted">Sections and rows go here.</div>
     </Page>
   ),
 }

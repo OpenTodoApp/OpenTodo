@@ -2,7 +2,7 @@
 // calendar-two-way): connect a CalDAV account, choose its calendars, enter a new
 // app password, and the owner's Google and Microsoft clients.
 import { useState } from 'react'
-import { Button, Combobox, Dialog, DialogFooter, Field, HUES, hueFor, Input, LabelChip, LearnMore, Notice, RadioGroup, Switch } from '../ui'
+import { Button, Combobox, Dialog, DialogFooter, Field, HUES, hueFor, Input, LabelChip, LearnMore, Notice, RadioGroup, Switch, Select } from '../ui'
 import { useProjectsOfEveryWorkspace } from '../lib/localData'
 import type { CalendarConnection, CalendarConnectionPatch, GoogleClientSetting, MicrosoftClientSetting, SyncCalendar } from '../lib/types'
 import { ago } from '../lib/dates'
@@ -125,11 +125,11 @@ export function CalendarsDialog({ connection, onSave, ...p }: FormProps & { conn
               {projects.map((pr) => (
                 <li key={pr.id} className="flex items-center justify-between gap-3">
                   <span className="min-w-0 truncate text-body">{pr.name}</span>
-                  <select className="ui-input w-48 py-1 text-meta" aria-label={t('Calendar of {name}', { name: pr.name })} value={matches[pr.id] ?? ''}
+                  <Select className="w-48 py-1 text-meta" aria-label={t('Calendar of {name}', { name: pr.name })} value={matches[pr.id] ?? ''}
                     onChange={(e) => setMatches((cur) => ({ ...cur, [pr.id]: e.target.value }))} data-project-calendar={pr.id}>
                     <option value="">{t('The calendar above')}</option>
                     {writable.filter((c) => c.url !== target).map((c) => <option key={c.url} value={c.url}>{c.name}</option>)}
-                  </select>
+                  </Select>
                 </li>
               ))}
             </ul>
@@ -143,11 +143,11 @@ export function CalendarsDialog({ connection, onSave, ...p }: FormProps & { conn
               {read.filter((u) => u !== target && byUrl.has(u)).map((u) => (
                 <li key={u} className="flex items-center justify-between gap-3">
                   <LabelChip name={byUrl.get(u)!.name} color={colors[u] || byUrl.get(u)!.color || 'var(--color-faint)'} onRemove={() => toggle(u)} />
-                  <select className="ui-input w-40 py-1 text-meta" aria-label={t('Colour of {name}', { name: byUrl.get(u)!.name })} data-calendar-color={u}
+                  <Select className="w-40 py-1 text-meta" aria-label={t('Colour of {name}', { name: byUrl.get(u)!.name })} data-calendar-color={u}
                     value={colors[u] ? hueFor(colors[u]) : ''} onChange={(e) => setColors((cur) => ({ ...cur, [u]: HUES.find((h) => h.name === e.target.value)?.hex ?? '' }))}>
                     <option value="">{t('From the calendar')}</option>
                     {HUES.map((h) => <option key={h.name} value={h.name}>{h.name[0].toUpperCase() + h.name.slice(1)}</option>)}
-                  </select>
+                  </Select>
                 </li>
               ))}
             </ul>

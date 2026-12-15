@@ -40,7 +40,7 @@ export interface ComboboxViewProps<T> extends ComboboxConfig<T> {
 }
 
 function Marked({ text, ranges }: { text: string; ranges: Range[] }) {
-  return <>{highlight(text, ranges).map((p, i) => (p.hit ? <mark key={i} className="rounded-[2px] bg-accent-soft text-on-accent-soft">{p.text}</mark> : <span key={i}>{p.text}</span>))}</>
+  return <>{highlight(text, ranges).map((p, i) => (p.hit ? <mark key={i} className="rounded-mark bg-accent-soft text-on-accent-soft">{p.text}</mark> : <span key={i}>{p.text}</span>))}</>
 }
 
 export function ComboboxList<T>({ state, renderLeading, renderTrailing, renderSecondary, emptyText, label, look = 'default' }: {

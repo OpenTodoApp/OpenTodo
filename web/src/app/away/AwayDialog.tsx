@@ -88,7 +88,7 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
         </div>
         <div>
           <SegmentedControl label={t('Repeating tasks')} value={only} onChange={setOnly} data-away-scope
-            options={[{ id: 'all', label: t('Everything') }, { id: 'only', label: t('Only') }]} />
+            options={[{ value: 'all', label: t('Everything') }, { value: 'only', label: t('Only') }]} />
         </div>
         {only === 'only' && (
           <div className="space-y-2">

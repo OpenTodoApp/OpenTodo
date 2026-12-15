@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Card, Icon, type IconName, SettingRow, SettingsSection, Switch } from '../ui'
 import { SETTINGS_COPY } from '../lib/settingsCopy'
 
-// The template for a design proposal (OpenSpec change design-guide D4; docs/design-system.md
+// The template for a design proposal (OpenSpec change design-guide D4; docs/contributing/design-workbench.md
 // "Proposing a design"): one story per alternative, drawn with the shared primitives and
 // fixture data, tagged no-visual. A real proposal is web/src/proposals/<change>.stories.tsx,
 // titled Proposals/<change>, and is deleted when its change is archived.
@@ -23,7 +23,7 @@ function useSwitches() {
 function Rows() {
   const [on, set] = useSwitches()
   return (
-    <div className="max-w-[45rem]">
+    <div className="max-w-reading">
       <SettingsSection title="Notes and habits">
         {FEATURES.map(({ id, icon }) => (
           <SettingRow key={id} icon={icon} label={F[id].label} description={F[id].description}
@@ -37,7 +37,7 @@ function Rows() {
 function Tiles() {
   const [on, set] = useSwitches()
   return (
-    <div className="grid max-w-[45rem] gap-3 sm:grid-cols-3">
+    <div className="grid max-w-reading gap-3 sm:grid-cols-3">
       {FEATURES.map(({ id, icon }) => (
         <Card key={id}>
           <div className="flex items-center justify-between gap-2">

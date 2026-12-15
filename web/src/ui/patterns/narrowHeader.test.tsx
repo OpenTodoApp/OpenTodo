@@ -4,7 +4,7 @@
 // wrap, as it does at every width; a lead line shows whole or not at all; a wide header
 // keeps its Help button.
 import { afterEach, describe, expect, it } from 'vitest'
-import { MenuItem } from '../Menu'
+import { MenuItem } from '../MenuItem'
 import { click, render, waitFor } from '../test-utils'
 import { PageHeader } from './PageHeader'
 

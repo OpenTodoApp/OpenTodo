@@ -229,7 +229,7 @@ export function TokensSection({ reloadKey = 0, isOwner = false }: { reloadKey?: 
       {revoking && (
         <ConfirmDialog title={t('Revoke “{name}”?', { name: revoking.name })} confirmLabel={t('Revoke token')}
           consequence={t('Scripts, apps and assistants using this token stop working at once. You cannot undo this.')}
-          onConfirm={() => api.deleteToken(revoking.id).then(load)} onCancel={() => setRevoking(null)} />
+          onConfirm={() => api.deleteToken(revoking.id).then(load)} onClose={() => setRevoking(null)} />
       )}
     </>
   )

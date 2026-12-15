@@ -173,7 +173,7 @@ describe('import route', () => {
 
     it('lists the workspaces, shows the chosen one and names it in the preview', () => {
       const html = render({ workspaces: both, workspace: 'w2', preview: csvPreview(12) })
-      expect(html).toMatch(/<select class="ui-input" data-import-workspace="true">/)
+      expect(html).toMatch(/<select (?=[^>]*class="ui-input)(?![^>]*disabled)[^>]*data-import-workspace="true"[^>]*>/)
       expect(html).toContain('<option value="w2" selected="">Work</option>')
       expect(html).not.toContain('As in the export')
       expect(html).toContain('12 new projects into Work')
@@ -188,7 +188,7 @@ describe('import route', () => {
     })
 
     it('is disabled offline', () => {
-      expect(render({ workspaces: both, workspace: 'w1', offline: true })).toMatch(/<select class="ui-input" disabled="" data-import-workspace="true">/)
+      expect(render({ workspaces: both, workspace: 'w1', offline: true })).toMatch(/<select (?=[^>]*class="ui-input)(?=[^>]*disabled="")[^>]*data-import-workspace="true"[^>]*>/)
     })
   })
 })

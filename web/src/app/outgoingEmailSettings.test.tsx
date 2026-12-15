@@ -51,7 +51,7 @@ describe('Outgoing email panel', () => {
     const html = view({ settings: off })
     expect(html).toContain('Not configured')
     // settings-foundation D5: without outgoing email nobody can reset a password, so it warns.
-    expect(html).toMatch(/data-status="warn"[^>]*>(<span[^>]*>(<\/span>)?)*Not configured/)
+    expect(html).toMatch(/data-status="warning"[^>]*>(<span[^>]*>(<\/span>)?)*Not configured/)
     for (const t of ['reset a password', 'invitation by email']) expect(html).toContain(t)
     expect(html).toContain('>Configure<')
     expect(html).not.toContain('Send test email')

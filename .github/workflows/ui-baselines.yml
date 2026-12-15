@@ -2,7 +2,7 @@ name: UI baselines
 
 # The visual-regression baselines of the design workbench live on the ui-baselines
 # branch: one parentless commit, replaced on every change, so main's history no longer
-# grows with each copy of every PNG (OpenSpec ui-baselines-branch, docs/design-system.md).
+# grows with each copy of every PNG (OpenSpec ui-baselines-branch, docs/contributing/design-workbench.md).
 #
 # - Push to main with PNGs in web/src/ui/__screenshots__ (a merged pull request's new or
 #   changed baselines): fold them into the branch, then open (or update) the pull request

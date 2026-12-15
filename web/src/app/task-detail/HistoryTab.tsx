@@ -74,7 +74,7 @@ function Value({ change, value, refName, labels }: { change: VersionChange; valu
     if (!value.length) return t('No labels')
     return (
       <span className="inline-flex flex-wrap gap-1">
-        {value.map((id) => { const l = labels.get(String(id)); return <Badge key={String(id)} color={l?.color} tone="solid">{l?.name ?? t('Deleted label')}</Badge> })}
+        {value.map((id) => { const l = labels.get(String(id)); return <Badge key={String(id)} color={l?.color} look="solid">{l?.name ?? t('Deleted label')}</Badge> })}
       </span>
     )
   }
@@ -84,7 +84,7 @@ function Value({ change, value, refName, labels }: { change: VersionChange; valu
     return (
       <span>
         {t('Notes edited')}{' '}
-        <button type="button" className="text-meta text-accent underline" aria-expanded={showText} onClick={() => setShowText((v) => !v)}>{showText ? t('Hide text') : t('Show text')}</button>
+        <Button variant="link" className="text-meta" aria-expanded={showText} onClick={() => setShowText((v) => !v)}>{showText ? t('Hide text') : t('Show text')}</Button>
         {showText && <span className="user-text mt-1 block whitespace-pre-wrap text-meta">{String(value)}</span>}
       </span>
     )
@@ -142,7 +142,7 @@ function VersionItem({ v, props }: { v: Version; props: HistoryViewProps }) {
               <li key={c.opIds.join(':')} className={`rounded-control border p-2 text-body ${c.lost ? 'border-dashed border-input bg-sunken' : 'border-default'}`} data-change={c.field}>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="font-medium text-default">{changeLabel(c.field)}</span>
-                  {c.lost && <Badge hue="slate" title={t('Arrived after a newer change and was never applied')}>{t('not applied')}</Badge>}
+                  {c.lost && <Badge hue="slate" tooltip={t('Arrived after a newer change and was never applied')}>{t('not applied')}</Badge>}
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 break-words">
                   <del className="text-muted line-through decoration-1"><Value change={c} value={c.from} refName={refName} labels={labels} /></del>
@@ -165,7 +165,7 @@ function VersionItem({ v, props }: { v: Version; props: HistoryViewProps }) {
         </div>
       )}
       {confirming && (
-        <ConfirmDialog tone="default" title={t('Restore this version?')} confirmLabel={t('Restore')}
+        <ConfirmDialog danger={false} title={t('Restore this version?')} confirmLabel={t('Restore')}
           consequence={(
             <div className="space-y-2">
               <p>{t('These fields go back to this version’s values:')}</p>
@@ -173,7 +173,7 @@ function VersionItem({ v, props }: { v: Version; props: HistoryViewProps }) {
               <p className="text-meta text-muted">{t('Each field is restored as its own change, recorded in the history.')}</p>
             </div>
           )}
-          onConfirm={() => onRestoreVersion(v)} onCancel={() => setConfirming(false)} />
+          onConfirm={() => onRestoreVersion(v)} onClose={() => setConfirming(false)} />
       )}
     </div>
   )

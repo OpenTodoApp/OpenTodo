@@ -1,4 +1,4 @@
-import { Icon, ToastRegion } from '../../ui'
+import { Button, Icon, ToastRegion } from '../../ui'
 import { useEffect, useState } from 'react'
 import { undoChanges } from '../../lib/assistant'
 import { closeAssistant, useAssistantOpen } from '../../lib/assistantStatus'
@@ -34,10 +34,10 @@ export default function AssistantRoot({ context, name = '', onPage = false }: { 
             onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setToast(null) } }}>
             <span className="min-w-0 flex-1">{toast.text}</span>
             {toast.undoId && (
-              <button type="button" className="rounded-control px-2 py-1 font-medium underline focus-visible:outline-2 focus-visible:outline-focus"
+              <Button variant="link" className="px-2 py-1 font-medium text-current"
                 onClick={() => { const id = toast.undoId!; setToast({ text: t('Undoing…'), undoId: null }); void undoChanges(id).then((u) => setToast({ text: u.skipped.length ? t('Undone, except: {items}.', { items: u.skipped.join(', ') }) : t('Undone.'), undoId: null })) }}>
                 {t('Undo')}
-              </button>
+              </Button>
             )}
             <button type="button" className="rounded-control px-2 py-1" aria-label={t('Dismiss')} onClick={() => setToast(null)}><Icon name="x" /></button>
           </div>

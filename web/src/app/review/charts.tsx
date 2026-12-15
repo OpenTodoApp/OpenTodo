@@ -271,7 +271,7 @@ export function SparkBars({ values }: { values: readonly number[] }) {
   return (
     <span className="flex h-8 items-end gap-[2px]" data-spark>
       {values.map((v, i) => (
-        <span key={i} className={`min-w-0 flex-1 rounded-t-[2px] ${v > 0 ? 'bg-chart-base' : 'bg-chart-seq-1'}`} style={{ height: v > 0 ? `${Math.max(12, (v / max) * 100)}%` : '2px' }} />
+        <span key={i} className={`min-w-0 flex-1 rounded-t-mark ${v > 0 ? 'bg-chart-base' : 'bg-chart-seq-1'}`} style={{ height: v > 0 ? `${Math.max(12, (v / max) * 100)}%` : '2px' }} />
       ))}
     </span>
   )
@@ -290,7 +290,7 @@ export function Meter({ percent }: { percent: number }) {
 export function DayRow({ days }: { days: readonly boolean[] }) {
   return (
     <span className="flex gap-[3px]" data-day-row>
-      {days.map((on, i) => <span key={i} className={`h-2.5 min-w-0 flex-1 rounded-[2px] ${on ? 'bg-chart-base' : 'bg-chart-seq-1'}`} data-on={on || undefined} />)}
+      {days.map((on, i) => <span key={i} className={`h-2.5 min-w-0 flex-1 rounded-mark ${on ? 'bg-chart-base' : 'bg-chart-seq-1'}`} data-on={on || undefined} />)}
     </span>
   )
 }
@@ -432,7 +432,7 @@ export function HBars({ bars, summary, previousName, selected = null, onSelect }
           <div key={i} role="row" className="grid grid-cols-[minmax(0,7rem)_1fr] items-center gap-2">
             <span className="truncate text-meta text-default" aria-hidden="true">{b.label}</span>
             <div {...grid.cellProps(i, 0)} className={`relative flex min-h-6 items-center gap-2 rounded-control outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus ${onSelect ? SELECTABLE : ''}`} data-bar={b.label}>
-              <span className="h-3 rounded-e-[4px] bg-chart-base" style={{ width: `${Math.max(2, (b.value / max) * 85)}%` }} aria-hidden="true" />
+              <span className="h-3 rounded-e-box bg-chart-base" style={{ width: `${Math.max(2, (b.value / max) * 85)}%` }} aria-hidden="true" />
               <span className="text-meta tabular-nums text-muted" aria-hidden="true">{b.text}</span>
               {ticks && b.previous !== undefined && (
                 <span className="pointer-events-none absolute top-0.5 bottom-0.5 w-0.5 -translate-x-1/2 rounded-full bg-muted" style={{ left: `${(b.previous / max) * 85}%` }} aria-hidden="true" data-previous={b.previous} />
@@ -514,7 +514,7 @@ export function Heatmap({ weeks, rowLabels, columnLabels, tip, summary, levels =
               {weeks.map((col, c) => {
                 const d = col[r]
                 return d
-                  ? <div key={c} {...grid.cellProps(r, c)} style={{ gridRow: r + 1, gridColumn: c + 1 }} className={`size-(--heat) rounded-[3px] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-focus ${onSelect ? SELECTABLE : ''} ${levels[d.level] ?? ''}`} data-day={d.date} data-level={d.level} />
+                  ? <div key={c} {...grid.cellProps(r, c)} style={{ gridRow: r + 1, gridColumn: c + 1 }} className={`size-(--heat) rounded-mark outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-focus ${onSelect ? SELECTABLE : ''} ${levels[d.level] ?? ''}`} data-day={d.date} data-level={d.level} />
                   : <div key={c} role="gridcell" aria-hidden="true" style={{ gridRow: r + 1, gridColumn: c + 1 }} className="size-(--heat)" />
               })}
             </div>
@@ -526,7 +526,7 @@ export function Heatmap({ weeks, rowLabels, columnLabels, tip, summary, levels =
     {/* Outside the sideways scroller, so it stays in view. */}
     {legend && <div className="mt-2 flex items-center gap-1 text-hint text-muted" aria-hidden="true" data-heat-legend>
       <span>{t('Fewer')}</span>
-      {LEVEL_CLASS.map((c, i) => <span key={i} className={`size-3 rounded-[3px] ${c}`} />)}
+      {LEVEL_CLASS.map((c, i) => <span key={i} className={`size-3 rounded-mark ${c}`} />)}
       <span>{t('More')}</span>
     </div>}
     </div>

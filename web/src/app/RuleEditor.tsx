@@ -8,7 +8,7 @@ import { activeLabels } from '../lib/labels'
 import { describeRule, knownRule } from '../lib/rules'
 import { RULE_DUE, RULE_START, RULE_STATE, type Label, type OnDropRule, type Priority, type Project, type Section, type View } from '../lib/types'
 import { setOnDrop } from '../lib/views'
-import { Button, Combobox, Dialog, DialogFooter, ErrorText, hueFor, LabelChip } from '../ui'
+import { Button, Combobox, Dialog, DialogFooter, ErrorText, hueFor, LabelChip, Select } from '../ui'
 import { ProjectPickerField } from './ProjectPickerField'
 import { ruleDraftFromView } from './rules/convertDraft'
 import { openRoutineDraft } from './routines/routineNav'
@@ -66,10 +66,10 @@ export function Choice<K extends string>({ label, value, options, names, onChang
   return (
     <label className="flex items-center justify-between gap-3 text-body">
       <span>{label}</span>
-      <select className="ui-input w-44" value={value ?? ''} onChange={(e) => onChange((e.target.value || undefined) as K | undefined)}>
+      <Select className="w-44" value={value ?? ''} onChange={(e) => onChange((e.target.value || undefined) as K | undefined)}>
         <option value="">{t('Keep')}</option>
         {options.map((o) => <option key={o} value={o}>{names[o]}</option>)}
-      </select>
+      </Select>
     </label>
   )
 }
@@ -102,10 +102,10 @@ export function RuleEditor({ view, labels, projects, sections, onClose }: RuleEd
         <p className="text-meta text-muted">{t('A card dropped on this column gets these changes.')}</p>
         <label className="flex items-center justify-between gap-3 text-body">
           <span>{t('Priority')}</span>
-          <select className="ui-input w-44" value={draft.priority ?? ''} onChange={(e) => set('priority', e.target.value ? (Number(e.target.value) as Priority) : undefined)}>
+          <Select className="w-44" value={draft.priority ?? ''} onChange={(e) => set('priority', e.target.value ? (Number(e.target.value) as Priority) : undefined)}>
             <option value="">{t('Keep')}</option>
             {[1, 2, 3, 4].map((p) => <option key={p} value={p}>{priorityName(p)}</option>)}
-          </select>
+          </Select>
         </label>
         <Choice label={t('Date')} value={draft.due} options={RULE_DUE} names={DUE_LABEL} onChange={(v) => set('due', v)} />
         <Choice label={t('Start')} value={draft.start} options={RULE_START} names={START_LABEL} onChange={(v) => set('start', v)} />
@@ -119,10 +119,10 @@ export function RuleEditor({ view, labels, projects, sections, onClose }: RuleEd
         {projectId && (
           <label className="flex items-center justify-between gap-3 text-body">
             <span>{t('Section')}</span>
-            <select className="ui-input w-44" value={draft.section?.section_id ?? ''} onChange={(e) => set('section', { project_id: projectId, section_id: e.target.value || null })}>
+            <Select className="w-44" value={draft.section?.section_id ?? ''} onChange={(e) => set('section', { project_id: projectId, section_id: e.target.value || null })}>
               <option value="">{t('No section')}</option>
               {ownSections.map((s) => <option key={s.id} value={s.id}>{s.name || t('Untitled section')}</option>)}
-            </select>
+            </Select>
           </label>
         )}
         <Choice label={t('Status')} value={draft.state} options={RULE_STATE} names={STATE_LABEL} onChange={(v) => set('state', v)} />

@@ -15,7 +15,8 @@ import { fixFor } from '../../lib/rules/fixes'
 import { inputLabel } from '../../lib/rules/sentence'
 import { placeholders, textLiteral, triggerOutput, type StepInput } from '../../lib/rules/steps'
 import type { Note, RoutineArg, RoutineStep, RoutineStepType, Task } from '../../lib/types'
-import { Button, Field, Input, WordButton } from '../../ui'
+import { Button, Field, Input, Textarea } from '../../ui'
+import { WordButton } from './RoutineWords'
 import { builtinNoteTemplatesNow } from './noteTemplatesNow'
 import { builtinText } from '../../lib/noteTemplates'
 import { ChoicePopover, InlineText, Inspector, type Choice } from './pickers'
@@ -176,7 +177,7 @@ function Footer({ step, def, ctx, onSet }: { step: RoutineStep; def: StepInput; 
     case 'lines': {
       // Lines typed one per line, when no list flows here (Create sections, Create labels).
       const text = Array.isArray(v) ? (v as string[]).join('\n') : ''
-      return <Field label={t('One per line')}><textarea className="ui-input min-h-16 w-full" defaultValue={text}
+      return <Field label={t('One per line')}><Textarea className="min-h-16 w-full" defaultValue={text}
         onChange={(e) => { const lines = e.target.value.split('\n').map((s) => s.trim()).filter(Boolean); onSet(lines.length ? { literal: lines } : undefined) }} /></Field>
     }
     case 'date': return <DatePicker value={v} onSet={onSet} />

@@ -94,9 +94,9 @@ export function ReadableCopyRow({ encrypted, unlocked, offline }: ReadableState)
         )} />
       {note && <div className="pb-3"><Notice tone="warning">{note}</Notice></div>}
       {asking && (
-        <ConfirmDialog tone="default" title={t('Download an unencrypted file?')} confirmLabel={t('Download')}
+        <ConfirmDialog danger={false} title={t('Download an unencrypted file?')} confirmLabel={t('Download')}
           consequence={t('This file is not encrypted. Anyone who has it can read your tasks and notes.')}
-          onConfirm={() => download(asking)} onCancel={() => setAsking(null)} />
+          onConfirm={() => download(asking)} onClose={() => setAsking(null)} />
       )}
     </>
   )

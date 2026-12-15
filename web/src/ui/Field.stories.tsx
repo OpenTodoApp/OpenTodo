@@ -21,7 +21,7 @@ function Controls() {
   )
 }
 
-const meta: Meta = { title: 'UI/Form controls' }
+const meta: Meta = { title: 'UI/Form controls', component: Field }
 export default meta
 export const Default: StoryObj = { render: () => <Controls /> }
 
