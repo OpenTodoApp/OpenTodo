@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Card, Icon, type IconName, SettingRow, SettingsSection, Switch } from '../ui'
 import { SETTINGS_COPY } from '../lib/settingsCopy'
 
-// The template for a design proposal (OpenSpec change design-guide D4; docs/design-system.md
+// The template for a design proposal (OpenSpec change design-guide D4; docs/contributing/design-workbench.md
 // "Proposing a design"): one story per alternative, drawn with the shared primitives and
 // fixture data, tagged no-visual. A real proposal is web/src/proposals/<change>.stories.tsx,
 // titled Proposals/<change>, and is deleted when its change is archived.

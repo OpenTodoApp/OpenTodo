@@ -208,7 +208,7 @@ ui-check:
 	node scripts/ui-check/baselines.mjs fetch
 	cd scripts/ui-check && NODE_PATH=$(PLAYWRIGHT_NODE_PATH) node $(PLAYWRIGHT_NODE_PATH)/@playwright/test/cli.js test -c playwright.config.ts
 
-## Shots of a design proposal (docs/design-system.md "Proposing a design"): every story under
+## Shots of a design proposal (docs/contributing/design-workbench.md "Proposing a design"): every story under
 ## Proposals/<NAME> in the workbench, at 1280 and 390 px, light and dark, in shots/proposals/<NAME>/.
 ## Needs Playwright with Chromium.
 proposal-shots:

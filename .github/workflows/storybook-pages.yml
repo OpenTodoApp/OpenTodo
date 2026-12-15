@@ -12,6 +12,7 @@ on:
       - 'docs/design-patterns.md'
       - 'docs/design-decisions.md'
       - 'docs/interface-guide.md'
+      - 'docs/contributing/design-workbench.md'
       - '.github/workflows/storybook-pages.yml'
   workflow_dispatch:
 
