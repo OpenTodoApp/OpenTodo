@@ -63,6 +63,8 @@ export interface FacetContext {
   assigneeName?: string | null
   /** The task's tracked time in words ("35m tracked"), while time tracking is on and there is time (task-panel-timeline D5). */
   trackedText?: string | null
+  /** The tracked time is over the estimate: its part takes the danger tone (time-tracking "Tracked time over the estimate"). */
+  trackedOver?: boolean
   /** A desk request's status in words and its requester (desk-forms D2), or null. */
   requestStatus?: string | null
   requesterName?: string | null
@@ -155,7 +157,7 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
   const energy = energyOf(task)
   if (energy) how.push({ id: 'energy', text: energyName(energy) })
   else if (revealed.has('energy')) how.push({ id: 'energy', text: t('Energy'), empty: true })
-  if (ctx.trackedText) how.push({ id: 'tracked', text: ctx.trackedText })
+  if (ctx.trackedText) how.push({ id: 'tracked', text: ctx.trackedText, ...(ctx.trackedOver ? { tone: 'overdue' as const } : {}) })
   // Labels: their own line, the chips alone (task-panel-timeline D5).
   const labels: FacetPart[] = ctx.labels.length ? [{ id: 'labels', text: ctx.labels.map((l) => l.name).join(', '), labels: ctx.labels }]
     : revealed.has('labels') ? [{ id: 'labels', text: t('Labels'), empty: true }] : []

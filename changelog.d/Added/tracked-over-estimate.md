@@ -1,0 +1,1 @@
+- **Tracked time over the estimate** ([#3010](https://github.com/OpenTodoApp/opentodo/issues/3010)). Once a task's tracked time passes its estimate, the tracked figure turns red: in the row (`22m / 5m`, only `22m`) and on the task panel's How line. The task page's **Estimate** row shows the tracked time beside the estimate too.
