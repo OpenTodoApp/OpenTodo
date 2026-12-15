@@ -5105,6 +5105,7 @@
         "subscriptions[].caps.update": "boolean",
         "subscriptions[].color": "string",
         "subscriptions[].connectionId": "string",
+        "subscriptions[].connectionName": "string",
         "subscriptions[].editEvents": "boolean",
         "subscriptions[].enabled": "boolean",
         "subscriptions[].id": "string",
@@ -5112,6 +5113,8 @@
         "subscriptions[].managed": "boolean",
         "subscriptions[].mine": "boolean",
         "subscriptions[].name": "string",
+        "subscriptions[].syncState": "string",
+        "subscriptions[].syncedAt": "number|null",
         "subscriptions[].workspaceId": "string|null"
       },
       "statuses": [

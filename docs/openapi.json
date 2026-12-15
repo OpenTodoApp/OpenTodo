@@ -7704,7 +7704,7 @@
     },
     "/api/v1/calendar-feeds/events": {
       "get": {
-        "description": "at most 92 days; `{events: [{id, subscriptionId, uid, summary, location, start, end, allDay, free, rev?, access?, changedBy?}], subscriptions: [{id, name, color, enabled, lastSuccessAt, workspaceId, mine, managed?, connectionId?, calendarUrl?, caps?, editEvents?}]}` (`managed`: a calendar of a [calendar sync](https://open-todo.app/docs/api/#calendar-sync) connection, which also carries `connectionId`, `calendarUrl`, `caps` and `editEvents`; its events carry `rev`, the version to send with a change, `access: {update, delete, reason?}` ([Calendar events](https://open-todo.app/docs/api/#calendar-events)) and, while an assistant's change can be undone, `changedBy: {kind: \"assistant\", name}`); answers while calendar feeds or calendar sync is on; `start` and `end` are shaped like a task's `due` (`{date, time?, tz?}`; no `tz` means floating)",
+        "description": "at most 92 days; `{events: [{id, subscriptionId, uid, summary, location, start, end, allDay, free, rev?, access?, changedBy?}], subscriptions: [{id, name, color, enabled, lastSuccessAt, workspaceId, mine, managed?, connectionId?, calendarUrl?, caps?, editEvents?, syncState?, connectionName?, syncedAt?}]}` (`managed`: a calendar of a [calendar sync](https://open-todo.app/docs/api/#calendar-sync) connection, which also carries `connectionId`, `calendarUrl`, `caps`, `editEvents`, `connectionName`, `syncedAt` (the connection's last success) and, while the connection is `failed`, `reconnect` or `stopped`, `syncState`; its events carry `rev`, the version to send with a change, `access: {update, delete, reason?}` ([Calendar events](https://open-todo.app/docs/api/#calendar-events)) and, while an assistant's change can be undone, `changedBy: {kind: \"assistant\", name}`); answers while calendar feeds or calendar sync is on; `start` and `end` are shaped like a task's `due` (`{date, time?, tz?}`; no `tz` means floating)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -7755,6 +7755,7 @@
                       },
                       "color": "#3b82f6",
                       "connectionId": "00000000-0000-4000-8000-000000000001",
+                      "connectionName": "Ada",
                       "editEvents": false,
                       "enabled": false,
                       "id": "00000000-0000-4000-8000-000000000001",
@@ -7762,6 +7763,8 @@
                       "managed": false,
                       "mine": false,
                       "name": "Ada",
+                      "syncState": "example",
+                      "syncedAt": 1794906000000,
                       "workspaceId": "00000000-0000-4000-8000-000000000001"
                     }
                   ]
@@ -7927,6 +7930,9 @@
                           "connectionId": {
                             "type": "string"
                           },
+                          "connectionName": {
+                            "type": "string"
+                          },
                           "editEvents": {
                             "type": "boolean"
                           },
@@ -7950,6 +7956,15 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "syncState": {
+                            "type": "string"
+                          },
+                          "syncedAt": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
                           },
                           "workspaceId": {
                             "type": [

@@ -8234,5 +8234,7 @@
   "Give a task a place, and keep the places you use on a map.": "为任务设置地点，并把常用地点保存在地图上。",
   "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "日历拒绝保存任务：此密码只能读取。请为它授予日历的写入权限，然后重新连接。",
   "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": "用于需要粘贴令牌的应用，例如 Claude Desktop 或 Claude Code。ChatGPT、claude.ai 和 Gemini 改用 OAuth 登录：只需提供端点。",
-  "Your tokens": "你的令牌"
+  "Your tokens": "你的令牌",
+  "{name} hasn’t synced since {when}": "{name} 自 {when} 起未同步",
+  "{name} hasn’t synced": "{name} 尚未同步"
 }

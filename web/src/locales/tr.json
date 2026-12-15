@@ -8234,5 +8234,7 @@
   "Give a task a place, and keep the places you use on a map.": "Bir göreve yer verin ve kullandığınız yerleri bir haritada tutun.",
   "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "Takvim bir görevi kaydetmeyi reddetti: bu parola yalnızca okuyabiliyor. Ona takvimlere yazma erişimi verin, sonra yeniden bağlanın.",
   "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": "Claude Desktop veya Claude Code gibi token yapıştırdığınız uygulamalar için. ChatGPT, claude.ai ve Gemini bunun yerine OAuth ile oturum açar: onlara uç noktayı verin.",
-  "Your tokens": "Token'larınız"
+  "Your tokens": "Token'larınız",
+  "{name} hasn’t synced since {when}": "{name} {when} saatinden beri eşitlenmedi",
+  "{name} hasn’t synced": "{name} eşitlenmedi"
 }

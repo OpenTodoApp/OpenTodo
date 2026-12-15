@@ -418,6 +418,11 @@ export function requestSettingsFocus(anchor: string): void {
   pending = anchor
 }
 
+/** The setting a link asked to open, without taking it (a page that opens the part holding it). */
+export function peekSettingsFocus(): string | null {
+  return pending
+}
+
 export function takeSettingsFocus(): string | null {
   const a = pending
   pending = null
