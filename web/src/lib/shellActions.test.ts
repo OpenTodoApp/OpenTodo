@@ -7,7 +7,7 @@ import { db } from './db'
 import { occurrenceId } from './ids'
 import { completeTask, createTask, mutate, resetDeviceId } from './ops'
 import { addReminder } from './reminders'
-import { afterFirstSync, applyReminderAction, handleShellUrl, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddDraft } from './shellActions'
+import { afterFirstSync, applyReminderAction, handleShellUrl, pendingCompleteLink, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddDraft } from './shellActions'
 import type { Op } from './types'
 
 beforeEach(async () => {
@@ -126,6 +126,44 @@ describe('shell address actions', () => {
         await handleShellUrl(() => false, at(`?complete=${id}`), hist)
         expect((await db.tasks.get(id))!.completed_at).toBeNull()
         expect(replaced.at(-1)).toBe('/')
+      } finally { delete window.opentodoShell }
+    })
+  })
+
+  // complete-link D1, D2: a task's address with `complete` (an NFC tag, a shortcut) asks in the visible app.
+  describe('a complete link (#2991)', () => {
+    const replaced: string[] = []
+    const hist = { state: null, replaceState: (_s: unknown, _t: string, url: string) => void replaced.push(url) } as unknown as History
+    const page = (path: string, search: string) => ({ pathname: path, search, hash: '' }) as Location
+    afterEach(() => pendingCompleteLink.set(null))
+
+    it('is read from the task\'s own address only', () => {
+      expect(shellUrlAction('?complete', '/task/t1')).toEqual({ kind: 'ask-complete', id: 't1' })
+      expect(shellUrlAction('?complete=1', '/task/t%2F1/')).toEqual({ kind: 'ask-complete', id: 't/1' })
+      expect(shellUrlAction('', '/task/t1')).toBeNull()
+      expect(shellUrlAction('?complete', '/task/t1/history')).toBeNull()
+      expect(shellUrlAction('?complete=%E0%A4%A', '/task/%E0%A4%A')).toBeNull()
+      // The widget's ticks keep their own form at the root.
+      expect(shellUrlAction('?complete=t1', '/')).toEqual({ kind: 'complete', ids: ['t1'] })
+    })
+
+    it('asks, and writes nothing until the answer; the address keeps the task\'s page', async () => {
+      const id = await createTask({ title: 'Empty the bins' })
+      const before = await db.outbox.count()
+      expect(await handleShellUrl(() => false, page(`/task/${id}`, '?complete'), hist, async () => {})).toEqual({ kind: 'ask-complete', id })
+      expect(pendingCompleteLink.get()).toBe(id)
+      expect((await db.tasks.get(id))!.completed_at).toBeNull()
+      expect(await db.outbox.count()).toBe(before)
+      expect(replaced.at(-1)).toBe(`/task/${id}`)
+    })
+
+    it('a background run never asks nor completes', async () => {
+      window.opentodoShell = { bridge: 1, platform: 'android', app: '1.0.0', capabilities: ['background'] }
+      try {
+        const id = await createTask({ title: 'Empty the bins' })
+        await handleShellUrl(() => false, page(`/task/${id}`, '?complete'), hist, async () => {})
+        expect(pendingCompleteLink.get()).toBeNull()
+        expect((await db.tasks.get(id))!.completed_at).toBeNull()
       } finally { delete window.opentodoShell }
     })
   })

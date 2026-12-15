@@ -28,6 +28,7 @@ import { AskScreen } from './assistant/AskEntry'
 import { ReminderToasts } from './ReminderToasts'
 import { WorkspaceHost } from './NewWorkspaceDialog'
 import { AppLinkConfirm } from './AppLinkConfirm'
+import { pendingCompleteLink } from '../lib/shellActions'
 import { FramesHost } from './calendar/framesRequest'
 import { FocusPickerHost } from './focus/focusRequest'
 import { useConsentPending } from './OAuthConsentHost'
@@ -152,6 +153,12 @@ const FirstRunGuide = lazy(() => import('./FirstRun').then((m) => ({ default: m.
 const HabitsScreen = lazy(() => import('./habits/HabitsScreen'))
 const GoalsScreen = lazy(() => import('./goals/GoalsScreen'))
 const HabitFormHost = lazy(() => import('./habits/HabitForm'))
+// The question of a complete link (complete-link D2), loaded when a link asks.
+const CompleteLinkConfirm = lazy(() => import('./CompleteLinkConfirm'))
+function CompleteLinkHost() {
+  const id = pendingCompleteLink.use()
+  return id ? <PanelBoundary><Suspense fallback={null}><CompleteLinkConfirm key={id} id={id} /></Suspense></PanelBoundary> : null
+}
 const NoteComposerDialog = lazy(() => import('./notes/NoteComposerDialog'))
 const VoiceNoteDialog = lazy(() => import('./notes/VoiceNoteDialog'))
 /** New note from anywhere (capture-to-note D1): the composer's dialog, loaded when first opened. */
@@ -523,7 +530,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <BreakReminder />
       <ActionToasts />
       <TemplateDialogHost />
-      <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm />
+      <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm /><CompleteLinkHost />
       <FramesHost /><FocusPickerHost />
     </div>
   )
