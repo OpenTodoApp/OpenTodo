@@ -8232,5 +8232,7 @@
   "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Her seferinde tek görev için Pomodoro, Flowtime veya Geri sayım zamanlayıcısı.",
   "Start and stop a timer on a task, or add past work by hand.": "Bir görevde zamanlayıcıyı başlatıp durdurun veya geçmiş çalışmayı elle ekleyin.",
   "Give a task a place, and keep the places you use on a map.": "Bir göreve yer verin ve kullandığınız yerleri bir haritada tutun.",
-  "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "Takvim bir görevi kaydetmeyi reddetti: bu parola yalnızca okuyabiliyor. Ona takvimlere yazma erişimi verin, sonra yeniden bağlanın."
+  "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "Takvim bir görevi kaydetmeyi reddetti: bu parola yalnızca okuyabiliyor. Ona takvimlere yazma erişimi verin, sonra yeniden bağlanın.",
+  "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": "Claude Desktop veya Claude Code gibi token yapıştırdığınız uygulamalar için. ChatGPT, claude.ai ve Gemini bunun yerine OAuth ile oturum açar: onlara uç noktayı verin.",
+  "Your tokens": "Token'larınız"
 }
