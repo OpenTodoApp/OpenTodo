@@ -12,7 +12,7 @@ import { setCurrentUserId } from './sharing'
 import { redoBatch, undoBatch } from './undo'
 import {
   completeUndoable, deleteFieldUndoable, deleteLabelUndoable, deleteSectionUndoable, mergeLabelsUndoable,
-  moveTaskByUndoable, moveTaskUndoable, sectionMoveUndoable, sectionToTaskUndoable,
+  moveTaskByUndoable, moveTaskUndoable, originsRemovedUndoable, sectionMoveUndoable, sectionToTaskUndoable,
 } from './undoActions'
 
 let n = 0
@@ -52,6 +52,24 @@ describe('Deleting a section is a step', () => {
     const sid = await createSection(pid, 'Kitchen')
     await deleteSectionUndoable(sid)
     expect((await deleteSectionUndoable(sid)).entry).toBeNull()
+  })
+})
+
+// import-origin-quiet D2 (#3018): Remove origin on many tasks.
+describe('Removing the origin of many tasks is a step', () => {
+  it('clears every origin in one batch, skips a task without one, and Undo puts them back', async () => {
+    const origin = { kind: 'import' as const, provider: 'todoist', id: 'x' }
+    const a = await createTask({ title: 'A', origin })
+    const b = await createTask({ title: 'B', origin: { ...origin, id: 'y' } })
+    const c = await createTask({ title: 'C' })
+    await db.outbox.clear()
+    const r = await originsRemovedUndoable([a, b, c])
+    expect(r.label).toBe('2 tasks changed')
+    expect(await batches()).toBe(1)
+    expect((await db.tasks.bulkGet([a, b])).map((tk) => tk?.origin ?? null)).toEqual([null, null])
+    await undoBatch(r.entry!.id)
+    expect((await db.tasks.get(b))?.origin).toEqual({ ...origin, id: 'y' })
+    expect((await originsRemovedUndoable([c])).entry).toBeNull()
   })
 })
 

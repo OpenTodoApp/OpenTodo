@@ -36,7 +36,7 @@ The task page SHALL show, top to bottom: a compact header with the breadcrumb (t
 - **THEN** the facts card is shown between the title and the notes
 
 ### Requirement: Task panel facets
-The panel SHALL group the task's properties into up to five facet lines, each with a leading icon and parts separated by a middle dot: Where (project › section, the parent task, the origin), When (do on, repeat, deadline, start, evening, reminders, zone), How (priority, estimate, and the tracked time while time tracking is on and the task has tracked time or a running entry), Labels (the label chips) and Who (assignee, blocked by, blocks). Where, When and How SHALL always be shown; Labels SHALL be shown when the task has a label, and Who when any of its parts has a value. The tracked part SHALL read like the row chip ("35m tracked", ticking while an entry runs) and SHALL open the task's Time entries. A part SHALL read with the words the list row uses for the same fact.
+The panel SHALL group the task's properties into up to five facet lines, each with a leading icon and parts separated by a middle dot: Where (project › section, the parent task, the origin, except an import's origin without a link), When (do on, repeat, deadline, start, evening, reminders, zone), How (priority, estimate, and the tracked time while time tracking is on and the task has tracked time or a running entry), Labels (the label chips) and Who (assignee, blocked by, blocks). Where, When and How SHALL always be shown; Labels SHALL be shown when the task has a label, and Who when any of its parts has a value. The tracked part SHALL read like the row chip ("35m tracked", ticking while an entry runs) and SHALL open the task's Time entries. A part SHALL read with the words the list row uses for the same fact. An import's origin without a link ("Imported from Todoist") SHALL NOT be a part of the Where line: it SHALL be shown as one quiet line at the foot of the panel's properties, after the notes, while an origin with a link keeps its part in Where.
 
 #### Scenario: Full task reads as four lines
 - **WHEN** the user opens a task due tomorrow at 09:00 that repeats every 3 months, has a deadline in 9 days, a start two days ago, two reminders, priority 2, a 2 h estimate, no label and no tracked time, is assigned to the user and waits for "Collect the numbers", in "Website launch › Doing"
@@ -65,6 +65,14 @@ The panel SHALL group the task's properties into up to five facet lines, each wi
 #### Scenario: Viewer reads the lines
 - **WHEN** a viewer of a shared project opens one of its tasks
 - **THEN** the facet lines render as text, no part opens an editor, and the Add menu is absent
+
+#### Scenario: Import origin without a link at the foot
+- **WHEN** the user opens a task imported from Todoist, whose origin has no link
+- **THEN** the Where line shows its project without the origin, and "Imported from Todoist" is one quiet line after the notes
+
+#### Scenario: Import origin with a link stays
+- **WHEN** the user opens a task imported from Trello, whose origin links to the card
+- **THEN** "Imported from Trello" is a part of the Where line that opens the card
 
 ### Requirement: Task panel comment composer
 The comment composer SHALL be pinned to the bottom of the task page's content column (of the panel when docked), under the task's timeline, resting as a single line that expands to the full composer (the rich-text editor, attach, the submit key hint and the round Send control of the shared composer frame, see `comments` "Composer behaviour") when focused, when it holds a draft or a reply target, or when `Shift+C` is pressed; `Shift+C` SHALL close the task's Version history or Time entries when one is open, scroll the timeline to its end and focus the composer. The editor's own keys SHALL apply only while the composer has focus and SHALL never fire a page shortcut.
