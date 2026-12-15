@@ -8232,6 +8232,7 @@
   "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "مؤقت بومودورو أو Flowtime أو عدّ تنازلي لمهمة واحدة في كل مرة.",
   "Start and stop a timer on a task, or add past work by hand.": "شغّل مؤقتًا على مهمة وأوقفه، أو أضف عملًا سابقًا يدويًا.",
   "Give a task a place, and keep the places you use on a map.": "اربط المهمة بمكان، واحتفظ بالأماكن التي تستخدمها على خريطة.",
+  "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "رفض التقويم حفظ مهمة: كلمة المرور هذه للقراءة فقط. امنحها صلاحية الكتابة في التقاويم، ثم أعد الاتصال.",
   "{name} hasn’t synced since {when}": "لم تتم مزامنة {name} منذ {when}",
   "{name} hasn’t synced": "لم تتم مزامنة {name}"
 }

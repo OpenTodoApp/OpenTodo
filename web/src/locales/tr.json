@@ -8232,6 +8232,7 @@
   "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Her seferinde tek görev için Pomodoro, Flowtime veya Geri sayım zamanlayıcısı.",
   "Start and stop a timer on a task, or add past work by hand.": "Bir görevde zamanlayıcıyı başlatıp durdurun veya geçmiş çalışmayı elle ekleyin.",
   "Give a task a place, and keep the places you use on a map.": "Bir göreve yer verin ve kullandığınız yerleri bir haritada tutun.",
+  "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "Takvim bir görevi kaydetmeyi reddetti: bu parola yalnızca okuyabiliyor. Ona takvimlere yazma erişimi verin, sonra yeniden bağlanın.",
   "{name} hasn’t synced since {when}": "{name} {when} saatinden beri eşitlenmedi",
   "{name} hasn’t synced": "{name} eşitlenmedi"
 }

@@ -8232,6 +8232,7 @@
   "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Un minuteur Pomodoro, Flowtime ou Compte à rebours pour une tâche à la fois.",
   "Start and stop a timer on a task, or add past work by hand.": "Lancez et arrêtez un minuteur sur une tâche, ou ajoutez du travail passé à la main.",
   "Give a task a place, and keep the places you use on a map.": "Donnez un lieu à une tâche, et gardez vos lieux sur une carte.",
+  "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "Le calendrier a refusé d’enregistrer une tâche : ce mot de passe ne peut que lire. Donne-lui l’accès en écriture aux calendriers, puis reconnecte-toi.",
   "{name} hasn’t synced since {when}": "{name} n’est plus synchronisé depuis {when}",
   "{name} hasn’t synced": "{name} n’a pas été synchronisé"
 }

@@ -390,7 +390,7 @@ func (r *cycle) write(ctx context.Context, t calfeed.FeedTask, want Snapshot, li
 		}
 	}
 	if status < 200 || status > 299 {
-		return statusError(status)
+		return writeError(status)
 	}
 	r.counts.Written++
 	nl := &Link{TaskID: t.ID, Href: href, ETag: etag, Snapshot: want, Body: BodyHash(t, r.encrypted, r.w.BaseURL, r.writeZone())}
@@ -414,7 +414,7 @@ func (r *cycle) remove(ctx context.Context, link *Link) error {
 		}
 	}
 	if status != http.StatusNotFound && (status < 200 || status > 299) {
-		return statusError(status)
+		return writeError(status)
 	}
 	r.counts.Removed++
 	delete(r.links, link.TaskID)
