@@ -8088,7 +8088,6 @@
   "Workout": "Antrenman",
   "Comment on the open task: close Version history or Time entries, go to the end of the timeline and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick)": "Açık göreve yorum yap: Sürüm geçmişini veya Zaman kayıtlarını kapat, zaman çizelgesinin sonuna git ve düzenleyiciye odaklan (markdown; @ üyeleri tamamlar, ↑ / ↓ ve Enter seçer)",
   "In the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries": "Görevin zaman çizelgesinde: Yanıtla, Düzenle ve Sil'e ulaş, bir değişiklik grubunu genişlet veya daha eski kayıtları göster",
-  "In this workspace": "Bu çalışma alanında",
   "Show All or Comments in the task’s timeline": "Görevin zaman çizelgesinde Tümü veya Yorumlar'ı göster",
   "Show older": "Daha eskileri göster",
   "Version history": "Sürüm geçmişi",
@@ -8137,7 +8136,6 @@
   "Send tasks to this agent": "Bu ajana görev gönder",
   "Habits, Goals, Time sectors, Billing and other optional features": "Alışkanlıklar, hedefler, zaman dilimleri, faturalama ve diğer isteğe bağlı özellikler",
   "Planning": "Planlama",
-  "Tasks and notes": "Görevler ve notlar",
   "Where the agent works. Its tasks can be assigned to it there.": "Ajanın çalıştığı yerler. Görevleri orada ona atanabilir.",
   "{agent} works in {project}": "{agent}, {project} projesinde çalışıyor",
   "A token lets a script, the ot command or an AI app use your tasks without your password. You can revoke it any time.": "Belirteç (token), bir betiğin, ot komutunun veya bir yapay zeka uygulamasının görevlerinizi parolanız olmadan kullanmasını sağlar. İstediğiniz zaman iptal edebilirsiniz.",
@@ -8223,5 +8221,15 @@
   "You have done this before": "Bunu daha önce yaptınız",
   "Your day by the hour": "Saat saat gününüz",
   "{n, plural, one {# more feature} other {# more features}}": "{n, plural, one {# özellik daha} other {# özellik daha}}",
-  "Hide this button": "Bu düğmeyi gizle"
+  "Hide this button": "Bu düğmeyi gizle",
+  "Notes and habits": "Notlar ve alışkanlıklar",
+  "Set by the workspace owner": "Çalışma alanının sahibi belirler",
+  "Some switches need a connection to your server.": "Bazı anahtarlar sunucunuza bağlantı gerektirir.",
+  "Write notes that are not tasks, and turn their lines into tasks.": "Görev olmayan notlar yazın ve satırlarını göreve dönüştürün.",
+  "A calendar of your dated tasks, with your other calendars beside them.": "Tarihli görevlerinizin takvimi, diğer takvimlerinizle yan yana.",
+  "Steps that run on a schedule, such as making the same tasks every Friday.": "Bir programa göre çalışan adımlar; örneğin her cuma aynı görevleri oluşturmak.",
+  "The weekly review, the Daily check, Close the day and Statistics.": "Haftalık gözden geçirme, Günlük kontrol, Günü kapat ve İstatistikler.",
+  "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Her seferinde tek görev için Pomodoro, Flowtime veya Geri sayım zamanlayıcısı.",
+  "Start and stop a timer on a task, or add past work by hand.": "Bir görevde zamanlayıcıyı başlatıp durdurun veya geçmiş çalışmayı elle ekleyin.",
+  "Give a task a place, and keep the places you use on a map.": "Bir göreve yer verin ve kullandığınız yerleri bir haritada tutun."
 }

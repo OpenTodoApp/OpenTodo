@@ -8088,7 +8088,6 @@
   "Workout": "Training",
   "Comment on the open task: close Version history or Time entries, go to the end of the timeline and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick)": "Reageren op de open taak: Versiegeschiedenis of Tijdregistraties sluiten, naar het einde van de tijdlijn gaan en het invoerveld focussen (markdown; @ vult leden aan, ↑ / ↓ en Enter kiezen)",
   "In the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries": "In de tijdlijn van de taak: Beantwoorden, Bewerken en Verwijderen bereiken, een groep wijzigingen uitklappen of oudere items tonen",
-  "In this workspace": "In deze werkruimte",
   "Show All or Comments in the task’s timeline": "Alles of Reacties tonen in de tijdlijn van de taak",
   "Show older": "Oudere tonen",
   "Version history": "Versiegeschiedenis",
@@ -8137,7 +8136,6 @@
   "Send tasks to this agent": "Taken naar deze agent sturen",
   "Habits, Goals, Time sectors, Billing and other optional features": "Gewoonten, doelen, tijdsvakken, facturering en andere optionele functies",
   "Planning": "Planning",
-  "Tasks and notes": "Taken en notities",
   "Where the agent works. Its tasks can be assigned to it there.": "Waar de agent werkt. Daar kunnen taken aan hem worden toegewezen.",
   "{agent} works in {project}": "{agent} werkt in {project}",
   "A token lets a script, the ot command or an AI app use your tasks without your password. You can revoke it any time.": "Met een token kan een script, het commando ot of een AI-app je taken gebruiken zonder je wachtwoord. Je kunt het altijd intrekken.",
@@ -8223,5 +8221,15 @@
   "You have done this before": "Dit heb je eerder gedaan",
   "Your day by the hour": "Je dag per uur",
   "{n, plural, one {# more feature} other {# more features}}": "{n, plural, one {# functie meer} other {# functies meer}}",
-  "Hide this button": "Deze knop verbergen"
+  "Hide this button": "Deze knop verbergen",
+  "Notes and habits": "Notities en gewoonten",
+  "Set by the workspace owner": "Ingesteld door de eigenaar van de werkruimte",
+  "Some switches need a connection to your server.": "Sommige schakelaars hebben een verbinding met je server nodig.",
+  "Write notes that are not tasks, and turn their lines into tasks.": "Schrijf notities die geen taken zijn, en maak van hun regels taken.",
+  "A calendar of your dated tasks, with your other calendars beside them.": "Een agenda van je taken met een datum, naast je andere agenda’s.",
+  "Steps that run on a schedule, such as making the same tasks every Friday.": "Stappen die volgens een schema lopen, zoals elke vrijdag dezelfde taken maken.",
+  "The weekly review, the Daily check, Close the day and Statistics.": "De weekreview, de Dagcheck, Dag afsluiten en Statistieken.",
+  "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Een Pomodoro-, Flowtime- of Afteltimer voor één taak tegelijk.",
+  "Start and stop a timer on a task, or add past work by hand.": "Start en stop een timer op een taak, of voeg eerder werk met de hand toe.",
+  "Give a task a place, and keep the places you use on a map.": "Geef een taak een plek, en bewaar de plekken die je gebruikt op een kaart."
 }

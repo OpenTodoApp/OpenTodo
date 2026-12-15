@@ -8088,7 +8088,6 @@
   "Workout": "Entrenamiento",
   "Comment on the open task: close Version history or Time entries, go to the end of the timeline and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick)": "Comentar la tarea abierta: cerrar el Historial de versiones o los Registros de tiempo, ir al final de la cronología y enfocar el editor (markdown; @ completa miembros, ↑ / ↓ y Intro eligen)",
   "In the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries": "En la cronología de la tarea: llegar a Responder, Editar y Eliminar, desplegar un grupo de cambios o mostrar entradas anteriores",
-  "In this workspace": "En este espacio de trabajo",
   "Show All or Comments in the task’s timeline": "Mostrar Todo o Comentarios en la cronología de la tarea",
   "Show older": "Mostrar anteriores",
   "Version history": "Historial de versiones",
@@ -8137,7 +8136,6 @@
   "Send tasks to this agent": "Enviar tareas a este agente",
   "Habits, Goals, Time sectors, Billing and other optional features": "Hábitos, metas, sectores de tiempo, facturación y otras funciones opcionales",
   "Planning": "Planificación",
-  "Tasks and notes": "Tareas y notas",
   "Where the agent works. Its tasks can be assigned to it there.": "Dónde trabaja el agente. Allí se le pueden asignar tareas.",
   "{agent} works in {project}": "{agent} trabaja en {project}",
   "A token lets a script, the ot command or an AI app use your tasks without your password. You can revoke it any time.": "Un token permite que un script, el comando ot o una app de IA usen tus tareas sin tu contraseña. Puedes revocarlo cuando quieras.",
@@ -8223,5 +8221,15 @@
   "You have done this before": "Ya lo has hecho antes",
   "Your day by the hour": "Tu día por horas",
   "{n, plural, one {# more feature} other {# more features}}": "{n, plural, one {# función más} other {# funciones más}}",
-  "Hide this button": "Ocultar este botón"
+  "Hide this button": "Ocultar este botón",
+  "Notes and habits": "Notas y hábitos",
+  "Set by the workspace owner": "Lo decide el propietario del espacio de trabajo",
+  "Some switches need a connection to your server.": "Algunos interruptores necesitan conexión con tu servidor.",
+  "Write notes that are not tasks, and turn their lines into tasks.": "Escribe notas que no son tareas y convierte sus líneas en tareas.",
+  "A calendar of your dated tasks, with your other calendars beside them.": "Un calendario de tus tareas con fecha, junto a tus otros calendarios.",
+  "Steps that run on a schedule, such as making the same tasks every Friday.": "Pasos que se ejecutan según un horario, como crear las mismas tareas cada viernes.",
+  "The weekly review, the Daily check, Close the day and Statistics.": "La revisión semanal, el Repaso diario, Cerrar el día y Estadísticas.",
+  "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Un temporizador Pomodoro, Flowtime o Cuenta atrás para una tarea cada vez.",
+  "Start and stop a timer on a task, or add past work by hand.": "Inicia y detén un temporizador en una tarea, o añade a mano trabajo pasado.",
+  "Give a task a place, and keep the places you use on a map.": "Dale un lugar a una tarea y guarda en un mapa los lugares que usas."
 }

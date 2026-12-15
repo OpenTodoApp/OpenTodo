@@ -4,7 +4,7 @@ summary: Work on one task at a time with a Pomodoro, Flowtime or Countdown timer
 audience: user
 section: Guides
 specs: [web-app, settings-navigation, focus-mode, action-menus, app-shell]
-screens: [focus, settings/focus]
+screens: [focus, settings/focus, features/focus]
 order: 22
 ---
 # Focus

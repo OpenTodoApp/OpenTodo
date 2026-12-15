@@ -8088,7 +8088,6 @@
   "Workout": "Trénink",
   "Comment on the open task: close Version history or Time entries, go to the end of the timeline and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick)": "Okomentovat otevřený úkol: zavřít Historii verzí nebo Časové záznamy, přejít na konec časové osy a zaměřit editor (markdown; @ doplní členy, ↑ / ↓ a Enter vybírají)",
   "In the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries": "Na časové ose úkolu: přejít na Odpovědět, Upravit a Smazat, rozbalit skupinu změn nebo zobrazit starší záznamy",
-  "In this workspace": "V tomto pracovním prostoru",
   "Show All or Comments in the task’s timeline": "Zobrazit Vše nebo Komentáře na časové ose úkolu",
   "Show older": "Zobrazit starší",
   "Version history": "Historie verzí",
@@ -8137,7 +8136,6 @@
   "an A2A agent": "agent A2A",
   "Habits, Goals, Time sectors, Billing and other optional features": "Návyky, cíle, časové úseky, fakturace a další volitelné funkce",
   "Planning": "Plánování",
-  "Tasks and notes": "Úkoly a poznámky",
   "Where the agent works. Its tasks can be assigned to it there.": "Kde agent pracuje. Tam mu lze přiřazovat úkoly.",
   "{agent} works in {project}": "{agent} pracuje v {project}",
   "A token lets a script, the ot command or an AI app use your tasks without your password. You can revoke it any time.": "Token umožní skriptu, příkazu ot nebo AI aplikaci používat tvé úkoly bez tvého hesla. Kdykoli ho můžeš odvolat.",
@@ -8223,5 +8221,15 @@
   "You have done this before": "Tohle už jste dělali",
   "Your day by the hour": "Váš den po hodinách",
   "{n, plural, one {# more feature} other {# more features}}": "{n, plural, one {# další funkce} few {# další funkce} many {# další funkce} other {# dalších funkcí}}",
-  "Hide this button": "Skrýt toto tlačítko"
+  "Hide this button": "Skrýt toto tlačítko",
+  "Notes and habits": "Poznámky a návyky",
+  "Set by the workspace owner": "Nastavuje vlastník pracovního prostoru",
+  "Some switches need a connection to your server.": "Některé přepínače potřebují připojení k serveru.",
+  "Write notes that are not tasks, and turn their lines into tasks.": "Pište poznámky, které nejsou úkoly, a měňte jejich řádky na úkoly.",
+  "A calendar of your dated tasks, with your other calendars beside them.": "Kalendář úkolů s datem vedle vašich ostatních kalendářů.",
+  "Steps that run on a schedule, such as making the same tasks every Friday.": "Kroky spouštěné podle plánu, například každý pátek stejné úkoly.",
+  "The weekly review, the Daily check, Close the day and Statistics.": "Týdenní revize, Denní kontrola, Uzavřít den a Statistiky.",
+  "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Časovač Pomodoro, Flowtime nebo Odpočet pro jeden úkol najednou.",
+  "Start and stop a timer on a task, or add past work by hand.": "Spouštějte a zastavujte časovač u úkolu, nebo přidejte dřívější práci ručně.",
+  "Give a task a place, and keep the places you use on a map.": "Přiřaďte úkolu místo a mějte používaná místa na mapě."
 }

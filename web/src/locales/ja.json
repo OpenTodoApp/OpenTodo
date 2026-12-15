@@ -8088,7 +8088,6 @@
   "Workout": "ワークアウト",
   "Comment on the open task: close Version history or Time entries, go to the end of the timeline and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick)": "開いているタスクにコメント：バージョン履歴または時間記録を閉じ、タイムラインの最後へ移動して入力欄にフォーカスします（Markdown。@ でメンバーを補完、↑ / ↓ と Enter で選択）",
   "In the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries": "タスクのタイムラインで：返信、編集、削除へ移動、変更のグループを展開、または以前の項目を表示",
-  "In this workspace": "このワークスペース",
   "Show All or Comments in the task’s timeline": "タスクのタイムラインで「すべて」または「コメント」を表示",
   "Show older": "以前を表示",
   "Version history": "バージョン履歴",
@@ -8137,7 +8136,6 @@
   "an A2A agent": "A2A エージェント",
   "Habits, Goals, Time sectors, Billing and other optional features": "習慣、ゴール、時間セクター、請求などのオプション機能",
   "Planning": "計画",
-  "Tasks and notes": "タスクとメモ",
   "Where the agent works. Its tasks can be assigned to it there.": "エージェントが作業する場所です。そこでタスクを割り当てられます。",
   "{agent} works in {project}": "{agent} は {project} で作業します",
   "A token lets a script, the ot command or an AI app use your tasks without your password. You can revoke it any time.": "トークンがあれば、スクリプト、ot コマンド、AI アプリがパスワードなしでタスクを使えます。いつでも取り消せます。",
@@ -8223,5 +8221,15 @@
   "You have done this before": "以前にもやりました",
   "Your day by the hour": "一日を時間ごとに",
   "{n, plural, one {# more feature} other {# more features}}": "{n, plural, other {ほかに # 個の機能}}",
-  "Hide this button": "このボタンを隠す"
+  "Hide this button": "このボタンを隠す",
+  "Notes and habits": "メモと習慣",
+  "Set by the workspace owner": "ワークスペースのオーナーが設定します",
+  "Some switches need a connection to your server.": "一部のスイッチはサーバーへの接続が必要です。",
+  "Write notes that are not tasks, and turn their lines into tasks.": "タスクではないメモを書き、その行をタスクにできます。",
+  "A calendar of your dated tasks, with your other calendars beside them.": "日付のあるタスクのカレンダーを、ほかのカレンダーと並べて表示します。",
+  "Steps that run on a schedule, such as making the same tasks every Friday.": "スケジュールで動くステップ。たとえば毎週金曜日に同じタスクを作ります。",
+  "The weekly review, the Daily check, Close the day and Statistics.": "週次レビュー、デイリーチェック、一日を締めくくる、統計。",
+  "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "一度に一つのタスクのための、ポモドーロ、フロータイム、カウントダウンのタイマー。",
+  "Start and stop a timer on a task, or add past work by hand.": "タスクのタイマーを開始・停止したり、過去の作業を手動で追加したりできます。",
+  "Give a task a place, and keep the places you use on a map.": "タスクに場所を設定し、よく使う場所を地図にまとめます。"
 }

@@ -4,7 +4,7 @@ summary: Find every task note and project note in one place, write notes that ar
 audience: user
 section: Guides
 specs: [notes-page, standalone-notes, app-shell]
-screens: [notes]
+screens: [notes, features/notes]
 order: 15
 ---
 # Notes

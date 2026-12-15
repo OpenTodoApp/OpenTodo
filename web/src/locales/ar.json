@@ -8088,7 +8088,6 @@
   "Workout": "تمرين",
   "Comment on the open task: close Version history or Time entries, go to the end of the timeline and focus the composer (markdown; @ completes members, ↑ / ↓ and Enter pick)": "التعليق على المهمة المفتوحة: إغلاق سجل الإصدارات أو إدخالات الوقت، والانتقال إلى نهاية الخط الزمني والتركيز على المحرر (markdown؛ @ يكمل الأعضاء، ↑ / ↓ وEnter للاختيار)",
   "In the task’s timeline: reach Reply, Edit and Delete, expand a group of changes or show older entries": "في الخط الزمني للمهمة: الوصول إلى الرد والتعديل والحذف، أو توسيع مجموعة تغييرات أو عرض الإدخالات الأقدم",
-  "In this workspace": "في مساحة العمل هذه",
   "Show All or Comments in the task’s timeline": "عرض الكل أو التعليقات في الخط الزمني للمهمة",
   "Show older": "عرض الأقدم",
   "Version history": "سجل الإصدارات",
@@ -8137,7 +8136,6 @@
   "an A2A agent": "وكيل A2A",
   "Habits, Goals, Time sectors, Billing and other optional features": "العادات والأهداف وقطاعات الوقت والفوترة وميزات اختيارية أخرى",
   "Planning": "التخطيط",
-  "Tasks and notes": "المهام والملاحظات",
   "Where the agent works. Its tasks can be assigned to it there.": "أين يعمل الوكيل. يمكن إسناد المهام إليه هناك.",
   "{agent} works in {project}": "{agent} يعمل في {project}",
   "A token lets a script, the ot command or an AI app use your tasks without your password. You can revoke it any time.": "يتيح الرمز المميّز لبرنامج نصي أو للأمر ot أو لتطبيق ذكاء اصطناعي استخدام مهامك دون كلمة مرورك. يمكنك إلغاؤه في أي وقت.",
@@ -8223,5 +8221,15 @@
   "You have done this before": "لقد فعلت هذا من قبل",
   "Your day by the hour": "يومك ساعة بساعة",
   "{n, plural, one {# more feature} other {# more features}}": "{n, plural, zero {لا ميزات إضافية} one {ميزة إضافية واحدة} two {ميزتان إضافيتان} few {# ميزات إضافية} many {# ميزة إضافية} other {# ميزة إضافية}}",
-  "Hide this button": "إخفاء هذا الزر"
+  "Hide this button": "إخفاء هذا الزر",
+  "Notes and habits": "الملاحظات والعادات",
+  "Set by the workspace owner": "يحدده مالك مساحة العمل",
+  "Some switches need a connection to your server.": "تحتاج بعض المفاتيح إلى اتصال بخادمك.",
+  "Write notes that are not tasks, and turn their lines into tasks.": "اكتب ملاحظات ليست مهام، وحوّل أسطرها إلى مهام.",
+  "A calendar of your dated tasks, with your other calendars beside them.": "تقويم لمهامك المؤرخة، بجانب تقويماتك الأخرى.",
+  "Steps that run on a schedule, such as making the same tasks every Friday.": "خطوات تعمل وفق جدول، مثل إنشاء المهام نفسها كل جمعة.",
+  "The weekly review, the Daily check, Close the day and Statistics.": "المراجعة الأسبوعية، والفحص اليومي، وإغلاق اليوم، والإحصاءات.",
+  "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "مؤقت بومودورو أو Flowtime أو عدّ تنازلي لمهمة واحدة في كل مرة.",
+  "Start and stop a timer on a task, or add past work by hand.": "شغّل مؤقتًا على مهمة وأوقفه، أو أضف عملًا سابقًا يدويًا.",
+  "Give a task a place, and keep the places you use on a map.": "اربط المهمة بمكان، واحتفظ بالأماكن التي تستخدمها على خريطة."
 }

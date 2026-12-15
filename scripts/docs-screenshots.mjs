@@ -1225,13 +1225,13 @@ const shots = [
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 240 }
   } },
-  // Settings → Features (settings-features-section): the Planning group, each row with its icon, line, Learn more and switch.
+  // Settings → Features (features-one-list): the Planning group, each row with its icon, line, Learn more and switch.
   { name: 'settings-features', server: P, async run(p) {
     await go(p, plainBase, '/settings/features', () => p.getByRole('heading', { name: 'Features', level: 1 }).waitFor())
     const h = p.getByRole('heading', { level: 2, name: 'Planning' }); await h.waitFor()
     await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
-    return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 400 }
+    return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 520 }
   } },
   // The AI overview (ai-settings-clarity): the three ways to use AI, each with its line and state, then routines and memory.
   { name: 'settings-ai', server: P, async run(p) {
