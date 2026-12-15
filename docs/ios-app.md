@@ -148,7 +148,7 @@ On an iPad, or any window 600 pt wide or more, the app shows its own sidebar bes
 
 The Apple Watch app shows Today from your iPhone: tap a task to complete it, and the **+** adds one by dictation, scribble or keyboard, as quick add on the phone would read it. Its complication shows your next task and how many are left today. The watch never syncs or talks to your server itself: everything goes through the OpenTodo app on your iPhone, which answers even when it is closed. While an encrypted account is locked, the watch shows the count only.
 
-The watch app is not in TestFlight yet.
+It comes with the iPhone app: open the **Watch** app on your iPhone, find OpenTodo and tap **Install**.
 
 ## Building it
 
