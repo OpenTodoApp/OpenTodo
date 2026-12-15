@@ -13,11 +13,29 @@ const TONE: Record<NoticeTone, { icon: IconName; className: string }> = {
   danger: { icon: 'x', className: 'bg-danger-soft text-on-danger-soft' },
 }
 export type NoticeTone = 'info' | 'success' | 'warning' | 'danger'
+const EDGE: Record<NoticeTone, string> = { info: 'border-default', success: 'border-success', warning: 'border-warning', danger: 'border-danger' }
 
-export function Notice({ tone = 'info', children, action }: { tone?: NoticeTone; children: ReactNode; action?: ReactNode }) {
+export interface NoticeProps {
+  tone?: NoticeTone
+  children: ReactNode
+  action?: ReactNode
+  /**
+   * A banner across the top of the app (design-system-consolidation D6): no radius, a
+   * hairline under it in the tone, the body size.
+   */
+  flush?: boolean
+  /** `alert` for a warning that must interrupt (a passphrase that cannot be recovered). */
+  role?: 'alert' | 'status' | 'note'
+  className?: string
+  /** Test and script hooks. */
+  [hook: `data-${string}`]: string | boolean | undefined
+}
+
+export function Notice({ tone = 'info', children, action, flush = false, role, className, ...hooks }: NoticeProps) {
   const t = TONE[tone]
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={`flex items-start gap-2 rounded-control px-3 py-2 text-meta ${t.className}`}>
+    <div {...hooks} role={role ?? (tone === 'danger' ? 'alert' : 'status')}
+      className={`flex items-start gap-2 px-3 py-2 ${flush ? `border-b text-body ${EDGE[tone]}` : 'rounded-control text-meta'} ${t.className}${className ? ` ${className}` : ''}`}>
       <span className="mt-0.5 shrink-0"><Icon name={t.icon} /></span>
       <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-2" data-notice-body>
         <div className="min-w-0 grow basis-64">{children}</div>

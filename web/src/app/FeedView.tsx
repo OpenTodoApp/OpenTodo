@@ -10,7 +10,7 @@ import { navigate, routePath } from './router'
 import { openTaskInList } from './signals'
 import { isActivationTarget, useShortcutScope } from './shortcuts'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
-import { Button, DESKTOP_HEADER_QUERY, ErrorText, hueFor, Icon, ListGroupHeader, Menu, MenuGroup, MenuItem, PageBody, PageHeader, Skeleton, Tooltip, useMediaQuery } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, ErrorText, hueFor, Icon, ListGroupHeader, Menu, MenuGroup, MenuItem, PageBody, PageHeader, Skeleton, Tooltip, useMediaQuery, EmptyState } from '../ui'
 import { t } from '../lib/i18n'
 import { ProjectMark } from './ProjectMark'
 
@@ -152,9 +152,9 @@ export function FeedView() {
           </Menu>
         )} />
       {loading ? <Skeleton shape="row" count={6} label={t('Loading activity')} /> : shared.length === 0 ? (
-        <p className="py-12 text-center text-body text-faint">{t('Share a project to see what others change here.')}</p>
+        <EmptyState title={t('Share a project to see what others change here.')} />
       ) : shown.length === 0 && local ? (
-        <p className="py-12 text-center text-body text-faint">{project || actor || kinds.length ? t('No activity matches these filters.') : t('No activity on this device yet.')}</p>
+        <EmptyState title={project || actor || kinds.length ? t('No activity matches these filters.') : t('No activity on this device yet.')} />
       ) : null}
       <div className="space-y-4">
         {!loading && groups.map((g) => (

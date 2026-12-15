@@ -84,7 +84,7 @@ function Value({ change, value, refName, labels }: { change: VersionChange; valu
     return (
       <span>
         {t('Notes edited')}{' '}
-        <button type="button" className="text-meta text-accent underline" aria-expanded={showText} onClick={() => setShowText((v) => !v)}>{showText ? t('Hide text') : t('Show text')}</button>
+        <Button variant="link" className="text-meta" aria-expanded={showText} onClick={() => setShowText((v) => !v)}>{showText ? t('Hide text') : t('Show text')}</Button>
         {showText && <span className="user-text mt-1 block whitespace-pre-wrap text-meta">{String(value)}</span>}
       </span>
     )

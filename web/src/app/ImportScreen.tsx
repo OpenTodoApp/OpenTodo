@@ -1,4 +1,4 @@
-import { Button, ConfirmDialog, ErrorText, PageBody, PageHeader, Input, Select } from '../ui'
+import { Button, ConfirmDialog, ErrorText, PageBody, PageHeader, Input, Select, Notice } from '../ui'
 import { Skeleton } from '../ui'
 import { requestTemplateDialog } from './TemplateDialogHost'
 import { ProjectPickerField } from './ProjectPickerField'
@@ -228,9 +228,9 @@ export function ImportView(p: ImportViewProps) {
       </section>
 
       {p.offline && (
-        <p role="status" className="rounded-control border border-warning bg-warning-soft p-3 text-body text-on-warning-soft">
+        <Notice tone="warning">
           {t('You are offline. Import needs a connection to your server; the file picker is disabled until you are back online.')}
-        </p>
+        </Notice>
       )}
 
       <SwitchFromPicker value={p.switchFrom} onChange={p.onSwitchFrom} disabled={disabled} encrypted={p.encrypted} />
@@ -323,7 +323,7 @@ export function ImportView(p: ImportViewProps) {
           {p.job.status === 'running' && p.job.totals.entities > 0 && (
             <progress className="mt-2 w-full" max={p.job.totals.entities} value={p.job.totals.written} />
           )}
-          {p.job.message && <p className="mt-1 text-danger">{p.job.message}</p>}
+          {p.job.message && <ErrorText size="inherit" className="mt-1">{p.job.message}</ErrorText>}
           {p.content && contentLine(p.content) && <p className="mt-1 text-muted" data-import-content>{contentLine(p.content)}</p>}
         </section>
       )}
@@ -339,9 +339,9 @@ export function ImportView(p: ImportViewProps) {
           {p.preview.detected && p.preview.detected !== p.preview.format && (
             <p role="status" className="text-body text-warning" data-import-detected>
               {t('This file looks like {format}, not the format you chose.', { format: FORMAT_LABELS[p.preview.detected] ?? p.preview.detected })}{' '}
-              <button type="button" className="text-accent underline" disabled={disabled} onClick={() => p.onFormat(p.preview!.detected!)}>
+              <Button variant="link" disabled={disabled} onClick={() => p.onFormat(p.preview!.detected!)}>
                 {t('Read it as {format}', { format: FORMAT_LABELS[p.preview.detected] ?? p.preview.detected })}
-              </button>
+              </Button>
             </p>
           )}
           <Totals t={p.preview.totals} />
@@ -349,7 +349,7 @@ export function ImportView(p: ImportViewProps) {
           {p.preview.template && (
             <p className="text-body text-muted" data-template-hint>
               {t('This file is a template. Importing it creates it once, with the ids and dates in the file. To start a fresh copy with dates moved to a start day, use')}{' '}
-              <button type="button" className="text-accent underline" onClick={requestTemplateDialog}>{t('From a template…')}</button>
+              <Button variant="link" onClick={requestTemplateDialog}>{t('From a template…')}</Button>
             </p>
           )}
           {p.preview.notes?.filter((n) => !(p.preview?.template && n.startsWith('This file is a template'))).map((n) => <p key={n} className="text-body text-warning">{n}</p>)}

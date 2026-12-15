@@ -6,7 +6,7 @@ import { requestSync } from '../lib/sync'
 import { encryptionMessage, LostKeysConfirm } from './encryptionShared'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
-import { Button, Input } from '../ui'
+import { Button, Input, ErrorText } from '../ui'
 
 // The unlock screen (OpenSpec `e2ee`, design D5, task 4.2): shown instead of the
 // app while the account encrypts and this device holds no key (a new device
@@ -52,7 +52,7 @@ export function UnlockView(p: UnlockViewProps) {
               {t('Unlock with fingerprint or face next time')}
             </label>
           )}
-          {p.error && <p role="alert" className="text-body text-danger">{p.error}</p>}
+          {p.error && <ErrorText size="body">{p.error}</ErrorText>}
           <Button variant="primary" type="submit" className="w-full" disabled={p.busy}>{p.busy ? t('Unlocking…') : t('Unlock')}</Button>
         </form>
         {p.biometric?.enabled && (
@@ -68,7 +68,7 @@ export function UnlockView(p: UnlockViewProps) {
         </div>
         {p.lost
           ? <LostKeysConfirm busy={p.busy} onConfirm={p.onConfirmLost} onCancel={() => p.onLost(false)} />
-          : <button type="button" className="text-meta text-muted underline" onClick={() => p.onLost(true)}>{t('I lost both my passphrase and my recovery key')}</button>}
+          : <Button variant="link" className="text-meta text-muted" onClick={() => p.onLost(true)}>{t('I lost both my passphrase and my recovery key')}</Button>}
       </div>
     </div>
   )
@@ -158,7 +158,7 @@ export function RecordMissingView(p: RecordMissingViewProps) {
             <Button variant="primary" type="submit" className="w-full" disabled={p.busy}>{p.busy ? t('Restoring…') : t('Restore the key record')}</Button>
           </form>
         )}
-        {p.error && <p role="alert" className="text-body text-danger">{p.error}</p>}
+        {p.error && <ErrorText size="body">{p.error}</ErrorText>}
         {p.confirmOff ? (
           <div className="space-y-2 rounded-control border border-danger p-3">
             <p className="text-body">{t('Every project on this device, with everything in it, will be uploaded to the server in plaintext again. Only do this if you turned encryption off on purpose.')}</p>

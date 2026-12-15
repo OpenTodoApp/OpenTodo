@@ -1,9 +1,10 @@
 // "Learn more" (OpenSpec change settings-refresh, settings-navigation "Learn more
 // links", design D2): the one element every "Learn more" in the app comes from. It
 // opens a guide section in the Help panel beside the page, so it is a button, but it
-// reads and points like a link: underline, accent and the pointer cursor. `make
+// reads and points like a link: it is the link button (design-system-consolidation D7). `make
 // ui-lint` refuses a "Learn more" text rendered by anything else.
 import { openHelp } from '../lib/helpRequest'
+import { Button } from './Button'
 import { t } from '../lib/i18n'
 
 export interface LearnMoreProps {
@@ -20,11 +21,11 @@ export interface LearnMoreProps {
 
 export function LearnMore({ screen, topic, className = '', quiet, dataAttrs }: LearnMoreProps) {
   return (
-    <button type="button" data-help-screen={screen} data-learn-more aria-haspopup="dialog"
+    <Button variant="link" data-help-screen={screen} data-learn-more aria-haspopup="dialog"
       aria-label={topic ? t('Learn more: {topic}', { topic }) : undefined}
-      className={`ot-learn-more ${quiet ? 'text-muted hover:text-default' : 'text-accent'} underline underline-offset-2 hover:decoration-2 pointer-coarse:-my-3.5 pointer-coarse:py-3.5 ${className}`}
+      className={`ot-learn-more${quiet ? ' text-muted hover:text-default' : ''}${className ? ` ${className}` : ''}`}
       onClick={(e) => openHelp(screen, e.currentTarget)} {...dataAttrs}>
       {t('Learn more')}
-    </button>
+    </Button>
   )
 }

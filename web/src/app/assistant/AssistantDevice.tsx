@@ -156,7 +156,7 @@ export function DeviceDisclosure({ setup, onChange }: { setup: DeviceSetup; onCh
       </p>
       <p className="text-muted">
         {t('Your key is stored only in this browser. Like any page that calls a provider itself, this app’s page can read it.')}{' '}
-        <button type="button" className="underline" onClick={onChange}>{t('Change provider or key')}</button>
+        <Button variant="link" className="text-current" onClick={onChange}>{t('Change provider or key')}</Button>
       </p>
     </>
   )

@@ -934,6 +934,10 @@ html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply b
 /* A pressed ghost toggle (aria-pressed is its only source of truth): the canvas tone it sits on would hide a sunken fill (#2155). */
 .ui-btn--ghost[aria-pressed="true"] { @apply bg-selected text-strong; }
 .ui-btn--danger { @apply text-danger hover:bg-danger-soft active:bg-danger-soft; }
+/* An action drawn as a link (design-system-consolidation D7): inline in its sentence, at
+   its size and weight; on a touch screen the padding grows its target without moving the line
+   (an inline box takes no minimum height, so the 44 px rule for buttons leaves it be). */
+.ui-btn--link { @apply inline rounded-chip p-0 text-start text-accent underline underline-offset-2 hover:decoration-2 pointer-coarse:py-3.5; font: inherit; }
 /* WebKit lets a long option label in a native select paint past the box, and the
    GTK port (Linux) ignores overflow on it; paint containment keeps it inside. */
 select.ui-input { @apply truncate; contain: layout paint; }

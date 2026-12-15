@@ -1,11 +1,14 @@
 // Buttons (OpenSpec change ui-primitives, design D3): four emphasis levels, three
 // sizes, icon-only, and a busy state that ignores repeated activation. `LinkButton`
-// is a link drawn as a button: it navigates, so it has no busy state.
+// is a link drawn as a button: it navigates, so it has no busy state. `variant="link"`
+// is an action drawn as a link (design-system-consolidation D7): accent text in the run of
+// the sentence around it, underlined, at the size of that text; `text-current` takes the
+// colour around it instead (inside a notice or a banner).
 import { forwardRef, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
 import { Tooltip } from './Tooltip'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 interface BaseProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
@@ -57,12 +60,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       type={type}
-      className={`ui-btn ui-btn--${variant} ui-btn--${size}${className ? ` ${className}` : ''}`}
+      className={`ui-btn ui-btn--${variant}${variant === 'link' ? '' : ` ui-btn--${size}`}${className ? ` ${className}` : ''}`}
       aria-busy={busy || undefined}
       onClick={handle}
       {...rest}
     >
-      {busy ? <Icon name="loader-circle" size={iconSize(size)} className={SPINNER} /> : icon && <Icon name={icon} size={iconSize(size)} />}
+      {busy && variant !== 'link' ? <Icon name="loader-circle" size={iconSize(size)} className={SPINNER} /> : icon && <Icon name={icon} size={iconSize(size)} />}
       {children}
       {iconEnd && <Icon name={iconEnd} size={iconSize(size)} />}
     </button>

@@ -232,11 +232,13 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
               <Input type="password" name="passphrase" autoComplete="new-password" value={secrets.passphrase} onChange={(e) => p.onSecrets({ ...secrets, passphrase: e.target.value, removePassphrase: false })} />
             </Field>
             {secrets.passphrase !== '' && (
-              <div className="space-y-2 rounded-control bg-warning-soft p-3 text-meta text-on-warning-soft" role="alert" data-testid="backups-passphrase-warning">
-                <p className="font-medium">{t('A forgotten passphrase cannot be recovered.')}</p>
-                <p>{t('Without it, encrypted backups are unreadable, for you and for anyone else. Store it in a password manager.')}</p>
-                <Checkbox name="passphrase-ack" checked={secrets.acknowledged} onChange={(e) => p.onSecrets({ ...secrets, acknowledged: e.target.checked })} label={t('I have stored the passphrase somewhere safe')} />
-              </div>
+              <Notice tone="warning" role="alert" data-testid="backups-passphrase-warning">
+                <div className="space-y-2">
+                  <p className="font-medium">{t('A forgotten passphrase cannot be recovered.')}</p>
+                  <p>{t('Without it, encrypted backups are unreadable, for you and for anyone else. Store it in a password manager.')}</p>
+                  <Checkbox name="passphrase-ack" checked={secrets.acknowledged} onChange={(e) => p.onSecrets({ ...secrets, acknowledged: e.target.checked })} label={t('I have stored the passphrase somewhere safe')} />
+                </div>
+              </Notice>
             )}
             {flags.hasPassphrase && secrets.passphrase === '' && (
               <Checkbox name="passphrase-remove" checked={secrets.removePassphrase} onChange={(e) => p.onSecrets({ ...secrets, removePassphrase: e.target.checked })} label={t('Stop encrypting future backups')} />

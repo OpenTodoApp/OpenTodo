@@ -379,7 +379,7 @@ function SharedFileRow({ file, onRemove }: { file: CapturedFile; onRemove: () =>
       <div className="min-w-0 flex-1">
         <p className="truncate text-default">{file.name}</p>
         <p className="truncate text-meta text-faint">{file.type} · {formatBytes(file.size)}</p>
-        {file.refused && <p className="text-meta text-danger">{file.refused}</p>}
+        {file.refused && <ErrorText>{file.refused}</ErrorText>}
       </div>
       <IconButton icon="x" size="sm" label={t('Remove {name}', { name: file.name })} onClick={onRemove} />
     </li>

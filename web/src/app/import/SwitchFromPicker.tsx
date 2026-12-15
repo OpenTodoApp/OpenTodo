@@ -94,9 +94,9 @@ function ExportSteps({ app, loadSteps }: { app: SwitchApp; loadSteps: (app: Swit
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h3 className="font-semibold">{t('Export from {app}', { app: app.name })}</h3>
         {!wide && (
-          <button type="button" className="text-body text-accent underline" aria-expanded={shown} onClick={() => setShown((s) => !s)}>
+          <Button variant="link" className="text-body" aria-expanded={shown} onClick={() => setShown((s) => !s)}>
             {shown ? t('Hide steps') : t('Show steps')}
-          </button>
+          </Button>
         )}
         <a className="ms-auto text-body text-accent underline" href={`/help/${encodeURIComponent(`switch/${app.guide}`)}`}
           onClick={(e) => { e.preventDefault(); guide() }}>{t('Full guide')}</a>

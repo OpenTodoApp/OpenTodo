@@ -217,4 +217,46 @@ export function rawFields(path: string, source: string): Finding[] {
   return out
 }
 
+/**
+ * A hand-made notice (design-system-consolidation D6): a box with a status tone's soft fill
+ * and its text colour on a radius is `Notice` (a tone, an icon, an optional action). A chip
+ * or a pill of one word is not a box. `notice-lint-allow` and a reason opt out (a panel
+ * holding a form, not a message).
+ */
+export function handMadeNotices(path: string, source: string): Finding[] {
+  const out: Finding[] = []
+  const lines = source.split('\n')
+  lines.forEach((line, i) => {
+    if (line.includes('notice-lint-allow') || (i > 0 && lines[i - 1].includes('notice-lint-allow'))) return
+    if (!/<(?:div|p|section)\b/.test(line)) return
+    for (const value of classTokens(line)) {
+      const tokens = value.split(/\s+/)
+      const fill = tokens.find((tk) => /^bg-(?:warning|danger|success|info)-soft$/.test(tk))
+      if (fill && tokens.includes('rounded-control') && tokens.some((tk) => /^p[xy]?-[2-4]$/.test(tk))) out.push({ path, line: i + 1, text: value.trim() })
+    }
+  })
+  return out
+}
+
+/**
+ * A text action drawn by hand (design-system-consolidation D7): a `<button>` underlined is
+ * `Button variant="link"`. A reference to a person or a source keeps its dotted underline
+ * (`decoration-dotted`); `link-lint-allow` and a reason opt out.
+ */
+export function handMadeLinks(path: string, source: string): Finding[] {
+  const out: Finding[] = []
+  for (const m of source.matchAll(/<button\b/g)) {
+    const start = m.index ?? 0
+    const tag = source.slice(start, tagEnd(source, start))
+    if (tag.includes('link-lint-allow')) continue
+    const line = source.slice(0, start).split('\n').length
+    if (source.split('\n')[line - 1].includes('link-lint-allow')) continue
+    for (const value of classTokens(tag.replace(/\n/g, ' '))) {
+      const tokens = value.split(/\s+/)
+      if (tokens.includes('underline') && !tokens.some((tk) => /^decoration-(?:dotted|\()/.test(tk))) out.push({ path, line, text: value.trim() })
+    }
+  }
+  return out
+}
+
 export const format = (f: Finding) => `${f.path}:${f.line}: ${f.text}`

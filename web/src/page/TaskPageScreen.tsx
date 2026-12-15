@@ -221,7 +221,7 @@ export function TaskPageScreen({ secret, fragment }: { secret: string; fragment:
                   <Button type="submit" variant="primary">{t('Save name')}</Button>
                 </form>
               ) : name ? (
-                <p className="text-meta text-muted">{t('Replying as {name}', { name })} <button type="button" className="min-h-11 px-1 text-accent underline" onClick={() => setEditName(true)}>{t('Change')}</button></p>
+                <p className="text-meta text-muted">{t('Replying as {name}', { name })} <Button variant="link" onClick={() => setEditName(true)}>{t('Change')}</Button></p>
               ) : null}
               <Field label={t('Reply')} hideLabel>
                 <Textarea rows={3} value={draft} maxLength={4000} placeholder={t('Write a reply…')} disabled={actionsOff} onChange={(e) => setDraft(e.target.value)} />

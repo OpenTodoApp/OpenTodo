@@ -288,7 +288,7 @@ export function AttachmentItem({ a, blob, selected, missing, note, renaming, can
         )}
         <p className="truncate text-meta text-faint">{meta}</p>
         {state === 'waiting' && blob?.reason && (
-          <p className="text-meta text-warning">{blob.reason} <button type="button" tabIndex={selected ? 0 : -1} className="underline" onClick={() => void retryUpload(a.id)}>{t('Try again')}</button></p>
+          <p className="text-meta text-warning">{blob.reason} <Button variant="link" tabIndex={selected ? 0 : -1} className="text-current" onClick={() => void retryUpload(a.id)}>{t('Try again')}</Button></p>
         )}
         {note && <p role="status" className="text-meta text-muted">{note}</p>}
       </div>

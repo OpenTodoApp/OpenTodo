@@ -10,7 +10,7 @@ import { navigate } from './router'
 import { t } from '../lib/i18n'
 import { InstanceMark, InstanceWordmark, PoweredBy } from './InstanceBrand'
 import { roleName } from '../lib/roleNames'
-import { Button, ErrorText, LinkButton, Input } from '../ui'
+import { Button, ErrorText, LinkButton, Input, Notice } from '../ui'
 import { inviterName } from '../lib/inviterName'
 
 /** When set, the screen is the acceptance form of an invitation (OpenSpec `invitations`). */
@@ -243,9 +243,9 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
         {!sso.local && error && <ErrorText size="body" className="mt-3">{error}</ErrorText>}
         {!sso.local && <p className="mt-3 text-center text-meta text-muted">{t('This server uses single sign-on for every account.')}</p>}
         {sso.breakGlass && (
-          <p className="mb-3 rounded-control bg-warning-soft p-2 text-meta text-on-warning-soft">
+          <Notice tone="warning" className="mb-3">
             {t('Owner sign-in: only the server owner can sign in with a password while single sign-on is required.')}
-          </p>
+          </Notice>
         )}
 
         {checkEmail && (
@@ -323,7 +323,7 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
         )}
         {invite && invite.onSignIn && (
           <p className="mt-3 text-center text-meta text-muted">
-            {t.rich('Already have an account here? <a>Sign in to join</a> instead.', { a: (chunks) => <button type="button" className="underline" onClick={invite.onSignIn}>{chunks}</button> })}
+            {t.rich('Already have an account here? <a>Sign in to join</a> instead.', { a: (chunks) => <Button variant="link" className="text-current" onClick={invite.onSignIn}>{chunks}</Button> })}
           </p>
         )}
         {invite && !invite.onSignIn && (
@@ -340,7 +340,7 @@ export function DemoPanel({ hours, busy, error, onTry }: { hours?: { idle: numbe
   const idle = hours?.idle ?? 2
   const max = hours?.max ?? 24
   return (
-    <div className="mb-4 rounded-control bg-info-soft p-3 text-body text-on-info-soft" data-testid="demo-panel">
+    <div className="mb-4 rounded-control bg-info-soft p-3 text-body text-on-info-soft" data-testid="demo-panel">{/* notice-lint-allow: a panel holding the demo button, not a message */}
       <p className="font-medium">{t('This is a public demo of OpenTodo.')}</p>
       <p className="mt-1 text-meta">
         {t('You get a private sandbox with sample data that only you can see. It is deleted after {idle} hours of inactivity, after {max} hours at most, and every night. No sign-up; don\'t store anything personal.', { idle, max })}

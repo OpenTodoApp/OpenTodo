@@ -21,7 +21,7 @@ import { nextGroups, waitingGroups, type MethodGroup } from '../../lib/method/gr
 import { MethodRules } from '../../lib/method/rules'
 import { AnytimeFirstItem } from '../anytimeFirst'
 import { completeWithUndo } from '../undoable'
-import { EmptyState, type EmptyStateAction, ListGroupHeader, PageBody, PageHeader, Skeleton } from '../../ui'
+import { EmptyState, type EmptyStateAction, ListGroupHeader, PageBody, PageHeader, Skeleton, Button } from '../../ui'
 import { act } from '../actionError'
 import { useBulkList } from '../bulk/useBulkList'
 import { useWithMethod } from '../help/MethodLink'
@@ -85,10 +85,9 @@ export function NextActions() {
   }
   // Underlined, not only on hover: in a wrapped header line it reads as a link in text (axe link-in-text-block, GitHub issue #2326).
   const summary = () => without > 0 && !showWithout ? (
-    <button type="button" data-next-without onClick={toWithout}
-      className="rounded-chip text-accent underline underline-offset-2 outline-none hover:decoration-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus">
+    <Button variant="link" data-next-without onClick={toWithout}>
       {t('{n, plural, one {# project without a next action} other {# projects without a next action}}', { n: without })}
-    </button>
+    </Button>
   ) : null
   const rules = place.rules
   const after = rules && without > 0 && showWithout ? (

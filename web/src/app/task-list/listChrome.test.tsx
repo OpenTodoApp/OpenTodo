@@ -48,7 +48,7 @@ function expectContract(empty: Element, title: string, action: string | null) {
   const region = empty.querySelector('section')!
   expect(region.querySelector('h2')!.textContent).toBe(title)
   expect(region.getAttribute('aria-labelledby')).toBe(region.querySelector('h2')!.id)
-  expect(empty.querySelectorAll('.ui-btn')).toHaveLength(action === null ? 0 : 1)
+  expect(empty.querySelectorAll('.ui-btn:not(.ui-btn--link)')).toHaveLength(action === null ? 0 : 1)
   if (action === null) expect(empty.querySelector('[data-empty-action]')).toBeNull()
   else expect(empty.querySelector('[data-empty-action]')!.textContent).toBe(action)
   // No icon; a decorative illustration (design-system "Illustrations") is the one drawing allowed.

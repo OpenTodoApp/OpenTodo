@@ -15,7 +15,7 @@ import { memberName, useCurrentUserId } from '../lib/sharing'
 import type { ActivityEvent } from '../lib/types'
 import { fetchWorkspaceActivity, filterWorkspace, NO_FILTER, useWorkspaceEvents, readFilter, writeFilter, type WorkspaceFilter } from '../lib/workspaceActivity'
 import { Partition } from '../lib/workspaces'
-import { Button, ErrorText, Input, PageBody, PageHeader, Skeleton, Tooltip, Select } from '../ui'
+import { Button, ErrorText, Input, PageBody, PageHeader, Skeleton, Tooltip, Select, EmptyState } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { KindsMenu } from './KindsMenu'
 import { navigate } from './router'
@@ -136,7 +136,7 @@ export default function WorkspaceActivity({ id }: { id: string }) {
         </label>
       </PageHeader>
       {local === undefined ? <Skeleton shape="row" count={6} label={t('Loading activity')} /> : shown.length === 0 && state_ !== 'loading' ? (
-        <p className="py-12 text-center text-body text-faint">{filtered ? t('No activity matches these filters.') : t('No activity on this device yet.')}</p>
+        <EmptyState title={filtered ? t('No activity matches these filters.') : t('No activity on this device yet.')} />
       ) : null}
       <div className="space-y-4" data-workspace-activity>
         {groups.map((g) => (

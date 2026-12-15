@@ -23,7 +23,7 @@ export default function RefusedBanner({ refused, workerChanged = false }: { refu
           {refused && (
             <>
               {t(REFUSED)} {t(causeMessage(refused.check.cause, refused.ownKey))}{' '}
-              <button type="button" className="underline" onClick={() => navigate({ view: 'help', page: SIGNED_UPDATES_PAGE })}>{t(WHAT_TO_DO)}</button>
+              <Button variant="link" className="text-current" onClick={() => navigate({ view: 'help', page: SIGNED_UPDATES_PAGE })}>{t(WHAT_TO_DO)}</Button>
             </>
           )}
         </p>

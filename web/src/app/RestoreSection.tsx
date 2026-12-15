@@ -180,15 +180,17 @@ export function RestoreDialog(p: RestoreDialogProps) {
               <dt className="text-muted">{t('Size')}</dt><dd>{formatBytes(s.size)}{s.encrypted ? ` · ${t('encrypted')}` : ''}</dd>
               {s.counts && <><dt className="text-muted">{t('Contains')}</dt><dd>{t('{accounts, plural, one {# account} other {# accounts}}, {projects, plural, one {# project} other {# projects}}, {tasks, plural, one {# task} other {# tasks}}', { accounts: s.counts.accounts, projects: s.counts.projects, tasks: s.counts.tasks })}</dd></>}
             </dl>
-            <div className="rounded-control bg-warning-soft p-3 text-meta text-on-warning-soft" data-testid="restore-consequences">
-              <p className="font-medium">{t('What will happen')}</p>
-              <ul className="ms-4 list-disc space-y-1">
-                <li>{t('The server restarts. Everyone is briefly disconnected.')}</li>
-                <li>{t('Accounts, passwords, sessions and tokens go back to the state in the backup. Anyone whose session started after it, possibly you, signs in again.')}</li>
-                <li>{t('Devices sync again. A device that changed something after the backup sends those newer changes back, so they are not lost.')}</li>
-                <li>{t('The current database is kept as a safety copy, so you can undo this.')}</li>
-              </ul>
-            </div>
+            <Notice tone="warning" role="note" data-testid="restore-consequences">
+              <div>
+                <p className="font-medium">{t('What will happen')}</p>
+                <ul className="ms-4 list-disc space-y-1">
+                  <li>{t('The server restarts. Everyone is briefly disconnected.')}</li>
+                  <li>{t('Accounts, passwords, sessions and tokens go back to the state in the backup. Anyone whose session started after it, possibly you, signs in again.')}</li>
+                  <li>{t('Devices sync again. A device that changed something after the backup sends those newer changes back, so they are not lost.')}</li>
+                  <li>{t('The current database is kept as a safety copy, so you can undo this.')}</li>
+                </ul>
+              </div>
+            </Notice>
             <Field label={t('Type RESTORE to confirm')}>
               <Input name="restore-confirm" autoComplete="off" autoCapitalize="characters" spellCheck={false} value={word} onChange={(e) => setWord(e.target.value)} />
             </Field>

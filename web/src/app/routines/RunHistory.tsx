@@ -18,7 +18,7 @@ import { triggerText } from '../../lib/rules/summary'
 import { walkSteps } from '../../lib/rules/steps'
 import { useMe } from '../../lib/timeEntries'
 import type { Rule, RoutineRun, RoutineStep, RoutineStepRecord } from '../../lib/types'
-import { Badge, Button, Dialog, Notice, Skeleton, Select } from '../../ui'
+import { Badge, Button, Dialog, Notice, Skeleton, Select, ErrorText } from '../../ui'
 import { useRoutineNames, valueNamer, type RoutineNames } from './data'
 import { ProposalReview } from './ProposalReview'
 import { sentenceText } from './StepCard'
@@ -249,7 +249,7 @@ export function RunDetailBody({ rule, ruleId: givenRule, runId, initial }: RunDe
                     {r && <span>{duration(r.duration_ms)}</span>}
                     {r && r.output !== 'none' && r.output && <span>{t('{n, plural, one {# item} other {# items}}', { n: r.items })}</span>}
                   </p>
-                  {r?.error && r.status !== 'unavailable' && <p className="text-meta text-danger">{reasonText(r.error) !== t('not available here') ? reasonText(r.error) : r.error}</p>}
+                  {r?.error && r.status !== 'unavailable' && <ErrorText role={undefined}>{reasonText(r.error) !== t('not available here') ? reasonText(r.error) : r.error}</ErrorText>}
                   {r?.error && settingPath(r.warning?.setting) && <a className="text-meta text-accent underline" href={settingPath(r.warning?.setting)}>{t('Open the setting')}</a>}
                   {r && <Touched ids={r.ids} output={r.output} names={names} />}
                 </li>

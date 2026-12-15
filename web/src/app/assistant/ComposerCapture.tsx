@@ -8,7 +8,7 @@ import { addPhotos, confirmPhotoNote, MAX_PHOTOS, PHOTO_MESSAGES, photoNoteConfi
 import { t } from '../../lib/i18n'
 import { useAction } from '../../lib/useAction'
 import { elapsedLabel } from '../../lib/voice/ramble'
-import { Button, ErrorText, Icon, Tooltip } from '../../ui'
+import { Button, ErrorText, Icon, Tooltip, Notice } from '../../ui'
 import { rambleAnnouncement, useRamble } from './useRamble'
 
 export interface CaptureProps {
@@ -155,16 +155,15 @@ export function CaptureStrip(p: CaptureStripProps) {
   return (
     <div className="space-y-1 px-2 pt-2" data-assistant-capture>
       {p.listening && (
-        <div className="flex items-center gap-2 rounded-control bg-danger-soft px-2 py-1 text-meta text-danger" data-assistant-listening>
+        <div className="flex items-center gap-2 rounded-control bg-danger-soft px-2 py-1 text-meta text-danger" data-assistant-listening>{/* notice-lint-allow: the live listening indicator */}
           <span className="min-w-0 flex-1 font-medium">{t('Listening {time}', { time: elapsedLabel(p.elapsedMs) })}</span>
           <Button size="sm" className="touch-target px-2" onClick={p.onStop}>{t('Stop')}</Button>
         </div>
       )}
       {p.message && (
-        <p className="flex items-start gap-2 rounded-control bg-warning-soft px-2 py-1 text-meta text-on-warning-soft" data-assistant-mic-message>
-          <span className="min-w-0 flex-1">{p.message}</span>
-          <button type="button" className="touch-target underline" onClick={p.onDismissMessage}>{t('Dismiss')}</button>
-        </p>
+        <Notice tone="warning" data-assistant-mic-message action={<Button variant="link" className="text-current" onClick={p.onDismissMessage}>{t('Dismiss')}</Button>}>
+          {p.message}
+        </Notice>
       )}
       {p.note && (
         <div className="space-y-2 rounded-control border border-default bg-sunken px-2 py-2 text-meta" role="group" aria-label={t('Photos')} data-assistant-photo-note>

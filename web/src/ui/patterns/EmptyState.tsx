@@ -74,7 +74,7 @@ export function EmptyState({ title, action, secondary, testId, compact, illustra
       )}
       {!button && control && <div className="mt-2">{control}</div>}
       {secondary && (
-        <button type="button" className="text-meta text-accent underline" onClick={secondary.onClick} data-empty-secondary>{secondary.label}</button>
+        <Button variant="link" className="text-meta" onClick={secondary.onClick} data-empty-secondary>{secondary.label}</Button>
       )}
     </section>
   )

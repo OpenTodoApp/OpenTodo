@@ -45,7 +45,7 @@ describe('Learn more', () => {
     // An enabled button: the base cursor rule gives it the hand (row-and-cursor D2).
     expect(b.tagName).toBe('BUTTON')
     expect(b.disabled).toBe(false)
-    expect(b.className).toContain('underline')
+    expect(b.className).toContain('ui-btn--link')
     expect(b.getAttribute('aria-label')).toBe('Learn more: Passkeys')
     await act(async () => {
       b.focus()

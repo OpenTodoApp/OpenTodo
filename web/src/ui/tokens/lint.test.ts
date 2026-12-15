@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import css from '../../index.css?raw'
-import { cancelledRings, cursorDefault, format, handMadeSurfaces, inlineTokenColours, momentOnHover, nativeTitles, rawFields, rawStyles } from './styleLint'
+import { cancelledRings, cursorDefault, format, handMadeSurfaces, handMadeLinks, handMadeNotices, inlineTokenColours, momentOnHover, nativeTitles, rawFields, rawStyles } from './styleLint'
 
 // OpenSpec design-system "Semantic design tokens": shared UI, screens and the
 // component style classes colour through tokens, never raw Tailwind palette
@@ -287,6 +287,19 @@ describe('token lint', () => {
     expect(rawFields('x.tsx', '<a />\n<input\n  // the user\'s rule\n  className="ui-input w-full" />').map(format)).toEqual(['x.tsx:2: <input className="ui-input">'])
     expect(rawFields('x.tsx', '<select className={`ui-input ${w}`} onChange={(e) => go(e)}>')).toHaveLength(1)
     expect(rawFields('x.tsx', '<button className="ui-input flex" /><Input className="w-full" /><input className="w-4" />')).toEqual([])
+  })
+
+  it('a text action is the link button, not an underlined button (design-system-consolidation D7)', () => {
+    const screens = [...uiCode.map(([path, src]) => [path.replace(/^\.\.\//, 'src/ui/'), src] as const), ...appFiles]
+    expect(screens.flatMap(([path, src]) => handMadeLinks(path, src)).map(format)).toEqual([])
+    expect(handMadeLinks('x.tsx', '<p>\n<button type="button" className="text-accent underline" onClick={go}>Open</button>').map(format)).toEqual(['x.tsx:2: text-accent underline'])
+    expect(handMadeLinks('x.tsx', '<button className="underline decoration-dotted">Mia</button><Button variant="link">Open</Button>')).toEqual([])
+  })
+
+  it('a message box is Notice, not a hand-made soft box (design-system-consolidation D6)', () => {
+    expect(appFiles.flatMap(([path, src]) => handMadeNotices(path, src)).map(format)).toEqual([])
+    expect(handMadeNotices('x.tsx', '<p className="mt-2 rounded-control bg-warning-soft p-2 text-meta text-on-warning-soft">x</p>')).toHaveLength(1)
+    expect(handMadeNotices('x.tsx', '<span className="rounded-chip bg-danger-soft px-1.5">Not</span>')).toEqual([])
   })
 
   it('no token is written into an inline style (design-system-consolidation D9)', () => {

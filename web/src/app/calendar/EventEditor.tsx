@@ -8,7 +8,7 @@ import { addDaysISO, daysBetweenISO, eventPointIn, localDueOf } from '../../lib/
 import { commandKey, discardEventEdit, eventAccessText, retryEventEdit, useEventCommands } from '../../lib/calendarEventEdits'
 import { t } from '../../lib/i18n'
 import type { CalendarEvent, CalendarEventPatch, CalendarWhen } from '../../lib/types'
-import { Button, Field, Input } from '../../ui'
+import { Button, Field, Input, ErrorText } from '../../ui'
 import { navigate } from '../router'
 import { editEventWithUndo, undoAssistantChange } from './eventActions'
 
@@ -65,13 +65,13 @@ export default function EventEditor({ ev, zone, onDone }: { ev: CalendarEvent; z
         </p>
       )}
       {cmd?.failed && (
-        <p className="flex items-center justify-between gap-2 text-meta text-danger" data-event-failed>
+        <ErrorText className="flex items-center justify-between gap-2" data-event-failed>
           {t('Not saved to your calendar')}
           <span className="flex gap-1">
             <Button size="sm" variant="ghost" onClick={() => void retryEventEdit(commandKey(cmd.connectionId, cmd.eventId))}>{t('Retry')}</Button>
             <Button size="sm" variant="ghost" onClick={() => void discardEventEdit(commandKey(cmd.connectionId, cmd.eventId))}>{t('Discard')}</Button>
           </span>
-        </p>
+        </ErrorText>
       )}
       {access?.update ? (
         <form className="space-y-2" data-event-edit onSubmit={save}>

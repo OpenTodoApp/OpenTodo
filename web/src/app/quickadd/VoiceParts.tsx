@@ -2,7 +2,7 @@
 // microphone button at the end of the line, and the status and message under it.
 import { keysOf } from '../../lib/shortcuts'
 import { t } from '../../lib/i18n'
-import { Icon, Tooltip } from '../../ui'
+import { Icon, Tooltip, Button } from '../../ui'
 import type { useDictation } from '../useDictation'
 
 type Voice = ReturnType<typeof useDictation>
@@ -35,7 +35,7 @@ export function VoiceNotice({ voice }: { voice: Voice }) {
       {voice.view.message && (
         <p className="mt-1 flex items-start gap-2 ps-6 text-meta text-on-warning-soft" data-voice-message>
           <span className="flex-1">{voice.view.message}</span>
-          <button type="button" className="underline" onClick={voice.dismissMessage}>{t('Dismiss')}</button>
+          <Button variant="link" className="text-current" onClick={voice.dismissMessage}>{t('Dismiss')}</Button>
         </p>
       )}
     </>

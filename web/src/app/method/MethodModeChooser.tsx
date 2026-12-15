@@ -77,8 +77,8 @@ export function MethodModeChooser({ value, onChosen, writeOnChoose = true, offer
         })}
       </div>
       <p className="mt-2">
-        <button type="button" className="text-meta text-accent underline" data-learn-method data-help-screen={METHOD_HELP_SCREENS.overview} aria-haspopup="dialog"
-          onClick={(e) => openHelp(METHOD_HELP_SCREENS.overview, e.currentTarget)}>{t('What is {method}?', { method: METHOD_NAME })}</button>
+        <Button variant="link" className="text-meta" data-learn-method data-help-screen={METHOD_HELP_SCREENS.overview} aria-haspopup="dialog"
+     onClick={(e) => openHelp(METHOD_HELP_SCREENS.overview, e.currentTarget)}>{t('What is {method}?', { method: METHOD_NAME })}</Button>
       </p>
       {offers.includes('contexts') && (
         <div className="mt-3" data-offer="contexts">

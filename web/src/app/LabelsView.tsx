@@ -15,7 +15,7 @@ import { useOpenTasks } from '../lib/liveTasks'
 import { labelCounts, patchLabelCounts } from '../lib/sidebarCounts'
 import { Derived } from '../lib/taskDelta'
 import type { Label } from '../lib/types'
-import { Badge, Button, DESKTOP_HEADER_QUERY, IconButton, useMediaQuery, PageBody, PageHeader, ReadAs, ActionMenu, useConfirm, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd, Input } from '../ui'
+import { Badge, Button, DESKTOP_HEADER_QUERY, IconButton, useMediaQuery, PageBody, PageHeader, ReadAs, ActionMenu, useConfirm, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd, Input, Notice, ErrorText } from '../ui'
 import { Icon, Tooltip } from '../ui'
 import { EmptyState } from '../ui'
 import { hueFor } from '../ui'
@@ -76,9 +76,9 @@ export function NewLabelForm({ onDone, appearance = false, className = '' }: { o
           onBlur={(e) => { if (!name && !choosingColor && !e.currentTarget.form?.contains(e.relatedTarget)) onDone() }} />
       </div>
       {error && (
-        <p className="mt-1 text-meta text-danger">
-          {error.message}{error.id && <>. <button type="button" className="underline" onMouseDown={(e) => e.preventDefault()} onClick={() => navigate({ view: 'label', id: error.id! })}>{t('Open it')}</button></>}
-        </p>
+        <ErrorText className="mt-1">
+          {error.message}{error.id && <>. <Button variant="link" className="text-current" onMouseDown={(e) => e.preventDefault()} onClick={() => navigate({ view: 'label', id: error.id! })}>{t('Open it')}</Button></>}
+        </ErrorText>
       )}
     </form>
   )
@@ -263,7 +263,7 @@ export function LabelRow({ label, labels, count, duplicate, route, drop, onDragS
         <ActionMenu label={t('Menu for label {name}', { name: label.name })} title={label.name} groups={groups} open={menuOpen} onOpenChange={setMenuOpen}
           triggerClassName={`${swap ? 'ui-swap-menu' : 'hover-reveal'} touch-target rounded-control px-1.5 py-0.5 text-faint hover:bg-sunken dark:hover:bg-raised`} />
       </div>
-      {error && <p className="px-2 pb-1 text-meta text-danger">{error}</p>}
+      {error && <ErrorText className="px-2 pb-1">{error}</ErrorText>}
       <span role="status" aria-live="polite" className="sr-only">{announce}</span>
     </div>
   )
@@ -335,13 +335,12 @@ export function LabelsView({ route }: { route: Route }) {
           : <IconButton icon="plus" size="sm" label={t('New label')} className="touch-target" onClick={() => setAdding(true)} />} />
       {adding && <NewLabelForm onDone={() => setAdding(false)} className="mb-3 max-w-xs" />}
       {source && target && (
-        <div role="note" className="mb-3 flex flex-wrap items-center gap-2 rounded-control bg-warning-soft px-3 py-2 text-meta text-on-warning-soft" data-testid="duplicate-banner">
-          <span className="flex-1">
-            {t('{size} labels share a name. Merge “{name}” into “{name2}”?', { size: duplicates.size, name: source.name, name2: target.name })}
-          </span>
+        <Notice tone="warning" role="note" className="mb-3" data-testid="duplicate-banner" action={<div className="flex flex-wrap gap-2">
           <Button variant="ghost" size="sm" className="text-meta" onClick={() => setSwapped((v) => !v)} aria-label={t('Swap which label is kept')}>{t('Swap')}</Button>
           <Button size="sm" icon="merge" className="text-meta" onClick={() => confirm.ask(mergeConfirm(source, target))}> {t('Merge…')}</Button>
-        </div>
+        </div>}>
+          {t('{size} labels share a name. Merge “{name}” into “{name2}”?', { size: duplicates.size, name: source.name, name2: target.name })}
+        </Notice>
       )}
       <div className="space-y-0.5">
         {labels.map((l) => <LabelRow key={l.id} label={l} labels={labels} count={counts.get(l.id)} duplicate={duplicates.has(l.id)} route={route} drop={drop} onDragStart={start} />)}
