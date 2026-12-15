@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { refreshViewerZone } from './dates'
 import { getMeta, setMeta, useDatabase } from './db'
 import { applyOps, createProject, deleteProject, getDeviceId, resetDeviceId } from './ops'
-import { fieldSortBy, type FieldDef, type Label, type Op, type Project, type Task, type View } from './types'
+import { fieldSortBy, readHiddenProps, storedHiddenProps, type FieldDef, type Label, type Op, type Project, type Task, type View } from './types'
 import {
   MAX_PANELS, START_VIEW_KEY, addPanel, compareTasks, createView, dashboardPanels, deleteView, displayOptions, evaluateViews, groupTasks, isKnownStartView,
-  movePanel, removePanel, reorderView, resolveStartView, runView, setOnDrop, setPanels, setStartView, updateView, viewGroupOptions, viewOptions, otherPeople, type ViewContext,
+  movePanel, removePanel, reorderView, resolveStartView, runView, setOnDrop, setPanels, setStartView, updateView, viewGroupOptions, viewOptions, viewRowProps, otherPeople, type ViewContext,
 } from './views'
 
 let n = 0
@@ -515,13 +515,25 @@ describe('runView', () => {
 
 describe('display options (views-and-display)', () => {
   it('a view without the fields reads as a list of open matches showing every property', () => {
-    expect(displayOptions(view({ id: 'v', query: '@work' }))).toEqual({ layout: 'list', showCompleted: false, hidden: [], cardNotes: false, nested: false })
+    expect(displayOptions(view({ id: 'v', query: '@work' }))).toEqual({ layout: 'list', showCompleted: false, hidden: ['workspace'], cardNotes: false, nested: false })
   })
 
   it('unknown values from a newer client fall back without being rewritten', () => {
     const v = view({ id: 'v', query: '@work', layout: 'gallery', hidden_props: ['mood', 'estimate', 'date'], show_completed: 'yes' as never })
-    expect(displayOptions(v)).toEqual({ layout: 'list', showCompleted: false, hidden: ['date', 'estimate'], cardNotes: false, nested: false })
+    expect(displayOptions(v)).toEqual({ layout: 'list', showCompleted: false, hidden: ['date', 'estimate', 'workspace'], cardNotes: false, nested: false })
     expect(v.layout).toBe('gallery')
+  })
+
+  it('Workspace on rows is off until `+workspace` is stored, and is offered with several workspaces (row-workspace-chip)', () => {
+    expect(displayOptions(view({ id: 'v', query: '@work', hidden_props: ['estimate', '+workspace'] })).hidden).toEqual(['estimate'])
+    expect(readHiddenProps(['workspace', 'project'])).toEqual(['project', 'workspace'])
+    expect(storedHiddenProps(['estimate', 'workspace'])).toEqual(['estimate'])
+    expect(storedHiddenProps(['estimate'])).toEqual(['estimate', '+workspace'])
+    expect(storedHiddenProps(readHiddenProps(['date', '+workspace']))).toEqual(['date', '+workspace'])
+    expect(viewRowProps(1, ['workspace'])).not.toContain('workspace')
+    expect(viewRowProps(2, ['workspace'])).toContain('workspace')
+    // Still offered while shown, so it can be turned off.
+    expect(viewRowProps(1, [])).toContain('workspace')
   })
 
   it('Completed tasks: Show lists completed matches, and leaves a query that names a state alone', () => {

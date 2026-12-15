@@ -3,7 +3,7 @@
 // in stories and tests.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon, Switch, type IconName } from '../../ui'
-import { GROUP_BY_OPTIONS, ROW_PROPERTIES, SORT_BY_OPTIONS, VIEW_LAYOUTS, type RowProperty, type SortDir, type SortBy, type ViewLayout } from '../../lib/types'
+import { GROUP_BY_OPTIONS, ROW_PROPERTIES, SORT_BY_OPTIONS, VIEW_LAYOUTS, VIEW_ROW_PROPERTIES, type RowProperty, type SortDir, type SortBy, type ViewLayout } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import type { ListGroupBy } from '../../lib/listDisplay'
 import { ROW_LAYOUTS, type RowLayout } from '../../lib/rowLayout'
@@ -17,7 +17,7 @@ const LAYOUT_ICON: Record<ViewLayout, IconName> = { list: 'list', board: 'kanban
 const ROW_LAYOUT_ICON: Record<RowLayout, IconName> = { line: 'rows-3', detailed: 'rows-2' }
 
 /** The panel's content; also rendered on its own in stories and tests. */
-export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, onChange: change, groupOptions = GROUP_BY_OPTIONS as readonly V['groupBy'][], sortOptions = SORT_BY_OPTIONS, sortFields = [], colorBy, tiles, onReset }: DisplayPanelProps<V>) {
+export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, onChange: change, groupOptions = GROUP_BY_OPTIONS as readonly V['groupBy'][], sortOptions = SORT_BY_OPTIONS, rowProps = ROW_PROPERTIES, sortFields = [], colorBy, tiles, onReset }: DisplayPanelProps<V>) {
   const [more, setMore] = useState(false)
   // After Reset its button goes: focus moves to the panel's first control (D7).
   const body = useRef<HTMLDivElement>(null)
@@ -33,7 +33,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
   const toggle = (p: RowProperty) => {
     if (!hiddenNow) return
     const hidden = hiddenNow.includes(p) ? hiddenNow.filter((x) => x !== p) : [...hiddenNow, p]
-    onChange({ hidden: ROW_PROPERTIES.filter((x) => hidden.includes(x)) })
+    onChange({ hidden: VIEW_ROW_PROPERTIES.filter((x) => hidden.includes(x)) })
   }
   const layout = value.layout
   return (
@@ -99,7 +99,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
       {hiddenNow && <div className="border-t border-soft p-3">
         <p id="display-props-label" className="mb-2 text-muted">{t('Show on rows')}</p>
         <div role="group" aria-labelledby="display-props-label" className="flex flex-wrap gap-1.5" data-display-props>
-          {ROW_PROPERTIES.map((p) => {
+          {rowProps.map((p) => {
             const shown = !hiddenNow.includes(p)
             return (
               <button key={p} type="button" aria-pressed={shown} data-prop={p} onClick={() => toggle(p)}
