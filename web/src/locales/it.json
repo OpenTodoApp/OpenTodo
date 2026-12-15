@@ -8254,5 +8254,17 @@
   "Welcome, how you work, a start and your features.": "Benvenuto, come lavori, un inizio e le tue funzioni.",
   "What is it for?": "A cosa ti serve?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, solo con le basi. Puoi cambiare tutto più tardi nelle Impostazioni.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, con {features}. Puoi cambiare tutto più tardi nelle Impostazioni."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, con {features}. Puoi cambiare tutto più tardi nelle Impostazioni.",
+  "Avoid": "Evitare",
+  "Build": "Costruire",
+  "Clear slip": "Rimuovi passo falso",
+  "Clear slip for {title}": "Rimuovi passo falso per {title}",
+  "Habit type": "Tipo di abitudine",
+  "Log slip": "Segna passo falso",
+  "Log slip for {title}": "Segna passo falso per {title}",
+  "Slip cleared": "Passo falso rimosso",
+  "Slip logged": "Passo falso segnato",
+  "Slipped today": "Passo falso oggi",
+  "e.g. No soda": "es. Niente bibite",
+  "slipped": "passo falso"
 }

@@ -8254,5 +8254,17 @@
   "Welcome, how you work, a start and your features.": "Powitanie, sposób pracy, start i funkcje.",
   "What is it for?": "Do czego go użyjesz?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, tylko z podstawami. Wszystko zmienisz później w Ustawieniach.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, z: {features}. Wszystko zmienisz później w Ustawieniach."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, z: {features}. Wszystko zmienisz później w Ustawieniach.",
+  "Avoid": "Unikanie",
+  "Build": "Budowanie",
+  "Clear slip": "Usuń wpadkę",
+  "Clear slip for {title}": "Usuń wpadkę dla {title}",
+  "Habit type": "Rodzaj nawyku",
+  "Log slip": "Zapisz wpadkę",
+  "Log slip for {title}": "Zapisz wpadkę dla {title}",
+  "Slip cleared": "Wpadka usunięta",
+  "Slip logged": "Wpadka zapisana",
+  "Slipped today": "Wpadka dzisiaj",
+  "e.g. No soda": "np. Bez napojów gazowanych",
+  "slipped": "wpadka"
 }

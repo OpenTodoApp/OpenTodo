@@ -8254,5 +8254,17 @@
   "Welcome, how you work, a start and your features.": "Välkommen, hur du arbetar, en start och dina funktioner.",
   "What is it for?": "Vad ska det användas till?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, med bara grunderna. Allt kan ändras senare i Inställningar.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, med {features}. Allt kan ändras senare i Inställningar."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, med {features}. Allt kan ändras senare i Inställningar.",
+  "Avoid": "Undvik",
+  "Build": "Bygg upp",
+  "Clear slip": "Ta bort snedsteg",
+  "Clear slip for {title}": "Ta bort snedsteg för {title}",
+  "Habit type": "Vanetyp",
+  "Log slip": "Registrera snedsteg",
+  "Log slip for {title}": "Registrera snedsteg för {title}",
+  "Slip cleared": "Snedsteg borttaget",
+  "Slip logged": "Snedsteg registrerat",
+  "Slipped today": "Snedsteg i dag",
+  "e.g. No soda": "t.ex. ingen läsk",
+  "slipped": "snedsteg"
 }

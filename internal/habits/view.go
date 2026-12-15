@@ -57,6 +57,8 @@ type Habit struct {
 	Amount      float64  `json:"amount,omitempty"`
 	Step        float64  `json:"step,omitempty"`
 	TodayAmount *float64 `json:"today_amount,omitempty"`
+	// Mode is "avoid" for an avoidance habit, omitted for a build habit (habit-avoidance D1).
+	Mode string `json:"mode,omitempty"`
 }
 
 // DayText is a day's check-in note.
@@ -125,7 +127,10 @@ func View(id string, row opsync.Entity, tasks []opsync.Entity, today string, tex
 		n := AmountsOf(ids, opts.Tallies)[today]
 		h.Amount, h.Step, h.TodayAmount, h.Untrusted.Unit = goal, Step(row), &n, text(row, "habit_unit")
 	}
-	h.KeptDays = KeptDays(id, row, tasks)
+	if IsAvoid(row) {
+		h.Mode = ModeAvoid
+	}
+	h.KeptDays = KeptDays(id, row, tasks, today)
 	return h
 }
 
@@ -233,14 +238,16 @@ const (
 	LogDone    = "done"
 	LogTiny    = "tiny"
 	LogSkipped = "skipped"
+	LogSlipped = "slipped"
 	LogClear   = "clear"
 )
 
 // Errors of PlanLog; callers turn them into their own codes.
 var (
-	ErrNotAHabit = errors.New("not a habit")
-	ErrFuture    = errors.New("the date is after today")
-	ErrNotADay   = errors.New("the date is not a scheduled day of the habit")
+	ErrNotAHabit    = errors.New("not a habit")
+	ErrFuture       = errors.New("the date is after today")
+	ErrNotADay      = errors.New("the date is not a scheduled day of the habit")
+	ErrInvalidState = errors.New("the log state does not match the habit mode")
 )
 
 // Write is one write of a log: its entity ("" for a task), its fields and
@@ -268,8 +275,15 @@ func PlanLog(id string, row opsync.Entity, tasks []opsync.Entity, date, state, n
 	if date > today {
 		return nil, ErrFuture
 	}
+	avoid := IsAvoid(row)
+	if avoid && (state == LogDone || state == LogTiny) {
+		return nil, ErrInvalidState
+	}
+	if !avoid && state == LogSlipped {
+		return nil, ErrInvalidState
+	}
 	due := dueDate(row)
-	if due != "" && (date == due || (date == today && due < today)) && state != LogClear {
+	if !avoid && due != "" && (date == due || (date == today && due < today)) && state != LogClear {
 		return planCurrent(id, row, tasks, state, note, now, today)
 	}
 	days := Days(id, row, tasks, date, date, today)
@@ -293,7 +307,7 @@ func PlanLog(id string, row opsync.Entity, tasks []opsync.Entity, date, state, n
 		}
 		return []Write{{ID: rid, Patch: map[string]json.RawMessage{"deleted_at": opsync.JSONOf(now)}}}, nil
 	}
-	patch := map[string]json.RawMessage{"completed_at": opsync.JSONOf(now), "skipped": opsync.JSONOf(state == LogSkipped), "tiny": opsync.JSONOf(state == LogTiny)}
+	patch := map[string]json.RawMessage{"completed_at": opsync.JSONOf(now), "skipped": opsync.JSONOf(state == LogSkipped), "slipped": opsync.JSONOf(state == LogSlipped), "tiny": opsync.JSONOf(state == LogTiny)}
 	if note != "" {
 		patch["description"] = opsync.JSONOf(note)
 	}

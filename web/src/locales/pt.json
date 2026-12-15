@@ -8254,5 +8254,17 @@
   "Welcome, how you work, a start and your features.": "Boas-vindas, como trabalha, um início e as suas funcionalidades.",
   "What is it for?": "Para que é?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, só com o essencial. Pode mudar tudo mais tarde nas Configurações.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, com {features}. Pode mudar tudo mais tarde nas Configurações."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, com {features}. Pode mudar tudo mais tarde nas Configurações.",
+  "Avoid": "Evitar",
+  "Build": "Criar",
+  "Clear slip": "Remover deslize",
+  "Clear slip for {title}": "Remover deslize de {title}",
+  "Habit type": "Tipo de hábito",
+  "Log slip": "Registar deslize",
+  "Log slip for {title}": "Registar deslize em {title}",
+  "Slip cleared": "Deslize removido",
+  "Slip logged": "Deslize registado",
+  "Slipped today": "Deslize hoje",
+  "e.g. No soda": "ex. Sem refrigerante",
+  "slipped": "deslize"
 }

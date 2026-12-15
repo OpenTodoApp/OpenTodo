@@ -8254,5 +8254,17 @@
   "Welcome, how you work, a start and your features.": "Uvítání, jak pracujete, začátek a vaše funkce.",
   "What is it for?": "K čemu ho budete používat?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, jen se základy. Vše lze později změnit v Nastavení.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, s funkcemi {features}. Vše lze později změnit v Nastavení."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, s funkcemi {features}. Vše lze později změnit v Nastavení.",
+  "Avoid": "Vyhnout se",
+  "Build": "Budovat",
+  "Clear slip": "Zrušit přešlap",
+  "Clear slip for {title}": "Zrušit přešlap pro {title}",
+  "Habit type": "Typ návyku",
+  "Log slip": "Zapsat přešlap",
+  "Log slip for {title}": "Zapsat přešlap pro {title}",
+  "Slip cleared": "Přešlap zrušen",
+  "Slip logged": "Přešlap zapsán",
+  "Slipped today": "Dnes přešlap",
+  "e.g. No soda": "např. Žádná limonáda",
+  "slipped": "přešlap"
 }

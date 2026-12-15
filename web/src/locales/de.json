@@ -8254,5 +8254,17 @@
   "Welcome, how you work, a start and your features.": "Willkommen, wie du arbeitest, ein Start und deine Funktionen.",
   "What is it for?": "Wofür ist es?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, nur mit dem Nötigsten. Alles lässt sich später in den Einstellungen ändern.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, mit {features}. Alles lässt sich später in den Einstellungen ändern."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, mit {features}. Alles lässt sich später in den Einstellungen ändern.",
+  "Avoid": "Vermeiden",
+  "Build": "Aufbauen",
+  "Clear slip": "Ausrutscher entfernen",
+  "Clear slip for {title}": "Ausrutscher für {title} entfernen",
+  "Habit type": "Gewohnheitstyp",
+  "Log slip": "Ausrutscher eintragen",
+  "Log slip for {title}": "Ausrutscher für {title} eintragen",
+  "Slip cleared": "Ausrutscher entfernt",
+  "Slip logged": "Ausrutscher eingetragen",
+  "Slipped today": "Heute ausgerutscht",
+  "e.g. No soda": "z. B. Keine Limonade",
+  "slipped": "ausgerutscht"
 }

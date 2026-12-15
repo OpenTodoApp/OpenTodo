@@ -8254,5 +8254,17 @@
   "Welcome, how you work, a start and your features.": "欢迎、工作方式、起点和你的功能。",
   "What is it for?": "你打算用它做什么？",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}，仅基础功能。之后都可以在设置中更改。",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}，包含 {features}。之后都可以在设置中更改。"
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}，包含 {features}。之后都可以在设置中更改。",
+  "Avoid": "戒除",
+  "Build": "养成",
+  "Clear slip": "撤销破戒",
+  "Clear slip for {title}": "撤销「{title}」的破戒",
+  "Habit type": "习惯类型",
+  "Log slip": "记录破戒",
+  "Log slip for {title}": "记录「{title}」破戒",
+  "Slip cleared": "已撤销破戒",
+  "Slip logged": "已记录破戒",
+  "Slipped today": "今日已破戒",
+  "e.g. No soda": "例如：不喝汽水",
+  "slipped": "破戒"
 }

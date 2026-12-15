@@ -8254,5 +8254,17 @@
   "Welcome, how you work, a start and your features.": "Приветствие, способ работы, начало и ваши функции.",
   "What is it for?": "Для чего он вам?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, только основы. Всё можно изменить позже в Настройках.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, с функциями: {features}. Всё можно изменить позже в Настройках."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, с функциями: {features}. Всё можно изменить позже в Настройках.",
+  "Avoid": "Избегать",
+  "Build": "Выработать",
+  "Clear slip": "Убрать срыв",
+  "Clear slip for {title}": "Убрать срыв для «{title}»",
+  "Habit type": "Тип привычки",
+  "Log slip": "Отметить срыв",
+  "Log slip for {title}": "Отметить срыв для «{title}»",
+  "Slip cleared": "Срыв убран",
+  "Slip logged": "Срыв отмечен",
+  "Slipped today": "Сегодня срыв",
+  "e.g. No soda": "напр. Без газировки",
+  "slipped": "срыв"
 }

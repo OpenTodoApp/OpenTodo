@@ -1096,6 +1096,10 @@
               "null"
             ]
           },
+          "habit_mode": {
+            "description": "Avoidance habits (habit-avoidance D1): habit_mode is \"\" (build, default) or \"avoid\"; slipped marks an occurrence record logged as a slip. Not content; additive.",
+            "type": "string"
+          },
           "habit_period": {
             "type": "string"
           },
@@ -1254,6 +1258,9 @@
             ]
           },
           "skipped": {
+            "type": "boolean"
+          },
+          "slipped": {
             "type": "boolean"
           },
           "span": {
@@ -47206,6 +47213,9 @@
                       "null"
                     ]
                   },
+                  "habit_mode": {
+                    "type": "string"
+                  },
                   "habit_period": {
                     "type": "string"
                   },
@@ -47351,6 +47361,9 @@
                     ]
                   },
                   "skipped": {
+                    "type": "boolean"
+                  },
+                  "slipped": {
                     "type": "boolean"
                   },
                   "span": {
@@ -47742,6 +47755,9 @@
                       "null"
                     ]
                   },
+                  "habit_mode": {
+                    "type": "string"
+                  },
                   "habit_period": {
                     "type": "string"
                   },
@@ -47887,6 +47903,9 @@
                     ]
                   },
                   "skipped": {
+                    "type": "boolean"
+                  },
+                  "slipped": {
                     "type": "boolean"
                   },
                   "span": {

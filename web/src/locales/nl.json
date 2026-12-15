@@ -8254,5 +8254,17 @@
   "Welcome, how you work, a start and your features.": "Welkom, hoe je werkt, een start en je functies.",
   "What is it for?": "Waar is het voor?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, met alleen de basis. Alles kan later in Instellingen.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, met {features}. Alles kan later in Instellingen."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, met {features}. Alles kan later in Instellingen.",
+  "Avoid": "Vermijden",
+  "Build": "Opbouwen",
+  "Clear slip": "Uitglijder wissen",
+  "Clear slip for {title}": "Uitglijder wissen voor {title}",
+  "Habit type": "Type gewoonte",
+  "Log slip": "Uitglijder melden",
+  "Log slip for {title}": "Uitglijder melden voor {title}",
+  "Slip cleared": "Uitglijder gewist",
+  "Slip logged": "Uitglijder gemeld",
+  "Slipped today": "Vandaag uitgegleden",
+  "e.g. No soda": "bijv. Geen frisdrank",
+  "slipped": "uitgegleden"
 }

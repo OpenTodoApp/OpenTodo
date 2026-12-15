@@ -8254,5 +8254,17 @@
   "Welcome, how you work, a start and your features.": "الترحيب وطريقة عملك والبداية وميزاتك.",
   "What is it for?": "لأي غرض ستستخدمه؟",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}، بالأساسيات فقط. يمكن تغيير كل شيء لاحقًا في الإعدادات.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}، مع {features}. يمكن تغيير كل شيء لاحقًا في الإعدادات."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}، مع {features}. يمكن تغيير كل شيء لاحقًا في الإعدادات.",
+  "Avoid": "تجنب",
+  "Build": "بناء",
+  "Clear slip": "إزالة الزلة",
+  "Clear slip for {title}": "إزالة الزلة لـ {title}",
+  "Habit type": "نوع العادة",
+  "Log slip": "تسجيل زلة",
+  "Log slip for {title}": "تسجيل زلة لـ {title}",
+  "Slip cleared": "أُزيلت الزلة",
+  "Slip logged": "سُجّلت الزلة",
+  "Slipped today": "زلة اليوم",
+  "e.g. No soda": "مثلاً: بلا مشروبات غازية",
+  "slipped": "زلة"
 }
