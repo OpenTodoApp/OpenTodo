@@ -44,7 +44,7 @@ import { EnergyChoice } from './EnergyChoice'
 import { RequestStatusChoice } from '../desk/RequestStatusChoice'
 import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
 import { useTaskTracked } from '../../lib/timeEntries'
-import { trackedText } from '../../lib/time'
+import { trackedOver, trackedText } from '../../lib/time'
 import { showTaskDialog } from './taskDialogs'
 
 export const PRIORITIES: { p: Priority; cls: string }[] = [
@@ -116,12 +116,13 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
     blocks: m.blocks.length,
     assigneeName: task.assignee_id ? m.assigneeName : null,
     trackedText: tracking && tracked !== undefined ? trackedText(tracked, null) : null,
+    trackedOver: tracking && trackedOver(tracked, task.estimate_minutes),
     requestStatus: request ? requestStatusName(request) : null,
     requesterName: request ? requesterOf(task)?.name ?? null : null,
     revealed,
     dateTime: dt.resolved,
   })
-  return { facets, origin, shownLocation }
+  return { facets, origin, shownLocation, tracked: tracking ? tracked : undefined }
 }
 
 /**
