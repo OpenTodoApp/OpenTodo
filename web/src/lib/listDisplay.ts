@@ -81,7 +81,7 @@ interface DisplayKind {
 export const DISPLAY_KINDS: Record<DisplayScope['kind'], DisplayKind> = {
   project: { groups: PROJECT_GROUP_OPTIONS, sorts: LIST_SORT_OPTIONS, groupBy: 'section', sortBy: 'position', fields: true },
   label: { groups: LABEL_GROUP_OPTIONS, sorts: LIST_SORT_OPTIONS, groupBy: 'project', sortBy: 'position', fields: true },
-  today: { groups: ['day', 'project', 'deadline', 'priority', 'label', 'none'], sorts: DAY_SORT_OPTIONS, groupBy: 'day', sortBy: 'due', nest: true, done: true, fields: true },
+  today: { groups: ['day', 'project', 'deadline', 'priority', 'label', 'assignee', 'none'], sorts: DAY_SORT_OPTIONS, groupBy: 'day', sortBy: 'due', nest: true, done: true, fields: true },
   // Upcoming is its days: no Group by.
   upcoming: { groups: [], sorts: DAY_SORT_OPTIONS, groupBy: 'none', sortBy: 'due', nest: true, later: true, fields: true },
   // The Inbox's own sections first (inbox-sections D2); without any it reads as None.

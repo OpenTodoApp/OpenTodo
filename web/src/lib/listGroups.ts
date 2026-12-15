@@ -11,6 +11,7 @@ import { inboxTasks, isInboxTask, isPlaced, type InboxParentOf } from './inbox'
 import { archivedIds, assignedToSomeoneElse, compareDueWithParts, groupToday, partRank, groupUpcoming, listed, projectOpenList, todayList, upcomingList, upcomingWithToday, withoutArchived } from './dayLists'
 import { appendTo, groupBy } from './collections'
 import type { FieldPlacement } from './fieldTree'
+import type { FilterContext } from './filter/evaluate'
 import { t } from './i18n'
 import { logbookHeading, type LogbookGroup } from './logbook'
 import { compareByPosition, compareDueThenPriority } from './ordering'
@@ -535,6 +536,8 @@ export interface GroupInput {
   todayDisplay?: ListDisplay
   /** Labels, for grouping by label. */
   labels?: readonly Label[]
+  /** The viewer and the people of their shared projects, for Today grouped by assignee (group-by-assignee). */
+  people?: Pick<FilterContext, 'me' | 'members'>
   /** A label page's own manual order (view-manual-order), or Today's and Upcoming's day order (day-manual-order): the rank of each placed task. */
   manualOrder?: ReadonlyMap<string, number>
   /** Today: the account groups it by part of the day (day-parts D3); Today and Upcoming order a day by part (day-manual-order D4). */
@@ -1013,10 +1016,10 @@ function todayGroups(p: GroupInput, row: (task: Task) => ListRow, inUpcoming = f
 function chosenTodayGroups(p: GroupInput, tasks: Task[], groupBy: ListDisplay['groupBy'], afterEarlier: boolean, inUpcoming: boolean, rows: (list: Task[]) => ListRow[]): ListGroup[] {
   const implied: RowImplied = { date: p.today }
   // Upcoming's Today portion is not grouped by deadline: its Tomorrow and later days would sit above Upcoming's own (group-by-deadline D1).
-  const chosen = groupBy === 'project' || groupBy === 'priority' || groupBy === 'label' || (groupBy === 'deadline' && !inUpcoming)
+  const chosen = groupBy === 'project' || groupBy === 'priority' || groupBy === 'label' || groupBy === 'assignee' || (groupBy === 'deadline' && !inUpcoming)
   if (chosen) {
     const named = (key: string) => (groupBy === 'project' ? key !== 'inbox' && key !== 'unknown' : groupBy === 'label' && key !== 'none')
-    return groupTasks(tasks, groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects }, true).map((x) => ({
+    return groupTasks(tasks, groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects, ...p.people }, true).map((x) => ({
       // On Today the passed deadlines are "Deadline passed", since Earlier is already Today's first group (group-by-deadline D2).
       key: `day:${x.key}`, heading: x.key === 'deadline:overdue' ? t('Deadline passed') : x.heading, rows: withImplied(rows(x.tasks), groupBy === 'project' ? { ...implied, project: true } : implied),
       ...(named(x.key) ? { named: true as const } : {}),

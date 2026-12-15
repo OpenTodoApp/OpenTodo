@@ -5,7 +5,7 @@ import { applyOps, createProject, deleteProject, getDeviceId, resetDeviceId } fr
 import { fieldSortBy, type FieldDef, type Label, type Op, type Project, type Task, type View } from './types'
 import {
   MAX_PANELS, START_VIEW_KEY, addPanel, compareTasks, createView, dashboardPanels, deleteView, displayOptions, evaluateViews, groupTasks, isKnownStartView,
-  movePanel, removePanel, reorderView, resolveStartView, runView, setOnDrop, setPanels, setStartView, updateView, viewGroupOptions, viewOptions, type ViewContext,
+  movePanel, removePanel, reorderView, resolveStartView, runView, setOnDrop, setPanels, setStartView, updateView, viewGroupOptions, viewOptions, otherPeople, type ViewContext,
 } from './views'
 
 let n = 0
@@ -484,6 +484,21 @@ describe('runView', () => {
     expect(viewGroupOptions(1, 'project')).not.toContain('workspace')
     expect(viewGroupOptions(2, 'project')).toContain('workspace')
     expect(viewGroupOptions(1, 'workspace')).toContain('workspace')
+  })
+
+  it('groups by assignee: you, the others by name, Other, Unassigned; offered with someone to share with (group-by-assignee)', () => {
+    const members = [{ userId: 'u-me', name: 'Me Myself', email: 'me@x' }, { userId: 'u-zoe', name: 'Zoe', email: 'z@x' }, { userId: 'u-ann', name: '', email: 'ann@x' }]
+    const ctx = { ...CTX, me: 'u-me', members }
+    const tasks = [task({ id: 'a', assignee_id: 'u-zoe' }), task({ id: 'b' }), task({ id: 'c', assignee_id: 'u-me' }), task({ id: 'd', assignee_id: 'u-gone' }), task({ id: 'e', assignee_id: 'u-ann' })]
+    expect(groupTasks(tasks, 'assignee', ctx).map((g) => [g.key, g.heading, ids(g.tasks)])).toEqual([
+      ['person:u-me', 'You', ['c']], ['person:u-ann', 'ann@x', ['e']], ['person:u-zoe', 'Zoe', ['a']], ['person:?', 'Other', ['d']], ['person:', 'Unassigned', ['b']],
+    ])
+    const r = runView(view({ id: 'v', query: 'open', group_by: 'assignee' }), { ...ctx, tasks: [task({ id: 'a', assignee_id: 'u-zoe' })] })
+    expect(r.ok && r.groups.map((g) => g.heading)).toEqual(['Zoe'])
+    expect(viewGroupOptions(1, 'project', 0)).not.toContain('assignee')
+    expect(viewGroupOptions(1, 'project', 1)).toContain('assignee')
+    expect(viewGroupOptions(1, 'assignee', 0)).toContain('assignee')
+    expect(otherPeople(ctx)).toBe(2)
   })
 
   it('reads unknown option values as defaults', () => {

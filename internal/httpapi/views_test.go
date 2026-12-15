@@ -92,6 +92,12 @@ func TestViewsCrud(t *testing.T) {
 	if out["group_by"] != "workspace" {
 		t.Fatalf("group_by = %v", out["group_by"])
 	}
+	// And by assignee (OpenSpec change group-by-assignee).
+	resp, out = e.do("PATCH", "/api/v1/views/"+id, map[string]any{"group_by": "assignee"})
+	e.mustStatus(resp, 200, out)
+	if out["group_by"] != "assignee" {
+		t.Fatalf("group_by = %v", out["group_by"])
+	}
 	resp, out = e.do("PATCH", "/api/v1/views/"+id, map[string]any{"group_by": "due"})
 	e.mustStatus(resp, 200, out)
 

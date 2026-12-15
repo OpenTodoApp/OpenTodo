@@ -755,6 +755,16 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(shape(listGroups(today([late, a, b], { display: d('today', { groupBy: 'none' }) })))).toEqual([['earlier', 'Earlier', ['Late']], ['day:all', 'Today', ['A', 'B']]])
   })
 
+  it('Today by assignee: you first, Unassigned last, Earlier in place (group-by-assignee)', () => {
+    const late = task({ title: 'Late', due: { date: '2026-10-13' }, assignee_id: 'u-me' })
+    const mine = task({ title: 'Mine', due: { date: TODAY }, assignee_id: 'u-me' })
+    const free = task({ title: 'Free', due: { date: TODAY } })
+    const people = { me: 'u-me', members: [{ userId: 'u-me', name: 'Me', email: 'me@x' }, { userId: 'u-jo', name: 'Jo', email: 'jo@x' }] }
+    const g = listGroups(today([late, mine, free], { people, display: d('today', { groupBy: 'assignee' }) }))
+    expect(shape(g)).toEqual([['earlier', 'Earlier', ['Late']], ['day:person:u-me', 'You', ['Mine']], ['day:person:', 'Unassigned', ['Free']]])
+    expect(g[1].daySlot && !g[1].named).toBe(true)
+  })
+
   it('Today by deadline: the day\'s own tasks under their deadline, Earlier and Blocked in place (group-by-deadline)', () => {
     const late = task({ title: 'Late', due: { date: '2026-10-13' }, deadline: '2026-10-13' })
     const over = task({ title: 'Over', due: { date: TODAY }, deadline: '2026-10-12' })

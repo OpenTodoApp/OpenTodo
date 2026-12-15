@@ -1,0 +1,1 @@
+- **Group by assignee.** Today and saved views can be grouped by **Assignee** once you share a project with someone: **You** first, then each person by name, then **Unassigned** ([#2784](https://github.com/OpenTodoApp/opentodo/issues/2784)).
