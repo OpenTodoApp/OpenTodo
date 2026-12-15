@@ -23,6 +23,7 @@ import { ago } from '../lib/dates'
 export function syncReasonText(reason: string): string {
   switch (reason) {
     case 'unauthorized': return t('The calendar server refused the password, or the Google or Microsoft access was removed. Reconnect.')
+    case 'write_refused': return t('The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.')
     case 'secret_missing': return t('No password is stored, for example after a restore. Reconnect.')
     case 'google_not_configured': return t('The server owner removed the Google client.')
     case 'microsoft_not_configured': return t('The server owner removed the Microsoft client.')

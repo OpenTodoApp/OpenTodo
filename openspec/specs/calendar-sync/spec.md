@@ -188,7 +188,7 @@ The events of the calendars a user chose to show, and the target calendar's own 
 - **THEN** the cycle completes, every event in the window appears in Day and Week once, and no answer read was over 4 MB
 
 ### Requirement: Sync health and backoff
-Each connection SHALL show its state, its last successful sync, its last error with its time and the counts of the last cycle. A failed cycle SHALL be retried after 5 minutes, doubling up to 6 hours. A refused password or a revoked Google grant SHALL stop the connection in the state `reconnect` until the user enters a new password or reconnects Google; a target calendar that no longer exists SHALL stop it until another one is chosen; a private target SHALL stop it. `POST /api/v1/calendar-sync/connections/{id}/sync` SHALL run a cycle (with discovery) now, at most 12 times an hour per user.
+Each connection SHALL show its state, its last successful sync, its last error with its time and the counts of the last cycle. A failed cycle SHALL be retried after 5 minutes, doubling up to 6 hours. A refused password or a revoked Google grant SHALL stop the connection in the state `reconnect` until the user enters a new password or reconnects Google; a `403` or `405` answer to writing or deleting a task's event (a read-only app password) SHALL stop it in `reconnect` with the reason `write_refused`, worded as a password that can only read and needs write access to calendars, until the user enters a new password or chooses another calendar to write into; a target calendar that no longer exists SHALL stop it until another one is chosen; a private target SHALL stop it. `POST /api/v1/calendar-sync/connections/{id}/sync` SHALL run a cycle (with discovery) now, at most 12 times an hour per user.
 
 #### Scenario: Password revoked
 - **WHEN** the user revokes the app password at their provider
@@ -197,6 +197,10 @@ Each connection SHALL show its state, its last successful sync, its last error w
 #### Scenario: Sync now limit
 - **WHEN** a user asks for a 13th sync within an hour
 - **THEN** the response is a 429 `rate_limited` error
+
+#### Scenario: Read-only app password
+- **WHEN** the calendar answers `405` to writing a task's event, as Fastmail does for a read-only app password
+- **THEN** the connection stops with state `reconnect` and reason `write_refused`, the card says the password can only read and needs write access to calendars, and entering a new password resumes it
 
 ### Requirement: Calendar sync screen
 Settings → Integrations → Calendar sync SHALL show the owner switch (the owner can change it), for the owner the Google client fields and the Microsoft client fields (client id, tenant, secret, the redirect URI to register and the last refusal of the secret), and the user's connections as cards that lead with their state, the target calendar, the calendars shown, the last sync and the last error, with Sync now, Choose calendars, Reconnect, Disable or Enable, and Delete. Adding a connection SHALL offer CalDAV (server, username, app password), with a Google client Connect Google, and with a Microsoft client Connect Microsoft. Calendars SHALL be chosen with the shared picker. On a 360 px wide screen the ways to add a connection SHALL be stacked full-width buttons without horizontal scrolling.

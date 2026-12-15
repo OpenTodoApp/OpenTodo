@@ -15532,6 +15532,7 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Remove origin": [
+    "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx"
   ],
   "Remove panel": [
@@ -18220,6 +18221,7 @@
     "web/src/app/WelcomeNote.tsx"
   ],
   "Start": [
+    "web/src/app/ParseChips.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/assistant/ItemEditor.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
@@ -18227,6 +18229,7 @@
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/goals/GoalForm.tsx",
+    "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
@@ -18376,6 +18379,7 @@
     "web/src/app/review/ProjectWalk.tsx"
   ],
   "Starts {date}": [
+    "web/src/app/ParseChips.tsx",
     "web/src/app/TaskRow.tsx",
     "web/src/app/method/chooseNext.ts",
     "web/src/lib/assistant.ts"
@@ -19377,6 +19381,9 @@
   ],
   "The calendar above": [
     "web/src/app/CalendarSyncDialogs.tsx"
+  ],
+  "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": [
+    "web/src/app/CalendarSyncPanel.tsx"
   ],
   "The calendar server asked to slow down.": [
     "web/src/app/CalendarSyncPanel.tsx"
@@ -21799,6 +21806,7 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "Turn into task": [
+    "web/src/app/Sections.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
@@ -21929,7 +21937,8 @@
     "web/src/ui/AccentPicker.tsx"
   ],
   "Turned into a task": [
-    "web/src/lib/noteOps.ts"
+    "web/src/lib/noteOps.ts",
+    "web/src/lib/undoActions.ts"
   ],
   "Turned off after 20 failed messages. Check its settings, then turn it on.": [
     "web/src/app/NotificationChannels.tsx"
@@ -27116,7 +27125,8 @@
     "web/src/app/LabelsView.tsx"
   ],
   "{n, plural, one {# task changed} other {# tasks changed}}": [
-    "web/src/lib/rules/inbox.ts"
+    "web/src/lib/rules/inbox.ts",
+    "web/src/lib/undoActions.ts"
   ],
   "{n, plural, one {# task completed} other {# tasks completed}}": [
     "web/src/lib/bulk.ts"

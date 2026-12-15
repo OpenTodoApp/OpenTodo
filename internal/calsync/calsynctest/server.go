@@ -73,6 +73,9 @@ type Server struct {
 	KeepDeletedUIDs bool
 	// Addresses are the principal's calendar-user-address-set (mailto: URIs).
 	Addresses []string
+	// RefuseWrites, when set, answers every PUT and DELETE of an event with
+	// this status, like Fastmail with a read-only app password (405).
+	RefuseWrites int
 
 	// redirect answers the next request of a method with a redirect.
 	redirectMethod string
@@ -551,6 +554,10 @@ func (s *Server) syncReport(w http.ResponseWriter, base string, c *Calendar, tok
 
 func (s *Server) object(w http.ResponseWriter, r *http.Request, c *Calendar, id, member string, body []byte) {
 	o := c.objects[member]
+	if s.RefuseWrites != 0 && (r.Method == http.MethodPut || r.Method == http.MethodDelete) {
+		http.Error(w, "refused", s.RefuseWrites)
+		return
+	}
 	switch r.Method {
 	case http.MethodGet:
 		if o == nil {

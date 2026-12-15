@@ -8231,5 +8231,6 @@
   "The weekly review, the Daily check, Close the day and Statistics.": "La revisione settimanale, il Controllo quotidiano, Chiudi la giornata e le Statistiche.",
   "A Pomodoro, Flowtime or Countdown timer for one task at a time.": "Un timer Pomodoro, Flowtime o Conto alla rovescia per un'attività alla volta.",
   "Start and stop a timer on a task, or add past work by hand.": "Avvia e ferma un timer su un'attività, o aggiungi a mano il lavoro già fatto.",
-  "Give a task a place, and keep the places you use on a map.": "Dai un luogo a un'attività e tieni su una mappa i luoghi che usi."
+  "Give a task a place, and keep the places you use on a map.": "Dai un luogo a un'attività e tieni su una mappa i luoghi che usi.",
+  "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "Il calendario ha rifiutato di salvare un’attività: questa password può solo leggere. Dalle l’accesso in scrittura ai calendari, poi ricollega."
 }

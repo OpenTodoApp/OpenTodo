@@ -290,6 +290,33 @@ func TestFailuresBackOffAndStop(t *testing.T) {
 	}
 }
 
+// A calendar that refuses to write a task's event (Fastmail answers 405 to a
+// read-only app password, others 403) stops the connection with
+// write_refused in reconnect; a new password resumes it (GitHub issue 3043).
+func TestRefusedWriteAsksToReconnect(t *testing.T) {
+	for _, status := range []int{http.StatusMethodNotAllowed, http.StatusForbidden} {
+		h := newHarness(t)
+		h.task("alice", "t1", map[string]any{"title": "Write report", "due": map[string]string{"date": "2026-11-03", "time": "09:00"}})
+		c := h.connect(false)
+		h.srv.RefuseWrites = status
+		_, err := h.w.Cycle(h.ctx, c)
+		if ce, ok := err.(*CycleError); !ok || ce.Reason != ReasonWriteRefused {
+			t.Fatalf("%d: err = %v", status, err)
+		}
+		got := h.conn(c.ID)
+		if got.State() != StateReconnect || got.StoppedReason != ReasonWriteRefused {
+			t.Fatalf("%d: state = %s %q", status, got.State(), got.StoppedReason)
+		}
+		h.srv.RefuseWrites = 0
+		if err := h.w.Store.Resume(h.ctx, c.ID); err != nil {
+			t.Fatal(err)
+		}
+		if n := h.cycle(h.conn(c.ID)); n.Written != 1 || h.conn(c.ID).State() != StateOK {
+			t.Fatalf("%d: after reconnecting = %+v %s", status, n, h.conn(c.ID).State())
+		}
+	}
+}
+
 func TestMissingTargetStops(t *testing.T) {
 	h := newHarness(t)
 	c := h.connect(false)
