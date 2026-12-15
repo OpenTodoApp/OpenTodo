@@ -282,9 +282,52 @@ func DeadlineServed(due *Due, deadline string) bool {
 	return deadline > due.Date || (deadline == due.Date && due.Time == nil)
 }
 
-// DropStart is a stored remainder without its top-level DTSTART.
-func DropStart(extra string) string {
-	return strings.Join(dropTopLevel(extraLines(extra), "DTSTART"), "\r\n")
+// KeptExtra is what an inbound VTODO keeps as client data on a task with
+// this deadline: its remainder, without the DTSTART this server serves beside
+// the due date when it does not serve the deadline (issue #2984).
+func KeptExtra(in *Inbound, deadline string) string {
+	if in.Shape == ShapeStartDueEqual && deadline != "" && !DeadlineServed(in.Due, deadline) {
+		return strings.Join(dropTopLevel(extraLines(in.Extra), "DTSTART"), "\r\n")
+	}
+	return in.Extra
+}
+
+// dateProps are the DUE and DTSTART of a task's VTODO, and the remainder
+// without the copies they replace.
+func dateProps(t Task, due *Due, extra []string) ([]Prop, []string) {
+	var props []Prop
+	switch {
+	case t.Deadline != "" && !DeadlineServed(t.Due, t.Deadline):
+		// A deadline before the due date would make DUE earlier than DTSTART,
+		// which clients reject with the whole collection (issue #2984): the
+		// task is served with DTSTART equal to DUE, the due date, so a client
+		// sending the pair back writes the due date only and keeps the deadline.
+		props = append(props, dueProp("DUE", due), dueProp("DTSTART", due))
+		extra = dropTopLevel(extra, "DTSTART")
+	case t.Deadline != "":
+		// With a deadline, DUE is the deadline (a date) and DTSTART the planned
+		// day (OpenSpec change deadlines, design D6).
+		props = append(props, Prop{Name: "DUE", Params: []Param{{Name: "VALUE", Values: []string{"DATE"}}}, Value: dateValue(t.Deadline)})
+		if due != nil {
+			props = append(props, dueProp("DTSTART", due))
+			extra = dropTopLevel(extra, "DTSTART")
+		}
+	case due != nil:
+		props = append(props, dueProp("DUE", due))
+		switch {
+		case due.Time != nil:
+			// A due time is a scheduled moment: clients that schedule by DTSTART
+			// (Mitra, issue #248) only see it as such with DTSTART = DUE. The
+			// server's own start replaces any copy a client echoed into the remainder.
+			props = append(props, dueProp("DTSTART", due))
+			extra = dropTopLevel(extra, "DTSTART")
+		case t.Recurrence != "" && !hasTopLevel(extra, "DTSTART"):
+			// A recurring VTODO is anchored at DTSTART; restate the due date unless
+			// the client keeps its own DTSTART in the preserved remainder.
+			props = append(props, dueProp("DTSTART", due))
+		}
+	}
+	return props, extra
 }
 
 // Encode renders a task as a complete VCALENDAR object.
@@ -318,37 +361,9 @@ func Encode(t Task) []byte {
 		add("DESCRIPTION", EscapeText(t.Description))
 	}
 	extra := extraLines(t.Extra)
-	switch {
-	case t.Deadline != "" && !DeadlineServed(t.Due, t.Deadline):
-		// A deadline before the due date would make DUE earlier than DTSTART,
-		// which clients reject with the whole collection (issue #2984): the
-		// task is served with DTSTART equal to DUE, the due date, so a client
-		// sending the pair back writes the due date only and keeps the deadline.
-		todo.Props = append(todo.Props, dueProp("DUE", due), dueProp("DTSTART", due))
-		extra = dropTopLevel(extra, "DTSTART")
-	case t.Deadline != "":
-		// With a deadline, DUE is the deadline (a date) and DTSTART the planned
-		// day (OpenSpec change deadlines, design D6).
-		todo.Props = append(todo.Props, Prop{Name: "DUE", Params: []Param{{Name: "VALUE", Values: []string{"DATE"}}}, Value: dateValue(t.Deadline)})
-		if due != nil {
-			todo.Props = append(todo.Props, dueProp("DTSTART", due))
-			extra = dropTopLevel(extra, "DTSTART")
-		}
-	case due != nil:
-		todo.Props = append(todo.Props, dueProp("DUE", due))
-		switch {
-		case due.Time != nil:
-			// A due time is a scheduled moment: clients that schedule by DTSTART
-			// (Mitra, issue #248) only see it as such with DTSTART = DUE. The
-			// server's own start replaces any copy a client echoed into the remainder.
-			todo.Props = append(todo.Props, dueProp("DTSTART", due))
-			extra = dropTopLevel(extra, "DTSTART")
-		case t.Recurrence != "" && !hasTopLevel(extra, "DTSTART"):
-			// A recurring VTODO is anchored at DTSTART; restate the due date unless
-			// the client keeps its own DTSTART in the preserved remainder.
-			todo.Props = append(todo.Props, dueProp("DTSTART", due))
-		}
-	}
+	var dates []Prop
+	dates, extra = dateProps(t, due, extra)
+	todo.Props = append(todo.Props, dates...)
 	if t.Recurrence != "" {
 		if r, err := recurrence.Parse(t.Recurrence); err == nil {
 			add("RRULE", r.RRULEUntil(t.Until))
