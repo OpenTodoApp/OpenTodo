@@ -1,0 +1,23 @@
+import { Meta, Markdown, Canvas } from '@storybook/addon-docs/blocks'
+import raw from '../../../docs/design-patterns.md?raw'
+import { guideOptions, guidePage } from './markdown'
+import * as Settings from '../ui/patterns/Settings.stories'
+import * as Examples from './Patterns.stories'
+
+<Meta title="Guide/Patterns" />
+
+<Markdown options={guideOptions}>{guidePage(raw)}</Markdown>
+
+## Live examples
+
+Settings are rows:
+
+<Canvas of={Settings.RowsWithIcons} />
+
+The control for a setting:
+
+<Canvas of={Examples.ControlsForASetting} />
+
+A sheet that only dismisses says Close:
+
+<Canvas of={Examples.CloseNotDone} />
