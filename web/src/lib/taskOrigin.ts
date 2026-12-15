@@ -84,6 +84,15 @@ export function originOf(task: Pick<Task, 'origin'> | null | undefined): Origin 
   return o && typeof o === 'object' && typeof o.kind === 'string' ? o : null
 }
 
+/**
+ * An import's origin without a link ("Imported from Todoist") opens nothing and is
+ * rarely read: the task panel shows it at its foot, not beside the project
+ * (import-origin-quiet D1). An origin with a link keeps its place.
+ */
+export function originAtFoot(origin: Origin | null): boolean {
+  return !!origin && origin.kind === 'import' && !origin.url
+}
+
 /** The URL's host without "www.", or "" when there is none or it is a link into another app. */
 export function originHost(origin: Origin): string {
   if (!origin.url || isAppLink(origin.url)) return ''

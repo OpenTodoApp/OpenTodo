@@ -13,7 +13,7 @@ import type { Step } from '../../lib/move'
 import { allCompleted, applyBulk, commonSharedProject, readTicked, reviewAssign, reviewMove, staysScheduledLabel, type BulkAction, type ReviewPlan, useTickedTasks } from '../../lib/bulk'
 import { useAllLabels, useLabelsLoaded, useLiveSections, useProjects, useProjectsOfEveryWorkspace, useWorkspaceState, useMembershipMapOrLoading, useReviewRow, useUserPrefsRow } from '../../lib/localData'
 import { DAY_PARTS, dayPartName, dayPartOf, dayPartsOn, type DayPart } from '../../lib/dayParts'
-import { dayPartUndoable, energyUndoable, moveManyUndoable } from '../../lib/undoActions'
+import { dayPartUndoable, energyUndoable, moveManyUndoable, originsRemovedUndoable } from '../../lib/undoActions'
 import { ENERGY_LEVELS, energyLevelsOn, energyName, energyOf, type Energy } from '../../lib/energy'
 import { INBOX_KEY, itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
 import { projectsByWorkspace } from '../task-detail/projectsByWorkspace'
@@ -265,6 +265,15 @@ export function addItems(id: string | undefined, r: ListReorder | null | undefin
 /** The menu's groups for the given tasks (exported for the palette and tests). */
 const Breakdown = lazy(() => import('../UrgencyChip').then((m) => ({ default: m.UrgencyBreakdown })))
 
+/** Remove origin for several ticked tasks (import-origin-quiet D2), while one of them has an origin and all may be changed; one task's is in its panel. */
+export function removeOriginItem(ids: readonly string[], d: Pick<Data, 'tasks' | 'memberships'>): ActionItem[] {
+  if (d.tasks.length < 2 || !d.tasks.some((task) => task.origin) || d.tasks.some((task) => roleOf(task.project_id, d.memberships) === 'viewer')) return []
+  return [{ kind: 'action', id: 'remove-origin', label: t('Remove origin'), icon: 'x', onSelect: async () => {
+    const r = await originsRemovedUndoable(ids)
+    if (r.entry) showUndoToast(r.label, r.entry.id)
+  } }]
+}
+
 /** "Why here?" under the urgency order (urgency-sort D4): the task's score, component by component. */
 function whyItem(why: Urgency | null | undefined): ActionItem[] {
   return why ? [{ kind: 'step', id: 'why', label: t('Why here?'), icon: 'trending-up', step: {
@@ -353,6 +362,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
         onCreate: (name: string) => moveToNewProjectWithUndo(ids, name),
       } },
       ...(d.subtasks ? [copySubtasksItem(ids, d)] : []),
+      ...removeOriginItem(ids, d),
       { kind: 'picker', id: 'section', label: t('Move to section'), icon: 'kanban', disabled: !oneProject || !projectId, reason: t('The tasks must be in one project'), picker: {
         title: t('Move to section'), placeholder: t('Find a section…'), source: sectionSource(d.sections, projectId),
         getKey: itemKey, getLabel: itemLabel,

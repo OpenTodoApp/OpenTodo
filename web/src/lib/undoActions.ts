@@ -184,6 +184,14 @@ export function originRemovedUndoable(id: string): Promise<UndoableResult> {
   return plainEditUndoable(id, { origin: null }, t('Task updated'))
 }
 
+/** Remove the origin of every ticked task that has one (import-origin-quiet D2): one batch, one Undo. */
+export async function originsRemovedUndoable(ids: readonly string[]): Promise<UndoableResult> {
+  const { tasks } = await readTicked(ids)
+  const changes: Change[] = tasks.filter((task) => task.origin).map((task) => ({ entity: 'task', entityId: task.id, patch: { origin: null } }))
+  if (!changes.length) return { entry: null, label: '' }
+  return apply(changes, t('{n, plural, one {# task changed} other {# tasks changed}}', { n: changes.length }))
+}
+
 /**
  * A date move from the keyboard (Month, Plan, Day and Week, a span's ends), in the timeline
  * (keys and drags), the phone's Schedule sheet or the task panel's Start, Multi-day and zone
