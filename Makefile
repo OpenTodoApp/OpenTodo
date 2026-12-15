@@ -118,7 +118,7 @@ ios:
 	    -derivedDataPath build -destination "platform=iOS Simulator,$$dest" \
 	    OPENTODO_VERSION=$(IOS_VERSION) CURRENT_PROJECT_VERSION=$(IOS_BUILD) test || exit 1
 	cd mobile/ios && xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -configuration Release \
-	  -derivedDataPath build -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO \
+	  -derivedDataPath build -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO \
 	  OPENTODO_VERSION=$(IOS_VERSION) CURRENT_PROJECT_VERSION=$(IOS_BUILD) build
 	@app=mobile/ios/build/Build/Products/Release-iphoneos/OpenTodo.app; \
 	  test -f "$$app/OpenTodo" || { echo "no app binary at $$app"; exit 1; }; \

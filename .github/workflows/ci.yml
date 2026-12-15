@@ -1038,19 +1038,6 @@ jobs:
         run: |
           xcodebuild -version
           xcrun simctl list runtimes
-      # TEMPORARY (watch in TestFlight): the project regenerated from project.yml, uploaded so it can
-      # be committed; removed again in the same pull request.
-      - name: Regenerate the project from project.yml (temporary)
-        run: |
-          brew install xcodegen
-          cd mobile/ios && xcodegen generate && git status --short
-      - name: The regenerated project (temporary)
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ios-xcodegen
-          path: mobile/ios/OpenTodo.xcodeproj
-          retention-days: 3
       # Measurement: between the end of the build and the first test, `make ios` waits 1.5 to
       # 9 minutes in silence. This boots the simulator the tests run on and prints how long it
       # took: the Makefile's iPhone under the newest runtime that has it, which is the one
