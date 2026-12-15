@@ -955,8 +955,9 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
   @apply relative min-h-8 w-full space-y-2 rounded-control border border-transparent px-2 py-1 text-prose text-default
     focus:outline-none;
   word-wrap: break-word;
+  /* pre-wrap, not break-spaces: a space at a line's end hangs there instead of opening the
+     next line, so a wrapped line starts at the text's edge, in a list item too (#3001). */
   white-space: pre-wrap;
-  white-space: break-spaces;
   transition: min-height var(--duration-ui) ease-out, background-color var(--duration-ui) ease-out;
 }
 .notes-host[data-notes-editing] .notes-editor,
@@ -1185,6 +1186,12 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-graph__zoom { @apply absolute inset-e-3 bottom-3 flex flex-col gap-0.5 rounded-control border border-default bg-surface p-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
 .notes-graph__centre { @apply absolute bottom-3 inset-s-3 flex max-w-[calc(100%-5rem)] items-center gap-2 rounded-control border border-default bg-surface py-0.5 ps-2.5 pe-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
 .editor-toolbar { @apply -mx-2 mb-1 flex items-center gap-1 overflow-x-auto px-2 py-1; }
+/* A note's formatting row stays in view while a long note scrolls (#2014, #3001): it sticks
+   at the top of the panel's or page's scroller, just under the page's own sticky header
+   (`--notes-row-top`, measured), on the scroller's background so text passes under it.
+   The corner's buttons stick with it, over the row's end padding. */
+.notes-frame > .editor-toolbar { @apply sticky z-1 bg-canvas md:bg-surface; top: var(--notes-row-top, 0px); }
+.notes-frame:has(> .editor-toolbar) > .notes-corner { @apply sticky z-2 m-0 h-0 items-start justify-end; top: var(--notes-row-top, 0px); }
 /* A control whose formatting applies at the selection (formatting-row-pressed). */
 .editor-toolbar [aria-pressed="true"] { @apply bg-selected text-strong; }
 /* The Formatting toggle on a computer (notes-toolbar-desktop D2): at the note's top
