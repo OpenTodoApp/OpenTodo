@@ -352,7 +352,10 @@
   }
 
   function localToday() {
-    const n = new Date()
+    return localDate(new Date())
+  }
+
+  function localDate(n) {
     return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
   }
 
@@ -360,11 +363,17 @@
    * The notification's title and body: the task's title and its due in a row's words
    * (push-due-date), from the task on this device, else from the opt-in payload.
    */
-  function due(task, fallbackTitle, prefs, fallbackDue) {
+  function due(task, fallbackTitle, prefs, fallbackDue, fireAt) {
     const text = TEXT[languageOf(prefs)]
     const title = (task && task.title) || fallbackTitle || text.reminder
     let body = text.reminder
-    const when = task ? task.due : fallbackDue
+    let when = task ? task.due : fallbackDue
+    // A habit keeps one due time and reminds again at its other times of the day: each
+    // reminder names its own firing's day and time (lib/reminderBody reminderDue, #3002).
+    if (task && task.habit && when && when.time && Number.isFinite(fireAt)) {
+      const at = new Date(fireAt)
+      when = { date: localDate(at), time: `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` }
+    }
     if (when && typeof when.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(when.date)) body = formatDue(when, prefs, localToday())
     // A habit's tiny version names the small step that still counts (habits-home D5).
     const tiny = task && task.habit && typeof task.habit_tiny === 'string' ? task.habit_tiny.trim() : ''
@@ -555,7 +564,7 @@
       // Local state may be fresher than the server's (completed or dismissed offline).
       if (task && (task.completed_at || task.deleted_at)) return
       if (reminder && (reminder.deleted_at || (reminder.dismissed_at != null && reminder.dismissed_at >= data.fireAt))) return
-      const text = due(task, data.title, prefs, data.due)
+      const text = due(task, data.title, prefs, data.due, data.fireAt)
       await self.registration.showNotification(text.title, {
         body: text.body,
         tag: `reminder:${data.reminderId}`,

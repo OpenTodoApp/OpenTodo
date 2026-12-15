@@ -8233,6 +8233,8 @@
   "Start and stop a timer on a task, or add past work by hand.": "Spouštějte a zastavujte časovač u úkolu, nebo přidejte dřívější práci ručně.",
   "Give a task a place, and keep the places you use on a map.": "Přiřaďte úkolu místo a mějte používaná místa na mapě.",
   "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "Kalendář odmítl uložit úkol: toto heslo umí jen číst. Dej mu přístup k zápisu do kalendářů a pak se připoj znovu.",
+  "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": "Pro aplikace, do kterých vkládáš token, třeba Claude Desktop nebo Claude Code. ChatGPT, claude.ai a Gemini se místo toho přihlašují přes OAuth: dej jim adresu serveru.",
+  "Your tokens": "Tvé tokeny",
   "{name} hasn’t synced since {when}": "{name} se nesynchronizuje od {when}",
   "{name} hasn’t synced": "{name} se nesynchronizoval"
 }

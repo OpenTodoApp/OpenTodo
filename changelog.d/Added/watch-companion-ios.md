@@ -1,1 +1,0 @@
-- **An Apple Watch app.** Today from your iPhone on your wrist: complete a task with a tap, add one by dictation, and a complication with your next task and today's count. The watch goes through the iPhone app and never calls your server.

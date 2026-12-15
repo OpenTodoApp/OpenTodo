@@ -8233,6 +8233,8 @@
   "Start and stop a timer on a task, or add past work by hand.": "Starte und stoppe einen Timer an einer Aufgabe oder trage frühere Arbeit von Hand ein.",
   "Give a task a place, and keep the places you use on a map.": "Gib einer Aufgabe einen Ort und behalte deine Orte auf einer Karte.",
   "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "Der Kalender hat das Speichern einer Aufgabe abgelehnt: Dieses Passwort darf nur lesen. Gib ihm Schreibzugriff auf Kalender und verbinde dann erneut.",
+  "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": "Für Apps, in die du ein Token einfügst, etwa Claude Desktop oder Claude Code. ChatGPT, claude.ai und Gemini melden sich stattdessen mit OAuth an: Gib ihnen den Endpunkt.",
+  "Your tokens": "Deine Tokens",
   "{name} hasn’t synced since {when}": "{name} wurde seit {when} nicht synchronisiert",
   "{name} hasn’t synced": "{name} wurde noch nicht synchronisiert"
 }

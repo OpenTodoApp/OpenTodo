@@ -8233,6 +8233,8 @@
   "Start and stop a timer on a task, or add past work by hand.": "タスクのタイマーを開始・停止したり、過去の作業を手動で追加したりできます。",
   "Give a task a place, and keep the places you use on a map.": "タスクに場所を設定し、よく使う場所を地図にまとめます。",
   "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": "カレンダーがタスクの保存を拒否しました。このパスワードは読み取り専用です。カレンダーへの書き込み権限を付けてから、再接続してください。",
+  "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": "Claude Desktop や Claude Code など、トークンを貼り付けるアプリ用です。ChatGPT、claude.ai、Gemini は OAuth でサインインするため、エンドポイントだけを渡してください。",
+  "Your tokens": "あなたのトークン",
   "{name} hasn’t synced since {when}": "{name} は {when} から同期されていません",
   "{name} hasn’t synced": "{name} は同期されていません"
 }
