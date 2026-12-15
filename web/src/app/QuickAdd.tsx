@@ -379,7 +379,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         <Textarea
           ref={inputRef}
           rows={1}
-          className={`quick-add-field border-transparent bg-transparent px-1 shadow-none focus:border-transparent focus:ring-0 dark:bg-transparent ${size}`}
+          className={`quick-add-field min-h-0 border-transparent bg-transparent px-1 shadow-none focus:border-transparent focus:ring-0 dark:bg-transparent ${size}`}
           placeholder={placeholder}
           value={value}
           onChange={(e) => change(e.target.value)}

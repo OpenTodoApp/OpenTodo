@@ -47,7 +47,7 @@ export function CaptureView({ code, linkRef, copied, onCopy }: {
       {copied === 'failed' && (
         <label className="block py-2 text-meta text-muted">
           {t('Copy this code and paste it as a bookmark\'s address:')}
-          <Textarea className="mt-1 font-mono text-meta" readOnly rows={3} value={code} onFocus={(e) => e.currentTarget.select()} />
+          <Textarea className="mt-1 min-h-0 font-mono text-meta" readOnly rows={3} value={code} onFocus={(e) => e.currentTarget.select()} />
         </label>
       )}
       <SettingRow label={rowCopy('capture', 'extension').label} description={<>{t.rich(SETTINGS_COPY.capture.rows.extension.description, { path: <code>extension/</code> })}</>}

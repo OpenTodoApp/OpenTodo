@@ -30,7 +30,7 @@ function Header({ title, done = false, readOnly = false, priority = 4 }: { title
           <span className={`flex size-[18px] items-center justify-center rounded-full border-2 ${done ? 'bg-faint border-input text-on-accent' : ring}`}>{done && <Icon name="check" size="xs" />}</span>
         </button>
       </span>
-      <input className={`min-w-0 flex-1 bg-transparent text-title font-semibold text-strong focus:outline-none ${done ? 'text-faint line-through' : ''}`} defaultValue={title} readOnly={readOnly} aria-label="Title" />
+      <input className={`min-w-0 flex-1 bg-transparent text-title font-semibold text-strong rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30 ${done ? 'text-faint line-through' : ''}`} defaultValue={title} readOnly={readOnly} aria-label="Title" />
       <IconButton icon="ellipsis" label="Task actions" />
       <IconButton icon="x" label="Close" />
     </div>
