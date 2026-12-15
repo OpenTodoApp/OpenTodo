@@ -26,9 +26,11 @@ export interface ProjectPickerFieldProps {
   repickNone?: boolean
   disabled?: boolean
   className?: string
+  /** Offer "Create “…”" for a typed name no project has, and report it (move-to-new-project). */
+  onCreate?: (name: string) => unknown
 }
 
-export function ProjectPickerField({ label, projects, value, onChange, rankContext, inbox = true, noneLabel = t('None'), repickNone = false, disabled, className = '' }: ProjectPickerFieldProps) {
+export function ProjectPickerField({ label, projects, value, onChange, rankContext, inbox = true, noneLabel = t('None'), repickNone = false, disabled, className = '', onCreate }: ProjectPickerFieldProps) {
   const [open, setOpen] = useState(false)
   const anchor = useRef<HTMLButtonElement>(null)
   const items = useMemo<PickerItem[]>(() => {
@@ -69,6 +71,7 @@ export function ProjectPickerField({ label, projects, value, onChange, rankConte
             {i.project ? <ProjectMark project={i.project} /> : <Icon name={i.key === INBOX_KEY ? 'inbox' : 'circle'} />}
           </span>}
           onPick={(i) => { if (i.value !== value || (repickNone && i.value === null)) onChange(i.value) }}
+          onCreate={onCreate && (async (name: string) => { setOpen(false); await onCreate(name) })}
           onClose={() => setOpen(false)}
         />
       </Popover>

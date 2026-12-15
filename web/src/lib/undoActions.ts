@@ -10,7 +10,7 @@ import { formatDate, logicalToday } from './dates'
 import { planSkip, seriesRule } from './recurring'
 import { duePatch, refusedSeries, seriesDateRefusal, withNotMoved } from './seriesDates'
 import { lineageRows } from './lineageRows'
-import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planRecurrence, planReminders, planTask, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
+import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planProject, planRecurrence, planReminders, planTask, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
 import type { ReminderPhrase } from './nlp'
 import { assignableIn, currentUserId, memberName, membershipMap } from './sharing'
 import type { FilterContext } from './filter'
@@ -417,6 +417,20 @@ export async function moveManyUndoable(ids: readonly string[], projectId: string
   const changes = planMove(moving, all, target, await membershipMap(), await currentUserId(), now, await keepWorkspaceFor())
   if (!changes.length) return { entry: null, label: inboxLabel(targetName, repeating, false) }
   return apply(changes, inboxLabel(targetName, repeating, true))
+}
+
+/**
+ * Move tasks to a new project named as typed in the Move picker (move-to-new-project):
+ * the project, top-level in the current workspace, and the moves in one batch, so one
+ * Undo removes the project and puts the tasks back.
+ */
+export async function moveToNewProjectUndoable(ids: readonly string[], name: string, now = Date.now()): Promise<UndoableResult & { projectId?: string }> {
+  const trimmed = name.trim()
+  const { tasks, all } = await readTicked(ids)
+  if (!trimmed || !tasks.length) return { entry: null, label: '' }
+  const project = await planProject({ name: trimmed })
+  const moves = planMove(tasks, all, { projectId: project.id, inbox: true }, await membershipMap(), await currentUserId(), now, await keepWorkspaceFor())
+  return { ...(await apply([project.change, ...moves], t('Moved to {target}', { target: trimmed }))), projectId: project.id }
 }
 
 /**
