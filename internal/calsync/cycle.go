@@ -381,6 +381,22 @@ func (r *cycle) write(ctx context.Context, t calfeed.FeedTask, want Snapshot, li
 			// Changed in the calendar since the pull: the next cycle compares.
 			r.counts.Partial = true
 			return nil
+		case http.StatusConflict:
+			// Refused in place: Google answers 409 to an all-day event made
+			// timed (GitHub issue 3061). The event is removed, unless it changed
+			// in the calendar since the pull, and written again.
+			gone, err := r.tr.remove(ctx, href, link.ETag)
+			if err != nil {
+				return err
+			}
+			if gone == http.StatusPreconditionFailed {
+				r.counts.Partial = true
+				return nil
+			}
+			if gone != http.StatusNotFound && (gone < 200 || gone > 299) {
+				return writeError(gone)
+			}
+			fallthrough
 		case http.StatusNotFound:
 			// Deleted since the pull: write it again.
 			delete(r.byHref, r.tr.key(href))
