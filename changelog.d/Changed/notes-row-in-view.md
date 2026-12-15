@@ -1,0 +1,1 @@
+- **The formatting row stays in view in a long note.** Scroll down a long note and Bold, Italic, Link and the lists stay at the top of the screen, under the page's header, until you scroll past the note; a wrapped line in a bullet now starts right under the line above it.
