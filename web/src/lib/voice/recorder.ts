@@ -3,7 +3,7 @@
 // level for the meter and a stop of its own at 60 minutes. Nothing is sent
 // anywhere: the caller gets the file and decides what to keep. Browser objects
 // come from `win`, so tests can pass fakes.
-import { recordingType, type RecorderCtor, type RecorderLike } from './serverRecognition'
+import { newRecorder, recordingType, type RecorderCtor, type RecorderLike } from './serverRecognition'
 
 /** Longest recording, in milliseconds (60 minutes, about 14 MB). */
 export const MAX_RECORDING_MS = 60 * 60_000
@@ -108,40 +108,45 @@ export function startRecorder(
         return
       }
       stream = s
-      type = recordingType(Ctor)
-      const rec = new Ctor(s, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: BITS_PER_SECOND } as { mimeType?: string }) as PausableRecorder
-      recorder = rec
-      rec.ondataavailable = (e) => {
-        if (!e.data.size) return
-        chunks.push(e.data)
-        opts.onPiece?.(e.data, rec.mimeType || type, elapsed())
-      }
-      rec.onstop = () => {
-        release()
-        const ms = ran
-        const blob = new Blob(chunks, { type: (rec.mimeType || type || 'audio/webm').split(';')[0] })
-        chunks = []
-        finish?.(keep && blob.size ? { blob, ms } : null)
-        finish = null
-      }
-      try {
-        if (w.AudioContext) {
-          audio = new w.AudioContext()
-          analyser = audio.createAnalyser()
-          analyser.fftSize = 512
-          samples = new Uint8Array(new ArrayBuffer(analyser.fftSize))
-          audio.createMediaStreamSource(s).connect(analyser)
-        }
-      } catch {
-        analyser = null
-      }
-      // Chunks every second, so a long recording never waits on one large buffer.
-      rec.start(1000)
-      state = 'recording'
-      since = now()
-      arm()
-      opts.onStart?.()
+      // A recorder that throws while starting says so in the sheet, which stays open (#3025).
+      try { begin(s, Ctor) } catch { fail('unavailable') }
     }, (err: { name?: string }) => fail(err?.name === 'NotAllowedError' ? 'denied' : err?.name === 'NotFoundError' ? 'no-microphone' : 'unavailable'))
+  }
+
+  function begin(s: MediaStream, Ctor: RecorderCtor) {
+    type = recordingType(Ctor)
+    const rec = newRecorder(Ctor, s, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: BITS_PER_SECOND } as { mimeType?: string }) as PausableRecorder
+    recorder = rec
+    rec.ondataavailable = (e) => {
+      if (!e.data.size) return
+      chunks.push(e.data)
+      opts.onPiece?.(e.data, rec.mimeType || type, elapsed())
+    }
+    rec.onstop = () => {
+      release()
+      const ms = ran
+      const blob = new Blob(chunks, { type: (rec.mimeType || type || 'audio/webm').split(';')[0] })
+      chunks = []
+      finish?.(keep && blob.size ? { blob, ms } : null)
+      finish = null
+    }
+    try {
+      if (w.AudioContext) {
+        audio = new w.AudioContext()
+        analyser = audio.createAnalyser()
+        analyser.fftSize = 512
+        samples = new Uint8Array(new ArrayBuffer(analyser.fftSize))
+        audio.createMediaStreamSource(s).connect(analyser)
+      }
+    } catch {
+      analyser = null
+    }
+    // Chunks every second, so a long recording never waits on one large buffer.
+    rec.start(1000)
+    state = 'recording'
+    since = now()
+    arm()
+    opts.onStart?.()
   }
 
   const end = (kept: boolean): Promise<VoiceRecording | null> => {

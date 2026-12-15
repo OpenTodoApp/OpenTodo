@@ -108,6 +108,18 @@ describe('openMicrophone', () => {
       expect(out.ended).toBe(1)
     }
   })
+
+  it('reports a recorder that throws on start and releases the microphone (issue #3025)', async () => {
+    for (const start of [startServerRecognition, startServerPieces]) {
+      const { win, track } = serverWindow()
+      class Failing extends FakeRecorder { start() { throw new DOMException('start', 'InvalidStateError') } }
+      const { out, cb } = callbacks()
+      start({ ...cb }, { ...win, MediaRecorder: Failing })
+      await until(() => out.ended === 1)
+      expect(out.errors).toEqual(['unavailable:InvalidStateError'])
+      expect(track.stopped).toBe(true)
+    }
+  })
 })
 
 describe('startServerPieces', () => {

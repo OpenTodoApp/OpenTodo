@@ -1,0 +1,1 @@
+- **A voice note that cannot start recording says so.** When the phone's recorder refused to start (seen in the Android app), the sheet waited for the microphone forever and kept it on; it now records with the phone's own format, or shows that it cannot record here and lets go of the microphone. Dictation does the same.
