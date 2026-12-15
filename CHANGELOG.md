@@ -6,6 +6,30 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.22.0] - 2026-12-15
+
+**An Apple Watch app** brings Today to your wrist: complete a task with a tap, add one by dictation, and see your next task in a complication. On iPhone, **Siri** completes, reschedules and finds tasks, and the **iPad** gets native screens with a sidebar and a task pane. **New accounts start simple**, with tasks, lists and the calendar; the start guide and a quiet button in the sidebar show what else OpenTodo can do, and Settings → Features is now one list. Existing accounts keep everything they had.
+
+### Upgrade notes
+
+- **Replace the image or the binary and restart.** No migration, no new setting. The Apple Watch app comes with the iPhone app from TestFlight and the App Store.
+
+### Added
+
+- **An Apple Watch app.** Today from your iPhone on your wrist: complete a task with a tap, add one by dictation, and a complication with your next task and today's count. The watch goes through the iPhone app and never calls your server.
+- **Siri completes, reschedules and finds tasks on iPhone.** Say "Complete a task in OpenTodo", "Reschedule a task in OpenTodo" or "Find tasks in OpenTodo"; the app answers from the tasks on your phone, also offline, and all three are in the Shortcuts app.
+- **Native screens on iPad.** With Native screens (beta) on, an iPad shows the app's own sidebar beside the lists, opens a task in a pane beside its list from 900 pt, shrinks the sidebar to a rail in narrow windows and opens quick add as a centred sheet. Space and Delete complete and delete the focused task.
+- **See what else OpenTodo can do** ([#2750](https://github.com/OpenTodoApp/opentodo/issues/2750)). The start guide's **Add more** step comes before the choice of how you work, and each feature has one line saying what it is for. While features are off, a quiet button beside the bell at the bottom of the sidebar shows how many there are and opens the same switches; **Hide this button** removes it. Completing a daily task for the third time offers **Track as a habit**, and adding a task you completed twice lately offers **Repeat every day** or **Repeat every week**, each once per account. A new Help page, **What else it can do**, has one example per feature.
+
+### Changed
+
+- **A simple start** ([#2746](https://github.com/OpenTodoApp/opentodo/issues/2746)). A new account starts with the core: tasks, lists and the calendar. The start guide's last step, **Add more**, turns on Notes, Habits, Time tracking, Focus, Routines, Reviews and Locations, and **Simple lists** is the preselected way of working. Whatever is off stays easy to find: Settings → Features lists every switch, **Add features** sits under **More** in the sidebar, and searching for a feature offers to turn it on. Existing accounts keep everything they had.
+- **Settings → Features is one list.** Every feature appears once, as a row with a switch and a line on what it does, grouped into Planning, Work, and Notes and habits. Habits has a single switch, and a feature the workspace owner controls says so on its row.
+
+### Fixed
+
+- **The CLI install guide covers macOS release downloads.** A binary downloaded with a browser is stopped by macOS until you clear its quarantine flag; `docs/cli.md` now gives the command.
+
 ## [1.21.1] - 2026-12-14
 
 **A calendar can be shared with everyone in a workspace**, such as the school's or the rota: they see its events next to their tasks, and only you see its address. **Repeating tasks grow up:** subtasks can reopen each time a task repeats, a rule can name several days of the month, a reminder can ring again until the task is done, and the task shows when it was completed before. A **start time** keeps a task out of Today until that hour, custom fields can have a default, tasks can open in a dialog, and a shared project's board can show a column per person. The Android app gets an **app lock**, opens images and PDFs, and connects through mutual TLS. claude.ai, Gemini and sign-in walls such as Cloudflare Access work again, and the server no longer tells visitors its version. There was no public 1.21.0: it was tagged, stopped by a failed check, and folded into this release.
@@ -2705,7 +2729,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.21.1...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.0...HEAD
+[1.22.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.21.1...v1.22.0
 [1.21.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.20.0...v1.21.1
 [1.20.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.18.0...v1.20.0
 [1.18.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.17.2...v1.18.0

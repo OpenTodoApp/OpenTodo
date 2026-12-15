@@ -2,6 +2,9 @@
   "views:counts": {
     "type": "data ShellCounts"
   },
+  "views:find": {
+    "type": "args ShellFindQuery, data ShellFound"
+  },
   "views:list": {
     "type": "args ShellListRef, data ShellListView"
   },
@@ -113,7 +116,8 @@
       "badge",
       "surfaces",
       "frame",
-      "root-back"
+      "root-back",
+      "app-lock"
     ]
   },
   "ShellChannelError": {
@@ -219,6 +223,14 @@
       "type"
     ]
   },
+  "ShellFindQuery": {
+    "fields": {
+      "text": "string",
+      "project": "string",
+      "due": "string"
+    },
+    "required": []
+  },
   "ShellFocus": {
     "fields": {
       "v": "const 1",
@@ -266,6 +278,27 @@
       "paused",
       "done",
       "none"
+    ]
+  },
+  "ShellFound": {
+    "fields": {
+      "tasks": "ShellFoundTask[]",
+      "locked": "const true"
+    },
+    "required": [
+      "tasks"
+    ]
+  },
+  "ShellFoundTask": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "project": "string",
+      "due": "string"
+    },
+    "required": [
+      "id",
+      "title"
     ]
   },
   "ShellFrame": {
@@ -1209,7 +1242,8 @@
       "project": "string",
       "priority": "integer",
       "deadline": "string",
-      "subtasks": "ShellWidgetSubtasks"
+      "subtasks": "ShellWidgetSubtasks",
+      "projected": "const true"
     },
     "required": [
       "date",
