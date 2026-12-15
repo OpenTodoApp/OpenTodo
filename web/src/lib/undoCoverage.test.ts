@@ -12,7 +12,7 @@ import { setCurrentUserId } from './sharing'
 import { redoBatch, undoBatch } from './undo'
 import {
   completeUndoable, deleteFieldUndoable, deleteLabelUndoable, deleteSectionUndoable, mergeLabelsUndoable,
-  moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, sectionMoveUndoable,
+  moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, sectionMoveUndoable, sectionToTaskUndoable,
 } from './undoActions'
 
 let n = 0
@@ -76,6 +76,38 @@ describe('Moving to a new project is a step', () => {
   it('does nothing for an empty name', async () => {
     const a = await createTask({ title: 'Pack books' })
     expect((await moveToNewProjectUndoable([a], '  ')).entry).toBeNull()
+  })
+})
+
+// section-to-task (#3011): a section added by mistake becomes the task that was meant.
+describe('Turning an empty section into a task is a step', () => {
+  it('creates the task where the section was and deletes the section, both in one Undo', async () => {
+    const pid = await createProject({ name: 'Home' })
+    const sid = await createSection(pid, 'Call the plumber')
+    await db.outbox.clear()
+    const r = await sectionToTaskUndoable(sid)
+    expect(r.label).toBe('Turned into a task')
+    expect(await batches()).toBe(1)
+    expect((await db.sections.get(sid))?.deleted_at).toBeTruthy()
+    const task = (await db.tasks.get(r.taskId!))!
+    expect([task.title, task.project_id, task.section_id ?? null, task.deleted_at]).toEqual(['Call the plumber', pid, null, null])
+    await undoBatch(r.entry!.id)
+    expect((await db.sections.get(sid))?.deleted_at).toBeNull()
+    expect((await db.tasks.get(r.taskId!))?.deleted_at).toBeTruthy()
+  })
+
+  it('an Inbox section becomes an Inbox task', async () => {
+    const sid = await createSection('', 'Buy stamps')
+    const r = await sectionToTaskUndoable(sid)
+    expect((await db.tasks.get(r.taskId!))?.project_id).toBeNull()
+  })
+
+  it('changes nothing for a section with an open task', async () => {
+    const pid = await createProject({ name: 'Home' })
+    const sid = await createSection(pid, 'Kitchen')
+    await createTask({ title: 'Dishes', project_id: pid, section_id: sid })
+    expect((await sectionToTaskUndoable(sid)).entry).toBeNull()
+    expect((await db.sections.get(sid))?.deleted_at).toBeNull()
   })
 })
 

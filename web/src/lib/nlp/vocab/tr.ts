@@ -36,6 +36,7 @@ export const tr: Vocabulary = {
   before: [],
   deadlineWords: ['son teslim', 'son tarih'],
   byWords: [],
+  startOnWords: ['başlangıç tarihi'],
   somedayWords: ['bir gün', 'birgün'],
   sectorPhrases: {
     'this-week': ['bu hafta', 'bu hafta bir ara'],

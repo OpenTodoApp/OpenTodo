@@ -38,6 +38,8 @@ export function defaultsRoute(route: Route): Route {
 function barInput({ labels: typed, ...rest }: QuickAddInput, route: Route, today: string, userId?: string) {
   const { labels: viewLabels, ...defaults } = taskDefaults(defaultsRoute(route), today, userId)
   if (rest.due || rest.deadline) delete defaults.start
+  // A typed start without a due starts the task then, not on the view's day (quick-add-start D3).
+  if (rest.start && rest.start !== 'someday' && !rest.due) defaults.due = null
   return { ...defaults, ...rest, labels: [...new Set([...viewLabels, ...(typed ?? [])])] }
 }
 

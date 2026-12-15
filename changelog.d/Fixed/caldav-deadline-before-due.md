@@ -1,0 +1,1 @@
+- **A task whose due date passed its deadline no longer stops CalDAV sync.** It was served with its deadline before its start, which DAVx⁵ refused for the whole list; it is now served with its due date, and keeps its deadline.

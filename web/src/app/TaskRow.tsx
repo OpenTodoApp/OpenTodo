@@ -55,6 +55,7 @@ import { priorityAccessibleName, priorityShort } from '../lib/priority'
 import { originOf, rowOrigin } from '../lib/taskOrigin'
 import { trackedLabel, trackedText } from '../lib/time'
 import { useTaskTracked } from '../lib/timeEntries'
+import { TrackedPair } from './TrackedPair'
 import { linkOrigin, OriginChip } from './OriginChip'
 import { DEADLINE_TONE, ladderTone } from './rowTone'
 import { PRIORITY_RING } from '../lib/priority'
@@ -222,7 +223,7 @@ interface MetaValues {
   deadlineLabel: string
   startText: string | null
   someday: boolean
-  estimate: { text: string; label: string; tracked: boolean } | null
+  estimate: { text: ReactNode; label: string; tracked: boolean } | null
   /** The task's energy as one muted word (task-energy D6), only when set. */
   energy: Energy | null
   /** A desk request's status (desk-forms D2), only on a desk's requests. */
@@ -827,9 +828,9 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // Custom field values of the task's project (custom-fields): three values, then "+n".
   const fieldDefs = useFieldDefs()
   const fieldsOf = useApplicableFields()
-  // Tracked time joins the estimate: one item, `35m / 1h` (time-tracking).
+  // Tracked time joins the estimate: one item, `35m / 1h`, the tracked figure in the danger tone once over (time-tracking).
   const estimate = hides('estimate') ? null : tracked !== undefined
-    ? { text: trackedText(tracked, task.estimate_minutes ?? null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
+    ? { text: task.estimate_minutes ? <TrackedPair tracked={tracked} estimate={task.estimate_minutes} /> : trackedText(tracked, null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
     : task.estimate_minutes ? { text: formatMinutes(task.estimate_minutes), label: t('Estimate {minutes}', { minutes: formatMinutes(task.estimate_minutes) }), tracked: false } : null
   // Where the task came from (task-origin D7), quiet; an import's id is never shown (row-title-first-on-phones), nor a note's title, which the task's own title already repeats (note-tasks D2).
   const origin = hides('origin') ? null : rowOrigin(originOf(task))

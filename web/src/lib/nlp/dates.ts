@@ -325,6 +325,30 @@ export function matchDeadlineAt(tokens: readonly Token[], i: number, ctx: DateCo
   return best
 }
 
+/** A start phrase: the day it names and the time after it, if any. */
+export interface StartMatch { date: string; time?: string; from: number; to: number }
+
+/**
+ * A start phrase at `i` (OpenSpec change quick-add-start, D1): a start word ("start",
+ * "Beginn", "inicio") directly followed by a date phrase and an optional time
+ * ("start friday 9am"), or by a time alone, which starts today ("start at 9am").
+ */
+export function matchStartAt(tokens: readonly Token[], i: number, ctx: DateContext): StartMatch | null {
+  if (!tokens[i] || tokens[i].quoted) return null
+  let best: StartMatch | null = null
+  for (const v of ctx.vocabs) {
+    const n = phraseAt(tokens, i, v.startOnWords, `${v.code}:starton`)
+    if (!n) continue
+    const dm = matchDateAt(tokens, i + n, ctx)
+    const tm = matchTimeAt(tokens, dm ? dm.to : i + n, ctx)
+    const m: StartMatch | null = dm
+      ? { date: dm.date, ...(tm ? { time: tm.time } : {}), from: i, to: tm?.to ?? dm.to }
+      : tm ? { date: tm.date ?? ctx.today, time: tm.time, from: i, to: tm.to } : null
+    if (m && (!best || m.to > best.to)) best = m
+  }
+  return best
+}
+
 /** A "by" word followed by a time ("by 5pm"): a due time, the word removed with it (quick-add-by-deadline D2). */
 export function matchByTimeAt(tokens: readonly Token[], i: number, ctx: DateContext): TimeMatch | null {
   if (!tokens[i] || tokens[i].quoted) return null

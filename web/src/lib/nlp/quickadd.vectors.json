@@ -15309,6 +15309,266 @@
     "recurrence": "every 15th",
     "reminders": []
    }
+  },
+  {
+   "name": "start before a date and a time sets the start (quick-add-start)",
+   "line": "Write report start friday 9am",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Write report",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-16",
+    "startTime": "09:00"
+   }
+  },
+  {
+   "name": "start before a date alone",
+   "line": "Write report starts on friday",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Write report",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-16",
+    "startTime": ""
+   }
+  },
+  {
+   "name": "start before a time alone starts today",
+   "line": "Write report start at 9am",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Write report",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-14",
+    "startTime": "09:00"
+   }
+  },
+  {
+   "name": "start with a due date and a deadline",
+   "line": "Essay start monday due friday deadline 20 october",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Essay",
+    "due": {
+     "date": "2026-10-16"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-19",
+    "startTime": "",
+    "deadline": "2026-10-20"
+   }
+  },
+  {
+   "name": "start without a date stays in the title",
+   "line": "Start the essay tomorrow",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Start the essay",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "",
+    "startTime": ""
+   }
+  },
+  {
+   "name": "only the first start phrase counts",
+   "line": "Plan start friday start monday",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Plan start",
+    "due": {
+     "date": "2026-10-19"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-16",
+    "startTime": ""
+   }
+  },
+  {
+   "name": "a dated start is not parked",
+   "line": "Plan start friday someday",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Plan someday",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-16",
+    "startTime": "",
+    "someday": false
+   }
+  },
+  {
+   "name": "German start word",
+   "line": "Bericht Beginn Freitag 9 Uhr",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "de"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Bericht",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-16",
+    "startTime": "09:00"
+   }
+  },
+  {
+   "name": "Spanish start word",
+   "line": "Informe inicio viernes",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "es"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Informe",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-16",
+    "startTime": ""
+   }
+  },
+  {
+   "name": "a rule's start phrase is unchanged",
+   "line": "Water plants every monday starting november 2",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Water plants",
+    "due": {
+     "date": "2026-11-02"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every monday",
+    "reminders": [],
+    "startDate": "",
+    "startTime": ""
+   }
   }
  ]
 }

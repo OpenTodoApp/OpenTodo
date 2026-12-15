@@ -10,7 +10,7 @@ import { formatDate, logicalToday } from './dates'
 import { planSkip, seriesRule } from './recurring'
 import { duePatch, refusedSeries, seriesDateRefusal, withNotMoved } from './seriesDates'
 import { lineageRows } from './lineageRows'
-import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planProject, planRecurrence, planReminders, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
+import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planProject, planRecurrence, planReminders, planTask, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
 import type { ReminderPhrase } from './nlp'
 import { assignableIn, currentUserId, memberName, membershipMap } from './sharing'
 import type { FilterContext } from './filter'
@@ -503,6 +503,19 @@ export async function sectionMoveUndoable(id: string, sectionId: string | null, 
 /** Delete a section and take its open tasks out of it, as one step with Undo (undo-coverage). */
 export async function deleteSectionUndoable(id: string): Promise<UndoableResult> {
   return apply(await planDeleteSection(id), t('Section deleted'))
+}
+
+/**
+ * Turn a section with no open task into a task of the same name where it was, in its
+ * project or the Inbox (section-to-task): the section is deleted and the task created
+ * in one step with Undo. A section with open tasks, or without a name, changes nothing.
+ */
+export async function sectionToTaskUndoable(id: string): Promise<UndoableResult & { taskId?: string }> {
+  const section = await db.sections.get(id)
+  const changes = await planDeleteSection(id)
+  if (!section || !section.name.trim() || changes.length !== 1) return { entry: null, label: '' }
+  const task = await planTask({ title: section.name, project_id: section.project_id || null })
+  return { ...(await apply([...changes, task.change], t('Turned into a task'))), taskId: task.id }
 }
 
 /** Delete a label and take it off every task, as one step with Undo (undo-coverage). */
