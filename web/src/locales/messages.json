@@ -9071,6 +9071,9 @@
   "Inbox|tab": [
     "web/src/app/TabBar.tsx"
   ],
+  "Include habits": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Include sub-projects": [
     "web/src/app/filter/ConditionEditor.tsx"
   ],

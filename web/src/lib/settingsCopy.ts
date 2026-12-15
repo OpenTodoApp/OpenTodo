@@ -645,6 +645,7 @@ export const SETTINGS_COPY = {
         },
       },
       feed: { label: msg('Feed URL') },
+      habits: { label: msg('Include habits') },
     },
     notices: {
       offline: msg('Changing calendar feeds needs a connection. You are seeing the last loaded state.'),
