@@ -309,6 +309,8 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
       if (route.view === 'project' && insertAfter.current) defaults.project_id = taskMap.get(insertAfter.current)?.project_id ?? defaults.project_id // `o` in an open sub-project adds there (subproject-inline)
       // In Someday a line with a date is scheduled, not parked (someday-and-evening); a typed time sector also takes the view's date (time-sectors D2).
       if (rest.due || rest.deadline || rest.sector) { delete defaults.start; if (rest.sector) defaults.due = null }
+      // A typed start without a due starts the task then, not on the view's day (quick-add-start D3).
+      if (rest.start && rest.start !== 'someday' && !rest.due) defaults.due = null
       return {
         ...defaults,
         ...rest,

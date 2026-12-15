@@ -39,6 +39,9 @@ func TestSharedVectors(t *testing.T) {
 				Sector *string `json:"sector"`
 				// Deadline is compared when a case states it (quick-add-by-deadline).
 				Deadline *string `json:"deadline"`
+				// StartDate and StartTime are compared when a case states the date (quick-add-start).
+				StartDate *string `json:"startDate"`
+				StartTime *string `json:"startTime"`
 				// Links are compared when a case states them (quick-add-links).
 				Links *[]string `json:"links"`
 				// AssigneeID is compared when a case states it (quick-add-assignee).
@@ -76,6 +79,11 @@ func TestSharedVectors(t *testing.T) {
 				want.Deadline = *c.Expect.Deadline
 			} else {
 				got.Deadline = ""
+			}
+			if c.Expect.StartDate != nil {
+				want.StartDate, want.StartTime = *c.Expect.StartDate, deref(c.Expect.StartTime)
+			} else {
+				got.StartDate, got.StartTime = "", ""
 			}
 			if c.Expect.Evening != nil {
 				want.Evening, want.DayPart = *c.Expect.Evening, deref(c.Expect.DayPart)

@@ -293,7 +293,9 @@ function UnreadableNote({ text }: { text: string }) {
 /** Focuses the editor, typing `input` at the end when it is text. */
 function focusAt(v: EditorView, input: true | string) {
   v.focus()
-  if (typeof input === 'string' && input) v.dispatch(v.state.tr.setSelection(TextSelection.atEnd(v.state.doc)).insertText(input))
+  if (typeof input !== 'string') return
+  const tr = v.state.tr.setSelection(TextSelection.atEnd(v.state.doc))
+  v.dispatch(input ? tr.insertText(input) : tr)
 }
 
 export default function NotesEditor({ note, readOnly, autoFocus = false, onEscape, outline: outlinePlace = 'menu', copied, onCopied }: {
@@ -303,7 +305,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   onCopied?: () => void
   /** The outline (note-outline D2): 'auto' for a column when the `[data-outline-room]` around the note is wide; else the menu. */
   outline?: OutlinePlace
-  /** Focus the editor when it mounts (the project note opens in place); a string is also typed at the end (a daily note's first keystroke, daily-notes D3). */
+  /** Focus the editor when it mounts (the project note opens in place); a string puts the caret at the end and types it there (a daily note's first keystrokes, daily-notes D3). */
   autoFocus?: boolean | string
   /** Called on Escape after the editor lost focus (the project note returns to its rendered view). */
   onEscape?: () => void

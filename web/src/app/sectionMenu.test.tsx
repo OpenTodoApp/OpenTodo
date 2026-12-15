@@ -37,6 +37,21 @@ describe('section menu', () => {
   })
 })
 
+// section-to-task (#3011): "Turn into task" only while the section has no open task.
+describe('Turn into task', () => {
+  const noop = { rename: () => {}, move: () => {}, remove: () => {}, toTask: () => {} }
+  const section = { id: 's1', name: 'Call the plumber', project_id: '', position: 0, created_at: 0, deleted_at: null, _clock: { ts: 0, device: 'd' } } as never
+  const labels = (count: number) => sectionMenuGroups('Call the plumber', { first: true, last: true, layout: 'list', count }, { ...noop, section }).flatMap((g) => g.items).map((i) => i.label)
+
+  it('is offered for an empty section, before Delete', () => {
+    expect(labels(0)).toEqual(['Rename', 'Appearance', 'Turn into task', 'Delete section'])
+  })
+
+  it('is not offered while the section has open tasks', () => {
+    expect(labels(1)).not.toContain('Turn into task')
+  })
+})
+
 // Section colour and icon (icons-and-section-style, sections-and-boards "Section colour and icon").
 describe('section style', () => {
   it('offers Appearance after Rename (menus-one-order)', () => {

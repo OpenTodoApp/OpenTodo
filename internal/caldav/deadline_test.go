@@ -108,3 +108,31 @@ func TestStartEveningProperties(t *testing.T) {
 		t.Fatalf("absent: %+v", in)
 	}
 }
+
+// Issue #2984: DUE never comes before DTSTART.
+func TestDeadlineBeforeDueEncode(t *testing.T) {
+	enc := func(task Task) string { task.UID, task.Priority = "u", 4; return string(Encode(task)) }
+	for _, tc := range []struct {
+		due  Due
+		want []string
+	}{
+		{Due{Date: "2026-12-20", Time: new("18:00")}, []string{"\r\nDUE:20261220T180000\r\n", "\r\nDTSTART:20261220T180000\r\n"}},
+		{Due{Date: "2026-12-20"}, []string{"\r\nDUE;VALUE=DATE:20261220\r\n", "\r\nDTSTART;VALUE=DATE:20261220\r\n"}},
+		{Due{Date: "2026-12-18", Time: new("09:00")}, []string{"\r\nDUE:20261218T090000\r\n", "\r\nDTSTART:20261218T090000\r\n"}},
+	} {
+		out := enc(Task{Due: &tc.due, Deadline: "2026-12-18", Extra: "DTSTART;VALUE=DATE:20261201"})
+		for _, w := range tc.want {
+			if !strings.Contains(out, w) {
+				t.Fatalf("%+v: lacks %q:\n%s", tc.due, w, out)
+			}
+		}
+		if strings.Count(out, "DTSTART") != 1 || strings.Count(out, "DUE") != 1 {
+			t.Fatalf("%+v:\n%s", tc.due, out)
+		}
+	}
+	// A deadline on the day of a due date without time is served as before.
+	out := enc(Task{Due: &Due{Date: "2026-12-18"}, Deadline: "2026-12-18"})
+	if !strings.Contains(out, "\r\nDUE;VALUE=DATE:20261218\r\n") || !strings.Contains(out, "\r\nDTSTART;VALUE=DATE:20261218\r\n") {
+		t.Fatalf("same day:\n%s", out)
+	}
+}

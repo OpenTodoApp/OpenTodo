@@ -1,0 +1,1 @@
+- **An empty section can turn into a task.** Added a section when you meant a task? Its menu now offers **Turn into task**, which makes a task of the same name in the same list; Undo brings the section back.

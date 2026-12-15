@@ -32,6 +32,7 @@ export const pl: Vocabulary = {
   before: ['w', 'we', 'dnia'],
   deadlineWords: ['termin', 'deadline'],
   byWords: ['do'],
+  startOnWords: ['start', 'początek'],
   somedayWords: ['kiedyś'],
   // Time sectors (time-sectors D8), read only while the switch is on; "next week" alone stays a date.
   sectorPhrases: {
