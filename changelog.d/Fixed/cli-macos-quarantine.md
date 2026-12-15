@@ -1,0 +1,1 @@
+- **The CLI install guide covers macOS release downloads.** A binary downloaded with a browser is stopped by macOS until you clear its quarantine flag; `docs/cli.md` now gives the command.

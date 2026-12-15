@@ -114,3 +114,30 @@ describe('the upper edge of a block', () => {
     await r.unmount()
   })
 })
+
+describe('the label that follows the pointer (GitHub issue #3009)', () => {
+  it('shows the new end and length before a long title, and only the title truncates', async () => {
+    const title = 'Prepare the quarterly financial report for the entire project team'
+    const id = await createTask({ title, due: { date: DAY, time: '11:00' }, estimate_minutes: 30 })
+    const r = await render(<CalendarView mode="day" />)
+    await waitFor(() => r.container.querySelector(`[data-block="${id}"]`) !== null)
+    layout(11 * 60, 30)
+    const block = r.container.querySelector(`[data-block="${id}"]`)!
+    const init = { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse', clientX: 50 }
+    const bottom = y(11 * 60 + 30) - 1
+    await act(async () => { block.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientY: bottom })) })
+    await act(async () => { window.dispatchEvent(new PointerEvent('pointermove', { ...init, clientY: bottom + 6 })) })
+    await act(async () => { window.dispatchEvent(new PointerEvent('pointermove', { ...init, clientY: y(12 * 60 + 30) })) })
+    const label = document.querySelector('[data-drag-label]')!
+    const detail = label.querySelector('[data-drag-detail]')!
+    expect(label.firstElementChild).toBe(detail)
+    expect(detail.textContent).toBe('12:30 · 1h 30m ·')
+    expect(detail.className).toContain('shrink-0')
+    expect(label.className).not.toContain('truncate')
+    expect(detail.nextElementSibling!.className).toContain('truncate')
+    expect(detail.nextElementSibling!.textContent).toBe(title)
+    await act(async () => { window.dispatchEvent(new PointerEvent('pointerup', { ...init, clientY: y(12 * 60 + 30) })) })
+    await waitFor(async () => (await getTask(id))?.estimate_minutes === 90)
+    await r.unmount()
+  })
+})
