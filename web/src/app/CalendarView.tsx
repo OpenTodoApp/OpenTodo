@@ -353,16 +353,34 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
       {chrome.element}
       {drag && (dragTask || dragSlot) && (
-        <div className="pointer-events-none fixed z-overlay max-w-56 truncate rounded-control bg-accent px-2 py-1 text-meta text-on-accent shadow-2" style={{ /* physical: follows the pointer */ left: drag.x + 12, top: drag.y + 12 }}>
-          {dragSlot ? slotName(dragSlot.slot) : dragTask!.title || t('Untitled')}
-          {drag.target?.type === 'into-slot' && ` · ${slotName(slotIndex.get(slotKey(drag.target.slotId))?.slot ?? { title: '' })}`}
-          {drag.target?.type === 'slot' && ` · ${formatTime(drag.target.start)}`}
-          {drag.target?.type === 'lane' && ` · ${t('unscheduled')}`}
-          {drag.target?.type === 'resize' && ` · ${formatMinutes(drag.target.estimate)}`}
-          {drag.target?.type === 'resize-start' && ` · ${formatTime(drag.target.start)} · ${formatMinutes(drag.target.estimate)}`}
-        </div>
+        <DragLabel x={drag.x} y={drag.y} title={dragSlot ? slotName(dragSlot.slot) : dragTask!.title || t('Untitled')}
+          detail={drag.target?.type === 'into-slot' ? slotName(slotIndex.get(slotKey(drag.target.slotId))?.slot ?? { title: '' }) : dragDetail(drag.target)} />
       )}
     </PageBody></CalendarLoading.Provider>
+  )
+}
+
+/**
+ * The time a drag lands on, first: "11:00", "unscheduled", or a resize's end and length
+ * ("12:30 · 1h 30m"), so a long title never hides it (GitHub issue #3009).
+ */
+function dragDetail(target: DropTarget | null): string {
+  switch (target?.type) {
+    case 'slot': return formatTime(target.start)
+    case 'lane': return t('unscheduled')
+    case 'resize': return `${formatTime(target.start + target.estimate)} · ${formatMinutes(target.estimate)}`
+    case 'resize-start': return `${formatTime(target.start)} · ${formatMinutes(target.estimate)}`
+    default: return ''
+  }
+}
+
+/** The label that follows the pointer during a drag: the detail stays whole, the title truncates. */
+function DragLabel({ x, y, title, detail }: { x: number; y: number; title: string; detail: string }) {
+  return (
+    <div className="pointer-events-none fixed z-overlay flex max-w-64 gap-1 whitespace-nowrap rounded-control bg-accent px-2 py-1 text-meta text-on-accent shadow-2" style={{ /* physical: follows the pointer */ left: x + 12, top: y + 12 }} data-drag-label>
+      {detail && <span className="max-w-[75%] shrink-0 truncate tabular-nums" data-drag-detail>{detail} ·</span>}
+      <span className="min-w-0 truncate">{title}</span>
+    </div>
   )
 }
 
