@@ -1,3 +1,4 @@
+import { ca } from './ca'
 import { de } from './de'
 import { en } from './en'
 import { es } from './es'
@@ -14,7 +15,7 @@ import type { Vocabulary } from './types'
 export type { DayMonthOrder, Vocabulary } from './types'
 
 /** Every bundled vocabulary, keyed by primary language subtag. */
-export const VOCABULARIES: Record<string, Vocabulary> = { en, de, fr, it, es, pt, nl, tr, pl, ru, lv }
+export const VOCABULARIES: Record<string, Vocabulary> = { en, de, fr, it, es, pt, nl, tr, pl, ru, lv, ca }
 
 export const BUNDLED_LANGUAGES = Object.keys(VOCABULARIES)
 

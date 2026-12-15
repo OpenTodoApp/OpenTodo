@@ -26,6 +26,8 @@ export const SHIPPED = [
   { code: 'ar', name: 'العربية', community: true },
   // A community translation reviewed line by line by a native Czech speaker.
   { code: 'cs', name: 'Čeština', community: true },
+  // A machine draft reviewed by a native Catalan speaker.
+  { code: 'ca', name: 'Català', community: true },
 ] as const satisfies readonly ShippedLanguage[]
 
 /** One entry of SHIPPED. */
