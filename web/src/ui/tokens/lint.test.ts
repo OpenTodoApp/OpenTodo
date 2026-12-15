@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import css from '../../index.css?raw'
-import { cancelledRings, cursorDefault, format, handMadeSurfaces, inlineTokenColours, momentOnHover, nativeTitles, rawStyles } from './styleLint'
+import { cancelledRings, cursorDefault, format, handMadeSurfaces, inlineTokenColours, momentOnHover, nativeTitles, rawFields, rawStyles } from './styleLint'
 
 // OpenSpec design-system "Semantic design tokens": shared UI, screens and the
 // component style classes colour through tokens, never raw Tailwind palette
@@ -280,6 +280,13 @@ describe('token lint', () => {
     expect(cursorDefault('Cell.tsx', '<span className="md:cursor-auto" />')).toHaveLength(1)
     expect(cursorDefault('Cell.tsx', '<button className="cursor-default" /> {/* cursor-lint-allow: a read-only badge styled as a button */}')).toEqual([])
     expect(cursorDefault('Cell.tsx', '<div className="cursor-grab" />')).toEqual([])
+  })
+
+  it('screens use Input, Select and Textarea, never a raw field with the field class (design-system-consolidation D6)', () => {
+    expect(appFiles.flatMap(([path, src]) => rawFields(path, src)).map(format)).toEqual([])
+    expect(rawFields('x.tsx', '<a />\n<input\n  // the user\'s rule\n  className="ui-input w-full" />').map(format)).toEqual(['x.tsx:2: <input className="ui-input">'])
+    expect(rawFields('x.tsx', '<select className={`ui-input ${w}`} onChange={(e) => go(e)}>')).toHaveLength(1)
+    expect(rawFields('x.tsx', '<button className="ui-input flex" /><Input className="w-full" /><input className="w-4" />')).toEqual([])
   })
 
   it('no token is written into an inline style (design-system-consolidation D9)', () => {

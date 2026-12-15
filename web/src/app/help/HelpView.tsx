@@ -1,4 +1,4 @@
-import { Icon, type IconName, PageBody, PageHeader } from '../../ui'
+import { Icon, type IconName, PageBody, PageHeader, Input } from '../../ui'
 import { EnglishGuideNote } from './EnglishGuideNote'
 import { Skeleton } from '../../ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -87,7 +87,7 @@ export function HelpView({ page: slug, q, load = loadHelp }: { page?: string; q?
       <EnglishGuideNote />
       <div role="search" className="relative max-w-xl">
         <label className="sr-only" htmlFor="help-search">{t('Search help')}</label>
-        <input id="help-search" ref={searchRef} type="search" className="ui-input w-full" placeholder={t('Search help, e.g. board, repeat, offline')} value={query}
+        <Input id="help-search" ref={searchRef} type="search" className="w-full" placeholder={t('Search help, e.g. board, repeat, offline')} value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             if (composing(e)) return

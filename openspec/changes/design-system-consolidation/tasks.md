@@ -20,8 +20,8 @@
 
 ## 4. One component per control
 
-- [ ] 4.1 `SegmentedControl` gains `layout="stacked"` and `size`; replace the copies in `AppearanceSection`, `ThemeRow`, `views/DisplayChoice`, `palette/BarParts`. Verify: their tests, arrow keys move selection in each (`SegmentedControl.test.tsx` style test per site or story play).
-- [ ] 4.2 `Input`/`Select`/`Textarea` replace the raw `ui-input` fields in app (113); lint forbids `ui-input` outside `web/src/ui`. Verify: lint + `npm test`.
+- [x] 4.1 `SegmentedControl` gains `layout="stacked"` and `size`; replace the copies in `AppearanceSection`, `ThemeRow`, `views/DisplayChoice`, `palette/BarParts`. Verify: their tests, arrow keys move selection in each (`SegmentedControl.test.tsx` style test per site or story play).
+- [x] 4.2 `Input`/`Select`/`Textarea` replace the raw `ui-input` fields in app (113); lint forbids `ui-input` outside `web/src/ui`. Verify: lint + `npm test`.
 - [ ] 4.3 `Notice` gains `className` and `flush`; hand-made warning boxes (≈10) use it; hand-made red error lines (19) use `ErrorText`; plain-text empty views (FeedView, WorkspaceActivity, SavedViewView) use `EmptyState`. Verify: `npm test`, affected story baselines reviewed.
 - [ ] 4.4 `Button variant="link"`; hand-styled text links (25), `EmptyState` and `LearnMore` use it; lint flags a raw `button` styled as a link outside `web/src/ui`. Verify: `Button.test.tsx` covers the variant; lint passes.
 - [ ] 4.5 Rename `ui/Menu.tsx` → `ui/MenuItem.tsx`; overlay `Menu` `kind` is required; static object menus move to `ActionMenu`. Verify: `npm test -- src/ui src/app/menus`, `tsc` clean.

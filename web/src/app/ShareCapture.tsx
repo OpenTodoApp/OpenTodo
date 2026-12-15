@@ -14,7 +14,7 @@ import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { captureFiles, type CapturedFile, isEmptyShare, parseShare, proposedDescription, proposedOrigin, proposedTitle, titleFromFiles, type SharePayload } from '../lib/share'
 import { deleteInboxEntry, getInboxEntry, type SharedFile } from '../lib/shareInbox'
-import { Button, Checkbox, ErrorText, IconButton, Input, Kbd, SegmentedControl } from '../ui'
+import { Button, Checkbox, ErrorText, IconButton, Input, Kbd, SegmentedControl, Textarea } from '../ui'
 import { Icon } from '../ui'
 import { InstanceMark, useInstanceName } from './InstanceBrand'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
@@ -303,9 +303,9 @@ export function ShareCapture() {
         )}
         <label className="mt-3 block text-body">
           <span className="mb-1 block text-muted">{kind === 'note' ? t('Text') : t('Description')}</span>
-          <textarea
+          <Textarea
             rows={kind === 'note' ? 6 : 4}
-            className="ui-input min-h-28 font-normal"
+            className="min-h-28 font-normal"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             onKeyDown={(e) => {

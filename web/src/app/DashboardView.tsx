@@ -5,7 +5,7 @@
 // is a drop target: dragging a card onto it, or Shift+← / Shift+→, applies the rule.
 import { blockedMap } from '../lib/dependencies'
 import { beginDrag } from '../lib/dnd'
-import { Badge, Button, EmptyState, ErrorText, hueFor, Icon, IconButton, PageBody, PageHeader, ReadAs, Tooltip } from '../ui'
+import { Badge, Button, EmptyState, ErrorText, hueFor, Icon, IconButton, PageBody, PageHeader, ReadAs, Tooltip, Select } from '../ui'
 import { groupKey, setGroupCollapsed, useCollapsedGroups } from './collapsedGroups'
 import { useId, useMemo, useRef, useState } from 'react'
 import { resolveLabels } from '../lib/labels'
@@ -140,11 +140,11 @@ export function DashboardView({ dashboard, data }: { dashboard: View; data: View
         <PageHeader title={dashboard.name}
           leading={dashboard.icon ? <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><ViewMark view={dashboard} /></span> : undefined} help="dashboard"
           actions={panels.length < MAX_PANELS && candidates.length > 0 ? <>
-            <select className="ui-input w-auto py-1 text-meta" aria-label={t('Add panel')} value=""
+            <Select className="w-auto py-1 text-meta" aria-label={t('Add panel')} value=""
               onChange={(e) => { const id = e.target.value; if (id) run(() => addPanel(dashboard.id, id)) }}>
               <option value="">{t('+ Add panel…')}</option>
               {candidates.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-            </select>
+            </Select>
           </> : undefined}
           menu={<ViewMenu view={dashboard} first={[{ kind: 'check', id: 'arrange', label: t('Arrange'), icon: 'chevrons-up-down', checked: editing, onSelect: () => setEditing((x) => !x) }]} />} />
         {error && <ErrorText className="mb-3">{error}</ErrorText>}

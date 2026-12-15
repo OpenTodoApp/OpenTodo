@@ -6,7 +6,7 @@ import { requestSync } from '../lib/sync'
 import { encryptionMessage, LostKeysConfirm } from './encryptionShared'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
-import { Button } from '../ui'
+import { Button, Input } from '../ui'
 
 // The unlock screen (OpenSpec `e2ee`, design D5, task 4.2): shown instead of the
 // app while the account encrypts and this device holds no key (a new device
@@ -43,7 +43,7 @@ export function UnlockView(p: UnlockViewProps) {
           p.onSubmit((e.currentTarget.elements.namedItem('secret') as HTMLInputElement).value)
         }}>
           <label className="block text-body">{p.kind === 'passphrase' ? t('Passphrase') : t('Recovery key')}
-            <input className={`ui-input mt-1 ${p.kind === 'recovery' ? 'font-mono' : ''}`} name="secret" type={p.kind === 'passphrase' ? 'password' : 'text'}
+            <Input className={`mt-1 ${p.kind === 'recovery' ? 'font-mono' : ''}`} name="secret" type={p.kind === 'passphrase' ? 'password' : 'text'}
               autoComplete={p.kind === 'passphrase' ? 'current-password' : 'off'} spellCheck={false} autoFocus required />
           </label>
           {p.biometric?.available && (
@@ -153,7 +153,7 @@ export function RecordMissingView(p: RecordMissingViewProps) {
             p.onRestore((e.currentTarget.elements.namedItem('secret') as HTMLInputElement).value)
           }}>
             <label className="block text-body">{t('Re-enter your passphrase to restore the key record from this device')}
-              <input className="ui-input mt-1" name="secret" type="password" autoComplete="current-password" spellCheck={false} autoFocus required />
+              <Input className="mt-1" name="secret" type="password" autoComplete="current-password" spellCheck={false} autoFocus required />
             </label>
             <Button variant="primary" type="submit" className="w-full" disabled={p.busy}>{p.busy ? t('Restoring…') : t('Restore the key record')}</Button>
           </form>

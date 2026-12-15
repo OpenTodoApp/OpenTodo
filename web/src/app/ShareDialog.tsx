@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Button, Checkbox, ConfirmDialog, Tooltip, TruncatedText, Dialog, Kbd, ErrorText } from '../ui'
+import { Button, Checkbox, ConfirmDialog, Tooltip, TruncatedText, Dialog, Kbd, ErrorText, Input, Select } from '../ui'
 import { HelpLink } from './help/HelpLink'
 import { api } from '../lib/api'
 import { errorText } from '../lib/errorText'
@@ -130,11 +130,11 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
         {directory && roles.length > 0 && <ShareDirectory projectId={project.id} workspace={directory} membership={membership} roles={roles} busy={busy} run={(kind, a) => void runTree(kind, a)} />}
         {!directory && roles.length > 0 && (
           <form onSubmit={share} className="mb-4 flex flex-wrap gap-2">
-            <input ref={emailRef} autoFocus type="email" className="ui-input min-w-0 flex-[1_1_8rem]" placeholder={t('Email')}
+            <Input ref={emailRef} autoFocus type="email" className="min-w-0 flex-[1_1_8rem]" placeholder={t('Email')}
               aria-label={t('Email')} value={email} onChange={(e) => setEmail(e.target.value)} />
-            <select className="ui-input w-auto" aria-label={t('Role')} value={role} onChange={(e) => setRole(e.target.value as ProjectRole)}>
+            <Select className="w-auto" aria-label={t('Role')} value={role} onChange={(e) => setRole(e.target.value as ProjectRole)}>
               {roles.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
-            </select>
+            </Select>
             <Button variant="primary" type="submit" disabled={busy || !email.trim()}>{t('Share')}</Button>
             <IncludeSubprojects count={shareable} checked={includeSubs} onChange={setIncludeSubs} disabled={busy} />
           </form>
@@ -162,10 +162,10 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
                   <TruncatedText className="block text-meta text-faint" text={m.via?.length ? t('{email} · via {groups}', { email: m.email, groups: m.via.map((g) => g.name || groupName(g.id)).join(', ') }) : m.email} />
                 </span>
                 {manage ? (
-                  <select className="ui-input w-auto py-1 text-meta" aria-label={t('Role of {name}', { name: m.name || m.email })} value={m.role} disabled={busy}
+                  <Select className="w-auto py-1 text-meta" aria-label={t('Role of {name}', { name: m.name || m.email })} value={m.role} disabled={busy}
                     onChange={(e) => void run(() => api.setMemberRole(project.id, m.userId, e.target.value as ProjectRole))}>
                     {[...new Set([...grantableRoles(myRole), m.role])].map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
-                  </select>
+                  </Select>
                 ) : (
                   <Tooltip label={ROLE_HINT[m.role]}><span className="rounded-chip text-meta text-muted" tabIndex={0}>{roleLabel(m.role)}</span></Tooltip>
                 )}

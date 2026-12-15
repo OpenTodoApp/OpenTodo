@@ -13,7 +13,7 @@ import { useAttachmentBlobs, useTask, useTaskAttachments, type AttachmentBlob } 
 import { embeddedIds } from '../../lib/markdown'
 import { useDemo } from '../../lib/demo'
 import type { Attachment, ProjectRole } from '../../lib/types'
-import { Button, ConfirmDialog, Icon, IconButton, MenuItem, Menu, ErrorText } from '../../ui'
+import { Button, ConfirmDialog, Icon, IconButton, MenuItem, Menu, ErrorText, Input } from '../../ui'
 import { Tooltip } from '../../ui'
 import { showBulkToast } from '../bulk/toastStore'
 import { onAttachRequest } from './attachRequest'
@@ -238,10 +238,10 @@ function LinkForm({ onAdd, onCancel }: { onAdd: (url: string) => Promise<void>; 
       if (!parseAttachmentLink(value)) { setError(t('Links start with http:// or https://.')); return }
       void onAdd(value).catch((err: Error) => setError(err.message))
     }}>
-      <input autoFocus type="url" inputMode="url" value={value} placeholder={t('https://…')} aria-label={t('Link address')} aria-invalid={!!error}
+      <Input autoFocus type="url" inputMode="url" value={value} placeholder={t('https://…')} aria-label={t('Link address')} aria-invalid={!!error}
         aria-describedby={error ? 'attachment-link-error' : undefined}
         onChange={(e) => { setValue(e.target.value); setError(null) }} onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Escape') { e.stopPropagation(); onCancel() } }}
-        className="ui-input min-w-0 flex-1 py-1 text-body" />
+        className="min-w-0 flex-1 py-1 text-body" />
       <Button type="submit" size="sm">{t('Add')}</Button>
       <Button size="sm" variant="ghost" onClick={onCancel}>{t('Cancel')}</Button>
       {error && <ErrorText inline className="w-full" id="attachment-link-error">{error}</ErrorText>}
@@ -311,7 +311,7 @@ function RenameField({ initial, onDone }: { initial: string; onDone: (name: stri
     void onDone(name?.trim() || null)
   }
   return (
-    <input autoFocus value={value} aria-label={t('Attachment name')} maxLength={255} className="ui-input w-full py-0.5 text-body"
+    <Input autoFocus value={value} aria-label={t('Attachment name')} maxLength={255} className="w-full py-0.5 text-body"
       onFocus={(e) => { const dot = e.target.value.lastIndexOf('.'); e.target.setSelectionRange(0, dot > 0 ? dot : e.target.value.length) }}
       onChange={(e) => setValue(e.target.value)} onBlur={() => finish(value)}
       onKeyDown={(e) => {

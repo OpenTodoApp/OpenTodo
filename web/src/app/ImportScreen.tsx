@@ -1,4 +1,4 @@
-import { Button, ConfirmDialog, ErrorText, PageBody, PageHeader } from '../ui'
+import { Button, ConfirmDialog, ErrorText, PageBody, PageHeader, Input, Select } from '../ui'
 import { Skeleton } from '../ui'
 import { requestTemplateDialog } from './TemplateDialogHost'
 import { ProjectPickerField } from './ProjectPickerField'
@@ -123,7 +123,7 @@ function TodoistToken({ disabled, onFetch }: { disabled: boolean; onFetch: (toke
       <label className="block text-body font-medium" htmlFor="todoist-token">{t('Or import with a Todoist API token')}</label>
       <p className="text-meta text-muted">{t('No backup needed: in Todoist, open Settings → Integrations → Developer and copy the API token. It is used once to read your projects, tasks and comments, and never stored.')}</p>
       <div className="flex gap-2">
-        <input id="todoist-token" type="password" autoComplete="off" className="ui-input min-w-0 flex-1" value={token} disabled={disabled} onChange={(e) => setToken(e.target.value)} />
+        <Input id="todoist-token" type="password" autoComplete="off" className="min-w-0 flex-1" value={token} disabled={disabled} onChange={(e) => setToken(e.target.value)} />
         <Button type="submit" variant="secondary" disabled={disabled || !token.trim()} data-todoist-fetch>{t('Fetch from Todoist')}</Button>
       </div>
     </form>
@@ -245,18 +245,18 @@ export function ImportView(p: ImportViewProps) {
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-body">
             <span className="mb-1 block text-muted">{t('Format')}</span>
-            <select className="ui-input" value={p.format} disabled={disabled} onChange={(e) => p.onFormat(e.target.value as ImportFormat | '')}>
+            <Select value={p.format} disabled={disabled} onChange={(e) => p.onFormat(e.target.value as ImportFormat | '')}>
               <option value="">{t('Detect automatically')}{p.preview && !p.format ? ` (${FORMAT_LABELS[p.preview.format]})` : ''}</option>
               {IMPORT_FORMATS.map((f) => <option key={f} value={f}>{FORMAT_LABELS[f]}</option>)}
-            </select>
+            </Select>
           </label>
           {p.workspaces.length > 1 && (
             <label className="text-body">
               <span className="mb-1 block text-muted">{t('Workspace')}</span>
-              <select className="ui-input" value={p.workspace} disabled={disabled} onChange={(e) => p.onWorkspace(e.target.value)} data-import-workspace>
+              <Select value={p.workspace} disabled={disabled} onChange={(e) => p.onWorkspace(e.target.value)} data-import-workspace>
                 {(isOwn || p.workspace === '') && <option value="">{t('As in the export')}</option>}
                 {p.workspaces.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
-              </select>
+              </Select>
             </label>
           )}
           <div className="text-body">
@@ -266,38 +266,38 @@ export function ImportView(p: ImportViewProps) {
           </div>
           <label className="text-body">
             <span className="mb-1 block text-muted">{t('Time zone for date-times with a zone')}</span>
-            <input className="ui-input" list="import-zones" value={o.timeZone} disabled={disabled} onChange={(e) => p.onOption('timeZone', e.target.value)} />
+            <Input list="import-zones" value={o.timeZone} disabled={disabled} onChange={(e) => p.onOption('timeZone', e.target.value)} />
             <datalist id="import-zones">{p.zones.map((z) => <option key={z} value={z} />)}</datalist>
           </label>
           <label className="text-body">
             <span className="mb-1 block text-muted">{t('Sections')}</span>
-            <select className="ui-input" value={o.sections} disabled={disabled} onChange={(e) => p.onOption('sections', e.target.value as 'section' | 'label' | 'ignore')}>
+            <Select value={o.sections} disabled={disabled} onChange={(e) => p.onOption('sections', e.target.value as 'section' | 'label' | 'ignore')}>
               <option value="section">{t('Keep as sections')}</option>
               <option value="label">{t('Turn into labels')}</option>
               <option value="ignore">{t('Ignore')}</option>
-            </select>
+            </Select>
           </label>
           <label className="text-body">
             <span className="mb-1 block text-muted">{t('Possible duplicates')}</span>
-            <select className="ui-input" value={o.duplicates} disabled={disabled} onChange={(e) => p.onOption('duplicates', e.target.value as 'skip' | 'import')}>
+            <Select value={o.duplicates} disabled={disabled} onChange={(e) => p.onOption('duplicates', e.target.value as 'skip' | 'import')}>
               <option value="skip">{t('Skip them')}</option>
               <option value="import">{t('Import them anyway')}</option>
-            </select>
+            </Select>
           </label>
           <label className="text-body">
             <span className="mb-1 block text-muted">{t('Rows with errors')}</span>
-            <select className="ui-input" value={o.errors} disabled={disabled} onChange={(e) => p.onOption('errors', e.target.value as 'skip_rows' | 'abort')}>
+            <Select value={o.errors} disabled={disabled} onChange={(e) => p.onOption('errors', e.target.value as 'skip_rows' | 'abort')}>
               <option value="skip_rows">{t('Skip those rows')}</option>
               <option value="abort">{t('Abort the whole import')}</option>
-            </select>
+            </Select>
           </label>
           {isOwn && (
             <label className="text-body">
               <span className="mb-1 block text-muted">{t('Items that already exist')}</span>
-              <select className="ui-input" value={o.existing} disabled={disabled} onChange={(e) => p.onOption('existing', e.target.value as 'skip' | 'overwrite')}>
+              <Select value={o.existing} disabled={disabled} onChange={(e) => p.onOption('existing', e.target.value as 'skip' | 'overwrite')}>
                 <option value="skip">{t('Keep mine (skip)')}</option>
                 <option value="overwrite">{t('Overwrite changed fields')}</option>
-              </select>
+              </Select>
             </label>
           )}
         </div>
@@ -359,11 +359,11 @@ export function ImportView(p: ImportViewProps) {
               {NOTION_ROLES.map((role) => (
                 <label key={role} className="text-body">
                   <span className="mb-1 block text-muted">{ROLE_LABELS[role]}</span>
-                  <select className="ui-input" value={p.preview?.columns?.roles?.[role] ?? ''} disabled={disabled}
+                  <Select value={p.preview?.columns?.roles?.[role] ?? ''} disabled={disabled}
                     onChange={(e) => p.onColumn(role, e.target.value === '' ? null : e.target.value)}>
                     <option value="">{t('Not imported')}</option>
                     {(p.preview?.columns?.available ?? []).map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  </Select>
                 </label>
               ))}
             </fieldset>

@@ -1,4 +1,4 @@
-import { Button, DESKTOP_HEADER_QUERY, Icon, PageHeader, ProgressRing, ReadAs, Tooltip, ActionMenu, useMediaQuery, type ActionGroup } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, Icon, PageHeader, ProgressRing, ReadAs, Tooltip, ActionMenu, useMediaQuery, type ActionGroup, Input } from '../ui'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { useDemo } from '../lib/demo'
@@ -118,7 +118,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   const shareItem = menu.shareItem
 
   const title = currentNameEdit ? (
-    <input className="ui-input max-w-xs text-h1 font-semibold" autoFocus value={currentNameEdit.value} onChange={(e) => setNameEdit({ projectId: project.id, value: e.target.value })} aria-label={t('Project name')}
+    <Input className="max-w-xs text-h1 font-semibold" autoFocus value={currentNameEdit.value} onChange={(e) => setNameEdit({ projectId: project.id, value: e.target.value })} aria-label={t('Project name')}
       onBlur={() => void save()} onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Enter') void save(); if (e.key === 'Escape') setNameEdit(null) }} />
   ) : editable ? (
     <Tooltip label={t('Rename')}><button type="button" className="user-text min-w-0 truncate rounded-control text-start hover:bg-sunken dark:hover:bg-raised" onClick={startEditing} data-project-name>{project.name}</button></Tooltip>

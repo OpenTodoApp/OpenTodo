@@ -8,7 +8,7 @@
 import { type KeyboardEvent, useEffect, useId, useState } from 'react'
 import { addDaysISO, formatDate, formatTime, logicalToday, type QuickChoice } from '../../lib/dates'
 import { t } from '../../lib/i18n'
-import { Tooltip } from '../../ui'
+import { Tooltip, Input } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { CalendarGrid, inputLanguages } from './DateField'
 import { parseDateInput, parseDateTimeInput, type DateTimeInput } from './parse'
@@ -113,7 +113,7 @@ export function DatePicker({ value, onChange, onChangeTimed, label, choices, cho
   const field = (
     <div>
       <label htmlFor={fieldId} className="sr-only">{label}</label>
-      <input id={fieldId} className="ui-input w-full" autoComplete="off" spellCheck={false} autoFocus={autoFocus}
+      <Input id={fieldId} className="w-full" autoComplete="off" spellCheck={false} autoFocus={autoFocus}
         value={editing ? draft : words} placeholder={emptyText ?? t('Type a date: fri, 3 days, {example}', { example: formatDate(addDaysISO(today, 1), 'numeric', resolved) })}
         aria-describedby={previewId} aria-invalid={!!error}
         onFocus={(e) => { setEditing(true); setDraft(words); e.currentTarget.select() }}

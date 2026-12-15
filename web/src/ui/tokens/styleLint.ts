@@ -177,4 +177,44 @@ export function inlineTokenColours(path: string, source: string): Finding[] {
   return out
 }
 
+/** The end of the JSX opening tag that starts at `start` (a `<`): past its `>`, skipping braces, strings and line comments. */
+function tagEnd(source: string, start: number): number {
+  let depth = 0
+  let quote = ''
+  for (let j = start + 1; j < source.length; j++) {
+    const c = source[j]
+    if (quote) {
+      if (c === '\\') j++
+      else if (c === quote) quote = ''
+    } else if (depth > 0) {
+      if (c === '"' || c === "'" || c === '`') quote = c
+      else if (c === '{') depth++
+      else if (c === '}') depth--
+    } else if (source.startsWith('//', j)) {
+      j = source.indexOf('\n', j)
+      if (j < 0) return source.length
+    } else if (c === '"' || c === "'") quote = c
+    else if (c === '{') depth++
+    else if (c === '>') return j + 1
+  }
+  return source.length
+}
+
+/**
+ * A raw field with the field class (design-system-consolidation D6): `<input>`, `<select>`
+ * or `<textarea>` styled `ui-input` is the shared `Input`, `Select` or `Textarea`, which
+ * also takes its label, description and error from `Field`. A button or a box styled as a
+ * field (a picker's trigger, a rich editor) keeps the class. `style-lint-allow` opts out.
+ */
+export function rawFields(path: string, source: string): Finding[] {
+  const out: Finding[] = []
+  for (const m of source.matchAll(/<(input|select|textarea)\b/g)) {
+    const start = m.index ?? 0
+    const tag = source.slice(start, tagEnd(source, start))
+    if (!/(?<![\w-])ui-input(?![\w-])/.test(tag) || tag.includes('style-lint-allow')) continue
+    out.push({ path, line: source.slice(0, start).split('\n').length, text: `<${m[1]} className="ui-input">` })
+  }
+  return out
+}
+
 export const format = (f: Finding) => `${f.path}:${f.line}: ${f.text}`

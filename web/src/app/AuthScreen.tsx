@@ -10,7 +10,7 @@ import { navigate } from './router'
 import { t } from '../lib/i18n'
 import { InstanceMark, InstanceWordmark, PoweredBy } from './InstanceBrand'
 import { roleName } from '../lib/roleNames'
-import { Button, ErrorText, LinkButton } from '../ui'
+import { Button, ErrorText, LinkButton, Input } from '../ui'
 import { inviterName } from '../lib/inviterName'
 
 /** When set, the screen is the acceptance form of an invitation (OpenSpec `invitations`). */
@@ -264,20 +264,20 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
           {mode === 'register' && (
             <label className="block text-body">
               <span className="mb-1 block text-muted">{t('Name')}</span>
-              <input className="ui-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" autoFocus />
+              <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" autoFocus />
             </label>
           )}
           <label className="block text-body">
             <span className="mb-1 block text-muted">{t('Email')}{' '}{emailLocked && <span className="text-faint">{t('(set by the invitation)')}</span>}</span>
-            <input
-              className={`ui-input ${emailLocked ? 'bg-sunken dark:bg-raised text-muted' : ''}`}
+            <Input
+              className={`${emailLocked ? 'bg-sunken dark:bg-raised text-muted' : ''}`}
               type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete={passkeys ? 'username webauthn' : 'email'}
               readOnly={emailLocked} aria-readonly={emailLocked} autoFocus={mode !== 'register'}
             />
           </label>
           <label className="block text-body">
             <span className="mb-1 block text-muted">{t('Password')}{' '}{mode === 'register' && <span className="text-faint">{t('(10+ characters)')}</span>}</span>
-            <input className="ui-input" type="password" required minLength={mode === 'register' ? 10 : 1} value={password} onChange={(e) => setPassword(e.target.value)}
+            <Input type="password" required minLength={mode === 'register' ? 10 : 1} value={password} onChange={(e) => setPassword(e.target.value)}
               autoComplete={mode === 'register' ? 'new-password' : 'current-password'} />
           </label>
           {mode === 'login' && !invite && !status.setupRequired && !sso.breakGlass && status.outgoingEmail?.enabled && (
@@ -287,7 +287,7 @@ export function AuthScreen({ status, invite, notice, onAuthenticated }: {
           {needsSetupToken && (
             <label className="block text-body">
               <span className="mb-1 block text-muted">{needsSetupCode ? t('Setup code') : t('Setup token')}</span>
-              <input className="ui-input font-mono" required value={setupToken} onChange={(e) => setSetupToken(e.target.value)}
+              <Input className="font-mono" required value={setupToken} onChange={(e) => setSetupToken(e.target.value)}
                 autoComplete="off" spellCheck={false} aria-describedby="setup-token-help" />
               <span id="setup-token-help" className="mt-1 block text-meta text-muted">
                 {needsSetupCode && status.setupCodeForHost
@@ -416,10 +416,10 @@ export function MfaStepView(p: MfaStepViewProps) {
       <label className="block text-body">
         <span className="mb-1 block text-muted">{p.recovery ? t('Recovery code') : t('Code')}</span>
         {p.recovery ? (
-          <input className="ui-input font-mono uppercase tracking-wider" autoComplete="off" autoCapitalize="characters" spellCheck={false}
+          <Input className="font-mono uppercase tracking-wider" autoComplete="off" autoCapitalize="characters" spellCheck={false}
             required autoFocus value={p.code} onChange={(e) => p.onCode(e.target.value)} placeholder={t('XXXXX-XXXXX')} />
         ) : (
-          <input className="ui-input font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7}
+          <Input className="font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7}
             required autoFocus value={p.code} onChange={(e) => p.onCode(e.target.value)} />
         )}
       </label>

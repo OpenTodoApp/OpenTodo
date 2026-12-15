@@ -15,7 +15,7 @@ import { inputLabel, itemName, triggerOutputName } from '../../lib/rules/sentenc
 import { actionParts, conditionParts } from '../../lib/rules/summary'
 import { dateLiteral, stepKind, textLiteral, triggerOutput, type StepInput } from '../../lib/rules/steps'
 import type { RoutineArg, RoutineStep, RoutineStepType, RuleActions, RuleCondition } from '../../lib/types'
-import { Button, Combobox, DataChip, Field, Input, Switch } from '../../ui'
+import { Button, Combobox, DataChip, Field, Input, Switch, Select } from '../../ui'
 import { ActionFields, ConditionFields } from '../rules/RuleFields'
 import { pickerNames, type RoutineNames } from './data'
 
@@ -225,9 +225,9 @@ export function ComparePicker({ value, onSet }: { value: unknown; onSet: (a: Rou
   return (
     <div className="space-y-2">
       <Field label={t('Test')}>
-        <select className="ui-input" value={op} onChange={(e) => { setOp(e.target.value); apply(e.target.value, x) }}>
+        <Select value={op} onChange={(e) => { setOp(e.target.value); apply(e.target.value, x) }}>
           {Object.keys(COMPARE_LABEL).map((k) => <option key={k} value={k}>{COMPARE_LABEL[k]}</option>)}
-        </select>
+        </Select>
       </Field>
       {op !== 'empty' && op !== 'not_empty' && (
         <Field label={t('Value')}><Input value={x} onChange={(e) => { setX(e.target.value); apply(op, e.target.value) }} /></Field>

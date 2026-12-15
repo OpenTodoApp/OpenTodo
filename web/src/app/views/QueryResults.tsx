@@ -23,6 +23,7 @@ import { useRowLinks } from '../useCommentCounts'
 import { useListState, type ListKeys } from '../useListKeys'
 import type { ViewDisplay } from './DisplayPanel'
 import { ViewResults, type ResultGroup } from './ViewResults'
+import { Input } from '../../ui'
 
 /** What a row shows beside its task: project, labels, parent, subtask progress, blockers, waiting, habit streak. */
 export function useRowFacts(tasks: Task[], projects: Project[], labels: Label[], today: string) {
@@ -68,7 +69,7 @@ export function QueryInput({ inputRef, label, describedBy, invalid, placeholder,
   value: string; onChange: (e: ChangeEvent<HTMLInputElement>) => void; onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void
 }) {
   return (
-    <input ref={inputRef} className="ui-input border-transparent bg-transparent font-mono" placeholder={placeholder} aria-label={label} aria-invalid={invalid} aria-describedby={describedBy}
+    <Input ref={inputRef} className="border-transparent bg-transparent font-mono" placeholder={placeholder} aria-label={label} aria-invalid={invalid} aria-describedby={describedBy}
       autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={value} onChange={onChange} onKeyDown={onKeyDown} />
   )
 }

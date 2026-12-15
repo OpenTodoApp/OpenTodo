@@ -1,4 +1,4 @@
-import { Button, ErrorText, Tooltip } from '../ui'
+import { Button, ErrorText, Tooltip, Select } from '../ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { describeEvent, fetchActivity, guestActorLabel, isPending, KIND_FILTERS, mergeOlder, usePendingOpIds, useProjectActivity } from '../lib/activity'
 import { isNetworkError } from '../lib/api'
@@ -92,17 +92,17 @@ function ActivityList({ project }: { project: Project }) {
       <div className="flex flex-wrap gap-2">
         <label className="flex items-center gap-1 text-meta text-muted">
           {t('Person')}
-          <select className="ui-input py-0.5 text-meta" value={actor} onChange={(e) => setActor(e.target.value)} aria-label={t('Filter activity by person')}>
+          <Select className="py-0.5 text-meta" value={actor} onChange={(e) => setActor(e.target.value)} aria-label={t('Filter activity by person')}>
             <option value="">{t('Everyone')}</option>
             {actors.map((a) => <option key={a} value={a}>{name(a)}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="flex items-center gap-1 text-meta text-muted">
           {t('Kind')}
-          <select className="ui-input py-0.5 text-meta" value={kind} onChange={(e) => setKind(e.target.value)} aria-label={t('Filter activity by kind')}>
+          <Select className="py-0.5 text-meta" value={kind} onChange={(e) => setKind(e.target.value)} aria-label={t('Filter activity by kind')}>
             <option value="">{t('All changes')}</option>
             {KIND_FILTERS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
-          </select>
+          </Select>
         </label>
       </div>
       {shown.length === 0 && <p className="text-meta text-faint">{actor || kind ? t('No activity matches these filters.') : t('No activity on this device yet.')}</p>}

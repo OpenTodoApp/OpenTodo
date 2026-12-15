@@ -3,7 +3,7 @@
 // The formula text stays the stored form (design D1): every edit here hands the
 // screen a new formula, and every parseable formula re-derives the builder.
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { Button, IconButton, Notice } from '../../ui'
+import { Button, IconButton, Notice, Select } from '../../ui'
 import { parse } from '../../lib/filter'
 import {
   MAX_DEPTH, builderQuery, formatQuery, newId, removeItem, replaceItem, toBuilder, updateGroup,
@@ -152,11 +152,11 @@ function GroupBlock({ group, depth, root, tree, commit, onEdit }: GroupProps) {
       className={root ? 'space-y-1.5' : 'space-y-1.5 rounded-card border border-soft p-2'}>
       {(!root || group.items.length > 1 || group.not) && (
         <div className="flex flex-wrap items-center gap-2">
-          <select className="ui-input w-auto border-transparent bg-raised py-1 text-meta font-medium" aria-label={t('Combine the conditions')} value={group.op}
+          <Select className="w-auto border-transparent bg-raised py-1 text-meta font-medium" aria-label={t('Combine the conditions')} value={group.op}
             onChange={(e) => setGroup({ op: e.target.value as 'and' | 'or' })}>
             <option value="and">{t('All of these')}</option>
             <option value="or">{t('Any of these')}</option>
-          </select>
+          </Select>
           <Button variant={group.not ? 'primary' : 'ghost'} size="sm" aria-pressed={group.not} onClick={() => setGroup({ not: !group.not })}>{t('Not')}</Button>
           {!root && <span className="flex-1" />}
           {!root && <IconButton icon="x" size="sm" label={t('Remove this group')} onClick={() => commit(removeItem(tree, group.id))} />}

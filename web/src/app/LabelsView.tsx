@@ -15,7 +15,7 @@ import { useOpenTasks } from '../lib/liveTasks'
 import { labelCounts, patchLabelCounts } from '../lib/sidebarCounts'
 import { Derived } from '../lib/taskDelta'
 import type { Label } from '../lib/types'
-import { Badge, Button, DESKTOP_HEADER_QUERY, IconButton, useMediaQuery, PageBody, PageHeader, ReadAs, ActionMenu, useConfirm, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../ui'
+import { Badge, Button, DESKTOP_HEADER_QUERY, IconButton, useMediaQuery, PageBody, PageHeader, ReadAs, ActionMenu, useConfirm, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd, Input } from '../ui'
 import { Icon, Tooltip } from '../ui'
 import { EmptyState } from '../ui'
 import { hueFor } from '../ui'
@@ -71,7 +71,7 @@ export function NewLabelForm({ onDone, appearance = false, className = '' }: { o
     <form onSubmit={(e) => void submit(e)} className={className}>
       <div className={appearance ? 'flex items-center gap-1' : undefined} onKeyDown={(e) => !composing(e) && e.key === 'Escape' && !e.defaultPrevented && onDone()}>
         {appearance && <SidebarAppearance color={color} onColor={setColor} onOpenChange={setChoosingColor} />}
-        <input className="ui-input min-w-0 flex-1" autoFocus placeholder={t('Label name')} aria-label={t('New label name')} value={name}
+        <Input className="min-w-0 flex-1" autoFocus placeholder={t('Label name')} aria-label={t('New label name')} value={name}
           onChange={(e) => { setName(e.target.value); setError(null) }}
           onBlur={(e) => { if (!name && !choosingColor && !e.currentTarget.form?.contains(e.relatedTarget)) onDone() }} />
       </div>
@@ -247,7 +247,7 @@ export function LabelRow({ label, labels, count, duplicate, route, drop, onDragS
           </Tooltip>
         )}
         {editing ? (
-          <input className="ui-input my-0.5 ms-1 py-0.5" autoFocus aria-label={t('Label name')} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void save()}
+          <Input className="my-0.5 ms-1 py-0.5" autoFocus aria-label={t('Label name')} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void save()}
             onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Enter') void save(); if (e.key === 'Escape') { e.stopPropagation(); setName(label.name); setEditing(false) } }} />
         ) : (
           <button data-label-open onClick={onOpen ?? (() => navigate({ view: 'label', id: label.id }))} onDoubleClick={startRename} onKeyDown={onKeyDown}

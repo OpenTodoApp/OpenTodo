@@ -1,7 +1,7 @@
 // The step-up re-authentication dialog (OpenSpec `mfa-totp`), loaded by ReauthHost
 // (ReauthDialog.tsx) when the prompt first opens.
 import { type FormEvent, type MouseEvent } from 'react'
-import { Button, Dialog, ErrorText } from '../ui'
+import { Button, Dialog, ErrorText, Input } from '../ui'
 import { OIDC_LINK_URL } from '../lib/api'
 import { t } from '../lib/i18n'
 import { rememberForResume, resumePage } from './reauthResume'
@@ -32,10 +32,10 @@ export function ReauthDialogView(p: ReauthDialogViewProps) {
         </p>
         <form className="mt-3 space-y-3" onSubmit={submit}>
           {p.mode === 'password' ? (
-            <input className="ui-input" type="password" autoComplete="current-password" aria-label={t('Password')} required autoFocus
+            <Input type="password" autoComplete="current-password" aria-label={t('Password')} required autoFocus
               value={p.value} onChange={(e) => p.onValue(e.target.value)} />
           ) : (
-            <input className="ui-input font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" aria-label={t('Code from your authenticator app')}
+            <Input className="font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" aria-label={t('Code from your authenticator app')}
               required autoFocus maxLength={7} value={p.value} onChange={(e) => p.onValue(e.target.value)} />
           )}
           {p.error && <ErrorText size="body">{p.error}</ErrorText>}

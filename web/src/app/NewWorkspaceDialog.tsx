@@ -3,7 +3,7 @@
 // device to the new workspace on success. Opened from the switcher, the
 // palette and Settings → Workspaces through requestNewWorkspace().
 import { type FormEvent, useState } from 'react'
-import { Button, Dialog, DialogFooter, Field, HUES, hueFor } from '../ui'
+import { Button, Dialog, DialogFooter, Field, HUES, hueFor, Input } from '../ui'
 import { actionErrorMessage } from './actionError'
 import { hueName } from '../lib/colourNames'
 import { t } from '../lib/i18n'
@@ -62,7 +62,7 @@ export function NewWorkspaceFields({ onDone, autoFocus = true }: { onDone: () =>
     <form onSubmit={submit} className="space-y-3" data-new-workspace-form>
       <p className="text-meta text-muted">{t('A workspace has its own projects, labels and views, and its own people. Projects stay private until you share them.')}</p>
       <Field label={t('Name')} error={error ?? undefined}>
-        <input className="ui-input" autoFocus={autoFocus} maxLength={60} value={name} disabled={!online} onChange={(e) => { setName(e.target.value); setError(null) }} />
+        <Input autoFocus={autoFocus} maxLength={60} value={name} disabled={!online} onChange={(e) => { setName(e.target.value); setError(null) }} />
       </Field>
       <Field label={t('Colour')}>
         <WorkspaceColours value={color} onPick={setColor} />

@@ -5,7 +5,7 @@ import { disclosureField } from '../../lib/assistantDisclosure'
 import type { DeviceSetup } from '../../lib/assistantDevice/settings'
 import { DeviceDisclosure } from './AssistantDevice'
 import { RoutinesDisclosure } from './RoutinesDisclosure'
-import { Button, ErrorText } from '../../ui'
+import { Button, ErrorText, Input } from '../../ui'
 
 export interface ConsentProps {
   status: AssistantStatus
@@ -53,7 +53,7 @@ export function AssistantConsent({ status, connected, busy, error, onAccept, dev
       {status.allow_member_keys && !own && !device && (
         <label className="block">
           {t.rich('<span>Your own API key (optional)</span><span2>Used instead of the server’s key. It is stored on the server, never shown again and never sent to your browser.</span2>', { span: (chunks) => <span className="font-medium">{chunks}</span>, span2: (chunks) => <span className="block text-meta text-muted">{chunks}</span> })}
-          <input className="ui-input mt-1" type="password" autoComplete="off" value={ownKey} onChange={(e) => setOwnKey(e.target.value)} disabled={!connected} />
+          <Input className="mt-1" type="password" autoComplete="off" value={ownKey} onChange={(e) => setOwnKey(e.target.value)} disabled={!connected} />
         </label>
       )}
       {error && <ErrorText size="inherit">{error}</ErrorText>}

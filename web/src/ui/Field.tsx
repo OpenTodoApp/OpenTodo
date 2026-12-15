@@ -62,8 +62,10 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
   return <input ref={ref} {...props} {...useFieldProps(props)} className={`ui-input ${invalidRing}${className ? ` ${className}` : ''}`} />
 })
 
+/** Six lines tall unless the class names its own minimum height (a one-line composer, a two-line note). */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...props }, ref) {
-  return <textarea ref={ref} {...props} {...useFieldProps(props)} className={`ui-input min-h-24 ${invalidRing}${className ? ` ${className}` : ''}`} />
+  const minH = /(?:^|\s)(?:[\w-]+:)*min-h-/.test(className ?? '') ? '' : ' min-h-24'
+  return <textarea ref={ref} {...props} {...useFieldProps(props)} className={`ui-input${minH} ${invalidRing}${className ? ` ${className}` : ''}`} />
 })
 
 /** For small fixed option sets (role, sort, group by). Choosing an entity uses Combobox. */

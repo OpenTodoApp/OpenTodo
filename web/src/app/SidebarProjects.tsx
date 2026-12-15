@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Icon, MenuItem, MenuSeparator, Menu, pushOverlay, SIDEBAR_GROUP_ACTION, SidebarGroup, SidebarGroupAction, SidebarItem, StatusDot } from '../ui'
+import { Button, Icon, MenuItem, MenuSeparator, Menu, pushOverlay, SIDEBAR_GROUP_ACTION, SidebarGroup, SidebarGroupAction, SidebarItem, StatusDot, Input } from '../ui'
 import { inlineKey } from '../lib/direction'
 import { composing } from '../lib/composeKey'
 import { beginDrag } from '../lib/dnd'
@@ -289,7 +289,7 @@ function ProjectNameEditor({ project, drawer, onDone }: { project: Project; draw
   function save(restoreFocus: boolean) {
     if (finish(restoreFocus) && name.trim() !== initial.current) act(renameProject(project, name))
   }
-  return <input ref={field} data-project-rename className="ui-input min-h-9 min-w-0 flex-1 py-0.5 pointer-fine:min-h-8 max-md:min-h-12"
+  return <Input ref={field} data-project-rename className="min-h-9 min-w-0 flex-1 py-0.5 pointer-fine:min-h-8 max-md:min-h-12"
     aria-label={t('Project name')} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => save(false)}
     onKeyDown={(e) => {
       if (e.nativeEvent.isComposing || (e.key !== 'Enter' && e.key !== 'Escape')) return
@@ -330,7 +330,7 @@ function NewProjectForm({ projects, parentId, onParent, onDone }: { projects: Pr
     <form ref={form} onSubmit={(e) => void submit(e)} className="space-y-1 scroll-mb-4 px-1 pt-1" data-new-project-form>
       <div className="flex items-center gap-1">
         <SidebarAppearance color={color} onColor={setColor} icon={icon} onIcon={setIcon} />
-        <input ref={field} className="ui-input min-w-0 flex-1" placeholder={t('Project name')} value={name} onChange={(e) => setName(e.target.value)}
+        <Input ref={field} className="min-w-0 flex-1" placeholder={t('Project name')} value={name} onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => !composing(e) && e.key === 'Escape' && onDone()} />
       </div>
       <ProjectPickerField label={t('Parent project')} projects={projects} value={parentId || null} onChange={(id) => onParent(id ?? '')}

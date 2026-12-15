@@ -1,4 +1,4 @@
-import { Button, Dialog, DialogFooter, ErrorText } from '../ui'
+import { Button, Dialog, DialogFooter, ErrorText, Input } from '../ui'
 import { type FormEvent, useState } from 'react'
 import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
@@ -27,7 +27,7 @@ export function NamePrompt({ title, label, initial = '', confirm = t('Save'), hi
   return (
     <Dialog title={title} label={title} onClose={onCancel}>
       <form onSubmit={(e) => void submit(e)}>
-        <input className="ui-input" autoFocus aria-label={label} placeholder={label} value={name}
+        <Input autoFocus aria-label={label} placeholder={label} value={name}
           onChange={(e) => { setName(e.target.value); setError(null) }} />
         {error && <ErrorText className="mt-1">{error}</ErrorText>}
         {hint && <p className="mt-1 text-meta text-faint">{hint}</p>}

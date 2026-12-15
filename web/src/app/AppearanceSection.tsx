@@ -18,7 +18,7 @@ import { useFeatures } from '../lib/features'
 import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, moveDestination, PROMOTABLE, type Promotable, readAppearance, readSidebarCounts, setAppearance, setCustomAccent, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
 import { useUserPrefsRow } from '../lib/localData'
 import type { ThemeModePref, UserPrefs } from '../lib/types'
-import { Icon, IconButton, LazyAccentPicker, Popover, Select, SettingRow, SettingsSection, Skeleton, Switch, ActionMenu } from '../ui'
+import { Icon, IconButton, LazyAccentPicker, Popover, SegmentedControl, Select, SettingRow, SettingsSection, Skeleton, Switch, ActionMenu } from '../ui'
 import { ACCENTS, CUSTOM_ACCENT, type ThemeAccent } from '../ui'
 import { t, msg, translatedMap } from '../lib/i18n'
 import { accentName } from '../lib/colourNames'
@@ -101,22 +101,11 @@ function roving<T>(e: KeyboardEvent, items: readonly T[], current: T, choose: (v
   focus(next)
 }
 
+/** A setting's few choices: the shared segmented control (design-system-consolidation D5). */
 function Segmented<T extends string>({ label, items, labels, value, onChange, testId }: {
   label: string; items: readonly T[]; labels: Record<T, string>; value: T; onChange: (v: T) => void; testId: string
 }) {
-  const refs = useRef<(HTMLButtonElement | null)[]>([])
-  return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-control border border-input bg-surface p-0.5" data-testid={testId}>
-      {items.map((m, i) => (
-        <button key={m} ref={(el) => { refs.current[i] = el }} type="button" role="radio" aria-checked={value === m} tabIndex={value === m ? 0 : -1}
-          className={`rounded-control px-3 py-1 text-meta touch-target ${value === m ? 'bg-accent text-on-accent' : 'text-default hover:bg-sunken dark:hover:bg-raised'}`}
-          onClick={() => onChange(m)}
-          onKeyDown={(e) => roving(e, items, value, onChange, (n) => refs.current[n]?.focus())}>
-          {labels[m]}
-        </button>
-      ))}
-    </div>
-  )
+  return <SegmentedControl label={label} value={value} onChange={onChange} data-testid={testId} options={items.map((m) => ({ id: m, label: labels[m] }))} />
 }
 
 export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, priorityCircles, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes }: AppearanceViewProps) {

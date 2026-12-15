@@ -3,7 +3,7 @@
 // its export steps from the switch guide, with a link to the full guide. The
 // list opens in place under the field, never as a dialog or sheet.
 import { useEffect, useRef, useState, type FocusEvent, type MouseEvent } from 'react'
-import { Button, ComboboxField, ComboboxList, Icon, useCombobox, useWide } from '../../ui'
+import { Button, ComboboxField, ComboboxList, Icon, useCombobox, useWide, Input } from '../../ui'
 import { SWITCH_APPS, loadExportSteps, type SwitchApp } from '../../lib/switchApps'
 import { t } from '../../lib/i18n'
 import { useLoaded } from '../../lib/useLoaded'
@@ -43,7 +43,7 @@ export function SwitchFromPicker({ value, onChange, disabled, encrypted, loadSte
         <span className="mb-1 block text-muted" id="switch-from-label">{label}</span>
         {showField ? (
           disabled ? (
-            <input className="ui-input" disabled aria-labelledby="switch-from-label" placeholder={t('Choose the app you use now')} />
+            <Input disabled aria-labelledby="switch-from-label" placeholder={t('Choose the app you use now')} />
           ) : (
             <div onBlur={onBlur} className="space-y-1">
               <ComboboxField state={state} label={label} placeholder={t('Choose the app you use now')} inputRef={input}

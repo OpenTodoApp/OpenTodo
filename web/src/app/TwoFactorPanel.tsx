@@ -1,4 +1,4 @@
-import { Select, SettingRow, SettingsSection, Dialog, Menu, StatusIndicator, toneForHue, useCopy, ErrorText } from '../ui'
+import { Select, SettingRow, SettingsSection, Dialog, Menu, StatusIndicator, toneForHue, useCopy, ErrorText, Input } from '../ui'
 import { Button } from '../ui'
 import { Icon } from '../ui'
 import { MenuItem } from '../ui'
@@ -140,8 +140,8 @@ export function EnrolmentStepView(p: EnrolmentStepViewProps) {
       <form className="flex flex-wrap items-end gap-2" onSubmit={submit}>
         <label className="text-body">
           <span className="mb-1 block text-muted">{t('Code from the app')}</span>
-          <input
-            className="ui-input w-36 font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7}
+          <Input
+            className="w-36 font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7}
             required autoFocus value={p.code} onChange={(e) => p.onCode(e.target.value)} disabled={p.disabled} aria-label={t('Code from the app')}
           />
         </label>

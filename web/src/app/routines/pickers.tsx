@@ -7,7 +7,7 @@
 import { createPortal } from 'react-dom'
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { t } from '../../lib/i18n'
-import { Button, ComboboxPanel, Dialog, Popover, useMediaQuery } from '../../ui'
+import { Button, ComboboxPanel, Dialog, Popover, useMediaQuery, Textarea } from '../../ui'
 import { composing } from '../../lib/composeKey'
 
 /** One entry of a word's list: what it reads and what choosing it does. */
@@ -144,8 +144,8 @@ export function InlineText({ label, value, max, insertable, onCommit }: {
     // Escape on "+ value" (where focus returns when its list closes) keeps the text too.
     <span className="relative my-1 flex w-full items-start gap-1" data-inline-text
       onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Escape' && e.target === plus.current) { e.preventDefault(); e.stopPropagation(); commit() } }}>
-      <textarea ref={area} rows={1} aria-label={label} value={text} maxLength={max} spellCheck
-        className="ui-input min-h-9 flex-1 scroll-mt-24 resize-none overflow-hidden py-1.5 font-normal"
+      <Textarea ref={area} rows={1} aria-label={label} value={text} maxLength={max} spellCheck
+        className="min-h-9 flex-1 scroll-mt-24 resize-none overflow-hidden py-1.5 font-normal"
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
           if (composing(e)) return

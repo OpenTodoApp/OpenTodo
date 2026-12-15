@@ -5,7 +5,7 @@ import type { ResetPreview, User } from '../lib/types'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
 import { LinkCard as Card, LinkStateCard, type LinkState } from './LinkCard'
-import { Button, ErrorText, LinkButton } from '../ui'
+import { Button, ErrorText, LinkButton, Input } from '../ui'
 
 export type ResetState = LinkState<ResetPreview>
 
@@ -73,7 +73,7 @@ export function ResetScreen({ token, user, onDone, onLogout }: Props) {
           <input type="text" name="username" autoComplete="username" value={state.preview.email} hidden readOnly />
           <label className="block text-body">
             <span className="mb-1 block text-muted">{t('New password')}</span>
-            <input className="ui-input" type="password" autoComplete="new-password" autoFocus minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <Input type="password" autoComplete="new-password" autoFocus minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} required />
           </label>
           {error && <ErrorText size="body">{error}</ErrorText>}
           <Button variant="primary" type="submit" className="w-full" disabled={busy || !online}>{busy ? t('Saving…') : t('Set new password')}</Button>
