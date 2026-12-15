@@ -17,7 +17,7 @@ The bar: as good as Linear or Apple Notes. Simple purpose, simple design. Cut ta
 
 ## 1b. Propose before you build
 
-A new screen or pattern, or a new layout for a screen, is drawn before it is built (`docs/design-system.md#proposing-a-design`):
+A new screen or pattern, or a new layout for a screen, is drawn before it is built (`docs/contributing/design-workbench.md#proposing-a-design`):
 
 1. Draw each alternative as a story in `web/src/proposals/<change>.stories.tsx` (title `Proposals/<change>`, meta `tags: ['no-visual']`), with primitives from `web/src/ui` and fixture data. Copy `example.stories.tsx`.
 2. `make proposal-shots NAME=<change>` writes them at 1280 and 390 px, light and dark, to `shots/proposals/<change>/`. Look at each, fix what breaks a rule, then show them to the maintainer with a decision card, one option per story, and wait for the choice.

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { Button, Card, Checkbox, RadioGroup, SettingRow, SettingsSection, Switch } from '../ui'
+import { Button, Checkbox, Dialog, RadioGroup, SettingRow, SettingsSection, Switch } from '../ui'
 import { SETTINGS_COPY } from '../lib/settingsCopy'
 
 // Live examples for Guide → Patterns (OpenSpec change design-guide D2), drawn with the
@@ -33,14 +33,20 @@ function Controls() {
 }
 
 function Sheet() {
+  const [open, setOpen] = useState(false)
   return (
-    <Card className="max-w-sm">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-h3 font-semibold text-strong">Labels</h3>
-        <Button size="sm" variant="ghost">Close</Button>
-      </div>
-      <p className="mt-2 text-body text-muted">Each change is saved as you make it.</p>
-    </Card>
+    <>
+      <Button onClick={() => setOpen(true)}>Edit labels</Button>
+      {open && (
+        <Dialog title="Labels" placement="sheet" onClose={() => setOpen(false)} footer={<Button onClick={() => setOpen(false)}>Close</Button>}>
+          <ul className="space-y-1 text-body">
+            <li>errands</li>
+            <li>home</li>
+            <li>waiting</li>
+          </ul>
+        </Dialog>
+      )}
+    </>
   )
 }
 

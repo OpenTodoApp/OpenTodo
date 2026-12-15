@@ -13,8 +13,11 @@ describe('guide pages', () => {
     expect(md).toBe('# X\n\n[a](./?path=/docs/guide-patterns--docs) [b](./?path=/docs/guide-design-system--docs#tokens) '
       + '[c](https://github.com/OpenTodoApp/opentodo/blob/main/docs/views.md) [d](https://e.org)')
   })
-  it('finds the proposing section of the design system', () => {
-    const md = guideSection(doc('design-system.md'), 'Proposing a design')
+  it('points a contributing page\'s links up to the docs', () => {
+    expect(guidePage('[a](../design-patterns.md) [b](../views.md#x)')).toBe('[a](./?path=/docs/guide-patterns--docs) [b](https://github.com/OpenTodoApp/opentodo/blob/main/docs/views.md#x)')
+  })
+  it('finds the proposing section of the design workbench', () => {
+    const md = guideSection(doc('contributing/design-workbench.md'), 'Proposing a design')
     expect(md.startsWith('## Proposing a design\n')).toBe(true)
     expect(md).not.toContain('\n## Checks')
   })

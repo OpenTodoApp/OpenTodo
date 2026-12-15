@@ -2,7 +2,7 @@
 // The workbench's overlay stories as tests (design-workbench-hardening, "Interaction states are
 // shown in stories"): each is composed with the preview's annotations and run, so its play
 // function asserts the state the workbench shows. Removing a fixture from a story fails the test
-// here. The Menu's own story is the fixture of Menu.test.tsx.
+// here. The Menu's own story is the fixture of MenuItem.test.tsx.
 import { afterEach, describe, expect, it } from 'vitest'
 import { storiesOf } from '../storyTest'
 import * as overlay from './Overlay.stories'

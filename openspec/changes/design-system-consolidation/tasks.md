@@ -47,10 +47,10 @@
 
 ## 8. Docs and rules
 
-- [ ] 8.1 Decision row for helper text (settings lead lines and row descriptions allowed, from the copy table, ≤90 chars); Patterns "Words on screen" and the interface guide say the same; AGENTS.md "The bar" links to it. Verify: `make docs-check`.
-- [ ] 8.2 Principles once in `design-system.md`; interface guide and AGENTS.md link to them. Process sections move to `docs/contributing/design-workbench.md`; Guide `PAGES` map and links updated. Verify: `npm test -- src/guide`, `make docs && make docs-check`.
-- [ ] 8.3 Pattern examples: the Close example uses `Dialog` (sheet) with no helper line; the tile pattern names a kit-level building block or says it is app-level. Verify: Guide → Patterns renders, a11y gate passes.
-- [ ] 8.4 Changelog fragment `changelog.d/Changed/design-system-consolidation.md`. Verify: `make check` changelog step.
+- [x] 8.1 Decision row for helper text (settings lead lines and row descriptions allowed, from the copy table, ≤90 chars); Patterns "Words on screen" and the interface guide say the same; AGENTS.md "The bar" links to it. Verify: `make docs-check`.
+- [x] 8.2 Principles once in `design-system.md`; interface guide and AGENTS.md link to them. Process sections move to `docs/contributing/design-workbench.md`; Guide `PAGES` map and links updated. Verify: `npm test -- src/guide`, `make docs && make docs-check`.
+- [x] 8.3 Pattern examples: the Close example uses `Dialog` (sheet) with no helper line; the tile pattern names a kit-level building block or says it is app-level. Verify: Guide → Patterns renders, a11y gate passes.
+- [x] 8.4 Changelog fragment `changelog.d/Changed/design-system-consolidation.md`. Verify: `make check` changelog step.
 
 ## 9. Verification
 

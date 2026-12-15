@@ -1,0 +1,1 @@
+- **One set of controls across the app.** Choices that switch a view use the same segmented control everywhere, form fields, notices, error lines, empty pages and in-text links share one look each, and the task dialog opens like every other dialog. Status dots read success and warning in the same words on every settings page.
