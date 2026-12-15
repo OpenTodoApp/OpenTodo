@@ -1750,6 +1750,8 @@ export interface IssueActionResult {
 export interface CalendarFeed {
   createdAt: number
   lastUsedAt: number | null
+  /** False keeps habits out of the feed (feed-without-habits); absent from an older server means true. */
+  includeHabits?: boolean
 }
 
 /** The owner's attachment settings (Settings → People → Attachments). */

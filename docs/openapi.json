@@ -8036,7 +8036,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "get": {
-        "description": "`{feed: {createdAt, lastUsedAt} | null}`",
+        "description": "`{feed: {createdAt, lastUsedAt, includeHabits} | null}`",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -8048,6 +8048,7 @@
                 "example": {
                   "feed": {
                     "createdAt": 1794906000000,
+                    "includeHabits": false,
                     "lastUsedAt": 1794906000000
                   }
                 },
@@ -8058,6 +8059,9 @@
                         "createdAt": {
                           "type": "number"
                         },
+                        "includeHabits": {
+                          "type": "boolean"
+                        },
                         "lastUsedAt": {
                           "type": [
                             "number",
@@ -8067,6 +8071,7 @@
                       },
                       "required": [
                         "createdAt",
+                        "includeHabits",
                         "lastUsedAt"
                       ],
                       "type": [
@@ -8097,6 +8102,94 @@
         ],
         "x-opentodo-policy": "signed-in"
       },
+      "patch": {
+        "description": "`{includeHabits}`: `false` keeps habits out of the feed (on by default; rotating or revoking keeps the choice); `200 {feed}`, `404` when there is none",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#calendar-feeds"
+        },
+        "operationId": "patchCalendarFeedsFeed",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "includeHabits": false
+              },
+              "schema": {
+                "properties": {
+                  "includeHabits": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "feed": {
+                    "createdAt": 1794906000000,
+                    "includeHabits": false,
+                    "lastUsedAt": 1794906000000
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "feed": {
+                      "properties": {
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "includeHabits": {
+                          "type": "boolean"
+                        },
+                        "lastUsedAt": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "createdAt",
+                        "includeHabits",
+                        "lastUsedAt"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "feed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update calendar feeds feed",
+        "tags": [
+          "Calendar feeds"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
       "post": {
         "description": "create or replace the feed URL: `201 {feed, url}`, the only time the URL is shown; recorded as `calendar_feed.created` or `calendar_feed.rotated`\n\nNeeds a recently confirmed session or second factor.",
         "externalDocs": {
@@ -8110,6 +8203,7 @@
                 "example": {
                   "feed": {
                     "createdAt": 1794906000000,
+                    "includeHabits": false,
                     "lastUsedAt": 1794906000000
                   },
                   "url": "https://todo.example.com/"
@@ -8121,6 +8215,9 @@
                         "createdAt": {
                           "type": "number"
                         },
+                        "includeHabits": {
+                          "type": "boolean"
+                        },
                         "lastUsedAt": {
                           "type": [
                             "number",
@@ -8130,6 +8227,7 @@
                       },
                       "required": [
                         "createdAt",
+                        "includeHabits",
                         "lastUsedAt"
                       ],
                       "type": [

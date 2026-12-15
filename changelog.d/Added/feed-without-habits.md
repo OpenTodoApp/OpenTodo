@@ -1,0 +1,1 @@
+- **Habits can stay out of your task feed.** Turn off **Include habits** under the feed URL in Settings → Integrations → Calendars → Feeds, and a daily habit no longer fills the calendar that subscribes to it.
