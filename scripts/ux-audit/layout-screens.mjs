@@ -262,7 +262,7 @@ async function openProperty(p, field, label) {
 // and the offers that follow a choice) and its third. Its cards and offers must fit the
 // centred 28rem card and the phone sheet (`fit`), in every language: the openers use
 // data attributes only, so the German and French legs check them too (ANY_LANG_OVERLAYS).
-export const START_GUIDE_OVERLAYS = ['start-guide', 'start-guide-lists', 'start-guide-companion', 'start-guide-first', 'start-guide-install']
+export const START_GUIDE_OVERLAYS = ['start-guide', 'start-guide-lists', 'start-guide-companion', 'start-guide-first', 'start-guide-more']
 export const ANY_LANG_OVERLAYS = new Set(START_GUIDE_OVERLAYS)
 async function openStartGuide(p, { mode, step = mode ? 1 : 0 } = {}) {
   // From the keyboard: on a phone the seeded reminder toast can cover the button.
@@ -279,7 +279,7 @@ async function openStartGuide(p, { mode, step = mode ? 1 : 0 } = {}) {
     if (mode !== 'lists') await overlay.locator('[data-offer]').first().waitFor({ timeout: 5000 })
   }
   if (step >= 2) await overlay.locator('[data-first-run-next]').click()
-  await overlay.locator(`[data-first-run-step="${['task', 'work', 'install'][step]}"]`).waitFor({ timeout: 5000 })
+  await overlay.locator(`[data-first-run-step="${['task', 'work', 'more'][step]}"]`).waitFor({ timeout: 5000 })
   // The check closes the guide with Escape: focus stays in its panel, never on the seeded
   // reminder toast, whose Escape would dismiss the reminder for every other combination.
   await overlay.focus()
@@ -292,7 +292,7 @@ export const OVERLAYS = {
   async 'start-guide-lists'(p) { return openStartGuide(p, { mode: 'lists' }) },
   async 'start-guide-companion'(p) { return openStartGuide(p, { mode: 'companion' }) },
   async 'start-guide-first'(p) { return openStartGuide(p, { mode: 'first' }) },
-  async 'start-guide-install'(p) { return openStartGuide(p, { step: 2 }) },
+  async 'start-guide-more'(p) { return openStartGuide(p, { step: 2 }) },
   async notifications(p, ctx) {
     // The bell lives in the sidebar footer (app-shell "No desktop top bar"): the drawer below 768 px.
     if (ctx.width < 768) await openSidebar(p)
