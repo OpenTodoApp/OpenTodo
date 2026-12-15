@@ -4,7 +4,9 @@ import android.Manifest
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.MediaStore
 import android.view.View
 import android.webkit.WebView
 import androidx.test.core.app.ActivityScenario
@@ -21,6 +23,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,14 +53,14 @@ class FilePickTest {
     }
 
     /** The shell on the server's page whose file input covers the screen, ready for a tap. */
-    private fun openPickPage(): WebView {
+    private fun openPickPage(path: String = "/pick-file"): WebView {
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         lateinit var web: WebView
         scenario.onActivity { web = it.findViewById(R.id.web) }
         server.waitForPath("/")
         web.waitForJs("location.origin + location.pathname", "\"${server.origin}/\"")
-        web.js("location.href = '/pick-file'")
-        web.waitForJs("location.pathname", "\"/pick-file\"")
+        web.js("location.href = '$path'")
+        web.waitForJs("location.pathname", "\"$path\"")
         web.waitForJs("typeof window.picked", "\"string\"")
         // The launch screen has gone, whichever way the shell holds it: a tap reaches the page.
         waitUntil("the web view shows") {
@@ -120,5 +123,37 @@ class FilePickTest {
         } finally {
             Intents.release()
         }
+    }
+
+    /**
+     * android-camera-photo: a task's attachments (no accept list) open a chooser that offers the
+     * camera beside the files; the photo the camera app writes reaches the page and the server.
+     */
+    @Test fun aPhotoTakenFromThePickerReachesThePage() {
+        val web = openPickPage("/pick-attachment")
+        Intents.init()
+        try {
+            intending(hasAction(Intent.ACTION_CHOOSER)).respondWithFunction { chooser ->
+                @Suppress("DEPRECATION")
+                val camera = chooser.getParcelableArrayExtra(Intent.EXTRA_INITIAL_INTENTS)?.single() as Intent
+                assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, camera.action)
+                @Suppress("DEPRECATION")
+                val out = camera.getParcelableExtra<Uri>(MediaStore.EXTRA_OUTPUT)
+                assertNotNull("the camera is told where to write", out)
+                // The camera app writes the photo and answers with no address of its own.
+                context.contentResolver.openOutputStream(out!!)!!.use { it.write(PHOTO.toByteArray()) }
+                Instrumentation.ActivityResult(Activity.RESULT_OK, null)
+            }
+            onView(withId(R.id.web)).perform(click())
+            waitUntil("the photo was read") { web.js("window.picked").let { it.startsWith("\"IMG_") && it.endsWith(".jpg: $PHOTO\"") } }
+            web.waitForJs("window.uploaded", "\"sent\"")
+            assertTrue("the upload carries the photo: ${server.uploads}", server.uploads.single().contains(PHOTO))
+        } finally {
+            Intents.release()
+        }
+    }
+
+    private companion object {
+        const val PHOTO = "the bytes of a photo"
     }
 }
