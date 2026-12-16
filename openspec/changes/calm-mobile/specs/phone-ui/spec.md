@@ -25,13 +25,6 @@ On a phone Today SHALL show the habits as one row, "Habits" with how many are do
 - **WHEN** the person taps Habits on Today
 - **THEN** the Habits page opens with every habit's name in full
 
-### Requirement: Upcoming's day strip scrolls the agenda
-On a phone Upcoming SHALL keep a strip of seven days, each a fixed circle, at the top while the agenda scrolls; tapping a day SHALL scroll the agenda to that day's first task, and a day without tasks SHALL read "Nothing planned".
-
-#### Scenario: Tap a day
-- **WHEN** the person taps Monday in the strip
-- **THEN** the agenda scrolls until Monday's first task is just under the strip
-
 ### Requirement: Remove a fact from its sheet
 On a phone tapping a fact on the task page SHALL open a sheet with Change and Remove; Remove SHALL clear the fact, through an op like any edit, and the Add detail sheet SHALL offer it again.
 
@@ -45,3 +38,20 @@ Between 768 and 1279 px the app SHALL show the four tabs as a floating icon rail
 #### Scenario: Open a task on a tablet
 - **WHEN** the person taps a task on an 1180 px tablet
 - **THEN** the task opens in the floating panel and the list stays visible beside it
+
+## MODIFIED Requirements
+
+### Requirement: Upcoming's week
+Below 768 px, Upcoming in the phone UI SHALL show the next seven days, from tomorrow, as a strip of fixed circles under its title, each under its short weekday with one dot when the day has tasks, and the strip SHALL stay at the top, under the bar, while the list scrolls. Tapping a day SHALL mark it in the accent; a day with tasks SHALL scroll the list until that day's group is just under the strip, and a day without SHALL read "Nothing planned" under the strip. Each day's name for assistive technology SHALL start with its visible weekday and date and end with its number of tasks. The counts SHALL be the day groups Upcoming lists. Presentation only; it works offline.
+
+#### Scenario: A busy tomorrow
+- **WHEN** Upcoming lists five tasks tomorrow and one on the third day
+- **THEN** tomorrow and the third day show a dot, the other five days none, and tapping tomorrow marks it and scrolls to Tomorrow
+
+#### Scenario: Tap a day
+- **WHEN** the person scrolls Upcoming and taps Monday in the strip
+- **THEN** the strip is still at the top and the list scrolls until Monday's group is just under it
+
+#### Scenario: Nothing planned
+- **WHEN** the person taps a day without tasks
+- **THEN** the day is marked, "Nothing planned" shows under the strip and the list does not move
