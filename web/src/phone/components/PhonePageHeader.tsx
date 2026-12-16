@@ -8,9 +8,13 @@
 import { use, useEffect, useRef, useState, type ReactNode } from 'react'
 import { t } from '../../lib/i18n'
 import { Icon, IconButton, PageActions, type PageHeaderProps } from '../../ui'
-import { BarProgressContext, useOwnBar } from '../chrome'
+import { BarProgressContext, openPhoneSearch, useOwnBar } from '../chrome'
 import { Ring } from './TodayGlance'
+import { useRoute } from '../../app/router'
 import { PhoneHeader } from './PhoneHeader'
+
+/** The screens of the tab bar, whose bar offers Search. */
+const TAB_SCREENS = new Set(['today', 'upcoming', 'inbox', 'projects'])
 
 /** What scrolls `el`: the nearest ancestor that scrolls, or null for the window. */
 export function scrollParent(el: HTMLElement): HTMLElement | null {
@@ -41,6 +45,9 @@ export function PhonePageHeader({ title, meta, subtitle, leading, actions, barAc
   const given: ReactNode = meta ?? subtitle
   const lead: ReactNode = (typeof given === 'number' || (typeof given === 'string' && /^[\d\s/]+$/.test(given))) ? null : given
   const progress = use(BarProgressContext)
+  // Search sits top-left on the bar of the tab bar's screens, beside the menu (calm-mobile).
+  const view = useRoute().view
+  const search = !back && TAB_SCREENS.has(view)
   return (
     <>
       <PhoneHeader bleed title={typeof title === 'string' ? title : undefined} shown={titled}
@@ -52,7 +59,10 @@ export function PhonePageHeader({ title, meta, subtitle, leading, actions, barAc
         lead={back
           ? <a href={back.href ?? '#'} aria-label={back.label} data-page-back className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-default focus-visible:outline-2 focus-visible:outline-focus"
               onClick={(e) => { e.preventDefault(); back.onClick() }}><Icon name="arrow-left" size="md" /></a>
-          : <IconButton icon="menu" label={t('Open menu')} onClick={onMenu} className="touch-target" />}
+          : <>
+              <IconButton icon="menu" label={t('Open menu')} onClick={onMenu} className="touch-target" />
+              {search && <IconButton icon="search" label={t('Search')} onClick={openPhoneSearch} aria-haspopup="dialog" className="touch-target" data-bar-search />}
+            </>}
         trailing={<PageActions actions={barActions ? actions : undefined} overflow={overflow} menu={menu} help={help} helpInMenu />} />
       <div className="px-1 pb-4 pt-1" data-phone-head>
         <div ref={head} className="flex min-w-0 items-center gap-2">
