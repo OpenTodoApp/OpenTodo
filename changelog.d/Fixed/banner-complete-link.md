@@ -1,1 +1,0 @@
-- **The iPhone app asks about a complete link too.** Open on Safari's banner on a `/task/<id>?complete` page now asks **Complete task** in the app, as the browser does, instead of only opening the task.

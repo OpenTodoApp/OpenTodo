@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7A1C0E5D2B9F4A6E8C3D1F03 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7A1C0E5D2B9F4A6E8C3D1F02 /* Assets.xcassets */; };
 		009994E7F3209F0067BA8876 /* TaskRowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC904D4B6328EAF767449FF /* TaskRowTests.swift */; };
 		019924B697460063BC288DD1 /* ShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AA01546E9D89832E97D0CC8 /* ShellView.swift */; };
 		0245F3EB0995FE2DAA56CEE3 /* Inter.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 39C9DA4EC2D98936BDFF4215 /* Inter.ttf */; };
@@ -224,6 +225,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7A1C0E5D2B9F4A6E8C3D1F02 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		005EB50417B0A62E30902DB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		00A858E40802A5AA695816AC /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		0284DCAD743970B2CB3CCC0F /* OpenTodoShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenTodoShare.entitlements; sourceTree = "<group>"; };
@@ -425,6 +427,7 @@
 		691AE435E6675C0461E188BA /* OpenTodoWatch */ = {
 			isa = PBXGroup;
 			children = (
+				7A1C0E5D2B9F4A6E8C3D1F02 /* Assets.xcassets */,
 				F4D84ED69955E20CCCF10F45 /* Info.plist */,
 				3EF42E65185459E16560A502 /* OpenTodoWatch.entitlements */,
 				4AD7B10BFBCEEACA429B6C41 /* OpenTodoWatchApp.swift */,
@@ -861,6 +864,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7A1C0E5D2B9F4A6E8C3D1F03 /* Assets.xcassets in Resources */,
 				9F03BA0E2CF7BFB1AC0B9AE6 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
