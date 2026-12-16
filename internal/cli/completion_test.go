@@ -142,6 +142,10 @@ func TestCompletionDynamic(t *testing.T) {
 	if _, got, _ = h.completeLine("add", "x", "--project", "bi"); strings.Join(got, "|") != "Big Project" {
 		t.Errorf("--project bi: %q", got)
 	}
+	// A project's --parent is a project (cli-project-parent).
+	if _, got, _ = h.completeLine("project", "add", "x", "--parent", "bi"); strings.Join(got, "|") != "Big Project" {
+		t.Errorf("project add --parent bi: %q", got)
+	}
 	if _, got, _ = h.completeLine("project", "archive", ""); !contains(got, "Attic") {
 		t.Errorf("project archive: %q", got)
 	}
