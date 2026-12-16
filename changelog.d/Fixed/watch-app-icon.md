@@ -1,0 +1,1 @@
+- **The Apple Watch app has its icon.** The watch app shipped without one, so App Store Connect refused the iPhone build that carries it; the watch now uses the app's icon.
