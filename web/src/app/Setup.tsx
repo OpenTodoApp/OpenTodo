@@ -162,7 +162,7 @@ export function Setup({ fresh, sampleOffer = false, onClose, initialStep = 'welc
   const tree = (
     // Always the dark stage (design D2), whatever the app's theme; the person's accent stays.
     <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={headingId} tabIndex={-1} data-theme="dark" data-setup={step}
-      className="setup-stage fixed inset-0 z-overlay flex flex-col overflow-y-auto pl-safe pr-safe overscroll-contain text-default outline-none"
+      className="setup-stage fixed inset-0 z-overlay flex flex-col overflow-y-auto ps-safe pe-safe overscroll-contain text-default outline-none"
       onKeyDown={(e) => e.stopPropagation()}>
       <header className="flex items-center justify-between gap-4 px-6 pt-[max(1.5rem,var(--safe-top))] sm:px-12">
         <span className="flex items-center gap-2.5"><BrandMark size={24} variant="colour" /><BrandWordmark className="text-title" /></span>
