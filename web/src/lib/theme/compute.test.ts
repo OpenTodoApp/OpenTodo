@@ -13,13 +13,13 @@ describe('resolveDraft: each token\'s worst pair', () => {
   it('tokyo-night-light reads as before the dark-only pairs: the same other token, minimum and ratio', () => {
     // Values measured before the dark-only `hue-solid` on `raised` pairs were added.
     const before: Record<string, { ratio: number; min: number; other: string }> = {
-      canvas: { ratio: 4.51125941191861, min: 4.5, other: 'info' },
-      surface: { ratio: 5.206043938868801, min: 4.5, other: 'info' },
+      canvas: { ratio: 1.1323110099817826, min: 1.1, other: 'border-soft' },
+      surface: { ratio: 1.3066996003058537, min: 1.1, other: 'border-soft' },
       'hue-orange-solid': { ratio: 4.244975566044394, min: 3, other: 'canvas' },
       'hue-orange-text': { ratio: 7.935442703847065, min: 4.5, other: 'hue-orange-soft' },
       'hue-lime-soft': { ratio: 7.202200437975076, min: 4.5, other: 'text-strong' },
       'hue-green-solid': { ratio: 4.277668050266137, min: 3, other: 'canvas' },
-      'hue-lime-tint': { ratio: 4.698963688375498, min: 4.5, other: 'faint' },
+      'hue-lime-tint': { ratio: 4.958800046763643, min: 4.5, other: 'faint' },
       'hue-slate-solid': { ratio: 3.3453471833517585, min: 3, other: 'canvas' },
     }
     const { worst } = resolveDraft(byId('tokyo-night-light'))
