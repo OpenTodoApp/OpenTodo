@@ -1,1 +1,0 @@
-- **"Imported from …" moved to the bottom of the task panel.** An imported task's origin without a link no longer sits beside the project at the top; and **Remove origin** now works on many ticked tasks at once, with one Undo.

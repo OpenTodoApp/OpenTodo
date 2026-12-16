@@ -6,13 +6,13 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
-## [1.22.0] - 2026-12-15
+## [1.22.1] - 2026-12-15
 
-**An Apple Watch app** brings Today to your wrist: complete a task with a tap, add one by dictation, and see your next task in a complication. On iPhone, **Siri** completes, reschedules and finds tasks, and the **iPad** gets native screens with a sidebar and a task pane. **New accounts start simple**, with tasks, lists and the calendar; the start guide and a quiet button in the sidebar show what else OpenTodo can do, and Settings → Features is now one list. Existing accounts keep everything they had.
+**An Apple Watch app** brings Today to your wrist: complete a task with a tap, add one by dictation, and see your next task in a complication. On iPhone, **Siri** completes, reschedules and finds tasks, and the **iPad** gets native screens with a sidebar and a task pane. **New accounts start simple**, with tasks, lists and the calendar; the start guide and a quiet button in the sidebar show what else OpenTodo can do. Also new: the app in **Swedish**, **group by assignee**, a start date in quick add, a link that completes a task from an NFC tag, and photos from the Android camera. There was no public 1.22.0: it was tagged, stopped by a failed check, and folded into this release.
 
 ### Upgrade notes
 
-- **Replace the image or the binary and restart.** No migration, no new setting. The Apple Watch app comes with the iPhone app from TestFlight and the App Store.
+- **Back up, then replace the image or the binary and restart.** One migration adds an empty table for the task feed's **Include habits** switch; it runs by itself. Going back to 1.21 means restoring the backup.
 
 ### Added
 
@@ -20,15 +20,45 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 - **Siri completes, reschedules and finds tasks on iPhone.** Say "Complete a task in OpenTodo", "Reschedule a task in OpenTodo" or "Find tasks in OpenTodo"; the app answers from the tasks on your phone, also offline, and all three are in the Shortcuts app.
 - **Native screens on iPad.** With Native screens (beta) on, an iPad shows the app's own sidebar beside the lists, opens a task in a pane beside its list from 900 pt, shrinks the sidebar to a rail in narrow windows and opens quick add as a centred sheet. Space and Delete complete and delete the focused task.
 - **See what else OpenTodo can do** ([#2750](https://github.com/OpenTodoApp/opentodo/issues/2750)). The start guide's **Add more** step comes before the choice of how you work, and each feature has one line saying what it is for. While features are off, a quiet button beside the bell at the bottom of the sidebar shows how many there are and opens the same switches; **Hide this button** removes it. Completing a daily task for the third time offers **Track as a habit**, and adding a task you completed twice lately offers **Repeat every day** or **Repeat every week**, each once per account. A new Help page, **What else it can do**, has one example per feature.
+- **Take a photo from the Android app.** Attaching a file to a task or a note, and every other place that takes an image, now offers the phone's camera next to your files, as Chrome and the iPhone app do. The camera app takes the photo, so OpenTodo asks for no camera permission. An import or a theme still opens your files only. ([Android app](docs/android-app.md#taking-a-photo), closes #2775)
+- **A calendar account that stopped syncing shows where you use the calendar.** While a calendar sync account is **Failed**, **Reconnect** or **Stopped**, Day, Week, Month and Today's agenda read "Fastmail hasn’t synced since 17:02" in place of the calendars' status line, and choosing it opens the account's card in **Settings → Integrations → Calendars → Sync**. Before, a failing account showed only in Settings, and the events beside your tasks went stale without a sign. The events route's connected calendars carry `syncState`, `connectionName` and `syncedAt`. ([Calendar sync](docs/calendar-sync.md#the-connection-card), closes #3044)
+- **A link that completes a task, for NFC tags.** Add `?complete` to a task's link (Copy link) and opening it asks "Complete task" with the task's title; Complete ticks it as its checkbox does, a repeating task moving to its next date. Write it to an NFC tag to tick a chore with a tap of the phone; the link never completes anything without your signed-in app and your answer. On iPhone, a Shortcuts automation "When NFC tag is scanned" with Complete a task does the same.
+- **Habits can stay out of your task feed.** Turn off **Include habits** under the feed URL in Settings → Integrations → Calendars → Feeds, and a daily habit no longer fills the calendar that subscribes to it.
+- **Group by assignee.** Today and saved views can be grouped by **Assignee** once you share a project with someone: **You** first, then each person by name, then **Unassigned** ([#2784](https://github.com/OpenTodoApp/opentodo/issues/2784)).
+- **Move a task to a project that does not exist yet.** In a task's **Move to project** picker, or with `m` while processing the Inbox, type a new name and choose **Create**: the project is made and the task moved into it, with one Undo.
+- **Quick add sets a start date and time.** Type `start` before a date, with a time if you like: `Write report start friday 9am` starts the task Friday at 09:00 without giving it a due date. Each language has its own word (`Beginn`, `début`, `inicio`, …).
+- **Workspace on a view's rows.** With more than one workspace, a saved view's **Show on rows** offers **Workspace**: turn it on and each row says which workspace its task is in. It is off until you turn it on. ([Saved filters](docs/filters.md), closes #2619)
+- **An empty section can turn into a task.** Added a section when you meant a task? Its menu now offers **Turn into task**, which makes a task of the same name in the same list; Undo brings the section back.
+- **Subtask dates and labels** ([#2791](https://github.com/OpenTodoApp/opentodo/issues/2791)). In a task's Subtasks list, each open subtask shows its date after its title, coloured as in your lists, and on a wider screen its labels.
+- **The app is available in Swedish (Svenska).** Pick it in Settings → Language and region → Language. A community translation, AI-assisted and reviewed line by line by @droidgren, a native speaker (#2954). Quick add does not read Swedish dates yet: write them in English (`tomorrow 3pm`).
+- **Tracked time over the estimate** ([#3010](https://github.com/OpenTodoApp/opentodo/issues/3010)). Once a task's tracked time passes its estimate, the tracked figure turns red: in the row (`22m / 5m`, only `22m`) and on the task panel's How line. The task page's **Estimate** row shows the tracked time beside the estimate too.
 
 ### Changed
 
 - **A simple start** ([#2746](https://github.com/OpenTodoApp/opentodo/issues/2746)). A new account starts with the core: tasks, lists and the calendar. The start guide's last step, **Add more**, turns on Notes, Habits, Time tracking, Focus, Routines, Reviews and Locations, and **Simple lists** is the preselected way of working. Whatever is off stays easy to find: Settings → Features lists every switch, **Add features** sits under **More** in the sidebar, and searching for a feature offers to turn it on. Existing accounts keep everything they had.
 - **Settings → Features is one list.** Every feature appears once, as a row with a switch and a line on what it does, grouped into Planning, Work, and Notes and habits. Habits has a single switch, and a feature the workspace owner controls says so on its row.
+- **The client guide answers its open questions.** [Build a client](docs/build-a-client.md) says how often a third-party sync client should poll (no more often than every 30 seconds, every 5 minutes with the live stream), that the OpenAPI sync request now types op values as any JSON, and that a server ignores features it does not know (#1438).
+- **"Imported from …" moved to the bottom of the task panel.** An imported task's origin without a link no longer sits beside the project at the top; and **Remove origin** now works on many ticked tasks at once, with one Undo.
+- **The formatting row stays in view in a long note.** Scroll down a long note and Bold, Italic, Link and the lists stay at the top of the screen, under the page's header, until you scroll past the note; a wrapped line in a bullet now starts right under the line above it.
 
 ### Fixed
 
 - **The CLI install guide covers macOS release downloads.** A binary downloaded with a browser is stopped by macOS until you clear its quarantine flag; `docs/cli.md` now gives the command.
+- **Agent accounts join a workspace you created.** Switching an agent on for a project of your workspace adds it to the workspace too, and adding it to the workspace by its address no longer leaves an invitation it can never accept.
+- **Connect an AI app says which apps need its token.** The **Token** step says the token is for apps you paste one into, such as Claude Desktop or Claude Code, and that ChatGPT, claude.ai and Gemini sign in with OAuth instead; **Your tokens** opens **Settings → Integrations → API tokens**, where the tokens it created are listed and revoked. The ChatGPT guide names the advanced settings: **Registration method → User-Defined OAuth Client**, the expected CIMD notice, and **Token endpoint auth method** `client_secret_post` (or `client_secret_basic`). ([OAuth clients](docs/mcp-oauth.md#connecting-chatgpt), closes #2933)
+- **A task whose due date passed its deadline no longer stops CalDAV sync.** It was served with its deadline before its start, which DAVx⁵ refused for the whole list; it is now served with its due date, and keeps its deadline.
+- **The label beside the pointer keeps the time while you resize a calendar block.** It shows the new end and length before the title, and only a long title is cut short.
+- **Google Calendar keeps syncing after a task gets a time.** When a task written as an all-day event got a time, Google answered `409` to the update and every sync stopped with `http_409`. The event is now removed and written again. (closes #3061)
+- **A calendar that refuses to save tasks says why.** When the calendar answers `403` or `405` to writing a task's event, as Fastmail does for a read-only app password, the connection stops in **Reconnect** with "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect", instead of `Failed · Error: http_405`. The Fastmail step of the guide asks for read and write access. New reason `write_refused`. ([Calendar sync](docs/calendar-sync.md#the-connection-card), closes #3043)
+- **Typing into today's daily note keeps what you type.** The first keys typed into a day's draft created the note but were lost, and the note did not take the keys after them. A template's `{{date}}` is written with the language's separator (15.12.2026 in German), and `{{weekday}}` is translated in Czech, Polish, Russian and Turkish.
+- **German: shelved notes are now “archiviert”.** “Ablegen” and “Abgelegte Notizen” read as filing the note away; the menu, Wiedersehen and the Notes view now say “Archivieren”, “Archiviert” and “Archivierte Notizen”, as projects do.
+- **Each reminder of a habit names its own time.** A habit with reminders at 14:00, 17:00 and 21:00 said "Today 14:00" in all three notifications; the second and third now say 17:00 and 21:00, in the browser and in the phone apps.
+- **Installing `ot` from a Homebrew tap works.** The generated formula copied the release binary without its executable bit, so the completion step failed and Homebrew rolled the whole install back. A tap's formula now makes `ot` executable before using it. (#2977)
+- **A request form's link opens the form.** `/f/<token>` said the page was no longer available; it now shows the form, sends it and shows the confirmation, and `/f/confirm` confirms an emailed request when its button is pressed.
+- **Restoring archived projects keeps your next pick.** A project ticked on the Archived tab while **Restore** was still finishing was unticked again; the selection now clears as soon as you press Restore.
+- **A shared project's routine can move tasks to the project's sections.** Change tasks in such a routine now offers the project and its sections; other projects stay out, as the routine acts only in its project.
+- **Selecting completed tasks counts them.** Ticking tasks in a project's Completed group, or completed tasks shown in a section, showed "0 selected" and offered no actions; the bar now counts them and its Actions apply to them.
+- **A voice note that cannot start recording says so.** When the phone's recorder refused to start (seen in the Android app), the sheet waited for the microphone forever and kept it on; it now records with the phone's own format, or shows that it cannot record here and lets go of the microphone. Dictation does the same.
 
 ## [1.21.1] - 2026-12-14
 
@@ -2729,8 +2759,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.0...HEAD
-[1.22.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.21.1...v1.22.0
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.1...HEAD
+[1.22.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.21.1...v1.22.1
 [1.21.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.20.0...v1.21.1
 [1.20.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.18.0...v1.20.0
 [1.18.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.17.2...v1.18.0
