@@ -39,6 +39,9 @@ The existing requirement "What a task could have, in one Add row" changes: on a 
 ### D5. Interface budget
 At most 2 rows of chrome above a list's first item (the top bar and the title block); the tab pill floats over the list and is not a row. A task shows at most 3 facts by default. Primary destinations stay 4. One vertical scroll region per screen.
 
+### D6. The native bars
+The iOS and Android frames draw the same pill: the person's three lists, then Projects, as icons, the current one in the accent on a raised pill. Search leaves the native bar because the page's own header has it. The frame learns this from the web app: `chrome` gains an optional `projects`, and `ShellTab` the value `projects` (both additive). A web app that does not send `projects` is from before this change and has no Search in its header, so its frame keeps Search last, and the frame never sends it the Projects tab. Before the first `chrome` the frame assumes Projects, so a cold start on a current server does not swap the last tab. The native tablet layouts keep their own sidebar for now; the rail follows in 4.2.
+
 ## Risks / Trade-offs
 
 - Icon-only tabs are less self-explaining → each has its accessible name, and the active tab carries the accent.
