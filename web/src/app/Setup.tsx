@@ -147,9 +147,9 @@ export function Setup({ fresh, sampleOffer = false, onClose, initialStep = 'welc
         <div className="setup-card flex flex-col gap-4 p-6" data-setup-support>
           <p className="text-h2">{t('Free, open and yours.')}</p>
           <p className="text-body text-muted">{t('No ads, no investors. If OpenTodo helps you, you can help it grow.')}</p>
-          <CoffeeButton />
+          <CoffeeButton className="min-h-11" />
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-setup-star
-            className="flex items-center justify-center gap-2 rounded-control border border-default px-4 py-2.5 text-body font-semibold hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+            className="flex min-h-11 items-center justify-center gap-2 rounded-control border border-default px-4 py-2.5 text-body font-semibold hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
             <Icon name="star" />
             {t('Star OpenTodo on GitHub')}
           </a>
@@ -162,7 +162,7 @@ export function Setup({ fresh, sampleOffer = false, onClose, initialStep = 'welc
   const tree = (
     // Always the dark stage (design D2), whatever the app's theme; the person's accent stays.
     <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={headingId} tabIndex={-1} data-theme="dark" data-setup={step}
-      className="setup-stage fixed inset-0 z-overlay flex flex-col overflow-y-auto overscroll-contain text-default outline-none"
+      className="setup-stage fixed inset-0 z-overlay flex flex-col overflow-y-auto pl-safe pr-safe overscroll-contain text-default outline-none"
       onKeyDown={(e) => e.stopPropagation()}>
       <header className="flex items-center justify-between gap-4 px-6 pt-[max(1.5rem,var(--safe-top))] sm:px-12">
         <span className="flex items-center gap-2.5"><BrandMark size={24} variant="colour" /><BrandWordmark className="text-title" /></span>
