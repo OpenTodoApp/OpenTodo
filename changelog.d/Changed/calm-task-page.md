@@ -1,0 +1,1 @@
+- **A calmer task page on a phone.** Date, Reminder and Project are always there to tap; everything else waits behind "Add details", and Clear removes a detail again, Priority included.

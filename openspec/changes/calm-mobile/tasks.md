@@ -12,7 +12,7 @@
 - [x] 2.2 Today: habits as one row opening the Habits page. Verify: a test that Today shows one Habits row with "0 of 3".
 - [x] 2.3 Upcoming: fixed day strip; tapping a day scrolls to its first task; "Nothing planned" on empty days. Verify: a test that tapping Friday scrolls Friday's group into view.
 - [x] 2.4 Projects tab: cards with segmented progress and the next task; feature tiles only while on. Verify: a test that turning Notes off removes its tile.
-- [ ] 2.5 Task page: grouped Add detail sheet; per-fact sheet with Change and Remove. Verify: a test that Remove on Priority clears it and Add detail offers it again.
+- [x] 2.5 Task page: grouped Add detail sheet; per-fact sheet with Change and Remove. Verify: a test that Remove on Priority clears it and Add detail offers it again.
 
 ## 3. Tablet build (web)
 
