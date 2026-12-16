@@ -26,12 +26,13 @@ export const THEME_MODES: readonly ThemeModePref[] = ['system', 'light', 'dark']
  * fewer-destinations (D2, D4, D7): Anytime is primary; Loop home and Next are gone; Waiting, Someday and Assigned to me
  * are built-in views, pinned like any view. A stored `loop`, `next`, `anytime`, `waiting`, `someday` or `assigned` is
  * ignored here and kept in the row (lib/favourites shows a promoted built-in view as a favourite).
+ * Review (sidebar-review-promotable, GitHub issue 3074) keeps its due marker among the primary items.
  */
-export const PROMOTABLE = ['completed', 'feed', 'trash', 'filter', 'focus'] as const
+export const PROMOTABLE = ['completed', 'feed', 'trash', 'filter', 'focus', 'review'] as const
 export type Promotable = (typeof PROMOTABLE)[number]
 
 /** The workspace feature of a destination that has one (workspace-feature-switches D4); the others are always on. */
-const DESTINATION_FEATURES: Partial<Record<string, FeatureId>> = { calendar: 'calendar', focus: 'focus' }
+const DESTINATION_FEATURES: Partial<Record<string, FeatureId>> = { calendar: 'calendar', focus: 'focus', review: 'reviews' }
 
 /** The destinations among `ids` whose feature the current workspace allows (`on`); stored promotions are not touched. */
 export function destinationsIn<T extends string>(ids: readonly T[], on: (id: FeatureId | null | undefined) => boolean): T[] {

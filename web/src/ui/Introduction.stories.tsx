@@ -9,7 +9,8 @@ function Introduction() {
         the smart picker, surfaces and patterns. Every story is checked for accessibility and visual changes in light and dark.
       </p>
       <p>
-        How to use them, add an icon or update baselines: <code>docs/design-system.md</code> in the repository.
+        <strong>Guide</strong> says how to use them: the design system, the interface guide, the patterns and the design
+        decisions. <strong>Proposals</strong> holds designs waiting for a choice: a new screen is drawn there before it is built.
       </p>
     </div>
   )

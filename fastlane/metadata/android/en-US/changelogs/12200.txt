@@ -1,4 +1,0 @@
-• New accounts start simple: tasks, lists and the calendar. The start guide's Add more step turns on the rest.
-• A quiet button in the sidebar shows the features that are off.
-• Settings → Features is one list, each feature once.
-• Offers to turn a task you keep completing into a habit or a repeating task.

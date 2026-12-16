@@ -34,6 +34,6 @@ In desktop lists a faint line separates each top-level task and its subtasks fro
 
 ## Choose what rows show
 
-**Show on rows**, in the same **Display options** of a saved view, a project, a label, Today, Upcoming and the Inbox, has one switch per property: date, project, labels, estimate, assignee, deadline, start, origin, energy and notes (notes show on detailed rows only). Turn one off and that page's rows leave it out; the task itself still shows it. Each page keeps its own choice on all your devices, and **Reset** on Today, Upcoming or the Inbox shows everything again.
+**Show on rows**, in the same **Display options** of a saved view, a project, a label, Today, Upcoming and the Inbox, has one switch per property: date, project, labels, estimate, assignee, deadline, start, origin, energy and notes (notes show on detailed rows only). Turn one off and that page's rows leave it out; the task itself still shows it. A saved view with more than one workspace also offers **Workspace**, off until you turn it on. Each page keeps its own choice on all your devices, and **Reset** on Today, Upcoming or the Inbox shows everything again.
 
 On a phone a row's line under the title shows the time or date, the subtasks, the repeat, the project and the labels, at most four of them. Its labels follow the same switch: to keep them off a page's rows on your phone, open the page's menu, choose **Display options** and turn off **Labels** under **Show on rows**.

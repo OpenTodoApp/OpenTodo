@@ -2,7 +2,7 @@
 // in the sidebar's footer, beside the bell, away from the work in the list above, in
 // the sidebar, the rail and the phone drawer, while the current workspace has features
 // off and the person can turn them on. It opens a sheet with the same tiles as the
-// start guide's Add more, each with its line, so nobody has to look in Settings to
+// setup's Turn on what you need, each with its line, so nobody has to look in Settings to
 // learn that more exists. It leaves when every feature is on, and "Hide this button"
 // in the sheet puts `features` into user_prefs.tips so no device shows it again.
 import { Suspense, useState } from 'react'

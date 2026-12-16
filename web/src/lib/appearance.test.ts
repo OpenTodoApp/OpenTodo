@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { BUILTIN_THEMES, readThemeChoices, setDefaultThemeChoice, setInstanceThemeChoice, setThemeChoice } from './theme/choice'
 import { NO_INSTANCE_THEMES, parseInstanceThemes, type InstanceThemes } from './theme/choice'
 import type { AppliedTheme } from './theme/apply'
-import { applyAppearance, setAppearanceThemes, CACHE_KEY, cachedCustom, deriveCustom, setCustomAccent, destinationOrder, lightBar, moveDestination, orderDestinations, readAppearance, readSidebarCounts, setAppearance, setSidebarCounts, tabBarDestinations } from './appearance'
+import { applyAppearance, setAppearanceThemes, CACHE_KEY, cachedCustom, deriveCustom, setCustomAccent, destinationOrder, destinationsIn, lightBar, moveDestination, orderDestinations, readAppearance, readSidebarCounts, setAppearance, setSidebarCounts, tabBarDestinations } from './appearance'
 import { db } from './db'
 import { applyOps, resetDeviceId } from './ops'
 import { DARK_BAR, DEFAULT_ACCENT, LIGHT_BAR } from '../ui/tokens/accents'
@@ -361,5 +361,16 @@ describe('the bars a native shell is handed', () => {
     } finally {
       delete w.opentodoShell
     }
+  })
+})
+
+// GitHub issue 3074: Review can be promoted, and is left out while the workspace has Reviews off, as Focus is.
+describe('Review among the promotable destinations', () => {
+  it('reads a stored review promotion and follows the Reviews feature', () => {
+    expect(readAppearance({ sidebar_destinations: 'review,focus' } as never).sidebar).toEqual(['focus', 'review'])
+    const order = destinationOrder(null)
+    expect(order.at(-1)).toBe('review')
+    expect(destinationsIn(order, (f) => f !== 'reviews')).not.toContain('review')
+    expect(destinationsIn(order, () => true)).toContain('review')
   })
 })

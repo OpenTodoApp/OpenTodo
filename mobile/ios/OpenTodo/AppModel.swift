@@ -66,7 +66,8 @@ final class AppModel: ObservableObject {
     func handle(url: URL) {
         // ios-app-banner: Safari's banner on a task's page hands over that page's address.
         if let id = Self.taskID(webLink: url, server: origin) {
-            show(task: id)
+            // A complete link's page (banner-complete-link D2): the web app asks, as in Safari.
+            if Self.asksComplete(webLink: url) { show(completeLink: id) } else { show(task: id) }
             return
         }
         guard url.scheme?.lowercased() == "opentodo" else { return }
@@ -116,6 +117,11 @@ final class AppModel: ObservableObject {
         return parts[2]
     }
 
+    /// Whether a handed-over task address carries `complete` (complete-link), with any value or none.
+    nonisolated static func asksComplete(webLink url: URL) -> Bool {
+        URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains { $0.name == "complete" } ?? false
+    }
+
     /// The quick actions on the app icon (`UIApplicationShortcutItems` in project.yml): Add task
     /// and Today open the same addresses as the widgets, Voice note the notes page recording; Change server asks first, because the
     /// reset discards the web app's storage, and that can hold ops which have not synced yet.
@@ -151,6 +157,13 @@ final class AppModel: ObservableObject {
     func show(task id: String) {
         guard !id.isEmpty else { return }
         pendingPath = path([URLQueryItem(name: "task", value: id)])
+    }
+
+    /// `/task/<id>?complete`: the task's page asking Complete task, the web app's own question
+    /// (complete-link D2); nothing completes until the person answers there.
+    func show(completeLink id: String) {
+        guard !id.isEmpty else { return }
+        pendingPath = "/task/" + (id.addingPercentEncoding(withAllowedCharacters: Self.unreserved) ?? "") + "?complete"
     }
 
     /// `/?reminder=<id>&action=done|snooze|dismiss`: the web app's own reminder operations.

@@ -23,13 +23,13 @@ const NAMES: Record<FeatureId, string> = {
 export const featureName = (id: FeatureId): string => t(NAMES[id])
 
 /**
- * The order the start guide and Settings → Features show the tiles in when each
+ * The order the setup and the footer sheet show the tiles in when each
  * carries its line (start-guide-discovery D1): the features people most often did
  * not know about first (#2750), then the rest.
  */
 export const FEATURE_DISCOVERY_ORDER: readonly FeatureId[] = ['notes', 'habits', 'routines', 'calendar', 'focus', 'reviews', 'time-tracking', 'locations']
 
-// Everyday words only: no method vocabulary (first-run "Plain words in the start guide").
+// Everyday words only: no method vocabulary (first-run "Plain words in the setup").
 const LINES: Record<FeatureId, string> = {
   notes: msg('Ideas, lists and daily notes'),
   habits: msg('Keep a streak, like reading daily'),

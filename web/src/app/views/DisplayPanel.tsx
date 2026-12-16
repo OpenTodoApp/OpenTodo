@@ -58,7 +58,7 @@ export const LAYOUT_LABEL = translatedMap<ViewLayout>({ list: msg('List'), board
 export const ROW_LAYOUT_LABEL = translatedMap<RowLayout>({ line: msg('One line'), detailed: msg('Detailed') })
 export const PROPERTY_LABEL = translatedMap<RowProperty>({
   date: msg('Date'), project: msg('Project'), labels: msg('Labels'), estimate: msg('Estimate'), assignee: msg('Assignee'),
-  deadline: msg('Deadline'), start: msg('Start'), origin: msg('Origin'), energy: msg('Energy'), notes: msg('Notes'),
+  deadline: msg('Deadline'), start: msg('Start'), origin: msg('Origin'), energy: msg('Energy'), notes: msg('Notes'), workspace: msg('Workspace'),
 })
 
 export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
@@ -68,6 +68,8 @@ export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
   groupOptions?: readonly V['groupBy'][]
   /** Order by choices, in order; a view's by default. */
   sortOptions?: readonly SortBy[]
+  /** Show on rows choices, in order; every page's by default, a view's add Workspace (row-workspace-chip D2). */
+  rowProps?: readonly RowProperty[]
   /** Live definitions used to offer local-only custom-field sorts. */
   sortFields?: readonly FieldDef[]
   /** A board's Colour by (calendar-clarity "Colour by on boards"): a device choice for every board, not part of the view. */

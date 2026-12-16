@@ -2487,3 +2487,37 @@ span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
     mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
   }
 }
+
+/* The first-run setup's stage (full-page-setup D2, the "Notte" look the maintainer chose):
+   always dark (the element carries data-theme="dark"), a night-blue ground with a dot
+   grid and a glow of the person's accent, the display type tight and large. */
+:root {
+  --ot-setup-ground: oklch(0.17 0.03 264);
+  --ot-setup-dot: oklch(1 0 0 / 0.09);
+  --ot-setup-card: oklch(1 0 0 / 0.05);
+  --ot-setup-card-hover: oklch(1 0 0 / 0.08);
+  --ot-setup-step: oklch(1 0 0 / 0.16);
+}
+@layer components {
+  .setup-stage {
+    background:
+      radial-gradient(55% 60% at 82% 0%, color-mix(in oklch, var(--ot-accent) 24%, transparent) 0%, transparent 70%),
+      radial-gradient(circle at 1px 1px, var(--ot-setup-dot) 1px, transparent 1.5px) 0 0 / 28px 28px,
+      var(--ot-setup-ground);
+  }
+  .setup-display { margin: 0; font-weight: 650; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; color: var(--ot-text-strong); }
+  .setup-lead { font-size: 1.1875rem; line-height: 1.5; }
+  .setup-text { font-size: 0.9375rem; line-height: 1.5; }
+  .setup-card {
+    @apply touch-target rounded-[1.125rem] border-2 border-default transition duration-(--duration-ui) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
+    background: var(--ot-setup-card);
+  }
+  @media (hover: hover) { button.setup-card:not(.setup-card--on):hover { background: var(--ot-setup-card-hover); } }
+  .setup-card--on { border-color: var(--ot-accent); background: var(--ot-accent-soft); }
+  .setup-dot { background: var(--ot-setup-step); }
+  .setup-next { border-radius: 9999px; padding-inline: 1.75rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .setup-step { animation: setup-in 360ms var(--ease-calm) both; }
+  }
+}
+@keyframes setup-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

@@ -41,11 +41,12 @@ class FileSaver(private val activity: AppCompatActivity) {
     /** A file is shown in another app, and its copy waits for the app to come back. */
     private var viewing = false
 
-    /** At app start: nothing of an earlier save or view is kept. */
+    /** At app start: nothing of an earlier save, view or photo is kept. */
     fun clearStale() {
         val d = dir(activity)
         val v = viewDir(activity)
-        background { FileSave.clear(d); v.deleteRecursively() }
+        val c = cameraDir(activity)
+        background { FileSave.clear(d); v.deleteRecursively(); c.deleteRecursively() }
     }
 
     /** The app is in front again (onStart): the copy a viewer was given goes. */
@@ -185,5 +186,7 @@ class FileSaver(private val activity: AppCompatActivity) {
         fun dir(context: android.content.Context): File = File(context.cacheDir, "save")
         /** The copies a viewer reads (res/xml/file_paths.xml names it). */
         fun viewDir(context: android.content.Context): File = File(context.cacheDir, "view")
+        /** Photos taken from the file picker (android-camera-photo), kept until the next start. */
+        fun cameraDir(context: android.content.Context): File = File(context.cacheDir, "camera")
     }
 }

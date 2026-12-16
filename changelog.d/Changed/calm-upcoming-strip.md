@@ -1,0 +1,1 @@
+- **Upcoming's week stays in view on a phone.** The seven days are calm circles that stay at the top while you scroll; tap one to jump to it, or see "Nothing planned".

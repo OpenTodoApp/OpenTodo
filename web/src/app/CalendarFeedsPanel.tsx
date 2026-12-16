@@ -56,6 +56,7 @@ export interface CalendarFeedsViewProps {
   onCreateFeed: () => void
   onRotateFeed: () => Promise<void> | void
   onRevokeFeed: () => Promise<void> | void
+  onSetFeedHabits: (on: boolean) => void
   onDismissUrl: () => void
 }
 
@@ -137,14 +138,16 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
             {p.encrypted && <Notice>{noticeCopy('calendar-feeds', 'titlesEncrypted')}</Notice>}
             {p.feed === undefined ? null : p.feed === null ? (
               <Button size="sm" icon="link" disabled={disabled} onClick={p.onCreateFeed}>{t('Create feed URL')}</Button>
-            ) : (
+            ) : (<div className="divide-y divide-soft">
               <SettingRow {...rowCopy('calendar-feeds', 'feed')}
                 status={<span className="text-muted">{p.feed.lastUsedAt ? t('Created {ago} · last used {used}', { ago: ago(p.feed.createdAt, now), used: ago(p.feed.lastUsedAt, now) }) : t('Created {ago} · never used', { ago: ago(p.feed.createdAt, now) })}</span>}
                 control={<>
                   <Button size="sm" variant="ghost" disabled={disabled} onClick={() => setConfirmFeed('rotate')}>{t('Rotate')}</Button>
                   <Button size="sm" variant="ghost" disabled={disabled} onClick={() => setConfirmFeed('revoke')}>{t('Revoke')}</Button>
                 </>} />
-            )}
+              <SettingRow {...rowCopy('calendar-feeds', 'habits')}
+                control={<Switch checked={p.feed.includeHabits !== false} disabled={disabled} onChange={p.onSetFeedHabits} label={rowCopy('calendar-feeds', 'habits').label} hideLabel />} />
+            </div>)}
           </div>
         </>
       )}
@@ -282,6 +285,7 @@ export function CalendarFeedsPanel({ isOwner }: { isOwner: boolean }) {
       onCreateFeed={() => void run(async () => { const r = await api.rotateCalendarFeed(); setFeed(r.feed); setFeedUrl(r.url) })}
       onRotateFeed={() => act(async () => { const r = await api.rotateCalendarFeed(); setFeed(r.feed); setFeedUrl(r.url) })}
       onRevokeFeed={() => act(async () => { await api.revokeCalendarFeed(); setFeed(null) })}
+      onSetFeedHabits={(on) => void run(async () => setFeed((await api.setCalendarFeedHabits(on)).feed))}
       onDismissUrl={() => setFeedUrl(null)} />
   )
 }

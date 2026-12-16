@@ -152,6 +152,10 @@ The UnifiedPush app and its server see an encrypted message, its size and its ti
 
 **Use my location** in a task's [location](locations-and-places.md) asks Android for your location the first time (precise or approximate both work), and only your server's pages get the position, once per tap; the Google Play version doesn't ask and the editor says the position was not shared. **Open in maps** opens your maps app at the point, or the point on openstreetmap.org in the browser when no maps app is installed.
 
+## Taking a photo
+
+**Attach → Choose files…** on a task or a note, and every other place that takes an image, offers the camera next to your files. The photo you take is added as if you had picked it. The phone's camera app takes it, so OpenTodo asks for no camera permission. An import or a theme opens your files only.
+
 ## Saving files
 
 Whatever the app saves opens Android's save dialog, where you choose the folder: the recovery key and recovery codes, an export, a theme, an attachment. Close the dialog and nothing is saved. An attached image or PDF opens in the phone's viewer instead, such as Photos or a PDF viewer, without a copy in Downloads; to keep it, tap the download button next to the attachment. The viewer reads a temporary copy, which the app deletes when you come back to it. Files the app makes on the phone (the recovery key, recovery codes, themes, decrypted attachments) need a server on the same release as the app or newer; exports and attachments from the server save with any server.

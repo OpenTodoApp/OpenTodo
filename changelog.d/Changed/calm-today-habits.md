@@ -1,0 +1,1 @@
+- **Habits fit on a phone's Today.** Instead of small cards that cut long names, Today shows one Habits row with how many are kept ("1 of 3"); it opens Habits, where every name shows in full.

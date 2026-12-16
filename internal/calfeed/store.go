@@ -543,6 +543,9 @@ func nullPtr(v sql.NullString) *string {
 type Feed struct {
 	CreatedAt  int64  `json:"createdAt"`
 	LastUsedAt *int64 `json:"lastUsedAt"`
+	// IncludeHabits is false when the user keeps habits out of the feed
+	// (feed-without-habits); the choice outlives rotating and revoking.
+	IncludeHabits bool `json:"includeHabits"`
 }
 
 func hashSecret(secret string) string {
@@ -564,7 +567,27 @@ func (s *Store) Feed(ctx context.Context, userID string) (*Feed, error) {
 	if used.Valid {
 		f.LastUsedAt = &used.Int64
 	}
+	if f.IncludeHabits, err = s.FeedIncludesHabits(ctx, userID); err != nil {
+		return nil, err
+	}
 	return &f, nil
+}
+
+// FeedIncludesHabits reports whether the user's task feed carries habits.
+func (s *Store) FeedIncludesHabits(ctx context.Context, userID string) (bool, error) {
+	var n int
+	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM calendar_feed_without_habits WHERE user_id = ?`, userID).Scan(&n)
+	return n == 0, err
+}
+
+// SetFeedIncludesHabits keeps habits in or out of the user's task feed.
+func (s *Store) SetFeedIncludesHabits(ctx context.Context, userID string, include bool) error {
+	q := `INSERT OR IGNORE INTO calendar_feed_without_habits(user_id) VALUES(?)`
+	if include {
+		q = `DELETE FROM calendar_feed_without_habits WHERE user_id = ?`
+	}
+	_, err := s.db.ExecContext(ctx, q, userID)
+	return err
 }
 
 // RotateFeed creates the user's feed secret, replacing any previous one, and
@@ -575,7 +598,11 @@ func (s *Store) RotateFeed(ctx context.Context, userID string) (string, *Feed, e
 	if _, err := s.db.ExecContext(ctx, `INSERT OR REPLACE INTO calendar_feed_tokens(user_id, hash, created_at, last_used_at) VALUES(?,?,?,NULL)`, userID, hashSecret(secret), now); err != nil {
 		return "", nil, err
 	}
-	return secret, &Feed{CreatedAt: now}, nil
+	include, err := s.FeedIncludesHabits(ctx, userID)
+	if err != nil {
+		return "", nil, err
+	}
+	return secret, &Feed{CreatedAt: now, IncludeHabits: include}, nil
 }
 
 // RevokeFeed deletes the user's feed secret; false when there was none.

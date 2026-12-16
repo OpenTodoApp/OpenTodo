@@ -16,7 +16,7 @@ import { knownRule } from './rules'
 import { buildProjectTree } from './projects'
 import { ancestors, flattenTree } from './tree'
 import {
-  GROUP_BY_OPTIONS, ROW_PROPERTIES, SORT_BY_OPTIONS, SORT_DIR_OPTIONS, VIEW_KINDS, VIEW_LAYOUTS,
+  GROUP_BY_OPTIONS, readHiddenProps, ROW_PROPERTIES, SORT_BY_OPTIONS, SORT_DIR_OPTIONS, VIEW_KINDS, VIEW_LAYOUTS, VIEW_ROW_PROPERTIES,
   fieldSortId, readSortBy, type FieldDef, type GroupBy, type OnDropRule, type Project, type RowProperty, type SortBy, type SortDir, type Task, type View, type ViewKind, type ViewLayout,
 } from './types'
 import { t, msg } from './i18n'
@@ -173,7 +173,6 @@ export function viewOptions(v: Pick<View, 'kind' | 'group_by' | 'sort_by' | 'sor
 
 /** The display options of a view; a row written before views-and-display (no fields) shows everything as before. */
 export function displayOptions(v: Partial<Pick<View, 'layout' | 'show_completed' | 'hidden_props' | 'card_notes' | 'subtasks'>>): DisplayOptions {
-  const hidden = Array.isArray(v.hidden_props) ? v.hidden_props : []
   return {
     layout: pick(v.layout, VIEW_LAYOUTS, 'list'),
     showCompleted: v.show_completed === true,
@@ -181,7 +180,7 @@ export function displayOptions(v: Partial<Pick<View, 'layout' | 'show_completed'
     cardNotes: v.card_notes === true,
     // Nest subtasks (GitHub issue 1108): only the exact value nests.
     nested: v.subtasks === 'nested',
-    hidden: ROW_PROPERTIES.filter((p) => hidden.includes(p)),
+    hidden: readHiddenProps(v.hidden_props),
   }
 }
 
@@ -217,7 +216,8 @@ export interface NewView {
   color?: string
   layout?: ViewLayout
   show_completed?: boolean
-  hidden_props?: RowProperty[]
+  /** As stored (storedHiddenProps). */
+  hidden_props?: string[]
   /** One line or detailed rows (row-layouts); absent follows the account's choice. */
   row_layout?: RowLayout
   /** The Board layout's notes preview (board-polish D4). */
@@ -699,6 +699,11 @@ export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterCont
  */
 export function viewGroupOptions(workspaces: number, current: GroupBy, people = 0): readonly GroupBy[] {
   return GROUP_BY_OPTIONS.filter((g) => g === current || (g === 'workspace' ? workspaces > 1 : g === 'assignee' ? people > 0 : true))
+}
+
+/** A view's Show on rows choices: Workspace with several workspaces, or while the view shows it (row-workspace-chip D2). */
+export function viewRowProps(workspaces: number, hidden: readonly RowProperty[]): readonly RowProperty[] {
+  return workspaces > 1 || !hidden.includes('workspace') ? VIEW_ROW_PROPERTIES : ROW_PROPERTIES
 }
 
 /** How many other people share a project with the viewer: Group by Assignee is offered with at least one. */

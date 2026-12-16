@@ -513,7 +513,8 @@
         },
         "flags": {
           "color": "string",
-          "idempotency-key": "string"
+          "idempotency-key": "string",
+          "parent": "string"
         },
         "output": {
           "(type)": "ref:project"
@@ -538,6 +539,7 @@
           "aisles": "bool",
           "no-aisles": "bool",
           "no-reusable": "bool",
+          "parent": "string",
           "reusable": "bool"
         },
         "output": {
@@ -5126,6 +5128,7 @@
       "response": {
         "feed": "object|null",
         "feed.createdAt": "number",
+        "feed.includeHabits": "boolean",
         "feed.lastUsedAt": "number|null"
       },
       "statuses": [
@@ -8265,6 +8268,21 @@
         "200"
       ]
     },
+    "PATCH /api/v1/calendar-feeds/feed": {
+      "policy": "signed-in",
+      "request": {
+        "includeHabits": "boolean|null?"
+      },
+      "response": {
+        "feed": "object|null",
+        "feed.createdAt": "number",
+        "feed.includeHabits": "boolean",
+        "feed.lastUsedAt": "number|null"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "PATCH /api/v1/calendar-feeds/subscriptions/{id}": {
       "policy": "signed-in",
       "request": {
@@ -9773,6 +9791,7 @@
       "response": {
         "feed": "object|null",
         "feed.createdAt": "number",
+        "feed.includeHabits": "boolean",
         "feed.lastUsedAt": "number|null",
         "url": "string"
       },

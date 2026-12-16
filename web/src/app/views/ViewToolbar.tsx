@@ -25,9 +25,11 @@ export interface ViewToolbarProps {
   sortFields?: DisplayPanelProps['sortFields']
   /** Group by choices; every one by default (Workspace only with several workspaces, group-by-workspace). */
   groupOptions?: DisplayPanelProps['groupOptions']
+  /** Show on rows choices (viewRowProps). */
+  rowProps?: DisplayPanelProps['rowProps']
 }
 
-export function ViewToolbar({ query, filterOpen, setFilterOpen, onAdd, display, onDisplay, colorBy, sortOptions, sortFields, groupOptions }: ViewToolbarProps) {
+export function ViewToolbar({ query, filterOpen, setFilterOpen, onAdd, display, onDisplay, colorBy, sortOptions, sortFields, groupOptions, rowProps }: ViewToolbarProps) {
   return (
     <div className="mb-2 flex items-start gap-2" data-view-toolbar>
       <div className="min-w-0 flex-1">
@@ -39,7 +41,7 @@ export function ViewToolbar({ query, filterOpen, setFilterOpen, onAdd, display, 
       <div className="flex shrink-0 items-center gap-1">
         <IconButton icon="filter" size="sm" label={filterOpen ? t('Hide the filter') : t('Show the filter')} aria-pressed={filterOpen} data-filter-toggle
           className={filterOpen ? 'bg-selected text-default' : ''} onClick={() => setFilterOpen(!filterOpen)} />
-        <DisplayPanel value={display} onChange={onDisplay} colorBy={colorBy} sortOptions={sortOptions} sortFields={sortFields} groupOptions={groupOptions} />
+        <DisplayPanel value={display} onChange={onDisplay} colorBy={colorBy} sortOptions={sortOptions} sortFields={sortFields} groupOptions={groupOptions} rowProps={rowProps} />
       </div>
     </div>
   )
