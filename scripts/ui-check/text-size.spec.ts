@@ -1,10 +1,6 @@
-// Text size at the largest step on a phone (OpenSpec change text-size, task 3.1; GitHub
-// issue 1414; WCAG 1.4.4 Resize text): at 360 px with the root at 150 %, the shell's
-// rows, tab bar and add button, a bottom sheet and the Appearance settings keep every
-// control inside the viewport, no two controls overlap, the page never scrolls sideways,
-// and each tab name stays in its tab, wrapped at a space to two lines or ending in an
-// ellipsis (OpenSpec change tab-names-fit); at 100 % every English name is whole. The root
-// scale is the one src/lib/textSize.ts writes.
+// Text size on a phone (WCAG 1.4.4): at 360 px and 150 % the shell, bottom sheet
+// and Settings keep controls inside the viewport and free of overlap. The web
+// tab bar keeps its icons inside their tabs and gives each tab an accessible name.
 import { expect, test, type Page } from '@playwright/test'
 import { storyPath, waitForStory, watchStory } from './serve.mjs'
 
@@ -93,71 +89,54 @@ for (const story of STORIES) {
   })
 }
 
-/** Each tab's name: its text, whether it sits in its tab, and whether it fits or is clipped. */
-function tabNames(page: Page) {
-  return page.evaluate(() => {
-    return [...document.querySelectorAll<HTMLElement>('[data-tab-bar] [data-tab]')].flatMap((tab) => {
-      const label = tab.querySelector<HTMLElement>('[data-tab-label]:not(.sr-only)')
-      if (!label) return []
-      // Were the label only as wide as its text, a long name would run past its tab whole,
-      // with nothing to cut it: its box must sit inside the tab's, within 1 px (it may take
-      // 0.75 px of the gap on each side, TabBar.tsx TAB_LABEL).
-      const t = tab.getBoundingClientRect()
-      const l = label.getBoundingClientRect()
-      const inside = l.left >= t.left - 1 && l.right <= t.right + 1 && l.top >= t.top - 1 && l.bottom <= t.bottom + 1
-      const fits = label.scrollWidth <= label.clientWidth + 0.5 && label.scrollHeight <= label.clientHeight + 0.5
-      // A name that does not fit must be clipped (line-clamp's ellipsis), never spill.
-      const st = getComputedStyle(label)
-      const clipped = ['hidden', 'clip'].includes(st.overflowX) && ['hidden', 'clip'].includes(st.overflowY)
-      return [{ name: label.textContent, inside, fits, clipped }]
-    })
-  })
+/** The web tabs show icons, with names in the accessibility tree (calm-mobile). */
+async function expectIconTabs(page: Page, expectedNames?: readonly string[]) {
+  const tabs = page.locator('[data-tab-bar] [data-tab]')
+  const ids = ['inbox', 'today', 'upcoming', 'projects']
+  await expect(tabs).toHaveCount(ids.length)
+  for (const [index, id] of ids.entries()) {
+    const tab = tabs.nth(index)
+    await expect(tab).toHaveAttribute('data-tab', id)
+    const label = tab.locator('[data-tab-label]')
+    await expect(label).toHaveClass('sr-only')
+    const name = expectedNames?.[index] ?? (await label.textContent())?.trim() ?? ''
+    expect(name, id + ' has a name').not.toBe('')
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    await expect(tab).toHaveAccessibleName(new RegExp('^' + escaped + '(?:\\s*,\\s*.+)?$'))
+    const icon = tab.locator('[data-icon]')
+    await expect(icon).toBeVisible()
+    const hit = await tab.boundingBox()
+    const box = await icon.boundingBox()
+    if (!hit || !box) throw new Error(id + ' has no measurable tab or icon')
+    expect(box.x).toBeGreaterThanOrEqual(hit.x - 1)
+    expect(box.x + box.width).toBeLessThanOrEqual(hit.x + hit.width + 1)
+    expect(box.y).toBeGreaterThanOrEqual(hit.y - 1)
+    expect(box.y + box.height).toBeLessThanOrEqual(hit.y + hit.height + 1)
+  }
 }
 
-const NAMES = ['Inbox', 'Today', 'Upcoming', 'Search']
+const NAMES = ['Inbox', 'Today', 'Upcoming', 'Projects']
 
-test(`the tab bar's names stay in their tabs and the page title is whole at the largest text size at ${WIDTH} px`, async ({ page }) => {
+test('the tab icons and page title fit at the largest text size', async ({ page }) => {
   await open(page, 'screens-shell--list-only', '[data-tab-bar]')
-  // The names themselves: beside them, Today's icon carries its count badge (placed outside
-  // the icon on purpose) and an sr-only ", 2 tasks", which both overflow their boxes by design.
-  // A name too long for its tab wraps at a space or ends in an ellipsis inside it
-  // (appearance-preferences "Text size per device"); the whole name stays the tab's accessible name.
-  const tabs = await tabNames(page)
-  expect(tabs.map((t) => t.name), 'the four tab names are shown').toEqual(NAMES)
-  expect(tabs.filter((t) => !t.inside).map((t) => t.name), 'every tab name stays inside its tab').toEqual([])
-  expect(tabs.filter((t) => !t.fits && !t.clipped).map((t) => t.name), 'a name that does not fit is clipped').toEqual([])
+  await expectIconTabs(page, NAMES)
   const titles = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-phone-bar] [data-phone-title]')]
     .filter((s) => s.scrollWidth > s.clientWidth + 0.5).map((s) => s.textContent))
   expect(titles, 'the page title is whole').toEqual([])
 })
 
-test(`at 100 % every English tab name is whole at ${WIDTH} px`, async ({ page }) => {
+test('the four English tabs have accessible names at normal text size', async ({ page }) => {
   await open(page, 'screens-shell--list-only', '[data-tab-bar]', 1)
-  const tabs = await tabNames(page)
-  expect(tabs.map((t) => t.name)).toEqual(NAMES)
-  expect(tabs.filter((t) => !t.fits || !t.inside).map((t) => t.name), 'every name is whole and in its tab').toEqual([])
+  await expectIconTabs(page, NAMES)
 })
 
-// In every shipped language (GitHub issue 2213: Dutch "Vandaag" and "Binnenkort" ran into
-// each other on a phone): at the narrow phone widths, at 100 % and at the largest step, each
-// tab's name stays in its tab, wrapped at a space or ending in an ellipsis inside it.
-// One test per language and width: a test that loaded the story for all twelve languages
-// took about 40 s on CI, past the 30 s a test gets. Each test loads the story once, measures
-// at 100 %, then sets the largest step as `open` does after load and measures again.
+// Check both scales and widths in the languages that exercised the old visible labels.
 const LANGUAGES = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'tr', 'zh']
 for (const locale of LANGUAGES) for (const width of [360, 390]) {
-  test(`in ${locale} the tab names stay in their tabs at ${width} px, at 100 % and the largest text size`, async ({ page }) => {
-    const out: string[] = []
+  test('the tab icons and names work in ' + locale + ' at ' + width + ' px', async ({ page }) => {
     await open(page, 'screens-shell--list-only', '[data-tab-bar]', 1, locale, width)
-    for (const scale of [1, LARGEST]) {
-      if (scale !== 1) await rescale(page, scale)
-      const tabs = await tabNames(page)
-      expect(tabs, `${scale * 100} %: the four tab names are shown`).toHaveLength(4)
-      for (const t of tabs) {
-        if (!t.inside) out.push(`${scale * 100} %: ${t.name} runs out of its tab`)
-        else if (!t.fits && !t.clipped) out.push(`${scale * 100} %: ${t.name} spills instead of ending in an ellipsis`)
-      }
-    }
-    expect(out).toEqual([])
+    await expectIconTabs(page)
+    await rescale(page, LARGEST)
+    await expectIconTabs(page)
   })
 }
