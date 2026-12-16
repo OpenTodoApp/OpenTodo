@@ -1,0 +1,1 @@
+- **A date-only task dropped anywhere on a day's head in Day and Week moves to that day.** Dropping it beside the Unscheduled lane, on the day's name or its all-day strip did nothing before; it now lands in the lane and keeps no time.
