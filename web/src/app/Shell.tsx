@@ -466,7 +466,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
           ) : route.view === 'rules' ? (
             <Suspense fallback={null}>{route.id || route.create ? <RoutinePage route={route} /> : <RoutinesView route={route} />}</Suspense>
           ) : route.view === 'projects' ? (
-            <Suspense fallback={SCREEN_LOADING}>{phoneUi && !route.archived ? <PhoneProjects /> : <ProjectsView archived={route.archived} />}</Suspense>
+            <Suspense fallback={SCREEN_LOADING}>{phoneUi && !route.archived && location.hash !== '#archived' ? <PhoneProjects /> : <ProjectsView archived={route.archived} />}</Suspense>
           ) : route.view === 'filter' ? (
             <Suspense fallback={SCREEN_LOADING}><FilterView key={route.q ?? ''} initialQuery={route.q} /></Suspense>
           ) : route.view === 'views' ? (

@@ -45,6 +45,17 @@ async function open() {
 }
 
 describe('Projects on a phone', () => {
+  it('opened at /projects#archived, as a reload or a link from Settings does, shows the archived projects', async () => {
+    // The address keeps no fragment (router addressOf): only the page's own hash says archived.
+    navigate({ view: 'projects' })
+    history.replaceState(null, '', '/projects#archived')
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => document.body.textContent!.includes('No archived projects'), 'the archived projects')
+    expect(document.querySelector('[data-phone-projects]')).toBeNull()
+    history.replaceState(null, '', '/')
+    await r.unmount()
+  })
+
   it('shows each top-level project as a card with its counts, sub-projects included, and its next task', async () => {
     const home = await createProject({ name: 'Home' })
     const garden = await createProject({ name: 'Garden', parent_id: home })

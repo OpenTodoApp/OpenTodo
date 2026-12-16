@@ -199,9 +199,10 @@ async function openShare(p) {
   return menu
 }
 export const chooseLayout = chooseProjectLayout
+/** Opens the sidebar where it is a drawer: below 768 px from the page's menu, on a touch tablet from the rail's (calm-mobile). */
 async function openSidebar(p) {
-  const burger = p.getByRole('button', { name: 'Open menu' })
-  if (await burger.isVisible()) { await burger.click(); await p.waitForTimeout(350) }
+  const burger = p.getByRole('button', { name: 'Open menu' }).filter({ visible: true }).first()
+  if (await burger.count()) { await burger.click(); await p.waitForTimeout(350) }
 }
 // Serialises assistant turns across parallel viewports (see 'assistant-review').
 let assistantTurnLock = Promise.resolve()
@@ -300,16 +301,16 @@ export const OVERLAYS = {
   async 'setup-preset'(p) { return openSetup(p, { step: 'preset' }) },
   async 'setup-features'(p) { return openSetup(p, { step: 'features' }) },
   async 'setup-done'(p) { return openSetup(p, { step: 'done' }) },
-  async notifications(p, ctx) {
-    // The bell lives in the sidebar footer (app-shell "No desktop top bar"): the drawer below 768 px.
-    if (ctx.width < 768) await openSidebar(p)
+  async notifications(p) {
+    // The bell lives in the sidebar footer (app-shell "No desktop top bar"): a drawer below 768 px and on a touch tablet.
+    await openSidebar(p)
     const trigger = p.locator('[data-notifications]')
     await trigger.click()
     return { overlay: p.getByRole('dialog', { name: 'Notifications' }), trigger, kind: 'popover' }
   },
   // Search and commands (search-and-command-palette 1.3), from the header button.
-  async 'command-palette'(p, ctx) {
-    if (ctx.width < 768) await openSidebar(p)
+  async 'command-palette'(p) {
+    await openSidebar(p)
     const trigger = p.locator('[data-palette-button]')
     await trigger.click()
     const overlay = p.getByRole('dialog', { name: 'Search and commands' })
@@ -324,8 +325,8 @@ export const OVERLAYS = {
     await overlay.waitFor({ state: 'visible', timeout: 3000 })
     return { overlay, kind: 'popover' }
   },
-  async help(p, ctx) {
-    if (ctx.width < 768) await openSidebar(p)
+  async help(p) {
+    await openSidebar(p)
     // Keyboard shortcuts is in the account menu at the bottom of the sidebar (quiet-sidebar D5).
     const trigger = p.locator('[data-account-menu]')
     const reopen = async () => { await trigger.click(); await p.getByRole('menuitem', { name: 'Keyboard shortcuts' }).click() }
@@ -759,8 +760,8 @@ export const OVERLAYS = {
   },
   // In-app assistant (in-app-assistant): the panel from the header button, and
   // a proposal to review after a scripted answer.
-  async assistant(p, ctx) {
-    if (ctx.width < 768) await openSidebar(p)
+  async assistant(p) {
+    await openSidebar(p)
     const trigger = p.locator('[data-assistant-launcher]')
     await trigger.click()
     return { overlay: p.locator('[data-assistant-panel]'), trigger, kind: 'dialog' }
