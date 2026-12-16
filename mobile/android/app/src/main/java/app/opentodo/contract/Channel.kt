@@ -785,6 +785,7 @@ data class ShellListWords(
     val more: String,
     val syncing: String,
     val drawer: String? = null,
+    val nothing: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("undo", undo)
@@ -792,6 +793,7 @@ data class ShellListWords(
         put("more", more)
         put("syncing", syncing)
         drawer?.let { put("drawer", it) }
+        nothing?.let { put("nothing", it) }
     }
 
     companion object {
@@ -802,6 +804,7 @@ data class ShellListWords(
             more = ContractJson.str(ContractJson.need(o, "more", "ShellListWords.more"), "ShellListWords.more", 0, 120),
             syncing = ContractJson.str(ContractJson.need(o, "syncing", "ShellListWords.syncing"), "ShellListWords.syncing", 0, 60),
             drawer = o.opt("drawer")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListWords.drawer", 0, 60) },
+            nothing = o.opt("nothing")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListWords.nothing", 0, 60) },
         )
 
         fun parse(json: String): ShellListWords = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListWords"))

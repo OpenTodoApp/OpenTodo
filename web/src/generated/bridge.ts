@@ -255,6 +255,8 @@ export interface ShellListWords {
   syncing: string
   /** The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button. */
   drawer?: string
+  /** What Upcoming's week says under the strip when the chosen day has no tasks (calm-mobile); absent, a day without tasks cannot be chosen. */
+  nothing?: string
 }
 
 /** A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it. */

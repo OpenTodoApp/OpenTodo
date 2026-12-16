@@ -857,13 +857,16 @@ public struct ShellListWords: Codable, Equatable, Sendable, ContractValidating {
     public var syncing: String
     /// The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button.
     public var drawer: String?
+    /// What Upcoming's week says under the strip when the chosen day has no tasks (calm-mobile); absent, a day without tasks cannot be chosen.
+    public var nothing: String?
 
-    public init(undo: String, menu: String, more: String, syncing: String, drawer: String? = nil) {
+    public init(undo: String, menu: String, more: String, syncing: String, drawer: String? = nil, nothing: String? = nil) {
         self.undo = undo
         self.menu = menu
         self.more = more
         self.syncing = syncing
         self.drawer = drawer
+        self.nothing = nothing
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -874,6 +877,9 @@ public struct ShellListWords: Codable, Equatable, Sendable, ContractValidating {
         guard syncing.utf16.count <= 60 else { throw ContractError.invalid("ShellListWords.syncing") }
         if let v = drawer {
             guard v.utf16.count <= 60 else { throw ContractError.invalid("ShellListWords.drawer") }
+        }
+        if let v = nothing {
+            guard v.utf16.count <= 60 else { throw ContractError.invalid("ShellListWords.nothing") }
         }
     }
 }

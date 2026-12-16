@@ -54,6 +54,33 @@ With Native screens on, the Android app SHALL draw the native set of the phone (
 - **WHEN** the person turns Native screens off and on again on a tablet and opens the menu
 - **THEN** the drawer lists the same entries, in the same order, with the same counts and folded groups
 
+### Requirement: Native lists on Android
+With Native screens on, Inbox, Upcoming, a project in its List layout and a label in the Android app SHALL be native surfaces that show what the phone lists show, in the same order and with the same words: the groups and sections with their headings and counts, the rows with their details, the empty state, Upcoming's week of days under its title (drawn as the phone draws it: fixed circles that stay pinned under the header), each Upcoming day's events, a project's colour, sections, folds and completed tasks, and a label's colour. Rows SHALL behave as in the native Today: complete with a tap on the circle or a swipe right, schedule with a swipe left, the row's actions on a hold (Move to project among them), the task's page on a tap, and Undo; reordering these lists stays in the web list. Folding a section SHALL be stored where the web list stores it. Every change SHALL be an intent the web app applies through its own operations, offline included. Lists in other layouts and the other lists stay web pages inside the native frame.
+
+#### Scenario: Complete in the Inbox
+- **WHEN** the person swipes a task to the right in the native Inbox
+- **THEN** the row leaves, a message offers Undo, and the laptop shows the task completed after the next sync
+
+#### Scenario: Upcoming's week
+- **WHEN** Upcoming lists five tasks tomorrow and one on the third day, and the person taps the third day
+- **THEN** tomorrow and the third day show one dot each, the other days none; the third day is marked in the accent and the list scrolls until its heading is just under the week, which stays pinned under the header while the list scrolls
+
+#### Scenario: A day with nothing planned
+- **WHEN** the person taps a day of Upcoming's week without tasks
+- **THEN** the day is marked, "Nothing planned" shows under the week and the list does not move
+
+#### Scenario: A folded section
+- **WHEN** the person folds the section "Later" of a project in the native list
+- **THEN** its rows hide at once, the heading keeps its count, and the section is still folded the next time the project opens on this phone, natively or in the web list
+
+#### Scenario: Move to a project
+- **WHEN** the person holds a row in the native Inbox and chooses Move to project, then picks "Home"
+- **THEN** the project picker of the web app opens over the list, the task moves to Home with Undo, and the row leaves the Inbox
+
+#### Scenario: A board
+- **WHEN** a project is shown as a board
+- **THEN** its web board shows inside the native frame, and switching it back to List shows the native list
+
 ## REMOVED Requirements
 
 ### Requirement: Tab names share one size

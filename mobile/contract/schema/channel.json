@@ -466,7 +466,8 @@
         "menu": { "type": "string", "maxLength": 60 },
         "more": { "description": "The line under a section with `more` rows left out, with `{count}` where the number goes; a tap opens the web list.", "type": "string", "maxLength": 120 },
         "syncing": { "type": "string", "maxLength": 60 },
-        "drawer": { "description": "The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button.", "type": "string", "maxLength": 60 }
+        "drawer": { "description": "The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button.", "type": "string", "maxLength": 60 },
+        "nothing": { "description": "What Upcoming's week says under the strip when the chosen day has no tasks (calm-mobile); absent, a day without tasks cannot be chosen.", "type": "string", "maxLength": 60 }
       },
       "required": ["undo", "menu", "more", "syncing"],
       "additionalProperties": false,

@@ -22,3 +22,4 @@
 
 - [x] 4.1 Mirror the tab pill in the iOS and Android frames: the three lists then Projects, icons only, Search kept for an older web app (D6). Verify: the native shells build in CI and FrameTests pass.
 - [x] 4.2 Mirror the tablet rail and the floating task panel in the native tablet layouts. Verify: the native shells build in CI.
+- [x] 4.3 Mirror the phone screens in the native lists: Today's Habits row with its count, and Upcoming's week as pinned circles with "Nothing planned". Verify: the native shells build in CI and ListsUiTest passes.
