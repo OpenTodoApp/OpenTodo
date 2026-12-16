@@ -252,12 +252,13 @@ public enum ShellNavStep: String, Codable, CaseIterable, Sendable {
     case replace
 }
 
-/// A tab of the phone's tab bar.
+/// A tab of the phone's tab bar. `projects` only goes to a web app whose `chrome` said `projects`.
 public enum ShellTab: String, Codable, CaseIterable, Sendable {
     case inbox
     case today
     case upcoming
     case search
+    case projects
 }
 
 /// The `tab` intent: the person tapped a tab of the native bar, or held it (`hold`), and the web app does what its own tab does.
@@ -300,12 +301,15 @@ public struct ShellChrome: Codable, Equatable, Sendable, ContractValidating {
     public var add: Bool
     /// The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4).
     public var addTask: Bool?
+    /// The bar ends with Projects, and Search is in the page's own header (calm-mobile D2). An older web app says nothing: its bar ends with Search.
+    public var projects: Bool?
 
-    public init(shown: Bool, minimised: Bool, add: Bool, addTask: Bool? = nil) {
+    public init(shown: Bool, minimised: Bool, add: Bool, addTask: Bool? = nil, projects: Bool? = nil) {
         self.shown = shown
         self.minimised = minimised
         self.add = add
         self.addTask = addTask
+        self.projects = projects
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.

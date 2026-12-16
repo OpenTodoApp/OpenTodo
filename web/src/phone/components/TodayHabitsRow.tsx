@@ -32,7 +32,6 @@ export function TodayHabitsRow({ tasks, projects, today }: { tasks: readonly Tas
   const count = t('{done} of {total}', { done: kept, total: habits.length })
   return (
     <button type="button" onClick={() => navigate({ view: 'habits' })} data-today-habits data-habits-row
-      aria-label={`${t('Habits')}, ${count}`}
       className="mb-3 flex min-h-14 w-full items-center gap-3 rounded-phone-card bg-surface px-4 py-2.5 text-start hover:bg-hover dark:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
       <span aria-hidden className="flex shrink-0 -space-x-1.5">
         {marks.map((m) => <span key={m.id} data-hue={m.hue} className="rounded-full ring-2 ring-surface dark:ring-raised"><DayMark state={m.state} later={false} /></span>)}

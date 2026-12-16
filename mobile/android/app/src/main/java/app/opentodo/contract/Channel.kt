@@ -255,12 +255,13 @@ enum class ShellNavStep(val wire: String) {
     }
 }
 
-/** A tab of the phone's tab bar. */
+/** A tab of the phone's tab bar. `projects` only goes to a web app whose `chrome` said `projects`. */
 enum class ShellTab(val wire: String) {
     INBOX("inbox"),
     TODAY("today"),
     UPCOMING("upcoming"),
     SEARCH("search"),
+    PROJECTS("projects"),
     ;
 
     companion object {
@@ -320,12 +321,14 @@ data class ShellChrome(
     val minimised: Boolean,
     val add: Boolean,
     val addTask: Boolean? = null,
+    val projects: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("shown", shown)
         put("minimised", minimised)
         put("add", add)
         addTask?.let { put("addTask", it) }
+        projects?.let { put("projects", it) }
     }
 
     companion object {
@@ -335,6 +338,7 @@ data class ShellChrome(
             minimised = ContractJson.bool(ContractJson.need(o, "minimised", "ShellChrome.minimised"), "ShellChrome.minimised"),
             add = ContractJson.bool(ContractJson.need(o, "add", "ShellChrome.add"), "ShellChrome.add"),
             addTask = o.opt("addTask")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellChrome.addTask") },
+            projects = o.opt("projects")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellChrome.projects") },
         )
 
         fun parse(json: String): ShellChrome = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellChrome"))

@@ -434,7 +434,7 @@ describe('hosted in the native frame', () => {
   })
 
   it('leaves out its tab bar and add button, keeps the room the native bar takes, and answers its taps', async () => {
-    const chrome: { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean }[] = []
+    const chrome: { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean; projects?: boolean }[] = []
     const offOut = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
     setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
@@ -450,11 +450,14 @@ describe('hosted in the native frame', () => {
     Object.defineProperty(el, 'clientHeight', { value: 600, configurable: true })
     el.scrollTop = 80
     await act(async () => { el.dispatchEvent(new Event('scroll')) })
-    // On a list the add button adds a task, so the frame may open its own sheet (native-quick-add D4).
-    expect(chrome[0]).toEqual({ shown: true, minimised: false, add: true, addTask: true })
-    expect(chrome.at(-1)).toEqual({ shown: true, minimised: true, add: true, addTask: true })
+    // On a list the add button adds a task, so the frame may open its own sheet (native-quick-add D4);
+    // Search is in the page's header, so the frame's bar ends with Projects (calm-mobile D2).
+    expect(chrome[0]).toEqual({ shown: true, minimised: false, add: true, addTask: true, projects: true })
+    expect(chrome.at(-1)).toEqual({ shown: true, minimised: true, add: true, addTask: true, projects: true })
     await act(async () => { frameActions()!.tab('today', false) })
     await waitFor(() => location.pathname === '/today', 'Today open')
+    await act(async () => { frameActions()!.tab('projects', false) })
+    await waitFor(() => location.pathname === '/projects', 'Projects open')
     await act(async () => { frameActions()!.openQuickAdd() })
     await waitFor(() => !!document.querySelector('[role="dialog"]'), 'quick add open')
     await key(document.querySelector('[role="dialog"]')!, 'Escape')

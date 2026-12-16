@@ -138,7 +138,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
         backLabel={nav.backLabel}
         schedule={schedule} details={details} openFact={dating ? 'due' : f.pe.open} factAnchor={f.pe.partRef} factsRef={f.m.section}
         add={!locked && (
-          <AddFactMenu groups={offers} attachTo={task.id} onPick={(id) => (id === 'due' ? setDating(true) : f.add(id))}
+          <AddFactMenu groups={offers} attachTo={task.id} label={t('Add details')} onPick={(id) => (id === 'due' ? setDating(true) : f.add(id))}
             trigger={<><Icon name="plus" size="md" className="text-muted" /><span>{t('Add details')}</span></>}
             triggerClassName={`${FACT_ROW} text-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus`} />
         )}

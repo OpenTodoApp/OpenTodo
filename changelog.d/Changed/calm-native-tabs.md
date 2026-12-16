@@ -1,0 +1,1 @@
+- **The native tab bar matches.** With Native screens on, iPhone and Android show the same four icons ending with Projects; Search is at the top-left of each tab screen. On an older server the bar keeps Search.

@@ -106,7 +106,9 @@ describe('Today in the phone list', () => {
     const r = await open({ view: 'today' })
     await waitFor(() => !!inList('[data-habits-row]') && rowIds().includes(task), 'the habits row')
     const row = inList('[data-habits-row]')!
-    expect(row.getAttribute('aria-label')).toBe('Habits, 0 of 2')
+    // Its name is what it shows (label-content-name-mismatch): no aria-label of its own.
+    expect(row.hasAttribute('aria-label')).toBe(false)
+    expect(row.textContent).toBe('Habits0 of 2')
     expect(row.querySelector('[data-strip-chip]')).toBeNull()
     expect(rowIds()).toEqual([task])
     expect(before(row, inList('[data-phone-row]')!)).toBe(true)

@@ -220,7 +220,8 @@ export const DEFS: Record<string, Node> = {
       "inbox",
       "today",
       "upcoming",
-      "search"
+      "search",
+      "projects"
     ],
     "x-since": 1
   },
@@ -271,6 +272,9 @@ export const DEFS: Record<string, Node> = {
         "type": "boolean"
       },
       "addTask": {
+        "type": "boolean"
+      },
+      "projects": {
         "type": "boolean"
       }
     },

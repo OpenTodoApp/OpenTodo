@@ -58,7 +58,7 @@ const TABS: { id: string; label: () => string; icon: IconName; route?: Route }[]
   { id: 'today', label: () => t('Today'), icon: 'sun', route: { view: 'today' } },
   { id: 'upcoming', label: () => t('Upcoming', { context: 'tab' }), icon: 'calendar-days', route: { view: 'upcoming' } },
   { id: 'projects', label: () => t('Projects'), icon: 'folder', route: { view: 'projects' } },
-  // The native frame's bar still has Search (calm-mobile: the native bars follow in their own step).
+  // A native frame from before calm-mobile ends its bar with Search: its tap still opens it.
   { id: 'search', label: () => t('Search'), icon: 'search' },
 ]
 const TAB_BY_ID = Object.fromEntries(TABS.map((item) => [item.id, item]))
@@ -204,7 +204,8 @@ export function FramedChrome({ onSearch, onDrawer, onQuickAdd, chrome, insetBott
     openQuickAdd: () => latest.current.onQuickAdd(),
   }), [])
   const { shown, minimised, add, addTask = false } = chrome
-  useLayoutEffect(() => { reportChrome({ shown, minimised, add, addTask }) }, [shown, minimised, add, addTask])
+  // The page's header has Search, so the frame's bar ends with Projects (calm-mobile D2).
+  useLayoutEffect(() => { reportChrome({ shown, minimised, add, addTask, projects: true }) }, [shown, minimised, add, addTask])
   // The room under the last row: the native bar's, where it is shown.
   useLayoutEffect(() => {
     const root = document.documentElement.style
