@@ -1,0 +1,7 @@
+import { Meta, Markdown } from '@storybook/addon-docs/blocks'
+import raw from '../../../docs/design-system.md?raw'
+import { guideOptions, guidePage } from './markdown'
+
+<Meta title="Guide/Design system" />
+
+<Markdown options={guideOptions}>{guidePage(raw)}</Markdown>

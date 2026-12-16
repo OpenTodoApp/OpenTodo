@@ -11,8 +11,19 @@ The bar: as good as Linear or Apple Notes. Simple purpose, simple design. Cut ta
 
 - `docs/interface-guide.md`: the ten rules, page template, columns, phone, task page, settings, rows, copy.
 - `docs/design-system.md`: tokens and primitives. Import primitives from `web/src/ui` (the barrel), never hand-make one.
+- `docs/design-patterns.md`: which pattern for a recurring choice (rows or tiles, the control for a setting, Close or Done, sidebar top or footer). `docs/design-decisions.md`: what the maintainer already decided; never reopen a row there without saying which one.
 - `web/src/app/budget.json`: the interface budget (scroll regions, chrome rows, task properties, sidebar destinations). A change that needs more gets a menu, chip or preference, not another row.
 - The behaviour contract is the OpenSpec spec of the screen (`openspec/specs/<capability>/spec.md`); a behaviour change starts as an OpenSpec change.
+
+## 1b. Propose before you build
+
+A new screen or pattern, or a new layout for a screen, is drawn before it is built (`docs/design-system.md#proposing-a-design`):
+
+1. Draw each alternative as a story in `web/src/proposals/<change>.stories.tsx` (title `Proposals/<change>`, meta `tags: ['no-visual']`), with primitives from `web/src/ui` and fixture data. Copy `example.stories.tsx`.
+2. `make proposal-shots NAME=<change>` writes them at 1280 and 390 px, light and dark, to `shots/proposals/<change>/`. Look at each, fix what breaks a rule, then show them to the maintainer with a decision card, one option per story, and wait for the choice.
+3. Name the stories in the change's `design.md`. After the choice, add a row to `docs/design-decisions.md` and, if it recurs, an entry to `docs/design-patterns.md`. Delete the proposal file when the change is archived.
+
+A small fix (a label, an alignment) skips this step: before and after shots in the pull request are enough.
 
 ## 2. See it
 
