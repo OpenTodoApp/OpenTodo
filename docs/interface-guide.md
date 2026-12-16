@@ -126,4 +126,4 @@ Every change that touches a screen states in its design how it stays inside thes
 
 The limits live in `web/src/app/budget.json`, read by the tests and by the interface audit, which measures them on the built app at three widths ([Design system](design-system.md#the-interface-audit)).
 
-When a feature needs more than the budget allows, the answer is a menu, a chip, a panel occupant or a preference, not another row. Guidance that has to interrupt (the start guide) is a `Dialog`, with `placement="sheet"` so a phone keeps the page visible above it; the demo banner is one line above the shell at every width.
+When a feature needs more than the budget allows, the answer is a menu, a chip, a panel occupant or a preference, not another row. Guidance that has to interrupt (the first-day checklist) is a `Dialog`, with `placement="sheet"` so a phone keeps the page visible above it, and the first-run setup is the one full-page step-by-step screen; the demo banner is one line above the shell at every width.

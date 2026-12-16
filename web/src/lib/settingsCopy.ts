@@ -84,7 +84,7 @@ export const SETTINGS_COPY = {
       first: { label: msg('Full Open Loops method'), description: msg('Method hints, plus the Monthly look in the review.') },
     },
     rows: {
-      guide: { label: msg('Start guide'), description: msg('Add a first task, add more, choose how you work.') },
+      guide: { label: msg('Setup'), description: msg('Welcome, how you work, a start and your features.') },
       // Today's focus style and Bento order (bento-daily-check D4): synced user_prefs, as in the Daily check's menu.
       focus: { label: msg('Daily focus'), description: msg('Three tasks of any size, or a Bento: one Large, one Medium and one Small.') },
       order: { label: msg('Order'), description: msg('Frog does the Large task first; Summit warms up with the Medium one.') },
