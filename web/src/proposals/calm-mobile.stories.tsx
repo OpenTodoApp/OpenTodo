@@ -159,7 +159,7 @@ function PhoneUpcoming() {
   return (
     <Phone tab="upcoming">
       <Header bell eyebrow="Next seven days" title="Upcoming" />
-      <div className="sticky top-0 z-10 flex justify-between border-b border-soft bg-canvas px-3 pb-3">
+      <div className="sticky top-0 z-1 flex justify-between border-b border-soft bg-canvas px-3 pb-3">
         {WEEK.map((d) => (
           <button key={d.num} type="button" onClick={() => setDay(d.num)} className="flex w-[50px] flex-col items-center gap-1.5">
             <span className={`text-[11px] font-semibold uppercase ${d.num === day ? 'text-accent' : 'text-muted'}`}>{d.day}</span>
