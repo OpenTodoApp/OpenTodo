@@ -38,6 +38,7 @@ import app.opentodo.kit.TaskRow
 import app.opentodo.kit.Tokens
 import app.opentodo.contract.ShellTab
 import app.opentodo.frame.FrameTabBar
+import app.opentodo.frame.FrameTabletRail
 import app.opentodo.frame.FrameUi
 
 /**
@@ -147,6 +148,14 @@ val KIT_GALLERY: List<GalleryState> = listOf(
             FrameTabBar(galleryBar(), reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
             FrameTabBar(galleryBar().apply { minimised = true }, reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
             FrameTabBar(galleryBar().apply { add = false; current = ShellTab.UPCOMING; tabs = listOf(ShellTab.UPCOMING, ShellTab.TODAY, ShellTab.INBOX) }, reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
+        }
+    },
+    // calm-mobile 4.2: the tablet's rail, Today current with counts, and an older web app's (Search among the tabs).
+    GalleryState("frame-tablet-rail") {
+        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            FrameTabletRail(galleryBar().apply { add = false }, onMenu = {}, onTap = {}, onAdd = {})
+            FrameTabletRail(galleryBar().apply { current = ShellTab.PROJECTS }, onMenu = {}, onTap = {}, onAdd = {})
+            FrameTabletRail(galleryBar().apply { current = ShellTab.INBOX; projects = false }, onMenu = {}, onTap = {}, onAdd = {})
         }
     },
 )

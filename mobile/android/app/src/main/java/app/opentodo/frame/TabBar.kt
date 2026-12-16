@@ -80,6 +80,10 @@ class FrameUi {
             }
         }
 
+        /** The count a tab shows: open tasks of the Inbox and Today, none on the tab that is open (its screen lists them). */
+        fun countOf(tab: ShellTab, current: ShellTab?, inbox: Long, today: Long): Long =
+            if (tab == current) 0L else when (tab) { ShellTab.INBOX -> inbox; ShellTab.TODAY -> today; else -> 0L }
+
         /**
          * The bar's destinations: the person's order of the lists, then Projects (calm-mobile D2);
          * on a web app from before it, Search in its place, as that web app has no Search of its own.
@@ -188,7 +192,7 @@ private fun AddButton(onAdd: () -> Unit) {
     }
 }
 
-private fun labelOf(tab: ShellTab): Int = when (tab) {
+internal fun labelOf(tab: ShellTab): Int = when (tab) {
     ShellTab.INBOX -> R.string.frame_inbox
     ShellTab.TODAY -> R.string.widget_today
     ShellTab.UPCOMING -> R.string.frame_upcoming
@@ -196,7 +200,7 @@ private fun labelOf(tab: ShellTab): Int = when (tab) {
     ShellTab.PROJECTS -> R.string.frame_projects
 }
 
-private fun iconOf(tab: ShellTab): Int = when (tab) {
+internal fun iconOf(tab: ShellTab): Int = when (tab) {
     ShellTab.INBOX -> R.drawable.ic_frame_inbox
     ShellTab.TODAY -> R.drawable.ic_frame_today
     ShellTab.UPCOMING -> R.drawable.ic_frame_upcoming

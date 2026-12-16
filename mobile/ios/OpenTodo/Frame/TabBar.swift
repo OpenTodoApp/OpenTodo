@@ -191,3 +191,89 @@ private struct FrameAddButton: View {
         .accessibilityIdentifier("frame-add")
     }
 }
+
+/// The tablet rail's measures (calm-mobile, as the web's `TabletRail` and the Android frame's): a
+/// 60 pt pill 12 pt in from the leading edge, so the content starts 84 pt in; the task's panel is
+/// 480 pt wide at most, 12 pt in, and leaves at least 112 pt of the list beside it.
+enum FrameRail {
+    static let width: CGFloat = 60
+    static let room: CGFloat = 84
+    static let panelInset: CGFloat = 12
+    static func panelWidth(_ window: Double) -> Double { min(480, window - Double(room) - 112) }
+}
+
+/// The tablet's rail (calm-mobile "Tablet bar and panel"): a pill that floats on the leading edge
+/// with the menu (the sidebar as a drawer), Search, the phone's four tabs with the current one in
+/// the accent on a raised pill, and Add. On a web app from before calm-mobile the tabs end with
+/// Search, so the rail has no Search of its own.
+struct FrameTabletRail: View {
+    @ObservedObject var ui: FrameUi
+    let onMenu: () -> Void
+    let onTap: (ShellTab) -> Void
+    let onAdd: () -> Void
+
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        VStack(spacing: 4) {
+            RailButton(icon: "FrameMenu", name: String(localized: "Open menu"), id: "frame-rail-menu", tint: kit.color("muted"), action: onMenu)
+            if ui.projects {
+                RailButton(icon: "FrameSearch", name: String(localized: "Search"), id: "frame-rail-search", tint: kit.color("muted")) { onTap(.search) }
+            }
+            Divider().frame(width: 24).padding(.vertical, 2)
+            ForEach(FrameUi.order(ui.tabs, projects: ui.projects), id: \.self) { tab in
+                let active = tab == ui.current
+                let count = FrameUi.count(of: tab, current: ui.current, inbox: ui.inbox, today: ui.today)
+                RailButton(icon: FrameTabBar.icon(tab), name: FrameTabBar.spokenName(tab, count: count), id: "frame-rail-\(tab.rawValue)",
+                           tint: kit.color(active ? "accent" : "muted"), tab: true, active: active, dot: count > 0) { onTap(tab) }
+            }
+            Divider().frame(width: 24).padding(.vertical, 2)
+            RailButton(icon: "FrameAdd", name: String(localized: "Add task"), id: "frame-rail-add", tint: kit.color("onAccent"), fill: kit.color("accent"), action: onAdd)
+        }
+        .padding(6)
+        .frame(width: FrameRail.width)
+        .background(Capsule().fill(kit.color(kit.dark ? "raised" : "surface").opacity(0.9)))
+        .overlay(Capsule().strokeBorder(kit.color("borderSoft"), lineWidth: 1))
+        .clipShape(Capsule())
+        .shadow(color: .black.opacity(kit.dark ? 0.4 : 0.12), radius: 8, y: 2)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Primary destinations"))
+        .accessibilityIdentifier("frame-rail")
+    }
+}
+
+private struct RailButton: View {
+    let icon: String
+    let name: String
+    let id: String
+    let tint: Color
+    var tab = false
+    var active = false
+    var dot = false
+    var fill: Color?
+    let action: () -> Void
+
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        Button(action: action) {
+            Image(icon)
+                .renderingMode(.template)
+                .resizable()
+                .frame(width: 22, height: 22)
+                .foregroundColor(tint)
+                // Open tasks there: one accent dot on the icon, as on the phone's bar.
+                .overlay(alignment: .topTrailing) {
+                    if dot { Circle().fill(kit.color("accent")).frame(width: 6, height: 6).offset(x: 4, y: -2) }
+                }
+                .frame(width: 48, height: 48)
+                .background(fill.map { Circle().fill($0) } ?? (active ? Circle().fill(kit.color("raised")) : nil))
+                .shadow(color: .black.opacity(active ? (kit.dark ? 0.3 : 0.1) : 0), radius: 2, y: 1)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(name))
+        .accessibilityAddTraits(tab && active ? [.isSelected] : [])
+        .accessibilityIdentifier(id)
+    }
+}
