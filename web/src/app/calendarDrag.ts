@@ -93,15 +93,19 @@ export function useCalendarDrag(opts: { pxPerMinute: number; scroller: React.Ref
       if (p.kind === 'resize') return { type: 'resize', start: p.blockStart, estimate: resizeEstimate(p.blockStart, offset, pxPerMinute) }
       return { type: 'resize-start', date: p.blockDate, ...resizeStart(p.blockEnd, offset, pxPerMinute) }
     }
-    let el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop-slot],[data-drop-day],[data-drop-lane]')
+    // The whole head of a day, around its lane (its name, all-day strip and empty room), is
+    // the lane's drop target too: a date-only task dropped there keeps no time (GitHub issue 3072).
+    let el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop-slot],[data-drop-day],[data-drop-lane],[data-day-header],[data-day-strip]')
     // A task over a slot is added to it (calendar-slots D3); a slot or an event (calendar-event-edits D7) dragged over one lands on the grid.
     if (el?.dataset.dropSlot) {
       if (!p.taskId.startsWith('slot:') && !isEventDrag(p.taskId)) return { type: 'into-slot', slotId: el.dataset.dropSlot }
       el = el.closest<HTMLElement>('[data-drop-day]')
     }
     if (!el) return null
-    if (el.dataset.dropLane) return { type: 'lane', date: el.dataset.dropLane }
-    const date = el.dataset.dropDay!
+    const lane = el.dataset.dropLane ?? el.dataset.dayHeader ?? el.dataset.dayStrip
+    if (lane) return { type: 'lane', date: lane }
+    const date = el.dataset.dropDay
+    if (!date) return null
     return { type: 'slot', date, start: dropStart(y - el.getBoundingClientRect().top, p.grabOffset, pxPerMinute) }
   }, [])
 
