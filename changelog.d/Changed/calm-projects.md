@@ -1,0 +1,1 @@
+- **Projects on a phone are cards.** Each project shows how much is done, a progress bar in its colour and its next task; Notes, Habits and Calendar sit below as tiles while they are on.

@@ -360,9 +360,10 @@ describe('on a phone (390 px)', () => {
       // One add, in the bar.
       expect(document.querySelectorAll('[data-phone-header] button[aria-label^="New "]'), name).toHaveLength(1)
       if (route.view === 'projects') {
-        await waitFor(() => !!document.querySelector('[data-projects-table]'), 'the projects')
+        // The Projects tab is cards on a phone (calm-mobile): no tabs, no table.
+        await waitFor(() => !!document.querySelector('[data-project-card]'), 'the projects')
         expect(document.querySelector('[role="tab"]'), 'an empty Archived tab').toBeNull()
-        expect(document.querySelector('[data-projects-table] [data-projects-head]')!.className).toContain('collapse')
+        expect(document.querySelector('[data-projects-table]')).toBeNull()
       }
       await r.unmount()
     }
