@@ -32,7 +32,6 @@ import { pendingCompleteLink } from '../lib/shellActions'
 import { FramesHost } from './calendar/framesRequest'
 import { FocusPickerHost } from './focus/focusRequest'
 import { useConsentPending } from './OAuthConsentHost'
-import { WelcomeDialog } from './WelcomeDialog'
 import { ArchivePrompt } from './ArchivePrompt'
 import { notificationsOpen, sidebarFind } from './signals'
 import { hasScope, useShortcutDispatcher, useShortcutScope } from './shortcuts'
@@ -518,10 +517,9 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       {connections && <PanelBoundary><connections.Dialog key={`${connections.kind}:${connections.id}`} kind={connections.kind} id={connections.id} onClose={closeConnections} /></PanelBoundary>}
       {assistantLoaded && <PanelBoundary><Suspense fallback={null}><AssistantRoot name={user.name} onPage={route.view === 'ask'} context={() => ({ view: route.view, projectId: route.view === 'project' ? route.id : undefined })} /></Suspense></PanelBoundary>}
       <CommandBar palette={palette} user={user} showShortcuts={() => setShowHelp(true)} />
-      {/* The owner's one-time thank-you on a new server (welcome-note); after a consent or app sign-in confirmation that is waiting, never on top of it. */}
-      {!consentPending && <WelcomeDialog user={user} />}<FeedbackHost />
-      {/* The start guide after it (first-run "Three-step first run"); never a row of the list. */}
-      {!consentPending && <PanelBoundary><Suspense fallback={null}><FirstRunGuide user={user} /></Suspense></PanelBoundary>}
+      <FeedbackHost />
+      {/* The first-run setup (first-run "Full-page setup"); after a consent or app sign-in confirmation that is waiting, never on top of it. */}
+      {!consentPending && <PanelBoundary><Suspense fallback={null}><FirstRunGuide /></Suspense></PanelBoundary>}
       {habitForm && <PanelBoundary><Suspense fallback={null}><HabitFormHost /></Suspense></PanelBoundary>}
       <NoteComposerHost />
       {/* The g … spotlight (shortcut-spotlight): shown after a hesitation, never focused. */}

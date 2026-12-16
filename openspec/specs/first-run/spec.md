@@ -1,81 +1,19 @@
 # first-run Specification
 
 ## Purpose
-Defines what a person sees the first time they sign in on a server: a short in-app start that produces a first task, a chosen appearance and an understanding of where things are, without a tour overlay.
+Defines what a person sees the first time they sign in on a server: a full-page setup that welcomes them, asks how they work and what the account is for, turns on the features that fit and points to support, without a tour overlay; then the first-day checklist and one-time suggestions.
 
 ## Requirements
 
-### Requirement: Three-step first run
-The first time an account opens the app, the Inbox SHALL show its ordinary page (header, quick add, the rows or the empty view) and, over it, a **start guide** with three steps, one at a time:
-1. Add your first task: a quick add inside the step (the same quick add as the Inbox's), focused, with one example; the task lands in the Inbox behind the guide, and adding one moves the guide on.
-2. Add more: one plain sentence saying the app starts with tasks, lists and the calendar and that the rest can be turned on now or later in Settings, then the eight feature switches of the account's default workspace (workspaces "Workspace features"), the same tiles as Settings → Workspaces → Features, each writing at once, each with one plain line saying what it is for, in the order Notes, Habits, Routines, Calendar, Focus, Reviews, Time tracking, Locations, and a "What each one does" link that opens the Help page What else it can do in the Help panel while the guide keeps its step. While offline the switches are disabled under one line saying they need a connection. Installing the app is not a step: it is the first-day checklist's third step.
-3. How do you want to work: one plain sentence saying what Open Loops is and that the choice can be changed later in Settings, then Simple lists, Lists with method hints or Full Open Loops method, each with one plain sentence saying what changes on screen, and a "What is Open Loops?" link that opens the method overview in the Help panel. Simple lists is preselected. Light, dark or system follows as a second row of the same step.
-
-The guide SHALL be a centred dialog from 640 px up and a bottom sheet below it, leaving the Inbox visible behind, and SHALL never be a row of the list. Each step SHALL be skippable, and the guide SHALL be closable at any step in every way an overlay closes (Close, Escape, a tap on the scrim, "Skip all"); closing it in any way counts as finishing it. Skipping or closing on the third step, or before it, SHALL leave the "How you work" preference unwritten, so it reads as `lists`. Finishing, in any way, SHALL be stored with the account's preferences as an ordinary operation, so the guide never returns on its own on that account, on a second device after sync included. The guide SHALL open only after the owner's welcome note, when that is shown, has been closed, and SHALL never open on a demo instance. Choosing Lists with method hints or Full Open Loops method SHALL show the starter setup offer of the `open-loops` capability. Choosing Full Open Loops method SHALL offer to open on the Loop home on this device. The guide SHALL work offline except for the second step's switches, which are workspace directory data: its other writes are the operations above, which converge by last-writer-wins.
-
-Settings → Account → How you work SHALL end with a "Start guide" row: its title, one line naming what the guide covers ("Add a first task, add more, choose how you work."), its state ("Finished" or "Not finished", from the synced `first_run` preference), and an "Open the start guide" button. The button SHALL go to the Inbox and open the guide there at its first step, on this device, without writing anything until a step writes; closing it SHALL return nowhere else and write nothing. The row SHALL follow the card's row layout (label and description on the left, the action on the right) and SHALL be reachable with Tab.
-
-#### Scenario: Complete the first run
-- **WHEN** a new owner adds a task, turns Habits on in Add more, picks Lists with method hints, declines the starter labels and picks dark
-- **THEN** the guide closes, the task is in the Inbox behind it the whole time, the preference is `companion`, the app is dark, the default workspace has Habits on and Notes still off, and reopening the app on another device after sync shows no guide
-
-#### Scenario: Continue with the preselected choice
-- **WHEN** a new user goes through the third step with Continue without choosing
-- **THEN** the preference is `lists` and no method hint is shown
-
-#### Scenario: Add more offline
-- **WHEN** the device is offline on the second step
-- **THEN** the switches are disabled under one line saying they need a connection, and Continue still moves on and Skip all still closes the guide
-
-#### Scenario: Open Loops first from the start
-- **WHEN** a new user picks Full Open Loops method and accepts the starter labels and the Loop home as start view
-- **THEN** the sidebar shows the Open Loops destinations, the four context labels exist, and the next launch on this device opens the Loop home
-
-#### Scenario: Skip all
-- **WHEN** the user activates Skip all on the first step
-- **THEN** the guide closes for good, the Inbox's empty view is shown, and the preference reads `lists`
-
-#### Scenario: Closed with Escape
-- **WHEN** the user presses Escape on the third step without choosing
-- **THEN** the guide closes, the preference reads `lists`, and it does not return on any device of the account
-
-#### Scenario: Learn before choosing
-- **WHEN** the user activates "What is Open Loops?" on the third step
-- **THEN** the method overview opens in the Help panel and the guide keeps its step and the task already added
-
-#### Scenario: On a phone
-- **WHEN** a new account opens the Inbox on a 390×844 screen
-- **THEN** the guide is a sheet at the bottom of the screen with one step, the page header and the Inbox are visible above it, and the sheet is at most two thirds of the screen high
-
-#### Scenario: After the welcome note
-- **WHEN** a new owner opens a fresh server
-- **THEN** the welcome note is shown first, and the start guide opens after it is closed
-
-#### Scenario: Shown again from Settings
-- **WHEN** a user who finished the guide opens Settings → Account → How you work and activates "Open the start guide" in the "Start guide" row, which reads "Finished"
-- **THEN** the Inbox opens with the guide at its first step over it, adding a task there puts it in the Inbox behind the guide, and closing the guide writes nothing
-
-#### Scenario: Not finished yet
-- **WHEN** a user who closed the welcome note but has not finished the guide opens How you work
-- **THEN** the "Start guide" row reads "Not finished" and its button opens the guide over the Inbox
-
-#### Scenario: What each tile is for
-- **WHEN** a new user reaches Add more on a 390×844 screen
-- **THEN** Notes, Habits and Routines come first, every tile shows its name and one line such as "Rules that run steps for you" under Routines, and the intro names tasks, lists and the calendar
-
-#### Scenario: Learn more before turning on
-- **WHEN** the user activates "What each one does" on Add more
-- **THEN** What else it can do opens in the Help panel, and closing it returns to Add more with the switches as they were
-
 ### Requirement: Welcome note for the owner
-The first time the owner opens a server whose owner account was created in the last seven days and has no task yet, the app SHALL show a dialog thanking them for installing OpenTodo, with a link to open an issue on GitHub, a link to join the OpenTodo Discord server, a link to star the repository, a Buy Me a Coffee button followed by a quieter text link to sponsor on GitHub Sponsors, and one primary button that closes it. Every link SHALL open in a new tab and SHALL load nothing from the linked site into the app. Closing the dialog in any way SHALL record the preference `welcome` as `seen` through the op log, and the dialog SHALL never show again on any device of that account. It SHALL NOT show to members, on a demo instance, or for an account that already had tasks when the app opened or is older than seven days. The same links SHALL be available in Help and in Settings → About, where the owner can open the note again.
+The welcome note SHALL be a dialog thanking the owner for installing OpenTodo, with a link to open an issue on GitHub, a link to join the OpenTodo Discord server, a link to star the repository, a Buy Me a Coffee button followed by a quieter text link to sponsor on GitHub Sponsors, and one primary button that closes it. Every link SHALL open in a new tab and SHALL load nothing from the linked site into the app. It SHALL no longer open on its own: the setup's It's all set carries its support links, and finishing the setup records `welcome` as `seen` through the op log. Settings → About SHALL let the owner open the note again, and the same links SHALL be available in Help and in Settings → About.
 
 #### Scenario: New server
 - **WHEN** the owner creates the owner account on a new server and the app opens
-- **THEN** the dialog "Thanks for installing OpenTodo" is shown with the issue, Discord, star and coffee links and, after the coffee button, the GitHub Sponsors link, and after "Start using OpenTodo" it is gone, also after a reload and on the owner's phone after sync
+- **THEN** the setup is shown and no welcome dialog, and It's all set offers Buy me a coffee, Star OpenTodo on GitHub and GitHub Sponsors
 
 #### Scenario: Discord link in the note
-- **WHEN** the owner activates the Discord row of the welcome note
+- **WHEN** the owner opens the note from Settings → About and activates its Discord row
 - **THEN** the Discord invite opens in a new tab, the note stays open, and the app has made no request to Discord before or after the activation
 
 #### Scenario: Invited member
@@ -83,15 +21,15 @@ The first time the owner opens a server whose owner account was created in the l
 - **THEN** no welcome dialog is shown
 
 #### Scenario: Upgraded server
-- **WHEN** the owner of a server that already has tasks upgrades to a version with the welcome note
-- **THEN** no welcome dialog is shown
+- **WHEN** the owner of a server that already has tasks upgrades to a version with the setup
+- **THEN** neither the setup nor a welcome dialog is shown
 
 ### Requirement: Sample tasks
-The start guide's first step SHALL offer "Start with three sample tasks" beside its quick add. Choosing it SHALL create three tasks in the Inbox as ordinary operations on the device, each marked with the additive task field `sample` (true): one that explains the task panel in its notes, one due today at 10:00 with a 15-minute estimate, and one with a subtask. No label, project or other entity SHALL be created. The tasks SHALL sync, edit, complete and trash like any task, and SHALL converge by last-writer-wins per field like any task. A sample task's row SHALL show the muted word "Sample" in its metadata line and its panel SHALL show a one-line notice with "Remove sample tasks". "Remove sample tasks", offered in that notice, in the Inbox header's overflow while a sample task exists, and in the first-day checklist, SHALL trash every task still marked `sample`, open or completed, as ONE batch with the usual Undo toast. Sample tasks, open or completed, SHALL be excluded from Statistics, the Loop pulse and the weekly digest through the marker; completing one SHALL keep the marker. The offer SHALL appear once per account: after it is taken, or after the guide is finished, the first step SHALL not offer it again, on any device.
+The setup's It's all set SHALL offer "Start with three sample tasks" beside Open OpenTodo; choosing it SHALL create the tasks and leave the setup. It SHALL create three tasks in the Inbox as ordinary operations on the device, each marked with the additive task field `sample` (true): one that explains the task panel in its notes, one due today at 10:00 with a 15-minute estimate, and one with a subtask. No label, project or other entity SHALL be created. The tasks SHALL sync, edit, complete and trash like any task, and SHALL converge by last-writer-wins per field like any task. A sample task's row SHALL show the muted word "Sample" in its metadata line and its panel SHALL show a one-line notice with "Remove sample tasks". "Remove sample tasks", offered in that notice, in the Inbox header's overflow while a sample task exists, and in the first-day checklist, SHALL trash every task still marked `sample`, open or completed, as ONE batch with the usual Undo toast. Sample tasks, open or completed, SHALL be excluded from Statistics, the Loop pulse and the weekly digest through the marker; completing one SHALL keep the marker. The offer SHALL appear once per account: after it is taken, or after the setup is finished, It's all set SHALL not offer it again, on any device.
 
 #### Scenario: Take the offer
-- **WHEN** a new user activates "Start with three sample tasks" on the guide's first step
-- **THEN** the Inbox behind the guide shows three tasks each marked "Sample", one due today at 10:00 with 15 m, one with a subtask, and the guide moves to its second step
+- **WHEN** a new user activates "Start with three sample tasks" on It's all set
+- **THEN** the setup closes, and the Inbox shows the sample tasks each marked "Sample", one due today at 10:00 with 15 m in Today, one with a subtask
 
 #### Scenario: Remove in one tap
 - **WHEN** the user has completed one sample task, edited another's title and activates "Remove sample tasks" in the Inbox header's overflow
@@ -110,15 +48,15 @@ The start guide's first step SHALL offer "Start with three sample tasks" beside 
 - **THEN** the field's operations are rejected as unknown, the tasks themselves sync as ordinary tasks, and the device keeps showing them as samples
 
 #### Scenario: Offered once
-- **WHEN** a user who took the offer reopens the start guide from Settings
-- **THEN** the first step shows its quick add and no sample offer
+- **WHEN** a user who took the offer reopens the setup from Settings
+- **THEN** It's all set shows Open OpenTodo and no sample offer
 
 ### Requirement: First-day checklist
-After the start guide's third step, the guide SHALL show a last view, "Your first day", with three steps whose done state is read from local data and never written: "Add a task" (a task not marked `sample` exists), "Plan today" (a task has a due date the user set, or Today was opened after the first task), and "Get it on another device" (the app is installed on this device, or the account's sync state shows a second device). Each step SHALL name one action that leads to it, and the view SHALL offer "Remove sample tasks" while any sample task exists. Until every step is done, the sidebar's More group SHALL list "Start guide" with "n of 3 done", which opens this view, with "Hide" in its menu; the entry SHALL leave when all three are done or when hidden. Hiding SHALL write the additive preference `start_checklist` as `hidden` through the operation log, so no device of the account shows the entry again; it SHALL converge by last-writer-wins and SHALL be written offline through the outbox. The entry SHALL never be a primary sidebar destination and SHALL never appear on a demo instance.
+**Your first day** SHALL be a sheet with three steps whose done state is read from local data and never written: "Add a task" (a task not marked `sample` exists), "Plan today" (a task has a due date the user set, or Today was opened after the first task), and "Get it on another device" (the app is installed on this device, or the account's sync state shows a second device). Each step SHALL name one action that leads to it ("Add a task" goes to the Inbox), and the sheet SHALL offer "Remove sample tasks" while any sample task exists. Once the setup is finished, and until every step is done, the sidebar's More group SHALL list "Start guide" with "n of 3 done", which opens this sheet, with "Hide" in its menu; the entry SHALL leave when all three are done or when hidden. Hiding SHALL write the additive preference `start_checklist` as `hidden` through the operation log, so no device of the account shows the entry again; it SHALL converge by last-writer-wins and SHALL be written offline through the outbox. The entry SHALL never be a primary sidebar destination and SHALL never appear on a demo instance.
 
 #### Scenario: Steps tick from data
 - **WHEN** a new user added "Call the dentist" and gave it tomorrow's date, and has not installed the app
-- **THEN** the More group reads "Start guide · 2 of 3 done" and the view shows the third step open with "Install the app" as its action
+- **THEN** the More group reads "Start guide · 2 of 3 done" and the sheet shows the third step open with "Install the app" as its action
 
 #### Scenario: Done
 - **WHEN** the user installs the app on the device
@@ -132,11 +70,11 @@ After the start guide's third step, the guide SHALL show a last view, "Your firs
 - **WHEN** the user signs in on their phone and it syncs
 - **THEN** the laptop's third step is done the next time the laptop syncs
 
-### Requirement: Plain words in the start guide
-The start guide and the offers it shows SHALL be understandable without Help. A method term (the method's name, a move, a principle, a context, the Loop home, the Places) SHALL appear only with a plain explanation in the same sentence or as the text of a link to its Help page. Option labels SHALL describe what the person gets, never an internal mode name. A test SHALL fail when a start guide string uses a term from the method vocabulary without one of these.
+### Requirement: Plain words in the setup
+The setup and the offers it shows SHALL be understandable without Help. A method term (the method's name, a move, a principle, a context, the Loop home, the Places) SHALL appear only with a plain explanation in the same sentence or as the text of a link to its Help page. Option labels SHALL describe what the person gets, never an internal mode name. A test SHALL fail when a setup string uses a term from the method vocabulary without one of these.
 
 #### Scenario: A newcomer reads the second step
-- **WHEN** a person who has never heard of Open Loops reaches "How do you want to work?"
+- **WHEN** a person who has never heard of Open Loops reaches "How do you work?"
 - **THEN** the step says in one sentence what Open Loops is, each choice says what changes on screen in everyday words, and no label reads "Companion", "Lists only" or "Open Loops first"
 
 #### Scenario: The starter labels offer
@@ -145,7 +83,7 @@ The start guide and the offers it shows SHALL be understandable without Help. A 
 
 #### Scenario: Same words in every language
 - **WHEN** the interface language is German
-- **THEN** the second step shows the translated labels, intro and offers, and `make i18n-check` reports no missing or untranslated entry for them
+- **THEN** the setup shows the translated labels, sentences and offers, and `make i18n-check` reports no missing or untranslated entry for them
 
 ### Requirement: One-time suggestions
 The app SHALL offer two features at the moment they would help, each as the second control of a toast that the person's own action shows, never as a dialog, banner or row, and each at most once per account:
@@ -198,8 +136,68 @@ While the current workspace has any feature off and the person is its owner or a
 - **THEN** no "more features" button is shown
 
 ### Requirement: What else it can do
-Help SHALL have a page "What else it can do" in Get started, opened by the screen id `first-run/more`, with one short section per feature — Notes, Habits, Routines, Calendar, Focus, Reviews, Time tracking, Locations — and one for Next, each with one everyday example and a link to that feature's guide, and one line saying where to turn the features on. It SHALL be reachable from the start guide's Add more step, from Settings → Features and from Help's index, and SHALL be part of the in-app Help, so it opens offline.
+Help SHALL have a page "What else it can do" in Get started, opened by the screen id `first-run/more`, with one short section per feature — Notes, Habits, Routines, Calendar, Focus, Reviews, Time tracking, Locations — and one for Next, each with one everyday example and a link to that feature's guide, and one line saying where to turn the features on. It SHALL be reachable from the setup's Turn on what you need, from the sidebar footer's features sheet, from Settings → Features and from Help's index, and SHALL be part of the in-app Help, so it opens offline.
 
 #### Scenario: From the guide
-- **WHEN** a new user activates "What each one does" on Add more while offline
-- **THEN** the page opens in the Help panel, the Routines section shows its example and a link to the Routines guide, and the guide stays open behind it
+- **WHEN** a new user activates "What each one does" on Turn on what you need while offline
+- **THEN** the page opens in the Help panel, the Routines section shows its example and a link to the Routines guide, and the setup stays open behind it
+
+### Requirement: Full-page setup
+The first time an account opens the Inbox, the app SHALL show a **setup** that fills the page over it, one step at a time:
+1. **Welcome**: "Welcome to OpenTodo." and three plain sentences: a quiet place for everything you have to do; it runs on your own server, with no ads and no tracking; start small and turn on more whenever you like.
+2. **How do you work?**: one plain sentence saying what Open Loops is and that the choice can be changed later in Settings, then Simple lists, Lists with method hints or Full Open Loops method as large cards, each title on one line and with one plain sentence saying what changes on screen, and a "What is Open Loops?" link that opens the method overview in the Help panel. Simple lists SHALL be preselected. Choosing Lists with method hints or Full Open Loops method SHALL show the starter setup offer of the `open-loops` capability. The choice SHALL be written when the person moves on from this step.
+3. **What is it for?**: four starts, Personal life (Calendar, Notes, Habits), Work (Calendar, Notes, Focus, Time tracking, Reviews), Studying (Calendar, Notes, Focus, Habits) and Home and family (Calendar, Routines, Locations, Habits), each naming the features it turns on, and "Start with just the basics" (Calendar). On a new account Personal life SHALL be preselected; picking a start SHALL replace the next step's switches with its features and SHALL write nothing.
+4. **Turn on what you need**: the eight feature switches of the account's default workspace (workspaces "Workspace features") as tiles, each with one plain line, in the order Notes, Habits, Routines, Calendar, Focus, Reviews, Time tracking, Locations, switched as the start says, with "What each one does", which opens the Help page What else it can do while the setup keeps its step. A sentence SHALL name the start and say that Inbox, Today and the lists are always there. Toggling a tile SHALL write nothing; moving on SHALL send the switches that differ from the workspace's in one change. While offline the tiles SHALL be disabled under one line saying they need a connection, and moving on SHALL write none.
+5. **It's all set**: what was chosen ("Lists with method hints, with Notes, Habits and Calendar.") and that everything can change later in Settings, then Buy me a coffee, Star OpenTodo on GitHub and the GitHub Sponsors link, each opening a new tab and loading nothing from the linked site into the app, and **Open OpenTodo**, which closes the setup.
+
+A person who cannot change the default workspace's switches (not its owner or an admin) SHALL go from How do you work? to It's all set. The setup SHALL be a modal dialog filling the viewport at every width, drawn on one dark stage whatever the app's theme (a night-blue ground with the person's accent), with the product's mark, the step indicator, **Skip setup** (except on the last step), **Back** (from the second step to the one before the last) and the primary button. Every way of leaving it (Skip setup, Escape, the browser's Back, Open OpenTodo, Start with three sample tasks) SHALL finish it: stored with the account's preferences as an ordinary operation (`first_run`), together with the welcome note's (`welcome` = `seen`), so neither returns on its own on that account, on a second device after sync included. Leaving before How do you work? is passed SHALL leave the "How you work" preference unwritten, so it reads as `lists`. The setup SHALL wait for this device's first sync, SHALL open only on an account with no task, and SHALL never open on a demo instance. It SHALL work offline except for the fourth step's switches, which are workspace directory data; its other writes are the operations above, which converge by last-writer-wins.
+
+Settings → Account → How you work SHALL end with a "Setup" row: its title, one line naming what the setup covers ("Welcome, how you work, a start and your features."), its state ("Finished" or "Not finished", from the synced `first_run` preference), and an "Open setup" button. The button SHALL open the setup over the current screen at its first step, on this device, with no start preselected and the switches as the workspace has them, writing nothing until a step writes; leaving it SHALL write nothing else. The row SHALL follow the card's row layout and SHALL be reachable with Tab.
+
+#### Scenario: Complete the setup
+- **WHEN** a new owner continues on Welcome, picks Lists with method hints and declines the starter labels, picks Work, turns Habits on too and continues, then activates Open OpenTodo
+- **THEN** the preference is `companion`, the default workspace has Notes, Habits, Focus, Reviews and Time tracking turned on in one change, It's all set named them, the setup is gone, and reopening the app on another device after sync shows no setup
+
+#### Scenario: Continue with the preselected choices
+- **WHEN** a new user continues through every step without choosing
+- **THEN** the preference is `lists` and the default workspace has Notes and Habits on beside Calendar
+
+#### Scenario: Just the basics
+- **WHEN** a new user activates Start with just the basics and continues
+- **THEN** only Calendar is on in Turn on what you need, and moving on changes no switch
+
+#### Scenario: Offline
+- **WHEN** the device is offline on Turn on what you need
+- **THEN** the tiles are disabled under one line saying they need a connection, Continue moves on without writing a switch, and It's all set names the features the workspace has on
+
+#### Scenario: A member
+- **WHEN** a person whose default workspace they cannot manage opens the app for the first time
+- **THEN** the setup has three steps: Welcome, How do you work? and It's all set
+
+#### Scenario: Open Loops first from the start
+- **WHEN** a new user picks Full Open Loops method and accepts the starter labels
+- **THEN** the four context labels exist and the start view is left as it was
+
+#### Scenario: Skip setup
+- **WHEN** the user activates Skip setup on Welcome
+- **THEN** the setup closes for good, the Inbox's empty view is shown, `welcome` is `seen` and the preference reads `lists`
+
+#### Scenario: Closed with Escape
+- **WHEN** the user presses Escape on How do you work? without choosing
+- **THEN** the setup closes, the preference reads `lists`, and it does not return on any device of the account
+
+#### Scenario: Learn before choosing
+- **WHEN** the user activates "What is Open Loops?" on How do you work?
+- **THEN** the method overview opens in the Help panel and the setup keeps its step
+
+#### Scenario: On a phone
+- **WHEN** a new account opens the Inbox on a 390×844 screen
+- **THEN** the setup fills the screen, each step scrolls as one page, the method cards and the starts stack, and each method title stays on one line
+
+#### Scenario: Shown again from Settings
+- **WHEN** a user who finished the setup, with Habits on, activates "Open setup" in the "Setup" row, which reads "Finished", continues to What is it for? and on
+- **THEN** the setup opens on Welcome over Settings, no start is preselected, Turn on what you need shows Calendar and Habits on, and leaving it with Skip setup writes nothing
+
+#### Scenario: Not finished yet
+- **WHEN** a user who has not finished the setup opens How you work
+- **THEN** the "Setup" row reads "Not finished" and its button opens the setup

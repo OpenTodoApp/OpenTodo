@@ -11,7 +11,7 @@ order: 12
 
 <picture><source srcset="images/what-else-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/what-else-light.webp" alt="The Inbox with the blocks button and its 7 beside the bell at the bottom of the sidebar, and the More features sheet: Notes, Habits, Routines, Calendar, Focus, Reviews, Time tracking and Locations, each with one line saying what it is for."></picture>
 
-OpenTodo starts with your tasks, lists and the calendar. Everything below is one switch away: in the start guide's **Add more** step, from the blocks button beside the bell at the bottom of the sidebar, or in [Settings → Features](settings-features.md).
+OpenTodo starts with your tasks, lists and the calendar. Everything below is one switch away: in the setup on your first visit, from the blocks button beside the bell at the bottom of the sidebar, or in [Settings → Features](settings-features.md).
 
 ## Notes
 
