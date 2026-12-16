@@ -151,6 +151,18 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     await r.unmount()
   })
 
+  it('Review promoted (GitHub issue 3074): among the primary items with its due marker', async () => {
+    await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', completed_at: Date.now() - 9 * 86_400_000, _clock: {} })
+    await setPromoted(null, 'review', true)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => primaryOf(r.container).includes('review'), 'Review primary')
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'anytime', 'day', 'views', 'review'])
+    await waitFor(() => !!r.container.querySelector('nav[data-sidebar-primary] [data-destination="review"] [data-review-due]'), 'the due marker')
+    await click(moreToggle(r.container))
+    expect(moreItems(r.container)).not.toContain('review')
+    await r.unmount()
+  })
+
   it('Places that left the sidebar (fewer-destinations): stored promotions of Loop home, Next, Anytime and Someday are ignored and kept in the row; a promoted Someday is a favourite', async () => {
     await applyOps([{ id: 'x1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_destinations', value: 'loop,next,anytime,someday,loop-of-the-future', ts: 5, device: 'laptop' } as Op])
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
