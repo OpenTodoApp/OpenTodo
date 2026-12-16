@@ -13,6 +13,10 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-16 | The phone is "Calma": four icon tabs (Today, Upcoming, Inbox, Projects) in a floating pill beside a round New task button, search top-left, the bell only while unread, one quiet line under each task. Light finish "Luce", dark finish "Notte". Chosen over "Una riga" (no tab bar) and "Posti" (a home of tiles); four labelled tabs were rejected as cramped. | `calm-mobile` |
+| 2026-12-16 | On a phone, Projects shows outlined cards with segmented progress and the next task; Notes, Habits and Calendar are tiles after them, only while on. Tinted cards with icon tiles were rejected as dated. | `calm-mobile` |
+| 2026-12-16 | On a phone, habits are one row on Today that opens the Habits page; habit cards on Today were rejected because long names do not fit. | `calm-mobile` |
+| 2026-12-16 | On a tablet, the tabs are a floating icon rail and a task opens in a floating panel; three columns with the task always open was rejected. | `calm-mobile` |
 | 2026-12-16 | The first run is a full-page setup on one dark stage ("Notte": night blue, a dot grid, an accent glow, large tight Inter), chosen over a warm paper look with a serif ("Alba") and a ruled notebook ("Carta"). It runs Welcome, How do you work?, What is it for? (starts that preselect features), Turn on what you need, It's all set (with the support links). It replaces the start guide's first opening and the welcome note's. | `full-page-setup` |
 | 2026-12-15 | Design is planned in the workbench, not in Figma: a new screen or pattern is first a proposal under Proposals, chosen by the maintainer, then built. | `design-guide` |
 | 2026-12-15 | Settings → Features is one list of setting rows, each feature once, grouped Planning, Work, Notes and habits. "Plan" was rejected as a group name because it clashes with the Plan screen. | `features-one-list`, #3016 |
