@@ -1,7 +1,7 @@
 // Settings → You → How you work (OpenSpec changes open-loops-method, lean-chrome
 // D6, settings-refresh D3 and settings-rethink D7): the synced preference, written
-// at once, the daily focus style, a link to General → Features, and the "Start guide"
-// row.
+// at once, the daily focus style, a link to General → Features, and the "Setup" row,
+// which opens the first-run setup again (full-page-setup D6).
 import { useDemo } from '../../lib/demo'
 import { t } from '../../lib/i18n'
 import { useUserPrefsRow } from '../../lib/localData'
@@ -14,12 +14,6 @@ import { Button, Select, SettingRow, SettingsSection } from '../../ui'
 import { act } from '../actionError'
 import { navigate } from '../router'
 import { MethodModeChooser } from './MethodModeChooser'
-
-/** Opens the start guide over the Inbox, where its first step puts the task it adds. */
-export function openStartGuideInInbox(): void {
-  navigate({ view: 'inbox' })
-  openStartGuide()
-}
 
 /**
  * Daily focus and, only with Bento, its Order (bento-daily-check D4): the synced
@@ -49,7 +43,7 @@ export function DailyFocusRows({ style, order, onStyle, onOrder }: { style: Focu
 export function HowYouWorkSection() {
   const mode = useMethodMode()
   const prefs = useUserPrefsRow()
-  // The start guide never opens on a demo instance, so it is not offered there.
+  // The setup never opens on a demo instance, so it is not offered there.
   const demo = useDemo()
   return (
     // Copy: SETTINGS_COPY['how-you-work']; no Learn more, "Learn the method" is the line's link (settings-copy D7).
@@ -66,7 +60,7 @@ export function HowYouWorkSection() {
         {!demo && (
           <SettingRow {...rowCopy('how-you-work', 'guide')} id="start-guide"
             status={prefs === undefined ? null : <span data-start-guide-state>{firstRunDone(prefs) ? t('Finished') : t('Not finished')}</span>}
-            control={<Button variant="secondary" size="sm" onClick={openStartGuideInInbox} data-start-guide-again>{t('Open the start guide')}</Button>} />
+            control={<Button variant="secondary" size="sm" onClick={openStartGuide} data-start-guide-again>{t('Open setup')}</Button>} />
         )}
       </SettingsSection>
     </>

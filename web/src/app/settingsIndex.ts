@@ -54,7 +54,7 @@ const owner = (u: User) => u.role === 'owner'
 export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null>> = {
   // Account
   profile: { section: 'account', page: 'profile', keywords: 'avatar photo picture rename name email address' },
-  'your-day': { section: 'account', page: 'profile', keywords: 'daily focus bento frog summit features start guide' },
+  'your-day': { section: 'account', page: 'profile', keywords: 'daily focus bento frog summit features start guide setup welcome' },
   'how-you-work': {
     section: 'account', page: 'profile',
     keywords: 'open loops gtd method mode loop home simple lists companion hints daily focus bento frog summit',

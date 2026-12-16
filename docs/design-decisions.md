@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-16 | The first run is a full-page setup on one dark stage ("Notte": night blue, a dot grid, an accent glow, large tight Inter), chosen over a warm paper look with a serif ("Alba") and a ruled notebook ("Carta"). It runs Welcome, How do you work?, What is it for? (starts that preselect features), Turn on what you need, It's all set (with the support links). It replaces the start guide's first opening and the welcome note's. | `full-page-setup` |
 | 2026-12-15 | Design is planned in the workbench, not in Figma: a new screen or pattern is first a proposal under Proposals, chosen by the maintainer, then built. | `design-guide` |
 | 2026-12-15 | Settings → Features is one list of setting rows, each feature once, grouped Planning, Work, Notes and habits. "Plan" was rejected as a group name because it clashes with the Plan screen. | `features-one-list`, #3016 |
 | 2026-12-15 | Habits is one row: on turns on the workspace's switch too (for someone who may), off turns off only the person's own preference. | `features-one-list`, #3016 |

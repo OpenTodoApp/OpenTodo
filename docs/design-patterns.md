@@ -18,7 +18,7 @@ A pattern is added here when a change or a decision creates one, in the same pul
 | Use | When | Building block |
 | --- | --- | --- |
 | A row | Anything a person turns on, picks or edits in Settings | `SettingsSection` and `SettingRow` with a control |
-| A tile with one line | Choosing what to add, where seeing the options side by side is the point: the start guide's **Add more** and the sheet behind the sidebar's footer button | `WorkspaceFeatures` |
+| A tile with one line | Choosing what to add, where seeing the options side by side is the point: the setup's **Turn on what you need** and the sheet behind the sidebar's footer button | `WorkspaceFeatures` |
 
 Never both for the same thing on one page, and never a tile in Settings.
 

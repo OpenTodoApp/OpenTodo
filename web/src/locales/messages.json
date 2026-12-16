@@ -540,6 +540,9 @@
   "A proxy or the server changed the app's files.": [
     "web/src/lib/appCodeCopy.ts"
   ],
+  "A quiet place for everything you have to do.": [
+    "web/src/app/Setup.tsx"
+  ],
   "A read-only page anyone with the link can open": [
     "web/src/app/notes/NoteRow.tsx"
   ],
@@ -1053,9 +1056,6 @@
     "web/src/app/FieldsDialog.tsx",
     "web/src/app/desk/FormBuilder.tsx"
   ],
-  "Add a first task, add more, choose how you work.": [
-    "web/src/lib/settingsCopy.ts"
-  ],
   "Add a link": [
     "web/src/app/LinkDialog.tsx"
   ],
@@ -1132,7 +1132,6 @@
   "Add a task": [
     "web/src/app/BoardView.tsx",
     "web/src/app/FirstDay.tsx",
-    "web/src/app/FirstRun.tsx",
     "web/src/app/MonthView.tsx",
     "web/src/app/QuickAdd.tsx",
     "web/src/app/QuickAddSheet.tsx",
@@ -1318,9 +1317,6 @@
   "Add location": [
     "web/src/app/locations/PlacesView.tsx"
   ],
-  "Add more": [
-    "web/src/app/FirstRun.tsx"
-  ],
   "Add new tasks": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -1459,9 +1455,6 @@
   ],
   "Add webhook": [
     "web/src/app/WebhooksPanel.tsx"
-  ],
-  "Add your first task": [
-    "web/src/app/FirstRun.tsx"
   ],
   "Add your own OpenAI or Gemini key to transcribe with it.": [
     "web/src/lib/i18n/errors.ts"
@@ -2617,6 +2610,7 @@
   "Back": [
     "web/src/app/AuthScreen.tsx",
     "web/src/app/HistoryButtons.tsx",
+    "web/src/app/Setup.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/palette/CommandPalette.tsx",
@@ -3101,9 +3095,6 @@
   ],
   "Calendars unavailable offline for this day": [
     "web/src/app/calendar/CapacityLine.tsx"
-  ],
-  "Call the dentist tomorrow at 3pm": [
-    "web/src/app/FirstRun.tsx"
   ],
   "Calls to return": [
     "web/src/lib/review.ts"
@@ -3627,9 +3618,6 @@
   "Choose icon": [
     "web/src/app/WorkspaceGeneral.tsx"
   ],
-  "Choose light or dark": [
-    "web/src/app/FirstRun.tsx"
-  ],
   "Choose logo": [
     "web/src/app/BrandingPanel.tsx"
   ],
@@ -3665,6 +3653,9 @@
   ],
   "Choose…": [
     "web/src/app/goals/GoalPage.tsx"
+  ],
+  "Chores, shopping, places to go": [
+    "web/src/lib/setupPresets.ts"
   ],
   "Chosen:": [
     "web/src/app/filter/ConditionEditor.tsx"
@@ -4324,10 +4315,10 @@
   ],
   "Continue": [
     "web/src/app/AgentAccountsSection.tsx",
-    "web/src/app/FirstRun.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/ReauthDialogView.tsx",
     "web/src/app/SecurityPanel.tsx",
+    "web/src/app/Setup.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/assistant/ComposerCapture.tsx",
     "web/src/app/themes/PasteThemeDialog.tsx"
@@ -4556,6 +4547,9 @@
   ],
   "Counts towards parent": [
     "web/src/app/goals/GoalForm.tsx"
+  ],
+  "Courses, deadlines, steady practice": [
+    "web/src/lib/setupPresets.ts"
   ],
   "Create": [
     "web/src/app/NewBoardDialog.tsx",
@@ -4911,7 +4905,6 @@
   "Dark": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/BrandingThemes.tsx",
-    "web/src/app/FirstRun.tsx",
     "web/src/app/ThemeRow.tsx",
     "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/EditorSections.tsx",
@@ -6535,6 +6528,9 @@
   "Errands and shopping": [
     "web/src/lib/review.ts"
   ],
+  "Errands, ideas, a habit or two": [
+    "web/src/lib/setupPresets.ts"
+  ],
   "Error": [
     "web/src/app/DataSettings.tsx"
   ],
@@ -7650,6 +7646,9 @@
   "Free time, {date}": [
     "web/src/lib/assistantBlocks.ts"
   ],
+  "Free, open and yours.": [
+    "web/src/app/Setup.tsx"
+  ],
   "Frequency": [
     "web/src/app/BackupsPanel.tsx"
   ],
@@ -8475,6 +8474,9 @@
   "Home SSO": [
     "web/src/app/SsoPanel.tsx"
   ],
+  "Home and family": [
+    "web/src/lib/setupPresets.ts"
+  ],
   "Home renovation": [
     "web/src/app/themes/previewData.ts"
   ],
@@ -8519,8 +8521,8 @@
   "How did the day go?": [
     "web/src/app/habits/DayNoteDialog.tsx"
   ],
-  "How do you want to work?": [
-    "web/src/app/FirstRun.tsx"
+  "How do you work?": [
+    "web/src/app/Setup.tsx"
   ],
   "How good are my estimates?": [
     "web/src/app/review/StatsView.tsx"
@@ -9065,6 +9067,9 @@
     "web/src/app/TriageView.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
+  "Inbox, Today and your lists are always there.": [
+    "web/src/app/Setup.tsx"
+  ],
   "Inbox|method": [
     "web/src/lib/method/vocabulary.json"
   ],
@@ -9299,6 +9304,9 @@
   "It replaces the key record on the server with this device’s, as version {next}. Other devices keep working and adopt it. If this device missed a passphrase change made elsewhere, its older passphrase is the one that works again.": [
     "web/src/app/EncryptionPanel.tsx"
   ],
+  "It runs on your own server. No ads, no tracking.": [
+    "web/src/app/Setup.tsx"
+  ],
   "It sees nothing until it works in a project.": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
@@ -9326,6 +9334,9 @@
   ],
   "Its tokens are removed from the server and nothing more is sent to it.": [
     "web/src/app/NotificationChannels.tsx"
+  ],
+  "It’s all set.": [
+    "web/src/app/Setup.tsx"
   ],
   "It’s your turn: <b>{task}</b>": [
     "web/src/app/NotificationBell.tsx"
@@ -9923,6 +9934,9 @@
   "Letters and symbols alone run commands. Turn off for speech input. This device only.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Let’s set it up": [
+    "web/src/app/Setup.tsx"
+  ],
   "Licence": [
     "web/src/app/ThemeAbout.tsx",
     "web/src/app/themes/EditorSections.tsx"
@@ -9930,7 +9944,6 @@
   "Light": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/BrandingThemes.tsx",
-    "web/src/app/FirstRun.tsx",
     "web/src/app/ThemeRow.tsx",
     "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/EditorSections.tsx",
@@ -11692,6 +11705,9 @@
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx"
+  ],
+  "No ads, no investors. If OpenTodo helps you, you can help it grow.": [
+    "web/src/app/Setup.tsx"
   ],
   "No agent accounts yet": [
     "web/src/app/AgentAccountsSection.tsx"
@@ -13479,6 +13495,9 @@
   "Open New view: build a query, then save it as a view": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Open OpenTodo": [
+    "web/src/app/Setup.tsx"
+  ],
   "Open Projects": [
     "web/src/app/method/MethodListView.tsx"
   ],
@@ -13582,6 +13601,9 @@
   "Open settings": [
     "web/src/app/LocationRemindersSettings.tsx"
   ],
+  "Open setup": [
+    "web/src/app/method/HowYouWorkSection.tsx"
+  ],
   "Open since {date}": [
     "web/src/app/review/CarryOver.tsx"
   ],
@@ -13638,9 +13660,6 @@
     "web/src/app/routines/AddStep.tsx",
     "web/src/app/routines/RunHistory.tsx",
     "web/src/app/routines/StepCard.tsx"
-  ],
-  "Open the start guide": [
-    "web/src/app/method/HowYouWorkSection.tsx"
   ],
   "Open the task as a page": [
     "web/src/app/task-detail/TaskActionsMenu.tsx"
@@ -13723,9 +13742,6 @@
   ],
   "OpenTodo recovery key": [
     "web/src/app/EncryptionPanel.tsx"
-  ],
-  "OpenTodo starts with your tasks, lists and calendar. Turn on more now, or later in Settings.": [
-    "web/src/app/FirstRun.tsx"
   ],
   "OpenTodo theme template, made from {name}.": [
     "web/src/app/themes/templateText.ts"
@@ -14289,6 +14305,9 @@
   "Personal care": [
     "web/src/lib/aisles/index.ts"
   ],
+  "Personal life": [
+    "web/src/lib/setupPresets.ts"
+  ],
   "Photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
@@ -14314,6 +14333,9 @@
   ],
   "Pick a day…": [
     "web/src/app/task-list/RowSwipe.tsx"
+  ],
+  "Pick a start. The next step shows what it turns on.": [
+    "web/src/app/Setup.tsx"
   ],
   "Pick a starter to pre-fill the drawer, or create your own habit.": [
     "web/src/app/habits/HabitsScreen.tsx"
@@ -14935,6 +14957,9 @@
   ],
   "Projects shared with you in this workspace leave your devices.": [
     "web/src/app/WorkspaceGeneral.tsx"
+  ],
+  "Projects, deep work, where the hours go": [
+    "web/src/lib/setupPresets.ts"
   ],
   "Projects|method": [
     "web/src/lib/method/vocabulary.json"
@@ -17327,6 +17352,9 @@
   "Settings: {section}": [
     "web/src/app/palette/index.ts"
   ],
+  "Setup": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Setup code": [
     "web/src/app/AuthScreen.tsx"
   ],
@@ -17918,8 +17946,8 @@
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
-  "Skip all": [
-    "web/src/app/FirstRun.tsx"
+  "Skip setup": [
+    "web/src/app/Setup.tsx"
   ],
   "Skip the current occurrence of the open recurring task": [
     "web/src/lib/shortcuts.ts"
@@ -17941,9 +17969,6 @@
   ],
   "Skip this occurrence of {title}": [
     "web/src/app/palette/registry.ts"
-  ],
-  "Skip this step": [
-    "web/src/app/FirstRun.tsx"
   ],
   "Skip those rows": [
     "web/src/app/ImportScreen.tsx"
@@ -18229,6 +18254,7 @@
     "web/src/app/notes/NoteSearchField.tsx"
   ],
   "Star OpenTodo on GitHub": [
+    "web/src/app/Setup.tsx",
     "web/src/app/WelcomeNote.tsx"
   ],
   "Start": [
@@ -18293,8 +18319,7 @@
     "web/src/app/routines/Starters.tsx"
   ],
   "Start guide": [
-    "web/src/app/FirstDay.tsx",
-    "web/src/lib/settingsCopy.ts"
+    "web/src/app/FirstDay.tsx"
   ],
   "Start guide · {n} of 3 done": [
     "web/src/app/FirstDay.tsx"
@@ -18317,6 +18342,9 @@
   ],
   "Start signing in again from the app.": [
     "web/src/app/AppSignIn.tsx"
+  ],
+  "Start small, and turn on more whenever you like.": [
+    "web/src/app/Setup.tsx"
   ],
   "Start the break": [
     "web/src/app/focus/FocusView.tsx"
@@ -18357,12 +18385,15 @@
   "Start with Today": [
     "web/src/app/task-list/ListMenu.tsx"
   ],
+  "Start with just the basics": [
+    "web/src/app/Setup.tsx"
+  ],
   "Start with something small": [
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
   "Start with three sample tasks": [
-    "web/src/app/FirstRun.tsx"
+    "web/src/app/Setup.tsx"
   ],
   "Start with…": [
     "web/src/app/review/CloseDay.tsx"
@@ -18433,7 +18464,7 @@
     "web/src/app/routines/RoutineEditor.tsx"
   ],
   "Step {n} of {count}": [
-    "web/src/app/FirstRun.tsx"
+    "web/src/app/Setup.tsx"
   ],
   "Step {n} of {total}": [
     "web/src/app/review/CloseDay.tsx",
@@ -18593,6 +18624,9 @@
   "Study": [
     "web/src/app/routines/Starters.tsx",
     "web/src/lib/templateLibrary.ts"
+  ],
+  "Studying": [
+    "web/src/lib/setupPresets.ts"
   ],
   "Sub-goals": [
     "web/src/app/goals/GoalPage.tsx"
@@ -18767,7 +18801,6 @@
   "System": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/DateTimeSettings.tsx",
-    "web/src/app/FirstRun.tsx",
     "web/src/app/themes/EditorSections.tsx"
   ],
   "System (as this browser)": [
@@ -20824,9 +20857,6 @@
   "This list is public: anyone with the link can see it and tick items.": [
     "web/src/app/PublicListScreen.tsx"
   ],
-  "This message will not appear again. You can open it from Settings → About.": [
-    "web/src/app/WelcomeNote.tsx"
-  ],
   "This model reads images": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
@@ -21903,6 +21933,9 @@
   "Turn on voice capture?": [
     "web/src/app/VoiceSettings.tsx"
   ],
+  "Turn on what you need.": [
+    "web/src/app/Setup.tsx"
+  ],
   "Turn on {feature}": [
     "web/src/app/palette/registry.ts"
   ],
@@ -21955,6 +21988,9 @@
   "Turned off after 20 failed messages. Check its settings, then turn it on.": [
     "web/src/app/NotificationChannels.tsx"
   ],
+  "Turned on for {start}. Inbox, Today and your lists are always there.": [
+    "web/src/app/Setup.tsx"
+  ],
   "Turning off…": [
     "web/src/app/EncryptionPanel.tsx"
   ],
@@ -21962,8 +21998,8 @@
     "web/src/app/EncryptionPanel.tsx"
   ],
   "Turning these on needs a connection to your server.": [
-    "web/src/app/FirstRun.tsx",
-    "web/src/app/MoreFeaturesEntry.tsx"
+    "web/src/app/MoreFeaturesEntry.tsx",
+    "web/src/app/Setup.tsx"
   ],
   "Twenty minutes: your areas, old someday items and the four-week trend.": [
     "web/src/lib/method/vocabulary.json"
@@ -22009,9 +22045,6 @@
   ],
   "Type a date: fri, 3 days, {example}": [
     "web/src/app/datetime/DatePicker.tsx"
-  ],
-  "Type a line here and press Enter; it goes to your Inbox. Try <em>Call the dentist tomorrow at 3pm</em>: the date and time become part of the task.": [
-    "web/src/app/FirstRun.tsx"
   ],
   "Type a name, a saved location or coordinates such as 45.4642, 9.19.": [
     "web/src/app/locations/LocationEditor.tsx"
@@ -23040,8 +23073,14 @@
   "Welcome note": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Welcome to OpenTodo.": [
+    "web/src/app/Setup.tsx"
+  ],
   "Welcome! Create the owner account for this server. Only you can do this; sign-up closes afterwards unless you open it.": [
     "web/src/app/AuthScreen.tsx"
+  ],
+  "Welcome, how you work, a start and your features.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "What AI may do": [
     "web/src/app/AiAccessLine.tsx"
@@ -23066,6 +23105,9 @@
   ],
   "What happens to {title}": [
     "web/src/app/review/CarryOver.tsx"
+  ],
+  "What is it for?": [
+    "web/src/app/Setup.tsx"
   ],
   "What is the next step?": [
     "web/src/app/method/placeRows.tsx",
@@ -23272,6 +23314,7 @@
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/lib/settingsCopy.ts",
+    "web/src/lib/setupPresets.ts",
     "web/src/lib/templateLibrary.ts"
   ],
   "Work done before this time counts for the previous day.": [
@@ -26686,7 +26729,7 @@
     "web/src/app/themes/ImportReport.tsx"
   ],
   "{method} is an optional way to clear your head: write everything down, decide what each thing needs, and look back weekly. Choose how much of it you want; you can change this in Settings.": [
-    "web/src/app/FirstRun.tsx"
+    "web/src/app/Setup.tsx"
   ],
   "{minutes} in calendar events": [
     "web/src/lib/plan.ts"
@@ -26704,6 +26747,12 @@
   ],
   "{mode, select, encrypt {Encrypting} other {Decrypting}} your {what, select, files {files: {done} of {total} files} other {data: {done} of {total}}}…": [
     "web/src/app/EncryptionPanel.tsx"
+  ],
+  "{mode}, with just the basics. Everything can change later in Settings.": [
+    "web/src/app/Setup.tsx"
+  ],
+  "{mode}, with {features}. Everything can change later in Settings.": [
+    "web/src/app/Setup.tsx"
   ],
   "{moved} moved · {skipped} changed meanwhile": [
     "web/src/lib/undoActions.ts"
