@@ -248,7 +248,7 @@ async function openProperty(p, field, label) {
   if (shown) {
     await press(part)
   } else {
-    const add = panel.getByRole('button', { name: 'Add a property' })
+    const add = panel.getByRole('button', { name: /^(Add a property|Add details)$/ })
     await press(add)
     await p.getByRole('menuitem', { name: label }).click()
   }

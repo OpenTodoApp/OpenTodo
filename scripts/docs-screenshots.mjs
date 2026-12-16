@@ -1137,7 +1137,7 @@ const shots = [
     if (!(await part.count())) {
       // The first theme sets it; the second finds it set (one sandbox for both).
       // An unset location is an item of the facts' Add menu (task-facts-set-only).
-      await detail(p).getByRole('button', { name: 'Add a property' }).click(); await p.getByRole('menuitem', { name: 'Location' }).click(); await d.waitFor()
+      await detail(p).getByRole('button', { name: /^(Add a property|Add details)$/ }).click(); await p.getByRole('menuitem', { name: 'Location' }).click(); await d.waitFor()
       await d.getByRole('combobox').fill('45.4642, 9.19'); await d.getByRole('option').first().waitFor(); await p.keyboard.press('Enter'); await settle(p, 400)
     }
     await part.click(); await d.waitFor(); await settle(p, 400)
