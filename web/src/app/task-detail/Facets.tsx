@@ -9,7 +9,7 @@ import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type Re
 import { lazy } from '../../lib/lazy'
 import { facetsOf, type FacetId, type FacetPart, type WhenSegmentId } from '../../lib/facets'
 import { removeLabel } from '../../lib/labels'
-import { priorityAccessibleName, priorityShort } from '../../lib/priority'
+import { isNoPriority, priorityAccessibleName, priorityShort } from '../../lib/priority'
 import { createProject } from '../../lib/ops'
 import { INBOX_KEY, itemKeywords, NONE_KEY, sectionSource, type PickerItem } from '../../lib/pickerSources'
 import { keysOf } from '../../lib/shortcuts'
@@ -262,7 +262,7 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
               onClick={() => { act(priorityUndoable(task.id, p)); onClose() }}>{priorityShort(p)}</button>
           ))}
         </div>
-      ))
+      ), !isNoPriority(task.priority) ? () => act(priorityUndoable(task.id, 4)) : undefined)
     case 'estimate':
       return frame('clock', t('Estimate'), <EstimateField task={task} />, task.estimate_minutes !== null ? () => act(estimateUndoable(task.id, null)) : undefined)
     case 'completed':
