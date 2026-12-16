@@ -1,0 +1,1 @@
+- **A calmer tablet.** On a touch tablet a floating rail with the four tabs replaces the sidebar, which opens from its menu, and a task floats over the list; a tap outside closes it. A mouse or trackpad keeps the sidebar.
