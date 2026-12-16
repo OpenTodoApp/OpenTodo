@@ -40,7 +40,7 @@ import { currentAddress, openTaskPage, settleTrail } from './taskTrail'
 import { AddButton, FramedChrome, TAB_BAR_ROOM, TabBar } from './TabBar'
 import { useFrameState } from './nativeFrame'
 import { PHONE_BAR_FRAME, PHONE_BAR_LINE, hasPhoneChrome } from './phoneFrame'
-import { usePhoneOwnBar } from '../phone/chrome'
+import { setPhoneSearch, usePhoneOwnBar } from '../phone/chrome'
 import { usePhoneChrome } from './useScrollDirection'
 import { QuickAddSheet, requestQuickAddSheet, useQuickAddSheet } from './QuickAddSheet'
 import { PanelHost } from './PanelHost'
@@ -400,6 +400,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   })
 
   const openPalette = palette.openSearch
+  useEffect(() => { setPhoneSearch(openPalette); return () => setPhoneSearch(null) }, [openPalette])
   const vim = useVimEnabled(), phoneUi = usePhoneUi()
   useIdleLoad(phoneUi ? preloadPhoneTask : noLoad)
   const [vimHelp, setVimHelp] = useState<HelpSection | null>(null)
