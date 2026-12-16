@@ -8,7 +8,7 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 
 ## [1.22.2] - 2026-12-16
 
-**The Apple Watch app reaches TestFlight and the App Store.** 1.22.1's iPhone build was refused because the watch app had no icon; this release adds it. Also new: a right-click menu on tasks in the calendar, Review next to Inbox and Today in the sidebar, and sub-projects from the CLI.
+**The Apple Watch app reaches TestFlight and the App Store.** 1.22.1's iPhone build was refused because the watch app had no icon; this release adds it. Also new: a full-page setup on the first sign-in, a right-click menu on tasks in the calendar, Review next to Inbox and Today in the sidebar, and sub-projects from the CLI.
 
 ### Added
 
@@ -16,6 +16,10 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 - **Sub-projects from the CLI.** `ot project add --parent <project>` creates a sub-project, and `ot project edit --parent <project>` moves a project under another one (`--parent none` moves it to the top level).
 - **A design guide and proposals in the workbench, for contributors.** Storybook gains a Guide (the design system, the interface guide, new pages on [design patterns](docs/design-patterns.md) and [design decisions](docs/design-decisions.md)) and a Proposals section where a new screen is drawn and chosen before it is built; `make proposal-shots NAME=<change>` photographs a proposal at desktop and phone width in both themes. The workbench built from `main` is published on the repository's GitHub Pages site. Nothing changes in the app.
 - **Review can sit next to Inbox and Today.** Settings → Appearance → Sidebar destinations has a Review switch; promoted, Review keeps its due dot and can be reordered like the other destinations.
+
+### Changed
+
+- **A new first visit.** The first time you sign in, a full-page setup welcomes you, asks how you work and what OpenTodo is for (Personal life, Work, Studying, Home and family, or just the basics), turns on the features that start needs, and ends on **It's all set** with ways to support the project. Every step can be changed or skipped, and **Open setup** in Settings → Account → How you work opens it again. Adding a first task and choosing light or dark are no longer part of it: the Inbox's quick add and Settings → Appearance do those.
 
 ### Fixed
 
