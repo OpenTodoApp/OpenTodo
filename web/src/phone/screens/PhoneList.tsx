@@ -17,7 +17,7 @@ import { BulkActionsMenu, ListReorderContext, SelectionBar } from '../../app/bul
 import { TodayAgenda } from '../../app/calendar/TodayAgenda'
 import { UpcomingEventsNote } from '../../app/calendar/UpcomingAgenda'
 import { CloseDayRow } from '../../app/CloseDayRow'
-import { TodayStrip } from '../../app/habits/TodayStrip'
+import { TodayHabitsRow } from '../components/TodayHabitsRow'
 import { LinkedRefs } from '../../app/Markdown'
 import { ProjectHeader } from '../../app/ProjectHeader'
 import { ProjectNote } from '../../app/ProjectNote'
@@ -116,7 +116,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
             }} />}
           {route.view === 'upcoming' && <WeekStrip today={today} counts={new Map(groups.map((g) => [g.key, g.count ?? g.rows.length]))}
             onDay={(date) => s.listRoot.current?.querySelector(`[data-group="${date}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />}
-          {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayStrip tasks={m.allTasks} projects={m.projects} today={today} />}
+          {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayHabitsRow tasks={m.allTasks} projects={m.projects} today={today} />}
 
           {/* Close ends the selection whole (phone-lists "Selecting tasks"): nothing stays ticked behind rows that show their checks again. */}
           <SelectionBar ids={ticked} onClear={selection.clear} menuOpen={actions.forTicked}
