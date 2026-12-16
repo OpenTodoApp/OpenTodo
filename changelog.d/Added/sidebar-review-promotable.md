@@ -1,0 +1,1 @@
+- **Review can sit next to Inbox and Today.** Settings → Appearance → Sidebar destinations has a Review switch; promoted, Review keeps its due dot and can be reordered like the other destinations.

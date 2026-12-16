@@ -1,0 +1,1 @@
+- **Right-click a task in the calendar for its actions menu.** In Day, Week, Month and Plan a right-click on a task opens the same menu as in a list (Complete, Date, Move to project, Move to Trash…); a done or skipped occurrence offers Reopen.
