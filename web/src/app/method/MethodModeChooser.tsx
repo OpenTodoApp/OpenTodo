@@ -33,7 +33,7 @@ export function MethodModeChooser({ value, onChosen, writeOnChoose = true, offer
   writeOnChoose?: boolean
   /** Show the offers for the preselected value too (the first-run card preselects Companion). */
   offerPreselected?: boolean
-  /** The setup's large cards (full-page-setup D2): titles on one line, side by side from 1024 px. */
+  /** The setup's large cards (full-page-setup D2): titles on one line where they fit, side by side from 1024 px. */
   large?: boolean
 }) {
   const labels = useAllLabels()
@@ -72,7 +72,7 @@ export function MethodModeChooser({ value, onChosen, writeOnChoose = true, offer
                 ? `setup-card flex flex-col items-start gap-3 p-5 text-start lg:min-h-52 ${on ? 'setup-card--on' : ''}`
                 : `touch-target rounded-card border p-3 text-start transition duration-(--duration-ui) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${on ? 'border-accent bg-accent-soft' : 'border-default bg-surface hover:bg-sunken'}`}>
               {large && <span className="flex size-11 items-center justify-center rounded-control bg-accent-soft text-accent" aria-hidden="true"><Icon name={MODE_ICON[mode]} /></span>}
-              <span className={large ? 'block whitespace-nowrap text-h2 text-default' : 'flex items-center gap-2 text-body font-semibold text-default hyphens-auto break-words'}>
+              <span className={large ? 'block text-balance text-h2 text-default' : 'flex items-center gap-2 text-body font-semibold text-default hyphens-auto break-words'}>
                 {!large && <Icon name={MODE_ICON[mode]} size="sm" className={on ? 'text-accent' : 'text-muted'} />}
                 <span>{MODE_LABEL[mode]}</span>
               </span>
