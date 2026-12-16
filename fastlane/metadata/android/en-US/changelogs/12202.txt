@@ -1,0 +1,2 @@
+• Review can sit next to Inbox and Today in the sidebar.
+• A date-only task dropped on a day's head in Day and Week moves to that day.

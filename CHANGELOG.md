@@ -6,6 +6,23 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.22.2] - 2026-12-16
+
+**The Apple Watch app reaches TestFlight and the App Store.** 1.22.1's iPhone build was refused because the watch app had no icon; this release adds it. Also new: a right-click menu on tasks in the calendar, Review next to Inbox and Today in the sidebar, and sub-projects from the CLI.
+
+### Added
+
+- **Right-click a task in the calendar for its actions menu.** In Day, Week, Month and Plan a right-click on a task opens the same menu as in a list (Complete, Date, Move to project, Move to Trash…); a done or skipped occurrence offers Reopen.
+- **Sub-projects from the CLI.** `ot project add --parent <project>` creates a sub-project, and `ot project edit --parent <project>` moves a project under another one (`--parent none` moves it to the top level).
+- **A design guide and proposals in the workbench, for contributors.** Storybook gains a Guide (the design system, the interface guide, new pages on [design patterns](docs/design-patterns.md) and [design decisions](docs/design-decisions.md)) and a Proposals section where a new screen is drawn and chosen before it is built; `make proposal-shots NAME=<change>` photographs a proposal at desktop and phone width in both themes. The workbench built from `main` is published on the repository's GitHub Pages site. Nothing changes in the app.
+- **Review can sit next to Inbox and Today.** Settings → Appearance → Sidebar destinations has a Review switch; promoted, Review keeps its due dot and can be reordered like the other destinations.
+
+### Fixed
+
+- **The Apple Watch app has its icon.** The watch app shipped without one, so App Store Connect refused the iPhone build that carries it; the watch now uses the app's icon.
+- **The iPhone app asks about a complete link too.** Open on Safari's banner on a `/task/<id>?complete` page now asks **Complete task** in the app, as the browser does, instead of only opening the task.
+- **A date-only task dropped anywhere on a day's head in Day and Week moves to that day.** Dropping it beside the Unscheduled lane, on the day's name or its all-day strip did nothing before; it now lands in the lane and keeps no time.
+
 ## [1.22.1] - 2026-12-15
 
 **An Apple Watch app** brings Today to your wrist: complete a task with a tap, add one by dictation, and see your next task in a complication. On iPhone, **Siri** completes, reschedules and finds tasks, and the **iPad** gets native screens with a sidebar and a task pane. **New accounts start simple**, with tasks, lists and the calendar; the start guide and a quiet button in the sidebar show what else OpenTodo can do. Also new: the app in **Swedish**, **group by assignee**, a start date in quick add, a link that completes a task from an NFC tag, and photos from the Android camera. There was no public 1.22.0: it was tagged, stopped by a failed check, and folded into this release.
@@ -2759,7 +2776,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.1...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.2...HEAD
+[1.22.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.1...v1.22.2
 [1.22.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.21.1...v1.22.1
 [1.21.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.20.0...v1.21.1
 [1.20.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.18.0...v1.20.0
