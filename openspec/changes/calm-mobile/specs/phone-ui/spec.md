@@ -26,11 +26,19 @@ On a phone Today SHALL show the habits as one row, "Habits" with how many are do
 - **THEN** the Habits page opens with every habit's name in full
 
 ### Requirement: Tablet bar and panel
-Between 768 and 1279 px the app SHALL show the four tabs as a floating icon rail on the leading edge and the list centred; opening a task SHALL show it in a panel that floats over the trailing side, closed by its Close button, by tapping outside it or by Escape.
+On a touch screen from 768 px to below 1280 px the app SHALL show, instead of the sidebar column, a rail that floats on the leading edge with the menu, Search, the four tabs of the phone's tab bar in the same order with the current one in the accent, and Add; the menu SHALL open the sidebar as a drawer over the page, closed by a tap outside it. Unless the person chose how tasks open in Settings, opening a task SHALL show it in a panel that floats over the trailing side with the list visible beside it, closed by its Close button, by a tap outside it or by Escape. With a mouse or a trackpad the sidebar column and the chosen way of opening tasks SHALL stay at every width. Presentation only; it works offline.
 
 #### Scenario: Open a task on a tablet
-- **WHEN** the person taps a task on an 1180 px tablet
-- **THEN** the task opens in the floating panel and the list stays visible beside it
+- **WHEN** the person taps a task on an 1180 px touch tablet
+- **THEN** the task opens in the floating panel and the list stays visible beside it, and a tap on the list closes the panel
+
+#### Scenario: Everything else from the menu
+- **WHEN** the person taps the menu at the top of the rail
+- **THEN** the sidebar opens as a drawer with the projects, labels and views
+
+#### Scenario: A laptop keeps its sidebar
+- **WHEN** the window is 1180 px wide with a mouse
+- **THEN** the sidebar column shows and there is no rail
 
 ## MODIFIED Requirements
 

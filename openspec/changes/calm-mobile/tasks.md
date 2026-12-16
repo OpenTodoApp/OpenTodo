@@ -16,7 +16,7 @@
 
 ## 3. Tablet build (web)
 
-- [ ] 3.1 Icon rail and floating task panel between 768 and 1279 px. Verify: `make shots` at 1180 px, light and dark; Escape closes the panel.
+- [x] 3.1 Icon rail and floating task panel between 768 and 1279 px. Verify: `make shots` at 1180 px, light and dark; Escape closes the panel.
 
 ## 4. Native
 

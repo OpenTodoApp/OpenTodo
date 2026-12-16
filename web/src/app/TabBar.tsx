@@ -144,6 +144,38 @@ export function TabBar({ route, onSearch, minimised = false, withAdd = false }: 
   )
 }
 
+/**
+ * The touch tablet's rail (calm-mobile, "Tablet bar and panel"): the menu that opens the
+ * sidebar as a drawer, Search, the tab bar's four destinations and Add, as one floating
+ * pill on the leading edge. The tabs are the tab bar's, in the person's order.
+ */
+export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; onMenu: () => void; onSearch: () => void; onAdd: () => void }) {
+  const tabs = [...tabBarDestinations(useUserPrefsRow()).map((id) => TAB_BY_ID[id]), TAB_BY_ID.projects]
+  const counts = useTabCounts()
+  const button = 'flex size-12 items-center justify-center rounded-full press-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+  return (
+    <nav aria-label={t('Primary destinations')} data-tablet-rail
+      className="fixed inset-s-[calc(0.75rem+var(--safe-start))] top-1/2 z-bar flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-default bg-surface/90 p-1.5 shadow-3 backdrop-blur-xl dark:bg-raised/90">
+      <button type="button" onClick={onMenu} aria-label={t('Open menu')} data-rail-menu className={`${button} text-muted`}><Icon name="menu" size="md" /></button>
+      <button type="button" onClick={onSearch} aria-label={t('Search')} aria-haspopup="dialog" data-rail-search className={`${button} text-muted`}><Icon name="search" size="md" /></button>
+      <span aria-hidden className="my-1 w-6 border-t border-soft" />
+      {tabs.map((item) => {
+        const active = !!item.route && (route.view === item.route.view || (item.id === 'projects' && route.view === 'project'))
+        const count = active ? 0 : item.id === 'inbox' ? counts.inbox : item.id === 'today' ? counts.today : 0
+        return (
+          <button key={item.id} type="button" onClick={() => item.route && navigate(item.route)} data-rail-tab={item.id} aria-current={active ? 'page' : undefined}
+            className={`${button} relative ${active ? 'bg-raised text-accent shadow-2 dark:bg-surface' : 'text-muted'}`}>
+            <Icon name={item.icon} size="md" />
+            {count > 0 && <span aria-hidden data-dot className="absolute top-2.5 end-2.5 h-1.5 w-1.5 rounded-full bg-accent" />}
+            <span className="sr-only">{item.label()}{count > 0 ? `, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}` : ''}</span>
+          </button>
+        )
+      })}
+      <button type="button" onClick={onAdd} aria-label={t('Add task')} aria-haspopup="dialog" data-rail-add className={`${button} mt-1 bg-accent text-on-accent press-accent-hover`}><Icon name="plus" size="md" /></button>
+    </nav>
+  )
+}
+
 /** The floating add button above the tab bar; the sheet it opens is anchored to it. */
 /** On the Notes page it starts a note (`note`, notes-home): the one add of that phone screen. */
 export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; open: boolean; away?: boolean; note?: boolean }>(function AddButton({ onClick, open, away = false, note = false }, ref) {
