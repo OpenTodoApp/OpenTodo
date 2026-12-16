@@ -1339,6 +1339,19 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(AppModel.taskID(webLink: URL(string: "http://192.168.1.5:8080/task/abc")!, server: URL(string: "http://192.168.1.5:8080")), "abc")
     }
 
+    /// banner-complete-link D2: a complete link's page handed over by the banner opens the web
+    /// app's question, the id escaped; any other task address opens the task.
+    func testABannerCompleteLinkAsksInTheWebApp() {
+        let asks = { (link: String) in AppModel.asksComplete(webLink: URL(string: link)!) }
+        XCTAssertTrue(asks("https://todo.example.com/task/abc?complete"))
+        XCTAssertTrue(asks("https://todo.example.com/task/abc?complete=1"))
+        XCTAssertFalse(asks("https://todo.example.com/task/abc"))
+        XCTAssertFalse(asks("https://todo.example.com/task/abc?completed"))
+        let model = AppModel()
+        model.show(completeLink: "a b&c")
+        XCTAssertEqual(model.pendingPath, "/task/a%20b%26c?complete")
+    }
+
     /// ios-app-banner D5: the scheme is the configured server's; the app's own links keep their own route.
     func testABannerLinkOnAnotherSchemeIsIgnored() {
         let server = URL(string: "https://todo.example.com")

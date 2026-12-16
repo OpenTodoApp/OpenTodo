@@ -60,7 +60,7 @@ Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** 
 
 ## Links to tasks
 
-A task's link in a calendar event, from the [calendar feed](calendar-feeds.md) or [calendar sync](calendar-sync.md), opens Safari. On a task's page Safari shows a banner with **Open**, which opens the task in the app. The app only opens links to the server it is connected to. Once you close the banner, Safari stops showing it on that site. iOS can't open these links in the app straight away, because a self-hosted server's address can't be built into the app.
+A task's link in a calendar event, from the [calendar feed](calendar-feeds.md) or [calendar sync](calendar-sync.md), opens Safari. On a task's page Safari shows a banner with **Open**, which opens the task in the app. On a [link that completes a task](android-app.md#complete-a-task-from-an-nfc-tag) (the task's link with `?complete`), the app asks **Complete task** as the web app does. The app only opens links to the server it is connected to. Once you close the banner, Safari stops showing it on that site. iOS can't open these links in the app straight away, because a self-hosted server's address can't be built into the app.
 
 ## Offline
 

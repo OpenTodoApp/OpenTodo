@@ -209,10 +209,11 @@ async function page(event: FetchEvent, t: TrustState, file: string, extra: Recor
   for (const [k, v] of Object.entries(extra)) headers.set(k, v)
   // A task's page offers the iPhone app in Safari, as the server's copy does (ios-app-banner):
   // only on the page checked here, so the network's answer passes through untouched.
-  const task = file === 'index.html' && doc.ok ? taskPageId(new URL(event.request.url).pathname) : null
+  const url = new URL(event.request.url)
+  const task = file === 'index.html' && doc.ok ? taskPageId(url.pathname) : null
   if (task !== null) {
     headers.delete('Content-Length')
-    return new Response(withAppBanner(await doc.text(), self.location.origin, task), { status: 200, headers })
+    return new Response(withAppBanner(await doc.text(), self.location.origin, task, url.searchParams.has('complete')), { status: 200, headers })
   }
   return new Response(await doc.blob(), { status: 200, headers })
 }
