@@ -513,7 +513,8 @@
         },
         "flags": {
           "color": "string",
-          "idempotency-key": "string"
+          "idempotency-key": "string",
+          "parent": "string"
         },
         "output": {
           "(type)": "ref:project"
@@ -538,6 +539,7 @@
           "aisles": "bool",
           "no-aisles": "bool",
           "no-reusable": "bool",
+          "parent": "string",
           "reusable": "bool"
         },
         "output": {
