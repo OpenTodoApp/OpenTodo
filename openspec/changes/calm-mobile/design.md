@@ -31,7 +31,7 @@ The phone UI lives in `web/src/phone` (`PhoneChrome`, `screens/`), shared with t
 | Tablet | Icon rail and a floating task panel | Three columns (sidebar, list, task always open) |
 
 ### D3. The task's facts
-The existing requirement "What a task could have, in one Add row" stays: the change is the sheet's look (two groups of tiles) and the per-fact sheet with Change and Remove. Whether Date, Reminder and Project always show as rows, as in the prototype, or only when set, as today, is settled in the build with the interface budget (at most 7 task properties visible by default).
+The existing requirement "What a task could have, in one Add row" changes: on a phone Do, Reminder and Project are always rows (quiet while unset, as in the prototype), within D5's three default facts; the other facts stay rows only once set, picked from "Add details". Removing a fact is the editor's existing Clear, which Priority now has too, rather than a second sheet with Change and Remove: one tap fewer and one pattern across the app. The sheet keeps its grouped list instead of tiles, which the shared menu already draws as a bottom sheet.
 
 ### D4. Patterns used
 `docs/design-patterns.md`: Close or Done (the tablet panel's × is Close), One feature, one place (Notes, Habits and Calendar have one place: the Projects tab), Words on screen.
