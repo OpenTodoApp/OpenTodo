@@ -301,7 +301,7 @@ func (s *Service) registerWithLink(ctx context.Context, k linkKind, email, name,
 		return nil, nil, nil, err
 	}
 	u := &User{ID: ids.New(), Email: email, Name: strings.TrimSpace(name), Role: "member", CreatedAt: now}
-	if err := insertUser(ctx, tx, u, hash); err != nil {
+	if err := insertUser(ctx, tx, u, hash, true); err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
 			return nil, nil, nil, ErrEmailTaken
 		}

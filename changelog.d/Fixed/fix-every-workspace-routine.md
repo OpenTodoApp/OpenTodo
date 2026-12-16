@@ -1,1 +1,0 @@
-- **A routine of every workspace fires in every workspace you belong to.** A routine that names a label, such as *When Errand is added*, only reacted to the label of the workspace it was made in, so after a project moved to another workspace, or with that workspace's own label, it never fired there. It now reads the label by name in each of your workspaces (#2633).

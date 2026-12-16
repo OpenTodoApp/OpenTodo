@@ -777,6 +777,10 @@ var Schema = map[string]map[string]Field{
 		// D5): "hidden" once its sidebar entry was hidden on any device; clients
 		// read an empty or unknown value as shown.
 		"start_checklist": {Kind: kString, Default: `""`},
+		// One-time suggestions (OpenSpec change start-guide-discovery, design
+		// D4): a comma-separated list of the tip ids already offered ("habit",
+		// "repeat"); clients keep ids they do not know, so new tips stay additive.
+		"tips": {Kind: kString, Default: `""`},
 		// Interface language (OpenSpec change app-localization, design D1):
 		// "system" or a code from SHIPPED. Not restricted here; clients read an
 		// unknown code as "system" and keep the stored value, so a catalog added

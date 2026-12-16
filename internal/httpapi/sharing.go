@@ -212,12 +212,16 @@ func (s *Server) handleAddMember(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	if in.UserID != "" && !s.ownAgentJoinsWorkspace(w, r, actor.ID, target.ID) {
+		return
+	}
 	ch, err := s.sync.AddMemberTree(ctx, actor.ID, r.PathValue("id"), target.ID, in.Role, opts)
 	if err != nil {
 		s.memberError(w, err)
 		return
 	}
 	s.audit.Record(ctx, audit.ProjectMemberAdded(actor.ID, target.ID, r.PathValue("id"), in.Role))
+	s.dropInvitations(ctx, auth.InvitationProject, r.PathValue("id"), target.ID)
 	s.recordSubprojectAdds(ctx, actor.ID, target.ID, in.Role, ch.Subprojects)
 	s.respondMembers(w, r, http.StatusCreated, target.ID, ch)
 }
@@ -498,6 +502,42 @@ func (s *Server) ownAgentOrMemberTarget(r *http.Request, actorID, userID string)
 		return nil, err
 	}
 	return s.memberTarget(r, userID)
+}
+
+// ownAgentJoinsWorkspace adds the caller's own agent account to the created
+// workspace of the project it is being added to, when the caller manages that
+// workspace and the agent is not in it yet (issue #2993): its owner would
+// otherwise have to add it there first. Anyone else, or a caller who does
+// not manage the workspace, gets the usual 409 not_in_workspace from the
+// project add. It reports false after answering an error.
+func (s *Server) ownAgentJoinsWorkspace(w http.ResponseWriter, r *http.Request, actorID, targetID string) bool {
+	ctx := r.Context()
+	if owner, err := s.auth.AgentOwnerID(ctx, targetID); errors.Is(err, auth.ErrNotFound) || (err == nil && owner != actorID) {
+		return true
+	} else if err != nil {
+		s.internal(w, err)
+		return false
+	}
+	ws, err := s.sync.ClosedWorkspaceOf(ctx, r.PathValue("id"))
+	if err != nil {
+		s.internal(w, err)
+		return false
+	}
+	if ws == "" {
+		return true
+	}
+	ch, err := s.sync.AddWorkspaceMember(ctx, actorID, ws, targetID, opsync.WorkspaceMember)
+	switch {
+	case errors.Is(err, opsync.ErrAlreadyMember), errors.Is(err, opsync.ErrForbidden), errors.Is(err, opsync.ErrNotFound):
+		return true
+	case err != nil:
+		s.directoryError(w, err)
+		return false
+	}
+	s.audit.Record(ctx, audit.WorkspaceMemberAdded(actorID, targetID, ws, opsync.WorkspaceMember))
+	s.dropInvitations(ctx, auth.InvitationWorkspace, ws, targetID)
+	s.sync.NotifyMembership(ch.Audience)
+	return true
 }
 
 // agentAddable answers 404 and reports false when target is an agent account

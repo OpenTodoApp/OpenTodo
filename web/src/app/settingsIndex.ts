@@ -54,7 +54,7 @@ const owner = (u: User) => u.role === 'owner'
 export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null>> = {
   // Account
   profile: { section: 'account', page: 'profile', keywords: 'avatar photo picture rename name email address' },
-  'your-day': { section: 'account', page: 'profile', keywords: 'daily focus bento frog summit features start guide' },
+  'your-day': { section: 'account', page: 'profile', keywords: 'daily focus bento frog summit features start guide setup welcome' },
   'how-you-work': {
     section: 'account', page: 'profile',
     keywords: 'open loops gtd method mode loop home simple lists companion hints daily focus bento frog summit',
@@ -78,10 +78,18 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       snippets: 'billing-snippets',
       unlinked: 'unlinked-mentions',
       formatting: 'formatting-button',
+      notes: 'feature-notes',
+      calendar: 'feature-calendar',
+      routines: 'feature-routines',
+      reviews: 'feature-reviews',
+      focus: 'feature-focus',
+      tracking: 'feature-time-tracking',
+      locations: 'feature-locations',
     },
   },
-  'features-planning': { section: 'features', keywords: 'planning habits goals objectives sectors energy' },
-  'features-tasks': { section: 'features', keywords: 'billing mentions formatting' },
+  'features-plan': { section: 'features', keywords: 'planning calendar routines reviews objectives goals sectors workspace turn on' },
+  'features-work': { section: 'features', keywords: 'focus timer time tracking energy billing locations workspace turn on' },
+  'features-notes': { section: 'features', keywords: 'notes habits mentions formatting workspace turn on' },
   invitations: { section: 'account', page: 'invitations', keywords: 'invite project workspace' },
   session: { section: 'account', page: 'security', keywords: 'logout log out sign out' },
   password: { section: 'account', page: 'security' },
@@ -408,6 +416,11 @@ let pending: string | null = null
 
 export function requestSettingsFocus(anchor: string): void {
   pending = anchor
+}
+
+/** The setting a link asked to open, without taking it (a page that opens the part holding it). */
+export function peekSettingsFocus(): string | null {
+  return pending
 }
 
 export function takeSettingsFocus(): string | null {

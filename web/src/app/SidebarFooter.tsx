@@ -15,6 +15,7 @@ import { t } from '../lib/i18n'
 import { SignOutDialog } from './SignOutDialog'
 import { openFeedback } from '../lib/feedbackRequest'
 import { NotificationBell } from './NotificationBell'
+import { MoreFeaturesButton } from './MoreFeaturesEntry'
 import { navigate, type Route } from './router'
 import { SyncStatus } from './SyncStatus'
 import { RelayIndicator } from './RelayIndicator'
@@ -74,6 +75,8 @@ export function SidebarFooter({ route, user, collapsed, onShortcuts, onFeedback 
         {running && <RunningPill running={running} collapsed={collapsed} />}
         {resting && <BreakPill session={resting} collapsed={collapsed} />}
         {onAssistant && <IconButton icon="message-circle" label={t('Assistant')} shortcut={keysOf('global.assistant')} size="sm" className={`shrink-0 ${TOUCH}`} onClick={onAssistant} aria-haspopup="dialog" data-assistant-launcher />}
+        {/* What is off, in sight without opening Settings (start-guide-discovery D6). */}
+        <MoreFeaturesButton compact={collapsed} />
         <NotificationBell compact={collapsed} />
         <RelayIndicator />
       </div>

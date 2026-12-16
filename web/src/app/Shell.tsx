@@ -28,10 +28,10 @@ import { AskScreen } from './assistant/AskEntry'
 import { ReminderToasts } from './ReminderToasts'
 import { WorkspaceHost } from './NewWorkspaceDialog'
 import { AppLinkConfirm } from './AppLinkConfirm'
+import { pendingCompleteLink } from '../lib/shellActions'
 import { FramesHost } from './calendar/framesRequest'
 import { FocusPickerHost } from './focus/focusRequest'
 import { useConsentPending } from './OAuthConsentHost'
-import { WelcomeDialog } from './WelcomeDialog'
 import { ArchivePrompt } from './ArchivePrompt'
 import { notificationsOpen, sidebarFind } from './signals'
 import { hasScope, useShortcutDispatcher, useShortcutScope } from './shortcuts'
@@ -40,7 +40,7 @@ import { currentAddress, openTaskPage, settleTrail } from './taskTrail'
 import { AddButton, FramedChrome, TAB_BAR_ROOM, TabBar, useToastLift } from './TabBar'
 import { useFrameState } from './nativeFrame'
 import { PHONE_BAR_FRAME, PHONE_BAR_LINE, hasPhoneChrome } from './phoneFrame'
-import { usePhoneOwnBar } from '../phone/chrome'
+import { setPhoneSearch, usePhoneOwnBar } from '../phone/chrome'
 import { QuickAddSheet, requestQuickAddSheet, useQuickAddSheet } from './QuickAddSheet'
 import { PanelHost } from './PanelHost'
 import { useRoomFold } from './useRoomFold'
@@ -151,6 +151,12 @@ const FirstRunGuide = lazy(() => import('./FirstRun').then((m) => ({ default: m.
 const HabitsScreen = lazy(() => import('./habits/HabitsScreen'))
 const GoalsScreen = lazy(() => import('./goals/GoalsScreen'))
 const HabitFormHost = lazy(() => import('./habits/HabitForm'))
+// The question of a complete link (complete-link D2), loaded when a link asks.
+const CompleteLinkConfirm = lazy(() => import('./CompleteLinkConfirm'))
+function CompleteLinkHost() {
+  const id = pendingCompleteLink.use()
+  return id ? <PanelBoundary><Suspense fallback={null}><CompleteLinkConfirm key={id} id={id} /></Suspense></PanelBoundary> : null
+}
 const NoteComposerDialog = lazy(() => import('./notes/NoteComposerDialog'))
 const VoiceNoteDialog = lazy(() => import('./notes/VoiceNoteDialog'))
 /** New note from anywhere (capture-to-note D1): the composer's dialog, loaded when first opened. */
@@ -393,6 +399,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   })
 
   const openPalette = palette.openSearch
+  useEffect(() => { setPhoneSearch(openPalette); return () => setPhoneSearch(null) }, [openPalette])
   const vim = useVimEnabled(), phoneUi = usePhoneUi()
   useIdleLoad(phoneUi ? preloadPhoneTask : noLoad)
   const [vimHelp, setVimHelp] = useState<HelpSection | null>(null)
@@ -510,10 +517,9 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       {connections && <PanelBoundary><connections.Dialog key={`${connections.kind}:${connections.id}`} kind={connections.kind} id={connections.id} onClose={closeConnections} /></PanelBoundary>}
       {assistantLoaded && <PanelBoundary><Suspense fallback={null}><AssistantRoot name={user.name} onPage={route.view === 'ask'} context={() => ({ view: route.view, projectId: route.view === 'project' ? route.id : undefined })} /></Suspense></PanelBoundary>}
       <CommandBar palette={palette} user={user} showShortcuts={() => setShowHelp(true)} />
-      {/* The owner's one-time thank-you on a new server (welcome-note); after a consent or app sign-in confirmation that is waiting, never on top of it. */}
-      {!consentPending && <WelcomeDialog user={user} />}<FeedbackHost />
-      {/* The start guide after it (first-run "Three-step first run"); never a row of the list. */}
-      {!consentPending && <PanelBoundary><Suspense fallback={null}><FirstRunGuide user={user} /></Suspense></PanelBoundary>}
+      <FeedbackHost />
+      {/* The first-run setup (first-run "Full-page setup"); after a consent or app sign-in confirmation that is waiting, never on top of it. */}
+      {!consentPending && <PanelBoundary><Suspense fallback={null}><FirstRunGuide /></Suspense></PanelBoundary>}
       {habitForm && <PanelBoundary><Suspense fallback={null}><HabitFormHost /></Suspense></PanelBoundary>}
       <NoteComposerHost />
       {/* The g … spotlight (shortcut-spotlight): shown after a hesitation, never focused. */}
@@ -522,7 +528,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <BreakReminder />
       <ActionToasts />
       <TemplateDialogHost />
-      <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm />
+      <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm /><CompleteLinkHost />
       <FramesHost /><FocusPickerHost />
     </div>
   )

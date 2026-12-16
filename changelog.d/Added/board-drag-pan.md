@@ -1,1 +1,0 @@
-- **Drag a board's background to move around it.** With a mouse, press on the empty space of a project's or a view's board and drag: the columns scroll sideways and the column under the mouse up and down. Cards still drag as before.

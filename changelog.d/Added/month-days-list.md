@@ -1,1 +1,0 @@
-- **A repeat rule can name several days of the month.** `every 1st, 10th` (or `every 1st and 10th`) repeats on each of those days, so one task covers what took two. Calendars get and send it as `BYMONTHDAY=1,10`. Older 1.0 devices show such a rule as text (#2642).

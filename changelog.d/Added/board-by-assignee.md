@@ -1,1 +1,0 @@
-- **A shared project's board can show a column per person.** In the project's menu, **Columns** › **Assignee** shows **Unassigned** and a column for each member; drag a card to a column to assign the task.

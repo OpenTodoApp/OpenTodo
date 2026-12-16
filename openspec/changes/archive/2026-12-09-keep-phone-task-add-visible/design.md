@@ -1,5 +1,5 @@
 ## Decision
 
-This replaces the minimising behaviour in the app-shell "Phone navigation" requirement from phone-v2 D6. The web and native bars keep the full height, icons and labels while the content scrolls in either direction. The add button stays in its own space wherever the screen offers it.
+Combine the calm-mobile phone navigation with a fixed-height bar. The web bar uses the four icon tabs and top-left Search chosen in calm-mobile. Full height applies wherever a bar is shown, including Settings. The add button follows the screen's existing rules and stays in place during scroll.
 
-The shell keeps measuring the available clearance for the last row and placing toasts above the bar. The Android frame keeps the existing addTask routing. The chrome bridge still carries the legacy minimised field for compatibility. The web app sends false and the native frame always renders the full bar.
+The shell measures clearance for the last row and places toasts above the bar. Android keeps its existing addTask routing. For compatibility the bridge carries the legacy minimised field with a value of false.

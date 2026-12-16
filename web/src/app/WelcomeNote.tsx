@@ -1,5 +1,5 @@
 // The welcome note's dialog and its links (OpenSpec change welcome-note), loaded on
-// first use by WelcomeDialog and by Settings → About.
+// first use by Settings → About; its coffee and sponsor links also serve the setup (full-page-setup).
 import { Button, Dialog, Icon, type IconName } from '../ui'
 import { t } from '../lib/i18n'
 import { COFFEE_URL, DISCORD_URL, ISSUES_URL, REPO_URL, SPONSORS_URL } from './WelcomeDialog'
@@ -18,7 +18,7 @@ function LinkRow({ href, icon, title, detail }: { href: string; icon: IconName; 
   )
 }
 
-/** The note itself: shown once by WelcomeDialog, and again on demand from Settings → About. */
+/** The note itself, opened from Settings → About. */
 export function WelcomeNote({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title={t('Thanks for installing OpenTodo')} onClose={onClose} size="md" testId="welcome">
@@ -33,7 +33,6 @@ export function WelcomeNote({ onClose }: { onClose: () => void }) {
         </div>
         <CoffeeButton />
         <SponsorLink />
-        <p className="text-meta text-muted">{t('This message will not appear again. You can open it from Settings → About.')}</p>
         <div className="flex justify-end">
           <Button variant="primary" onClick={onClose} data-welcome-close data-autofocus>{t('Start using OpenTodo')}</Button>
         </div>

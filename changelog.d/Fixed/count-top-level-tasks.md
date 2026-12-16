@@ -1,1 +1,0 @@
-- **Counts match the rows you see.** The Inbox count, its header and the phone tab bar, and each project's count, count a task with its subtasks once, as the list shows them under it: one task with six open subtasks counts as 1, not 7. Today and other lists that show each subtask on its own row still count each one (#2807).

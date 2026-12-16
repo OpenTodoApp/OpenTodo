@@ -32,6 +32,7 @@ export const lv: Vocabulary = {
   before: ['līdz'],
   deadlineWords: ['termiņš'],
   byWords: ['līdz'],
+  startOnWords: ['sākums', 'sākas'],
   somedayWords: ['kādreiz', 'kaut kad'],
   sectorPhrases: {
     'this-week': ['šonedēļ', 'šajā nedēļā'], 'next-week': ['kādreiz nākamajā nedēļā'],

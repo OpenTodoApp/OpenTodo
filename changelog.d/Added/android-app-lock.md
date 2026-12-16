@@ -1,1 +1,0 @@
-- **App lock for the Android app.** Turn on **Settings → Account → Security → App lock** to have the app ask for your fingerprint, face or the phone's screen lock when it opens and after a minute away. Your account doesn't need end-to-end encryption for this.

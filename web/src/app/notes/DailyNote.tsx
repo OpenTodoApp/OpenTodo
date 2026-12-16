@@ -3,7 +3,7 @@
 // [ and ] outside text fields) to the previous and next day. A day without one
 // shows its draft, the filled template, and writes the note only at the first
 // change (D3): the key typed or the text pasted is applied once the editor opens.
-import type { ClipboardEvent, KeyboardEvent } from 'react'
+import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { dailyDraft, dailyNoteId, dailyTemplateOf, dailyTitle, ensureDailyNote, shiftDay, type DailyDraft } from '../../lib/dailyNotes'
 import { t } from '../../lib/i18n'
 import { useUserPrefsRow } from '../../lib/localData'
@@ -54,12 +54,34 @@ function useDaily(day: string) {
   return { id, note: live, loading: note === undefined, draft, prefs }
 }
 
-/** The draft: the filled template, ready to type; nothing is written until the first change (D3). */
-export function DraftBody({ day, draft }: { day: string; draft: DailyDraft }) {
+/**
+ * The draft: the filled template, ready to type; nothing is written until the first change (D3).
+ * `onCreating` says while the note is being written: the draft stays until its
+ * document is built, so the note's editor opens once, with every key typed
+ * meanwhile (GitHub issue #3021).
+ */
+export function DraftBody({ day, draft, onCreating }: { day: string; draft: DailyDraft; onCreating?: (busy: boolean) => void }) {
   const prefs = useUserPrefsRow()
   const creating = useAction()
+  const typed = useRef<string | null>(null)
   const start = (text: string) => {
-    act(creating.act(() => ensureDailyNote(day, prefs).then((id) => { if (id) typeOnOpen(id, text) })))
+    if (typed.current !== null) {
+      typed.current += text
+      return
+    }
+    typed.current = text
+    onCreating?.(true)
+    act(creating.act(async () => {
+      let written = 0
+      try {
+        const id = await ensureDailyNote(day, prefs, Date.now(), () => typed.current ?? '', (n) => { written = n })
+        // The caret goes to the end, after any key typed while the note was written.
+        if (id) typeOnOpen(id, (typed.current ?? '').slice(written))
+      } finally {
+        typed.current = null
+        onCreating?.(false)
+      }
+    }))
   }
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
@@ -84,12 +106,13 @@ export function DraftBody({ day, draft }: { day: string; draft: DailyDraft }) {
 function DailyContent({ day }: { day: string }) {
   const { note, loading, draft } = useDaily(day)
   const editable = useNoteEditable(note)
-  if (note) return <NoteForm note={note} readOnly={!editable} />
+  const [creating, setCreating] = useState(false)
+  if (note && !(creating && draft)) return <NoteForm note={note} readOnly={!editable} />
   if (loading || !draft) return null
   return (
     <div className="space-y-4" data-daily-day={day}>
       <h2 className="user-text px-1 py-1 text-h3 font-semibold text-strong">{draft.title}</h2>
-      <DraftBody day={day} draft={draft} />
+      <DraftBody day={day} draft={draft} onCreating={setCreating} />
     </div>
   )
 }

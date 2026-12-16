@@ -28,17 +28,17 @@ A folded project counts its sub-projects too; unfolded, each shows its own. A pr
 
 ## Order the main destinations
 
-**Sidebar destinations** lists Inbox, Today, Upcoming, Anytime, Calendar and Views, then every destination of the **More** group, in the order the sidebar shows them. To move one:
+**Sidebar destinations** lists Inbox, Today, Upcoming, Anytime, Calendar and Views, then the **More** destinations that can join them: Completed, Updates, Trash, New view, Focus and Review, in the order the sidebar shows them. To move one:
 
 - drag the row by its handle;
 - choose **Move up** or **Move down** in its **⋯** menu;
 - or press <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> on its handle.
 
-Switch a More destination on to show it next to Inbox and Today; it takes its place in the list.
+Switch one of them on to show it next to Inbox and Today; it takes its place in the list. Review keeps its dot while a review is due. Focus and Review are left out while the workspace has their feature off.
 
-On a phone the tab bar shows Inbox, Today and Upcoming in this same order, with Search last. The drawer lists the other destinations in that order and does not repeat the three. With nothing reordered, the bar is Inbox, Today, Upcoming, Search, and the drawer lists Anytime, Calendar and Views. The order is the same in every [How you work](method/set-up.md) choice. When two devices change the order offline, the one written last wins, whole.
+On the phone web app, Inbox, Today and Upcoming follow this order, followed by Projects. Search is at the top left. The drawer lists the other destinations. The order is the same in every [How you work](method/set-up.md) choice. If two devices reorder offline, the latest order wins.
 
-The tab bar keeps its icons and labels while you scroll. The add button stays beside it where offered. It opens Quick Add on task screens and starts a note in Notes.
+The tab bar stays at full height as you scroll, including in Settings. The add button stays beside it where offered. It opens Quick Add on task screens and starts a note in Notes.
 
 ## Fold the sidebar to icons
 

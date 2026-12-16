@@ -432,11 +432,6 @@ export function useHasTask(): boolean | undefined {
   return useLiveQuery(async () => !!(await db.tasks.filter((task) => !task.deleted_at).first()), [])
 }
 
-/** Number of live top-level tasks (0 while loading). */
-export function useTopLevelTaskCount(): number {
-  return useLiveQuery(() => db.tasks.filter((task) => !task.deleted_at && !task.parent_id).count(), [], 0)
-}
-
 /** One task row, read once (deleted rows included). */
 export function getTask(id: string): Promise<Task | undefined> {
   return db.tasks.get(id)

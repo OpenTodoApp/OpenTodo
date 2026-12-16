@@ -1128,6 +1128,93 @@ public struct ShellSidebarView: Codable, Equatable, Sendable, ContractValidating
     }
 }
 
+/// The `find` query (app-intents-engine D1): open tasks whose title holds `text`, in a project whose name holds `project`, due on `due`. Each part is optional; none finds nothing.
+public struct ShellFindQuery: Codable, Equatable, Sendable, ContractValidating {
+    public var text: String?
+    public var project: String?
+    public var due: String?
+
+    public init(text: String? = nil, project: String? = nil, due: String? = nil) {
+        self.text = text
+        self.project = project
+        self.due = due
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        if let v = text {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellFindQuery.text") }
+        }
+        if let v = project {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellFindQuery.project") }
+        }
+        if let v = due {
+            guard v.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellFindQuery.due") }
+        }
+    }
+}
+
+/// A task the `find` query found: its id, its title, its project's name and its due day.
+public struct ShellFoundTask: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var title: String
+    public var project: String?
+    public var due: String?
+
+    public init(id: String, title: String, project: String? = nil, due: String? = nil) {
+        self.id = id
+        self.title = title
+        self.project = project
+        self.due = due
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellFoundTask.id") }
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellFoundTask.id") }
+        guard title.utf16.count <= 4000 else { throw ContractError.invalid("ShellFoundTask.title") }
+        if let v = project {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellFoundTask.project") }
+        }
+        if let v = due {
+            guard v.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellFoundTask.due") }
+        }
+    }
+}
+
+/// The `find` query's answer: at most 20 open tasks, by due day then title. `locked`: the account is locked, so nothing was read.
+public struct ShellFound: Codable, Equatable, Sendable, ContractValidating {
+    public var tasks: [ShellFoundTask]
+    public var locked: Bool?
+
+    public init(tasks: [ShellFoundTask], locked: Bool? = nil) {
+        self.tasks = tasks
+        self.locked = locked
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case tasks
+        case locked
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        tasks = try values.decode([ShellFoundTask].self, forKey: .tasks)
+        locked = (try? values.decodeIfPresent(Bool.self, forKey: .locked)) == true ? true : nil
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard tasks.count <= 20 else { throw ContractError.invalid("ShellFound.tasks") }
+        for item in tasks {
+            try item.validate()
+        }
+        if let v = locked {
+            guard v == true else { throw ContractError.invalid("ShellFound.locked") }
+        }
+    }
+}
+
 /// Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`).
 public struct ShellListRef: Codable, Equatable, Sendable, ContractValidating {
     public var route: String

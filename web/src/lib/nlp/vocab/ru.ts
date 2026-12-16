@@ -30,6 +30,7 @@ export const ru: Vocabulary = {
   before: ['в', 'во', 'на', 'до', 'к'],
   deadlineWords: ['крайний срок', 'срок', 'дедлайн'],
   byWords: ['до', 'к'],
+  startOnWords: ['начало', 'старт'],
   somedayWords: ['когда-нибудь', 'когда нибудь', 'когда-либо'],
   sectorPhrases: {
     'this-week': ['на этой неделе', 'как-нибудь на этой неделе'],

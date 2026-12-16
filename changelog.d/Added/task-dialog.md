@@ -1,1 +1,0 @@
-- **Open tasks in a dialog.** Settings → Appearance → Task details → Open tasks has a third choice, **In a dialog**: from 1024 px wide a task opens in a large dialog over the list or board, which stays in view behind it. Esc or a click outside closes it. Phones keep the task page.

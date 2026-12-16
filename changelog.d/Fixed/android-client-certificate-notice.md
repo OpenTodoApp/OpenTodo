@@ -1,1 +1,0 @@
-- **The Android app says when a server asks for a client certificate.** Behind a proxy that requires one (mutual TLS), the first-run screen and the app's error screen now say the server asks for a client certificate the app can't offer yet, instead of naming the wrong reason or "offline". Use OpenTodo in your browser for such a server (#2715).

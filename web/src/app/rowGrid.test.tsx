@@ -10,6 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { hasTimeColumn } from '../lib/rowTime'
+import { setCurrentUserId } from '../lib/sharing'
+import { logTime } from '../lib/timeEntries'
 import { listSlotsOff, unusedSlots } from '../lib/rowSlots'
 import type { Label, Project, Task } from '../lib/types'
 import { mockFetch, noPublicLinks, render, spokenText, waitFor } from '../ui/test-utils'
@@ -104,6 +106,20 @@ describe('the slots (D2)', () => {
     for (const props of r.container.querySelectorAll('[data-row-props]')) expect(props.getAttribute('data-slots-off')).toBe('labels estimate assignee origin')
     // No task has an origin: the rows keep no empty end (list-alignment D4).
     expect(r.container.querySelector('[data-row-trailing]')).toBeNull()
+    await r.unmount()
+  }))
+
+  it('A list with tracked time widens the estimate slot so `22m / 5m` is never cut (#3010)', () => atNoon(async () => {
+    await setCurrentUserId('u1')
+    const p = await createProject({ name: 'Home' })
+    const id = await createTask({ title: 'Paint', project_id: p, estimate_minutes: 5, due: { date: '2026-10-20' } })
+    await createTask({ title: 'Sand', project_id: p, due: { date: '2026-10-21' } })
+    await logTime(id, new Date(2026, 9, 14, 9, 0).getTime(), new Date(2026, 9, 14, 9, 22).getTime())
+    const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
+    await waitFor(() => r.container.querySelectorAll('[data-row-props]').length === 2, 'two rows')
+    await waitFor(() => [...r.container.querySelectorAll('[data-row-props]')].every((el) => el.getAttribute('data-slots-off')?.split(' ').includes('tracked')), 'the wide slot')
+    for (const props of r.container.querySelectorAll('[data-row-props]')) expect(props.getAttribute('data-slots-off')!.split(' ')).not.toContain('estimate')
+    expect(wide).toContain('[data-row-props][data-slots-off~="tracked"] { --slot-estimate: 6.5rem; }')
     await r.unmount()
   }))
 

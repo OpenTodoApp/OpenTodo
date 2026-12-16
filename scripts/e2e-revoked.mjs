@@ -35,8 +35,7 @@ const local = (page) => page.evaluate(() => new Promise((resolve, reject) => {
   }
 }))
 async function closeFirstRun(page) {
-  await page.locator('[data-welcome-close]').click({ timeout: 3000 }).catch(() => undefined)
-  await page.locator('[data-first-run-skip-all]').click({ timeout: 2000 }).catch(() => undefined)
+  await page.locator('[data-setup-skip]').click({ timeout: 3000 }).catch(() => undefined)
 }
 
 const laptop = await device()
@@ -47,7 +46,7 @@ await laptop.page.getByLabel('Name').fill('Ada')
 await laptop.page.getByLabel('Email').fill('ada@example.com')
 await laptop.page.getByLabel(/Password/).fill('correct horse battery staple')
 await laptop.page.getByRole('button', { name: 'Create owner account' }).click()
-await laptop.page.locator('[data-testid="welcome"]').waitFor()
+await laptop.page.locator('[data-setup]').waitFor()
 await closeFirstRun(laptop.page)
 
 step('the phone signs in and receives a task')

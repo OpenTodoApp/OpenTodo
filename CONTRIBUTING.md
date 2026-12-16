@@ -22,6 +22,7 @@ Reference: [Architecture](docs/architecture.md), [Sync protocol](docs/sync.md), 
 - **Never bypass the op log.** Every write to task and project data goes through field-level ops, from the UI, the REST API or any integration ([sync protocol](docs/sync.md)).
 - **Additive data model.** Adding fields is fine. Renaming or removing an op field is a breaking change and needs a migration plan in the design.
 - **The v1 surface only grows.** Routes, fields, error codes, MCP tools and `ot` flags are kept within 1.x ([stability](docs/stability.md)).
+- **The core stays simple and stable.** The core is listed in [Workspace features](docs/workspace-features.md#the-core). A new feature that a plain to-do list does not need sits behind a feature switch, off for new accounts, instead of adding to the core's screens; a bug in the core comes before new features.
 - **Private by default.** No telemetry, no third-party scripts or fonts, no outbound request the user did not configure.
 - **Small footprint, sensible dependencies.** Use a library when it makes our code simpler or smaller (AGPL-compatible licence, no network calls of its own) and say what it costs in size. The server stays one static binary; the web app's first load has a budget.
 

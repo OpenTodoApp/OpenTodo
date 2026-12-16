@@ -56,3 +56,12 @@ describe('quick add opened from outside the app', () => {
     expect(seen!.open).toBe(false)
   })
 })
+
+// quick-add-start D3: a typed start without a due date takes no date from the view.
+describe('a start typed in Today', () => {
+  it('starts on its own day, with no due date from Today', () => {
+    expect(withListDefaults({ title: 'Essay', start: '2026-10-19' }, TODAY)).toMatchObject({ start: '2026-10-19', due: null })
+    expect(withListDefaults({ title: 'Essay', start: '2026-10-19', due: { date: '2026-10-23' } }, TODAY).due).toEqual({ date: '2026-10-23' })
+    expect(withListDefaults({ title: 'Essay', start: 'someday' }, TODAY).due).toBeTruthy()
+  })
+})

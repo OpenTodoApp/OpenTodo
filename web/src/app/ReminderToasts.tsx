@@ -151,8 +151,8 @@ async function notifyIfHidden(list: DueReminder[], notified: Set<string>): Promi
     if (notified.has(key)) continue
     notified.add(key)
     const options: NotificationOptions = {
-      // Shown now, so the due's words are as of now (push-due-date D1).
-      body: reminderBody(d.task, Date.now()) ?? t('Reminder'), tag: `reminder:${d.reminder.id}`, icon: '/pwa-192.png',
+      // Shown as it fires, so the due's words are as of its firing (push-due-date D1); a habit names that firing's time.
+      body: reminderBody(d.task, d.reminder.fire_at ?? Date.now()) ?? t('Reminder'), tag: `reminder:${d.reminder.id}`, icon: '/pwa-192.png',
       data: { reminderId: d.reminder.id, taskId: d.task.id, fireAt: d.reminder.fire_at },
     }
     try {

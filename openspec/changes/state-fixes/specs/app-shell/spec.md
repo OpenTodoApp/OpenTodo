@@ -58,6 +58,10 @@ Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcomin
 - **WHEN** Today is open on a phone with five open tasks in the Inbox and three for today
 - **THEN** the Inbox tab shows 5 and the Today tab shows no count
 
+#### Scenario: A full bar in Settings
+- **WHEN** the user scrolls down or up in Settings on a phone
+- **THEN** the bar keeps its full height and no add button appears
+
 #### Scenario: Add during scroll on task and Notes screens
 - **WHEN** the person taps the add button beside the bar while the content scrolls
 - **THEN** it opens Quick Add with the list defaults on a task screen, or starts a note on Notes

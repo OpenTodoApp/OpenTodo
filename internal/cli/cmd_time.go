@@ -532,6 +532,10 @@ func (a *App) applyNatural(ctx context.Context, c *client, title string, langs [
 	if r.Someday {
 		body["start"] = "someday"
 	}
+	if r.StartDate != "" {
+		// The REST API takes the start date; a start time is not one of its fields (quick-add-start D5).
+		body["start"] = r.StartDate
+	}
 	if r.Evening {
 		body["evening"] = true
 	} else if r.DayPart != "" {

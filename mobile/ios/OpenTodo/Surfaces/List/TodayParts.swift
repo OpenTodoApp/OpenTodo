@@ -517,12 +517,14 @@ struct RowCard: View {
     let first: Bool
     let last: Bool
     let indent: CGFloat
+    /// The task the tablet's detail pane shows (native-tablet-ios D3).
+    var selected = false
     @Environment(\.kit) private var kit
 
     var body: some View {
         let r = Tokens.Radius.phoneCard
         ZStack(alignment: .topLeading) {
-            RowCardShape(top: first ? r : 0, bottom: last ? r : 0).fill(ListLook.card(kit))
+            RowCardShape(top: first ? r : 0, bottom: last ? r : 0).fill(selected ? kit.color("selected") : ListLook.card(kit))
             if !first {
                 kit.color("borderSoft").frame(height: 1 / UIScreen.main.scale).padding(.leading, 48 + indent)
             }

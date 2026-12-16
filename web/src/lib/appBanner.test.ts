@@ -5,13 +5,14 @@ import vectors from './appBanner.vectors.json'
 describe('the app banner on a task page', () => {
   it('carries the tag the server carries for the same address (shared vectors)', () => {
     for (const { path, tag } of vectors.pages) {
-      const id = taskPageId(new URL(vectors.origin + path).pathname)
+      const url = new URL(vectors.origin + path)
+      const id = taskPageId(url.pathname)
       if (tag === null) {
         expect(id, path).toBeNull()
         continue
       }
       expect(id, path).not.toBeNull()
-      expect(withAppBanner('<head><title>OpenTodo</title></head>', vectors.origin, id!), path).toBe(`<head>${tag}<title>OpenTodo</title></head>`)
+      expect(withAppBanner('<head><title>OpenTodo</title></head>', vectors.origin, id!, url.searchParams.has('complete')), path).toBe(`<head>${tag}<title>OpenTodo</title></head>`)
     }
   })
 

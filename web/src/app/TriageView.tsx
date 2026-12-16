@@ -29,7 +29,7 @@ import { navigate } from './router'
 import { useViewerZone } from './useViews'
 import { isActivationTarget, useShortcutScope } from './shortcuts'
 import { selectTask } from './signals'
-import { completeWithUndo, deleteWithUndo, moveWithUndo, parkWithUndo, setDueWithUndo } from './undoable'
+import { completeWithUndo, deleteWithUndo, moveToNewProjectWithUndo, moveWithUndo, parkWithUndo, setDueWithUndo } from './undoable'
 import { t } from '../lib/i18n'
 import { keysOf } from '../lib/shortcuts'
 import { act } from './actionError'
@@ -95,9 +95,9 @@ function ProjectList({ projects, onPick, onClose }: { projects: readonly Project
 }
 
 /** The decision that needs a choice: a day, a project, a person or labels. Below 768 px each is a bottom sheet (phone-triage D5). */
-function Pickers({ picker, task, projects, delegates, phone, onClose, onSchedule, onMove, onDelegate, afterSchedule }: {
+function Pickers({ picker, task, projects, delegates, phone, onClose, onSchedule, onMove, onMoveNew, onDelegate, afterSchedule }: {
   picker: Exclude<Picker, null>; task: Task; projects: readonly Project[]; delegates: DelegateEntry[]; phone: boolean; onClose: () => void
-  onSchedule: (iso: string | null) => void; onMove: (id: string | null) => void; onDelegate: (d: DelegateEntry) => void; afterSchedule: () => void
+  onSchedule: (iso: string | null) => void; onMove: (id: string | null) => void; onMoveNew: (name: string) => void; onDelegate: (d: DelegateEntry) => void; afterSchedule: () => void
 }) {
   const placement = phone ? 'bottom' : 'center'
   if (picker === 'schedule') return <ScheduleSheet task={task} onPick={onSchedule} onClose={() => { onClose(); afterSchedule() }} />
@@ -105,7 +105,7 @@ function Pickers({ picker, task, projects, delegates, phone, onClose, onSchedule
     return (
       <Dialog title={t('Move to a project')} onClose={onClose} size="sm" placement={placement} testId="triage-move">
         {phone ? <ProjectList projects={projects} onPick={onMove} onClose={onClose} />
-          : <ProjectPickerField label={t('Project')} projects={projects} value={task.project_id} inbox rankContext="triage.move" onChange={onMove} />}
+          : <ProjectPickerField label={t('Project')} projects={projects} value={task.project_id} inbox rankContext="triage.move" onChange={onMove} onCreate={onMoveNew} />}
       </Dialog>
     )
   }
@@ -305,6 +305,14 @@ function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: n
     next(t('Moved to {project}: {title}.', { project: name, title: task.title || t('Untitled') }))
   }, [task, projects, next, hold])
 
+  // "Create “…”" in the Move picker: a new project named as typed, with the task in it (move-to-new-project).
+  const moveToNew = useCallback(async (name: string) => {
+    if (!task || !name.trim()) return
+    hold(task.id)
+    await moveToNewProjectWithUndo([task.id], name)
+    next(t('Moved to {project}: {title}.', { project: name.trim(), title: task.title || t('Untitled') }))
+  }, [task, next, hold])
+
   const delegate = useCallback(async (d: DelegateEntry) => {
     if (!task) return
     hold(task.id)
@@ -395,7 +403,7 @@ function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: n
       )}
 
       {task && picker && <Pickers picker={picker} task={task} projects={projects} delegates={delegates} phone={phone} onClose={() => setPicker(null)} onSchedule={(iso) => void schedule(iso)}
-        onMove={(id) => act(moveTo(id))} onDelegate={(d) => void delegate(d)} afterSchedule={() => card.current?.focus()} />}
+        onMove={(id) => act(moveTo(id))} onMoveNew={(name) => act(moveToNew(name))} onDelegate={(d) => void delegate(d)} afterSchedule={() => card.current?.focus()} />}
     </>
   )
   if (embedded) return <div data-triage data-triage-embedded>{body}</div>

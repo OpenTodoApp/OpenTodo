@@ -325,7 +325,7 @@ func (d *davRequest) fields(v *davView, in *caldav.Inbound, current opsync.Entit
 	if in.Sector != nil && idOf(current["sector"]) != *in.Sector {
 		f["sector"] = mustJSON(*in.Sector)
 	}
-	extra := in.Extra
+	extra := caldav.KeptExtra(in, idOf(current["deadline"]))
 	alarms, err := d.alarmWrites(v, in, current, id, f, ts)
 	if err != nil {
 		return davFields{}, err

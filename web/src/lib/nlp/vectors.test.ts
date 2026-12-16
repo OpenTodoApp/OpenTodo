@@ -21,6 +21,8 @@ describe('shared quick-add vectors (quick-add-recurrence)', () => {
       const sector = 'sector' in c.expect ? { sector: r.sector ?? '' } : {}
       // And the deadline (quick-add-by-deadline), '' for none as the Go result has it.
       const deadline = 'deadline' in c.expect ? { deadline: r.deadline ?? '' } : {}
+      // And the start (quick-add-start), '' for none as the Go result has it.
+      const start = 'startDate' in c.expect ? { startDate: r.startDate ?? '', startTime: r.startTime ?? '' } : {}
       // Someday is compared only when stated, matching the Go vector runner.
       const someday = 'someday' in c.expect ? { someday: r.start === 'someday' } : {}
       // And the links (quick-add-links).
@@ -29,7 +31,7 @@ describe('shared quick-add vectors (quick-add-recurrence)', () => {
       const assignee = 'assigneeId' in c.expect ? { assigneeId: r.assigneeId ?? '' } : {}
       expect({
         title: r.title, due: r.due, projectId: r.projectId, labels: r.labels, priority: r.priority,
-        estimateMinutes: r.estimateMinutes, spentMinutes: r.spentMinutes, recurrence: r.recurrence, reminders: r.reminders, ...parts, ...energy, ...sector, ...deadline, ...links, ...assignee, ...someday,
+        estimateMinutes: r.estimateMinutes, spentMinutes: r.spentMinutes, recurrence: r.recurrence, reminders: r.reminders, ...parts, ...energy, ...sector, ...deadline, ...start, ...links, ...assignee, ...someday,
       }).toEqual(c.expect)
     })
   }

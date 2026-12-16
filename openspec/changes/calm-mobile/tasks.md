@@ -1,0 +1,23 @@
+# Tasks
+
+## 1. Proposal
+
+- [x] 1.1 Draw the chosen phone and tablet in `web/src/proposals/calm-mobile.stories.tsx`. Verify: `npx vitest run src/proposals` passes in `web/`.
+- [x] 1.2 Record the decisions in `docs/design-decisions.md`. Verify: `make docs-check`.
+- [ ] 1.3 `make proposal-shots NAME=calm-mobile` and attach the shots to the pull request; the maintainer confirms. Verify: the shots are in the pull request.
+
+## 2. Phone build (web)
+
+- [ ] 2.1 Tab pill with four icon tabs and the round New task button in `PhoneChrome`; search top-left; bell only while unread. Verify: `npm test` (phone chrome tests) and `make shots` at 390 px, light and dark.
+- [x] 2.2 Today: habits as one row opening the Habits page. Verify: a test that Today shows one Habits row with "0 of 3".
+- [ ] 2.3 Upcoming: fixed day strip; tapping a day scrolls to its first task; "Nothing planned" on empty days. Verify: a test that tapping Friday scrolls Friday's group into view.
+- [ ] 2.4 Projects tab: cards with segmented progress and the next task; feature tiles only while on. Verify: a test that turning Notes off removes its tile.
+- [ ] 2.5 Task page: grouped Add detail sheet; per-fact sheet with Change and Remove. Verify: a test that Remove on Priority clears it and Add detail offers it again.
+
+## 3. Tablet build (web)
+
+- [ ] 3.1 Icon rail and floating task panel between 768 and 1279 px. Verify: `make shots` at 1180 px, light and dark; Escape closes the panel.
+
+## 4. Native
+
+- [ ] 4.1 Mirror the tab pill and the tablet rail in the iOS and Android shells. Verify: the native shell builds in CI.

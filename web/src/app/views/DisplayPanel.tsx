@@ -52,13 +52,13 @@ export interface PanelValue {
   laterInFull?: boolean
 }
 
-export const GROUP_LABEL = translatedMap<ListGroupBy>({ project: msg('Project'), due: msg('Due date'), deadline: msg('Deadline'), priority: msg('Priority'), label: msg('Label'), workspace: msg('Workspace'), none: msg('None'), section: msg('Section'), day: msg('Time of day') })
+export const GROUP_LABEL = translatedMap<ListGroupBy>({ project: msg('Project'), due: msg('Due date'), deadline: msg('Deadline'), priority: msg('Priority'), label: msg('Label'), assignee: msg('Assignee'), workspace: msg('Workspace'), none: msg('None'), section: msg('Section'), day: msg('Time of day') })
 export const SORT_LABEL = translatedMap<SortBy>({ due: msg('Due date'), priority: msg('Priority'), position: msg('Manual order'), created: msg('Created'), deadline: msg('Deadline'), title: msg('Title'), urgency: msg('Urgency') })
 export const LAYOUT_LABEL = translatedMap<ViewLayout>({ list: msg('List'), board: msg('Board') })
 export const ROW_LAYOUT_LABEL = translatedMap<RowLayout>({ line: msg('One line'), detailed: msg('Detailed') })
 export const PROPERTY_LABEL = translatedMap<RowProperty>({
   date: msg('Date'), project: msg('Project'), labels: msg('Labels'), estimate: msg('Estimate'), assignee: msg('Assignee'),
-  deadline: msg('Deadline'), start: msg('Start'), origin: msg('Origin'), energy: msg('Energy'), notes: msg('Notes'),
+  deadline: msg('Deadline'), start: msg('Start'), origin: msg('Origin'), energy: msg('Energy'), notes: msg('Notes'), workspace: msg('Workspace'),
 })
 
 export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
@@ -68,6 +68,8 @@ export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
   groupOptions?: readonly V['groupBy'][]
   /** Order by choices, in order; a view's by default. */
   sortOptions?: readonly SortBy[]
+  /** Show on rows choices, in order; every page's by default, a view's add Workspace (row-workspace-chip D2). */
+  rowProps?: readonly RowProperty[]
   /** Live definitions used to offer local-only custom-field sorts. */
   sortFields?: readonly FieldDef[]
   /** A board's Colour by (calendar-clarity "Colour by on boards"): a device choice for every board, not part of the view. */

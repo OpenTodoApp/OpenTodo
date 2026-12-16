@@ -1,1 +1,0 @@
-- **Print… opens the print sheet right away in Safari** ([#2767](https://github.com/OpenTodoApp/opentodo/issues/2767)). On an iPhone, iPad or Mac, Safari waited for the app's live connection to the server to end before showing the print sheet, so nothing seemed to happen until you left the tab. The connection now pauses while you print and resumes afterwards.

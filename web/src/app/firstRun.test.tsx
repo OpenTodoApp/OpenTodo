@@ -1,15 +1,14 @@
 // @vitest-environment happy-dom
-// The first run (OpenSpec changes ux-overhaul, first-run, lean-chrome D3-D5): a
-// start guide over the real Inbox, one step at a time, as a dialog (a bottom sheet
-// on phones), stored with the account's preferences so a second device never shows
-// it; it waits for the first sync, never opens on the demo, and follows the owner's
-// welcome note. Sample tasks and the first-day checklist (moments-and-onboarding). The empty views of the lists
-// are in task-list/listChrome.test.tsx.
+// The first run (OpenSpec changes first-run, moments-and-onboarding and full-page-setup):
+// a full-page setup over the app, one step at a time (Welcome, How do you work?, What
+// is it for?, Turn on what you need, It's all set), stored with the account's
+// preferences so a second device never shows it; it waits for the first sync and never
+// opens on the demo. Sample tasks and the first-day checklist (moments-and-onboarding).
+// The empty views of the lists are in task-list/listChrome.test.tsx.
 import 'fake-indexeddb/auto'
-import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// The guide waits for the device's first sync; here every device has synced unless a test says otherwise.
+// The setup waits for the device's first sync; here every device has synced unless a test says otherwise.
 const syncState = vi.hoisted(() => ({ lastSyncedAt: 1 as number | null }))
 vi.mock('../lib/sync', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/sync')>()),
@@ -18,21 +17,23 @@ vi.mock('../lib/sync', async (importOriginal) => ({
 import { db } from '../lib/db'
 import { setDemo } from '../lib/demo'
 import { applyOps, createTask, resetDeviceId } from '../lib/ops'
-import type { User } from '../lib/types'
+import type { WorkspaceEntry } from '../lib/types'
 import { USER_PREFS_ID } from '../lib/userPrefs'
-import { click, flush, key, render, type, waitFor } from '../ui/test-utils'
+import { click, flush, key, render, waitFor } from '../ui/test-utils'
 import { FirstRunGuide } from './FirstRun'
 import { navigate, parseRoute, useRoute } from './router'
 import { HowYouWorkSection } from './method/HowYouWorkSection'
 import { closeStartGuide } from '../lib/startGuide'
 import { setFirstRunDone } from '../lib/userPrefs'
 import { TaskListView } from './TaskListView'
-import { WelcomeDialog } from './WelcomeDialog'
 import { closeHelp, useHelpRequest } from '../lib/helpRequest'
 import { getStartView } from '../lib/views'
+import { storeWorkspaces } from '../lib/workspaces'
+import { workspaceApi } from '../lib/workspaceApi'
 
-/** A member: the owner's welcome note never applies, so the guide opens on its own. */
-const member: User = { id: 'u1', email: 'ada@example.com', name: 'Ada', role: 'member', createdAt: 1 }
+// A new account's default workspace starts with the core only (workspaces "Workspace features", #2746).
+const core = { notes: false, habits: false, 'time-tracking': false, focus: false, routines: false, reviews: false, locations: false }
+const personal: WorkspaceEntry = { id: 'w-p', name: 'Personal', icon: '', color: '', default: true, role: 'owner', ownerId: 'u1', features: core, members: [], groups: [] }
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -44,69 +45,90 @@ beforeEach(async () => {
   syncState.lastSyncedAt = 1
   setDemo(null)
   navigate({ view: 'inbox' })
+  await storeWorkspaces([personal])
 })
 afterEach(() => {
   closeStartGuide()
+  vi.restoreAllMocks()
   vi.useRealTimers()
   setDemo(null)
 })
 
 const q = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)
-/** The guide, inside its dialog (never inside the list page). */
+const all = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)]
+/** The setup: a full-page dialog, never inside the list page. */
+const setup = () => q('[data-setup]')
+const stepOf = () => setup()?.getAttribute('data-setup')
+/** The first-day sheet. */
 const guide = () => q('[data-overlay="dialog"] [data-first-run]')
 /**
- * The guide decides from live reads (preferences, the sync state) that announce no
- * "decided": a fixed wait on purpose, so a guide that would open (or move on) late
- * has the time to, then the caller checks it did not.
+ * The setup decides from live reads (preferences, the sync state) that announce no
+ * "decided": a fixed wait on purpose, so a setup that would open late has the time
+ * to, then the caller checks it did not.
  */
-// eslint-disable-next-line test-hygiene/no-fixed-wait -- the guide's reads announce no "decided" (see above)
-const guideSettled = () => flush(150)
-const stepOf = () => guide()?.getAttribute('data-first-run-step')
+// eslint-disable-next-line test-hygiene/no-fixed-wait -- the setup's reads announce no "decided" (see above)
+const settled = () => flush(150)
+const on = (id: string) => q(`[data-feature-switch="${id}"]`)?.getAttribute('aria-checked') === 'true'
+const onFeatures = () => all('[data-feature-switch]').filter((el) => el.getAttribute('aria-checked') === 'true').map((el) => el.getAttribute('data-feature-switch')).sort()
+/** Continue (or Open OpenTodo), then wait for the named step. */
+async function next(to?: string) {
+  await click(q('[data-setup-next]')!)
+  if (to) await waitFor(() => stepOf() === to, `the ${to} step`)
+}
 let lastHelp: string | null = null
 const helpScreen = () => lastHelp
 function HelpSpy() { lastHelp = useHelpRequest()?.screen ?? null; return null }
-/** The Inbox with the guide the Shell mounts beside it. */
-const inbox = (user: User = member) => render(<><TaskListView route={{ view: 'inbox' }} /><FirstRunGuide user={user} /></>)
+/** The Inbox with the host the Shell mounts beside it. */
+const inbox = () => render(<><TaskListView route={{ view: 'inbox' }} /><FirstRunGuide /></>)
+const updates = () => vi.spyOn(workspaceApi, 'update').mockImplementation(async (_id, input) => ({ ...personal, features: { ...core, ...input.features } }))
 
-describe('three-step first run', () => {
-  it('Complete the first run: a task from the guide\'s quick add, Companion without the starter labels, dark, skip installing; a second device shows no guide', async () => {
+describe('full-page setup', () => {
+  it('Complete the setup: Companion without the starter labels, Work with Habits too, then Open OpenTodo; a second device shows no setup', async () => {
+    const update = updates()
     const r = await inbox()
-    await waitFor(() => guide() !== null)
-    expect(stepOf()).toBe('task')
-    // The list page is the ordinary Inbox: its empty view, no guide inside it.
-    expect(r.container.querySelector('[data-list-page] [data-first-run]')).toBeNull()
-    expect(r.container.querySelector('[data-empty-state="inbox"]')).not.toBeNull()
-    // Step one: its own quick add, focused.
-    const field = q<HTMLTextAreaElement>('[data-overlay="dialog"] textarea')!
-    expect(document.activeElement).toBe(field)
-    await type(field, 'Call the dentist')
-    await act(async () => { field.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) })
-    // The task lands in the Inbox behind the guide, which moves on.
-    await waitFor(() => stepOf() === 'work')
-    await waitFor(() => r.container.textContent!.includes('Call the dentist'))
-    expect((await db.tasks.toArray()).map((t) => t.project_id)).toEqual([null])
-
-    // Step two: Companion is preselected, with the starter labels offered; decline them, pick dark, continue.
-    expect(q('[data-method-mode="companion"]')!.getAttribute('aria-checked')).toBe('true')
-    expect(q('[data-offer="contexts"]')).not.toBeNull()
-    await click([...document.querySelectorAll<HTMLButtonElement>('[data-offer="contexts"] button')].find((b) => b.textContent === 'No thanks')!)
-    expect(q('[data-offer="contexts"]')).toBeNull()
-    await click(q('[data-first-run-mode="dark"]')!)
-    await waitFor(() => q('[data-first-run-mode="dark"]')?.getAttribute('aria-checked') === 'true')
-    expect((await db.userPrefs.get(USER_PREFS_ID))?.theme_mode).toBe('dark')
-    await click(q('[data-first-run-continue]')!)
-    await waitFor(() => stepOf() === 'install')
+    await waitFor(() => stepOf() === 'welcome')
+    // A full page on the dark stage, outside the list page, which shows its empty view behind.
+    expect(setup()!.getAttribute('role')).toBe('dialog')
+    expect(setup()!.getAttribute('data-theme')).toBe('dark')
+    expect(r.container.querySelector('[data-list-page] [data-setup]')).toBeNull()
+    expect(setup()!.textContent).toContain('Welcome to OpenTodo.')
+    await next('work')
+    // Simple lists is preselected; pick Companion, decline the starter labels it offers.
+    expect(q('[data-method-mode="lists"]')!.getAttribute('aria-checked')).toBe('true')
+    await click(q('[data-method-mode="companion"]')!)
+    await waitFor(() => q('[data-offer="contexts"]') !== null)
+    await click(all('[data-offer="contexts"] button').find((b) => b.textContent === 'No thanks')!)
+    await next('preset')
     expect((await db.userPrefs.get(USER_PREFS_ID))?.method_mode).toBe('companion')
+    // Personal life is preselected; Work replaces its features.
+    expect(q('[data-setup-preset-option="personal"]')!.getAttribute('aria-checked')).toBe('true')
+    await click(q('[data-setup-preset-option="work"]')!)
+    expect(q('[data-setup-preset-option="work"]')!.getAttribute('aria-checked')).toBe('true')
+    expect(update).not.toHaveBeenCalled()
+    await next('features')
+    // The start's features are on, the rest off, the most-missed first, each with its line; nothing written yet.
+    expect(onFeatures()).toEqual(['calendar', 'focus', 'notes', 'reviews', 'time-tracking'])
+    expect(all('[data-feature-switch]').slice(0, 3).map((el) => el.getAttribute('data-feature-switch'))).toEqual(['notes', 'habits', 'routines'])
+    expect(q('[data-feature-switch="routines"] [data-feature-line]')!.textContent).toBe('Rules that run steps for you')
+    expect(setup()!.textContent).toContain('Turned on for Work.')
+    await click(q('[data-feature-switch="habits"]')!)
+    expect(on('habits')).toBe(true)
+    expect(update).not.toHaveBeenCalled()
+    // Continue writes the switches in one go.
+    await next('done')
+    expect(update).toHaveBeenCalledTimes(1)
+    expect(update).toHaveBeenCalledWith('w-p', { features: { notes: true, habits: true, focus: true, reviews: true, 'time-tracking': true } })
+    expect(q('[data-setup-summary]')!.textContent).toBe('Lists with method hints, with Notes, Habits, Calendar, Focus, Reviews and Time tracking. Everything can change later in Settings.')
+    // The support links, each a plain link in a new tab.
+    expect(all('[data-setup-support] a').map((a) => a.getAttribute('href'))).toEqual(['https://buymeacoffee.com/pixari', 'https://github.com/OpenTodoApp/OpenTodo', 'https://github.com/sponsors/pixari'])
+    for (const a of all('[data-setup-support] a')) expect(a.getAttribute('target')).toBe('_blank')
+    expect(q('[data-setup-skip]')).toBeNull()
+    await next()
+    await waitFor(() => setup() === null)
+    const prefs = await db.userPrefs.get(USER_PREFS_ID)
+    expect(prefs?.first_run).toBe('done')
+    expect(prefs?.welcome).toBe('seen')
     expect(await db.labels.count()).toBe(0)
-
-    // Step three: skip installing ends on "Your first day"; Done closes the guide for good.
-    expect(q('[data-first-run-install]')!.textContent).toBe('How to install')
-    await click(q('[data-first-run-next]')!)
-    await waitFor(() => stepOf() === 'first-day')
-    await click(q('[data-first-day-done]')!)
-    await waitFor(() => guide() === null)
-    expect((await db.userPrefs.get(USER_PREFS_ID))?.first_run).toBe('done')
-    expect(r.container.textContent).toContain('Call the dentist')
     await r.unmount()
 
     // A second device: the same ops applied to a fresh store, nothing else.
@@ -116,215 +138,247 @@ describe('three-step first run', () => {
     resetDeviceId()
     await applyOps(ops.map(({ local: _local, ...op }) => op))
     const r2 = await inbox()
-    await waitFor(() => r2.container.textContent!.includes('Call the dentist'))
-    await guideSettled()
-    expect(guide()).toBeNull()
+    await settled()
+    expect(setup()).toBeNull()
     await r2.unmount()
   })
 
-  it('Open Loops first from the start: the starter labels, and the start view left as it was (fewer-destinations D4)', async () => {
+  it('Continue with the preselected choices: Simple lists and Personal life', async () => {
+    const update = updates()
     const r = await inbox()
-    await waitFor(() => guide() !== null)
-    await createTask({ title: 'Plan the move' })
+    await waitFor(() => stepOf() === 'welcome')
+    await next('work')
+    await next('preset')
+    await next('features')
+    expect(onFeatures()).toEqual(['calendar', 'habits', 'notes'])
+    await next('done')
+    expect((await db.userPrefs.get(USER_PREFS_ID))?.method_mode).toBe('lists')
+    expect(update).toHaveBeenCalledWith('w-p', { features: { notes: true, habits: true } })
+    await r.unmount()
+  })
+
+  it('Start with just the basics turns everything but the core off, and nothing changes', async () => {
+    const update = updates()
+    const r = await inbox()
+    await waitFor(() => stepOf() === 'welcome')
+    await next('work')
+    await next('preset')
+    await click(q('[data-setup-basics]')!)
+    expect(q('[data-setup-preset-option="personal"]')!.getAttribute('aria-checked')).toBe('false')
+    await next('features')
+    expect(onFeatures()).toEqual(['calendar'])
+    await next('done')
+    expect(update).not.toHaveBeenCalled()
+    expect(q('[data-setup-summary]')!.textContent).toBe('Simple lists, with Calendar. Everything can change later in Settings.')
+    await r.unmount()
+  })
+
+  it('Back keeps the choices', async () => {
+    const r = await inbox()
+    await waitFor(() => stepOf() === 'welcome')
+    await next('work')
+    await next('preset')
+    await click(q('[data-setup-preset-option="home"]')!)
+    await click(q('[data-setup-back]')!)
     await waitFor(() => stepOf() === 'work')
+    await next('preset')
+    expect(q('[data-setup-preset-option="home"]')!.getAttribute('aria-checked')).toBe('true')
+    await r.unmount()
+  })
+
+  it('Offline: the switches are disabled under a line saying so, Continue writes none, and the summary names what is on', async () => {
+    const update = updates()
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    const r = await inbox()
+    await waitFor(() => stepOf() === 'welcome')
+    await next('work')
+    await next('preset')
+    await next('features')
+    expect(q<HTMLButtonElement>('[data-feature-switch="habits"]')!.disabled).toBe(true)
+    expect(q('[data-setup-offline]')).not.toBeNull()
+    await next('done')
+    expect(update).not.toHaveBeenCalled()
+    expect(q('[data-setup-summary]')!.textContent).toBe('Simple lists, with Calendar. Everything can change later in Settings.')
+    await r.unmount()
+  })
+
+  it('A member who cannot change the switches goes from How do you work? to It\'s all set', async () => {
+    await storeWorkspaces([{ ...personal, role: 'member' }])
+    const r = await inbox()
+    await waitFor(() => stepOf() === 'welcome')
+    expect(all('[data-setup] ol li')).toHaveLength(3)
+    await next('work')
+    await next('done')
+    await r.unmount()
+  })
+
+  it('Open Loops first: the starter labels, and the start view left as it was', async () => {
+    const r = await inbox()
+    await waitFor(() => stepOf() === 'welcome')
+    await next('work')
     await click(q('[data-method-mode="first"]')!)
     await waitFor(() => q('[data-offer="contexts"]') !== null)
-    expect(q('[data-offer="start"]')).toBeNull()
-    await click([...document.querySelectorAll<HTMLButtonElement>('[data-offer="contexts"] button')].find((b) => b.textContent === 'Create them')!)
+    await click(all('[data-offer="contexts"] button').find((b) => b.textContent === 'Create them')!)
     await waitFor(() => q('[data-offer="contexts"]') === null)
-    await click(q('[data-first-run-continue]')!)
-    await waitFor(() => stepOf() === 'install')
+    await next('preset')
     expect((await db.userPrefs.get(USER_PREFS_ID))?.method_mode).toBe('first')
     expect((await db.labels.toArray()).map((l) => l.name).sort()).toEqual(['@calls', '@computer', '@errands', '@home'])
     expect(await getStartView()).toBe('inbox')
     await r.unmount()
   })
 
-  // Plain words (onboarding-plain-language D3, first-run "Plain words in the start guide"):
-  // step 2 explains the method before the choice, uses no internal mode name or method
-  // jargon as a label, and explains "Loop home" and "context" where they first show.
-  it('Plain words in step 2: the method explained first, no jargon labels, terms explained where they show', async () => {
+  // Plain words (onboarding-plain-language D3, first-run "Plain words in the setup").
+  it('Plain words in How do you work?: the method explained first, no jargon labels, terms explained where they show', async () => {
     const r = await inbox()
-    await waitFor(() => guide() !== null)
-    await createTask({ title: 'Buy stamps' })
-    await waitFor(() => stepOf() === 'work')
+    await waitFor(() => stepOf() === 'welcome')
+    await next('work')
     await click(q('[data-method-mode="first"]')!)
     await waitFor(() => q('[data-offer="contexts"]') !== null)
     const intro = q('[data-first-run-method-intro]')!
     expect(intro.textContent).toMatch(/^Open Loops is an optional way to clear your head/)
-    // The intro comes before the choice.
     expect(intro.compareDocumentPosition(q('[data-method-chooser]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    // Text outside the link to the method page.
-    const walker = document.createTreeWalker(guide()!, NodeFilter.SHOW_TEXT)
+    const walker = document.createTreeWalker(setup()!, NodeFilter.SHOW_TEXT)
     const parts: string[] = []
     for (let n = walker.nextNode(); n; n = walker.nextNode()) if (!n.parentElement?.closest('[data-learn-method]')) parts.push(n.textContent ?? '')
     const text = parts.join(' ')
     for (const jargon of ['Lists only', 'Companion', 'Open Loops first', 'Places', 'the move they serve', 'Learn the method']) expect(text).not.toContain(jargon)
-    if (text.includes('Loop home')) expect(text).toContain('It shows what needs your attention today.')
     if (/\bcontexts?\b/.test(text)) expect(text).toContain('A context is where or how you can do a task')
-    const labels = [...document.querySelectorAll('[data-method-mode] span:first-child')].map((el) => el.textContent)
+    const labels = all('[data-method-mode]').map((el) => el.querySelector('span:not([aria-hidden]) > span')?.textContent)
     expect(labels).toEqual(['Simple lists', 'Lists with method hints', 'Full Open Loops method'])
-    for (const label of labels) expect(['lists', 'companion', 'first']).not.toContain(label!.toLowerCase())
     expect(q('[data-learn-method]')!.textContent).toBe('What is Open Loops?')
     await r.unmount()
   })
 
-  it('Learn before choosing opens the method overview and keeps the step and the task', async () => {
-    const r = await render(<><TaskListView route={{ view: 'inbox' }} /><FirstRunGuide user={member} /><HelpSpy /></>)
-    await waitFor(() => guide() !== null)
-    await createTask({ title: 'Water the plants' })
-    await waitFor(() => stepOf() === 'work')
+  it('Learn before choosing opens the method overview and keeps the step', async () => {
+    const r = await render(<><TaskListView route={{ view: 'inbox' }} /><FirstRunGuide /><HelpSpy /></>)
+    await waitFor(() => stepOf() === 'welcome')
+    await next('work')
     await click(q('[data-learn-method]')!)
     expect(helpScreen()).toBe('method/overview')
     expect(stepOf()).toBe('work')
-    expect(r.container.textContent).toContain('Water the plants')
     closeHelp()
     await r.unmount()
   })
 
-  it('Skip all on the first step closes the guide and shows the Inbox\'s empty view', async () => {
+  it('Skip setup on the first step closes it for good and shows the Inbox\'s empty view', async () => {
     const r = await inbox()
-    await waitFor(() => guide() !== null)
-    await click(q('[data-first-run-skip-all]')!)
-    await waitFor(() => guide() === null && q('[data-empty-state="inbox"]') !== null)
-    expect((await db.userPrefs.get(USER_PREFS_ID))?.first_run).toBe('done')
-    // How you work was never written, so it reads as Lists only.
-    expect((await db.userPrefs.get(USER_PREFS_ID))?.method_mode).toBe('')
-    expect(q('[data-empty-state]')!.textContent).toContain('Inbox zero: every task has a place.')
-    // No "Add a task" button: the Inbox's own quick add is the way to add (row-and-cursor D3).
-    expect(q('[data-empty-action]')).toBeNull()
+    await waitFor(() => stepOf() === 'welcome')
+    await click(q('[data-setup-skip]')!)
+    await waitFor(() => setup() === null && q('[data-empty-state="inbox"]') !== null)
+    const prefs = await db.userPrefs.get(USER_PREFS_ID)
+    expect(prefs?.first_run).toBe('done')
+    expect(prefs?.welcome).toBe('seen')
+    // How you work was never written, so it reads as Simple lists.
+    expect(prefs?.method_mode).toBe('')
     await r.unmount()
-    // It never returns on this account.
     const r2 = await inbox()
-    await guideSettled()
-    expect(guide()).toBeNull()
+    await settled()
+    expect(setup()).toBeNull()
     await r2.unmount()
   })
 
-  it('Closed with Escape on the second step: lists, and it never returns', async () => {
+  it('Closed with Escape: Simple lists, and it never returns', async () => {
     const r = await inbox()
-    await waitFor(() => guide() !== null)
-    await createTask({ title: 'Buy stamps' })
-    await waitFor(() => stepOf() === 'work')
-    await key(q('[data-first-run-continue]')!, 'Escape')
-    await waitFor(() => guide() === null)
+    await waitFor(() => stepOf() === 'welcome')
+    await next('work')
+    await key(q('[data-setup-next]')!, 'Escape')
+    await waitFor(() => setup() === null)
     expect((await db.userPrefs.get(USER_PREFS_ID))?.first_run).toBe('done')
     expect((await db.userPrefs.get(USER_PREFS_ID))?.method_mode).toBe('')
     await r.unmount()
-    const r2 = await inbox()
-    await guideSettled()
-    expect(guide()).toBeNull()
-    await r2.unmount()
   })
 
-  it('A tap on the scrim closes it for good too', async () => {
-    const r = await inbox()
-    await waitFor(() => guide() !== null)
-    await click(q('[data-overlay-root]')!)
-    await waitFor(() => guide() === null)
-    expect((await db.userPrefs.get(USER_PREFS_ID))?.first_run).toBe('done')
-    await r.unmount()
-  })
-
-  it('opens as a bottom sheet on phones and only on the Inbox', async () => {
-    const r = await inbox()
-    await waitFor(() => guide() !== null)
-    const card = q('[data-overlay="dialog"]')!
-    expect(card.getAttribute('data-placement')).toBe('sheet')
-    expect(card.className).toContain('max-h-[66dvh]')
-    await r.unmount()
+  it('opens only on the Inbox', async () => {
     navigate({ view: 'today' })
-    const r2 = await render(<><TaskListView route={{ view: 'today' }} /><FirstRunGuide user={member} /></>)
-    await guideSettled()
-    expect(guide()).toBeNull()
-    await r2.unmount()
+    const r = await render(<><TaskListView route={{ view: 'today' }} /><FirstRunGuide /></>)
+    await settled()
+    expect(setup()).toBeNull()
+    await r.unmount()
   })
 
   it('never opens on a demo instance', async () => {
     setDemo({ token: '', sandboxHours: { idle: 2, max: 24 }, resetsAt: 0 })
     const r = await inbox()
-    await guideSettled()
-    expect(guide()).toBeNull()
+    await settled()
+    expect(setup()).toBeNull()
     await r.unmount()
   })
 
   it('waits for this device\'s first sync', async () => {
     syncState.lastSyncedAt = null
     const r = await inbox()
-    await guideSettled()
-    expect(guide()).toBeNull()
+    await settled()
+    expect(setup()).toBeNull()
     await r.unmount()
   })
 
-  it('After the welcome note: a fresh owner sees the note first and the guide once it is closed', async () => {
-    const owner: User = { ...member, role: 'owner', createdAt: Date.now() - 60_000 }
-    const r = await render(<><TaskListView route={{ view: 'inbox' }} /><WelcomeDialog user={owner} /><FirstRunGuide user={owner} /></>)
-    await waitFor(() => q('[data-testid="welcome"]') !== null)
-    await guideSettled()
-    expect(guide()).toBeNull()
-    await click(q('[data-welcome-close]')!)
-    await waitFor(() => q('[data-testid="welcome"]') === null && guide() !== null)
-    expect(stepOf()).toBe('task')
+  it('stays away on an account already in use', async () => {
+    await createTask({ title: 'Existing work' })
+    const r = await inbox()
+    await settled()
+    expect(setup()).toBeNull()
     await r.unmount()
   })
 })
 
-/** Settings or the Inbox, whichever the route names, with the guide the Shell mounts. */
-function Routed({ user }: { user: User }) {
+/** Settings or the Inbox, whichever the route names, with the host the Shell mounts. */
+function Routed() {
   const route = useRoute()
-  return <>{route.view === 'inbox' ? <TaskListView route={route} /> : <HowYouWorkSection />}<FirstRunGuide user={user} /></>
+  return <>{route.view === 'inbox' ? <TaskListView route={route} /> : <HowYouWorkSection />}<FirstRunGuide /></>
 }
 const guideState = () => q('[data-start-guide-state]')?.textContent
 
-describe('the Start guide row in Settings (settings-refresh D3)', () => {
-  it('Shown again from Settings: it reads Finished, goes to the Inbox at step one, the task lands there, and closing writes nothing', async () => {
+describe('the Setup row in Settings', () => {
+  it('Shown again from Settings: it reads Finished, opens on Welcome from the current switches, and leaving writes nothing', async () => {
     await setFirstRunDone()
     await createTask({ title: 'Older task' })
+    await storeWorkspaces([{ ...personal, features: { ...core, habits: true } }])
     navigate({ view: 'settings', section: 'account' })
-    const r = await render(<Routed user={member} />)
+    const r = await render(<Routed />)
     await waitFor(() => guideState() === 'Finished')
-    expect(guide()).toBeNull()
+    expect(setup()).toBeNull()
     await db.outbox.clear()
     await click(q('[data-start-guide-again]')!)
-    await waitFor(() => guide() !== null)
-    expect(parseRoute(location.pathname).view).toBe('inbox')
-    expect(stepOf()).toBe('task')
+    await waitFor(() => stepOf() === 'welcome')
+    expect(parseRoute(location.pathname).view).toBe('settings')
+    await next('work')
+    // Skip the preset: the switches are the workspace's as they are.
+    await click(q('[data-setup-back]')!)
+    await waitFor(() => stepOf() === 'welcome')
+    await click(q('[data-setup-skip]')!)
+    await waitFor(() => setup() === null)
     expect(await db.outbox.count()).toBe(0)
-    // A task added from the guide goes to the Inbox behind it.
-    const field = q<HTMLTextAreaElement>('[data-overlay="dialog"] textarea')!
-    await type(field, 'Water the plants')
-    await act(async () => { field.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) })
-    await waitFor(() => r.container.querySelector('[data-list-page]')?.textContent?.includes('Water the plants') ?? false)
-    const written = (await db.outbox.toArray()).map((o) => o.entity)
-    await click(q('[data-overlay="dialog"] [data-overlay-close]')!)
-    await waitFor(() => guide() === null)
-    // Closing it wrote nothing beyond the task.
-    expect((await db.outbox.toArray()).map((o) => o.entity)).toEqual(written)
-    expect(written).not.toContain('user_prefs')
-    expect(parseRoute(location.pathname).view).toBe('inbox')
+    await click(q('[data-start-guide-again]')!)
+    await waitFor(() => stepOf() === 'welcome')
+    await next('work')
+    await next('preset')
+    expect(all('[data-setup-preset-option][aria-checked="true"]')).toHaveLength(0)
+    await next('features')
+    expect(onFeatures()).toEqual(['calendar', 'habits'])
     await r.unmount()
   })
 
-  it('Not finished yet: the row says so and its button opens the guide over the Inbox', async () => {
+  it('Not finished yet: the row says so and its button opens the setup', async () => {
     await createTask({ title: 'Older task' })
     navigate({ view: 'settings', section: 'account' })
-    const r = await render(<Routed user={member} />)
+    const r = await render(<Routed />)
     await waitFor(() => guideState() === 'Not finished')
     await click(q('[data-start-guide-again]')!)
-    await waitFor(() => guide() !== null && parseRoute(location.pathname).view === 'inbox')
-    expect(stepOf()).toBe('task')
+    await waitFor(() => stepOf() === 'welcome')
     await r.unmount()
   })
 })
 
 describe('sample tasks (moments-and-onboarding D2)', () => {
-  it('Take the offer: three Inbox tasks marked sample, one due today at 10:00 with 15 m, one with a subtask; no label or project; the guide moves on', async () => {
+  it('Take the offer on It\'s all set: three Inbox tasks marked sample, one due today at 10:00 with 15 m, one with a subtask; no label or project; the setup closes', async () => {
+    await storeWorkspaces([{ ...personal, role: 'member' }])
     const r = await inbox()
-    await waitFor(() => q('[data-first-run-sample]') !== null)
+    await waitFor(() => stepOf() === 'welcome')
+    await next('work')
+    await next('done')
     const before = await db.outbox.count()
-    await click(q('[data-first-run-sample]')!)
-    await waitFor(() => stepOf() === 'work')
-    // The dated one leaves the Inbox for Today (inbox-means-unplaced), and the Inbox lists only its own (inbox-only-inbox).
+    await click(q('[data-setup-sample]')!)
+    await waitFor(() => setup() === null)
     await waitFor(() => r.container.querySelectorAll('[data-task-id] [data-sample]').length >= 2)
     const tasks = await db.tasks.toArray()
     const top = tasks.filter((t) => !t.parent_id)
@@ -335,24 +389,25 @@ describe('sample tasks (moments-and-onboarding D2)', () => {
     expect(tasks.filter((t) => t.parent_id)).toHaveLength(1)
     expect(await db.labels.count()).toBe(0)
     expect(await db.projects.count()).toBe(0)
-    // Every row came from the op log, the marker included.
     expect((await db.outbox.toArray()).slice(before).some((o) => o.field === 'sample' && o.value === true)).toBe(true)
+    expect((await db.userPrefs.get(USER_PREFS_ID))?.first_run).toBe('done')
     await r.unmount()
   })
 
-  it('Offered once: after the offer was taken, and in a guide reopened from Settings, the first step shows no offer', async () => {
+  it('Offered once: after the offer was taken, a setup reopened from Settings shows no offer', async () => {
     const { createSampleTasks } = await import('../lib/sampleTasks')
-    const { openStartGuide, closeStartGuide } = await import('../lib/startGuide')
+    const { openStartGuide } = await import('../lib/startGuide')
     await createSampleTasks('2026-10-14')
     // The tasks are trashed later: the offer still counts as taken.
     for (const t of await db.tasks.toArray()) await db.tasks.update(t.id, { deleted_at: 1 })
+    await storeWorkspaces([{ ...personal, role: 'member' }])
     openStartGuide()
     const r = await inbox()
-    await waitFor(() => guide() !== null)
-    await guideSettled()
-    expect(stepOf()).toBe('task')
-    expect(q('[data-first-run-sample]')).toBeNull()
-    closeStartGuide()
+    await waitFor(() => stepOf() === 'welcome')
+    await next('work')
+    await next('done')
+    await settled()
+    expect(q('[data-setup-sample]')).toBeNull()
     await r.unmount()
   })
 })
@@ -361,8 +416,8 @@ describe('first-day checklist (moments-and-onboarding D5)', () => {
   const checklist = async () => {
     const { openFirstDay, closeStartGuide } = await import('../lib/startGuide')
     openFirstDay()
-    const r = await render(<FirstRunGuide user={member} />)
-    await waitFor(() => stepOf() === 'first-day' && q('[data-first-day-count]')!.textContent !== '\u00a0')
+    const r = await render(<FirstRunGuide />)
+    await waitFor(() => guide()?.getAttribute('data-first-run-step') === 'first-day' && q('[data-first-day-count]')!.textContent !== '\u00a0')
     return { r, done: () => [...document.querySelectorAll('[data-first-day-step][data-done]')].map((e) => e.getAttribute('data-first-day-step')), closeStartGuide }
   }
 

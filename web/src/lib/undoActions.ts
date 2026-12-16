@@ -10,7 +10,7 @@ import { formatDate, logicalToday } from './dates'
 import { planSkip, seriesRule } from './recurring'
 import { duePatch, refusedSeries, seriesDateRefusal, withNotMoved } from './seriesDates'
 import { lineageRows } from './lineageRows'
-import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planRecurrence, planReminders, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
+import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planProject, planRecurrence, planReminders, planTask, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
 import type { ReminderPhrase } from './nlp'
 import { assignableIn, currentUserId, memberName, membershipMap } from './sharing'
 import type { FilterContext } from './filter'
@@ -182,6 +182,14 @@ export function locationUndoable(id: string, location: Task['location'] | null):
 /** Remove one task's origin (the task panel's Remove origin), as one step of undo history (undo-panel-extras). */
 export function originRemovedUndoable(id: string): Promise<UndoableResult> {
   return plainEditUndoable(id, { origin: null }, t('Task updated'))
+}
+
+/** Remove the origin of every ticked task that has one (import-origin-quiet D2): one batch, one Undo. */
+export async function originsRemovedUndoable(ids: readonly string[]): Promise<UndoableResult> {
+  const { tasks } = await readTicked(ids)
+  const changes: Change[] = tasks.filter((task) => task.origin).map((task) => ({ entity: 'task', entityId: task.id, patch: { origin: null } }))
+  if (!changes.length) return { entry: null, label: '' }
+  return apply(changes, t('{n, plural, one {# task changed} other {# tasks changed}}', { n: changes.length }))
 }
 
 /**
@@ -412,6 +420,20 @@ export async function moveManyUndoable(ids: readonly string[], projectId: string
 }
 
 /**
+ * Move tasks to a new project named as typed in the Move picker (move-to-new-project):
+ * the project, top-level in the current workspace, and the moves in one batch, so one
+ * Undo removes the project and puts the tasks back.
+ */
+export async function moveToNewProjectUndoable(ids: readonly string[], name: string, now = Date.now()): Promise<UndoableResult & { projectId?: string }> {
+  const trimmed = name.trim()
+  const { tasks, all } = await readTicked(ids)
+  if (!trimmed || !tasks.length) return { entry: null, label: '' }
+  const project = await planProject({ name: trimmed })
+  const moves = planMove(tasks, all, { projectId: project.id, inbox: true }, await membershipMap(), await currentUserId(), now, await keepWorkspaceFor())
+  return { ...(await apply([project.change, ...moves], t('Moved to {target}', { target: trimmed }))), projectId: project.id }
+}
+
+/**
  * Add a label to tasks dropped on it (labels "Drop a task on a label"): one batch,
  * the other labels kept; when every task already has it, nothing is written and
  * the label says so.
@@ -489,6 +511,19 @@ export async function sectionMoveUndoable(id: string, sectionId: string | null, 
 /** Delete a section and take its open tasks out of it, as one step with Undo (undo-coverage). */
 export async function deleteSectionUndoable(id: string): Promise<UndoableResult> {
   return apply(await planDeleteSection(id), t('Section deleted'))
+}
+
+/**
+ * Turn a section with no open task into a task of the same name where it was, in its
+ * project or the Inbox (section-to-task): the section is deleted and the task created
+ * in one step with Undo. A section with open tasks, or without a name, changes nothing.
+ */
+export async function sectionToTaskUndoable(id: string): Promise<UndoableResult & { taskId?: string }> {
+  const section = await db.sections.get(id)
+  const changes = await planDeleteSection(id)
+  if (!section || !section.name.trim() || changes.length !== 1) return { entry: null, label: '' }
+  const task = await planTask({ title: section.name, project_id: section.project_id || null })
+  return { ...(await apply([...changes, task.change], t('Turned into a task'))), taskId: task.id }
 }
 
 /** Delete a label and take it off every task, as one step with Undo (undo-coverage). */

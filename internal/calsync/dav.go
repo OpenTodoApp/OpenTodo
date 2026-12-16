@@ -192,6 +192,16 @@ func statusError(status int) error {
 	return &Error{Reason: ob.StatusReason(status)}
 }
 
+// writeError maps a failed status of writing or deleting a task's event: a 403
+// or 405 is a refused write (a read-only password or calendar), not a refused
+// password, which the reads before it would have met (calsync-write-refused).
+func writeError(status int) error {
+	if status == http.StatusForbidden || status == http.StatusMethodNotAllowed {
+		return &Error{Reason: ReasonWriteRefused, Status: status}
+	}
+	return statusError(status)
+}
+
 // ---- multistatus ----
 
 // Resource is one response of a multistatus: its absolute href, the status of

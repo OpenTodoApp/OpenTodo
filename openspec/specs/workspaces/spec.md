@@ -98,7 +98,7 @@ Opening an address that names an entity of another workspace (`?task=<id>`, `/pr
 - **THEN** the project opens in Work
 
 ### Requirement: Workspace membership and roles
-A workspace SHALL have exactly one `owner` (its creator until transferred) and any number of members with the role `admin` or `member`. In a workspace the user created, the owner and admins SHALL add an existing account by its exact email and change roles; the owner SHALL transfer ownership to a member and delete the workspace; any member but the owner SHALL leave; admins SHALL remove members, the owner anyone but themselves. Adding by email SHALL follow the project-sharing rule "Membership invitations for strangers": an account that already shares a shared project or a created workspace with the caller is added at once (201), and any other address, with or without an account, answers 202 `{pending: true}` and becomes an invitation the person accepts or declines, listed as `pending` to the workspace's owner and admins. The default workspace of an account SHALL have that account as its only member and SHALL accept no members. Membership SHALL be visible to every member and cached on each device; a device SHALL adopt the server's list on every sync. Removing a member SHALL also remove every project grant they hold in that workspace, directly or through its groups, with the effects of removal from those projects.
+A workspace SHALL have exactly one `owner` (its creator until transferred) and any number of members with the role `admin` or `member`. In a workspace the user created, the owner and admins SHALL add an existing account by its exact email and change roles; the owner SHALL transfer ownership to a member and delete the workspace; any member but the owner SHALL leave; admins SHALL remove members, the owner anyone but themselves. Adding by email SHALL follow the project-sharing rule "Membership invitations for strangers": an account that already shares a shared project or a created workspace with the caller is added at once (201), and any other address, with or without an account, answers 202 `{pending: true}` and becomes an invitation the person accepts or declines, listed as `pending` to the workspace's owner and admins. The owner of an agent account SHALL add it at once, by its address or by its id (`userId`, accepted for one's own agent account only; any other id answers 404 `user_not_found`), since an agent cannot accept an invitation; an open invitation for an account that is added SHALL be removed. The default workspace of an account SHALL have that account as its only member and SHALL accept no members. Membership SHALL be visible to every member and cached on each device; a device SHALL adopt the server's list on every sync. Removing a member SHALL also remove every project grant they hold in that workspace, directly or through its groups, with the effects of removal from those projects.
 
 #### Scenario: Add by email
 - **WHEN** the owner of "Family" adds `bob@example.com`, an existing account that already shares a project with the owner, as `member`
@@ -144,8 +144,12 @@ A workspace SHALL have exactly one `owner` (its creator until transferred) and a
 - **WHEN** an account that is a member of three workspaces is deleted by the server owner
 - **THEN** it is removed from every workspace and every grant, its default workspace and its personal data are deleted with it, and a workspace it owned is transferred to its oldest admin or, without one, deleted when empty and otherwise kept with the server owner as its owner
 
+#### Scenario: Owner adds their agent
+- **WHEN** the owner of "Family" adds their new agent account, which shares nothing with them yet, by its address or by its id
+- **THEN** the response is 201, the agent is a `member` of Family, and no invitation is pending
+
 ### Requirement: A created workspace is a closed directory
-In a workspace the user created, a project in that workspace SHALL be shareable only with members and groups of that workspace: adding anyone else to the project, or accepting a project invite link to it from an account outside the workspace, SHALL be refused, and adding an address by email that is not in the directory SHALL answer 409 `not_in_workspace` whether or not an account has it. The assignee picker, the mention completion and the "add member" picker in such a project SHALL offer only the workspace's members, by name, from the local cache. In the default workspace, projects SHALL keep the rule of project sharing: any account on the server can be added by its exact email, at once when it already shares something with the caller and otherwise after accepting an invitation. A member of a shared project who is not a member of the project's workspace SHALL see the project in their default workspace, so a project shared before this change, or moved later, stays reachable for everyone on it.
+In a workspace the user created, a project in that workspace SHALL be shareable only with members and groups of that workspace: adding anyone else to the project, or accepting a project invite link to it from an account outside the workspace, SHALL be refused, and adding an address by email that is not in the directory SHALL answer 409 `not_in_workspace` whether or not an account has it. The owner of an agent account who owns or administers the workspace and adds the agent by id to one of its projects SHALL add it to the workspace as a `member` first, so the agent joins both at once. The assignee picker, the mention completion and the "add member" picker in such a project SHALL offer only the workspace's members, by name, from the local cache. In the default workspace, projects SHALL keep the rule of project sharing: any account on the server can be added by its exact email, at once when it already shares something with the caller and otherwise after accepting an invitation. A member of a shared project who is not a member of the project's workspace SHALL see the project in their default workspace, so a project shared before this change, or moved later, stays reachable for everyone on it.
 
 #### Scenario: Share with an outsider
 - **WHEN** the owner of "Website" in "Work" adds `dan@example.com`, an account that is not a member of Work, or `nobody@example.com`, an address without an account
@@ -166,6 +170,10 @@ In a workspace the user created, a project in that workspace SHALL be shareable 
 #### Scenario: Legacy share after a move
 - **WHEN** Alice moves "Trip", shared with Bob, from her default workspace into "Family", of which Bob is not a member
 - **THEN** Bob keeps seeing Trip in his default workspace with every task, and Alice sees it in Family
+
+#### Scenario: Agent switched on for a project of a created workspace
+- **WHEN** the owner of "Family" switches their agent account on for "Groceries", a project in Family, and the agent is not a member of Family
+- **THEN** the agent becomes a `member` of Family and an editor of Groceries at once, and anyone else's agent named the same way still answers 404 `user_not_found`
 
 ### Requirement: Groups
 A workspace's owner and admins SHALL create, rename and delete groups and change their members, each group having a name of 1 to 60 characters unique in the workspace ignoring case, and members who are members of the workspace. Groups and their members SHALL be visible to every member of the workspace and cached on devices. A project in the workspace SHALL be shareable with a group through one grant with one role (`viewer`, `editor` or `admin`), and the share dialog SHALL list the workspace's groups beside its people. A person's effective role on a project SHALL be the highest of their direct grant and the grants of their groups. Changing a group's members or deleting a group SHALL change the effective membership of every project the group is on, with exactly the effects adding or removing a member has today, and SHALL write no operation.
@@ -453,11 +461,19 @@ A project's `workspace_id` operation SHALL be refused with reason `forbidden` un
 - **THEN** the move is applied
 
 ### Requirement: Workspace features
-Every workspace SHALL carry `features`, a map from feature id to a boolean, for the eight switchable features `notes`, `calendar`, `habits`, `time-tracking`, `focus`, `routines`, `reviews` and `locations`. A missing key, and a workspace that never stored the map (every existing and every new workspace), SHALL read as on. Tasks, projects, labels, the Inbox, Today, Upcoming, search, views, sharing, comments, reminders, recurrence, Completed and Trash SHALL NOT be switchable. The map SHALL be server-side directory data like the name and icon: never an op, written only through `PATCH /api/v1/workspaces/{id}` with a `features` object, merged key by key into the stored map, by the workspace's owner and admins, or given as the starting switches of `POST /api/v1/workspaces`. A key that is not a known feature id, or a value that is not true or false, SHALL be refused; keys already stored that the server does not know SHALL be kept. Each change SHALL be recorded as its own audit event, `workspace.features_changed`, with the switched ids and never a name. The `reviews` feature covers the Daily check, Close the day, the weekly review, Statistics and Objectives. The map SHALL be delivered with the workspace in every sync response and REST answer and cached on the device, so the switches apply offline; changing them SHALL need a connection, and the devices of every member SHALL be woken to sync, showing the change without a reload.
+Every workspace SHALL carry `features`, a map from feature id to a boolean, for the eight switchable features `notes`, `calendar`, `habits`, `time-tracking`, `focus`, `routines`, `reviews` and `locations`. A missing key, and a workspace that never stored the map (every workspace that existed before this rule, and every workspace created with `POST /api/v1/workspaces` without starting switches), SHALL read as on. The default workspace of an account created from then on SHALL start with the core only: `notes`, `habits`, `time-tracking`, `focus`, `routines`, `reviews` and `locations` stored as off and `calendar` left on, written with the account and recorded as no audit event; an account created for a demo sandbox SHALL keep an empty map. The owner turns the rest on in the first-run setup (first-run "Full-page setup") or in Settings → Workspaces → Features. Tasks, projects, labels, the Inbox, Today, Upcoming, search, views, sharing, comments, reminders, recurrence, Completed and Trash SHALL NOT be switchable. The map SHALL be server-side directory data like the name and icon: never an op, written only through `PATCH /api/v1/workspaces/{id}` with a `features` object, merged key by key into the stored map, by the workspace's owner and admins, or given as the starting switches of `POST /api/v1/workspaces`. A key that is not a known feature id, or a value that is not true or false, SHALL be refused; keys already stored that the server does not know SHALL be kept. Each change SHALL be recorded as its own audit event, `workspace.features_changed`, with the switched ids and never a name. The `reviews` feature covers the Daily check, Close the day, the weekly review, Statistics and Objectives. The map SHALL be delivered with the workspace in every sync response and REST answer and cached on the device, so the switches apply offline; changing them SHALL need a connection, and the devices of every member SHALL be woken to sync, showing the change without a reload.
 
 #### Scenario: Nothing changes at upgrade
 - **WHEN** a server is upgraded and an existing account syncs
 - **THEN** each of its workspaces carries `features: {}` and every feature shows as before
+
+#### Scenario: A new account starts with the core
+- **WHEN** Ada signs up on a server and her device syncs
+- **THEN** her default workspace carries `features` with `notes`, `habits`, `time-tracking`, `focus`, `routines`, `reviews` and `locations` false and no `calendar` key, and the sidebar shows the six primary destinations with no Notes or Habits space
+
+#### Scenario: Demo sandbox keeps everything
+- **WHEN** a visitor opens a demo instance and gets a sandbox account
+- **THEN** its default workspace carries `features: {}` and every feature shows
 
 #### Scenario: Owner switches Habits off
 - **WHEN** the owner of Family sends `PATCH /api/v1/workspaces/{id}` with `{"features":{"habits":false}}`
@@ -494,6 +510,40 @@ Every workspace SHALL carry `features`, a map from feature id to a boolean, for 
 #### Scenario: Offline
 - **WHEN** the device is offline
 - **THEN** the cached switches still decide what is shown, and the Features tab's switches are disabled with the line saying workspaces need a connection
+
+While the device's current workspace has a feature off, the app SHALL hide that feature's destinations, its palette commands, its `g` keys and its row and panel controls, and SHALL write nothing: the feature's data SHALL be kept, synced and shown again unchanged when the feature is turned on, and the REST API, the CLI, MCP, the export, CalDAV, reminder delivery, recurrence and routines already running SHALL work on all data whatever the switches say. A feature SHALL show only when the current workspace allows it and the person's own switch, where one exists (Habits, Objectives, maps, Daily notes), is on; personal switches SHALL NOT be migrated, and while the workspace has a feature off its personal row SHALL be hidden in Settings. A direct link to a page of a feature that is off SHALL show one line, "{Feature} is off in this workspace.", with Turn on for the owner and admins while online, and nothing more for other members. A value already set (a task's location) SHALL still show; only the offer to add one is hidden. Off SHALL hide starting, never stopping: a running time entry keeps its pill with Stop, and a running Focus session's page offers Stop. Settings sections of a feature (Focus, Calendar, Notes, Routines) SHALL stay, so preferences can still be read and changed.
+
+#### Scenario: Habits off in Family
+- **WHEN** Family has Habits off and Bob, who has Habits on, switches to Family
+- **THEN** the sidebar, the palette, `g Shift+H` and the task menus offer nothing of Habits, and switching back to Personal shows them again
+
+#### Scenario: Data is kept
+- **WHEN** a manager switches Time tracking off and on again
+- **THEN** every time entry is still there with its times, and nothing was written to any task
+
+#### Scenario: Direct link
+- **WHEN** Bob opens `/habits` in Family while Habits is off there
+- **THEN** the page reads "Habits is off in this workspace" without a Turn on button; the owner sees Turn on, and choosing it shows the Habits page
+
+#### Scenario: Personal row hidden
+- **WHEN** the current workspace has Reviews off
+- **THEN** Settings → How you work shows no Objectives row, and the stored `objectives` preference is unchanged
+
+#### Scenario: A running entry can still be stopped
+- **WHEN** a time entry is running and a manager switches Time tracking off
+- **THEN** the running pill stays in the sidebar with Stop, and nothing else of time tracking is offered
+
+#### Scenario: A running Focus session can still be stopped
+- **WHEN** a Focus session is running and the current workspace has Focus off
+- **THEN** opening `/focus` shows "Focus is off in this workspace." with Stop, which ends the session
+
+#### Scenario: Settings sections stay
+- **WHEN** the current workspace has Calendar off
+- **THEN** Settings still shows the Calendar section with its preferences
+
+#### Scenario: Other routes unaffected
+- **WHEN** Family has Locations off and an agent reads a task through MCP
+- **THEN** the task's location is returned as before
 
 ### Requirement: A feature that is off is hidden in its workspace
 While the device's current workspace has a feature off, the app SHALL hide that feature's destinations, its palette commands, its `g` keys and its row and panel controls, and SHALL write nothing: the feature's data SHALL be kept, synced and shown again unchanged when the feature is turned on, and the REST API, the CLI, MCP, the export, CalDAV, reminder delivery, recurrence and routines already running SHALL work on all data whatever the switches say. A feature SHALL show only when the current workspace allows it and the person's own switch, where one exists (Habits, Objectives, maps, Daily notes), is on; personal switches SHALL NOT be migrated, and while the workspace has a feature off its personal row SHALL be hidden in Settings. A direct link to a page of a feature that is off SHALL show one line, "{Feature} is off in this workspace.", with Turn on for the owner and admins while online, and nothing more for other members. A value already set (a task's location) SHALL still show; only the offer to add one is hidden. Off SHALL hide starting, never stopping: a running time entry keeps its pill with Stop, and a running Focus session's page offers Stop. Settings sections of a feature (Focus, Calendar, Notes, Routines) SHALL stay, so preferences can still be read and changed.

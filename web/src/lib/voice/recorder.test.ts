@@ -5,7 +5,7 @@ import { MAX_RECORDING_MS, startRecorder } from './recorder'
 
 class FakeTrack { stopped = false; stop() { this.stopped = true } }
 
-function fakeWin(opts: { deny?: string; types?: string[] } = {}) {
+function fakeWin(opts: { deny?: string; types?: string[]; refuseOptions?: boolean; failStart?: boolean } = {}) {
   const track = new FakeTrack()
   const made: FakeRecorder[] = []
   class FakeRecorder {
@@ -15,8 +15,8 @@ function fakeWin(opts: { deny?: string; types?: string[] } = {}) {
     ondataavailable: ((e: { data: Blob }) => void) | null = null
     onstop: (() => void) | null = null
     options: unknown
-    constructor(_s: unknown, o?: { mimeType?: string }) { this.mimeType = o?.mimeType ?? ''; this.options = o; made.push(this) }
-    start() { this.state = 'recording' }
+    constructor(_s: unknown, o?: { mimeType?: string }) { if (o && opts.refuseOptions) throw new DOMException('type', 'NotSupportedError'); this.mimeType = o?.mimeType ?? ''; this.options = o; made.push(this) }
+    start() { if (opts.failStart) throw new DOMException('start', 'InvalidStateError'); this.state = 'recording' }
     pause() { this.state = 'paused' }
     resume() { this.state = 'recording' }
     stop() {
@@ -89,5 +89,27 @@ describe('startRecorder', () => {
     startRecorder({ onError }, {})
     await settle()
     expect(onError).toHaveBeenCalledWith('unavailable')
+  })
+
+  // Issue #3025: in an Android web view the recorder may refuse what it said it supports, or fail
+  // to start. The sheet then says so and stays; the microphone is released.
+  it('records with the browser\'s own type when the chosen one is refused', async () => {
+    const f = fakeWin({ refuseOptions: true })
+    const onError = vi.fn()
+    const h = startRecorder({ onError }, f.win)
+    await settle()
+    expect(h.state()).toBe('recording')
+    expect(f.made[0].options).toBeUndefined()
+    expect(onError).not.toHaveBeenCalled()
+  })
+
+  it('reports a recorder that throws on start as unavailable and releases the microphone', async () => {
+    const f = fakeWin({ failStart: true })
+    const onError = vi.fn()
+    const h = startRecorder({ onError }, f.win)
+    await settle()
+    expect(onError).toHaveBeenCalledWith('unavailable')
+    expect(h.state()).toBe('stopped')
+    expect(f.track.stopped).toBe(true)
   })
 })

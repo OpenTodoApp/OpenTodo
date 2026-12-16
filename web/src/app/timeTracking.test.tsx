@@ -66,6 +66,20 @@ describe('Chip with tracked and estimate (task-list-presentation)', () => {
     expect(r.container.querySelector('[data-row-counts]')).toBeNull()
   })
 
+  it('over the estimate only the tracked figure is in the danger tone; equal is not over (#3010)', async () => {
+    const over = await render(<ul><TaskRow task={task({ estimate_minutes: 5 })} tracked={22} selected={false} showProject={false} onToggle={noop} onOpen={noop} /></ul>)
+    const chip = over.container.querySelector('[data-estimate]')!
+    expect(visibleText(chip)).toBe('22m / 5m')
+    const red = chip.querySelector('[data-over]')!
+    expect(red.textContent).toBe('22m')
+    expect(red.className).toContain('text-danger')
+    expect(chip.querySelectorAll('.text-danger')).toHaveLength(1)
+    await over.unmount()
+    const equal = await render(<ul><TaskRow task={task({ estimate_minutes: 22 })} tracked={22} selected={false} showProject={false} onToggle={noop} onOpen={noop} /></ul>)
+    expect(visibleText(equal.container.querySelector('[data-estimate]')!)).toBe('22m / 22m')
+    expect(equal.container.querySelector('[data-over], .text-danger')).toBeNull()
+  })
+
   it('without an estimate: 35m tracked', async () => {
     const r = await render(<ul><TaskRow task={task({})} tracked={35} selected={false} showProject={false} onToggle={noop} onOpen={noop} /></ul>)
     expect(visibleText(r.container.querySelector('[data-tracked]')!)).toBe('35m tracked')
