@@ -9,7 +9,7 @@ import type { ProposedChange } from './assistantTypes'
 import { addDaysISO, logicalToday, weekStartOf } from './dates'
 import { db, tableOf } from './db'
 import { memberSet } from './rotation'
-import { getDeviceId, keepsSubtasksNow, planCompletePlain, planProjectChange, type Change } from './ops'
+import { getDeviceId, keepsSubtasksNow, planCompletePlain, planProjectChange, planReopenSubtasks, type Change } from './ops'
 import { planCompletion, seriesRule, skipsInstead } from './recurring'
 import { refusedSeries, withNotMoved } from './seriesDates'
 import { assignableIn, canEditTask, currentUserId, membershipMap, scopeOf } from './sharing'
@@ -44,7 +44,8 @@ export function planComplete(tasks: readonly Task[], all: Task[], now: number, t
     const rule = seriesRule(task)
     const members = task.project_id ? memberSet(memberships?.get(task.project_id)) : undefined
     const plan = rule ? planCompletion(task, rule, all, now, today, members) : null
-    if (plan && plan.kind === 'roll') out.push(...plan.changes)
+    // A recurring checklist reopens its subtasks in the same batch (recurring-checklists D1).
+    if (plan && plan.kind === 'roll') out.push(...plan.changes, ...(task.reopen_subtasks ? planReopenSubtasks(task.id, all) : []))
     else out.push(...planCompletePlain(task.id, all, now, keep))
   }
   return mergeChanges(out)

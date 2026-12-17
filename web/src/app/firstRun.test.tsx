@@ -16,7 +16,7 @@ vi.mock('../lib/sync', async (importOriginal) => ({
 }))
 import { db } from '../lib/db'
 import { setDemo } from '../lib/demo'
-import { applyOps, createTask, resetDeviceId } from '../lib/ops'
+import { applyOps, createTask, createTasks, resetDeviceId } from '../lib/ops'
 import type { WorkspaceEntry } from '../lib/types'
 import { USER_PREFS_ID } from '../lib/userPrefs'
 import { click, flush, key, render, waitFor } from '../ui/test-utils'
@@ -408,6 +408,25 @@ describe('sample tasks (moments-and-onboarding D2)', () => {
     await next('done')
     await settled()
     expect(q('[data-setup-sample]')).toBeNull()
+    await r.unmount()
+  })
+})
+
+describe('a first sync with the setup closed (#3099)', () => {
+  it('reads no whole task table after each write', async () => {
+    await setFirstRunDone()
+    await createTasks(Array.from({ length: 200 }, (_, i) => ({ title: `Task ${i}` })))
+    navigate({ view: 'today' })
+    const r = await render(<FirstRunGuide />)
+    await settled()
+    // Every row a query's filter looks at, from here on.
+    let rows = 0
+    const filter = db.tasks.filter.bind(db.tasks)
+    vi.spyOn(db.tasks, 'filter').mockImplementation((fn) => filter((task) => { rows++; return fn(task) }))
+    for (let i = 0; i < 10; i++) await createTask({ title: `Synced ${i}` })
+    await settled()
+    // Ten writes that each read the table would look at over 2,000 rows.
+    expect(rows).toBeLessThan(200)
     await r.unmount()
   })
 })

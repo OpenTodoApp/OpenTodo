@@ -1,0 +1,1 @@
+- **A time on its own in the calendar's "Add a task on <day>" stays on that day.** Typing `10:00 call` after 10:00 put the task on tomorrow instead of the day you clicked; the chip now shows the clicked day and the task is saved there, typed or pasted.
