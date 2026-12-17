@@ -190,7 +190,7 @@ function QuickQueriesEditor({ ctx }: { ctx: FilterContext }) {
         </li>
       ) : (
         <li key={i} className="flex min-h-11 items-center gap-0.5 sm:min-h-8" data-quick-query={q.name}>
-          <span className="min-w-0 flex-1 truncate px-1.5 text-body" title={q.query}>{q.name}</span>
+          <span className="min-w-0 flex-1 truncate px-1.5 text-body">{q.name}</span>
           <IconButton icon="pencil" size="sm" label={t('Edit {title}', { title: q.name })} onClick={() => setEditing(i)} data-quick-query-edit={i} />
           <IconButton icon="trash-2" size="sm" label={t('Remove {name}', { name: q.name })} onClick={() => save(current.current.filter((_, j) => j !== i))} data-quick-query-remove={i} />
         </li>
