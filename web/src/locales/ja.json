@@ -2311,6 +2311,7 @@
   "In days": "日数",
   "In list order": "リストの順に",
   "In maintenance": "メンテナンス中",
+  "In quick add: add the task and open it": "クイック追加で：タスクを追加して開く",
   "In quick add: write notes under the title; Enter adds the task with them": "クイック追加で：タイトルの下にメモを書き、Enter でメモ付きのタスクを追加",
   "In shared projects this includes text other members wrote.": "共有プロジェクトでは、ほかのメンバーが書いたテキストも含まれます。",
   "In shared projects this includes text other members wrote. Changes are only proposed: nothing in your tasks changes until you review and apply them, and you can undo them. Conversations stay on this device. You can withdraw consent in Settings → Integrations → Assistant.": "共有プロジェクトでは、ほかのメンバーが書いたテキストも含まれます。変更は提案されるだけです。確認して適用するまでタスクは何も変わらず、元に戻すこともできます。会話はこの端末に残ります。同意は 設定 → 連携 → アシスタント で取り消せます。",
