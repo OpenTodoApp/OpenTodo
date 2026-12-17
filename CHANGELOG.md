@@ -6,9 +6,9 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
-## [1.23.0] - 2026-12-17
+## [1.23.1] - 2026-12-17
 
-**Calma: a calmer, simpler OpenTodo on phones and tablets.** The phone gets a quiet tab bar of four icons, Projects as cards, one Habits row on Today, a week that stays in view on Upcoming and a task page that shows only what you use. Touch tablets get a floating rail and a task panel that floats over the list. The new default themes, Luce in light mode and Notte in dark mode, come to the web, the desktop, iOS, Android and the Apple Watch.
+**Calma: a calmer, simpler OpenTodo on phones and tablets.** The phone gets a quiet tab bar of four icons, Projects as cards, one Habits row on Today, a week that stays in view on Upcoming and a task page that shows only what you use. Touch tablets get a floating rail and a task panel that floats over the list. The new default themes, Luce in light mode and Notte in dark mode, come to the web, the desktop, iOS, Android and the Apple Watch. There was no public 1.23.0: it was tagged, stopped by a failed check, and folded into this release.
 
 ### Changed
 
@@ -23,6 +23,7 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 
 ### Fixed
 
+- On a touch tablet, a tap outside a picker or menu opened from the floating task panel closes only that picker; the panel stays open.
 - A task's right-click menu in the Inbox or a project no longer grows by Add task below, Add subtask and Move up or down a moment after it opens.
 
 ## [1.22.2] - 2026-12-16
@@ -2799,8 +2800,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.23.0...HEAD
-[1.23.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.2...v1.23.0
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.23.1...HEAD
+[1.23.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.2...v1.23.1
 [1.22.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.1...v1.22.2
 [1.22.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.21.1...v1.22.1
 [1.21.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.20.0...v1.21.1
