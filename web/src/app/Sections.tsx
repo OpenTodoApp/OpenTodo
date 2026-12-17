@@ -1,7 +1,7 @@
 // Section headings, per-section quick add and "Add section" (OpenSpec `board-view`).
 // Shared by the grouped list and the board columns. Every write goes through
 // lib/sections, so all of it works offline and converges like any other edit.
-import { Button, CatalogueIcon, DESKTOP_HEADER_QUERY, hueFor, Icon, IconButton, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
+import { Button, CatalogueIcon, DESKTOP_HEADER_QUERY, hueFor, Icon, IconButton, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, useConfirm, type ActionGroup, type ActionItem, type ConfirmSpec } from '../ui'
 import { sectionFlowItem } from './menus/flowMenu'
 import { useMethodMode } from '../lib/method/mode'
 import { useProjects } from '../lib/localData'
@@ -39,16 +39,21 @@ export function sectionMenuGroups(title: string, o: { first: boolean; last: bool
       ...(a.flow ? [{ items: [a.flow] }] : []),
       ...(a.toTask && !o.count && section?.name.trim() ? [{ items: [{ kind: 'action' as const, id: 'to-task', label: t('Turn into task'), icon: 'arrow-right' as const, onSelect: a.toTask }] }] : []),
     ],
-    end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', tone: 'danger', confirm: {
-      title: t('Delete section “{name}”?', { name: title }),
-      body: !o.count ? t('It has no open tasks.')
-        // An Inbox section's tasks stay in the Inbox (inbox-sections D2).
-        : section && !section.project_id ? t('{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}', { n: o.count })
-          : t('{n, plural, one {Its open task moves to “No section” in this project.} other {Its # open tasks move to “No section” in this project.}}', { n: o.count }),
-      confirmLabel: t('Delete section'),
-      onConfirm: a.remove,
-    } }],
+    end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', tone: 'danger', ...(o.keys ? { shortcut: 'Delete' } : {}), confirm: sectionDeleteConfirm(title, o.count, section, a.remove) }],
   })
+}
+
+/** "Delete section…"'s confirmation: from the menu, and from Delete on the focused heading (section-delete-key). */
+export function sectionDeleteConfirm(title: string, count: number, section: Section | undefined, remove: () => unknown): ConfirmSpec {
+  return {
+    title: t('Delete section “{name}”?', { name: title }),
+    body: !count ? t('It has no open tasks.')
+      // An Inbox section's tasks stay in the Inbox (inbox-sections D2).
+      : section && !section.project_id ? t('{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}', { n: count })
+        : t('{n, plural, one {Its open task moves to “No section” in this project.} other {Its # open tasks move to “No section” in this project.}}', { n: count }),
+    confirmLabel: t('Delete section'),
+    onConfirm: remove,
+  }
 }
 
 /**
@@ -114,10 +119,13 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
     remove: () => withUndoToast(deleteSectionUndoable(section.id)),
     toTask: () => withUndoToast(sectionToTaskUndoable(section.id)),
   }) : [])]
+  const confirm = useConfirm()
   const onRowKey = useRowMenuShortcut({
     openMenu: () => setMenuOpen(true),
     rename: startRename,
     move: (to) => { if (section && (to === -1 || to === 1)) act(reorderSection(section.id, to)) },
+    // Delete asks as the menu's Delete section… does (section-delete-key).
+    remove: () => { if (section) confirm.ask(sectionDeleteConfirm(title, count, section, () => withUndoToast(deleteSectionUndoable(section.id)))) },
   })
 
   const titleNode = renaming && section ? (
@@ -159,6 +167,7 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
             )}
           </>
         ) : undefined} />
+      {confirm.element}
     </div>
   )
 }
