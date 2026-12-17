@@ -3,7 +3,7 @@
 // (taskTrail.ts) for "4 / 12", j and k and the way back; opened from a link or a
 // reload there is no trail, and Back goes to the task's own list with it selected.
 import { Suspense, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react'
-import { lazy } from '../lib/lazy'
+import { lazy, preloadable } from '../lib/lazy'
 import { useHabitsEnabled } from '../lib/habitPrefs'
 import { useSubtasks, useTask } from '../lib/localData'
 import type { Task, User } from '../lib/types'
@@ -13,10 +13,12 @@ import { useTaskDetailData } from './PanelHost'
 import { navigate, parseRoute } from './router'
 import { selectTask } from './signals'
 import { leaveTaskPage, openTaskPage, stepTask, trailNeighbour, trailPosition, useTaskTrail } from './taskTrail'
-import { TaskPageView } from './task-detail/TaskPageView'
 import type { TaskPageViewProps } from './task-detail/taskPageProps'
 import { t } from '../lib/i18n'
 
+// The page's view is not on the first screen: fetched once the app is idle (Shell's preloadScreens).
+const TaskPageView = preloadable(() => import('./task-detail/TaskPageView').then((m) => ({ default: m.TaskPageView })))
+export const preloadTaskPage = TaskPageView.preload
 const HabitPage = lazy(() => import('./habits/HabitPage').then((m) => ({ default: m.HabitPage })))
 
 export function TaskPage({ id, user, asTask = false, View = TaskPageView }: {

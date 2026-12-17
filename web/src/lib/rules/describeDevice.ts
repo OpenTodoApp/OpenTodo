@@ -9,7 +9,7 @@
 // the reading of the answer to the server's.
 import { manifest } from '../assistantDevice/manifest'
 import { getDeviceSetup } from '../assistantDevice/settings'
-import { RULE_TRIGGERS } from '../types'
+import { RULE_TRIGGERS, TASK_CHANGE_FIELDS } from '../types'
 import type { Catalogue } from './catalogue'
 import { isAvailable } from './catalogue'
 import { draftError } from './draft'
@@ -127,12 +127,18 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
 function triggerProblem(t: unknown, has: (kind: 'labels' | 'projects' | 'sections', id: unknown) => boolean): string {
   const tr = t as Partial<RuleTrigger> & Record<string, unknown>
   if (!tr || typeof tr !== 'object' || !RULE_TRIGGERS.includes(tr.kind as RuleTrigger['kind'])) return `trigger.kind must be one of ${RULE_TRIGGERS.join(', ')}`
-  const allowed: Record<string, string[]> = { 'label.added': ['kind', 'label_id'], 'label.removed': ['kind', 'label_id'], 'task.moved': ['kind', 'project_id', 'section_id'], schedule: ['kind', 'at', 'weekdays', 'month_days'] }
+  const allowed: Record<string, string[]> = { 'label.added': ['kind', 'label_id'], 'label.removed': ['kind', 'label_id'], 'task.moved': ['kind', 'project_id', 'section_id'], 'task.changed': ['kind', 'fields'], schedule: ['kind', 'at', 'weekdays', 'month_days'] }
   const keys = allowed[tr.kind as string] ?? ['kind']
   const extra = Object.keys(tr).find((k) => !keys.includes(k))
   if (extra) return `trigger ${tr.kind}: unknown field ${extra}`
   if ((tr.kind === 'label.added' || tr.kind === 'label.removed') && !has('labels', tr.label_id)) return 'trigger.label_id: no such label'
   if (tr.kind === 'task.moved' && (!has('projects', tr.project_id) || (tr.section_id != null && !has('sections', tr.section_id)))) return 'trigger.project_id: no such project or section'
+  if (tr.kind === 'task.changed') {
+    const f = tr.fields
+    if (!Array.isArray(f) || f.length === 0 || new Set(f).size !== f.length || !f.every((x) => (TASK_CHANGE_FIELDS as readonly unknown[]).includes(x))) {
+      return `trigger.fields must be distinct fields of ${TASK_CHANGE_FIELDS.join(', ')}`
+    }
+  }
   if (tr.kind === 'schedule') {
     if (typeof tr.at !== 'string' || !HHMM.test(tr.at)) return 'trigger.at must be a time HH:MM'
     const wd = Array.isArray(tr.weekdays)
