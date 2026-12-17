@@ -1515,6 +1515,7 @@
   "The recording goes to {host}, the speech service of this server.": "De opname gaat naar {host}, de spraakdienst van deze server.",
   "The recording goes to {provider} with your own key.": "De opname gaat met je eigen sleutel naar {provider}.",
   "The recording stops at 60 minutes.": "De opname stopt na 60 minuten.",
+  "The reminder a task gets with its date, and whether reminders make a sound.": "De herinnering die een taak met haar datum krijgt, en of herinneringen geluid maken.",
   "This browser cannot play this recording.": "Deze browser kan deze opname niet afspelen.",
   "This browser cannot read this recording.": "Deze browser kan deze opname niet lezen.",
   "This browser cannot record here.": "Deze browser kan hier niet opnemen.",
@@ -3357,6 +3358,7 @@
   "On a task page: open the next task of the list it was opened from": "Op een taakpagina: de volgende taak openen van de lijst vanwaaruit deze is geopend",
   "On a task page: open the parent task": "Op een taakpagina: de bovenliggende taak openen",
   "On a task page: open the previous task of that list": "Op een taakpagina: de vorige taak van die lijst openen",
+  "On all your devices. Urgent reminders still ring.": "Op al je apparaten. Dringende herinneringen gaan nog steeds af.",
   "On drop: {rule}": "Bij neerzetten: {rule}",
   "On for everyone": "Aan voor iedereen",
   "On for your account, from your own device": "Aan voor je account, op je eigen apparaat",
@@ -3935,6 +3937,7 @@
   "Reminder": "Herinnering",
   "Reminder date": "Herinneringsdatum",
   "Reminder kind": "Soort herinnering",
+  "Reminder sound": "Geluid bij herinneringen",
   "Reminder time": "Herinneringstijd",
   "Reminder · {instant}": "Herinnering · {instant}",
   "Reminder: {title}": "Herinnering: {title}",
@@ -8260,8 +8263,5 @@
   "focused section heading": "gefocuste sectiekop",
   "A task is changed": "Een taak wordt gewijzigd",
   "start date": "startdatum",
-  "when a task changes ({fields})": "wanneer een taak verandert ({fields})",
-  "Reminder sound": "Geluid bij herinneringen",
-  "On all your devices. Urgent reminders still ring.": "Op al je apparaten. Dringende herinneringen gaan nog steeds af.",
-  "The reminder a task gets with its date, and whether reminders make a sound.": "De herinnering die een taak met haar datum krijgt, en of herinneringen geluid maken."
+  "when a task changes ({fields})": "wanneer een taak verandert ({fields})"
 }

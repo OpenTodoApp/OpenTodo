@@ -3530,6 +3530,7 @@
   "On a task page: open the next task of the list it was opened from": "Görev sayfasında: açıldığı listedeki sonraki görevi aç",
   "On a task page: open the parent task": "Görev sayfasında: üst görevi aç",
   "On a task page: open the previous task of that list": "Görev sayfasında: o listedeki önceki görevi aç",
+  "On all your devices. Urgent reminders still ring.": "Tüm cihazlarında. Acil hatırlatıcılar yine çalar.",
   "On drop: {rule}": "Bırakınca: {rule}",
   "On for everyone": "Herkes için açık",
   "On for your account, from your own device": "Hesabınız için kendi cihazınızdan açık",
@@ -3579,6 +3580,7 @@
   "The recording goes to {host}, the speech service of this server.": "Kayıt, bu sunucunun konuşma hizmeti {host} adresine gider.",
   "The recording goes to {provider} with your own key.": "Kayıt kendi anahtarınla {provider} hizmetine gider.",
   "The recording stops at 60 minutes.": "Kayıt 60 dakikada durur.",
+  "The reminder a task gets with its date, and whether reminders make a sound.": "Bir görevin tarihiyle birlikte aldığı hatırlatıcı ve hatırlatıcıların ses çıkarıp çıkarmadığı.",
   "This browser cannot play this recording.": "Bu tarayıcı bu kaydı oynatamıyor.",
   "This browser cannot read this recording.": "Bu tarayıcı bu kaydı okuyamıyor.",
   "This browser cannot record here.": "Bu tarayıcı burada kayıt yapamıyor.",
@@ -4183,6 +4185,7 @@
   "Reminder": "Hatırlatıcı",
   "Reminder date": "Hatırlatıcı tarihi",
   "Reminder kind": "Hatırlatıcı türü",
+  "Reminder sound": "Hatırlatıcı sesi",
   "Reminder time": "Hatırlatıcı saati",
   "Reminder · {instant}": "Hatırlatıcı · {instant}",
   "Reminder: {title}": "Hatırlatıcı: {title}",
@@ -8260,8 +8263,5 @@
   "focused section heading": "odaktaki bölüm başlığı",
   "A task is changed": "Bir görev değiştirilir",
   "start date": "başlangıç tarihi",
-  "when a task changes ({fields})": "bir görev değiştiğinde ({fields})",
-  "Reminder sound": "Hatırlatıcı sesi",
-  "On all your devices. Urgent reminders still ring.": "Tüm cihazlarında. Acil hatırlatıcılar yine çalar.",
-  "The reminder a task gets with its date, and whether reminders make a sound.": "Bir görevin tarihiyle birlikte aldığı hatırlatıcı ve hatırlatıcıların ses çıkarıp çıkarmadığı."
+  "when a task changes ({fields})": "bir görev değiştiğinde ({fields})"
 }

@@ -3526,6 +3526,7 @@
   "On a task page: open the next task of the list it was opened from": "Na stronie zadania: otwórz następne zadanie z listy, z której je otwarto",
   "On a task page: open the parent task": "Na stronie zadania: otwórz zadanie nadrzędne",
   "On a task page: open the previous task of that list": "Na stronie zadania: otwórz poprzednie zadanie z tej listy",
+  "On all your devices. Urgent reminders still ring.": "Na wszystkich twoich urządzeniach. Pilne przypomnienia nadal dzwonią.",
   "On drop: {rule}": "Po upuszczeniu: {rule}",
   "On for everyone": "Włączone dla wszystkich",
   "On for your account, from your own device": "Włączone dla twojego konta, z twojego własnego urządzenia",
@@ -3575,6 +3576,7 @@
   "The recording goes to {host}, the speech service of this server.": "Nagranie trafi do {host}, usługi mowy tego serwera.",
   "The recording goes to {provider} with your own key.": "Nagranie trafi do {provider} z Twoim własnym kluczem.",
   "The recording stops at 60 minutes.": "Nagrywanie zatrzyma się po 60 minutach.",
+  "The reminder a task gets with its date, and whether reminders make a sound.": "Przypomnienie, które zadanie dostaje wraz z datą, i czy przypomnienia wydają dźwięk.",
   "This browser cannot play this recording.": "Ta przeglądarka nie może odtworzyć tego nagrania.",
   "This browser cannot read this recording.": "Ta przeglądarka nie może odczytać tego nagrania.",
   "This browser cannot record here.": "Ta przeglądarka nie może tu nagrywać.",
@@ -4179,6 +4181,7 @@
   "Reminder": "Przypomnienie",
   "Reminder date": "Data przypomnienia",
   "Reminder kind": "Rodzaj przypomnienia",
+  "Reminder sound": "Dźwięk przypomnień",
   "Reminder time": "Godzina przypomnienia",
   "Reminder · {instant}": "Przypomnienie · {instant}",
   "Reminder: {title}": "Przypomnienie: {title}",
@@ -8260,8 +8263,5 @@
   "focused section heading": "zaznaczony nagłówek sekcji",
   "A task is changed": "Zadanie zostaje zmienione",
   "start date": "data rozpoczęcia",
-  "when a task changes ({fields})": "gdy zadanie się zmienia ({fields})",
-  "Reminder sound": "Dźwięk przypomnień",
-  "On all your devices. Urgent reminders still ring.": "Na wszystkich twoich urządzeniach. Pilne przypomnienia nadal dzwonią.",
-  "The reminder a task gets with its date, and whether reminders make a sound.": "Przypomnienie, które zadanie dostaje wraz z datą, i czy przypomnienia wydają dźwięk."
+  "when a task changes ({fields})": "gdy zadanie się zmienia ({fields})"
 }

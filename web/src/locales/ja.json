@@ -1499,6 +1499,7 @@
   "The recording goes to {host}, the speech service of this server.": "録音はこのサーバーの音声サービス {host} に送られます。",
   "The recording goes to {provider} with your own key.": "録音はあなた自身のキーで {provider} に送られます。",
   "The recording stops at 60 minutes.": "録音は60分で停止します。",
+  "The reminder a task gets with its date, and whether reminders make a sound.": "日付を設定したタスクに付くリマインダーと、リマインダーの音の有無。",
   "This browser cannot play this recording.": "このブラウザではこの録音を再生できません。",
   "This browser cannot read this recording.": "このブラウザーではこの録音を読み込めません。",
   "This browser cannot record here.": "このブラウザではここで録音できません。",
@@ -3337,6 +3338,7 @@
   "On a task page: open the next task of the list it was opened from": "タスクページで：開いたリストの次のタスクを開く",
   "On a task page: open the parent task": "タスクページで：親タスクを開く",
   "On a task page: open the previous task of that list": "タスクページで：そのリストの前のタスクを開く",
+  "On all your devices. Urgent reminders still ring.": "すべてのデバイスに適用されます。緊急のリマインダーは引き続き鳴ります。",
   "On drop: {rule}": "ドロップ時：{rule}",
   "On for everyone": "全員にオン",
   "On for your account, from your own device": "あなたのアカウントでオン（自分の端末から）",
@@ -3908,6 +3910,7 @@
   "Reminder": "リマインダー",
   "Reminder date": "リマインダーの日付",
   "Reminder kind": "リマインダーの種類",
+  "Reminder sound": "リマインダーの音",
   "Reminder time": "リマインダーの時刻",
   "Reminder · {instant}": "リマインダー · {instant}",
   "Reminder: {title}": "リマインダー：{title}",
@@ -8260,8 +8263,5 @@
   "focused section heading": "フォーカス中のセクション見出し",
   "A task is changed": "タスクが変更された",
   "start date": "開始日",
-  "when a task changes ({fields})": "タスクが変更されたとき（{fields}）",
-  "Reminder sound": "リマインダーの音",
-  "On all your devices. Urgent reminders still ring.": "すべてのデバイスに適用されます。緊急のリマインダーは引き続き鳴ります。",
-  "The reminder a task gets with its date, and whether reminders make a sound.": "日付を設定したタスクに付くリマインダーと、リマインダーの音の有無。"
+  "when a task changes ({fields})": "タスクが変更されたとき（{fields}）"
 }

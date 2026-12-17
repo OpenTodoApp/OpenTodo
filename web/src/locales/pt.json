@@ -678,6 +678,7 @@
   "The recording goes to {host}, the speech service of this server.": "A gravação vai para {host}, o serviço de voz deste servidor.",
   "The recording goes to {provider} with your own key.": "A gravação vai para {provider} com a sua própria chave.",
   "The recording stops at 60 minutes.": "A gravação para aos 60 minutos.",
+  "The reminder a task gets with its date, and whether reminders make a sound.": "O lembrete que uma tarefa recebe com a sua data e se os lembretes emitem som.",
   "This browser cannot play this recording.": "Este navegador não pode reproduzir esta gravação.",
   "This browser cannot read this recording.": "Este navegador não consegue ler esta gravação.",
   "This browser cannot record here.": "Este navegador não pode gravar aqui.",
@@ -3306,6 +3307,7 @@
   "On a task page: open the next task of the list it was opened from": "Na página de uma tarefa: abrir a tarefa seguinte da lista de onde foi aberta",
   "On a task page: open the parent task": "Na página de uma tarefa: abrir a tarefa pai",
   "On a task page: open the previous task of that list": "Na página de uma tarefa: abrir a tarefa anterior dessa lista",
+  "On all your devices. Urgent reminders still ring.": "Em todos os seus dispositivos. Os lembretes urgentes continuam a tocar.",
   "On drop: {rule}": "Ao largar: {rule}",
   "On for everyone": "Ligado para todos",
   "On for your account, from your own device": "Ativado para sua conta, a partir do seu próprio dispositivo",
@@ -3855,6 +3857,7 @@
   "Reminder": "Lembrete",
   "Reminder date": "Data do lembrete",
   "Reminder kind": "Tipo de lembrete",
+  "Reminder sound": "Som dos lembretes",
   "Reminder time": "Horário do lembrete",
   "Reminder · {instant}": "Lembrete · {instant}",
   "Reminder: {title}": "Lembrete: {title}",
@@ -8260,8 +8263,5 @@
   "focused section heading": "cabeçalho de secção em foco",
   "A task is changed": "Uma tarefa é alterada",
   "start date": "data de início",
-  "when a task changes ({fields})": "quando uma tarefa muda ({fields})",
-  "Reminder sound": "Som dos lembretes",
-  "On all your devices. Urgent reminders still ring.": "Em todos os seus dispositivos. Os lembretes urgentes continuam a tocar.",
-  "The reminder a task gets with its date, and whether reminders make a sound.": "O lembrete que uma tarefa recebe com a sua data e se os lembretes emitem som."
+  "when a task changes ({fields})": "quando uma tarefa muda ({fields})"
 }

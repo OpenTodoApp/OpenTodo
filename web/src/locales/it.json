@@ -678,6 +678,7 @@
   "The recording goes to {host}, the speech service of this server.": "La registrazione va a {host}, il servizio vocale di questo server.",
   "The recording goes to {provider} with your own key.": "La registrazione va a {provider} con la tua chiave.",
   "The recording stops at 60 minutes.": "La registrazione si ferma a 60 minuti.",
+  "The reminder a task gets with its date, and whether reminders make a sound.": "Il promemoria che un’attività riceve con la sua data, e se i promemoria emettono un suono.",
   "This browser cannot play this recording.": "Questo browser non può riprodurre questa registrazione.",
   "This browser cannot read this recording.": "Questo browser non riesce a leggere la registrazione.",
   "This browser cannot record here.": "Questo browser non può registrare qui.",
@@ -3306,6 +3307,7 @@
   "On a task page: open the next task of the list it was opened from": "Nella pagina di un’attività: apri l’attività successiva dell’elenco da cui è stata aperta",
   "On a task page: open the parent task": "Nella pagina di un’attività: apri l’attività superiore",
   "On a task page: open the previous task of that list": "Nella pagina di un’attività: apri l’attività precedente di quell’elenco",
+  "On all your devices. Urgent reminders still ring.": "Su tutti i tuoi dispositivi. I promemoria urgenti suonano comunque.",
   "On drop: {rule}": "Al rilascio: {rule}",
   "On for everyone": "Attivo per tutti",
   "On for your account, from your own device": "Attivo per il tuo account, dal tuo dispositivo",
@@ -3855,6 +3857,7 @@
   "Reminder": "Promemoria",
   "Reminder date": "Data del promemoria",
   "Reminder kind": "Tipo di promemoria",
+  "Reminder sound": "Suono dei promemoria",
   "Reminder time": "Ora del promemoria",
   "Reminder · {instant}": "Promemoria · {instant}",
   "Reminder: {title}": "Promemoria: {title}",
@@ -8260,8 +8263,5 @@
   "focused section heading": "intestazione di sezione attiva",
   "A task is changed": "Un’attività viene modificata",
   "start date": "data di inizio",
-  "when a task changes ({fields})": "quando un’attività cambia ({fields})",
-  "Reminder sound": "Suono dei promemoria",
-  "On all your devices. Urgent reminders still ring.": "Su tutti i tuoi dispositivi. I promemoria urgenti suonano comunque.",
-  "The reminder a task gets with its date, and whether reminders make a sound.": "Il promemoria che un’attività riceve con la sua data, e se i promemoria emettono un suono."
+  "when a task changes ({fields})": "quando un’attività cambia ({fields})"
 }

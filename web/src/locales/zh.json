@@ -1499,6 +1499,7 @@
   "The recording goes to {host}, the speech service of this server.": "录音将发送到 {host}，即本服务器的语音服务。",
   "The recording goes to {provider} with your own key.": "录音将使用你自己的密钥发送到 {provider}。",
   "The recording stops at 60 minutes.": "录音将在 60 分钟时停止。",
+  "The reminder a task gets with its date, and whether reminders make a sound.": "任务设定日期时获得的提醒，以及提醒是否发出声音。",
   "This browser cannot play this recording.": "此浏览器无法播放这段录音。",
   "This browser cannot read this recording.": "此浏览器无法读取该录音。",
   "This browser cannot record here.": "此浏览器无法在这里录音。",
@@ -3337,6 +3338,7 @@
   "On a task page: open the next task of the list it was opened from": "在任务页面：打开来源列表中的下一个任务",
   "On a task page: open the parent task": "在任务页面：打开父任务",
   "On a task page: open the previous task of that list": "在任务页面：打开该列表中的上一个任务",
+  "On all your devices. Urgent reminders still ring.": "适用于你的所有设备。紧急提醒仍会响铃。",
   "On drop: {rule}": "拖放时：{rule}",
   "On for everyone": "对所有人开启",
   "On for your account, from your own device": "对你的账户开启（来自你自己的设备）",
@@ -3908,6 +3910,7 @@
   "Reminder": "提醒",
   "Reminder date": "提醒日期",
   "Reminder kind": "提醒类型",
+  "Reminder sound": "提醒声音",
   "Reminder time": "提醒时间",
   "Reminder · {instant}": "提醒 · {instant}",
   "Reminder: {title}": "提醒：{title}",
@@ -8260,8 +8263,5 @@
   "focused section heading": "已聚焦的分区标题",
   "A task is changed": "任务被更改",
   "start date": "开始日期",
-  "when a task changes ({fields})": "任务更改时（{fields}）",
-  "Reminder sound": "提醒声音",
-  "On all your devices. Urgent reminders still ring.": "适用于你的所有设备。紧急提醒仍会响铃。",
-  "The reminder a task gets with its date, and whether reminders make a sound.": "任务设定日期时获得的提醒，以及提醒是否发出声音。"
+  "when a task changes ({fields})": "任务更改时（{fields}）"
 }

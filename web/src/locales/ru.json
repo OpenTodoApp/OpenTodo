@@ -3524,6 +3524,7 @@
   "On a task page: open the next task of the list it was opened from": "На странице задачи: открыть следующую задачу списка, из которого она была открыта",
   "On a task page: open the parent task": "На странице задачи: открыть родительскую задачу",
   "On a task page: open the previous task of that list": "На странице задачи: открыть предыдущую задачу этого списка",
+  "On all your devices. Urgent reminders still ring.": "На всех ваших устройствах. Срочные напоминания по-прежнему звонят.",
   "On drop: {rule}": "При перетаскивании: {rule}",
   "On for everyone": "Включено для всех",
   "On for your account, from your own device": "Включено для вашего аккаунта, с вашего собственного устройства",
@@ -3573,6 +3574,7 @@
   "The recording goes to {host}, the speech service of this server.": "Запись отправляется на {host}, сервис речи этого сервера.",
   "The recording goes to {provider} with your own key.": "Запись отправляется в {provider} с вашим собственным ключом.",
   "The recording stops at 60 minutes.": "Запись остановится через 60 минут.",
+  "The reminder a task gets with its date, and whether reminders make a sound.": "Напоминание, которое задача получает вместе с датой, и звучат ли напоминания.",
   "This browser cannot play this recording.": "Этот браузер не может воспроизвести эту запись.",
   "This browser cannot read this recording.": "Этот браузер не может прочитать запись.",
   "This browser cannot record here.": "Этот браузер не может записывать здесь.",
@@ -4178,6 +4180,7 @@
   "Reminder": "Напоминание",
   "Reminder date": "Дата напоминания",
   "Reminder kind": "Тип напоминания",
+  "Reminder sound": "Звук напоминаний",
   "Reminder time": "Время напоминания",
   "Reminder · {instant}": "Напоминание · {instant}",
   "Reminder: {title}": "Напоминание: {title}",
@@ -8260,8 +8263,5 @@
   "focused section heading": "выделенный заголовок раздела",
   "A task is changed": "Задача изменена",
   "start date": "дата начала",
-  "when a task changes ({fields})": "когда задача меняется ({fields})",
-  "Reminder sound": "Звук напоминаний",
-  "On all your devices. Urgent reminders still ring.": "На всех ваших устройствах. Срочные напоминания по-прежнему звонят.",
-  "The reminder a task gets with its date, and whether reminders make a sound.": "Напоминание, которое задача получает вместе с датой, и звучат ли напоминания."
+  "when a task changes ({fields})": "когда задача меняется ({fields})"
 }
