@@ -175,6 +175,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `japanese` | Japanese (日本語) as a community language, reviewed by a native speaker | In progress (8 of 9) |
 | `arabic-rtl` | Arabic (العربية) as a community language, and the app laid out right to left | In progress (16 of 17) |
 | `priority-names` | Rename the four priorities | Shipped in 1.4 |
+| `family-in-opentodo` | OpenTodoFamily on OpenTodo itself: the household module behind an owner switch, the home's tablet without an email, one server for the Family web app and apps | In progress (2 of 8) |
 
 ## 1.0 "Trust"
 

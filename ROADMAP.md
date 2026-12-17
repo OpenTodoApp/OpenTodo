@@ -194,6 +194,7 @@ Longer horizons, and the household.
 | [`japanese`](openspec/changes/japanese/) | Japanese (日本語) as a community language, reviewed by a native speaker | [#884](https://github.com/OpenTodoApp/OpenTodo/issues/884) |
 | [`arabic-rtl`](openspec/changes/arabic-rtl/) | Arabic (العربية) as a community language, and the app laid out right to left | [#885](https://github.com/OpenTodoApp/OpenTodo/issues/885) |
 | [`priority-names`](openspec/changes/archive/2026-11-10-priority-names/) | Rename the four priorities |  |
+| [`family-in-opentodo`](openspec/changes/family-in-opentodo/) | OpenTodoFamily on OpenTodo itself: the household module behind an owner switch, the home's tablet without an email, one server for the Family web app and apps |  |
 
 ### [1.0 "Trust"](https://github.com/OpenTodoApp/OpenTodo/milestone/6)
 
