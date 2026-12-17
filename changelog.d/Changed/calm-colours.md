@@ -1,0 +1,1 @@
+The default themes are now Calma: "Luce" in light mode, with a near-white page and ink text, and "Notte" in dark mode, with night blue surfaces and a brighter emerald, on the web, the desktop, iOS, Android and the Apple Watch. Custom accents are derived again for the new colours.

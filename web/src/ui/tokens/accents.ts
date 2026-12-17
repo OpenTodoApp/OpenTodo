@@ -19,13 +19,13 @@ export type AccentId = (typeof ACCENTS)[number]['id']
 export const DEFAULT_ACCENT: AccentId = 'emerald'
 
 /** The bar colour in dark mode: the dark canvas, whatever the accent. */
-export const DARK_BAR = '#0d0e10'
+export const DARK_BAR = '#080d1d'
 
 /**
  * The colour a native shell's bars take in light mode: the light canvas (oklch
- * 0.9542 0.0034 247.86), which the page draws under the status bar (GitHub issue 2259).
+ * 0.9789 0.0029 264.54), which the page draws under the status bar (GitHub issue 2259).
  */
-export const LIGHT_BAR = '#eef0f2'
+export const LIGHT_BAR = '#f7f8fa'
 
 /**
  * The custom accent (OpenSpec change accent-colour, design D1): the user's own
