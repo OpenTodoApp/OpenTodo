@@ -8,7 +8,10 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"errors"
+	"io"
+	"log/slog"
 	"net/mail"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -147,6 +150,9 @@ type Service struct {
 	// setupToken, when non-empty, must accompany the first registration
 	// (OPENTODO_SETUP_TOKEN, OpenSpec change owner-bootstrap).
 	setupToken string
+	// setupTokenFile, when non-empty, names a file holding the setup token,
+	// read at each first registration (OPENTODO_SETUP_TOKEN_FILE, companion-setup).
+	setupTokenFile string
 	// setupCode is the one-time code a first registration from a public address
 	// must carry when no setup token is configured (setupcode.go).
 	setupCode setupCode
@@ -170,13 +176,51 @@ func NewService(db *sql.DB, sessionTTL time.Duration, allowSignup bool) *Service
 // disables the requirement.
 func (s *Service) SetSetupToken(token string) { s.setupToken = token }
 
+// SetSetupTokenFile names a file the setup token is read from when it is needed,
+// so a companion may write it after the server started (companion-setup D1).
+func (s *Service) SetSetupTokenFile(path string) { s.setupTokenFile = path }
+
+// unusableToken stands for a token file that holds something too short: a
+// token is required and nothing matches it.
+const unusableToken = "\x00unusable"
+
+// minFileToken is the shortest token a file may hold (config.MinSetupTokenLen).
+const minFileToken = 16
+
+// currentSetupToken is the configured token, or the token file's content now;
+// empty when neither holds one.
+func (s *Service) currentSetupToken() string {
+	if s.setupToken != "" || s.setupTokenFile == "" {
+		return s.setupToken
+	}
+	f, err := os.Open(s.setupTokenFile)
+	if err != nil {
+		return ""
+	}
+	defer func() { _ = f.Close() }()
+	raw, err := io.ReadAll(io.LimitReader(f, 1024))
+	if err != nil {
+		return unusableToken
+	}
+	token := strings.TrimSpace(string(raw))
+	if token != "" && len(token) < minFileToken {
+		slog.Warn("the setup token file holds fewer than 16 characters; it is refused", "file", s.setupTokenFile)
+		return unusableToken
+	}
+	return token
+}
+
 // SetupTokenRequired reports whether a setup token is configured. It matters only
 // while no account exists.
-func (s *Service) SetupTokenRequired() bool { return s.setupToken != "" }
+func (s *Service) SetupTokenRequired() bool { return s.currentSetupToken() != "" }
 
 // setupTokenMatches compares in constant time; hashing first hides the length.
 func (s *Service) setupTokenMatches(given string) bool {
-	want := sha256.Sum256([]byte(s.setupToken))
+	token := s.currentSetupToken()
+	if token == unusableToken {
+		return false
+	}
+	want := sha256.Sum256([]byte(token))
 	got := sha256.Sum256([]byte(given))
 	return subtle.ConstantTimeCompare(want[:], got[:]) == 1
 }
@@ -297,7 +341,7 @@ func (s *Service) admitRegistration(ctx context.Context, tx *sql.Tx, email, invi
 	role, invitationID := "member", ""
 	switch {
 	case n == 0:
-		if s.setupToken != "" && !s.setupTokenMatches(strings.TrimSpace(setupToken)) {
+		if s.currentSetupToken() != "" && !s.setupTokenMatches(strings.TrimSpace(setupToken)) {
 			return 0, "", "", ErrSetupTokenInvalid
 		}
 		// Without a setup token, a first registration from a public address, or
