@@ -2,7 +2,7 @@
 
 ## 1. Server: device subscriptions
 
-- [ ] 1.1 Migration `0084_device_calendars.sql`: the side table `calendar_device_sources` with a unique `(user_id, device_id, device_calendar_id)` (D1). Verify `go test ./internal/store/...` with a migration test that an existing subscription reads back unchanged.
+- [ ] 1.1 Migration `0086_device_calendars.sql`: the side table `calendar_device_sources` with a unique `(user_id, device_id, device_calendar_id)` (D1). Verify `go test ./internal/store/...` with a migration test that an existing subscription reads back unchanged.
 - [ ] 1.2 `internal/calfeed`: the `Subscription` fields `Source`, `DeviceID`, `DeviceName`, `DeviceCalendarID`, `BusyOnly` and `UploadHash`. Creating a device subscription counts toward `MaxSubscriptions` and returns the existing one for the same device and calendar. The worker selects URL subscriptions only. Verify `go test ./internal/calfeed/...` with tests for the limit, the duplicate and a worker run that makes no request for a device row.
 - [ ] 1.3 `calfeed.Store.ReplaceWindow`: one transaction that replaces the subscription's occurrences and sets `last_success_at`, `upload_hash`, `event_count`, warnings and the cleared stop reason. Equal hash is a no-op. Verify `go test ./internal/calfeed -run 'ReplaceWindow|BusyOnly|UploadValidate'`, covering replace, no-op, the wrong device, a disabled subscription and every validation error.
 
