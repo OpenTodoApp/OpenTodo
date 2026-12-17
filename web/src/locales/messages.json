@@ -26524,6 +26524,12 @@
   "{count, plural, one {Sum up # note of this week} other {Sum up # notes of this week}}": [
     "web/src/app/notes/WeekInNotes.tsx"
   ],
+  "{count} daily": [
+    "web/src/app/BackupsPanel.tsx"
+  ],
+  "{count} hourly": [
+    "web/src/app/BackupsPanel.tsx"
+  ],
   "{count} members match “{name}”": [
     "web/src/app/ParseChips.tsx"
   ],
@@ -26550,6 +26556,9 @@
   ],
   "{count} to process: move, schedule, complete or trash each Inbox task.": [
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "{count} weekly": [
+    "web/src/app/BackupsPanel.tsx"
   ],
   "{date} was moved": [
     "web/src/lib/seriesDates.ts"

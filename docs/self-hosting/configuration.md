@@ -131,6 +131,9 @@ All are presets, applied once when no backup settings exist yet.
 | `OPENTODO_BACKUP_WEEKDAY` | unset | `sunday` | [Backups](../backups.md#schedule-and-retention) |
 | `OPENTODO_BACKUP_KEEP` | unset | `14` | [Backups](../backups.md#schedule-and-retention) |
 | `OPENTODO_BACKUP_MAX_AGE_DAYS` | unset | `90` | [Backups](../backups.md#schedule-and-retention) |
+| `OPENTODO_BACKUP_KEEP_HOURLY` | unset | `24` | [Backups](../backups.md#schedule-and-retention) |
+| `OPENTODO_BACKUP_KEEP_DAILY` | unset | `14` | [Backups](../backups.md#schedule-and-retention) |
+| `OPENTODO_BACKUP_KEEP_WEEKLY` | unset | `8` | [Backups](../backups.md#schedule-and-retention) |
 | `OPENTODO_BACKUP_COMPRESS` | unset | `true` | [Backups](../backups.md#schedule-and-retention) |
 | `OPENTODO_BACKUP_PASSPHRASE` | unset | a long passphrase | [Backups](../backups.md#encryption-and-secrets) |
 | `OPENTODO_BACKUP_PASSPHRASE_FILE` | unset | `/run/secrets/backup_passphrase` | [Backups](../backups.md#encryption-and-secrets) |

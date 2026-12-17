@@ -142,6 +142,13 @@ describe('Settings → Backups', () => {
     expect(html).toContain('id="backups-heading"')
   })
 
+  it('summarizes the hourly, daily and weekly keeps only when they are on (#3131)', () => {
+    expect(render({ editing: false })).not.toContain('hourly')
+    const html = render({ editing: false }, { retention: { keepLast: 1, maxAgeDays: 0, keepHourly: 24, keepDaily: 14, keepWeekly: 0 } })
+    expect(html).toContain('Keep the last 1 · 24 hourly · 14 daily · compressed')
+    expect(html).not.toContain('weekly')
+  })
+
   it('lists recent runs as rows with an outcome badge, size and error', () => {
     const ok = status().lastRun!
     const html = render({ status: status({ history: [ok, { ...ok, id: 'r0', status: 'failed', error: 'disk full', bytes: 0 }] }) })
