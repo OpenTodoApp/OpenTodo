@@ -2569,7 +2569,8 @@
         "reviewed_at": "number",
         "row_layout": "string",
         "sort_by": "string",
-        "sort_dir": "string"
+        "sort_dir": "string",
+        "sub_projects": "bool"
       },
       "projects": {
         "aisles": "bool",
@@ -3889,7 +3890,8 @@
       "reviewed_at": "number",
       "row_layout": "string",
       "sort_by": "string",
-      "sort_dir": "string"
+      "sort_dir": "string",
+      "sub_projects": "bool"
     },
     "reminder": {
       "created_at": "number",
@@ -5051,7 +5053,10 @@
         "settings.local": "object",
         "settings.local.dir": "string",
         "settings.retention": "object",
+        "settings.retention.keepDaily": "number",
+        "settings.retention.keepHourly": "number",
         "settings.retention.keepLast": "number",
+        "settings.retention.keepWeekly": "number",
         "settings.retention.maxAgeDays": "number",
         "settings.s3": "object",
         "settings.s3.accessKey": "string",
@@ -13100,7 +13105,10 @@
         "settings.local": "object",
         "settings.local.dir": "string",
         "settings.retention": "object",
+        "settings.retention.keepDaily": "number",
+        "settings.retention.keepHourly": "number",
         "settings.retention.keepLast": "number",
+        "settings.retention.keepWeekly": "number",
         "settings.retention.maxAgeDays": "number",
         "settings.s3": "object",
         "settings.s3.accessKey": "string",
@@ -13130,7 +13138,10 @@
         "settings.local": "object",
         "settings.local.dir": "string",
         "settings.retention": "object",
+        "settings.retention.keepDaily": "number",
+        "settings.retention.keepHourly": "number",
         "settings.retention.keepLast": "number",
+        "settings.retention.keepWeekly": "number",
         "settings.retention.maxAgeDays": "number",
         "settings.s3": "object",
         "settings.s3.accessKey": "string",

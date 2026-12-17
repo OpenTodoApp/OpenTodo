@@ -564,14 +564,7 @@ export function useAttachmentBlobs(rows: readonly Pick<Attachment, 'id'>[]): Map
 
 // ---- notifications, calendar, meta ----
 
-const NO_NOTIFICATIONS: AppNotification[] = []
-
-/** The newest in-app notifications, newest first. */
-export function useNotifications(limit = 50): AppNotification[] {
-  return useNotificationsRead(limit) ?? NO_NOTIFICATIONS
-}
-
-/** The same list, undefined until it is read: for a screen that waits for it before its first paint. */
+/** The newest in-app notifications, newest first; undefined until read, so a part can wait for it before it draws. */
 export function useNotificationsRead(limit = 50): AppNotification[] | undefined {
   return useLiveQuery(() => db.notifications.orderBy('createdAt').reverse().limit(limit).toArray(), [limit])
 }

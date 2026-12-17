@@ -711,6 +711,10 @@ var Schema = map[string]map[string]Field{
 		// D4): "Show notes on cards" in the board's page menu. Personal like the
 		// row, also on a shared project (a viewer chooses too); missing reads as off.
 		"card_notes": {Kind: kBool, Default: `false`},
+		// Include sub-projects (OpenSpec change project-include-subprojects,
+		// GitHub issue #3102): the project's List also shows the open tasks of
+		// every sub-project at any depth. Personal like the row; missing reads as off.
+		"sub_projects": {Kind: kBool, Default: `false`},
 	},
 	// user_prefs: one user's date and time preferences (OpenSpec change
 	// `date-time-preferences`, design D1). Clients write a single row with the

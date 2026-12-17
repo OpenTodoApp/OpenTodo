@@ -198,7 +198,8 @@
       "reviewed_at",
       "row_layout",
       "sort_by",
-      "sort_dir"
+      "sort_dir",
+      "sub_projects"
     ],
     "reminder": [
       "created_at",

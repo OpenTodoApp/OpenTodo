@@ -16,7 +16,7 @@ OpenTodo tells you about four things: a task someone assigned to you, a comment 
 
 ## The bell
 
-The bell at the bottom of the sidebar shows a small dot while something new from other people is unread; a screen reader hears how many:
+The bell at the bottom of the sidebar, there from your first notification, shows a dot while something new is unread; a screen reader hears how many:
 
 - **assigned you**: someone assigned you a task in a shared project,
 - **mentioned you**: someone wrote `@your name` in a comment,
@@ -29,7 +29,7 @@ To hear about assignments with OpenTodo closed, see [Assignment notifications](a
 
 ## Reminders inside the app
 
-While OpenTodo is open, a reminder appears in the corner of the screen when it's due, with **Snooze** (10 minutes, 1 hour, tomorrow 09:00) and **Dismiss**. It needs no permission or connection. Press <kbd>Esc</kbd> to dismiss it.
+While OpenTodo is open, a reminder appears in the corner of the screen when it's due, with **Snooze** (10 minutes, 1 hour, tomorrow 09:00, **Until…**) and **Dismiss**. It needs no permission or connection. Press <kbd>Esc</kbd> to dismiss it.
 
 If the OpenTodo tab is in the background and your browser allows notifications for it, you get a system notification instead.
 
