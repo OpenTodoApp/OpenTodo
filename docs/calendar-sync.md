@@ -48,7 +48,7 @@ Tasks are written from 30 days back to a year ahead, the same tasks as the [task
 
 1. Create an **app password** at your provider (your account password usually does not work, and should not be given to another server anyway):
    - **iCloud**: sign in at account.apple.com → **Sign-In and Security** → **App-Specific Passwords**. Server `caldav.icloud.com`, username your Apple Account email.
-   - **Fastmail**: **Settings → Privacy & Security → Manage app passwords and access** → **New app password** with access to calendars (CalDAV). Server `caldav.fastmail.com`, username your full Fastmail address.
+   - **Fastmail**: **Settings → Privacy & Security → Manage app passwords and access** → **New app password** with read and write access to calendars (CalDAV); a read-only one cannot save tasks. Server `caldav.fastmail.com`, username your full Fastmail address.
    - **Nextcloud**: **Settings → Security → Devices & sessions** → **Create new app password**. Server `https://cloud.example.com/remote.php/dav`, username your Nextcloud user name.
    - **Synology, Radicale, Baïkal, mailbox.org and others**: the CalDAV address your server documents, or just its host name.
 2. Open **Settings → Integrations → Calendars → Sync** and choose **Connect CalDAV**.
@@ -197,7 +197,9 @@ Changes made from the calendar appear in a task's history as "calendar sync".
 
 ## The connection card
 
-Each connection shows its state first: **Choose a calendar**, **Waiting** for the first check, **Up to date** with the time of the last check, **Failed** with the reason and the last success, **Reconnect** when the server refused the password or Google's or Microsoft's access was removed, or **Stopped** when the calendar tasks are written into no longer exists or can no longer be written, or when Microsoft refused the server owner's client secret. Below: the account, where tasks go, how many calendars are shown, and what the last check did.
+Each connection shows its state first: **Choose a calendar**, **Waiting** for the first check, **Up to date** with the time of the last check, **Failed** with the reason and the last success, **Reconnect** when the server refused the password, the calendar refused to save a task (the app password may only read: give it write access to calendars), or Google's or Microsoft's access was removed, or **Stopped** when the calendar tasks are written into no longer exists or can no longer be written, or when Microsoft refused the server owner's client secret. Below: the account, where tasks go, how many calendars are shown, and what the last check did.
+
+While a connection is **Failed**, **Reconnect** or **Stopped**, Day, Week, Month and Today's agenda say so above the calendar, for example "Fastmail hasn’t synced since 17:02"; choose it to open this card.
 
 A failed check is retried after 5 minutes, then after twice as long each time, up to 6 hours. When the calendar asks to wait (Microsoft's throttling), the next check waits at least as long as it asks. **Reconnect** takes a new app password, or signs in with Google or Microsoft again.
 

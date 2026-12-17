@@ -37,7 +37,7 @@ func PrefsLang(prefs opsync.Entity) string {
 }
 
 // quickAddLine reads a line with quick-add syntax (internal/quickadd): its
-// title, date, priority, labels that exist, project, deadline, start,
+// title, date, priority, labels that exist, project, deadline, start (someday or a date),
 // evening, part of the day, energy, estimate and repeat rule.
 func (st *runState) quickAddLine(line string, item map[string]any) {
 	prefs := st.prefs()
@@ -86,6 +86,10 @@ func (st *runState) quickAddLine(line string, item map[string]any) {
 	if res.Someday {
 		item["start"] = "someday"
 		delete(item, "due")
+	}
+	if res.StartDate != "" {
+		// create_tasks takes the start date; a start time is not one of its fields (quick-add-start D5).
+		item["start"] = res.StartDate
 	}
 	if res.Evening {
 		item["evening"] = true

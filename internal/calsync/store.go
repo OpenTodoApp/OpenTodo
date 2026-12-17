@@ -218,7 +218,7 @@ func (s *Store) Update(ctx context.Context, userID, id string, p Patch) (*Connec
 	if p.TargetURL != nil && *p.TargetURL != cur.TargetURL {
 		set = append(set, "target_url = ?", "sync_token = ''", "ctag = ''")
 		args = append(args, *p.TargetURL)
-		if cur.StoppedReason == ReasonCalendarMissing || cur.StoppedReason == ReasonCalendarReadOnly {
+		if cur.StoppedReason == ReasonCalendarMissing || cur.StoppedReason == ReasonCalendarReadOnly || cur.StoppedReason == ReasonWriteRefused {
 			set = append(set, "stopped_reason = NULL")
 		}
 		if _, err := tx.ExecContext(ctx, `DELETE FROM calsync_links WHERE connection_id = ?`, id); err != nil {

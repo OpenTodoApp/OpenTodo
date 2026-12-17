@@ -55,7 +55,8 @@ Where OpenTodo is going, what you can count on and what comes in the short, medi
 | `transitions-push-only` | The slide only when opening a task or Settings and going back; switching lists changes the page at once | In progress (2 of 3) |
 | `first-copy-skeleton` | A new device keeps the skeleton until its first copy arrives, instead of an empty list | In progress (3 of 4) |
 | `precache-device-language` | A first install downloads the device's language only, not all of them | In progress (6 of 7) |
-| `perf-relative-budgets` | Server time budgets relative to the speed of the machine that runs the benchmark | In progress (5 of 6) |
+| `perf-relative-budgets` | Server time budgets relative to the speed of the machine that runs the benchmark | Shipped in 1.7 |
+| `perf-relative-browser-budgets` | Desktop and phone time budgets relative to the speed of the machine that runs the benchmark | Shipped in 1.23 |
 | `statistics-time-entries` | Statistics lists the period's own time entries, each opening its task's Time tab; a Today period; Today's tracked total links to it | Shipped in 1.13 |
 | `statistics-inspect` | Statistics uses the width of a large screen, shows its tiles and panels as cards with a shape each, and lists the tasks behind any tile or chart mark; time by label and the previous period on each bar | Shipped in 1.13 |
 | `agent-accounts` | Human-owned, non-interactive agent accounts that authenticate with `agent`-scoped tokens, join shared projects as assignable members, and stay within a task-and-comment capability ceiling | In progress (7 of 8) |
@@ -348,7 +349,7 @@ Where OpenTodo is going, what you can count on and what comes in the short, medi
 
 | Change | What | Status |
 | --- | --- | --- |
-| `native-surfaces` | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | In progress (22 of 37) |
+| `native-surfaces` | The umbrella: architecture, native set and promotion rule, watches, phases and calendar, the shared requirements, and the harmonizing of the open mobile changes | In progress (24 of 37) |
 | `bridge-contract` | Bridge version 2: one schema for every payload with generated TypeScript, Kotlin and Swift, plus live views, intents and lifecycle events | In progress (18 of 20) |
 | `native-kit` | Tokens, the account's theme and Inter in native code, and the shared row, circle, header, sheet and toast in Compose and SwiftUI, with CI screenshots | Shipped in 1.17 |
 | `native-chrome-android` | The Android app's native tab bar, add button, navigation and predictive back around the web pages, and a cold start from the last list (Settings → Native screens, beta) | Shipped in 1.17 |
@@ -362,11 +363,11 @@ Where OpenTodo is going, what you can count on and what comes in the short, medi
 | `native-today-ios` | Today as a native list on iPhone, inside the native frame: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | In progress (7 of 8) |
 | `native-lists-ios` | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens, beta) | In progress (5 of 6) |
 | `native-quick-add-ios` | The native quick-add sheet on iPhone, and a section's "+" | In progress (5 of 6) |
-| `native-tablet-ios` | The same native set on iPad | Planned |
-| `watch-companion-ios` | An Apple Watch app with complications | Planned |
+| `native-tablet-ios` | The same native set on iPad | In progress (3 of 9) |
+| `watch-companion-ios` | An Apple Watch app with complications | In progress (4 of 7) |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
 | `native-default` | Native screens on by default | Planned |
-| `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | Planned |
+| `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (4 of 5) |
 
 ## Calm and simple
 
@@ -402,7 +403,7 @@ Where OpenTodo is going, what you can count on and what comes in the short, medi
 
 | Change | What | Status |
 | --- | --- | --- |
-| `desk-forms` | Service desks and request forms | In progress (22 of 25) |
+| `desk-forms` | Service desks and request forms | In progress (23 of 25) |
 
 ## Not yet placed
 

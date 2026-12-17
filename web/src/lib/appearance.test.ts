@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { BUILTIN_THEMES, readThemeChoices, setDefaultThemeChoice, setInstanceThemeChoice, setThemeChoice } from './theme/choice'
 import { NO_INSTANCE_THEMES, parseInstanceThemes, type InstanceThemes } from './theme/choice'
 import type { AppliedTheme } from './theme/apply'
-import { applyAppearance, setAppearanceThemes, CACHE_KEY, cachedCustom, deriveCustom, setCustomAccent, destinationOrder, lightBar, moveDestination, orderDestinations, readAppearance, readSidebarCounts, setAppearance, setSidebarCounts, tabBarDestinations } from './appearance'
+import { applyAppearance, setAppearanceThemes, CACHE_KEY, cachedCustom, deriveCustom, setCustomAccent, destinationOrder, destinationsIn, lightBar, moveDestination, orderDestinations, readAppearance, readSidebarCounts, setAppearance, setSidebarCounts, tabBarDestinations } from './appearance'
 import { db } from './db'
 import { applyOps, resetDeviceId } from './ops'
 import { DARK_BAR, DEFAULT_ACCENT, LIGHT_BAR } from '../ui/tokens/accents'
@@ -119,7 +119,7 @@ describe('applyAppearance', () => {
     expect(root.getAttribute('data-theme')).toBe('dark')
     expect(root.getAttribute('data-accent')).toBe('orange')
     expect(document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!.content).toBe('dark')
-    expect(metas()).toEqual([['#0d0e10', '']])
+    expect(metas()).toEqual([['#080d1d', '']])
     expect(JSON.parse(localStorage.getItem(CACHE_KEY)!)).toEqual({ mode: 'dark', accent: 'orange', bar: '#c2410c' })
   })
 
@@ -130,7 +130,7 @@ describe('applyAppearance', () => {
     const root = document.documentElement
     expect(root.hasAttribute('data-theme')).toBe(false)
     expect(root.hasAttribute('data-accent')).toBe(false)
-    expect(metas()).toEqual([['#047857', '(prefers-color-scheme: light)'], ['#0d0e10', '(prefers-color-scheme: dark)']])
+    expect(metas()).toEqual([['#047857', '(prefers-color-scheme: light)'], ['#080d1d', '(prefers-color-scheme: dark)']])
   })
 })
 
@@ -181,9 +181,9 @@ describe('custom accent', () => {
     expect(cachedCustom('#1f6feb')).toBeNull()
     // System mode: the derived light accent in light, the dark canvas in dark.
     applyAppearance({ mode: 'system', accent: 'custom', custom: '#000080' }, document, v)
-    expect(metas()).toEqual([[v.light, '(prefers-color-scheme: light)'], ['#0d0e10', '(prefers-color-scheme: dark)']])
+    expect(metas()).toEqual([[v.light, '(prefers-color-scheme: light)'], ['#080d1d', '(prefers-color-scheme: dark)']])
     applyAppearance({ mode: 'dark', accent: 'custom', custom: '#000080' }, document, v)
-    expect(metas()).toEqual([['#0d0e10', '']])
+    expect(metas()).toEqual([['#080d1d', '']])
     // Back to a built-in theme: the inline values are cleared.
     applyAppearance({ mode: 'light', accent: 'blue', custom: '#000080' })
     expect(root().getAttribute('data-accent')).toBe('blue')
@@ -361,5 +361,16 @@ describe('the bars a native shell is handed', () => {
     } finally {
       delete w.opentodoShell
     }
+  })
+})
+
+// GitHub issue 3074: Review can be promoted, and is left out while the workspace has Reviews off, as Focus is.
+describe('Review among the promotable destinations', () => {
+  it('reads a stored review promotion and follows the Reviews feature', () => {
+    expect(readAppearance({ sidebar_destinations: 'review,focus' } as never).sidebar).toEqual(['focus', 'review'])
+    const order = destinationOrder(null)
+    expect(order.at(-1)).toBe('review')
+    expect(destinationsIn(order, (f) => f !== 'reviews')).not.toContain('review')
+    expect(destinationsIn(order, () => true)).toContain('review')
   })
 })

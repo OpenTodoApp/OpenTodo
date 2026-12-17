@@ -917,7 +917,6 @@ Shift+Enter in the field SHALL open a notes field under it and move the caret th
 - **WHEN** the user presses Shift+Enter in the command bar's Add mode
 - **THEN** the task is added and opened, and no notes field opens
 
-
 ### Requirement: Quick add keeps its draft
 Quick add in a list, the phone's quick-add sheet and the command bar's Add mode SHALL each keep its unsent line, its notes and the words kept as text in this browser's storage, so leaving the field, closing the sheet or the bar, moving to a view without quick add, or reloading the page SHALL bring the same draft back the next time that quick add opens. The draft SHALL be removed when the task is added and when both the line and the notes are emptied. Text the quick add is opened with (a share, a widget, a notification) SHALL take the place of the draft. Signing out SHALL remove every draft, so the next person on the device never sees it. The draft is kept on the device only and is never synced.
 
@@ -1188,3 +1187,57 @@ The parser SHALL read `in N hours` and `in N minutes`, with the hour and minute 
 #### Scenario: Another language
 - **WHEN** it is 16:05 on 2026-10-09, German is active, and the user enters `Tee in 10 Minuten`
 - **THEN** the title is `Tee` and the task is due `{date: "2026-10-09", time: "16:15"}`
+
+### Requirement: Start phrases
+The parser SHALL recognise a start word (English `start` or `starts`, or its bundled equivalent in each active language) directly before a date phrase, and SHALL set the task's start to that date instead of its due date; a time directly after the date SHALL set the task's start time. A start word directly before a time alone SHALL set the start to today at that time. The start SHALL get its own chip, and dismissing it SHALL keep the words as text. A start word with no date or time after it SHALL stay in the title. A dated start SHALL keep the line from being parked in Someday. The words that give a repeating rule its first date (`every monday starting november 2`) SHALL keep that meaning. Only the first start phrase in a line SHALL count. A line that sets a start and no due date SHALL take no due date from the view it is typed in. The task's start is written through the op log like any other field, so it works offline and converges by the per-field rule. The web parser and the CLI's parser SHALL give the same result for every shared vector.
+
+#### Scenario: Start date and time
+- **WHEN** today is Wednesday 2026-10-14 and the user enters `Write report start friday 9am`
+- **THEN** the task is titled `Write report`, has no due date, starts `2026-10-16` at 09:00, and a start chip is shown
+
+#### Scenario: Time alone
+- **WHEN** the user enters `Write report start at 9am` on 2026-10-14
+- **THEN** the task starts `2026-10-14` at 09:00 with no due date
+
+#### Scenario: With a due date and a deadline
+- **WHEN** the user enters `Essay start monday due friday deadline 20 october` on 2026-10-14
+- **THEN** the task starts `2026-10-19`, is due `2026-10-16` and has the deadline `2026-10-20`
+
+#### Scenario: A start word without a date
+- **WHEN** the user enters `Start the essay tomorrow`
+- **THEN** the task is titled `Start the essay`, due tomorrow, with no start
+
+#### Scenario: Dismissed chip
+- **WHEN** the user dismisses the start chip of `Write report start friday`
+- **THEN** the title is `Write report start friday` and the task has no start and no due date
+
+#### Scenario: Other languages
+- **WHEN** German is active and the user enters `Bericht Beginn Freitag 9 Uhr` on 2026-10-14
+- **THEN** the task is titled `Bericht` and starts `2026-10-16` at 09:00
+
+#### Scenario: Rules are unchanged
+- **WHEN** the user enters `Water plants every monday starting november 2`
+- **THEN** the rule is `every monday`, the first date is `2026-11-02` and the task has no start
+
+#### Scenario: Typed in Today
+- **WHEN** the user enters `Essay start monday` in Today
+- **THEN** the task starts Monday and has no due date
+
+### Requirement: Time ranges
+A quick-add line SHALL read a dashed time range, `H[:MM][am|pm]` then a hyphen or an en dash then `H[:MM][am|pm]`, with or without spaces around the dash or before `am`/`pm` (`15:00-16:30`, `15-16`, `3-4pm`, `3pm-4:30pm`, `9:30–11`, `6:25 pm - 9 PM`), the same in every language. The start SHALL set the due time as a single time does, and the length SHALL set the estimate, unless the line also has an estimate token, which SHALL win. `am`/`pm` on one end SHALL apply to the other end when it has none and that keeps the start before the end. A range whose end is not after its start (past midnight) SHALL NOT be a range and SHALL stay in the title. Two bare hours SHALL be a range only after an "at" word or when the end hour is 13 or later; a dashed pair that the line's date order reads as a date SHALL stay a date. The due chip and the estimate chip SHALL cover the range's words, and dismissing either SHALL keep the whole range as text. Parsing stays pure and offline, and the task is written as one create op like any quick-add line.
+
+#### Scenario: A range with spaces and pm words
+- **WHEN** today is 2026-10-09 at 10:00 and the user enters `Exam 6:25 pm - 9 PM`
+- **THEN** the title is `Exam`, the task is due `{date: "2026-10-09", time: "18:25"}` and its estimate is 155 minutes
+
+#### Scenario: pm on the end
+- **WHEN** today is 2026-10-09 at 10:00 and the user enters `Call 3-4pm`, then `Meet 11-1pm`
+- **THEN** the first is due at 15:00 with a 60-minute estimate, and the second at 11:00 with a 120-minute estimate
+
+#### Scenario: An estimate token wins
+- **WHEN** the user enters `Call 15:00 - 16:00 +2h`
+- **THEN** the task is due at 15:00 with a 120-minute estimate
+
+#### Scenario: Not a range
+- **WHEN** the user enters `Shift 22:00-02:00`, then `Buy 3-4 tomatoes`
+- **THEN** both titles are the lines as typed, with no due date and no estimate

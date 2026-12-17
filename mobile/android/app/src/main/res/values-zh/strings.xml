@@ -112,6 +112,8 @@
     <string name="frame_inbox">收件箱</string>
     <string name="frame_upcoming">即将到来</string>
     <string name="frame_search">搜索</string>
+    <string name="frame_projects">项目</string>
+    <string name="frame_open_menu">打开菜单</string>
     <string name="frame_add_task">添加任务</string>
     <string name="frame_tabs">主要目标位置</string>
     <plurals name="frame_tasks">

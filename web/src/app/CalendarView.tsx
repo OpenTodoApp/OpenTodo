@@ -55,6 +55,7 @@ import { useNowMinutes } from './calendar/useNowMinutes'
 import { useReplanPreview, type ReplanPreviewState } from './calendar/useReplanPreview'
 import type { ProjectionHue, ReplanGhosts } from './calendar/DayColumn'
 import { commitProjectionDrop, useCalendarProjections } from './calendar/projections'
+import { useCalendarTaskMenu } from './calendar/taskMenu'
 import { bandLayout, startExtend, uniqueSpans, usePreloadSpanDrag, useSpanEditable } from './calendar/spanModel'
 import { ALL_DAY_CAP, useAllDayExpanded } from './calendar/allDayExpanded'
 import { LANE_REGION_MAX, useCompactLane } from './calendar/laneFold'
@@ -294,6 +295,8 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
     onEscape: () => { if (!placing) return false; setPlacing(null); return true },
   }
   const select = (id: string) => setSelectedId(id), open = (id: string) => { setSelectedId(id); setOpenId(id) }
+  // A task's right-click menu, as in a list (calendar-task-menu); a lifted drag keeps the right-click.
+  const taskMenu = useCalendarTaskMenu(useCallback((id: string) => rawMap.has(id), [rawMap]), setOpenId, !!drag)
   const step = (dir: 1 | -1) => goTo(addDaysISO(anchor, span * dir))
   const swipeHandlers = useSwipeDays(phoneGrid, !!drag || !!placing, step)
   const { color: { hueOf } } = chrome, gestures: AddGestures | undefined = previewing ? undefined : chrome.add
@@ -301,10 +304,10 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   const status = previewing && desktopHead
     ? <Suspense fallback={null}><ReplanPreview variant="bar" {...previewProps(rp, taskMap, today)} /></Suspense>
     : rp.missed > 0 && !placing ? <span className="inline-flex max-w-full flex-wrap items-center gap-x-3">
-      <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
+      <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} subs={feeds.subs} />
       <ReplanEntry count={rp.missed} onStart={rp.start} />
     </span>
-      : <CalendarStatus placing={tap.tapping ? null : placing /* the tap bar says it (phone-split-planning D3) */} placingTask={placingTask} placingSlot={placingSlot ? slotName(placingSlot.slot) : undefined} status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
+      : <CalendarStatus placing={tap.tapping ? null : placing /* the tap bar says it (phone-split-planning D3) */} placingTask={placingTask} placingSlot={placingSlot ? slotName(placingSlot.slot) : undefined} status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} subs={feeds.subs} />
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
   const overflow = <>
     <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />
@@ -328,7 +331,8 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   </>
 
   return (
-    <CalendarLoading.Provider value={!loaded}><PageBody width="full" flush className="page-fill flex select-none flex-col" data-calendar-page={mode} aria-busy={!loaded || undefined}>
+    <CalendarLoading.Provider value={!loaded}><PageBody width="full" flush className="page-fill flex select-none flex-col" data-calendar-page={mode} aria-busy={!loaded || undefined} onContextMenu={taskMenu.onContextMenu}>
+        {taskMenu.element}
         <CalendarPageHeader chrome={chrome} title={title} meta={meta} actions={rangeActions} overflow={overflow} />
         {/* Below 900 px the open planning list shares the space under the header with the grid (phone-split-planning D2). */}
         <PlanSplit gridShown={!agenda}>
@@ -353,16 +357,34 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
       {chrome.element}
       {drag && (dragTask || dragSlot) && (
-        <div className="pointer-events-none fixed z-overlay max-w-56 truncate rounded-control bg-accent px-2 py-1 text-meta text-on-accent shadow-2" style={{ /* physical: follows the pointer */ left: drag.x + 12, top: drag.y + 12 }}>
-          {dragSlot ? slotName(dragSlot.slot) : dragTask!.title || t('Untitled')}
-          {drag.target?.type === 'into-slot' && ` · ${slotName(slotIndex.get(slotKey(drag.target.slotId))?.slot ?? { title: '' })}`}
-          {drag.target?.type === 'slot' && ` · ${formatTime(drag.target.start)}`}
-          {drag.target?.type === 'lane' && ` · ${t('unscheduled')}`}
-          {drag.target?.type === 'resize' && ` · ${formatMinutes(drag.target.estimate)}`}
-          {drag.target?.type === 'resize-start' && ` · ${formatTime(drag.target.start)} · ${formatMinutes(drag.target.estimate)}`}
-        </div>
+        <DragLabel x={drag.x} y={drag.y} title={dragSlot ? slotName(dragSlot.slot) : dragTask!.title || t('Untitled')}
+          detail={drag.target?.type === 'into-slot' ? slotName(slotIndex.get(slotKey(drag.target.slotId))?.slot ?? { title: '' }) : dragDetail(drag.target)} />
       )}
     </PageBody></CalendarLoading.Provider>
+  )
+}
+
+/**
+ * The time a drag lands on, first: "11:00", "unscheduled", or a resize's end and length
+ * ("12:30 · 1h 30m"), so a long title never hides it (GitHub issue #3009).
+ */
+function dragDetail(target: DropTarget | null): string {
+  switch (target?.type) {
+    case 'slot': return formatTime(target.start)
+    case 'lane': return t('unscheduled')
+    case 'resize': return `${formatTime(target.start + target.estimate)} · ${formatMinutes(target.estimate)}`
+    case 'resize-start': return `${formatTime(target.start)} · ${formatMinutes(target.estimate)}`
+    default: return ''
+  }
+}
+
+/** The label that follows the pointer during a drag: the detail stays whole, the title truncates. */
+function DragLabel({ x, y, title, detail }: { x: number; y: number; title: string; detail: string }) {
+  return (
+    <div className="pointer-events-none fixed z-overlay flex max-w-64 gap-1 whitespace-nowrap rounded-control bg-accent px-2 py-1 text-meta text-on-accent shadow-2" style={{ /* physical: follows the pointer */ left: x + 12, top: y + 12 }} data-drag-label>
+      {detail && <span className="max-w-[75%] shrink-0 truncate tabular-nums" data-drag-detail>{detail} ·</span>}
+      <span className="min-w-0 truncate">{title}</span>
+    </div>
   )
 }
 

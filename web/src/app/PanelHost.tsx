@@ -15,6 +15,7 @@ import { closePanel, closeTaskPanel, openTaskPanel, setTaskDialogChosen, SPLIT_E
 import { navigate } from './router'
 import { PanelResizeHandle, SidePanelClose } from './sidePanel'
 import { TaskDetail } from './TaskDetail'
+import { useTabletUi } from './tablet'
 
 // The centred dialog's frame (task-dialog), loaded the first time a task opens in it.
 const TaskDialog = lazy(() => import('./task-detail/TaskDialog'))
@@ -47,7 +48,9 @@ export function PanelHost({ user }: { user?: Pick<User, 'id'> }) {
   // The Inbox's split shows "No task selected" only with room for it (task-list-width D4);
   // the side panel, which the user opened and closes, keeps its empty pane from 64 rem.
   const roomy = useMediaQuery(SPLIT_EMPTY_QUERY)
-  const emptyShown = !!empty && wide && (kind === 'panel' || roomy)
+  // A touch tablet has no docked pane: a task floats over the list (calm-mobile).
+  const tablet = useTabletUi()
+  const emptyShown = !!empty && wide && !tablet && (kind === 'panel' || roomy)
 
   // While the next task reads from the database the panel keeps the one it shows, so
   // switching tasks never empties the slot for a frame and the list beside it never

@@ -37,6 +37,9 @@ type FeedTask struct {
 	// writes its event to the calendar matched to the first matched place
 	// (calsync-project-calendars).
 	Places []string
+	// Habit marks a habit (task-habits); the task feed may leave habits out
+	// (feed-without-habits).
+	Habit bool
 }
 
 // SpanStart is a task's first day when it is drawn as a span (OpenSpec change

@@ -9,7 +9,7 @@ order: 32
 ---
 # Translating OpenTodo
 
-The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish and Polish, and in Russian, Japanese, Arabic and Czech as community translations. People pick the language in **Settings → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
+The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish and Polish, and in Russian, Japanese, Arabic, Czech and Swedish as community translations. People pick the language in **Settings → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
 
 ## How text is written
 
@@ -66,13 +66,13 @@ Open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?te
 1. Scaffold every file the language needs:
 
    ```sh
-   node scripts/i18n/new-language.mjs sv "Svenska"
+   node scripts/i18n/new-language.mjs fi "Suomi"
    ```
 
-   It writes an empty catalog `web/src/locales/sv.json`, an empty entry in the service worker's table, `extension/_locales/sv/` (English copies marked `TODO translate`), `values-sv/strings.xml` for the Android app, English copies of the email templates whose first line is `# TODO translate`, an empty quick-add vocabulary and a commented row in the [maintainer table](#maintainers). It refuses a code that is not two or three lowercase letters or that already exists, and it never lists the language: Settings does not offer it and `make check` still passes.
-2. Translate. `make i18n-status` prints how far each language is on each surface (web app, notifications, extension, Android, iOS, emails, channel messages, vocabulary, Obsidian) and the first missing keys. Until the language is listed, `make i18n-check` only prints a line for it ("sv: 412 of 3550").
+   It writes an empty catalog `web/src/locales/fi.json`, an empty entry in the service worker's table, `extension/_locales/fi/` (English copies marked `TODO translate`), `values-fi/strings.xml` for the Android app, English copies of the email templates whose first line is `# TODO translate`, an empty quick-add vocabulary and a commented row in the [maintainer table](#maintainers). It refuses a code that is not two or three lowercase letters or that already exists, and it never lists the language: Settings does not offer it and `make check` still passes.
+2. Translate. `make i18n-status` prints how far each language is on each surface (web app, notifications, extension, Android, iOS, emails, channel messages, vocabulary, Obsidian) and the first missing keys. Until the language is listed, `make i18n-check` only prints a line for it ("fi: 412 of 3550").
 3. Add the language's row to the channel messages in `internal/channels/messages.go`, and, for the iPhone app, its strings in `mobile/ios/Shared/Localizable.xcstrings`.
-4. List it: `{ code: 'sv', name: 'Svenska' }` in `SHIPPED`, `web/src/locales/index.ts`, with the name in the language itself.
+4. List it: `{ code: 'fi', name: 'Suomi' }` in `SHIPPED`, `web/src/locales/index.ts`, with the name in the language itself.
    - A **maintained** language is complete on every surface, and also goes into `mail.Languages` (`internal/mail/message.go`) with its plural units and role names. The checks fail while a surface is missing.
    - A **community** language adds `community: true`; see [Community languages](#community-languages).
 5. Uncomment the language's row in the maintainer table and name the reviewer in the pull request. A speaker of the language reviews every catalog change; machine translation is not accepted (the Simplified Chinese, Russian, Japanese and Arabic catalogs started as machine drafts by the maintainer's decision, and are reviewed as speakers sign up).
@@ -104,6 +104,7 @@ Every listed language has a reviewer who reads each catalog change. A language w
 | 日本語 | `ja` | community, machine draft | wanted: a native speaker, see [issue #884](https://github.com/OpenTodoApp/OpenTodo/issues/884) |
 | العربية | `ar` | community, machine draft, right to left | wanted: open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?template=translation.yml) to review it |
 | Čeština | `cs` | community, reviewed by a native speaker | hlinaCZ |
+| Svenska | `sv` | community, AI-assisted draft reviewed line by line by a native speaker | droidgren |
 
 ## Writing a quick-add vocabulary
 
@@ -120,7 +121,7 @@ Arabic is laid out right to left: the app mirrors itself, so a translation never
 
 ## Glossary
 
-Use these terms consistently; they match the quick-add vocabulary and the server's email templates. German and Dutch use *du*/*je*, French *tu*, Spanish *tú*, Italian *tu*, Portuguese (Brazil) *você*, Simplified Chinese 你, Russian *вы*, Polish *ty*, Czech *ty*, Japanese です/ます for sentences, with plain nouns and verbs on buttons (保存, 完了), and Arabic the imperative with أنت. peilf reviews the Simplified Chinese catalog.
+Use these terms consistently; they match the quick-add vocabulary and the server's email templates. German and Dutch use *du*/*je*, French *tu*, Spanish *tú*, Italian *tu*, Portuguese (Brazil) *você*, Simplified Chinese 你, Russian *вы*, Polish *ty*, Czech *ty*, Swedish *du*, Japanese です/ます for sentences, with plain nouns and verbs on buttons (保存, 完了), and Arabic the imperative with أنت. peilf reviews the Simplified Chinese catalog.
 
 | English | Deutsch | Français | Español | Italiano | Português | 简体中文 | Nederlands | Русский | Polski | Türkçe | 日本語 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

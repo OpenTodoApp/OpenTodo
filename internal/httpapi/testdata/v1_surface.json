@@ -513,7 +513,8 @@
         },
         "flags": {
           "color": "string",
-          "idempotency-key": "string"
+          "idempotency-key": "string",
+          "parent": "string"
         },
         "output": {
           "(type)": "ref:project"
@@ -538,6 +539,7 @@
           "aisles": "bool",
           "no-aisles": "bool",
           "no-reusable": "bool",
+          "parent": "string",
           "reusable": "bool"
         },
         "output": {
@@ -2815,6 +2817,7 @@
         "theme_mode": "string",
         "time_format": "string",
         "time_sectors": "string",
+        "tips": "string",
         "today_assignees": "string",
         "today_done": "string",
         "today_events": "string",
@@ -4108,6 +4111,7 @@
       "theme_mode": "string",
       "time_format": "string",
       "time_sectors": "string",
+      "tips": "string",
       "today_assignees": "string",
       "today_done": "string",
       "today_events": "string",
@@ -5103,6 +5107,7 @@
         "subscriptions[].caps.update": "boolean",
         "subscriptions[].color": "string",
         "subscriptions[].connectionId": "string",
+        "subscriptions[].connectionName": "string",
         "subscriptions[].editEvents": "boolean",
         "subscriptions[].enabled": "boolean",
         "subscriptions[].id": "string",
@@ -5110,6 +5115,8 @@
         "subscriptions[].managed": "boolean",
         "subscriptions[].mine": "boolean",
         "subscriptions[].name": "string",
+        "subscriptions[].syncState": "string",
+        "subscriptions[].syncedAt": "number|null",
         "subscriptions[].workspaceId": "string|null"
       },
       "statuses": [
@@ -5121,6 +5128,7 @@
       "response": {
         "feed": "object|null",
         "feed.createdAt": "number",
+        "feed.includeHabits": "boolean",
         "feed.lastUsedAt": "number|null"
       },
       "statuses": [
@@ -8260,6 +8268,21 @@
         "200"
       ]
     },
+    "PATCH /api/v1/calendar-feeds/feed": {
+      "policy": "signed-in",
+      "request": {
+        "includeHabits": "boolean|null?"
+      },
+      "response": {
+        "feed": "object|null",
+        "feed.createdAt": "number",
+        "feed.includeHabits": "boolean",
+        "feed.lastUsedAt": "number|null"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "PATCH /api/v1/calendar-feeds/subscriptions/{id}": {
       "policy": "signed-in",
       "request": {
@@ -9768,6 +9791,7 @@
       "response": {
         "feed": "object|null",
         "feed.createdAt": "number",
+        "feed.includeHabits": "boolean",
         "feed.lastUsedAt": "number|null",
         "url": "string"
       },
@@ -12974,7 +12998,8 @@
       "policy": "signed-in.full-tokens",
       "request": {
         "email": "string",
-        "role": "string"
+        "role": "string",
+        "userId": "string"
       },
       "response": {
         "color": "string",

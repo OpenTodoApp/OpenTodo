@@ -199,9 +199,10 @@ async function openShare(p) {
   return menu
 }
 export const chooseLayout = chooseProjectLayout
+/** Opens the sidebar where it is a drawer: below 768 px from the page's menu, on a touch tablet from the rail's (calm-mobile). */
 async function openSidebar(p) {
-  const burger = p.getByRole('button', { name: 'Open menu' })
-  if (await burger.isVisible()) { await burger.click(); await p.waitForTimeout(350) }
+  const burger = p.getByRole('button', { name: 'Open menu' }).filter({ visible: true }).first()
+  if (await burger.count()) { await burger.click(); await p.waitForTimeout(350) }
 }
 // Serialises assistant turns across parallel viewports (see 'assistant-review').
 let assistantTurnLock = Promise.resolve()
@@ -247,7 +248,7 @@ async function openProperty(p, field, label) {
   if (shown) {
     await press(part)
   } else {
-    const add = panel.getByRole('button', { name: 'Add a property' })
+    const add = panel.getByRole('button', { name: /^(Add a property|Add details)$/ })
     await press(add)
     await p.getByRole('menuitem', { name: label }).click()
   }
@@ -257,52 +258,59 @@ async function openProperty(p, field, label) {
   return { editor, trigger: shown ? part : undefined, reopen: shown ? () => press(part) : undefined }
 }
 
-// The start guide (first-run, issue #731), reopened from Settings → Account → Profile →
-// How you work: its first step, its second with each way of working chosen (the cards
-// and the offers that follow a choice) and its third. Its cards and offers must fit the
-// centred 28rem card and the phone sheet (`fit`), in every language: the openers use
-// data attributes only, so the German and French legs check them too (ANY_LANG_OVERLAYS).
-export const START_GUIDE_OVERLAYS = ['start-guide', 'start-guide-lists', 'start-guide-companion', 'start-guide-first', 'start-guide-install']
+// The full-page setup (full-page-setup; it replaced the start guide), reopened from
+// Settings → Account → Profile → How you work: each of its steps, and the way-of-working
+// step with each mode chosen. Its cards and offers must fit the page (`fit`), in every
+// language: the openers use data attributes only, so the German and French legs check
+// them too (ANY_LANG_OVERLAYS).
+export const START_GUIDE_OVERLAYS = ['setup', 'setup-lists', 'setup-companion', 'setup-first', 'setup-preset', 'setup-features', 'setup-done']
 export const ANY_LANG_OVERLAYS = new Set(START_GUIDE_OVERLAYS)
-async function openStartGuide(p, { mode, step = mode ? 1 : 0 } = {}) {
+const SETUP_STEPS = ['welcome', 'work', 'preset', 'features', 'done']
+async function openSetup(p, { mode, step = mode ? 'work' : 'welcome' } = {}) {
   // From the keyboard: on a phone the seeded reminder toast can cover the button.
   const trigger = p.locator('[data-start-guide-again]')
   await trigger.focus()
   await p.keyboard.press('Enter')
-  const overlay = p.locator('[data-testid="start-guide"]')
+  const overlay = p.locator('[data-setup]')
   await overlay.waitFor({ state: 'visible', timeout: 5000 })
   await settled(overlay)
-  // Nothing is written: Skip this step moves on, and a choice is only written by Continue.
-  if (step >= 1) await overlay.locator('[data-first-run-next]').click()
+  // Continue writes only the way of working (the mode as it is) and, past Turn on what
+  // you need, the switches as they are: the seeded account stays as it was.
+  for (const s of SETUP_STEPS.slice(0, SETUP_STEPS.indexOf(step))) {
+    await p.locator(`[data-setup="${s}"]`).waitFor({ timeout: 5000 })
+    await overlay.locator('[data-setup-next]').click()
+  }
+  await p.locator(`[data-setup="${step}"]`).waitFor({ timeout: 5000 })
   if (mode) {
     await overlay.locator(`[data-method-mode="${mode}"]`).click()
     if (mode !== 'lists') await overlay.locator('[data-offer]').first().waitFor({ timeout: 5000 })
   }
-  if (step >= 2) await overlay.locator('[data-first-run-next]').click()
-  await overlay.locator(`[data-first-run-step="${['task', 'work', 'install'][step]}"]`).waitFor({ timeout: 5000 })
-  // The check closes the guide with Escape: focus stays in its panel, never on the seeded
+  // The check closes the setup with Escape: focus stays in its panel, never on the seeded
   // reminder toast, whose Escape would dismiss the reminder for every other combination.
   await overlay.focus()
-  // Reopened from Settings, the guide shows over the Inbox: no trigger to return focus to.
-  return { overlay, kind: 'dialog', fit: true }
+  // A full page of its own, not an overlay-module panel; reopened from Settings it shows
+  // over the page, with no trigger to return focus to.
+  return { overlay, kind: 'panel', fit: true }
 }
 
 export const OVERLAYS = {
-  async 'start-guide'(p) { return openStartGuide(p) },
-  async 'start-guide-lists'(p) { return openStartGuide(p, { mode: 'lists' }) },
-  async 'start-guide-companion'(p) { return openStartGuide(p, { mode: 'companion' }) },
-  async 'start-guide-first'(p) { return openStartGuide(p, { mode: 'first' }) },
-  async 'start-guide-install'(p) { return openStartGuide(p, { step: 2 }) },
-  async notifications(p, ctx) {
-    // The bell lives in the sidebar footer (app-shell "No desktop top bar"): the drawer below 768 px.
-    if (ctx.width < 768) await openSidebar(p)
+  async setup(p) { return openSetup(p) },
+  async 'setup-lists'(p) { return openSetup(p, { mode: 'lists' }) },
+  async 'setup-companion'(p) { return openSetup(p, { mode: 'companion' }) },
+  async 'setup-first'(p) { return openSetup(p, { mode: 'first' }) },
+  async 'setup-preset'(p) { return openSetup(p, { step: 'preset' }) },
+  async 'setup-features'(p) { return openSetup(p, { step: 'features' }) },
+  async 'setup-done'(p) { return openSetup(p, { step: 'done' }) },
+  async notifications(p) {
+    // The bell lives in the sidebar footer (app-shell "No desktop top bar"): a drawer below 768 px and on a touch tablet.
+    await openSidebar(p)
     const trigger = p.locator('[data-notifications]')
     await trigger.click()
     return { overlay: p.getByRole('dialog', { name: 'Notifications' }), trigger, kind: 'popover' }
   },
   // Search and commands (search-and-command-palette 1.3), from the header button.
-  async 'command-palette'(p, ctx) {
-    if (ctx.width < 768) await openSidebar(p)
+  async 'command-palette'(p) {
+    await openSidebar(p)
     const trigger = p.locator('[data-palette-button]')
     await trigger.click()
     const overlay = p.getByRole('dialog', { name: 'Search and commands' })
@@ -317,8 +325,8 @@ export const OVERLAYS = {
     await overlay.waitFor({ state: 'visible', timeout: 3000 })
     return { overlay, kind: 'popover' }
   },
-  async help(p, ctx) {
-    if (ctx.width < 768) await openSidebar(p)
+  async help(p) {
+    await openSidebar(p)
     // Keyboard shortcuts is in the account menu at the bottom of the sidebar (quiet-sidebar D5).
     const trigger = p.locator('[data-account-menu]')
     const reopen = async () => { await trigger.click(); await p.getByRole('menuitem', { name: 'Keyboard shortcuts' }).click() }
@@ -752,8 +760,8 @@ export const OVERLAYS = {
   },
   // In-app assistant (in-app-assistant): the panel from the header button, and
   // a proposal to review after a scripted answer.
-  async assistant(p, ctx) {
-    if (ctx.width < 768) await openSidebar(p)
+  async assistant(p) {
+    await openSidebar(p)
     const trigger = p.locator('[data-assistant-launcher]')
     await trigger.click()
     return { overlay: p.locator('[data-assistant-panel]'), trigger, kind: 'dialog' }

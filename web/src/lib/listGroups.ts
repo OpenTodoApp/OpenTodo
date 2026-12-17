@@ -11,6 +11,7 @@ import { inboxTasks, isInboxTask, isPlaced, type InboxParentOf } from './inbox'
 import { archivedIds, assignedToSomeoneElse, compareDueWithParts, groupToday, partRank, groupUpcoming, listed, projectOpenList, todayList, upcomingList, upcomingWithToday, withoutArchived } from './dayLists'
 import { appendTo, groupBy } from './collections'
 import type { FieldPlacement } from './fieldTree'
+import type { FilterContext } from './filter/evaluate'
 import { t } from './i18n'
 import { logbookHeading, type LogbookGroup } from './logbook'
 import { compareByPosition, compareDueThenPriority } from './ordering'
@@ -535,6 +536,8 @@ export interface GroupInput {
   todayDisplay?: ListDisplay
   /** Labels, for grouping by label. */
   labels?: readonly Label[]
+  /** The viewer and the people of their shared projects, for Today grouped by assignee (group-by-assignee). */
+  people?: Pick<FilterContext, 'me' | 'members'>
   /** A label page's own manual order (view-manual-order), or Today's and Upcoming's day order (day-manual-order): the rank of each placed task. */
   manualOrder?: ReadonlyMap<string, number>
   /** Today: the account groups it by part of the day (day-parts D3); Today and Upcoming order a day by part (day-manual-order D4). */
@@ -1013,10 +1016,10 @@ function todayGroups(p: GroupInput, row: (task: Task) => ListRow, inUpcoming = f
 function chosenTodayGroups(p: GroupInput, tasks: Task[], groupBy: ListDisplay['groupBy'], afterEarlier: boolean, inUpcoming: boolean, rows: (list: Task[]) => ListRow[]): ListGroup[] {
   const implied: RowImplied = { date: p.today }
   // Upcoming's Today portion is not grouped by deadline: its Tomorrow and later days would sit above Upcoming's own (group-by-deadline D1).
-  const chosen = groupBy === 'project' || groupBy === 'priority' || groupBy === 'label' || (groupBy === 'deadline' && !inUpcoming)
+  const chosen = groupBy === 'project' || groupBy === 'priority' || groupBy === 'label' || groupBy === 'assignee' || (groupBy === 'deadline' && !inUpcoming)
   if (chosen) {
     const named = (key: string) => (groupBy === 'project' ? key !== 'inbox' && key !== 'unknown' : groupBy === 'label' && key !== 'none')
-    return groupTasks(tasks, groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects }, true).map((x) => ({
+    return groupTasks(tasks, groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects, ...p.people }, true).map((x) => ({
       // On Today the passed deadlines are "Deadline passed", since Earlier is already Today's first group (group-by-deadline D2).
       key: `day:${x.key}`, heading: x.key === 'deadline:overdue' ? t('Deadline passed') : x.heading, rows: withImplied(rows(x.tasks), groupBy === 'project' ? { ...implied, project: true } : implied),
       ...(named(x.key) ? { named: true as const } : {}),
@@ -1146,6 +1149,16 @@ export const completedOpenKey = (projectId: string) => `project:${projectId}:com
 /** Every completed task of a project, most recently completed first, for its Completed group (project-completed-section). */
 export function completedNewestFirst(bySection: Map<string, Task[]>): Task[] {
   return [...bySection.values()].flat().sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0))
+}
+
+/**
+ * A project's Completed group in the list's Order by (completed-follows-order): newest first
+ * under manual order, else the comparator the open tasks use.
+ */
+export function completedInOrder(bySection: Map<string, Task[]>, d: ListDisplay | undefined, ctx: { projects?: readonly Project[]; fields?: readonly FieldDef[]; score?: (task: Task) => number | null; fieldPlacement?: FieldPlacement } = {}): Task[] {
+  const done = completedNewestFirst(bySection)
+  const order = displayOrder(d, undefined, ctx.projects, ctx.fields, ctx.score, ctx.fieldPlacement)
+  return order ? done.sort(order) : done
 }
 
 /**

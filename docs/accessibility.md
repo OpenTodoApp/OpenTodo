@@ -211,7 +211,7 @@ The automated gate runs on every pull request; "not toured" screens are only rea
 | `project-invite-member` | rare | pass | not in the manual audit |
 | `workspace-invite` | rare | pass | not in the manual audit |
 | `owner-setup` | rare | not toured (see note) | not in the manual audit |
-| `start-guide` | rare | not toured (see note) | not in the manual audit |
+| `setup` | rare | not toured (see note) | not in the manual audit |
 | `spotlight` | rare | pass | not in the manual audit |
 | `template-dialog` | rare | pass | not in the manual audit |
 | `fields-dialog` | rare | pass | not in the manual audit |

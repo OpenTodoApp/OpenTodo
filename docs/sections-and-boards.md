@@ -34,6 +34,8 @@ Use the **⋯** menu on a section heading (or press <kbd>.</kbd> with the headin
 - **Colour…** and **Icon…** mark the section before its name.
 - **Flow…**: one at a time or together ([flows](project-flows.md)).
 - **Move** it up or down (left or right on the board).
+- **Move to project…**, tasks too.
+- **Turn into task**, on an empty section: a task of the same name takes its place.
 - **Delete section…** asks first; its open tasks move to **No section**, and **Undo** restores it.
 
 Fold a section with the arrow by its name; folding is kept per device.
@@ -43,12 +45,11 @@ Fold a section with the arrow by its name; folding is kept per device.
 In the project's display options, choose **Board** (or press <kbd>v</kbd>). Each section becomes a column, with **No section** first. <kbd>v</kbd> cycles through **List**, **Board**, **Timeline** and [**Calendar**](calendar-filter.md#a-project-as-a-calendar).
 
 
-Each device remembers it per project. With a mouse, drag the background to pan. On a phone the board shows one column at a time: swipe sideways or tap a dot above the columns; "No section" is a column only while it has open tasks.
+Each device remembers it per project. On a phone the board shows one column at a time: swipe sideways or tap a dot above the columns; "No section" is a column only while it has open tasks.
 
 ## Move cards between columns
 
 - **Drag** a card to another column or to a place within one. On touch, hold the card first; at the board's edge the next column slides in.
-- **Keyboard:** select a card and press <kbd>Shift</kbd>+<kbd>→</kbd> or <kbd>Shift</kbd>+<kbd>←</kbd>.
 - **Panel:** open the task and pick another **Section**.
 
 The keyboard and the panel put the card last in the new column.

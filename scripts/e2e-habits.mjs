@@ -5,6 +5,7 @@
 // "How did it go?" line (habit-notes) opens without taking focus and saves a note.
 // See scripts/README.md.
 import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
+import { allFeaturesOn, caller } from './lib/features.mjs'
 const pw = await loadPlaywright()
 
 // A fresh server of its own, or OPENTODO_URL (scripts/lib/harness.mjs).
@@ -23,6 +24,7 @@ page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resourc
 const api = ctx.request
 let r = await api.post(`${base}/api/v1/auth/register`, { data: { email: 'ada@example.com', name: 'Ada', password: 'correct horse battery staple' } })
 assert(r.status() === 201, 'register ' + r.status())
+await allFeaturesOn(caller(api, base))
 r = await api.post(`${base}/api/v1/tasks`, { data: { title: 'Run', recurrence: 'every day', due: { date: TODAY } } })
 assert(r.ok(), 'task ' + r.status())
 const run = (await r.json()).id

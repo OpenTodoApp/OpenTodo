@@ -43,6 +43,7 @@ import { useNoteRows } from '../lib/noteRows'
 import type { Clock, Task } from '../lib/types'
 import { logicalToday } from '../lib/dates'
 import { EditorToolbar, openCellMenu, useEditorChrome } from './EditorChrome'
+import { useNotesRowTop } from './notesRowTop'
 import { FormattingToggle, useFormattingToggle } from './FormattingToggle'
 import type { CommandEnv, LinkPickerEnv } from './editorCommands'
 import { codeViews } from './editorCode'
@@ -293,7 +294,9 @@ function UnreadableNote({ text }: { text: string }) {
 /** Focuses the editor, typing `input` at the end when it is text. */
 function focusAt(v: EditorView, input: true | string) {
   v.focus()
-  if (typeof input === 'string' && input) v.dispatch(v.state.tr.setSelection(TextSelection.atEnd(v.state.doc)).insertText(input))
+  if (typeof input !== 'string') return
+  const tr = v.state.tr.setSelection(TextSelection.atEnd(v.state.doc))
+  v.dispatch(input ? tr.insertText(input) : tr)
 }
 
 export default function NotesEditor({ note, readOnly, autoFocus = false, onEscape, outline: outlinePlace = 'menu', copied, onCopied }: {
@@ -303,7 +306,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   onCopied?: () => void
   /** The outline (note-outline D2): 'auto' for a column when the `[data-outline-room]` around the note is wide; else the menu. */
   outline?: OutlinePlace
-  /** Focus the editor when it mounts (the project note opens in place); a string is also typed at the end (a daily note's first keystroke, daily-notes D3). */
+  /** Focus the editor when it mounts (the project note opens in place); a string puts the caret at the end and types it there (a daily note's first keystrokes, daily-notes D3). */
   autoFocus?: boolean | string
   /** Called on Escape after the editor lost focus (the project note returns to its rendered view). */
   onEscape?: () => void
@@ -354,6 +357,8 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const linkTo = useLinkPicker({ self: `${entity}:${taskId}`, projectId: entity === 'project' ? taskId : note.project_id ?? null, enabled: !readOnly, save: (change, id, depth) => saveCreated('note')([change], [id], depth) })
   const source = useSourceMode(view, readOnly, () => onEscapeRef.current?.())
   const coarse = useMediaQuery('(pointer: coarse)')
+  // The formatting row sticks just under the page's own sticky header while a long note scrolls (#2014).
+  const rowTop = useNotesRowTop(frame, !readOnly)
   const { others, comments } = useWritingTogether(view, frame, entity === 'note' ? taskId : null, readOnly, note.project_id)
   const env: CommandEnv = {
     notes: isTask, members: members.length > 0, askLink, notify: (m) => chrome.notify(m),
@@ -528,7 +533,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
 
   if (unreadable) return <UnreadableNote text={task.description ?? ''} />
   return (
-    <NotesCorner frame={frame} extra={presenceExtraRem(peopleIn(others).length)} formatting={formatting.offered || undefined} outlinePlace={outline.place} source={source.on} buttons={[
+    <NotesCorner frame={frame} rowTop={rowTop} extra={presenceExtraRem(peopleIn(others).length)} formatting={formatting.offered || undefined} outlinePlace={outline.place} source={source.on} buttons={[
       others.length > 0 && <PresenceAvatars key="presence" others={others} />,
       readOnly && <CopyNoteButton key="copy" copied={!!copied} onCopied={onCopied} text={note.description ?? ''} />, outline.place === 'menu' && outline.element, !coarse && <SourceButton key="source" on={source.on} onToggle={source.toggle} />, formatting.offered && !source.on && <FormattingToggle key="formatting" className="ui-reveal" pressed={formatting.pressed} onToggle={formatting.set} controls={rowId} data-notes-formatting="" />,
     ]}>
@@ -550,13 +555,17 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
  * note-markdown-source D4): the Outline button, Markdown and Formatting in one row at
  * the top end, over end padding of the first block so text never runs under them.
  */
-function NotesCorner({ frame, extra = 0, formatting, outlinePlace, source, buttons, children }: {
-  frame: RefObject<HTMLDivElement | null>; extra?: number; formatting?: boolean; outlinePlace?: 'column' | 'menu'; source: boolean; buttons: ReactNode[]; children: ReactNode
+function NotesCorner({ frame, rowTop = 0, extra = 0, formatting, outlinePlace, source, buttons, children }: {
+  frame: RefObject<HTMLDivElement | null>; rowTop?: number; extra?: number; formatting?: boolean; outlinePlace?: 'column' | 'menu'; source: boolean; buttons: ReactNode[]; children: ReactNode
 }) {
   const shown = buttons.filter(Boolean)
+  const style = {
+    ...(shown.length ? { '--notes-corner': `${shown.length * 2.25 + extra}rem` } : {}),
+    ...(rowTop !== 0 ? { '--notes-row-top': `${rowTop}px` } : {}),
+  } as React.CSSProperties
   return (
     <div ref={frame} className="notes-frame space-y-1" data-formatting={formatting} data-outline={outlinePlace} data-source={source || undefined}
-      data-corner={shown.length || undefined} style={shown.length ? { '--notes-corner': `${shown.length * 2.25 + extra}rem` } as React.CSSProperties : undefined}>
+      data-corner={shown.length || undefined} style={style}>
       {shown.length > 0 && <div className="notes-corner">{shown}</div>}
       {children}
     </div>

@@ -12,7 +12,7 @@ card: import
 
 <picture><source srcset="images/import-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/import-light.webp" alt="The Import data screen with a file picker, the format and options, and the list of past imports."></picture>
 
-Your tasks are yours. You can download all of them at any time, and bring tasks in from other places. Nothing is locked in.
+Your tasks are yours: download all of them at any time, and bring tasks in from other places.
 
 The export includes your [automation rules](automations.md) (`rules`), and importing your own export restores them with their ids. The same goes for [memory](assistant-memory.md) (`memory`).
 
@@ -28,7 +28,7 @@ Your server's owner can also set up automatic [backups](backups.md) of the whole
 
 ## Readable copy
 
-**Tasks (CSV)** and **Notes (CSV)** in the **Readable copy** row save spreadsheet files; the tasks file imports again as CSV. A cell starting with `=`, `+`, `@` or a `-` that doesn't begin a list or a number gets a `'` in front so spreadsheets don't run it; import removes it. With [end-to-end encryption](e2ee.md#exports) on, the row also offers **JSON**: the export with your text decrypted on this device, never sent to the server. It imports like any export, [even into an encrypted account](import.md#own-export-opentodo). These files aren't encrypted, so OpenTodo asks first. Sync first: items not on the server yet are left out.
+**Tasks (CSV)** and **Notes (CSV)** in the **Readable copy** row save spreadsheet files; the tasks file names each task's workspace and imports again as CSV. A cell starting with `=`, `+`, `@` or a `-` that doesn't begin a list or a number gets a `'` in front so spreadsheets don't run it; import removes it. With [end-to-end encryption](e2ee.md#exports) on, the row also offers **JSON**: the export with your text decrypted on this device, never sent to the server. It imports like any export, [even into an encrypted account](import.md#own-export-opentodo). These files aren't encrypted, so OpenTodo asks first. Sync first: items not on the server yet are left out.
 
 ## Import from another app
 

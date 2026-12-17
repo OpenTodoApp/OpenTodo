@@ -132,7 +132,7 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
   const tipAnchor = useMemo(() => ({ current: tip?.day ?? null }), [tip])
   const tipPos = useAnchored(tipShown, tipAnchor, tipPanel, { placement: 'bottom', gap: 6, padding: 8 })
   // How fresh the calendars are, after the filter chip, as in Day and Week.
-  const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
+  const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} subs={feeds.subs} />
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
 
   return (

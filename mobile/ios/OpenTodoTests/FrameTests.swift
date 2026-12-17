@@ -103,15 +103,18 @@ final class FrameBarTests: XCTestCase {
         XCTAssertEqual(FrameUi.tabOf("/?task=1"), .inbox)
         XCTAssertEqual(FrameUi.tabOf("/today#top"), .today)
         XCTAssertEqual(FrameUi.tabOf("/upcoming"), .upcoming)
-        XCTAssertNil(FrameUi.tabOf("/project/p"))
+        XCTAssertEqual(FrameUi.tabOf("/projects"), .projects)
+        XCTAssertEqual(FrameUi.tabOf("/project/p"), .projects)
         XCTAssertNil(FrameUi.tabOf("/search"))
     }
 
-    func testThePersonsOrderWithSearchLast() {
-        XCTAssertEqual(FrameUi.order(nil), [.inbox, .today, .upcoming, .search])
-        XCTAssertEqual(FrameUi.order([]), [.inbox, .today, .upcoming, .search])
-        XCTAssertEqual(FrameUi.order([.today, .upcoming, .inbox]), [.today, .upcoming, .inbox, .search])
-        XCTAssertEqual(FrameUi.order([.search, .upcoming, .upcoming]), [.upcoming, .search])
+    func testThePersonsOrderWithProjectsLast() {
+        XCTAssertEqual(FrameUi.order(nil), [.inbox, .today, .upcoming, .projects])
+        XCTAssertEqual(FrameUi.order([]), [.inbox, .today, .upcoming, .projects])
+        XCTAssertEqual(FrameUi.order([.today, .upcoming, .inbox]), [.today, .upcoming, .inbox, .projects])
+        XCTAssertEqual(FrameUi.order([.search, .projects, .upcoming, .upcoming]), [.upcoming, .projects])
+        // A web app from before calm-mobile has no Search of its own: the bar keeps it last.
+        XCTAssertEqual(FrameUi.order(nil, projects: false), [.inbox, .today, .upcoming, .search])
     }
 
     func testCountsShowOnTheListsNotOnTheOneOpen() {
@@ -126,17 +129,10 @@ final class FrameBarTests: XCTestCase {
         XCTAssertEqual(FrameTabBar.spokenName(.today, count: 4), "Today, 4 tasks")
     }
 
-    /// native-lists-polish D6: one size for every name, the largest that fits, never under 100%.
-    func testEveryNameTakesOneSize() {
-        let kit = KitValues(theme: KitTheme(store: NoStore()), systemDark: false)
-        let labels = FrameUi.order(nil).map(FrameTabBar.label)
-        let min = CGFloat(Tokens.TypeScale.hint.size)
-        XCTAssertEqual(FrameTabBar.sharedLabelSize(labels: labels, room: 0, scale: 1.5, kit: kit), min)
-        XCTAssertEqual(FrameTabBar.sharedLabelSize(labels: labels, room: 2000, scale: 1.5, kit: kit), min * 1.5, accuracy: 0.01)
-        XCTAssertEqual(FrameTabBar.sharedLabelSize(labels: labels, room: 40, scale: 1.5, kit: kit), min)
-        let middle = FrameTabBar.sharedLabelSize(labels: labels, room: 330, scale: 1.5, kit: kit)
-        XCTAssertGreaterThanOrEqual(middle, min)
-        XCTAssertLessThanOrEqual(middle, min * 1.5)
+    /// calm-mobile D2: the tabs are icons, so Projects needs its own spoken name and picture.
+    func testProjectsHasANameAndAnIcon() {
+        XCTAssertEqual(FrameTabBar.spokenName(.projects, count: 0), "Projects")
+        XCTAssertEqual(FrameTabBar.icon(.projects), "FrameProjects")
     }
 
     func testTheFrameIsListedOnlyWhereItIsOffered() {

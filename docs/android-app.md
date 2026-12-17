@@ -152,6 +152,10 @@ The UnifiedPush app and its server see an encrypted message, its size and its ti
 
 **Use my location** in a task's [location](locations-and-places.md) asks Android for your location the first time (precise or approximate both work), and only your server's pages get the position, once per tap; the Google Play version doesn't ask and the editor says the position was not shared. **Open in maps** opens your maps app at the point, or the point on openstreetmap.org in the browser when no maps app is installed.
 
+## Taking a photo
+
+**Attach → Choose files…** on a task or a note, and every other place that takes an image, offers the camera next to your files. The photo you take is added as if you had picked it. The phone's camera app takes it, so OpenTodo asks for no camera permission. An import or a theme opens your files only.
+
 ## Saving files
 
 Whatever the app saves opens Android's save dialog, where you choose the folder: the recovery key and recovery codes, an export, a theme, an attachment. Close the dialog and nothing is saved. An attached image or PDF opens in the phone's viewer instead, such as Photos or a PDF viewer, without a copy in Downloads; to keep it, tap the download button next to the attachment. The viewer reads a temporary copy, which the app deletes when you come back to it. Files the app makes on the phone (the recovery key, recovery codes, themes, decrypted attachments) need a server on the same release as the app or newer; exports and attachments from the server save with any server.
@@ -161,6 +165,10 @@ Whatever the app saves opens Android's save dialog, where you choose the folder:
 The app opens on its icon over the app's background colour, light or dark with the phone, and keeps that until the page is ready, so no blank screen comes between them. A server that takes longer than five seconds gets the page as far as it has loaded; one that can't be reached gets the usual message.
 
 Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server).
+
+### Complete a task from an NFC tag
+
+Add `?complete` to a task's link (**Copy link** in the task's **⋯** menu, then `https://your-server/task/<id>?complete`) and write it to an NFC tag, on the washing machine or the bin. A tap of the phone opens it in the browser you are signed in to, which asks **Complete task** with the task's title: **Complete** ticks it as its checkbox does (a repeating task moves to its next date, with Undo), **Cancel** changes nothing. It works offline and syncs later like any completion. The link never completes anything by itself: it needs your signed-in session and your answer. The Android app does not open your server's links itself, so the tag opens the browser.
 
 ## Back
 

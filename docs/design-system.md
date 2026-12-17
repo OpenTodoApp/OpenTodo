@@ -281,6 +281,7 @@ Storybook is a development tool only: it adds nothing to `internal/web/dist`, th
 
 - `make storybook` (or `npm run storybook` in `web/`) opens it on http://localhost:6006. The toolbar switches the theme (light, dark, side by side) and the viewport (Phone 375 or Desktop 1280 px, the same widths the visual gate captures; a layout that changes at a breakpoint renders as it is captured). An overlay opened in side-by-side mode takes its frame's theme. A third switch picks the interface language: a story then renders with that language's catalog (loaded the way the app loads it) and `lang` set on the frame, which shows where a longer German or French label wraps. The accessibility gate and the visual baselines always run in English.
 - `npm run build-storybook` writes the static build to `web/storybook-static/` (not committed).
+- **Guide** shows this page, the [interface guide](interface-guide.md), the [patterns](design-patterns.md) and the [design decisions](design-decisions.md), rendered from their files in `docs/` (`web/src/guide/`), and **Proposals** the designs waiting for a choice (below). The workbench built from `main` is also published on the repository's GitHub Pages site (`.github/workflows/storybook-pages.yml`).
 - **Foundations** shows the colour tokens with their live contrast ratios, the palette, type, spacing, radius, elevation and the component classes. **Foundations → Motion** plays each sequence with a Play control over seeded rows: the completion on a row and on a card, the repeating completion, a list reflow, the dialog, the phone sheet, the task panel and the toast (OpenSpec `motion-v2`).
 
 ### Adding a story
@@ -290,6 +291,18 @@ Put a `*.stories.tsx` file next to the component, in Component Story Format; `ma
 The phone UI (`web/src/phone/`, OpenSpec `phone-ui-trial`) is built in the workbench too, and held to the same rule as `web/src/ui`: a component or a screen there without a stories file beside it fails `make check`. Its stories draw inside `PhoneFrame` (`web/src/phone/stories/frame.tsx`), a phone-sized box at any Width, so the accessibility and visual checks see a phone: **Phone → Components** for each part, **Phone → Design** for a screen with fixed data, **Phone → Screens** for a screen on the seeded account, and **Phone → Panes** for two screens side by side.
 
 Every entry of the screen inventory, rare ones included, names the story that shows it. Screen stories seed the local database through `withSeed` in `web/src/app/stories/fixtures.tsx`. A screen that reads one answer from the server by a token (a reset or invitation preview, a public list) gets it from `answerRequests`, which answers listed paths with a fixture and every other request with 404, so the whole screen renders as a visitor sees it.
+
+## Proposing a design
+
+A change that adds a screen or a pattern, or changes a screen's layout, is drawn in the workbench before it is built, so the maintainer chooses from what a person would see and the app keeps one way of doing each thing.
+
+1. Read the [patterns](design-patterns.md) and the [decisions](design-decisions.md), and use a pattern that exists wherever one fits.
+2. Draw the design in `web/src/proposals/<change>.stories.tsx`, titled `Proposals/<change>`, one story per alternative (A, B), with the primitives from `web/src/ui` and fixture data. Its meta carries `tags: ['no-visual']`: the accessibility gate checks it, the visual gate does not, and no baseline is written (`proposals.test.ts` fails otherwise). `Proposals/Example` is the template.
+3. Name the stories in the OpenSpec change's `design.md`.
+4. `make proposal-shots NAME=<change>` writes each story at 1280 and 390 px, light and dark, to `shots/proposals/<change>/`. Show them to the maintainer and wait for a choice.
+5. Build the chosen design. The screen gets its regular story and baseline; the proposal file is deleted when the change is archived, and a decision that sets a rule gets a row in the [decisions](design-decisions.md) and, where it recurs, an entry in the [patterns](design-patterns.md).
+
+A small fix (a label, an alignment, a colour on one control) skips the proposal: its before and after shots in the pull request are enough.
 
 ## Checks
 

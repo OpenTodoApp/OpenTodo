@@ -13,7 +13,7 @@ import type { Step } from '../../lib/move'
 import { allCompleted, applyBulk, commonSharedProject, readTicked, reviewAssign, reviewMove, staysScheduledLabel, type BulkAction, type ReviewPlan, useTickedTasks } from '../../lib/bulk'
 import { useAllLabels, useLabelsLoaded, useLiveSections, useProjects, useProjectsOfEveryWorkspace, useWorkspaceState, useMembershipMapOrLoading, useReviewRow, useUserPrefsRow } from '../../lib/localData'
 import { DAY_PARTS, dayPartName, dayPartOf, dayPartsOn, type DayPart } from '../../lib/dayParts'
-import { dayPartUndoable, energyUndoable, moveManyUndoable } from '../../lib/undoActions'
+import { dayPartUndoable, energyUndoable, moveManyUndoable, originsRemovedUndoable } from '../../lib/undoActions'
 import { ENERGY_LEVELS, energyLevelsOn, energyName, energyOf, type Energy } from '../../lib/energy'
 import { INBOX_KEY, itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
 import { projectsByWorkspace } from '../task-detail/projectsByWorkspace'
@@ -31,6 +31,7 @@ import { DateForTasksDialog } from './DateForTasksDialog'
 import { openRowSchedule } from '../task-list/RowSwipe'
 import { RowPreviewContext } from '../task-list/rowDraw'
 import { showBulkToast, showUndoToast } from './toastStore'
+import { moveToNewProjectWithUndo } from '../undoable'
 import { navigate } from '../router'
 import { createStore } from '../../lib/store'
 import { startFocusOn } from '../focus/startFocus'
@@ -264,6 +265,15 @@ export function addItems(id: string | undefined, r: ListReorder | null | undefin
 /** The menu's groups for the given tasks (exported for the palette and tests). */
 const Breakdown = lazy(() => import('../UrgencyChip').then((m) => ({ default: m.UrgencyBreakdown })))
 
+/** Remove origin for several ticked tasks (import-origin-quiet D2), while one of them has an origin and all may be changed; one task's is in its panel. */
+export function removeOriginItem(ids: readonly string[], d: Pick<Data, 'tasks' | 'memberships'>): ActionItem[] {
+  if (d.tasks.length < 2 || !d.tasks.some((task) => task.origin) || d.tasks.some((task) => roleOf(task.project_id, d.memberships) === 'viewer')) return []
+  return [{ kind: 'action', id: 'remove-origin', label: t('Remove origin'), icon: 'x', onSelect: async () => {
+    const r = await originsRemovedUndoable(ids)
+    if (r.entry) showUndoToast(r.label, r.entry.id)
+  } }]
+}
+
 /** "Why here?" under the urgency order (urgency-sort D4): the task's score, component by component. */
 function whyItem(why: Urgency | null | undefined): ActionItem[] {
   return why ? [{ kind: 'step', id: 'why', label: t('Why here?'), icon: 'trending-up', step: {
@@ -348,8 +358,11 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
           // Another workspace's "No project": only the workspace changes, at once with Undo, as from the task's picker.
           if (i.value === null && i.workspace && i.key !== INBOX_KEY) { void moveToWorkspace(ids, i.workspace, i.group ?? i.label); return }
           a.review(i.value ? t('Move {tasks} to {target}', { tasks: tasksWord(n), target: i.label }) : t('Move {tasks} to the Inbox', { tasks: tasksWord(n) }), reviewMove(ids, { projectId: i.value, inbox: true })) },
+        // "Create “…”": a new project named as typed, with the tasks in it (move-to-new-project).
+        onCreate: (name: string) => moveToNewProjectWithUndo(ids, name),
       } },
       ...(d.subtasks ? [copySubtasksItem(ids, d)] : []),
+      ...removeOriginItem(ids, d),
       { kind: 'picker', id: 'section', label: t('Move to section'), icon: 'kanban', disabled: !oneProject || !projectId, reason: t('The tasks must be in one project'), picker: {
         title: t('Move to section'), placeholder: t('Find a section…'), source: sectionSource(d.sections, projectId),
         getKey: itemKey, getLabel: itemLabel,
@@ -396,10 +409,15 @@ async function labelToggle(ids: readonly string[], labelId: string) {
   await runBulk(ids, { kind: 'label', labelId, add: !all })
 }
 
-/** A task's edges in its list while the menu is open, for the Reorder items; null outside a manual order. */
+/**
+ * A task's edges in its list while the menu is open, for the Reorder and Add below items; null
+ * outside a manual order. `loaded` is false until they are read, so the panel waits for them
+ * like for its other reads and never grows under the pointer (issue 840).
+ */
 function useReorderEdges(id: string, reorder: ListReorder | null) {
   const { data: edges } = useLoaded(async () => (reorder ? { id, at: await reorder.edges(id) } : null), [id, reorder], { initial: null, when: !!id && !!reorder })
-  return edges?.id === id && reorder ? edges.at : null
+  const loaded = !id || !reorder || edges?.id === id
+  return { at: edges?.id === id && reorder ? edges.at : null, loaded }
 }
 
 /** Live data the menu needs, read while it is mounted. */
@@ -453,9 +471,9 @@ export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClass
   anchor?: RefObject<HTMLElement | null>
 }) {
   const reorder = useContext(ListReorderContext)
-  const edges = useReorderEdges(ids.length === 1 ? ids[0] : '', reorder)
+  const { at: edges, loaded: edgesLoaded } = useReorderEdges(ids.length === 1 ? ids[0] : '', reorder)
   const bulk = useBulkData(ids)
-  const data = useMemo(() => ({ ...bulk, edges }), [bulk, edges])
+  const data = useMemo(() => ({ ...bulk, edges, ready: bulk.ready && edgesLoaded }), [bulk, edges, edgesLoaded])
   // Held back only until the first full read: a later selection's read must not close an open menu.
   const [settled, setSettled] = useState(false)
   if (data.ready && !settled) setSettled(true)

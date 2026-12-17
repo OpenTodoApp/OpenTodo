@@ -10,7 +10,8 @@ import { listSlotsOff } from '../../lib/rowSlots'
 import { hasTimeColumn } from '../../lib/rowTime'
 import { breadcrumbOf, progressMap } from '../../lib/subtasks'
 import { useFlowView } from '../../lib/useFlow'
-import type { Label, Project, Task, ViewLayout } from '../../lib/types'
+import { useWorkspaceState } from '../../lib/localData'
+import type { Label, Project, Task, ViewLayout, Workspace } from '../../lib/types'
 import { act } from '../actionError'
 import { useBulkList } from '../bulk/useBulkList'
 import { LabelPickerDialog } from '../LabelPicker'
@@ -74,16 +75,24 @@ export function QueryInput({ inputRef, label, describedBy, invalid, placeholder,
 }
 
 /** The bulk bar, the results region (list or board) and the label picker. */
-export function QueryResults({ list, facts, groups, display, foldScope, label, listRef, urgency, projectOf, isNested, rowProps }: {
+export function QueryResults({ list, facts, groups, display, foldScope, label, listRef, urgency, projectOf, isNested, workspaceOf, rowProps }: {
   list: QueryList; facts: RowFacts; groups: ResultGroup[]; display: ViewDisplay; foldScope: string; label: string
   listRef: RefObject<HTMLDivElement | null>; urgency: UrgencyOf | null
   projectOf?: (key: string) => Project | undefined
   isNested?: (key: string) => boolean
+  /** The id of a task's workspace: rows show it while Show on rows turns Workspace on (row-workspace-chip). */
+  workspaceOf?: (task: Task) => string
   /** A screen's own props for a row (a saved view's nesting, drag and card colour), applied last. */
   rowProps?: (task: Task, key: string, shape: 'row' | 'card') => Partial<TaskRowProps>
 }) {
   const { rows, selected, setSelected, expanded, setExpanded, pickerFor, setPickerFor, bulk, timeColumn, slotsOff } = list
   const { projectMap, labelMap, taskMap, progress, blocked, flow, habits } = facts
+  const spaces = useWorkspaceState().list
+  const spaceOf = useMemo(() => {
+    if (!workspaceOf || display.hidden.includes('workspace')) return null
+    const byId = new Map(spaces.map((w) => [w.id, w]))
+    return (task: Task): Workspace | undefined => byId.get(workspaceOf(task))
+  }, [workspaceOf, display.hidden, spaces])
   return (
     <>
       {bulk.render(rows.find((r) => r.key === selected)?.task.id ?? null)}
@@ -96,7 +105,7 @@ export function QueryResults({ list, facts, groups, display, foldScope, label, l
               project={tk.project_id ? projectMap.get(tk.project_id) : undefined}
               labels={resolveLabels(tk.labels, labelMap)}
               showProject={display.groupBy !== 'project'} timeColumn={timeColumn} slotsOff={slotsOff}
-              hidden={display.hidden}
+              hidden={display.hidden} workspace={spaceOf?.(tk)}
               layout={display.rowLayout} notes={shape === 'card' && !!display.cardNotes}
               onMore={(from) => { setSelected(key); bulk.openActions(null, from) }}
               selected={key === selected}

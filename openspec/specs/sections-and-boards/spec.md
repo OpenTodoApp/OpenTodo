@@ -410,3 +410,33 @@ On the board of a project shared with at least one other person, the project men
 #### Scenario: Not offered on an unshared project
 - **WHEN** the user opens the menu of a board of a project only they belong to
 - **THEN** there is no Columns choice, and the board's columns are its sections
+
+### Requirement: Turn an empty section into a task
+The section menu, in the list heading, on the board column and in the command palette, SHALL offer "Turn into task" while the section has no open task, and SHALL NOT offer it otherwise. Choosing it SHALL create a task titled with the section's name in the section's project, or in the Inbox for an Inbox section, with no section, and SHALL delete the section, as one step that a single Undo reverses. A section that has an open task when the action runs SHALL be left unchanged. The action works offline and converges like a section delete and a task create.
+
+#### Scenario: A section added by mistake
+- **WHEN** the user adds the section "Call the plumber" at the bottom of the Inbox and chooses "Turn into task" in its menu
+- **THEN** the section is gone and the Inbox has the task "Call the plumber" with no section
+
+#### Scenario: Undo
+- **WHEN** the user chooses Undo on the "Turned into a task" toast
+- **THEN** the section "Call the plumber" is back and the task is gone
+
+#### Scenario: Not for a section with tasks
+- **WHEN** the section "Doing" holds an open task
+- **THEN** its menu does not offer "Turn into task"
+
+### Requirement: Move a section to another project
+The section menu, in the list heading and on the board column, SHALL offer "Move to project…" for a section of a project, while another live, unarchived project can take it. It SHALL open a project picker that lists those projects with their parents' names. Choosing one SHALL move the section to the end of that project's sections, with every task filed under it, open or completed, and their subtasks, as one step that a single Undo reverses. A subtask filed under the section whose parent is elsewhere SHALL stay with its parent. The section keeps its name, colour, icon and flow; a section of the same name already in the target SHALL stay a separate section. Custom field values SHALL travel with the tasks, as when a task moves to another project. A section SHALL only move between projects that are not shared: who can see a task never changes, so a section of a shared project offers no move, and shared projects are not offered as targets. An Inbox section offers no move. The move works offline and converges as ordinary field operations.
+
+#### Scenario: Move a section with its tasks
+- **WHEN** the project "Home" has the section "Outside" with "Mow" (and its subtask "Sharpen the blade") and the completed "Rake", and the user chooses "Move to project…" in its menu and picks "Garden"
+- **THEN** "Outside" is the last section of "Garden", with "Mow", "Sharpen the blade" and "Rake" in it, and "Home" no longer shows it
+
+#### Scenario: Undo
+- **WHEN** the user chooses Undo on the "Moved to Garden" toast
+- **THEN** "Outside" and its tasks are back in "Home", where they were
+
+#### Scenario: Shared projects
+- **WHEN** the project "Team" is shared
+- **THEN** the picker of a section of "Home" does not list "Team", and a section of "Team" offers no "Move to project…"
