@@ -30,7 +30,13 @@ import { locateById, noteChanges, patchOrdered, patchSorted, type TaskChange } f
 /** The list views TaskListView renders, as the router names them. */
 export type ListScope =
   | { view: 'inbox' | 'today' | 'upcoming' | 'someday' | 'anytime' | 'completed' | 'assigned' }
-  | { view: 'project' | 'label' | 'place'; id: string }
+  | { view: 'label' | 'place'; id: string }
+  /** `subProjects`: Include sub-projects (project-include-subprojects D1), the ids of every sub-project at any depth. */
+  | { view: 'project'; id: string; subProjects?: readonly string[] }
+
+/** The projects whose open tasks a project's list holds: the project, with Include sub-projects its whole subtree. */
+const projectIdsOf = (scope: { id: string; subProjects?: readonly string[] }): ReadonlySet<string> | null =>
+  scope.subProjects?.length ? new Set([scope.id, ...scope.subProjects]) : null
 
 /** One rendered line: a task with its place in the (possibly flat) tree. */
 export interface ListRow {
@@ -266,8 +272,10 @@ export function tasksForView(scope: ListScope, allTasks: readonly Task[], projec
       // The logbook pages through every completion (completed-date-filters D4);
       // a habit's skipped occurrence record is not a completion (habits D6).
       return all.filter((task) => task.completed_at && !task.skipped).sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0))
-    case 'project':
-      return projectOpenList(all, scope.id)
+    case 'project': {
+      const ids = projectIdsOf(scope)
+      return ids ? all.filter((task) => !task.completed_at && ids.has(task.project_id ?? '')) : projectOpenList(all, scope.id)
+    }
     case 'label':
       return all.filter((task) => !task.completed_at && task.labels.includes(scope.id)).sort(compareByPosition)
     // A place's open tasks (task-locations "Places page"): those whose location links to it.
@@ -319,8 +327,10 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
       return patchOrdered(prev, changes, (task) => shown(task) && inAnytime(task, today) && !assignedToSomeoneElse(task, me), compareByPosition)
     case 'completed':
       return patchOrdered(prev, changes, (task) => shown(task) && !!task.completed_at && !task.skipped, byDone)
-    case 'project':
-      return linked(prev, patchSorted(prev, changes, (task) => shown(task) && !task.completed_at && task.project_id === scope.id))
+    case 'project': {
+      const ids = projectIdsOf(scope)
+      return linked(prev, patchSorted(prev, changes, (task) => shown(task) && !task.completed_at && (ids ? ids.has(task.project_id ?? '') : task.project_id === scope.id)))
+    }
     case 'label':
       return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && task.labels.includes(scope.id), compareByPosition)
     case 'place':
