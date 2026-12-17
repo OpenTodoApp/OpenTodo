@@ -274,7 +274,7 @@ export function tasksForView(scope: ListScope, allTasks: readonly Task[], projec
       return all.filter((task) => task.completed_at && !task.skipped).sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0))
     case 'project': {
       const ids = projectIdsOf(scope)
-      return ids ? all.filter((task) => !task.completed_at && !!task.project_id && ids.has(task.project_id)) : projectOpenList(all, scope.id)
+      return ids ? all.filter((task) => !task.completed_at && ids.has(task.project_id ?? '')) : projectOpenList(all, scope.id)
     }
     case 'label':
       return all.filter((task) => !task.completed_at && task.labels.includes(scope.id)).sort(compareByPosition)
@@ -329,7 +329,7 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
       return patchOrdered(prev, changes, (task) => shown(task) && !!task.completed_at && !task.skipped, byDone)
     case 'project': {
       const ids = projectIdsOf(scope)
-      return linked(prev, patchSorted(prev, changes, (task) => shown(task) && !task.completed_at && (ids ? !!task.project_id && ids.has(task.project_id) : task.project_id === scope.id)))
+      return linked(prev, patchSorted(prev, changes, (task) => shown(task) && !task.completed_at && (ids ? ids.has(task.project_id ?? '') : task.project_id === scope.id)))
     }
     case 'label':
       return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && task.labels.includes(scope.id), compareByPosition)
