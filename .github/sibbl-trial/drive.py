@@ -225,12 +225,16 @@ def setup():
     shot("setup-screen")
     if not field:
         raise AssertionError("no server address field")
-    tap(field)
-    type_text(SERVER)
-    key("KEYCODE_ESCAPE")
-    time.sleep(2)
     signed = None
     for _ in range(6):
+        field = find(dump(), "EditText", field="cls")
+        if field and field["text"] != SERVER:
+            tap(field)
+            time.sleep(1)
+            sh("input keyevent KEYCODE_MOVE_END; for i in $(seq 1 40); do input keyevent KEYCODE_DEL; done", timeout=90)
+            type_text(SERVER)
+            key("KEYCODE_ESCAPE")
+            time.sleep(1.5)
         n = find(dump(), r"^(Connect anyway|Connect)$")
         if n:
             tap(n)
@@ -469,6 +473,8 @@ def scenarios_2649():
         shot("widget-config")
         tap_text(r"^Save$")
         time.sleep(4)
+        home()
+        time.sleep(3)
         nodes = shot("home-with-widget")
         cell = find(nodes, r"Work|Add task|Quick add")
         if not cell or cell["pkg"] != "com.google.android.apps.nexuslauncher":
@@ -516,6 +522,8 @@ def scenarios_2650():
                 tap(ok)
             time.sleep(4)
         time.sleep(6)
+        home()  # leave the launcher's resize mode, which hides the widget's views
+        time.sleep(3)
         nodes = shot("home-habit-widget")
         if not find(nodes, r"Read ten pages"):
             raise AssertionError("the widget does not show the habit; home texts: " + " · ".join(texts(nodes)[:25]))
