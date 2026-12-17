@@ -1,1 +1,0 @@
-- **A calmer tab bar on phones.** It now shows four icons, Inbox, Today, Upcoming and Projects, with the current one in the accent; Search moved to the top-left of each tab screen.
