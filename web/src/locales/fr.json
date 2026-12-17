@@ -3591,6 +3591,7 @@
   "Pick a date…": "Choisir une date…",
   "Pick a day…": "Choisir un jour…",
   "Pick a template file: one you saved, or a download from open-todo.app. It becomes a new project with fresh ids; nothing in the file is changed.": "Choisis un fichier modèle : un que tu as enregistré, ou un téléchargement depuis open-todo.app. Il devient un nouveau projet avec de nouveaux identifiants ; le fichier n’est pas modifié.",
+  "Pick a time after now.": "Choisis une heure après maintenant.",
   "Pick on the map": "Choisir sur la carte",
   "Pick one of the options.": "Choisis l’une des options.",
   "Pick three samples": "Choisir trois échantillons",
@@ -5517,6 +5518,7 @@
   "Unscheduled": "Non planifiée",
   "Unscheduled on {date}": "Non planifiée le {date}",
   "Unsynced changes are uploaded first when you are online, then the local copy of your tasks is cleared from this device. Your data stays on your server.": "Les modifications non synchronisées sont d’abord envoyées si tu es en ligne, puis la copie locale de tes tâches est effacée de cet appareil. Tes données restent sur ton serveur.",
+  "Until…": "Jusqu’à…",
   "Untitled": "Sans titre",
   "Untitled location": "Lieu sans nom",
   "Untitled note": "Note sans titre",
@@ -8260,7 +8262,5 @@
   "focused section heading": "en-tête de section sélectionné",
   "A task is changed": "Une tâche est modifiée",
   "start date": "date de début",
-  "when a task changes ({fields})": "quand une tâche change ({fields})",
-  "Until…": "Jusqu’à…",
-  "Pick a time after now.": "Choisis une heure après maintenant."
+  "when a task changes ({fields})": "quand une tâche change ({fields})"
 }

@@ -4115,6 +4115,7 @@
   "Pick a day…": "Välj en dag…",
   "Pick a starter to pre-fill the drawer, or create your own habit.": "Välj en startpunkt för att fylla i formuläret, eller skapa en egen vana.",
   "Pick a template file: one you saved, or a download from open-todo.app. It becomes a new project with fresh ids; nothing in the file is changed.": "Välj en mallfil: en du har sparat, eller en nedladdning från open-todo.app. Den blir ett nytt projekt med nya id:n; ingenting i filen ändras.",
+  "Pick a time after now.": "Välj en tid efter nu.",
   "Pick a time sector…": "Välj en tidssektor…",
   "Pick on the map": "Välj på kartan",
   "Pick one of the options.": "Välj ett av alternativen.",
@@ -6448,6 +6449,7 @@
   "Unshelve": "Ta ned från hyllan",
   "Unshelved": "Nedtagen från hyllan",
   "Unsynced changes are uploaded first when you are online, then the local copy of your tasks is cleared from this device. Your data stays on your server.": "Osynkade ändringar laddas först upp när du är online, sedan rensas den lokala kopian av dina uppgifter från den här enheten. Dina data finns kvar på din server.",
+  "Until…": "Till…",
   "Untitled": "Namnlös",
   "Untitled field": "Namnlöst fält",
   "Untitled form": "Namnlöst formulär",
@@ -8260,7 +8262,5 @@
   "focused section heading": "fokuserad avsnittsrubrik",
   "A task is changed": "En uppgift ändras",
   "start date": "startdatum",
-  "when a task changes ({fields})": "när en uppgift ändras ({fields})",
-  "Until…": "Till…",
-  "Pick a time after now.": "Välj en tid efter nu."
+  "when a task changes ({fields})": "när en uppgift ändras ({fields})"
 }

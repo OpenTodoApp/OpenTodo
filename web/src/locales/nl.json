@@ -3657,6 +3657,7 @@
   "Pick a date…": "Kies een datum…",
   "Pick a day…": "Kies een dag…",
   "Pick a template file: one you saved, or a download from open-todo.app. It becomes a new project with fresh ids; nothing in the file is changed.": "Kies een sjabloonbestand: een zelf opgeslagen bestand of een download van open-todo.app. Het wordt een nieuw project met nieuwe id’s; er wijzigt niets in het bestand.",
+  "Pick a time after now.": "Kies een tijd na nu.",
   "Pick a time sector…": "Kies een tijdsperiode…",
   "Pick on the map": "Kiezen op de kaart",
   "Pick one of the options.": "Kies een van de opties.",
@@ -5674,6 +5675,7 @@
   "Unscheduled": "Ongepland",
   "Unscheduled on {date}": "Op {date} ongepland",
   "Unsynced changes are uploaded first when you are online, then the local copy of your tasks is cleared from this device. Your data stays on your server.": "Niet-gesynchroniseerde wijzigingen worden eerst geüpload zodra je online bent; daarna wordt de lokale kopie van je taken van dit apparaat verwijderd. Je gegevens blijven op je server.",
+  "Until…": "Tot…",
   "Untitled": "Zonder titel",
   "Untitled heading": "Kop zonder tekst",
   "Untitled location": "Locatie zonder naam",
@@ -8260,7 +8262,5 @@
   "focused section heading": "gefocuste sectiekop",
   "A task is changed": "Een taak wordt gewijzigd",
   "start date": "startdatum",
-  "when a task changes ({fields})": "wanneer een taak verandert ({fields})",
-  "Until…": "Tot…",
-  "Pick a time after now.": "Kies een tijd na nu."
+  "when a task changes ({fields})": "wanneer een taak verandert ({fields})"
 }
