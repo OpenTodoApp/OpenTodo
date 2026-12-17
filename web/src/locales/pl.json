@@ -5744,6 +5744,7 @@
   "Tick the task and show every checkbox (a tap on the grip at the row's edge does the same); Select tasks in the page menu does the same, Close hides them": "Zaznacz zadanie i pokaż wszystkie pola wyboru (to samo robi stuknięcie uchwytu przy krawędzi wiersza); to samo robi Zaznacz zadania w menu strony, Zamknij je ukrywa",
   "Tick {title}": "Zaznacz: {title}",
   "TickTick backup (CSV)": "Kopia zapasowa TickTick (CSV)",
+  "TickTick habits (.xlsx)": "Nawyki TickTick (.xlsx)",
   "Tied to <span>{domain}</span>.": "Powiązane z <span>{domain}</span>.",
   "Tiling": "Kafelkowanie",
   "Time": "Czas",
@@ -8255,6 +8256,8 @@
   "What is it for?": "Do czego go użyjesz?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, tylko z podstawami. Wszystko zmienisz później w Ustawieniach.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, z: {features}. Wszystko zmienisz później w Ustawieniach.",
+  "Delete the section; it asks first, and Undo restores it": "Usuń sekcję; najpierw pyta o potwierdzenie, a Cofnij ją przywraca",
+  "focused section heading": "zaznaczony nagłówek sekcji",
   "Reminder sound": "Dźwięk przypomnień",
   "On all your devices. Urgent reminders still ring.": "Na wszystkich twoich urządzeniach. Pilne przypomnienia nadal dzwonią.",
   "The reminder a task gets with its date, and whether reminders make a sound.": "Przypomnienie, które zadanie dostaje wraz z datą, i czy przypomnienia wydają dźwięk."

@@ -11,7 +11,8 @@ import { undoBatch } from '../lib/undo'
 import { completeTask, createProject, createTask, resetDeviceId, updateTask } from '../lib/ops'
 import type { Task } from '../lib/types'
 import { loadViewMode, nextViewMode, saveViewMode } from '../lib/sections'
-import { click, flush, key, render, waitFor } from '../ui/test-utils'
+import { click, flush, key, render, type, waitFor } from '../ui/test-utils'
+import { createSection } from '../lib/sections'
 import { panelTaskId, resetPanel } from './panel'
 import { TaskListView } from './TaskListView'
 import { TOUCH_HOLD_MS } from '../lib/dnd'
@@ -674,6 +675,47 @@ describe('the range\'s controls (touch-open-and-controls)', () => {
     expect(first()).toBe('11')
     await key(document.body, 't')
     expect(first()).toBe('4')
+    await r.unmount()
+  })
+})
+
+describe('adding from a section heading (timeline-add-task, issue #3126)', () => {
+  beforeEach(() => vi.stubGlobal('matchMedia', (q: string) => ({
+    matches: q.includes('min-width') ? 1280 >= parseFloat(q.split('min-width:')[1]) * 16 : q.includes('fine'),
+    media: q, addEventListener() {}, removeEventListener() {},
+  })))
+  const plus = (root: HTMLElement, section: string) => root.querySelector<HTMLButtonElement>(`[data-timeline-group="section:${section}"] [data-timeline-add]`)
+
+  it('the "+" opens the section\'s quick add under its heading; the task lands in that section with its date', async () => {
+    const p = await timeline()
+    const flights = await createSection(p, 'Flights')
+    await createTask({ title: 'Book flights', project_id: p, section_id: flights, due: { date: '2026-11-04' } })
+    const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
+    await waitFor(() => !!plus(r.container, flights), 'the section\'s +')
+    expect(plus(r.container, flights)!.getAttribute('aria-label')).toBe('Add a task to Flights')
+    await click(plus(r.container, flights)!)
+    const field = () => r.container.querySelector<HTMLTextAreaElement>(`[data-timeline-adding="section:${flights}"] textarea[aria-label="Add a task to Flights"]`)
+    await waitFor(() => !!field(), 'the quick add')
+    await type(field()!, 'Check in tomorrow')
+    await key(field()!, 'Enter')
+    await waitFor(async () => (await db.tasks.toArray()).some((x) => x.title === 'Check in' && !x.deleted_at), 'the new task')
+    const added = (await db.tasks.toArray()).find((x) => x.title === 'Check in')!
+    expect(added).toMatchObject({ project_id: p, section_id: flights, due: { date: '2026-11-02' } })
+    await waitFor(() => !!r.container.querySelector(`[data-bar="${added.id}"]`), 'its bar')
+    await key(field()!, 'Escape')
+    await waitFor(() => !field(), 'closed')
+    await r.unmount()
+  })
+
+  it('a viewer gets no "+"', async () => {
+    const p = await timeline()
+    const flights = await createSection(p, 'Flights')
+    await db.memberships.put({ projectId: p, role: 'viewer', ownerId: 'someone', members: [] })
+    const id = await createTask({ title: 'Book flights', project_id: p, section_id: flights, due: { date: '2026-11-04' } })
+    const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
+    await waitFor(() => !!r.container.querySelector(`[data-bar="${id}"]`), 'the bar')
+    expect(r.container.querySelector(`[data-timeline-group="section:${flights}"]`)).not.toBeNull()
+    expect(plus(r.container, flights)).toBeNull()
     await r.unmount()
   })
 })

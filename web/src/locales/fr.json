@@ -5283,6 +5283,7 @@
   "Tick the selected task for a bulk action (Space with Vim keybindings on)": "Cocher la tâche sélectionnée pour une action groupée (Espace avec les raccourcis Vim activés)",
   "Tick {title}": "Cocher {title}",
   "TickTick backup (CSV)": "Sauvegarde TickTick (CSV)",
+  "TickTick habits (.xlsx)": "Habitudes TickTick (.xlsx)",
   "Tied to <span>{domain}</span>.": "Lié à <span>{domain}</span>.",
   "Tiling": "Carrelage",
   "Time": "Heure",
@@ -8255,6 +8256,8 @@
   "What is it for?": "À quoi va-t-il servir ?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, avec l’essentiel. Tout peut changer plus tard dans les Réglages.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, avec {features}. Tout peut changer plus tard dans les Réglages.",
+  "Delete the section; it asks first, and Undo restores it": "Supprimer la section ; une confirmation est demandée, et Annuler la rétablit",
+  "focused section heading": "en-tête de section sélectionné",
   "Reminder sound": "Son des rappels",
   "On all your devices. Urgent reminders still ring.": "Sur tous vos appareils. Les rappels urgents sonnent toujours.",
   "The reminder a task gets with its date, and whether reminders make a sound.": "Le rappel qu’une tâche reçoit avec sa date, et si les rappels font du bruit."

@@ -10,6 +10,7 @@ import { createProject, createTask, resetDeviceId, setTaskCompleted } from '../l
 import { createSection, loadShowCompleted, saveShowCompleted, saveViewMode } from '../lib/sections'
 import { click, render, mockFetch, noPublicLinks, waitFor } from '../ui/test-utils'
 import { TaskListView } from './TaskListView'
+import { setListDisplay } from '../lib/listDisplay'
 
 // The project header asks the server for its public links.
 beforeEach(() => mockFetch(noPublicLinks))
@@ -63,6 +64,23 @@ describe('Completed group in a project', () => {
     expect(titlesIn(group(r.container))).toEqual([])
     await click(toggleOf(r.container))
     await waitFor(() => titlesIn(group(r.container)).length === 2)
+    expect(titlesIn(group(r.container))).toEqual(['Eggs', 'Milk'])
+    await r.unmount()
+  })
+
+  it("follows the project's Order by (completed-follows-order, issue #3086)", async () => {
+    const { pid } = await groceries()
+    // Newest first is Eggs, Milk; Z to A by name is Milk, Eggs.
+    await saveShowCompleted(pid, true)
+    await setListDisplay({ kind: 'project', id: pid }, { sortBy: 'title', sortDir: 'desc' })
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    await waitFor(() => group(r.container) !== null)
+    await click(toggleOf(r.container))
+    await waitFor(() => titlesIn(group(r.container)).length === 2)
+    expect(titlesIn(group(r.container))).toEqual(['Milk', 'Eggs'])
+    // Back to manual order: newest completion first, as before.
+    await act(() => setListDisplay({ kind: 'project', id: pid }, { sortBy: 'position', sortDir: 'asc' }))
+    await waitFor(() => titlesIn(group(r.container))[0] === 'Eggs', 'newest first')
     expect(titlesIn(group(r.container))).toEqual(['Eggs', 'Milk'])
     await r.unmount()
   })

@@ -10,7 +10,7 @@ import { db } from './db'
 import { memberSet } from './rotation'
 import { lineageRows } from './lineageRows'
 import { dueFromView, logicalToday } from './dates'
-import { getDeviceId, mutateMany, type Change } from './ops'
+import { getDeviceId, liveSubtree, mutateMany, planReopenSubtasks, type Change } from './ops'
 import { planActOn, type OccurrenceAction } from './seriesPlan'
 import type { Due } from './types'
 import { applyBatch } from './undo'
@@ -37,6 +37,10 @@ async function plan(seriesId: string, date: string | null, action: OccurrenceAct
   const reminders = await db.reminders.where('task_id').equals(seriesId).toArray()
   const members = series.project_id ? memberSet(await db.memberships.get(series.project_id)) : undefined
   const p = planActOn(series, date, action, records, now, today, reminders, members)
+  // Completing the current occurrence moves the series on: a recurring checklist reopens its subtasks (recurring-checklists D1).
+  if (p && !p.end && action.kind === 'complete' && series.reopen_subtasks && p.changes.some((c) => c.entityId === seriesId)) {
+    p.changes.push(...planReopenSubtasks(seriesId, await liveSubtree(seriesId)))
+  }
   return p ? { series, p } : null
 }
 

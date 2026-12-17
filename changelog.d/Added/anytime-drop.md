@@ -1,0 +1,1 @@
+- **Drag a task onto Anytime to take its date off.** Dropping a task on Anytime in the sidebar clears its do-on date and start and keeps its project and deadline, with Undo; a repeating task keeps its date.

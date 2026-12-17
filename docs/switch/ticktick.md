@@ -1,6 +1,6 @@
 ---
 title: Switch from TickTick
-summary: Move your TickTick folders, lists, columns, checklists, tags, priorities, dates and reminders to OpenTodo.
+summary: Move your TickTick folders, lists, columns, checklists, tags, priorities, dates, reminders and habits to OpenTodo.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -37,7 +37,11 @@ Lists you used as a board (kanban) open as boards on this device.
 
 The full mapping is in [Import formats](../import.md#ticktick-ticktick-csv).
 
+## Habits
+
+TickTick exports habits on their own, as an Excel file with one sheet per habit. Choose that `.xlsx` file in **Import data**: the preview shows **TickTick habits (.xlsx)**. Each habit comes with its schedule or weekly target, its amount goal and its log, done and skipped days with their mood and notes. Archived habits arrive graduated. Reminders and sections stay behind. The mapping is in [Import formats](../import.md#ticktick-habits-ticktick-habits).
+
 ## What does not
 
-- Attachments, habits, focus records and comments are not part of the CSV backup.
+- Attachments, focus records and comments are not part of the CSV backup.
 - Repeat rules OpenTodo cannot express are dropped with a warning; the task is kept.

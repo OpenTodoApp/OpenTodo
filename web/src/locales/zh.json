@@ -5375,6 +5375,7 @@
   "Tick the task and show every checkbox (a tap on the grip at the row's edge does the same); Select tasks in the page menu does the same, Close hides them": "勾选任务并显示每个复选框（点按行边缘的握柄效果相同）；页面菜单中的“选择任务”效果相同，“关闭”会把它们隐藏",
   "Tick {title}": "完成 {title}",
   "TickTick backup (CSV)": "TickTick 备份 (CSV)",
+  "TickTick habits (.xlsx)": "TickTick 习惯 (.xlsx)",
   "Tied to <span>{domain}</span>.": "绑定到 <span>{domain}</span>。",
   "Tiling": "平铺",
   "Time": "时间",
@@ -8255,6 +8256,8 @@
   "What is it for?": "你打算用它做什么？",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}，仅基础功能。之后都可以在设置中更改。",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}，包含 {features}。之后都可以在设置中更改。",
+  "Delete the section; it asks first, and Undo restores it": "删除该分区；会先请你确认，撤销可恢复",
+  "focused section heading": "已聚焦的分区标题",
   "Reminder sound": "提醒声音",
   "On all your devices. Urgent reminders still ring.": "适用于你的所有设备。紧急提醒仍会响铃。",
   "The reminder a task gets with its date, and whether reminders make a sound.": "任务设定日期时获得的提醒，以及提醒是否发出声音。"
