@@ -1,0 +1,1 @@
+- **The tasks CSV names each task's workspace.** Two new columns, `workspace` and `workspace_id`, in **Settings → Data → Readable copy → Tasks (CSV)**.
