@@ -8254,5 +8254,6 @@
   "Welcome, how you work, a start and your features.": "ようこそ、作業の仕方、始め方、機能。",
   "What is it for?": "何に使いますか？",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}、基本のみ。すべて後から設定で変更できます。",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}、{features}付き。すべて後から設定で変更できます。"
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}、{features}付き。すべて後から設定で変更できます。",
+  "Add filter": "フィルターを追加"
 }

@@ -52,4 +52,4 @@ Someday holds the tasks you parked: ideas and maybes you don't want to see every
 
 ## Quick filters
 
-**Filter** in a list's header (on a phone, the **…** menu) offers **Quick wins** (15 minutes or less), **Under 30 min**, **Over 1 h**, **Unestimated** and **Custom…**, a [query](calendar-filter.md). The active filter is a chip; its × clears it. It stays on that device. **Edit quick filters…** picks which show and their order, on all your devices.
+**Filter** in a list's header (on a phone, the **…** menu) offers **Quick wins** (15 minutes or less), **Under 30 min**, **Over 1 h**, **Unestimated** and **Custom…**, a [query](calendar-filter.md). The active filter is a chip; its × clears it. It stays on that device. **Add filter…** keeps a named query there. **Edit quick filters…** edits them, on all your devices.

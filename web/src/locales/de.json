@@ -8254,5 +8254,6 @@
   "Welcome, how you work, a start and your features.": "Willkommen, wie du arbeitest, ein Start und deine Funktionen.",
   "What is it for?": "Wofür ist es?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, nur mit dem Nötigsten. Alles lässt sich später in den Einstellungen ändern.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, mit {features}. Alles lässt sich später in den Einstellungen ändern."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, mit {features}. Alles lässt sich später in den Einstellungen ändern.",
+  "Add filter": "Filter hinzufügen"
 }

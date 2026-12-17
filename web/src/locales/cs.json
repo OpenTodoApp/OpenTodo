@@ -8254,5 +8254,6 @@
   "Welcome, how you work, a start and your features.": "Uvítání, jak pracujete, začátek a vaše funkce.",
   "What is it for?": "K čemu ho budete používat?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, jen se základy. Vše lze později změnit v Nastavení.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, s funkcemi {features}. Vše lze později změnit v Nastavení."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, s funkcemi {features}. Vše lze později změnit v Nastavení.",
+  "Add filter": "Přidat filtr"
 }
