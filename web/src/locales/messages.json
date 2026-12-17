@@ -5303,6 +5303,9 @@
   "Delete the field “{name}”?": [
     "web/src/app/FieldsDialog.tsx"
   ],
+  "Delete the section; it asks first, and Undo restores it": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Delete the selected event of a connected calendar (Undo for 8 seconds)": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -24756,6 +24759,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "focused note you may edit": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "focused section heading": [
     "web/src/lib/shortcuts.ts"
   ],
   "focused standalone note": [
