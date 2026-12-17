@@ -297,7 +297,7 @@ export function WhenControl({ task, readOnly = false, focus = 'due', segment, on
   useEffect(() => {
     const seg = root.current?.querySelector<HTMLElement>(`[data-when-segment="${shownFocus}"]`)
     // A text field first (the date), else the segment's first control (a switch, Add reminder).
-    const first = seg?.querySelector<HTMLElement>('input:not([disabled])') ?? seg?.querySelector<HTMLElement>(FOCUSABLE)
+    const first = seg?.querySelector<HTMLElement>('input:not([disabled]):not([type="checkbox"])') ?? seg?.querySelector<HTMLElement>(FOCUSABLE)
     // On a touch-only device the date field waits for a tap: its keyboard would cover the
     // calendar (touch-sheet-focus). Focus stays where the sheet or the tapped segment put it.
     if (raisesKeyboard(first) && touchOnly()) return

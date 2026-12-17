@@ -164,6 +164,11 @@ describe('WhenControl', () => {
     await queued(id, from)
     expect((await db.tasks.get(id))!.reopen_subtasks).toBe(true)
     await unmount()
+    // Opened on Repeat, focus goes to the first preset, not to the option under them.
+    const daily = await createTask({ title: 'Water', due: { date: '2026-10-15' }, recurrence: 'every day' })
+    const again = await mount(daily, 'repeat')
+    expect(document.activeElement).toBe(again.seg('repeat').querySelector('[data-preset="daily"]'))
+    await again.unmount()
   })
 
   it('the rule field reads the interface language as quick add does, and stores the English rule (repeat-field-language)', async () => {
