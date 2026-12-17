@@ -13,7 +13,6 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
-| 2026-12-17 | Week's day heads can carry the Plan's figure and capacity bar, as a device preference that is off by default; the date-only head stays the default. | `week-day-totals` |
 | 2026-12-16 | The phone is "Calma": four icon tabs (Today, Upcoming, Inbox, Projects) in a floating pill beside a round New task button, search top-left, the bell only while unread, one quiet line under each task. Light finish "Luce", dark finish "Notte". Chosen over "Una riga" (no tab bar) and "Posti" (a home of tiles); four labelled tabs were rejected as cramped. | `calm-mobile` |
 | 2026-12-16 | On a phone, Projects shows outlined cards with segmented progress and the next task; Notes, Habits and Calendar are tiles after them, only while on. Tinted cards with icon tiles were rejected as dated. | `calm-mobile` |
 | 2026-12-16 | On a phone, habits are one row on Today that opens the Habits page; habit cards on Today were rejected because long names do not fit. | `calm-mobile` |

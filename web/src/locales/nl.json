@@ -8254,7 +8254,5 @@
   "Welcome, how you work, a start and your features.": "Welkom, hoe je werkt, een start en je functies.",
   "What is it for?": "Waar is het voor?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, met alleen de basis. Alles kan later in Instellingen.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, met {features}. Alles kan later in Instellingen.",
-  "Day totals in Week": "Dagtotalen in Week",
-  "Each day in Week shows planned time against the day length, as Plan does.": "Elke dag in Week toont de geplande tijd ten opzichte van de daglengte, zoals Plan."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, met {features}. Alles kan later in Instellingen."
 }

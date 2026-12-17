@@ -52,11 +52,11 @@ When the server owner has turned on [calendar feeds](calendar-feeds.md), events 
 
 On a phone the Week is a list of days or, with **Time grid** in its menu, three days on the grid; swipe sideways for the next three. Tap a task to select it, tap again (or press Enter) to open it.
 
-In **Settings → Language and region → Calendar grid** you can set when the grid starts and ends (6:00 to 22:00 by default) and how long your working day is (8 hours by default). **Day totals in Week** adds Plan's bar. **Count meetings in capacity** adds busy meetings to each day's total. These settings are per device.
+In **Settings → Language and region → Calendar grid** you can set when the grid starts and ends (6:00 to 22:00 by default) and how long your working day is (8 hours by default). **Count meetings in capacity** adds busy meetings to each day's total. These settings belong to each device, so your phone and laptop can differ.
 
 ## Tips
 
-- Estimate generously at first.
+- Estimate generously at first. After a week you'll know how long "quick" things really take.
 - Leave gaps. When the morning slips anyway, [re-plan the rest of the day](replan-the-day.md).
 - Keep weekday mornings for deep work with [frames](frames.md).
 - Batch small tasks into one [slot](slots.md).

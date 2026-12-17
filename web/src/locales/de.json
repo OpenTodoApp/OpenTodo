@@ -8254,7 +8254,5 @@
   "Welcome, how you work, a start and your features.": "Willkommen, wie du arbeitest, ein Start und deine Funktionen.",
   "What is it for?": "Wofür ist es?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, nur mit dem Nötigsten. Alles lässt sich später in den Einstellungen ändern.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, mit {features}. Alles lässt sich später in den Einstellungen ändern.",
-  "Day totals in Week": "Tagessummen in der Woche",
-  "Each day in Week shows planned time against the day length, as Plan does.": "Jeder Tag in der Woche zeigt die verplante Zeit im Verhältnis zur Tageslänge, wie im Plan."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, mit {features}. Alles lässt sich später in den Einstellungen ändern."
 }

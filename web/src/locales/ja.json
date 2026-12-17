@@ -8254,7 +8254,5 @@
   "Welcome, how you work, a start and your features.": "ようこそ、作業の仕方、始め方、機能。",
   "What is it for?": "何に使いますか？",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}、基本のみ。すべて後から設定で変更できます。",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}、{features}付き。すべて後から設定で変更できます。",
-  "Day totals in Week": "週表示に1日の合計を表示",
-  "Each day in Week shows planned time against the day length, as Plan does.": "週表示の各日に、計画ビューと同じく1日の長さに対する予定時間を表示します。"
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}、{features}付き。すべて後から設定で変更できます。"
 }

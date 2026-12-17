@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
-// "Day totals in Week": off by default, the Week heads name the day only; on, each
-// shows the Plan's figure and capacity bar.
+// The Week's heads show the Day view's capacity line (OpenSpec change week-day-totals).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GRID_PREFS_META_KEY } from '../lib/calendar'
@@ -11,6 +10,7 @@ import { CalendarView } from './CalendarView'
 import { resetPanel } from './panel'
 
 const DAY = '2026-10-14'
+const EMPTY = '2026-10-15'
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -28,24 +28,23 @@ afterEach(() => {
   resetPanel()
 })
 
-const head = (root: ParentNode) => root.querySelector<HTMLElement>(`[data-day-header="${DAY}"]`)
+const line = (root: ParentNode, date: string) => root.querySelector<HTMLElement>(`[data-day-header="${date}"] [data-capacity]`)
 
-describe('Day totals in Week', () => {
-  it('is off by default', async () => {
-    await createTask({ title: 'Write report', due: { date: DAY }, estimate_minutes: 195 })
+describe('hours in the Week heads', () => {
+  it('shows planned hours against the day length, and nothing on an empty day', async () => {
+    await setMeta(GRID_PREFS_META_KEY, { dayLength: 600 })
+    await createTask({ title: 'Write report', due: { date: DAY }, estimate_minutes: 435 })
     const r = await render(<CalendarView mode="week" />)
-    await waitFor(() => r.container.textContent?.includes('Write report') ?? false, 'the task')
-    expect(r.container.querySelector('[data-capacity]')).toBeNull()
-    expect(r.container.querySelector('[data-plan-capacity]')).toBeNull()
+    await waitFor(() => line(r.container, DAY)?.textContent === '7h 15m / 10h', 'the figure')
+    expect(line(r.container, EMPTY)).toBeNull()
     await r.unmount()
   })
 
-  it('shows planned time against the day length, with a bar', async () => {
-    await setMeta(GRID_PREFS_META_KEY, { dayLength: 600, weekCapacity: true })
-    await createTask({ title: 'Write report', due: { date: DAY }, estimate_minutes: 195 })
+  it('marks a day over capacity as the Day view does', async () => {
+    await createTask({ title: 'Deep work', due: { date: DAY }, estimate_minutes: 540 })
     const r = await render(<CalendarView mode="week" />)
-    await waitFor(() => head(r.container)?.querySelector('[data-capacity]')?.textContent === '3h 15m / 10h', 'the figure')
-    expect(head(r.container)!.querySelector('[data-plan-capacity] [data-segment="tasks"]')).not.toBeNull()
+    await waitFor(() => line(r.container, DAY)?.hasAttribute('data-over') ?? false, 'over')
+    expect(line(r.container, DAY)!.className).toContain('text-danger')
     await r.unmount()
   })
 })

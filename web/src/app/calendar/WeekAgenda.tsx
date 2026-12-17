@@ -12,8 +12,8 @@ import { act } from '../actionError'
 import { completeWithUndo } from '../undoable'
 import { DeadlineDiamond, deadlineMark, DeadlineMarker } from './DeadlineMarker'
 import { FrameHeading } from './FrameBand'
-import type { PlanLoad } from '../../lib/plan'
-import { CapacityBar, CapacityFigure } from './PlanRow'
+import type { DayLoad } from '../../lib/calendar'
+import { CapacityLine } from './CapacityLine'
 import { formatTime } from './grid'
 import { dayProjections, type ProjectionHue } from './DayColumn'
 import { spanDay } from '../../lib/span'
@@ -28,9 +28,9 @@ import { useCalendarLoading } from './calendarLoading'
  * events (calendar-events-all-views) are read-only rows: all-day ones after the
  * spans, timed ones among the timed tasks at their start; never in the keyboard order.
  */
-export function WeekAgenda({ days, today, frames, taskMap, hueOf, projectionHue, deadlines, selectedId, subMap, zone, onSelect, onOpen, onAdd, totalFor, dayLength }: {
-  /** "Day totals in Week": the day's planned load, or nothing when the switch is off. */
-  totalFor?: (day: DayData) => PlanLoad
+export function WeekAgenda({ days, today, frames, taskMap, hueOf, projectionHue, deadlines, selectedId, subMap, zone, onSelect, onOpen, onAdd, loadOf, dayLength }: {
+  /** The day's load as the grid's heads count it (week-day-totals). */
+  loadOf: (day: DayData) => DayLoad
   dayLength: number
   days: DayData[]
   /** The subscriptions by id, for an event's colour and calendar name. */
@@ -97,9 +97,8 @@ export function WeekAgenda({ days, today, frames, taskMap, hueOf, projectionHue,
           <section key={d.date} data-agenda-day={d.date} aria-labelledby={`agenda-${d.date}`}>
             <div className="flex items-baseline justify-between gap-2 border-b border-default px-2 pb-1">
               <h2 id={`agenda-${d.date}`} className={`text-body font-semibold ${d.date === today ? 'text-accent' : 'text-strong'}`}>{name} {dd}</h2>
-              {totalFor && !loading && <span className="flex min-w-0 max-w-32 flex-1 justify-end"><CapacityFigure load={totalFor(d)} dayLength={dayLength} /></span>}
+              {!loading && loadOf(d).planned > 0 && <CapacityLine load={loadOf(d)} dayLength={dayLength} />}
             </div>
-            {totalFor && !loading && <div className="px-2 pt-1"><CapacityBar load={totalFor(d)} dayLength={dayLength} /></div>}
             {d.lane.length === 0 && blocks.length === 0 && d.slots.size === 0 && !dayDeadlines.length && !projected.length && !spanRows.length && d.events.size === 0 && d.allDay.length === 0
               // One quiet line per empty day, as on Plan (precision-polish D5): seven filled buttons outweighed the days that have tasks.
               ? (

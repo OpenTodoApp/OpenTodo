@@ -8254,7 +8254,5 @@
   "Welcome, how you work, a start and your features.": "Karşılama, nasıl çalıştığınız, bir başlangıç ve özellikleriniz.",
   "What is it for?": "Ne için kullanacaksınız?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, yalnızca temellerle. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, {features} ile. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.",
-  "Day totals in Week": "Haftada günlük toplamlar",
-  "Each day in Week shows planned time against the day length, as Plan does.": "Hafta görünümünde her gün, Plan'daki gibi planlanan süreyi gün uzunluğuna göre gösterir."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, {features} ile. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz."
 }

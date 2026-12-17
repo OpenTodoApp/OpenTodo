@@ -404,15 +404,13 @@ export interface GridPrefs {
   hourHeight: number
   /** Below 640 px the Week is a time grid of PHONE_WEEK_DAYS days instead of the agenda (GitHub issue #2724). */
   phoneWeekGrid?: boolean
-  /** "Day totals in Week": each Week head shows the Plan's figure and capacity bar. */
-  weekCapacity?: boolean
 }
 
 /** The bounds of an hour's height (grid-zoom D2): a working day on one screen, to two title lines in 15 minutes. */
 export const MIN_HOUR_PX = 24
 export const MAX_HOUR_PX = 192
 
-export const DEFAULT_GRID_PREFS: GridPrefs = { startHour: 6, endHour: 22, dayLength: 480, planDays: 14, countEvents: false, hourHeight: 48, phoneWeekGrid: false, weekCapacity: false }
+export const DEFAULT_GRID_PREFS: GridPrefs = { startHour: 6, endHour: 22, dayLength: 480, planDays: 14, countEvents: false, hourHeight: 48, phoneWeekGrid: false }
 
 /** The days the phone's Week time grid shows, from the anchor day (#2724). */
 export const PHONE_WEEK_DAYS = 3
@@ -448,5 +446,5 @@ export function normalizeGridPrefs(raw: unknown): GridPrefs {
   const dayLength = int(r.dayLength, SLOT_MINUTES, DAY_MINUTES) ?? DEFAULT_GRID_PREFS.dayLength
   const planDays = validPlanDays(r.planDays) ? r.planDays : DEFAULT_GRID_PREFS.planDays
   const hourHeight = typeof r.hourHeight === 'number' && r.hourHeight >= MIN_HOUR_PX && r.hourHeight <= MAX_HOUR_PX ? Math.round(r.hourHeight) : DEFAULT_GRID_PREFS.hourHeight
-  return { startHour, endHour, dayLength, planDays, countEvents: r.countEvents === true, hourHeight, phoneWeekGrid: r.phoneWeekGrid === true, weekCapacity: r.weekCapacity === true }
+  return { startHour, endHour, dayLength, planDays, countEvents: r.countEvents === true, hourHeight, phoneWeekGrid: r.phoneWeekGrid === true }
 }

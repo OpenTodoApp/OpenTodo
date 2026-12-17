@@ -8254,7 +8254,5 @@
   "Welcome, how you work, a start and your features.": "Välkommen, hur du arbetar, en start och dina funktioner.",
   "What is it for?": "Vad ska det användas till?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, med bara grunderna. Allt kan ändras senare i Inställningar.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, med {features}. Allt kan ändras senare i Inställningar.",
-  "Day totals in Week": "Dagssummor i veckan",
-  "Each day in Week shows planned time against the day length, as Plan does.": "Varje dag i veckan visar planerad tid mot dagens längd, på samma sätt som Planera."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, med {features}. Allt kan ändras senare i Inställningar."
 }

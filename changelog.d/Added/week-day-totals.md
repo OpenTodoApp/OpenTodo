@@ -1,1 +1,1 @@
-- **Day totals in Week.** Turn it on under Settings, Calendar, and each day in Week shows planned time against the day length with the Plan's capacity bar. Off by default, on this device only.
+- **Hours per day in Week.** Each day in Week shows its planned hours against the day length, red when over, as the Day view does. In the grid they appear where the column is wide enough.
