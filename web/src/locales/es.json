@@ -1584,6 +1584,8 @@
   "{count, plural, one {# note waiting} other {# notes waiting}}": "{count, plural, one {# nota pendiente} other {# notas pendientes}}",
   "{count, plural, one {# older note to look at again.} other {# older notes to look at again.}}": "{count, plural, one {# nota antigua para volver a ver.} other {# notas antiguas para volver a ver.}}",
   "{count, plural, one {Sum up # note of this week} other {Sum up # notes of this week}}": "{count, plural, one {Resumir # nota de esta semana} many {Resumir # notas de esta semana} other {Resumir # notas de esta semana}}",
+  "{count} hourly": "{count} por hora",
+  "{count} daily": "{count} diarias",
   "{date} – {date2}. Computed on this device; nothing is sent anywhere.": "{date} – {date2}. Calculado en este dispositivo; no se envía nada a ningún sitio.",
   "{date}. Computed on this device; nothing is sent anywhere.": "{date}. Calculado en este dispositivo; no se envía nada a ningún sitio.",
   "{date}: {n, plural, one {# note} other {# notes}}": "{date}: {n, plural, one {# nota} other {# notas}}",
@@ -6556,6 +6558,7 @@
   "{count} reminder(s)": "{count} recordatorio(s)",
   "{count} selected": "{count} seleccionadas",
   "{count} to process: move, schedule, complete or trash each Inbox task.": "{count} por procesar: mueve, programa, completa o tira a la Papelera cada tarea de la Bandeja de entrada.",
+  "{count} weekly": "{count} semanales",
   "{date}: already done": "{date}: ya hecha",
   "{date} was skipped": "{date} se omitió",
   "{date} was moved": "{date} se movió",
@@ -8260,8 +8263,5 @@
   "focused section heading": "encabezado de sección enfocado",
   "A task is changed": "Se cambia una tarea",
   "start date": "fecha de inicio",
-  "when a task changes ({fields})": "cuando cambia una tarea ({fields})",
-  "{count} hourly": "{count} por hora",
-  "{count} daily": "{count} diarias",
-  "{count} weekly": "{count} semanales"
+  "when a task changes ({fields})": "cuando cambia una tarea ({fields})"
 }

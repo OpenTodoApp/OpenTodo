@@ -7265,6 +7265,8 @@
   "{count, plural, one {# note waiting} other {# notes waiting}}": "{count, plural, one {ملاحظة واحدة بانتظارك} two {ملاحظتان بانتظارك} few {# ملاحظات بانتظارك} other {# ملاحظة بانتظارك}}",
   "{count, plural, one {# older note to look at again.} other {# older notes to look at again.}}": "{count, plural, one {ملاحظة أقدم واحدة لإعادة النظر فيها.} two {ملاحظتان أقدم لإعادة النظر فيهما.} few {# ملاحظات أقدم لإعادة النظر فيها.} other {# ملاحظة أقدم لإعادة النظر فيها.}}",
   "{count, plural, one {Sum up # note of this week} other {Sum up # notes of this week}}": "{count, plural, zero {لخّص # ملاحظة من هذا الأسبوع} one {لخّص ملاحظة واحدة من هذا الأسبوع} two {لخّص ملاحظتين من هذا الأسبوع} few {لخّص # ملاحظات من هذا الأسبوع} many {لخّص # ملاحظة من هذا الأسبوع} other {لخّص # ملاحظة من هذا الأسبوع}}",
+  "{count} hourly": "{count} كل ساعة",
+  "{count} daily": "{count} يوميًا",
   "{count} more fields: {join}": "{count} حقول أخرى: {join}",
   "{count} more overlapping items": "{count} عناصر متداخلة أخرى",
   "{count} open tasks": "{count} مهام مفتوحة",
@@ -7273,6 +7275,7 @@
   "{count} reminder(s)": "{count} تذكير",
   "{count} selected": "حُدّد {count}",
   "{count} to process: move, schedule, complete or trash each Inbox task.": "{count} للمعالجة: انقل كل مهمة في الوارد أو جدولها أو أكملها أو أرسلها إلى المهملات.",
+  "{count} weekly": "{count} أسبوعيًا",
   "{date} was moved": "نُقل {date}",
   "{date} was skipped": "تُخطّي {date}",
   "{date} · one occurrence of a repeating task": "{date} · تكرار واحد من مهمة متكررة",
@@ -8260,8 +8263,5 @@
   "focused section heading": "عنوان قسم محدد",
   "A task is changed": "تم تغيير مهمة",
   "start date": "تاريخ البدء",
-  "when a task changes ({fields})": "عند تغيير مهمة ({fields})",
-  "{count} hourly": "{count} كل ساعة",
-  "{count} daily": "{count} يوميًا",
-  "{count} weekly": "{count} أسبوعيًا"
+  "when a task changes ({fields})": "عند تغيير مهمة ({fields})"
 }

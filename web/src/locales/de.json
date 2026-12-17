@@ -1584,6 +1584,8 @@
   "{count, plural, one {# note waiting} other {# notes waiting}}": "{count, plural, one {# Notiz wartet} other {# Notizen warten}}",
   "{count, plural, one {# older note to look at again.} other {# older notes to look at again.}}": "{count, plural, one {# ältere Notiz zum erneuten Ansehen.} other {# ältere Notizen zum erneuten Ansehen.}}",
   "{count, plural, one {Sum up # note of this week} other {Sum up # notes of this week}}": "{count, plural, one {# Notiz dieser Woche zusammenfassen} other {# Notizen dieser Woche zusammenfassen}}",
+  "{count} hourly": "{count} stündlich",
+  "{count} daily": "{count} täglich",
   "{date} – {date2}. Computed on this device; nothing is sent anywhere.": "{date} – {date2}. Auf diesem Gerät berechnet; nichts wird irgendwohin gesendet.",
   "{date}. Computed on this device; nothing is sent anywhere.": "{date}. Auf diesem Gerät berechnet; nichts wird irgendwohin gesendet.",
   "{date}: {n, plural, one {# note} other {# notes}}": "{date}: {n, plural, one {# Notiz} other {# Notizen}}",
@@ -6556,6 +6558,7 @@
   "{count} reminder(s)": "{count} Erinnerung(en)",
   "{count} selected": "{count} ausgewählt",
   "{count} to process: move, schedule, complete or trash each Inbox task.": "{count} abzuarbeiten: Verschiebe, plane, erledige oder lösche jede Aufgabe im Eingang.",
+  "{count} weekly": "{count} wöchentlich",
   "{date}: already done": "{date}: schon erledigt",
   "{date} was skipped": "{date} wurde übersprungen",
   "{date} was moved": "{date} wurde verschoben",
@@ -8260,8 +8263,5 @@
   "focused section heading": "fokussierte Abschnittsüberschrift",
   "A task is changed": "Eine Aufgabe wird geändert",
   "start date": "Startdatum",
-  "when a task changes ({fields})": "wenn sich eine Aufgabe ändert ({fields})",
-  "{count} hourly": "{count} stündlich",
-  "{count} daily": "{count} täglich",
-  "{count} weekly": "{count} wöchentlich"
+  "when a task changes ({fields})": "wenn sich eine Aufgabe ändert ({fields})"
 }

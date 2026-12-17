@@ -7674,6 +7674,8 @@
   "{count, plural, one {# note waiting} other {# notes waiting}}": "{count, plural, one {# anteckning väntar} other {# anteckningar väntar}}",
   "{count, plural, one {# older note to look at again.} other {# older notes to look at again.}}": "{count, plural, one {# äldre anteckning att titta på igen.} other {# äldre anteckningar att titta på igen.}}",
   "{count, plural, one {Sum up # note of this week} other {Sum up # notes of this week}}": "{count, plural, one {Sammanfatta # anteckning från den här veckan} other {Sammanfatta # anteckningar från den här veckan}}",
+  "{count} hourly": "{count} per timme",
+  "{count} daily": "{count} per dag",
   "{count} members match “{name}”": "{count} medlemmar matchar ”{name}”",
   "{count} more fields: {join}": "{count} fält till: {join}",
   "{count} more overlapping items": "{count} fler överlappande objekt",
@@ -7683,6 +7685,7 @@
   "{count} reminder(s)": "{count} påminnelse(r)",
   "{count} selected": "{count} markerade",
   "{count} to process: move, schedule, complete or trash each Inbox task.": "{count} att bearbeta: flytta, schemalägg, slutför eller släng varje uppgift i Inkorgen.",
+  "{count} weekly": "{count} per vecka",
   "{date} was moved": "{date} flyttades",
   "{date} was skipped": "{date} hoppades över",
   "{date} · one occurrence of a repeating task": "{date} · en förekomst av en återkommande uppgift",
@@ -8260,8 +8263,5 @@
   "focused section heading": "fokuserad avsnittsrubrik",
   "A task is changed": "En uppgift ändras",
   "start date": "startdatum",
-  "when a task changes ({fields})": "när en uppgift ändras ({fields})",
-  "{count} hourly": "{count} per timme",
-  "{count} daily": "{count} per dag",
-  "{count} weekly": "{count} per vecka"
+  "when a task changes ({fields})": "när en uppgift ändras ({fields})"
 }

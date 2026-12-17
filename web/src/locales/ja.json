@@ -1528,6 +1528,8 @@
   "{count, plural, one {# note waiting} other {# notes waiting}}": "{count, plural, other {#件のノートが待っています}}",
   "{count, plural, one {# older note to look at again.} other {# older notes to look at again.}}": "{count, plural, other {見直す古いノートが#件あります。}}",
   "{count, plural, one {Sum up # note of this week} other {Sum up # notes of this week}}": "{count, plural, other {今週のノート#件をまとめる}}",
+  "{count} hourly": "毎時 {count} 件",
+  "{count} daily": "毎日 {count} 件",
   "{date} – {date2}. Computed on this device; nothing is sent anywhere.": "{date} – {date2}。この端末で算出しています。どこにも何も送信されません。",
   "{date}. Computed on this device; nothing is sent anywhere.": "{date}。この端末で算出しています。どこにも何も送信されません。",
   "{date}: {n, plural, one {# note} other {# notes}}": "{date}: {n}件のノート",
@@ -6689,6 +6691,7 @@
   "{count} reminder(s)": "リマインダー {count} 件",
   "{count} selected": "{count} 件を選択中",
   "{count} to process: move, schedule, complete or trash each Inbox task.": "処理するものが {count} 件あります：インボックスの各タスクを移動、スケジュール、完了、またはゴミ箱へ。",
+  "{count} weekly": "毎週 {count} 件",
   "{date}: already done": "{date}：すでに完了",
   "{date} was skipped": "{date} はスキップされました",
   "{date} was moved": "{date} は移動されました",
@@ -8260,8 +8263,5 @@
   "focused section heading": "フォーカス中のセクション見出し",
   "A task is changed": "タスクが変更された",
   "start date": "開始日",
-  "when a task changes ({fields})": "タスクが変更されたとき（{fields}）",
-  "{count} hourly": "毎時 {count} 件",
-  "{count} daily": "毎日 {count} 件",
-  "{count} weekly": "毎週 {count} 件"
+  "when a task changes ({fields})": "タスクが変更されたとき（{fields}）"
 }

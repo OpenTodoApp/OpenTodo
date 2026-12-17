@@ -3608,6 +3608,8 @@
   "{count, plural, one {# note waiting} other {# notes waiting}}": "{count, plural, one {# not bekliyor} other {# not bekliyor}}",
   "{count, plural, one {# older note to look at again.} other {# older notes to look at again.}}": "{count, plural, one {Yeniden bakılacak # eski not.} other {Yeniden bakılacak # eski not.}}",
   "{count, plural, one {Sum up # note of this week} other {Sum up # notes of this week}}": "{count, plural, one {Bu haftanın # notunu özetle} other {Bu haftanın # notunu özetle}}",
+  "{count} hourly": "saatlik {count}",
+  "{count} daily": "günlük {count}",
   "{date} – {date2}. Computed on this device; nothing is sent anywhere.": "{date} – {date2}. Bu cihazda hesaplandı; hiçbir yere hiçbir şey gönderilmez.",
   "{date}. Computed on this device; nothing is sent anywhere.": "{date}. Bu cihazda hesaplandı; hiçbir yere hiçbir şey gönderilmez.",
   "{date}: {n, plural, one {# note} other {# notes}}": "{date}: {n} not",
@@ -7170,6 +7172,7 @@
   "{count} reminder(s)": "{count} hatırlatıcı",
   "{count} selected": "{count} seçildi",
   "{count} to process: move, schedule, complete or trash each Inbox task.": "İşlenecek {count} öğe: her Gelen Kutusu görevini taşıyın, planlayın, tamamlayın veya Çöp Kutusu’na atın.",
+  "{count} weekly": "haftalık {count}",
   "{date}: already done": "{date}: zaten yapıldı",
   "{date} was skipped": "{date} atlandı",
   "{date} was moved": "{date} taşındı",
@@ -8260,8 +8263,5 @@
   "focused section heading": "odaktaki bölüm başlığı",
   "A task is changed": "Bir görev değiştirilir",
   "start date": "başlangıç tarihi",
-  "when a task changes ({fields})": "bir görev değiştiğinde ({fields})",
-  "{count} hourly": "saatlik {count}",
-  "{count} daily": "günlük {count}",
-  "{count} weekly": "haftalık {count}"
+  "when a task changes ({fields})": "bir görev değiştiğinde ({fields})"
 }
