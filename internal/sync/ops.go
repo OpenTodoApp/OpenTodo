@@ -269,6 +269,11 @@ var Schema = map[string]map[string]Field{
 		// language; clients read an unknown key as null, and the REST API
 		// refuses it (invalid_aisle). Sync checks the kind only. Additive.
 		"aisle": {Kind: kNullableString, Default: `null`},
+		// When the section was archived (OpenSpec change archive-sections, GitHub
+		// issue #2622), Unix ms, or null. An archived section and its tasks leave
+		// the project's list and board for its folded "Archived sections" group;
+		// the tasks are otherwise unchanged. Additive; older clients ignore it.
+		"archived_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	// field: a custom field definition of one project (OpenSpec change
 	// custom-fields, design D1). Like a section it lives in its project's sharing

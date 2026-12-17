@@ -2640,6 +2640,7 @@
       },
       "sections": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -3942,6 +3943,7 @@
     },
     "section": {
       "aisle": "nullable_string",
+      "archived_at": "nullable_number",
       "color": "nullable_string",
       "created_at": "number",
       "deleted_at": "nullable_number",
@@ -7156,6 +7158,7 @@
       "response": {
         "sections": "array",
         "sections[].aisle": "nullable_string",
+        "sections[].archived_at": "nullable_number",
         "sections[].color": "nullable_string",
         "sections[].created_at": "number",
         "sections[].deleted_at": "nullable_number",
@@ -7171,6 +7174,7 @@
       "policy": "signed-in",
       "response": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -8978,6 +8982,7 @@
       "policy": "signed-in",
       "request": {
         "aisle": "nullable_string?",
+        "archived_at": "nullable_number?",
         "color": "nullable_string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
@@ -8989,6 +8994,7 @@
       },
       "response": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -12191,6 +12197,7 @@
       "policy": "signed-in",
       "request": {
         "aisle": "nullable_string?",
+        "archived_at": "nullable_number?",
         "color": "nullable_string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
@@ -12202,6 +12209,7 @@
       },
       "response": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",

@@ -76,6 +76,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | section | `project_id` | string (project id, required; never changes) |
 | section | `position`, `created_at` | number |
 | section | `deleted_at` | number or null |
+| section | `archived_at` | number or null: when the section was archived (OpenSpec change `archive-sections`); it and its tasks leave the project's list and board for its "Archived sections" group, the tasks otherwise unchanged |
 | field | `name`, `options` | string: a custom field definition's name and, for a choice field, its options one per line |
 | field | `type` | string: `text`, `number`, `date`, `choice`, `link` or `checkbox`; never changes (custom-fields) |
 | field | `project_id` | string (project id, required; never changes) |

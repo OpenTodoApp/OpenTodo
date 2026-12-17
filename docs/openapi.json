@@ -913,6 +913,13 @@
               "null"
             ]
           },
+          "archived_at": {
+            "description": "When the section was archived (OpenSpec change archive-sections, GitHub issue #2622), Unix ms, or null. An archived section and its tasks leave the project's list and board for its folded \"Archived sections\" group; the tasks are otherwise unchanged. Additive; older clients ignore it.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "color": {
             "description": "A palette colour (#rrggbb) and a name from the icon catalogue, or null (OpenSpec change icons-and-section-style, design D4–D5). Not user text, so neither is an encrypted content field. Sync checks the kind only: a newer client may write an icon this server does not know yet.",
             "type": [
@@ -40974,6 +40981,12 @@
                       "null"
                     ]
                   },
+                  "archived_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
                   "color": {
                     "type": [
                       "string",
@@ -41165,6 +41178,12 @@
                   "aisle": {
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "archived_at": {
+                    "type": [
+                      "number",
                       "null"
                     ]
                   },

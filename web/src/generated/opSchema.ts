@@ -359,6 +359,13 @@ export interface SectionFields {
    * refuses it (invalid_aisle). Sync checks the kind only. Additive.
    */
   aisle?: string | null
+  /**
+   * When the section was archived (OpenSpec change archive-sections, GitHub
+   * issue #2622), Unix ms, or null. An archived section and its tasks leave
+   * the project's list and board for its folded "Archived sections" group;
+   * the tasks are otherwise unchanged. Additive; older clients ignore it.
+   */
+  archived_at?: number | null
 }
 
 /**
@@ -1635,7 +1642,7 @@ export const OP_DEFAULTS = {
     title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, start_time: null, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', habit_ask: false, tiny: false, reopen_subtasks: false, completed_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
   } satisfies Omit<Task, 'id' | '_clock'>,
   section: {
-    name: '', project_id: '', position: 0, created_at: 0, deleted_at: null, color: null, icon: null, flow_mode: '', aisle: null,
+    name: '', project_id: '', position: 0, created_at: 0, deleted_at: null, color: null, icon: null, flow_mode: '', aisle: null, archived_at: null,
   } satisfies Omit<Section, 'id' | '_clock'>,
   field: {
     name: '', project_id: '', workspace_id: null, type: 'text', options: '', default_value: '', position: 0, created_at: 0, deleted_at: null,
