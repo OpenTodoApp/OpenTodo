@@ -5283,6 +5283,7 @@
   "Tick the selected task for a bulk action (Space with Vim keybindings on)": "Marcar a tarefa selecionada para uma ação em massa (Espaço com os atalhos do Vim ativados)",
   "Tick {title}": "Marcar {title}",
   "TickTick backup (CSV)": "Backup do TickTick (CSV)",
+  "TickTick habits (.xlsx)": "Hábitos do TickTick (.xlsx)",
   "Tied to <span>{domain}</span>.": "Vinculada a <span>{domain}</span>.",
   "Tiling": "Assentar azulejos",
   "Time": "Hora",

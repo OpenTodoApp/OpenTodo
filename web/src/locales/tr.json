@@ -5749,6 +5749,7 @@
   "Tick the task and show every checkbox (a tap on the grip at the row's edge does the same); Select tasks in the page menu does the same, Close hides them": "Görevi işaretleyin ve tüm onay kutularını gösterin (satır kenarındaki tutamaca dokunmak da aynı işi yapar); sayfa menüsündeki Görevleri seç de aynı şeyi yapar, Kapat ise gizler",
   "Tick {title}": "{title} görevini işaretle",
   "TickTick backup (CSV)": "TickTick yedeği (CSV)",
+  "TickTick habits (.xlsx)": "TickTick alışkanlıkları (.xlsx)",
   "Tied to <span>{domain}</span>.": "<span>{domain}</span> alan adına bağlı.",
   "Tiling": "Döşeme",
   "Time": "Zaman",

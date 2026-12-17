@@ -5424,6 +5424,7 @@
   "Tick the task and show every checkbox (a tap on the grip at the row's edge does the same); Select tasks in the page menu does the same, Close hides them": "Vink de taak af en toon alle selectievakjes (een tik op de greep aan de rand van de rij doet hetzelfde); “Taken selecteren” in het paginamenu doet hetzelfde, “Sluiten” verbergt ze",
   "Tick {title}": "{title} afvinken",
   "TickTick backup (CSV)": "TickTick-back-up (CSV)",
+  "TickTick habits (.xlsx)": "TickTick-gewoonten (.xlsx)",
   "Tied to <span>{domain}</span>.": "Gekoppeld aan <span>{domain}</span>",
   "Tiling": "Tegels leggen",
   "Time": "Tijd",

@@ -21303,6 +21303,9 @@
   "TickTick backup (CSV)": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "TickTick habits (.xlsx)": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Tidy the words": [
     "web/src/app/VoicePlayer.tsx"
   ],
