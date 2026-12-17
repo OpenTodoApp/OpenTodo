@@ -1,8 +1,5 @@
 package app.opentodo.frame
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -49,14 +46,12 @@ import androidx.compose.ui.unit.dp
 import app.opentodo.R
 import app.opentodo.contract.ShellTab
 import app.opentodo.kit.Kit
-import app.opentodo.kit.Tokens
 
 /** What the frame's tab bar shows (native-chrome-android D4): set from the channel, read by [FrameTabBar]. */
 @Stable
 class FrameUi {
     /** The frame draws the chrome and the page wants its bar (`chrome.shown`). */
     var shown by mutableStateOf(false)
-    var minimised by mutableStateOf(false)
     var add by mutableStateOf(false)
     var tabs by mutableStateOf(DEFAULT_TABS)
     var inbox by mutableLongStateOf(0L)
@@ -101,13 +96,12 @@ const val TAB_BAR_ROOM_DP = 72
  * The native tab bar (app-shell "Phone navigation", as `web/src/app/TabBar.tsx` draws it):
  * a capsule 12 dp in from the sides and 8 dp above the bottom, four icons (calm-mobile D2: the
  * name is the tab's spoken name), the current one in the accent on a raised pill, one accent
- * dot where a list has open tasks, shorter while minimised, and the add button beside it where
- * the page offers quick add. Under reduced motion nothing minimises.
+ * dot where a list has open tasks, and the add button beside it where the page offers quick add.
+ * The bar stays full while scrolling.
  */
 @Composable
 fun FrameTabBar(
     ui: FrameUi,
-    reduceMotion: Boolean,
     onTap: (ShellTab) -> Unit,
     onHold: (ShellTab) -> Unit,
     onAdd: () -> Unit,
@@ -115,7 +109,6 @@ fun FrameTabBar(
 ) {
     if (!ui.shown) return
     val kit = Kit.current
-    val minimised = ui.minimised && !reduceMotion
     val barName = stringResource(R.string.frame_tabs)
     val tabs = FrameUi.order(ui.tabs, ui.projects)
     Row(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
@@ -134,10 +127,10 @@ fun FrameTabBar(
                 val active = tab == ui.current
                 // The current tab's screen lists its tasks: no count there.
                 val count = if (active) 0L else when (tab) { ShellTab.INBOX -> ui.inbox; ShellTab.TODAY -> ui.today; else -> 0L }
-                Tab(tab, active, count, minimised, reduceMotion, { onTap(tab) }, if (tab == ShellTab.INBOX || tab == ShellTab.TODAY) ({ onHold(tab) }) else null, Modifier.weight(1f))
+                Tab(tab, active, count, { onTap(tab) }, if (tab == ShellTab.INBOX || tab == ShellTab.TODAY) ({ onHold(tab) }) else null, Modifier.weight(1f))
             }
         }
-        if (ui.add && !minimised) {
+        if (ui.add) {
             Spacer(Modifier.width(8.dp))
             AddButton(onAdd)
         }
@@ -145,14 +138,13 @@ fun FrameTabBar(
 }
 
 @Composable
-private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean, reduceMotion: Boolean, onTap: () -> Unit, onHold: (() -> Unit)?, modifier: Modifier) {
+private fun Tab(tab: ShellTab, active: Boolean, count: Long, onTap: () -> Unit, onHold: (() -> Unit)?, modifier: Modifier) {
     val kit = Kit.current
     val haptic = LocalHapticFeedback.current
-    val height by animateDpAsState(if (minimised) 40.dp else 56.dp, if (reduceMotion) snap() else tween(Tokens.Duration.UI), label = "tab")
     val label = stringResource(labelOf(tab))
     val name = if (count > 0) "$label, ${pluralStringResource(R.plurals.frame_tasks, count.toInt(), count.toInt())}" else label
     Box(
-        modifier.height(height)
+        modifier.height(56.dp)
             .then(if (active) Modifier.shadow(2.dp, CircleShape) else Modifier)
             .clip(CircleShape)
             .then(if (active) Modifier.background(kit.color("raised")) else Modifier)

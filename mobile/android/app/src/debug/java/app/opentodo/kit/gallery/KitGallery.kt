@@ -144,12 +144,11 @@ val KIT_GALLERY: List<GalleryState> = listOf(
             UndoToast("Moved 12 tasks to Tomorrow, the day after the long weekend, before the holidays", "Undo", {}, {}, durationMs = Long.MAX_VALUE)
         }
     },
-    // native-chrome-android 2.2: the native tab bar on Today with counts and the add button, minimised, and in the person's order without the button.
+    // native-chrome-android 2.2: the native tab bar on Today with counts and the add button, and in the person's order without the button.
     GalleryState("frame-tab-bar") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            FrameTabBar(galleryBar(), reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
-            FrameTabBar(galleryBar().apply { minimised = true }, reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
-            FrameTabBar(galleryBar().apply { add = false; current = ShellTab.UPCOMING; tabs = listOf(ShellTab.UPCOMING, ShellTab.TODAY, ShellTab.INBOX) }, reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
+            FrameTabBar(galleryBar(), onTap = {}, onHold = {}, onAdd = {})
+            FrameTabBar(galleryBar().apply { add = false; current = ShellTab.UPCOMING; tabs = listOf(ShellTab.UPCOMING, ShellTab.TODAY, ShellTab.INBOX) }, onTap = {}, onHold = {}, onAdd = {})
         }
     },
     // calm-mobile 4.2: the tablet's rail, Today current with counts, and an older web app's (Search among the tabs).
