@@ -110,6 +110,7 @@ export function useListView(path: string): LiveList {
       displayOptions: true,
       // As the phone list's rows (ListGroups): a list of one project, a label's or the Inbox leaves the project out.
       showProject: list === 'upcoming',
+      ...(m.withSubProjects && project ? { subProjectsOf: project.id } : {}),
       ...(list === 'label' && m.currentLabel ? { omitLabel: m.currentLabel.id } : {}),
       fold: foldCtx,
       // Reordering in these lists stays in the web list for now (the `reorder` intent moves Today's day order).

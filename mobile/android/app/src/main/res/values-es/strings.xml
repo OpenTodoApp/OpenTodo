@@ -27,6 +27,7 @@
     <string name="error_client_cert">El servidor pide un certificado de cliente y no se eligió ninguno. Reintenta para elegir uno.</string>
     <string name="channel_reminders">Recordatorios</string>
     <string name="channel_urgent">Recordatorios urgentes</string>
+    <string name="channel_quiet">Recordatorios silenciosos</string>
     <string name="reminder_generic">Recordatorio</string>
     <string name="reminder_text">Recordatorio de tarea</string>
     <string name="action_snooze">Posponer 10 min</string>

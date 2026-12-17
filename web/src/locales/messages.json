@@ -850,6 +850,9 @@
   "About and What's new": [
     "web/src/app/SidebarBrandLine.tsx"
   ],
+  "About and support": [
+    "web/src/app/SettingsView.tsx"
+  ],
   "About location access": [
     "web/src/app/LocationRemindersSettings.tsx"
   ],
@@ -1295,6 +1298,9 @@
   "Add field": [
     "web/src/app/FieldsDialog.tsx"
   ],
+  "Add filter": [
+    "web/src/app/task-list/ListFilter.tsx"
+  ],
   "Add four context labels, {names}? A context is where or how you can do a task; any label starting with @ is one.": [
     "web/src/app/method/MethodModeChooser.tsx"
   ],
@@ -1689,6 +1695,9 @@
   ],
   "All except {names}": [
     "web/src/app/SyncScopeField.tsx"
+  ],
+  "All features": [
+    "web/src/app/settingsSections.ts"
   ],
   "All its tasks together, as one step": [
     "web/src/app/menus/flowMenu.ts"
@@ -2106,8 +2115,7 @@
   ],
   "App": [
     "web/src/app/AssistantsPanel.tsx",
-    "web/src/app/OAuthClients.tsx",
-    "web/src/app/settingsSections.ts"
+    "web/src/app/OAuthClients.tsx"
   ],
   "App code": [
     "web/src/app/AppCodeRow.tsx"
@@ -2223,6 +2231,9 @@
   "Archive projects automatically after 30 days without open tasks (this device)": [
     "web/src/app/ProjectsSettings.tsx"
   ],
+  "Archive section": [
+    "web/src/app/Sections.tsx"
+  ],
   "Archive the project after completing its last task; any other key dismisses the offer": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -2245,6 +2256,9 @@
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts",
     "web/src/phone/screens/PhoneProjects.tsx"
+  ],
+  "Archived sections": [
+    "web/src/lib/listGroups.ts"
   ],
   "Archived {join}: no open tasks for 30 days.": [
     "web/src/app/ArchivePrompt.tsx"
@@ -2823,6 +2837,9 @@
   "Blocked by {blockedBy}": [
     "web/src/app/TaskRow.tsx"
   ],
+  "Blocked by…": [
+    "web/src/app/bulk/BulkActions.tsx"
+  ],
   "Blocked tasks cannot be told apart here": [
     "web/src/lib/filter/evaluate.ts"
   ],
@@ -3167,6 +3184,7 @@
     "web/src/app/SecurityPanel.tsx",
     "web/src/app/ShareCapture.tsx",
     "web/src/app/SidebarProjects.tsx",
+    "web/src/app/SnoozeUntil.tsx",
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/TrashView.tsx",
@@ -3205,6 +3223,7 @@
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/ZoneControl.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
+    "web/src/app/task-list/QuickQueryForm.tsx",
     "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/ImportReport.tsx",
     "web/src/app/themes/PasteThemeDialog.tsx",
@@ -4180,6 +4199,9 @@
   "Completed: {title}.": [
     "web/src/app/TriageView.tsx"
   ],
+  "Completing tasks": [
+    "web/src/app/settingsSections.ts"
+  ],
   "Completing the task assigns it to the next person in this order.": [
     "web/src/app/task-detail/RotationEditor.tsx"
   ],
@@ -4323,7 +4345,6 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Connections": [
-    "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
   "Connections of {title}": [
@@ -5146,6 +5167,9 @@
   ],
   "Deadlines, {date} – {date2}": [
     "web/src/lib/assistantBlocks.ts"
+  ],
+  "Deadline…": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Decide once what each item is and what it needs.": [
     "web/src/lib/method/vocabulary.json"
@@ -6176,7 +6200,8 @@
   "Edit {title}": [
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/assistant/blocks/CalendarBlock.tsx",
-    "web/src/app/assistant/blocks/ProposalShapes.tsx"
+    "web/src/app/assistant/blocks/ProposalShapes.tsx",
+    "web/src/app/task-list/ListFilter.tsx"
   ],
   "Edit “{text}”": [
     "web/src/app/assistant/MemorySettings.tsx"
@@ -7795,8 +7820,7 @@
     "web/src/app/calendar/projectionSwitches.tsx"
   ],
   "General": [
-    "web/src/app/WorkspacesSettings.tsx",
-    "web/src/app/settingsSections.ts"
+    "web/src/app/WorkspacesSettings.tsx"
   ],
   "Generated on this device; plays only while you work.": [
     "web/src/lib/settingsCopy.ts"
@@ -8303,9 +8327,6 @@
   "Habits is on.": [
     "web/src/app/habits/HabitSection.tsx"
   ],
-  "Habits, Goals, Time sectors, Billing and other optional features": [
-    "web/src/app/settingsSections.ts"
-  ],
   "Hand tasks to another service": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
@@ -8609,6 +8630,7 @@
   "How you work": [
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/method/MethodModeChooser.tsx",
+    "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
   "Hue": [
@@ -8943,6 +8965,9 @@
     "web/src/app/projectLine.ts",
     "web/src/app/review/ProjectWalk.tsx"
   ],
+  "In quick add: add the task and open it": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "In quick add: write notes under the title; Enter adds the task with them": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -9117,7 +9142,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Include sub-projects": [
-    "web/src/app/filter/ConditionEditor.tsx"
+    "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Include sub-projects ({n})": [
     "web/src/app/ShareSubprojects.tsx"
@@ -9190,7 +9216,8 @@
     "web/src/lib/filter/parse.ts"
   ],
   "Invalid query": [
-    "web/src/app/calendar/queryFilter.tsx"
+    "web/src/app/calendar/queryFilter.tsx",
+    "web/src/app/task-list/QuickQueryForm.tsx"
   ],
   "Invitation": [
     "web/src/app/auditFormat.ts"
@@ -9694,9 +9721,6 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Language and region": [
-    "web/src/app/settingsSections.ts"
-  ],
-  "Language, date and time formats, the first day of the week and the calendar grid": [
     "web/src/app/settingsSections.ts"
   ],
   "Languages for dates and times": [
@@ -11319,6 +11343,7 @@
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
+    "web/src/app/task-list/QuickQueryForm.tsx",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -13228,6 +13253,9 @@
   "On a task page: open the previous task of that list": [
     "web/src/lib/shortcuts.ts"
   ],
+  "On all your devices. Urgent reminders still ring.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "On drop: {rule}": [
     "web/src/app/DashboardView.tsx"
   ],
@@ -14381,7 +14409,8 @@
     "web/src/app/quickadd/LineDatePicker.tsx"
   ],
   "Pick a date and time.": [
-    "web/src/app/RemindersField.tsx"
+    "web/src/app/RemindersField.tsx",
+    "web/src/app/SnoozeUntil.tsx"
   ],
   "Pick a date…": [
     "web/src/app/bulk/BulkActions.tsx",
@@ -14399,6 +14428,9 @@
   ],
   "Pick a template file: one you saved, or a download from open-todo.app. It becomes a new project with fresh ids; nothing in the file is changed.": [
     "web/src/app/TemplateDialogs.tsx"
+  ],
+  "Pick a time after now.": [
+    "web/src/app/SnoozeUntil.tsx"
   ],
   "Pick a time sector…": [
     "web/src/app/palette/registry.ts"
@@ -14795,7 +14827,7 @@
   "Profile picture changed": [
     "web/src/app/auditFormat.ts"
   ],
-  "Profile, security, invitations, sessions and encryption": [
+  "Profile, security and sessions, language and region, and invitations": [
     "web/src/app/settingsSections.ts"
   ],
   "Progress": [
@@ -15195,7 +15227,8 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Query": [
-    "web/src/app/calendar/QueryFilterForm.tsx"
+    "web/src/app/calendar/QueryFilterForm.tsx",
+    "web/src/app/task-list/QuickQueryForm.tsx"
   ],
   "Query is too long: {count} characters, at most {max}": [
     "web/src/lib/filter/parse.ts"
@@ -15547,13 +15580,18 @@
     "web/src/push-sw.js"
   ],
   "Reminder date": [
-    "web/src/app/RemindersField.tsx"
+    "web/src/app/RemindersField.tsx",
+    "web/src/app/SnoozeUntil.tsx"
   ],
   "Reminder kind": [
     "web/src/app/RemindersField.tsx"
   ],
+  "Reminder sound": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Reminder time": [
-    "web/src/app/RemindersField.tsx"
+    "web/src/app/RemindersField.tsx",
+    "web/src/app/SnoozeUntil.tsx"
   ],
   "Reminder · {instant}": [
     "web/src/app/ReminderToasts.tsx"
@@ -15692,7 +15730,8 @@
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/quickadd/PendingFiles.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
-    "web/src/app/task-detail/RotationEditor.tsx"
+    "web/src/app/task-detail/RotationEditor.tsx",
+    "web/src/app/task-list/ListFilter.tsx"
   ],
   "Remove {name} from {group}": [
     "web/src/app/WorkspaceGroups.tsx"
@@ -16630,6 +16669,7 @@
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
+    "web/src/app/task-list/QuickQueryForm.tsx",
     "web/src/app/themes/ThemeEditor.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/ui/patterns/SaveBar.tsx"
@@ -16932,6 +16972,9 @@
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/shortcuts.ts"
   ],
+  "Section archived": [
+    "web/src/lib/undoActions.ts"
+  ],
   "Section deleted": [
     "web/src/lib/undoActions.ts"
   ],
@@ -16951,6 +16994,9 @@
   ],
   "Section name, Enter to add": [
     "web/src/app/Sections.tsx"
+  ],
+  "Section unarchived": [
+    "web/src/lib/undoActions.ts"
   ],
   "Section “{name}”": [
     "web/src/app/palette/registry.ts"
@@ -18094,7 +18140,8 @@
     "web/src/lib/bentoSlots.ts"
   ],
   "Snooze": [
-    "web/src/app/ReminderToasts.tsx"
+    "web/src/app/ReminderToasts.tsx",
+    "web/src/app/SnoozeUntil.tsx"
   ],
   "Snooze 10 min": [
     "web/src/app/ReminderToasts.tsx",
@@ -18443,7 +18490,7 @@
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/ViewsView.tsx"
   ],
-  "Start view, briefing, keyboard, focus timer, priorities, notes and maps": [
+  "Start view, briefing, priorities, completing tasks and the keyboard": [
     "web/src/app/settingsSections.ts"
   ],
   "Start with Today": [
@@ -19713,6 +19760,9 @@
   "The language of the app on all your devices. Tasks are not translated.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "The language, the date and time formats, and the calendar grid.": [
+    "web/src/app/SettingsView.tsx"
+  ],
   "The last": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -19956,6 +20006,9 @@
   ],
   "The recording stops at 60 minutes.": [
     "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
+  "The reminder a task gets with its date, and whether reminders make a sound.": [
+    "web/src/app/SettingsView.tsx"
   ],
   "The reminder offset must be whole minutes.": [
     "web/src/app/actionError.ts"
@@ -21113,6 +21166,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "This server": [
+    "web/src/app/settingsSections.ts",
     "web/src/ui/patterns/SettingsSection.tsx"
   ],
   "This server asks for the token its operator configured. Find it in your hosting panel, for example Coolify, this service, Environment Variables, {variable}.": [
@@ -21669,6 +21723,9 @@
   "Todoist project (CSV)": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "Together and connected": [
+    "web/src/app/settingsSections.ts"
+  ],
   "Toggle This Evening on the selected task": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -21918,6 +21975,9 @@
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/filter/conditionText.ts"
   ],
+  "Turn features on, and the settings of the focus timer, notes and maps": [
+    "web/src/app/settingsSections.ts"
+  ],
   "Turn into labels": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -21994,6 +22054,9 @@
   ],
   "Turn on encryption": [
     "web/src/app/EncryptionPanel.tsx"
+  ],
+  "Turn on only what you use; everything else stays out of the way.": [
+    "web/src/app/SettingsView.tsx"
   ],
   "Turn on the assistant for this server": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -22147,6 +22210,9 @@
   ],
   "Typed values every task of this project can hold, shown in the task panel, on cards and in the columns layout, and usable in filters. At most {max} fields.": [
     "web/src/app/FieldsDialog.tsx"
+  ],
+  "Unarchive": [
+    "web/src/app/Sections.tsx"
   ],
   "Unassign": [
     "web/src/app/rules/RuleFields.tsx"
@@ -22404,6 +22470,9 @@
   ],
   "Unsynced changes are uploaded first when you are online, then the local copy of your tasks is cleared from this device. Your data stays on your server.": [
     "web/src/app/SignOutDialog.tsx"
+  ],
+  "Until…": [
+    "web/src/app/ReminderToasts.tsx"
   ],
   "Untitled": [
     "web/src/app/CalendarView.tsx",
@@ -26564,6 +26633,12 @@
   "{count, plural, one {Sum up # note of this week} other {Sum up # notes of this week}}": [
     "web/src/app/notes/WeekInNotes.tsx"
   ],
+  "{count} daily": [
+    "web/src/app/BackupsPanel.tsx"
+  ],
+  "{count} hourly": [
+    "web/src/app/BackupsPanel.tsx"
+  ],
   "{count} members match “{name}”": [
     "web/src/app/ParseChips.tsx"
   ],
@@ -26590,6 +26665,9 @@
   ],
   "{count} to process: move, schedule, complete or trash each Inbox task.": [
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "{count} weekly": [
+    "web/src/app/BackupsPanel.tsx"
   ],
   "{date} was moved": [
     "web/src/lib/seriesDates.ts"

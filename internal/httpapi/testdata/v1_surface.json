@@ -2569,7 +2569,8 @@
         "reviewed_at": "number",
         "row_layout": "string",
         "sort_by": "string",
-        "sort_dir": "string"
+        "sort_dir": "string",
+        "sub_projects": "bool"
       },
       "projects": {
         "aisles": "bool",
@@ -2639,6 +2640,7 @@
       },
       "sections": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -2798,8 +2800,10 @@
         "priority_name_3": "string",
         "priority_name_4": "string",
         "quick_filters": "string",
+        "quick_queries": "string",
         "reminder_default_dated": "string",
         "reminder_default_timed": "string",
+        "reminder_sound": "string",
         "routines_hide_successes": "string",
         "routines_seen_at": "number",
         "row_click": "string",
@@ -3888,7 +3892,8 @@
       "reviewed_at": "number",
       "row_layout": "string",
       "sort_by": "string",
-      "sort_dir": "string"
+      "sort_dir": "string",
+      "sub_projects": "bool"
     },
     "reminder": {
       "created_at": "number",
@@ -3939,6 +3944,7 @@
     },
     "section": {
       "aisle": "nullable_string",
+      "archived_at": "nullable_number",
       "color": "nullable_string",
       "created_at": "number",
       "deleted_at": "nullable_number",
@@ -4092,8 +4098,10 @@
       "priority_name_3": "string",
       "priority_name_4": "string",
       "quick_filters": "string",
+      "quick_queries": "string",
       "reminder_default_dated": "string",
       "reminder_default_timed": "string",
+      "reminder_sound": "string",
       "routines_hide_successes": "string",
       "routines_seen_at": "number",
       "row_click": "string",
@@ -5049,7 +5057,10 @@
         "settings.local": "object",
         "settings.local.dir": "string",
         "settings.retention": "object",
+        "settings.retention.keepDaily": "number",
+        "settings.retention.keepHourly": "number",
         "settings.retention.keepLast": "number",
+        "settings.retention.keepWeekly": "number",
         "settings.retention.maxAgeDays": "number",
         "settings.s3": "object",
         "settings.s3.accessKey": "string",
@@ -7158,6 +7169,7 @@
       "response": {
         "sections": "array",
         "sections[].aisle": "nullable_string",
+        "sections[].archived_at": "nullable_number",
         "sections[].color": "nullable_string",
         "sections[].created_at": "number",
         "sections[].deleted_at": "nullable_number",
@@ -7173,6 +7185,7 @@
       "policy": "signed-in",
       "response": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -8992,6 +9005,7 @@
       "policy": "signed-in",
       "request": {
         "aisle": "nullable_string?",
+        "archived_at": "nullable_number?",
         "color": "nullable_string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
@@ -9003,6 +9017,7 @@
       },
       "response": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -12223,6 +12238,7 @@
       "policy": "signed-in",
       "request": {
         "aisle": "nullable_string?",
+        "archived_at": "nullable_number?",
         "color": "nullable_string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
@@ -12234,6 +12250,7 @@
       },
       "response": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -13137,7 +13154,10 @@
         "settings.local": "object",
         "settings.local.dir": "string",
         "settings.retention": "object",
+        "settings.retention.keepDaily": "number",
+        "settings.retention.keepHourly": "number",
         "settings.retention.keepLast": "number",
+        "settings.retention.keepWeekly": "number",
         "settings.retention.maxAgeDays": "number",
         "settings.s3": "object",
         "settings.s3.accessKey": "string",
@@ -13167,7 +13187,10 @@
         "settings.local": "object",
         "settings.local.dir": "string",
         "settings.retention": "object",
+        "settings.retention.keepDaily": "number",
+        "settings.retention.keepHourly": "number",
         "settings.retention.keepLast": "number",
+        "settings.retention.keepWeekly": "number",
         "settings.retention.maxAgeDays": "number",
         "settings.s3": "object",
         "settings.s3.accessKey": "string",

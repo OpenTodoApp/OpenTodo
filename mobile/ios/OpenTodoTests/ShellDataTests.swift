@@ -356,6 +356,12 @@ final class AlarmTests: XCTestCase {
         XCTAssertEqual(Reminders.parse(json).map(\.urgent), [true, false, false])
     }
 
+    /// reminder-sound D3: the hand-over's `silent`, only a JSON true counts.
+    func testParseReadsSilent() {
+        let json = #"[{"id":"a","taskId":"t","fireAt":1,"silent":true},{"id":"b","taskId":"t","fireAt":2},{"id":"c","taskId":"t","fireAt":3,"silent":"yes"}]"#
+        XCTAssertEqual(Reminders.parse(json).map(\.silent), [true, false, false])
+    }
+
     /// Design D5: a reminder keeps its alarm id; two reminders never share one.
     func testTheAlarmIdIsStableAndAVersion5UUID() {
         let id = Alarms.alarmID("r-soon")

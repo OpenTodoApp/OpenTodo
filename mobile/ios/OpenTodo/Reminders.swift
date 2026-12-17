@@ -32,6 +32,8 @@ final class Reminders {
         var urgent = false
         /// The notification's body, the due as of the firing day ("Today 14:00", push-due-date D4).
         var due: String? = nil
+        /// Shown without a sound: the account's Reminder sound is off (reminder-sound D3); absent means no.
+        var silent = false
     }
 
     /// A reminder handed over up to this late still fires, at once (ms).
@@ -60,7 +62,7 @@ final class Reminders {
             let title = r.title.map { String($0.prefix(200)) }
             let due = r.due.map { String($0.prefix(100)) }
             return Handed(id: r.id, taskId: r.taskId, fireAt: Double(r.fireAt), title: title?.isEmpty == false ? title : nil,
-                          urgent: r.urgent == true, due: due?.isEmpty == false ? due : nil)
+                          urgent: r.urgent == true, due: due?.isEmpty == false ? due : nil, silent: r.silent == true)
         }
     }
 
@@ -152,7 +154,7 @@ final class Reminders {
             let content = UNMutableNotificationContent()
             content.title = reminder.title ?? String(localized: "OpenTodo reminder")
             content.body = reminder.due ?? ""
-            content.sound = .default
+            content.sound = reminder.silent ? nil : .default
             content.categoryIdentifier = Self.categoryIdentifier
             content.userInfo = ["reminder": reminder.id, "task": reminder.taskId]
             let identifier = Self.identifierPrefix + reminder.id

@@ -260,7 +260,7 @@ export function FocusView({ id }: { id?: string }) {
         onSelect={() => act(setFocusPref({ field: 'focus_noise', value: prefs.noise === 'off' ? 'brown' : 'off' }))} />
       <MenuItem label={t('Today’s sessions')} icon="history" data-focus-sessions-open onSelect={() => setSessions(true)} />
       <MenuSeparator />
-      <MenuItem label={t('Settings')} icon="settings" onSelect={() => navigate({ view: 'settings', section: 'general' })} />
+      <MenuItem label={t('Settings')} icon="settings" onSelect={() => navigate({ view: 'settings', section: 'features', page: 'focus' })} />
       <MenuItem label={t('Help')} icon="circle-help" description={t('The guide to Focus')} onSelect={() => openHelp('focus')} />
     </>
   )

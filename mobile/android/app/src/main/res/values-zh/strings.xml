@@ -27,6 +27,7 @@
     <string name="error_client_cert">服务器要求客户端证书，但未选择任何证书。请重试以选择证书。</string>
     <string name="channel_reminders">提醒</string>
     <string name="channel_urgent">紧急提醒</string>
+    <string name="channel_quiet">静音提醒</string>
     <string name="reminder_generic">提醒</string>
     <string name="reminder_text">任务提醒</string>
     <string name="action_snooze">延后 10 分钟</string>

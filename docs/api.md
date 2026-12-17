@@ -997,6 +997,7 @@ A section is a named, ordered container inside one project (OpenSpec change `boa
 | `color` | string or null | a `#rrggbb` colour shown before the name, `null` for none (the default); anything else is `400 invalid_input` |
 | `icon` | string or null | a name from the icon catalogue (`web/src/ui/icons/catalogue.json`, such as `hourglass`), `null` for none (the default); an unknown name is `400 invalid_input`. Responses always carry both fields |
 | `flow_mode` | string | `""` follows the project's flow (the default), `parallel` offers the section's tasks together and `sequential` one at a time (OpenSpec change `project-flow-modes`); anything else is `400 invalid_input`. Responses always carry it |
+| `archived_at` | number or null | when the section was archived, Unix ms (OpenSpec change `archive-sections`): an archived section and its tasks leave the project's list and board for its "Archived sections" group, the tasks otherwise unchanged. `null` (the default) is not archived; anything but a number or null is `400 invalid_input` |
 | `aisle` | string or null | the aisle an aisle section of a [reusable list](#reusable-lists) stands for: `produce`, `bakery`, `dairy`, `meat`, `frozen`, `pantry`, `drinks`, `household` or `personal`, `null` for none (the default). Anything else is `400 invalid_aisle` and nothing is written; the sync endpoint accepts any string, which clients read as none. Responses always carry it |
 | `created_at` | number | set by the server when omitted |
 | `deleted_at` | number or null | set by `DELETE` |
@@ -1280,7 +1281,7 @@ Scheduled backups of the whole server (see [backups.md](backups.md)). Every rout
             "prefix": "opentodo", "accessKey": "AKIA…", "pathStyle": false },
     "webdav": { "url": "", "username": "", "allowHttp": false },
     "schedule": { "frequency": "daily", "time": "03:00", "weekday": 0 },
-    "retention": { "keepLast": 7, "maxAgeDays": 0 },
+    "retention": { "keepLast": 7, "maxAgeDays": 0, "keepHourly": 0, "keepDaily": 0, "keepWeekly": 0 },
     "compress": true,
     "scheduleSince": 1760000000000
   },
@@ -1299,6 +1300,7 @@ Scheduled backups of the whole server (see [backups.md](backups.md)). Every rout
 | `schedule.weekday` | 0 (Sunday) … 6 (Saturday), for `weekly` |
 | `retention.keepLast` | at least 1 (default 7) |
 | `retention.maxAgeDays` | 0 = no age limit |
+| `retention.keepHourly`, `keepDaily`, `keepWeekly` | 0 (off, default) to 1000: also keep the newest archive of each of the last N hours, days or ISO weeks that have one, in the server's time zone; an archive stays when any keep rule keeps it, and `maxAgeDays` still removes older ones |
 | `compress` | gzip the archive (default true) |
 | `scheduleSince` | read-only: when the current schedule was set |
 

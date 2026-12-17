@@ -5,6 +5,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from '../lib/db'
+import { useNotificationsRead } from '../lib/localData'
 import { click, mockFetch, render, waitFor } from '../ui/test-utils'
 import { NotificationBell } from './NotificationBell'
 
@@ -101,6 +102,7 @@ describe('NotificationBell', () => {
   it('Several notifications: still one accent dot, never a filled count; the name says 3, then 2 after reading one', async () => {
     await put('n1'); await put('n22'); await put('n333')
     const r = await render(<NotificationBell />)
+    await waitFor(() => !!document.querySelector('[data-notifications]'), 'the bell')
     await waitFor(() => bell().querySelector('[data-unread]')?.getAttribute('data-unread') === '3', 'three unread')
     const mark = bell().querySelector('[data-unread]')!
     expect(mark.hasAttribute('data-dot')).toBe(true)
@@ -114,9 +116,21 @@ describe('NotificationBell', () => {
     await r.unmount()
   })
 
+  it('no notification on this device: no bell (bell-when-needed D1), and it appears with the first one', async () => {
+    // A second reader of the same cache says when the live query has answered.
+    function Read() { return useNotificationsRead(50) ? <i data-read /> : null }
+    const r = await render(<><NotificationBell /><Read /></>)
+    await waitFor(() => !!document.querySelector('[data-read]'), 'the cache read')
+    expect(document.querySelector('[data-notifications]')).toBeNull()
+    await put('n1')
+    await waitFor(() => bell()?.getAttribute('aria-label') === 'Notifications, 1 unread', 'the bell with one unread')
+    await r.unmount()
+  })
+
   it('no unread notification: no mark', async () => {
     await put('n1', 5)
     const r = await render(<NotificationBell />)
+    await waitFor(() => !!document.querySelector('[data-notifications]'), 'the bell')
     // The read notification is listed: the live query has delivered.
     await click(bell())
     await waitFor(() => !!document.body.textContent?.includes('Task n1'), 'the read notification')

@@ -1,6 +1,6 @@
 import { Button, Popover } from '../ui'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { getProject, useNotifications, useTask } from '../lib/localData'
+import { getProject, useNotificationsRead, useTask } from '../lib/localData'
 import { markAllNotificationsRead, markNotificationRead, markTaskNotificationsRead } from '../lib/notifications'
 import { act } from './actionError'
 import type { AppNotification, MemberInvitationPayload, MentionedPayload, PagePayload, RoutinePayload } from '../lib/types'
@@ -55,6 +55,8 @@ function PageNotification({ kind, payload }: { kind: string; payload: PagePayloa
     : <span className="block" data-kind="page_completed">{t.rich('<b>{task}</b> was marked done through its task page', { task, b })}</span>
 }
 
+const NONE: AppNotification[] = []
+
 /**
  * Notification bell and list (OpenSpec `task-assignment`; mentions from
  * `comments-and-activity`), read from the local
@@ -63,7 +65,8 @@ function PageNotification({ kind, payload }: { kind: string; payload: PagePayloa
  */
 export function NotificationBell({ compact = false }: { compact?: boolean } = {}) {
   const dt = useDateTimeFormat()
-  const list = useNotifications(50)
+  const read = useNotificationsRead(50)
+  const list = read ?? NONE
   const unread = list.filter((n) => n.readAt === null).length
   // What Mark all as read clears: every unread notice but an invitation waiting for its answer.
   const clearable = list.some((n) => n.readAt === null && n.kind !== 'member_invitation')
@@ -102,6 +105,9 @@ export function NotificationBell({ compact = false }: { compact?: boolean } = {}
     openTaskPage(n.payload.taskId, { from: routePath(target) })
   }
 
+  // Nothing has ever reached this device: no bell, so a person who works alone has one
+  // control less (bell-when-needed D1). It appears with the first notification.
+  if (list.length === 0) return null
   return (
     <>
       <Button variant="ghost" icon="bell" className={`touch-target relative text-body ${compact ? 'w-full justify-center px-0' : ''}`} ref={ref} aria-label={unread ? t('Notifications, {unread} unread', { unread }) : t('Notifications')} aria-expanded={open}

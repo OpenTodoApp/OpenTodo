@@ -90,6 +90,11 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
             <option value="hide">{t('Hide')}</option>
           </select>
         </OptionRow>}
+        {value.subProjects !== undefined && (
+          <div className="pt-1" data-display-sub-projects>
+            <Switch checked={value.subProjects} onChange={(on) => onChange({ subProjects: on })} label={t('Include sub-projects')} />
+          </div>
+        )}
         {value.subtasks !== undefined && (
           <div className="pt-1" data-display-subtasks>
             <Switch checked={value.subtasks} onChange={(on) => onChange({ subtasks: on })} label={t('Nest subtasks')} />

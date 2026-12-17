@@ -16,7 +16,7 @@ Shortcuts don't fire while you're typing in a field. Press <kbd>Esc</kbd> to lea
 
 The typed character takes precedence. On non-Latin layouts, letter shortcuts can use their physical US key positions. On French AZERTY, use the top-row <kbd>1</kbd>–<kbd>4</kbd> positions without Shift to set priority.
 
-A key does one thing at a time: the shortcuts of where you are (the task panel, a board, the calendar, a list) win over the ones that work everywhere, so <kbd>1</kbd> sets the priority of the open task while the panel has focus and of the selected row otherwise. Every action's key is in its tooltip and menu item, and printed in the app with **Settings → General → Keyboard → Show shortcut hints**. Touch-only phones and tablets show keys once a keyboard or mouse is used.
+A key does one thing at a time: the shortcuts of where you are (the task panel, a board, the calendar, a list) win over the ones that work everywhere, so <kbd>1</kbd> sets the priority of the open task while the panel has focus and of the selected row otherwise. Every action's key is in its tooltip and menu item, and printed in the app with **Settings → Tasks → Keyboard → Show shortcut hints**. Touch-only phones and tablets show keys once a keyboard or mouse is used.
 
 ## See them in the app
 
@@ -55,6 +55,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>Ctrl+Enter</kbd> / <kbd>⌘+Enter</kbd> | In the command bar: add what you typed as a task |
 | <kbd>Shift+Enter</kbd> | In the command bar's Add mode: add the task and open it |
 | <kbd>↓</kbd> / <kbd>↑</kbd> | In the command bar's Add mode: move over the fields; Tab edits the highlighted one |
+| <kbd>Ctrl+Enter</kbd> / <kbd>⌘+Enter</kbd> | In quick add: add the task and open it |
 | <kbd>Shift+Enter</kbd> | In quick add: write notes under the title; Enter adds the task with them |
 | <kbd>Shift+I</kbd> | Open the assistant (when the server owner has turned it on): ask about your tasks, review proposed changes; Enter sends, Esc closes |
 | <kbd>Enter</kbd> / <kbd>Esc</kbd> | Proposed changes: apply the checked changes / discard the proposal; Space toggles an item |
@@ -458,7 +459,7 @@ Right-click or press and hold a row to open its menu at the pointer; tap its gri
 
 ## Vim keybindings
 
-If you're used to Vim, turn on **Settings → General → Keyboard → Vim keybindings**. It's off by default and applies to that device only. With it on, a small indicator shows the mode (Normal, Insert or Command), and you get:
+If you're used to Vim, turn on **Settings → Tasks → Keyboard → Vim keybindings**. It's off by default and applies to that device only. With it on, a small indicator shows the mode (Normal, Insert or Command), and you get:
 
 - counts like <kbd>3</kbd><kbd>j</kbd>, <kbd>g</kbd><kbd>g</kbd> and <kbd>G</kbd> for the first and last task,
 - <kbd>d</kbd><kbd>d</kbd> to delete, <kbd>x</kbd> to complete, <kbd>o</kbd> to add a task below and <kbd>i</kbd> to edit,

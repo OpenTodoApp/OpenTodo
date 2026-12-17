@@ -19,7 +19,7 @@ import { AppearanceSection, SidebarSection, TaskDetailsSection } from './Appeara
 import { BackupsPanel } from './BackupsPanel'
 import { AddPositionSection, QuickAddSettingsSection } from './QuickAddSettings'
 import { QuickAddNotificationSection } from './QuickAddNotificationSettings'
-import { DefaultRemindersSection } from './DefaultRemindersSettings'
+import { DefaultRemindersSection, ReminderSoundSection } from './DefaultRemindersSettings'
 import { RoutineRunsSection } from './routines/RoutineRunsSection'
 import { VoiceSettingsSection } from './VoiceSettings'
 import { CalendarSettingsSection } from './CalendarSettings'
@@ -104,18 +104,19 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'account/invitations': ({ demo }) => <Anchor id="invitations"><DemoDisabled on={demo}><InvitationsPanel /></DemoDisabled></Anchor>,
   'general/start': () => <><StartViewSection /><BriefingSection /><DayPartsSection /><ClosedListSection /></>,
   'general/keyboard': () => <KeyboardSection />,
-  'general/focus': () => <FocusSection />,
+  'features/focus': () => <FocusSection />,
   'general/priorities': () => <PrioritiesSection />,
   'general/tasks': () => <TasksSection />,
-  'general/notes': () => <><DailyNotesSection /><ResurfaceSection /></>,
-  'general/maps': () => <MapsUserSection />,
+  'features/notes': () => <><DailyNotesSection /><ResurfaceSection /></>,
+  'features/maps': () => <MapsUserSection />,
+  'features/all': () => <FeaturesSettings />,
   // Settings → Language and region (settings-calm D2): the language, the formats and the calendar grid on one page.
-  'language/language': () => <><LanguageSection /><DateTimeSection /><CalendarSettingsSection /></>,
+  'account/language': () => <><LanguageSection /><DateTimeSection /><CalendarSettingsSection /></>,
   // The phone UI's switch sits with how the app looks; it shows only on a phone (phone-ui-trial D3).
   'appearance/theme': ({ user }) => <AppearanceSection author={user.name || user.email} />,
   'appearance/layout': () => <><SidebarSection /><TaskDetailsSection /></>,
   // Default reminders touch no server feature, so they stay usable on the demo (default-reminders D8).
-  'notifications/reminders': () => <DefaultRemindersSection />,
+  'notifications/reminders': () => <><DefaultRemindersSection /><ReminderSoundSection /></>,
   'notifications/push': ({ demo }) => <><DemoDisabled on={demo}><NotificationsSettings /></DemoDisabled><Suspense fallback={null}><LocationRemindersSection /></Suspense><AppBadgeSection /><RoutineRunsSection /></>,
   'notifications/channels': ({ user, demo }) => <DemoDisabled on={demo}><NotificationChannelsCard isOwner={user.role === 'owner'} /></DemoDisabled>,
   'notifications/digest': ({ demo }) => <DemoDisabled on={demo}><DigestCard /></DemoDisabled>,
@@ -165,8 +166,6 @@ function SectionCards({ section, user, onLogout, demo, hosted }: { section: Sett
       return <WorkspacesSettings user={user} />
     case 'about':
       return <AboutSection user={user} />
-    case 'features':
-      return <FeaturesSettings />
     case 'data':
       return <><YourDataSection demo={demo} isOwner={user.role === 'owner'} /><Anchor id="projects"><AutoArchiveSection /></Anchor></>
     default: {
