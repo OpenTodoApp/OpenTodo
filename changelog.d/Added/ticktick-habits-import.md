@@ -1,0 +1,1 @@
+- **Import habits from TickTick.** Choose TickTick's habit export (`.xlsx`) in Settings → Data → Import data: each habit arrives with its schedule, target or amount goal and its history of done and skipped days with their notes; archived habits arrive graduated. Reminders are not imported (#2699).

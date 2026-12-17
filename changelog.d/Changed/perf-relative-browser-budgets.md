@@ -1,0 +1,1 @@
+- **The nightly benchmark's desktop and phone time budgets follow the runner's speed.** Each run times a fixed browser workload first and scales the time limits by it, up to 1.5 times the published limit, as the server's limits already were, so a slow CI runner no longer fails the nightly run on its own ([#2326](https://github.com/OpenTodoApp/OpenTodo/issues/2326)).
