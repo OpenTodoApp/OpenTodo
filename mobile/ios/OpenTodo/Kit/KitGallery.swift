@@ -72,6 +72,7 @@ enum KitGallery {
             })
         },
         GalleryState(name: "tab-bar") { AnyView(TabBarStates()) },
+        GalleryState(name: "tablet-rail") { AnyView(RailStates()) },
         GalleryState(name: "undo-toast") {
             AnyView(VStack(spacing: 8) {
                 UndoToast(message: "Completed “Call the dentist”", undoLabel: "Undo", duration: .seconds(3600), onUndo: {}, onGone: {})
@@ -101,6 +102,26 @@ private struct TabBarStates: View {
             FrameTabBar(ui: Self.ui(current: nil, add: false), onTap: { _ in }, onHold: { _ in }, onAdd: {})
             FrameTabBar(ui: Self.ui(current: .upcoming, add: true, tabs: [.upcoming, .today, .inbox]), onTap: { _ in }, onHold: { _ in }, onAdd: {})
             FrameTabBar(ui: Self.ui(current: .inbox, add: true, minimised: true), onTap: { _ in }, onHold: { _ in }, onAdd: {})
+        }
+    }
+}
+
+/// The tablet's rail (calm-mobile 4.2): Today current with counts, and an older web app's (Search among the tabs).
+private struct RailStates: View {
+    private static func ui(current: ShellTab?, projects: Bool) -> FrameUi {
+        let ui = FrameUi()
+        ui.current = current
+        ui.projects = projects
+        ui.inbox = 3
+        ui.today = 12
+        return ui
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 24) {
+            FrameTabletRail(ui: Self.ui(current: .today, projects: true), onMenu: {}, onTap: { _ in }, onAdd: {})
+            FrameTabletRail(ui: Self.ui(current: .projects, projects: true), onMenu: {}, onTap: { _ in }, onAdd: {})
+            FrameTabletRail(ui: Self.ui(current: .inbox, projects: false), onMenu: {}, onTap: { _ in }, onAdd: {})
         }
     }
 }
