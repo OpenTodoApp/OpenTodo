@@ -8254,5 +8254,8 @@
   "Welcome, how you work, a start and your features.": "Välkommen, hur du arbetar, en start och dina funktioner.",
   "What is it for?": "Vad ska det användas till?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, med bara grunderna. Allt kan ändras senare i Inställningar.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, med {features}. Allt kan ändras senare i Inställningar."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, med {features}. Allt kan ändras senare i Inställningar.",
+  "Reminder sound": "Påminnelseljud",
+  "On all your devices. Urgent reminders still ring.": "På alla dina enheter. Brådskande påminnelser ringer ändå.",
+  "The reminder a task gets with its date, and whether reminders make a sound.": "Påminnelsen en uppgift får med sitt datum, och om påminnelser låter."
 }

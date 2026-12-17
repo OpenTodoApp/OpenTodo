@@ -8254,5 +8254,8 @@
   "Welcome, how you work, a start and your features.": "Uvítání, jak pracujete, začátek a vaše funkce.",
   "What is it for?": "K čemu ho budete používat?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, jen se základy. Vše lze později změnit v Nastavení.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, s funkcemi {features}. Vše lze později změnit v Nastavení."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, s funkcemi {features}. Vše lze později změnit v Nastavení.",
+  "Reminder sound": "Zvuk připomínek",
+  "On all your devices. Urgent reminders still ring.": "Na všech tvých zařízeních. Naléhavé připomínky zvoní dál.",
+  "The reminder a task gets with its date, and whether reminders make a sound.": "Připomínka, kterou úkol dostane se svým datem, a zda připomínky vydávají zvuk."
 }

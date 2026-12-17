@@ -13,6 +13,7 @@ data class ShellReminder(
     val title: String? = null,
     val due: String? = null,
     val urgent: Boolean? = null,
+    val silent: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -21,6 +22,7 @@ data class ShellReminder(
         title?.let { put("title", it) }
         due?.let { put("due", it) }
         urgent?.let { put("urgent", it) }
+        silent?.let { put("silent", it) }
     }
 
     companion object {
@@ -32,6 +34,7 @@ data class ShellReminder(
             title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellReminder.title", 0, Int.MAX_VALUE) },
             due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellReminder.due", 0, Int.MAX_VALUE) },
             urgent = o.opt("urgent")?.let { if (ContractJson.same(it, true)) true else null },
+            silent = o.opt("silent")?.let { if (ContractJson.same(it, true)) true else null },
         )
 
         fun parse(json: String): ShellReminder = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellReminder"))

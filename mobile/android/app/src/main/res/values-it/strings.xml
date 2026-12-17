@@ -27,6 +27,7 @@
     <string name="error_client_cert">Il server chiede un certificato client e non ne è stato scelto nessuno. Riprova per sceglierne uno.</string>
     <string name="channel_reminders">Promemoria</string>
     <string name="channel_urgent">Promemoria urgenti</string>
+    <string name="channel_quiet">Promemoria silenziosi</string>
     <string name="reminder_generic">Promemoria</string>
     <string name="reminder_text">Promemoria attività</string>
     <string name="action_snooze">Posticipa di 10 min</string>

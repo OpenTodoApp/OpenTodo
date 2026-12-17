@@ -255,6 +255,8 @@ const PAGE_LEADS: Readonly<Record<string, string>> = {
   'ai/agents': msg('An AI with its own account: it works in the projects you choose and takes the tasks you assign it.'),
   'account/security': msg('Your password, second factor and passkeys, and where you are signed in.'),
   'general/start': msg('Where the app opens, the briefing, and how Today fills up.'),
+  // Two sections (Default reminders and Sound, reminder-sound D1), so the page leads with its own line.
+  'notifications/reminders': msg('The reminder a task gets with its date, and whether reminders make a sound.'),
   'notifications/push': msg('Reminders on this device and how notifications reach it.'),
   'capture/quick-add': msg('How quick add reads what you type, and where new tasks go.'),
   'people/users': msg('Accounts and pending invitations.'),

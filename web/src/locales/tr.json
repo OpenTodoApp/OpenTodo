@@ -8254,5 +8254,8 @@
   "Welcome, how you work, a start and your features.": "Karşılama, nasıl çalıştığınız, bir başlangıç ve özellikleriniz.",
   "What is it for?": "Ne için kullanacaksınız?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, yalnızca temellerle. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, {features} ile. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, {features} ile. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.",
+  "Reminder sound": "Hatırlatıcı sesi",
+  "On all your devices. Urgent reminders still ring.": "Tüm cihazlarında. Acil hatırlatıcılar yine çalar.",
+  "The reminder a task gets with its date, and whether reminders make a sound.": "Bir görevin tarihiyle birlikte aldığı hatırlatıcı ve hatırlatıcıların ses çıkarıp çıkarmadığı."
 }

@@ -19,7 +19,7 @@ import { AppearanceSection, SidebarSection, TaskDetailsSection } from './Appeara
 import { BackupsPanel } from './BackupsPanel'
 import { AddPositionSection, QuickAddSettingsSection } from './QuickAddSettings'
 import { QuickAddNotificationSection } from './QuickAddNotificationSettings'
-import { DefaultRemindersSection } from './DefaultRemindersSettings'
+import { DefaultRemindersSection, ReminderSoundSection } from './DefaultRemindersSettings'
 import { RoutineRunsSection } from './routines/RoutineRunsSection'
 import { VoiceSettingsSection } from './VoiceSettings'
 import { CalendarSettingsSection } from './CalendarSettings'
@@ -115,7 +115,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'appearance/theme': ({ user }) => <AppearanceSection author={user.name || user.email} />,
   'appearance/layout': () => <><SidebarSection /><TaskDetailsSection /></>,
   // Default reminders touch no server feature, so they stay usable on the demo (default-reminders D8).
-  'notifications/reminders': () => <DefaultRemindersSection />,
+  'notifications/reminders': () => <><DefaultRemindersSection /><ReminderSoundSection /></>,
   'notifications/push': ({ demo }) => <><DemoDisabled on={demo}><NotificationsSettings /></DemoDisabled><Suspense fallback={null}><LocationRemindersSection /></Suspense><AppBadgeSection /><RoutineRunsSection /></>,
   'notifications/channels': ({ user, demo }) => <DemoDisabled on={demo}><NotificationChannelsCard isOwner={user.role === 'owner'} /></DemoDisabled>,
   'notifications/digest': ({ demo }) => <DemoDisabled on={demo}><DigestCard /></DemoDisabled>,

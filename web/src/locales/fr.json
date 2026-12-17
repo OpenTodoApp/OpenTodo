@@ -8254,5 +8254,8 @@
   "Welcome, how you work, a start and your features.": "Bienvenue, votre façon de travailler, un départ et vos fonctionnalités.",
   "What is it for?": "À quoi va-t-il servir ?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, avec l’essentiel. Tout peut changer plus tard dans les Réglages.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, avec {features}. Tout peut changer plus tard dans les Réglages."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, avec {features}. Tout peut changer plus tard dans les Réglages.",
+  "Reminder sound": "Son des rappels",
+  "On all your devices. Urgent reminders still ring.": "Sur tous vos appareils. Les rappels urgents sonnent toujours.",
+  "The reminder a task gets with its date, and whether reminders make a sound.": "Le rappel qu’une tâche reçoit avec sa date, et si les rappels font du bruit."
 }
