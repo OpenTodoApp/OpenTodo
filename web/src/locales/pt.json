@@ -8258,6 +8258,9 @@
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, com {features}. Pode mudar tudo mais tarde nas Configurações.",
   "Delete the section; it asks first, and Undo restores it": "Eliminar a secção; pede confirmação primeiro e Anular repõe-na",
   "focused section heading": "cabeçalho de secção em foco",
+  "A task is changed": "Uma tarefa é alterada",
+  "start date": "data de início",
+  "when a task changes ({fields})": "quando uma tarefa muda ({fields})",
   "Deadline…": "Prazo…",
   "Blocked by…": "Bloqueada por…"
 }

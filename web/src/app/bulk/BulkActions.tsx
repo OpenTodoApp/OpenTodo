@@ -22,7 +22,6 @@ import { canEditTask, roleOf } from '../../lib/sharing'
 import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
 import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
-import { duplicateTask } from '../../lib/templates'
 import { prepareCompletionSound } from '../completionSound'
 import type { Label, Membership, Priority, Project, Section, Task } from '../../lib/types'
 import { Button, DESKTOP_HEADER_QUERY, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
@@ -45,6 +44,7 @@ import { focusMenuLabel, focusMenuState, runFocusPress, type FocusMenuState } fr
 import { useToday } from '../useViews'
 import { UrgencyContext } from '../useUrgency'
 import type { Urgency } from '../../lib/urgency'
+import { duplicateTask } from '../../lib/duplicate'
 
 // The review of a move or an assignment (bulk-edit D6) renders the assistant's change
 // review; it only opens after such an action, so it loads then (bundle-budget).

@@ -8258,6 +8258,9 @@
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, med {features}. Allt kan ändras senare i Inställningar.",
   "Delete the section; it asks first, and Undo restores it": "Ta bort avsnittet; du får bekräfta först, och Ångra återställer det",
   "focused section heading": "fokuserad avsnittsrubrik",
+  "A task is changed": "En uppgift ändras",
+  "start date": "startdatum",
+  "when a task changes ({fields})": "när en uppgift ändras ({fields})",
   "Deadline…": "Deadline…",
   "Blocked by…": "Blockeras av…"
 }
