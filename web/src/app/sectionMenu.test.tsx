@@ -37,6 +37,38 @@ describe('section menu', () => {
   })
 })
 
+// section-delete-key (#3118): Delete on the focused heading asks as the menu's Delete section… does.
+describe('Delete on a focused section heading', () => {
+  const dialog = () => document.querySelector('[role="alertdialog"]')
+  const button = (label: string) => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === label)!
+
+  it('opens the confirmation; Cancel keeps the section, Delete section deletes it', async () => {
+    const id = await createSection('p1', 'Doing')
+    const r = await render(<SectionHeader section={(await db.sections.get(id))!} count={2} layout="list" editable first last={false} />)
+    const trigger = r.container.querySelector<HTMLButtonElement>('button[aria-label="Section menu for Doing"]')!
+    await key(trigger, 'Delete')
+    await waitFor(() => !!dialog(), 'the confirmation')
+    expect(dialog()!.textContent).toContain('Delete section “Doing”?')
+    expect(dialog()!.textContent).toContain('Its 2 open tasks move to “No section”')
+    await click(button('Cancel'))
+    await waitFor(() => dialog() === null, 'the confirmation closed')
+    expect((await db.sections.get(id))?.deleted_at ?? null).toBeNull()
+    await key(trigger, 'Backspace')
+    await waitFor(() => !!dialog(), 'the confirmation again')
+    await click(button('Delete section'))
+    await waitFor(async () => !!(await db.sections.get(id))?.deleted_at, 'the section deleted')
+    await r.unmount()
+  })
+
+  it('does nothing for a viewer', async () => {
+    const id = await createSection('p1', 'Doing')
+    const r = await render(<SectionHeader section={(await db.sections.get(id))!} count={0} layout="list" editable={false} first last={false} />)
+    await key(r.container.querySelector('[data-section-heading]')!, 'Delete')
+    expect(dialog()).toBeNull()
+    await r.unmount()
+  })
+})
+
 // section-to-task (#3011): "Turn into task" only while the section has no open task.
 describe('Turn into task', () => {
   const noop = { rename: () => {}, move: () => {}, remove: () => {}, toTask: () => {} }
