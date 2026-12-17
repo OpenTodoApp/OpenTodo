@@ -463,8 +463,16 @@ def scenarios_2649():
     def widget():
         add_widget("OpenTodo", r"Quick add")
         nodes = shot("after-drop")
-        if "QuickAddConfigActivity" not in top():
-            raise AssertionError(f"the configure screen did not open after placing the widget; top {top()}")
+        opened_on_drop = "QuickAddConfigActivity" in top()
+        if not opened_on_drop:
+            pencil = find(nodes, r"Change widget settings")
+            if not pencil:
+                raise AssertionError(f"the configure screen did not open and there is no settings button; top {top()}")
+            tap(pencil)
+            time.sleep(4)
+            shot("config-from-pencil")
+            if "QuickAddConfigActivity" not in top():
+                raise AssertionError(f"the widget settings button did not open the preset screen; top {top()}")
         for pat in (r"^Project$", r"^Work$", r"^P1$"):
             n = find(dump(), pat)
             if n:
@@ -482,7 +490,8 @@ def scenarios_2649():
         tap(cell)
         time.sleep(8)
         nodes = shot("widget-tap")
-        return f"tapped widget -> top {top()}; texts: " + " · ".join(texts(nodes)[:25])
+        return (f"preset screen {'opened on drop' if opened_on_drop else 'did NOT open on drop, only from the widget settings button'}; "
+                f"tapped widget -> top {top()}; texts: " + " · ".join(texts(nodes)[:25]))
 
     @scenario("2649 preset link: project, label, priority and date prefill the app's Quick Add")
     def preset_link():
