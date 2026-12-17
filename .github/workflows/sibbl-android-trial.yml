@@ -67,8 +67,10 @@ jobs:
         working-directory: pr
         run: |
           npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
-          npx -y playwright@"$(cat .playwright-version)" install --with-deps chromium
           export NODE_PATH="$(npm root -g)"
+          # Playwright cannot install its own Chromium on this runner image: use the runner's Chrome.
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          echo "browser: $CHROMIUM_PATH"
           nohup node scripts/preview.mjs > ../preview.log 2>&1 &
           for i in $(seq 1 120); do [ -f preview/state.json ] && break; sleep 2; done
           cat ../preview.log
