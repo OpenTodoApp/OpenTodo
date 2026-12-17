@@ -6,6 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getMeta, setMeta } from './db'
 import { mutate, mutateMany, type Change } from './ops'
 import { compareByPosition, planStep, positionAtEnd } from './ordering'
+import { membershipMap, scopeOf } from './sharing'
 import type { Section, Task } from './types'
 import { t } from './i18n'
 import { uuid } from './ids'
@@ -84,6 +85,46 @@ export async function planDeleteSection(id: string, now = Date.now()): Promise<C
   const changes: Change[] = [{ entity: 'section', entityId: id, patch: { deleted_at: now } }]
   for (const tk of tasks) changes.push({ entity: 'task', entityId: tk.id, patch: { section_id: null } })
   return changes
+}
+
+/**
+ * Move a section, with its tasks and their subtasks, to the end of another project
+ * (OpenSpec change move-section-to-project, issue #3119), as one batch: the section's
+ * `project_id` and position, and every task's `project_id`. Completed tasks go too, so
+ * the section keeps its history. A subtask whose parent stays behind stays with it.
+ * Only between projects of the user's own (not shared): who can see a task never
+ * changes, so a section cannot leave or join a shared project. Nothing to write
+ * (`[]`) for an Inbox section, the same project, or a target that is gone or archived.
+ */
+export async function planMoveSection(id: string, projectId: string): Promise<Change[]> {
+  const s = await db.sections.get(id)
+  if (!s || s.deleted_at || !s.project_id || s.project_id === projectId) return []
+  const target = await db.projects.get(projectId)
+  if (!target || target.deleted_at || target.archived) return []
+  if (!(await movableBetween(s.project_id, projectId))) return []
+  const all = await db.tasks.where('project_id').equals(s.project_id).filter((task) => !task.deleted_at).toArray()
+  const live = new Set(all.map((task) => task.id))
+  const children = new Map<string, Task[]>()
+  for (const task of all) if (task.parent_id) children.set(task.parent_id, [...(children.get(task.parent_id) ?? []), task])
+  const moving: Task[] = []
+  const stack = all.filter((task) => task.section_id === id && !(task.parent_id && live.has(task.parent_id)))
+  for (let task = stack.pop(); task; task = stack.pop()) {
+    moving.push(task)
+    stack.push(...(children.get(task.id) ?? []))
+  }
+  const changes: Change[] = [{ entity: 'section', entityId: id, patch: { project_id: projectId, position: positionAtEnd(await projectSections(projectId)) } }]
+  for (const task of moving) {
+    // A subtask's own stale section of the old project is cleared; the section's tasks keep it.
+    const patch: Partial<Task> = task.section_id && task.section_id !== id ? { project_id: projectId, section_id: null } : { project_id: projectId }
+    changes.push({ entity: 'task', entityId: task.id, patch })
+  }
+  return changes
+}
+
+/** Whether a section may move between these projects: both the user's own, not shared (one sharing scope). */
+export async function movableBetween(from: string, to: string): Promise<boolean> {
+  const memberships = await membershipMap()
+  return scopeOf(from, memberships) === 'personal' && scopeOf(to, memberships) === 'personal'
 }
 
 /**

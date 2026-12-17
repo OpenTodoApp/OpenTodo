@@ -139,3 +139,25 @@ describe('section style', () => {
     await r.unmount()
   })
 })
+
+// Move to project (move-section-to-project, #3119): offered while another project of the user's own can take it.
+describe('Move to project', () => {
+  const noop = { rename: () => {}, move: () => {}, remove: () => {} }
+  const section = { id: 's1', name: 'Outside', project_id: 'p1', position: 0, created_at: 0, deleted_at: null, _clock: { ts: 0, device: 'd' } } as never
+  const project = (id: string, name: string, parent_id: string | null = null, archived = false) => ({ id, name, parent_id, archived, deleted_at: null }) as never
+
+  it('lists the other live projects of the user with their paths, and none from a shared project', async () => {
+    const { sectionTargets } = await import('./Sections')
+    const projects = [project('p1', 'Home'), project('p2', 'Garden'), project('p3', 'Beds', 'p2'), project('p4', 'Old', null, true), project('p5', 'Team')]
+    const shared = new Map([['p5', { projectId: 'p5', role: 'owner', ownerId: 'u1', members: [] }]]) as never
+    expect(sectionTargets('p1', projects, shared)).toEqual([{ id: 'p2', name: 'Garden', path: [] }, { id: 'p3', name: 'Beds', path: ['Garden'] }])
+    expect(sectionTargets('p5', projects, shared)).toEqual([])
+    expect(sectionTargets('', projects, shared)).toEqual([])
+  })
+
+  it('is a picker after the moves, before Delete, only with a target', () => {
+    const labels = (targets: { id: string; name: string; path: string[] }[]) => sectionMenuGroups('Outside', { first: true, last: true, layout: 'list', count: 2 }, { ...noop, section, moveTo: { targets, pick: () => {} } }).flatMap((g) => g.items).map((i) => `${i.kind}:${i.label}`)
+    expect(labels([{ id: 'p2', name: 'Garden', path: [] }])).toEqual(['action:Rename', 'step:Appearance', 'picker:Move to project', 'confirm:Delete section'])
+    expect(labels([])).not.toContain('picker:Move to project')
+  })
+})

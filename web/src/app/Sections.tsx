@@ -4,7 +4,8 @@
 import { Button, CatalogueIcon, DESKTOP_HEADER_QUERY, hueFor, Icon, IconButton, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
 import { sectionFlowItem } from './menus/flowMenu'
 import { useMethodMode } from '../lib/method/mode'
-import { useProjects } from '../lib/localData'
+import { useMembershipMap, useProjects } from '../lib/localData'
+import { scopeOf } from '../lib/sharing'
 import { appearanceItem, moveItems, objectMenu, renameItem } from './menus/objectMenu'
 import { useRowMenuShortcut } from './menus/useRowMenuShortcut'
 import { type FormEvent, type KeyboardEvent, type MouseEventHandler, useRef, useState } from 'react'
@@ -13,9 +14,9 @@ import { selectTask } from './signals'
 import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { createSection, renameSection, reorderSection, setSectionStyle } from '../lib/sections'
-import { deleteSectionUndoable, sectionToTaskUndoable } from '../lib/undoActions'
+import { deleteSectionUndoable, sectionToProjectUndoable, sectionToTaskUndoable } from '../lib/undoActions'
 import { withUndoToast } from './undoable'
-import type { Label, Project, Section } from '../lib/types'
+import type { Label, Membership, Project, Section } from '../lib/types'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
@@ -23,9 +24,34 @@ import { addManyToList, createUnlessReused } from './reuseAdd'
 import { isReusable } from '../lib/reusable'
 import { composing } from '../lib/composeKey'
 
+/** A project a section can move to (move-section-to-project), with its parents' names. */
+export interface SectionTarget { id: string; name: string; path: string[] }
+
+/**
+ * Where a section of `projectId` can move: the other live, unarchived projects, each
+ * with its parent path, when the section's project and the target are both the user's
+ * own; a section of a shared project moves nowhere (one sharing scope).
+ */
+export function sectionTargets(projectId: string, projects: readonly Project[], memberships: Map<string, Membership>): SectionTarget[] {
+  if (!projectId || scopeOf(projectId, memberships) !== 'personal') return []
+  const live = projects.filter((p) => !p.deleted_at && !p.archived)
+  const byId = new Map(live.map((p) => [p.id, p]))
+  const pathOf = (p: Project): string[] => {
+    const out: string[] = []
+    const seen = new Set<string>()
+    for (let cur = p.parent_id ? byId.get(p.parent_id) : undefined; cur && !seen.has(cur.id); cur = cur.parent_id ? byId.get(cur.parent_id) : undefined) {
+      seen.add(cur.id)
+      out.unshift(cur.name)
+    }
+    return out
+  }
+  return live.filter((p) => p.id !== projectId && scopeOf(p.id, memberships) === 'personal').map((p) => ({ id: p.id, name: p.name, path: pathOf(p) }))
+}
+
 /** The section menu as data (labels-and-menus 3.1), in the one order of every object menu (menus-one-order). */
 export function sectionMenuGroups(title: string, o: { first: boolean; last: boolean; layout: 'list' | 'board'; count: number; /** The heading's menu: F2 and Alt+↑/↓ act on it, so the items show them. */ keys?: boolean },
-  a: { rename: () => void; move: (delta: -1 | 1) => unknown; remove: () => unknown; section?: Section; flow?: ActionItem | null; /** "Turn into task", offered while the section has no open task (section-to-task). */ toTask?: () => unknown }): ActionGroup[] {
+  a: { rename: () => void; move: (delta: -1 | 1) => unknown; remove: () => unknown; section?: Section; flow?: ActionItem | null; /** "Turn into task", offered while the section has no open task (section-to-task). */ toTask?: () => unknown;
+    /** "Move to project" (move-section-to-project): the projects it can go to, and the move. */ moveTo?: { targets: SectionTarget[]; pick: (target: SectionTarget) => unknown } }): ActionGroup[] {
   const section = a.section
   // Colour and icon (icons-and-section-style) in one step; a section may have no colour.
   const appearance = section ? [appearanceItem({
@@ -36,6 +62,11 @@ export function sectionMenuGroups(title: string, o: { first: boolean; last: bool
     head: [renameItem(a.rename, { key: o.keys }), ...appearance],
     moves: moveItems(a.move, o, { board: o.layout === 'board', keys: o.keys }),
     groups: [
+      ...(a.moveTo?.targets.length ? [{ items: [{ kind: 'picker' as const, id: 'move-project', label: t('Move to project'), icon: 'folder-input' as const, picker: {
+        title: t('Move to project'), placeholder: t('Find a project…'), emptyText: t('No project matches.'),
+        source: a.moveTo.targets, getKey: (x: SectionTarget) => x.id, getLabel: (x: SectionTarget) => x.name, getPath: (x: SectionTarget) => x.path,
+        rankContext: 'section-move', onPick: (x: SectionTarget) => { void a.moveTo?.pick(x) },
+      } }] }] : []),
       ...(a.flow ? [{ items: [a.flow] }] : []),
       ...(a.toTask && !o.count && section?.name.trim() ? [{ items: [{ kind: 'action' as const, id: 'to-task', label: t('Turn into task'), icon: 'arrow-right' as const, onSelect: a.toTask }] }] : []),
     ],
@@ -103,7 +134,9 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
   const startRename = () => { if (section) { setName(section.name); setRenaming(true) } }
   // "Flow…" (project-flow-modes D7): for whoever may rename the section.
   const mode = useMethodMode()
-  const project = useProjects().find((p) => p.id === section?.project_id)
+  const projects = useProjects()
+  const project = projects.find((p) => p.id === section?.project_id)
+  const memberships = useMembershipMap()
   const fold: ActionGroup[] = onFold ? [{ items: [{ kind: 'action', id: 'fold', label: t('Fold column'), icon: 'panel-left-close', shortcut: 'z', onSelect: onFold }] }] : []
   const groups = [...fold, ...(section && editable ? sectionMenuGroups(title, { first, last, layout, count, keys: true }, {
     section,
@@ -113,6 +146,7 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
     move: (d) => reorderSection(section.id, d),
     remove: () => withUndoToast(deleteSectionUndoable(section.id)),
     toTask: () => withUndoToast(sectionToTaskUndoable(section.id)),
+    moveTo: { targets: sectionTargets(section.project_id, projects, memberships), pick: (x) => withUndoToast(sectionToProjectUndoable(section.id, x.id, x.name)) },
   }) : [])]
   const onRowKey = useRowMenuShortcut({
     openMenu: () => setMenuOpen(true),
