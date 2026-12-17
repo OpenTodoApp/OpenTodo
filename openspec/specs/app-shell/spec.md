@@ -494,7 +494,7 @@ State in the sidebar SHALL be marked with one language: a small dot in the accen
 - **THEN** the filter row keeps its error mark with the message in its accessible name, and the sidebar's end shows the alert icon in the danger colour with "Sync error" beside it
 
 ### Requirement: Notification bell marker
-The notification bell in the sidebar footer SHALL show a dot in the accent colour for one unread notification, a small count in the accent colour above one, and nothing with none; its accessible name SHALL state the number ("Notifications, 2 unread"). The mark is read from the local notification cache, so it is correct offline and changes with every sync; nothing is written for it.
+The notification bell in the sidebar footer SHALL be shown only once the device's notification cache holds at least one notification, read or unread; before that, and while the cache is being read, the footer SHALL have no bell, and once shown it SHALL stay. The bell SHALL show a dot in the accent colour for one unread notification, a small count in the accent colour above one, and nothing with none; its accessible name SHALL state the number ("Notifications, 2 unread"). The mark is read from the local notification cache, so it is correct offline and changes with every sync; nothing is written for it.
 
 #### Scenario: One notification
 - **WHEN** one unread notification arrives on sync
@@ -503,6 +503,10 @@ The notification bell in the sidebar footer SHALL show a dot in the accent colou
 #### Scenario: Several notifications
 - **WHEN** a third unread notification arrives
 - **THEN** the bell shows "3" in a small accent count, never in red, and reading the first one from the list changes it to "2"
+
+#### Scenario: Nothing has reached the device
+- **WHEN** a person who works alone opens the app on an account that never received a notification
+- **THEN** the sidebar footer has no bell, and when the first notification arrives on sync the bell appears with its dot and stays after it is read
 
 ### Requirement: Favourites group
 The Favourites group of the Tasks space SHALL list the user's pinned projects, labels and saved filters in the user's order, each with the icon or colour and the live open-task count its own group shows, opening the same destination. Pinned standalone notes SHALL be listed in the Notes space's Pinned group instead (see "Sidebar spaces"), and the favourites list SHALL keep their entries unchanged. Items SHALL be reorderable from their menus and by keyboard, and unpinnable from their menus. The group SHALL reflect pins, order and renames from the user's other devices after sync, and SHALL render from local data so it is correct offline.
