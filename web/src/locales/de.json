@@ -602,6 +602,7 @@
   "Copy it now: it will not be shown again. Anyone with the link can read the note.": "Kopiere ihn jetzt: Er wird nicht noch einmal angezeigt. Alle mit dem Link können die Notiz lesen.",
   "Could not refresh. Showing the note as it was last loaded.": "Aktualisieren fehlgeschlagen. Die Notiz wird so gezeigt, wie sie zuletzt geladen wurde.",
   "Deadlines, {date} – {date2}": "Fristen, {date} – {date2}",
+  "Deadline…": "Frist…",
   "Depth": "Tiefe",
   "Don’t ask again for {scheme}: on this device": "Für {scheme}: auf diesem Gerät nicht mehr fragen",
   "Find a note": "Notiz finden",
@@ -884,6 +885,7 @@
   "Blocked by": "Blockiert durch",
   "Blocked by another task": "Durch eine andere Aufgabe blockiert",
   "Blocked by {blockedBy}": "Blockiert durch {blockedBy}",
+  "Blocked by…": "Blockiert durch…",
   "Blocked tasks cannot be told apart here": "Blockierte Aufgaben sind hier nicht unterscheidbar",
   "Blocks": "Blockiert",
   "Blocks can be nested at most 3 deep": "Blöcke können höchstens 3 Ebenen tief verschachtelt werden",
@@ -8260,7 +8262,5 @@
   "focused section heading": "fokussierte Abschnittsüberschrift",
   "A task is changed": "Eine Aufgabe wird geändert",
   "start date": "Startdatum",
-  "when a task changes ({fields})": "wenn sich eine Aufgabe ändert ({fields})",
-  "Deadline…": "Frist…",
-  "Blocked by…": "Blockiert durch…"
+  "when a task changes ({fields})": "wenn sich eine Aufgabe ändert ({fields})"
 }

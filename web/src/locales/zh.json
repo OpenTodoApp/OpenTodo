@@ -789,6 +789,7 @@
   "Blocked by": "受阻于",
   "Blocked by another task": "被其他任务阻塞",
   "Blocked by {blockedBy}": "受阻于 {blockedBy}",
+  "Blocked by…": "受阻于…",
   "Blocked tasks cannot be told apart here": "此处无法区分受阻任务",
   "Blocks": "阻塞",
   "Blocks can be nested at most 3 deep": "块最多可嵌套 3 层",
@@ -1321,6 +1322,7 @@
   "Deadline {date}, {label}": "最后期限 {date}，{label}",
   "Deadline {from} → {to}": "最后期限 {from} → {to}",
   "Deadlines, {date} – {date2}": "最后期限，{date} – {date2}",
+  "Deadline…": "最后期限…",
   "Decide once what each item is and what it needs.": "一次性决定每个事项的性质及所需行动。",
   "Decide once|method": "一次决定",
   "Decisions": "决定",
@@ -8260,7 +8262,5 @@
   "focused section heading": "已聚焦的分区标题",
   "A task is changed": "任务被更改",
   "start date": "开始日期",
-  "when a task changes ({fields})": "任务更改时（{fields}）",
-  "Deadline…": "最后期限…",
-  "Blocked by…": "受阻于…"
+  "when a task changes ({fields})": "任务更改时（{fields}）"
 }

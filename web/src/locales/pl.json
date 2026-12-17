@@ -839,6 +839,7 @@
   "Blocked by": "Zablokowane przez",
   "Blocked by another task": "Zablokowane przez inne zadanie",
   "Blocked by {blockedBy}": "Zablokowane przez: {blockedBy}",
+  "Blocked by…": "Zablokowane przez…",
   "Blocked tasks cannot be told apart here": "Zablokowanych zadań nie da się tu odróżnić",
   "Blocks": "Blokuje",
   "Blocks can be nested at most 3 deep": "Bloki można zagnieżdżać najwyżej na 3 poziomach",
@@ -1421,6 +1422,7 @@
   "Deadline {date}, {label}": "Termin {date}, {label}",
   "Deadline {from} → {to}": "Termin {from} → {to}",
   "Deadlines, {date} – {date2}": "Terminy, {date} – {date2}",
+  "Deadline…": "Termin…",
   "Decide once what each item is and what it needs.": "Raz zdecyduj, czym jest każda pozycja i czego wymaga.",
   "Decide once|method": "Zdecyduj raz",
   "Decisions": "Decyzje",
@@ -8260,7 +8262,5 @@
   "focused section heading": "zaznaczony nagłówek sekcji",
   "A task is changed": "Zadanie zostaje zmienione",
   "start date": "data rozpoczęcia",
-  "when a task changes ({fields})": "gdy zadanie się zmienia ({fields})",
-  "Deadline…": "Termin…",
-  "Blocked by…": "Zablokowane przez…"
+  "when a task changes ({fields})": "gdy zadanie się zmienia ({fields})"
 }

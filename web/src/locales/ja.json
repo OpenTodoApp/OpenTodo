@@ -789,6 +789,7 @@
   "Blocked by": "ブロック元",
   "Blocked by another task": "別のタスクにブロックされている",
   "Blocked by {blockedBy}": "{blockedBy} にブロックされています",
+  "Blocked by…": "ブロック元…",
   "Blocked tasks cannot be told apart here": "ブロックされたタスクはここでは区別できません",
   "Blocks": "ブロック先",
   "Blocks can be nested at most 3 deep": "ブロックの入れ子は最大3階層です",
@@ -1321,6 +1322,7 @@
   "Deadline {date}, {label}": "締め切り {date}、{label}",
   "Deadline {from} → {to}": "締め切り {from} → {to}",
   "Deadlines, {date} – {date2}": "締め切り、{date} – {date2}",
+  "Deadline…": "締め切り…",
   "Decide once what each item is and what it needs.": "各項目が何で、何が必要かを一度だけ判断します。",
   "Decide once|method": "一度だけ判断する",
   "Decisions": "判断",
@@ -8260,7 +8262,5 @@
   "focused section heading": "フォーカス中のセクション見出し",
   "A task is changed": "タスクが変更された",
   "start date": "開始日",
-  "when a task changes ({fields})": "タスクが変更されたとき（{fields}）",
-  "Deadline…": "締め切り…",
-  "Blocked by…": "ブロック元…"
+  "when a task changes ({fields})": "タスクが変更されたとき（{fields}）"
 }

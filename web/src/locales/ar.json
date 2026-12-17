@@ -817,6 +817,7 @@
   "Blocked by": "معطّلة بسبب",
   "Blocked by another task": "معطّلة بمهمة أخرى",
   "Blocked by {blockedBy}": "معطّلة بسبب {blockedBy}",
+  "Blocked by…": "معطّلة بسبب…",
   "Blocked tasks cannot be told apart here": "لا يمكن تمييز المهام المعطّلة هنا",
   "Blocks": "تعطّل",
   "Blocks can be nested at most 3 deep": "يمكن تداخل الكتل بعمق 3 على الأكثر",
@@ -1407,6 +1408,7 @@
   "Deadline {date}, {label}": "الموعد النهائي {date}، {label}",
   "Deadline {from} → {to}": "الموعد النهائي {from} ← {to}",
   "Deadlines, {date} – {date2}": "المواعيد النهائية، {date} – {date2}",
+  "Deadline…": "الموعد النهائي…",
   "Decide once what each item is and what it needs.": "قرّر مرة واحدة ما هو كل عنصر وما يحتاجه.",
   "Decide once|method": "قرّر مرة واحدة",
   "Decisions": "القرارات",
@@ -8260,7 +8262,5 @@
   "focused section heading": "عنوان قسم محدد",
   "A task is changed": "تم تغيير مهمة",
   "start date": "تاريخ البدء",
-  "when a task changes ({fields})": "عند تغيير مهمة ({fields})",
-  "Deadline…": "الموعد النهائي…",
-  "Blocked by…": "معطّلة بسبب…"
+  "when a task changes ({fields})": "عند تغيير مهمة ({fields})"
 }

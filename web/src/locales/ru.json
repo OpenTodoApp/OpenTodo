@@ -839,6 +839,7 @@
   "Blocked by": "Заблокировано задачей",
   "Blocked by another task": "Заблокировано другой задачей",
   "Blocked by {blockedBy}": "Заблокировано: {blockedBy}",
+  "Blocked by…": "Заблокировано задачей…",
   "Blocked tasks cannot be told apart here": "Заблокированные задачи здесь не различить",
   "Blocks": "Блокирует",
   "Blocks can be nested at most 3 deep": "Блоки можно вкладывать не глубже 3 уровней",
@@ -1421,6 +1422,7 @@
   "Deadline {date}, {label}": "Крайний срок {date}, {label}",
   "Deadline {from} → {to}": "Крайний срок {from} → {to}",
   "Deadlines, {date} – {date2}": "Крайние сроки, {date} – {date2}",
+  "Deadline…": "Крайний срок…",
   "Decide once what each item is and what it needs.": "Один раз решите, что представляет собой каждый пункт и что ему нужно.",
   "Decide once|method": "Решить один раз",
   "Decisions": "Решения",
@@ -8260,7 +8262,5 @@
   "focused section heading": "выделенный заголовок раздела",
   "A task is changed": "Задача изменена",
   "start date": "дата начала",
-  "when a task changes ({fields})": "когда задача меняется ({fields})",
-  "Deadline…": "Крайний срок…",
-  "Blocked by…": "Заблокировано задачей…"
+  "when a task changes ({fields})": "когда задача меняется ({fields})"
 }

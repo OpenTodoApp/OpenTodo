@@ -795,6 +795,7 @@
   "Blocked by": "Čeká na",
   "Blocked by another task": "Blokováno jiným úkolem",
   "Blocked by {blockedBy}": "Blokováno úkolem {blockedBy}",
+  "Blocked by…": "Čeká na…",
   "Blocked tasks cannot be told apart here": "Blokované úkoly tu nejde rozlišit",
   "Blocks": "Blokuje",
   "Blocks can be nested at most 3 deep": "Bloky lze vnořit nejvýš 3 úrovně hluboko",
@@ -1399,6 +1400,7 @@
   "Deadline {date}, {label}": "Lhůta {date}, {label}",
   "Deadline {from} → {to}": "Lhůta {from} → {to}",
   "Deadlines, {date} – {date2}": "Lhůty, {date} – {date2}",
+  "Deadline…": "Lhůta…",
   "Decide once what each item is and what it needs.": "Rozhodni jednou, co je každá položka a co potřebuje.",
   "Decide once|method": "Rozhodni jednou",
   "Decisions": "Rozhodnutí",
@@ -8260,7 +8262,5 @@
   "focused section heading": "zaměřený nadpis sekce",
   "A task is changed": "Úkol se změní",
   "start date": "datum zahájení",
-  "when a task changes ({fields})": "když se úkol změní ({fields})",
-  "Deadline…": "Lhůta…",
-  "Blocked by…": "Čeká na…"
+  "when a task changes ({fields})": "když se úkol změní ({fields})"
 }

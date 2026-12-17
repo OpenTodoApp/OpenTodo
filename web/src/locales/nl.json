@@ -803,6 +803,7 @@
   "Blocked by": "Geblokkeerd door",
   "Blocked by another task": "Geblokkeerd door een andere taak",
   "Blocked by {blockedBy}": "Geblokkeerd door {blockedBy}",
+  "Blocked by…": "Geblokkeerd door…",
   "Blocked tasks cannot be told apart here": "Geblokkeerde taken zijn hier niet uit elkaar te houden",
   "Blocks": "Blokkeert",
   "Blocks can be nested at most 3 deep": "Blokken kunnen maximaal 3 niveaus diep genest worden",
@@ -7238,6 +7239,7 @@
   "Deadline passed": "Deadline verstreken",
   "Deadline today": "Vandaag deadline",
   "Deadlines, {date} – {date2}": "Deadlines, {date} – {date2}",
+  "Deadline…": "Deadline…",
   "Delete “{text}”": "“{text}” verwijderen",
   "Depth": "Diepte",
   "Due in {n} d": "Gepland over {n} d",
@@ -8260,7 +8262,5 @@
   "focused section heading": "gefocuste sectiekop",
   "A task is changed": "Een taak wordt gewijzigd",
   "start date": "startdatum",
-  "when a task changes ({fields})": "wanneer een taak verandert ({fields})",
-  "Deadline…": "Deadline…",
-  "Blocked by…": "Geblokkeerd door…"
+  "when a task changes ({fields})": "wanneer een taak verandert ({fields})"
 }
