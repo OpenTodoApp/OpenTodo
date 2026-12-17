@@ -1288,6 +1288,9 @@
   "Add field": [
     "web/src/app/FieldsDialog.tsx"
   ],
+  "Add filter": [
+    "web/src/app/task-list/ListFilter.tsx"
+  ],
   "Add four context labels, {names}? A context is where or how you can do a task; any label starting with @ is one.": [
     "web/src/app/method/MethodModeChooser.tsx"
   ],
@@ -3186,6 +3189,7 @@
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/ZoneControl.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
+    "web/src/app/task-list/QuickQueryForm.tsx",
     "web/src/app/themes/AddThemeSheet.tsx",
     "web/src/app/themes/ImportReport.tsx",
     "web/src/app/themes/PasteThemeDialog.tsx",
@@ -6157,7 +6161,8 @@
   "Edit {title}": [
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/assistant/blocks/CalendarBlock.tsx",
-    "web/src/app/assistant/blocks/ProposalShapes.tsx"
+    "web/src/app/assistant/blocks/ProposalShapes.tsx",
+    "web/src/app/task-list/ListFilter.tsx"
   ],
   "Edit “{text}”": [
     "web/src/app/assistant/MemorySettings.tsx"
@@ -9168,7 +9173,8 @@
     "web/src/lib/filter/parse.ts"
   ],
   "Invalid query": [
-    "web/src/app/calendar/queryFilter.tsx"
+    "web/src/app/calendar/queryFilter.tsx",
+    "web/src/app/task-list/QuickQueryForm.tsx"
   ],
   "Invitation": [
     "web/src/app/auditFormat.ts"
@@ -11296,6 +11302,7 @@
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
+    "web/src/app/task-list/QuickQueryForm.tsx",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -15169,7 +15176,8 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Query": [
-    "web/src/app/calendar/QueryFilterForm.tsx"
+    "web/src/app/calendar/QueryFilterForm.tsx",
+    "web/src/app/task-list/QuickQueryForm.tsx"
   ],
   "Query is too long: {count} characters, at most {max}": [
     "web/src/lib/filter/parse.ts"
@@ -15671,7 +15679,8 @@
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/quickadd/PendingFiles.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
-    "web/src/app/task-detail/RotationEditor.tsx"
+    "web/src/app/task-detail/RotationEditor.tsx",
+    "web/src/app/task-list/ListFilter.tsx"
   ],
   "Remove {name} from {group}": [
     "web/src/app/WorkspaceGroups.tsx"
@@ -16608,6 +16617,7 @@
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
+    "web/src/app/task-list/QuickQueryForm.tsx",
     "web/src/app/themes/ThemeEditor.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/ui/patterns/SaveBar.tsx"

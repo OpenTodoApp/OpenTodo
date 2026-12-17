@@ -424,6 +424,7 @@
   "Add everyone in {group}": "{group} の全員を追加",
   "Add features": "機能を追加",
   "Add field": "フィールドを追加",
+  "Add filter": "フィルターを追加",
   "Add four context labels, {names}? A context is where or how you can do a task; any label starting with @ is one.": "4つのコンテキストラベル {names} を追加しますか？コンテキストとは、タスクを行える場所や手段のことです。@ で始まるラベルはすべてコンテキストです。",
   "Add frame": "フレームを追加",
   "Add from file": "ファイルから追加",
