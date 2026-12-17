@@ -58,6 +58,13 @@ repository, they can share OpenTodo's shells as a second app target instead of a
 Turning a home off keeps every task and note; Family's own tables for it are deleted after a confirmation. Turning the
 switch off keeps all homes and their tables, and serves nothing until it is on again.
 
+### D8. Installing Family is installing OpenTodo
+
+There is one image. The Family install guide's `compose.yaml` runs OpenTodo with `OPENTODO_FAMILY=on`, an optional preset
+read only at first start: it turns the owner switch on and opens the first-run setup on Family's welcome instead of
+OpenTodo's. It is never required, changes nothing after the first start (the switch in Settings wins), and every other
+install keeps Family off. Updates are OpenTodo's: one version, one changelog, one image.
+
 ## Risks / Trade-offs
 
 - **OpenTodo grows by a product.** Kept apart in `internal/family` and `web/family/`, off by default, with its own budget.

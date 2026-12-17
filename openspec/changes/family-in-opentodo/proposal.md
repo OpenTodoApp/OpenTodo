@@ -21,6 +21,12 @@ This is an umbrella change: the architecture, the rules and the order. Each step
 - **A module, `family`, off by default.** An owner switch, **Family** (`family.enabled`), in Settings → Features, like
   `desks.enabled`. While it is off, nothing of Family is served and no job runs. When it is on, a member can make a
   workspace a **home**.
+- **Two ways to get Family, one server.** The separate OpenTodoFamily server goes away; both ways run only OpenTodo.
+  - **Install Family:** the Family install guide starts OpenTodo, the same image with the same updates, with Family
+    already on at first start (an optional preset in that guide's compose file, design D8). The home opens `/family/` or
+    the app and never has to see OpenTodo's own screens.
+  - **Already have OpenTodo:** the owner updates to a release with the module, turns Family on in Settings → Features, and
+    the home connects the app or opens `/family/`.
 - **The household logic moves in.** Family's `internal/household` and its jobs become `internal/family`, acting as the
   signed-in member in-process. Every write goes through `internal/sync` (`ApplyStrict`, then `NotifyApplied`), so a chore
   taken in Family converges on every device like any other op. The scoped tokens, the password prompts and the
