@@ -516,6 +516,14 @@ export const SETTINGS_COPY = {
       dated: { label: msg('Tasks with no time'), description: msg('Counted from 09:00 on the due date.') },
     },
   },
+  // Reminder notifications' sound (reminder-sound D1): the synced user_prefs.reminder_sound.
+  'reminder-sound': {
+    title: msg('Sound'),
+    icon: 'bell',
+    rows: {
+      sound: { label: msg('Reminder sound'), description: msg('On all your devices. Urgent reminders still ring.') },
+    },
+  },
   // Where new tasks are added (add-position D1): the synced user_prefs.add_position.
   'add-position': {
     title: msg('New tasks'),

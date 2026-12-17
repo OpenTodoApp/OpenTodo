@@ -407,6 +407,7 @@
       "quick_queries",
       "reminder_default_dated",
       "reminder_default_timed",
+      "reminder_sound",
       "routines_hide_successes",
       "routines_seen_at",
       "row_click",

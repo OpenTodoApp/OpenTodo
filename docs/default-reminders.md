@@ -1,6 +1,6 @@
 ---
 title: Default reminders
-summary: A reminder added to every task that gets a date or a time, set once for all your devices, and when it is or isn't added.
+summary: A reminder added to every task that gets a date or a time, set once for all your devices, and when it is or isn't added; and turning reminder sounds off.
 audience: user
 section: Guides
 specs: [reminders]
@@ -27,5 +27,9 @@ When a task that had no date gets one (you create it with a date, schedule it, d
 - **Changing a default doesn't touch existing reminders.** It applies to the next task that gets a date.
 
 The default also applies when an AI assistant schedules a task for you, and to `ot add` and `ot edit` (see [the CLI](cli.md#add-and-edit)) and the browser extension. Calendar apps connected over CalDAV, calendar sync, imports, automation rules and email capture write exactly what their source says and never add one.
+
+## Reminder sound
+
+**Reminder sound** in the same place turns off the sound of reminder notifications on all your devices: the browser shows them silently, the Android app posts them on its **Quiet reminders** channel, and the iPhone app schedules them without a sound. Urgent reminders still ring. A reminder the iPhone app receives as a push while it had none scheduled, and location reminders, keep their sound.
 
 For every other kind of reminder see [Task reminders](task-reminders.md), and for the details the [reminders reference](reminders.md#default-reminders).

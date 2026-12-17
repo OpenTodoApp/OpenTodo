@@ -13227,6 +13227,9 @@
   "On a task page: open the previous task of that list": [
     "web/src/lib/shortcuts.ts"
   ],
+  "On all your devices. Urgent reminders still ring.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "On drop: {rule}": [
     "web/src/app/DashboardView.tsx"
   ],
@@ -15549,6 +15552,9 @@
   ],
   "Reminder kind": [
     "web/src/app/RemindersField.tsx"
+  ],
+  "Reminder sound": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Reminder time": [
     "web/src/app/RemindersField.tsx",
@@ -19962,6 +19968,9 @@
   ],
   "The recording stops at 60 minutes.": [
     "web/src/app/notes/VoiceNoteDialog.tsx"
+  ],
+  "The reminder a task gets with its date, and whether reminders make a sound.": [
+    "web/src/app/SettingsView.tsx"
   ],
   "The reminder offset must be whole minutes.": [
     "web/src/app/actionError.ts"

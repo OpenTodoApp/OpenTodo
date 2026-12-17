@@ -821,6 +821,10 @@ var Schema = map[string]map[string]Field{
 		"haptics": {Kind: kString, Default: `""`},
 		// The optional completion sound is enabled only by an explicit "on".
 		"completion_sound": {Kind: kString, Default: `""`},
+		// Reminder notifications' sound on this user's devices (OpenSpec change
+		// reminder-sound, design D1): "off" shows them silently; clients read an
+		// empty or unknown value as "on" and keep the stored value.
+		"reminder_sound": {Kind: kString, Default: `""`},
 		// Completing a parent (OpenSpec change keep-open-subtasks, design D1):
 		// "keep" completes only the parent and leaves its open subtasks open
 		// (kept); empty or any other value completes them too.
