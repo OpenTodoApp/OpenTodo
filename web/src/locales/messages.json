@@ -659,6 +659,9 @@
   "A task is assigned to me": [
     "web/src/app/rules/RuleFields.tsx"
   ],
+  "A task is changed": [
+    "web/src/app/rules/RuleFields.tsx"
+  ],
   "A task is completed": [
     "web/src/app/rules/RuleFields.tsx"
   ],
@@ -7125,6 +7128,7 @@
   "Fields": [
     "web/src/app/FieldsDialog.tsx",
     "web/src/app/desk/FormBuilder.tsx",
+    "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/FieldsGroup.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -10199,6 +10203,7 @@
     "web/src/app/BackupsPanel.tsx"
   ],
   "Loading task": [
+    "web/src/app/PanelHost.tsx",
     "web/src/app/TaskPage.tsx"
   ],
   "Loading templates…": [
@@ -24267,7 +24272,8 @@
   ],
   "assignee": [
     "web/src/lib/activityRuns.ts",
-    "web/src/lib/history.ts"
+    "web/src/lib/history.ts",
+    "web/src/lib/rules/summary.ts"
   ],
   "assigns to me": [
     "web/src/lib/rules/summary.ts"
@@ -24495,7 +24501,8 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "date": [
-    "web/src/app/routines/words.tsx"
+    "web/src/app/routines/words.tsx",
+    "web/src/lib/rules/summary.ts"
   ],
   "day {n}": [
     "web/src/lib/templateLibrary.ts"
@@ -24511,7 +24518,8 @@
   ],
   "deadline": [
     "web/src/app/ScheduleSheet.tsx",
-    "web/src/app/routines/words.tsx"
+    "web/src/app/routines/words.tsx",
+    "web/src/lib/rules/summary.ts"
   ],
   "deadline cleared": [
     "web/src/lib/rules/summary.ts"
@@ -25523,7 +25531,8 @@
   ],
   "priority": [
     "web/src/app/routines/words.tsx",
-    "web/src/lib/activityRuns.ts"
+    "web/src/lib/activityRuns.ts",
+    "web/src/lib/rules/summary.ts"
   ],
   "priority {n}": [
     "web/src/app/calendar/MonthRow.tsx"
@@ -25534,7 +25543,8 @@
   ],
   "project": [
     "web/src/lib/activityRuns.ts",
-    "web/src/lib/history.ts"
+    "web/src/lib/history.ts",
+    "web/src/lib/rules/summary.ts"
   ],
   "project invite links": [
     "web/src/app/settingsSections.ts"
@@ -25674,7 +25684,8 @@
   ],
   "section": [
     "web/src/lib/activityRuns.ts",
-    "web/src/lib/history.ts"
+    "web/src/lib/history.ts",
+    "web/src/lib/rules/summary.ts"
   ],
   "section is not in the task’s project": [
     "web/src/lib/sections.ts"
@@ -25755,6 +25766,9 @@
   ],
   "start cleared": [
     "web/src/lib/rules/index.ts"
+  ],
+  "start date": [
+    "web/src/lib/rules/summary.ts"
   ],
   "stopped waiting for other tasks": [
     "web/src/lib/activity.ts"
@@ -26337,6 +26351,9 @@
     "web/src/lib/rules/summary.ts"
   ],
   "when a note is edited": [
+    "web/src/lib/rules/summary.ts"
+  ],
+  "when a task changes ({fields})": [
     "web/src/lib/rules/summary.ts"
   ],
   "when a task is assigned to me": [

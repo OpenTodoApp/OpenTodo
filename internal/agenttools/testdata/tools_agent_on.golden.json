@@ -2567,7 +2567,7 @@
             "type": "string"
           },
           "trigger": {
-            "description": "JSON text of the trigger: {kind} with kind task.created, task.completed, task.reopened, label.added or label.removed (label_id), assigned.to_me, task.moved (project_id, section_id?), due.reached, overdue, schedule (at HH:MM, and weekdays 1-7 or month_days 1-31 and \"last\"), manual (only when run; on: \"note\" to run on a standalone note), note.created, note.edited (5 minutes after the last edit) or note.label.added (label_id). A note trigger takes steps only and a condition of project and labels only.",
+            "description": "JSON text of the trigger: {kind} with kind task.created, task.completed, task.reopened, label.added or label.removed (label_id), assigned.to_me, task.moved (project_id, section_id?), task.changed (fields: 1-7 of due, deadline, start, project, section, priority, assignee; not on creation), due.reached, overdue, schedule (at HH:MM, and weekdays 1-7 or month_days 1-31 and \"last\"), manual (only when run; on: \"note\" to run on a standalone note), note.created, note.edited (5 minutes after the last edit) or note.label.added (label_id). A note trigger takes steps only and a condition of project and labels only.",
             "maxLength": 2000,
             "type": "string"
           },
@@ -2625,7 +2625,7 @@
             "type": "string"
           },
           "trigger": {
-            "description": "JSON text of the trigger: {kind} with kind task.created, task.completed, task.reopened, label.added or label.removed (label_id), assigned.to_me, task.moved (project_id, section_id?), due.reached, overdue, schedule (at HH:MM, and weekdays 1-7 or month_days 1-31 and \"last\"), manual (only when run; on: \"note\" to run on a standalone note), note.created, note.edited (5 minutes after the last edit) or note.label.added (label_id). A note trigger takes steps only and a condition of project and labels only.",
+            "description": "JSON text of the trigger: {kind} with kind task.created, task.completed, task.reopened, label.added or label.removed (label_id), assigned.to_me, task.moved (project_id, section_id?), task.changed (fields: 1-7 of due, deadline, start, project, section, priority, assignee; not on creation), due.reached, overdue, schedule (at HH:MM, and weekdays 1-7 or month_days 1-31 and \"last\"), manual (only when run; on: \"note\" to run on a standalone note), note.created, note.edited (5 minutes after the last edit) or note.label.added (label_id). A note trigger takes steps only and a condition of project and labels only.",
             "maxLength": 2000,
             "type": "string"
           },
