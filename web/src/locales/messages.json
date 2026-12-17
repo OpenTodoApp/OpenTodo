@@ -2192,6 +2192,9 @@
   "Apps such as DAVx⁵ sync right after a change, through their own push service.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Apps such as OpenTodoFamily find this server from a code.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Apps that sign in with OAuth": [
     "web/src/app/OAuthClients.tsx"
   ],
@@ -4286,7 +4289,9 @@
     "web/src/app/AssistantsPanel.tsx"
   ],
   "Connect an app": [
-    "web/src/app/AssistantsPanel.tsx"
+    "web/src/app/AssistantsPanel.tsx",
+    "web/src/app/ConnectApp.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Connect an app…": [
     "web/src/app/AssistantsPanel.tsx"
@@ -4378,6 +4383,7 @@
     "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AssistantsPanel.tsx",
     "web/src/app/CodeBlock.tsx",
+    "web/src/app/ConnectApp.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/InviteLinksSection.tsx",
     "web/src/app/MembersPanel.tsx",
@@ -4403,6 +4409,7 @@
     "web/src/app/SettingsView.tsx"
   ],
   "Copy": [
+    "web/src/app/ConnectApp.tsx",
     "web/src/app/NotificationChannels.tsx",
     "web/src/app/OAuthClients.tsx",
     "web/src/app/TokensSection.tsx",
@@ -15184,6 +15191,9 @@
   "QR code of the form’s link": [
     "web/src/app/desk/FormShareDialog.tsx"
   ],
+  "QR code of this server’s address": [
+    "web/src/app/ConnectApp.tsx"
+  ],
   "QR code to scan with your authenticator app": [
     "web/src/app/QrCode.tsx"
   ],
@@ -16759,6 +16769,9 @@
   "Scan text": [
     "web/src/app/editorCommands.ts"
   ],
+  "Scan the code with the app, or type the address.": [
+    "web/src/app/ConnectApp.tsx"
+  ],
   "Scan this QR code, or enter the key by hand.": [
     "web/src/app/TwoFactorPanel.tsx"
   ],
@@ -17592,6 +17605,9 @@
     "web/src/app/calendar/CalendarsToggle.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/ListMenu.tsx"
+  ],
+  "Show code": [
+    "web/src/app/ConnectApp.tsx"
   ],
   "Show comments": [
     "web/src/app/notes/NotePageDialog.tsx"
