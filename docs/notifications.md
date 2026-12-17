@@ -12,7 +12,7 @@ card: notifications
 
 <picture><source srcset="images/notifications-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/notifications-light.webp" alt="The notifications list open under the bell: Sam Rivera mentioned you on a task, and Sam Rivera assigned you a task."></picture>
 
-OpenTodo tells you about four things: a task someone assigned to you, a comment that mentions you, a task of yours that is ready to start, and reminders you set. Nothing else, and never anything from outside your server.
+OpenTodo tells you about four things: a task someone assigned to you, a comment that mentions you, a task of yours that is ready to start, and reminders you set. Nothing from outside your server.
 
 ## The bell
 
@@ -37,7 +37,7 @@ How to add reminders is covered in [Recurring tasks and reminders](recurring-and
 
 ## Get reminders when the app is closed
 
-Push notifications deliver reminders even when OpenTodo isn't open, and each device decides for itself: open **Settings → Notifications → Push notifications** on the device, turn on **Enable notifications on this device**, allow notifications when the browser asks, then select **Send test notification**. Repeat it on your phone, laptop and tablet. The full steps are in [Push notifications](push-notifications.md).
+Push notifications deliver reminders even when OpenTodo isn't open, and each device decides for itself: open **Settings → Notifications → Push notifications** on the device, turn on **Enable notifications on this device**, allow notifications when the browser asks, then select **Send test notification**. Repeat it on each device. The full steps are in [Push notifications](push-notifications.md).
 
 ### Check that it works
 
