@@ -13,6 +13,7 @@ import { groupToday, groupUpcoming, todayList, upcomingList, withoutArchived } f
 import { monthGrid } from './month'
 import { db, getMeta, setMeta } from './db'
 import { blockedMap } from './dependencies'
+import { isAvoidHabit } from './habits'
 import { inboxTasks } from './inbox'
 import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
 import { deadlineDatesOn } from './deadlineDates'
@@ -140,12 +141,14 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
 /**
  * The tasks every widget starts from (android-upcoming-calendar-widgets D2), as the app's
  * own lists: open, not deleted, not kept (keep-open-subtasks D3), outside archived and
- * trashed projects, no graduated habit. `tasks` must be every stored row (a kept task's
- * ancestors decide).
+ * trashed projects, no graduated habit and no avoidance habit (habit-avoidance: an
+ * avoidance habit's due date is its first-day anchor, never a next occurrence to do,
+ * so it would otherwise read as overdue in the Today widget). `tasks` must be every
+ * stored row (a kept task's ancestors decide).
  */
 export function widgetTasks(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived' | 'deleted_at'>[]): Task[] {
   const trashed = new Set(projects.filter((p) => p.deleted_at).map((p) => p.id))
-  const open = withoutKept(tasks).filter((task) => !task.deleted_at && !task.completed_at && !(task.project_id && trashed.has(task.project_id)))
+  const open = withoutKept(tasks).filter((task) => !task.deleted_at && !task.completed_at && !isAvoidHabit(task) && !(task.project_id && trashed.has(task.project_id)))
   return withoutArchived(open, projects)
 }
 
