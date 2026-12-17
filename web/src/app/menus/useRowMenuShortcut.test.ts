@@ -32,7 +32,7 @@ describe('row menu shortcuts (labels-and-menus 1.6)', () => {
     expect(ev('Delete', { shiftKey: true })).toBe(false)
     expect(ev('Backspace', {}, { tagName: 'INPUT' } as unknown as EventTarget)).toBe(false)
     expect(calls).toEqual(['remove', 'remove'])
-    expect(handleRowKey({ key: 'Delete', shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, target: null }, { openMenu: () => {} })).toBe(false)
+    expect(handleRowKey({ key: 'Delete', shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, target: { tagName: 'BUTTON' } as unknown as EventTarget }, { openMenu: () => {} })).toBe(false)
   })
 
   it('does nothing while typing in a field or with Ctrl/Cmd', () => {
