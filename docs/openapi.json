@@ -7069,7 +7069,10 @@
                       "dir": "example"
                     },
                     "retention": {
+                      "keepDaily": 1,
+                      "keepHourly": 1,
                       "keepLast": 1,
+                      "keepWeekly": 1,
                       "maxAgeDays": 1
                     },
                     "s3": {
@@ -7135,7 +7138,16 @@
                         },
                         "retention": {
                           "properties": {
+                            "keepDaily": {
+                              "type": "number"
+                            },
+                            "keepHourly": {
+                              "type": "number"
+                            },
                             "keepLast": {
+                              "type": "number"
+                            },
+                            "keepWeekly": {
                               "type": "number"
                             },
                             "maxAgeDays": {
@@ -7143,7 +7155,10 @@
                             }
                           },
                           "required": [
+                            "keepDaily",
+                            "keepHourly",
                             "keepLast",
+                            "keepWeekly",
                             "maxAgeDays"
                           ],
                           "type": "object"
@@ -7279,7 +7294,10 @@
                     "dir": "example"
                   },
                   "retention": {
+                    "keepDaily": 1,
+                    "keepHourly": 1,
                     "keepLast": 1,
+                    "keepWeekly": 1,
                     "maxAgeDays": 1
                   },
                   "s3": {
@@ -7349,7 +7367,16 @@
                       },
                       "retention": {
                         "properties": {
+                          "keepDaily": {
+                            "type": "number"
+                          },
+                          "keepHourly": {
+                            "type": "number"
+                          },
                           "keepLast": {
+                            "type": "number"
+                          },
+                          "keepWeekly": {
                             "type": "number"
                           },
                           "maxAgeDays": {
@@ -7357,7 +7384,10 @@
                           }
                         },
                         "required": [
+                          "keepDaily",
+                          "keepHourly",
                           "keepLast",
+                          "keepWeekly",
                           "maxAgeDays"
                         ],
                         "type": "object"
@@ -7477,7 +7507,10 @@
                       "dir": "example"
                     },
                     "retention": {
+                      "keepDaily": 1,
+                      "keepHourly": 1,
                       "keepLast": 1,
+                      "keepWeekly": 1,
                       "maxAgeDays": 1
                     },
                     "s3": {
@@ -7543,7 +7576,16 @@
                         },
                         "retention": {
                           "properties": {
+                            "keepDaily": {
+                              "type": "number"
+                            },
+                            "keepHourly": {
+                              "type": "number"
+                            },
                             "keepLast": {
+                              "type": "number"
+                            },
+                            "keepWeekly": {
                               "type": "number"
                             },
                             "maxAgeDays": {
@@ -7551,7 +7593,10 @@
                             }
                           },
                           "required": [
+                            "keepDaily",
+                            "keepHourly",
                             "keepLast",
+                            "keepWeekly",
                             "maxAgeDays"
                           ],
                           "type": "object"

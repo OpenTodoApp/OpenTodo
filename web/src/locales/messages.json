@@ -3153,6 +3153,7 @@
     "web/src/app/SecurityPanel.tsx",
     "web/src/app/ShareCapture.tsx",
     "web/src/app/SidebarProjects.tsx",
+    "web/src/app/SnoozeUntil.tsx",
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/TrashView.tsx",
@@ -14353,7 +14354,8 @@
     "web/src/app/quickadd/LineDatePicker.tsx"
   ],
   "Pick a date and time.": [
-    "web/src/app/RemindersField.tsx"
+    "web/src/app/RemindersField.tsx",
+    "web/src/app/SnoozeUntil.tsx"
   ],
   "Pick a date…": [
     "web/src/app/bulk/BulkActions.tsx",
@@ -14371,6 +14373,9 @@
   ],
   "Pick a template file: one you saved, or a download from open-todo.app. It becomes a new project with fresh ids; nothing in the file is changed.": [
     "web/src/app/TemplateDialogs.tsx"
+  ],
+  "Pick a time after now.": [
+    "web/src/app/SnoozeUntil.tsx"
   ],
   "Pick a time sector…": [
     "web/src/app/palette/registry.ts"
@@ -15519,13 +15524,15 @@
     "web/src/push-sw.js"
   ],
   "Reminder date": [
-    "web/src/app/RemindersField.tsx"
+    "web/src/app/RemindersField.tsx",
+    "web/src/app/SnoozeUntil.tsx"
   ],
   "Reminder kind": [
     "web/src/app/RemindersField.tsx"
   ],
   "Reminder time": [
-    "web/src/app/RemindersField.tsx"
+    "web/src/app/RemindersField.tsx",
+    "web/src/app/SnoozeUntil.tsx"
   ],
   "Reminder · {instant}": [
     "web/src/app/ReminderToasts.tsx"
@@ -18071,7 +18078,8 @@
     "web/src/lib/bentoSlots.ts"
   ],
   "Snooze": [
-    "web/src/app/ReminderToasts.tsx"
+    "web/src/app/ReminderToasts.tsx",
+    "web/src/app/SnoozeUntil.tsx"
   ],
   "Snooze 10 min": [
     "web/src/app/ReminderToasts.tsx",
@@ -22378,6 +22386,9 @@
   "Unsynced changes are uploaded first when you are online, then the local copy of your tasks is cleared from this device. Your data stays on your server.": [
     "web/src/app/SignOutDialog.tsx"
   ],
+  "Until…": [
+    "web/src/app/ReminderToasts.tsx"
+  ],
   "Untitled": [
     "web/src/app/CalendarView.tsx",
     "web/src/app/CompleteLinkConfirm.tsx",
@@ -26528,6 +26539,12 @@
   "{count, plural, one {Sum up # note of this week} other {Sum up # notes of this week}}": [
     "web/src/app/notes/WeekInNotes.tsx"
   ],
+  "{count} daily": [
+    "web/src/app/BackupsPanel.tsx"
+  ],
+  "{count} hourly": [
+    "web/src/app/BackupsPanel.tsx"
+  ],
   "{count} members match “{name}”": [
     "web/src/app/ParseChips.tsx"
   ],
@@ -26554,6 +26571,9 @@
   ],
   "{count} to process: move, schedule, complete or trash each Inbox task.": [
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "{count} weekly": [
+    "web/src/app/BackupsPanel.tsx"
   ],
   "{date} was moved": [
     "web/src/lib/seriesDates.ts"

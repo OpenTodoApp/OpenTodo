@@ -1281,7 +1281,7 @@ Scheduled backups of the whole server (see [backups.md](backups.md)). Every rout
             "prefix": "opentodo", "accessKey": "AKIA…", "pathStyle": false },
     "webdav": { "url": "", "username": "", "allowHttp": false },
     "schedule": { "frequency": "daily", "time": "03:00", "weekday": 0 },
-    "retention": { "keepLast": 7, "maxAgeDays": 0 },
+    "retention": { "keepLast": 7, "maxAgeDays": 0, "keepHourly": 0, "keepDaily": 0, "keepWeekly": 0 },
     "compress": true,
     "scheduleSince": 1760000000000
   },
@@ -1300,6 +1300,7 @@ Scheduled backups of the whole server (see [backups.md](backups.md)). Every rout
 | `schedule.weekday` | 0 (Sunday) … 6 (Saturday), for `weekly` |
 | `retention.keepLast` | at least 1 (default 7) |
 | `retention.maxAgeDays` | 0 = no age limit |
+| `retention.keepHourly`, `keepDaily`, `keepWeekly` | 0 (off, default) to 1000: also keep the newest archive of each of the last N hours, days or ISO weeks that have one, in the server's time zone; an archive stays when any keep rule keeps it, and `maxAgeDays` still removes older ones |
 | `compress` | gzip the archive (default true) |
 | `scheduleSince` | read-only: when the current schedule was set |
 
