@@ -41,19 +41,7 @@ export async function afterListAdd(id: string, c: {
   root: ParentNode | null
   select: (id: string) => void
 }): Promise<void> {
-  const after = c.insertAfter.current
-  if (after) {
-    // Opened with `o`: place it right after the anchor, as its sibling; the next entry follows it.
-    c.insertAfter.current = id
-    const anchor = await getTask(after)
-    if (anchor) {
-      await moveTask(id, {
-        parent_id: anchor.parent_id,
-        ...(anchor.parent_id === null ? { section_id: await anchorSection(anchor, c.sectionMap()) } : {}),
-        at: { after },
-      })
-    }
-  }
+  await followAnchor(id, c)
   const inbox = c.route.view === 'inbox'
   // A line that scheduled the task took it out of the Inbox: say where it went.
   if (inbox) {
@@ -71,6 +59,21 @@ export async function afterListAdd(id: string, c: {
   void import('./announceAdded').then((m) => m.announceIfOutOfSight(id, { list: c.list, placement: c.placement, root: c.root, select: c.select, elsewhere }))
     .catch(() => false) // offline before it was cached: no announcement
     .then((announced) => { if (!announced && inbox) void offerMoveToWorkspace(id) })
+}
+
+/** Opened with `o`: place the new task right after the anchor, as its sibling; the next entry follows it. */
+export async function followAnchor(id: string, c: { insertAfter: { current: string | null }; sectionMap: () => Map<string, Section> }): Promise<void> {
+  const after = c.insertAfter.current
+  if (!after) return
+  c.insertAfter.current = id
+  const anchor = await getTask(after)
+  if (anchor) {
+    await moveTask(id, {
+      parent_id: anchor.parent_id,
+      ...(anchor.parent_id === null ? { section_id: await anchorSection(anchor, c.sectionMap()) } : {}),
+      at: { after },
+    })
+  }
 }
 
 /**

@@ -1070,6 +1070,12 @@ var Schema = map[string]map[string]Field{
 		// every quick filter in the default order; ids missing from it follow
 		// in that order, shown; unknown ids are ignored and kept. Not content.
 		"quick_filters": {Kind: kString, Default: `""`},
+		// Named queries of the Filter menu (OpenSpec change quick-filter-queries,
+		// GitHub issue 3115): a JSON array of {"name", "query"} in the person's
+		// order, "" for none. Malformed reads as none; entries without a name or
+		// a query are ignored and unknown keys kept. Content: names and queries
+		// are the person's own words, like a saved view's.
+		"quick_queries": {Kind: kString, Default: `""`, Content: true},
 		// Billing (billable-tasks D3, D6): "on" shows the billing controls (empty
 		// or unknown reads as off and is kept); the snippets, one per line, are content.
 		"billing":          {Kind: kString, Default: `""`},

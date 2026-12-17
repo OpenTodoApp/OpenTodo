@@ -15,7 +15,7 @@ A **Today limit** gives [Today](today-and-upcoming.md) a fixed number of slots. 
 
 ## Set a limit
 
-Choose a limit under **Today limit** in **Settings → General → Start view and briefing**: **Off**, 3, 5, 7 or 10 tasks, or **Custom** for any whole number from 1 to 20. In the **Lists with method hints** and **Full Open Loops method** modes, Today's menu has **Limit Today…** too. The limit is yours alone and reaches your other devices.
+Choose a limit under **Today limit** in **Settings → Tasks → Start view and briefing**: **Off**, 3, 5, 7 or 10 tasks, or **Custom** for any whole number from 1 to 20. In the **Lists with method hints** and **Full Open Loops method** modes, Today's menu has **Limit Today…** too. The limit is yours alone and reaches your other devices.
 
 With a limit on, the line under Today's title reads **3 of 5**: the slots in use and the limit. Today lists that many tasks in its groups. The others wait in a folded **Waiting for a slot** group at the end, with their count. Nothing is rescheduled, and a full Today never refuses a new task.
 
