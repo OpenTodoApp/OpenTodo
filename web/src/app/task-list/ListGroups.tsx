@@ -16,7 +16,7 @@ import { Button, DESKTOP_HEADER_QUERY, GroupBarContext, ListGroupHeader, useMedi
 // Upcoming's projected rows load with their switch (series-occurrences D4).
 const ProjectedGroupRows = lazy(() => import('./ProjectedGroupRows'))
 import { logWinRequest } from '../signals'
-import { sectionTarget, type BoardColumn } from '../BoardView'
+import { sectionTarget, type BoardColumn } from '../boardShared'
 import { requestQuickAddSheet } from '../QuickAddSheet'
 import { groupKey } from '../collapsedGroups'
 import { groupFold, summaryOpenKey } from './groupFold'

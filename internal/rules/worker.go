@@ -142,6 +142,9 @@ func triggered(r *rule, ev Event) bool {
 	switch ev.Kind {
 	case ruleval.LabelAdded, ruleval.LabelRemoved, ruleval.NoteLabelAdded:
 		return r.Trigger.LabelID == ev.LabelID || r.everyWorkspace()
+	case ruleval.TaskChanged:
+		// One of the trigger's fields changed (task-changed-trigger D3).
+		return slices.ContainsFunc(r.Trigger.Fields, func(f string) bool { return slices.Contains(ev.Fields, f) })
 	}
 	return true
 }

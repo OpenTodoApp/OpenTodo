@@ -9,7 +9,6 @@ import type { Dispatch, RefObject, SetStateAction } from 'react'
 import { detachOccurrence, unparkTask } from '../../lib/ops'
 import type { ListColumn, ListRow } from '../../lib/listGroups'
 import type { Step } from '../../lib/move'
-import { duplicateTask } from '../../lib/templates'
 import { toggleTracking } from '../../lib/timeEntries'
 import type { Priority, Task } from '../../lib/types'
 import type { Tree } from '../../lib/tree'
@@ -27,8 +26,9 @@ import { deleteWithUndo, parkWithUndo, stepRowWithUndo } from '../undoable'
 import type { ListRoute } from './useListModel'
 import { t } from '../../lib/i18n'
 import { eveningUndoable, parentUndoable, priorityUndoable, skipOccurrence } from '../../lib/undoActions'
-import { announceOnBoard } from '../BoardView'
+import { announceOnBoard } from '../boardShared'
 import type { AddingBelow } from './belowLine'
+import { duplicateTask } from '../../lib/duplicate'
 
 /** The list's transient UI state the keys open and close. */
 export interface ListUi {

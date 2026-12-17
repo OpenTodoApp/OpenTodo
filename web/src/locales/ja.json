@@ -8258,5 +8258,8 @@
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}、{features}付き。すべて後から設定で変更できます。",
   "Delete the section; it asks first, and Undo restores it": "セクションを削除します。先に確認があり、元に戻すで復元できます",
   "focused section heading": "フォーカス中のセクション見出し",
+  "A task is changed": "タスクが変更された",
+  "start date": "開始日",
+  "when a task changes ({fields})": "タスクが変更されたとき（{fields}）",
   "Add filter": "フィルターを追加"
 }

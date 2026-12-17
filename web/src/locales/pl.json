@@ -8258,5 +8258,8 @@
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, z: {features}. Wszystko zmienisz później w Ustawieniach.",
   "Delete the section; it asks first, and Undo restores it": "Usuń sekcję; najpierw pyta o potwierdzenie, a Cofnij ją przywraca",
   "focused section heading": "zaznaczony nagłówek sekcji",
+  "A task is changed": "Zadanie zostaje zmienione",
+  "start date": "data rozpoczęcia",
+  "when a task changes ({fields})": "gdy zadanie się zmienia ({fields})",
   "Add filter": "Dodaj filtr"
 }
