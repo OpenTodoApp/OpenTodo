@@ -221,7 +221,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
 
   // A bare month ("September") is replaced by a later complete date phrase (quick-add-month-and-every-other D1).
   let date: { value: string; span: Span; bare?: true } | null = null
-  let time: { value: string; date?: string; span: Span } | null = null
+  let time: { value: string; date?: string; minutes?: number; span: Span } | null = null
   let project: { id: string; span: Span } | null = null
   let priority: { value: Priority; span: Span } | null = null
   let estimate: { value: number; span: Span } | null = null
@@ -378,7 +378,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
       date = { value: dm.date, span: dSpan, bare: dm.bare }
       i = partAfter(dm.to)
     } else if (tm && tSpan) {
-      time = { value: tm.time, date: tm.date, span: tSpan }
+      time = { value: tm.time, date: tm.date, minutes: tm.minutes, span: tSpan }
       i = tm.to
     } else {
       const sm: SectorHit | null = ctx.sectors && !sector ? sectorAt(line, tokens, i, ctx, dctx, dismissed) : null
@@ -394,6 +394,8 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
       }
     }
   }
+  // A time range's length is the estimate unless the line types one (quick-add-time-ranges D1).
+  if (!estimate && time?.minutes) estimate = { value: time.minutes, span: time.span }
   // A sector phrase, like a someday phrase, counts only if the line ends up without a date (time-sectors D8).
   const sectored = !!sector && !date && !time && !recurrence, parked = !!someday && !sectored && !date && !time && !deadline && !recurrence && !start
 
