@@ -409,10 +409,15 @@ async function labelToggle(ids: readonly string[], labelId: string) {
   await runBulk(ids, { kind: 'label', labelId, add: !all })
 }
 
-/** A task's edges in its list while the menu is open, for the Reorder items; null outside a manual order. */
+/**
+ * A task's edges in its list while the menu is open, for the Reorder and Add below items; null
+ * outside a manual order. `loaded` is false until they are read, so the panel waits for them
+ * like for its other reads and never grows under the pointer (issue 840).
+ */
 function useReorderEdges(id: string, reorder: ListReorder | null) {
   const { data: edges } = useLoaded(async () => (reorder ? { id, at: await reorder.edges(id) } : null), [id, reorder], { initial: null, when: !!id && !!reorder })
-  return edges?.id === id && reorder ? edges.at : null
+  const loaded = !id || !reorder || edges?.id === id
+  return { at: edges?.id === id && reorder ? edges.at : null, loaded }
 }
 
 /** Live data the menu needs, read while it is mounted. */
@@ -466,9 +471,9 @@ export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClass
   anchor?: RefObject<HTMLElement | null>
 }) {
   const reorder = useContext(ListReorderContext)
-  const edges = useReorderEdges(ids.length === 1 ? ids[0] : '', reorder)
+  const { at: edges, loaded: edgesLoaded } = useReorderEdges(ids.length === 1 ? ids[0] : '', reorder)
   const bulk = useBulkData(ids)
-  const data = useMemo(() => ({ ...bulk, edges }), [bulk, edges])
+  const data = useMemo(() => ({ ...bulk, edges, ready: bulk.ready && edgesLoaded }), [bulk, edges, edgesLoaded])
   // Held back only until the first full read: a later selection's read must not close an open menu.
   const [settled, setSettled] = useState(false)
   if (data.ready && !settled) setSettled(true)
