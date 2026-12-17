@@ -714,7 +714,6 @@ An amount habit SHALL have the additive field `habit_ask` (a boolean, false by d
 - **WHEN** the phone adds 10 minutes and the laptop 5 minutes to Meditate while both are offline, and both sync
 - **THEN** both read 15 minutes for the day
 
-
 ### Requirement: Avoidance habit mode
 A habit series SHALL support an optional `habit_mode` field (`""` for a standard build habit, `"avoid"` for an avoidance habit). Any unknown value SHALL be read as a build habit. An occurrence record SHALL support an optional boolean `slipped` field (default `false`). Both fields SHALL be additive, non-content op-log fields so end-to-end encrypted accounts and offline devices compute identical habit statistics.
 
@@ -790,3 +789,18 @@ Logging with an explicit `date` equal to the series' due date SHALL keep complet
 #### Scenario: REST log for the due date is unchanged
 - **WHEN** an authenticated client sends `POST /api/v1/habits/{id}/log` with `{"date": "2026-12-16", "state": "done"}` for a habit due `2026-12-16` (today is `2026-12-17`)
 - **THEN** the server completes the `2026-12-16` occurrence and rolls the series exactly as before
+
+### Requirement: Today glance counts task completions only
+The phone Today glance (`doneToday`/`glanceOf` in `TodayGlance.tsx`) SHALL count only rows that are not occurrence records (`series_id` unset) with `completed_at` on the logical today and `skipped: false`. Habit check-ins, tiny versions, skips, and slip records SHALL NOT contribute to the glance numerator or total. Habits keep their separate Habits count.
+
+#### Scenario: A slip does not move the ring
+- **WHEN** a user logs a slip on an avoidance habit today
+- **THEN** the Habits count drops by one and the Today glance numerator and total are unchanged
+
+#### Scenario: A build-habit check-in does not move the ring
+- **WHEN** a user checks in a build habit today
+- **THEN** the Today glance numerator and total are unchanged and the habit appears in the Habits count
+
+#### Scenario: A task completion still moves the ring
+- **WHEN** a user completes a plain task due today
+- **THEN** the Today glance numerator increases by one and the total is unchanged

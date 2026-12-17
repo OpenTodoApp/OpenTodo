@@ -31,6 +31,18 @@ describe('Today at a glance', () => {
     expect(g.next?.id).toBe('soon')
   })
 
+  it('never counts habit occurrence records: check-ins and slips are not tasks (habit-glance-tasks)', () => {
+    const listed = [task('open', { due: { date: TODAY, time: '16:00' } })]
+    const all = [
+      ...listed,
+      task('checkin', { series_id: 'habit-1', completed_at: at('08:00') }),
+      task('slip', { series_id: 'habit-2', completed_at: at('09:00'), slipped: true }),
+      task('done', { completed_at: at('09:30') }),
+    ]
+    const g = glanceOf(listed, all, 0, TODAY, at('10:30'))
+    expect([g.done, g.total]).toEqual([1, 2])
+  })
+
   it('falls back to the first task of the day without a time once every time has passed', () => {
     const g = glanceOf([task('past', { due: { date: TODAY, time: '09:00' } }), task('untimed')], [], 0, TODAY, at('20:00'))
     expect(g.next?.id).toBe('untimed')
