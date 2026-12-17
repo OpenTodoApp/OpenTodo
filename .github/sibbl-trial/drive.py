@@ -282,10 +282,12 @@ def save_panel(title: str) -> None:
 # -- #2651 -------------------------------------------------------------------
 
 def scenarios_2651():
-    @scenario("2651 warm: launcher shortcut opens the panel over another app, saves, returns to it")
+    @scenario("2651 warm: with the app running, a launcher gesture opens the panel over another app, saves, returns to it")
     def warm():
+        # ShortcutActivity is not exported (only the launcher's own shortcuts reach it), so a
+        # gesture launcher's saved component stands in for it here.
         other_app()
-        launch("app.opentodo.ShortcutActivity", "opentodo-open:/?add=")
+        launch("app.opentodo.QuickAddOverlayActivity", "opentodo-open:/?add=")
         t = ""
         for _ in range(15):
             t = top()
