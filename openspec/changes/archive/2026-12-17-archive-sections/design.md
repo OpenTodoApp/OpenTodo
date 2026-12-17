@@ -14,4 +14,4 @@ Board columns leave archived sections out, and so do the status and assignee boa
 
 ## D4. Everything else is unchanged
 
-Today, Upcoming, search, the sidebar counts, reminders and feeds read tasks, not sections, and are unchanged. Section pickers, the REST API, assistant tools, the public list page and the display screen still show an archived section like any other: a later change can hide it there.
+Today, Upcoming, search, the sidebar counts, reminders and feeds read tasks, not sections, and are unchanged. The REST API reads and writes `archived_at` like the section's other fields. Section pickers, assistant tools, the public list page and the display screen still show an archived section like any other: a later change can hide it there.

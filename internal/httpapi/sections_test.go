@@ -288,3 +288,29 @@ func TestSharedProjectSectionsFollowRoles(t *testing.T) {
 	resp, out = se.carol.do("POST", "/api/v1/sections", map[string]any{"name": "Nope", "project_id": se.project})
 	se.carol.mustStatus(resp, 403, out)
 }
+
+// Archive a section (OpenSpec change archive-sections): archived_at is null or absent on
+// a new section, takes a time and null back through PATCH, and refuses anything else.
+func TestSectionArchivedAt(t *testing.T) {
+	e := ownerEnv(t)
+	resp, out := e.do("POST", "/api/v1/projects", map[string]any{"name": "Work"})
+	e.mustStatus(resp, 201, out)
+	resp, out = e.do("POST", "/api/v1/sections", map[string]any{"name": "Done", "project_id": out["id"]})
+	e.mustStatus(resp, 201, out)
+	sid := out["id"].(string)
+	if out["archived_at"] != nil {
+		t.Fatalf("new section archived_at = %v", out["archived_at"])
+	}
+	resp, out = e.do("PATCH", "/api/v1/sections/"+sid, map[string]any{"archived_at": 1760000000000})
+	e.mustStatus(resp, 200, out)
+	if out["archived_at"] != float64(1760000000000) {
+		t.Fatalf("archived section = %v", out)
+	}
+	resp, out = e.do("PATCH", "/api/v1/sections/"+sid, map[string]any{"archived_at": "yesterday"})
+	e.mustStatus(resp, 400, out)
+	resp, out = e.do("PATCH", "/api/v1/sections/"+sid, map[string]any{"archived_at": nil})
+	e.mustStatus(resp, 200, out)
+	if out["archived_at"] != nil {
+		t.Fatalf("unarchived section = %v", out)
+	}
+}

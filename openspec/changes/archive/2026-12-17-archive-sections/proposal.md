@@ -11,7 +11,7 @@ Issue #2622: a project collects sections that are finished ("Done", "Sprint 12",
 - The tasks are not changed: they stay in Today, Upcoming, search, reminders, feeds and every other list exactly as before.
 - One additive op field, `section.archived_at` (nullable number). No new route, setting, dependency or shortcut. Not **BREAKING**.
 
-Out of scope: hiding archived sections from section pickers, the REST and assistant tools, the public list page and the display screen; these show an archived section like any other.
+The REST API carries `archived_at` like the section's other fields (read and `PATCH`). Out of scope: hiding archived sections from section pickers, the assistant tools, the public list page and the display screen; these show an archived section like any other.
 
 Roadmap: no ROADMAP.md item.
 
@@ -30,5 +30,5 @@ None.
 - Server: `internal/sync/ops.go` (`section.archived_at`), the generated op schema.
 - Web: `web/src/lib/listGroups.ts` (the archived group, board columns), `web/src/lib/undoActions.ts` (`archiveSectionUndoable`), `web/src/app/Sections.tsx`, `web/src/app/palette/registry.ts`; five new messages.
 - Tests: `web/src/app/archiveSections.test.tsx`.
-- Docs: `docs/sections-and-boards.md`, `docs/sync.md`, `changelog.d/Added/archive-sections.md`.
+- Docs: `docs/sections-and-boards.md`, `docs/sync.md`, `docs/api.md` (with the regenerated OpenAPI description and v1 surface), `changelog.d/Added/archive-sections.md`.
 - Size: a few hundred bytes.
