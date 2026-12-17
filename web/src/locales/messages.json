@@ -8906,6 +8906,9 @@
     "web/src/app/projectLine.ts",
     "web/src/app/review/ProjectWalk.tsx"
   ],
+  "In quick add: add the task and open it": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "In quick add: write notes under the title; Enter adds the task with them": [
     "web/src/lib/shortcuts.ts"
   ],

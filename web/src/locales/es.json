@@ -613,6 +613,7 @@
   "In a task's notes: make the check-list lines a subtask each; in a project or standalone note: a task each, read like quick add (Ctrl+Z takes them back)": "En las notas de una tarea: una subtarea por cada línea de lista; en una nota de proyecto o independiente: una tarea por línea, leída como en la entrada rápida (Ctrl+Z las deshace)",
   "In full": "Completos",
   "In quick add: write notes under the title; Enter adds the task with them": "En el añadido rápido: escribir notas bajo el título; Intro añade la tarea con ellas",
+  "In quick add: add the task and open it": "En el añadido rápido: añadir la tarea y abrirla",
   "In the notes: go to the outline of the headings; ↑ / ↓ move, Home / End jump, Enter goes to the heading, Esc returns to the note": "En las notas: ir al esquema de los encabezados; ↑ / ↓ mueven, Inicio / Fin saltan, Intro va al encabezado, Esc vuelve a la nota",
   "In the notes and comments: paste as plain text, without reading it as Markdown": "En las notas y comentarios: pegar como texto plano, sin leerlo como Markdown",
   "In the notes: show the note's Markdown source as plain text, or back to rich text": "En las notas: mostrar el código Markdown de la nota como texto plano, o volver al texto con formato",

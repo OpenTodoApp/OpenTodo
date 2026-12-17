@@ -10,6 +10,7 @@ import { useRowMenuShortcut } from './menus/useRowMenuShortcut'
 import { type FormEvent, type KeyboardEvent, type MouseEventHandler, useRef, useState } from 'react'
 import { preferredPlacement } from '../lib/userPrefs'
 import { selectTask } from './signals'
+import { setPanelTaskId } from './panel'
 import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { createSection, renameSection, reorderSection, setSectionStyle } from '../lib/sections'
@@ -173,7 +174,7 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
   onClose: () => void
 }) {
   const root = useRef<HTMLDivElement>(null)
-  const onAdd = async ({ project_id, ...rest }: QuickAddInput) => {
+  const add = async ({ project_id, ...rest }: QuickAddInput, open: boolean) => {
     // A #project typed in the line wins; the section only applies inside this project.
     const target = project_id ?? project?.id ?? null
     // Top or bottom of the section or column (add-position D3).
@@ -181,6 +182,8 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
     // A reusable list reopens or points at an item it has (reusable-lists D3).
     const id = await createUnlessReused({ ...rest, placement, project_id: target, section_id: target === (project?.id ?? null) ? sectionId : null })
     if (!id) return
+    // Ctrl/⌘+Enter (#3138): the new task in the side panel.
+    if (open) { setPanelTaskId(id); return }
     // Out of sight in a long section or column: say where it went (add-position D5).
     const list = root.current?.closest<HTMLElement>('[data-list-page]')
     // Loaded with the first add: not needed on first load (web/bundle-budget.json).
@@ -209,7 +212,7 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
       if (to?.closest?.('[data-overlay-root]')) return
       if (!e.currentTarget.contains(to) && !(e.target as HTMLInputElement).value) onClose()
     }}>
-      <QuickAdd onAdd={onAdd} onAddMany={onAddMany} reuseProjectId={project && isReusable(project) ? project.id : null} projectId={project?.id ?? null} projects={projects} labels={labels} hideHint autoFocus placeholder={wide ? t('Add a task to {sectionName}…', { sectionName }) : t('Add a task…')} label={t('Add a task to {sectionName}', { sectionName })} />
+      <QuickAdd onAdd={(input) => add(input, false)} onAddAndOpen={(input) => add(input, true)} onAddMany={onAddMany} reuseProjectId={project && isReusable(project) ? project.id : null} projectId={project?.id ?? null} projects={projects} labels={labels} hideHint autoFocus placeholder={wide ? t('Add a task to {sectionName}…', { sectionName }) : t('Add a task…')} label={t('Add a task to {sectionName}', { sectionName })} />
     </div>
   )
 }

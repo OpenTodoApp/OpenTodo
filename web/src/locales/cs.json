@@ -2483,6 +2483,7 @@
   "In list order": "V pořadí seznamu",
   "In maintenance": "V údržbě",
   "In quick add: write notes under the title; Enter adds the task with them": "V rychlém přidání: pod název napiš poznámky; Enter přidá úkol s nimi",
+  "In quick add: add the task and open it": "V rychlém přidání: přidat úkol a otevřít ho",
   "In shared projects this includes text other members wrote.": "Ve sdílených projektech to zahrnuje text, který napsali ostatní členové.",
   "In shared projects this includes text other members wrote. Changes are only proposed: nothing in your tasks changes until you review and apply them, and you can undo them. Conversations stay on this device. You can withdraw consent in Settings → Integrations → Assistant.": "Ve sdílených projektech to zahrnuje text, který napsali ostatní členové. Změny se jen navrhují: ve tvých úkolech se nic nezmění, dokud je nezkontroluješ a nepoužiješ, a můžeš je vrátit. Konverzace zůstávají na tomto zařízení. Souhlas můžeš odvolat v Nastavení → Integrace → Asistent.",
   "In the Inbox: process its tasks one at a time": "V Doručených: zpracovávat jejich úkoly jeden po druhém",

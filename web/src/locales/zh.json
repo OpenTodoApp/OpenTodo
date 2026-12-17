@@ -2309,6 +2309,7 @@
   "In list order": "按列表顺序",
   "In maintenance": "维护中",
   "In quick add: write notes under the title; Enter adds the task with them": "在快速添加中：在标题下写备注；按 Enter 连同备注添加任务",
+  "In quick add: add the task and open it": "在快速添加中：添加任务并将其打开",
   "In shared projects this includes text other members wrote.": "在共享项目中，这包括其他成员编写的文本。",
   "In shared projects this includes text other members wrote. Changes are only proposed: nothing in your tasks changes until you review and apply them, and you can undo them. Conversations stay on this device. You can withdraw consent in Settings → Integrations → Assistant.": "在共享项目中，这包括其他成员编写的文本。系统仅会提出修改建议：在你审阅并应用之前，你的任务不会发生任何改动，且应用后仍可撤销。对话记录仅保留在此设备上。你可以随时在“设置 → 集成 → 助手”中撤回同意。",
   "In the Inbox: process its tasks one at a time": "在收件箱中：逐个处理其中的任务",
