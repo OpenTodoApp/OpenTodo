@@ -424,6 +424,7 @@
   "Add everyone in {group}": "添加 {group} 中的所有人",
   "Add features": "添加功能",
   "Add field": "添加字段",
+  "Add filter": "添加筛选",
   "Add four context labels, {names}? A context is where or how you can do a task; any label starting with @ is one.": "要添加四个情境标签（{names}）吗？情境代表你完成任务的地点或方式；任何以 @ 开头的标签都是情境标签。",
   "Add frame": "添加时间块",
   "Add from file": "从文件添加",

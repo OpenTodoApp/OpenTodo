@@ -452,6 +452,7 @@
   "Add everyone in {group}": "{group} grubundaki herkesi ekle",
   "Add features": "Özellik ekle",
   "Add field": "Alan ekle",
+  "Add filter": "Filtre ekle",
   "Add four context labels, {names}? A context is where or how you can do a task; any label starting with @ is one.": "Dört bağlam etiketi eklensin mi: {names}? Bağlam, bir görevi nerede veya nasıl yapabileceğinizi belirtir; @ ile başlayan her etiket bir bağlamdır.",
   "Add frame": "Çerçeve ekle",
   "Add from file": "Dosyadan ekle",

@@ -403,6 +403,7 @@
       "priority_name_3",
       "priority_name_4",
       "quick_filters",
+      "quick_queries",
       "reminder_default_dated",
       "reminder_default_timed",
       "routines_hide_successes",
@@ -572,7 +573,8 @@
       "priority_name_1",
       "priority_name_2",
       "priority_name_3",
-      "priority_name_4"
+      "priority_name_4",
+      "quick_queries"
     ],
     "view": [
       "name",
