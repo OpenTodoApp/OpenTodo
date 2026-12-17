@@ -331,10 +331,10 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
     </div>
   )
 
-  // The open quick add, a row of its own under the heading, held to the visible width. The arrows, drawn
-  // from the rows' fixed heights, hide while it is open.
+  // The open quick add, a row of its own under the heading, held to the visible width and over the today line.
+  // The arrows, drawn from the rows' fixed heights, hide while it is open.
   const addRow = (s: { key: string; heading: string | null; section?: Section | null }) => (add && addingTo === s.key && s.heading ? (
-    <div key={`add:${s.key}`} role="row" data-timeline-adding={s.key} className="border-b border-default">
+    <div key={`add:${s.key}`} role="row" data-timeline-adding={s.key} className="relative z-sticky border-b border-default bg-surface">
       <div role="gridcell" className="sticky inset-s-0 w-[100cqw] max-w-3xl">
         <SectionQuickAdd project={add.project} sectionId={s.section?.id ?? null} sectionName={s.heading} projects={add.projects} labels={add.labels} onClose={() => setAddingTo(null)} />
       </div>
