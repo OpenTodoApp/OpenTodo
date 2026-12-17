@@ -31,7 +31,7 @@ import { isRequest, isRequestStatus, requestStatusName, type RequestStatus } fro
 import { sectorPatch } from './sectorWrites'
 import { planDayDrop } from './dayDrop'
 import { planSortProjects, planTaskMove, planTaskStep, planTasksMove, type Step, type TaskTarget } from './move'
-import { planDeleteSection, planTaskToSection } from './sections'
+import { planDeleteSection, planMoveSection, planTaskToSection } from './sections'
 import { planDeleteLabel, planMergeLabels } from './labels'
 import { replanChanges, type ReplanProposal, type UnfitChoice } from './replan'
 import { keepWorkspaceFor, Partition, readWorkspaceState, workspaceIdFor } from './workspaces'
@@ -511,6 +511,16 @@ export async function sectionMoveUndoable(id: string, sectionId: string | null, 
 /** Delete a section and take its open tasks out of it, as one step with Undo (undo-coverage). */
 export async function deleteSectionUndoable(id: string): Promise<UndoableResult> {
   return apply(await planDeleteSection(id), t('Section deleted'))
+}
+
+/**
+ * Move a section, with its tasks and their subtasks, to another project (move-section-to-project),
+ * as one step with Undo, which puts the section and every task back where they were.
+ */
+export async function sectionToProjectUndoable(id: string, projectId: string, targetName: string): Promise<UndoableResult> {
+  const changes = await planMoveSection(id, projectId)
+  if (!changes.length) return { entry: null, label: '' }
+  return apply(changes, t('Moved to {target}', { target: targetName }))
 }
 
 /**
