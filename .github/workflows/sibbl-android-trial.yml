@@ -1,0 +1,152 @@
+name: Android trial of contributor PRs (temporary)
+
+# Temporary, never for main: builds three contributor pull requests (#2649, #2650, #2651),
+# runs their Android unit tests, lint and instrumented tests, and drives each debug build on
+# an emulator against a seeded server (.github/sibbl-trial/drive.py), with screenshots.
+# The contributor's code runs only here: no secrets, a read-only token that is not kept in
+# the checkout.
+on:
+  push:
+    branches: [claude/project-thread-sassrb]
+    paths: [".github/sibbl-trial/**", ".github/workflows/sibbl-android-trial.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sibbl-android-trial
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    name: "Trial PR #${{ matrix.pr }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: [2651, 2649, 2650]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: trial
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/pull/${{ matrix.pr }}/head
+          path: pr
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: pr/go.mod
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21.0.13+9
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: "platforms;android-37.1 build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+      - name: Server with the PR's web app
+        working-directory: pr
+        run: make web && make server
+      - name: Debug APK and test APK
+        working-directory: pr/mobile/android
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Unit tests and lint
+        id: unit
+        continue-on-error: true
+        working-directory: pr/mobile/android
+        run: ./gradlew --no-daemon --continue :app:testDebugUnitTest :app:lintDebug
+      - name: Seeded server on 127.0.0.1:8090 (10.0.2.2 on the emulator)
+        working-directory: pr
+        run: |
+          npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
+          npx -y playwright@"$(cat .playwright-version)" install --with-deps chromium
+          export NODE_PATH="$(npm root -g)"
+          nohup node scripts/preview.mjs > ../preview.log 2>&1 &
+          for i in $(seq 1 120); do [ -f preview/state.json ] && break; sleep 2; done
+          cat ../preview.log
+          test -f preview/state.json
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-34-google_apis-x86_64-v1
+      - name: Emulator snapshot (cache miss only)
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "AVD snapshot created"
+      - name: Drive the app on the emulator
+        id: drive
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: python3 trial/.github/sibbl-trial/drive.py ${{ matrix.pr }} pr/mobile/android/app/build/outputs/apk/debug/app-debug.apk pr/preview/state.json out/shots
+      - name: The PR's instrumented tests
+        id: instrumented
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          working-directory: pr/mobile/android
+          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "unit tests and lint: ${{ steps.unit.outcome }}"
+            echo "drive: ${{ steps.drive.outcome }}"
+            echo "instrumented tests: ${{ steps.instrumented.outcome }}"
+            echo
+            cat out/shots/report.md 2>/dev/null || echo "no report"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p out/reports
+          cp -r pr/mobile/android/app/build/reports out/reports/ 2>/dev/null || true
+          cp -r pr/mobile/android/app/build/outputs/androidTest-results out/reports/ 2>/dev/null || true
+          cp pr/mobile/android/app/build/outputs/apk/debug/app-debug.apk out/ 2>/dev/null || true
+          cp preview.log out/ 2>/dev/null || true
+          python3 - <<'EOF'
+          import glob, xml.etree.ElementTree as ET
+          for f in glob.glob('pr/mobile/android/app/build/**/TEST-*.xml', recursive=True):
+              for case in ET.parse(f).getroot().iter('testcase'):
+                  for bad in list(case.findall('failure')) + list(case.findall('error')):
+                      msg = bad.get('message') or ((bad.text or '').strip().splitlines() or [''])[0]
+                      print(f"FAILED {case.get('classname')}.{case.get('name')}: {msg[:300]}")
+          EOF
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: trial-pr-${{ matrix.pr }}
+          path: out/
+          retention-days: 14
