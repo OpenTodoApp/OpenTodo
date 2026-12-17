@@ -3,6 +3,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
 import { completeTask, createTask, getDeviceId, resetDeviceId, updateTask } from './ops'
+import { completeUndoable } from './undoActions'
+import { actOnOccurrenceUndoable } from './occurrenceActions'
 
 let n = 0
 beforeEach(async () => {
@@ -43,6 +45,28 @@ describe('a recurring checklist', () => {
   it('without the option the subtasks stay completed', async () => {
     const { id, inbox } = await checklist(false)
     await completeTask(id, { now: at('2026-11-02'), today: '2026-11-02' })
+    expect(await open(inbox)).toBe(false)
+  })
+
+  // #3114: ticking the task in a list or the panel goes through completeUndoable.
+  it('reopens them when completed from the app (completeUndoable)', async () => {
+    const { id, inbox, plan } = await checklist(true)
+    await completeUndoable(id, true, { now: at('2026-11-02'), today: '2026-11-02' })
+    expect((await db.tasks.get(id))?.due?.date).toBe('2026-11-09')
+    expect(await open(inbox)).toBe(true)
+    expect(await open(plan)).toBe(true)
+  })
+
+  it('reopens them when the current occurrence is completed alone', async () => {
+    const { id, inbox } = await checklist(true)
+    await actOnOccurrenceUndoable(id, null, { kind: 'complete' }, { now: at('2026-11-02'), today: '2026-11-02' })
+    expect((await db.tasks.get(id))?.due?.date).toBe('2026-11-09')
+    expect(await open(inbox)).toBe(true)
+  })
+
+  it('without the option completing from the app leaves them completed', async () => {
+    const { id, inbox } = await checklist(false)
+    await completeUndoable(id, true, { now: at('2026-11-02'), today: '2026-11-02' })
     expect(await open(inbox)).toBe(false)
   })
 })

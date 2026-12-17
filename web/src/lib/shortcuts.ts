@@ -145,6 +145,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'list.dictate', keys: ['Shift+V'], description: 'Dictate into quick add (turn voice capture on in Settings first); Esc or a pause stops, Enter saves', section: 'everywhere', scope: 'list' },
   { id: 'list.dictate-stop', keys: ['Esc'], description: 'Stop dictating', section: 'everywhere', scope: 'list', hidden: true, typing: true, overrides: ['list.escape', 'panel.escape'] },
   { id: 'global.row-menu', keys: ['.', 'Shift+F10', 'Menu'], description: 'Open the menu of the focused row: a label, view, section heading or project', section: 'everywhere', scope: 'global', local: true },
+  { id: 'section.delete', keys: ['Delete', 'Backspace'], description: 'Delete the section; it asks first, and Undo restores it', section: 'everywhere', scope: 'global', local: true, when: 'focused section heading', overrides: ['list.delete'] },
   { id: 'labels.rename', keys: ['F2'], description: 'Rename the label in place; Alt+↑ / Alt+↓ move it, Alt+Shift+↑ / ↓ to the top / bottom', section: 'everywhere', scope: 'view', views: ['labels'], local: true, when: 'focused label' },
   { id: 'list.escape', keys: ['Esc'], description: 'Close the panel or the picker, else clear the selection', section: 'everywhere', scope: 'list', typing: true },
   { id: 'global.help', keys: ['?'], description: 'Toggle this cheat sheet', section: 'everywhere', scope: 'global' },
