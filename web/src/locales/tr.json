@@ -8254,5 +8254,8 @@
   "Welcome, how you work, a start and your features.": "Karşılama, nasıl çalıştığınız, bir başlangıç ve özellikleriniz.",
   "What is it for?": "Ne için kullanacaksınız?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, yalnızca temellerle. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, {features} ile. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, {features} ile. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.",
+  "{count} hourly": "saatlik {count}",
+  "{count} daily": "günlük {count}",
+  "{count} weekly": "haftalık {count}"
 }

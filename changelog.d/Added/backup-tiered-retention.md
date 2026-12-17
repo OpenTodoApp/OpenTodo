@@ -1,0 +1,1 @@
+- **Hourly, daily and weekly backup retention.** Settings → Server → Backups → Retention can also keep the newest backup of each of the last N hours, days and weeks, so hourly backups can keep two weeks of history in about 38 archives instead of 336 (#3131). Off by default; existing settings work as before. Presets: `OPENTODO_BACKUP_KEEP_HOURLY`, `_KEEP_DAILY`, `_KEEP_WEEKLY`.

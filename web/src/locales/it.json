@@ -8254,5 +8254,8 @@
   "Welcome, how you work, a start and your features.": "Benvenuto, come lavori, un inizio e le tue funzioni.",
   "What is it for?": "A cosa ti serve?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, solo con le basi. Puoi cambiare tutto più tardi nelle Impostazioni.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, con {features}. Puoi cambiare tutto più tardi nelle Impostazioni."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, con {features}. Puoi cambiare tutto più tardi nelle Impostazioni.",
+  "{count} hourly": "{count} orari",
+  "{count} daily": "{count} giornalieri",
+  "{count} weekly": "{count} settimanali"
 }

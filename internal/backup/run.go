@@ -299,7 +299,7 @@ func (s *Service) applyRetention(ctx context.Context, dest Destination, pol Rete
 		return fmt.Errorf("retention: %w", err)
 	}
 	var errs []error
-	for _, name := range retentionVictims(objs, pol, justWritten, s.now()) {
+	for _, name := range retentionVictims(objs, pol, justWritten, s.now(), s.loc) {
 		if err := dest.Delete(ctx, name); err != nil {
 			errs = append(errs, err)
 		}
@@ -310,11 +310,13 @@ func (s *Service) applyRetention(ctx context.Context, dest Destination, pol Rete
 	return nil
 }
 
-// retentionVictims picks the archives to delete: everything beyond the newest
-// KeepLast, plus anything older than MaxAgeDays. The archive just written and
-// the newest archive are never deleted; names that are not OpenTodo archives
-// are never considered.
-func retentionVictims(objs []Object, pol Retention, justWritten string, now time.Time) []string {
+// retentionVictims picks the archives to delete. An archive is kept when it is
+// among the newest KeepLast or is the newest of one of the last KeepHourly hours,
+// KeepDaily days or KeepWeekly ISO weeks (in loc) that hold an archive; anything
+// older than MaxAgeDays goes regardless. The archive just written and the newest
+// archive are never deleted; names that are not OpenTodo archives are never
+// considered.
+func retentionVictims(objs []Object, pol Retention, justWritten string, now time.Time, loc *time.Location) []string {
 	type arch struct {
 		name string
 		t    time.Time
@@ -339,14 +341,44 @@ func retentionVictims(objs []Object, pol Retention, justWritten string, now time
 		}
 		return list[i].name > list[j].name
 	})
-	keep := max(pol.KeepLast, 1)
+	if loc == nil {
+		loc = time.UTC
+	}
+	kept := make([]bool, len(list))
+	for i := range min(max(pol.KeepLast, 1), len(list)) {
+		kept[i] = true
+	}
+	// tier keeps the first (newest) archive of each of the n newest buckets.
+	tier := func(n int, bucket func(time.Time) time.Time) {
+		var last time.Time
+		count := 0
+		for i, a := range list {
+			if b := bucket(a.t.In(loc)); count == 0 || !b.Equal(last) {
+				if count == n {
+					return
+				}
+				kept[i], last = true, b
+				count++
+			}
+		}
+	}
+	tier(pol.KeepHourly, func(t time.Time) time.Time {
+		return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), 0, 0, 0, loc)
+	})
+	tier(pol.KeepDaily, func(t time.Time) time.Time {
+		return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, loc)
+	})
+	tier(pol.KeepWeekly, func(t time.Time) time.Time {
+		y, w := t.ISOWeek()
+		return time.Date(y, 1, w, 0, 0, 0, 0, time.UTC) // a distinct key per ISO week
+	})
 	var victims []string
 	for i, a := range list {
 		if i == 0 || a.name == justWritten {
 			continue
 		}
 		tooOld := pol.MaxAgeDays > 0 && now.Sub(a.t) > time.Duration(pol.MaxAgeDays)*24*time.Hour
-		if i >= keep || tooOld {
+		if !kept[i] || tooOld {
 			victims = append(victims, a.name)
 		}
 	}

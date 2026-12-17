@@ -2097,7 +2097,8 @@ export interface BackupSettings {
   s3: { endpoint: string; region: string; bucket: string; prefix: string; accessKey: string; pathStyle: boolean }
   webdav: { url: string; username: string; allowHttp: boolean }
   schedule: { frequency: BackupFrequency; time: string; weekday: number }
-  retention: { keepLast: number; maxAgeDays: number }
+  /** keepHourly/keepDaily/keepWeekly: also keep the newest archive of each of the last N hours, days or ISO weeks; 0 = off. */
+  retention: { keepLast: number; maxAgeDays: number; keepHourly: number; keepDaily: number; keepWeekly: number }
   compress: boolean
   scheduleSince?: number
 }
