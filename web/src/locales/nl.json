@@ -8258,5 +8258,7 @@
   "Apps such as OpenTodoFamily find this server from a code.": "Apps zoals OpenTodoFamily vinden deze server via een code.",
   "Show code": "Code tonen",
   "Scan the code with the app, or type the address.": "Scan de code met de app, of typ het adres.",
-  "QR code of this server’s address": "QR-code met het adres van deze server"
+  "QR code of this server’s address": "QR-code met het adres van deze server",
+  "Delete the section; it asks first, and Undo restores it": "Sectie verwijderen; eerst wordt om bevestiging gevraagd en Ongedaan maken zet hem terug",
+  "focused section heading": "gefocuste sectiekop"
 }

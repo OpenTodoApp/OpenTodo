@@ -8258,5 +8258,7 @@
   "Apps such as OpenTodoFamily find this server from a code.": "Aplikace jako OpenTodoFamily najdou tento server podle kódu.",
   "Show code": "Zobrazit kód",
   "Scan the code with the app, or type the address.": "Naskenujte kód aplikací, nebo zadejte adresu.",
-  "QR code of this server’s address": "QR kód s adresou tohoto serveru"
+  "QR code of this server’s address": "QR kód s adresou tohoto serveru",
+  "Delete the section; it asks first, and Undo restores it": "Smazat sekci; nejdřív se zeptá a Zpět ji obnoví",
+  "focused section heading": "zaměřený nadpis sekce"
 }

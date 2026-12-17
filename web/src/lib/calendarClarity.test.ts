@@ -71,6 +71,16 @@ describe('colorBy (D3)', () => {
     expect(colorBy(task(), 'project', ctx)).toBe(NEUTRAL_HUE)
   })
 
+  it('a habit with its own colour takes it under Project, else its project hue (#3002)', () => {
+    expect(colorBy(task({ project_id: 'p', habit: true, habit_color: '#8b5cf6' }), 'project', ctx)).toBe('violet')
+    expect(colorBy(task({ habit: true, habit_color: '#8b5cf6' }), 'project', ctx)).toBe('violet')
+    expect(colorBy(task({ project_id: 'p', habit: true, habit_color: '' }), 'project', ctx)).toBe('green')
+    // Only a habit: a stray colour on a task that is no longer one is not read.
+    expect(colorBy(task({ project_id: 'p', habit: false, habit_color: '#8b5cf6' }), 'project', ctx)).toBe('green')
+    // Label and Priority keep their meaning.
+    expect(colorBy(task({ priority: 1, habit: true, habit_color: '#8b5cf6' }), 'priority', ctx)).toBe('red')
+  })
+
   it('Label takes the first coloured label in the label order, skipping the default grey', () => {
     expect(colorBy(task({ labels: ['errand', 'call'] }), 'label', ctx)).toBe('blue')
     expect(colorBy(task({ labels: ['grey', 'errand'] }), 'label', ctx)).toBe('orange')

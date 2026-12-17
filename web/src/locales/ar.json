@@ -8258,5 +8258,7 @@
   "Apps such as OpenTodoFamily find this server from a code.": "تجد تطبيقات مثل OpenTodoFamily هذا الخادم من خلال رمز.",
   "Show code": "عرض الرمز",
   "Scan the code with the app, or type the address.": "امسح الرمز بالتطبيق، أو اكتب العنوان.",
-  "QR code of this server’s address": "رمز QR لعنوان هذا الخادم"
+  "QR code of this server’s address": "رمز QR لعنوان هذا الخادم",
+  "Delete the section; it asks first, and Undo restores it": "احذف القسم؛ يُطلب التأكيد أولًا، ويستعيده التراجع",
+  "focused section heading": "عنوان قسم محدد"
 }

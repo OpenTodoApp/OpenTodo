@@ -8258,5 +8258,7 @@
   "Apps such as OpenTodoFamily find this server from a code.": "Приложения вроде OpenTodoFamily находят этот сервер по коду.",
   "Show code": "Показать код",
   "Scan the code with the app, or type the address.": "Отсканируйте код в приложении или введите адрес.",
-  "QR code of this server’s address": "QR-код с адресом этого сервера"
+  "QR code of this server’s address": "QR-код с адресом этого сервера",
+  "Delete the section; it asks first, and Undo restores it": "Удалить раздел; сначала запрашивается подтверждение, а Отменить возвращает его",
+  "focused section heading": "выделенный заголовок раздела"
 }

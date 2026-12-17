@@ -8258,5 +8258,7 @@
   "Apps such as OpenTodoFamily find this server from a code.": "Apps como o OpenTodoFamily encontram este servidor por um código.",
   "Show code": "Mostrar código",
   "Scan the code with the app, or type the address.": "Leia o código com o app ou digite o endereço.",
-  "QR code of this server’s address": "Código QR com o endereço deste servidor"
+  "QR code of this server’s address": "Código QR com o endereço deste servidor",
+  "Delete the section; it asks first, and Undo restores it": "Eliminar a secção; pede confirmação primeiro e Anular repõe-na",
+  "focused section heading": "cabeçalho de secção em foco"
 }

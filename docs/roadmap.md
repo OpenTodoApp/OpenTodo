@@ -55,7 +55,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `transitions-push-only` | The slide only when opening a task or Settings and going back; switching lists changes the page at once | In progress (2 of 3) |
 | `first-copy-skeleton` | A new device keeps the skeleton until its first copy arrives, instead of an empty list | In progress (3 of 4) |
 | `precache-device-language` | A first install downloads the device's language only, not all of them | In progress (6 of 7) |
-| `perf-relative-budgets` | Server time budgets relative to the speed of the machine that runs the benchmark | In progress (5 of 6) |
+| `perf-relative-budgets` | Server time budgets relative to the speed of the machine that runs the benchmark | Shipped in 1.7 |
+| `perf-relative-browser-budgets` | Desktop and phone time budgets relative to the speed of the machine that runs the benchmark | Shipped in 1.23 |
 | `statistics-time-entries` | Statistics lists the period's own time entries, each opening its task's Time tab; a Today period; Today's tracked total links to it | Shipped in 1.13 |
 | `statistics-inspect` | Statistics uses the width of a large screen, shows its tiles and panels as cards with a shape each, and lists the tasks behind any tile or chart mark; time by label and the previous period on each bar | Shipped in 1.13 |
 | `agent-accounts` | Human-owned, non-interactive agent accounts that authenticate with `agent`-scoped tokens, join shared projects as assignable members, and stay within a task-and-comment capability ceiling | In progress (7 of 8) |

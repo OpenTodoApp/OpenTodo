@@ -8258,5 +8258,7 @@
   "Apps such as OpenTodoFamily find this server from a code.": "OpenTodoFamily gibi uygulamalar bu sunucuyu bir kodla bulur.",
   "Show code": "Kodu göster",
   "Scan the code with the app, or type the address.": "Kodu uygulamayla tarayın veya adresi yazın.",
-  "QR code of this server’s address": "Bu sunucunun adresini içeren QR kod"
+  "QR code of this server’s address": "Bu sunucunun adresini içeren QR kod",
+  "Delete the section; it asks first, and Undo restores it": "Bölümü sil; önce onay ister, Geri al onu geri getirir",
+  "focused section heading": "odaktaki bölüm başlığı"
 }
