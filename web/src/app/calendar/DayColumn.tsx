@@ -14,6 +14,8 @@ import type { PlacedBlock, Overflow } from '../../lib/layout'
 import type { CalendarEvent, CalendarSubscription, EventCommand, Task } from '../../lib/types'
 import { Button, Icon, Tooltip, TruncatedText, type HueName } from '../../ui'
 import { EventChip } from '../CalendarEvents'
+import { planLoad } from '../../lib/plan'
+import { CapacityBar, CapacityFigure } from './PlanRow'
 import { EventBlockView } from './EventBlock'
 import type { useCalendarDrag } from '../calendarDrag'
 import { ALL_DAY_CAP, toggleAllDay, useAllDayExpanded } from './allDayExpanded'
@@ -74,7 +76,7 @@ export function HourGutter() {
   )
 }
 
-export function DayHeader({ day, today, tasks, meetings, prefs, showName, selectedId, subMap, zone, laneTarget, onSelect, onOpen, onPointerDown, hueOf, projectionHue, deadlines = NO_TASKS, hidden = 0, gestures, part = 'all', spanRows = 0, spanHidden = 0, onExtend, compact = false }: {
+export function DayHeader({ day, today, tasks, meetings, prefs, showName, selectedId, subMap, zone, laneTarget, onSelect, onOpen, onPointerDown, hueOf, projectionHue, events = NO_EVENTS, deadlines = NO_TASKS, hidden = 0, gestures, part = 'all', spanRows = 0, spanHidden = 0, onExtend, compact = false }: {
   day: DayData
   /**
    * A touch screen or a narrow window (GitHub issue 775): a lane of more than a few
@@ -92,6 +94,8 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
   /** The trailing end of a date-only lane task (multi-day-tasks D2): dragging it makes the task a span. */
   onExtend?: (e: React.PointerEvent, task: Task) => void
   projectionHue?: ProjectionHue
+  /** The visible calendar events, for the Week's day totals. */
+  events?: readonly CalendarEvent[]
   today: string
   /** Every task of the shown days, filtered or not: capacity counts the day (calendar-clarity D4). */
   tasks: Task[]
@@ -114,6 +118,8 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
   hueOf: HueOf
 }) {
   const load = dayLoad(tasks, day.date, prefs.dayLength, meetings?.minutes ?? 0, slotCapacity([...day.slots.values()]), dayLoadProjections(day))
+  // "Day totals in Week": the Plan's own figure and bar, from the same sources.
+  const total = showName && prefs.weekCapacity ? planLoad(tasks, dayLoadProjections(day), events, day.date, prefs.dayLength, zone, slotCapacity([...day.slots.values()])) : null
   const d = Number(day.date.slice(8))
   const weekdayName = formatDateParts(day.date, { weekday: 'short' })
   const choice = useLaneFold()
@@ -133,13 +139,15 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
             {over && <span className="sr-only">{capacityState(load)}</span>}
           </span>
         ) : <span />}
-        {/* The Week's heads name the day only (rows-one-system D7): the Plan's bar and the Day view carry the load. */}
+        {/* The Week's heads name the day only (rows-one-system D7), unless "Day totals in Week" is on. */}
+        {total && !loading && <CapacityFigure load={total} dayLength={prefs.dayLength} hidden={hidden} />}
         {!showName && (
           <Tooltip label={[capacityTooltip(load, prefs.dayLength, meetings), hiddenByFilter(hidden)].filter(Boolean).join(' ')}>
             <CapacityLine load={load} dayLength={prefs.dayLength} unestimated focusable className={loading ? 'invisible' : ''} />
           </Tooltip>
         )}
       </div>
+      {total && <div className={`px-1 ${loading ? 'invisible' : ''}`}><CapacityBar load={total} dayLength={prefs.dayLength} hidden={hidden} /></div>}
     </div>
   )
   const body = <>
@@ -566,3 +574,4 @@ function AllDayStrip({ day, deadlines, today, subMap, zone, onOpen, spanRows = 0
 }
 
 const NO_TASKS: readonly Task[] = []
+const NO_EVENTS: readonly CalendarEvent[] = []

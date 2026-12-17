@@ -359,6 +359,7 @@ export const SETTINGS_COPY = {
       gridEnd: { label: msg('Grid ends') },
       dayLength: { label: msg('Day length'), description: msg('Your daily capacity; the Day view warns when planned work goes over it.') },
       countEvents: { label: msg('Count meetings in capacity'), description: msg('Busy calendar events add to each day in Day, Week and Month.') },
+      weekCapacity: { label: msg('Day totals in Week'), description: msg('Each day in Week shows planned time against the day length, as Plan does.') },
     },
   },
   keyboard: {

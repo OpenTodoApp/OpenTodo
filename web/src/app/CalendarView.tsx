@@ -18,7 +18,7 @@ import { addDaysISO, dueFromView, formatDate, formatShort, viewedTask } from '..
 import { formatMinutes } from '../lib/duration'
 import { getTask, readGridPrefs, useCalendarShowCompleted, useGridPrefs, useLiveProjects } from '../lib/liveData'
 import { saveGridPrefs } from '../lib/localData'
-import type { CalendarSubscription, EventCommand, Task } from '../lib/types'
+import type { CalendarEvent, CalendarSubscription, EventCommand, Task } from '../lib/types'
 import { isEventDrag, useCalendarDrag, type DragState, type DropTarget } from './calendarDrag'
 import { useCalendarEvents } from './calendar/eventActions'
 import { eventGhost, type GridEvent } from './calendar/eventGrid'
@@ -34,7 +34,9 @@ import { NO_TASKS } from '../lib/liveTasks'
 import { useCalendarLiveTasks } from '../lib/allWorkspaces'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
-import { DayColumn, DayHeader, HourGutter } from './calendar/DayColumn'
+import { planLoad } from '../lib/plan'
+import { slotCapacity } from '../lib/slots'
+import { DayColumn, DayHeader, dayLoadProjections, HourGutter } from './calendar/DayColumn'
 import { formatTime, GridScale, type Placement, type Preview } from './calendar/grid'
 import { useGridZoom } from './calendar/useGridZoom'
 import { PlanSplit, usePlanActions, usePlanPanel, type PlanActions } from './calendar/PlanPanel'
@@ -342,9 +344,10 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
           data-calendar-scroller data-main-scroller data-scroll-x tabIndex={0} role="region" aria-label={mode === 'week' ? t('Week calendar') : t('Day calendar')} {...swipeHandlers}>
           {agenda ? (
             <WeekAgenda days={days} today={today} frames={frames} taskMap={taskMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} selectedId={selectedId} subMap={feeds.subMap} zone={zone}
-              onSelect={select} onOpen={open} onAdd={(d) => chrome.add.add({ date: d })} />
+              onSelect={select} onOpen={open} onAdd={(d) => chrome.add.add({ date: d })} dayLength={prefs.dayLength}
+              totalFor={prefs.weekCapacity ? (d) => planLoad(shown, dayLoadProjections(d), feeds.visibleEvents, d.date, prefs.dayLength, zone, slotCapacity([...d.slots.values()])) : undefined} />
           ) : (
-            <GridScale.Provider value={zoom.pxPerMin}><CalendarGrid mode={mode} days={days} today={today} nowMinutes={nowMinutes} prefs={prefs} shown={shown} meetings={meetings} frames={frames} taskMap={taskMap} rawMap={rawMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} hidden={hidden} gestures={gestures} dragSlot={dragSlot}
+            <GridScale.Provider value={zoom.pxPerMin}><CalendarGrid mode={mode} days={days} today={today} nowMinutes={nowMinutes} prefs={prefs} shown={shown} meetings={meetings} frames={frames} taskMap={taskMap} rawMap={rawMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} hidden={hidden} gestures={gestures} dragSlot={dragSlot} feedEvents={feeds.visibleEvents}
               subMap={feeds.subMap} zone={zone} selectedId={selectedId} expanded={expanded} setExpanded={setExpanded} drag={drag} dragTask={dragTask}
               placing={placing} placingTask={placingTask} replanFor={previewing && desktopHead ? rp.ghostsFor : undefined} onSelect={select} onOpen={open} onDragStart={dragStart}
               onTapTime={tap.onTapTime} events={events} eventCommands={eventCommands} /></GridScale.Provider>
@@ -417,7 +420,9 @@ function previewProps(rp: ReplanPreviewState, taskMap: Map<string, Task>, today:
   }
 }
 
-function CalendarGrid({ mode, days, today, nowMinutes, prefs, shown, meetings, frames, taskMap, rawMap, hueOf, projectionHue, deadlines, hidden, gestures, subMap, zone, selectedId, expanded, setExpanded, drag, dragTask, dragSlot, placing, placingTask, replanFor, onTapTime, onSelect, onOpen, onDragStart, events, eventCommands }: {
+function CalendarGrid({ mode, days, today, nowMinutes, prefs, shown, meetings, frames, taskMap, rawMap, hueOf, projectionHue, deadlines, hidden, gestures, subMap, zone, selectedId, expanded, setExpanded, drag, dragTask, dragSlot, placing, placingTask, replanFor, onTapTime, onSelect, onOpen, onDragStart, events, eventCommands, feedEvents }: {
+  /** The visible calendar events, for the Week's day totals. */
+  feedEvents: readonly CalendarEvent[]
   /** Changeable events by block id, and their queued changes by event id (calendar-event-edits). */
   events: Map<string, GridEvent>
   eventCommands: Map<string, EventCommand>
@@ -492,7 +497,7 @@ function CalendarGrid({ mode, days, today, nowMinutes, prefs, shown, meetings, f
   const header = (d: DayData, part: 'all' | 'head' | 'body') => (
     <DayHeader key={d.date} part={part} day={d} today={today} tasks={shown} meetings={meetings?.get(d.date) ?? null} prefs={prefs} showName={mode === 'week'} selectedId={selectedId} subMap={subMap} zone={zone}
       laneTarget={drag?.target?.type === 'lane' && drag.target.date === d.date} onSelect={onSelect} onOpen={onOpen}
-      onPointerDown={(e, id) => onDragStart(e, { taskId: id, kind: 'move' })} hueOf={hueOf} projectionHue={projectionHue}
+      onPointerDown={(e, id) => onDragStart(e, { taskId: id, kind: 'move' })} hueOf={hueOf} projectionHue={projectionHue} events={feedEvents}
       deadlines={deadlines.get(d.date)} hidden={hidden.get(d.date) ?? 0} gestures={gestures}
       spanRows={spanRowsOn(d.date)} spanHidden={hiddenOn.get(d.date) ?? 0} onExtend={extend} compact={compact} />
   )

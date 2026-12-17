@@ -8254,5 +8254,7 @@
   "Welcome, how you work, a start and your features.": "欢迎、工作方式、起点和你的功能。",
   "What is it for?": "你打算用它做什么？",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}，仅基础功能。之后都可以在设置中更改。",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}，包含 {features}。之后都可以在设置中更改。"
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}，包含 {features}。之后都可以在设置中更改。",
+  "Day totals in Week": "周视图中的每日合计",
+  "Each day in Week shows planned time against the day length, as Plan does.": "与计划视图一样，周视图中的每一天显示已安排时间与每日时长的对比。"
 }

@@ -1,0 +1,1 @@
+- **Day totals in Week.** Turn it on under Settings, Calendar, and each day in Week shows planned time against the day length with the Plan's capacity bar. Off by default, on this device only.
