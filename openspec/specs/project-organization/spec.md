@@ -568,6 +568,25 @@ A task dragged from a list or a board SHALL be droppable on the Today entry of t
 - **WHEN** the phone is offline and the user drops a task on Today, and the laptop renames the same task meanwhile
 - **THEN** the task shows under Today at once, and after both sync every device shows the renamed task planned for today
 
+### Requirement: Drop a task on Anytime
+A task dragged from a list or a board SHALL be droppable on the Anytime entry of the sidebar. While the pointer is over it, Anytime SHALL show the drop ring and the list SHALL not show a drop line. Dropping SHALL clear the task's schedule (do-on date, start, time sector, evening and part of the day) as "Move to the Inbox" clears it, keeping its project, priority and deadline, through the operation log, and a toast SHALL read "Date removed from 1 task" with Undo. A repeating task SHALL keep its schedule, since clearing its date would end the series, and the toast SHALL say that it stays scheduled because it repeats. When the dragged task is part of the bulk selection, every selected task SHALL be cleared as one batch, and tasks without a schedule SHALL write nothing. Dropping a task the user may not edit, or pressing Escape, SHALL change nothing. The change SHALL apply locally at once, work offline through the outbox and converge per field like any date edit.
+
+#### Scenario: Drop on Anytime
+- **WHEN** the user drags "Report" of "Work", due today at 09:30 with a deadline on the 30th, from Today onto Anytime in the sidebar
+- **THEN** "Report" has no do-on date, stays in "Work" with its deadline, and the toast reads "Date removed from 1 task" with Undo
+
+#### Scenario: Several selected tasks
+- **WHEN** two selected dated tasks and one daily "Water plants" are dropped on Anytime
+- **THEN** the two lose their dates in one batch, "Water plants" keeps its date, the toast reads "Date removed from 2 tasks · “Water plants” repeats, so it stays scheduled", and one Undo restores both dates
+
+#### Scenario: Viewer of a shared project
+- **WHEN** the user drags a task of a project where they are a viewer onto Anytime
+- **THEN** nothing changes
+
+#### Scenario: Offline
+- **WHEN** the phone is offline and the user drops a dated task on Anytime, and the laptop renames the same task meanwhile
+- **THEN** the task has no date at once, and after both sync every device shows the renamed task without a date
+
 ### Requirement: Project marks across the signed-in app
 
 Where a project picker displays a colour dot next to a project name, it SHALL display the configured icon in the project colour when available, including any marked selected value. Archived Projects, Notes rows, Monthly Look, Project Walk, Loop, the Activity Feed, Trash and Quick Add SHALL use the same rule at their existing project marks. The mark SHALL be decorative and SHALL use the local project fields, including offline. As project fields sync to other devices, each device SHALL show the resulting icon if its catalogue can render it. These views SHALL keep the coloured dot for an absent, unknown or unavailable icon.

@@ -5375,6 +5375,7 @@
   "Tick the task and show every checkbox (a tap on the grip at the row's edge does the same); Select tasks in the page menu does the same, Close hides them": "タスクにチェックを付けてすべてのチェックボックスを表示（行の端のグリップをタップしても同じ）。ページメニューの「タスクを選択」でも同じで、「閉じる」で非表示にします",
   "Tick {title}": "{title} にチェック",
   "TickTick backup (CSV)": "TickTick のバックアップ（CSV）",
+  "TickTick habits (.xlsx)": "TickTick の習慣（.xlsx）",
   "Tied to <span>{domain}</span>.": "<span>{domain}</span> に紐付け。",
   "Tiling": "タイル貼り",
   "Time": "時刻",
@@ -8254,5 +8255,7 @@
   "Welcome, how you work, a start and your features.": "ようこそ、作業の仕方、始め方、機能。",
   "What is it for?": "何に使いますか？",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}、基本のみ。すべて後から設定で変更できます。",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}、{features}付き。すべて後から設定で変更できます。"
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}、{features}付き。すべて後から設定で変更できます。",
+  "Delete the section; it asks first, and Undo restores it": "セクションを削除します。先に確認があり、元に戻すで復元できます",
+  "focused section heading": "フォーカス中のセクション見出し"
 }
