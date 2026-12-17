@@ -83,6 +83,17 @@ level=ERROR msg="OPENTODO_TRUSTED_PROXIES: invalid entries ignored" invalid=clou
 
 The owner also sees a **Server configuration warning** at the top of **Settings** and of **Settings → People**, naming the ignored value. Admins, members and API tokens do not see it. Correct the value and restart the container; the warning goes away.
 
+### One address at home and over Tailscale
+
+The server has one address, `OPENTODO_BASE_URL`: emailed links, invitations and calendar feeds need one, and a page opened under another name is refused at sign-in. To use the phone apps both at home and away without installing your own certificate authority on every phone, make Tailscale's https name that address:
+
+1. Turn on **HTTPS Certificates** on the DNS page of the Tailscale admin console.
+2. On the server, run `tailscale serve --bg --https=443 http://127.0.0.1:8080`.
+3. Set `OPENTODO_BASE_URL=https://<machine>.<tailnet>.ts.net` (the full name is in the admin console) and restart.
+4. Open that address on every device, at home too. Tailscale connects devices on the same network directly, so it stays as fast as the local address.
+
+The [command line](../cli.md) and other clients signed in with an API token keep working at any address.
+
 ### Email to task
 
 [Email to task](../email.md) needs no port, proxy rule or DNS record: OpenTodo makes one outbound IMAP connection (TLS, port 993 by default) to the mailbox you configure with `OPENTODO_EMAIL_*`. If your host restricts outbound traffic, allow that one host and port. Keep the password in a Docker secret and point `OPENTODO_EMAIL_IMAP_PASSWORD_FILE` at it (example in the guide).
