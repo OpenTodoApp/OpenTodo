@@ -8262,5 +8262,8 @@
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}，仅基础功能。之后都可以在设置中更改。",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}，包含 {features}。之后都可以在设置中更改。",
   "Delete the section; it asks first, and Undo restores it": "删除该分区；会先请你确认，撤销可恢复",
-  "focused section heading": "已聚焦的分区标题"
+  "focused section heading": "已聚焦的分区标题",
+  "A task is changed": "任务被更改",
+  "start date": "开始日期",
+  "when a task changes ({fields})": "任务更改时（{fields}）"
 }

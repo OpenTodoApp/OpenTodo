@@ -2569,7 +2569,8 @@
         "reviewed_at": "number",
         "row_layout": "string",
         "sort_by": "string",
-        "sort_dir": "string"
+        "sort_dir": "string",
+        "sub_projects": "bool"
       },
       "projects": {
         "aisles": "bool",
@@ -3889,7 +3890,8 @@
       "reviewed_at": "number",
       "row_layout": "string",
       "sort_by": "string",
-      "sort_dir": "string"
+      "sort_dir": "string",
+      "sub_projects": "bool"
     },
     "reminder": {
       "created_at": "number",

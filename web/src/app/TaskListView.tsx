@@ -16,7 +16,6 @@ import { LOGBOOK_PAGE } from '../lib/logbook'
 import { setCompletedDisplay } from '../lib/completedDisplay'
 import type { AccountRole, Task } from '../lib/types'
 import { frameKind, hueFor, PAGE_FRAME, Skeleton, useFinePointer } from '../ui'
-import { BoardView } from './BoardView'
 import { UrgencyContext } from './useUrgency'
 import { BulkActionsMenu, ListReorderContext, SelectionBar } from './bulk/BulkActions'
 import { EarlierActions } from './task-list/EarlierActions'
@@ -64,7 +63,9 @@ const NO_DONE: Map<string, Task[]> = new Map()
 // The Completed view's controls load with the view (completed-view-review: bundle budget).
 // A project's timeline layout loads with it (fetched ahead by the shell once idle).
 const TimelineView = preloadable(() => import('./TimelineView').then((m) => ({ default: m.TimelineView })))
-export const preloadTimeline = TimelineView.preload
+// A project's board layout loads with it too (fetched ahead by the shell once idle).
+const BoardView = preloadable(() => import('./BoardView').then((m) => ({ default: m.BoardView })))
+export const preloadLayouts = () => Promise.all([TimelineView.preload(), BoardView.preload()])
 
 export function TaskListView({ route, userId, userRole }: { route: ListRoute; userId?: string; userRole?: AccountRole }) {
   const s = useListScreen(route, userId, userRole)
@@ -79,7 +80,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   const quickAddRow = useRef<HTMLDivElement>(null)
   const fine = useFinePointer()
   const renderRow = useRowRenderer({
-    view: route.view, labelId: route.view === 'label' ? route.id : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
+    view: route.view, labelId: route.view === 'label' ? route.id : undefined, withSubProjectsOf: m.withSubProjects ? projectId ?? undefined : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
     habits: m.habits, isReadOnly, board, manual, ownOrder: !!ownOrder, dayOrderIds, treeView: m.treeView || m.nested, dropAt: drag.dropAt, draggingId: drag.draggingId, ticked: selection.ticked,
     showCheckbox: selectMode || (fine && selection.ticked.size > 0), selectMode, fieldColumns: m.fieldColumns, projectFieldDefs: m.projectFieldDefs, siblingPos: m.siblingPos,
     timeColumn: m.timeColumn, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, hidden: m.display?.hidden, actions: rowActions, ...useAddLines(rows, ui), edgeOf, cardNotes,
@@ -142,8 +143,8 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
                 completed={hiddenDone} onShowCompleted={showCompleted} />)}
 
           {board && currentProject ? (
-            <BoardView project={currentProject} columns={columns} editable={m.projectEditable} addingTo={addingTo} setAddingTo={ui.setAddingTo}
-              projects={m.projects} labels={m.labels} renderCard={(task) => renderRow(flatRow(task))} onCurrentColumn={setCurrentColumn} placeholder={drag.placeholder} onFold={toggleSection} />
+            <Suspense fallback={<Skeleton shape="row" count={4} />}><BoardView project={currentProject} columns={columns} editable={m.projectEditable} addingTo={addingTo} setAddingTo={ui.setAddingTo}
+              projects={m.projects} labels={m.labels} renderCard={(task) => renderRow(flatRow(task))} onCurrentColumn={setCurrentColumn} placeholder={drag.placeholder} onFold={toggleSection} /></Suspense>
           ) : timeline && currentProject ? (
             <Suspense fallback={<Skeleton shape="row" count={4} />}><TimelineView groups={upcomingCal.groups} today={today} zone={m.zone} editable={m.projectEditable} selectedId={selectedId}
               onSelect={setSelectedId} onOpen={(id) => { setSelectedId(id); setOpenId(id) }} byId={taskMap} hue={hueFor(currentProject.color)}

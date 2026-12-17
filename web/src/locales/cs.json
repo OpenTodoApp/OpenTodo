@@ -8262,5 +8262,8 @@
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, jen se základy. Vše lze později změnit v Nastavení.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, s funkcemi {features}. Vše lze později změnit v Nastavení.",
   "Delete the section; it asks first, and Undo restores it": "Smazat sekci; nejdřív se zeptá a Zpět ji obnoví",
-  "focused section heading": "zaměřený nadpis sekce"
+  "focused section heading": "zaměřený nadpis sekce",
+  "A task is changed": "Úkol se změní",
+  "start date": "datum zahájení",
+  "when a task changes ({fields})": "když se úkol změní ({fields})"
 }

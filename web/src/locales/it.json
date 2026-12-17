@@ -8262,5 +8262,8 @@
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, solo con le basi. Puoi cambiare tutto più tardi nelle Impostazioni.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, con {features}. Puoi cambiare tutto più tardi nelle Impostazioni.",
   "Delete the section; it asks first, and Undo restores it": "Elimina la sezione; prima chiede conferma e Annulla la ripristina",
-  "focused section heading": "intestazione di sezione attiva"
+  "focused section heading": "intestazione di sezione attiva",
+  "A task is changed": "Un’attività viene modificata",
+  "start date": "data di inizio",
+  "when a task changes ({fields})": "quando un’attività cambia ({fields})"
 }

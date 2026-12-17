@@ -1,0 +1,1 @@
+- **Routines: "A task is changed".** A new trigger fires when a chosen field of a task changes: its date, deadline, start, project, section, priority or assignee. For example, remove a `review` label once a task gets a date or a project (#3094). It fires once per edit and never when the task is created.

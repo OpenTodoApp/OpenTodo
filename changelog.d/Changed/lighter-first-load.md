@@ -1,0 +1,1 @@
+- **The app downloads less before its first screen.** The task's details, the task page, the board layout, duplicating a task and the screens for a password reset or an encrypted account without its key now load when needed, fetched ahead once the app is idle: the first load is about 44 KB (7%) smaller.
