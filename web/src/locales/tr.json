@@ -8257,5 +8257,8 @@
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, yalnızca temellerle. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, {features} ile. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.",
   "Delete the section; it asks first, and Undo restores it": "Bölümü sil; önce onay ister, Geri al onu geri getirir",
-  "focused section heading": "odaktaki bölüm başlığı"
+  "focused section heading": "odaktaki bölüm başlığı",
+  "A task is changed": "Bir görev değiştirilir",
+  "start date": "başlangıç tarihi",
+  "when a task changes ({fields})": "bir görev değiştiğinde ({fields})"
 }

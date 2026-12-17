@@ -8257,5 +8257,8 @@
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}، بالأساسيات فقط. يمكن تغيير كل شيء لاحقًا في الإعدادات.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}، مع {features}. يمكن تغيير كل شيء لاحقًا في الإعدادات.",
   "Delete the section; it asks first, and Undo restores it": "احذف القسم؛ يُطلب التأكيد أولًا، ويستعيده التراجع",
-  "focused section heading": "عنوان قسم محدد"
+  "focused section heading": "عنوان قسم محدد",
+  "A task is changed": "تم تغيير مهمة",
+  "start date": "تاريخ البدء",
+  "when a task changes ({fields})": "عند تغيير مهمة ({fields})"
 }

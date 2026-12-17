@@ -8257,5 +8257,8 @@
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, avec l’essentiel. Tout peut changer plus tard dans les Réglages.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, avec {features}. Tout peut changer plus tard dans les Réglages.",
   "Delete the section; it asks first, and Undo restores it": "Supprimer la section ; une confirmation est demandée, et Annuler la rétablit",
-  "focused section heading": "en-tête de section sélectionné"
+  "focused section heading": "en-tête de section sélectionné",
+  "A task is changed": "Une tâche est modifiée",
+  "start date": "date de début",
+  "when a task changes ({fields})": "quand une tâche change ({fields})"
 }
