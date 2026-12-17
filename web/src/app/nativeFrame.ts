@@ -5,6 +5,7 @@
 // nothing ever sets it, so nothing changes there.
 import { useSyncExternalStore } from 'react'
 import { resettable } from '../lib/moduleState'
+import type { ShellTab } from '../generated/bridge'
 
 export interface FrameState {
   /** The app offers the frame (it lists `frame`), so Settings shows its switch. */
@@ -25,7 +26,7 @@ const listeners = new Set<() => void>()
 
 /** What the hosted chrome needs from the shell: set by the Shell while it is mounted. */
 export interface FrameActions {
-  tab(id: 'inbox' | 'today' | 'upcoming' | 'search', hold: boolean): void
+  tab(id: ShellTab, hold: boolean): void
   openDrawer(): void
   openQuickAdd(): void
 }
@@ -71,7 +72,8 @@ export function setFrameOut(o: typeof out): () => void {
 
 /** What the frame's tab bar shows, by the web app's rules: the bar, minimised, the add button. */
 /** `addTask`: the add button adds a task here, not a note (native-quick-add D4). */
-export interface FrameChrome { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean }
+/** `projects`: the bar ends with Projects and Search is in the page's header (calm-mobile D2). */
+export interface FrameChrome { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean; projects?: boolean }
 
 /** Tells the frame what its bar shows now (sent while hosted only). */
 export function reportChrome(c: FrameChrome): void {

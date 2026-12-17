@@ -10,7 +10,7 @@ import { createProject, createTask, resetDeviceId } from '../../lib/ops'
 import { setCurrentUserId } from '../../lib/sharing'
 import { minWidthPx, mockFetch, noPublicLinks, render, visibleText, waitFor } from '../../ui/test-utils'
 import { PanelHost } from '../PanelHost'
-import { resetPanel } from '../panel'
+import { panelTaskId, resetPanel } from '../panel'
 import { TaskListView } from '../TaskListView'
 import { openedTask, resetTaskPage } from '../taskPage.testkit'
 
@@ -161,8 +161,9 @@ describe('touch title editing', () => {
     await type('Order more tiles')
     await tap(title(b), { pointerType: 'mouse' })
     await waitFor(async () => (await db.tasks.get(a))?.title === 'Order more tiles', 'saved title')
-    // Not swallowed: on a touch screen a click on a title opens the task, as without the editor.
-    await waitFor(() => openedTask() === b, 'the click reached the other row')
+    // Not swallowed: on a touch screen a click on a title opens the task, as without the editor;
+    // on a 1024 px touch tablet it opens in the floating panel (calm-mobile).
+    await waitFor(() => openedTask() === b || panelTaskId() === b, 'the click reached the other row')
     await r.unmount()
   })
 

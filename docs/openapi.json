@@ -7704,7 +7704,7 @@
     },
     "/api/v1/calendar-feeds/events": {
       "get": {
-        "description": "at most 92 days; `{events: [{id, subscriptionId, uid, summary, location, start, end, allDay, free, rev?, access?, changedBy?}], subscriptions: [{id, name, color, enabled, lastSuccessAt, workspaceId, mine, managed?, connectionId?, calendarUrl?, caps?, editEvents?}]}` (`managed`: a calendar of a [calendar sync](https://open-todo.app/docs/api/#calendar-sync) connection, which also carries `connectionId`, `calendarUrl`, `caps` and `editEvents`; its events carry `rev`, the version to send with a change, `access: {update, delete, reason?}` ([Calendar events](https://open-todo.app/docs/api/#calendar-events)) and, while an assistant's change can be undone, `changedBy: {kind: \"assistant\", name}`); answers while calendar feeds or calendar sync is on; `start` and `end` are shaped like a task's `due` (`{date, time?, tz?}`; no `tz` means floating)",
+        "description": "at most 92 days; `{events: [{id, subscriptionId, uid, summary, location, start, end, allDay, free, rev?, access?, changedBy?}], subscriptions: [{id, name, color, enabled, lastSuccessAt, workspaceId, mine, managed?, connectionId?, calendarUrl?, caps?, editEvents?, syncState?, connectionName?, syncedAt?}]}` (`managed`: a calendar of a [calendar sync](https://open-todo.app/docs/api/#calendar-sync) connection, which also carries `connectionId`, `calendarUrl`, `caps`, `editEvents`, `connectionName`, `syncedAt` (the connection's last success) and, while the connection is `failed`, `reconnect` or `stopped`, `syncState`; its events carry `rev`, the version to send with a change, `access: {update, delete, reason?}` ([Calendar events](https://open-todo.app/docs/api/#calendar-events)) and, while an assistant's change can be undone, `changedBy: {kind: \"assistant\", name}`); answers while calendar feeds or calendar sync is on; `start` and `end` are shaped like a task's `due` (`{date, time?, tz?}`; no `tz` means floating)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -7755,6 +7755,7 @@
                       },
                       "color": "#3b82f6",
                       "connectionId": "00000000-0000-4000-8000-000000000001",
+                      "connectionName": "Ada",
                       "editEvents": false,
                       "enabled": false,
                       "id": "00000000-0000-4000-8000-000000000001",
@@ -7762,6 +7763,8 @@
                       "managed": false,
                       "mine": false,
                       "name": "Ada",
+                      "syncState": "example",
+                      "syncedAt": 1794906000000,
                       "workspaceId": "00000000-0000-4000-8000-000000000001"
                     }
                   ]
@@ -7927,6 +7930,9 @@
                           "connectionId": {
                             "type": "string"
                           },
+                          "connectionName": {
+                            "type": "string"
+                          },
                           "editEvents": {
                             "type": "boolean"
                           },
@@ -7950,6 +7956,15 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "syncState": {
+                            "type": "string"
+                          },
+                          "syncedAt": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
                           },
                           "workspaceId": {
                             "type": [
@@ -8021,7 +8036,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "get": {
-        "description": "`{feed: {createdAt, lastUsedAt} | null}`",
+        "description": "`{feed: {createdAt, lastUsedAt, includeHabits} | null}`",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -8033,6 +8048,7 @@
                 "example": {
                   "feed": {
                     "createdAt": 1794906000000,
+                    "includeHabits": false,
                     "lastUsedAt": 1794906000000
                   }
                 },
@@ -8043,6 +8059,9 @@
                         "createdAt": {
                           "type": "number"
                         },
+                        "includeHabits": {
+                          "type": "boolean"
+                        },
                         "lastUsedAt": {
                           "type": [
                             "number",
@@ -8052,6 +8071,7 @@
                       },
                       "required": [
                         "createdAt",
+                        "includeHabits",
                         "lastUsedAt"
                       ],
                       "type": [
@@ -8082,6 +8102,94 @@
         ],
         "x-opentodo-policy": "signed-in"
       },
+      "patch": {
+        "description": "`{includeHabits}`: `false` keeps habits out of the feed (on by default; rotating or revoking keeps the choice); `200 {feed}`, `404` when there is none",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#calendar-feeds"
+        },
+        "operationId": "patchCalendarFeedsFeed",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "includeHabits": false
+              },
+              "schema": {
+                "properties": {
+                  "includeHabits": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "feed": {
+                    "createdAt": 1794906000000,
+                    "includeHabits": false,
+                    "lastUsedAt": 1794906000000
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "feed": {
+                      "properties": {
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "includeHabits": {
+                          "type": "boolean"
+                        },
+                        "lastUsedAt": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "createdAt",
+                        "includeHabits",
+                        "lastUsedAt"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "feed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update calendar feeds feed",
+        "tags": [
+          "Calendar feeds"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
       "post": {
         "description": "create or replace the feed URL: `201 {feed, url}`, the only time the URL is shown; recorded as `calendar_feed.created` or `calendar_feed.rotated`\n\nNeeds a recently confirmed session or second factor.",
         "externalDocs": {
@@ -8095,6 +8203,7 @@
                 "example": {
                   "feed": {
                     "createdAt": 1794906000000,
+                    "includeHabits": false,
                     "lastUsedAt": 1794906000000
                   },
                   "url": "https://todo.example.com/"
@@ -8106,6 +8215,9 @@
                         "createdAt": {
                           "type": "number"
                         },
+                        "includeHabits": {
+                          "type": "boolean"
+                        },
                         "lastUsedAt": {
                           "type": [
                             "number",
@@ -8115,6 +8227,7 @@
                       },
                       "required": [
                         "createdAt",
+                        "includeHabits",
                         "lastUsedAt"
                       ],
                       "type": [
@@ -46329,7 +46442,15 @@
                     {
                       "color": "",
                       "default": true,
-                      "features": {},
+                      "features": {
+                        "focus": false,
+                        "habits": false,
+                        "locations": false,
+                        "notes": false,
+                        "reviews": false,
+                        "routines": false,
+                        "time-tracking": false
+                      },
                       "groups": [],
                       "icon": "",
                       "id": "00000000-0000-4000-8000-000000000010",
@@ -56603,7 +56724,8 @@
             "application/json": {
               "example": {
                 "email": "ada@example.com",
-                "role": "member"
+                "role": "member",
+                "userId": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
                 "properties": {
@@ -56612,11 +56734,15 @@
                   },
                   "role": {
                     "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
                   }
                 },
                 "required": [
                   "email",
-                  "role"
+                  "role",
+                  "userId"
                 ],
                 "type": "object"
               }

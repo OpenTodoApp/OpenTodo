@@ -220,7 +220,8 @@ export const DEFS: Record<string, Node> = {
       "inbox",
       "today",
       "upcoming",
-      "search"
+      "search",
+      "projects"
     ],
     "x-since": 1
   },
@@ -271,6 +272,9 @@ export const DEFS: Record<string, Node> = {
         "type": "boolean"
       },
       "addTask": {
+        "type": "boolean"
+      },
+      "projects": {
         "type": "boolean"
       }
     },
@@ -755,6 +759,10 @@ export const DEFS: Record<string, Node> = {
       "drawer": {
         "type": "string",
         "maxLength": 60
+      },
+      "nothing": {
+        "type": "string",
+        "maxLength": 60
       }
     },
     "required": [
@@ -1045,6 +1053,74 @@ export const DEFS: Record<string, Node> = {
       "destinations",
       "groups",
       "menu"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellFindQuery": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "project": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "due": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      }
+    },
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellFoundTask": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "project": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "due": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      }
+    },
+    "required": [
+      "id",
+      "title"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellFound": {
+    "type": "object",
+    "properties": {
+      "tasks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellFoundTask"
+        },
+        "maxItems": 20
+      },
+      "locked": {
+        "type": "boolean",
+        "const": true
+      }
+    },
+    "required": [
+      "tasks"
     ],
     "additionalProperties": false,
     "x-since": 1
@@ -2405,6 +2481,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "since": 1,
       "args": "ShellQuickAddLine",
       "data": "ShellQuickAddPreview"
+    },
+    "find": {
+      "since": 1,
+      "args": "ShellFindQuery",
+      "data": "ShellFound"
     }
   },
   "intents": {

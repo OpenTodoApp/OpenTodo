@@ -314,3 +314,22 @@ func TestQuickAddParseLanguageOrder(t *testing.T) {
 		t.Fatalf("languages = %s, want it de nl fr en", got)
 	}
 }
+
+// A start phrase (OpenSpec change quick-add-start): the start and its time as
+// fields, one start chip in the account's language.
+func TestQuickAddParseStartPhrase(t *testing.T) {
+	for lang, c := range map[string]struct{ line, word string }{
+		"en": {"Write report start friday 9am", "Starts"},
+		"de": {"Bericht Beginn Freitag 9 Uhr", "Beginnt am"},
+	} {
+		a := parseAccountData{lang: lang, labels: map[string]string{}, names: map[string]string{}}
+		a.ctx.Languages = quickadd.ActiveLanguages([]string{lang})
+		got := parseLine(c.line, a, "2026-10-21", "08:00")
+		if got.Fields["start"] != "2026-10-23" || got.Fields["start_time"] != "09:00" || got.Fields["due"] != nil {
+			t.Fatalf("%s: fields = %v", lang, got.Fields)
+		}
+		if len(got.Chips) != 1 || got.Chips[0].Kind != "start" || !strings.HasPrefix(got.Chips[0].Text, c.word+" ") {
+			t.Fatalf("%s: chips = %+v", lang, got.Chips)
+		}
+	}
+}

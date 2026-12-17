@@ -1,1 +1,0 @@
-- **A subtask with subtasks of its own shows their progress in the checklist.** In a task's Subtasks, such a subtask reads "1/3" with a ring after its title, as it does in a list (#2940).

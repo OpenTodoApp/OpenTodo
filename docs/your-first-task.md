@@ -1,6 +1,6 @@
 ---
 title: Your first task
-summary: The start guide that opens on your first visit, adding a task, giving it a date as you type, completing it, and getting the app on your phone.
+summary: The setup that opens on your first visit, adding a task, giving it a date as you type, completing it, and getting the app on your phone.
 audience: user
 section: Get started
 specs: [task-management]
@@ -15,11 +15,18 @@ You are signed in (see [Getting started](getting-started.md)). This page adds a 
 
 ## Your first visit
 
-The first time an account opens the Inbox, a start guide opens over it, one step at a time: add your first task (the guide has its own box, and the task lands in the Inbox behind it), choose [how you work](method/set-up.md) and light or dark, and install the app. On a phone it is a sheet at the bottom, with the Inbox visible above. Every step has a **Skip** button, and **Skip all**, the × button, <kbd>Esc</kbd> or a tap outside close it at once. It never comes back on its own, on any of your devices; **Open the start guide** in the **Start guide** row of **Settings → Account → Profile → How you work** opens it again over the Inbox.
+The first time an account opens the Inbox, a setup fills the page and welcomes you, then:
 
-The first step also offers **Start with three sample tasks**, marked "Sample" and never counted in Statistics. **Remove sample tasks**, in a sample's panel or the Inbox's menu, trashes them all at once, with Undo.
+1. **How do you work?** Choose [how you work](method/set-up.md).
+2. **What is it for?** Personal life, Work, Studying or Home and family; each names the features it turns on. **Start with just the basics** keeps [the core](workspace-features.md#the-core).
+3. **Turn on what you need.** Your workspace's features ([what each one does](what-else.md)), switched as the start says, saved when you continue.
+4. **It's all set.** What you chose, and how to support OpenTodo.
 
-The guide ends on **Your first day**: add a task, plan today, get OpenTodo on another device. Until all three are done, **Start guide** under **More** in the sidebar reopens it; **Hide** in its menu removes it.
+Steps 2 and 3 are only for a workspace's owner or admins. **Skip setup** or <kbd>Esc</kbd> close it, and it never comes back on its own; **Open setup** in **Settings → Account → Profile → How you work** opens it again.
+
+The last step also offers **Start with three sample tasks**, marked "Sample" and never counted in Statistics. **Remove sample tasks**, in a sample's panel or the Inbox's menu, trashes them all at once, with Undo.
+
+**Your first day** lists three steps: add a task, plan today, get OpenTodo on another device. Until all three are done, **Start guide** under **More** in the sidebar opens it; **Hide** in its menu removes it.
 
 ## Add your first task
 

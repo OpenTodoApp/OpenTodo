@@ -3,7 +3,7 @@ title: Routines
 summary: A routine is a rule with several steps, each using what the steps before it produced, such as turning the lines of a note into tasks every Friday.
 audience: user
 section: Reference
-screens: [routines]
+screens: [routines, features/routines]
 specs: [automation-rules, routines, routine-inbox, project-sharing]
 order: 31
 ---

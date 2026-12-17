@@ -110,6 +110,22 @@ describe('service worker reminder handlers', () => {
     expect(sw.shown[0].options.body).toBe('One page is enough')
   })
 
+  // #3002: a habit reminds at 14:00, 17:00 and 21:00 with one due time (14:00); each reminder names its own time.
+  it('a habit\'s later reminder names its own time, not the habit\'s due time', async () => {
+    const today = todayISO()
+    const taskId = await createTask({ title: 'Push-ups', due: { date: today, time: '14:00' }, recurrence: 'every day' })
+    await db.tasks.update(taskId, { habit: true })
+    const [y, m, d] = today.split('-').map(Number)
+    const fireAt = new Date(y, m - 1, d, 17, 0).getTime()
+    const reminderId = await addReminder(taskId, { kind: 'relative', offset_minutes: 180 })
+    db.close()
+    await db.open()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt }))
+    expect(sw.shown[0].options.body).toBe(describeDue({ date: today, time: '17:00' }, todayISO())!.label)
+    expect(sw.shown[0].options.body).toContain('17:00')
+  })
+
   it('push while the app is focused goes to the app only', async () => {
     const { taskId, reminderId, now } = await setup()
     const sw = loadWorker({ windows: [{ focused: true }] })

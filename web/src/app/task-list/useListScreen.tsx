@@ -12,7 +12,7 @@ import { t } from '../../lib/i18n'
 import { useMembershipMap } from '../../lib/localData'
 import { preferredPlacement, USER_PREFS_ID } from '../../lib/userPrefs'
 import { useMarkProjectSeen } from '../../lib/feed'
-import { dayOrderRows, dayOrderSiblings, isTodayProjectGroup, sectionOfRows, type ListGroup, type ListRow } from '../../lib/listGroups'
+import { dayOrderRows, dayOrderSiblings, flatRow, isTodayProjectGroup, sectionOfRows, type ListGroup, type ListRow } from '../../lib/listGroups'
 import { useDayOrderDrop } from './useDayOrderDrop'
 import type { TodayListDrop } from './useListDrag'
 import { taskStepEdges, type Step } from '../../lib/move'
@@ -29,6 +29,7 @@ import { nextViewMode, saveListColumns, saveShowCompleted, saveViewMode, type Pr
 import { parentReadyToComplete } from '../../lib/subtasks'
 import type { AccountRole, Task } from '../../lib/types'
 import { act } from '../actionError'
+import { offerRepeat } from './repeatTip'
 import { offerArchiveAfterCompletion } from '../ArchivePrompt'
 import { useWorkspaceName } from '../workspaceNav'
 import { useListReady } from './useListReady'
@@ -91,6 +92,20 @@ function useListUi(ticked: ReadonlySet<string>, order: readonly string[], items:
   const rowMenu = useRowMenu(ticked, order, { ...items, expandedId })
   const ui: ListUi = { pickerFor, setPickerFor, assignFor, setAssignFor, prompt, setPrompt, addingUnder, setAddingUnder, addingBelow, setAddingBelow, setAddingTo, openActions }
   return { ui, actions, actionsFrom, selectMode, setSelectMode, addingTo, rowMenu }
+}
+
+/**
+ * The rows a tick can land on: the list's rows, then the completed rows it shows outside
+ * them, a section's revealed completed tasks and the project's open Completed group, so
+ * ticking a completed task counts it (issue #2964).
+ */
+function useTickableRows(rows: ListRow[], groups: readonly ListGroup[], revealed: ReadonlySet<string>, m: Pick<ReturnType<typeof useListModel>, 'showCompleted' | 'doneBySection' | 'completedOpen' | 'completedTree'>): ListRow[] {
+  const { showCompleted, doneBySection, completedOpen, completedTree } = m
+  return useMemo(() => {
+    const shown = showCompleted ? [] : groups.filter((g) => g.count === 0 && revealed.has(g.key)).flatMap((g) => (doneBySection.get(g.section?.id ?? '') ?? []).map((task) => flatRow(task)))
+    const done = showCompleted && completedOpen ? completedTree : []
+    return shown.length || done.length ? [...rows, ...shown, ...done] : rows
+  }, [rows, groups, revealed, showCompleted, doneBySection, completedOpen, completedTree])
 }
 
 /** Bulk selection over the list's rows (bulk-edit D1); read-only tasks cannot be ticked. */
@@ -235,7 +250,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   // Calm Upcoming (sidebar-brand-and-row-grid D8): the later days are closed bars unless Later days is In full.
   const { summarised, cursorRows } = useCalmUpcoming(route.view === 'upcoming', groups, rows, !!m.display?.laterInFull, collapsedGroups)
   // Bulk selection (bulk-edit D1): ticked rows, separate from the cursor row.
-  const { tickRows, selection, ticked, contextIds } = useTickedRows(rows, taskMap, isReadOnly)
+  const { tickRows, selection, ticked, contextIds } = useTickedRows(useTickableRows(rows, taskGroups, revealed, m), taskMap, isReadOnly)
   const { dockId, holdDock, releaseDock } = useDockHold(selectedId)
   const { inline, setInline, startInline, editTitle } = useInlineEdit(taskMap, board, isReadOnly, setSelectedId, holdDock)
   const { menuItems, expandedId, setExpandedId } = useRowMenuItems(!board && !timeline, editTitle, setSelectedId)
@@ -294,6 +309,8 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
       if (route.view === 'project' && insertAfter.current) defaults.project_id = taskMap.get(insertAfter.current)?.project_id ?? defaults.project_id // `o` in an open sub-project adds there (subproject-inline)
       // In Someday a line with a date is scheduled, not parked (someday-and-evening); a typed time sector also takes the view's date (time-sectors D2).
       if (rest.due || rest.deadline || rest.sector) { delete defaults.start; if (rest.sector) defaults.due = null }
+      // A typed start without a due starts the task then, not on the view's day (quick-add-start D3).
+      if (rest.start && rest.start !== 'someday' && !rest.due) defaults.due = null
       return {
         ...defaults,
         ...rest,
@@ -312,6 +329,8 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
     // The `o` move, the Inbox's note, or the note for a row out of sight (add-position D5).
     const list = listTitle(route.view, m.currentProject?.name, m.currentLabel?.name, m.currentPlace?.name)
     if (id) await afterListAdd(id, { route, today, insertAfter, sectionMap: drag.latestSectionMap, list, placement: projectManual ? placement : undefined, root: listRoot.current, select: setSelectedId })
+    // A title done twice lately offers to repeat it, once per account (start-guide-discovery D3).
+    if (id && !task.due && !task.recurrence) void offerRepeat(id)
   }, [withDefaults, route, today, drag.latestSectionMap, projectManual, m.currentProject, m.currentLabel, m.currentPlace, setSelectedId])
   // A pasted list (paste-to-tasks D3): every line with the view's defaults, one batch, one Undo.
   const onAddMany = useCallback(async (inputs: QuickAddInput[]) => {

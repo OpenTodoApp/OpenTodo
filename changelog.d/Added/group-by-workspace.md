@@ -1,1 +1,0 @@
-- **Group a view by workspace.** With more than one workspace, a saved view's or the New view page's **Group by** offers **Workspace**, so a view across workspaces shows each task under its workspace's name, in a list or on a board.

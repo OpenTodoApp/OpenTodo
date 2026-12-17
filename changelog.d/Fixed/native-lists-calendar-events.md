@@ -1,1 +1,0 @@
-- **Calendar events can be turned on from the phone apps' native Today and Upcoming.** Their menu now offers Show calendar events and Hide calendar events, as the web app's menu does, so a subscribed iCal calendar can show on Today and Upcoming without opening the web app.

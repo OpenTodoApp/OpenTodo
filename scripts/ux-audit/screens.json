@@ -1263,19 +1263,19 @@
   "core": false,
   "layoutCheck": null,
   "layoutCheckReason": "shown only on a server with no account; the seeded server has one, so the tour cannot reach it",
-  "story": "Screens/Start guide",
+  "story": "Screens/Setup",
   "tour": false
  },
  {
-  "id": "start-guide",
+  "id": "setup",
   "route": "inbox",
   "kind": "overlay",
   "seed": "layout-check",
   "frequency": "rare",
   "core": false,
-  "layoutCheck": "start-guide-first",
+  "layoutCheck": "setup-first",
   "on": "settings-account-profile",
-  "story": "Screens/Start guide",
+  "story": "Screens/Setup",
   "tour": false
  },
  {

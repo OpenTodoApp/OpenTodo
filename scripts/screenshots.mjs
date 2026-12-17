@@ -20,6 +20,7 @@ import { mkdirSync } from 'node:fs'
 import { writeIfChanged } from './same-image.mjs'
 import { startFakeLLM } from './fake-llm.mjs'
 import { chooseProjectLayout } from './lib/harness.mjs'
+import { allFeaturesOn } from './lib/features.mjs'
 
 const base = process.env.OPENTODO_URL ?? 'http://127.0.0.1:8080'
 const webpDir = process.argv[2] ?? 'docs/screenshots/site'
@@ -94,11 +95,13 @@ await page.getByLabel('Name').fill('Ada Lovelace'); await page.getByLabel('Email
 await page.getByRole('button', { name: 'Create owner account' }).click()
 await page.getByRole('combobox', { name: 'Add a task' }).waitFor()
 const A = (m, p, b) => api(ctx, m, p, b)
+await allFeaturesOn(A)
 
 async function member(name, email) {
   const { link } = await A('POST', '/api/v1/invitations', { email })
   const c = await browser.newContext()
   const { user } = await api(c, 'POST', '/api/v1/auth/register', { email, name, password: PASSWORD, invitation: link.split('/invite/')[1] })
+  await allFeaturesOn((m, p, b) => api(c, m, p, b))
   return { ctx: c, id: user.id, call: (m, p, b) => api(c, m, p, b) }
 }
 const bob = await member('Bob Okafor', 'bob@example.com')

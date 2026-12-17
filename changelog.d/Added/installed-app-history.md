@@ -1,1 +1,0 @@
-- **Back and Forward in the installed app.** On a computer, the installed app's window has no browser bar, so Back and Forward now sit in the sidebar's top row, before Search.

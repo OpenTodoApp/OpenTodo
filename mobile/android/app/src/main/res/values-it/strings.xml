@@ -112,6 +112,8 @@
     <string name="frame_inbox">In arrivo</string>
     <string name="frame_upcoming">Prossimi</string>
     <string name="frame_search">Cerca</string>
+    <string name="frame_projects">Progetti</string>
+    <string name="frame_open_menu">Apri menu</string>
     <string name="frame_add_task">Aggiungi attività</string>
     <string name="frame_tabs">Destinazioni principali</string>
     <plurals name="frame_tasks">

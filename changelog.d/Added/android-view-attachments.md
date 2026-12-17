@@ -1,1 +1,0 @@
-- **Images and PDFs open for viewing in the Android app.** Tapping an attached photo or PDF opens it in the phone's viewer, without saving a copy to Downloads. The download button next to an attachment still saves it.

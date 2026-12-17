@@ -56,7 +56,7 @@ const TASK_OPEN_LABEL = translatedMap<TaskOpenPref>({ page: msg('As a page'), pa
 
 /** The destinations of the sidebar's More group, as the switches name them (app-shell "Sidebar structure"). */
 export const PROMOTABLE_LABEL = translatedMap<Promotable>({
-  completed: msg('Completed'), feed: msg('Updates'), trash: msg('Trash'), filter: msg('New view'), focus: msg('Focus'),
+  completed: msg('Completed'), feed: msg('Updates'), trash: msg('Trash'), filter: msg('New view'), focus: msg('Focus'), review: msg('Review'),
 })
 
 export interface AppearanceViewProps {

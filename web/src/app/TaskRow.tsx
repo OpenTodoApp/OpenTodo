@@ -55,6 +55,7 @@ import { priorityAccessibleName, priorityShort } from '../lib/priority'
 import { originOf, rowOrigin } from '../lib/taskOrigin'
 import { trackedLabel, trackedText } from '../lib/time'
 import { useTaskTracked } from '../lib/timeEntries'
+import { TrackedPair } from './TrackedPair'
 import { linkOrigin, OriginChip } from './OriginChip'
 import { DEADLINE_TONE, ladderTone } from './rowTone'
 import { PRIORITY_RING } from '../lib/priority'
@@ -86,6 +87,17 @@ function ProjectCell({ name, workspace, named }: { name: string; workspace: Work
     <span data-project="" data-workspace={workspace?.id} className="inline-flex max-w-48 min-w-0 items-center gap-1 text-meta text-muted">
       {workspace && <WorkspaceMark workspace={workspace} size={16} />}
       {workspace && named && <span className="sr-only">{workspaceLabel(workspace.name, workspace.default)}: </span>}
+      <TruncatedText text={name} />
+    </span>
+  )
+}
+
+/** The task's workspace, its mark and name (row-workspace-chip D3): a view's opt-in Show on rows property. */
+function WorkspaceChip({ workspace, rowItem = false }: { workspace: Workspace; rowItem?: boolean }) {
+  const name = workspaceLabel(workspace.name, workspace.default)
+  return (
+    <span data-row-workspace={workspace.id} data-row-item={rowItem ? '' : undefined} className="inline-flex max-w-48 min-w-0 items-center gap-1 text-meta text-muted">
+      <WorkspaceMark workspace={workspace} size={16} />
       <TruncatedText text={name} />
     </span>
   )
@@ -222,7 +234,7 @@ interface MetaValues {
   deadlineLabel: string
   startText: string | null
   someday: boolean
-  estimate: { text: string; label: string; tracked: boolean } | null
+  estimate: { text: ReactNode; label: string; tracked: boolean } | null
   /** The task's energy as one muted word (task-energy D6), only when set. */
   energy: Energy | null
   /** A desk request's status (desk-forms D2), only on a desk's requests. */
@@ -235,6 +247,8 @@ interface MetaValues {
   assignee?: ReactNode
   origin?: ReactNode
   project?: ReactNode
+  /** The task's workspace (row-workspace-chip), only when the view shows it. */
+  space?: Workspace
   labels?: ReactNode
   counts?: ReactNode
   /** A card's subtask progress, which leads its property row (precision-boards-timeline D3). */
@@ -243,7 +257,7 @@ interface MetaValues {
 
 /** How many items the line has to show (the project and the repeat mark are placed apart). */
 function metaItems(m: MetaValues): number {
-  return [m.sample, m.breadcrumb, m.date, m.hint, m.repeat, m.deadline, m.startText, m.estimate, m.energy, m.request, m.blockedBy > 0 || !!m.waitsFor, m.streak, m.badges.length > 0, m.assignee, m.origin, m.labels, m.counts, m.progress].filter(Boolean).length
+  return [m.sample, m.breadcrumb, m.date, m.hint, m.repeat, m.deadline, m.startText, m.estimate, m.energy, m.request, m.blockedBy > 0 || !!m.waitsFor, m.streak, m.badges.length > 0, m.assignee, m.origin, m.space, m.labels, m.counts, m.progress].filter(Boolean).length
 }
 
 /**
@@ -312,6 +326,7 @@ function CardMeta({ m }: { m: MetaValues }) {
         <ToneText data-field-more="" label={t('{count} more fields: {join}', { count: more.length, join: more.map(badgeText).join(', ') })}>+{more.length}</ToneText>
       )}
       {m.origin}
+      {m.space && <WorkspaceChip workspace={m.space} />}
       {m.project}
       {m.labels && <span data-row-labels="" className="inline-flex max-w-full min-w-0">{m.labels}</span>}
       {m.counts}
@@ -366,6 +381,7 @@ function DetailedMeta({ m, priority, projectMark, labels }: { m: MetaValues; pri
         {m.project}
       </span>
     ),
+    m.space && <WorkspaceChip key="workspace" workspace={m.space} />,
     m.estimate && <ToneText key="estimate" icon="clock" data-estimate="" data-tracked={m.estimate.tracked ? '' : undefined} label={m.estimate.label}>{m.estimate.text}</ToneText>,
     m.request && <RequestWord key="request" status={m.request} />,
     m.energy && <EnergyWord key="energy" energy={m.energy} />,
@@ -413,6 +429,7 @@ function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; p
   const deadline = (rowItem: boolean) => m.deadline && <ToneText tone={DEADLINE_TONE[m.deadline.tone]} icon="hourglass" data-deadline="" data-row-item={rowItem ? '' : undefined} label={m.deadlineLabel}>{m.deadline.label}</ToneText>
   const rest = [
     // After the column, so it reads right after the estimate; a phone row hides the rest (precision-phone D2).
+    m.space && <WorkspaceChip key="workspace" workspace={m.space} rowItem />,
     m.request && <RequestWord key="request" status={m.request} rowItem />,
     m.energy && <EnergyWord key="energy" energy={m.energy} rowItem />,
     m.sample && <ToneText key="sample" data-sample="" data-row-item="">{t('Sample')}</ToneText>,
@@ -557,6 +574,8 @@ export interface TaskRowProps {
   motion?: RowMotion
   /** The properties the view's display options hide (views-and-display D3); the task page still shows them. */
   hidden?: readonly RowProperty[]
+  /** The task's workspace, given only where a view's Show on rows turns Workspace on (row-workspace-chip). */
+  workspace?: Workspace
   /** The Completed view (completed-view-review D3): every row is done, so the check says it and the title reads muted, without the strikethrough. */
   logbook?: boolean
   /** The task's details are shown under the row (row-expand, task-list-presentation "Expanded rows"). */
@@ -781,7 +800,7 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
-function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
+function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
   const accountLayout = useAccountRowLayout()
@@ -827,9 +846,9 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // Custom field values of the task's project (custom-fields): three values, then "+n".
   const fieldDefs = useFieldDefs()
   const fieldsOf = useApplicableFields()
-  // Tracked time joins the estimate: one item, `35m / 1h` (time-tracking).
+  // Tracked time joins the estimate: one item, `35m / 1h`, the tracked figure in the danger tone once over (time-tracking).
   const estimate = hides('estimate') ? null : tracked !== undefined
-    ? { text: trackedText(tracked, task.estimate_minutes ?? null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
+    ? { text: task.estimate_minutes ? <TrackedPair tracked={tracked} estimate={task.estimate_minutes} /> : trackedText(tracked, null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
     : task.estimate_minutes ? { text: formatMinutes(task.estimate_minutes), label: t('Estimate {minutes}', { minutes: formatMinutes(task.estimate_minutes) }), tracked: false } : null
   // Where the task came from (task-origin D7), quiet; an import's id is never shown (row-title-first-on-phones), nor a note's title, which the task's own title already repeats (note-tasks D2).
   const origin = hides('origin') ? null : rowOrigin(originOf(task))
@@ -838,7 +857,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const originChip = origin ? <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import' || origin.kind === 'note'} />
     : link && !hides('origin') ? <OriginChip origin={linkOrigin(link)} quiet attached /> : null
   // In All workspaces the chip carries the task's workspace: its mark before the project, its name without one (all-workspaces D8).
-  const workspace = useTaskWorkspace(task, showProject && !hides('project'))
+  const workspace = useTaskWorkspace(task, showProject && !hides('project') && !space)
   const projectName = showProject && !hides('project') ? project?.name ?? (workspace ? workspaceLabel(workspace.name, workspace.default) : null) : null
   const hint = zoneHint(task.due)
   // A task without a do-on date shows its time sector in the date slot (time-sectors D4); a dated task never does.
@@ -856,7 +875,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     estimate, energy: hides('energy') ? null : energyOf(task), request: project?.desk ? requestStatusOf(task) : null, blockedBy: done ? 0 : blockedBy, waitsFor: done ? null : waitsFor, streak: habit && !done ? habit : null,
     badges: hideFieldBadges ? [] : fieldBadges(task, fieldDefs, dt.resolved, fieldsOf),
     assignee: assignee && task.assignee_id && !hides('assignee') ? <AssigneeChip id={task.assignee_id} name={assignee} me={assignedToMe} turns={rowTakesTurns(task)} /> : null,
-    origin: null,
+    origin: null, space,
     labels: card ? <LabelChips labels={labels} omit={omitLabel} /> : <RowLineLabels labels={labels} omit={omitLabel} projectColumn={showProject && !hides('project')} />,
     counts: null,
   }

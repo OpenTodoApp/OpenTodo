@@ -1,1 +1,0 @@
-- **Repeating reminders.** A reminder can go off again every 15 or 30 minutes, every hour, or every 2 or 4 hours until the task is completed: choose **Repeat** when you edit it. (#1735)

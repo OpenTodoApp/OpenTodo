@@ -2,11 +2,17 @@
 // task-list-presentation "Completion feedback", "Single-action undo"): the list,
 // the panel and the calendar call these instead of the plain ops, so every
 // complete, delete, move, date change and park shows the same toast.
-import { assigneeUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveUndoable, parkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
+import { assigneeUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
 import type { Step, TaskTarget } from '../lib/move'
 import type { DoOnChoice } from '../lib/dayParts'
 import type { Task } from '../lib/types'
-import { hideBulkToast, showActionToast, showUndoToast } from './bulk/toastStore'
+import { hideBulkToast, showActionToast, showBulkToast, showUndoToast, TIP_TOAST_MS } from './bulk/toastStore'
+import { habitsChoice } from '../lib/habits'
+import { trackAsHabit } from '../lib/habitPrefs'
+import { currentUserPrefsRow } from '../lib/localData'
+import { habitTipFor, markTipOffered } from '../lib/tips'
+import { t } from '../lib/i18n'
+import { act } from './actionError'
 import { markCompleted, withListTransition, success } from './motion'
 import { prepareCompletionSound } from './completionSound'
 
@@ -22,7 +28,19 @@ export async function completeWithUndo(id: string, completed: boolean): Promise<
   }
   const r = await completeUndoable(id, completed)
   if (r.completed) cue?.()
-  if (r.entry) showUndoToast(r.label, r.entry.id)
+  if (!r.entry) return
+  // A third run of a repeating task offers Track as a habit once (start-guide-discovery D3); Undo stays.
+  const series = r.completed ? await habitTipFor(id).catch(() => null) : null
+  if (!series) return showUndoToast(r.label, r.entry.id)
+  showBulkToast(r.label, r.entry.id, { ttl: TIP_TOAST_MS, action: { label: t('Track as a habit'), run: () => act(trackHabitFromTip(series)) } })
+  void markTipOffered('habit').catch(() => undefined)
+}
+
+/** The habit tip's action: the flag, and Habits on while undecided, as the repeat editor's switch writes them. */
+async function trackHabitFromTip(series: Task): Promise<void> {
+  await trackAsHabit(series, true, habitsChoice(currentUserPrefsRow()))
+  hideBulkToast()
+  showActionToast(t('Tracked as a habit'))
 }
 
 // The rest move one row out of a list or to another place in it: the rows that stay
@@ -39,6 +57,13 @@ export async function moveWithUndo(id: string, projectId: string | null, targetN
   // A repeating task already without a project keeps its date; the toast says so (inbox-drop-unplaces D2).
   else if (r.label) showActionToast(r.label)
   return r.newId
+}
+
+/** Tasks into a new project named as typed (move-to-new-project): one step with Undo, which removes the project too. */
+export async function moveToNewProjectWithUndo(ids: readonly string[], name: string): Promise<string | undefined> {
+  const r = await withListTransition(ids.length, () => moveToNewProjectUndoable(ids, name))
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+  return r.projectId
 }
 
 /** A date the change could not keep (a series onto its own record, #1971): the reason replaces the last offer, with no Undo. */

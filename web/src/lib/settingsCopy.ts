@@ -84,7 +84,7 @@ export const SETTINGS_COPY = {
       first: { label: msg('Full Open Loops method'), description: msg('Method hints, plus the Monthly look in the review.') },
     },
     rows: {
-      guide: { label: msg('Start guide'), description: msg('Add a first task, choose how you work, install the app.') },
+      guide: { label: msg('Setup'), description: msg('Welcome, how you work, a start and your features.') },
       // Today's focus style and Bento order (bento-daily-check D4): synced user_prefs, as in the Daily check's menu.
       focus: { label: msg('Daily focus'), description: msg('Three tasks of any size, or a Bento: one Large, one Medium and one Small.') },
       order: { label: msg('Order'), description: msg('Frog does the Large task first; Summit warms up with the Medium one.') },
@@ -106,12 +106,21 @@ export const SETTINGS_COPY = {
       billing: { label: msg('Billing'), description: msg('Mark tasks billable and write the text for the invoice.') },
       snippets: { label: msg('Billing snippets'), description: msg('Lines to reuse in billing texts, one per line.') },
       unlinked: { label: msg('Unlinked mentions'), description: msg('Notes that name a task, note or project without linking it, below Linked references.') },
+      // Workspace features (features-one-list D2): the switch is the workspace's.
+      notes: { label: msg('Notes'), description: msg('Write notes that are not tasks, and turn their lines into tasks.') },
+      calendar: { label: msg('Calendar'), description: msg('A calendar of your dated tasks, with your other calendars beside them.') },
+      routines: { label: msg('Routines'), description: msg('Steps that run on a schedule, such as making the same tasks every Friday.') },
+      reviews: { label: msg('Reviews'), description: msg('The weekly review, the Daily check, Close the day and Statistics.') },
+      focus: { label: msg('Focus'), description: msg('A Pomodoro, Flowtime or Countdown timer for one task at a time.') },
+      tracking: { label: msg('Time tracking'), description: msg('Start and stop a timer on a task, or add past work by hand.') },
+      locations: { label: msg('Locations'), description: msg('Give a task a place, and keep the places you use on a map.') },
       formatting: { label: msg('Formatting button'), description: msg('A button beside notes and comments on a computer that shows bold, lists and links.'), keywords: ['formatting', 'toolbar', 'bold', 'italic', 'lists', 'links', 'editor'] },
     },
   },
-  // Settings → Features, its two groups (settings-features-section D3).
-  'features-planning': { title: msg('Planning'), icon: 'calendar-range' },
-  'features-tasks': { title: msg('Tasks and notes'), icon: 'list-checks' },
+  // Settings → Features, its three groups by purpose (features-one-list D1).
+  'features-plan': { title: msg('Planning'), icon: 'calendar-range' },
+  'features-work': { title: msg('Work'), icon: 'timer' },
+  'features-notes': { title: msg('Notes and habits'), icon: 'notebook-pen' },
   // Settings → Account → Invitations (member-add-consent).
   invitations: {
     title: msg('Invitations'),
@@ -636,6 +645,7 @@ export const SETTINGS_COPY = {
         },
       },
       feed: { label: msg('Feed URL') },
+      habits: { label: msg('Include habits') },
     },
     notices: {
       offline: msg('Changing calendar feeds needs a connection. You are seeing the last loaded state.'),

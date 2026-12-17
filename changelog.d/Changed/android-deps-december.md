@@ -1,1 +1,0 @@
-- **Android:** builds with Kotlin 2.5, the December Compose libraries and compile SDK 37.1 (target SDK unchanged).

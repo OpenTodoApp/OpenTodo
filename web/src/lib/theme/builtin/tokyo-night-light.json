@@ -12,13 +12,13 @@
     "text": "#343b59",
     "accent": "#2959aa",
     "success": "#385f0d",
-    "warning": "oklch(0.4881 0.1044 71.02)",
+    "warning": "oklch(0.4781 0.103 71.02)",
     "danger": "#8c4351",
-    "info": "oklch(0.4775 0.0883 222.06)"
+    "info": "oklch(0.4625 0.0855 222.06)"
   },
   "tokens": {
-    "muted": "oklch(0.4677 0.0217 279.21)",
-    "faint": "oklch(0.4843 0.0163 273.76)",
+    "muted": "oklch(0.4502 0.0217 279.21)",
+    "faint": "oklch(0.4718 0.0163 273.76)",
     "hover": "#e1e2e8",
     "border": "#c1c2c7",
     "hue-red": "#8c4351",

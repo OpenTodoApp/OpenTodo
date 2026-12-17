@@ -76,8 +76,8 @@ export interface ShellNavigated {
 /** How a route was reached: a new history entry (push), a step back through history (pop), or the current entry replaced (replace). */
 export type ShellNavStep = "push" | "pop" | "replace"
 
-/** A tab of the phone's tab bar. */
-export type ShellTab = "inbox" | "today" | "upcoming" | "search"
+/** A tab of the phone's tab bar. `projects` only goes to a web app whose `chrome` said `projects`. */
+export type ShellTab = "inbox" | "today" | "upcoming" | "search" | "projects"
 
 /** The `tab` intent: the person tapped a tab of the native bar, or held it (`hold`), and the web app does what its own tab does. */
 export interface ShellTabPress {
@@ -99,6 +99,8 @@ export interface ShellChrome {
   add: boolean
   /** The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4). */
   addTask?: boolean
+  /** The bar ends with Projects, and Search is in the page's own header (calm-mobile D2). An older web app says nothing: its bar ends with Search. */
+  projects?: boolean
 }
 
 /** The `frame` event of a shell that lists `frame`: whether Native screens is on (`setting`), whether the frame draws the tab bar, the add button and Back now (`hosted`: on, and the window narrower than 600 dp), and the room its bar takes at the bottom of the page, in CSS pixels. Sent after `ready` and on every change. */
@@ -253,6 +255,8 @@ export interface ShellListWords {
   syncing: string
   /** The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button. */
   drawer?: string
+  /** What Upcoming's week says under the strip when the chosen day has no tasks (calm-mobile); absent, a day without tasks cannot be chosen. */
+  nothing?: string
 }
 
 /** A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it. */
@@ -328,6 +332,27 @@ export interface ShellSidebarView {
   selected?: string
   menu: ShellSidebarEntry[]
   locked?: boolean
+}
+
+/** The `find` query (app-intents-engine D1): open tasks whose title holds `text`, in a project whose name holds `project`, due on `due`. Each part is optional; none finds nothing. */
+export interface ShellFindQuery {
+  text?: string
+  project?: string
+  due?: string
+}
+
+/** A task the `find` query found: its id, its title, its project's name and its due day. */
+export interface ShellFoundTask {
+  id: string
+  title: string
+  project?: string
+  due?: string
+}
+
+/** The `find` query's answer: at most 20 open tasks, by due day then title. `locked`: the account is locked, so nothing was read. */
+export interface ShellFound {
+  tasks: ShellFoundTask[]
+  locked?: true
 }
 
 /** Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`). */
@@ -774,6 +799,7 @@ export interface ChannelViews {
   "list": { args: ShellListRef; data: ShellListView }
   "sidebar": { args: undefined; data: ShellSidebarView }
   "quick-add": { args: ShellQuickAddLine; data: ShellQuickAddPreview }
+  "find": { args: ShellFindQuery; data: ShellFound }
 }
 
 /** The intents of the version 2 channel: their arguments and the data of an applied answer. */
@@ -846,6 +872,9 @@ export const SINCE = {
   ShellSidebarEntry: 1,
   ShellSidebarGroup: 1,
   ShellSidebarView: 1,
+  ShellFindQuery: 1,
+  ShellFoundTask: 1,
+  ShellFound: 1,
   ShellListRef: 1,
   ShellQuickAddRange: 1,
   ShellQuickAddLine: 1,

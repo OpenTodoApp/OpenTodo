@@ -45,7 +45,7 @@ import { hueName } from '../../lib/colourNames'
 import { t, msg, translatedList } from '../../lib/i18n'
 import { customPriorityName, isNoPriority } from '../../lib/priority'
 import { DAY_PARTS, dayPartName, dayPartOf } from '../../lib/dayParts'
-import { dayPartUndoable, deleteSectionUndoable, eveningUndoable, priorityUndoable, sectorUndoable, skipOccurrence } from '../../lib/undoActions'
+import { dayPartUndoable, deleteSectionUndoable, eveningUndoable, priorityUndoable, sectionToTaskUndoable, sectorUndoable, skipOccurrence } from '../../lib/undoActions'
 import { sectorChoices } from '../../lib/sectorNames'
 import { runGiveBackSlot, runTakeSlot, type SlotState } from '../task-list/slotActions'
 import { runFocusPress, type FocusMenuState } from '../focus/focusRequest'
@@ -62,7 +62,7 @@ import { openNoteComposer } from '../notes/noteComposer'
 import { openVoiceNote } from '../notes/voiceNote'
 import { canRecord } from '../../lib/voice/support'
 import { noteAssistantCommands } from '../notes/noteAssistant'
-import type { FeatureId } from '../../lib/features'
+import { FEATURES, featureName, type FeatureId } from '../../lib/features'
 import { ROUTE_FEATURES } from '../screens'
 
 /** What the registry needs to know about the screen the palette was opened on. */
@@ -442,7 +442,7 @@ export function commands(ctx: PaletteContext): Command[] {
       section: s.row,
       rename: () => prompt(t('Rename section'), t('Section name'), s.row.name, (n) => renameSection(s.row.id, n)),
       move: (d) => reorderSection(s.row.id, d),
-      remove: () => withUndoToast(deleteSectionUndoable(s.row.id)),
+      remove: () => withUndoToast(deleteSectionUndoable(s.row.id)), toTask: () => withUndoToast(sectionToTaskUndoable(s.row.id)),
     }), 'section'))
   }
 
@@ -532,7 +532,16 @@ export function commands(ctx: PaletteContext): Command[] {
     const q = ctx.query.trim()
     out.push({ id: 'app:help-search', label: t('Search Help for “{query}”', { query: q }), icon: 'search', run: () => navigate({ view: 'help', q }) })
   }
+  out.push(...turnOnCommands(on))
   return out.filter((c) => on(COMMAND_FEATURES[c.id]))
+}
+
+/** A feature the workspace has off is still found by name (simple-core, #2746): Turn on opens its switch. */
+function turnOnCommands(on: (id: FeatureId) => boolean): Command[] {
+  return FEATURES.filter((id) => !on(id)).map((id) => ({
+    id: `feature:on:${id}`, label: t('Turn on {feature}', { feature: featureName(id) }), icon: 'sliders-horizontal' as const,
+    keywords: `${id} ${featureName(id)} feature enable add`, run: () => navigate({ view: 'settings', section: 'features' }),
+  }))
 }
 
 /** Commands as palette entries. */

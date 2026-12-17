@@ -1,1 +1,0 @@
-- **The assistant tools can set "Ask how much" on a habit alone.** `update_tasks` refused `habit_ask` unless another field came with it.

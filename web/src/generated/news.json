@@ -2,6 +2,26 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.23.1",
+   "date": "2026-12-17",
+   "body": "OpenTodo is calmer on phones and tablets. Four icon tabs, Projects as cards, one Habits row on Today and a week that stays in view on Upcoming. The task page shows Date, Reminder and Project, and the rest waits under Add details. The new default themes are Luce in light mode and Notte in dark mode."
+  },
+  {
+   "version": "1.22.2",
+   "date": "2026-12-16",
+   "body": "The Apple Watch app now reaches the App Store with the iPhone app. The first sign-in opens a full-page setup that asks how you work and turns on what you need. Right-click a task in the calendar for its actions menu, and put Review next to Inbox and Today in the sidebar."
+  },
+  {
+   "version": "1.22.1",
+   "date": "2026-12-15",
+   "body": "OpenTodo comes to the Apple Watch: complete a task with a tap, add one by dictation, and see your next task in a complication. On iPhone, Siri completes, reschedules and finds tasks, and the iPad gets native screens with a sidebar and a task pane. New accounts start with tasks, lists and the calendar, and the start guide shows what else OpenTodo can do. Also new: Swedish, group by assignee, and a start date in quick add."
+  },
+  {
+   "version": "1.21.1",
+   "date": "2026-12-14",
+   "body": "Share a calendar, such as the school's or the rota, with everyone in a workspace. Repeating tasks can reopen their subtasks each time, repeat on several days of the month, and ring their reminder again until they are done. Give a task a start time to keep it out of Today until then, give custom fields a default value, and open tasks in a dialog over the list. The Android app can now ask for your fingerprint or screen lock when it opens."
+  },
+  {
    "version": "1.20.0",
    "date": "2026-12-12",
    "body": "A security release with the fixes of December's audit, so please upgrade. Notes grow into a place to think: the Stream for quick notes, voice notes that write down what you say, live Markdown, and shared notes where you see who is writing and comment on a passage. Make task and Make a project turn a note into work and keep it linked, Resurface brings older notes back, and notes come in from clips, scans and other apps. On phones, Native screens (beta) now draw Today, lists and quick add on iPhone, and the sidebar and task pane on Android tablets."

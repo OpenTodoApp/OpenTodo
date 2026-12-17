@@ -8,12 +8,14 @@ import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
 import { undoBatch } from '../../lib/undo'
-import { createProject, createTask } from '../../lib/ops'
+import { createProject, createTask, updateTask } from '../../lib/ops'
 import { addLabel, createLabel } from '../../lib/labels'
 import { logTime } from '../../lib/timeEntries'
 import { onTaskDialog } from './taskDialogs'
-import { click, key, type, visibleText } from '../../ui/test-utils'
-import { open, setupTaskDetailTests, waitFor } from './taskDetail.testkit'
+import { click, flush, key, render, type, visibleText } from '../../ui/test-utils'
+import type { Label, Project, Task } from '../../lib/types'
+import { TaskFacts } from './TaskFacts'
+import { ME, open, setupTaskDetailTests, waitFor } from './taskDetail.testkit'
 
 // Features switched off for one test (workspace-feature-switches): the rest read the real switch.
 const off = vi.hoisted(() => new Set<string>())
@@ -134,6 +136,17 @@ describe('labels and tracked time', () => {
     stop()
     expect(asked).toEqual([`${id}:time`])
     expect(document.querySelector('[data-facet-editor]')).toBeNull()
+    await unmount()
+  })
+
+  it('Tracked time over the estimate: the tracked part turns to the danger tone, equal stays default (#3010)', async () => {
+    const id = await createTask({ title: 'Report', estimate_minutes: 5 })
+    await logTime(id, at(9, 0), at(9, 22))
+    const { container, valueButton, unmount } = await open(id)
+    await waitFor(() => lineText(container, 'how').includes('22m tracked'), 'the tracked part')
+    expect(valueButton('tracked').className).toContain('text-danger')
+    await act(async () => { await updateTask(id, { estimate_minutes: 22 }) })
+    await waitFor(() => !valueButton('tracked').className.includes('text-danger'), 'the default tone at equality')
     await unmount()
   })
 
@@ -364,6 +377,20 @@ describe('origin', () => {
     expect(items.some((i) => (i.textContent ?? '').includes('Origin'))).toBe(false)
     await unmount()
   })
+
+  // import-origin-quiet D1 (#3018): an import's origin without a link sits at the panel's foot.
+  it('an import without a link leaves the Where line for the foot; one with a link stays', async () => {
+    const id = await createTask({ title: 'Imported', origin: { kind: 'import', provider: 'todoist', id: 'a:1' } })
+    const first = await open(id)
+    expect(first.row('origin')).toBeNull()
+    expect(first.container.querySelector('[data-origin-foot]')?.textContent).toBe('Imported from Todoist')
+    await first.unmount()
+    const linked = await createTask({ title: 'Card', origin: { kind: 'import', provider: 'trello', id: 'c', url: 'https://trello.com/c/AbCd1234' } })
+    const second = await open(linked)
+    expect(second.row('origin')).not.toBeNull()
+    expect(second.container.querySelector('[data-origin-foot]')).toBeNull()
+    await second.unmount()
+  })
 })
 
 describe('blocked by', () => {
@@ -405,5 +432,51 @@ describe('blocked by', () => {
     expect(blocker.title).toBe('Find phone number')
     expect(blocker.project_id).toBeNull()
     await unmount()
+  })
+})
+
+// The task page's Estimate row carries the tracked time, `22m / 5m` (time-tracking "Tracked time over the estimate", #3010).
+describe('tracked time in the task page\'s Estimate row', () => {
+  const at = (h: number, m: number) => new Date(2026, 9, 14, h, m).getTime()
+  const page = async (id: string) => {
+    const task = (await db.tasks.get(id)) as Task
+    const projects = (await db.projects.toArray()) as Project[]
+    const r = await render(<TaskFacts task={task} userId={ME} readOnly={false} projects={projects} labelMap={new Map<string, Label>()} childCount={0} />)
+    await flush()
+    return r
+  }
+  const estimate = (root: ParentNode) => root.querySelector<HTMLElement>('[data-fact="estimate"] [data-part="estimate"]')!
+
+  it('reads 22m / 5m with only 22m in the danger tone, and stays the estimate editor', async () => {
+    const id = await createTask({ title: 'Report', estimate_minutes: 5 })
+    await logTime(id, at(9, 0), at(9, 10))
+    await logTime(id, at(10, 0), at(10, 12))
+    const r = await page(id)
+    await waitFor(() => visibleText(estimate(r.container)).includes('22m / 5m'), 'the pair')
+    const red = estimate(r.container).querySelector('[data-over]')!
+    expect(red.textContent).toBe('22m')
+    expect(estimate(r.container).querySelectorAll('.text-danger')).toHaveLength(1)
+    expect(estimate(r.container).getAttribute('aria-haspopup')).toBe('dialog')
+    await r.unmount()
+  })
+
+  it('without tracked time the row keeps the plain estimate', async () => {
+    const id = await createTask({ title: 'Report', estimate_minutes: 5 })
+    const r = await page(id)
+    expect(visibleText(estimate(r.container))).toContain('5m')
+    expect(visibleText(estimate(r.container))).not.toContain('/')
+    await r.unmount()
+  })
+
+  it('time tracking off: the plain estimate', async () => {
+    const id = await createTask({ title: 'Report', estimate_minutes: 5 })
+    await logTime(id, at(9, 0), at(9, 22))
+    off.add('time-tracking')
+    try {
+      const r = await page(id)
+      await flush()
+      expect(visibleText(estimate(r.container))).not.toContain('22m')
+      await r.unmount()
+    } finally { off.delete('time-tracking') }
   })
 })

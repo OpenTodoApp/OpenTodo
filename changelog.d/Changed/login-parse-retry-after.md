@@ -1,1 +1,0 @@
-- **Refused sign-ins and quick-add parses say when to try again.** Their 429 answer now carries `Retry-After`, so API clients can wait exactly as long as needed.

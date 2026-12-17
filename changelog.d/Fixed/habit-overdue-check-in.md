@@ -1,1 +1,0 @@
-- **Checking in an overdue habit marks today.** A habit left for a few days and then checked in recorded the day it was first due instead of today. Today is now marked done and the days in between read as missed; past days can still be changed from the habit's days (#2798).

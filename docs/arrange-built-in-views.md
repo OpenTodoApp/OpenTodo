@@ -16,8 +16,8 @@ order: 22
 
 | View | Group by | Order by | Nest subtasks |
 | --- | --- | --- | --- |
-| **Today** | **Time of day**, Project, Deadline, Priority, Label or None | **Due date**, Priority, Created, Deadline, Title, Manual order or a number or date [custom field](custom-fields.md) | Off |
-| **Upcoming** | One group per day | Within each day, as in Today | Off |
+| **Today** | **Time of day**, Project, Deadline, Priority, Label, Assignee or None | **Due date**, Priority, Created, Deadline, Title, Manual order or a number or date [custom field](custom-fields.md) | Off |
+| **Upcoming** | One group per day | Per day, as in Today | Off |
 | **Inbox** | **[Section](sections-and-boards.md#ideas-for-sections)**, None, Due date, Deadline, Priority or Label | **Manual order**, Priority, Due date, Created, Deadline, Title or [Urgency](urgency-order.md) | Always under their parent |
 
 Bold is the default. Each view has **Rows** (One line or Detailed) and, under **More options**, the direction. Today adds [**Completed tasks**](today-limit.md#done-today).

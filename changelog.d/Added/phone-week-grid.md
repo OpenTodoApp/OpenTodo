@@ -1,1 +1,0 @@
-- **The Week on a phone can show the time grid.** Turn on **Time grid** in the Week's menu to see three days side by side with their hours, and swipe sideways for the next three. The choice is kept on this device; the list stays the default.

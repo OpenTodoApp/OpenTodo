@@ -31,8 +31,8 @@ const DOC = 'docs/translating.md'
 
 /** Why a code cannot be scaffolded, or null. */
 export function refusal(root, code, name) {
-  if (!/^[a-z]{2,3}$/.test(code ?? '')) return `"${code ?? ''}" is not a language code: use two or three lowercase letters (ISO 639), such as sv or fil`
-  if (!name || !name.trim()) return 'name the language in the language itself, such as "Svenska"'
+  if (!/^[a-z]{2,3}$/.test(code ?? '')) return `"${code ?? ''}" is not a language code: use two or three lowercase letters (ISO 639), such as fi or fil`
+  if (!name || !name.trim()) return 'name the language in the language itself, such as "Suomi"'
   const found = []
   const rel = (p) => existsSync(join(root, p)) && found.push(p)
   if (code === 'en') found.push('English is the source language')

@@ -1,0 +1,3 @@
+• A new first visit: a full-page setup asks how you work and turns on what you need.
+• Review can sit next to Inbox and Today in the sidebar.
+• A date-only task dropped on a day's head in Day and Week moves to that day.

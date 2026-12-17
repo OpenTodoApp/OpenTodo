@@ -559,13 +559,13 @@ export interface Label extends LabelFields {
 }
 
 export type ViewKind = 'list' | 'dashboard'
-export type GroupBy = 'project' | 'due' | 'deadline' | 'priority' | 'label' | 'workspace' | 'none'
+export type GroupBy = 'project' | 'due' | 'deadline' | 'priority' | 'label' | 'assignee' | 'workspace' | 'none'
 export type FieldSortBy = `field:${string}`
 export type SortBy = 'due' | 'priority' | 'position' | 'created' | 'title' | 'deadline' | 'urgency' | FieldSortBy
 export type SortDir = 'asc' | 'desc'
 
 export const VIEW_KINDS: readonly ViewKind[] = ['list', 'dashboard']
-export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'deadline', 'priority', 'label', 'workspace', 'none']
+export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'deadline', 'priority', 'label', 'assignee', 'workspace', 'none']
 export const SORT_BY_OPTIONS: readonly SortBy[] = ['due', 'priority', 'position', 'created', 'deadline', 'title', 'urgency']
 
 const FIELD_SORT_PREFIX = 'field:'
@@ -597,8 +597,27 @@ export const SORT_DIR_OPTIONS: readonly SortDir[] = ['asc', 'desc']
 export type ViewLayout = 'list' | 'board'
 export const VIEW_LAYOUTS: readonly ViewLayout[] = ['list', 'board']
 /** What a row can show beside its title (views-and-display D3), in the display panel's order. */
-export type RowProperty = 'date' | 'project' | 'labels' | 'estimate' | 'assignee' | 'deadline' | 'start' | 'origin' | 'energy' | 'notes'
+export type RowProperty = 'date' | 'project' | 'labels' | 'estimate' | 'assignee' | 'deadline' | 'start' | 'origin' | 'energy' | 'notes' | 'workspace'
+/** The properties every page's Show on rows offers, shown until hidden. */
 export const ROW_PROPERTIES: readonly RowProperty[] = ['date', 'project', 'labels', 'estimate', 'assignee', 'deadline', 'start', 'origin', 'energy', 'notes']
+/**
+ * A view's opt-in properties (row-workspace-chip D1): hidden until shown, stored in
+ * hidden_props as `+name` while shown. Only views offer them.
+ */
+export const OPT_IN_ROW_PROPERTIES: readonly RowProperty[] = ['workspace']
+/** A view's Show on rows, in the panel's order. */
+export const VIEW_ROW_PROPERTIES: readonly RowProperty[] = [...ROW_PROPERTIES, ...OPT_IN_ROW_PROPERTIES]
+
+/** A view's hidden properties from its stored hidden_props: the named ones, and each opt-in one not stored as `+name`. */
+export function readHiddenProps(stored: unknown): RowProperty[] {
+  const list: unknown[] = Array.isArray(stored) ? stored : []
+  return VIEW_ROW_PROPERTIES.filter((p) => OPT_IN_ROW_PROPERTIES.includes(p) ? !list.includes(`+${p}`) : list.includes(p))
+}
+
+/** The stored hidden_props of a view's hidden properties: the inverse of readHiddenProps. */
+export function storedHiddenProps(hidden: readonly RowProperty[]): string[] {
+  return VIEW_ROW_PROPERTIES.flatMap((p) => OPT_IN_ROW_PROPERTIES.includes(p) ? (hidden.includes(p) ? [] : [`+${p}`]) : hidden.includes(p) ? [p] : [])
+}
 
 /**
  * A saved view (OpenSpec `custom-views`): a filter query plus presentation options.
@@ -624,7 +643,7 @@ export interface View extends ViewFields {
   layout?: string
   /** List views only: completed matches are listed too, when the query does not name a state itself. */
   show_completed?: boolean
-  /** List views only: the row properties the view hides (ROW_PROPERTIES); empty shows them all. */
+  /** List views only: the row properties the view hides (ROW_PROPERTIES), and `+workspace` while it shows the opt-in Workspace (readHiddenProps). */
   hidden_props?: string[]
   /** The view's row layout (row-layouts D1): 'line' or 'detailed'; '' or absent follows the account's. */
   row_layout?: string
@@ -1117,6 +1136,8 @@ export interface UserPrefs extends UserPrefsFields {
   method_mode: string
   /** The first-day checklist (moments-and-onboarding D5): "hidden" once hidden on any device; anything else reads as shown. */
   start_checklist: string
+  /** One-time suggestions (start-guide-discovery D4): comma-separated tip ids already offered; unknown ids are kept. */
+  tips: string
   /**
    * Focus timer preferences (focus-mode D5): mode pomodoro | flowtime | countdown,
    * auto-start none | breaks | work | both, sound off | on; lengths in minutes
@@ -1561,6 +1582,11 @@ export interface CalendarSubscription {
   calendarUrl?: string
   caps?: CalendarCaps
   editEvents?: boolean
+  /** Its connection needs attention (calsync-health-in-views): absent while it syncs. */
+  syncState?: 'failed' | 'reconnect' | 'stopped'
+  connectionName?: string
+  /** The connection's last successful sync (Unix ms). */
+  syncedAt?: number | null
 }
 
 /** One calendar of a calendar sync account, as discovery found it. */
@@ -1743,6 +1769,8 @@ export interface IssueActionResult {
 export interface CalendarFeed {
   createdAt: number
   lastUsedAt: number | null
+  /** False keeps habits out of the feed (feed-without-habits); absent from an older server means true. */
+  includeHabits?: boolean
 }
 
 /** The owner's attachment settings (Settings → People → Attachments). */

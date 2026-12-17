@@ -41,6 +41,19 @@ export type RecorderCtor = (new (stream: MediaStream, opts?: { mimeType?: string
 export const recording = (chunks: Blob[], rec: RecorderLike, type: string) => new Blob(chunks, { type: (rec.mimeType || type || 'audio/webm').split(';')[0] })
 
 /**
+ * A recorder for `stream` with `opts`, or with the browser's own choices when those are
+ * refused: some Android web views list a type as supported and then throw on it (#3025).
+ */
+export function newRecorder(Ctor: RecorderCtor, stream: MediaStream, opts?: { mimeType?: string }): RecorderLike {
+  if (!opts) return new Ctor(stream)
+  try {
+    return new Ctor(stream, opts)
+  } catch {
+    return new Ctor(stream)
+  }
+}
+
+/**
  * Opens the microphone for a recorder. Without a recorder, or when the
  * microphone is refused or missing, the error arrives through `onError`
  * followed by `onEnd`. A stream that arrives after the session stopped is
@@ -55,8 +68,15 @@ export function openMicrophone(win: unknown, cb: Pick<RecognitionCallbacks, 'onE
     return cb.onEnd()
   }
   void media.getUserMedia({ audio: true }).then((s) => {
-    if (stopped()) s.getTracks().forEach((t) => t.stop())
-    else onStream(s, Ctor)
+    if (stopped()) { s.getTracks().forEach((t) => t.stop()); return }
+    try {
+      onStream(s, Ctor)
+    } catch (err) {
+      // A recorder that cannot start is an error the caller shows, not a rejection nobody hears (#3025).
+      s.getTracks().forEach((t) => t.stop())
+      cb.onError('unavailable', (err as { name?: string } | null)?.name ?? 'error')
+      cb.onEnd()
+    }
   }, (err: { name?: string }) => {
     cb.onError(err?.name === 'NotAllowedError' ? 'denied' : err?.name === 'NotFoundError' ? 'no-microphone' : 'unavailable', err?.name ?? 'error')
     cb.onEnd()
@@ -95,7 +115,7 @@ export function startServerRecognition(
   openMicrophone(win, { onError: opts.onError, onEnd: end }, () => stopped, (s, Ctor) => {
     stream = s
     const type = recordingType(Ctor)
-    const rec = new Ctor(s, type ? { mimeType: type } : undefined)
+    const rec = newRecorder(Ctor, s, type ? { mimeType: type } : undefined)
     recorder = rec
     const chunks: Blob[] = []
     const startedAt = performance.now()

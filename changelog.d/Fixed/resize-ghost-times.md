@@ -1,1 +1,0 @@
-- **Resizing a calendar block with a long title shows its times.** The dashed outline that follows the pointer reads its start, end and length first, with the title cut to the lines that fit under them ([#2938](https://github.com/OpenTodoApp/OpenTodo/issues/2938)).

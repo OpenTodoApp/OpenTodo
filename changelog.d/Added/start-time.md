@@ -1,1 +1,0 @@
-- **A start time.** Give a task's start date a time in the When editor, and on that day the task stays out of Today until then: "call the bank" shows up at 09:00, not at midnight.
