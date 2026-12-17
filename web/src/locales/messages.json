@@ -2825,6 +2825,9 @@
   "Blocked by {blockedBy}": [
     "web/src/app/TaskRow.tsx"
   ],
+  "Blocked by…": [
+    "web/src/app/bulk/BulkActions.tsx"
+  ],
   "Blocked tasks cannot be told apart here": [
     "web/src/lib/filter/evaluate.ts"
   ],
@@ -5139,6 +5142,9 @@
   ],
   "Deadlines, {date} – {date2}": [
     "web/src/lib/assistantBlocks.ts"
+  ],
+  "Deadline…": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Decide once what each item is and what it needs.": [
     "web/src/lib/method/vocabulary.json"
