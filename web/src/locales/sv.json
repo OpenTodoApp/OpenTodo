@@ -6164,6 +6164,7 @@
   "Tick the task and show every checkbox (a tap on the grip at the row's edge does the same); Select tasks in the page menu does the same, Close hides them": "Bocka av uppgiften och visa alla kryssrutor (ett tryck på greppet vid radens kant gör samma sak); Markera uppgifter i sidmenyn gör samma sak, Stäng döljer dem",
   "Tick {title}": "Bocka av {title}",
   "TickTick backup (CSV)": "TickTick-säkerhetskopia (CSV)",
+  "TickTick habits (.xlsx)": "TickTick-vanor (.xlsx)",
   "Tidy the words": "Snygga till orden",
   "Tie this habit to something you already do every day so you remember automatically.": "Koppla den här vanan till något du redan gör varje dag, så att du kommer ihåg den automatiskt.",
   "Tied to <span>{domain}</span>.": "Kopplad till <span>{domain}</span>.",

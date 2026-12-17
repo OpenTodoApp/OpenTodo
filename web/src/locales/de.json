@@ -5283,6 +5283,7 @@
   "Tick the selected task for a bulk action (Space with Vim keybindings on)": "Ausgewählte Aufgabe für eine Sammelaktion anhaken (Leertaste bei aktiven Vim-Tastenbelegungen)",
   "Tick {title}": "{title} anhaken",
   "TickTick backup (CSV)": "TickTick-Sicherung (CSV)",
+  "TickTick habits (.xlsx)": "TickTick-Gewohnheiten (.xlsx)",
   "Tied to <span>{domain}</span>.": "An <span>{domain}</span> gebunden.",
   "Tiling": "Fliesen legen",
   "Time": "Uhrzeit",
