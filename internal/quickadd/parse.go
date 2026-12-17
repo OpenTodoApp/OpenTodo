@@ -133,6 +133,10 @@ func ParseMarked(line string, ctx Context) (Result, []Mark) {
 	for i := 0; i < len(p.tokens); {
 		i = p.step(i)
 	}
+	// A time range's length is the estimate unless the line types one (quick-add-time-ranges D1).
+	if p.estimate.value == 0 && p.timeV.minutes > 0 {
+		p.estimate.value, p.estimate.span = p.timeV.minutes, p.timeV.span
+	}
 	r := p.result(quotes)
 	return r, p.marks(r)
 }
@@ -209,6 +213,7 @@ type parser struct {
 	sector found
 	timeV  struct {
 		value, date string
+		minutes     int // a range's length (quick-add-time-ranges D1)
 		span        Span
 		set         bool
 	}
@@ -432,7 +437,7 @@ func (p *parser) phrase(i int) int {
 		p.date, p.dateBare = found{dm.date, p.span(dm.from, dm.to), true}, dm.bare
 		return p.partAfter(dm.to)
 	case tm != nil:
-		p.timeV.value, p.timeV.date, p.timeV.span, p.timeV.set = tm.time, tm.date, p.span(tm.from, tm.to), true
+		p.timeV.value, p.timeV.date, p.timeV.minutes, p.timeV.span, p.timeV.set = tm.time, tm.date, tm.minutes, p.span(tm.from, tm.to), true
 		return tm.to
 	}
 	// A sector phrase, like a someday phrase, counts only on a line without a date (time-sectors D8).
