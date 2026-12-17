@@ -419,6 +419,7 @@
   "Add everyone in {group}": "إضافة كل من في {group}",
   "Add features": "إضافة ميزات",
   "Add field": "إضافة حقل",
+  "Add filter": "إضافة فلتر",
   "Add four context labels, {names}? A context is where or how you can do a task; any label starting with @ is one.": "إضافة أربعة وسوم سياق، {names}؟ السياق هو المكان أو الطريقة التي يمكنك بها تنفيذ مهمة؛ وأي وسم يبدأ بـ @ هو سياق.",
   "Add frame": "إضافة إطار",
   "Add from file": "إضافة من ملف",
@@ -8260,6 +8261,5 @@
   "focused section heading": "عنوان قسم محدد",
   "A task is changed": "تم تغيير مهمة",
   "start date": "تاريخ البدء",
-  "when a task changes ({fields})": "عند تغيير مهمة ({fields})",
-  "Add filter": "إضافة فلتر"
+  "when a task changes ({fields})": "عند تغيير مهمة ({fields})"
 }

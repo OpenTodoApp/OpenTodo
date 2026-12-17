@@ -374,6 +374,7 @@
   "Add everyone in {group}": "Přidat všechny v {group}",
   "Add features": "Přidat funkce",
   "Add field": "Přidat pole",
+  "Add filter": "Přidat filtr",
   "Add four context labels, {names}? A context is where or how you can do a task; any label starting with @ is one.": "Přidat čtyři kontextové štítky, {names}? Kontext je, kde nebo jak můžeš úkol udělat; kontext je každý štítek začínající @.",
   "Add frame": "Přidat rámeček",
   "Add from file": "Přidat ze souboru",
@@ -8260,6 +8261,5 @@
   "focused section heading": "zaměřený nadpis sekce",
   "A task is changed": "Úkol se změní",
   "start date": "datum zahájení",
-  "when a task changes ({fields})": "když se úkol změní ({fields})",
-  "Add filter": "Přidat filtr"
+  "when a task changes ({fields})": "když se úkol změní ({fields})"
 }

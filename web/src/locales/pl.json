@@ -450,6 +450,7 @@
   "Add everyone in {group}": "Dodaj wszystkich z grupy {group}",
   "Add features": "Dodaj funkcje",
   "Add field": "Dodaj pole",
+  "Add filter": "Dodaj filtr",
   "Add four context labels, {names}? A context is where or how you can do a task; any label starting with @ is one.": "Dodać cztery etykiety kontekstów: {names}? Kontekst to miejsce lub sposób, w jaki możesz wykonać zadanie; każda etykieta zaczynająca się od @ jest kontekstem.",
   "Add frame": "Dodaj ramkę",
   "Add from file": "Dodaj z pliku",
@@ -8260,6 +8261,5 @@
   "focused section heading": "zaznaczony nagłówek sekcji",
   "A task is changed": "Zadanie zostaje zmienione",
   "start date": "data rozpoczęcia",
-  "when a task changes ({fields})": "gdy zadanie się zmienia ({fields})",
-  "Add filter": "Dodaj filtr"
+  "when a task changes ({fields})": "gdy zadanie się zmienia ({fields})"
 }

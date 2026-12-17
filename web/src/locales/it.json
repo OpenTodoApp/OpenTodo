@@ -415,6 +415,7 @@
   "Add everyone in {group}": "Aggiungi tutti di {group}",
   "Add features": "Aggiungi funzionalità",
   "Add field": "Aggiungi campo",
+  "Add filter": "Aggiungi filtro",
   "Add four context labels, {names}? A context is where or how you can do a task; any label starting with @ is one.": "Aggiungere quattro etichette di contesto, {names}? Un contesto è dove o come puoi fare un’attività; ogni etichetta che inizia con @ è un contesto.",
   "Add frame": "Aggiungi cornice",
   "Add from file": "Aggiungi da file",
@@ -8260,6 +8261,5 @@
   "focused section heading": "intestazione di sezione attiva",
   "A task is changed": "Un’attività viene modificata",
   "start date": "data di inizio",
-  "when a task changes ({fields})": "quando un’attività cambia ({fields})",
-  "Add filter": "Aggiungi filtro"
+  "when a task changes ({fields})": "quando un’attività cambia ({fields})"
 }

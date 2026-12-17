@@ -391,6 +391,7 @@
   "Add everyone in {group}": "Lägg till alla i {group}",
   "Add features": "Lägg till funktioner",
   "Add field": "Lägg till fält",
+  "Add filter": "Lägg till filter",
   "Add four context labels, {names}? A context is where or how you can do a task; any label starting with @ is one.": "Lägga till fyra kontextetiketter, {names}? En kontext är var eller hur du kan göra en uppgift; alla etiketter som börjar med @ är en kontext.",
   "Add frame": "Lägg till tidsram",
   "Add from file": "Lägg till från fil",
@@ -8260,6 +8261,5 @@
   "focused section heading": "fokuserad avsnittsrubrik",
   "A task is changed": "En uppgift ändras",
   "start date": "startdatum",
-  "when a task changes ({fields})": "när en uppgift ändras ({fields})",
-  "Add filter": "Lägg till filter"
+  "when a task changes ({fields})": "när en uppgift ändras ({fields})"
 }
