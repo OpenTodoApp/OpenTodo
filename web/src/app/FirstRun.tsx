@@ -64,13 +64,22 @@ export function FirstRunGuide() {
   const route = useRoute()
   const requested = useStartGuideRequest()
   const demo = useDemo()
-  const offer = useSampleOffer()
   // Never on a demo instance, not even when asked for.
   if (demo) return null
   if (requested === 'first-day') return <FirstDaySheet onClose={closeStartGuide} />
-  if (requested === 'start') return <Setup fresh={false} sampleOffer={offer} onClose={closeStartGuide} />
-  if (auto && route.view === 'inbox') return <Setup fresh sampleOffer={offer} onClose={finish} />
+  if (requested === 'start') return <SetupHost fresh={false} onClose={closeStartGuide} />
+  if (auto && route.view === 'inbox') return <SetupHost fresh onClose={finish} />
   return null
+}
+
+/**
+ * The setup with its sample offer. The offer reads the whole task table, again after
+ * each write, so it is asked only while the setup is on screen: in the always-mounted
+ * host it made a new device's first sync of 10,000 tasks three times slower (#3099).
+ */
+function SetupHost({ fresh, onClose }: { fresh: boolean; onClose: () => void }) {
+  const offer = useSampleOffer()
+  return <Setup fresh={fresh} sampleOffer={offer} onClose={onClose} />
 }
 
 /** "Your first day" in a sheet over the current screen (moments-and-onboarding D5). Exported for the stories. */
