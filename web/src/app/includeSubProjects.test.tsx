@@ -12,6 +12,9 @@ import { archiveProject, createProject, createTask, resetDeviceId } from '../lib
 import { saveViewMode } from '../lib/sections'
 import { click, mockFetch, noPublicLinks, render, waitFor } from '../ui/test-utils'
 import { TaskListView } from './TaskListView'
+import { rowView } from './surfaces/listParts'
+import { flatRow } from '../lib/listGroups'
+import type { Project, Task } from '../lib/types'
 
 beforeEach(() => mockFetch(noPublicLinks))
 afterEach(() => { vi.unstubAllGlobals() })
@@ -102,5 +105,16 @@ describe('Include sub-projects', () => {
     await waitFor(() => titles().length >= 1, 'the board')
     expect(titles()).toEqual(['Plan'])
     await board.unmount()
+  })
+})
+
+describe('Include sub-projects in a native list', () => {
+  it('names the project on a sub-project\'s row only', () => {
+    const work = { id: 'w', name: 'Work' } as Project
+    const servers = { id: 's', name: 'Servers' } as Project
+    const input = { today: '2026-12-17', projectMap: new Map([[work.id, work], [servers.id, servers]]), labelMap: new Map(), progress: new Map(), showProject: false, subProjectsOf: work.id }
+    const facts = (project_id: string) => rowView(flatRow({ id: project_id + '-t', title: 'T', project_id, labels: [], priority: 4 } as unknown as Task), input).facts.map((f) => f.text)
+    expect(facts('s')).toContain('Servers')
+    expect(facts('w')).not.toContain('Work')
   })
 })
