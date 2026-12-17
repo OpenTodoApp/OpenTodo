@@ -8,7 +8,7 @@ This change advances the "Native surfaces" milestone (a calmer phone and tablet 
 
 ## What Changes
 
-- **Four tabs, as icons.** Today, Upcoming, Inbox and Projects sit in one floating pill at the bottom, icons only, with the round New task button beside it. Search moves to the top-left of every root screen; the bell shows only while there is something unread.
+- **Four tabs, as icons.** Today, Upcoming, Inbox and Projects sit in one floating pill at the bottom, icons only, with the round New task button beside it. Search moves to the top-left of every root screen; the bell stays in the menu.
 - **One quiet line under a task.** A row is the title, then one line with the project's dot and name; the time stands on the right. Calendar events sit among the tasks with a colour bar in place of the check.
 - **Today.** Habits are one row ("Habits · 0 of 3") that opens the Habits page, where long names fit and each habit shows its reminder.
 - **Upcoming.** A strip of seven days with fixed circles stays at the top; tapping a day scrolls the agenda to that day's first task. A day without tasks says "Nothing planned".

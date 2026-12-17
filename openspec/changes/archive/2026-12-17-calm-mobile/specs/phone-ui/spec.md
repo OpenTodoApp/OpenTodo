@@ -1,15 +1,15 @@
 ## ADDED Requirements
 
 ### Requirement: Four tabs in a floating pill
-On a phone the app SHALL show Today, Upcoming, Inbox and Projects as four icon tabs, each with its accessible name, in one pill that floats over the bottom of the screen, with a round New task button beside it. Root screens SHALL show Search at the top-left, and SHALL show the notifications bell only while something is unread. The tabs SHALL work offline, as every screen they open does.
+On a phone the app SHALL show Today, Upcoming, Inbox and Projects as four icon tabs, each with its accessible name, in one pill that floats over the bottom of the screen, with a round New task button beside it. Root screens SHALL show Search at the top-left and no notifications bell: the bell stays in the menu. The tabs SHALL work offline, as every screen they open does.
 
 #### Scenario: Switch tabs
 - **WHEN** the person taps the folder icon on a 390 px phone
 - **THEN** the Projects tab opens and its icon carries the accent
 
-#### Scenario: Nothing unread
-- **WHEN** the person has read every notification
-- **THEN** no bell shows on Today
+#### Scenario: The bell in the menu
+- **WHEN** the person opens Today on a phone
+- **THEN** no bell shows in its bar, and the menu shows the bell
 
 ### Requirement: The Projects tab as cards
 On a phone the Projects tab SHALL show each project as a card with its colour, its name, how many of its tasks are done out of all ("2 of 7"), a progress bar in segments and its next open task. Notes, Habits and Calendar SHALL show as tiles after the projects, each only while its feature is on, followed by New project. The counts SHALL be the device's own, so they hold offline and converge as the tasks sync.
@@ -26,7 +26,7 @@ On a phone Today SHALL show the habits as one row, "Habits" with how many are do
 - **THEN** the Habits page opens with every habit's name in full
 
 ### Requirement: Tablet bar and panel
-On a touch screen from 768 px to below 1280 px the app SHALL show, instead of the sidebar column, a rail that floats on the leading edge with the menu, Search, the four tabs of the phone's tab bar in the same order with the current one in the accent, and Add; the menu SHALL open the sidebar as a drawer over the page, closed by a tap outside it. Unless the person chose how tasks open in Settings, opening a task SHALL show it in a panel that floats over the trailing side with the list visible beside it, closed by its Close button, by a tap outside it or by Escape. With a mouse or a trackpad the sidebar column and the chosen way of opening tasks SHALL stay at every width. Presentation only; it works offline.
+On a touch screen from 768 px to below 1280 px wide and at least 640 px tall the app SHALL show, instead of the sidebar column, a rail that floats on the leading edge with the menu, Search, the four tabs of the phone's tab bar in the same order with the current one in the accent, and Add; the menu SHALL open the sidebar as a drawer over the page, closed by a tap outside it. Unless the person chose how tasks open in Settings, opening a task SHALL show it in a panel that floats over the trailing side with the list visible beside it, closed by its Close button, by a tap outside it or by Escape. With a mouse or a trackpad the sidebar column and the chosen way of opening tasks SHALL stay at every width, and so SHALL they on a phone held sideways, where the rail would not fit between the bars. Presentation only; it works offline.
 
 #### Scenario: Open a task on a tablet
 - **WHEN** the person taps a task on an 1180 px touch tablet

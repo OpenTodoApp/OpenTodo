@@ -170,7 +170,8 @@
       "shown": "boolean",
       "minimised": "boolean",
       "add": "boolean",
-      "addTask": "boolean"
+      "addTask": "boolean",
+      "projects": "boolean"
     },
     "required": [
       "add",
@@ -535,7 +536,8 @@
       "menu": "string",
       "more": "string",
       "syncing": "string",
-      "drawer": "string"
+      "drawer": "string",
+      "nothing": "string"
     },
     "required": [
       "menu",
@@ -997,7 +999,8 @@
       "inbox",
       "today",
       "upcoming",
-      "search"
+      "search",
+      "projects"
     ]
   },
   "ShellTabPress": {

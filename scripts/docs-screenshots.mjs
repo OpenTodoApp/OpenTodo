@@ -540,7 +540,9 @@ const shots = [
       await fetch(`/api/v1/notes/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description }) })
       return id
     })
-    await go(p, plainBase, `/notes/${p.voiceNote}`, () => p.locator('[data-voice-wave]').first().waitFor())
+    // A fresh page sends /notes/<id> back to the list until the note has synced: open it from the list.
+    await go(p, plainBase, '/notes', () => p.getByText('Ask the tiler about grout').first().waitFor())
+    await p.getByText('Ask the tiler about grout').first().click(); await p.locator('[data-voice-wave]').first().waitFor()
     await p.mouse.move(10, 700); await settle(p, 800)
   }, async after(p) {
     await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.voiceNote).catch(() => {})
@@ -1137,7 +1139,7 @@ const shots = [
     if (!(await part.count())) {
       // The first theme sets it; the second finds it set (one sandbox for both).
       // An unset location is an item of the facts' Add menu (task-facts-set-only).
-      await detail(p).getByRole('button', { name: 'Add a property' }).click(); await p.getByRole('menuitem', { name: 'Location' }).click(); await d.waitFor()
+      await detail(p).getByRole('button', { name: /^(Add a property|Add details)$/ }).click(); await p.getByRole('menuitem', { name: 'Location' }).click(); await d.waitFor()
       await d.getByRole('combobox').fill('45.4642, 9.19'); await d.getByRole('option').first().waitFor(); await p.keyboard.press('Enter'); await settle(p, 400)
     }
     await part.click(); await d.waitFor(); await settle(p, 400)

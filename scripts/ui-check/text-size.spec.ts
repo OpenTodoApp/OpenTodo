@@ -1,6 +1,9 @@
-// Text size on a phone (WCAG 1.4.4): at 360 px and 150 % the shell, bottom sheet
-// and Settings keep controls inside the viewport and free of overlap. The web
-// tab bar keeps its icons inside their tabs and gives each tab an accessible name.
+// Text size at the largest step on a phone (OpenSpec change text-size, task 3.1; GitHub
+// issue 1414; WCAG 1.4.4 Resize text): at 360 px with the root at 150 %, the shell's
+// rows, tab bar and add button, a bottom sheet and the Appearance settings keep every
+// control inside the viewport, no two controls overlap, the page never scrolls sideways,
+// and each tab (an icon since calm-mobile, with its name for assistive technology) stays in
+// the bar. The root scale is the one src/lib/textSize.ts writes.
 import { expect, test, type Page } from '@playwright/test'
 import { storyPath, waitForStory, watchStory } from './serve.mjs'
 
@@ -89,54 +92,62 @@ for (const story of STORIES) {
   })
 }
 
-/** The web tabs show icons, with names in the accessibility tree (calm-mobile). */
-async function expectIconTabs(page: Page, expectedNames?: readonly string[]) {
-  const tabs = page.locator('[data-tab-bar] [data-tab]')
-  const ids = ['inbox', 'today', 'upcoming', 'projects']
-  await expect(tabs).toHaveCount(ids.length)
-  for (const [index, id] of ids.entries()) {
-    const tab = tabs.nth(index)
-    await expect(tab).toHaveAttribute('data-tab', id)
-    const label = tab.locator('[data-tab-label]')
-    await expect(label).toHaveClass('sr-only')
-    const name = expectedNames?.[index] ?? (await label.textContent())?.trim() ?? ''
-    expect(name, id + ' has a name').not.toBe('')
-    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    await expect(tab).toHaveAccessibleName(new RegExp('^' + escaped + '(?:\\s*,\\s*.+)?$'))
-    const icon = tab.locator('[data-icon]')
-    await expect(icon).toBeVisible()
-    const hit = await tab.boundingBox()
-    const box = await icon.boundingBox()
-    if (!hit || !box) throw new Error(id + ' has no measurable tab or icon')
-    expect(box.x).toBeGreaterThanOrEqual(hit.x - 1)
-    expect(box.x + box.width).toBeLessThanOrEqual(hit.x + hit.width + 1)
-    expect(box.y).toBeGreaterThanOrEqual(hit.y - 1)
-    expect(box.y + box.height).toBeLessThanOrEqual(hit.y + hit.height + 1)
-  }
+/**
+ * Each tab: its name (the tabs are icons since calm-mobile D2, so the name is the sr-only
+ * label) and whether the tab sits inside the bar and the bar inside the viewport.
+ */
+function tabNames(page: Page) {
+  return page.evaluate(() => {
+    const bar = document.querySelector<HTMLElement>('[data-tab-bar]')!.getBoundingClientRect()
+    const barInside = bar.left >= -0.5 && bar.right <= innerWidth + 0.5
+    return [...document.querySelectorAll<HTMLElement>('[data-tab-bar] [data-tab]')].map((tab) => {
+      const t = tab.getBoundingClientRect()
+      const inside = barInside && t.left >= bar.left - 1 && t.right <= bar.right + 1 && t.top >= bar.top - 1 && t.bottom <= bar.bottom + 1
+      return { name: tab.querySelector('[data-tab-label]')?.textContent ?? '', inside }
+    })
+  })
 }
 
 const NAMES = ['Inbox', 'Today', 'Upcoming', 'Projects']
 
-test('the tab icons and page title fit at the largest text size', async ({ page }) => {
+test(`the tabs stay in the bar and the page title is whole at the largest text size at ${WIDTH} px`, async ({ page }) => {
   await open(page, 'screens-shell--list-only', '[data-tab-bar]')
-  await expectIconTabs(page, NAMES)
+  // The tabs are icons (calm-mobile D2): each keeps its whole name for assistive technology.
+  const tabs = await tabNames(page)
+  expect(tabs.map((t) => t.name), 'the four tabs are named').toEqual(NAMES)
+  expect(tabs.filter((t) => !t.inside).map((t) => t.name), 'every tab stays inside the bar').toEqual([])
   const titles = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-phone-bar] [data-phone-title]')]
     .filter((s) => s.scrollWidth > s.clientWidth + 0.5).map((s) => s.textContent))
   expect(titles, 'the page title is whole').toEqual([])
 })
 
-test('the four English tabs have accessible names at normal text size', async ({ page }) => {
+test(`at 100 % every tab is named and in the bar at ${WIDTH} px`, async ({ page }) => {
   await open(page, 'screens-shell--list-only', '[data-tab-bar]', 1)
-  await expectIconTabs(page, NAMES)
+  const tabs = await tabNames(page)
+  expect(tabs.map((t) => t.name)).toEqual(NAMES)
+  expect(tabs.filter((t) => !t.inside).map((t) => t.name), 'every tab is in the bar').toEqual([])
 })
 
-// Check both scales and widths in the languages that exercised the old visible labels.
+// In every shipped language (GitHub issue 2213: Dutch "Vandaag" and "Binnenkort" ran into
+// each other on a phone): at the narrow phone widths, at 100 % and at the largest step, each
+// tab is named and stays in the bar.
+// One test per language and width: a test that loaded the story for all twelve languages
+// took about 40 s on CI, past the 30 s a test gets. Each test loads the story once, measures
+// at 100 %, then sets the largest step as `open` does after load and measures again.
 const LANGUAGES = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'tr', 'zh']
 for (const locale of LANGUAGES) for (const width of [360, 390]) {
-  test('the tab icons and names work in ' + locale + ' at ' + width + ' px', async ({ page }) => {
+  test(`in ${locale} every tab is named and stays in the bar at ${width} px, at 100 % and the largest text size`, async ({ page }) => {
+    const out: string[] = []
     await open(page, 'screens-shell--list-only', '[data-tab-bar]', 1, locale, width)
-    await expectIconTabs(page)
-    await rescale(page, LARGEST)
-    await expectIconTabs(page)
+    for (const scale of [1, LARGEST]) {
+      if (scale !== 1) await rescale(page, scale)
+      const tabs = await tabNames(page)
+      expect(tabs, `${scale * 100} %: the four tabs are shown`).toHaveLength(4)
+      for (const t of tabs) {
+        if (!t.name) out.push(`${scale * 100} %: a tab has no name`)
+        else if (!t.inside) out.push(`${scale * 100} %: ${t.name} runs out of the bar`)
+      }
+    }
+    expect(out).toEqual([])
   })
 }

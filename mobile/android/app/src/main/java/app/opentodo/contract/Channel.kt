@@ -255,12 +255,13 @@ enum class ShellNavStep(val wire: String) {
     }
 }
 
-/** A tab of the phone's tab bar. */
+/** A tab of the phone's tab bar. `projects` only goes to a web app whose `chrome` said `projects`. */
 enum class ShellTab(val wire: String) {
     INBOX("inbox"),
     TODAY("today"),
     UPCOMING("upcoming"),
     SEARCH("search"),
+    PROJECTS("projects"),
     ;
 
     companion object {
@@ -320,12 +321,14 @@ data class ShellChrome(
     val minimised: Boolean,
     val add: Boolean,
     val addTask: Boolean? = null,
+    val projects: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("shown", shown)
         put("minimised", minimised)
         put("add", add)
         addTask?.let { put("addTask", it) }
+        projects?.let { put("projects", it) }
     }
 
     companion object {
@@ -335,6 +338,7 @@ data class ShellChrome(
             minimised = ContractJson.bool(ContractJson.need(o, "minimised", "ShellChrome.minimised"), "ShellChrome.minimised"),
             add = ContractJson.bool(ContractJson.need(o, "add", "ShellChrome.add"), "ShellChrome.add"),
             addTask = o.opt("addTask")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellChrome.addTask") },
+            projects = o.opt("projects")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellChrome.projects") },
         )
 
         fun parse(json: String): ShellChrome = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellChrome"))
@@ -781,6 +785,7 @@ data class ShellListWords(
     val more: String,
     val syncing: String,
     val drawer: String? = null,
+    val nothing: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("undo", undo)
@@ -788,6 +793,7 @@ data class ShellListWords(
         put("more", more)
         put("syncing", syncing)
         drawer?.let { put("drawer", it) }
+        nothing?.let { put("nothing", it) }
     }
 
     companion object {
@@ -798,6 +804,7 @@ data class ShellListWords(
             more = ContractJson.str(ContractJson.need(o, "more", "ShellListWords.more"), "ShellListWords.more", 0, 120),
             syncing = ContractJson.str(ContractJson.need(o, "syncing", "ShellListWords.syncing"), "ShellListWords.syncing", 0, 60),
             drawer = o.opt("drawer")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListWords.drawer", 0, 60) },
+            nothing = o.opt("nothing")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListWords.nothing", 0, 60) },
         )
 
         fun parse(json: String): ShellListWords = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListWords"))

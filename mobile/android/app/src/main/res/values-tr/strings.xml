@@ -112,6 +112,8 @@
     <string name="frame_inbox">Gelenler</string>
     <string name="frame_upcoming">Yaklaşan</string>
     <string name="frame_search">Ara</string>
+    <string name="frame_projects">Projeler</string>
+    <string name="frame_open_menu">Menüyü aç</string>
     <string name="frame_add_task">Görev ekle</string>
     <string name="frame_tabs">Birincil hedefler</string>
     <plurals name="frame_tasks">

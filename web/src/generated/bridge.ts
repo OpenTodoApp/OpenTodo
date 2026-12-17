@@ -76,8 +76,8 @@ export interface ShellNavigated {
 /** How a route was reached: a new history entry (push), a step back through history (pop), or the current entry replaced (replace). */
 export type ShellNavStep = "push" | "pop" | "replace"
 
-/** A tab of the phone's tab bar. */
-export type ShellTab = "inbox" | "today" | "upcoming" | "search"
+/** A tab of the phone's tab bar. `projects` only goes to a web app whose `chrome` said `projects`. */
+export type ShellTab = "inbox" | "today" | "upcoming" | "search" | "projects"
 
 /** The `tab` intent: the person tapped a tab of the native bar, or held it (`hold`), and the web app does what its own tab does. */
 export interface ShellTabPress {
@@ -99,6 +99,8 @@ export interface ShellChrome {
   add: boolean
   /** The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4). */
   addTask?: boolean
+  /** The bar ends with Projects, and Search is in the page's own header (calm-mobile D2). An older web app says nothing: its bar ends with Search. */
+  projects?: boolean
 }
 
 /** The `frame` event of a shell that lists `frame`: whether Native screens is on (`setting`), whether the frame draws the tab bar, the add button and Back now (`hosted`: on, and the window narrower than 600 dp), and the room its bar takes at the bottom of the page, in CSS pixels. Sent after `ready` and on every change. */
@@ -253,6 +255,8 @@ export interface ShellListWords {
   syncing: string
   /** The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button. */
   drawer?: string
+  /** What Upcoming's week says under the strip when the chosen day has no tasks (calm-mobile); absent, a day without tasks cannot be chosen. */
+  nothing?: string
 }
 
 /** A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it. */

@@ -16,19 +16,21 @@ const KEY: Record<string, string> = {
   deadline: 'list.deadline', when: 'list.defer', estimate: 'list.estimate', labels: 'list.labels', 'blocked-by': 'list.blocked-by',
 }
 
-export function AddFactMenu({ groups, onPick, attachTo, trigger, triggerClassName }: {
+export function AddFactMenu({ groups, onPick, attachTo, trigger, triggerClassName, label }: {
   groups: { title: string; offers: FactOffer[] }[]
   onPick: (id: string) => void
   /** Offer Attach too, for this task. */
   attachTo?: string
   trigger?: ReactNode
   triggerClassName?: string
+  /** The button's name, when the trigger shows other words than "Add": it must contain them. */
+  label?: string
 }) {
   const shown = groups.filter((g) => g.offers.length > 0)
   if (!shown.length && !attachTo) return null
   return (
     <div data-add-property>
-      <Menu kind="menu" label={t('Add a property')} title={t('Add')} width="sm:w-64" align="start"
+      <Menu kind="menu" label={label ?? t('Add a property')} title={t('Add')} width="sm:w-64" align="start"
         trigger={trigger ?? <span className="inline-flex items-center gap-1.5"><Icon name="plus" size="sm" className="text-faint" />{t('Add')}</span>}
         triggerClassName={triggerClassName ?? 'inline-flex min-h-8 items-center rounded-control px-1.5 text-body text-muted pointer-coarse:min-h-11 hover:bg-hover hover:text-default focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus'}>
         {shown.map((g) => (

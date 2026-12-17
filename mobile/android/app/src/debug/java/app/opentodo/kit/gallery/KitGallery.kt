@@ -38,6 +38,9 @@ import app.opentodo.kit.TaskRow
 import app.opentodo.kit.Tokens
 import app.opentodo.contract.ShellTab
 import app.opentodo.frame.FrameTabBar
+import app.opentodo.frame.FrameTabletRail
+import app.opentodo.surfaces.list.WeekStrip
+import app.opentodo.contract.ShellListStripDay
 import app.opentodo.frame.FrameUi
 
 /**
@@ -141,14 +144,35 @@ val KIT_GALLERY: List<GalleryState> = listOf(
             UndoToast("Moved 12 tasks to Tomorrow, the day after the long weekend, before the holidays", "Undo", {}, {}, durationMs = Long.MAX_VALUE)
         }
     },
-    // native-chrome-android 2.2: the native tab bar on Today with counts and the add button, minimised, and in the person's order without the button.
+    // native-chrome-android 2.2: the native tab bar on Today with counts and the add button, and in the person's order without the button.
     GalleryState("frame-tab-bar") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FrameTabBar(galleryBar(), onTap = {}, onHold = {}, onAdd = {})
             FrameTabBar(galleryBar().apply { add = false; current = ShellTab.UPCOMING; tabs = listOf(ShellTab.UPCOMING, ShellTab.TODAY, ShellTab.INBOX) }, onTap = {}, onHold = {}, onAdd = {})
         }
     },
+    // calm-mobile 4.2: the tablet's rail, Today current with counts, and an older web app's (Search among the tabs).
+    GalleryState("frame-tablet-rail") {
+        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            FrameTabletRail(galleryBar().apply { add = false }, onMenu = {}, onTap = {}, onAdd = {})
+            FrameTabletRail(galleryBar().apply { current = ShellTab.PROJECTS }, onMenu = {}, onTap = {}, onAdd = {})
+            FrameTabletRail(galleryBar().apply { current = ShellTab.INBOX; projects = false }, onMenu = {}, onTap = {}, onAdd = {})
+        }
+    },
+    // calm-mobile 4.3: Upcoming's week, nothing chosen, a busy day chosen, an empty day chosen (pinned), an older web app's.
+    GalleryState("week-strip") {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            WeekStrip(GALLERY_WEEK, Modifier, nothing = "Nothing planned") {}
+            WeekStrip(GALLERY_WEEK, Modifier, picked = "d1", nothing = "Nothing planned") {}
+            WeekStrip(GALLERY_WEEK, Modifier, picked = "d2", nothing = "Nothing planned", pinned = true) {}
+            WeekStrip(GALLERY_WEEK, Modifier) {}
+        }
+    },
 )
+
+private val GALLERY_WEEK = listOf("Fri" to 2L, "Sat" to 0L, "Sun" to 1L, "Mon" to 0L, "Tue" to 4L, "Wed" to 0L, "Thu" to 0L).mapIndexed { i, (d, n) ->
+    ShellListStripDay(id = "d$i", label = d, day = (23 + i).toString(), count = n, a11y = "$d ${23 + i}")
+}
 
 private fun galleryBar() = FrameUi().apply { shown = true; add = true; inbox = 3; today = 5; current = ShellTab.TODAY }
 
