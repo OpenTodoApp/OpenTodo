@@ -8258,6 +8258,9 @@
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, con {features}. Puedes cambiarlo todo más tarde en Ajustes.",
   "Delete the section; it asks first, and Undo restores it": "Eliminar la sección; antes pide confirmación y Deshacer la restaura",
   "focused section heading": "encabezado de sección enfocado",
+  "A task is changed": "Se cambia una tarea",
+  "start date": "fecha de inicio",
+  "when a task changes ({fields})": "cuando cambia una tarea ({fields})",
   "Reminder sound": "Sonido de recordatorios",
   "On all your devices. Urgent reminders still ring.": "En todos tus dispositivos. Los recordatorios urgentes siguen sonando.",
   "The reminder a task gets with its date, and whether reminders make a sound.": "El recordatorio que recibe una tarea con su fecha y si los recordatorios suenan."

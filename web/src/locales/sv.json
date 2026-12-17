@@ -8258,6 +8258,9 @@
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, med {features}. Allt kan ändras senare i Inställningar.",
   "Delete the section; it asks first, and Undo restores it": "Ta bort avsnittet; du får bekräfta först, och Ångra återställer det",
   "focused section heading": "fokuserad avsnittsrubrik",
+  "A task is changed": "En uppgift ändras",
+  "start date": "startdatum",
+  "when a task changes ({fields})": "när en uppgift ändras ({fields})",
   "Reminder sound": "Påminnelseljud",
   "On all your devices. Urgent reminders still ring.": "På alla dina enheter. Brådskande påminnelser ringer ändå.",
   "The reminder a task gets with its date, and whether reminders make a sound.": "Påminnelsen en uppgift får med sitt datum, och om påminnelser låter."

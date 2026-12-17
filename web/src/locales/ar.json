@@ -8258,6 +8258,9 @@
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}، مع {features}. يمكن تغيير كل شيء لاحقًا في الإعدادات.",
   "Delete the section; it asks first, and Undo restores it": "احذف القسم؛ يُطلب التأكيد أولًا، ويستعيده التراجع",
   "focused section heading": "عنوان قسم محدد",
+  "A task is changed": "تم تغيير مهمة",
+  "start date": "تاريخ البدء",
+  "when a task changes ({fields})": "عند تغيير مهمة ({fields})",
   "Reminder sound": "صوت التذكيرات",
   "On all your devices. Urgent reminders still ring.": "على جميع أجهزتك. التذكيرات العاجلة ترنّ دائمًا.",
   "The reminder a task gets with its date, and whether reminders make a sound.": "التذكير الذي تحصل عليه المهمة مع تاريخها، وما إذا كانت التذكيرات تصدر صوتًا."

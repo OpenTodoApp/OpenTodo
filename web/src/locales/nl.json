@@ -8258,6 +8258,9 @@
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, met {features}. Alles kan later in Instellingen.",
   "Delete the section; it asks first, and Undo restores it": "Sectie verwijderen; eerst wordt om bevestiging gevraagd en Ongedaan maken zet hem terug",
   "focused section heading": "gefocuste sectiekop",
+  "A task is changed": "Een taak wordt gewijzigd",
+  "start date": "startdatum",
+  "when a task changes ({fields})": "wanneer een taak verandert ({fields})",
   "Reminder sound": "Geluid bij herinneringen",
   "On all your devices. Urgent reminders still ring.": "Op al je apparaten. Dringende herinneringen gaan nog steeds af.",
   "The reminder a task gets with its date, and whether reminders make a sound.": "De herinnering die een taak met haar datum krijgt, en of herinneringen geluid maken."

@@ -8258,6 +8258,9 @@
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, с функциями: {features}. Всё можно изменить позже в Настройках.",
   "Delete the section; it asks first, and Undo restores it": "Удалить раздел; сначала запрашивается подтверждение, а Отменить возвращает его",
   "focused section heading": "выделенный заголовок раздела",
+  "A task is changed": "Задача изменена",
+  "start date": "дата начала",
+  "when a task changes ({fields})": "когда задача меняется ({fields})",
   "Reminder sound": "Звук напоминаний",
   "On all your devices. Urgent reminders still ring.": "На всех ваших устройствах. Срочные напоминания по-прежнему звонят.",
   "The reminder a task gets with its date, and whether reminders make a sound.": "Напоминание, которое задача получает вместе с датой, и звучат ли напоминания."

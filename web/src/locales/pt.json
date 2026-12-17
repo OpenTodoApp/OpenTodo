@@ -8258,6 +8258,9 @@
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, com {features}. Pode mudar tudo mais tarde nas Configurações.",
   "Delete the section; it asks first, and Undo restores it": "Eliminar a secção; pede confirmação primeiro e Anular repõe-na",
   "focused section heading": "cabeçalho de secção em foco",
+  "A task is changed": "Uma tarefa é alterada",
+  "start date": "data de início",
+  "when a task changes ({fields})": "quando uma tarefa muda ({fields})",
   "Reminder sound": "Som dos lembretes",
   "On all your devices. Urgent reminders still ring.": "Em todos os seus dispositivos. Os lembretes urgentes continuam a tocar.",
   "The reminder a task gets with its date, and whether reminders make a sound.": "O lembrete que uma tarefa recebe com a sua data e se os lembretes emitem som."
