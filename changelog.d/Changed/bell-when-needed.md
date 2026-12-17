@@ -1,0 +1,1 @@
+- **The notification bell appears with your first notification.** If you use OpenTodo on your own and nothing has ever reached you, the sidebar has one control less.
