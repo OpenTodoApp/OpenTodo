@@ -12,7 +12,7 @@ card: board
 
 <picture><source srcset="images/board-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/board-light.webp" alt="The Q4 launch project as a board with the columns No section, Backlog, This week and Review."></picture>
 
-Sections divide a project into parts, like "Planning" and "Waiting". A project can be a list with headings, a board with a column per section, or a timeline of its dates.
+Sections divide a project into parts. A project can be a list with headings, a board with a column per section, or a timeline of its dates.
 
 ## Add a section
 
@@ -36,7 +36,7 @@ Use the **⋯** menu on a section heading (or press <kbd>.</kbd> with the headin
 - **Move** it up or down (left or right on the board).
 - **Move to project…**, tasks too.
 - **Turn into task**, on an empty section: a task of the same name takes its place.
-- **Archive section** moves it to **Archived sections** at the end of the list, off the board; **Unarchive** brings it back. Its tasks still show in Today.
+- **Archive section** moves it to **Archived sections** at the end of the list; **Unarchive** brings it back. Its tasks still show in Today.
 - **Delete section…** asks first; its open tasks move to **No section**, and **Undo** restores it.
 
 Fold a section with the arrow by its name; folding is kept per device.
