@@ -5284,6 +5284,7 @@
   "Tick the selected task for a bulk action (Space with Vim keybindings on)": "Marcar la tarea seleccionada para una acción en bloque (Espacio con los atajos de Vim activados)",
   "Tick {title}": "Marcar {title}",
   "TickTick backup (CSV)": "Copia de TickTick (CSV)",
+  "TickTick habits (.xlsx)": "Hábitos de TickTick (.xlsx)",
   "Tied to <span>{domain}</span>.": "Vinculada a <span>{domain}</span>.",
   "Tiling": "Alicatado",
   "Time": "Hora",
@@ -8255,5 +8256,7 @@
   "Welcome, how you work, a start and your features.": "Bienvenida, cómo trabajas, un inicio y tus funciones.",
   "What is it for?": "¿Para qué lo usarás?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, solo con lo básico. Puedes cambiarlo todo más tarde en Ajustes.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, con {features}. Puedes cambiarlo todo más tarde en Ajustes."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, con {features}. Puedes cambiarlo todo más tarde en Ajustes.",
+  "Delete the section; it asks first, and Undo restores it": "Eliminar la sección; antes pide confirmación y Deshacer la restaura",
+  "focused section heading": "encabezado de sección enfocado"
 }

@@ -5745,6 +5745,7 @@
   "Tick the task and show every checkbox (a tap on the grip at the row's edge does the same); Select tasks in the page menu does the same, Close hides them": "Отметить задачу и показать все флажки (нажатие на маркер у края строки делает то же самое); то же делает «Выбрать задачи» в меню страницы, «Закрыть» скрывает их",
   "Tick {title}": "Отметить {title}",
   "TickTick backup (CSV)": "Резервная копия TickTick (CSV)",
+  "TickTick habits (.xlsx)": "Привычки TickTick (.xlsx)",
   "Tied to <span>{domain}</span>.": "Привязано к <span>{domain}</span>.",
   "Tiling": "Плитка",
   "Time": "Время",
@@ -8255,5 +8256,7 @@
   "Welcome, how you work, a start and your features.": "Приветствие, способ работы, начало и ваши функции.",
   "What is it for?": "Для чего он вам?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, только основы. Всё можно изменить позже в Настройках.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, с функциями: {features}. Всё можно изменить позже в Настройках."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, с функциями: {features}. Всё можно изменить позже в Настройках.",
+  "Delete the section; it asks first, and Undo restores it": "Удалить раздел; сначала запрашивается подтверждение, а Отменить возвращает его",
+  "focused section heading": "выделенный заголовок раздела"
 }

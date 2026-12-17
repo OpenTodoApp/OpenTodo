@@ -227,6 +227,28 @@ describe('pasting several lines', () => {
     await r.unmount()
   })
 
+  // #3116: the calendar's Add a task on <day> reads a time alone on its day, typed or pasted.
+  it('with a day, a time alone is due on that day in the chip, the add and a pasted list', async () => {
+    const day = '2099-01-04'
+    const added: Record<string, unknown>[] = []
+    const many: Record<string, unknown>[][] = []
+    const r = await render(<QuickAdd placeholder="Add a task" day={day} onAdd={async (i) => { added.push(i as never) }} onAddMany={async (inputs) => { many.push(inputs as never) }} />)
+    const input = r.container.querySelector('textarea')!
+    // 00:01 has passed today whenever the test runs: without the day it would be tomorrow.
+    await type(input, '00:01 do a thing')
+    await waitFor(() => !!r.container.querySelector('[data-chip="due"]'), 'the due chip')
+    expect(r.container.querySelector('[data-chip="due"]')!.textContent).toContain('2099')
+    await act(async () => { r.container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) })
+    await waitFor(() => added.length === 1, 'the add')
+    expect(added[0]).toMatchObject({ title: 'do a thing', due: { date: day, time: '00:01' } })
+    expect(await paste(input, 'call 00:01\nwrite')).toBe(true)
+    await waitFor(() => !!offer(), 'the offer')
+    await press('[data-paste-add]')
+    await waitFor(() => many.length === 1, 'the batch')
+    expect(many[0][0]).toMatchObject({ title: 'call', due: { date: day, time: '00:01' } })
+    await r.unmount()
+  })
+
   it('a field that already holds text is not intercepted', async () => {
     const { r, input } = await setup()
     await type(input, 'Buy ')

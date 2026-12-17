@@ -24,6 +24,12 @@
     "backstop": 1.5,
     "units": ["ms", "s"]
   },
+  "browserReference": {
+    "$comment": "perf-relative-browser-budgets (#2326): the desktop and phone time limits are relative to the browser reference workload (scripts/perf/reference.mjs), timed on a blank page at the start of every run, with the profile's CPU throttling. A limit is multiplied by the median of the setting's reference samples over its baseline, the reference's median on the runner the limits describe, and is never more than the limit times the backstop. Memory and sizes stay absolute. A setting without a baseline keeps absolute limits. Baselines: the reference's medians in the pull request's perf run (AMD EPYC 9V45): desktop 25.8 ms (runs 24.3 to 29), phone 125.1 ms (runs 118 to 132), where complete-task read 40 and 152 ms.",
+    "baselines": { "desktop": 25.8, "phone": 125.1 },
+    "backstop": 1.5,
+    "units": ["ms", "s"]
+  },
   "metrics": [
     { "id": "cold-start", "name": "cold start to the Today list", "unit": "ms", "limits": { "desktop": 1200, "phone": 3000, "device-android": 3000, "device-ios": 3000 } },
     { "id": "open-project", "name": "open the 2,000-task project", "unit": "ms", "limits": { "desktop": 400, "phone": 1200, "device-android": 1200, "device-ios": 1200 } },

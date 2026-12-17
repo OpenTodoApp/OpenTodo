@@ -5750,6 +5750,7 @@
   "Tick the task and show every checkbox (a tap on the grip at the row's edge does the same); Select tasks in the page menu does the same, Close hides them": "Görevi işaretleyin ve tüm onay kutularını gösterin (satır kenarındaki tutamaca dokunmak da aynı işi yapar); sayfa menüsündeki Görevleri seç de aynı şeyi yapar, Kapat ise gizler",
   "Tick {title}": "{title} görevini işaretle",
   "TickTick backup (CSV)": "TickTick yedeği (CSV)",
+  "TickTick habits (.xlsx)": "TickTick alışkanlıkları (.xlsx)",
   "Tied to <span>{domain}</span>.": "<span>{domain}</span> alan adına bağlı.",
   "Tiling": "Döşeme",
   "Time": "Zaman",
@@ -8255,5 +8256,7 @@
   "Welcome, how you work, a start and your features.": "Karşılama, nasıl çalıştığınız, bir başlangıç ve özellikleriniz.",
   "What is it for?": "Ne için kullanacaksınız?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, yalnızca temellerle. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, {features} ile. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, {features} ile. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.",
+  "Delete the section; it asks first, and Undo restores it": "Bölümü sil; önce onay ister, Geri al onu geri getirir",
+  "focused section heading": "odaktaki bölüm başlığı"
 }
