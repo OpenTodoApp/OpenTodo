@@ -678,8 +678,11 @@ export interface OnDropRule {
 }
 
 /** Trigger kinds of an automation rule (automation-rules "Rule validation"). */
-export const RULE_TRIGGERS = ['task.created', 'task.completed', 'task.reopened', 'label.added', 'label.removed', 'assigned.to_me', 'task.moved', 'due.reached', 'overdue', 'schedule', 'manual',
+export const RULE_TRIGGERS = ['task.created', 'task.completed', 'task.reopened', 'label.added', 'label.removed', 'assigned.to_me', 'task.moved', 'task.changed', 'due.reached', 'overdue', 'schedule', 'manual',
   'note.created', 'note.edited', 'note.label.added'] as const
+/** The fields a `task.changed` trigger can watch (task-changed-trigger D2), in display order. */
+export const TASK_CHANGE_FIELDS = ['due', 'deadline', 'start', 'project', 'section', 'priority', 'assignee'] as const
+export type TaskChangeField = (typeof TASK_CHANGE_FIELDS)[number]
 export type RuleTriggerKind = (typeof RULE_TRIGGERS)[number]
 
 /** An automation rule's trigger: one kind with the members it takes. */
@@ -695,6 +698,8 @@ export interface RuleTrigger {
   month_days?: (number | 'last')[]
   /** `manual`: what it runs on, a task (also when absent) or a note (notes-in-routines D2). */
   on?: 'task' | 'note'
+  /** `task.changed`: fires when one of these fields of an existing task changes. */
+  fields?: TaskChangeField[]
 }
 
 /** A date predicate (`due`, `deadline`). */

@@ -8254,5 +8254,8 @@
   "Welcome, how you work, a start and your features.": "Välkommen, hur du arbetar, en start och dina funktioner.",
   "What is it for?": "Vad ska det användas till?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, med bara grunderna. Allt kan ändras senare i Inställningar.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, med {features}. Allt kan ändras senare i Inställningar."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, med {features}. Allt kan ändras senare i Inställningar.",
+  "A task is changed": "En uppgift ändras",
+  "start date": "startdatum",
+  "when a task changes ({fields})": "när en uppgift ändras ({fields})"
 }

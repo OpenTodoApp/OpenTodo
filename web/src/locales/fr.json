@@ -8254,5 +8254,8 @@
   "Welcome, how you work, a start and your features.": "Bienvenue, votre façon de travailler, un départ et vos fonctionnalités.",
   "What is it for?": "À quoi va-t-il servir ?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, avec l’essentiel. Tout peut changer plus tard dans les Réglages.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, avec {features}. Tout peut changer plus tard dans les Réglages."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, avec {features}. Tout peut changer plus tard dans les Réglages.",
+  "A task is changed": "Une tâche est modifiée",
+  "start date": "date de début",
+  "when a task changes ({fields})": "quand une tâche change ({fields})"
 }
