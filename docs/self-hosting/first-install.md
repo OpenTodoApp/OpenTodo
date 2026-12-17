@@ -37,6 +37,12 @@ Yes, you can skip the NAS. Install [Docker Desktop](https://www.docker.com/produ
 docker run -d --name opentodo --restart unless-stopped -p 8080:8080 -v opentodo-data:/data ghcr.io/opentodoapp/opentodo:stable
 ```
 
+To open a terminal, use **Terminal** on a Mac (Applications › Utilities) or **PowerShell** on Windows (Start menu).
+
+Docker Desktop must be running before you run the command; an error like "failed to connect to the docker API" means it isn't, so start Docker Desktop, wait until it says it is running, and try again.
+
+OpenTodo's port is 8080: the number after the colon in its address, which `-p 8080:8080` publishes on the laptop.
+
 Open <http://localhost:8080> and create your account: **the first visitor becomes the owner**. Your tasks live in the `opentodo-data` volume on the laptop.
 
 Keep in mind: your phone can only reach OpenTodo while the laptop is on and awake. The installed app (it needs [https](#3-https-at-home-with-tailscale)) keeps working offline and catches up when the laptop is back, but a NAS, a Pi or PikaPods is always there.
@@ -51,7 +57,7 @@ Every device opens OpenTodo in a browser, at the server's address. There are thr
 | [Tailscale](#3-https-at-home-with-tailscale) | anywhere, only your own devices | `https://nas.example-tailnet.ts.net:8443` | yes |
 | A domain with a reverse proxy | anywhere, anyone with the address | `https://todo.example.com` | yes |
 
-**Your home network** needs nothing extra: find the server's address (your NAS's or router's page lists it; on a laptop, its Wi-Fi details), and open `http://<that address>:8080` on the phone. Tasks, projects, sync, sharing and attachments all work.
+**Your home network** needs nothing extra: find the server's address (your NAS's or router's page lists it; on a laptop, its Wi-Fi details), and open `http://<that address>:8080` on the phone. Tasks, projects, sync, sharing and attachments all work. If you can't find a home-network address, skip to [Tailscale](#3-https-at-home-with-tailscale), which gives you an address of its own.
 
 What needs https: installing the app on your phone's home screen, working offline, push notifications, passkeys and end-to-end encryption. Browsers only allow them on https addresses. For those, use Tailscale.
 
@@ -71,7 +77,7 @@ What needs https: installing the app on your phone's home screen, working offlin
 
    The command prints the address, for example `https://nas.example-tailnet.ts.net:8443`. It stays on after a restart; `tailscale serve --https=8443 off` removes it.
 4. Set `OPENTODO_BASE_URL` to that address and restart OpenTodo. With Docker, remove the container and run it again with `-e OPENTODO_BASE_URL=https://nas.example-tailnet.ts.net:8443` added (your data stays in the volume).
-5. Open that address on every device. Install the app from there.
+5. Open that address on every device. Install the app from there. The first https request can fail while the certificate is issued: wait a few seconds and reload.
 
 Your platform's page has the exact steps where they differ: [Synology](synology.md#https-at-home-with-tailscale), [Unraid](unraid.md#tailscale), [Home Assistant](home-assistant-addon.md#tailscale).
 
