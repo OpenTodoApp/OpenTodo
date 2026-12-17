@@ -19,7 +19,7 @@ import { Button, Icon, type IconName, SegmentedControl, Switch } from '../../ui'
 import { DatePicker } from '../datetime/DatePicker'
 import { TimeField } from '../datetime/TimeField'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
-import { RecurrenceField } from '../RecurrenceField'
+import { RecurrenceField, ReopenSubtasks } from '../RecurrenceField'
 import { RemindersField } from '../RemindersField'
 import { deadlineWithUndo, doOnWithUndo, parkWithUndo, setDueWithUndo } from '../undoable'
 import { calendarEditUndoable, recurrenceUndoable } from '../../lib/undoActions'
@@ -260,7 +260,7 @@ function RepeatPresets({ task, onOpen }: { task: Task; onOpen?: (id: string) => 
           <Icon name="pencil" size="xs" className="text-faint" />{t('Custom…')}
         </button>
       </div>
-      {showCustom && <RecurrenceField task={task} onOpen={onOpen} />}
+      {showCustom ? <RecurrenceField task={task} onOpen={onOpen} /> : <ReopenSubtasks task={task} />}
       {/* A preset rule keeps the habit section under it too (habits-home D9); Custom… has it inside the rule editor. */}
       {!showCustom && !task.completed_at && !task.deleted_at && habitRule(task) && <PresetHabit task={task} />}
     </div>
