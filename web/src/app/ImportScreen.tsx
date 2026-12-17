@@ -44,6 +44,7 @@ const FORMAT_LABELS = translatedMap<ImportFormat>({
   'todoist-csv': msg('Todoist project (CSV)'),
   'things-db': msg('Things 3 database'),
   'ticktick-csv': msg('TickTick backup (CSV)'),
+  'ticktick-habits': msg('TickTick habits (.xlsx)'),
   'linear-csv': msg('Linear export (CSV)'),
   'google-tasks-json': msg('Google Tasks (Takeout JSON)'),
   'trello-json': msg('Trello board (JSON)'),
@@ -238,7 +239,7 @@ export function ImportView(p: ImportViewProps) {
 
       <section className="space-y-3">
         <label className="block text-body font-medium" htmlFor="import-file">{t('File')}</label>
-        <input id="import-file" type="file" accept=".json,.csv,.txt,.zip,.sqlite,.sqlite3,.ics,.md,.markdown,.enex,application/json,text/csv,text/calendar,application/zip,application/x-zip-compressed,application/vnd.sqlite3,application/x-sqlite3" disabled={disabled}
+        <input id="import-file" type="file" accept=".json,.csv,.txt,.zip,.xlsx,.sqlite,.sqlite3,.ics,.md,.markdown,.enex,application/json,text/csv,text/calendar,application/zip,application/x-zip-compressed,application/vnd.sqlite3,application/x-sqlite3,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={disabled}
           className="block w-full text-body file:me-3 file:rounded-control file:border-0 file:bg-sunken file:px-3 file:py-1.5 file:text-body"
           onChange={(e) => p.onPickFile(e.target.files?.[0] ?? null)} />
 

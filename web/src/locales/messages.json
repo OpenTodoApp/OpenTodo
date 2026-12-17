@@ -5310,6 +5310,9 @@
   "Delete the field “{name}”?": [
     "web/src/app/FieldsDialog.tsx"
   ],
+  "Delete the section; it asks first, and Undo restores it": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Delete the selected event of a connected calendar (Undo for 8 seconds)": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -7264,6 +7267,7 @@
   "Find a project…": [
     "web/src/app/ProjectPickerField.tsx",
     "web/src/app/ProjectsView.tsx",
+    "web/src/app/Sections.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
@@ -11060,6 +11064,7 @@
     "web/src/app/bulk/BulkActions.tsx"
   ],
   "Move to project": [
+    "web/src/app/Sections.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/surfaces/listParts.ts"
@@ -12072,6 +12077,7 @@
   ],
   "No project matches.": [
     "web/src/app/ProjectPickerField.tsx",
+    "web/src/app/Sections.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx"
   ],
@@ -21307,6 +21313,9 @@
   "TickTick backup (CSV)": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "TickTick habits (.xlsx)": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Tidy the words": [
     "web/src/app/VoicePlayer.tsx"
   ],
@@ -24786,6 +24795,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "focused note you may edit": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "focused section heading": [
     "web/src/lib/shortcuts.ts"
   ],
   "focused standalone note": [
