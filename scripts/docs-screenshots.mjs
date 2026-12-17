@@ -540,7 +540,9 @@ const shots = [
       await fetch(`/api/v1/notes/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description }) })
       return id
     })
-    await go(p, plainBase, `/notes/${p.voiceNote}`, () => p.locator('[data-voice-wave]').first().waitFor())
+    // A fresh page sends /notes/<id> back to the list until the note has synced: open it from the list.
+    await go(p, plainBase, '/notes', () => p.getByText('Ask the tiler about grout').first().waitFor())
+    await p.getByText('Ask the tiler about grout').first().click(); await p.locator('[data-voice-wave]').first().waitFor()
     await p.mouse.move(10, 700); await settle(p, 800)
   }, async after(p) {
     await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.voiceNote).catch(() => {})
