@@ -249,6 +249,7 @@
     ],
     "section": [
       "aisle",
+      "archived_at",
       "color",
       "created_at",
       "deleted_at",

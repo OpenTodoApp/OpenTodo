@@ -2213,6 +2213,9 @@
   "Archive projects automatically after 30 days without open tasks (this device)": [
     "web/src/app/ProjectsSettings.tsx"
   ],
+  "Archive section": [
+    "web/src/app/Sections.tsx"
+  ],
   "Archive the project after completing its last task; any other key dismisses the offer": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -2234,6 +2237,9 @@
     "web/src/app/ArchivedProjects.tsx",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Archived sections": [
+    "web/src/lib/listGroups.ts"
   ],
   "Archived {join}: no open tasks for 30 days.": [
     "web/src/app/ArchivePrompt.tsx"
@@ -16868,6 +16874,9 @@
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/shortcuts.ts"
   ],
+  "Section archived": [
+    "web/src/lib/undoActions.ts"
+  ],
   "Section deleted": [
     "web/src/lib/undoActions.ts"
   ],
@@ -16887,6 +16896,9 @@
   ],
   "Section name, Enter to add": [
     "web/src/app/Sections.tsx"
+  ],
+  "Section unarchived": [
+    "web/src/lib/undoActions.ts"
   ],
   "Section “{name}”": [
     "web/src/app/palette/registry.ts"
@@ -22073,6 +22085,9 @@
   ],
   "Typed values every task of this project can hold, shown in the task panel, on cards and in the columns layout, and usable in filters. At most {max} fields.": [
     "web/src/app/FieldsDialog.tsx"
+  ],
+  "Unarchive": [
+    "web/src/app/Sections.tsx"
   ],
   "Unassign": [
     "web/src/app/rules/RuleFields.tsx"

@@ -514,6 +514,16 @@ export async function deleteSectionUndoable(id: string): Promise<UndoableResult>
 }
 
 /**
+ * Archive a section, or bring it back (archive-sections D1): one `archived_at` change with Undo.
+ * Its tasks are not touched. Nothing for an unknown or deleted section, or one already so.
+ */
+export async function archiveSectionUndoable(id: string, archived: boolean, now = Date.now()): Promise<UndoableResult> {
+  const section = await db.sections.get(id)
+  if (!section || section.deleted_at || !!section.archived_at === archived) return { entry: null, label: '' }
+  return apply([{ entity: 'section', entityId: id, patch: { archived_at: archived ? now : null } }], archived ? t('Section archived') : t('Section unarchived'))
+}
+
+/**
  * Turn a section with no open task into a task of the same name where it was, in its
  * project or the Inbox (section-to-task): the section is deleted and the task created
  * in one step with Undo. A section with open tasks, or without a name, changes nothing.

@@ -13,7 +13,7 @@ import { selectTask } from './signals'
 import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { createSection, renameSection, reorderSection, setSectionStyle } from '../lib/sections'
-import { deleteSectionUndoable, sectionToTaskUndoable } from '../lib/undoActions'
+import { archiveSectionUndoable, deleteSectionUndoable, sectionToTaskUndoable } from '../lib/undoActions'
 import { withUndoToast } from './undoable'
 import type { Label, Project, Section } from '../lib/types'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
@@ -25,7 +25,8 @@ import { composing } from '../lib/composeKey'
 
 /** The section menu as data (labels-and-menus 3.1), in the one order of every object menu (menus-one-order). */
 export function sectionMenuGroups(title: string, o: { first: boolean; last: boolean; layout: 'list' | 'board'; count: number; /** The heading's menu: F2 and Alt+↑/↓ act on it, so the items show them. */ keys?: boolean },
-  a: { rename: () => void; move: (delta: -1 | 1) => unknown; remove: () => unknown; section?: Section; flow?: ActionItem | null; /** "Turn into task", offered while the section has no open task (section-to-task). */ toTask?: () => unknown }): ActionGroup[] {
+  a: { rename: () => void; move: (delta: -1 | 1) => unknown; remove: () => unknown; section?: Section; flow?: ActionItem | null; /** "Turn into task", offered while the section has no open task (section-to-task). */ toTask?: () => unknown
+    /** "Archive section", or "Unarchive" on an archived one (archive-sections D1). */ archive?: (archived: boolean) => unknown }): ActionGroup[] {
   const section = a.section
   // Colour and icon (icons-and-section-style) in one step; a section may have no colour.
   const appearance = section ? [appearanceItem({
@@ -38,6 +39,9 @@ export function sectionMenuGroups(title: string, o: { first: boolean; last: bool
     groups: [
       ...(a.flow ? [{ items: [a.flow] }] : []),
       ...(a.toTask && !o.count && section?.name.trim() ? [{ items: [{ kind: 'action' as const, id: 'to-task', label: t('Turn into task'), icon: 'arrow-right' as const, onSelect: a.toTask }] }] : []),
+      ...(a.archive && section ? [{ items: [section.archived_at
+        ? { kind: 'action' as const, id: 'unarchive', label: t('Unarchive'), icon: 'rotate-ccw' as const, onSelect: () => a.archive!(false) }
+        : { kind: 'action' as const, id: 'archive', label: t('Archive section'), icon: 'archive' as const, onSelect: () => a.archive!(true) }] }] : []),
     ],
     end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', tone: 'danger', confirm: {
       title: t('Delete section “{name}”?', { name: title }),
@@ -113,6 +117,8 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
     move: (d) => reorderSection(section.id, d),
     remove: () => withUndoToast(deleteSectionUndoable(section.id)),
     toTask: () => withUndoToast(sectionToTaskUndoable(section.id)),
+    // An Inbox section has no project list to leave: not offered there.
+    archive: section.project_id ? (on) => withUndoToast(archiveSectionUndoable(section.id, on)) : undefined,
   }) : [])]
   const onRowKey = useRowMenuShortcut({
     openMenu: () => setMenuOpen(true),
