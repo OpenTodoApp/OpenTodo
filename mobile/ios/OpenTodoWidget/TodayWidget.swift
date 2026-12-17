@@ -77,9 +77,10 @@ struct CompleteTaskIntent: AppIntent {
 
 struct TodayWidgetView: View {
     let entry: TodayEntry
+    var rowLimit = 5
 
     private var rows: [WidgetPublication.Task] {
-        Array((entry.publication?.visibleTasks(hidden: entry.hidden) ?? []).prefix(5))
+        Array((entry.publication?.visibleTasks(hidden: entry.hidden) ?? []).prefix(rowLimit))
     }
 
     private var updated: String {
@@ -292,14 +293,69 @@ struct WidgetBackground: ViewModifier {
     }
 }
 
+/// Small has a single destination and no task links or completion controls.
+private struct CompactTaskWidget: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    let title: LocalizedStringKey
+    let empty: LocalizedStringKey
+    let destination: URL?
+    let hasPublication: Bool
+    let locked: Bool
+    let count: Int
+    let tasks: [WidgetPublication.Task]
+    var showHeader = true
+    var rowLimit = 3
+
+    private var shown: ArraySlice<WidgetPublication.Task> { tasks.prefix(typeSize.isAccessibilitySize ? 1 : rowLimit) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if showHeader {
+                HStack {
+                    Text(title).font(.headline).lineLimit(1)
+                    Spacer(minLength: 4)
+                    if hasPublication { Text(count, format: .number).font(.subheadline).foregroundStyle(.secondary) }
+                }
+            }
+            if !hasPublication {
+                Text("Open OpenTodo to fill this widget.").font(.caption).foregroundStyle(.secondary)
+            } else if locked {
+                Text("Locked. Open OpenTodo to see your tasks.").font(.caption).foregroundStyle(.secondary)
+            } else if tasks.isEmpty {
+                Text(empty).font(.caption).foregroundStyle(.secondary)
+            } else {
+                ForEach(shown, id: \.id) { task in
+                    HStack(alignment: .top, spacing: 5) {
+                        Capsule()
+                            .fill(PriorityColour.of(task.priority))
+                            .frame(width: 2, height: 10)
+                            .padding(.top, 2)
+                            .accessibilityHidden(true)
+                        Text(task.title ?? "Task")
+                            .font(.caption)
+                            .lineLimit(2)
+                    }
+                }
+                if count > shown.count {
+                    Text("\(count - shown.count) more").font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .modifier(WidgetBackground())
+        .widgetURL(destination)
+    }
+}
+
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetPublication.kind, provider: TodayProvider()) { entry in
-            TodayWidgetView(entry: entry)
+            TodayWidgetFamilyView(entry: entry)
         }
         .configurationDisplayName("Today")
         .description("Today's and overdue tasks from your own server.")
-        .supportedFamilies([.systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
@@ -307,9 +363,10 @@ struct TodayWidget: Widget {
 /// order, with the Today widget's circles and row links; a tap elsewhere opens the Inbox.
 struct InboxWidgetView: View {
     let entry: TodayEntry
+    var rowLimit = 5
 
     private var rows: [WidgetPublication.Task] {
-        Array((entry.publication?.visibleInbox(hidden: entry.hidden) ?? []).prefix(5))
+        Array((entry.publication?.visibleInbox(hidden: entry.hidden) ?? []).prefix(rowLimit))
     }
 
     private var count: Int { entry.publication?.visibleInboxCount(hidden: entry.hidden) ?? 0 }
@@ -346,11 +403,62 @@ struct InboxWidgetView: View {
 struct InboxWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetPublication.inboxKind, provider: TodayProvider()) { entry in
-            InboxWidgetView(entry: entry)
+            InboxWidgetFamilyView(entry: entry)
         }
         .configurationDisplayName("Inbox")
         .description("Your tasks without a project or a date")
-        .supportedFamilies([.systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+/// A separate Small Today choice that spends the header space on another task row.
+struct TodayMoreWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: WidgetPublication.todayMoreKind, provider: TodayProvider()) { entry in
+            CompactTaskWidget(title: "Today", empty: "Nothing left for today.",
+                              destination: URL(string: "opentodo://today"),
+                              hasPublication: entry.publication != nil, locked: entry.publication?.locked == true,
+                              count: entry.publication?.visibleCount(hidden: entry.hidden) ?? 0,
+                              tasks: entry.publication?.visibleTasks(hidden: entry.hidden) ?? [],
+                              showHeader: false, rowLimit: 4)
+        }
+        .configurationDisplayName("Today: More")
+        .description("More Today tasks, without the header")
+        .supportedFamilies([.systemSmall])
+    }
+}
+
+private struct TodayWidgetFamilyView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: TodayEntry
+
+    var body: some View {
+        if family == .systemSmall {
+            CompactTaskWidget(title: "Today", empty: "Nothing left for today.",
+                              destination: URL(string: "opentodo://today"),
+                              hasPublication: entry.publication != nil, locked: entry.publication?.locked == true,
+                              count: entry.publication?.visibleCount(hidden: entry.hidden) ?? 0,
+                              tasks: entry.publication?.visibleTasks(hidden: entry.hidden) ?? [])
+        } else {
+            TodayWidgetView(entry: entry, rowLimit: family == .systemLarge ? 8 : 5)
+        }
+    }
+}
+
+private struct InboxWidgetFamilyView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: TodayEntry
+
+    var body: some View {
+        if family == .systemSmall {
+            CompactTaskWidget(title: "Inbox", empty: "Nothing in the Inbox.",
+                              destination: URL(string: "opentodo://inbox"),
+                              hasPublication: entry.publication?.inbox != nil, locked: entry.publication?.locked == true,
+                              count: entry.publication?.visibleInboxCount(hidden: entry.hidden) ?? 0,
+                              tasks: entry.publication?.visibleInbox(hidden: entry.hidden) ?? [])
+        } else {
+            InboxWidgetView(entry: entry, rowLimit: family == .systemLarge ? 8 : 5)
+        }
     }
 }
 
@@ -358,6 +466,7 @@ struct InboxWidget: Widget {
 struct OpenTodoWidgets: WidgetBundle {
     var body: some Widget {
         TodayWidget()
+        TodayMoreWidget()
         FocusActivityWidget()
         CompletedWidget()
         InboxWidget()

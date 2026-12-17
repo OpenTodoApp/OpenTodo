@@ -1,0 +1,3 @@
+## Decisions
+
+Use WidgetKit's family to select a compact view or the existing task-list view. Small shows the count and at most three titles that can wrap to two lines, with a slim priority-coloured pipe beside each title and no completion circles; its single tap opens the represented list. A separate static Today widget kind hides the header and shows up to four titles. Medium retains five rows. Large reuses the Medium rows and adds room for up to eight. The existing web publisher already sends up to 50 rows; no data format or network change is needed. Reuse the existing empty and locked strings and keep counts only when locked. Keep the existing widget kinds stable so existing placements do not change.
