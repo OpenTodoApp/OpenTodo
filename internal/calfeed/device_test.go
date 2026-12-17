@@ -7,13 +7,11 @@ import (
 	"testing"
 )
 
-func ptr(s string) *string { return &s }
-
 func meeting(uid, date, clock string) UploadOccurrence {
 	end := clock[:1] + string(clock[1]+1) + clock[2:] // an hour later, for clocks below 09:00
 	return UploadOccurrence{UID: uid, Instance: date + "T" + clock, Summary: "Meeting " + uid,
-		Start: When{Date: date, Time: ptr(clock), TZ: ptr("America/New_York")},
-		End:   When{Date: date, Time: ptr(end), TZ: ptr("America/New_York")}}
+		Start: When{Date: date, Time: new(clock), TZ: new("America/New_York")},
+		End:   When{Date: date, Time: new(end), TZ: new("America/New_York")}}
 }
 
 func upload(hash string, occ ...UploadOccurrence) *Upload {
@@ -138,7 +136,7 @@ func TestBusyOnly(t *testing.T) {
 
 func TestUploadValidate(t *testing.T) {
 	allDay := UploadOccurrence{UID: "x", Instance: "1", AllDay: true, Start: When{Date: "2026-10-15"}, End: When{Date: "2026-10-16"}}
-	floating := UploadOccurrence{UID: "f", Instance: "1", Start: When{Date: "2026-10-15", Time: ptr("23:00")}, End: When{Date: "2026-10-16", Time: ptr("00:30")}}
+	floating := UploadOccurrence{UID: "f", Instance: "1", Start: When{Date: "2026-10-15", Time: new("23:00")}, End: When{Date: "2026-10-16", Time: new("00:30")}}
 	if occ, err := upload("h", allDay, floating).Validate(false); err != nil || len(occ) != 2 || !occ[0].Start.AllDay || occ[1].Start.Zone != "" {
 		t.Fatalf("valid = %+v, %v", occ, err)
 	}
@@ -158,9 +156,9 @@ func TestUploadValidate(t *testing.T) {
 		{"too many", upload("h", many...), "occurrences"},
 		{"twice", upload("h", allDay, allDay), "occurrences"},
 		{"outside", upload("h", UploadOccurrence{UID: "o", Instance: "1", AllDay: true, Start: When{Date: "2027-06-01"}, End: When{Date: "2027-06-02"}}), "occurrences"},
-		{"bad zone", upload("h", UploadOccurrence{UID: "z", Instance: "1", Start: When{Date: "2026-10-15", Time: ptr("09:00"), TZ: ptr("Mars/Olympus")}, End: When{Date: "2026-10-15", Time: ptr("10:00")}}), "start"},
-		{"bad time", upload("h", UploadOccurrence{UID: "t", Instance: "1", Start: When{Date: "2026-10-15", Time: ptr("9:5")}, End: When{Date: "2026-10-15", Time: ptr("10:00")}}), "start"},
-		{"end before start", upload("h", UploadOccurrence{UID: "e", Instance: "1", Start: When{Date: "2026-10-15", Time: ptr("10:00")}, End: When{Date: "2026-10-15", Time: ptr("09:00")}}), "end"},
+		{"bad zone", upload("h", UploadOccurrence{UID: "z", Instance: "1", Start: When{Date: "2026-10-15", Time: new("09:00"), TZ: new("Mars/Olympus")}, End: When{Date: "2026-10-15", Time: new("10:00")}}), "start"},
+		{"bad time", upload("h", UploadOccurrence{UID: "t", Instance: "1", Start: When{Date: "2026-10-15", Time: new("9:5")}, End: When{Date: "2026-10-15", Time: new("10:00")}}), "start"},
+		{"end before start", upload("h", UploadOccurrence{UID: "e", Instance: "1", Start: When{Date: "2026-10-15", Time: new("10:00")}, End: When{Date: "2026-10-15", Time: new("09:00")}}), "end"},
 		{"no uid", upload("h", UploadOccurrence{Instance: "1", AllDay: true, Start: When{Date: "2026-10-15"}, End: When{Date: "2026-10-16"}}), "uid"},
 	}
 	for _, c := range cases {

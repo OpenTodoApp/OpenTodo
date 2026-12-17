@@ -160,10 +160,73 @@ describe('calendar feeds panel', () => {
     await r.unmount()
   })
 
+  it('shares a calendar from a device without sending an address (device-calendars)', async () => {
+    const person = (workspaceId: string, userId: string) => ({ id: `${workspaceId}\u0000${userId}`, workspaceId, userId, name: userId, role: 'member' as const })
+    const ws = (id: string, name: string) => ({ id, name, icon: '', color: '', default: id === 'me', role: 'owner' as const, ownerId: 'ada' })
+    await db.workspaces.bulkPut([ws('me', 'Personal'), ws('fam', 'Family')])
+    await db.workspaceMembers.bulkPut([person('me', 'ada'), person('fam', 'ada'), person('fam', 'bob')])
+    const phone: CalendarSubscription = { ...failing, id: 'd1', url: '', name: 'Work', lastError: '', mine: true, workspaceId: null, source: 'device', deviceName: 'iPhone', deviceId: 'store', deviceCalendarId: 'cal' }
+    const bodies: string[] = []
+    serve({
+      'GET /api/v1/settings/calendar-feeds': { enabled: true },
+      'GET /api/v1/calendar-feeds/subscriptions': { subscriptions: [phone] },
+      'GET /api/v1/calendar-feeds/feed': { feed: null },
+      'PATCH /api/v1/calendar-feeds/subscriptions/d1': { subscription: { ...phone, workspaceId: 'fam' } },
+    })
+    const answer = globalThis.fetch
+    vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => { if (init?.method === 'PATCH') bodies.push(String(init.body)); return answer(url, init) }))
+    const r = await render(<CalendarFeedsPanel isOwner />)
+    await waitFor(() => r.container.querySelector('button[aria-label="Actions for Work"]') !== null, 'the device row')
+    await click(r.container.querySelector('button[aria-label="Actions for Work"]')!)
+    await waitFor(() => document.querySelector('[role="menuitem"]') !== null)
+    await click([...document.querySelectorAll('[role="menuitem"]')].find((e) => e.textContent?.includes('Edit'))!)
+    await waitFor(() => document.querySelector('select[aria-label="Share with"]') !== null)
+    const select = document.querySelector<HTMLSelectElement>('select[aria-label="Share with"]')!
+    await act(async () => {
+      select.value = 'fam'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await click([...document.querySelectorAll('[role="dialog"] button')].find((b) => b.textContent === 'Save')!)
+    await waitFor(() => bodies.length === 1)
+    const body = JSON.parse(bodies[0])
+    expect(body).toMatchObject({ workspaceId: 'fam' })
+    expect(body).not.toHaveProperty('url')
+    await r.unmount()
+  })
+
   it('words a disabled and a waiting subscription', () => {
     expect(subscriptionStatus({ ...failing, enabled: false, stoppedReason: 'the address was not found (404)' }, NOW)).toBe('Stopped: the address was not found (404)')
     expect(subscriptionStatus({ ...failing, lastError: undefined, lastSuccessAt: null }, NOW)).toBe('Waiting for the first refresh')
     expect(subscriptionStatus({ ...failing, lastError: 'too_large', lastSuccessAt: null }, NOW)).toBe('Failed: the calendar is larger than 32 MB; connect it with calendar sync instead · never refreshed')
     expect(subscriptionStatus({ ...failing, lastError: undefined, lastSuccessAt: NOW - 5 * 60_000 }, NOW)).toBe('Refreshed 5 min ago')
+  })
+
+  // device-calendars D7, D8: the device and its last upload, or why it stopped.
+  it('words a device calendar', () => {
+    const work: CalendarSubscription = { id: 'd1', name: 'Work', color: '#2563eb', enabled: true, lastSuccessAt: NOW - 5 * 60_000, source: 'device', deviceName: 'iPhone', deviceCalendarId: 'cal-1' }
+    expect(subscriptionStatus(work, NOW)).toBe('From iPhone · 5 min ago')
+    expect(subscriptionStatus({ ...work, lastSuccessAt: null }, NOW)).toBe('Waiting for iPhone')
+    expect(subscriptionStatus({ ...work, stoppedReason: 'device_access' }, NOW)).toBe('iPhone no longer allows reading calendars')
+    expect(subscriptionStatus({ ...work, stoppedReason: 'device_calendar_gone' }, NOW)).toBe('The calendar is no longer on iPhone')
+  })
+
+  it('offers calendars from the iPhone only inside a shell that reads them, and no refresh on a device row', async () => {
+    const device: CalendarSubscription = { id: 'd1', name: 'Work', color: '#2563eb', enabled: true, lastSuccessAt: NOW, source: 'device', deviceName: 'iPhone' }
+    const routes = {
+      'GET /api/v1/settings/calendar-feeds': { enabled: true },
+      'GET /api/v1/calendar-feeds/subscriptions': { subscriptions: [device] },
+      'GET /api/v1/calendar-feeds/feed': { feed: null },
+    }
+    serve(routes)
+    let r = await render(<CalendarFeedsPanel isOwner />)
+    await waitFor(() => r.container.textContent!.includes('From iPhone'))
+    expect(r.container.textContent).not.toContain('Add calendars from this iPhone')
+    await r.unmount()
+
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.0.0', capabilities: ['device-calendars'], readDeviceCalendars: async () => '{"access":"full","storeId":"s","calendars":[],"occurrences":[]}' } as never
+    r = await render(<CalendarFeedsPanel isOwner />)
+    await waitFor(() => r.container.textContent!.includes('Add calendars from this iPhone'))
+    await r.unmount()
+    delete window.opentodoShell
   })
 })

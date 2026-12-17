@@ -8260,5 +8260,21 @@
   "focused section heading": "odaktaki bölüm başlığı",
   "A task is changed": "Bir görev değiştirilir",
   "start date": "başlangıç tarihi",
-  "when a task changes ({fields})": "bir görev değiştiğinde ({fields})"
+  "when a task changes ({fields})": "bir görev değiştiğinde ({fields})",
+  "Add calendars from this device": "Bu cihazdaki takvimleri ekle",
+  "Add calendars from this iPhone": "Bu iPhone'daki takvimleri ekle",
+  "Busy only": "Yalnızca meşgul",
+  "Calendars as of {wallTime} · {device}": "Takvimler {wallTime} itibarıyla · {device}",
+  "Calendars on this device": "Bu cihazdaki takvimler",
+  "Calendars on this iPhone": "Bu iPhone'daki takvimler",
+  "From {device} · {ago}": "{device} kaynağından · {ago}",
+  "No calendars on this device.": "Bu cihazda takvim yok.",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodo bu cihazdaki takvimleri okuyamıyor. Ayarlar → OpenTodo → Takvimler'den tam erişime izin verin.",
+  "Phone": "Telefon",
+  "The calendar is no longer on {device}": "Takvim artık {device} üzerinde değil",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "Yalnızca meşgul olmayan takvimlerin başlıkları sunucunuzda şifrelenmeden saklanır.",
+  "Waiting for {device}": "{device} bekleniyor",
+  "a device": "bir cihaz",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device} artık takvimlerin okunmasına izin vermiyor"
 }

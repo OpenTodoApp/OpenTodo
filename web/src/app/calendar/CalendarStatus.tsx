@@ -3,9 +3,9 @@
 // Plan (planner-view D1) import it from here.
 import type { MouseEvent } from 'react'
 import { formatTime as toHHMM } from '../../lib/calendar'
-import type { eventsStatus } from '../../lib/calendarFeeds'
+import { staleDevice, type eventsStatus } from '../../lib/calendarFeeds'
 import { todayISO } from '../../lib/dateParts'
-import { formatInstant, formatTime as formatWallTime } from '../../lib/dates'
+import { formatInstant, formatTime as formatWallTime, logicalDay, logicalToday } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import type { CalendarSubscription, Task } from '../../lib/types'
 import { navigate } from '../router'
@@ -40,7 +40,7 @@ function openCalendarSync(e: MouseEvent) {
   })
 }
 
-/** The header's status line: placement mode, a calendar account that stopped syncing, or how fresh the subscribed calendars are. */
+/** The header's status line: placement mode, a calendar account that stopped syncing, a calendar from a device that stopped uploading, or how fresh the subscribed calendars are. */
 export function CalendarStatus({ placing = null, placingTask, placingSlot, status, online, fetchedAt, subs }: {
   placing?: Placement | null
   placingTask?: Task
@@ -66,6 +66,12 @@ export function CalendarStatus({ placing = null, placingTask, placingSlot, statu
       <a href="/settings/integrations/calendars" onClick={openCalendarSync} data-calendars-status="sync"
         className="text-meta text-warning underline-offset-2 hover:underline">{syncTroubleText(trouble)}</a>
     )
+  }
+  // A device calendar the phone has not uploaded for 12 hours (device-calendars D8).
+  const device = status === null ? null : staleDevice(subs ?? [])
+  if (device) {
+    const at = formatInstant(device.at, logicalDay(device.at) === logicalToday() ? 'time' : 'datetime')
+    return <span data-calendars-status="device" className="text-meta text-muted">{device.device ? t('Calendars as of {wallTime} · {device}', { wallTime: at, device: device.device }) : t('Calendars as of {wallTime}', { wallTime: at })}</span>
   }
   if (status === 'missing' && !online) return <span data-calendars-status="missing" className="text-meta text-muted">{t('Calendars unavailable offline for these days')}</span>
   if (fetchedAt !== undefined && (status === 'stale' || (status === 'fresh' && !online))) {

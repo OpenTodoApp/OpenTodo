@@ -32,6 +32,7 @@ public enum ShellCapability: String, Codable, CaseIterable, Sendable {
     case frame
     case rootBack = "root-back"
     case appLock = "app-lock"
+    case deviceCalendars = "device-calendars"
 }
 
 /// The answer of `scheduleReminders`: whether the shell may show notifications.

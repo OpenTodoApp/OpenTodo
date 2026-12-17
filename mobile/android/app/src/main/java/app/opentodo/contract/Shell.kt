@@ -34,6 +34,7 @@ enum class ShellCapability(val wire: String) {
     FRAME("frame"),
     ROOT_BACK("root-back"),
     APP_LOCK("app-lock"),
+    DEVICE_CALENDARS("device-calendars"),
     ;
 
     companion object {

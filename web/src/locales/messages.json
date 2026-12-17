@@ -1196,6 +1196,7 @@
   ],
   "Add a task to {title}": [
     "web/src/app/Sections.tsx",
+    "web/src/app/TimelineView.tsx",
     "web/src/app/surfaces/listParts.ts"
   ],
   "Add a task with a date": [
@@ -1252,6 +1253,12 @@
     "web/src/app/WorkspaceMembers.tsx"
   ],
   "Add calendar": [
+    "web/src/app/CalendarFeedsPanel.tsx"
+  ],
+  "Add calendars from this device": [
+    "web/src/app/CalendarFeedsPanel.tsx"
+  ],
+  "Add calendars from this iPhone": [
     "web/src/app/CalendarFeedsPanel.tsx"
   ],
   "Add channel": [
@@ -2960,6 +2967,9 @@
   "Busy calendar events add to each day in Day, Week and Month.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Busy only": [
+    "web/src/app/DeviceCalendarsDialog.tsx"
+  ],
   "Button label": [
     "web/src/app/SsoPanel.tsx"
   ],
@@ -3089,8 +3099,17 @@
   "Calendars as of {wallTime}": [
     "web/src/app/calendar/CalendarStatus.tsx"
   ],
+  "Calendars as of {wallTime} · {device}": [
+    "web/src/app/calendar/CalendarStatus.tsx"
+  ],
   "Calendars of {name}": [
     "web/src/app/CalendarSyncDialogs.tsx"
+  ],
+  "Calendars on this device": [
+    "web/src/app/CalendarFeedsPanel.tsx"
+  ],
+  "Calendars on this iPhone": [
+    "web/src/app/CalendarFeedsPanel.tsx"
   ],
   "Calendars unavailable offline": [
     "web/src/app/calendar/ReplanPreview.tsx"
@@ -3124,6 +3143,7 @@
     "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/app/CompleteLinkConfirm.tsx",
     "web/src/app/DefaultRemindersSettings.tsx",
+    "web/src/app/DeviceCalendarsDialog.tsx",
     "web/src/app/DigestCard.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/FeedbackDialog.tsx",
@@ -7731,6 +7751,9 @@
   "From {date} on: a change here starts a new repeating task from this date; earlier occurrences stay as they are.": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
+  "From {device} · {ago}": [
+    "web/src/app/CalendarFeedsPanel.tsx"
+  ],
   "From {min} to {max} minutes": [
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/focus/FocusSettings.tsx"
@@ -10201,6 +10224,7 @@
     "web/src/app/BackupsPanel.tsx"
   ],
   "Loading task": [
+    "web/src/app/PanelHost.tsx",
     "web/src/app/TaskPage.tsx"
   ],
   "Loading templates…": [
@@ -11758,6 +11782,9 @@
   ],
   "No calendar of this account can be written.": [
     "web/src/app/CalendarSyncDialogs.tsx"
+  ],
+  "No calendars on this device.": [
+    "web/src/app/DeviceCalendarsDialog.tsx"
   ],
   "No calendars yet.": [
     "web/src/app/CalendarFeedsPanel.tsx"
@@ -13736,6 +13763,9 @@
   "OpenTodo can't reach the server.": [
     "web/src/app/App.tsx"
   ],
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": [
+    "web/src/app/DeviceCalendarsDialog.tsx"
+  ],
   "OpenTodo checks your location only to notice when you arrive at or leave the places of your location reminders. Your location stays on this phone and is never sent to your server.": [
     "web/src/app/LocationRemindersSettings.tsx"
   ],
@@ -13909,6 +13939,7 @@
     "web/src/app/FilterView.tsx"
   ],
   "Other": [
+    "web/src/app/DeviceCalendarsDialog.tsx",
     "web/src/app/themes/tokenNames.ts",
     "web/src/lib/dashboard.ts",
     "web/src/lib/feed.ts",
@@ -14330,6 +14361,9 @@
   ],
   "Personal life": [
     "web/src/lib/setupPresets.ts"
+  ],
+  "Phone": [
+    "web/src/app/CalendarFeedsPanel.tsx"
   ],
   "Photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
@@ -16565,6 +16599,7 @@
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/app/DefaultRemindersSettings.tsx",
+    "web/src/app/DeviceCalendarsDialog.tsx",
     "web/src/app/DigestCard.tsx",
     "web/src/app/FieldsDialog.tsx",
     "web/src/app/IssueEditor.tsx",
@@ -18589,6 +18624,7 @@
     "web/src/app/notes/NoteRow.tsx"
   ],
   "Stopped": [
+    "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/app/IssuesPanel.tsx",
     "web/src/app/assistant/useRamble.ts",
@@ -19454,6 +19490,9 @@
   ],
   "The calendar above": [
     "web/src/app/CalendarSyncDialogs.tsx"
+  ],
+  "The calendar is no longer on {device}": [
+    "web/src/app/CalendarFeedsPanel.tsx"
   ],
   "The calendar refused to save a task: this password can only read. Give it write access to calendars, then Reconnect.": [
     "web/src/app/CalendarSyncPanel.tsx"
@@ -21511,6 +21550,9 @@
   "Titles appear as “Encrypted item” in calendar apps: the server cannot read them.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": [
+    "web/src/app/DeviceCalendarsDialog.tsx"
+  ],
   "To": [
     "web/src/app/AuditPanel.tsx",
     "web/src/app/WorkspaceActivity.tsx",
@@ -22966,6 +23008,9 @@
   "Waiting for the microphone…": [
     "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
+  "Waiting for {device}": [
+    "web/src/app/CalendarFeedsPanel.tsx"
+  ],
   "Waiting in {group}": [
     "web/src/app/calendar/SectorGroups.tsx"
   ],
@@ -24041,6 +24086,9 @@
   "a deleted template": [
     "web/src/app/routines/words.tsx"
   ],
+  "a device": [
+    "web/src/app/CalendarFeedsPanel.tsx"
+  ],
   "a label": [
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/lib/assistant.ts"
@@ -24893,6 +24941,9 @@
   ],
   "iCalendar tasks (.ics)": [
     "web/src/app/ImportScreen.tsx"
+  ],
+  "iPhone": [
+    "web/src/app/CalendarFeedsPanel.tsx"
   ],
   "iPhone or iPad": [
     "web/src/app/SecurityPanel.tsx"
@@ -26581,6 +26632,9 @@
   ],
   "{day} {hour}: {n} completed": [
     "web/src/app/review/StatsView.tsx"
+  ],
+  "{device} no longer allows reading calendars": [
+    "web/src/app/CalendarFeedsPanel.tsx"
   ],
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": [
     "web/src/app/review/StatsView.tsx"
