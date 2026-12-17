@@ -6,9 +6,9 @@
 
 ## 2. Calibration
 
-- [ ] 2.1 This pull request's perf run (`perf.yml`) reports `browser-reference` for desktop and phone on the CI runner; verified by the run's `perf-report/web.json`
-- [ ] 2.2 `baselines` set to those CI values and stated in the pull request; verified by `node --test scripts/perf/budgets.test.mjs` and the next perf run
+- [x] 2.1 This pull request's perf run (`perf.yml`) reports `browser-reference` for desktop and phone on the CI runner; verified by the run's `perf-report/web.json`
+- [x] 2.2 `baselines` set to those CI values and stated in the pull request; verified by `node --test scripts/perf/budgets.test.mjs` and the next perf run
 
 ## 3. Check
 
-- [ ] 3.1 `make check`
+- [x] 3.1 `make check`
