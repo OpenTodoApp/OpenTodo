@@ -14,8 +14,8 @@ import { isGhost } from './motion'
 import { requestStatusName } from '../lib/requests'
 import { panBoard } from './boardPan'
 import { announceOnBoard, boardNote, sectionTarget, subscribeNote, type BoardColumn } from './boardShared'
-// The board's helpers live in boardShared, so the lists can use them without loading the board.
-export { announceOnBoard, sectionTarget, type BoardColumn } from './boardShared'
+// The board's helpers live in boardShared, so the lists can use them without loading the board; the column type stays importable from here.
+export type { BoardColumn } from './boardShared'
 
 /** A column of a status or an assignee rather than a section: no quick add, no fold, no section to move. */
 const byField = (col: BoardColumn) => col.status !== undefined || col.assignee !== undefined
