@@ -228,14 +228,16 @@ def setup():
     tap(field)
     type_text(SERVER)
     key("KEYCODE_ESCAPE")
-    tap_text(r"^Connect$")
     time.sleep(2)
-    again = find(dump(), r"^Connect anyway$")
-    if again:
-        tap(again)
-    elif find(dump(), r"^Connect$"):
-        tap_text(r"^Connect$")
-    if not wait_for(r"^Password$|^Sign in$", 60):
+    signed = None
+    for _ in range(6):
+        n = find(dump(), r"^(Connect anyway|Connect)$")
+        if n:
+            tap(n)
+        signed = wait_for(r"^Password$|^Sign in$", 12)
+        if signed:
+            break
+    if not signed:
         shot("no-sign-in")
         raise AssertionError("the sign-in page did not appear")
     shot("sign-in")
@@ -284,9 +286,14 @@ def scenarios_2651():
     def warm():
         other_app()
         launch("app.opentodo.ShortcutActivity", "opentodo-open:/?add=")
-        time.sleep(4)
+        t = ""
+        for _ in range(15):
+            t = top()
+            if "QuickAddPanelActivity" in t:
+                break
+            time.sleep(1)
+        time.sleep(2)
         nodes = shot("panel-over-settings")
-        t = top()
         if "QuickAddPanelActivity" not in t:
             raise AssertionError(f"top activity is {t}, not the panel")
         save_panel("Trial warm task")
@@ -373,39 +380,45 @@ def home() -> None:
     time.sleep(1.5)
 
 
-def add_widget(app_label: str, widget_pattern: str) -> None:
-    """Long-press the home screen, open Widgets, find the app and drag the widget to the home screen."""
+def add_widget(app_label: str, widget_name: str) -> None:
+    """Long-press the home screen, open Widgets, search the app and drag the widget to the home screen."""
     home()
     size = re.search(r"(\d+)x(\d+)", sh("wm size"))
     w, h = (int(size.group(1)), int(size.group(2))) if size else (1080, 2400)
+    density = re.search(r"(\d+)", sh("wm density"))
+    scale = (int(density.group(1)) / 160) if density else 1
     sh(f"input swipe {w // 2} {h // 2} {w // 2} {h // 2} 1500")
     time.sleep(1.5)
     tap_text(r"^Widgets$", 10)
     time.sleep(2)
-    search = find(dump(), r"Search", "text") or find(dump(), r"EditText", "cls")
+    search = find(dump(), r"EditText", "cls")
     if search:
         tap(search)
-        type_text("OpenTodo")
+        type_text(app_label)
         key("KEYCODE_ESCAPE")
         time.sleep(2)
-    shot("widget-list")
-    tap_text(r"^OpenTodo", 10)
-    time.sleep(2)
-    nodes = shot("widget-previews")
-    target = find(nodes, widget_pattern)
-    if not target:
-        for _ in range(4):
-            sh(f"input swipe {w // 2} {int(h * 0.8)} {w // 2} {int(h * 0.4)} 400")
-            time.sleep(1)
-            target = find(dump(), widget_pattern)
-            if target:
-                break
-    if not target:
-        raise AssertionError(f"no widget matching /{widget_pattern}/ in the picker")
-    # The preview sits above its label.
-    x, y = target["x"], max(target["y"] - 150, 200)
-    sh(f"input draganddrop {x} {y} {w // 2} {h // 3} 2500", timeout=30)
-    time.sleep(3)
+    for _ in range(5):
+        nodes = dump()
+        idx = next((i for i, n in enumerate(nodes) if n["id"].endswith("widget_name") and re.fullmatch(widget_name, n["text"])), None)
+        if idx is not None:
+            break
+        sh(f"input swipe {w // 2} {int(h * 0.8)} {w // 2} {int(h * 0.5)} 400")
+        time.sleep(1)
+    shot("widget-picker")
+    if idx is None:
+        raise AssertionError(f"no widget named /{widget_name}/ in the picker")
+    preview = next((n for n in reversed(nodes[:idx]) if n["id"].endswith("widget_preview")), nodes[idx])
+    # The device works in pixels; uiautomator bounds are pixels too.
+    x, y = preview["x"], preview["y"]
+    tx, ty = w // 2, h // 3
+    sh(f"input motionevent DOWN {x} {y}")
+    time.sleep(1.6)
+    for i in range(1, 11):
+        sh(f"input motionevent MOVE {x + (tx - x) * i // 10} {y + (ty - y) * i // 10}")
+        time.sleep(0.12)
+    time.sleep(0.8)
+    sh(f"input motionevent UP {tx} {ty}")
+    time.sleep(4)
 
 
 def scenarios_2649():
@@ -438,18 +451,26 @@ def scenarios_2649():
 
     @scenario("2649 widget: place the Quick add widget and configure it")
     def widget():
-        add_widget("OpenTodo", r"Quick add|Add task")
+        add_widget("OpenTodo", r"Quick add")
         nodes = shot("after-drop")
-        if "QuickAddConfigActivity" in top():
-            w = find(nodes, r"^Work$")
-            if w:
-                tap(w)
-            done = find(dump(), r"^(Done|Save|Add widget|OK|Create)$")
-            if done:
-                tap(done)
-            time.sleep(3)
+        if "QuickAddConfigActivity" not in top():
+            raise AssertionError(f"the configure screen did not open after placing the widget; top {top()}")
+        for pat in (r"^Project$", r"^Work$", r"^P1$"):
+            n = find(dump(), pat)
+            if n:
+                tap(n)
+                time.sleep(1.5)
+        shot("widget-config")
+        tap_text(r"^Save$")
+        time.sleep(4)
         nodes = shot("home-with-widget")
-        return f"top {top()}; texts on home: " + " · ".join(texts(nodes)[:25])
+        cell = find(nodes, r"Work|Add task|Quick add")
+        if not cell or cell["pkg"] != "com.google.android.apps.nexuslauncher":
+            raise AssertionError("no Quick add widget on the home screen: " + " · ".join(texts(nodes)[:25]))
+        tap(cell)
+        time.sleep(8)
+        nodes = shot("widget-tap")
+        return f"tapped widget -> top {top()}; texts: " + " · ".join(texts(nodes)[:25])
 
     @scenario("2649 preset link: project, label, priority and date prefill the app's Quick Add")
     def preset_link():
@@ -481,7 +502,7 @@ def scenarios_2650():
 
     @scenario("2650 single Habit widget: place, pick the habit, see it on the home screen")
     def single():
-        add_widget("OpenTodo", r"^Habit$")
+        add_widget("OpenTodo", r"Habit")
         shot("after-drop")
         if "HabitPickActivity" in top():
             tap_text(r"Read ten pages", 15)
@@ -520,7 +541,7 @@ def scenarios_2650():
 
     @scenario("2650 Habits list widget: place it")
     def listw():
-        add_widget("OpenTodo", r"^Habits$")
+        add_widget("OpenTodo", r"Habits")
         time.sleep(6)
         nodes = shot("home-habits-list")
         return "home texts: " + " · ".join(texts(nodes)[:25])
@@ -557,6 +578,7 @@ def scenarios_2650():
 
 
 def main() -> None:
+    sh("logcat -G 16M; logcat -c")
     log(f"# Emulator trial of PR #{PR}\n")
     log(f"Device: {sh('getprop ro.product.model').strip()}, Android {sh('getprop ro.build.version.release').strip()}")
     setup()
@@ -566,7 +588,7 @@ def main() -> None:
     summary += [f"| {n} | {r} | {note.replace('|', '/')[:400]} |" for n, r, note in results]
     (OUT / "report.md").write_text("\n".join(report + summary) + "\n")
     print("\n".join(summary))
-    sh(f"logcat -d -t 3000 > /sdcard/trial-logcat.txt")
+    sh(f"logcat -d > /sdcard/trial-logcat.txt")
     adb("pull", "/sdcard/trial-logcat.txt", str(OUT / "logcat.txt"))
 
 
