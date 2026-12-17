@@ -1,0 +1,1 @@
+- **A repeating task set to reopen its subtasks reopens them again.** Completing it from a list or its page moved it to the next date but left its subtasks completed; "Reopen subtasks when it repeats" now also shows under Every day, Every week and the other preset rules, not only under Custom.

@@ -1,0 +1,1 @@
+- **Move a section to another project.** **Move to project…** in a section's menu takes it, with its tasks and their subtasks, to the end of another of your projects that is not shared, with one Undo.

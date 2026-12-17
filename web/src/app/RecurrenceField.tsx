@@ -45,6 +45,15 @@ function useRepeatLanguages(today: string): RepeatPhraseContext {
   }, [today, prefs, resolved, language]) // eslint-disable-line react-hooks/exhaustive-deps -- the interface language decides the languages read
 }
 
+/** "Reopen subtasks when it repeats" (recurring-checklists D1), under any rule of a repeating task that is not a habit. */
+export function ReopenSubtasks({ task }: { task: Task }) {
+  if (!task.recurrence || task.completed_at || task.habit) return null
+  return (
+    <Checkbox label={t('Reopen subtasks when it repeats')} checked={!!task.reopen_subtasks} className="pt-1"
+      onChange={(e) => act(updateTask(task.id, { reopen_subtasks: e.target.checked }))} data-reopen-subtasks />
+  )
+}
+
 // What Skip and This occurrence only do: their tooltips, and the lines under them on a touch screen.
 const skipDoes = () => t('Move to the next occurrence without completing')
 const detachDoes = () => t('Edit this occurrence alone and move the series on')
@@ -159,10 +168,7 @@ export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: st
         </dl>
       )}
       {/* A recurring checklist (recurring-checklists D1); a habit has its own record of each day. */}
-      {recurring && !task.habit && (
-        <Checkbox label={t('Reopen subtasks when it repeats')} checked={!!task.reopen_subtasks} className="pt-1"
-          onChange={(e) => act(updateTask(task.id, { reopen_subtasks: e.target.checked }))} data-reopen-subtasks />
-      )}
+      <ReopenSubtasks task={task} />
       {notice && <p className="text-meta text-muted" role="status">{notice}</p>}
       {habitOffered && <Suspense fallback={null}><HabitSection task={task} related={related} today={today} /></Suspense>}
     </div>

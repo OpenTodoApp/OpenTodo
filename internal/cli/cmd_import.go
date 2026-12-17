@@ -60,7 +60,7 @@ type importPreview struct {
 // ProfileNames; a test keeps the two equal), listed in --format's help.
 var importFormats = []string{"opentodo", "tududi-db", "things-db", "vikunja-export", "super-productivity-json",
 	"google-tasks-json", "trello-json", "microsoft-todo-json", "apple-reminders-json", "anydo-json", "ics", "enex",
-	"json-items", "json-lists", "json-generic", "todoist-csv", "todoist-backup", "ticktick-csv", "linear-csv",
+	"json-items", "json-lists", "json-generic", "todoist-csv", "todoist-backup", "ticktick-csv", "ticktick-habits", "linear-csv",
 	"omnifocus-csv", "asana-csv", "csv", "notion-csv", "markdown-notes"}
 
 func cmdImport(a *App, ctx context.Context, g *globalFlags, args []string) error {

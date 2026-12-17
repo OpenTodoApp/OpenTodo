@@ -1,7 +1,7 @@
 // Keyboard entry to a row's action menu (OpenSpec change labels-and-menus, design
 // D7): ".", Shift+F10 and the ContextMenu key open the focused row's menu; F2
-// renames and Alt+↑/↓ (Alt+Shift+↑/↓ for top and bottom) reorder when the row
-// offers them. Nothing happens while typing in a field.
+// renames, Alt+↑/↓ (Alt+Shift+↑/↓ for top and bottom) reorder and Delete or
+// Backspace asks to delete when the row offers them. Nothing happens while typing in a field.
 import type { KeyboardEvent } from 'react'
 
 export interface RowMenuHandlers {
@@ -9,6 +9,8 @@ export interface RowMenuHandlers {
   rename?: () => void
   /** -1 / +1 one step; 'top' / 'bottom' to the ends. */
   move?: (to: -1 | 1 | 'top' | 'bottom') => void
+  /** Delete or Backspace: the row's own delete confirmation (section-delete-key). */
+  remove?: () => void
 }
 
 function typing(t: EventTarget | null): boolean {
@@ -25,6 +27,10 @@ export function handleRowKey(e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'altKey
   }
   if (e.key === 'F2' && h.rename && !e.altKey && !e.shiftKey) {
     h.rename()
+    return true
+  }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && h.remove && !e.altKey && !e.shiftKey) {
+    h.remove()
     return true
   }
   if (e.altKey && h.move && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
