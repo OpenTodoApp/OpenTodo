@@ -1,0 +1,1 @@
+- **Time ranges in quick add.** `Exam 6:25 pm - 9 PM`, `15:00-16:30` or `3-4pm` sets the due time from the start and the estimate from the length, so a calendar block gets the right size. A `+duration` in the line still wins.

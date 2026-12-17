@@ -5283,6 +5283,7 @@
   "Tick the selected task for a bulk action (Space with Vim keybindings on)": "Ausgewählte Aufgabe für eine Sammelaktion anhaken (Leertaste bei aktiven Vim-Tastenbelegungen)",
   "Tick {title}": "{title} anhaken",
   "TickTick backup (CSV)": "TickTick-Sicherung (CSV)",
+  "TickTick habits (.xlsx)": "TickTick-Gewohnheiten (.xlsx)",
   "Tied to <span>{domain}</span>.": "An <span>{domain}</span> gebunden.",
   "Tiling": "Fliesen legen",
   "Time": "Uhrzeit",
@@ -8255,6 +8256,8 @@
   "What is it for?": "Wofür ist es?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, nur mit dem Nötigsten. Alles lässt sich später in den Einstellungen ändern.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, mit {features}. Alles lässt sich später in den Einstellungen ändern.",
+  "Delete the section; it asks first, and Undo restores it": "Abschnitt löschen; zuerst wird nachgefragt, Rückgängig stellt ihn wieder her",
+  "focused section heading": "fokussierte Abschnittsüberschrift",
   "Until…": "Bis…",
   "Pick a time after now.": "Wähle eine Zeit nach jetzt."
 }
