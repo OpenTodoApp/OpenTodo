@@ -850,6 +850,9 @@
   "About and What's new": [
     "web/src/app/SidebarBrandLine.tsx"
   ],
+  "About and support": [
+    "web/src/app/SettingsView.tsx"
+  ],
   "About location access": [
     "web/src/app/LocationRemindersSettings.tsx"
   ],
@@ -1196,6 +1199,7 @@
   ],
   "Add a task to {title}": [
     "web/src/app/Sections.tsx",
+    "web/src/app/TimelineView.tsx",
     "web/src/app/surfaces/listParts.ts"
   ],
   "Add a task with a date": [
@@ -1686,6 +1690,9 @@
   "All except {names}": [
     "web/src/app/SyncScopeField.tsx"
   ],
+  "All features": [
+    "web/src/app/settingsSections.ts"
+  ],
   "All its tasks together, as one step": [
     "web/src/app/menus/flowMenu.ts"
   ],
@@ -2102,8 +2109,7 @@
   ],
   "App": [
     "web/src/app/AssistantsPanel.tsx",
-    "web/src/app/OAuthClients.tsx",
-    "web/src/app/settingsSections.ts"
+    "web/src/app/OAuthClients.tsx"
   ],
   "App code": [
     "web/src/app/AppCodeRow.tsx"
@@ -2818,6 +2824,9 @@
   ],
   "Blocked by {blockedBy}": [
     "web/src/app/TaskRow.tsx"
+  ],
+  "Blocked by…": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Blocked tasks cannot be told apart here": [
     "web/src/lib/filter/evaluate.ts"
@@ -4165,6 +4174,9 @@
   "Completed: {title}.": [
     "web/src/app/TriageView.tsx"
   ],
+  "Completing tasks": [
+    "web/src/app/settingsSections.ts"
+  ],
   "Completing the task assigns it to the next person in this order.": [
     "web/src/app/task-detail/RotationEditor.tsx"
   ],
@@ -4308,7 +4320,6 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Connections": [
-    "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
   "Connections of {title}": [
@@ -5131,6 +5142,9 @@
   ],
   "Deadlines, {date} – {date2}": [
     "web/src/lib/assistantBlocks.ts"
+  ],
+  "Deadline…": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Decide once what each item is and what it needs.": [
     "web/src/lib/method/vocabulary.json"
@@ -7778,8 +7792,7 @@
     "web/src/app/calendar/projectionSwitches.tsx"
   ],
   "General": [
-    "web/src/app/WorkspacesSettings.tsx",
-    "web/src/app/settingsSections.ts"
+    "web/src/app/WorkspacesSettings.tsx"
   ],
   "Generated on this device; plays only while you work.": [
     "web/src/lib/settingsCopy.ts"
@@ -8286,9 +8299,6 @@
   "Habits is on.": [
     "web/src/app/habits/HabitSection.tsx"
   ],
-  "Habits, Goals, Time sectors, Billing and other optional features": [
-    "web/src/app/settingsSections.ts"
-  ],
   "Hand tasks to another service": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
@@ -8592,6 +8602,7 @@
   "How you work": [
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/method/MethodModeChooser.tsx",
+    "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
   "Hue": [
@@ -8925,6 +8936,9 @@
     "web/src/app/ProjectHeader.tsx",
     "web/src/app/projectLine.ts",
     "web/src/app/review/ProjectWalk.tsx"
+  ],
+  "In quick add: add the task and open it": [
+    "web/src/lib/shortcuts.ts"
   ],
   "In quick add: write notes under the title; Enter adds the task with them": [
     "web/src/lib/shortcuts.ts"
@@ -9680,9 +9694,6 @@
   "Language and region": [
     "web/src/app/settingsSections.ts"
   ],
-  "Language, date and time formats, the first day of the week and the calendar grid": [
-    "web/src/app/settingsSections.ts"
-  ],
   "Languages for dates and times": [
     "web/src/app/QuickAddSettings.tsx"
   ],
@@ -10208,6 +10219,7 @@
     "web/src/app/BackupsPanel.tsx"
   ],
   "Loading task": [
+    "web/src/app/PanelHost.tsx",
     "web/src/app/TaskPage.tsx"
   ],
   "Loading templates…": [
@@ -14776,7 +14788,7 @@
   "Profile picture changed": [
     "web/src/app/auditFormat.ts"
   ],
-  "Profile, security, invitations, sessions and encryption": [
+  "Profile, security and sessions, language and region, and invitations": [
     "web/src/app/settingsSections.ts"
   ],
   "Progress": [
@@ -18432,7 +18444,7 @@
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/ViewsView.tsx"
   ],
-  "Start view, briefing, keyboard, focus timer, priorities, notes and maps": [
+  "Start view, briefing, priorities, completing tasks and the keyboard": [
     "web/src/app/settingsSections.ts"
   ],
   "Start with Today": [
@@ -19697,6 +19709,9 @@
   ],
   "The language of the app on all your devices. Tasks are not translated.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "The language, the date and time formats, and the calendar grid.": [
+    "web/src/app/SettingsView.tsx"
   ],
   "The last": [
     "web/src/lib/rules/sentence.ts"
@@ -21101,6 +21116,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "This server": [
+    "web/src/app/settingsSections.ts",
     "web/src/ui/patterns/SettingsSection.tsx"
   ],
   "This server asks for the token its operator configured. Find it in your hosting panel, for example Coolify, this service, Environment Variables, {variable}.": [
@@ -21654,6 +21670,9 @@
   "Todoist project (CSV)": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "Together and connected": [
+    "web/src/app/settingsSections.ts"
+  ],
   "Toggle This Evening on the selected task": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -21903,6 +21922,9 @@
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/filter/conditionText.ts"
   ],
+  "Turn features on, and the settings of the focus timer, notes and maps": [
+    "web/src/app/settingsSections.ts"
+  ],
   "Turn into labels": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -21979,6 +22001,9 @@
   ],
   "Turn on encryption": [
     "web/src/app/EncryptionPanel.tsx"
+  ],
+  "Turn on only what you use; everything else stays out of the way.": [
+    "web/src/app/SettingsView.tsx"
   ],
   "Turn on the assistant for this server": [
     "web/src/app/assistant/AssistantSettings.tsx"

@@ -35,7 +35,7 @@ First the notes you changed yesterday, then older notes whose day has come, olde
 
 ## Notes per day
 
-In **Settings → General → Notes**, choose **Notes per day**: 3, 5 (the default), 10 or 20, or **Off**. The choice follows you to all your devices.
+In **Settings → Features → Notes**, choose **Notes per day**: 3, 5 (the default), 10 or 20, or **Off**. The choice follows you to all your devices.
 
 ## In the weekly review
 

@@ -104,13 +104,14 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'account/invitations': ({ demo }) => <Anchor id="invitations"><DemoDisabled on={demo}><InvitationsPanel /></DemoDisabled></Anchor>,
   'general/start': () => <><StartViewSection /><BriefingSection /><DayPartsSection /><ClosedListSection /></>,
   'general/keyboard': () => <KeyboardSection />,
-  'general/focus': () => <FocusSection />,
+  'features/focus': () => <FocusSection />,
   'general/priorities': () => <PrioritiesSection />,
   'general/tasks': () => <TasksSection />,
-  'general/notes': () => <><DailyNotesSection /><ResurfaceSection /></>,
-  'general/maps': () => <MapsUserSection />,
+  'features/notes': () => <><DailyNotesSection /><ResurfaceSection /></>,
+  'features/maps': () => <MapsUserSection />,
+  'features/all': () => <FeaturesSettings />,
   // Settings → Language and region (settings-calm D2): the language, the formats and the calendar grid on one page.
-  'language/language': () => <><LanguageSection /><DateTimeSection /><CalendarSettingsSection /></>,
+  'account/language': () => <><LanguageSection /><DateTimeSection /><CalendarSettingsSection /></>,
   // The phone UI's switch sits with how the app looks; it shows only on a phone (phone-ui-trial D3).
   'appearance/theme': ({ user }) => <AppearanceSection author={user.name || user.email} />,
   'appearance/layout': () => <><SidebarSection /><TaskDetailsSection /></>,
@@ -165,8 +166,6 @@ function SectionCards({ section, user, onLogout, demo, hosted }: { section: Sett
       return <WorkspacesSettings user={user} />
     case 'about':
       return <AboutSection user={user} />
-    case 'features':
-      return <FeaturesSettings />
     case 'data':
       return <><YourDataSection demo={demo} isOwner={user.role === 'owner'} /><Anchor id="projects"><AutoArchiveSection /></Anchor></>
     default: {

@@ -440,6 +440,32 @@ describe('a wrapping line and its notes (quick-add-notes)', () => {
     await r.unmount()
   })
 
+  it('Ctrl/⌘+Enter adds and opens, from the line and from the notes; without a way to open it adds (#3138)', async () => {
+    const added: Record<string, unknown>[] = []
+    const opened: Record<string, unknown>[] = []
+    const r = await render(<QuickAdd placeholder="Add a task" onAdd={async (input) => { added.push(input as never) }} onAddAndOpen={async (input) => { opened.push(input as never) }} />)
+    await type(line(r.container), 'Plan the trip p2')
+    await key(line(r.container), 'Enter', { ctrlKey: true })
+    await waitFor(() => opened.length === 1, 'add and open')
+    expect(opened[0]).toMatchObject({ title: 'Plan the trip', priority: 2 })
+    expect(line(r.container).value).toBe('')
+    await type(line(r.container), 'Book the hotel')
+    await key(line(r.container), 'Enter', { shiftKey: true })
+    await waitFor(() => !!notes(r.container), 'the notes field')
+    await type(notes(r.container)!, 'near the station')
+    await key(notes(r.container)!, 'Enter', { metaKey: true })
+    await waitFor(() => opened.length === 2, 'add and open from the notes')
+    expect(opened[1]).toMatchObject({ title: 'Book the hotel', description: 'near the station' })
+    expect(added).toHaveLength(0)
+    await r.unmount()
+
+    const s = await render(<QuickAdd placeholder="Add a task" onAdd={async (input) => { added.push(input as never) }} />)
+    await type(line(s.container), 'Call Ana')
+    await key(line(s.container), 'Enter', { ctrlKey: true })
+    await waitFor(() => added.length === 1, 'the add')
+    await s.unmount()
+  })
+
   it('the palette keeps Shift+Enter for add and open, and a screen with its own notes turns them off', async () => {
     const opened: Record<string, unknown>[] = []
     const r = await render(<QuickAdd layout="palette" placeholder="Add a task" onAdd={() => {}} onAddAndOpen={async (input) => { opened.push(input as never) }} />)

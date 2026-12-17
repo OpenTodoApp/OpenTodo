@@ -26,7 +26,7 @@ import { SheetBar } from './quickadd/SheetBar'
 import { LineDatePicker, LineDatePopover, useLineDate } from './quickadd/LineDatePicker'
 import { LineTools } from './quickadd/LineTools'
 import { usePasteOffer } from './quickadd/PasteOffer'
-import { NotesLine, useNotesField } from './quickadd/NotesLine'
+import { addOpenKey, NotesLine, useNotesField } from './quickadd/NotesLine'
 import { VoiceButton, VoiceNotice } from './quickadd/VoiceParts'
 import type { NextChoice } from '../lib/method/rules'
 import { usePastedFiles } from './quickadd/PendingFiles'
@@ -395,6 +395,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
             if (composing(e)) return
             if (lineDate.escape(e)) return
             if (suggest.onKeyDown(e)) return
+            if (onAddAndOpen && addOpenKey(e)) { e.preventDefault(); void add(true); return } // in a list's line and the command bar alike (#3138)
             if (palette && fieldKeys(e)) return
             if (e.key === 'Enter') {
               e.preventDefault()
@@ -437,7 +438,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
       {layout === 'line' && webCalendar && <LineDatePopover date={lineDate} field={inputRef} />}
       {layout === 'sheet' && suggest.list && <div className="px-3 pb-2 [&>ul]:static [&>ul]:mt-0 [&>ul]:w-full" data-sheet-suggestions>{suggest.list}</div>}
       {notesField.notes !== null && (
-        <NotesLine ref={notesField.ref} value={notesField.notes} onChange={notesField.setNotes} onClose={notesField.close}
+        <NotesLine ref={notesField.ref} value={notesField.notes} onChange={notesField.setNotes} onClose={notesField.close} onAddAndOpen={onAddAndOpen ? () => { void add(true) } : undefined}
           className={layout === 'sheet' ? 'px-3 pb-2' : 'ps-5'} size={size} />
       )}
       {pasted.view(layout === 'sheet' ? 'px-3 pb-2' : palette ? 'px-4 py-2' : 'ps-5 pt-1.5')}

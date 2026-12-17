@@ -64,4 +64,4 @@ The [Android app](android-app.md#focus-in-the-notifications) shows a running ses
 
 ## Settings
 
-**Settings → General → Focus timer** holds the timer, the lengths, the auto-starts, and the [break reminder, sound, presets and noise](focus-options.md), for all your devices.
+**Settings → Features → Focus timer** holds the timer, the lengths, the auto-starts, and the [break reminder, sound, presets and noise](focus-options.md), for all your devices.
