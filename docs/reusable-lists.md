@@ -43,7 +43,7 @@ This works offline: the list is matched on your device.
 
 ## Ticked items: Completed
 
-A reusable list always ends with a **Completed** group holding its ticked items, newest first, on every device. The board and the timeline show open items only. The group starts closed; click its heading to open it. Untick an item there, or add it again, and it is back on the list. The Project menu has no **Show completed tasks** here.
+A reusable list always ends with a **Completed** group holding its ticked items, in the list's **Order by**. The board and the timeline show open items only. The group starts closed; click its heading to open it. Untick an item there, or add it again, and it is back on the list. The Project menu has no **Show completed tasks** here.
 
 ## When two people add the same item
 

@@ -12,6 +12,7 @@ import { click, minWidthPx, render, waitFor } from '../ui/test-utils'
 import { openTaskPanel, panelTaskId, resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
+import { pushOverlay } from '../ui/overlay/stack'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 let width = 1180
@@ -61,6 +62,26 @@ describe('the touch tablet', () => {
     openTaskPanel(id)
     await waitFor(() => !!document.querySelector(`[data-detail-for="${id}"][data-floating]`), 'the floating panel')
     await click(document.querySelector<HTMLElement>('[data-panel-scrim]')!)
+    await waitFor(() => panelTaskId() === null, 'the panel closed')
+    await r.unmount()
+  })
+
+  it('keeps the panel open when a tap outside only closes a picker opened from it', async () => {
+    const id = await createTask({ title: 'Renew passport', due: { date: logicalToday() } })
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!rail(), 'the rail')
+    openTaskPanel(id)
+    await waitFor(() => !!document.querySelector(`[data-detail-for="${id}"][data-floating]`), 'the floating panel')
+    // A picker open at the press closes on it, as Popover does; the click then lands on the scrim.
+    const picker = pushOverlay(() => {})
+    const scrim = document.querySelector<HTMLElement>('[data-panel-scrim]')!
+    window.dispatchEvent(new Event('pointerdown'))
+    picker.pop()
+    scrim.click()
+    expect(panelTaskId()).toBe(id)
+    window.dispatchEvent(new Event('pointerdown'))
+    scrim.click()
     await waitFor(() => panelTaskId() === null, 'the panel closed')
     await r.unmount()
   })

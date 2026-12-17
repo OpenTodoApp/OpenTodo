@@ -34,6 +34,7 @@ Use the **⋯** menu on a section heading (or press <kbd>.</kbd> with the headin
 - **Colour…** and **Icon…** mark the section before its name.
 - **Flow…**: one at a time or together ([flows](project-flows.md)).
 - **Move** it up or down (left or right on the board).
+- **Move to project…**, tasks too.
 - **Turn into task**, on an empty section: a task of the same name takes its place.
 - **Archive section** moves it to **Archived sections** at the end of the list, off the board; **Unarchive** brings it back. Its tasks still show in Today.
 - **Delete section…** asks first; its open tasks move to **No section**, and **Undo** restores it.

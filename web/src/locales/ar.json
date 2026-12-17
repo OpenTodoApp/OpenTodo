@@ -5823,6 +5823,7 @@
   "Tick the task and show every checkbox (a tap on the grip at the row's edge does the same); Select tasks in the page menu does the same, Close hides them": "تحديد المهمة وإظهار كل مربعات الاختيار (النقر على المقبض عند حافة الصف يفعل الشيء نفسه)؛ و«تحديد المهام» في قائمة الصفحة يفعل الشيء نفسه، و«إغلاق» يخفيها",
   "Tick {title}": "تحديد {title}",
   "TickTick backup (CSV)": "نسخة TickTick الاحتياطية (CSV)",
+  "TickTick habits (.xlsx)": "عادات TickTick (.xlsx)",
   "Tidy the words": "رتّب الكلمات",
   "Tied to <span>{domain}</span>.": "مرتبط بـ <span>{domain}</span>.",
   "Tiling": "التبليط",
@@ -8259,5 +8260,7 @@
   "Welcome, how you work, a start and your features.": "الترحيب وطريقة عملك والبداية وميزاتك.",
   "What is it for?": "لأي غرض ستستخدمه؟",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}، بالأساسيات فقط. يمكن تغيير كل شيء لاحقًا في الإعدادات.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}، مع {features}. يمكن تغيير كل شيء لاحقًا في الإعدادات."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}، مع {features}. يمكن تغيير كل شيء لاحقًا في الإعدادات.",
+  "Delete the section; it asks first, and Undo restores it": "احذف القسم؛ يُطلب التأكيد أولًا، ويستعيده التراجع",
+  "focused section heading": "عنوان قسم محدد"
 }

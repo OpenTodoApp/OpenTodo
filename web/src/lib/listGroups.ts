@@ -1202,6 +1202,16 @@ export function completedNewestFirst(bySection: Map<string, Task[]>): Task[] {
 }
 
 /**
+ * A project's Completed group in the list's Order by (completed-follows-order): newest first
+ * under manual order, else the comparator the open tasks use.
+ */
+export function completedInOrder(bySection: Map<string, Task[]>, d: ListDisplay | undefined, ctx: { projects?: readonly Project[]; fields?: readonly FieldDef[]; score?: (task: Task) => number | null; fieldPlacement?: FieldPlacement } = {}): Task[] {
+  const done = completedNewestFirst(bySection)
+  const order = displayOrder(d, undefined, ctx.projects, ctx.fields, ctx.score, ctx.fieldPlacement)
+  return order ? done.sort(order) : done
+}
+
+/**
  * The rows of a project's Completed group (completed-subtasks-nested): a completed
  * subtask whose parent is also in the group is listed under it, indented and folding
  * with it as in the open list, in the order of the subtasks; the group's top level
