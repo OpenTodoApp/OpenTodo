@@ -5992,6 +5992,7 @@
   "Tick the task and show every checkbox (a tap on the grip at the row's edge does the same); Select tasks in the page menu does the same, Close hides them": "Zaškrtni úkol a zobraz každé zaškrtávací políčko (totéž udělá ťuknutí na úchyt na okraji řádku); Vybrat úkoly v nabídce stránky dělá totéž, Zavřít je skryje",
   "Tick {title}": "Zaškrtnout {title}",
   "TickTick backup (CSV)": "Záloha TickTick (CSV)",
+  "TickTick habits (.xlsx)": "Návyky TickTick (.xlsx)",
   "Tidy the words": "Uhladit text",
   "Tied to <span>{domain}</span>.": "Vázáno na <span>{domain}</span>.",
   "Tiling": "Dlaždice",
@@ -8255,6 +8256,8 @@
   "What is it for?": "K čemu ho budete používat?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, jen se základy. Vše lze později změnit v Nastavení.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, s funkcemi {features}. Vše lze později změnit v Nastavení.",
+  "Delete the section; it asks first, and Undo restores it": "Smazat sekci; nejdřív se zeptá a Zpět ji obnoví",
+  "focused section heading": "zaměřený nadpis sekce",
   "Deadline…": "Lhůta…",
   "Blocked by…": "Čeká na…"
 }

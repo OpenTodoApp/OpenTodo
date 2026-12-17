@@ -153,6 +153,24 @@ describe('WhenControl', () => {
     await unmount()
   })
 
+  it('a preset rule offers Reopen subtasks when it repeats, as Custom does (#3114)', async () => {
+    const id = await createTask({ title: 'Plan', due: { date: '2026-10-15' } })
+    const { seg, unmount } = await mount(id, 'repeat')
+    expect(seg('repeat').querySelector('[data-reopen-subtasks]')).toBeNull()
+    await click(seg('repeat').querySelector('[data-preset="daily"]')!)
+    await waitFor(() => !!seg('repeat').querySelector('[data-reopen-subtasks]'), 'the option under the preset')
+    const from = await mark()
+    await click(seg('repeat').querySelector<HTMLInputElement>('input[data-reopen-subtasks]')!)
+    await queued(id, from)
+    expect((await db.tasks.get(id))!.reopen_subtasks).toBe(true)
+    await unmount()
+    // Opened on Repeat, focus goes to the first preset, not to the option under them.
+    const daily = await createTask({ title: 'Water', due: { date: '2026-10-15' }, recurrence: 'every day' })
+    const again = await mount(daily, 'repeat')
+    expect(document.activeElement).toBe(again.seg('repeat').querySelector('[data-preset="daily"]'))
+    await again.unmount()
+  })
+
   it('the rule field reads the interface language as quick add does, and stores the English rule (repeat-field-language)', async () => {
     await applyLanguagePreference('nl', ['nl'])
     try {

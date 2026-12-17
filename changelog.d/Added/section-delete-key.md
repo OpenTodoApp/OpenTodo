@@ -1,0 +1,1 @@
+- **Delete on a focused section heading deletes the section, after asking.** Delete or Backspace opens the same "Delete section…" confirmation as the heading's menu; its open tasks move to "No section", and Undo brings it back.

@@ -1,0 +1,1 @@
+- **A habit with its own colour shows in it in the Calendar.** Under Colour by Project, its block and its projected days take the habit's colour instead of its project's.

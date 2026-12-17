@@ -37,6 +37,8 @@ export interface ParseContext {
    * it off: a run can be late (the tick, catch-up, a device run hours later) and reads times on the run's day.
    */
   rollPastTime?: boolean
+  /** The day a time alone falls on, YYYY-MM-DD (the calendar's "Add a task on <day>"); it is not moved to a later day. */
+  day?: string
   /** Preferred languages (BCP 47 tags); filtered to bundled ones, English appended. */
   languages: readonly string[]
   projects: readonly ProjectRef[]
@@ -160,8 +162,10 @@ function lineDue(
 ): Due | null {
   if (!date && !time && !recurrence) return null
   // A deadline of today names the day as well (`9am by today`): the due date stays on it.
-  const days = !date && time && !time.date && !recurrence?.start && deadline !== ctx.today ? daysAhead(time.value, ctx) : 0
-  const from = days ? addDaysISO(ctx.today, days) : ctx.today
+  const alone = !date && time && !time.date && !recurrence?.start && deadline !== ctx.today ? time : null
+  // On a dialog for one day, a time alone is that time on the day (#3116).
+  const days = alone && !ctx.day ? daysAhead(alone.value, ctx) : 0
+  const from = alone && ctx.day && !recurrence ? ctx.day : days ? addDaysISO(ctx.today, days) : ctx.today
   const due: Due = { date: date?.value ?? (recurrence ? firstOccurrence(recurrence.value, recurrence.start ?? from) : time?.date ?? from) }
   if (time) due.time = time.value
   if (recurrence) recurrence.value = compatibleRule(recurrence.value, due.date)
@@ -221,7 +225,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
 
   // A bare month ("September") is replaced by a later complete date phrase (quick-add-month-and-every-other D1).
   let date: { value: string; span: Span; bare?: true } | null = null
-  let time: { value: string; date?: string; span: Span } | null = null
+  let time: { value: string; date?: string; minutes?: number; span: Span } | null = null
   let project: { id: string; span: Span } | null = null
   let priority: { value: Priority; span: Span } | null = null
   let estimate: { value: number; span: Span } | null = null
@@ -378,7 +382,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
       date = { value: dm.date, span: dSpan, bare: dm.bare }
       i = partAfter(dm.to)
     } else if (tm && tSpan) {
-      time = { value: tm.time, date: tm.date, span: tSpan }
+      time = { value: tm.time, date: tm.date, minutes: tm.minutes, span: tSpan }
       i = tm.to
     } else {
       const sm: SectorHit | null = ctx.sectors && !sector ? sectorAt(line, tokens, i, ctx, dctx, dismissed) : null
@@ -394,6 +398,8 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
       }
     }
   }
+  // A time range's length is the estimate unless the line types one (quick-add-time-ranges D1).
+  if (!estimate && time?.minutes) estimate = { value: time.minutes, span: time.span }
   // A sector phrase, like a someday phrase, counts only if the line ends up without a date (time-sectors D8).
   const sectored = !!sector && !date && !time && !recurrence, parked = !!someday && !sectored && !date && !time && !deadline && !recurrence && !start
 
