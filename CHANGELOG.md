@@ -23,6 +23,7 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 
 ### Fixed
 
+- **A new device's first sync of a large account is fast again.** Since 1.22.2 it took about three times longer, the app re-reading every task after each batch it received.
 - On a touch tablet, a tap outside a picker or menu opened from the floating task panel closes only that picker; the panel stays open.
 - A task's right-click menu in the Inbox or a project no longer grows by Add task below, Add subtask and Move up or down a moment after it opens.
 

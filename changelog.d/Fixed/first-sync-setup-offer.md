@@ -1,1 +1,0 @@
-- **A new device's first sync of a large account is fast again.** Since 1.22.2 it took about three times longer, the app re-reading every task after each batch it received.
