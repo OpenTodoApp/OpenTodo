@@ -8254,5 +8254,7 @@
   "Welcome, how you work, a start and your features.": "Powitanie, sposób pracy, start i funkcje.",
   "What is it for?": "Do czego go użyjesz?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, tylko z podstawami. Wszystko zmienisz później w Ustawieniach.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, z: {features}. Wszystko zmienisz później w Ustawieniach."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, z: {features}. Wszystko zmienisz później w Ustawieniach.",
+  "Until…": "Do…",
+  "Pick a time after now.": "Wybierz czas późniejszy niż teraz."
 }
