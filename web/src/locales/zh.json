@@ -8254,5 +8254,7 @@
   "Welcome, how you work, a start and your features.": "欢迎、工作方式、起点和你的功能。",
   "What is it for?": "你打算用它做什么？",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}，仅基础功能。之后都可以在设置中更改。",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}，包含 {features}。之后都可以在设置中更改。"
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}，包含 {features}。之后都可以在设置中更改。",
+  "Deadline…": "最后期限…",
+  "Blocked by…": "受阻于…"
 }

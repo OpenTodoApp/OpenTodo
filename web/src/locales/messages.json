@@ -2806,6 +2806,9 @@
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/lib/facets.ts"
   ],
+  "Blocked by…": [
+    "web/src/app/bulk/BulkActions.tsx"
+  ],
   "Blocked by another task": [
     "web/src/lib/method/groups.ts"
   ],
@@ -5084,6 +5087,9 @@
     "web/src/lib/facets.ts",
     "web/src/lib/rules/proposal.ts",
     "web/src/lib/shortcuts.ts"
+  ],
+  "Deadline…": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Deadline in {n} d": [
     "web/src/app/UrgencyChip.tsx"
