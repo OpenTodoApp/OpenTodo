@@ -8254,5 +8254,9 @@
   "Welcome, how you work, a start and your features.": "Boas-vindas, como trabalha, um início e as suas funcionalidades.",
   "What is it for?": "Para que é?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, só com o essencial. Pode mudar tudo mais tarde nas Configurações.",
-  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, com {features}. Pode mudar tudo mais tarde nas Configurações."
+  "{mode}, with {features}. Everything can change later in Settings.": "{mode}, com {features}. Pode mudar tudo mais tarde nas Configurações.",
+  "Apps such as OpenTodoFamily find this server from a code.": "Apps como o OpenTodoFamily encontram este servidor por um código.",
+  "Show code": "Mostrar código",
+  "Scan the code with the app, or type the address.": "Leia o código com o app ou digite o endereço.",
+  "QR code of this server’s address": "Código QR com o endereço deste servidor"
 }

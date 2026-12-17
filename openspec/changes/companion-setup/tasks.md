@@ -7,8 +7,8 @@
 
 ## 2. A code to connect an app
 
-- [ ] 2.1 Proposal story `Proposals/companion-setup`, chosen by the maintainer. Verify: `make proposal-shots`.
-- [ ] 2.2 The row and the sheet (D2). Verify: `npm test` and `npm run build` in web/; shots at 1280 and 390 px, light and dark.
+- [x] 2.1 Proposal story `Proposals/companion-setup`, chosen by the maintainer. Verify: `make proposal-shots`.
+- [x] 2.2 The row and the sheet (D2). Verify: `npm test` and `npm run build` in web/; shots at 1280 and 390 px, light and dark.
 
 ## 3. Release
 
