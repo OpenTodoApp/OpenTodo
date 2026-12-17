@@ -150,4 +150,4 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
 }
 
 /** The words a native list draws that no part carries (ShellListWords). */
-export const listWords = (): ShellListWords => ({ undo: t('Undo'), menu: t('More actions'), more: t('{n} more', { n: '{count}' }), syncing: t('Syncing…'), drawer: t('Open menu') })
+export const listWords = (): ShellListWords => ({ undo: t('Undo'), menu: t('More actions'), more: t('{n} more', { n: '{count}' }), syncing: t('Syncing…'), drawer: t('Open menu'), nothing: t('Nothing planned') })

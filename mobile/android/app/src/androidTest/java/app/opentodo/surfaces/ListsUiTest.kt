@@ -1,7 +1,9 @@
 package app.opentodo.surfaces
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -67,9 +69,11 @@ class ListsUiTest {
         val sub = sent.first { it.optString("kind") == "subscribe" }
         assertEquals("list", sub.getString("name"))
         assertEquals("/upcoming", sub.getJSONObject("args").getString("route"))
-        // Each pill is named by its weekday, its date and its tasks; a day without tasks cannot be chosen.
+        // Each day is named by its weekday, its date and its tasks; a day without tasks says so (calm-mobile).
         compose.onNodeWithContentDescription("2 tasks", substring = true).assertIsDisplayed().performClick()
-        compose.onNodeWithContentDescription("Sat", substring = true).assertIsNotEnabled()
+        // Once the list has scrolled, the week also stays pinned under the header: either copy will do.
+        compose.onAllNodesWithContentDescription("Sat", substring = true).onFirst().performClick()
+        compose.onAllNodesWithText("Nothing planned").onFirst().assertIsDisplayed()
         compose.onNodeWithText("Dentist").assertIsDisplayed()
         compose.onNodeWithText("09:00–10:00").assertIsDisplayed()
     }

@@ -73,6 +73,15 @@ enum KitGallery {
         },
         GalleryState(name: "tab-bar") { AnyView(TabBarStates()) },
         GalleryState(name: "tablet-rail") { AnyView(RailStates()) },
+        // calm-mobile 4.3: Upcoming's week, nothing chosen, a busy day chosen, an empty day chosen (pinned), an older web app's.
+        GalleryState(name: "week-strip") {
+            AnyView(VStack(spacing: 16) {
+                WeekStrip(days: galleryWeek, nothing: "Nothing planned") { _ in }
+                WeekStrip(days: galleryWeek, picked: "d1", nothing: "Nothing planned") { _ in }
+                WeekStrip(days: galleryWeek, picked: "d2", nothing: "Nothing planned", pinned: true) { _ in }
+                WeekStrip(days: galleryWeek) { _ in }
+            })
+        },
         GalleryState(name: "undo-toast") {
             AnyView(VStack(spacing: 8) {
                 UndoToast(message: "Completed “Call the dentist”", undoLabel: "Undo", duration: .seconds(3600), onUndo: {}, onGone: {})
@@ -80,6 +89,10 @@ enum KitGallery {
             })
         },
     ]
+}
+
+private let galleryWeek: [ShellListStripDay] = [("Fri", 2), ("Sat", 0), ("Sun", 1), ("Mon", 0), ("Tue", 4), ("Wed", 0), ("Thu", 0)].enumerated().map { i, d in
+    ShellListStripDay(id: "d\(i)", label: d.0, day: String(23 + i), count: d.1, a11y: "\(d.0) \(23 + i)")
 }
 
 /// The frame's tab bar (native-chrome-ios D5): counts, the current tab, the add button, minimised, another order.

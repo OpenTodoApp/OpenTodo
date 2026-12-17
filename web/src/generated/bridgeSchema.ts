@@ -759,6 +759,10 @@ export const DEFS: Record<string, Node> = {
       "drawer": {
         "type": "string",
         "maxLength": 60
+      },
+      "nothing": {
+        "type": "string",
+        "maxLength": 60
       }
     },
     "required": [

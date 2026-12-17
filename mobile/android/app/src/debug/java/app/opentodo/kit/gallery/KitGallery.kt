@@ -39,6 +39,8 @@ import app.opentodo.kit.Tokens
 import app.opentodo.contract.ShellTab
 import app.opentodo.frame.FrameTabBar
 import app.opentodo.frame.FrameTabletRail
+import app.opentodo.surfaces.list.WeekStrip
+import app.opentodo.contract.ShellListStripDay
 import app.opentodo.frame.FrameUi
 
 /**
@@ -158,7 +160,20 @@ val KIT_GALLERY: List<GalleryState> = listOf(
             FrameTabletRail(galleryBar().apply { current = ShellTab.INBOX; projects = false }, onMenu = {}, onTap = {}, onAdd = {})
         }
     },
+    // calm-mobile 4.3: Upcoming's week, nothing chosen, a busy day chosen, an empty day chosen (pinned), an older web app's.
+    GalleryState("week-strip") {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            WeekStrip(GALLERY_WEEK, Modifier, nothing = "Nothing planned") {}
+            WeekStrip(GALLERY_WEEK, Modifier, picked = "d1", nothing = "Nothing planned") {}
+            WeekStrip(GALLERY_WEEK, Modifier, picked = "d2", nothing = "Nothing planned", pinned = true) {}
+            WeekStrip(GALLERY_WEEK, Modifier) {}
+        }
+    },
 )
+
+private val GALLERY_WEEK = listOf("Fri" to 2L, "Sat" to 0L, "Sun" to 1L, "Mon" to 0L, "Tue" to 4L, "Wed" to 0L, "Thu" to 0L).mapIndexed { i, (d, n) ->
+    ShellListStripDay(id = "d$i", label = d, day = (23 + i).toString(), count = n, a11y = "$d ${23 + i}")
+}
 
 private fun galleryBar() = FrameUi().apply { shown = true; add = true; inbox = 3; today = 5; current = ShellTab.TODAY }
 
