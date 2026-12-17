@@ -2,11 +2,12 @@
 // habits-assistant, design D2): Set a past day (habits-home D6) and the routine
 // step Log a habit on a device, the same writes as the server's log_habit
 // (internal/habits PlanLog). Pure functions of the local rows.
-import { habitDays, habitGoal, habitRule, isAvoidHabit, isOpenHabit, pieceFor, editableDay } from './habits'
+import { habitDays, habitGoal, habitRule, habitTarget, isAvoidHabit, isOpenHabit, pieceFor, scheduled, editableDay } from './habits'
 import { lineageOf } from './lineage'
 import { occurrenceId } from './ids'
+import { nextFree } from './occurrences'
 import type { Change } from './ops'
-import { moveDates, occurrenceFields, recordDate } from './recurring'
+import { moveDates, occurrenceFields, pieceRule, recordDate, seriesBudget } from './recurring'
 import { planActOn } from './seriesPlan'
 import type { Task } from './types'
 
@@ -29,14 +30,47 @@ export function planPastDay(series: Task, tasks: readonly Task[], date: string, 
   return [{ entity: 'task', entityId: id, patch: { ...occurrenceFields(piece, date, now, today), ...state } }]
 }
 
+/** Whether `today` is a day the habit is scheduled on (or already has a record for): check-in logs today then. */
+export function todayScheduled(series: Task, tasks: readonly Task[], today: string): boolean {
+  const rule = habitRule(series)
+  if (!rule) return false
+  if (scheduled(rule, series.due?.date ?? null, today)) return true
+  const id = occurrenceId(pieceFor(series, tasks, today).id, today)
+  return tasks.some((x) => x.id === id && !x.deleted_at)
+}
+
+/**
+ * Logging today (habit-checkin-today D1): today's record, and — when the series is
+ * due on or before today and today is its own piece — the series rolled to the
+ * first scheduled date after today. Missed days in between stay missed. When the
+ * end condition leaves no next date, the series completes like planCurrent's end.
+ * Null when there is nothing to write.
+ */
+export function planTodayLog(series: Task, tasks: readonly Task[], choice: Exclude<DayChoice, 'clear'>, now: number, today: string): Change[] | null {
+  if (!isOpenHabit(series) || !habitRule(series) || isAvoidHabit(series)) return null
+  const rec = planPastDay(series, tasks, today, choice, now, today)
+  if (!rec) return null
+  const due = series.due?.date
+  const piece = pieceFor(series, tasks, today)
+  if (!due || due > today || piece.id !== series.id) return rec
+  const rule = habitRule(series)!
+  const b = seriesBudget(series, tasks, today, today)
+  let next = nextFree(pieceRule(rule, b), due, today, today, b.taken, b.except)
+  // The roll lands strictly after today (nextFree can land on today itself).
+  while (next !== null && next <= today) next = nextFree(pieceRule(rule, b), next, today, today, b.taken, b.except)
+  if (next === null) return [{ entity: 'task', entityId: series.id, patch: { completed_at: now } }]
+  return [...rec, { entity: 'task', entityId: series.id, patch: moveDates(series, next, today) }]
+}
+
 /** Why a log cannot be planned (the server's codes). */
 export type LogRefusal = 'not_a_habit' | 'invalid_input'
 
 /**
  * Logs `date` of a habit as `state`, with an optional note (log_habit): its own
- * date, or today while it is overdue, completes or skips the current occurrence
- * and moves the series; an earlier scheduled day (or any day of an avoidance habit)
- * writes its record alone.
+ * date completes or skips the current occurrence and moves the series; today
+ * while the series is overdue logs today and rolls the series past today
+ * (habit-checkin-today D1); an earlier scheduled day (or any day of an avoidance
+ * habit) writes its record alone.
  */
 export function planLog(series: Task, tasks: readonly Task[], date: string, state: Exclude<DayChoice, 'clear'>, note: string, now: number, today: string): Change[] | LogRefusal {
   if (!isOpenHabit(series) || !habitRule(series)) return 'not_a_habit'
@@ -49,7 +83,19 @@ export function planLog(series: Task, tasks: readonly Task[], date: string, stat
     if (note) for (const c of cs) if (c.entityId === recordId) c.patch.description = note
     return cs
   }
-  if (!avoid && due && (date === due || (date === today && due < today))) {
+  if (!avoid && due && date === due) {
+    const plan = planActOn(series, null, state === 'skipped' ? { kind: 'skip' } : { kind: 'complete', tiny: state === 'tiny' }, tasks, now, today)
+    if (!plan) return 'invalid_input'
+    if (plan.end) return [{ entity: 'task', entityId: series.id, patch: { completed_at: now } }]
+    return withNote(plan.changes, plan.recordId)
+  }
+  if (!avoid && due && date === today && due < today) {
+    if (!habitTarget(series) && todayScheduled(series, tasks, today)) {
+      const cs = planTodayLog(series, tasks, state, now, today)
+      if (!cs) return 'invalid_input'
+      if (cs.length === 1 && cs[0].entityId === series.id) return cs
+      return withNote(cs, occurrenceId(pieceFor(series, tasks, today).id, today))
+    }
     const plan = planActOn(series, null, state === 'skipped' ? { kind: 'skip' } : { kind: 'complete', tiny: state === 'tiny' }, tasks, now, today)
     if (!plan) return 'invalid_input'
     if (plan.end) return [{ entity: 'task', entityId: series.id, patch: { completed_at: now } }]

@@ -471,7 +471,9 @@ The rules:
   the series reaches it.
 - The **current occurrence** (the task's due date) is **pending**: it never breaks
   the streak, whatever today is. Once the day has passed the streak chip says it
-  is at risk.
+  is at risk. Checking in when today is a scheduled day logs **today** (and
+  rolls an overdue series past today); checking in on an unscheduled day
+  completes the current occurrence, early or as a catch-up, as before.
 - The **streak** counts done days walking back from the scheduled day before the
   current occurrence, until the first missed day. A skipped day keeps the chain
   without adding to it. Unscheduled days (Tuesday for `every mon, wed, fri`)
@@ -499,10 +501,14 @@ The rules:
   unscheduled.
 
 Catching up after being overdue leaves missed days, because that is what
-happened: `every day` due Monday and completed on Wednesday records Monday and
-moves to Thursday, so Tuesday and Wednesday read as missed and the streak starts
-again. A rule change rewrites only which past days without a record read as
-missed; done and skipped days stay.
+happened. A habit checked in on a scheduled today logs today and moves past
+today: `every day` due Monday and checked in on Wednesday records Wednesday
+and moves to Thursday, so Monday and Tuesday read as missed and the streak
+starts again. Completing the task itself (or logging its due date explicitly)
+still records the current occurrence: `every day` due Monday and completed on
+Wednesday records Monday and moves to Thursday, so Tuesday and Wednesday read
+as missed and the streak starts again. A rule change rewrites only which past
+days without a record read as missed; done and skipped days stay.
 
 With a [day start](dates-and-times.md#when-a-day-ends) after midnight, "today"
 for a habit is the day you are living in. A habit due on the 14th and done at
