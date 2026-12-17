@@ -9,14 +9,14 @@ import { t } from '../lib/i18n'
 
 const QrCode = lazy(() => import('./QrCode').then((m) => ({ default: m.QrCode })))
 
-/** `address` is the one this page was opened at: the one an app on the same network reaches too. */
-export function ConnectAppRow({ address = window.location.origin }: { address?: string }) {
+/** Without `address`, the one this page was opened at, read when the sheet opens. */
+export function ConnectAppRow({ address }: { address?: string }) {
   const [open, setOpen] = useState(false)
   return (
     <>
       <SettingRow {...rowCopy('session', 'connect')}
         control={<Button variant="secondary" icon="qr-code" onClick={() => setOpen(true)} data-connect-app-open>{t('Show code')}</Button>} />
-      {open && <ConnectAppDialog address={address} onClose={() => setOpen(false)} />}
+      {open && <ConnectAppDialog address={address ?? window.location.origin} onClose={() => setOpen(false)} />}
     </>
   )
 }
