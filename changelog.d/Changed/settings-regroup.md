@@ -1,0 +1,1 @@
+- **Settings has fewer sections, in clearer groups.** General is now Tasks; the Focus timer, Notes and Maps settings sit under Features beside their switches; Language and region is a page of Account; the owner's People and Server come last under "This server"; About opens from "About and support" under the list. Old addresses still work.

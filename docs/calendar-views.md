@@ -31,7 +31,7 @@ Choose **Calendar** in the sidebar, then **Day**, **Week**, **Month**, **Quarter
 
 **‹** and **›** (<kbd>[</kbd>, <kbd>]</kbd>) go back and forward; **Today** (<kbd>t</kbd>) comes back.
 
-The week's first day and the time format (`9 AM` or `09:00`) follow **Settings → Language and region → Date and time**.
+The week's first day and the time format (`9 AM` or `09:00`) follow **Settings → Account → Language and region → Date and time**.
 
 See also [Add and colour](calendar-add-and-colour.md) and [Filter the calendar](calendar-filter.md).
 

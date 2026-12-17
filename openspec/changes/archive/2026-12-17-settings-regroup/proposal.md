@@ -6,7 +6,7 @@ User feedback on r/OpenTodoApp: "Restructure settings menu/structure and where t
 
 ## What Changes
 
-To be chosen by the maintainer from the workbench proposal (`Proposals/settings-regroup`):
+The maintainer chose **A** from the workbench proposal (`Proposals/settings-regroup`), built with the smaller steps in design D3:
 
 - **A: Fewer sections.** Nine sections in three groups (You; How you work; Together and connected), then the server's settings in one entry, "Server administration", set apart at the end for the owner. General becomes **Tasks** (start view and briefing, priorities, completing tasks, keyboard). Focus timer, Notes and Maps move under **Features**, beside their switches. Language and region becomes a page of Account. About moves to the footer line. AI and Integrations become one section.
 - **B: Short list, then More.** A's sections, with the six most used first (Account, Appearance, Tasks, Features, Notifications, Data) and Capture, Workspaces and AI and integrations behind "More settings", then "Server administration".
@@ -17,7 +17,7 @@ Either way every setting keeps its page, its search entry and its help link; old
 
 ### Modified Capabilities
 
-- `settings-navigation`: "Settings groups" and "Account and General section contents".
+- `settings-navigation`: "Settings overview", "Settings groups", "Account and General section contents", "Legacy settings addresses", "Settings sub-pages", "Features page", "Settings search".
 
 ## Impact
 

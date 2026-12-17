@@ -540,7 +540,7 @@ export function commands(ctx: PaletteContext): Command[] {
 function turnOnCommands(on: (id: FeatureId) => boolean): Command[] {
   return FEATURES.filter((id) => !on(id)).map((id) => ({
     id: `feature:on:${id}`, label: t('Turn on {feature}', { feature: featureName(id) }), icon: 'sliders-horizontal' as const,
-    keywords: `${id} ${featureName(id)} feature enable add`, run: () => navigate({ view: 'settings', section: 'features' }),
+    keywords: `${id} ${featureName(id)} feature enable add`, run: () => navigate({ view: 'settings', section: 'features', page: 'all' }),
   }))
 }
 

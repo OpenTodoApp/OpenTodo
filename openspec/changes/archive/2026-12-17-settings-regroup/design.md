@@ -24,6 +24,12 @@ Shots: `make proposal-shots NAME=settings-regroup` (1280 and 390 px, light and d
 
 A. It removes the mixed drawer and the far-away feature settings without hiding anything; B's fold saves height but puts Capture and Integrations one tap further away, and a fold in Settings is a second pattern beside the search.
 
-## Open
+## D3. Chosen: A, built with three smaller steps
 
-The maintainer chooses A or B before any code (docs/design-system.md "Proposing a design").
+The maintainer chose A (2026-12-17). Built with smaller moves than drawn, to keep addresses and permissions as they are:
+
+- AI and Integrations stay two sections in "Together and connected"; merging them would move every integration page's address for little gain.
+- People and Server stay two sections in "This server" (owner only); each keeps its own permission rule.
+- Tasks keeps the route id `general` (`/settings/general/...`), so old links and the help screens keep working; only the label changes.
+- Focus timer, Notes and Maps are pages of Features (`/settings/features/focus|notes|maps`); the Features list moves to `/settings/features/all`. Old addresses redirect.
+- About leaves the list and opens from "About and support" under it.
