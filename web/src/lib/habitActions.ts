@@ -15,7 +15,7 @@ import { actOnOccurrenceUndoable, type OccurrenceResult } from './occurrenceActi
 import { getDeviceId, planTask, type Change } from './ops'
 import { canonicalOf, compatibleRule, firstOccurrence, parseRule } from './recurrence'
 import { recordFields, seriesBudget } from './recurring'
-import { copyReminders, planActOn } from './seriesPlan'
+import { copyReminders } from './seriesPlan'
 import { endedRule } from './seriesSplit'
 import type { Due, Reminder, Task } from './types'
 import { applyBatch } from './undo'

@@ -37,7 +37,7 @@ func init() {
 // habitProps are the schema properties of a habit's fields.
 func habitProps(props map[string]any) map[string]any {
 	props["habit"] = map[string]any{"type": "boolean", "description": "true tracks the task as a habit: needs a calendar recurrence (not after completion); a task without a due date gets its first date."}
-	props["habit_mode"] = map[string]any{"type": "string", "enum": []string{"", "avoid"}, "description": "Avoidance habit when \"avoid\": unlogged scheduled days count as clean and slips are logged with state \"slipped\". Empty string (default) is a build habit."}
+	props["habit_mode"] = map[string]any{"type": "string", "enum": []string{"avoid"}, "description": "Avoidance habit when \"avoid\": unlogged scheduled days count as clean and slips are logged with state \"slipped\". Empty string (default) is a build habit."}
 	props["habit_tiny"] = map[string]any{"type": "string", "maxLength": 200, "description": "The habit's tiny version, the smallest form that still counts (\"One page\")."}
 	props["habit_anchor"] = map[string]any{"type": "string", "maxLength": 200, "description": "The moment the habit follows (\"After dinner\")."}
 	props["habit_target"] = map[string]any{"type": "integer", "minimum": 0, "maximum": 31, "description": "A target habit: check-ins per habit_period (\"3 times a week\"), any day; the recurrence becomes every day. 0 removes the target."}
