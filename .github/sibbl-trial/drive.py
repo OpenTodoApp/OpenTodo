@@ -397,6 +397,10 @@ def add_widget(app_label: str, widget_name: str) -> None:
         type_text(app_label)
         key("KEYCODE_ESCAPE")
         time.sleep(2)
+    header = find(dump(), r"^OpenTodo", "text")
+    if header and not any(n["id"].endswith("widget_name") for n in dump()):
+        tap(header)
+        time.sleep(2)
     for _ in range(5):
         nodes = dump()
         idx = next((i for i, n in enumerate(nodes) if n["id"].endswith("widget_name") and re.fullmatch(widget_name, n["text"])), None)
@@ -490,15 +494,14 @@ def habit_state() -> str:
 
 
 def scenarios_2650():
-    @scenario("2650 habit picker: the configure screen lists the seeded habit")
+    @scenario("2650 habit picker: refuses a widget id that is not a Habit widget")
     def picker():
         launch("app.opentodo.HabitPickActivity", None, "android.appwidget.action.APPWIDGET_CONFIGURE", "--ei appWidgetId 9999")
-        time.sleep(5)
-        nodes = shot("habit-picker")
-        if not find(nodes, r"Read ten pages"):
-            raise AssertionError("the seeded habit is not in the picker: " + " · ".join(texts(nodes)[:20]))
-        key("KEYCODE_BACK")
-        return "habit listed"
+        time.sleep(4)
+        shot("picker-foreign-id")
+        if "HabitPickActivity" in top():
+            raise AssertionError("the picker opened for a foreign widget id")
+        return "closed at once"
 
     @scenario("2650 single Habit widget: place, pick the habit, see it on the home screen")
     def single():
