@@ -13,7 +13,7 @@ import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { toggleCollapsedProject } from '../lib/projects'
 import { saveViewMode } from '../lib/sections'
 import type { Task, User } from '../lib/types'
-import { addLabelUndoable, moveManyUndoable, todayDropUndoable } from '../lib/undoActions'
+import { addLabelUndoable, anytimeDropUndoable, moveManyUndoable, todayDropUndoable } from '../lib/undoActions'
 import { undoBatch } from '../lib/undo'
 import { render, waitFor } from '../ui/test-utils'
 import { hideBulkToast } from './bulk/toastStore'
@@ -258,6 +258,51 @@ describe('drop a task on Today', () => {
     await drag(row(id), target('today'))
     await waitFor(() => !document.querySelector('[data-drag-ghost]'), 'the drag ended')
     expect((await task(id)).due ?? null).toBeNull()
+    await r.unmount()
+  })
+})
+
+// anytime-drop (GitHub issue 3104): the sidebar's Anytime clears a dropped task's schedule and keeps its deadline.
+describe('drop a task on Anytime', () => {
+  it('Drop on Anytime: Anytime rings, the date and start clear, the project and deadline stay, and Undo puts the date back', async () => {
+    const work = await createProject({ name: 'Work' })
+    const id = await createTask({ title: 'Report', project_id: work, due: { date: '2026-10-21', time: '09:30' }, deadline: '2026-10-30' })
+    const r = await shell({ view: 'today' })
+    await waitFor(() => !!row(id) && !!target('anytime'))
+    const { active, line } = await drag(row(id), target('anytime'))
+    expect([active, line]).toEqual([true, false])
+    await waitFor(() => toast().includes('Date removed from 1 task'))
+    expect(toast()).toContain('Undo')
+    const after = await task(id)
+    expect([after.due ?? null, after.deadline, after.project_id]).toEqual([null, '2026-10-30', work])
+    await r.unmount()
+  })
+
+  it('Several selected tasks: one batch and one Undo; an undated task writes nothing; a repeating task keeps its date', async () => {
+    const ids = await Promise.all([createTask({ title: 'One', due: { date: '2026-10-21' } }), createTask({ title: 'Two', start: '2026-10-25' })])
+    const loose = await createTask({ title: 'Loose' })
+    const series = await createTask({ title: 'Water plants', due: { date: '2026-10-21' }, recurrence: 'every day' })
+    const r = await anytimeDropUndoable([...ids, loose, series])
+    expect(r.label).toBe('Date removed from 2 tasks · “Water plants” repeats, so it stays scheduled')
+    for (const id of ids) expect([(await task(id)).due ?? null, (await task(id)).start ?? null]).toEqual([null, null])
+    expect((await task(series)).due).toEqual({ date: '2026-10-21' })
+    const u = await undoBatch(r.entry!.id)
+    expect(u.restored).toBe(2)
+    expect((await task(ids[0])).due).toEqual({ date: '2026-10-21' })
+    expect((await task(ids[1])).start).toBe('2026-10-25')
+    const none = await anytimeDropUndoable([loose])
+    expect([none.entry, none.label]).toEqual([null, ''])
+  })
+
+  it('Viewer of a shared project: dropping its task on Anytime changes nothing', async () => {
+    const shared = await createProject({ name: 'Family' })
+    const id = await createTask({ title: 'Theirs', project_id: shared, due: { date: '2026-10-21' } })
+    await db.memberships.put({ projectId: shared, role: 'viewer', ownerId: 'someone', members: [] })
+    const r = await shell({ view: 'project', id: shared })
+    await waitFor(() => !!row(id) && !!target('anytime'))
+    await drag(row(id), target('anytime'))
+    await waitFor(() => !document.querySelector('[data-drag-ghost]'), 'the drag ended')
+    expect((await task(id)).due).toEqual({ date: '2026-10-21' })
     await r.unmount()
   })
 })

@@ -4,7 +4,7 @@
 // way bulk actions are (bulk-edit D5). The inverse is stored with the clocks each
 // field got; undo writes ordinary ops, locally first, so it works offline and
 // every device converges by last-writer-wins.
-import { bulkLabel, planComplete, planLabels, planMove, planPriority, planReopen, planTrash, readTicked, repeatingStays, staysScheduled, staysScheduledLabel, toProposed } from './bulk'
+import { bulkLabel, planComplete, planLabels, planMove, planPriority, planReopen, planTrash, readTicked, repeatingStays, staysScheduled, staysScheduledLabel, toProposed, unschedulePatch } from './bulk'
 import { db, type AssistantUndo } from './db'
 import { formatDate, logicalToday } from './dates'
 import { planSkip, seriesRule } from './recurring'
@@ -453,6 +453,8 @@ export async function dropUndoable(target: string, ids: readonly string[]): Prom
   if (target === 'inbox') return moveManyUndoable(ids, null, t('Inbox'))
   // The sidebar's Today (drop-on-today): planned for today as a drop on today's day group is.
   if (target === 'today') return todayDropUndoable(ids)
+  // The sidebar's Anytime (anytime-drop): the schedule is cleared, the deadline stays.
+  if (target === 'anytime') return anytimeDropUndoable(ids)
   if (target.startsWith('project:')) {
     // `project:<id>#<section>`: a section header of the project on screen (subproject-inline D5; '' = No section).
     const [id, section] = target.slice('project:'.length).split('#')
@@ -568,6 +570,25 @@ export async function todayDropUndoable(ids: readonly string[], today = logicalT
   const changes = planDayDrop(tasks, today, today)
   if (!changes.length) return { entry: null, label: '' }
   return applyDates(changes, all, (n) => (n === 1 ? t('Scheduled for today') : t('{n, plural, one {# task scheduled for today} other {# tasks scheduled for today}}', { n })))
+}
+
+/**
+ * Clear the schedule of tasks dropped on the sidebar's Anytime (anytime-drop): the
+ * do-on date, start and time of a move to the Inbox, keeping the project and the
+ * deadline; a repeating task keeps its schedule and the toast says why. One batch with Undo.
+ */
+export async function anytimeDropUndoable(ids: readonly string[]): Promise<UndoableResult> {
+  const { tasks, all } = await readTicked(ids)
+  const repeating = repeatingStays(tasks, all)
+  const changes = tasks.flatMap((task): Change[] => {
+    if (task.completed_at) return []
+    const patch = unschedulePatch(task)
+    return Object.keys(patch).length ? [{ entity: 'task', entityId: task.id, patch }] : []
+  })
+  const note = staysScheduledLabel(repeating)
+  if (!changes.length) return { entry: null, label: note }
+  const label = bulkLabel({ kind: 'due', pick: null }, changes.length)
+  return apply(changes, note ? `${label} · ${note}` : label)
 }
 
 /** Set a project's or a section's flow (project-flow-modes): one op, with Undo. */
