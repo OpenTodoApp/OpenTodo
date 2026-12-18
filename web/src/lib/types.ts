@@ -503,6 +503,15 @@ export interface FormPresets {
   billable?: boolean
 }
 
+/** A form's colour, derived as a custom accent (desk-form-look D1). */
+export interface FormAccent {
+  input: string
+  light: string
+  dark: string
+  on: string
+  button?: string
+}
+
 /**
  * A desk's request form (OpenSpec `desk-forms`): it lives in its project's
  * sharing scope like a section; its public link is server data.

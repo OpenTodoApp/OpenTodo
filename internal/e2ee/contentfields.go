@@ -12,7 +12,7 @@ var ContentFields = map[string][]string{
 	"task":              {"title", "description", "ical_extra", "notes_doc", "habit_tiny", "habit_anchor", "habit_unit", "origin", "location", "billing_text", "requester"},
 	"section":           {"name"},
 	"field":             {"name", "options", "default_value"},
-	"form":              {"name", "fields", "confirmation"},
+	"form":              {"name", "fields", "confirmation", "brand", "intro"},
 	"note":              {"title", "notes_doc", "description"},
 	"label":             {"name"},
 	"view":              {"name", "query"},

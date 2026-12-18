@@ -729,6 +729,9 @@ export const api = {
   confirmEmail: (token: string) => request<Profile>('POST', '/api/v1/me/email/confirm', { token }),
   putAvatar: (picture: Blob) => sendRaw<Profile>('PUT', '/api/v1/me/avatar', picture),
   deleteAvatar: () => request<Profile>('DELETE', '/api/v1/me/avatar'),
+  // A request form's logo (desk-form-look D2): the picture as the body; the answer is its version.
+  putFormLogo: (formId: string, picture: Blob) => sendRaw<{ logo: number }>('PUT', `/api/v1/forms/${encodeURIComponent(formId)}/logo`, picture),
+  deleteFormLogo: (formId: string) => request<void>('DELETE', `/api/v1/forms/${encodeURIComponent(formId)}/logo`),
   // Speech to text (settings-refresh D7): the owner's service, and one phrase through it.
   speechSettings: () => request<SpeechSettings>('GET', '/api/v1/settings/stt'),
   updateSpeechSettings: (input: SpeechSettingsInput) => request<SpeechSettings>('PUT', '/api/v1/settings/stt', input),

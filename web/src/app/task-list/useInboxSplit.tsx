@@ -73,7 +73,9 @@ export function useInboxSplit({ inbox, on, rows, selectedId, setSelectedId, tick
  * A task list's split (task-side-panel D2, D7): with the side panel preference every list,
  * the Inbox included, keeps the side panel; otherwise the Inbox keeps its own split.
  */
-export function useListSplit({ inbox, rows, ownRows, selectedId, setSelectedId, ticking, dockId = selectedId }: {
+export function useListSplit({ on = true, inbox, rows, ownRows, selectedId, setSelectedId, ticking, dockId = selectedId }: {
+  /** False where the page shows something other than the list: a project's Calendar layout keeps the calendar's own (calendar-side-panel D2). */
+  on?: boolean
   inbox: boolean
   rows: readonly ListRow[]
   ownRows: readonly ListRow[]
@@ -88,6 +90,6 @@ export function useListSplit({ inbox, rows, ownRows, selectedId, setSelectedId, 
   // The panel follows the cursor only while its row is in the list: a bulk action that took
   // every ticked row out leaves the cursor on a task no longer listed, which must not open (issue 841).
   const listed = useMemo(() => (dockId && rows.some((r) => r.task.id === dockId) ? dockId : null), [rows, dockId])
-  useSidePanel({ on: true, selectedTaskId: listed, ticking, hasRows: rows.length > 0, inboxCount: inbox ? split.count : undefined })
+  useSidePanel({ on, selectedTaskId: listed, ticking, hasRows: rows.length > 0, inboxCount: inbox ? split.count : undefined })
   return { meta: split.meta }
 }

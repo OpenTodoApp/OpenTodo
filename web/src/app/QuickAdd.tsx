@@ -25,6 +25,7 @@ import { FieldRows, QuickAddFooter } from './quickadd/FieldRows'
 import { SheetBar } from './quickadd/SheetBar'
 import { LineDatePicker, LineDatePopover, useLineDate } from './quickadd/LineDatePicker'
 import { LineTools } from './quickadd/LineTools'
+import { LineReminderPicker, useLineReminder } from './quickadd/LineReminder'
 import { usePasteOffer } from './quickadd/PasteOffer'
 import { addOpenKey, NotesLine, useNotesField } from './quickadd/NotesLine'
 import { VoiceButton, VoiceNotice } from './quickadd/VoiceParts'
@@ -269,6 +270,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
 
   const lineDate = useLineDate({ input: inputRef, value, chips, context, change }) // the date picker (phone-quickadd-date-picker, quick-add-calendar)
   const webCalendar = layout !== 'sheet' && settings.enabled // on the web: the When row and the line's calendar button
+  const lineReminder = useLineReminder({ input: inputRef, value, chips, context, change }) // the bell's presets (quick-add-reminder)
   const voice = useDictation({
     inputRef, getText: () => valueRef.current, setText: change, settings, projects, labels, shortcut: voiceShortcut,
   })
@@ -283,7 +285,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   /** Edits a field through the line (D2): a set field's words are selected, an unset one's token is started; `from`, a field button, gets the suggestions next to it (floating-surfaces D4). */
   function edit(target: FieldRow | FieldKind, from?: HTMLElement) {
     const r = typeof target === 'string' ? { kind: target } : target
-    setRow(null)
+    setRow(null); lineReminder.hide()
     if (r.kind === 'when' && webCalendar) lineDate.show() // the calendar opens; a set date's words are still selected below
     else lineDate.hide()
     if (r.kind === 'when' && webCalendar && !r.chip) return caretTo(valueRef.current.length)
@@ -393,7 +395,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
           onKeyDown={(e) => {
             if (composingEnter(e)) { e.preventDefault(); return }
             if (composing(e)) return
-            if (lineDate.escape(e)) return
+            if (lineDate.escape(e) || lineReminder.escape(e)) return
             if (suggest.onKeyDown(e)) return
             if (onAddAndOpen && addOpenKey(e)) { e.preventDefault(); void add(true); return } // in a list's line and the command bar alike (#3138)
             if (palette && fieldKeys(e)) return
@@ -430,12 +432,12 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         />
         </span>
         {/* The line's field buttons (add-task-button D2): the calendar while recognition is on, then Priority, Project and Label. */}
-        {layout === 'line' && settings.enabled && <span className={lead}><LineTools chips={chips} date={lineDate} onEdit={edit} /></span>}
+        {layout === 'line' && settings.enabled && <span className={lead}><LineTools chips={chips} date={lineDate} reminder={lineReminder} onEdit={edit} /></span>}
         {voice.enabled && <span className={lead}><VoiceButton voice={voice} shortcut={voiceShortcut} /></span>}
         {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><Kbd k={keysOf('list.quick-add')} only data-quick-add-hint /></span>}
         {layout !== 'sheet' && suggest.list}{suggest.live}{paste.offer}
       </div>
-      {layout === 'line' && webCalendar && <LineDatePopover date={lineDate} field={inputRef} />}
+      {layout === 'line' && webCalendar && <><LineDatePopover date={lineDate} field={inputRef} /><LineReminderPicker reminder={lineReminder} floating /></>}
       {layout === 'sheet' && suggest.list && <div className="px-3 pb-2 [&>ul]:static [&>ul]:mt-0 [&>ul]:w-full" data-sheet-suggestions>{suggest.list}</div>}
       {notesField.notes !== null && (
         <NotesLine ref={notesField.ref} value={notesField.notes} onChange={notesField.setNotes} onClose={notesField.close} onAddAndOpen={onAddAndOpen ? () => { void add(true) } : undefined}
@@ -456,7 +458,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         <div id="quick-add-preview" role="status" aria-live="polite">
           {misses.length > 0 && <div className="flex flex-wrap gap-1.5 px-3 pb-2 text-meta"><ParseChips chips={[]} misses={misses} projects={projects} labels={labels} onDismiss={dismiss} onMiss={(m) => suggest.openAt(m.span.end)} /></div>}
           <SheetBar chips={chips} projects={projects} labels={labels} line={lineInfo} onDismiss={dismiss} onStart={edit} canSend={!!value.trim() && !emptyTitle} energy={energyOn && settings.enabled}
-            notes={notesAllowed ? { open: notesField.notes !== null, start: notesField.open } : undefined} date={settings.enabled ? lineDate : undefined} />
+            notes={notesAllowed ? { open: notesField.notes !== null, start: notesField.open } : undefined} date={settings.enabled ? lineDate : undefined} reminder={settings.enabled ? lineReminder : undefined} />
         </div>
       )}
       {layout === 'line' && <LinePreview chips={chips} misses={misses} projects={projects} labels={labels} highlight={highlight} line={lineInfo}

@@ -1036,6 +1036,7 @@
     "web/src/app/PlanView.tsx",
     "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/assistant/MemorySettings.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
@@ -2120,6 +2121,9 @@
   "App code": [
     "web/src/app/AppCodeRow.tsx"
   ],
+  "App colour": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "App icon badge": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -2699,6 +2703,10 @@
     "web/src/app/BackupsPanel.tsx"
   ],
   "Background noise": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Background picture": [
+    "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Backing up…": [
@@ -3291,6 +3299,7 @@
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/app/DigestCard.tsx",
     "web/src/app/assistant/AssistantDevice.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/import/SwitchFromPicker.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
@@ -3316,6 +3325,7 @@
     "web/src/app/PasswordSection.tsx"
   ],
   "Change picture": [
+    "web/src/app/AppearanceSection.tsx",
     "web/src/app/profile/ProfileSection.tsx"
   ],
   "Change provider or key": [
@@ -3531,6 +3541,9 @@
   "Choose": [
     "web/src/app/palette/BarParts.tsx"
   ],
+  "Choose a JPEG, PNG or WebP picture under 15 MB.": [
+    "web/src/app/AppearanceSection.tsx"
+  ],
   "Choose a PNG or JPEG image.": [
     "web/src/app/BrandingPanel.tsx"
   ],
@@ -3673,6 +3686,9 @@
   ],
   "Choose one of the offered Anthropic models.": [
     "web/src/app/assistant/AssistantSettings.tsx"
+  ],
+  "Choose picture": [
+    "web/src/app/AppearanceSection.tsx"
   ],
   "Choose read-only access or access that may make changes.": [
     "web/src/lib/i18n/errors.ts"
@@ -3949,6 +3965,7 @@
     "web/src/app/SidebarAppearance.tsx",
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/menus/objectMenu.tsx",
     "web/src/app/menus/projectAppearance.tsx",
@@ -4908,6 +4925,7 @@
     "web/src/app/DefaultRemindersSettings.tsx",
     "web/src/app/PlanView.tsx",
     "web/src/app/RemindersField.tsx",
+    "web/src/app/quickadd/reminderChoices.ts",
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Cut at the limit": [
@@ -8380,6 +8398,9 @@
   "Have none of the labels": [
     "web/src/app/rules/RuleFields.tsx"
   ],
+  "Header": [
+    "web/src/app/AppearanceSection.tsx"
+  ],
   "Header row on or off": [
     "web/src/app/editorCommands.ts"
   ],
@@ -9218,6 +9239,9 @@
   ],
   "Internal note": [
     "web/src/app/task-detail/CommentsTab.tsx"
+  ],
+  "Introduction": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "Invalid date \"{date}\" at position {pos}": [
     "web/src/lib/filter/parse.ts"
@@ -10411,7 +10435,9 @@
     "web/src/app/focus/FocusParts.tsx"
   ],
   "Logo": [
-    "web/src/lib/settingsCopy.ts"
+    "web/src/app/desk/FormBuilder.tsx",
+    "web/src/lib/settingsCopy.ts",
+    "web/src/page/FormLook.tsx"
   ],
   "Long": [
     "web/src/app/focus/FocusSettings.tsx"
@@ -10424,6 +10450,9 @@
   ],
   "Long titles wrap in lists, boards and Today instead of ending with an ellipsis.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Look": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "Look ahead": [
     "web/src/lib/review.ts"
@@ -11360,6 +11389,9 @@
   "Name and colour": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Name beside the logo": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "Name changed": [
     "web/src/app/auditFormat.ts"
   ],
@@ -11375,7 +11407,7 @@
   "Native channel": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Native screens (beta)": [
+  "Native screens": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -13033,6 +13065,7 @@
   ],
   "Off": [
     "web/src/app/AppBadge.tsx",
+    "web/src/app/AppearanceSection.tsx",
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CaldavPanel.tsx",
     "web/src/app/CalendarFeedsPanel.tsx",
@@ -15584,6 +15617,7 @@
     "web/src/app/ParseChips.tsx",
     "web/src/app/ReminderToasts.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
+    "web/src/app/quickadd/LineReminderPanel.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/lib/facets.ts",
@@ -15638,6 +15672,7 @@
     "web/src/app/ShareDialog.tsx",
     "web/src/app/WorkspaceGroups.tsx",
     "web/src/app/WorkspaceMembers.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/routines/wordPicker.tsx",
@@ -15693,6 +15728,7 @@
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
   "Remove picture": [
+    "web/src/app/AppearanceSection.tsx",
     "web/src/app/profile/PictureDialog.tsx"
   ],
   "Remove sample tasks": [
@@ -18587,6 +18623,9 @@
   "Stays in Today": [
     "web/src/app/review/CarryOver.tsx"
   ],
+  "Stays on this device.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Step deleted: {step}": [
     "web/src/app/routines/RoutineEditor.tsx"
   ],
@@ -19859,6 +19898,9 @@
   "The model provider rejected the API key. The server owner can check it in Settings → Integrations → Assistant.": [
     "web/src/lib/assistant.ts"
   ],
+  "The name beside the logo is one line.": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "The name is at most {max} characters.": [
     "web/src/app/BrandingPanel.tsx"
   ],
@@ -20747,6 +20789,9 @@
     "web/src/app/assistant/AssistantSettings.tsx",
     "web/src/app/routines/RoutinesDevice.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "This device couldn't keep that picture. Try a smaller one.": [
+    "web/src/app/AppearanceSection.tsx"
   ],
   "This device does not answer AI connectors from this session.": [
     "web/src/lib/i18n/errors.ts"
@@ -21772,6 +21817,7 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/palette/registry.ts",
+    "web/src/app/quickadd/reminderChoices.ts",
     "web/src/app/review/CarryOver.tsx",
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
@@ -22588,9 +22634,8 @@
   "Untitled form": [
     "web/src/app/desk/DeskDialog.tsx",
     "web/src/app/desk/FormBuilder.tsx",
-    "web/src/app/desk/FormPreview.tsx",
     "web/src/app/desk/FormShareDialog.tsx",
-    "web/src/page/FormPageScreen.tsx"
+    "web/src/page/FormLook.tsx"
   ],
   "Untitled heading": [
     "web/src/app/editor/NoteOutline.tsx"
@@ -22851,6 +22896,9 @@
   "Use template": [
     "web/src/app/notes/NoteEditor.tsx"
   ],
+  "Use the app colour": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "Use the app’s scheme, like zotero": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -22937,6 +22985,9 @@
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/routines/words.tsx",
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Veil": [
+    "web/src/app/AppearanceSection.tsx"
   ],
   "Verify": [
     "web/src/app/AuthScreen.tsx",

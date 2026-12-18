@@ -2523,3 +2523,76 @@ span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
   }
 }
 @keyframes setup-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* A background picture of your own (OpenSpec change background-picture), on this device only:
+   data-bg-picture and --bg-picture-url on <html> come from public/appearance.js and
+   lib/backgroundPicture.ts. The strength is fixed so text keeps its contrast. Veil: one fixed
+   layer behind the whole app draws the picture, blurred, under a veil of the canvas (about a
+   third of the picture shows); the sidebar column, the content frame and the phone's list let
+   it through, while bars, cards, menus and drawers keep their solid colours. Header: the picture
+   behind a day page's title (Today, Upcoming), under a dark scrim, with the head's text in white. */
+html[data-bg-picture="veil"] [data-app-shell] { isolation: isolate; }
+html[data-bg-picture="veil"] [data-app-shell]::before {
+  content: "";
+  position: fixed;
+  inset: -3rem;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(24px);
+  background: linear-gradient(color-mix(in srgb, var(--ot-canvas) 70%, transparent), color-mix(in srgb, var(--ot-canvas) 70%, transparent)), var(--bg-picture-url) center / cover no-repeat;
+}
+html[data-bg-picture="veil"] [data-app-shell] > main[data-app-frame],
+html[data-bg-picture="veil"] [data-app-shell] [data-phone-screen] { background-color: transparent; }
+@media (min-width: 48rem) and (pointer: fine), (min-width: 80rem) {
+  html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] { --sidebar-bg: transparent; }
+  /* The sidebar's sticky group headers take the column's colour: clear like it. */
+  html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] [class*="bg-(--sidebar-bg"] { background-color: transparent; }
+}
+html[data-bg-picture="header"] [data-page-head="day"],
+html[data-bg-picture="header"] [data-phone-head][data-day-head] {
+  position: relative;
+  top: auto;
+  margin-inline: calc(-1 * var(--spacing-page-gutter));
+  padding-inline: var(--spacing-page-gutter);
+  padding-top: 7rem;
+  padding-bottom: 1rem;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.38) 45%, rgb(0 0 0 / 0.64)), var(--bg-picture-url) center / cover no-repeat;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  --ot-text-strong: #fff;
+  --ot-text: #fff;
+  --ot-muted: rgb(255 255 255 / 0.88);
+  --ot-accent-text: #fff;
+  --ot-danger: #ffc2b8;
+  --ot-warning: #ffe0a3;
+  --ot-hover: rgb(255 255 255 / 0.16);
+  --ot-surface: rgb(0 0 0 / 0.24);
+  --ot-border: rgb(255 255 255 / 0.36);
+  --ot-border-input: rgb(255 255 255 / 0.5);
+  color: #fff;
+}
+/* On a phone the picture runs to the top, behind the bar (clear until the page scrolls), and the
+   list starts on a rounded edge over it. */
+html[data-bg-picture="header"] [data-phone-head][data-day-head] {
+  margin-top: calc(-3rem - max(0.25rem, var(--safe-top)));
+  padding-top: calc(10rem + max(0.25rem, var(--safe-top)));
+  padding-bottom: 2.25rem;
+  margin-inline: calc(-1 * var(--spacing-page-gutter) - 0.25rem);
+  padding-inline: calc(var(--spacing-page-gutter) + 0.25rem);
+  margin-bottom: 0.25rem;
+}
+html[data-bg-picture="header"] [data-phone-head][data-day-head]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1.25rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--ot-canvas);
+}
+html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [data-day-head]) {
+  --ot-text-strong: #fff;
+  --ot-text: #fff;
+  --ot-muted: rgb(255 255 255 / 0.9);
+  --ot-hover: rgb(255 255 255 / 0.16);
+  color: #fff;
+}

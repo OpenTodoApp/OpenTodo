@@ -32,6 +32,7 @@ public enum ShellCapability: String, Codable, CaseIterable, Sendable {
     case frame
     case rootBack = "root-back"
     case appLock = "app-lock"
+    case withdrawReminders = "withdraw-reminders"
     case deviceCalendars = "device-calendars"
 }
 
