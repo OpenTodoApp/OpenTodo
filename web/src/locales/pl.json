@@ -8308,5 +8308,10 @@
   "Caution": "Uwaga",
   "Download as Markdown": "Pobierz jako Markdown",
   "Important": "Ważne",
-  "Tip": "Wskazówka"
+  "Tip": "Wskazówka",
+  "Embed note…": "Osadź notatkę…",
+  "Show a note here": "Pokaż tu notatkę",
+  "This note is empty.": "Ta notatka jest pusta.",
+  "Whole note": "Cała notatka",
+  "{note}, section {section}": "{note}, sekcja {section}"
 }

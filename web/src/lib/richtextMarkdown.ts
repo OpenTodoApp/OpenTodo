@@ -204,8 +204,15 @@ function renderBlock(n: RNode, indent: string): string | undefined {
       return renderTable(n, indent)
     case 'image':
       return `![${escapeText(String(n.attrs.alt ?? ''), true)}](attachment:${String(n.attrs.id ?? '')})`
-    default:
-      return renderInline(n.runs ?? [], indent)
+    default: {
+      // A paragraph that is only an embed is `![Title](?note=<id>)` (note-embeds D1).
+      const runs = n.runs ?? []
+      const link = runs[0]?.marks.link
+      if (n.type === 'paragraph' && link && typeof link.embed === 'string' && runs.every((r) => r.marks.link?.href === link.href)) {
+        return `![${escapeText(runs.map((r) => r.text).join('').replace(/\n/g, ' '), true)}](${String(link.href)})`
+      }
+      return renderInline(runs, indent)
+    }
   }
 }
 
@@ -247,6 +254,9 @@ const TASK = /^\[( |x|X)\](?:[ \t]+(.*))?$/
 const FENCE = /^( {0,3})(`{3,})([^`]*)$/
 const QUOTE = /^ {0,3}> ?(.*)$/
 const IMAGE = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(attachment:([A-Za-z0-9_-]+)\)[ \t]*$/
+const EMBED = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\((\?note=[A-Za-z0-9_-]+)\)[ \t]*$/
+/** An embed's section in its label: after the last `#` when no space follows it, as `Kitchen#Budget` (note-embeds D1). */
+const SECTION = /#([^#\s][^#]*)$/
 const RULE_CELL = /^:?-+:?$/
 
 const blank = (l: string) => l.trim() === ''
@@ -420,6 +430,13 @@ function parseBlocks(lines: string[], depth: number, opts: ParseOptions): RNode[
     const img = IMAGE.exec(line)
     if (img) {
       out.push({ type: 'image', attrs: { id: img[2], alt: parseInline(img[1]).map((r) => r.text).join('') } })
+      i++
+      continue
+    }
+    const embed = EMBED.exec(line)
+    if (embed) {
+      const label = embed[1].replace(/\\(.)/g, '$1')
+      out.push({ type: 'paragraph', attrs: {}, runs: [{ text: label, marks: { link: { href: embed[2], embed: SECTION.exec(label)?.[1].trim() ?? '' } } }] })
       i++
       continue
     }

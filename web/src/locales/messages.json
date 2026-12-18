@@ -6342,6 +6342,9 @@
   "Embed": [
     "web/src/app/desk/FormShareDialog.tsx"
   ],
+  "Embed note…": [
+    "web/src/app/editorCommands.ts"
+  ],
   "Emerald": [
     "web/src/lib/colourNames.ts"
   ],
@@ -17623,6 +17626,7 @@
     "web/src/app/notes/noteAssistant.ts"
   ],
   "Show": [
+    "web/src/app/NoteEmbed.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/app/task-list/ListChrome.tsx",
@@ -17645,6 +17649,9 @@
   ],
   "Show a local notification": [
     "web/src/app/NotificationsSettings.tsx"
+  ],
+  "Show a note here": [
+    "web/src/app/EditorChrome.tsx"
   ],
   "Show all ({n})": [
     "web/src/app/ActivityPanel.tsx",
@@ -21060,6 +21067,9 @@
   "This note has too many additions waiting. Open it in the app, then try again.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "This note is empty.": [
+    "web/src/app/NoteEmbed.tsx"
+  ],
   "This note is end-to-end encrypted: the part of the link after # opens it, and the server never receives it. Images and files are not shown on encrypted pages.": [
     "web/src/app/notes/NotePageDialog.tsx"
   ],
@@ -23470,6 +23480,9 @@
   ],
   "Whole goal": [
     "web/src/app/goals/GoalPage.tsx"
+  ],
+  "Whole note": [
+    "web/src/app/NoteEmbed.tsx"
   ],
   "Why here?": [
     "web/src/app/UrgencyChip.tsx",
@@ -28015,6 +28028,9 @@
   ],
   "{notes} unshelved": [
     "web/src/lib/noteBulk.ts"
+  ],
+  "{note}, section {section}": [
+    "web/src/app/NoteEmbed.tsx"
   ],
   "{n} applied, {m, plural, one {# skipped because it changed} other {# skipped because they changed}}": [
     "web/src/lib/rules/proposal.ts"

@@ -8308,5 +8308,10 @@
   "Caution": "Let op",
   "Download as Markdown": "Downloaden als Markdown",
   "Important": "Belangrijk",
-  "Tip": "Tip"
+  "Tip": "Tip",
+  "Embed note…": "Notitie insluiten…",
+  "Show a note here": "Een notitie hier tonen",
+  "This note is empty.": "Deze notitie is leeg.",
+  "Whole note": "Hele notitie",
+  "{note}, section {section}": "{note}, sectie {section}"
 }

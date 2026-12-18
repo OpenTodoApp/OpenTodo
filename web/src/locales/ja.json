@@ -8308,5 +8308,10 @@
   "Caution": "注意",
   "Download as Markdown": "Markdown でダウンロード",
   "Important": "重要",
-  "Tip": "ヒント"
+  "Tip": "ヒント",
+  "Embed note…": "ノートを埋め込む…",
+  "Show a note here": "ここにノートを表示",
+  "This note is empty.": "このノートは空です。",
+  "Whole note": "ノート全体",
+  "{note}, section {section}": "{note}、セクション {section}"
 }

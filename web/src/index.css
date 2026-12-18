@@ -1047,6 +1047,15 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .md-callout[data-callout="caution"] { --callout-bg: var(--ot-danger-soft); --callout-text: var(--ot-danger-soft-text); }
 .md-callout__title { @apply m-0 flex items-center gap-1.5 font-semibold; color: var(--callout-text); }
 .notes-editor blockquote.md-callout { @apply border-s-0 ps-3; }
+/* Another note shown in place (note-embeds): a quiet card with the note's link on top. */
+/* In the editor the link node holds it: the host is a block of its own. */
+.note-embed-host { display: block; }
+/* Alone on its line, it needs no caret line before or after it. */
+.notes-editor p:has(> .note-embed-host) > :is(.ProseMirror-separator, .ProseMirror-trailingBreak) { display: none !important; }
+.note-embed { @apply my-2 block rounded-control border border-soft px-3 py-2; }
+.note-embed__head { @apply mb-1 flex min-w-0 items-center gap-1.5 text-meta; }
+.note-embed__body { @apply space-y-2; }
+.note-embed--gone { @apply flex items-center gap-1.5 text-faint; }
 .md-callout__marker { font-size: 0; }
 .md-callout__marker::before { content: attr(data-label); font-size: var(--text-body); font-weight: 600; color: var(--callout-text); }
 .notes-editor pre { @apply overflow-x-auto rounded-control bg-sunken p-2 font-mono text-meta dark:bg-raised; white-space: pre; }

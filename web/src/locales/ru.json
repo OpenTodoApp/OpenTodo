@@ -8308,5 +8308,10 @@
   "Caution": "Осторожно",
   "Download as Markdown": "Скачать как Markdown",
   "Important": "Важно",
-  "Tip": "Совет"
+  "Tip": "Совет",
+  "Embed note…": "Встроить заметку…",
+  "Show a note here": "Показать заметку здесь",
+  "This note is empty.": "Эта заметка пуста.",
+  "Whole note": "Вся заметка",
+  "{note}, section {section}": "{note}, раздел {section}"
 }

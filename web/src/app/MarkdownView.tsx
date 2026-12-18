@@ -14,6 +14,8 @@ import { CodeBlock } from './CodeBlock'
 export interface MarkdownEmbeds {
   Image: ComponentType<{ id: string; alt: string; taskId: string | null }>
   RefLink: ComponentType<{ kind: 'task' | 'note' | 'project'; id: string; children: ReactNode }>
+  /** Another note shown in place (note-embeds); without it the embed reads as a link. */
+  Note?: ComponentType<{ id: string; label: string }>
 }
 
 export interface MarkdownProps {
@@ -92,6 +94,9 @@ function renderBlock(b: Block, i: number, ctx: Ctx): ReactNode {
       )
     case 'img':
       return ctx.embeds ? <ctx.embeds.Image key={i} id={b.id} alt={b.alt} taskId={ctx.taskId} /> : <ImagePlaceholder key={i} text={t('Image')} alt={b.alt} />
+    case 'embed':
+      if (ctx.embeds?.Note) return <ctx.embeds.Note key={i} id={b.id} label={b.label} />
+      return <p key={i}>{ctx.embeds ? <ctx.embeds.RefLink kind="note" id={b.id}>{b.label}</ctx.embeds.RefLink> : b.label}</p>
     case 'list': {
       if (b.checks) {
         // Check items read as a list of read-only boxes; editing happens in the editor.

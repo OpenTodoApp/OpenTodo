@@ -147,9 +147,31 @@ function makeTasksCommand(o: { enabled: boolean; habits?: boolean; home: () => N
 
 /** A link node in place of the typed `[[text`, then a space (note-links D3). */
 function insertLink(view: EditorView, s: Suggest, kind: LinkCandidate['kind'], id: string, title: string) {
+  if (s.embed && kind === 'note') return insertEmbed(view, s, id, title)
   const node = schema.nodes.ref.create({ href: hrefOf(kind, id), label: title })
   // The space after the link: punctuation typed next takes its place (linkSpacePlugin).
   return view.state.tr.replaceWith(s.from, s.to, [node, schema.text(' ')]).setMeta(linkSpaceKey, s.from + node.nodeSize).scrollIntoView()
+}
+
+/**
+ * A note shown in place of the typed `![[text` (note-embeds D4): on a line of its own,
+ * the rest of the line moving below it, the caret on the line after it.
+ */
+function insertEmbed(view: EditorView, s: Suggest, id: string, title: string) {
+  const embed = schema.nodes.paragraph.create(null, schema.nodes.ref.create({ href: hrefOf('note', id), label: title, embed: '' }))
+  const tr = view.state.tr.delete(s.from, s.to)
+  const $at = tr.doc.resolve(s.from)
+  const line = $at.parent
+  if (line.type === schema.nodes.paragraph && line.childCount === 0) {
+    // An empty line becomes the embed, with an empty line after it to go on writing.
+    tr.replaceWith($at.before(), $at.after(), [embed, schema.nodes.paragraph.create()])
+    return tr.setSelection(TextSelection.create(tr.doc, $at.before() + embed.nodeSize + 1)).scrollIntoView()
+  }
+  // Otherwise the line splits at the caret and the embed goes between its two halves.
+  tr.split(s.from)
+  const between = s.from + 1
+  tr.insert(between, embed)
+  return tr.setSelection(TextSelection.create(tr.doc, between + embed.nodeSize + 1)).scrollIntoView()
 }
 
 /** Make habits next to Make tasks in a project or standalone note, only while Habits is on (habit-notes D5). */

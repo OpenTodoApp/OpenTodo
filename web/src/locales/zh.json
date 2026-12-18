@@ -8308,5 +8308,10 @@
   "Caution": "小心",
   "Download as Markdown": "下载为 Markdown",
   "Important": "重要",
-  "Tip": "提示"
+  "Tip": "提示",
+  "Embed note…": "嵌入笔记…",
+  "Show a note here": "在此显示笔记",
+  "This note is empty.": "此笔记为空。",
+  "Whole note": "整篇笔记",
+  "{note}, section {section}": "{note}，章节 {section}"
 }

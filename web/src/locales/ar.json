@@ -8308,5 +8308,10 @@
   "Caution": "حذر",
   "Download as Markdown": "تنزيل بصيغة Markdown",
   "Important": "مهم",
-  "Tip": "نصيحة"
+  "Tip": "نصيحة",
+  "Embed note…": "تضمين ملاحظة…",
+  "Show a note here": "عرض ملاحظة هنا",
+  "This note is empty.": "هذه الملاحظة فارغة.",
+  "Whole note": "الملاحظة كاملة",
+  "{note}, section {section}": "{note}، القسم {section}"
 }

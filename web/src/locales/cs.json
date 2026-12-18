@@ -8308,5 +8308,10 @@
   "Caution": "Pozor",
   "Download as Markdown": "Stáhnout jako Markdown",
   "Important": "Důležité",
-  "Tip": "Tip"
+  "Tip": "Tip",
+  "Embed note…": "Vložit poznámku…",
+  "Show a note here": "Zobrazit poznámku zde",
+  "This note is empty.": "Tato poznámka je prázdná.",
+  "Whole note": "Celá poznámka",
+  "{note}, section {section}": "{note}, oddíl {section}"
 }

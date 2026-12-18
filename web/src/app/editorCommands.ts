@@ -180,6 +180,16 @@ export function editorCommands(): EditorCommand[] {
         view.focus()
       },
     },
+    {
+      // Another note shown in place (note-embeds D4): `![[` opens the picker over notes.
+      id: 'embed', label: t('Embed note…'), icon: 'notebook-pen', keywords: 'embed transclude include show note section', available: (_v, env) => !!env.linkTo,
+      run: (view) => {
+        const { $from } = view.state.selection
+        const after = $from.parentOffset > 0 && !/\s$/.test($from.parent.textBetween(0, $from.parentOffset, undefined, '\ufffc'))
+        view.dispatch(view.state.tr.insertText(after ? ' ![[' : '![['))
+        view.focus()
+      },
+    },
     { id: 'image', label: t('Image'), icon: 'image', keywords: 'picture photo screenshot', available: (_v, env) => !!env.pickImage, run: (_v, env) => env.pickImage?.() },
     { id: 'scan', label: t('Scan text'), icon: 'camera', keywords: 'scan photo camera ocr text recognise picture document receipt whiteboard', available: (_v, env) => !!env.scan, run: (_v, env) => env.scan?.() },
     { id: 'record', label: t('Recording'), icon: 'mic', keywords: 'voice audio record speak memo', available: (_v, env) => !!env.record, run: (_v, env) => env.record?.() },
