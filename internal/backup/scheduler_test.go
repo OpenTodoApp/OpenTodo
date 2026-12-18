@@ -135,28 +135,28 @@ func TestRetentionKeepsNewest(t *testing.T) {
 	}
 	// Keep 7: seven exist and an eighth succeeds -> the oldest goes.
 	list := objs(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), "notes.txt", "opentodo-probe-1.txt")
-	got := retentionVictims(list, Retention{KeepLast: 7}, a(8), now)
+	got := retentionVictims(list, Retention{KeepLast: 7}, a(8), now, time.UTC)
 	if strings.Join(got, ",") != a(1) {
 		t.Fatalf("keep 7 victims = %v", got)
 	}
 	// Keep 1 deletes everything else but never the new one.
-	got = retentionVictims(list, Retention{KeepLast: 1}, a(8), now)
+	got = retentionVictims(list, Retention{KeepLast: 1}, a(8), now, time.UTC)
 	if len(got) != 7 || strings.Contains(strings.Join(got, ","), a(8)) {
 		t.Fatalf("keep 1 victims = %v", got)
 	}
 	// Age limit: older than 5 days (Oct 5 03:00 is 5d9h old) goes even within keep-last; the newest stays
 	// even when it is itself older than the limit.
-	got = retentionVictims(list, Retention{KeepLast: 30, MaxAgeDays: 5}, a(8), now)
+	got = retentionVictims(list, Retention{KeepLast: 30, MaxAgeDays: 5}, a(8), now, time.UTC)
 	if strings.Join(got, ",") != strings.Join([]string{a(5), a(4), a(3), a(2), a(1)}, ",") {
 		t.Fatalf("age victims = %v", got)
 	}
 	old := objs(a(1), a(2))
-	got = retentionVictims(old, Retention{KeepLast: 5, MaxAgeDays: 1}, a(2), now)
+	got = retentionVictims(old, Retention{KeepLast: 5, MaxAgeDays: 1}, a(2), now, time.UTC)
 	if strings.Join(got, ",") != a(1) {
 		t.Fatalf("newest must survive the age limit: %v", got)
 	}
 	// A listing that does not show the new archive yet still counts it.
-	got = retentionVictims(objs(a(1), a(2), a(3)), Retention{KeepLast: 2}, a(8), now)
+	got = retentionVictims(objs(a(1), a(2), a(3)), Retention{KeepLast: 2}, a(8), now, time.UTC)
 	if strings.Join(got, ",") != strings.Join([]string{a(2), a(1)}, ",") {
 		t.Fatalf("lagging listing victims = %v", got)
 	}

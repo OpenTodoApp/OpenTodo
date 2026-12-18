@@ -44,6 +44,7 @@ The model describes the code on `main` at the time of writing. An external revie
    - CalDAV (`/dav/`, app passwords only);
    - MCP (`/mcp`, bearer tokens only) and its OAuth endpoints;
    - public links (`/api/v1/public/{token}`), task pages (`/api/v1/pages/{secret}`) and calendar feeds (`/feeds/{secret}/tasks.ics`);
+   - request forms (`/f/{token}`, `/api/v1/forms/{token}`, its submit and logo, `/api/v1/forms/confirm`), when the owner has turned service desks on;
    - the embedded web app and its service worker;
    - `/.well-known/security.txt`, which names where to report vulnerabilities in the software.
 2. **Server to the outside.** Outbound requests go only to targets the owner or a user configured: webhooks, notification channels, calendar feeds, issue hosts, calendar sync, assistant providers, speech to text, the map provider, the OIDC issuer, SMTP, IMAP, backup destinations and push services. User-typed addresses go through `internal/outbound`.
@@ -157,6 +158,29 @@ The model describes the code on `main` at the time of writing. An external revie
 - `TestPublicLinkLifecycle` (`internal/auth`).
 
 **Not defended.** Anyone the link is forwarded to has the same access, until the link is revoked or expires.
+
+### Request form visitor
+
+Someone with a desk's form link, when the owner has turned service desks on (`desks.enabled`, off by default).
+
+**Defended.**
+- Reading anything but the form's public definition (name, fields, look) and, after sending, the request page of their own request with the replies meant for them.
+- Writing anything but one new task in the form's project, with the fields the form maps, as the form's author; choosing its project, assignee or any field the form does not offer.
+- Making the server mail an address that has not proved it can read mail there, or mail more than the limits allow.
+- Exhausting the desk: per-address, per-form daily and confirmation limits, and pending files held under their own quota until confirmed.
+- Serving active content: the logo is a PNG or JPEG re-encoded to PNG, found by form id and served with `nosniff` and `sandbox` only while the link is live; attachments follow [Attachments](#attachments).
+- Using a revoked link, or learning whether a link existed.
+
+**Mechanism.**
+- The secret in the address is the credential (`public(...)` routes in `internal/httpapi/forms.go`, `form_logo.go`), stored hashed in `internal/auth/formlinks.go`, refused on the demo, rate limited for unknown links.
+- A form's settings that grant anything (project, defaults, look, confirmation) are owner and admin fields in `internal/sync/scope.go`; an editor cannot repoint a form.
+- Comments carry a visibility; the request page reads only public ones. Request mail goes only to an address confirmed through the mailed secret (`internal/auth/formpending.go`).
+- Desks are refused for an account with end-to-end encryption, since the server must read requests.
+
+**Verified by.**
+- `TestFormSubmission`, `TestFormSubmissionRefusals`, `TestFormDefinitionShowsNoInternals`, `TestFormLinkManagement`, `TestEditorCannotRepointAForm`, `TestFormRateLimitAndConfirmation`, `TestFormGuessingLimitHoldsForRightGuesses`, `TestFormDailyCapHoldsUnderConcurrency`, `TestRequestPageShowsOnlyPublicComments`, `TestRequestMailNeedsTheProvenAddress`, `TestFormWithoutConfirmationMailsNoStranger`, `TestRequestFormsDeniedOnDemo`, `TestDeskRefusedWithEncryption`, `TestFormLogoRefusals`, `TestFormLogoGoneWithTheLink` (`internal/httpapi`).
+
+**Not defended.** Anyone with the link can send requests within the limits, and can type someone else's name; without email confirmation the typed address is never mailed, but the request still arrives.
 
 ### API token holders
 
@@ -551,6 +575,7 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
 
 - **Covered in:** [Task page and public link guest](#task-page-and-public-link-guest).
 - **Calendar feeds:** `GET /feeds/{secret}/tasks.ics` uses the same model, with a secret in the address.
+- **Request forms:** covered in [Request form visitor](#request-form-visitor).
 
 ### Host mode isolation
 

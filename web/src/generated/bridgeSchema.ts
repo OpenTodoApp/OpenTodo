@@ -1830,6 +1830,9 @@ export const DEFS: Record<string, Node> = {
       },
       "urgent": {
         "const": true
+      },
+      "silent": {
+        "const": true
       }
     },
     "required": [

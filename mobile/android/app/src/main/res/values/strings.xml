@@ -27,6 +27,7 @@
     <string name="error_client_cert">The server asks for a client certificate, and none was chosen. Try again to choose one.</string>
     <string name="channel_reminders">Reminders</string>
     <string name="channel_urgent">Urgent reminders</string>
+    <string name="channel_quiet">Quiet reminders</string>
     <string name="reminder_generic">Reminder</string>
     <string name="reminder_text">Task reminder</string>
     <string name="action_snooze">Snooze 10 min</string>

@@ -86,6 +86,9 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
     draft.retention.maxAgeDays > 0
       ? t('Keep the last {keep}, delete after {days, plural, one {# day} other {# days}}', { keep: draft.retention.keepLast, days: draft.retention.maxAgeDays })
       : t('Keep the last {keep}', { keep: draft.retention.keepLast }),
+    draft.retention.keepHourly > 0 ? t('{count} hourly', { count: draft.retention.keepHourly }) : '',
+    draft.retention.keepDaily > 0 ? t('{count} daily', { count: draft.retention.keepDaily }) : '',
+    draft.retention.keepWeekly > 0 ? t('{count} weekly', { count: draft.retention.keepWeekly }) : '',
     draft.compress ? t('compressed') : '',
   ].filter(Boolean).join(' · ')
 
@@ -217,6 +220,12 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
             <legend className="mb-1 text-body font-medium text-default">{t('Retention')}</legend>
             <NumberInput label={t('Keep the last')} min={1} max={1000} value={draft.retention.keepLast} disabled={disabled}
               onChange={(v) => set({ retention: { ...draft.retention, keepLast: v ?? 1 } })} />
+            <NumberInput label={t('Hourly')} min={0} max={1000} value={draft.retention.keepHourly} disabled={disabled}
+              onChange={(v) => set({ retention: { ...draft.retention, keepHourly: v ?? 0 } })} />
+            <NumberInput label={t('Daily')} min={0} max={1000} value={draft.retention.keepDaily} disabled={disabled}
+              onChange={(v) => set({ retention: { ...draft.retention, keepDaily: v ?? 0 } })} />
+            <NumberInput label={t('Weekly')} min={0} max={1000} value={draft.retention.keepWeekly} disabled={disabled}
+              onChange={(v) => set({ retention: { ...draft.retention, keepWeekly: v ?? 0 } })} />
             <NumberInput label={t('Delete older than')} unit={t('days')} min={1} max={3650} noLimit={t('Never')} disabled={disabled}
               value={draft.retention.maxAgeDays === 0 ? null : draft.retention.maxAgeDays}
               onChange={(v) => set({ retention: { ...draft.retention, maxAgeDays: v ?? 0 } })} />

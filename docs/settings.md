@@ -33,31 +33,23 @@ Your account and how the app looks for you: [Settings: You](settings-you.md).
 
 ### Account
 
-[Account](settings-you.md#account): **Profile**; **Security** with your password, two-factor authentication, passkeys, linked accounts, **End-to-end encryption**, your sessions and **Recent activity**; and **Invitations** waiting for you.
+[Account](settings-you.md#account): **Profile**; **Security** with your password, two-factor authentication, passkeys, linked accounts, **End-to-end encryption**, your sessions and **Recent activity**; [Language and region](settings-app.md#language-and-region) (the [language](language.md), [date and time](settings-app.md#date-and-time) and the calendar grid); and **Invitations** waiting for you.
 
 ### Appearance
 
 [Appearance](settings-you.md#appearance): **Theme and density** (System, Light or Dark, a theme, accent, density), **Layout** (the sidebar, which **More** destinations it shows, and **Task details** as a page or a side panel), all following your account.
 
-### Workspaces
+## How you work
 
-[Workspaces](workspaces.md): members, groups, invite links and [features](workspace-features.md).
+How the app behaves: [Settings: How you work](settings-app.md).
 
-## App
+### Tasks
 
-How the app behaves: [Settings: App](settings-app.md).
-
-### General
-
-[General](settings-app.md#general): **Start view and briefing**, **Keyboard**, **Focus timer**, **Priorities**, **Tasks**, **Notes** and **Maps**.
+[Tasks](settings-app.md#tasks): **Start view and briefing**, **Priorities**, **Completing tasks** and **Keyboard**.
 
 ### Features
 
-[Features](settings-features.md): the optional features, each with its switch and a link to its guide.
-
-### Language and region
-
-[Language and region](settings-app.md#language-and-region): the [language](language.md), [date and time](settings-app.md#date-and-time) (formats, first day of the week, when your day starts) and the calendar grid, on all your devices.
+[Features](settings-features.md): the optional features, each with its switch and a link to its guide, then the settings of the **Focus timer**, **Notes** and **Maps**.
 
 ### Notifications
 
@@ -67,13 +59,11 @@ How the app behaves: [Settings: App](settings-app.md).
 
 [Capture](settings-app.md#capture): quick add parsing and its languages, voice capture, the bookmarklet and extension, and email to task.
 
-### About
+## Together and connected
 
-[About](feedback-and-support.md#settings--about): version, docs, feedback and support.
+### Workspaces
 
-## Connections
-
-Connections to AI and other tools: [Settings: AI](settings-ai.md) and [Settings: Data](settings-data.md).
+[Workspaces](workspaces.md): members, groups, invite links and [features](workspace-features.md).
 
 ### AI
 
@@ -83,11 +73,15 @@ Connections to AI and other tools: [Settings: AI](settings-ai.md) and [Settings:
 
 [Integrations](settings-data.md#integrations): **Calendars** (CalDAV apps, feeds and sync, as tabs), **Issues**, **Webhooks**, **Links to other apps** and **API tokens**.
 
-## Data
+### Data
 
 [Data](settings-data.md#data): export and import, attachments, the sync status of this device, and archiving and restoring projects.
 
-## Server
+## About
+
+[About](feedback-and-support.md#settings--about): version, docs, feedback and support, from **About and support** at the end of the list.
+
+## This server
 
 Owner and admins only; **Server** and the access policies inside **People** are for the owner alone. Every row: [Settings: Server](settings-server.md).
 

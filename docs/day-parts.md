@@ -15,7 +15,7 @@ Most days have a shape: a morning routine, errands in the afternoon, reading in 
 
 ## Turn them on
 
-Day parts are off until you turn on **Group by day part** under **Today** in **Settings → General → Start view and briefing**. In the **Lists with method hints** and **Full Open Loops method** modes, Today's menu has **Group by part of the day** too. The choice is yours alone and reaches your other devices.
+Day parts are off until you turn on **Group by day part** under **Today** in **Settings → Tasks → Start view and briefing**. In the **Lists with method hints** and **Full Open Loops method** modes, Today's menu has **Group by part of the day** too. The choice is yours alone and reaches your other devices.
 
 With day parts on, Today lists the day's tasks under **Today** (no part and no time), then **Morning**, **Afternoon** and **This Evening**. Empty groups are left out, and Earlier and Blocked stay as they were.
 

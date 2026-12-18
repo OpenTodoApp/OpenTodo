@@ -1,13 +1,16 @@
 // What Day, Week, Month and Plan share of calendar-clarity: Colour by (D3), the
 // calendar's query filter and its chip (D4), the project scope (D5), adding with the
 // pointer (D2) and the overflow items that choose them.
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { CALENDAR_COLOR_BY_KEY } from '../../lib/colorBy'
 import { t } from '../../lib/i18n'
 import type { ProjectRef } from '../../lib/nlp'
 import { deadlineMarkers } from '../../lib/calendar'
 import type { Project, Task } from '../../lib/types'
-import { MenuItem, MenuSeparator, PageHeader } from '../../ui'
+import { MenuItem, MenuSeparator, PageHeader, useMediaQuery } from '../../ui'
+import { useUserPrefsRow } from '../../lib/localData'
+import { readTaskOpen } from '../../lib/userPrefs'
+import { followTask, panelTaskId, setTaskSplit, SPLIT_QUERY } from '../panel'
 import { saveTray } from './planSource'
 import { useAddHere, type AddHere } from './addHere'
 import { ProjectionsMenuItem } from './projectionSwitches'
@@ -92,4 +95,21 @@ export function useCalendarChrome(all: readonly Task[], projects: readonly Proje
     toggle()
   }, [projectId])
   return { color, scope, keeps, inScope, chip, overflow, add, element, plan }
+}
+
+/**
+ * "Open tasks: In a side panel" in the calendar (calendar-side-panel D1, D2): from the
+ * side panel's width the page keeps a split of the kind `panel` with no empty pane, so a
+ * task opened here docks in the slot, in place of the planning list. While a task shows
+ * there it follows the selection, as in a list; the planning list is never replaced by a
+ * selection alone. Narrower screens and the other preferences keep opening as before.
+ */
+export function useCalendarSidePanel(selectedId: string | null): void {
+  const chosen = readTaskOpen(useUserPrefsRow()) === 'panel'
+  const wide = useMediaQuery(SPLIT_QUERY)
+  const on = chosen && wide
+  useEffect(() => { if (on) return setTaskSplit(true, undefined, 'panel') }, [on])
+  useEffect(() => {
+    if (on && selectedId && panelTaskId()) followTask(selectedId)
+  }, [on, selectedId])
 }

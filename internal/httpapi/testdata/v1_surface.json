@@ -2571,7 +2571,8 @@
         "reviewed_at": "number",
         "row_layout": "string",
         "sort_by": "string",
-        "sort_dir": "string"
+        "sort_dir": "string",
+        "sub_projects": "bool"
       },
       "projects": {
         "aisles": "bool",
@@ -2641,6 +2642,7 @@
       },
       "sections": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -2802,8 +2804,10 @@
         "priority_name_3": "string",
         "priority_name_4": "string",
         "quick_filters": "string",
+        "quick_queries": "string",
         "reminder_default_dated": "string",
         "reminder_default_timed": "string",
+        "reminder_sound": "string",
         "routines_hide_successes": "string",
         "routines_seen_at": "number",
         "row_click": "string",
@@ -3741,12 +3745,16 @@
       "workspace_id": "nullable_string"
     },
     "form": {
+      "accent": "form_accent",
       "attachments": "bool",
+      "brand": "form_brand",
       "confirm_email": "bool",
       "confirmation": "string",
       "created_at": "number",
       "deleted_at": "nullable_number",
       "fields": "form_fields",
+      "intro": "form_intro",
+      "logo": "number",
       "name": "string",
       "origins": "string_list",
       "position": "number",
@@ -3894,7 +3902,8 @@
       "reviewed_at": "number",
       "row_layout": "string",
       "sort_by": "string",
-      "sort_dir": "string"
+      "sort_dir": "string",
+      "sub_projects": "bool"
     },
     "reminder": {
       "created_at": "number",
@@ -3945,6 +3954,7 @@
     },
     "section": {
       "aisle": "nullable_string",
+      "archived_at": "nullable_number",
       "color": "nullable_string",
       "created_at": "number",
       "deleted_at": "nullable_number",
@@ -4100,8 +4110,10 @@
       "priority_name_3": "string",
       "priority_name_4": "string",
       "quick_filters": "string",
+      "quick_queries": "string",
       "reminder_default_dated": "string",
       "reminder_default_timed": "string",
+      "reminder_sound": "string",
       "routines_hide_successes": "string",
       "routines_seen_at": "number",
       "row_click": "string",
@@ -4224,6 +4236,9 @@
       "policy": "signed-in"
     },
     "DELETE /api/v1/forms/{id}/link": {
+      "policy": "signed-in.full-tokens"
+    },
+    "DELETE /api/v1/forms/{id}/logo": {
       "policy": "signed-in.full-tokens"
     },
     "DELETE /api/v1/frames/{id}": {
@@ -5057,7 +5072,10 @@
         "settings.local": "object",
         "settings.local.dir": "string",
         "settings.retention": "object",
+        "settings.retention.keepDaily": "number",
+        "settings.retention.keepHourly": "number",
         "settings.retention.keepLast": "number",
+        "settings.retention.keepWeekly": "number",
         "settings.retention.maxAgeDays": "number",
         "settings.s3": "object",
         "settings.s3.accessKey": "string",
@@ -5331,6 +5349,9 @@
         "workspace_id": "nullable_string"
       }
     },
+    "GET /api/v1/form-logos/{id}": {
+      "policy": "signed-in"
+    },
     "GET /api/v1/forms/{id}/link": {
       "policy": "signed-in.full-tokens",
       "response": {
@@ -5348,7 +5369,14 @@
     "GET /api/v1/forms/{token}": {
       "policy": "public",
       "response": {
+        "accent": "object|null",
+        "accent.button": "string",
+        "accent.dark": "string",
+        "accent.input": "string",
+        "accent.light": "string",
+        "accent.on": "string",
         "attachments": "boolean",
+        "brand": "string",
         "confirmEmail": "boolean",
         "fields": "array",
         "files": "object",
@@ -5356,12 +5384,17 @@
         "files.maxFiles": "number",
         "files.types": "array",
         "honeypot": "string",
+        "intro": "string",
+        "logo": "number",
         "name": "string",
         "stamp": "string"
       },
       "statuses": [
         "200"
       ]
+    },
+    "GET /api/v1/forms/{token}/logo": {
+      "policy": "public"
     },
     "GET /api/v1/frames": {
       "policy": "signed-in",
@@ -7157,6 +7190,7 @@
       "response": {
         "sections": "array",
         "sections[].aisle": "nullable_string",
+        "sections[].archived_at": "nullable_number",
         "sections[].color": "nullable_string",
         "sections[].created_at": "number",
         "sections[].deleted_at": "nullable_number",
@@ -7172,6 +7206,7 @@
       "policy": "signed-in",
       "response": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -8983,6 +9018,7 @@
       "policy": "signed-in",
       "request": {
         "aisle": "nullable_string?",
+        "archived_at": "nullable_number?",
         "color": "nullable_string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
@@ -8994,6 +9030,7 @@
       },
       "response": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -12200,6 +12237,7 @@
       "policy": "signed-in",
       "request": {
         "aisle": "nullable_string?",
+        "archived_at": "nullable_number?",
         "color": "nullable_string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
@@ -12211,6 +12249,7 @@
       },
       "response": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -13118,7 +13157,10 @@
         "settings.local": "object",
         "settings.local.dir": "string",
         "settings.retention": "object",
+        "settings.retention.keepDaily": "number",
+        "settings.retention.keepHourly": "number",
         "settings.retention.keepLast": "number",
+        "settings.retention.keepWeekly": "number",
         "settings.retention.maxAgeDays": "number",
         "settings.s3": "object",
         "settings.s3.accessKey": "string",
@@ -13148,7 +13190,10 @@
         "settings.local": "object",
         "settings.local.dir": "string",
         "settings.retention": "object",
+        "settings.retention.keepDaily": "number",
+        "settings.retention.keepHourly": "number",
         "settings.retention.keepLast": "number",
+        "settings.retention.keepWeekly": "number",
         "settings.retention.maxAgeDays": "number",
         "settings.s3": "object",
         "settings.s3.accessKey": "string",
@@ -13208,6 +13253,15 @@
         "keys.wrappedByPassphrase": "string",
         "keys.wrappedByRecovery": "string"
       }
+    },
+    "PUT /api/v1/forms/{id}/logo": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "logo": "number"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/me/agent-access": {
       "policy": "signed-in.full-tokens",

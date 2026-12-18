@@ -140,6 +140,7 @@ export const SETTINGS_COPY = {
     rows: {
       device: { label: msg('Sign out here'), description: msg('Clears your tasks from this device after uploading unsynced changes.') },
       everywhere: { label: msg('Sign out everywhere'), description: msg('Every device, plus your API tokens and app passwords.') },
+      connect: { label: msg('Connect an app'), description: msg('Apps such as OpenTodoFamily find this server from a code.') },
     },
   },
   password: {
@@ -244,6 +245,7 @@ export const SETTINGS_COPY = {
       customThemes: { label: msg('Your themes'), description: msg('Make your own theme, or import a theme file.') },
       theme: { label: msg('Accent') },
       textSize: { label: msg('Text size') },
+      backgroundPicture: { label: msg('Background picture'), description: msg('Stays on this device.'), keywords: ['wallpaper', 'photo', 'image'] },
       priorityCircles: { label: msg('Priority circles'), description: msg('Choose how P1 and P2 look in task lists and details.') },
       density: { label: msg('Density'), description: msg('Compact tightens rows, headers and the sidebar; touch targets stay full size.') },
       rows: { label: msg('Task rows'), description: msg('Detailed adds the parent task and a line of dates, priority and labels.') },
@@ -514,6 +516,14 @@ export const SETTINGS_COPY = {
     rows: {
       timed: { label: msg('Tasks with a time'), description: msg('Counted from the due time.') },
       dated: { label: msg('Tasks with no time'), description: msg('Counted from 09:00 on the due date.') },
+    },
+  },
+  // Reminder notifications' sound (reminder-sound D1): the synced user_prefs.reminder_sound.
+  'reminder-sound': {
+    title: msg('Sound'),
+    icon: 'bell',
+    rows: {
+      sound: { label: msg('Reminder sound'), description: msg('On all your devices. Urgent reminders still ring.') },
     },
   },
   // Where new tasks are added (add-position D1): the synced user_prefs.add_position.

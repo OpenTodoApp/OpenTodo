@@ -5,7 +5,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
-import { createProject, createTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
+import { createProject, createTask, resetDeviceId, setTaskCompleted, updateProject } from '../lib/ops'
 import type { User, WorkspaceEntry } from '../lib/types'
 import { storeWorkspaces } from '../lib/workspaces'
 import { minWidthPx, render, waitFor } from '../ui/test-utils'
@@ -68,6 +68,21 @@ describe('Projects on a phone', () => {
     expect(card(garden)).toBeNull()
     expect(card(home)!.querySelector('[data-project-next]')!.textContent).toBe('Plant the roses')
     expect(card(home)!.querySelectorAll('[data-project-progress] > span')).toHaveLength(3)
+    await r.unmount()
+  })
+
+  it('shows an area\'s open tasks, sub-projects included, and no progress bar (#3181)', async () => {
+    const home = await createProject({ name: 'Home' })
+    await updateProject(home, { flow_mode: 'area' })
+    const garden = await createProject({ name: 'Garden', parent_id: home })
+    await setTaskCompleted(await createTask({ title: 'Buy paint', project_id: home }), true)
+    await createTask({ title: 'Paint the fence', project_id: home })
+    await createTask({ title: 'Plant the roses', project_id: garden })
+    // A deferred task is not open yet, as in the sidebar.
+    await createTask({ title: 'Prune', project_id: home, start: '2099-01-01' })
+    const r = await open()
+    await waitFor(() => card(home)?.querySelector('[data-project-count]')?.textContent === '2 open tasks', 'the open count')
+    expect(card(home)!.querySelector('[data-project-progress]')).toBeNull()
     await r.unmount()
   })
 

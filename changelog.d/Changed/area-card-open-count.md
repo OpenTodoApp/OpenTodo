@@ -1,0 +1,1 @@
+- **An area's card on the phone's Projects tab shows its open tasks.** "8 open tasks", counted as in the sidebar with sub-projects included, replaces "done of total" and the progress bar, which an ongoing list never fills (#3181).

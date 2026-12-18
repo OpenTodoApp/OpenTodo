@@ -102,6 +102,16 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
     if (overlayDepth() === 0) focusInto(el)
     return () => setPanelCovering(false)
   }, [covers, shown])
+  // A tap outside a picker or menu opened from the floating panel only closes that
+  // picker: overlays close on the press (document, capture), so the depth is read
+  // earlier, on the window, and the click that follows on the scrim is let go.
+  const pickerOpenAtPress = useRef(false)
+  useEffect(() => {
+    if (!floating) return
+    const onPress = () => { pickerOpenAtPress.current = overlayDepth() > 0 }
+    window.addEventListener('pointerdown', onPress, true)
+    return () => window.removeEventListener('pointerdown', onPress, true)
+  }, [floating])
   // The pinned bottom of the panel: the comment composer renders here while the
   // Comments tab is shown, so it is in view without scrolling (ux-overhaul).
   const [footer, setFooter] = useState<HTMLDivElement | null>(null)
@@ -112,7 +122,7 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
 
   return (
     <>
-    {floating && <div aria-hidden data-panel-scrim className="fixed inset-0 z-panel" onClick={onClose} />}
+    {floating && <div aria-hidden data-panel-scrim className="fixed inset-0 z-panel" onClick={() => { if (!pickerOpenAtPress.current) onClose() }} />}
     <aside ref={panel} data-detail-for={task.id} data-detail-variant={variant} data-floating={floating || undefined}
       className={!docked ? 'flex min-h-0 w-full flex-1 flex-col bg-surface' : floating
         ? `fixed inset-y-[max(0.75rem,var(--safe-top))] inset-e-[calc(0.75rem+var(--safe-end))] z-panel flex w-[min(30rem,calc(100%-7rem))] flex-col overflow-hidden rounded-surface border border-default bg-surface shadow-3 ${entering ? 'panel-enter' : ''}`

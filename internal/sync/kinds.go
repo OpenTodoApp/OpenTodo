@@ -177,6 +177,15 @@ const (
 	// kNullableClock is null or a wall time "HH:MM" from "00:00" to "23:59"
 	// (task.start_time, OpenSpec change start-time, design D1).
 	kNullableClock
+	// kFormBrand, kFormIntro and kFormAccent are a request form's look (OpenSpec
+	// change desk-form-look, design D1): the name beside its logo (one line of at
+	// most MaxFormBrand characters, or empty), its introduction (at most
+	// MaxFormIntro characters, or empty) and its colour (null or the derived
+	// accent {input, light, dark, on, button?}), checked in forms.go. The text
+	// kinds also take ciphertext.
+	kFormBrand
+	kFormIntro
+	kFormAccent
 )
 
 // MaxObjectiveTitle is the longest objective title in characters (plan-objectives D2).
@@ -235,6 +244,9 @@ var kindChecks = map[kind]func(raw json.RawMessage) error{
 	kFormPresets:     orNull(checkFormPresets),
 	kRepeatMinutes:   orNull(checkRepeatMinutes),
 	kNullableClock:   orNull(checkClock),
+	kFormBrand:       checkFormBrand,
+	kFormIntro:       checkFormIntro,
+	kFormAccent:      orNull(checkFormAccent),
 }
 
 // MinReminderRepeat and MaxReminderRepeat bound a repeating reminder's interval

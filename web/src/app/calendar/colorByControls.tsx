@@ -2,10 +2,9 @@
 // design D3): the device's choice read live, a `hueOf(task)` for the views, and the
 // choice as menu items (the Calendar's overflow, a project board's menu).
 import { useCallback, useMemo } from 'react'
-import { colorBy, normalizeColorBy, saveColorBy, type ColorByMode } from '../../lib/colorBy'
+import { colorBy, normalizeColorBy, saveColorBy, type ColorByMode, type ColorByTask } from '../../lib/colorBy'
 import { msg, t, translatedMap } from '../../lib/i18n'
 import { useLabels, useMeta, useProjects } from '../../lib/localData'
-import type { Task } from '../../lib/types'
 import { MenuGroup, MenuItem, type HueName } from '../../ui'
 import { act } from '../actionError'
 
@@ -13,7 +12,7 @@ export const COLOR_BY_LABEL = translatedMap<ColorByMode>({ project: msg('Project
 
 export interface ColorByState {
   mode: ColorByMode
-  hueOf: (task: Pick<Task, 'project_id' | 'labels' | 'priority'>) => HueName
+  hueOf: (task: ColorByTask) => HueName
   setMode: (mode: ColorByMode) => void
 }
 
@@ -23,7 +22,7 @@ export function useColorBy(key: string): ColorByState {
   const projects = useProjects()
   const labels = useLabels()
   const ctx = useMemo(() => ({ projects: new Map(projects.map((p) => [p.id, p])), labels: new Map(labels.map((l) => [l.id, l])) }), [projects, labels])
-  const hueOf = useCallback((task: Pick<Task, 'project_id' | 'labels' | 'priority'>) => colorBy(task, mode, ctx), [mode, ctx])
+  const hueOf = useCallback((task: ColorByTask) => colorBy(task, mode, ctx), [mode, ctx])
   const setMode = useCallback((m: ColorByMode) => act(saveColorBy(key, m)), [key])
   return { mode, hueOf, setMode }
 }

@@ -27,6 +27,7 @@
     <string name="error_client_cert">Le serveur demande un certificat client, et aucun n\'a été choisi. Réessaie pour en choisir un.</string>
     <string name="channel_reminders">Rappels</string>
     <string name="channel_urgent">Rappels urgents</string>
+    <string name="channel_quiet">Rappels silencieux</string>
     <string name="reminder_generic">Rappel</string>
     <string name="reminder_text">Rappel de tâche</string>
     <string name="action_snooze">Reporter de 10 min</string>

@@ -121,6 +121,15 @@ travel unencrypted.
   archive just written and the newest archive are never deleted. Only files
   whose names match `opentodo-YYYYMMDD-HHMMSS-xxxxxxxx.tar[.gz][.enc]` are ever
   considered, so other files under the same folder or prefix are safe.
+- **Hourly, daily and weekly** (off by default) keep longer history without
+  keeping every archive: *keep hourly* 24 keeps the newest archive of each of
+  the last 24 hours that have one, *keep daily* and *keep weekly* do the same
+  for days and ISO weeks (Monday to Sunday), in the server's time zone. An
+  archive stays when any rule keeps it, so hourly backups with *keep last* 1,
+  *keep hourly* 24 and *keep daily* 14 hold about 38 archives: every hour of the
+  last day, then one a day for two weeks. *Delete older than* still removes
+  anything older, so leave it at *never* (or set it longer than the weeks you
+  keep).
 - **History:** each run (time, outcome, size, duration, error) is recorded and
   shown in Settings for 90 days.
 
@@ -332,6 +341,7 @@ variable.
 | `OPENTODO_BACKUP_WEEKDAY` | `0`–`6` (0 = Sunday) or a day name |
 | `OPENTODO_BACKUP_KEEP` | at least 1 |
 | `OPENTODO_BACKUP_MAX_AGE_DAYS` | 0 or more |
+| `OPENTODO_BACKUP_KEEP_HOURLY`, `_KEEP_DAILY`, `_KEEP_WEEKLY` | 0 (off) or more |
 | `OPENTODO_BACKUP_COMPRESS` | `true` / `false` |
 | `OPENTODO_BACKUP_PASSPHRASE` or `OPENTODO_BACKUP_PASSPHRASE_FILE` | passphrase, or a file containing it (Docker secrets) |
 

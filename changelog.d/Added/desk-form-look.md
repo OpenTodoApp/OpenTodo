@@ -1,0 +1,1 @@
+- **A request form with your own look.** The owner and admins of a desk can give a form a logo, the name beside it, an introduction and a colour; the public form page shows them, and leaves out the logo and name when embedded in a site. A guide to service desks is in the docs.

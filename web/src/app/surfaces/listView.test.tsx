@@ -134,6 +134,18 @@ describe('the list view', () => {
     expect(view.menu.find((a) => a.id === 'layout:board')!.task).toEqual({ action: 'layout', ids: [], layout: 'board', route: `/project/${work}` })
   })
 
+  it('sends no empty state for a project led by its sub-projects (#3180)', async () => {
+    const home = await createProject({ name: 'Home' }); step()
+    const garden = await createProject({ name: 'Garden', parent_id: home }); step()
+    await createTask({ title: 'Mow', project_id: garden }); step()
+    await render(<Probe path={`/project/${home}`} />).then((r) => mounted.push(r))
+    await waitFor(() => !!live?.view?.sections.some((s) => s.title === 'Sub-projects'), 'the Sub-projects section')
+    expect(live!.view!.empty).toBeUndefined()
+    const errands = await createProject({ name: 'Errands' }); step()
+    await render(<Probe path={`/project/${errands}`} />).then((r) => mounted.push(r))
+    await waitFor(() => live?.view?.title === 'Errands' && !!live.view.empty, 'a leaf project\'s empty state')
+  })
+
   it('gives a label its colour and rows', async () => {
     const { home } = await seed()
     const view = await same({ view: 'label', id: home }, 'Write report')

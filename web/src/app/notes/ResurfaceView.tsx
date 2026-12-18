@@ -64,7 +64,7 @@ export function ResurfaceView() {
       <PageHeader title={t('Resurface')} help="notes-resurface" kind="tool" back={{ label: t('Notes'), onClick: back, hideFrom: 'lg' }}
         meta={count && count.total > 1 && count.n <= count.total ? t('{n} of {total}', { n: count.n, total: count.total }) : undefined} />
       {off ? (
-        <EmptyState title={t('Resurface is off.')} action={{ label: t('Notes settings'), onClick: () => navigate({ view: 'settings', section: 'general', page: 'notes' }) }} />
+        <EmptyState title={t('Resurface is off.')} action={{ label: t('Notes settings'), onClick: () => navigate({ view: 'settings', section: 'features', page: 'notes' }) }} />
       ) : <ResurfaceQueue phone={phone} onCount={setCount} />}
     </PageBody>
   )
