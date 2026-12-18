@@ -45,6 +45,7 @@ export interface OpenTodoShell {
   testNotification?(): Promise<boolean> | boolean | void
   /** ios-withdraw-reminders D1: a JSON `ShellReminderWithdrawals`; the shell removes those reminders' notifications shown before `before`. */
   withdrawReminders?(json: string): void
+  clearWidgets?(): void
   publishWidget?(json: string): void
   biometricStore?(keyB64: string): Promise<boolean> | boolean
   biometricRead?(): Promise<string | null> | string | null
@@ -268,6 +269,7 @@ export function forgetShellData(): void {
     void Promise.resolve(s.scheduleGeofences?.(JSON.stringify(NO_GEOFENCES))).catch(() => undefined)
   }
   // The icon badge goes with the account (ios-app-icon-badge D1).
+  if (has('widgets')) s.clearWidgets?.()
   if (has('widgets')) s.publishWidget?.(JSON.stringify({ updatedAt: Date.now(), locked: true, count: 0, overdue: 0, tasks: [], ...(has('badge') ? { badge: { counts: {} } } : {}) }))
   if (has('biometric')) s.biometricForget?.()
   if (has('push')) s.pushUnsubscribe?.()
