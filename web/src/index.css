@@ -2556,7 +2556,8 @@ html[data-bg-picture="header"] [data-phone-head][data-day-head] {
   padding-inline: var(--spacing-page-gutter);
   padding-top: 7rem;
   padding-bottom: 1rem;
-  background: linear-gradient(to bottom, rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.5)), var(--bg-picture-url) center / cover no-repeat;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.38) 45%, rgb(0 0 0 / 0.64)), var(--bg-picture-url) center / cover no-repeat;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
   --ot-text-strong: #fff;
   --ot-text: #fff;
   --ot-muted: rgb(255 255 255 / 0.88);
