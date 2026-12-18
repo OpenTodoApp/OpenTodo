@@ -233,7 +233,22 @@ func openAPIOperation(method, path string, r map[string]any, docs []docRoute, en
 		op["requestBody"] = schema{"required": r["body"] == "required", "content": schema{"application/json": schema{"schema": body}}}
 	}
 	var resBody schema
-	if res, ok := r["response"].(map[string]any); ok && len(res) > 0 {
+	if vDescs := routeAnswers[method+" "+path].variants; len(vDescs) > 0 {
+		rawVariants, _ := r["variants"].([]map[string]any)
+		ordered := slices.Clone(rawVariants)
+		slices.SortStableFunc(ordered, func(a, b map[string]any) int { return len(b) - len(a) })
+		alts := make([]any, 0, len(ordered))
+		for i, v := range ordered {
+			alt, n := buildBody(withFieldTypes(method+" "+path, v))
+			unknown += n
+			alt = useEntities(alt, entities)
+			if i < len(vDescs) && vDescs[i] != "" {
+				alt["description"] = vDescs[i]
+			}
+			alts = append(alts, alt)
+		}
+		resBody = schema{"anyOf": alts}
+	} else if res, ok := r["response"].(map[string]any); ok && len(res) > 0 {
 		var n int
 		resBody, n = buildBody(withFieldTypes(method+" "+path, res))
 		unknown += n
@@ -926,6 +941,18 @@ func TestOpenAPIShapes(t *testing.T) {
 	}
 	if desc, _ := comps["Task"].(map[string]any)["properties"].(map[string]any)["estimate_minutes"].(map[string]any)["description"].(string); desc == "" {
 		t.Errorf("Task.estimate_minutes has no description from internal/sync/ops.go")
+	}
+	// GET /api/v1/me describes the full payload and the reduced workspace-limited
+	// payload as separate variants so full-credential callers keep their guarantees.
+	meSchema := op("get", "/api/v1/me")["responses"].(map[string]any)["200"].(map[string]any)["content"].(map[string]any)["application/json"].(map[string]any)["schema"].(map[string]any)
+	meAlts, _ := meSchema["anyOf"].([]any)
+	if len(meAlts) != 2 {
+		t.Fatalf("GET /api/v1/me should have 2 anyOf variants, got %d", len(meAlts))
+	}
+	fullReq, _ := json.Marshal(meAlts[0].(map[string]any)["required"])
+	reducedReq, _ := json.Marshal(meAlts[1].(map[string]any)["required"])
+	if string(fullReq) != `["auth","encryption","mfa","minClientVersion","user"]` || string(reducedReq) != `["auth","encryption","user"]` {
+		t.Errorf("GET /api/v1/me variant required fields: full=%s reduced=%s", fullReq, reducedReq)
 	}
 }
 

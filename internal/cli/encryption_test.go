@@ -448,6 +448,67 @@ func TestMCPBridgeStaleKey(t *testing.T) {
 	}
 }
 
+// TestMCPDecryptWithWorkspaceLimitedToken verifies that `ot encryption status`
+// and `ot mcp --decrypt` work with an agent token limited to one workspace
+// after unlocking with a full credential, and only see that workspace's tasks.
+func TestMCPDecryptWithWorkspaceLimitedToken(t *testing.T) {
+	h := newHarness(t)
+	h.env["OPENTODO_URL"] = h.srv.URL
+	h.apiJSON("PUT", "/api/v1/settings/mcp", map[string]any{"enabled": true, "writes_enabled": true})
+	h.apiJSON("PUT", "/api/v1/me/agent-access", map[string]any{"allow_writes": true})
+
+	dek := seqBytes(0x41, 32)
+	h.encrypted(1, dek)
+
+	// Unlock encryption with the full credential first, storing the local key.
+	h.env["OPENTODO_TOKEN"] = h.apiToken
+	h.mustRun("encryption", "unlock", "--passphrase-file", h.passphraseFile())
+
+	// Create a second workspace and seed an encrypted task in each workspace.
+	ws := h.apiJSON("POST", "/api/v1/workspaces", map[string]any{"name": h.seal(dek, "workspace", "w", "name", "Work")})
+	workID := ws["id"].(string)
+	proj := h.apiJSON("POST", "/api/v1/projects", map[string]any{"name": "Launch", "workspace_id": workID})
+	launchID := proj["id"].(string)
+	h.putExact("task", "t-work", map[string]any{
+		"title":      h.seal(dek, "task", "t-work", "title", "Ship work task"),
+		"project_id": launchID,
+		"position":   1,
+	})
+	h.putExact("task", "t-home", map[string]any{
+		"title":    h.seal(dek, "task", "t-home", "title", "Private home task"),
+		"position": 1,
+	})
+
+	// Switch to an agent token limited to Work.
+	tok := h.apiJSON("POST", "/api/v1/tokens", map[string]any{
+		"name":       "Work assistant",
+		"scope":      "agent",
+		"workspaces": []string{workID},
+	})
+	h.env["OPENTODO_TOKEN"] = tok["secret"].(string)
+
+	// `ot encryption status` succeeds with the workspace-limited token.
+	if status := h.mustRun("encryption", "status"); !strings.HasPrefix(status, "unlocked") {
+		t.Fatalf("encryption status = %q, want unlocked", status)
+	}
+
+	// `ot mcp --decrypt` starts, decrypts Work's task, and never sees Home's.
+	req, _ := json.Marshal(map[string]any{
+		"jsonrpc": "2.0",
+		"id":      1,
+		"method":  "tools/call",
+		"params":  map[string]any{"name": "list_tasks", "arguments": map[string]any{}},
+	})
+	h.stdin = string(req) + "\n"
+	out := h.mustRun("mcp", "--decrypt")
+	if !strings.Contains(out, "Ship work task") {
+		t.Fatalf("list_tasks did not decrypt Work's task: %s", out)
+	}
+	if strings.Contains(out, "Private home task") || strings.Contains(out, "t-home") {
+		t.Fatalf("list_tasks leaked Home's task: %s", out)
+	}
+}
+
 // lockedBuffer is a bytes.Buffer safe for one writer goroutine and a polling
 // reader, so tests that watch a running command stay clean under -race.
 type lockedBuffer struct {

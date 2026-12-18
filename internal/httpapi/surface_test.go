@@ -85,6 +85,13 @@ func surfaceRoutes(t *testing.T, static map[string]*staticRoute, elems bool) map
 			res := surfaceFields(s.response, elems)
 			if elems {
 				res = mergeShapes(s.shapes)
+				if len(s.shapes) > 1 {
+					variants := make([]map[string]any, len(s.shapes))
+					for i, sh := range s.shapes {
+						variants[i] = toAny(sh)
+					}
+					r["variants"] = variants
+				}
 			}
 			if len(res) > 0 {
 				r["response"] = toAny(res)
