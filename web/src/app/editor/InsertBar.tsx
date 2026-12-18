@@ -21,27 +21,39 @@ export function InsertBar({ view, env }: { view: EditorView | null; env: Command
   const [more, setMore] = useState(false)
   const row = useRef<HTMLDivElement>(null)
   const [current, setCurrent] = useState(0)
-  // With a mouse the bar keeps one line (D2): when the names do not all fit, the blocks
-  // show as icons named in their tooltips; on touch the row scrolls sideways.
+  // The bar keeps one line and never scrolls (D2): every name when they fit; with a mouse,
+  // icons named in their tooltips; else as many names as fit, the rest waiting in More.
   const coarse = useMediaQuery('(pointer: coarse)')
-  const [compact, setCompact] = useState(false)
-  const full = useRef(0)
+  const [mode, setMode] = useState<{ icons: boolean; fit: number | null }>({ icons: false, fit: null })
+  const named = useRef<number[]>([])
   useLayoutEffect(() => {
     const el = row.current
-    if (!el || coarse) return void setCompact(false)
+    if (!el) return
     const measure = () => {
-      if (!el.hasAttribute('data-compact')) full.current = [...el.children].reduce((sum, b) => sum + (b as HTMLElement).offsetWidth + 2, 0)
+      const buttons = [...el.querySelectorAll<HTMLElement>('[data-insert-item]')]
+      // The named widths, read while the names show (the first drawing shows them all).
+      if (!el.hasAttribute('data-compact')) buttons.forEach((b) => { const i = Number(b.dataset.insertIndex); if (b.offsetWidth) named.current[i] = b.offsetWidth + 2 })
       const style = getComputedStyle(el)
       const room = el.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd)
-      setCompact(full.current > room)
+      const widths = named.current
+      const more = widths[widths.length - 1] ?? 0
+      const blocks = widths.slice(0, -1)
+      if (blocks.reduce((a, w) => a + w, more) <= room) return setMode({ icons: false, fit: null })
+      if (!coarse && blocks.length * 34 + more <= room) return setMode({ icons: true, fit: null })
+      let used = more
+      let fit = 0
+      while (fit < blocks.length && used + blocks[fit] <= room) used += blocks[fit++]
+      setMode({ icons: false, fit })
     }
     measure()
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
     ro?.observe(el)
     return () => ro?.disconnect()
   }, [coarse, view])
+  const compact = mode.icons
   if (!view) return null
-  const shown = BAR_COMMANDS.map((id) => commands.find((c) => c.id === id)).filter((c): c is EditorCommand => !!c && (c.available ? c.available(view, env) : true))
+  const offered = BAR_COMMANDS.map((id) => commands.find((c) => c.id === id)).filter((c): c is EditorCommand => !!c && (c.available ? c.available(view, env) : true))
+  const shown = mode.fit === null ? offered : offered.slice(0, mode.fit)
   // Focus goes back to the editor first, so the command sees its selection.
   const run = (c: EditorCommand) => {
     if (!view.hasFocus()) view.focus()
@@ -65,24 +77,24 @@ export function InsertBar({ view, env }: { view: EditorView | null; env: Command
   const blocks = more ? commands.filter((c) => !NOT_BLOCKS.has(c.id) && (c.available ? c.available(view, env) : true)) : []
   return (
     <>
-      <div ref={row} role="toolbar" aria-label={t('Insert')} className="notes-insert" data-notes-insert data-compact={compact || undefined} data-scroll-x
+      <div ref={row} role="toolbar" aria-label={t('Insert')} className="notes-insert" data-notes-insert data-compact={compact || mode.fit !== null || undefined}
         onMouseDown={(e) => e.preventDefault()} onKeyDown={onKeyDown}>
         {shown.map((c, i) => (
           compact
             ? (
               <Tooltip key={c.id} label={labelOf(c)}>
-                <button type="button" className="notes-insert__item" aria-label={labelOf(c)} tabIndex={i === current ? 0 : -1} data-insert-item={c.id} onClick={() => run(c)}>
+                <button type="button" className="notes-insert__item" aria-label={labelOf(c)} tabIndex={i === current ? 0 : -1} data-insert-item={c.id} data-insert-index={i} onClick={() => run(c)}>
                   <Icon name={c.icon} size="sm" />
                 </button>
               </Tooltip>
             )
             : (
-              <button key={c.id} type="button" className="notes-insert__item" tabIndex={i === current ? 0 : -1} data-insert-item={c.id} onClick={() => run(c)}>
+              <button key={c.id} type="button" className="notes-insert__item" tabIndex={i === current ? 0 : -1} data-insert-item={c.id} data-insert-index={i} onClick={() => run(c)}>
                 <Icon name={c.icon} size="sm" />{labelOf(c)}
               </button>
             )
         ))}
-        <button type="button" className="notes-insert__item" tabIndex={current === shown.length ? 0 : -1} aria-haspopup="dialog" data-insert-item="more" onClick={() => setMore(true)}>
+        <button type="button" className="notes-insert__item" tabIndex={current >= shown.length ? 0 : -1} aria-haspopup="dialog" data-insert-item="more" data-insert-index={offered.length} onClick={() => setMore(true)}>
           <Icon name="blocks" size="sm" />{t('More')}
         </button>
       </div>

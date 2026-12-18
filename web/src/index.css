@@ -1214,8 +1214,8 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-graph__zoom { @apply absolute inset-e-3 bottom-3 flex flex-col gap-0.5 rounded-control border border-default bg-surface p-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
 .notes-graph__centre { @apply absolute bottom-3 inset-s-3 flex max-w-[calc(100%-5rem)] items-center gap-2 rounded-control border border-default bg-surface py-0.5 ps-2.5 pe-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
 /* A note's Insert bar (notes-studio D2): the blocks by name over the text, clear of the
-   corner's buttons at its end; one line that scrolls sideways when even the icons do not fit. */
-.notes-insert { @apply -ms-1 mb-2 flex items-center gap-0.5 overflow-x-auto border-b border-soft px-1 pb-1.5; margin-inline-end: var(--notes-corner, 0px); scrollbar-width: none; }
+   corner's buttons at its end; one line that never scrolls (what does not fit waits in More). */
+.notes-insert { @apply -ms-1 mb-2 flex items-center gap-0.5 overflow-hidden border-b border-soft px-1 pb-1.5; margin-inline-end: var(--notes-corner, 0px); scrollbar-width: none; }
 .notes-insert__item { @apply inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-control px-2 text-meta text-muted hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
 .notes-insert__tile { @apply flex min-h-11 w-full items-center gap-2 rounded-card border border-soft px-3 text-start text-body text-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
 /* A docked note's Details beside its text (notes-studio D3): sticky in the panel's scroller. */
