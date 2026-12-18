@@ -188,8 +188,7 @@ data class WidgetModel(
         if (workspaceId.isNullOrEmpty()) return visibleCount(pending)
         val slice = workspaceInboxes?.firstOrNull { it.workspaceId == workspaceId }
         slice?.todayCount?.let { return copy(count = it, rows = slice.todayRows).visibleCount(pending) }
-        val ids = WidgetPending.ids(pending)
-        return if (more > 0) null else rows.count { matchesWorkspace(it.workspaceId, workspaceId) && it.id !in ids }
+        return null
     }
 
     /** Today items filtered to [workspaceId] (null = all workspaces). */
@@ -197,12 +196,7 @@ data class WidgetModel(
         if (workspaceId.isNullOrEmpty()) return items(pending)
         val slice = workspaceInboxes?.firstOrNull { it.workspaceId == workspaceId }
         slice?.todayCount?.let { return copy(rows = slice.todayRows, more = (it - slice.todayRows.size).coerceAtLeast(0)).items(pending) }
-        if (locked) return emptyList()
-        val ids = WidgetPending.ids(pending)
-        val shown = rows.filter { matchesWorkspace(it.workspaceId, workspaceId) && it.id !in ids }
-        val (earlier, today) = shown.partition { it.overdue }
-        return if (earlier.isEmpty() || today.isEmpty()) shown.map { Item.Task(it) }
-        else listOf<Item>(Item.Heading(Group.EARLIER)) + earlier.map { Item.Task(it) } + Item.Heading(Group.TODAY) + today.map { Item.Task(it) }
+        return emptyList()
     }
 
     /** Upcoming count filtered to [workspaceId] (null = all workspaces). */
@@ -210,8 +204,7 @@ data class WidgetModel(
         if (workspaceId.isNullOrEmpty()) return upcomingCount(pending)
         val slice = workspaceInboxes?.firstOrNull { it.workspaceId == workspaceId }
         slice?.upcoming?.let { return copy(upcoming = it).upcomingCount(pending) }
-        val u = upcoming ?: return 0
-        return if (u.more > 0) null else u.rows.count { !it.projected && matchesWorkspace(it.workspaceId, workspaceId) && !hiddenUpcoming(it, pending) }
+        return null
     }
 
     /** Upcoming items filtered to [workspaceId] (null = all workspaces). */
@@ -219,16 +212,7 @@ data class WidgetModel(
         if (workspaceId.isNullOrEmpty()) return upcomingItems(pending)
         val slice = workspaceInboxes?.firstOrNull { it.workspaceId == workspaceId }
         slice?.upcoming?.let { return copy(upcoming = it).upcomingItems(pending) }
-        val u = upcoming ?: return emptyList()
-        if (locked) return emptyList()
-        val out = ArrayList<Item>()
-        var day: String? = null
-        for (row in u.rows) {
-            if (!matchesWorkspace(row.workspaceId, workspaceId) || hiddenUpcoming(row, pending)) continue
-            if (row.date != day) { day = row.date; out += Item.Day(row.date ?: "") }
-            out += Item.Task(row)
-        }
-        return out
+        return emptyList()
     }
 
     /** Inbox count for [workspaceId] (null = default/current published Inbox). */

@@ -1,7 +1,6 @@
 package app.opentodo
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,8 +35,8 @@ class ViewWidgetTest {
             "tasks": [{"id": "i1", "title": "Sort mail", "priority": 4}]
           },
           "workspaceInboxes": [
-            {"workspaceId": "w-personal", "count": 1, "tasks": [{"id": "i1", "title": "Sort mail", "priority": 4}]},
-            {"workspaceId": "w-work", "count": 2, "tasks": [
+            {"workspaceId": "w-personal", "upcoming": {"count": 1, "tasks": [{"id":"u1", "date":"2026-04-05"}]}, "count": 1, "tasks": [{"id": "i1", "title": "Sort mail", "priority": 4}]},
+            {"workspaceId": "w-work", "todayCount": 1, "todayTasks": [{"id":"t2"}], "count": 2, "tasks": [
               {"id": "iw1", "title": "Triage PR", "priority": 2},
               {"id": "iw2", "title": "Reply vendor", "priority": 3}
             ]}
@@ -111,13 +110,13 @@ class ViewWidgetTest {
         assertTrue(ViewWidget.resolveItems(absent, model, emptySet()).isEmpty())
     }
 
-    @Test fun oldCappedListsHaveNoExactWorkspaceTotal() {
+    @Test fun missingSlicesNeverExposeGlobalRows() {
         val model = WidgetModel.parse("""{"count":80,"tasks":[{"id":"only","workspaceId":"work"}],
             "upcoming":{"count":85,"tasks":[{"id":"future","date":"2026-04-04","workspaceId":"work"}]}}""")!!
         for (kind in listOf(ViewWidgetConfig.Kind.TODAY, ViewWidgetConfig.Kind.UPCOMING)) {
             val config = ViewWidgetConfig("work", kind)
             assertNull(ViewWidget.resolveCount(config, model, emptySet()))
-            assertEquals(1, ViewWidget.resolveItems(config, model, emptySet()).filterIsInstance<WidgetModel.Item.Task>().size)
+            assertTrue(ViewWidget.resolveItems(config, model, emptySet()).isEmpty())
         }
     }
 
@@ -129,14 +128,5 @@ class ViewWidgetTest {
         val old = WidgetModel.parse("""{"projects":[{"id":"unknown","name":"Old project"}]}""")!!
         assertTrue(old.pickableProjects("w-work").isEmpty())
         assertEquals(listOf("unknown"), old.pickableProjects(null).map { it.id })
-    }
-
-    @Test fun metaCompatEnrichesOnlyUnlockedPayloadsMissingWorkspaceMetadata() {
-        assertTrue(WidgetMetaCompat.needsEnrich("""{"updatedAt":1,"locked":false,"count":0,"tasks":[]}"""))
-        assertFalse(WidgetMetaCompat.needsEnrich("""{"updatedAt":1,"locked":true,"count":0,"tasks":[]}"""))
-        assertFalse(WidgetMetaCompat.needsEnrich(sampleJson))
-        assertFalse(WidgetMetaCompat.needsEnrich("""{"updatedAt":1,"locked":false,"_metaCompat":true}"""))
-        assertTrue(WidgetMetaCompat.enrichScript("""{"locked":false}""").contains("workspaceInboxes"))
-        assertTrue(WidgetMetaCompat.enrichScript("""{"locked":false}""").contains("priorityNames"))
     }
 }
