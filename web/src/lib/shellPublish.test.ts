@@ -3,7 +3,7 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, widgetTasks } from './shellPublish'
+import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, widgetTasks } from './shellPublish'
 import { progressMap } from './subtasks'
 import type { Reminder, Task, Workspace } from './types'
 import type { WorkspaceState } from './workspaces'
@@ -83,6 +83,47 @@ describe('reminders handed to the shell', () => {
   it('a snoozed reminder that was dismissed before is scheduled again', () => {
     const r = reminder('r1', 'a', NOW + 10 * 60 * 1000, { dismissed_at: NOW - HOUR })
     expect(shellReminders([r], tasks, NOW, { titles: false, encrypted: false })).toHaveLength(1)
+  })
+})
+
+// ios-withdraw-reminders D2, D3: what a completion made out of date, with the time of the completion.
+describe('withdrawals handed to the shell', () => {
+  const DAY = 24 * HOUR
+
+  it('the reminders of tasks completed in the last 7 days, newest completion first', () => {
+    const tasks = [
+      task('done', { completed_at: NOW - HOUR }),
+      task('earlier', { completed_at: NOW - 2 * DAY }),
+      task('old', { completed_at: NOW - 8 * DAY }),
+      task('open'),
+      task('trashed', { completed_at: NOW - HOUR, deleted_at: NOW }),
+    ]
+    const list = shellWithdrawals([
+      reminder('r-earlier', 'earlier', NOW - 3 * DAY),
+      reminder('r-done', 'done', NOW - 2 * HOUR),
+      reminder('r-old', 'old', NOW - 9 * DAY),
+      reminder('r-open', 'open', NOW - HOUR),
+      reminder('r-trashed', 'trashed', NOW - 2 * HOUR),
+      reminder('r-gone', 'done', NOW - 2 * HOUR, { deleted_at: NOW }),
+      reminder('r-place', 'done', null, { kind: 'arrive' } as Partial<Reminder>),
+    ], tasks, NOW)
+    expect(list).toEqual([{ id: 'r-done', before: NOW - HOUR }, { id: 'r-earlier', before: NOW - 2 * DAY }])
+  })
+
+  it('a completed occurrence withdraws its series\' reminders up to that completion; a skipped one does not', () => {
+    const tasks = [
+      task('daily', { recurrence: 'every day' } as Partial<Task>),
+      task('occ-1', { series_id: 'daily', completed_at: NOW - DAY } as Partial<Task>),
+      task('occ-2', { series_id: 'daily', completed_at: NOW - HOUR } as Partial<Task>),
+      task('habit', { recurrence: 'every day' } as Partial<Task>),
+      task('skip', { series_id: 'habit', completed_at: NOW - HOUR, skipped: true } as Partial<Task>),
+    ]
+    expect(shellWithdrawals([reminder('r-daily', 'daily', NOW + DAY), reminder('r-habit', 'habit', NOW + DAY)], tasks, NOW))
+      .toEqual([{ id: 'r-daily', before: NOW - HOUR }])
+  })
+
+  it('nothing completed, nothing handed over', () => {
+    expect(shellWithdrawals([reminder('r1', 'a', NOW)], [task('a')], NOW)).toEqual([])
   })
 })
 

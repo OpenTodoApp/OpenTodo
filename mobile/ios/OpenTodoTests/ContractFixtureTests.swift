@@ -15,6 +15,7 @@ final class ContractFixtureTests: XCTestCase {
     private func decode(_ method: String, _ json: String) throws {
         switch method {
         case "scheduleReminders": _ = try Contract.decode(ShellReminderSchedule.self, from: json)
+        case "withdrawReminders": _ = try Contract.decode(ShellReminderWithdrawals.self, from: json)
         case "publishWidget": _ = try Contract.decode(ShellWidgetData.self, from: json)
         case "scheduleGeofences": _ = try Contract.decode(ShellGeofencePayload.self, from: json)
         case "publishFocus": _ = try Contract.decode(ShellFocus.self, from: json)
