@@ -15,7 +15,8 @@ import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { createLabelByName, pastedInputs, useAssignable, useParseContext } from '../QuickAdd'
 import { addLine, addLines, requestQuickAddSheet } from '../QuickAddSheet'
 import { parseRoute } from '../router'
-import { dismissedSpans, parseLine, quickAddPreview } from './quickAddView'
+import { channelState } from '../../lib/shellChannelState'
+import { dismissedSpans, parseLine, quickAddPreview, REMINDER_TOOL_SINCE } from './quickAddView'
 
 export interface QuickAddEngine {
   preview: (line: ShellQuickAddLine) => ShellQuickAddPreview
@@ -52,7 +53,7 @@ export default function QuickAddHost({ feed }: { feed: QuickAddFeed }): null {
     // The words of the date choices, worked out once while these settings hold.
     const phrases = new Map<string, string>()
     feed.engine = {
-      preview: (line) => quickAddPreview({ line, context: contextOf(line), projects, labels, today: logicalToday(), dateTime: resolved, locked, phrases }),
+      preview: (line) => quickAddPreview({ line, context: contextOf(line), projects, labels, today: logicalToday(), dateTime: resolved, locked, phrases, reminder: (channelState().schema ?? 0) >= REMINDER_TOOL_SINCE }),
       add: async ({ line, lines, open }) => {
         if (locked) return { error: 'locked' }
         const route = parseRoute(line.route)
