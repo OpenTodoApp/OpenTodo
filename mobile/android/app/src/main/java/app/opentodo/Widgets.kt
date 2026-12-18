@@ -62,6 +62,7 @@ object WidgetStore {
         prefs.clearWidgetProjects()
         prefs.clearWidgetThemes()
         prefs.clearWidgetHabits()
+        HiddenRun.clearHabits(context)
         redraw(context)
     }
 
@@ -105,13 +106,16 @@ object WidgetStore {
         val pending = HabitPending.parse(prefs.habitPending)
         val effective = HabitPending.apply(habit, today, pending, now)
         val op = HabitPending.nextOp(effective, allowUpgradeFromTiny)
-        val amount = if (habit.isAmount && op == HabitPending.OP_CHECK) (effective.amount ?: 0.0) + (habit.step ?: 1.0) else null
+        val amount = if (habit.isAmount && op == HabitPending.OP_CHECK) {
+            // Wait for the next published target before another increment. After rollover the first step is the target.
+            if (effective.amount != habit.amount && effective.amount != 0.0) return
+            if (effective.amount == 0.0) habit.step ?: return else habit.nextAmount ?: return
+        } else null
         prefs.habitPending = HabitPending.toJson(HabitPending.record(pending, habitId, todayIso, op, habit.isAmount, now, amount))
         val wire = HabitPending.wireEntry(habitId, todayIso, op)
         val entry = if (amount != null) "$wire~$amount" else wire
-        prefs.queueHabitAction(entry)
+        HiddenRun.enqueueHabit(context, entry)
         redraw(context)
-        HiddenRun.enqueueWidgetRun(context, habit = true)
     }
 
     /**
@@ -130,9 +134,8 @@ object WidgetStore {
         val effective = HabitPending.apply(habit, today, pending, now)
         val op = HabitPending.nextTinyOp(effective)
         prefs.habitPending = HabitPending.toJson(HabitPending.record(pending, habitId, todayIso, op, false, now))
-        prefs.queueHabitAction(HabitPending.wireEntry(habitId, todayIso, op), coalesce = true)
+        HiddenRun.enqueueHabit(context, HabitPending.wireEntry(habitId, todayIso, op))
         redraw(context)
-        HiddenRun.enqueueWidgetRun(context, habit = true)
     }
 
     /**
@@ -155,15 +158,6 @@ object WidgetStore {
 
     fun completePath(taskIds: List<String>): String =
         "/?" + taskIds.joinToString("&") { "complete=" + java.net.URLEncoder.encode(it, "UTF-8") }
-
-    fun widgetActionPath(taskIds: List<String>, habitEntries: List<String>): String? {
-        if (taskIds.isEmpty() && habitEntries.isEmpty()) return null
-        val parts = ArrayList<String>(taskIds.size + habitEntries.size)
-        for (id in taskIds) parts += "complete=" + java.net.URLEncoder.encode(id, "UTF-8")
-        for (entry in habitEntries) parts += "habit=" + java.net.URLEncoder.encode(entry, "UTF-8")
-        val base = if (taskIds.isEmpty() && habitEntries.isNotEmpty()) "/habits?" else "/?"
-        return base + parts.joinToString("&")
-    }
 
     /** The completions hidden now. */
     fun pending(context: Context): Set<String> =

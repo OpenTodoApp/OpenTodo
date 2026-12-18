@@ -386,6 +386,7 @@ data class ShellWidgetHabit(
     val best: Long? = null,
     val amount: Double? = null,
     val goal: Double? = null,
+    val nextAmount: Double? = null,
     val step: Double? = null,
     val unit: String? = null,
     val target: Long? = null,
@@ -403,6 +404,7 @@ data class ShellWidgetHabit(
         best?.let { put("best", it) }
         amount?.let { put("amount", it) }
         goal?.let { put("goal", it) }
+        nextAmount?.let { put("nextAmount", it) }
         step?.let { put("step", it) }
         unit?.let { put("unit", it) }
         target?.let { put("target", it) }
@@ -423,6 +425,7 @@ data class ShellWidgetHabit(
             best = o.opt("best")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellWidgetHabit.best") },
             amount = o.opt("amount")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.double(it, "ShellWidgetHabit.amount") },
             goal = o.opt("goal")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.double(it, "ShellWidgetHabit.goal") },
+            nextAmount = o.opt("nextAmount")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.double(it, "ShellWidgetHabit.nextAmount") },
             step = o.opt("step")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.double(it, "ShellWidgetHabit.step") },
             unit = o.opt("unit")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetHabit.unit", 0, 40) },
             target = o.opt("target")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellWidgetHabit.target") },

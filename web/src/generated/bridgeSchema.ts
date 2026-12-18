@@ -2450,6 +2450,9 @@ export const DEFS: Record<string, Node> = {
       "goal": {
         "type": "number"
       },
+      "nextAmount": {
+        "type": "number"
+      },
       "step": {
         "type": "number"
       },

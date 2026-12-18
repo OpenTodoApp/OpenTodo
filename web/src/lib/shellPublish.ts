@@ -402,6 +402,7 @@ export function shellHabits(allTasks: readonly Task[], tallies: readonly HabitTa
         amount: stats?.amount ?? 0,
         goal,
         step: habitStep(habit),
+        nextAmount: (stats?.amount ?? 0) + habitStep(habit),
         ...(habit.habit_unit ? { unit: habit.habit_unit.slice(0, 40) } : {}),
       } : {}),
       ...(stats?.target && stats.period ? { target: stats.target, period: stats.period, kept: stats.kept } : {}),

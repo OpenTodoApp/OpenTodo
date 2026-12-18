@@ -154,14 +154,6 @@ class Prefs(context: Context) {
         get() = p.getString("habitPending", null)
         set(v) = p.edit().apply { if (v == null) remove("habitPending") else putString("habitPending", v) }.apply()
 
-    /** Adds a habit toggle (`<id>@<YYYY-MM-DD>:check|uncheck`) to the queue for the next background run (android-habit-widget D3). */
-    fun queueHabitAction(entry: String, coalesce: Boolean = true) = synchronized(LOCK) {
-        val key = entry.substringBeforeLast(":")
-        val existing = queueOf(p.getString("habitQueue", null))
-        val queue = if (coalesce) existing.filterNot { it.substringBeforeLast(":") == key } else existing
-        p.edit().putString("habitQueue", org.json.JSONArray(queue + entry).toString()).commit()
-    }
-
     /** Every Calendar widget's month (WidgetStore.clear). */
     fun clearCalendarOffsets() = p.edit().apply { p.all.keys.filter { it.startsWith("calendarOffset:") }.forEach { remove(it) } }.apply()
 
@@ -171,53 +163,16 @@ class Prefs(context: Context) {
         if (taskId !in queue) p.edit().putString("widgetQueue", org.json.JSONArray(queue + taskId).toString()).commit()
     }
 
-    /** A task tap must not wait behind a habit upload that needs the network. */
-    fun widgetTaskBatch(): List<String> = synchronized(LOCK) {
-        val active = queueOf(p.getString("activeWidgetQueue", null))
-        val tasks = (queueOf(p.getString("widgetQueue", null)) + active).distinct()
-        val sending = tasks.take(WidgetModel.MAX_ROWS)
-        check(p.edit().putString("activeWidgetQueue", org.json.JSONArray(sending).toString())
-            .putString("widgetQueue", org.json.JSONArray(tasks.drop(sending.size)).toString()).commit())
-        sending
-    }
-
-    /** Keep later habit taps separate from the current worker's acknowledgements. */
-    fun habitBatch(model: HabitModel?): List<String> = synchronized(LOCK) {
-        val activeHabits = queueOf(p.getString("activeHabitQueue", null))
-        val waiting = queueOf(p.getString("habitQueue", null))
-        // A later absolute target supersedes an unconfirmed target for the same habit and day.
-        // Other pending taps get their turn even if an old server cannot handle one of the dates.
-        val changed = waiting.mapTo(mutableSetOf()) { it.substringBeforeLast(":") }
-        val habits = waiting + activeHabits.filterNot { it.substringBeforeLast(":") in changed }
-        val totals = mutableMapOf<Pair<String, String>, Double>()
-        val batch = habits.take(WidgetModel.MAX_ROWS).map { entry ->
-            val action = HabitCompat.parseWireEntry(entry) ?: return@map entry
-            val habit = model?.habit(action.id)
-            if (habit?.isAmount != true) return@map entry
-            val key = action.id to action.date
-            val baseline = if (model.today == action.date) habit.amount ?: 0.0 else 0.0
-            val total = action.amount ?: if (action.op == HabitPending.OP_UNCHECK) 0.0 else (totals[key] ?: baseline) + (habit.step ?: 1.0)
-            totals[key] = total
-            entry.substringBefore("~") + "~" + total
-        }
-        check(p.edit().putString("activeHabitQueue", org.json.JSONArray(batch).toString())
-            .putString("habitQueue", org.json.JSONArray(habits.drop(batch.size)).toString()).commit())
-        batch
-    }
-
-    fun acknowledgeHabit(entry: String) = synchronized(LOCK) {
-        val active = queueOf(p.getString("activeHabitQueue", null)).toMutableList()
-        active.remove(entry)
-        check(p.edit().putString("activeHabitQueue", org.json.JSONArray(active).toString()).commit())
-    }
-
-    fun acknowledgeWidgetTasks() = synchronized(LOCK) {
-        check(p.edit().remove("activeWidgetQueue").commit())
+    /** The queued ids, removed from the queue at once, so each is sent to the web app once. */
+    fun takeWidgetQueue(): List<String> = synchronized(LOCK) {
+        val queue = queueOf(p.getString("widgetQueue", null))
+        if (queue.isNotEmpty()) p.edit().remove("widgetQueue").commit()
+        queue
     }
 
     private fun queueOf(json: String?): List<String> = try {
         val a = org.json.JSONArray(json ?: "[]")
-        (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() }
+        (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() }.take(WidgetModel.MAX_ROWS)
     } catch (e: Exception) { emptyList() }
 
     /**

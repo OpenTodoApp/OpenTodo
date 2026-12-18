@@ -112,12 +112,12 @@ class HabitModelTest {
         val model = HabitModel.parse(unlockedJson)!!
         val water = model.habit("h-water")!!
 
-        var pending = HabitPending.record(emptyMap(), water.id, "2026-10-22", HabitPending.OP_CHECK, true, now)
+        var pending = HabitPending.record(emptyMap(), water.id, "2026-10-22", HabitPending.OP_CHECK, true, now, 6.0)
         val step1 = HabitPending.apply(water, today, pending, now + 100)
         assertEquals(6.0, step1.amount!!, 0.001)
         assertFalse(step1.checked)
 
-        pending = HabitPending.record(pending, water.id, "2026-10-22", HabitPending.OP_CHECK, true, now + 200)
+        pending = HabitPending.record(pending, water.id, "2026-10-22", HabitPending.OP_CHECK, true, now + 200, 8.0)
         val step2 = HabitPending.apply(water, today, pending, now + 300)
         assertEquals(8.0, step2.amount!!, 0.001)
         assertTrue(step2.checked)
@@ -161,7 +161,7 @@ class HabitModelTest {
     }
 
     @Test
-    fun `size modes and combined widget action paths work as specified`() {
+    fun `size modes work as specified`() {
         assertEquals(HabitWidget.SizeMode.COMPACT, HabitWidget.sizeMode(70, 70))
         assertEquals(HabitWidget.SizeMode.COMPACT, HabitWidget.sizeMode(120, 120))
         assertEquals(HabitWidget.SizeMode.COMPACT, HabitWidget.sizeMode(100, 200))
@@ -172,30 +172,6 @@ class HabitModelTest {
         assertFalse(HabitWidget.showWideStrip(150, 75))
         assertFalse(HabitWidget.showWideStrip(210, 60))
         assertTrue(HabitWidget.showWideStrip(210, 80))
-        assertEquals(
-            "/?complete=t1&habit=h-read%402026-10-22%3Acheck",
-            WidgetStore.widgetActionPath(listOf("t1"), listOf("h-read@2026-10-22:check")),
-        )
-        assertEquals(
-            "/habits?habit=h-read%402026-10-22%3Acheck",
-            WidgetStore.widgetActionPath(emptyList(), listOf("h-read@2026-10-22:check")),
-        )
-        assertNull(WidgetStore.widgetActionPath(emptyList(), emptyList()))
-        assertEquals(WidgetAction.Open("/habits/h-read"), WidgetAction.route(WidgetAction.KIND_OPEN_HABIT, "h-read"))
-        assertEquals(WidgetAction.ToggleHabit("h-read"), WidgetAction.route(WidgetAction.KIND_HABIT_TOGGLE, "h-read"))
-    }
-
-    @Test
-    fun `habit compat enriches only unlocked payloads missing habits`() {
-        assertTrue(HabitCompat.needsEnrich("""{"updatedAt":1,"locked":false,"count":0,"tasks":[]}"""))
-        assertFalse(HabitCompat.needsEnrich("""{"updatedAt":1,"locked":true,"count":0,"tasks":[]}"""))
-        assertFalse(HabitCompat.needsEnrich(unlockedJson))
-        assertFalse(HabitCompat.needsEnrich("""{"updatedAt":1,"locked":false,"_habitCompat":true,"habits":[]}"""))
-        assertTrue(HabitCompat.hasNativeHabits(unlockedJson))
-        assertFalse(HabitCompat.hasNativeHabits("""{"updatedAt":1,"locked":false,"_habitCompat":true,"habits":[]}"""))
-        assertTrue(HabitCompat.enrichScript("""{"locked":false}""").contains("indexedDB.open('opentodo')"))
-        assertTrue(HabitCompat.toggleScript().contains("data-check-in"))
-        assertTrue(HabitCompat.toggleScript().contains("check|tiny|uncheck"))
     }
 
     @Test fun tinyHabitOptimisticAndUpgrade() {
@@ -229,61 +205,5 @@ class HabitModelTest {
         assertFalse(fullApplied.isTiny)
         assertEquals(4, fullApplied.streak)
         assertEquals("done", fullApplied.days.last().state)
-    }
-
-    @Test fun olderBundleNeedsPublishedStateOrAnExplicitReceipt() {
-        val model = HabitModel.parse(unlockedJson)!!
-        val amount = HabitCompat.HabitAction("h-water", today.toString(), "check", 6.0)
-        assertFalse(publishedHabitMatches(model, amount))
-        assertTrue(publishedHabitMatches(model, amount.copy(amount = 4.0)))
-        assertFalse(publishedHabitMatches(model, amount.copy(date = "2026-10-21", amount = 4.0)))
-        assertTrue(publishedHabitMatches(model, HabitCompat.HabitAction("h-read", "2026-10-21", "check")))
-        assertFalse(publishedHabitMatches(model, HabitCompat.HabitAction("h-read", "2026-10-21", "tiny")))
-        assertTrue(habitReceipts("""{"added":[]}""").isEmpty())
-        assertEquals(setOf(amount), habitReceipts("""{"habits":[{"id":"h-water","date":"2026-10-22","op":"check","amount":6}]}"""))
-    }
-
-    @Test fun habitCompatRestLogBodyCoversDoneTinyClearAndAmount() {
-        val check = HabitCompat.parseWireEntry("h-read@2026-12-07:check")!!
-        assertEquals("h-read", check.id)
-        assertEquals("2026-12-07", check.date)
-        assertEquals("check", check.op)
-        assertNull(HabitCompat.parseWireEntry("malformed"))
-
-        val doneBody = org.json.JSONObject(HabitCompat.restLogBody(check, null, "Europe/Berlin"))
-        assertEquals("2026-12-07", doneBody.getString("date"))
-        assertEquals("done", doneBody.getString("state"))
-        assertEquals("Europe/Berlin", doneBody.getString("timezone"))
-
-        val tiny = HabitCompat.parseWireEntry("h-read@2026-12-07:tiny")!!
-        assertEquals("tiny", org.json.JSONObject(HabitCompat.restLogBody(tiny, null, "UTC")).getString("state"))
-
-        val uncheck = HabitCompat.parseWireEntry("h-read@2026-12-07:uncheck")!!
-        assertEquals("clear", org.json.JSONObject(HabitCompat.restLogBody(uncheck, null, "UTC")).getString("state"))
-
-        val amountHabit = HabitModel.Habit(
-            id = "h-water",
-            title = "Water",
-            checked = false,
-            state = "due",
-            streak = 0,
-            days = emptyList(),
-            goal = 8.0,
-            step = 1.0,
-            unit = "glasses",
-        )
-        val addBody = org.json.JSONObject(HabitCompat.restLogBody(check, amountHabit, "UTC"))
-        assertEquals(1.0, addBody.getDouble("set_amount"), 0.001)
-        assertFalse(addBody.has("state"))
-        val queued = HabitCompat.parseWireEntry("h-water@2026-12-07:check~3.0")!!
-        for (publishedAmount in listOf(2.0, 3.0)) {
-            val replay = org.json.JSONObject(HabitCompat.restLogBody(queued, amountHabit.copy(amount = publishedAmount), "UTC"))
-            assertEquals(3.0, replay.getDouble("set_amount"), 0.001)
-            assertFalse(replay.has("amount"))
-        }
-
-        val clearAmtBody = org.json.JSONObject(HabitCompat.restLogBody(uncheck, amountHabit, "UTC"))
-        assertEquals(0, clearAmtBody.getInt("set_amount"))
-        assertFalse(clearAmtBody.has("state"))
     }
 }

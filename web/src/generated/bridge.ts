@@ -782,6 +782,7 @@ export interface ShellWidgetHabit {
   best?: number
   amount?: number
   goal?: number
+  nextAmount?: number
   step?: number
   unit?: string
   target?: number
