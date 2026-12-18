@@ -185,6 +185,72 @@ describe('Back on the first screen of the Android app', () => {
     await r.unmount()
   })
 
+  it('opens the left-swipe drawer with a history entry so ordinary Back only closes it', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const aside = () => document.querySelector<HTMLElement>('aside[data-sidebar]')!
+    await waitFor(() => !!menuButton())
+    let handled = false
+    await act(async () => {
+      handled = !window.dispatchEvent(new CustomEvent('opentodo:root-left-swipe', { cancelable: true }))
+    })
+    expect(handled).toBe(true)
+    await waitFor(() => (history.state as { overlay?: number } | null)?.overlay === 1, 'the drawer entry')
+    await act(async () => history.back())
+    await waitFor(() => aside().className.includes('-translate-x-full'), 'the drawer closed')
+    expect(location.pathname).toBe('/today')
+    await r.unmount()
+  })
+
+  it('consumes a second left-edge gesture and stays on the current screen', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'inbox' })
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const aside = () => document.querySelector<HTMLElement>('aside[data-sidebar]')!
+    const leftSwipe = () => !window.dispatchEvent(new CustomEvent('opentodo:root-left-swipe', { cancelable: true }))
+
+    try {
+      await waitFor(() => !!menuButton())
+      await act(async () => { expect(leftSwipe()).toBe(true) })
+      await waitFor(() => (history.state as { overlay?: number } | null)?.overlay === 1, 'the drawer entry')
+      await act(async () => { expect(leftSwipe()).toBe(true) })
+      await waitFor(() => aside().className.includes('-translate-x-full'), 'the drawer closed')
+      await waitFor(() => !(history.state as { overlay?: number } | null)?.overlay, 'the drawer entry was removed')
+      expect(location.pathname).toBe('/today')
+
+      await act(async () => history.back())
+      await waitFor(() => location.pathname === '/', 'ordinary Back still reaches Inbox')
+    } finally {
+      await r.unmount()
+    }
+  })
+
+
+  it('handles the Android drawer-dismiss request before ordinary Back, only while the drawer is open', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const aside = () => document.querySelector<HTMLElement>('aside[data-sidebar]')!
+    const accept = (event: string) => !window.dispatchEvent(new CustomEvent(event, { cancelable: true }))
+
+    try {
+      await waitFor(() => !!menuButton())
+      await act(async () => { expect(accept('opentodo:close-phone-drawer')).toBe(false) })
+      await act(async () => { expect(accept('opentodo:root-left-swipe')).toBe(true) })
+      await waitFor(() => !aside().className.includes('-translate-x-full'), 'the drawer opened')
+      await act(async () => { expect(accept('opentodo:close-phone-drawer')).toBe(true) })
+      await waitFor(() => aside().className.includes('-translate-x-full'), 'the drawer closed')
+      await waitFor(() => !(history.state as { overlay?: number } | null)?.overlay, 'the drawer entry was removed')
+      expect(location.pathname).toBe('/today')
+      await act(async () => { expect(accept('opentodo:close-phone-drawer')).toBe(false) })
+    } finally {
+      await r.unmount()
+    }
+  })
+
+
   it('the menu button\'s drawer keeps its history entry, so Back closes it as before', async () => {
     androidShell(['root-back'])
     navigate({ view: 'today' })
