@@ -413,10 +413,10 @@ export interface ShellQuickAddOption {
   color?: string
 }
 
-/** Which tool: the date menu, priority, project or label. */
-export type ShellQuickAddToolId = "date" | "priority" | "project" | "label"
+/** Which tool: the date menu, priority, project, label or reminder (contract 2: the web app sends `reminder` only to a shell of contract version 2 or later). */
+export type ShellQuickAddToolId = "date" | "priority" | "project" | "label" | "reminder"
 
-/** A tool of the sheet's tool row (date, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options. */
+/** A tool of the sheet's tool row (date, reminder, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options. */
 export interface ShellQuickAddTool {
   id: ShellQuickAddToolId
   label: string
@@ -792,7 +792,7 @@ export interface BridgeMethods {
 }
 
 /** The version of this contract (mobile/contract/VERSION), which a shell reports as `schema`. */
-export const CONTRACT_VERSION = 1
+export const CONTRACT_VERSION = 2
 
 /** The views of the version 2 channel: the arguments of a query or subscription and the data of its answer and pushes. */
 export interface ChannelViews {
