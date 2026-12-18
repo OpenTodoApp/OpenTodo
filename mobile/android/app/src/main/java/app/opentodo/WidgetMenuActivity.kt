@@ -296,7 +296,8 @@ private fun WidgetMenuPopover(
     val marginPx = with(density) { 12.dp.roundToPx() }
     val gapPx = with(density) { 6.dp.roundToPx() }
 
-    val measured = containerSize.width > 0 && menuSize.width > 0
+    val widthPx = (containerSize.width - 2 * marginPx).coerceIn(1, with(density) { 232.dp.roundToPx() })
+    val measured = containerSize.width > 0 && menuSize.width == widthPx && menuSize.height > 0
     val (xPx, yPx) = if (measured) {
         WidgetMenu.popoverOrigin(
             anchorLeft = (anchor?.left ?: 0) - screenOrigin.x,
@@ -336,7 +337,7 @@ private fun WidgetMenuPopover(
                 .absoluteOffset { IntOffset(xPx, yPx) }
                 // The first visible frame already sits at the final, clamped anchor.
                 .alpha(if (measured) 1f else 0f)
-                .width(with(density) { (containerSize.width - 2 * marginPx).coerceAtLeast(1).toDp().coerceAtMost(232.dp) })
+                .width(with(density) { widthPx.toDp() })
                 .heightIn(max = with(density) {
                     (containerSize.height - topInset - bottomInset - 2 * marginPx).coerceAtLeast(1).toDp()
                 })
