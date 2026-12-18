@@ -421,8 +421,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   // the step's own title takes focus, not the page heading (#2257).
   const focusKey = route.view === 'review' && route.step !== 'monthly' ? 'review' : route
   usePageFocus(focusKey, frame, content)
-  // The phone's bottom chrome: the tab bar minimises while scrolling down, the toast sits above it (phone-v2 D5, D6).
-  const minimised = usePhoneChrome(content, phoneChrome, sidebarOpen), framed = useFrameState() // in the native frame the app draws the bar and the add button (native-chrome-android D3)
+  usePhoneChrome(phoneChrome) // the toast sits above the phone's bottom chrome, which stays in place while the page scrolls (phone-v2 D5, calm-steady-bar)
+  const framed = useFrameState() // in the native frame the app draws the bar and the add button (native-chrome-android D3)
 
   return (
     <div className="flex h-full bg-canvas px-safe">
@@ -514,9 +514,9 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
         )}
       </main>
       <PanelBoundary><PanelHost user={user} /></PanelBoundary>
-      {framed.hosted && <FramedChrome onSearch={openPalette} onDrawer={openDrawer} onQuickAdd={() => (route.view === 'notes' ? navigate({ view: 'notes', create: true }) : requestQuickAddSheet())} chrome={{ shown: phoneChrome, minimised: phoneChrome && minimised, add: addRoom, addTask: addRoom && route.view !== 'notes' }} insetBottom={framed.insetBottom} />}
-      {phoneChrome && !framed.hosted && <TabBar route={route} onSearch={openPalette} minimised={minimised} withAdd={addRoom || addOpen} />}{tabletUi && !framed.sidebar && !framed.hosted && <TabletRail route={route} onMenu={openDrawer} onSearch={openPalette} onAdd={palette.quickAdd} />}
-      {(addRoom || addOpen) && !framed.hosted && <AddButton ref={addButton} open={addOpen} away={minimised && !addOpen} note={route.view === 'notes' && !addOpen}
+      {framed.hosted && <FramedChrome onSearch={openPalette} onDrawer={openDrawer} onQuickAdd={() => (route.view === 'notes' ? navigate({ view: 'notes', create: true }) : requestQuickAddSheet())} chrome={{ shown: phoneChrome, minimised: false, add: addRoom, addTask: addRoom && route.view !== 'notes' }} insetBottom={framed.insetBottom} />}
+      {phoneChrome && !framed.hosted && <TabBar route={route} onSearch={openPalette} withAdd={addRoom || addOpen} />}{tabletUi && !framed.sidebar && !framed.hosted && <TabletRail route={route} onMenu={openDrawer} onSearch={openPalette} onAdd={palette.quickAdd} />}
+      {(addRoom || addOpen) && !framed.hosted && <AddButton ref={addButton} open={addOpen} note={route.view === 'notes' && !addOpen}
         onClick={() => (route.view === 'notes' && !addOpen ? navigate({ view: 'notes', create: true }) : addOpen ? closeAdd() : requestQuickAddSheet())} />}
       <QuickAddSheet open={addOpen} onClose={closeAdd} anchor={addRequest?.trigger ? { current: addRequest.trigger } : addButton} route={addRoute} userId={user.id} context={addRequest} />
       {showHelp && <PanelBoundary><Suspense fallback={null}><ShortcutHelp onClose={() => setShowHelp(false)} vim={vim} extraSections={vim && vimHelp ? [vimHelp] : []}

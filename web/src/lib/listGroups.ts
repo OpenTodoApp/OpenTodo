@@ -468,6 +468,16 @@ export function boardColumns(buckets: SectionBucket[] | null, collapsed: readonl
 }
 
 /**
+ * A project board's cards in the page's Order by (board-order-by D1): each column's cards
+ * sorted as the list's rows are, the Completed column still most recent first; under
+ * manual order (ascending) the columns as they are, by position.
+ */
+export function orderColumns(columns: ListColumn[], d: ListDisplay | undefined, ctx: { projects?: readonly Project[]; fields?: readonly FieldDef[]; score?: (task: Task) => number | null; fieldPlacement?: FieldPlacement } = {}): ListColumn[] {
+  const order = displayOrder(d, undefined, ctx.projects, ctx.fields, ctx.score, ctx.fieldPlacement)
+  return order ? columns.map((c) => (c.completed ? c : { ...c, cards: [...c.cards].sort(order) })) : columns
+}
+
+/**
  * A desk's board by request status (desk-forms D2): the tasks that are not requests
  * first while there are any, then one column per status in workflow order; the
  * cards keep the sections' order. Keys are `request:<status>`, never a section id.
@@ -878,6 +888,9 @@ export const tasksFoldedKey = (projectId: string) => `project:${projectId}:tasks
 export const SUB_PROJECTS = 'sub-projects'
 /** In the per-device collapse set while a project's Sub-projects group is folded. */
 export const subProjectsFoldedKey = (projectId: string) => `project:${projectId}:sub-projects:folded`
+/** The Sub-projects bar and the sub-project groups that lead a project's groups (subproject-inline D1), or null. */
+export const subProjectLead = (groups: readonly ListGroup[]): ListGroup[] | null =>
+  groups[0]?.key === SUB_PROJECTS ? groups.filter((g) => g.key === SUB_PROJECTS || g.subProject) : null
 /** In the same set while a sub-project is open in its parent's list; folded by default (subproject-inline D2). */
 export const inlineOpenKey = (projectId: string) => `project:${projectId}:inline:open`
 
@@ -1258,9 +1271,24 @@ export function completedRows(done: readonly Task[], taskMap: ReadonlyMap<string
  * filters. The open list itself when the project has no completed task to add.
  */
 export function withCompletedInPlace(open: readonly Task[], allTasks: readonly Task[], projectId: string, keep: ((task: Task) => boolean) | null): readonly Task[] {
-  const done = allTasks.filter((task) => task.project_id === projectId && !!task.completed_at && !task.skipped && !task.deleted_at
-    && task.habit_graduated_at == null && (!keep || keep(task)))
+  const done = latestOccurrences(allTasks.filter((task) => task.project_id === projectId && !!task.completed_at && !task.skipped && !task.deleted_at
+    && task.habit_graduated_at == null && (!keep || keep(task))))
   return done.length ? [...open, ...done] : open
+}
+
+/**
+ * Completed tasks with only the latest completed occurrence of each repeating task
+ * (repeating-completed-latest D1): of the occurrence records of one series, the one
+ * completed last stays, the older ones are left out of the list. Order is kept.
+ */
+export function latestOccurrences(done: readonly Task[]): Task[] {
+  const latest = new Map<string, Task>()
+  for (const task of done) {
+    if (!task.series_id) continue
+    const best = latest.get(task.series_id)
+    if (!best || (task.completed_at ?? 0) > (best.completed_at ?? 0) || ((task.completed_at ?? 0) === (best.completed_at ?? 0) && task.id > best.id)) latest.set(task.series_id, task)
+  }
+  return latest.size ? done.filter((task) => !task.series_id || latest.get(task.series_id) === task) : [...done]
 }
 
 /**
@@ -1271,6 +1299,8 @@ export function withCompletedInPlace(open: readonly Task[], allTasks: readonly T
 export function patchCompletedBySection(prev: Map<string, Task[]>, changes: readonly TaskChange[], _tasks: readonly Task[], projectId: string | null, sectionMap: Map<string, Section>): Map<string, Task[]> | null {
   if (!projectId) return prev
   const counts = (task: Task | undefined): task is Task => !!task && task.project_id === projectId && !!task.completed_at && !task.skipped
+  // A completed occurrence can hide or show another of its series: worked out in full.
+  if (changes.some((c) => (counts(c.before) && !!c.before.series_id) || (counts(c.after) && !!c.after.series_id))) return null
   let next: Map<string, Task[]> | null = null
   for (const c of changes) {
     const was = counts(c.before) ? effectiveSection(c.before, sectionMap) ?? '' : null
@@ -1291,9 +1321,19 @@ export function patchCompletedBySection(prev: Map<string, Task[]>, changes: read
 export function completedBySection(allTasks: readonly Task[], projectId: string | null, sectionMap: Map<string, Section>): Map<string, Task[]> {
   const m = new Map<string, Task[]>()
   if (!projectId) return m
+  let series = false
   for (const task of allTasks) {
     if (task.project_id !== projectId || !task.completed_at || task.skipped) continue
     appendTo(m, effectiveSection(task, sectionMap) ?? '', task)
+    series ||= !!task.series_id
+  }
+  if (!series) return m
+  // One completed occurrence per repeating task across the project (repeating-completed-latest D1).
+  const keep = new Set(latestOccurrences([...m.values()].flat()))
+  for (const [key, list] of m) {
+    const kept = list.filter((task) => keep.has(task))
+    if (kept.length) m.set(key, kept)
+    else m.delete(key)
   }
   return m
 }
