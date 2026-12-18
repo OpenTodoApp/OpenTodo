@@ -335,6 +335,7 @@ public struct ShellWidgetHabit: Codable, Equatable, Sendable, ContractValidating
     public var best: Int?
     public var amount: Double?
     public var goal: Double?
+    public var nextAmount: Double?
     public var step: Double?
     public var unit: String?
     public var target: Int?
@@ -343,7 +344,7 @@ public struct ShellWidgetHabit: Codable, Equatable, Sendable, ContractValidating
     public var color: String?
     public var days: [ShellWidgetHabitDay]?
 
-    public init(id: String, title: String? = nil, checked: Bool, state: ShellWidgetHabitState? = nil, streak: Int, best: Int? = nil, amount: Double? = nil, goal: Double? = nil, step: Double? = nil, unit: String? = nil, target: Int? = nil, period: String? = nil, kept: Int? = nil, color: String? = nil, days: [ShellWidgetHabitDay]? = nil) {
+    public init(id: String, title: String? = nil, checked: Bool, state: ShellWidgetHabitState? = nil, streak: Int, best: Int? = nil, amount: Double? = nil, goal: Double? = nil, nextAmount: Double? = nil, step: Double? = nil, unit: String? = nil, target: Int? = nil, period: String? = nil, kept: Int? = nil, color: String? = nil, days: [ShellWidgetHabitDay]? = nil) {
         self.id = id
         self.title = title
         self.checked = checked
@@ -352,6 +353,7 @@ public struct ShellWidgetHabit: Codable, Equatable, Sendable, ContractValidating
         self.best = best
         self.amount = amount
         self.goal = goal
+        self.nextAmount = nextAmount
         self.step = step
         self.unit = unit
         self.target = target
@@ -370,6 +372,7 @@ public struct ShellWidgetHabit: Codable, Equatable, Sendable, ContractValidating
         case best
         case amount
         case goal
+        case nextAmount
         case step
         case unit
         case target
@@ -389,6 +392,7 @@ public struct ShellWidgetHabit: Codable, Equatable, Sendable, ContractValidating
         best = try values.decodeIfPresent(Int.self, forKey: .best)
         amount = try values.decodeIfPresent(Double.self, forKey: .amount)
         goal = try values.decodeIfPresent(Double.self, forKey: .goal)
+        nextAmount = try values.decodeIfPresent(Double.self, forKey: .nextAmount)
         step = try values.decodeIfPresent(Double.self, forKey: .step)
         unit = try values.decodeIfPresent(String.self, forKey: .unit)
         target = try values.decodeIfPresent(Int.self, forKey: .target)

@@ -567,7 +567,7 @@ describe('habits for the Habit widget (android-habit-widget D1)', () => {
     expect(list[0]).toMatchObject({ id: 'h-read', title: 'Read', checked: true, state: 'kept', streak: 2 })
     expect(list[0].days).toHaveLength(28)
     expect(list[0].days?.at(-1)).toEqual({ day: today, state: 'done' })
-    expect(list[1]).toMatchObject({ id: 'h-water', title: 'Water', checked: false, state: 'due', amount: 4, goal: 8, step: 2, unit: 'cups' })
+    expect(list[1]).toMatchObject({ id: 'h-water', title: 'Water', checked: false, state: 'due', amount: 4, goal: 8, step: 2, nextAmount: 6, unit: 'cups' })
 
     const locked = shellHabits([read, readRec1, readRec2, water, grad], tallies, today, true, 1)
     expect(locked).toEqual([

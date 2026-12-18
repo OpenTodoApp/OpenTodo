@@ -85,7 +85,7 @@ class HabitPickActivity : ComponentActivity() {
 
         val initialModel = HabitModel.parse(prefs.widget)
         if (initialModel == null && prefs.server != null) {
-            // Pull habits from the local web store immediately (including older servers via HabitCompat).
+            // Ask the web engine for a fresh publication.
             HiddenRun.enqueueOnce(this, "/habits")
         }
         // If nothing is pickable yet, allow placing the widget so it fills once data arrives.

@@ -30,6 +30,7 @@ data class HabitModel(
         val amount: Double? = null,
         val goal: Double? = null,
         val step: Double? = null,
+        val nextAmount: Double? = null,
         val unit: String? = null,
         val target: Int? = null,
         val period: String? = null,
@@ -89,6 +90,7 @@ data class HabitModel(
                     amount = amount,
                     goal = goal,
                     step = step,
+                    nextAmount = if (goal != null) h.optDouble("nextAmount").takeIf { it.isFinite() && it > 0 } else null,
                     unit = if (goal != null) text(h, "unit", 40) else null,
                     target = target,
                     period = if (target != null) text(h, "period", 10) else null,
@@ -123,7 +125,7 @@ object HabitPending {
     const val OP_TINY = "tiny"
     const val OP_UNCHECK = "uncheck"
 
-    data class Entry(val op: String, val at: Long, val steps: Int = 1, val amount: Double? = null)
+    data class Entry(val op: String, val at: Long, val amount: Double? = null)
 
     fun key(habitId: String, date: String): String = "$habitId@$date"
 
@@ -137,8 +139,7 @@ object HabitPending {
             val item = o.optJSONObject(k) ?: continue
             val op = item.optString("op")
             val at = item.optLong("at", 0)
-            val steps = item.optInt("steps", 1).coerceAtLeast(1)
-            if ((op == OP_CHECK || op == OP_TINY || op == OP_UNCHECK) && at > 0) out[k] = Entry(op, at, steps,
+            if ((op == OP_CHECK || op == OP_TINY || op == OP_UNCHECK) && at > 0) out[k] = Entry(op, at,
                 item.optDouble("amount").takeIf { it.isFinite() && it >= 0 })
         }
         return out
@@ -146,7 +147,7 @@ object HabitPending {
 
     fun toJson(pending: Map<String, Entry>): String = JSONObject().apply {
         pending.forEach { (k, v) ->
-            put(k, JSONObject().put("op", v.op).put("at", v.at).put("steps", v.steps).put("amount", v.amount))
+            put(k, JSONObject().put("op", v.op).put("at", v.at).put("amount", v.amount))
         }
     }.toString()
 
@@ -156,9 +157,7 @@ object HabitPending {
     fun record(pending: Map<String, Entry>, habitId: String, date: String, op: String, isAmount: Boolean, now: Long, amount: Double? = null): Map<String, Entry> {
         val k = key(habitId, date)
         val live = active(pending, now)
-        val prev = live[k]
-        val steps = if (isAmount && op == OP_CHECK && prev?.op == OP_CHECK) (prev.steps + 1).coerceAtMost(50) else 1
-        return live + (k to Entry(op, now, steps, amount))
+        return live + (k to Entry(op, now, if (isAmount) amount else null))
     }
 
     /** Drops expired entries, removed habits, and toggles already reflected by [published]. */
@@ -207,10 +206,9 @@ object HabitPending {
         val entry = active(pending, now)[key(rolled.id, todayIso)] ?: return rolled
         return if (rolled.isAmount) {
             val goal = rolled.goal ?: 1.0
-            val step = rolled.step ?: 1.0
             val cur = rolled.amount ?: 0.0
             if (entry.op == OP_CHECK) {
-                val next = entry.amount ?: (cur + step * entry.steps)
+                val next = entry.amount ?: return rolled
                 val done = next >= goal
                 val gained = cur <= 0.0 && next > 0.0
                 rolled.copy(

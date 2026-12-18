@@ -2,7 +2,7 @@
 
 ### Requirement: Replay dated widget actions safely
 
-A widget action SHALL survive background interruption, preserve its original date and apply once on retry. Older-server streaks SHALL use the scheduled days of the habit.
+A widget action SHALL survive background interruption, preserve its original date and apply once on retry. A retry SHALL use the same amount target published by the engine.
 
 #### Scenario: Check in before midnight
 
