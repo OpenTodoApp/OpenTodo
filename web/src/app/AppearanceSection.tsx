@@ -1,3 +1,4 @@
+import { SwipeSettings } from './SwipeSettingsRows'
 // Settings → Appearance (OpenSpec change theming, design D9; ux-overhaul,
 // appearance-preferences "Appearance in Settings without a Rows choice"): mode,
 // accent theme, density and the promoted sidebar destinations, all in the synced user_prefs row and
@@ -226,6 +227,7 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
         <SettingRow id="appearance-rows" {...rowCopy('appearance', 'rows')}
           control={<Segmented label={t('Task rows')} items={ROW_LAYOUTS} labels={ROW_LAYOUT_LABEL} value={rows.value} onChange={rows.onChange} testId="appearance-rows" />} />
       )}
+      {rows && <SwipeSettings />}
       {priorityCircles && (
         <SettingRow id="appearance-priority-circles" {...rowCopy('appearance', 'priorityCircles')}
           control={<Segmented label={t('Priority circles')} items={PRIORITY_CIRCLE_STYLES} labels={PRIORITY_CIRCLE_LABEL} value={priorityCircles.value} onChange={priorityCircles.onChange} testId="appearance-priority-circles" />} />

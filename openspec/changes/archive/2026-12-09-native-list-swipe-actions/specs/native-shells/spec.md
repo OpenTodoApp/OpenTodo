@@ -2,7 +2,7 @@
 
 ### Requirement: Honor device swipe actions on native list routes
 
-The Android frame SHALL show hosted task rows on its list routes while either swipe direction differs from the defaults. It SHALL retain the native navigation bar and quick-add sheet, and allow native lists again when both directions return to the defaults.
+Each mobile frame SHALL show hosted task rows on its list routes while either swipe direction differs from the defaults. It SHALL retain the native navigation bar and quick-add sheet, and allow native lists again when both directions return to the defaults.
 
 #### Scenario: Choosing multiple actions or disabling one side
 

@@ -1,3 +1,4 @@
+import { customSwipes, swipeSettings } from './swipeSettings'
 // The web app's side of the version 2 channel while signed in (bridge-contract tasks 3.3):
 // the `counts` view and the events `ready`, `locked`, `unlocked`, `navigated`,
 // `server-upgraded` and `signed-out` (design D7, D8), and `theme` (native-kit D2). For the
@@ -331,6 +332,7 @@ export default function ShellChannelHost() {
   const projectId = route.view === 'project' ? route.id : null
   const layout = useProjectLayoutRead(projectId)
   const layoutKnown = !projectId || layout?.projectId === projectId
+  const webSwipes = customSwipes(swipeSettings.use())
   const isList = route.view === 'inbox' || route.view === 'upcoming' || route.view === 'label' || (!!projectId && layoutKnown && layout?.mode === 'list')
   // What a launch opens, asked again at each route (a start view changed in Settings is seen at the next one).
   const launch = useRef<string | 'last' | null>(null)
@@ -354,7 +356,7 @@ export default function ShellChannelHost() {
     const send = (painted: boolean) => {
       const opens = launchOpens(path, launch.current)
       resend.current = painted ? { launch: opens, send: () => send(true) } : null
-      channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...withLaunch(opens), ...(isList ? { list: true } : {}) })
+      channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...(webSwipes ? { webSwipes: true } : {}), ...withLaunch(opens), ...(isList ? { list: true } : {}) })
     }
     let live = true
     const go = () => {
@@ -370,7 +372,7 @@ export default function ShellChannelHost() {
       else go()
     }, 0)
     return () => { live = false; clearTimeout(id); cancelAnimationFrame(frame); resend.current = null }
-  }, [channel, path, isList, layoutKnown])
+  }, [channel, path, isList, layoutKnown, webSwipes])
 
   useEffect(() => {
     if (channel && upgrade === 'release') channel.event('server-upgraded')

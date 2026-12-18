@@ -1,2 +1,4 @@
-- [x] Keep list rendering consistent with the saved swipe configuration on launch, navigation and return from settings.
-- [x] Verify custom and default gesture configurations on the frame's Today and Inbox routes.
+## 1. Gestures
+
+- [x] 1.1 Handle swipe choices in the web list and use hosted rows for custom actions.
+- [ ] 1.2 Verify the gestures on both mobile platforms.
