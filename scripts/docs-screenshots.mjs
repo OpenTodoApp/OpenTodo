@@ -570,6 +570,24 @@ const shots = [
   }, async after(p) {
     for (const id of p.embedNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
   } },
+  // A note's versions (note-versions): a note written through the API, then edited in the app, its versions open; removed after.
+  { name: 'note-versions', server: D, async run(p) {
+    await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    const id = await p.evaluate(async () => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Kitchen budget', description: 'Cabinets 4 × 1 100 €\nWorktop 600 €\nPainting 900 €' }) })).json()).id)
+    p.versionNote = id
+    const row = p.locator(`[data-note-key="note:${id}"] [data-note-open]`); await row.waitFor(); await row.click()
+    const editor = p.locator('.notes-editor[contenteditable="true"]').last(); await editor.waitFor(); await editor.click()
+    await p.keyboard.press('Control+End'); await p.keyboard.press('Enter'); await p.keyboard.type('Ask for the second quote')
+    await p.locator('[data-note-title-field]').first().click()
+    await settle(p, 2500)
+    await p.locator('[data-note-versions]').click()
+    await p.locator('[data-version]').nth(1).click()
+    await p.locator('[data-version-diff] ins').first().waitFor()
+    await settle(p, 500)
+  }, async after(p) {
+    await p.keyboard.press('Escape')
+    if (p.versionNote) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.versionNote).catch(() => {})
+  } },
   // Several notes at once (notes-bulk-actions): three new notes ticked, the Actions menu open; removed after.
   { name: 'notes-bulk', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())

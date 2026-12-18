@@ -8316,5 +8316,10 @@
   "{note}, section {section}": "{note}, {section} bölümü",
   "Edited {when}": "{when} düzenlendi",
   "Close {title}": "{title} kapat",
-  "Open notes": "Açık notlar"
+  "Open notes": "Açık notlar",
+  "Added:": "Eklendi:",
+  "Changes since this version": "Bu sürümden beri değişiklikler",
+  "No earlier versions yet.": "Henüz önceki sürüm yok.",
+  "Removed:": "Kaldırıldı:",
+  "The note is the same as this version.": "Not bu sürümle aynı."
 }

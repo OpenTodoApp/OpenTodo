@@ -8316,5 +8316,10 @@
   "{note}, section {section}": "{note}, avsnitt {section}",
   "Edited {when}": "Ändrad {when}",
   "Close {title}": "Stäng {title}",
-  "Open notes": "Öppna anteckningar"
+  "Open notes": "Öppna anteckningar",
+  "Added:": "Tillagt:",
+  "Changes since this version": "Ändringar sedan denna version",
+  "No earlier versions yet.": "Inga tidigare versioner än.",
+  "Removed:": "Borttaget:",
+  "The note is the same as this version.": "Anteckningen är densamma som denna version."
 }

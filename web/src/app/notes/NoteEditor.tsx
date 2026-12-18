@@ -54,6 +54,8 @@ const LazyNotesEditor = lazy(() => notesEditorChunk.load().then((c) => ({ defaul
 const LazyAttachmentsRow = lazy(() => attachmentsRowChunk.load().then((c) => ({ default: c })))
 // Publishing a note page (note-public-links): loaded when the dialog opens.
 const NotePageDialog = lazy(() => import('./NotePageDialog'))
+// A note's versions (note-versions): loaded when they are asked for.
+const NoteVersionsDialog = lazy(() => import('./NoteVersionsDialog'))
 
 /** One-time focus for a new note: its title, or its body when it already has a title. */
 let openingFocus: { id: string; field: 'title' | 'body' } | null = null
@@ -241,6 +243,7 @@ export function NoteActions({ note, editable }: { note: Note; editable: boolean 
   useSyncExternalStore(subscribeTaskPages, taskPagesVersion)
   const page = canPublish && online ? knownNotePage(note.id) : null
   const [pageDialog, setPageDialog] = useState(false)
+  const [versions, setVersions] = useState(false)
   // An open template shows the word Template and Use template first (note-templates).
   const applyTemplate = () => void import('./TemplatePicker').then((m) => m.makeFromTemplate({ kind: 'note', note })).then((id) => { if (id) { focusBodyOnOpen(id); navigate({ view: 'notes', id }) } })
   return (
@@ -259,6 +262,11 @@ export function NoteActions({ note, editable }: { note: Note; editable: boolean 
         <Button size="sm" variant="primary" onClick={applyTemplate} data-note-use-template>{t('Use template')}</Button>
       </>
     )}
+    <Tooltip label={t('Versions')}>
+      <Button variant="ghost" size="sm" className="touch-target px-2 py-1.5" aria-label={t('Versions')} onClick={() => setVersions(true)} data-note-versions>
+        <Icon name="history" size="md" />
+      </Button>
+    </Tooltip>
     <NoteMenu onAttach={me ? (kind) => requestAttach(noteParent(note.id), kind) : undefined} template={!!note.template} onTemplate={editable ? () => act(mutate('note', note.id, { template: !note.template })) : undefined} pinned={pinned} onPin={() => act(setFavourite('note', note.id, !pinned))} routines={routines} onRunRoutine={run} offline={!online}
       onConnections={connected ? () => openConnections('note', note.id) : undefined}
       onMakeTask={editable ? () => void makeTask(note.id) : undefined}
@@ -268,6 +276,7 @@ export function NoteActions({ note, editable }: { note: Note; editable: boolean 
       onPrint={canPrint() ? () => printNote(note) : undefined} onDownload={() => downloadNote(note)}
       onDelete={editable ? () => { toList(); void deleteNote(note.id) } : undefined} />
     {pageDialog && <Suspense fallback={null}><NotePageDialog note={note} status={page} onClose={() => setPageDialog(false)} /></Suspense>}
+    {versions && <Suspense fallback={null}><NoteVersionsDialog note={note} editable={editable} onClose={() => setVersions(false)} /></Suspense>}
     </>
   )
 }

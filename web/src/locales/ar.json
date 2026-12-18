@@ -8316,5 +8316,10 @@
   "{note}, section {section}": "{note}، القسم {section}",
   "Edited {when}": "عُدّلت {when}",
   "Close {title}": "إغلاق {title}",
-  "Open notes": "الملاحظات المفتوحة"
+  "Open notes": "الملاحظات المفتوحة",
+  "Added:": "أُضيف:",
+  "Changes since this version": "التغييرات منذ هذه النسخة",
+  "No earlier versions yet.": "لا توجد نسخ سابقة بعد.",
+  "Removed:": "أُزيل:",
+  "The note is the same as this version.": "الملاحظة مطابقة لهذه النسخة."
 }

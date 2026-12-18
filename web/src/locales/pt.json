@@ -8316,5 +8316,10 @@
   "{note}, section {section}": "{note}, secção {section}",
   "Edited {when}": "Editada {when}",
   "Close {title}": "Fechar {title}",
-  "Open notes": "Notas abertas"
+  "Open notes": "Notas abertas",
+  "Added:": "Adicionado:",
+  "Changes since this version": "Alterações desde esta versão",
+  "No earlier versions yet.": "Ainda não há versões anteriores.",
+  "Removed:": "Removido:",
+  "The note is the same as this version.": "A nota é igual a esta versão."
 }

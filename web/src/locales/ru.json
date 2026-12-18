@@ -8316,5 +8316,10 @@
   "{note}, section {section}": "{note}, раздел {section}",
   "Edited {when}": "Изменено {when}",
   "Close {title}": "Закрыть {title}",
-  "Open notes": "Открытые заметки"
+  "Open notes": "Открытые заметки",
+  "Added:": "Добавлено:",
+  "Changes since this version": "Изменения с этой версии",
+  "No earlier versions yet.": "Более ранних версий пока нет.",
+  "Removed:": "Удалено:",
+  "The note is the same as this version.": "Заметка совпадает с этой версией."
 }

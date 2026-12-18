@@ -8316,5 +8316,10 @@
   "{note}, section {section}": "{note}, sectie {section}",
   "Edited {when}": "Bewerkt {when}",
   "Close {title}": "{title} sluiten",
-  "Open notes": "Open notities"
+  "Open notes": "Open notities",
+  "Added:": "Toegevoegd:",
+  "Changes since this version": "Wijzigingen sinds deze versie",
+  "No earlier versions yet.": "Nog geen eerdere versies.",
+  "Removed:": "Verwijderd:",
+  "The note is the same as this version.": "De notitie is gelijk aan deze versie."
 }

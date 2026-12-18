@@ -8316,5 +8316,10 @@
   "{note}, section {section}": "{note}、セクション {section}",
   "Edited {when}": "{when}に編集",
   "Close {title}": "{title}を閉じる",
-  "Open notes": "開いているノート"
+  "Open notes": "開いているノート",
+  "Added:": "追加:",
+  "Changes since this version": "このバージョン以降の変更",
+  "No earlier versions yet.": "以前のバージョンはまだありません。",
+  "Removed:": "削除:",
+  "The note is the same as this version.": "ノートはこのバージョンと同じです。"
 }

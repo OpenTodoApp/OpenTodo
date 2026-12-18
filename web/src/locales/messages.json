@@ -1534,6 +1534,9 @@
   "Added {label}": [
     "web/src/lib/undoActions.ts"
   ],
+  "Added:": [
+    "web/src/app/notes/NoteVersionsDialog.tsx"
+  ],
   "Adding an item that’s already here brings it back instead of duplicating it.": [
     "web/src/app/menus/ListModeStep.tsx"
   ],
@@ -3381,6 +3384,9 @@
   ],
   "Changes in this group": [
     "web/src/app/task-detail/ActivityTab.tsx"
+  ],
+  "Changes since this version": [
+    "web/src/app/notes/NoteVersionsDialog.tsx"
   ],
   "Changes to my tasks": [
     "web/src/lib/settingsCopy.ts"
@@ -8556,13 +8562,15 @@
   ],
   "History could not be loaded.": [
     "web/src/app/HistoryPanel.tsx",
+    "web/src/app/notes/NoteVersionsDialog.tsx",
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
   "History needs a connection to the server": [
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
   "History needs a connection to the server.": [
-    "web/src/app/HistoryPanel.tsx"
+    "web/src/app/HistoryPanel.tsx",
+    "web/src/app/notes/NoteVersionsDialog.tsx"
   ],
   "Home": [
     "web/src/app/routines/Starters.tsx",
@@ -10272,6 +10280,7 @@
   ],
   "Loading history": [
     "web/src/app/HistoryPanel.tsx",
+    "web/src/app/notes/NoteVersionsDialog.tsx",
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx"
   ],
@@ -11925,6 +11934,9 @@
   ],
   "No due time: relative reminders count from {DEFAULT_REMINDER_TIME}.": [
     "web/src/app/RemindersField.tsx"
+  ],
+  "No earlier versions yet.": [
+    "web/src/app/notes/NoteVersionsDialog.tsx"
   ],
   "No effect yet: the server owner has not allowed assistants to make changes.": [
     "web/src/lib/settingsCopy.ts"
@@ -15840,6 +15852,9 @@
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/lib/attachments.ts"
   ],
+  "Removed:": [
+    "web/src/app/notes/NoteVersionsDialog.tsx"
+  ],
   "Removes earlier versions of encrypted fields from the server's history.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -16226,6 +16241,7 @@
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
   "Restore this version": [
+    "web/src/app/notes/NoteVersionsDialog.tsx",
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
   "Restore this version?": [
@@ -19922,6 +19938,9 @@
   "The note goes to the Trash; Undo brings it back": [
     "web/src/app/notes/NoteRow.tsx"
   ],
+  "The note is the same as this version.": [
+    "web/src/app/notes/NoteVersionsDialog.tsx"
+  ],
   "The note leaves the task; Undo puts it back": [
     "web/src/app/task-detail/TaskActionsMenu.tsx"
   ],
@@ -23030,6 +23049,8 @@
     "web/src/app/settingsSections.ts"
   ],
   "Versions": [
+    "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/notes/NoteVersionsDialog.tsx",
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
   "View": [
