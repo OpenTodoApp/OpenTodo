@@ -1263,8 +1263,8 @@ The iPhone app SHALL offer Lock Screen widgets that draw today as a dial: a circ
 - **WHEN** no open task of today has a time
 - **THEN** the dial shows only the hands, and the rectangular widget names the first open task without minutes
 
-### Requirement: Configurable task swipe actions on Android
-The Android shell SHALL let users configure 0 to 3 left-swipe actions and 0 to 3 right-swipe actions on task rows (`Complete`, `Schedule`, `Today`, `Tomorrow`, `Next week`, `Edit title`, `Priority`, `Move to project`, `Labels`, `Duplicate`, `Delete`).
+### Requirement: Configurable task swipe actions
+The web app SHALL store swipe settings on this device and let users configure 0 to 3 left-swipe actions and 0 to 3 right-swipe actions on task rows (`Complete`, `Schedule`, `Today`, `Tomorrow`, `Next week`, `Edit title`, `Priority`, `Move to project`, `Labels`, `Duplicate`, `Delete`).
 
 #### Scenario: Configuring single or multiple actions per swipe side
 - **WHEN** the user opens Swipe actions from in-app Settings and picks actions for Swipe right and Swipe left
@@ -1277,16 +1277,16 @@ The Android shell SHALL let users configure 0 to 3 left-swipe actions and 0 to 3
 
 ### Requirement: Cancel interrupted row swipes
 
-When the platform cancels a row swipe at any distance, the shell SHALL restore the row without dispatching its action.
+When the platform cancels a row swipe at any distance, the app SHALL restore the row without dispatching its action.
 
-#### Scenario: Android cancels a swipe after the commit threshold
+#### Scenario: The platform cancels a swipe after the commit threshold
 
 - **WHEN** the pointer is cancelled
 - **THEN** the row returns to its original position and the task is unchanged
 
 ### Requirement: Honor device swipe actions on native list routes
 
-The Android frame SHALL show hosted task rows on its list routes while either swipe direction differs from the defaults. It SHALL retain the native navigation bar and quick-add sheet, and allow native lists again when both directions return to the defaults.
+Each mobile frame SHALL show hosted task rows on its list routes while either swipe direction differs from the defaults. It SHALL retain the native navigation bar and quick-add sheet, and allow native lists again when both directions return to the defaults.
 
 #### Scenario: Choosing multiple actions or disabling one side
 

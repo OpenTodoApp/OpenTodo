@@ -1,17 +1,11 @@
 ## Why
 
-Android's native Today, Inbox, Upcoming, project and label lists handle only Complete and Schedule. Enabling Native screens currently makes a device's custom row gestures unavailable on those lists.
+People want to choose the actions closest to hand on a task row.
 
 ## What Changes
 
-Show the hosted task list whenever the device uses custom swipe actions, including a disabled direction. Restore native lists when both directions return to their defaults.
-
-## Capabilities
-
-### Modified Capabilities
-
-- `native-shells`: Honor the saved row gestures on routes that support both native and hosted lists.
+Settings offers up to three actions per direction. The web row handles gestures and the native frames use the hosted list for custom actions.
 
 ## Impact
 
-Android frame list selection and restoring the last list at launch.
+Touch task rows, Appearance settings and the optional navigated event field on Android and iOS.

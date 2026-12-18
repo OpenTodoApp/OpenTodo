@@ -1,1 +1,1 @@
-- **Configurable Android task swipe actions.** Configure left and right swipe gestures on task rows (including multi-action reveal) directly from in-app Settings. An interrupted swipe restores the row without running the action. Custom swipe actions also work with Native screens enabled.
+- **Choose your swipe actions.** In Settings → Appearance, set up to three actions per side for task rows on this device. Swipe partway to choose or all the way for the first action.

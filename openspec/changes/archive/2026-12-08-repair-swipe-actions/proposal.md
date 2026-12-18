@@ -1,11 +1,11 @@
 ## Why
 
-Cancel interrupted row swipes so native actions remain consistent with the app.
+People want to choose the actions closest to hand on a task row.
 
 ## What Changes
 
-When the platform cancels a row swipe at any distance, the shell SHALL restore the row without dispatching its action.
+Settings offers up to three actions per direction. The web row handles gestures and the native frames use the hosted list for custom actions.
 
 ## Impact
 
-The swipe-actions surface and its compatibility paths.
+Touch task rows, Appearance settings and the optional navigated event field on Android and iOS.

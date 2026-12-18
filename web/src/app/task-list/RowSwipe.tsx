@@ -4,6 +4,10 @@
 // Moves are applied to the row's children directly, so a gesture re-renders the
 // row once (when it locks a direction), not on every pixel.
 import { type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { customSwipes, swipeName, swipeSettings, type SwipeChoice } from '../swipeSettings'
+import { SwipeTray, SwipePickerDialog, type SwipePicker } from './SwipeTray'
+import { duplicateTask } from '../../lib/duplicate'
+import { deleteWithUndo } from '../undoable'
 import { useTask } from '../../lib/localData'
 import { addDaysISO, formatDate, formatTime, logicalToday, quickChoices } from '../../lib/dates'
 import { addTaskToSlot, liveSlots, slotName, useSlots } from '../../lib/slots'
@@ -70,7 +74,29 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
     el.style.overflow = 'hidden'
     place(el, force, false)
   }, [force, rowEl, dir])
-  const canEdit = enabled && !!onEditTitle
+  const settings = swipeSettings.use()
+  const custom = customSwipes(settings)
+  const [tray, setTray] = useState<SwipeDir | null>(null)
+  const [picker, setPicker] = useState<SwipePicker | null>(null)
+  const choices = useCallback((d: SwipeDir) => settings[d].filter((c) => c !== 'edit-title' || onEditTitle), [settings, onEditTitle])
+  const choose = useCallback((choice?: SwipeChoice) => {
+    setTray(null)
+    if (!choice || !enabled) return
+    switch (choice) {
+      case 'complete': return onComplete()
+      case 'schedule': return onSchedule ? onSchedule() : openRowSchedule(task.id)
+      case 'edit-title': return onEditTitle?.()
+      case 'delete': return act(deleteWithUndo(task.id))
+      case 'duplicate': return act(duplicateTask(task.id))
+      case 'priority': case 'labels': case 'move': return setPicker(choice)
+      default: {
+        const today = logicalToday()
+        const nextWeek = quickChoices('start', today).find((c) => c.id === 'next-week')?.date ?? addDaysISO(today, 7)
+        act(schedule(task, choice === 'today' ? today : choice === 'tomorrow' ? addDaysISO(today, 1) : nextWeek))
+      }
+    }
+  }, [enabled, task, onComplete, onSchedule, onEditTitle])
+  const canEdit = enabled && !!onEditTitle && !custom
   // A long press that ticked the row turns swipes off mid-gesture; the lock reads the latest value.
   const live = useRef(enabled)
   live.current = enabled
@@ -81,9 +107,12 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
     const el = e.currentTarget
     beginSwipe(e, {
       titleOnLeft: canEdit,
+      tray: (side) => choices(side).length > 1,
+      onTray: (side) => { if (live.current) setTray(side) },
       canStart: () => live.current,
       onLock: (d) => { el.style.overflow = 'hidden'; setDir(d) },
       onMove: (offset) => {
+        if (custom && !choices(offset > 0 ? 'right' : 'left').length) offset = 0
         const at = Math.abs(offset) >= SWIPE.commit
         if (at && !armed.current) tick()
         armed.current = at
@@ -96,14 +125,24 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
         const done = () => { el.style.overflow = ''; for (const c of movable(el)) { c.style.transition = ''; c.style.transform = '' }; setDir(null) }
         if (fire || reduced) done()
         else setTimeout(done, SWIPE.returnMs)
-        if (fire === 'right') onComplete()
-        if (fire === 'left') { if (onSchedule) onSchedule(); else openRowSchedule(task.id) }
-        if (fire === 'edit-title' && live.current) onEditTitle?.()
+        if (fire && live.current) choose(fire === 'edit-title' ? fire : choices(fire)[0])
       },
     })
-  }, [canEdit, enabled, onComplete, onEditTitle, onSchedule, task.id])
+  }, [canEdit, enabled, choose, choices, custom])
   const doneTask = !!task.completed_at
   const editOnLeft = dir === 'left' && canEdit
+  if (enabled && picker) return { onPointerDown, layers: <SwipePickerDialog picker={picker} id={task.id} close={() => setPicker(null)} /> }
+  if (enabled && tray) return { onPointerDown, layers: <SwipeTray choices={choices(tray)} done={doneTask} onChoose={choose} close={() => setTray(null)} /> }
+  if (custom && dir) {
+    const first = choices(dir)[0]
+    const edge = dir === 'right' ? 'inset-s-0' : 'inset-e-0'
+    return { onPointerDown, layers: first && (
+      <span aria-hidden="true" {...{ [EDGE]: dir }}
+        className={`pointer-events-none absolute inset-y-0 flex w-0 items-center justify-center overflow-hidden bg-accent-soft text-center text-hint font-medium text-on-accent-soft ${edge}`}>
+        {swipeName(first, doneTask)}
+      </span>
+    ) }
+  }
   const edgeTone = dir === 'right' ? 'inset-s-0 bg-success-soft text-on-success-soft'
     : editOnLeft ? 'inset-e-0 bg-info-soft text-on-info-soft data-[full-swipe]:bg-accent-soft data-[full-swipe]:text-on-accent-soft'
       : 'inset-e-0 bg-accent-soft text-on-accent-soft'
@@ -224,7 +263,7 @@ export function useListSwipe(root: React.RefObject<HTMLElement | null>, on: bool
 export function useSwipeCue(root: React.RefObject<HTMLElement | null>, enabled: boolean, rowCount: number): void {
   const shown = useRef(false)
   useEffect(() => {
-    if (!enabled || rowCount === 0 || shown.current) return
+    if (customSwipes(swipeSettings.get()) || !enabled || rowCount === 0 || shown.current) return
     if (readString(CUE_KEY) === '1') return // private mode: show it
     // The rows may land a frame after the count (large lists render in steps): look a few times.
     let tries = 0

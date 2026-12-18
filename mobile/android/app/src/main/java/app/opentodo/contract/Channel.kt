@@ -209,6 +209,7 @@ data class ShellNavigated(
     val step: ShellNavStep? = null,
     val painted: Boolean? = null,
     val launch: Boolean? = null,
+    val webSwipes: Boolean? = null,
     val list: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
@@ -219,6 +220,7 @@ data class ShellNavigated(
         step?.let { put("step", it.wire) }
         painted?.let { put("painted", it) }
         launch?.let { put("launch", it) }
+        webSwipes?.let { put("webSwipes", it) }
         list?.let { put("list", it) }
     }
 
@@ -232,6 +234,7 @@ data class ShellNavigated(
             step = o.opt("step")?.takeIf { it != JSONObject.NULL }?.let { ShellNavStep.fromWire(ContractJson.str(it, "ShellNavigated.step")) },
             painted = o.opt("painted")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.painted") },
             launch = o.opt("launch")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.launch") },
+            webSwipes = o.opt("webSwipes")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.webSwipes") },
             list = o.opt("list")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.list") },
         )
 
