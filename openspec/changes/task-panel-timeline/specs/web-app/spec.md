@@ -119,7 +119,13 @@ While the panel is closed:
 - Moving the cursor SHALL show nothing.
 - A click that selects a different row, a direct tap to open, Enter on a selected row, Open details, a task chosen in the command palette, and a link to a task in a note SHALL open the panel again with that task. Editing the selected title leaves the panel closed.
 
-Below 1024 px, and on the screens not listed (the calendar's Day, Week, Month and Plan, dashboards, the review screens, Close the day), a task SHALL open as its page whatever the preference. Expanding a row's details in place (`task-list-presentation` "Expanded rows") SHALL work as it does without the panel, and the rows SHALL lay out by their own width as the panel narrows the list. The panel SHALL read and edit the task through the same operations as the task page, so it works offline and converges like any edit.
+Below 1024 px, and on the screens not listed (dashboards, the review screens, Close the day), a task SHALL open as its page whatever the preference. Expanding a row's details in place (`task-list-presentation` "Expanded rows") SHALL work as it does without the panel, and the rows SHALL lay out by their own width as the panel narrows the list. The panel SHALL read and edit the task through the same operations as the task page, so it works offline and converges like any edit.
+
+The calendar's Day, Week, Month and Plan, in Calendar and in a project's Calendar layout, SHALL keep the side panel in the same slot from the same width, sharing it with the planning list ("Plan from a list"):
+- Opening a task there (a double-click, a second tap, a click under "Open details", Enter, the task menu's Open) SHALL show it in the panel, in place of the planning list when that is open. The calendar SHALL NOT show the empty pane, and selecting a task SHALL NOT replace the planning list.
+- While the panel shows a task, selecting another task in the calendar SHALL show that task, as moving the cursor does in a list.
+- Closing the task (its Close, or Escape in the calendar) SHALL empty the slot, and SHALL bring the planning list back when it was open before the task replaced it.
+- Below that width a task SHALL open as its page there as before, and the dashboards, the review screens and Close the day SHALL keep opening the page whatever the preference.
 
 #### Scenario: Click shows the task beside a project
 - **WHEN** a user with the side panel opens a project on a 1440 px wide screen and clicks the title of "Order the tiles"
@@ -165,8 +171,20 @@ Below 1024 px, and on the screens not listed (the calendar's Day, Week, Month an
 - **WHEN** a user with the side panel presses Enter on a selected task in a 900 px wide window
 - **THEN** the task opens as its page and no panel is shown
 
+#### Scenario: A task from the calendar takes the planning list's place
+- **WHEN** a user with the side panel has the planning list open in Week on a 1280 px screen and double-clicks the block of "Call the bank"
+- **THEN** "Call the bank" shows in the panel in place of the planning list, and no page opens
+
 #### Scenario: Calendar keeps its planning list
-- **WHEN** a user with the side panel double-clicks a task in Month
+- **WHEN** the panel shows "Call the bank" in Week after replacing the planning list, and the user clicks the panel's Close
+- **THEN** the planning list shows in the slot again
+
+#### Scenario: A project's Calendar layout
+- **WHEN** a user with the side panel double-clicks a task in a project's Calendar layout on a 1280 px screen
+- **THEN** the task shows in the panel beside the calendar and the project page stays
+
+#### Scenario: The calendar on a phone
+- **WHEN** a user with the side panel taps a task twice in Day on a 390 px wide phone
 - **THEN** the task opens as its page as before
 
 #### Scenario: A row still expands in place
