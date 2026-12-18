@@ -17,17 +17,17 @@ The calendar shows dated tasks by day, week, [month](months-and-year.md), [quart
 
 ## Open the calendar
 
-Choose **Calendar** in the sidebar, then **Day**, **Week**, **Month**, **Quarter** or **Plan** in its header (on a phone, tap the view's name), or press <kbd>g</kbd> <kbd>d</kbd>, <kbd>g</kbd> <kbd>w</kbd>, <kbd>g</kbd> <kbd>m</kbd>, <kbd>g</kbd> <kbd>q</kbd> or <kbd>g</kbd> <kbd>Shift+C</kbd>. The sidebar remembers the last one on each device.
+Choose **Calendar** in the sidebar, then **Day**, **Week**, **Month**, **Quarter** or **Plan** in its header (on a phone, tap the view's name), or press <kbd>g</kbd> <kbd>d</kbd>, <kbd>g</kbd> <kbd>w</kbd>, <kbd>g</kbd> <kbd>m</kbd>, <kbd>g</kbd> <kbd>q</kbd> or <kbd>g</kbd> <kbd>Shift+C</kbd>. Each device remembers the last one.
 
 - Tasks with a date **and** a time appear as blocks at that time, in their project's colour. The block is as tall as the estimate.
 - A timed task without an estimate gets a 30-minute block with a dashed edge.
 - Tasks with a date but no time wait in the **Unscheduled** lane above their day. On a touch screen, more than three fold under a tappable count.
-- Past days are dimmed; a red line marks the time.
+- Past days are dimmed; a red line marks now.
 - **+N** shows more all-day events.
 - Tinted bands are [frames](frames.md); checklist blocks are [slots](slots.md).
 - A diamond marks a [deadline](deadlines-and-start-dates.md#deadlines).
 - Bars across days are [multi-day tasks](tasks-that-span-days.md).
-- Double-click a task, or tap it twice, to open it.
+- Double-click a task, or tap it twice, to open it (one click with **Open details**).
 
 **‹** and **›** (<kbd>[</kbd>, <kbd>]</kbd>) go back and forward; **Today** (<kbd>t</kbd>) comes back.
 

@@ -10,9 +10,12 @@ import { db, setMeta } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { click, flush, key, render, minWidthPx, waitFor } from '../ui/test-utils'
 import { CalendarView } from './CalendarView'
+import { MonthView } from './MonthView'
+import { PlanView } from './PlanView'
 import { panelOccupant, resetPanel } from './panel'
 import { PanelHost } from './PanelHost'
 import { parseRoute } from './router'
+import { setServerRowClick } from '../lib/rowClickPref'
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -201,6 +204,52 @@ describe('calendar events', () => {
     await waitFor(() => ok.container.querySelector('[data-event="ev1"]') !== null)
     expect(ok.container.querySelector('[data-calendars-status="sync"]')).toBeNull()
     await ok.unmount()
+  })
+})
+
+describe('Click a task to: Open details (calendar-click-open, GitHub issue #3161)', () => {
+  afterEach(() => setServerRowClick('select'))
+  const mouseClick = (el: Element, detail: number) => act(async () => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail })) })
+
+  it('a click on a block opens the task; under Select it only selects', async () => {
+    history.replaceState(null, '', '/day/2026-10-14')
+    const id = await createTask({ title: 'Call the bank', due: { date: '2026-10-14', time: '15:00' }, estimate_minutes: 30 })
+    const r = await render(<CalendarView mode="day" />)
+    await waitFor(() => !!r.container.querySelector(`[data-block="${id}"]`), 'the block')
+    const block = () => r.container.querySelector(`[data-block="${id}"]`)!
+    await mouseClick(block(), 1)
+    expect(location.pathname).toBe('/day/2026-10-14')
+    expect(block().getAttribute('aria-pressed') ?? block().className).toMatch(/true|ring/)
+
+    setServerRowClick('open')
+    // The second click of a double-click opens nothing of its own.
+    await mouseClick(block(), 2)
+    expect(location.pathname).toBe('/day/2026-10-14')
+    await mouseClick(block(), 1)
+    await waitFor(() => location.pathname === `/task/${id}`, 'the task page')
+    await r.unmount()
+  })
+
+  it('a click on a Month row opens the task', async () => {
+    setServerRowClick('open')
+    history.replaceState(null, '', '/month/2026-10-14')
+    const id = await createTask({ title: 'Pay rent', due: { date: '2026-10-16' } })
+    const r = await render(<MonthView />)
+    await waitFor(() => !!r.container.querySelector(`[data-month-task="${id}"]`), 'the row')
+    await mouseClick(r.container.querySelector(`[data-month-task="${id}"]`)!, 1)
+    await waitFor(() => location.pathname === `/task/${id}`, 'the task page')
+    await r.unmount()
+  })
+
+  it('a click on a Plan row opens the task', async () => {
+    setServerRowClick('open')
+    history.replaceState(null, '', '/plan/2026-10-14')
+    const id = await createTask({ title: 'Book the hall', due: { date: '2026-10-15' } })
+    const r = await render(<PlanView date="2026-10-14" />)
+    await waitFor(() => !!r.container.querySelector(`[data-plan-task="${id}"]`), 'the row')
+    await mouseClick(r.container.querySelector(`[data-plan-task="${id}"]`)!, 1)
+    await waitFor(() => location.pathname === `/task/${id}`, 'the task page')
+    await r.unmount()
   })
 })
 
