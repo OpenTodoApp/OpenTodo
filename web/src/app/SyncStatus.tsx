@@ -1,7 +1,7 @@
-import { copyText } from '../lib/clipboard'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button, Icon, Popover, Tooltip } from '../ui'
-import { requestSync, useSyncStatus } from '../lib/sync'
+import { lazy } from '../lib/lazy'
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Icon, Tooltip } from '../ui'
+import { useSyncStatus } from '../lib/sync'
 import type { SyncState } from '../lib/types'
 import { useDemo } from '../lib/demo'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
@@ -85,40 +85,19 @@ export function SyncStatus({ compact = false, fallback = null }: { compact?: boo
 }
 
 /** The status as shown, for a settled or retrying sync. */
-type ShownStatus = Pick<ReturnType<typeof useSyncStatus>, 'state' | 'pending' | 'lastSyncedAt' | 'error'> & { retrying: boolean }
+export type ShownStatus = Pick<ReturnType<typeof useSyncStatus>, 'state' | 'pending' | 'lastSyncedAt' | 'error'> & { retrying: boolean }
 
-/** Pure diagnostic text copied from the sync details popover, suitable for bug reports and AI assistants. */
-function formatSyncDiagnostics(info: {
-  label: string
-  state: SyncState
-  pending: number
-  lastSyncedAt: number | null
-  online: boolean
-  origin: string
-}): string {
-  const lines = [
-    `Status: ${info.label} (${info.state})`,
-    `Pending changes: ${info.pending}`,
-    `Last synced: ${info.lastSyncedAt ? new Date(info.lastSyncedAt).toISOString() : 'never'}`,
-    `Online: ${info.online ? 'yes' : 'no'}`,
-    ...(info.origin ? [`Server: ${info.origin}`] : []),
-  ]
-  return lines.join('\n')
-}
+const SyncDetails = lazy(() => import('./SyncDetails'))
 
 /** Pure rendering of SyncStatus, for the workbench. @internal */
 export function SyncStatusView({ status: s, now, demo = false, compact = false, fallback = null }: { status: ShownStatus; now: number; demo?: boolean; compact?: boolean; fallback?: ReactNode }) {
   const dt = useDateTimeFormat()
   const anchor = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current) }, [])
   const stale = syncStale(s.state, s.lastSyncedAt, now)
   const severity = syncSeverity(s.state, stale, demo)
   if (open && (severity === 'healthy' || s.state === 'restricted')) {
     setOpen(false)
-    setCopied(false)
   }
   if (severity === 'healthy') return <>{fallback}</>
   const since = s.lastSyncedAt
@@ -146,22 +125,6 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
   // A sync error with the server's sentence: announced once, and a tap opens the details popover with Copy + Close.
   const failed = s.state === 'error' && !!s.error
   const look = LOOK[severity]
-  const diagnostics = formatSyncDiagnostics({
-    label: text,
-    state: s.state,
-    pending: s.pending,
-    lastSyncedAt: s.lastSyncedAt,
-    online: typeof navigator === 'undefined' ? true : navigator.onLine !== false,
-    origin: typeof location === 'undefined' ? '' : location.origin,
-  })
-  const close = () => { setOpen(false); setCopied(false) }
-  const handleCopy = () => {
-    void copyText(diagnostics).then(() => {
-      setCopied(true)
-      if (copyTimer.current) clearTimeout(copyTimer.current)
-      copyTimer.current = setTimeout(() => setCopied(false), 2000)
-    }).catch(() => setCopied(false))
-  }
   return (
     <div className="min-w-0" data-sync-attention={severity}>
       {/* Expanded, the words are visible: the tooltip carries only a detail they do not say. */}
@@ -171,14 +134,12 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
           type="button"
           onClick={() => {
             if (s.state === 'restricted') return window.dispatchEvent(new Event(ENROLMENT_EVENT))
-            setCopied(false)
             setOpen((v) => !v)
           }}
           aria-label={name}
           aria-haspopup={s.state === 'restricted' ? undefined : 'dialog'}
           aria-expanded={open || undefined}
           data-sync-status={s.state}
-          data-sync-popover-capable="1"
           // The brand line's slot (sidebar-brand-and-row-grid D1): the same height, so the footer does not move.
           className={`touch-target mt-1 flex h-6 w-full min-w-0 items-center gap-1.5 rounded-control text-meta hover:bg-sunken dark:hover:bg-raised ${compact ? 'justify-center' : 'px-1.5'}`}
         >
@@ -186,17 +147,9 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
           {!compact && <span className={`min-w-0 truncate ${look.words}`}>{text}</span>}
         </button>
       </Tooltip>
-      <Popover open={open} onClose={close} anchor={anchor} label={text} side="top" align="start" width="sm:w-80" className="p-3">
-        <div className="space-y-3" data-sync-popover>
-          {detail && <p className="select-text break-words text-body text-strong" data-sync-popover-detail>{detail}</p>}
-          <pre className="max-h-40 overflow-auto rounded-control border border-soft bg-sunken p-2 font-mono text-meta text-muted whitespace-pre-wrap break-words select-text" data-sync-popover-diagnostics>{diagnostics}</pre>
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button variant="secondary" size="sm" icon={copied ? 'check' : 'copy'} onClick={handleCopy} data-sync-copy>{copied ? t('Copied') : t('Copy')}</Button>
-            <Button variant="secondary" size="sm" icon="rotate-ccw" onClick={() => requestSync(0)} data-sync-retry>{t('Retry')}</Button>
-            <Button variant="primary" size="sm" onClick={close} data-sync-close>{t('Close')}</Button>
-          </div>
-        </div>
-      </Popover>
+      {open && <Suspense fallback={null}>
+        <SyncDetails anchor={anchor} text={text} detail={detail} status={s} close={() => setOpen(false)} />
+      </Suspense>}
       {/* Announced once when the sync starts failing (a fixed sentence, so a changed detail does not repeat it). */}
       {failed && <span role="alert" className="sr-only">{text}</span>}
     </div>
