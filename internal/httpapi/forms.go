@@ -61,6 +61,8 @@ type formLimiters struct {
 	confirmIP *rateLimiter
 	// uploads bounds the submissions streaming files to <data>/tmp at once.
 	uploads chan struct{}
+	// logo bounds a form's logo uploads per account (desk-form-look D2).
+	logo *rateLimiter
 	// pending holds the bytes of unconfirmed submissions' files being stored,
 	// per form and per link creator, until their form_pending row counts them.
 	pending *opsync.QuotaHolds
@@ -78,6 +80,7 @@ func (s *Server) registerFormRoutes(mux *routes) {
 		mail:      s.limit("form.mail", formMailsPerHour, time.Hour),
 		confirmIP: s.limit("form.confirm_ip", formConfirmsPerIP, time.Hour),
 		uploads:   make(chan struct{}, formUploads),
+		logo:      s.limit("form.logo", 30, time.Hour),
 		key:       make([]byte, 32),
 		pending:   &opsync.QuotaHolds{},
 	}
@@ -90,11 +93,16 @@ func (s *Server) registerFormRoutes(mux *routes) {
 	mux.handle("POST /api/v1/forms/{id}/link", manage.Recent(), s.handleCreateFormLink)
 	mux.handle("GET /api/v1/forms/{id}/link", manage, s.handleFormLinkStatus)
 	mux.handle("DELETE /api/v1/forms/{id}/link", manage, s.handleRevokeFormLink)
+	// A form's logo (desk-form-look D2): its version is a form field, the picture a file.
+	mux.handle("PUT /api/v1/forms/{id}/logo", manage, s.handlePutFormLogo)
+	mux.handle("DELETE /api/v1/forms/{id}/logo", manage, s.handleDeleteFormLogo)
+	mux.handle("GET /api/v1/form-logos/{id}", signedIn, s.handleMemberFormLogo)
 	// A desk's forms, read-only: they are written as ops (desk-forms 4.1).
 	mux.handle("GET /api/v1/projects/{id}/forms", signedIn, s.handleListForms)
 	const why = "request forms, OpenSpec desk-forms: anyone with the link opens the form and submits a request; the secret in the address is the credential"
 	mux.handle("GET /api/v1/forms/{token}", public(why).DemoDenied(), s.handleFormDefinition)
 	mux.handle("POST /api/v1/forms/{token}/submit", public(why).DemoDenied(), s.handleFormSubmit)
+	mux.handle("GET /api/v1/forms/{token}/logo", public(why).DemoDenied(), s.handleFormLogo)
 	// The confirmation names no form: its secret finds the link (D5), so the
 	// mailed link carries nothing a visitor sent.
 	mux.handle("POST /api/v1/forms/confirm", public("request forms, OpenSpec desk-forms: a visitor confirms their submission with the secret mailed to them, which is the credential").DemoDenied(), s.handleFormConfirm)
@@ -475,6 +483,12 @@ func (s *Server) handleFormDefinition(w http.ResponseWriter, r *http.Request) {
 	}
 	out := map[string]any{"name": lf.name, "fields": fields, "attachments": false, "files": nil,
 		"confirmEmail": string(lf.form["confirm_email"]) == "true", "honeypot": formHoneypot, "stamp": s.formStamp(lf.link.ID, s.now())}
+	// The form's look (desk-form-look D1): the logo as a version (its picture is
+	// /api/v1/forms/{token}/logo), never a file name.
+	out["logo"] = formLogoVersion(lf.form)
+	out["brand"] = rawStr(lf.form, "brand")
+	out["intro"] = rawStr(lf.form, "intro")
+	out["accent"] = opsync.DecodeFormAccent(lf.form["accent"])
 	if perFile, ok := s.formFileLimit(r.Context(), lf); ok {
 		out["attachments"] = true
 		out["files"] = map[string]any{"maxFiles": formMaxFiles, "maxFileBytes": perFile, "types": formFileExtensions()}
