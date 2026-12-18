@@ -1221,6 +1221,10 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         web.settings.textZoom = Bridge.TextZoom.of(applied = true, system = systemTextZoom)
     }
 
+    override fun openNotificationActions() {
+        startActivity(Intent(this, NotificationActionsActivity::class.java))
+    }
+
     /** One link screen at a time; a device where nothing answers the link has no distributor to ask. */
     override fun pushLink(done: (Boolean, String?) -> Unit) {
         if (pushLinkDone != null || isFinishing || isDestroyed) return done(false, null)

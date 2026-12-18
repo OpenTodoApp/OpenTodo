@@ -7,7 +7,7 @@ import { db } from './db'
 import { occurrenceId } from './ids'
 import { completeTask, createTask, mutate, resetDeviceId } from './ops'
 import { addReminder } from './reminders'
-import { afterFirstSync, applyReminderAction, handleShellUrl, pendingCompleteLink, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddDraft } from './shellActions'
+import { afterFirstSync, applyReminderAction, handleShellUrl, pendingCompleteLink, pendingSnooze, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddDraft } from './shellActions'
 import type { Op } from './types'
 
 beforeEach(async () => {
@@ -17,6 +17,31 @@ beforeEach(async () => {
 })
 
 describe('shell address actions', () => {
+  it('opens the snooze picker without writing a reminder', async () => {
+    history.replaceState(null, '', '/?reminder=r1&action=pick-snooze&at=100')
+    await handleShellUrl(() => false)
+    expect(location.search).toBe('')
+    expect(pendingSnooze.get()).toEqual({ id: 'r1', at: 100 })
+    pendingSnooze.set(null)
+    expect(await db.reminders.count()).toBe(0)
+  })
+
+  it('retains the original snooze instant after delayed background delivery', async () => {
+    const until = Date.UTC(2026, 9, 20, 10)
+    history.replaceState(null, '', `/?reminder=late-snooze&action=snooze&at=100&until=${until}`)
+    const link = location.href
+    await handleShellUrl(() => false)
+    expect(await db.reminders.get('late-snooze')).toBeUndefined()
+    history.replaceState(null, '', link)
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '1.0.0', capabilities: ['background'] }
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(until + 60_000)
+    try {
+      await handleShellUrl(() => false)
+      expect(location.search).toBe('')
+    } finally { clock.mockRestore(); delete window.opentodoShell }
+    expect((await db.reminders.get('late-snooze'))?.fire_at).toBe(until)
+  })
+
   it('reads the actions and ignores anything else', () => {
     expect(shellUrlAction('?reminder=r1&action=snooze')).toEqual({ kind: 'reminder', id: 'r1', action: 'snooze' })
     expect(shellUrlAction('?reminder=r1&action=delete')).toBeNull()

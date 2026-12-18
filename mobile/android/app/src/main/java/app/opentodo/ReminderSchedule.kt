@@ -53,9 +53,11 @@ object ReminderSchedule {
         return arr.toString()
     }
 
+    private const val SHOWN_MAX = 200
     private const val SHOWN_KEEP_MS = 24L * 60 * 60 * 1000
     private const val SHOWN_SAME_MS = 60_000L
-    private const val SHOWN_MAX = 200
+
+    fun sameFiring(at: Long, fireAt: Long): Boolean = kotlin.math.abs(at - fireAt) < SHOWN_SAME_MS
 
     /**
      * shell-push D4: whether the reminder [id] was already shown for this fire time, by its
@@ -66,7 +68,7 @@ object ReminderSchedule {
         val o = try { org.json.JSONObject(shown) } catch (e: Exception) { return false }
         if (!o.has(id)) return false
         val at = o.optLong(id, -1)
-        return at >= 0 && kotlin.math.abs(at - fireAt) < SHOWN_SAME_MS
+        return at >= 0 && sameFiring(at, fireAt)
     }
 
     /** [shown] with [id] shown for [fireAt]; firings older than a day are dropped, and all but the latest [SHOWN_MAX]. */

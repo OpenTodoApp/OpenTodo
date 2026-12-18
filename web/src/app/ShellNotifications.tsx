@@ -123,6 +123,8 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
               {onAllowAlarms && <div className="pt-2"><Button size="sm" onClick={onAllowAlarms}>{t('Allow')}</Button></div>}
             </Notice>
           )}
+          {shell()?.openNotificationActions && <SettingRow label={t('Actions')}
+            control={<Button size="sm" onClick={() => shell()?.openNotificationActions?.()}>{t('Edit')}</Button>} />}
           <SettingRow {...rowCopy('notifications', 'shellTitles')}
             control={<Switch checked={s.includeContent} disabled={busy} onChange={onIncludeContent} label={t('Include task titles')} hideLabel />} />
           {push?.offered && (push.available

@@ -30,16 +30,18 @@ import { onSyncStatus, syncSnapshot } from './sync'
 import { createStore } from './store'
 
 /** The task a complete link asks about (complete-link D2), answered by the app's CompleteLinkConfirm. */
+export const pendingSnooze = createStore<{ id: string; at: number } | null>('pendingSnooze', null)
 export const pendingCompleteLink = createStore<string | null>('pendingCompleteLink', null)
 
 export type ReminderAction = 'snooze' | 'dismiss' | 'done'
 export type FocusAction = 'pause' | 'resume'
 
 export type ShellUrlAction =
-  | { kind: 'reminder'; id: string; action: ReminderAction; at?: number }
+  | { kind: 'reminder'; id: string; action: ReminderAction; at?: number; until?: number }
   | { kind: 'complete'; ids: string[]; on?: Record<string, string> }
   | { kind: 'add'; text: string; id?: string }
   | { kind: 'focus'; action: FocusAction }
+  | { kind: 'pick-snooze'; id: string; at: number }
   | { kind: 'ask-complete'; id: string }
   | null
 
@@ -54,10 +56,19 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   }
   const id = p.get('reminder')
   const action = p.get('action')
+  if (id && action === 'pick-snooze') {
+    const at = Number(p.get('at'))
+    return Number.isSafeInteger(at) && at > 0 ? { kind: 'pick-snooze', id, at } : null
+  }
   if (id && (action === 'snooze' || action === 'dismiss' || action === 'done')) {
     // The firing the notification showed (#2183); the Android app adds it, a location reminder's is the crossing.
     const at = Number(p.get('at'))
-    return Number.isSafeInteger(at) && at > 0 ? { kind: 'reminder', id, action, at } : { kind: 'reminder', id, action }
+    const until = Number(p.get('until'))
+    return {
+      kind: 'reminder', id, action,
+      ...(Number.isSafeInteger(at) && at > 0 ? { at } : {}),
+      ...(action === 'snooze' && Number.isSafeInteger(until) && until > 0 ? { until } : {}),
+    }
   }
   // One run carries every tick queued since the last one: `?complete=a&complete=b`;
   // `a@2026-10-23` is the occurrence due that day (android-upcoming-calendar-widgets D6).
@@ -102,8 +113,8 @@ const OCCURRENCE = /^(.+)@(\d{4}-\d{2}-\d{2})$/
  * already answered it. False when Done found neither the reminder nor its task on the device,
  * so the shell tries it again later; true when it wrote its operation or had nothing left to do.
  */
-export async function applyReminderAction(id: string, action: ReminderAction, now = Date.now(), at?: number): Promise<boolean> {
-  if (action === 'snooze') await snoozeReminder(id, '10m', now)
+export async function applyReminderAction(id: string, action: ReminderAction, now = Date.now(), at?: number, until?: number): Promise<boolean> {
+  if (action === 'snooze') await snoozeReminder(id, until ?? '10m', now)
   else if (action === 'dismiss') await dismissReminder(id, now)
   else {
     const r = await db.reminders.get(id)
@@ -248,17 +259,23 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   if (!action) return null
   const p = new URLSearchParams(loc.search)
   for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
-  if (action.kind === 'reminder') p.delete('at')
+  if (action.kind === 'pick-snooze') p.delete('at')
+  if (action.kind === 'reminder') {
+    p.delete('at')
+    if (action.action === 'snooze') p.delete('until')
+  }
   if (action.kind === 'add') p.delete('id')
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
+    // Absolute targets are sent by the private notification worker, never by a public link.
+    if (action.until != null && !has('background')) return action
     await counted(async () => {
       if (action.action === 'done') {
         await synced()
         if (stopped) return false
       }
-      return applyReminderAction(action.id, action.action, Date.now(), action.at)
+      return applyReminderAction(action.id, action.action, Date.now(), action.at, action.until)
     })
   }
   else if (action.kind === 'complete') {
@@ -272,6 +289,9 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
     }
   }
   else if (action.kind === 'focus') await applyFocusAction(action.action)
+  else if (action.kind === 'pick-snooze') {
+    if (!has('background')) pendingSnooze.set({ id: action.id, at: action.at })
+  }
   else if (action.kind === 'ask-complete') {
     // The visible app only, once the task can be on the device; a background run never completes from it.
     if (!has('background')) {

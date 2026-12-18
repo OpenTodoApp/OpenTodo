@@ -1,0 +1,1 @@
+- **Choose the buttons on Android reminder notifications.** In Settings → Notifications, pick up to three actions. Keep a fixed delay beside **Snooze until…** to open the same date and time picker as a reminder card.
