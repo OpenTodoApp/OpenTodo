@@ -16,7 +16,7 @@ import { Button, DESKTOP_HEADER_QUERY, GroupBarContext, ListGroupHeader, useMedi
 // Upcoming's projected rows load with their switch (series-occurrences D4).
 const ProjectedGroupRows = lazy(() => import('./ProjectedGroupRows'))
 import { logWinRequest } from '../signals'
-import { sectionTarget, type BoardColumn } from '../BoardView'
+import { sectionTarget, type BoardColumn } from '../boardShared'
 import { requestQuickAddSheet } from '../QuickAddSheet'
 import { groupKey } from '../collapsedGroups'
 import { groupFold, summaryOpenKey } from './groupFold'
@@ -45,6 +45,8 @@ export interface RowContext {
   view: ListRoute['view']
   /** The open label's id in a label's view: its own chip is left out of Calm rows (calm-rows D3). */
   labelId?: string
+  /** A project's List with Include sub-projects on (project-include-subprojects D2): rows of its sub-projects show their project. */
+  withSubProjectsOf?: string
   userId?: string
   projectMap: Map<string, Project>
   labelMap: Map<string, Label>
@@ -190,7 +192,8 @@ export function rowRenderer(c: RowContext): RenderRow {
           assignee={r.task.assignee_id && r.task.project_id && c.memberMap.has(r.task.project_id)
             ? (r.task.assignee_id === c.userId ? t('You') : memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')) : null}
           assignedToMe={!!c.userId && r.task.assignee_id === c.userId}
-          showProject={c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project}
+          showProject={(c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project)
+            || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf)}
           logbook={c.view === 'completed'}
           implied={r.implied}
           omitLabel={c.view === 'label' ? c.labelId : undefined}

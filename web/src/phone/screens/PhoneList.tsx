@@ -65,7 +65,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
   // A native list over this one steps aside while it selects (native-today-android D5).
   useEffect(() => { reportSelecting(selectMode ? route.view : null); return () => reportSelecting(null) }, [selectMode, route.view])
   const renderRow = useRowRenderer({
-    view: route.view, labelId: route.view === 'label' ? route.id : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
+    view: route.view, labelId: route.view === 'label' ? route.id : undefined, withSubProjectsOf: m.withSubProjects ? m.projectId ?? undefined : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
     habits: m.habits, isReadOnly, board: false, manual, ownOrder: !!ownOrder, dayOrderIds: s.dayOrderIds, treeView: m.treeView || m.nested, dropAt: drag.dropAt, draggingId: drag.draggingId, ticked: selection.ticked,
     showCheckbox: selectMode, selectMode, fieldColumns: false, projectFieldDefs: m.projectFieldDefs, siblingPos: m.siblingPos,
     timeColumn: false, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, hidden: m.display?.hidden, actions: s.rowActions, ...useAddLines(rows, ui), edgeOf: s.edgeOf, cardNotes: s.cardNotes,

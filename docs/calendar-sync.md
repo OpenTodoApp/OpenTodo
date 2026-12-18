@@ -134,7 +134,7 @@ While the app is in **Testing**, Google ends each person's access 7 days after t
 Outlook.com, Hotmail and Live accounts and Microsoft 365 work or school accounts connect through Microsoft Graph. With a Microsoft client set up by the server owner, choose **Connect Microsoft**. Microsoft asks you to pick an account and to allow OpenTodo to read your profile, read and write your calendars and read your mailbox settings (for your time zone), then sends you back to the panel to choose the calendars.
 
 - **A work or school account** may need your organisation's approval first. The panel then says that your organisation's administrator must approve OpenTodo: ask your IT department to grant admin consent to the app, then connect again.
-- **Times** follow your Outlook time zone (**Settings → General → Language and time** in Outlook on the web). Floating tasks and all-day tasks are written in it. When Microsoft does not say which zone your mailbox uses, times are written in UTC and the card says so.
+- **Times** follow your Outlook time zone (**Settings → Account → Language and region** in Outlook on the web). Floating tasks and all-day tasks are written in it. When Microsoft does not say which zone your mailbox uses, times are written in UTC and the card says so.
 - **Your own events** are never changed: OpenTodo marks the events it writes with a hidden property, and only those follow tasks.
 - **Removing the access**: at account.microsoft.com → **Privacy → Apps and services** (personal accounts) or myaccount.microsoft.com → **Apps** (work or school). The connection then asks you to **Reconnect**.
 

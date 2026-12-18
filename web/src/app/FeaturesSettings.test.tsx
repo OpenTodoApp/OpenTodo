@@ -129,7 +129,7 @@ describe('FeaturesSettings', () => {
 
   it('redirects old How you work switch anchors to Features', () => {
     for (const anchor of FEATURE_SWITCH_IDS) {
-      expect(anchorTarget(member, 'account', anchor)).toEqual({ section: 'features', anchor })
+      expect(anchorTarget(member, 'account', anchor)).toEqual({ section: 'features', page: 'all', anchor })
     }
   })
 })

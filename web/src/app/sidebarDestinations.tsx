@@ -25,6 +25,8 @@ const GO_KEYS: Record<string, string> = Object.fromEntries(SHORTCUTS.filter((s) 
 const INBOX_DROP = { 'data-task-drop': taskDrop.inbox, className: 'data-drop-active:ring-2 data-drop-active:ring-accent' }
 // Today takes a dragged task too: it is planned for today (drop-on-today).
 const TODAY_DROP = { 'data-task-drop': taskDrop.today, className: 'data-drop-active:ring-2 data-drop-active:ring-accent' }
+// Anytime clears a dragged task's schedule, keeping its deadline (anytime-drop).
+const ANYTIME_DROP = { 'data-task-drop': taskDrop.anytime, className: 'data-drop-active:ring-2 data-drop-active:ring-accent' }
 
 /**
  * The sidebar's destinations (app-shell "Sidebar structure"): `item` draws one, `primary`
@@ -49,7 +51,7 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
     const active = calendar(r.view) ? calendar(route.view) : r.view === 'views' ? VIEWS_PAGES.has(route.view) : r.view === 'anytime' || r.view === 'stats' ? route.view === r.view : r.view === 'notes' && route.view === 'notes' ? (r.day ? route.day === r.day : r.resurface ? !!route.resurface : !route.day && !route.resurface && !!r.graph === !!route.graph) : JSON.stringify(r) === JSON.stringify(route)
     // With "Show shortcut hints" on, the destination prints its `g` key (keyboard-shortcuts "Hints preference").
     const go = hints && !collapsed && badge == null ? GO_KEYS[r.view] : undefined
-    const node = <SidebarItem key={label} icon={icon} label={label} count={count} countLabel={openTasksLabel(count)} badge={go ? <Kbd k={go} only data-go-hint /> : badge} active={active} collapsed={collapsed} onClick={() => navigateFromSidebar(r)} data-destination={r.view} aria-description={tip && badge == null ? tip : undefined} {...(r.view === 'inbox' ? INBOX_DROP : r.view === 'today' ? TODAY_DROP : {})} />
+    const node = <SidebarItem key={label} icon={icon} label={label} count={count} countLabel={openTasksLabel(count)} badge={go ? <Kbd k={go} only data-go-hint /> : badge} active={active} collapsed={collapsed} onClick={() => navigateFromSidebar(r)} data-destination={r.view} aria-description={tip && badge == null ? tip : undefined} {...(r.view === 'inbox' ? INBOX_DROP : r.view === 'today' ? TODAY_DROP : r.view === 'anytime' ? ANYTIME_DROP : {})} />
     // Every destination with a `g` sequence names it in its tooltip (precision-shell D4).
     const goKey = GO_KEYS[r.view]
     return (tip || goKey) && !collapsed ? <Tooltip key={label} label={tip ?? t('Go to {page}', { page: label })} shortcut={goKey} side="right">{node}</Tooltip> : node
@@ -113,7 +115,7 @@ export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; review
     { id: 'filter', route: { view: 'filter' }, label: t('New view'), icon: 'filter' },
     ...(o.ask ? [{ id: 'ask' as const, route: { view: 'ask' } as Route, label: t('Assistant'), icon: 'message-circle' as IconName }] : []),
     // While the workspace has a feature off (a new account starts with the core, #2746): where to turn it on.
-    ...(FEATURES.some((f) => !on(f)) ? [{ id: 'features' as const, route: { view: 'settings', section: 'features' } as Route, label: t('Add features'), icon: 'sliders-horizontal' as IconName }] : []),
+    ...(FEATURES.some((f) => !on(f)) ? [{ id: 'features' as const, route: { view: 'settings', section: 'features', page: 'all' } as Route, label: t('Add features'), icon: 'sliders-horizontal' as IconName }] : []),
   ]
   return all.filter((m) => routeOn(m.route, on))
 }

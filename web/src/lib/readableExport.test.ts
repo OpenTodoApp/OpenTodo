@@ -276,9 +276,9 @@ describe('CSV', () => {
     const { doc } = await readableDocument(await serverExport(), ENC)
     const { text: csv, untitled } = tasksCsv(doc)
     const lines = csv.slice(1).split('\r\n')
-    expect(lines[0]).toBe('id,title,description,project,section,parent,priority,due_date,due_time,labels,completed_at,created_at,recurrence,reminder,deadline,start')
-    expect(lines[1]).toBe(`${T1},Prune the roses,"Before the frost.\n\n- gloves\n- shears",Garden,To do,,1,2026-11-20,09:30,Home,,${new Date(TS).toISOString()},,30,,`)
-    expect(csv).toContain(`${T2},"Buy ""milk"", eggs","Line one\r\nLine two",Garden,,${T1},4,,,"Home, ""Errands, town""",${new Date(TS + 1000).toISOString()},${new Date(TS).toISOString()},every week,2026-11-24T08:00:00.000Z,2026-12-01,2026-11-25`)
+    expect(lines[0]).toBe('id,title,description,project,section,parent,priority,due_date,due_time,labels,completed_at,created_at,recurrence,reminder,deadline,start,workspace,workspace_id')
+    expect(lines[1]).toBe(`${T1},Prune the roses,"Before the frost.\n\n- gloves\n- shears",Garden,To do,,1,2026-11-20,09:30,Home,,${new Date(TS).toISOString()},,30,,,Personal,${WS}`)
+    expect(csv).toContain(`${T2},"Buy ""milk"", eggs","Line one\r\nLine two",Garden,,${T1},4,,,"Home, ""Errands, town""",${new Date(TS + 1000).toISOString()},${new Date(TS).toISOString()},every week,2026-11-24T08:00:00.000Z,2026-12-01,2026-11-25,Personal,${WS}`)
     expect(csv).toContain(`${T5},'=1+1 is two,`)
     expect(csv).toContain(`${T6},Real title,`)
     expect(csv).not.toContain('In the Trash')
@@ -286,6 +286,29 @@ describe('CSV', () => {
     // T7 has no title, and T3's title is not readable here.
     expect(untitled).toBe(2)
     expect(csv.endsWith('\r\n')).toBe(true)
+  })
+
+  it("names each task's workspace as the app places it (#3127)", () => {
+    const doc: ExportDoc = {
+      workspaces: [{ id: 'w-home', name: 'Home', default: true }, { id: 'w-work', name: 'Work, Inc', default: false }],
+      projects: [{ id: 'p-work', name: 'Launch', workspace_id: 'w-work' }, { id: 'p-sub', name: 'Docs', parent_id: 'p-work', workspace_id: null }],
+      tasks: [
+        { id: 't-inbox', title: 'Inbox', workspace_id: null },
+        { id: 't-work-inbox', title: 'Work inbox', workspace_id: 'w-work' },
+        { id: 't-sub', title: 'In a sub-project', project_id: 'p-sub', workspace_id: null },
+        { id: 't-child', title: 'Subtask', parent_id: 't-sub', workspace_id: null },
+        { id: 't-gone', title: 'Gone workspace', workspace_id: 'w-left' },
+      ],
+    }
+    const lines = tasksCsv(doc).text.split('\r\n')
+    const row = (id: string) => lines.find((line) => line.startsWith(`${id},`))
+    expect(row('t-inbox')).toMatch(/,Home,w-home$/)
+    expect(row('t-work-inbox')).toMatch(/,"Work, Inc",w-work$/)
+    // A sub-project follows its root project, a subtask its parent.
+    expect(row('t-sub')).toMatch(/,"Work, Inc",w-work$/)
+    expect(row('t-child')).toMatch(/,"Work, Inc",w-work$/)
+    // A workspace the account is no longer in reads as the default, as in the app.
+    expect(row('t-gone')).toMatch(/,Home,w-home$/)
   })
 
   it('writes notes', async () => {

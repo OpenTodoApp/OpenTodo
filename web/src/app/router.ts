@@ -126,12 +126,13 @@ export function offersQuickAdd(r: Route): boolean {
   return VIEW_QUICK_ADD[r.view]
 }
 
-/** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-subpages Language and region, settings-features-section Features). */
+/** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-features-section Features; settings-regroup made Language and region a page of Account and set About apart). */
 export const SETTINGS_SECTION_IDS = [
-  'account', 'workspaces', 'appearance',
-  'general', 'features', 'language', 'notifications', 'capture', 'about',
-  'ai', 'integrations', 'data',
+  'account', 'appearance',
+  'general', 'features', 'notifications', 'capture',
+  'workspaces', 'ai', 'integrations', 'data',
   'people', 'server',
+  'about',
 ] as const
 
 /** From here the section list is the left column and a section is open beside it (settings-navigation "Settings overview"). */
@@ -153,6 +154,8 @@ export const LEGACY_SETTINGS_IDS: Readonly<Record<string, { section: SettingsSec
   admin: { section: 'people' },
   access: { section: 'people', page: 'access-policies' },
   backups: { section: 'server', page: 'backups' },
+  // settings-regroup D1: Language and region is a page of Account.
+  language: { section: 'account', page: 'language' },
 }
 
 /**
@@ -162,8 +165,12 @@ export const LEGACY_SETTINGS_IDS: Readonly<Record<string, { section: SettingsSec
 export const LEGACY_SUBPAGES: Readonly<Record<string, string>> = {
   'appearance/sidebar': 'appearance/layout',
   'appearance/task-details': 'appearance/layout',
-  'language/date-time': 'language/language',
-  'language/calendar': 'language/language',
+  'language/date-time': 'account/language',
+  'language/calendar': 'account/language',
+  // settings-regroup D1: the features' own settings moved from General to Features.
+  'general/focus': 'features/focus',
+  'general/notes': 'features/notes',
+  'general/maps': 'features/maps',
   'integrations/caldav': 'integrations/calendars',
   'integrations/calendar-feeds': 'integrations/calendars',
   'integrations/calendar-sync': 'integrations/calendars',
@@ -228,7 +235,7 @@ export function parseRoute(pathname: string): Route {
       if (parts[1] && parts[1] in LEGACY_SETTINGS_IDS) { const l = LEGACY_SETTINGS_IDS[parts[1]]; return { view: 'settings', section: l.section, ...(l.page ? { page: l.page } : {}), ...(l.anchor ? { anchor: l.anchor } : {}) } }
       // A sub-page id is checked against the section table by the Settings screen (settings-subpages).
       // General → Features became its own section (settings-features-section D4).
-      if (parts[1] === 'general' && parts[2] === 'features') return { view: 'settings', section: 'features' }
+      if (parts[1] === 'general' && parts[2] === 'features') return { view: 'settings', section: 'features', page: 'all' }
       if (parts[1] && parts[2] && `${parts[1]}/${parts[2]}` in LEGACY_SUBPAGES) {
         const [target, anchor] = LEGACY_SUBPAGES[`${parts[1]}/${parts[2]}`].split('#')
         const [s, p] = target.split('/')
@@ -375,7 +382,7 @@ export function canonicalPath(pathname: string): string | null {
   if (parts[0] === 'view') return routePath(parseRoute(path))
   if (parts[0] === 'settings' && parts[1] && parts[1] in LEGACY_SETTINGS_IDS) return routePath(parseRoute(path))
   if (parts[0] === 'settings' && parts[1] && parts[2] && `${parts[1]}/${parts[2]}` in LEGACY_SUBPAGES) return routePath(parseRoute(path))
-  if (parts[0] === 'settings' && parts[1] === 'general' && parts[2] === 'features') return '/settings/features'
+  if (parts[0] === 'settings' && parts[1] === 'general' && parts[2] === 'features') return '/settings/features/all'
   return null
 }
 

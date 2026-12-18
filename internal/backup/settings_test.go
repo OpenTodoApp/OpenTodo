@@ -14,6 +14,7 @@ func TestBackupPresetsSeedOnce(t *testing.T) {
 	p := config.BackupPreset{
 		Present: true, Destination: "webdav", WebDAVURL: "https://dav.example.com/backups", WebDAVUsername: "me",
 		WebDAVPassword: "pw", Schedule: "daily", Time: "04:15", KeepLast: new(3), Passphrase: "phrase",
+		KeepHourly: new(24), KeepDaily: new(14),
 	}
 	wrote, err := e.svc.ApplyPreset(ctx, p)
 	if err != nil || !wrote {
@@ -21,7 +22,8 @@ func TestBackupPresetsSeedOnce(t *testing.T) {
 	}
 	got, _ := e.svc.LoadSettings(ctx)
 	if got.Destination != DestWebDAV || got.WebDAV.URL != p.WebDAVURL || got.Schedule.Frequency != FreqDaily ||
-		got.Schedule.Time != "04:15" || got.Retention.KeepLast != 3 {
+		got.Schedule.Time != "04:15" || got.Retention.KeepLast != 3 ||
+		got.Retention.KeepHourly != 24 || got.Retention.KeepDaily != 14 || got.Retention.KeepWeekly != 0 {
 		t.Fatalf("seeded settings = %+v", got)
 	}
 	flags, _ := e.svc.Flags()
@@ -83,6 +85,9 @@ func TestSaveSettingsValidation(t *testing.T) {
 		"local.dir":            func(s *Settings) { s.Local.Dir = "rel" },
 		"destination":          func(s *Settings) { s.Destination = "ftp" },
 		"retention.maxAgeDays": func(s *Settings) { s.Retention.MaxAgeDays = -2 },
+		"retention.keepHourly": func(s *Settings) { s.Retention.KeepHourly = -1 },
+		"retention.keepDaily":  func(s *Settings) { s.Retention.KeepDaily = MaxKeepTier + 1 },
+		"retention.keepWeekly": func(s *Settings) { s.Retention.KeepWeekly = -1 },
 	} {
 		next := DefaultSettings()
 		mut(&next)

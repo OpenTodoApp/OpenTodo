@@ -25,7 +25,7 @@ export { followLink }
 
 /** Each page's Help screen (documentation "Help links name the same screens"); the guide's `screens` resolve them. */
 const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
-  account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features', language: 'settings/language',
+  account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features',
   notifications: 'settings/notifications', capture: 'settings/capture', about: 'settings/about', ai: 'settings/assistant', integrations: 'settings/integrations', data: 'settings/data',
   people: 'settings/people', server: 'settings/server',
 }
@@ -255,6 +255,8 @@ const PAGE_LEADS: Readonly<Record<string, string>> = {
   'ai/agents': msg('An AI with its own account: it works in the projects you choose and takes the tasks you assign it.'),
   'account/security': msg('Your password, second factor and passkeys, and where you are signed in.'),
   'general/start': msg('Where the app opens, the briefing, and how Today fills up.'),
+  // Two sections (Default reminders and Sound, reminder-sound D1), so the page leads with its own line.
+  'notifications/reminders': msg('The reminder a task gets with its date, and whether reminders make a sound.'),
   'notifications/push': msg('Reminders on this device and how notifications reach it.'),
   'capture/quick-add': msg('How quick add reads what you type, and where new tasks go.'),
   'people/users': msg('Accounts and pending invitations.'),
@@ -263,7 +265,9 @@ const PAGE_LEADS: Readonly<Record<string, string>> = {
   'integrations/tokens': msg('Keys that let scripts and the command-line tool act as you. Each one can be revoked at any time.'),
   'server/backups': msg('Copies of the whole server, where they go, and how to restore one.'),
   'appearance/layout': msg('The sidebar you navigate with, and how a task opens.'),
-  'general/notes': msg('Daily notes, and the older notes Resurface brings back.'),
+  'features/notes': msg('Daily notes, and the older notes Resurface brings back.'),
+  'features/all': msg('Turn on only what you use; everything else stays out of the way.'),
+  'account/language': msg('The language, the date and time formats, and the calendar grid.'),
   'server/defaults': msg('What every account starts with: the map provider and what a click on a task does.'),
 }
 
@@ -393,9 +397,17 @@ export function SettingsList({
           </section>
         ))}
       </nav>
-      {!compact && (
+      {/* About is set apart from the sections, at the list's end (settings-regroup D1). */}
+      {compact ? (
+        <a href={routePath({ view: 'settings', section: 'about' })} data-settings-link="about" aria-current={current === 'about' ? (inPage ? 'true' : 'page') : undefined}
+          className={`touch-target flex min-h-[1.875rem] pointer-coarse:min-h-11 items-center gap-2.5 rounded-control px-2 text-meta focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${current === 'about' ? 'bg-selected font-medium text-strong' : 'text-muted hover:bg-hover'}`}
+          onClick={(e) => followLink(e, { view: 'settings', section: 'about' })}>
+          <Icon name="heart" />{t('About and support')}{newsDot && <NewsDot />}
+        </a>
+      ) : (
         <p className="text-meta text-faint">
           {t('OpenTodo is free software (AGPL-3.0). No telemetry, no tracking, no subscription.')}<a className="ms-1 underline" href="https://github.com/OpenTodoApp/OpenTodo" target="_blank" rel="noreferrer">{t('Source code')}</a>
+          {' · '}<a className="underline" href={routePath({ view: 'settings', section: 'about' })} data-settings-link="about" onClick={(e) => followLink(e, { view: 'settings', section: 'about' })}>{t('About and support')}</a>{newsDot && <NewsDot />}
         </p>
       )}
     </div>

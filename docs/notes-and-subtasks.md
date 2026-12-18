@@ -38,7 +38,7 @@ In a terminal: [`ot` subtasks](cli.md#subtasks).
 
 ## Wait for another task
 
-Some tasks can't start until another is done: you can't book flights before the dates are confirmed. Open the task, choose **Add › Blocked by** (or select it in a list and press <kbd>b</kbd>) and pick the tasks it waits for. The list offers open tasks you can link: the task itself, tasks that already wait for it and tasks shared differently are left out, so you can't make two tasks wait for each other.
+Some tasks can't start until another is done: flights wait for confirmed dates. Open the task, choose **Add › Blocked by** (in a list: <kbd>b</kbd> or **Blocked by…** in its menu) and pick the tasks it waits for. The list offers open tasks you can link: the task itself, tasks that already wait for it and tasks shared differently are left out, so you can't make two tasks wait for each other.
 
 While at least one of those tasks is open, the task is **blocked**: its row is dimmed and shows a lock with the number it's waiting for, on boards too, and in Today it moves to a folded **Blocked** group at the end. As soon as the last one is completed (or deleted), the task is ready again, on every device. You can still open, edit and complete a blocked task; completing it doesn't touch the tasks it waited for. A repeating task keeps blocking until its series ends, and **Blocked by** says "repeats" next to it.
 

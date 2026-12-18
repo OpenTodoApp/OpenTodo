@@ -393,7 +393,7 @@ A double-click on an empty part of the Day or Week grid (no block, event, deadli
 - **THEN** the block appears at once and the task is uploaded on the next sync
 
 ### Requirement: Colour by
-The Calendar's overflow menu SHALL offer Colour by with Project (default), Label and Priority, applying to Day, Week, Month and Plan, stored per device and never synced. With Label, a task SHALL take the hue of the first of its labels, in the user's label order, whose colour is not the default grey, else the neutral hue; with Priority, priorities 1 to 3 SHALL take the priority hues and priority 4 the neutral hue. The fill, edge, contrast, dimming and selection rules of task blocks SHALL apply unchanged to the chosen hue. Event blocks and frame bands SHALL keep their own look. A missing or unknown stored value SHALL read as Project.
+The Calendar's overflow menu SHALL offer Colour by with Project (default), Label and Priority, applying to Day, Week, Month and Plan, stored per device and never synced. With Project, a habit that has its own colour SHALL take that colour, in its block and its projections, and otherwise its project's hue. With Label, a task SHALL take the hue of the first of its labels, in the user's label order, whose colour is not the default grey, else the neutral hue; with Priority, priorities 1 to 3 SHALL take the priority hues and priority 4 the neutral hue. The fill, edge, contrast, dimming and selection rules of task blocks SHALL apply unchanged to the chosen hue. Event blocks and frame bands SHALL keep their own look. A missing or unknown stored value SHALL read as Project.
 
 #### Scenario: Colour by label
 - **WHEN** the user chooses Colour by Label and a task carries "errand" (orange) and "call" (blue), with "call" first in the label order
@@ -406,6 +406,10 @@ The Calendar's overflow menu SHALL offer Colour by with Project (default), Label
 #### Scenario: Per device
 - **WHEN** the laptop colours by label
 - **THEN** the phone's calendar still colours by project
+
+#### Scenario: A habit in its own colour
+- **WHEN** the habit "Stretch" in the project "Home" (green) has the colour violet and the Calendar colours by project
+- **THEN** its block and its projected days are drawn in the violet hue, while the other tasks of "Home" stay green
 
 ### Requirement: Calendar layout of a project
 A project's layout switch SHALL offer Calendar after Timeline, showing the Calendar in its last used mode (Day, Week, Month or Plan) narrowed to the project's open tasks and those of its sub-projects, inside the project page, with the planning list opening on the project as its source. The narrowing SHALL combine with an active calendar filter and SHALL not be shown as a chip. `v` SHALL cycle List, Board, Timeline and Calendar. The layout choice SHALL be stored per device like the other layouts, an older device reading it as List. The view SHALL render from local data and work offline.

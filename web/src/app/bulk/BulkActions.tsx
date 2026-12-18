@@ -22,7 +22,6 @@ import { canEditTask, roleOf } from '../../lib/sharing'
 import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
 import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
-import { duplicateTask } from '../../lib/templates'
 import { prepareCompletionSound } from '../completionSound'
 import type { Label, Membership, Priority, Project, Section, Task } from '../../lib/types'
 import { Button, DESKTOP_HEADER_QUERY, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
@@ -35,6 +34,7 @@ import { moveToNewProjectWithUndo } from '../undoable'
 import { navigate } from '../router'
 import { createStore } from '../../lib/store'
 import { startFocusOn } from '../focus/startFocus'
+import { blockedByFocus, deadlineFocus } from '../signals'
 
 import { t } from '../../lib/i18n'
 import { priorityName } from '../../lib/priority'
@@ -44,6 +44,7 @@ import { focusMenuLabel, focusMenuState, runFocusPress, type FocusMenuState } fr
 import { useToday } from '../useViews'
 import { UrgencyContext } from '../useUrgency'
 import type { Urgency } from '../../lib/urgency'
+import { duplicateTask } from '../../lib/duplicate'
 
 // The review of a move or an assignment (bulk-edit D6) renders the assistant's change
 // review; it only opens after such an action, so it loads then (bundle-budget).
@@ -317,6 +318,12 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
     // Duplicate (row-duplicate, GitHub issue #2490): the task page's action and Shift+D, with its open subtasks.
     ...(editTitle ? [{ kind: 'action' as const, id: 'duplicate', label: t('Duplicate'), icon: 'copy' as const, shortcut: keysOf('list.duplicate'), onSelect: () => { act(duplicateTask(ids[0])) } }] : []),
   ]
+  // Deadline… and Blocked by… (row-menu-deadline-blocker, issue #3105): open the task with that field's picker, as d and b do.
+  const pickIn = (focus: { request(id: string): void }) => () => { focus.request(ids[0]); openDetails?.(ids[0]) }
+  const fieldItems: ActionItem[] = editTitle && openDetails ? [
+    { kind: 'action', id: 'deadline', label: t('Deadline…'), icon: 'hourglass', shortcut: keysOf('list.deadline'), closeBeforeSelect: true, onSelect: pickIn(deadlineFocus) },
+    { kind: 'action', id: 'blocked-by', label: t('Blocked by…'), icon: 'lock', shortcut: keysOf('list.blocked-by'), closeBeforeSelect: true, onSelect: pickIn(blockedByFocus) },
+  ] : []
   return [
     ...(swipeTwins ? [{ items: [complete, { kind: 'action', id: 'schedule', label: t('Schedule…'), icon: 'calendar-days', onSelect: a.schedule } as ActionItem] }] : []),
     ...(n === 1 ? [{ items: [...whyItem(a.why), ...slotItem(d.tasks[0], d.slot), ...todayFocusItem(d.tasks[0], d.focus), ...(d.trackingOff ? [] : trackingItem(d.tasks[0], d.runningTask, d.memberships)), ...(d.focusOff ? [] : focusItem(d.tasks[0], d.memberships)), ...makeHabitItem(d.tasks[0], d)] }] : []),
@@ -336,6 +343,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
           { kind: 'action', id: 'pick-date', label: t('Pick a date…'), icon: 'calendar-days', onSelect: a.pickDate },
         ] },
       ] as ActionItem[]),
+      ...fieldItems,
       ...energyItem(ids, d),
       ...dayPartItem(ids, d),
       { kind: 'picker', id: 'labels', label: t('Labels'), icon: 'tag', shortcut: keysOf('list.labels'), disabled: live.length === 0, reason: t('There are no labels yet'), picker: {

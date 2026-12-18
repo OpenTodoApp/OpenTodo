@@ -1,0 +1,1 @@
+- **Add a task from the project timeline.** Each section heading has a "+", as in the list: the task goes into that section, and a date typed with it puts it straight on the timeline.

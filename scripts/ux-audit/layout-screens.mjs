@@ -38,7 +38,7 @@ export async function openScreen(p, url) {
 const CROWDED = new Set(['appearance/theme', 'server/branding'])
 // On desktop a section URL opens its first visible sub-page, so its heading is that page's title (settings-navigation).
 const FIRST_PAGE = {
-  account: 'Profile', appearance: 'Theme and density', general: 'Start view and briefing', notifications: 'Reminders',
+  account: 'Profile', appearance: 'Theme and density', general: 'Start view and briefing', features: 'All features', notifications: 'Reminders',
   capture: 'Quick add', integrations: 'Calendars', people: 'Users and invitations', server: 'Backups',
 }
 const sectionTitle = (id, title) => (FIRST_PAGE[id] ? new RegExp(`^(${title}|${FIRST_PAGE[id]})$`) : title)
@@ -138,10 +138,10 @@ export function screens(ids, base) {
     // A section with sub-pages opens as their overview (settings-subpages); each sub-page is its own screen.
     ...[
       ['account', 'Account'], ['appearance', 'Appearance'],
-      ['general', 'General'], ['language', 'Language and region'], ['notifications', 'Notifications'], ['capture', 'Capture'],
+      ['general', 'Tasks'], ['features', 'Features'], ['account/language', 'Language and region'], ['notifications', 'Notifications'], ['capture', 'Capture'],
       ['ai', 'AI'], ['integrations', 'Integrations'], ['data', 'Data'],
       ['people', 'People'], ['server', 'Server'],
-      ['account/profile', 'Profile', START_GUIDE_OVERLAYS], ['account/security', 'Security'], ['appearance/theme', 'Theme and density'], ['general/focus', 'Focus timer'],
+      ['account/profile', 'Profile', START_GUIDE_OVERLAYS], ['account/security', 'Security'], ['appearance/theme', 'Theme and density'], ['features/focus', 'Focus timer'],
       ['capture/voice', 'Voice capture', ['voice-consent']],
       ['integrations/webhooks', 'Webhooks'], ['integrations/tokens', 'API tokens'], ['ai/apps', 'AI apps'], ['ai/agents', 'Agent accounts'], ['ai/assistant', 'Assistant'],
       ['people/users', 'Users and invitations', ['delete-user']], ['server/backups', 'Backups'], ['server/audit', 'Audit log'], ['server/branding', 'Branding'],

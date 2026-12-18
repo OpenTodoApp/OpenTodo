@@ -25,6 +25,7 @@ import { projectedOccurrences, projectionsByDate, type Projection } from './occu
 import { planSeries } from './plan'
 import { UPCOMING_PROJECTION_DAYS, upcomingProjections } from './projectionSwitches'
 import { othersTasksShown, upcomingStartsWithToday } from './userPrefs'
+import { reminderSoundOn } from './reminderSoundPref'
 import { dayPartsOn } from './dayParts'
 import { orderRank } from './viewOrder'
 import { heldAway, inQuietProject, type ProjectLink } from './reminderWatcher'
@@ -62,7 +63,7 @@ const DEBOUNCE_MS = 500
  * The reminders the shell should schedule: live, not dismissed, firing in the next 7
  * days, on an open task outside any trashed or archived project (OpenSpec `reminders`).
  */
-export function shellReminders(reminders: readonly Reminder[], tasks: readonly Task[], now: number, opts: { titles: boolean; encrypted: boolean; away?: string }, projects: readonly ProjectLink[] = []): ShellReminder[] {
+export function shellReminders(reminders: readonly Reminder[], tasks: readonly Task[], now: number, opts: { titles: boolean; encrypted: boolean; away?: string; silent?: boolean }, projects: readonly ProjectLink[] = []): ShellReminder[] {
   const byId = new Map(tasks.map((task) => [task.id, task]))
   const projectById = new Map(projects.map((p) => [p.id, p]))
   const out: ShellReminder[] = []
@@ -85,6 +86,8 @@ export function shellReminders(reminders: readonly Reminder[], tasks: readonly T
       if (due) item.due = due
     }
     if (r.urgent === true) item.urgent = true
+    // reminder-sound D3: the account's Reminder sound off; an urgent reminder keeps its sound.
+    else if (opts.silent) item.silent = true
     out.push(item)
   }
   return out.sort((a, b) => a.fireAt - b.fireAt)
@@ -475,7 +478,7 @@ export async function publishReminders(now = Date.now()): Promise<ShellPermissio
   if (!on || (enc.enabled && !enc.unlocked)) return scheduleReminders([])
   const [reminders, tasks, projects, titles, prefs] = await Promise.all([db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), shellTitlesEnabled(), db.userPrefs.get('me')])
   // A kept subtask fires no reminder (keep-open-subtasks D3).
-  const list = shellReminders(reminders, withoutKept(tasks), now, { titles, encrypted: enc.enabled, away: prefs?.away }, projects)
+  const list = shellReminders(reminders, withoutKept(tasks), now, { titles, encrypted: enc.enabled, away: prefs?.away, silent: !reminderSoundOn(prefs) }, projects)
   const permission = await scheduleReminders(list)
   if (!list.length || !shellVisible()) return permission
   if (permission === 'denied') await autoOffShellNotifications()

@@ -20,7 +20,7 @@ Open the **Project** menu at the top right of the project and choose **Show comp
 The project's completed tasks now stay at the end of the list in a **Completed** group:
 
 - The group starts closed and its heading shows how many tasks it holds. Click the heading to open or close it; the app remembers which on this device.
-- The most recently completed task comes first.
+- It follows the project's **Order by**, like the open tasks: ordered by name, the ticked items are by name too. In manual order, the most recently completed task comes first.
 - A completed subtask is listed under its completed parent, as in the open list; one whose parent is still open names its parent.
 - Complete a task and it moves into the group. Untick a task in the group and it goes back among the open tasks, in its section.
 
