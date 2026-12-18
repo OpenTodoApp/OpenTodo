@@ -40,6 +40,7 @@ The board's **Project** menu has the same choice. The board then ends with a fol
 
 - A [reusable list](reusable-lists.md) always keeps its ticked items, in its **Completed** group on every device, so it has no **Show completed tasks** choice.
 
+- A [repeating task](recurrence.md) shows only its most recently completed occurrence, in place or in the group; the older ones stay in **Completed** in the sidebar.
 - The settings are per project and per device, and are not synced.
 - The timeline keeps showing open tasks only.
 - Every completed task, from every project, is still in **Completed** in the sidebar. See [Built-in views](built-in-views.md).

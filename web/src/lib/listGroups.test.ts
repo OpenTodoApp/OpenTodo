@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { currentDateTime } from './dates'
 import { isDeferred } from './views'
 import { buildProjectTree } from './projects'
-import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, tasksForView, type GroupInput, type ListGroup } from './listGroups'
+import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, latestOccurrences, patchCompletedBySection, withCompletedInPlace, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, tasksForView, type GroupInput, type ListGroup } from './listGroups'
 import { defaultListDisplay, type ListDisplay } from './listDisplay'
 import { setPriorityNames } from './priority'
 import { buildTaskTree } from './subtasks'
@@ -526,6 +526,23 @@ describe('row positions and section counts', () => {
     expect([...m.keys()]).toEqual(['s1'])
     expect(m.get('s1')).toEqual([done])
     expect(completedBySection([done], null, new Map()).size).toBe(0)
+  })
+
+  it('a repeating task keeps only its latest completed occurrence in the list (repeating-completed-latest)', () => {
+    const s1 = section('s1', 'p', 1)
+    const series = task({ id: 'water', project_id: 'p', recurrence: 'every day' })
+    const old = task({ id: 'water-1', project_id: 'p', section_id: 's1', series_id: 'water', completed_at: 10 })
+    const latest = task({ id: 'water-2', project_id: 'p', series_id: 'water', completed_at: 30 })
+    const middle = task({ id: 'water-3', project_id: 'p', section_id: 's1', series_id: 'water', completed_at: 20 })
+    const oneOff = task({ id: 'call', project_id: 'p', section_id: 's1', completed_at: 5 })
+    const m = completedBySection([series, old, latest, middle, oneOff], 'p', new Map([[s1.id, s1]]))
+    expect(m.get('s1')).toEqual([oneOff])
+    expect(m.get('')).toEqual([latest])
+    expect(latestOccurrences([old, oneOff, middle, latest]).map((t) => t.id)).toEqual(['call', 'water-2'])
+    expect(withCompletedInPlace([series], [series, old, latest, middle, oneOff], 'p', null).map((t) => t.id)).toEqual(['water', 'water-2', 'call'])
+    // Ticking today's occurrence hides the one before it, so the incremental patch works it out in full.
+    const today = task({ id: 'water-4', project_id: 'p', series_id: 'water', completed_at: 40 })
+    expect(patchCompletedBySection(m, [{ id: today.id, before: undefined, after: today }], [], 'p', new Map([[s1.id, s1]]))).toBeNull()
   })
 })
 
