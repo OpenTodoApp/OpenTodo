@@ -1,0 +1,1 @@
+- **A background picture of your own.** Settings → Appearance can put a picture behind the sidebar and the page, at an opacity you choose: one picture behind both, or the picture in the sidebar and in the page each. It stays on the device you set it on.

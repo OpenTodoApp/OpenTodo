@@ -2523,3 +2523,33 @@ span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
   }
 }
 @keyframes setup-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Background picture (OpenSpec change background-picture): the person's own picture behind the sidebar and the page, from
+   768 px up. --bg-picture-url and --bg-picture-alpha (5 to 50) come from lib/backgroundPicture.ts. The picture is laid under a veil of
+   the pane's own colour, so the opacity follows the theme and the text keeps its contrast. "screen" is one picture behind both
+   panes, which then let it through; "panes" fills the sidebar and the page each with the picture. */
+@media (min-width: 768px) {
+  html[data-bg-picture] {
+    --bg-picture-share: calc(100% - var(--bg-picture-alpha) * 1%);
+    --bg-picture-canvas-veil: color-mix(in srgb, var(--color-canvas) var(--bg-picture-share), transparent);
+    --bg-picture-surface-veil: color-mix(in srgb, var(--color-surface) var(--bg-picture-share), transparent);
+  }
+  html[data-bg-picture="screen"] [data-app-shell] {
+    background-image: linear-gradient(var(--bg-picture-canvas-veil), var(--bg-picture-canvas-veil)), var(--bg-picture-url);
+    background-size: cover;
+    background-position: center;
+  }
+  html[data-bg-picture="screen"] [data-app-shell] > aside[data-sidebar] { background-color: transparent; --sidebar-bg: color-mix(in srgb, var(--color-canvas) 80%, transparent); }
+  html[data-bg-picture="screen"] [data-app-shell] > main[data-app-frame] { background-color: transparent; }
+  html[data-bg-picture="panes"] [data-app-shell] > aside[data-sidebar] {
+    background-image: linear-gradient(var(--bg-picture-canvas-veil), var(--bg-picture-canvas-veil)), var(--bg-picture-url);
+    background-size: cover;
+    background-position: center;
+    --sidebar-bg: color-mix(in srgb, var(--color-canvas) 80%, transparent);
+  }
+  html[data-bg-picture="panes"] [data-app-shell] > main[data-app-frame] {
+    background-image: linear-gradient(var(--bg-picture-surface-veil), var(--bg-picture-surface-veil)), var(--bg-picture-url);
+    background-size: cover;
+    background-position: center;
+  }
+}

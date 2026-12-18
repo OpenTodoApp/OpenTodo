@@ -8286,5 +8286,16 @@
   "The language, the date and time formats, and the calendar grid.": "Dil, tarih ve saat biçimleri ve takvim ızgarası.",
   "Together and connected": "Birlikte ve bağlantılı",
   "Turn features on, and the settings of the focus timer, notes and maps": "Özellikleri açın; odak zamanlayıcısı, notlar ve haritaların ayarları",
-  "Turn on only what you use; everything else stays out of the way.": "Yalnızca kullandığınızı açın; gerisi yolunuza çıkmaz."
+  "Turn on only what you use; everything else stays out of the way.": "Yalnızca kullandığınızı açın; gerisi yolunuza çıkmaz.",
+  "Background picture": "Arka plan resmi",
+  "Choose a picture file, such as a JPEG, PNG or WebP.": "JPEG, PNG veya WebP gibi bir resim dosyası seç.",
+  "Choose picture": "Resim seç",
+  "Opacity": "Opaklık",
+  "Replace picture": "Resmi değiştir",
+  "Sidebar and page": "Kenar çubuğu ve sayfa",
+  "That file is too large. Choose one under 15 MB.": "Bu dosya çok büyük. 15 MB’tan küçük bir dosya seç.",
+  "That picture couldn't be read. Try another.": "Resim okunamadı. Başka bir tane dene.",
+  "This device couldn't keep that picture. Try a smaller one.": "Bu cihaz resmi saklayamadı. Daha küçük bir tane dene.",
+  "Whole screen": "Tüm ekran",
+  "Your own picture behind the sidebar and page. It stays on this device.": "Kendi resmin kenar çubuğunun ve sayfanın arkasında. Bu cihazda kalır."
 }

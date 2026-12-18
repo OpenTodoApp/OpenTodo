@@ -11,6 +11,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { applyAppearance, cachedCustom, deriveCustom, readAppearance, reapplyAppearance, setAppearanceThemes } from '../lib/appearance'
 import { useUserPrefsRow } from '../lib/localData'
+import { useBackgroundPicture } from '../lib/backgroundPicture'
 import { applyFullTitles, fullTitlesOn } from '../lib/fullTitles'
 import { readPriorityCircleStyle } from '../lib/priorityCircleStyle'
 import { readThemeChoices, type SideChoice } from '../lib/theme/choice'
@@ -23,6 +24,7 @@ import { readThemeCache, type AppliedTheme, type ThemeCache } from '../lib/theme
 export function AppearanceProvider({ children }: { children: ReactNode }) {
   // undefined while loading (keep what appearance.js applied); null when there is no row (the defaults).
   const row = useUserPrefsRow()
+  useBackgroundPicture() // the picture behind the sidebar and the page, on this device (background-picture)
   const a = row === undefined ? null : readAppearance(row)
   const mode = a?.mode
   const accent = a?.accent

@@ -2695,6 +2695,10 @@
   "Background noise": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Background picture": [
+    "web/src/app/BackgroundPictureRow.tsx",
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Backing up…": [
     "web/src/app/BackupsPanel.tsx"
   ],
@@ -3549,6 +3553,9 @@
   "Choose a person": [
     "web/src/app/ShareDirectory.tsx"
   ],
+  "Choose a picture file, such as a JPEG, PNG or WebP.": [
+    "web/src/app/BackgroundPictureRow.tsx"
+  ],
   "Choose a priority": [
     "web/src/app/rules/RuleFields.tsx"
   ],
@@ -3654,6 +3661,9 @@
   ],
   "Choose one of the offered Anthropic models.": [
     "web/src/app/assistant/AssistantSettings.tsx"
+  ],
+  "Choose picture": [
+    "web/src/app/BackgroundPictureRow.tsx"
   ],
   "Choose read-only access or access that may make changes.": [
     "web/src/lib/i18n/errors.ts"
@@ -9127,7 +9137,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Include sub-projects": [
-    "web/src/app/filter/ConditionEditor.tsx"
+    "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Include sub-projects ({n})": [
     "web/src/app/ShareSubprojects.tsx"
@@ -13007,6 +13018,7 @@
   ],
   "Off": [
     "web/src/app/AppBadge.tsx",
+    "web/src/app/BackgroundPictureRow.tsx",
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CaldavPanel.tsx",
     "web/src/app/CalendarFeedsPanel.tsx",
@@ -13509,6 +13521,9 @@
   ],
   "Only {names}": [
     "web/src/app/TokensSection.tsx"
+  ],
+  "Opacity": [
+    "web/src/app/BackgroundPictureRow.tsx"
   ],
   "Open": [
     "web/src/app/AppLinkConfirm.tsx",
@@ -15660,6 +15675,7 @@
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
   "Remove picture": [
+    "web/src/app/BackgroundPictureRow.tsx",
     "web/src/app/profile/PictureDialog.tsx"
   ],
   "Remove sample tasks": [
@@ -15917,6 +15933,9 @@
   ],
   "Rephrase selection": [
     "web/src/app/notes/noteAssistant.ts"
+  ],
+  "Replace picture": [
+    "web/src/app/BackgroundPictureRow.tsx"
   ],
   "Replace remote agent token": [
     "web/src/app/AgentAccountsSection.tsx"
@@ -17815,6 +17834,9 @@
     "web/src/app/themes/tokenNames.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Sidebar and page": [
+    "web/src/app/BackgroundPictureRow.tsx"
+  ],
   "Sidebar counts": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
@@ -19334,6 +19356,9 @@
   "That file could not be read. Choose it again, or copy it to this device first.": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "That file is too large. Choose one under 15 MB.": [
+    "web/src/app/BackgroundPictureRow.tsx"
+  ],
   "That identity is already linked to another account on this server.": [
     "web/src/app/sso.ts"
   ],
@@ -19351,6 +19376,9 @@
   ],
   "That password is not correct.": [
     "web/src/app/ReauthDialog.tsx"
+  ],
+  "That picture couldn't be read. Try another.": [
+    "web/src/app/BackgroundPictureRow.tsx"
   ],
   "That project is not available any more.": [
     "web/src/app/actionError.ts"
@@ -20709,6 +20737,9 @@
     "web/src/app/assistant/AssistantSettings.tsx",
     "web/src/app/routines/RoutinesDevice.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "This device couldn't keep that picture. Try a smaller one.": [
+    "web/src/app/BackgroundPictureRow.tsx"
   ],
   "This device does not answer AI connectors from this session.": [
     "web/src/lib/i18n/errors.ts"
@@ -23385,6 +23416,9 @@
   "Whole goal": [
     "web/src/app/goals/GoalPage.tsx"
   ],
+  "Whole screen": [
+    "web/src/app/BackgroundPictureRow.tsx"
+  ],
   "Why here?": [
     "web/src/app/UrgencyChip.tsx",
     "web/src/app/bulk/BulkActions.tsx"
@@ -23974,6 +24008,9 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Your own names for the four levels. p1 to p4 still work when you type.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Your own picture behind the sidebar and page. It stays on this device.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Your own provider ({provider_label}) is kept but unused: own keys are not allowed now.": [
@@ -27208,6 +27245,7 @@
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/useSidebarCounts.ts",
+    "web/src/phone/screens/PhoneProjects.tsx",
     "web/src/ui/patterns/ListGroupHeader.tsx"
   ],
   "{n, plural, one {# open} other {# open}}": [

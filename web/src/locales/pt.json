@@ -8286,5 +8286,16 @@
   "The language, the date and time formats, and the calendar grid.": "O idioma, os formatos de data e hora e a grelha do calendário.",
   "Together and connected": "Juntos e ligados",
   "Turn features on, and the settings of the focus timer, notes and maps": "Ativar funcionalidades, e as definições do temporizador de foco, notas e mapas",
-  "Turn on only what you use; everything else stays out of the way.": "Ative só o que usa; o resto não atrapalha."
+  "Turn on only what you use; everything else stays out of the way.": "Ative só o que usa; o resto não atrapalha.",
+  "Background picture": "Imagem de fundo",
+  "Choose a picture file, such as a JPEG, PNG or WebP.": "Escolha um arquivo de imagem, como JPEG, PNG ou WebP.",
+  "Choose picture": "Escolher imagem",
+  "Opacity": "Opacidade",
+  "Replace picture": "Substituir imagem",
+  "Sidebar and page": "Barra lateral e página",
+  "That file is too large. Choose one under 15 MB.": "O arquivo é grande demais. Escolha um com menos de 15 MB.",
+  "That picture couldn't be read. Try another.": "Não foi possível ler a imagem. Tente outra.",
+  "This device couldn't keep that picture. Try a smaller one.": "Este dispositivo não conseguiu guardar a imagem. Tente uma menor.",
+  "Whole screen": "Tela inteira",
+  "Your own picture behind the sidebar and page. It stays on this device.": "Sua própria imagem atrás da barra lateral e da página. Ela fica neste dispositivo."
 }

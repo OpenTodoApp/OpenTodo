@@ -8286,5 +8286,16 @@
   "The language, the date and time formats, and the calendar grid.": "De taal, de datum- en tijdnotatie en het kalenderraster.",
   "Together and connected": "Samen en verbonden",
   "Turn features on, and the settings of the focus timer, notes and maps": "Functies aanzetten, en de instellingen van de focustimer, notities en kaarten",
-  "Turn on only what you use; everything else stays out of the way.": "Zet alleen aan wat je gebruikt; de rest zit niet in de weg."
+  "Turn on only what you use; everything else stays out of the way.": "Zet alleen aan wat je gebruikt; de rest zit niet in de weg.",
+  "Background picture": "Achtergrondafbeelding",
+  "Choose a picture file, such as a JPEG, PNG or WebP.": "Kies een afbeeldingsbestand, zoals JPEG, PNG of WebP.",
+  "Choose picture": "Afbeelding kiezen",
+  "Opacity": "Dekking",
+  "Replace picture": "Afbeelding vervangen",
+  "Sidebar and page": "Zijbalk en pagina",
+  "That file is too large. Choose one under 15 MB.": "Dat bestand is te groot. Kies er een van minder dan 15 MB.",
+  "That picture couldn't be read. Try another.": "Die afbeelding kon niet worden gelezen. Probeer een andere.",
+  "This device couldn't keep that picture. Try a smaller one.": "Dit apparaat kon de afbeelding niet bewaren. Probeer een kleinere.",
+  "Whole screen": "Volledig scherm",
+  "Your own picture behind the sidebar and page. It stays on this device.": "Je eigen afbeelding achter de zijbalk en de pagina. Ze blijft op dit apparaat."
 }

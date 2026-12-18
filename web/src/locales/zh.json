@@ -8286,5 +8286,16 @@
   "The language, the date and time formats, and the calendar grid.": "语言、日期和时间格式，以及日历网格。",
   "Together and connected": "协作与连接",
   "Turn features on, and the settings of the focus timer, notes and maps": "开启功能，以及专注计时器、笔记和地图的设置",
-  "Turn on only what you use; everything else stays out of the way.": "只开启你用的功能，其余的不会碍事。"
+  "Turn on only what you use; everything else stays out of the way.": "只开启你用的功能，其余的不会碍事。",
+  "Background picture": "背景图片",
+  "Choose a picture file, such as a JPEG, PNG or WebP.": "请选择图片文件，例如 JPEG、PNG 或 WebP。",
+  "Choose picture": "选择图片",
+  "Opacity": "不透明度",
+  "Replace picture": "更换图片",
+  "Sidebar and page": "侧边栏和页面",
+  "That file is too large. Choose one under 15 MB.": "文件太大。请选择小于 15 MB 的文件。",
+  "That picture couldn't be read. Try another.": "无法读取该图片。请换一张试试。",
+  "This device couldn't keep that picture. Try a smaller one.": "此设备无法保存该图片。请换一张较小的。",
+  "Whole screen": "整个屏幕",
+  "Your own picture behind the sidebar and page. It stays on this device.": "在侧边栏和页面后面显示你自己的图片。它只保存在此设备上。"
 }

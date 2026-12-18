@@ -41,6 +41,7 @@ import { ROW_LAYOUT_LABEL } from './views/DisplayPanel'
 import { PRIORITY_CIRCLE_STYLES, readPriorityCircleStyle, setPriorityCircleStyle, type PriorityCircleStyle } from '../lib/priorityCircleStyle'
 import { readThemeChoices } from '../lib/theme/choice'
 import { useInstanceThemes } from '../lib/theme/choice'
+import { BackgroundPictureRow } from './BackgroundPictureRow'
 import { knownThemes, useCatalogue, type ThemeSettingsProps } from './themeCatalogue'
 
 const ThemeSettings = lazy(() => import('./ThemeRow'))
@@ -180,6 +181,7 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
           </Select>
         } />
       )}
+      <BackgroundPictureRow />
       {onDensity && (
         <SettingRow id="appearance-density" {...rowCopy('appearance', 'density')}
           control={<Segmented label={t('Density')} items={DENSITIES} labels={DENSITY_LABEL} value={value.density ?? 'comfortable'} onChange={onDensity} testId="appearance-density" />} />
