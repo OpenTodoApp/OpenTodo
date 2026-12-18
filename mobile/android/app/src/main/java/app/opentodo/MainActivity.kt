@@ -60,6 +60,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.view.OneShotPreDrawListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import org.json.JSONArray
 import org.json.JSONObject
@@ -252,6 +253,14 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
+        // The root's padding is the one place the bars and the keyboard are kept. The keyboard's
+        // animation is dispatched apart from the insets above and would reach the frame's Compose
+        // layers anyway: from Android 15 (edge to edge) they then counted the keyboard and the
+        // status bar a second time, so the quick-add sheet grew by the keyboard's height and a
+        // list's header slid down after typing (1.24.0). Stopped here, no child sees them.
+        ViewCompat.setWindowInsetsAnimationCallback(findViewById(R.id.root), object : WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_STOP) {
+            override fun onProgress(insets: WindowInsetsCompat, running: MutableList<WindowInsetsAnimationCompat>) = insets
+        })
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             // With the frame, the predictive back gesture previews the screen below (native-chrome-android D1).
             override fun handleOnBackStarted(backEvent: BackEventCompat) { frame?.backStarted() }
