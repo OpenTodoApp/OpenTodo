@@ -16,8 +16,13 @@
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 import type { Node as PMNode } from 'prosemirror-model'
-import type { NodeView } from 'prosemirror-view'
+import type { NodeView, ViewMutationRecord } from 'prosemirror-view'
+import { drawCode, drawKind } from '../lib/drawCode'
+import { t } from '../lib/i18n'
 import { CopyCode } from './CodeBlock'
+
+/** How long the editor waits after typing before redrawing a formula or diagram (note-math-diagrams D2). */
+export const REDRAW_MS = 300
 
 /** The block's language, or '' when it has none. */
 const langOf = (node: PMNode): string => (node.attrs.lang as string) ?? ''
@@ -28,6 +33,10 @@ class CodeView implements NodeView {
   contentDOM: HTMLElement
   private bar: HTMLElement
   private root: Root
+  /** A formula's or diagram's drawing, under the source; uneditable, outside the content DOM. */
+  private drawing: HTMLElement
+  private drawTimer: ReturnType<typeof setTimeout> | undefined
+  private drawSeq = 0
 
   constructor(private node: PMNode) {
     // The dom keeps the schema's `pre > code` shape (richtextEditor.ts), so the
@@ -44,10 +53,49 @@ class CodeView implements NodeView {
     const code = document.createElement('code')
     pre.append(code)
     this.contentDOM = code
-    this.dom.append(this.bar, pre)
+    this.drawing = document.createElement('div')
+    this.drawing.className = 'md-drawing'
+    this.drawing.contentEditable = 'false'
+    this.dom.append(this.bar, pre, this.drawing)
     this.syncLang()
     this.root = createRoot(this.bar)
     this.render()
+    this.redraw(0)
+  }
+
+  /**
+   * Draws the block when its language is a formula or a diagram (note-math-diagrams
+   * D2), after `wait` ms; an older drawing that finishes late is dropped. The
+   * markup comes from KaTeX or Mermaid's strict mode, never from the note itself.
+   */
+  private redraw(wait: number) {
+    clearTimeout(this.drawTimer)
+    const kind = drawKind(langOf(this.node))
+    const source = this.node.textContent
+    const seq = ++this.drawSeq
+    if (!kind || !source.trim()) {
+      this.drawing.replaceChildren()
+      delete this.drawing.dataset.drawing
+      return
+    }
+    this.drawTimer = setTimeout(() => {
+      void drawCode(kind, source).then((d) => {
+        if (seq !== this.drawSeq) return
+        this.drawing.dataset.drawing = kind
+        if (d.ok) {
+          this.drawing.innerHTML = d.html
+          if (kind === 'diagram') { this.drawing.setAttribute('role', 'img'); this.drawing.setAttribute('aria-label', t('Diagram')) }
+          return
+        }
+        const line = document.createElement('p')
+        line.className = 'md-drawing__failed text-meta text-muted'
+        line.dataset.drawingFailed = ''
+        line.textContent = kind === 'math' ? t('Could not draw this formula') : t('Could not draw this diagram')
+        this.drawing.removeAttribute('role')
+        this.drawing.removeAttribute('aria-label')
+        this.drawing.replaceChildren(line)
+      })
+    }, wait)
   }
 
   /** The language is the block's attribute, drawn as the renderer draws it. */
@@ -69,6 +117,7 @@ class CodeView implements NodeView {
     this.node = node
     if (changedLang) this.syncLang()
     if (changedText) this.render()
+    if (changedLang || changedText) this.redraw(REDRAW_MS)
     return true
   }
 
@@ -80,10 +129,22 @@ class CodeView implements NodeView {
    */
   stopEvent(e: Event): boolean {
     const el = e.target as HTMLElement | null
-    return !!el?.closest?.('.md-code__bar')
+    return !!el?.closest?.('.md-code__bar, .md-drawing')
+  }
+
+  /**
+   * The drawing is the view's own markup, written outside ProseMirror: its changes
+   * must not make the editor re-read the block, or the view is redrawn from scratch
+   * and the drawing starts over.
+   */
+  ignoreMutation(m: ViewMutationRecord): boolean {
+    if (m.type === 'selection') return false
+    return this.drawing.contains(m.target) || this.bar.contains(m.target)
   }
 
   destroy() {
+    clearTimeout(this.drawTimer)
+    this.drawSeq++
     const root = this.root
     // React may be rendering; unmount after the current task.
     setTimeout(() => root.unmount(), 0)

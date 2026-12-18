@@ -20,6 +20,8 @@ export interface LinkCandidate {
   done: boolean
   /** A habit while Habits is on (habit-notes D4): the habit mark and its kept measure ("6 of 7"), filled in by the editor. */
   habit?: { measure: string | null }
+  /** A day's daily note, YYYY-MM-DD (note-journal D3): the note may not exist yet and is written when linked. */
+  day?: string
 }
 
 export interface LinkPickerInput {

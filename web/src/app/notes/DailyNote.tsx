@@ -3,7 +3,7 @@
 // [ and ] outside text fields) to the previous and next day. A day without one
 // shows its draft, the filled template, and writes the note only at the first
 // change (D3): the key typed or the text pasted is applied once the editor opens.
-import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { Suspense, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { dailyDraft, dailyNoteId, dailyTemplateOf, dailyTitle, ensureDailyNote, shiftDay, type DailyDraft } from '../../lib/dailyNotes'
 import { t } from '../../lib/i18n'
 import { useUserPrefsRow } from '../../lib/localData'
@@ -11,7 +11,8 @@ import { useNoteRow, useNoteRows } from '../../lib/noteRows'
 import { useMe } from '../../lib/sharing'
 import { useAction } from '../../lib/useAction'
 import { useLoaded } from '../../lib/useLoaded'
-import { IconButton, PageBody, PageHeader } from '../../ui'
+import { Button, IconButton, PageBody, PageHeader, Popover } from '../../ui'
+import { lazy } from '../../lib/lazy'
 import { act } from '../actionError'
 import { Markdown } from '../Markdown'
 import { PanelFrame } from '../PanelFrame'
@@ -30,10 +31,29 @@ function useDayKeys(day: string) {
   }, { view: 'notes' })
 }
 
-/** ‹ and › in the note's header. */
+// The month of the journal (note-journal D2): its own chunk, loaded on the first open.
+const JournalMonth = lazy(() => import('./Journal').then((m) => ({ default: m.JournalMonth })))
+
+/** The month to jump to another day, its days with a note marked, and the way to the journal (note-journal D2). */
+function DayPicker({ day }: { day: string }) {
+  const [open, setOpen] = useState(false)
+  const anchor = useRef<HTMLButtonElement>(null)
+  return (
+    <>
+      <IconButton ref={anchor} size="sm" icon="calendar-days" label={t('Choose a day')} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} data-daily-pick />
+      <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} label={t('Choose a day')} width="sm:w-72" className="space-y-2 p-3">
+        <Suspense fallback={null}><JournalMonth value={day} onPick={(d) => { setOpen(false); goDay(d) }} /></Suspense>
+        <Button variant="ghost" size="sm" icon="book-open" className="w-full" onClick={() => { setOpen(false); navigate({ view: 'notes', journal: true }) }} data-daily-journal>{t('Journal')}</Button>
+      </Popover>
+    </>
+  )
+}
+
+/** The month, ‹ and › in the note's header. */
 function DayNav({ day }: { day: string }) {
   return (
     <span className="inline-flex items-center" data-daily-nav>
+      <DayPicker day={day} />
       <IconButton size="sm" icon="chevron-left" label={t('Previous day')} shortcut="[" onClick={() => goDay(shiftDay(day, -1))} data-daily-prev />
       <IconButton size="sm" icon="chevron-right" label={t('Next day')} shortcut="]" onClick={() => goDay(shiftDay(day, 1))} data-daily-next />
     </span>
@@ -111,7 +131,7 @@ function DailyContent({ day }: { day: string }) {
   if (loading || !draft) return null
   return (
     <div className="space-y-4" data-daily-day={day}>
-      <h2 className="user-text px-1 py-1 text-h3 font-semibold text-strong">{draft.title}</h2>
+      <h2 className="user-text text-h1 text-strong">{draft.title}</h2>
       <DraftBody day={day} draft={draft} onCreating={setCreating} />
     </div>
   )
@@ -142,7 +162,7 @@ export function DailyNotePage({ day }: { day: string }) {
   useDayKeys(day)
   return (
     <PageBody width="form" data-daily-note={day}>
-      <PageHeader title={dailyTitle(day)} back={{ label: t('Notes'), onClick: toList }} menu={<DailyActions day={day} />} />
+      <PageHeader title={dailyTitle(day)} titleInBody back={{ label: t('Notes'), onClick: toList }} menu={<DailyActions day={day} />} />
       <DailyContent day={day} />
     </PageBody>
   )

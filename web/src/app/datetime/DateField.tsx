@@ -132,7 +132,7 @@ const firstOfMonth = (iso: string) => `${iso.slice(0, 7)}-01`
 const fullDate = (iso: string) => formatDateParts(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
 /** The month grid: six weeks starting on the preferred first day, one focusable day at a time. */
-export function CalendarGrid({ value, prefs, onPick, today = logicalToday(), compact = false, marked }: {
+export function CalendarGrid({ value, prefs, onPick, today = logicalToday(), compact = false, marked, noted }: {
   value: string | null
   prefs: ResolvedDateTime
   onPick: (iso: string) => void
@@ -141,6 +141,8 @@ export function CalendarGrid({ value, prefs, onPick, today = logicalToday(), com
   compact?: boolean
   /** One day to mark with a dot and name in its label, such as the deadline (inbox-means-unplaced D8). */
   marked?: { date: string; label: string }
+  /** Days that hold something, each with a dot and named in its label, such as the days with a daily note (note-journal D2). */
+  noted?: { days: ReadonlySet<string>; label: string }
 }) {
   const [cursor, setCursor] = useState(value ?? today)
   const grid = useRef<HTMLTableElement>(null)
@@ -210,10 +212,11 @@ export function CalendarGrid({ value, prefs, onPick, today = logicalToday(), com
                 const selected = d === value
                 const isToday = d === today
                 const isMarked = marked?.date === d
+                const isNoted = !!noted?.days.has(d)
                 return (
                   <td key={d} role="gridcell" aria-selected={selected} className="p-0.5 pointer-coarse:p-0">
                     <button type="button" data-date={d} tabIndex={d === cursor ? 0 : -1} data-autofocus={d === cursor ? '' : undefined}
-                      aria-label={isMarked ? `${fullDate(d)}, ${marked.label}` : fullDate(d)} aria-current={isToday ? 'date' : undefined}
+                      aria-label={isMarked ? `${fullDate(d)}, ${marked.label}` : isNoted ? `${fullDate(d)}, ${noted?.label}` : fullDate(d)} aria-current={isToday ? 'date' : undefined}
                       data-marked={isMarked || undefined}
                       onClick={() => onPick(d)}
                       className={[
@@ -224,6 +227,7 @@ export function CalendarGrid({ value, prefs, onPick, today = logicalToday(), com
                       ].join(' ')}>
                       {Number(d.slice(8))}
                       {isMarked && <span aria-hidden="true" className={`absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full ${selected ? 'bg-on-accent' : 'bg-warning'}`} />}
+                      {isNoted && !isMarked && <span aria-hidden="true" data-noted className={`absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full ${selected ? 'bg-on-accent' : 'bg-accent'}`} />}
                     </button>
                   </td>
                 )
