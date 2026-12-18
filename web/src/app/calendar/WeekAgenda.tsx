@@ -93,11 +93,12 @@ export function WeekAgenda({ days, today, frames, taskMap, hueOf, projectionHue,
           ...[...d.slots.values()].map((v) => ({ at: v.start, order: 1, node: <AgendaSlot key={v.key} view={v} past={d.date < today} onOpen={onOpen} /> })),
           ...[...d.events.values()].map((b) => ({ at: b.start, order: 2, node: <li key={b.id}><EventRow ev={b.event} start={b.start} end={b.end} sub={subMap?.get(b.event.subscriptionId)} zone={zone} variant="agenda" /></li> }))]
           .sort((a, b) => a.at - b.at || a.order - b.order)
+        const load = loadOf(d)
         return (
           <section key={d.date} data-agenda-day={d.date} aria-labelledby={`agenda-${d.date}`}>
             <div className="flex items-baseline justify-between gap-2 border-b border-default px-2 pb-1">
               <h2 id={`agenda-${d.date}`} className={`text-body font-semibold ${d.date === today ? 'text-accent' : 'text-strong'}`}>{name} {dd}</h2>
-              {!loading && loadOf(d).planned > 0 && <CapacityLine load={loadOf(d)} dayLength={dayLength} />}
+              {!loading && load.planned > 0 && <CapacityLine load={load} dayLength={dayLength} />}
             </div>
             {d.lane.length === 0 && blocks.length === 0 && d.slots.size === 0 && !dayDeadlines.length && !projected.length && !spanRows.length && d.events.size === 0 && d.allDay.length === 0
               // One quiet line per empty day, as on Plan (precision-polish D5): seven filled buttons outweighed the days that have tasks.
