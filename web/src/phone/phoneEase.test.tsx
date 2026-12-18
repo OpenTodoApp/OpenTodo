@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { addDaysISO, distinctChoices, logicalToday } from '../lib/dates'
-import { createTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
+import { createProject, createTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
 import type { Project, Task, User } from '../lib/types'
 import { minWidthPx, render, waitFor } from '../ui/test-utils'
 import { BriefingText } from '../app/Briefing'
@@ -58,6 +58,21 @@ describe('Today and Upcoming (D1 to D3)', () => {
     await waitFor(() => !!document.querySelector('[data-phone-list="today"] [data-briefing="done"]'), 'the done briefing')
     expect(document.querySelector('[data-phone-empty]')).toBeNull()
     await r.unmount()
+  })
+
+  it('a project with no tasks of its own leads with its sub-projects, with no empty state above them (#3180)', async () => {
+    const home = await createProject({ name: 'Home' })
+    await createProject({ name: 'Garden', parent_id: home })
+    navigate({ view: 'project', id: home })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-phone-list="project"] [data-sub-projects]'), 'the Sub-projects group')
+    expect(document.querySelector('[data-phone-empty]')).toBeNull()
+    await r.unmount()
+    const leaf = await createProject({ name: 'Errands' })
+    navigate({ view: 'project', id: leaf })
+    const again = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-phone-empty]'), 'a leaf project keeps its empty state')
+    await again.unmount()
   })
 
   it('a brief Upcoming briefing keeps its lead and what stands out, nothing about room or tomorrow', () => {
