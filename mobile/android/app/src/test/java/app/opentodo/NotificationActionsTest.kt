@@ -4,23 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 /** Unit tests for configurable reminder notification actions (android-notification-actions). */
 class NotificationActionsTest {
-    @Test fun suggestionsCollapseTomorrowOnSundayAndSkipTheCurrentMonday() {
-        val sunday = LocalDateTime.parse("2026-03-29T00:00").toLocalDate()
-        assertEquals(
-            listOf(sunday.atTime(18, 0), sunday.plusDays(1).atTime(9, 0), sunday.plusDays(6).atTime(9, 0)),
-            NotificationActions.suggestedTimes(sunday),
-        )
-        val monday = sunday.plusDays(1)
-        assertEquals(monday.plusWeeks(1).atTime(9, 0), NotificationActions.suggestedTimes(monday).last())
-    }
-
     @Test fun parsesSerializesCapsAndDefaultsCleanly() {
         assertEquals(NotificationActions.DEFAULTS, NotificationActions.parse(null))
         assertEquals(NotificationActions.DEFAULTS, NotificationActions.parse("bad"))
@@ -53,22 +42,6 @@ class NotificationActionsTest {
         assertEquals(both.take(1), NotificationActions.replaceSlot(both.take(1), 0, null))
     }
 
-    @Test fun picksAnExactFutureInstantAndRejectsInvalidOrDuplicateFirings() {
-        val zone = ZoneId.of("Europe/Berlin")
-        val gap = LocalDateTime.of(2026, 3, 29, 2, 30)
-        assertNull(NotificationActions.pickedTarget(gap, zone, 0, 0))
-        val repeated = LocalDateTime.of(2026, 10, 25, 2, 30)
-        val first = repeated.toInstant(ZoneOffset.ofHours(2)).toEpochMilli()
-        val second = first + 3_600_000L
-        assertEquals(first, NotificationActions.pickedTarget(repeated, zone, first - 60_000L, 0))
-        val target = NotificationActions.pickedTarget(repeated, zone, first, 0)
-        assertEquals(second, target)
-        assertNull(NotificationActions.pickedTarget(repeated, zone, second, 0))
-        assertNull(NotificationActions.pickedTarget(repeated, zone, second - 1, second - 1))
-        assertEquals("/?reminder=r1&action=snooze&at=100&until=$second",
-            NotificationActions.actionPath("r1", ReminderNotificationAction.SNOOZE_UNTIL, 100, target = target))
-    }
-
     @Test fun computesSnoozeTargetsAndActionPaths() {
         val zone = ZoneOffset.UTC
         val now = ZonedDateTime.of(2026, 4, 10, 15, 30, 0, 0, zone).toInstant().toEpochMilli()
@@ -86,6 +59,5 @@ class NotificationActionsTest {
         assertEquals("/?reminder=r1&action=snooze&at=100", NotificationActions.actionPath("r1", ReminderNotificationAction.SNOOZE_10M, 100L, now, zone))
         val path1h = NotificationActions.actionPath("r1", ReminderNotificationAction.SNOOZE_1H, 100L, now, zone)
         assertEquals("/?reminder=r1&action=snooze&at=100&until=${now + 60 * 60_000L}", path1h)
-        assertTrue(NotificationActions.settingsScript("Actions", "Configure", "Done").contains("openNotificationActions"))
     }
 }

@@ -402,11 +402,6 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         if (urgentAsking) { urgentAsking = false; allowUrgentAlarms() }
         hideFromRecents()
         askToUnlock()
-        val server = origin
-        if (started && server != null) {
-            val status = org.json.JSONObject.quote(NotificationActions.statusSummary(this))
-            web.evaluateForServer(server, "window.__opentodoNotifActionsUpdate && window.__opentodoNotifActionsUpdate($status)")
-        }
     }
 
     override fun onStop() {

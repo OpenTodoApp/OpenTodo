@@ -1343,15 +1343,9 @@ A custom snooze SHALL preserve its absolute target across an offline delay and s
 - **WHEN** the picker is cancelled, the time is invalid or the notification has been replaced or withdrawn
 - **THEN** no reminder is rescheduled and no newer notification is dismissed
 
-#### Scenario: Prefill the picker from a suggested time
-- **WHEN** a person opens Snooze until…
-- **THEN** Android SHALL offer today at 18:00 while still ahead, tomorrow at 09:00, the coming Saturday and Monday at 09:00 in local time, omitting duplicate or invalid times
-- **AND** choosing a suggestion SHALL fill the editable date and time without scheduling until confirmation
-
-#### Scenario: Edit the suggested time in the native sheet
-- **WHEN** a person chooses a suggestion
-- **THEN** the app SHALL highlight it in a Native Kit sheet and show the selected date and time as separate controls, opening only the requested editor on demand
-- **AND** dismissing an editor SHALL preserve the draft and dismissing the sheet SHALL leave the notification active
+#### Scenario: One date and time picker
+- **WHEN** a person chooses Snooze until… on a notification
+- **THEN** the signed-in app opens the same editable date and time picker as a reminder card, and only confirmation for the active firing queues a snooze through the same engine operation
 
 ### Requirement: Add task from outside the app opens the native sheet
 

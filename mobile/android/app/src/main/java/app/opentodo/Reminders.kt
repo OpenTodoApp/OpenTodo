@@ -189,11 +189,8 @@ object Notifier {
     /** [fireAt] names the firing the button answers (android-urgent-alarms D2: once); for a location reminder, the crossing. */
     private fun action(context: Context, id: String, action: String, fireAt: Long): PendingIntent {
         if (action == ReminderNotificationAction.SNOOZE_UNTIL.wire) {
-            val picker = Intent(context, SnoozeUntilActivity::class.java)
-                .setData(Uri.parse("opentodo-snooze:" + Uri.encode(id) + "?" + fireAt))
-                .putExtra("id", id).putExtra("fireAt", fireAt)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            return PendingIntent.getActivity(context, 0, picker, PendingIntent.FLAG_IMMUTABLE)
+            val path = "/?reminder=" + Uri.encode(id) + "&action=pick-snooze&at=" + fireAt
+            return open(context, path, notificationId(id))
         }
         val intent = Intent(context, NotificationActionReceiver::class.java)
             .setData(Uri.parse("opentodo-action:" + Uri.encode(id) + "?" + action))

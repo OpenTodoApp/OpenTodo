@@ -167,20 +167,6 @@ class ReminderTest {
         assertTrue(Notifier.reminder(context, r))
         val button = waitForNotification("pick").notification.actions[2]
         assertEquals(context.getString(R.string.action_snooze_until), button.title.toString())
-        fun chooseTomorrow() {
-            val label = context.getString(R.string.widget_tomorrow)
-            compose.waitUntil(10_000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().size == 1 }
-            compose.onNodeWithText(label).performClick()
-            compose.onNodeWithText(label).assertIsSelected()
-        }
-        button.actionIntent.send()
-        chooseTomorrow()
-        for (field in listOf("snooze-date", "snooze-time")) {
-            compose.onNodeWithTag(field).performClick()
-            androidx.test.espresso.Espresso.pressBack()
-            compose.onNodeWithText(context.getString(R.string.widget_tomorrow)).assertIsSelected()
-        }
-        androidx.test.espresso.Espresso.pressBack()
         assertTrue(Notifier.isActive(context, r.id, r.fireAt))
         assertEquals(r.fireAt, Scheduler.find(context, r.id)?.fireAt)
 
@@ -191,15 +177,10 @@ class ReminderTest {
         assertTrue(Notifier.isActive(context, r.id, later.fireAt))
         assertEquals(r.fireAt, Scheduler.find(context, r.id)?.fireAt)
 
-        ActivityScenario.launch(NotificationActionsActivity::class.java)
-        waitForNotification("pick").notification.actions[2].actionIntent.send()
-        chooseTomorrow()
-        assertTrue(Notifier.isActive(context, r.id, later.fireAt))
-        compose.onNodeWithText(context.getString(android.R.string.ok)).performClick()
+        val target = later.fireAt + 600_000L
+        ReminderActions.run(context, r.id, picker.wire, later.fireAt, target)
         waitUntil("confirmed snooze") { shown("pick") == null }
-        val target = Scheduler.find(context, r.id)!!.fireAt
-        val expected = java.time.LocalDate.now().plusDays(1).atTime(9, 0)
-        assertEquals(expected.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), target)
+        assertEquals(target, Scheduler.find(context, r.id)!!.fireAt)
         // WorkManager may also deliver a previous run's retry to this test server.
         val firing = "/?reminder=pick&action=snooze&at=${later.fireAt}"
         assertEquals("$firing&until=$target", server.waitForPath(firing, timeoutMs = 60_000))

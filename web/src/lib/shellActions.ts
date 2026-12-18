@@ -30,6 +30,7 @@ import { onSyncStatus, syncSnapshot } from './sync'
 import { createStore } from './store'
 
 /** The task a complete link asks about (complete-link D2), answered by the app's CompleteLinkConfirm. */
+export const pendingSnooze = createStore<{ id: string; at: number } | null>('pendingSnooze', null)
 export const pendingCompleteLink = createStore<string | null>('pendingCompleteLink', null)
 
 export type ReminderAction = 'snooze' | 'dismiss' | 'done'
@@ -40,6 +41,7 @@ export type ShellUrlAction =
   | { kind: 'complete'; ids: string[]; on?: Record<string, string> }
   | { kind: 'add'; text: string; id?: string }
   | { kind: 'focus'; action: FocusAction }
+  | { kind: 'pick-snooze'; id: string; at: number }
   | { kind: 'ask-complete'; id: string }
   | null
 
@@ -54,6 +56,10 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   }
   const id = p.get('reminder')
   const action = p.get('action')
+  if (id && action === 'pick-snooze') {
+    const at = Number(p.get('at'))
+    return Number.isSafeInteger(at) && at > 0 ? { kind: 'pick-snooze', id, at } : null
+  }
   if (id && (action === 'snooze' || action === 'dismiss' || action === 'done')) {
     // The firing the notification showed (#2183); the Android app adds it, a location reminder's is the crossing.
     const at = Number(p.get('at'))
@@ -253,6 +259,7 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   if (!action) return null
   const p = new URLSearchParams(loc.search)
   for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
+  if (action.kind === 'pick-snooze') p.delete('at')
   if (action.kind === 'reminder') {
     p.delete('at')
     if (action.action === 'snooze') p.delete('until')
@@ -280,6 +287,9 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
     }
   }
   else if (action.kind === 'focus') await applyFocusAction(action.action)
+  else if (action.kind === 'pick-snooze') {
+    if (!has('background')) pendingSnooze.set({ id: action.id, at: action.at })
+  }
   else if (action.kind === 'ask-complete') {
     // The visible app only, once the task can be on the device; a background run never completes from it.
     if (!has('background')) {
