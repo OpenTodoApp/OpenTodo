@@ -61,7 +61,7 @@ class QuickAddPanelActivity : ComponentActivity(), QuickAddSurface.Capture {
         val bridge = MainActivity.captureBridge(server) ?: startEngine(server) ?: return
         val channel = requireNotNull(bridge.channel)
         removeListeners += channel.on("locked") { fallback() }
-        removeListeners += channel.on("signed-out") { fullApp("/?add=") }
+        removeListeners += channel.on("signed-out") { fullApp(path) }
         sheet.attach(channel)
         sheet.capture = this
         sheet.changed = { if (!sheet.shown) finish() }
