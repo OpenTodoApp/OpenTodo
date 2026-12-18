@@ -13,10 +13,10 @@ OpenTodo currently offers separate fixed Android widgets for Today, Upcoming, In
 - Add a resizable **View** (`ViewWidget`) Android home-screen widget with a Compose Native Kit configuration sheet (`ViewConfigActivity`, `APPWIDGET_CONFIGURE` + `reconfigurable` + header tap) where users pick:
   - **Workspace**: All workspaces or any published workspace
   - **View**: Today, Upcoming, Inbox, or any Project in the selected workspace
-- Add a read-only IndexedDB compatibility enricher (`WidgetMetaCompat`) so older servers whose web bundle predates `workspaces`/`projects`/`workspaceInboxes` in `publishWidget` still populate workspaces, projects, labels, and per-workspace filters immediately.
+- Use only workspace slices supplied by the web engine. Missing slices show no rows.
 
 ## Impact
 
 - Affected specs: `native-shells`
-- Affected code: `mobile/contract/schema/widgets.json`, generated contract files, `web/src/lib/shellPublish.ts`, `mobile/android/app/` (`ViewWidget.kt`, `ViewConfigActivity.kt`, `WidgetMetaCompat.kt`, `WidgetModel.kt`, `Prefs.kt`, `Widgets.kt`, `Bridge.kt`, layouts, XML metadata, strings, tests).
+- Affected code: `mobile/contract/schema/widgets.json`, generated contract files, `web/src/lib/shellPublish.ts`, `mobile/android/app/` (`ViewWidget.kt`, `ViewConfigActivity.kt`, `WidgetModel.kt`, `Prefs.kt`, `Widgets.kt`, `Bridge.kt`, layouts, XML metadata, strings, tests).
 - No server, database, op-log, or third-party dependency changes.

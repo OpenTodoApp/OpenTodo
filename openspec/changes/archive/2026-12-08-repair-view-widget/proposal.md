@@ -8,4 +8,4 @@ The widget SHALL select and count rows within the chosen workspace before limiti
 
 ## Impact
 
-The view-widget surface and its compatibility paths.
+The view-widget surface and its published workspace slices.
