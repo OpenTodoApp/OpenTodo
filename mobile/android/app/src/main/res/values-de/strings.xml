@@ -138,4 +138,5 @@
     <string name="widget_view_workspace">Arbeitsbereich</string>
     <string name="widget_view_all_workspaces">Alle Arbeitsbereiche</string>
     <string name="widget_view_section">Ansicht</string>
+    <string name="widget_view_current">Aktueller Arbeitsbereich</string>
 </resources>

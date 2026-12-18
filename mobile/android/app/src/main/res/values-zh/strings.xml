@@ -137,4 +137,5 @@
     <string name="widget_view_workspace">工作区</string>
     <string name="widget_view_all_workspaces">所有工作区</string>
     <string name="widget_view_section">视图</string>
+    <string name="widget_view_current">当前工作区</string>
 </resources>

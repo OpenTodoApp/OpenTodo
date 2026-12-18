@@ -138,4 +138,5 @@
     <string name="widget_view_workspace">Espaço de trabalho</string>
     <string name="widget_view_all_workspaces">Todos os espaços</string>
     <string name="widget_view_section">Vista</string>
+    <string name="widget_view_current">Espaço atual</string>
 </resources>

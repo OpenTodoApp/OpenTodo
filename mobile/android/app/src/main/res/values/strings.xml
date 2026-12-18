@@ -138,4 +138,5 @@
     <string name="widget_view_workspace">Workspace</string>
     <string name="widget_view_all_workspaces">All workspaces</string>
     <string name="widget_view_section">View</string>
+    <string name="widget_view_current">Current workspace</string>
 </resources>
