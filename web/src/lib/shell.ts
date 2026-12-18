@@ -45,6 +45,7 @@ export interface OpenTodoShell {
   testNotification?(): Promise<boolean> | boolean | void
   /** ios-withdraw-reminders D1: a JSON `ShellReminderWithdrawals`; the shell removes those reminders' notifications shown before `before`. */
   withdrawReminders?(json: string): void
+  clearWidgets?(): void
   publishWidget?(json: string): void
   biometricStore?(keyB64: string): Promise<boolean> | boolean
   biometricRead?(): Promise<string | null> | string | null
@@ -233,7 +234,16 @@ export async function testNotification(): Promise<boolean | null> {
 export function publishWidget(data: ShellWidgetData): boolean {
   const s = shell()
   if (!s || !has('widgets') || !s.publishWidget) return false
-  s.publishWidget(JSON.stringify(data))
+  // Android accepts 512 KiB of widget JSON. Keep each slice's true count when many
+  // workspaces together exceed that limit, so every widget still receives fresh data.
+  let json = JSON.stringify(data)
+  if (s.platform === 'android' && data.workspaceInboxes?.length) {
+    for (let limit = 25; json.length > 512 * 1024 && limit >= 0; limit = limit ? Math.floor(limit / 2) : -1) {
+      json = JSON.stringify(data, (key, value: unknown) =>
+        (key === 'tasks' || key === 'todayTasks') && Array.isArray(value) ? value.slice(0, limit) : value)
+    }
+  }
+  s.publishWidget(json)
   return true
 }
 
@@ -268,6 +278,7 @@ export function forgetShellData(): void {
     void Promise.resolve(s.scheduleGeofences?.(JSON.stringify(NO_GEOFENCES))).catch(() => undefined)
   }
   // The icon badge goes with the account (ios-app-icon-badge D1).
+  if (has('widgets')) s.clearWidgets?.()
   if (has('widgets')) s.publishWidget?.(JSON.stringify({ updatedAt: Date.now(), locked: true, count: 0, overdue: 0, tasks: [], ...(has('badge') ? { badge: { counts: {} } } : {}) }))
   if (has('biometric')) s.biometricForget?.()
   if (has('push')) s.pushUnsubscribe?.()
