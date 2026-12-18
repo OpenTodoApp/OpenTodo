@@ -199,7 +199,7 @@ private fun ViewConfigSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ChoiceChip(
-                    label = stringResource(R.string.widget_view_all_workspaces),
+                    label = stringResource(if (view == ViewWidgetConfig.Kind.INBOX) R.string.widget_view_current else R.string.widget_view_all_workspaces),
                     selected = workspaceId == null,
                     onClick = { workspaceId = null },
                 )
