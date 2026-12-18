@@ -65,7 +65,7 @@ export function InsertBar({ view, env }: { view: EditorView | null; env: Command
   const blocks = more ? commands.filter((c) => !NOT_BLOCKS.has(c.id) && (c.available ? c.available(view, env) : true)) : []
   return (
     <>
-      <div ref={row} role="toolbar" aria-label={t('Insert')} className="notes-insert" data-notes-insert data-compact={compact || undefined}
+      <div ref={row} role="toolbar" aria-label={t('Insert')} className="notes-insert" data-notes-insert data-compact={compact || undefined} data-scroll-x={coarse || undefined}
         onMouseDown={(e) => e.preventDefault()} onKeyDown={onKeyDown}>
         {shown.map((c, i) => (
           compact
