@@ -116,13 +116,13 @@ private fun NotificationActionsSheet(
                 val count = minOf(selected.size + 1, NotificationActions.MAX_ACTIONS, available.size)
                 repeat(count) { slot ->
                     val current = selected.getOrNull(slot)
+                    val options = if (current == null) available - selected.toSet() else available
+                    val labels = options.map { stringResource(NotificationActions.labelRes(it)) }.toMutableList()
+                    if (current != null && selected.size > 1) labels.add(stringResource(R.string.notif_action_remove))
                     if (slot > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(kit.color("borderSoft")))
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = Tokens.Size.PHONE_ROW.dp)
                             .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button) {
-                                val options = if (current == null) available - selected.toSet() else available
-                                val labels = options.map { context.getString(NotificationActions.labelRes(it)) }.toMutableList()
-                                if (current != null && selected.size > 1) labels.add(context.getString(R.string.notif_action_remove))
                                 AlertDialog.Builder(context)
                                     .setSingleChoiceItems(labels.toTypedArray(), current?.let(options::indexOf) ?: -1) { dialog, index ->
                                         val next = NotificationActions.replaceSlot(selected, slot, options.getOrNull(index))

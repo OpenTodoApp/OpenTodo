@@ -268,6 +268,8 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
+    // Absolute targets are sent by the private notification worker, never by a public link.
+    if (action.until != null && !has('background')) return action
     await counted(async () => {
       if (action.action === 'done') {
         await synced()

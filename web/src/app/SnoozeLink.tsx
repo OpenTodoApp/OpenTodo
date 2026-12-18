@@ -10,7 +10,7 @@ export default function SnoozeLink({ id, at }: { id: string; at: number }) {
   const close = () => pendingSnooze.set(null)
   return (
     <Dialog title={t('Snooze')} onClose={close}>
-      <SnoozeUntil onCancel={close} onSnooze={(until) => { confirm(id, at, until); close() }} />
+      <SnoozeUntil firing={at} onCancel={close} onSnooze={(until) => { confirm(id, at, until); close() }} />
     </Dialog>
   )
 }
