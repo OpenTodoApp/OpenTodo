@@ -138,8 +138,6 @@
     <string name="quick_add_preset_labels">Etiquetas</string>
     <string name="quick_add_preset_priority">Prioridad</string>
     <string name="quick_add_preset_due">Fecha de vencimiento</string>
-    <string name="quick_add_preset_text">Texto predefinido</string>
-    <string name="quick_add_preset_label">Etiqueta del botón</string>
     <string name="quick_add_preset_current">Espacio actual</string>
     <string name="quick_add_preset_none">Ninguno</string>
     <string name="quick_add_preset_default">Predeterminado</string>

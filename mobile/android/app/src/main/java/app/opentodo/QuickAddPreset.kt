@@ -85,7 +85,7 @@ data class QuickAddPreset(
     companion object {
         const val DUE_TODAY = "today"
         const val DUE_TOMORROW = "tomorrow"
-        private const val MAX_LABELS = 20
+        const val MAX_LABELS = 20
         private val ISO_DATE = Regex("""\d{4}-\d\d-\d\d""")
 
         private fun encode(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")

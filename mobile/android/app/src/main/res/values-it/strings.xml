@@ -138,8 +138,6 @@
     <string name="quick_add_preset_labels">Etichette</string>
     <string name="quick_add_preset_priority">Priorità</string>
     <string name="quick_add_preset_due">Scadenza</string>
-    <string name="quick_add_preset_text">Testo precompilato</string>
-    <string name="quick_add_preset_label">Etichetta pulsante</string>
     <string name="quick_add_preset_current">Spazio attuale</string>
     <string name="quick_add_preset_none">Nessuno</string>
     <string name="quick_add_preset_default">Predefinita</string>

@@ -138,8 +138,6 @@
     <string name="quick_add_preset_labels">Labels</string>
     <string name="quick_add_preset_priority">Priority</string>
     <string name="quick_add_preset_due">Due date</string>
-    <string name="quick_add_preset_text">Prefill text</string>
-    <string name="quick_add_preset_label">Button label</string>
     <string name="quick_add_preset_current">Current workspace</string>
     <string name="quick_add_preset_none">None</string>
     <string name="quick_add_preset_default">Default</string>

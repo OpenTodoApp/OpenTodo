@@ -137,8 +137,6 @@
     <string name="quick_add_preset_labels">标签</string>
     <string name="quick_add_preset_priority">优先级</string>
     <string name="quick_add_preset_due">截止日期</string>
-    <string name="quick_add_preset_text">预填文本</string>
-    <string name="quick_add_preset_label">按钮名称</string>
     <string name="quick_add_preset_current">当前工作区</string>
     <string name="quick_add_preset_none">无</string>
     <string name="quick_add_preset_default">默认</string>
