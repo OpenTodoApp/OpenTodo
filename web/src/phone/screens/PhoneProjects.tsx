@@ -1,7 +1,7 @@
 // The Projects tab on a phone (OpenSpec change calm-mobile, phone-ui "The Projects tab
 // as cards"): each top-level project as an outlined card with its mark, its name, how
 // many of its tasks are done out of all ("2 of 7"), a progress bar in segments in its
-// colour and its next open task; then Notes, Habits and Calendar as tiles, each only while its feature
+// colour and its next open task (an area: its open tasks instead, no bar, project-flow "Areas"); then Notes, Habits and Calendar as tiles, each only while its feature
 // is on, and New project. A card counts its sub-projects too, and opens the project,
 // which lists them. Everything is read from the device's rows, so it holds offline and
 // follows sync. The archived projects stay in the desktop page (/projects#archived).
@@ -26,10 +26,10 @@ import { useToday, useViewerZone } from '../../app/useViews'
 /** More tasks than this draw the bar as this many segments, filled by share. */
 const SEGMENTS = 10
 
-export interface ProjectCardModel { project: Project; done: number; total: number; next: string | null }
+export interface ProjectCardModel { project: Project; done: number; total: number; open: number; area: boolean; next: string | null }
 
 /** Each top-level project with its counts (sub-projects included) and its next open task: the earliest due, then the first listed. */
-export function projectCards(projects: readonly Project[], tasks: readonly Task[], summaries: ReadonlyMap<string, { open: number; done: number }>): ProjectCardModel[] {
+export function projectCards(projects: readonly Project[], tasks: readonly Task[], summaries: ReadonlyMap<string, { open: number; done: number; area?: boolean }>): ProjectCardModel[] {
   const tree = buildProjectTree(projects)
   const rootOf = new Map<string, string>()
   const walk = (id: string, root: string) => { rootOf.set(id, root); for (const c of tree.nodes.get(id)?.children ?? []) walk(c.id, root) }
@@ -44,7 +44,7 @@ export function projectCards(projects: readonly Project[], tasks: readonly Task[
   }
   return tree.roots.map((n) => {
     const s = summaries.get(n.id) ?? { open: 0, done: 0 }
-    return { project: n.item, done: s.done, total: s.done + s.open, next: next.get(n.id)?.title || null }
+    return { project: n.item, done: s.done, total: s.done + s.open, open: s.open, area: !!s.area, next: next.get(n.id)?.title || null }
   })
 }
 
@@ -117,10 +117,11 @@ export function PhoneProjects() {
   )
 }
 
-function ProjectCard({ project, done, total, next }: ProjectCardModel) {
+function ProjectCard({ project, done, total, open, area, next }: ProjectCardModel) {
   const name = project.name || t('Untitled')
-  const count = t('{done} of {total}', { done, total })
-  const segments = Math.min(total, SEGMENTS)
+  // An area never finishes (project-flow "Areas"): what is left, as the sidebar counts it, and no bar.
+  const count = area ? t('{n, plural, one {# open task} other {# open tasks}}', { n: open }) : t('{done} of {total}', { done, total })
+  const segments = area ? 0 : Math.min(total, SEGMENTS)
   const filled = total > SEGMENTS ? Math.round((done / total) * SEGMENTS) : done
   return (
     <button type="button" onClick={() => navigate({ view: 'project', id: project.id })} data-project-card={project.id}
@@ -128,7 +129,7 @@ function ProjectCard({ project, done, total, next }: ProjectCardModel) {
       <span className="flex w-full items-center gap-2.5">
         <ProjectMark project={project} />
         <span className="min-w-0 flex-1 truncate text-body font-semibold text-strong">{name}</span>
-        {total > 0 && <span className="shrink-0 text-meta text-faint tabular-nums" data-project-count>{count}</span>}
+        {(area ? open : total) > 0 && <span className="shrink-0 text-meta text-faint tabular-nums" data-project-count>{count}</span>}
       </span>
       {segments > 0 && (
         <span aria-hidden data-hue={project.color ? hueFor(project.color) : undefined} className="flex w-full gap-1" data-project-progress>
