@@ -24,7 +24,7 @@ Due date groups read *Earlier*, *Today*, *Tomorrow*, later dates and *No date*; 
 
 ## Order by
 
-**Manual order** (the default, the order you drag tasks into), **Priority**, **Due date**, **Created**, **Deadline**, **Title** or **[Urgency](urgency-order.md)**. **More options** holds the direction; for priority, *descending* puts priority 1 first. Undated tasks come last either way.
+**Manual order** (the default, the order you drag tasks into), **Priority**, **Due date**, **Created**, **Deadline**, **Title** or **[Urgency](urgency-order.md)**. **More options** holds the direction; **Priority** starts *descending*, priority 1 first. Undated tasks come last either way.
 
 Number and Date fields also appear in **Order by**; same-named fields match across a label's projects, ignoring case. When types differ, numbers precede dates and text in either direction; direction reverses values within each type and missing values stay last. Other projects' text fields count too.
 

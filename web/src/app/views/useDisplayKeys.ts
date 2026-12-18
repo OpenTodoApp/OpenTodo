@@ -11,7 +11,7 @@ import type { FieldDef, SortBy, SortDir } from '../../lib/types'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { useShortcutScope, type ShortcutHandler } from '../shortcuts'
-import { GROUP_LABEL, SORT_LABEL } from './DisplayPanel'
+import { GROUP_LABEL, orderPatch, SORT_LABEL } from './DisplayPanel'
 
 export interface DisplayChoice<G extends ListGroupBy = ListGroupBy> {
   groupBy: G
@@ -85,7 +85,8 @@ export function displayKeyHandlers<G extends ListGroupBy>(target: DisplayKeysTar
     if (g !== undefined) out[id] = () => apply({ groupBy: g } as Partial<DisplayChoice<G>>)
   }
   for (const [id, sortBy] of Object.entries(ORDER_KEYS)) {
-    if (target.sortOptions.includes(sortBy)) out[id] = () => apply({ sortBy })
+    // A new order takes its starting direction (Priority: p1 first); the order already in effect keeps its own.
+    if (target.sortOptions.includes(sortBy)) out[id] = () => apply(now().sortBy === sortBy ? { sortBy } : orderPatch(sortBy) as Partial<DisplayChoice<G>>)
   }
   out['arrange.reverse'] = () => apply({ sortDir: now().sortDir === 'desc' ? 'asc' : 'desc' })
   return out
