@@ -122,7 +122,7 @@
     "web/src/lib/reminderTime.ts"
   ],
   "1 hour": [
-    "web/src/app/ReminderToasts.tsx",
+    "web/src/app/ReminderCards.tsx",
     "web/src/app/WorkspaceInvites.tsx"
   ],
   "1 hour before": [
@@ -5732,7 +5732,7 @@
     "web/src/app/ArchivePrompt.tsx",
     "web/src/app/DemoBanner.tsx",
     "web/src/app/RefusedBanner.tsx",
-    "web/src/app/ReminderToasts.tsx",
+    "web/src/app/ReminderCards.tsx",
     "web/src/app/RemindersField.tsx",
     "web/src/app/ThemeRow.tsx",
     "web/src/app/ToastActionHost.tsx",
@@ -5822,7 +5822,7 @@
     "web/src/app/OlderVersionsDialog.tsx",
     "web/src/app/ProjectNote.tsx",
     "web/src/app/RefChip.tsx",
-    "web/src/app/ReminderToasts.tsx",
+    "web/src/app/ReminderCards.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/TriageBar.tsx",
     "web/src/app/TwoFactorPanel.tsx",
@@ -15696,10 +15696,10 @@
     "web/src/app/SnoozeUntil.tsx"
   ],
   "Reminder · {instant}": [
-    "web/src/app/ReminderToasts.tsx"
+    "web/src/app/ReminderCards.tsx"
   ],
   "Reminder: {title}": [
-    "web/src/app/ReminderToasts.tsx"
+    "web/src/app/ReminderCards.tsx"
   ],
   "Reminders": [
     "web/src/app/NotificationChannelEditor.tsx",
@@ -18258,12 +18258,12 @@
     "web/src/lib/bentoSlots.ts"
   ],
   "Snooze": [
-    "web/src/app/ReminderToasts.tsx",
+    "web/src/app/ReminderCards.tsx",
     "web/src/app/SnoozeLink.tsx",
     "web/src/app/SnoozeUntil.tsx"
   ],
   "Snooze 10 min": [
-    "web/src/app/ReminderToasts.tsx",
+    "web/src/app/ReminderCards.tsx",
     "web/src/push-sw.js"
   ],
   "Snooze 10 minutes": [
@@ -21904,7 +21904,7 @@
     "web/src/push-sw.js"
   ],
   "Tomorrow 09:00": [
-    "web/src/app/ReminderToasts.tsx"
+    "web/src/app/ReminderCards.tsx"
   ],
   "Tomorrow Today starts with: “{note}”": [
     "web/src/app/review/CloseDay.tsx"
@@ -22609,14 +22609,14 @@
     "web/src/app/SignOutDialog.tsx"
   ],
   "Until…": [
-    "web/src/app/ReminderToasts.tsx"
+    "web/src/app/ReminderCards.tsx"
   ],
   "Untitled": [
     "web/src/app/CalendarView.tsx",
     "web/src/app/CompleteLinkConfirm.tsx",
     "web/src/app/PlanView.tsx",
     "web/src/app/PublicListScreen.tsx",
-    "web/src/app/ReminderToasts.tsx",
+    "web/src/app/ReminderCards.tsx",
     "web/src/app/TaskRow.tsx",
     "web/src/app/TimelineView.tsx",
     "web/src/app/TrackingIndicator.tsx",
@@ -27660,7 +27660,7 @@
     "web/src/app/routines/RunHistory.tsx"
   ],
   "{n, plural, one {+# more reminder} other {+# more reminders}}": [
-    "web/src/app/ReminderToasts.tsx"
+    "web/src/app/ReminderCards.tsx"
   ],
   "{n, plural, one {Add # subtask, one per line?} other {Add # subtasks, one per line?}}": [
     "web/src/app/quickadd/PasteOffer.tsx"
