@@ -6,7 +6,7 @@
 
 ## D2. Insert bar
 
-Only in an editable standalone note, outside Markdown mode. Each button runs the editor command of the same name, so it does what "/" does. With a mouse the bar keeps one line: when the names do not fit, the blocks show as icons named in tooltips. On a phone the bar is one row that scrolls sideways. In daily notes the Versions button stays (no Details there yet). More opens a dialog (a sheet on a phone) listing every command available at the caret, as a grid of icon and name. The labels are the commands' own names: no new words to translate.
+Only in an editable standalone note, outside Markdown mode. Each button runs the editor command of the same name, so it does what "/" does. The bar keeps one line and never scrolls sideways (reflow at 320 px): every name when they fit; with a mouse, icons named in tooltips when only they fit; else as many names as fit, the rest in More. In daily notes the Versions button stays (no Details there yet). More opens a dialog (a sheet on a phone) listing every command available at the caret, as a grid of icon and name. The labels are the commands' own names: no new words to translate.
 
 ## D3. Details
 

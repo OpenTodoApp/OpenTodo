@@ -17,7 +17,7 @@ Above the text of an open note, the **Insert** bar names what a note can hold: *
 
 **More** lists every block, among them quotes, code, links, dates and scanned text. Typing `/` in the text opens the same list.
 
-When the note is narrow, the bar shows the blocks as icons; point at one to read its name. On a phone the bar scrolls sideways.
+When the note is narrow, the bar shows the blocks as icons (point at one to read its name), or as many names as fit; the rest are in **More**.
 
 ## Details
 
