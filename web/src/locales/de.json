@@ -8321,5 +8321,8 @@
   "Changes since this version": "Änderungen seit dieser Version",
   "No earlier versions yet.": "Noch keine früheren Versionen.",
   "Removed:": "Entfernt:",
-  "The note is the same as this version.": "Die Notiz entspricht dieser Version."
+  "The note is the same as this version.": "Die Notiz entspricht dieser Version.",
+  "Choose a day": "Tag wählen",
+  "Daily note": "Tagesnotiz",
+  "Journal": "Journal"
 }

@@ -8321,5 +8321,8 @@
   "Changes since this version": "Изменения с этой версии",
   "No earlier versions yet.": "Более ранних версий пока нет.",
   "Removed:": "Удалено:",
-  "The note is the same as this version.": "Заметка совпадает с этой версией."
+  "The note is the same as this version.": "Заметка совпадает с этой версией.",
+  "Choose a day": "Выбрать день",
+  "Daily note": "Заметка дня",
+  "Journal": "Дневник"
 }

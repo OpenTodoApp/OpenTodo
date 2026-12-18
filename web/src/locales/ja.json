@@ -8321,5 +8321,8 @@
   "Changes since this version": "このバージョン以降の変更",
   "No earlier versions yet.": "以前のバージョンはまだありません。",
   "Removed:": "削除:",
-  "The note is the same as this version.": "ノートはこのバージョンと同じです。"
+  "The note is the same as this version.": "ノートはこのバージョンと同じです。",
+  "Choose a day": "日を選択",
+  "Daily note": "デイリーノート",
+  "Journal": "ジャーナル"
 }

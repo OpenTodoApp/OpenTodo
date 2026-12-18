@@ -48,6 +48,8 @@ export interface NoteRowProps {
 export function previewOf(text: string, skipFirst = false): string {
   let s = text.slice(0, 600)
   if (skipFirst) s = s.replace(/^[^\n]*\n?/, '')
+  // A callout's marker (note-callouts) is not text.
+  s = s.replace(/^(\s*>\s*)\[![A-Za-z]+\][+-]?/gm, '$1')
   return stripMarkdown(s).replace(/\s+/g, ' ').trim().slice(0, 240)
 }
 

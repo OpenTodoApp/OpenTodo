@@ -588,6 +588,35 @@ const shots = [
     await p.keyboard.press('Escape')
     if (p.versionNote) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.versionNote).catch(() => {})
   } },
+  // The journal (note-journal): Daily notes switched on, three days written, the journal beside the list; all undone after.
+  { name: 'journal', server: D, async run(p) {
+    await go(p, demoBase, '/settings/features/notes', () => p.getByRole('switch', { name: /daily notes/i }).first().waitFor())
+    const sw = p.getByRole('switch', { name: /daily notes/i }).first()
+    p.journalWasOn = (await sw.getAttribute('aria-checked')) === 'true'
+    if (!p.journalWasOn) { await sw.click(); await settle(p, 800) }
+    const texts = [[0, '## Plan\n- Finish the kitchen budget\n- Call the fitters'], [1, 'Slept badly. **Long walk** in the evening.\n\n> [!TIP]\n> Try the new café on Via Roma'], [3, 'Ran 5 km. Read two chapters.']]
+    p.journalNotes = await p.evaluate(async (list) => {
+      const ids = []
+      for (const [back, text] of list) {
+        const d = new Date(); d.setDate(d.getDate() - back)
+        const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        const { id } = await (await fetch(`/api/v1/daily-notes/${day}`, { method: 'PUT' })).json()
+        await fetch(`/api/v1/notes/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description: text }) })
+        ids.push(id)
+      }
+      return ids
+    }, texts)
+    await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    await settle(p, 1500)
+    await go(p, demoBase, '/notes/journal', () => p.locator('[data-journal-day]').nth(2).waitFor())
+    await settle(p, 500)
+  }, async after(p) {
+    for (const id of p.journalNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
+    if (p.journalWasOn === false) {
+      await go(p, demoBase, '/settings/features/notes', () => p.getByRole('switch', { name: /daily notes/i }).first().waitFor())
+      await p.getByRole('switch', { name: /daily notes/i }).first().click(); await settle(p, 500)
+    }
+  } },
   // Several notes at once (notes-bulk-actions): three new notes ticked, the Actions menu open; removed after.
   { name: 'notes-bulk', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())

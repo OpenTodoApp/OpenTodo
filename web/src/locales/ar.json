@@ -8321,5 +8321,8 @@
   "Changes since this version": "التغييرات منذ هذه النسخة",
   "No earlier versions yet.": "لا توجد نسخ سابقة بعد.",
   "Removed:": "أُزيل:",
-  "The note is the same as this version.": "الملاحظة مطابقة لهذه النسخة."
+  "The note is the same as this version.": "الملاحظة مطابقة لهذه النسخة.",
+  "Choose a day": "اختر يومًا",
+  "Daily note": "ملاحظة يومية",
+  "Journal": "اليوميات"
 }

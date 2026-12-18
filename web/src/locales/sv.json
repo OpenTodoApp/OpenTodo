@@ -8321,5 +8321,8 @@
   "Changes since this version": "Ändringar sedan denna version",
   "No earlier versions yet.": "Inga tidigare versioner än.",
   "Removed:": "Borttaget:",
-  "The note is the same as this version.": "Anteckningen är densamma som denna version."
+  "The note is the same as this version.": "Anteckningen är densamma som denna version.",
+  "Choose a day": "Välj en dag",
+  "Daily note": "Dagsanteckning",
+  "Journal": "Dagbok"
 }

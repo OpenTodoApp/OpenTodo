@@ -28,10 +28,14 @@ import { pushPendingNotes } from '../lib/sync'
 import { useMe } from '../lib/timeEntries'
 import type { Suggest } from '../lib/editorSuggest'
 import { suggestKey } from '../lib/editorSuggest'
-import { linkCandidates, type LinkCandidate } from '../lib/linkPicker'
+import { linkCandidates, MAX_LINK_ROWS, type LinkCandidate } from '../lib/linkPicker'
+import { dayOfQuery } from '../lib/dayLinks'
+import { dailyTitle, ensureDailyNote } from '../lib/dailyNotes'
+import { dailyNoteId } from '../lib/dailyNoteId'
+import { loadQuickAddSettings, resolveLanguages } from '../lib/nlp'
 import { habitRowsOf, habitStats } from '../lib/habits'
 import { useHabitsEnabled } from '../lib/habitPrefs'
-import { useMembershipMap, useProjects } from '../lib/localData'
+import { useMembershipMap, useProjects, useUserPrefsRow } from '../lib/localData'
 import { NO_TASKS, useLiveTasks } from '../lib/liveTasks'
 import { hrefOf, refOf } from '../lib/noteLinks'
 import { linkTaps } from '../lib/linkTap'
@@ -41,7 +45,7 @@ import { APP_HREF, isAppLink, openAppLink } from '../lib/appLinks'
 import { planNote } from '../lib/noteOps'
 import { useNoteRows } from '../lib/noteRows'
 import type { Clock, Task } from '../lib/types'
-import { logicalToday } from '../lib/dates'
+import { logicalToday, parseClock } from '../lib/dates'
 import { EditorToolbar, openCellMenu, useEditorChrome } from './EditorChrome'
 import { useNotesRowTop } from './notesRowTop'
 import { FormattingToggle, useFormattingToggle } from './FormattingToggle'
@@ -59,7 +63,7 @@ import { headingStops, useNoteOutline } from './editor/useNoteOutline'
 import { useSourceMode } from './editor/useSourceMode'
 import { ErrorText, IconButton, useCopy, useMediaQuery } from '../ui'
 import type { ReactNode } from 'react'
-import { t } from '../lib/i18n'
+import { preferredLanguages, t } from '../lib/i18n'
 import { keysOf } from '../lib/shortcuts'
 import { messageOf } from '../lib/errorText'
 
@@ -199,6 +203,17 @@ function withHabits(rows: LinkCandidate[], tasks: readonly Task[], on: boolean):
  * in a note of a shared project; New note creates the note and the link in one
  * batch (`save`), which one Undo of the editor reverts.
  */
+/**
+ * The day a `[[` query names, as a candidate for that day's note (note-journal D3), first in the list;
+ * only while Daily notes is on. The note is written when the link is made, if it does not exist yet.
+ */
+function dayCandidate(query: string, me: string | null, on: boolean): LinkCandidate | null {
+  if (!on || !me) return null
+  const settings = loadQuickAddSettings()
+  const day = dayOfQuery(query, { ...parseClock(), languages: resolveLanguages(settings, preferredLanguages()) }, { today: t('Today'), tomorrow: t('Tomorrow'), yesterday: t('Yesterday') })
+  return day ? { kind: 'note', id: dailyNoteId(me, day), title: dailyTitle(day), secondary: t('Daily note'), done: false, day } : null
+}
+
 function useLinkPicker(o: { self: string; projectId: string | null; enabled: boolean; save: (change: Change, id: string, depth: number) => Promise<void> }): LinkPickerEnv | undefined {
   const tasks = useLiveTasks() ?? NO_TASKS
   const projects = useProjects()
@@ -206,12 +221,31 @@ function useLinkPicker(o: { self: string; projectId: string | null; enabled: boo
   const memberships = useMembershipMap()
   const scope = o.projectId && memberships.has(o.projectId) ? o.projectId : null
   const habits = useHabitsEnabled()
+  const me = useMe()
+  const prefs = useUserPrefsRow()
+  const daily = prefs?.daily_notes === true
   if (!o.enabled) return undefined
   return {
-    candidates: (query) => withHabits(linkCandidates(query, { tasks, projects, notes, scope, self: o.self, untitled: t('Untitled note') }), tasks, habits),
+    candidates: (query) => {
+      const rows = withHabits(linkCandidates(query, { tasks, projects, notes, scope, self: o.self, untitled: t('Untitled note') }), tasks, habits)
+      const day = dayCandidate(query, me, daily)
+      return day && `note:${day.id}` !== o.self ? [day, ...rows.filter((r) => r.id !== day.id)].slice(0, MAX_LINK_ROWS) : rows
+    },
     insert: (view, s, item) => {
-      view.dispatch(insertLink(view, s, item.kind, item.id, item.title))
-      view.focus()
+      if (!item.day) {
+        view.dispatch(insertLink(view, s, item.kind, item.id, item.title))
+        view.focus()
+        return
+      }
+      // A day's note (note-journal D3): written first when the day has none, then linked.
+      const day = item.day
+      void (async () => {
+        const id = await ensureDailyNote(day, prefs)
+        const cur = suggestKey.getState(view.state)?.active
+        if (!id || view.isDestroyed || !cur || cur.kind !== 'link') return
+        view.dispatch(insertLink(view, cur, 'note', id, item.title))
+        view.focus()
+      })()
     },
     create: (view, _s, title) => {
       void (async () => {

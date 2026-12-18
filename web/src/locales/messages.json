@@ -3549,6 +3549,9 @@
   "Choose a date": [
     "web/src/app/datetime/DateField.tsx"
   ],
+  "Choose a day": [
+    "web/src/app/notes/DailyNote.tsx"
+  ],
   "Choose a field": [
     "web/src/app/filter/ConditionEditor.tsx"
   ],
@@ -4954,6 +4957,9 @@
   ],
   "Daily focus": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Daily note": [
+    "web/src/app/NotesEditor.tsx"
   ],
   "Daily notes": [
     "web/src/app/DailyNotesSettings.tsx",
@@ -6361,6 +6367,7 @@
     "web/src/lib/colourNames.ts"
   ],
   "Empty": [
+    "web/src/app/notes/Journal.tsx",
     "web/src/app/task-detail/BillingGroup.tsx",
     "web/src/app/task-detail/FieldsGroup.tsx"
   ],
@@ -8383,7 +8390,8 @@
     "web/src/lib/method/vocabulary.json"
   ],
   "Has a note": [
-    "web/src/app/filter/conditionText.ts"
+    "web/src/app/filter/conditionText.ts",
+    "web/src/app/notes/Journal.tsx"
   ],
   "Has a time sector": [
     "web/src/app/filter/conditionText.ts"
@@ -9508,6 +9516,11 @@
   ],
   "Joining…": [
     "web/src/app/ProjectInviteScreen.tsx"
+  ],
+  "Journal": [
+    "web/src/app/Sidebar.tsx",
+    "web/src/app/notes/DailyNote.tsx",
+    "web/src/app/notes/Journal.tsx"
   ],
   "Jump to latest": [
     "web/src/app/assistant/useFollowStream.tsx"
@@ -12718,6 +12731,7 @@
     "web/src/app/WebhooksPanel.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/notes/DailyNote.tsx",
+    "web/src/app/notes/Journal.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesStream.tsx",
@@ -17772,6 +17786,7 @@
     "web/src/app/ProjectNote.tsx",
     "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/habits/CheckIns.tsx",
+    "web/src/app/notes/Journal.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/routines/RunHistory.tsx",
@@ -21731,6 +21746,7 @@
     "web/src/app/CalendarView.tsx",
     "web/src/app/FeedView.tsx",
     "web/src/app/MonthView.tsx",
+    "web/src/app/NotesEditor.tsx",
     "web/src/app/ParseChips.tsx",
     "web/src/app/PlanView.tsx",
     "web/src/app/PreferencesPanels.tsx",
@@ -21750,6 +21766,7 @@
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/focus/FocusPicker.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
+    "web/src/app/notes/Journal.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/palette/registry.ts",
@@ -21790,6 +21807,7 @@
   ],
   "Today's note": [
     "web/src/app/Sidebar.tsx",
+    "web/src/app/notes/Journal.tsx",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -21843,6 +21861,7 @@
     "web/src/app/AgentAccountsSection.tsx"
   ],
   "Tomorrow": [
+    "web/src/app/NotesEditor.tsx",
     "web/src/app/ParseChips.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
@@ -23758,6 +23777,7 @@
   ],
   "Yesterday": [
     "web/src/app/FeedView.tsx",
+    "web/src/app/NotesEditor.tsx",
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/auditFormat.ts",
     "web/src/app/filter/ConditionEditor.tsx",

@@ -8321,5 +8321,8 @@
   "Changes since this version": "自此版本以来的更改",
   "No earlier versions yet.": "还没有较早的版本。",
   "Removed:": "已删除：",
-  "The note is the same as this version.": "笔记与此版本相同。"
+  "The note is the same as this version.": "笔记与此版本相同。",
+  "Choose a day": "选择日期",
+  "Daily note": "每日笔记",
+  "Journal": "日志"
 }
