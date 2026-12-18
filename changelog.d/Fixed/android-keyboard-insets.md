@@ -1,0 +1,1 @@
+- **The Android app's quick add and lists keep their place around the keyboard.** From Android 15, the quick-add sheet grew by the keyboard's height and a list's header slid down after typing or a few taps; both now stay where they belong.
