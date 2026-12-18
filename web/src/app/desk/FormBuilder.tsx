@@ -2,9 +2,12 @@
 // fields in order, each filling a task field (title, description, priority, due,
 // deadline or one of the desk's custom fields), with a label, help and required;
 // the confirmation text; and, for the owner and admins, the redirect and the
-// presets every request starts with. A live preview shows the public page. The
-// draft is written on Save, one op per changed field of the form.
-import { useMemo, useState } from 'react'
+// presets every request starts with, and the form's look (desk-form-look: logo, the
+// name beside it, an introduction and a colour). A live preview shows the public page.
+// The draft is written on Save, one op per changed field of the form; the logo is
+// uploaded at once, as it is a file on the server.
+import { Suspense, useMemo, useRef, useState } from 'react'
+import { api } from '../../lib/api'
 import { fieldKey, fieldsOf, FORM_TARGETS, MAX_FORM_FIELDS, presetsOf, updateForm } from '../../lib/desk'
 import { messageOf } from '../../lib/errorText'
 import { t } from '../../lib/i18n'
@@ -12,8 +15,8 @@ import { useLabels, useMembership } from '../../lib/localData'
 import { useProjectSectionRows } from '../../lib/liveData'
 import { priorityName } from '../../lib/priority'
 import { canEditProject, canEditTasks } from '../../lib/sharing'
-import type { FieldDef, Form, FormField, FormPresets, Project, ProjectRole } from '../../lib/types'
-import { Button, Dialog, DialogFooter, ErrorText, Field, IconButton, Input, Menu, MenuItem, Select, Switch, Textarea } from '../../ui'
+import type { FieldDef, Form, FormAccent, FormField, FormPresets, Project, ProjectRole } from '../../lib/types'
+import { Button, Dialog, DialogFooter, ErrorText, Field, IconButton, Input, LazyAccentPicker, Menu, MenuItem, Select, Switch, Textarea } from '../../ui'
 import { useApplicableFields } from '../useFields'
 import { FormPreview } from './FormPreview'
 
@@ -23,7 +26,14 @@ export interface Draft {
   confirmation: string
   redirect_url: string
   presets: FormPresets
+  brand: string
+  intro: string
+  accent: FormAccent | null
 }
+
+/** The longest name beside the logo and the longest introduction (desk-form-look D1, sync forms.go). */
+export const MAX_FORM_BRAND = 60
+export const MAX_FORM_INTRO = 500
 
 /** A task field's name as a form target. */
 export function targetName(target: string, defs: ReadonlyMap<string, FieldDef>): string {
@@ -43,6 +53,7 @@ export function draftError(d: Draft): string | null {
   if (d.fields.length > MAX_FORM_FIELDS) return t('A form has at most {n} fields.', { n: MAX_FORM_FIELDS })
   if (d.fields.some((f) => !f.label.trim() || /[\r\n]/.test(f.label))) return t('Every field needs a label.')
   if (d.redirect_url.trim() && !/^https?:\/\/[^\s/]+/i.test(d.redirect_url.trim())) return t('The address after sending must start with https:// or http://')
+  if (/[\r\n]/.test(d.brand)) return t('The name beside the logo is one line.')
   return null
 }
 
@@ -55,6 +66,9 @@ export function draftPatch(form: Form, d: Draft, admin: boolean): Partial<Form> 
   if (admin && d.redirect_url.trim() !== (form.redirect_url ?? '')) patch.redirect_url = d.redirect_url.trim()
   const presets = Object.keys(d.presets).length ? d.presets : null
   if (admin && JSON.stringify(presets) !== JSON.stringify(form.presets ?? null)) patch.presets = presets
+  if (admin && d.brand.trim() !== (form.brand ?? '')) patch.brand = d.brand.trim()
+  if (admin && d.intro.trim() !== (form.intro ?? '')) patch.intro = d.intro.trim()
+  if (admin && JSON.stringify(d.accent) !== JSON.stringify(form.accent ?? null)) patch.accent = d.accent
   return patch
 }
 
@@ -63,7 +77,10 @@ export default function FormBuilder({ form, project, role, onClose }: { form: Fo
   const readOnly = !canEditTasks(role)
   const [d, setD] = useState<Draft>(() => ({
     name: form.name, fields: fieldsOf(form), confirmation: form.confirmation ?? '', redirect_url: form.redirect_url ?? '', presets: presetsOf(form),
+    brand: form.brand ?? '', intro: form.intro ?? '', accent: form.accent ?? null,
   }))
+  // The logo's version: the form's, until an upload or a removal here answers.
+  const [logo, setLogo] = useState(form.logo ?? 0)
   const [error, setError] = useState('')
   const set = (patch: Partial<Draft>) => setD((cur) => ({ ...cur, ...patch }))
   const custom = useApplicableFields()(project.id)
@@ -118,10 +135,11 @@ export default function FormBuilder({ form, project, role, onClose }: { form: Fo
                 <Input type="url" value={d.redirect_url} placeholder="https://" onChange={(e) => set({ redirect_url: e.target.value })} spellCheck={false} data-form-redirect />
               </Field>
               <Presets project={project} value={d.presets} onChange={(presets) => set({ presets })} />
+              <Look formId={form.id} logo={logo} onLogo={setLogo} draft={d} onChange={set} onError={setError} />
             </>
           )}
         </fieldset>
-        <FormPreview name={d.name} fields={d.fields} defs={defs} />
+        <FormPreview name={d.name} fields={d.fields} defs={defs} look={{ brand: d.brand, intro: d.intro, accent: d.accent, logoUrl: logoUrl(form.id, logo) }} />
       </div>
       {error && <ErrorText>{error}</ErrorText>}
       {!readOnly && (
@@ -205,6 +223,90 @@ function Presets({ project, value, onChange }: { project: Project; value: FormPr
               {l.name}
             </button>
           ))}
+        </div>
+      )}
+    </fieldset>
+  )
+}
+
+/** The address of a form's logo for the desk's members, or none. */
+export function logoUrl(formId: string, version: number): string | undefined {
+  return version > 0 ? `/api/v1/form-logos/${encodeURIComponent(formId)}?v=${version}` : undefined
+}
+
+/** The form's look (desk-form-look D3): logo, the name beside it, introduction and colour (owner and admins). */
+function Look({ formId, logo, onLogo, draft, onChange, onError }: {
+  formId: string; logo: number; onLogo: (v: number) => void
+  draft: Draft; onChange: (patch: Partial<Draft>) => void; onError: (message: string) => void
+}) {
+  const picker = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const upload = async (file: File) => {
+    setBusy(true)
+    onError('')
+    try {
+      onLogo((await api.putFormLogo(formId, file)).logo)
+    } catch (err) {
+      onError(messageOf(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const remove = async () => {
+    setBusy(true)
+    try {
+      await api.deleteFormLogo(formId)
+      onLogo(0)
+    } catch (err) {
+      onError(messageOf(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  // The colour is derived as the app's custom accent: readable in light and dark (accent-colour D4).
+  const pick = async (hex: string) => {
+    const { deriveAccent } = await import('../../lib/accentDerive')
+    const a = deriveAccent(hex)
+    onChange({ accent: { input: a.input, light: a.light, dark: a.dark, on: a.on, ...(a.button ? { button: a.button } : {}) } })
+  }
+  const url = logoUrl(formId, logo)
+  return (
+    <fieldset className="space-y-3" data-form-look>
+      <legend className="mb-1 text-body font-medium text-default">{t('Look')}</legend>
+      <Field label={t('Logo')}>
+        <div className="flex items-center gap-3">
+          {url && <img src={url} alt="" className="h-11 max-w-32 object-contain" data-form-logo-preview />}
+          <Button variant="secondary" busy={busy} onClick={() => picker.current?.click()} data-form-logo-change>{url ? t('Change') : t('Add')}</Button>
+          {url && <Button variant="ghost" disabled={busy} onClick={() => void remove()} data-form-logo-remove>{t('Remove')}</Button>}
+        </div>
+        <input ref={picker} type="file" hidden accept="image/png,image/jpeg" aria-label={t('Logo')} data-form-logo-file
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (file) void upload(file)
+          }} />
+      </Field>
+      <Field label={t('Name beside the logo')}>
+        <Input value={draft.brand} maxLength={MAX_FORM_BRAND} onChange={(e) => onChange({ brand: e.target.value })} data-form-brand />
+      </Field>
+      <Field label={t('Introduction')}>
+        <Textarea rows={3} value={draft.intro} maxLength={MAX_FORM_INTRO} onChange={(e) => onChange({ intro: e.target.value })} data-form-intro />
+      </Field>
+      <Field label={t('Colour')}>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="secondary" aria-expanded={picking} onClick={() => setPicking((p) => !p)} data-form-colour>
+            <span aria-hidden className="h-4 w-4 rounded-full border border-default bg-accent" style={draft.accent ? { background: draft.accent.input } : undefined} />
+            {draft.accent ? draft.accent.input : t('App colour')}
+          </Button>
+          {draft.accent && <Button variant="ghost" onClick={() => onChange({ accent: null })} data-form-colour-reset>{t('Use the app colour')}</Button>}
+        </div>
+      </Field>
+      {picking && (
+        <div className="w-80 max-w-full rounded-card border border-default bg-surface p-3">
+          <Suspense fallback={null}>
+            <LazyAccentPicker value={draft.accent?.input} onPick={(hex) => void pick(hex)} onDone={() => setPicking(false)} />
+          </Suspense>
         </div>
       )}
     </fieldset>
