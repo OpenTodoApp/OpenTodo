@@ -3,17 +3,17 @@
 // and the one-time cue.
 // Moves are applied to the row's children directly, so a gesture re-renders the
 // row once (when it locks a direction), not on every pixel.
-import { type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { customSwipes, primaryChoice, swipeName, swipeSettings, type SwipeChoice } from '../swipeSettings'
+import type { SwipePicker } from './SwipeTray'
+import { lazy } from '../../lib/lazy'
+import { duplicateTask } from '../../lib/duplicate'
+import { deleteWithUndo } from '../undoable'
 import { useTask } from '../../lib/localData'
-import { addDaysISO, formatDate, formatTime, logicalToday, quickChoices } from '../../lib/dates'
-import { addTaskToSlot, liveSlots, slotName, useSlots } from '../../lib/slots'
-import { runSlot } from '../calendar/slotActions'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
-import { Dialog, Icon } from '../../ui'
+import { Icon } from '../../ui'
 import { act } from '../actionError'
-import { calendarEditWithUndo, parkWithUndo } from '../undoable'
-import { DateField } from '../datetime/DateField'
 import { prefersReducedMotion, tick } from '../motion'
 import { beginSwipe, revealed, SWIPE, type SwipeDir } from '../rowSwipe'
 import { showBulkToast } from '../bulk/toastStore'
@@ -21,6 +21,10 @@ import { createStore } from '../../lib/store'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { inlineDelta } from '../../lib/direction'
 import { ScheduleSheetDrawContext } from './rowDraw'
+
+const RowScheduleSheet = lazy(() => import('./RowScheduleSheet'))
+const SwipeTray = lazy(() => import('./SwipeTray').then((m) => ({ default: m.SwipeTray })))
+const SwipePickerDialog = lazy(() => import('./SwipeTray').then((m) => ({ default: m.SwipePickerDialog })))
 
 const EDGE = 'data-swipe-edge'
 
@@ -70,7 +74,25 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
     el.style.overflow = 'hidden'
     place(el, force, false)
   }, [force, rowEl, dir])
-  const canEdit = enabled && !!onEditTitle
+  const settings = swipeSettings.use()
+  const custom = customSwipes(settings)
+  const [tray, setTray] = useState<SwipeDir | null>(null)
+  const [picker, setPicker] = useState<SwipePicker | null>(null)
+  const choices = useCallback((d: SwipeDir) => settings[d].filter((c) => c !== 'edit-title' || onEditTitle), [settings, onEditTitle])
+  const choose = useCallback((choice?: SwipeChoice) => {
+    setTray(null)
+    if (!choice || !enabled) return
+    switch (choice) {
+      case 'complete': return onComplete()
+      case 'schedule': return onSchedule ? onSchedule() : openRowSchedule(task.id)
+      case 'edit-title': return onEditTitle?.()
+      case 'delete': return act(deleteWithUndo(task.id))
+      case 'duplicate': return act(duplicateTask(task.id))
+      case 'priority': case 'labels': case 'move': return setPicker(choice)
+      default: return act(import('./RowScheduleSheet').then((m) => m.scheduleChoice(task, choice)))
+    }
+  }, [enabled, task, onComplete, onSchedule, onEditTitle])
+  const canEdit = enabled && !!onEditTitle && !custom
   // A long press that ticked the row turns swipes off mid-gesture; the lock reads the latest value.
   const live = useRef(enabled)
   live.current = enabled
@@ -81,9 +103,12 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
     const el = e.currentTarget
     beginSwipe(e, {
       titleOnLeft: canEdit,
+      tray: (side) => settings[side].length > 1,
+      onTray: (side) => { if (live.current) setTray(side) },
       canStart: () => live.current,
       onLock: (d) => { el.style.overflow = 'hidden'; setDir(d) },
       onMove: (offset) => {
+        if (custom && !choices(offset > 0 ? 'right' : 'left').length) offset = 0
         const at = Math.abs(offset) >= SWIPE.commit
         if (at && !armed.current) tick()
         armed.current = at
@@ -96,14 +121,28 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
         const done = () => { el.style.overflow = ''; for (const c of movable(el)) { c.style.transition = ''; c.style.transform = '' }; setDir(null) }
         if (fire || reduced) done()
         else setTimeout(done, SWIPE.returnMs)
-        if (fire === 'right') onComplete()
-        if (fire === 'left') { if (onSchedule) onSchedule(); else openRowSchedule(task.id) }
-        if (fire === 'edit-title' && live.current) onEditTitle?.()
+        if (!fire || !live.current) return
+        if (fire === 'edit-title') return choose(fire)
+        const primary = primaryChoice(settings[fire], !!onEditTitle)
+        if (primary) choose(primary)
+        else if (choices(fire).length) setTray(fire)
       },
     })
-  }, [canEdit, enabled, onComplete, onEditTitle, onSchedule, task.id])
+  }, [canEdit, enabled, choose, choices, custom, settings, onEditTitle])
   const doneTask = !!task.completed_at
   const editOnLeft = dir === 'left' && canEdit
+  if (enabled && picker) return { onPointerDown, layers: <Suspense fallback={null}><SwipePickerDialog picker={picker} id={task.id} close={() => setPicker(null)} /></Suspense> }
+  if (enabled && tray) return { onPointerDown, layers: <Suspense fallback={null}><SwipeTray choices={choices(tray)} done={doneTask} onChoose={choose} close={() => setTray(null)} /></Suspense> }
+  if (custom && dir) {
+    const first = primaryChoice(settings[dir], !!onEditTitle)
+    const edge = dir === 'right' ? 'inset-s-0' : 'inset-e-0'
+    return { onPointerDown, layers: first && (
+      <span aria-hidden="true" {...{ [EDGE]: dir }}
+        className={`pointer-events-none absolute inset-y-0 flex w-0 items-center justify-center overflow-hidden bg-accent-soft text-center text-hint font-medium text-on-accent-soft ${edge}`}>
+        {swipeName(first, doneTask)}
+      </span>
+    ) }
+  }
   const edgeTone = dir === 'right' ? 'inset-s-0 bg-success-soft text-on-success-soft'
     : editOnLeft ? 'inset-e-0 bg-info-soft text-on-info-soft data-[full-swipe]:bg-accent-soft data-[full-swipe]:text-on-accent-soft'
       : 'inset-e-0 bg-accent-soft text-on-accent-soft'
@@ -136,76 +175,7 @@ export function RowScheduleHost() {
   const draw = useContext(ScheduleSheetDrawContext)
   if (!id || !task) return null
   const close = () => openRowSchedule(null)
-  return draw ? draw(task, close) : <RowScheduleSheet task={task} onClose={close} />
-}
-
-export type ScheduleChoice = { id: string; label: string; apply: () => Promise<void> }
-type Choice = ScheduleChoice
-
-/**
- * The slots a Schedule sheet offers (calendar-slots D10): today's and those of the task's day
- * that do not hold it yet, at most four, earliest first ("Add to Admin 16:00").
- */
-export function useSlotChoices(task: Task): ScheduleChoice[] {
-  const today = logicalToday()
-  const slots = useSlots()
-  return liveSlots(slots)
-    .filter((s) => (s.date === today || s.date === task.due?.date) && !s.task_ids?.includes(task.id))
-    .sort((a, b) => (a.date! + a.start < b.date! + b.start ? -1 : 1))
-    .slice(0, 4)
-    .map((s) => ({
-      id: `slot:${s.id}`,
-      label: s.date === today ? t('Add to {slot} {time}', { slot: slotName(s), time: formatTime(s.start) }) : t('Add to {slot} {time}, {day}', { slot: slotName(s), time: formatTime(s.start), day: formatDate(s.date!, 'compact') }),
-      apply: () => runSlot(addTaskToSlot(s.id, task.id)).then(() => undefined),
-    }))
-}
-
-/**
- * The day a choice sets: the task keeps its time, a parked task comes back. One step of undo
- * history with the Undo toast, as a drop on a calendar day (undo-row-schedule).
- */
-async function schedule(task: Task, date: string): Promise<void> {
-  const patch: Partial<Task> = { due: task.due ? { ...task.due, date } : { date } }
-  if (task.start === 'someday') patch.start = null
-  await calendarEditWithUndo(task.id, patch)
-}
-
-/** The Schedule sheet of a left swipe and of the touch row menu: five choices (design D3). */
-export function RowScheduleSheet({ task, onClose }: { task: Task; onClose: () => void }) {
-  const [picking, setPicking] = useState(false)
-  const today = logicalToday()
-  const nextWeek = quickChoices('start', today).find((c) => c.id === 'next-week')?.date ?? addDaysISO(today, 7)
-  const choices: Choice[] = [
-    { id: 'today', label: t('Today'), apply: () => schedule(task, today) },
-    { id: 'tomorrow', label: t('Tomorrow'), apply: () => schedule(task, addDaysISO(today, 1)) },
-    { id: 'next-week', label: t('Next week'), apply: () => schedule(task, nextWeek) },
-    { id: 'someday', label: t('Someday'), apply: () => parkWithUndo(task.id) },
-  ]
-  const slotChoices = useSlotChoices(task)
-  const run = (c: Choice) => { onClose(); void act(c.apply()) }
-  return (
-    <Dialog title={t('Schedule')} onClose={onClose} size="sm" placement="sheet" testId="row-schedule-sheet">
-      {picking ? (
-        <DateField label={t('Date')} autoFocus value={task.due?.date ?? null} onChange={(iso) => { onClose(); if (iso) void act(schedule(task, iso)) }} />
-      ) : (
-        <div className="grid gap-1" role="group" aria-label={t('Schedule')}>
-          {choices.slice(0, 3).map((c) => <SheetChoice key={c.id} id={c.id} label={c.label} onClick={() => run(c)} />)}
-          <SheetChoice id="pick" label={t('Pick a day…')} onClick={() => setPicking(true)} />
-          <SheetChoice id="someday" label={choices[3].label} onClick={() => run(choices[3])} />
-          {slotChoices.map((c) => <SheetChoice key={c.id} id={c.id} label={c.label} onClick={() => run(c)} />)}
-        </div>
-      )}
-    </Dialog>
-  )
-}
-
-function SheetChoice({ id, label, onClick }: { id: string; label: string; onClick: () => void }) {
-  return (
-    <button type="button" data-schedule-choice={id} onClick={onClick}
-      className="flex min-h-12 items-center rounded-control px-3 text-start text-body hover:bg-sunken dark:hover:bg-raised">
-      {label}
-    </button>
-  )
+  return draw ? draw(task, close) : <Suspense fallback={null}><RowScheduleSheet task={task} onClose={close} /></Suspense>
 }
 
 const CUE_KEY = 'opentodo.swipe-cue'
@@ -224,7 +194,7 @@ export function useListSwipe(root: React.RefObject<HTMLElement | null>, on: bool
 export function useSwipeCue(root: React.RefObject<HTMLElement | null>, enabled: boolean, rowCount: number): void {
   const shown = useRef(false)
   useEffect(() => {
-    if (!enabled || rowCount === 0 || shown.current) return
+    if (customSwipes(swipeSettings.get()) || !enabled || rowCount === 0 || shown.current) return
     if (readString(CUE_KEY) === '1') return // private mode: show it
     // The rows may land a frame after the count (large lists render in steps): look a few times.
     let tries = 0
