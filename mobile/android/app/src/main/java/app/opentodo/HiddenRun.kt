@@ -126,6 +126,11 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
             timer.postDelayed({ if (!answered.get() && !fromCopy.get() && store.hasShell()) openCopy() }, COPY_DEADLINE_MS)
             try { heard = awaitBackgroundDone(done, LIMIT_MS) } finally { timer.removeCallbacksAndMessages(null); web.stopLoading(); web.destroy() }
         }
+        // Each habit work item carries one dated, idempotent intent. Only the engine can acknowledge it.
+        if (path.startsWith("/habits?habit=")) {
+            val saved = runCatching { JSONObject(result ?: "{}").optJSONArray("habits")?.length() == 1 }.getOrDefault(false)
+            return if (saved || runAttemptCount + 1 >= ACTION_ATTEMPTS) Result.success() else Result.retry()
+        }
         addFailed(addText, addId, QuickAddNotification.added(result))
         // #2795: ticks the run did not store go back to the queue, for this run's next try or the next tick.
         if (widgetRun && notStored(heard, loadFailed, result)) ticks.forEach { Prefs(applicationContext).queueWidgetCompletion(it) }
@@ -247,6 +252,21 @@ object HiddenRun {
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(WIDGET, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
+    }
+
+    private const val HABITS = "habit-check-ins"
+
+    fun enqueueHabit(context: Context, entry: String) {
+        val path = "/habits?habit=" + java.net.URLEncoder.encode(entry, "UTF-8")
+        val request = OneTimeWorkRequestBuilder<HiddenRunWorker>()
+            .setInputData(workDataOf("path" to path))
+            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(HABITS, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+    }
+
+    fun clearHabits(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(HABITS)
     }
 
     /**

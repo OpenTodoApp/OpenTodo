@@ -145,6 +145,7 @@ class Bridge(
             "scheduleReminders" -> scheduleReminders(args.optString(0, "[]"), answer)
             "scheduleGeofences" -> scheduleGeofences(args.optString(0, ""), answer)
             "testNotification" -> answer(Notifier.test(context))
+            "clearWidgets" -> WidgetStore.clear(context)
             "publishWidget" -> WidgetStore.publish(context, args.optString(0, ""))
             // focus-live-activity D1: the whole session each time; only the visible app has a session to show.
             "publishFocus" -> if (host != null) Focus.publish(context, args.optString(0, ""))
@@ -330,6 +331,7 @@ class Bridge(
                 scheduleReminders: function (json) { return call('scheduleReminders', [String(json)]) },
                 scheduleGeofences: function (json) { return call('scheduleGeofences', [String(json)]) },
                 testNotification: function () { return call('testNotification', []) },
+                clearWidgets: function () { send('clearWidgets', []) },
                 publishWidget: function (json) { send('publishWidget', [String(json)]) },
                 publishFocus: function (json) { send('publishFocus', [String(json)]) },
                 biometricStore: function (key) { return call('biometricStore', [String(key)]) },

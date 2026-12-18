@@ -34,10 +34,19 @@ export const pendingCompleteLink = createStore<string | null>('pendingCompleteLi
 
 export type ReminderAction = 'snooze' | 'dismiss' | 'done'
 export type FocusAction = 'pause' | 'resume'
+export type HabitActionOp = 'check' | 'tiny' | 'uncheck'
+
+export interface HabitUrlEntry {
+  id: string
+  date: string
+  op: HabitActionOp
+  amount?: number
+}
 
 export type ShellUrlAction =
   | { kind: 'reminder'; id: string; action: ReminderAction; at?: number }
-  | { kind: 'complete'; ids: string[]; on?: Record<string, string> }
+  | { kind: 'complete'; ids: string[]; on?: Record<string, string>; habits?: HabitUrlEntry[] }
+  | { kind: 'habit'; entries: HabitUrlEntry[] }
   | { kind: 'add'; text: string; id?: string }
   | { kind: 'focus'; action: FocusAction }
   | { kind: 'ask-complete'; id: string }
@@ -70,7 +79,36 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
     ids.push(id)
     if (m) on[id] = m[2]
   }
-  if (ids.length) return Object.keys(on).length ? { kind: 'complete', ids, on } : { kind: 'complete', ids }
+  // Habit widget toggles (android-habit-widget D3): `?habit=<id>@<YYYY-MM-DD>:check|uncheck`.
+  const habits: HabitUrlEntry[] = []
+  const seenHabit = new Set<string>()
+  for (const entry of p.getAll('habit')) {
+    const m = HABIT_ENTRY.exec(entry)
+    if (!m || habits.length >= 50) continue
+    const key = `${m[1]}@${m[2]}`
+    const parsed: HabitUrlEntry = { id: m[1], date: m[2], op: m[3] as HabitActionOp }
+    if (m[4]) {
+      const amount = Number(m[4])
+      if (!Number.isFinite(amount) || amount < 0) continue
+      parsed.amount = amount
+    }
+    if (seenHabit.has(key)) {
+      const idx = habits.findIndex((h) => h.id === parsed.id && h.date === parsed.date)
+      if (idx >= 0) habits[idx] = parsed
+    } else {
+      seenHabit.add(key)
+      habits.push(parsed)
+    }
+  }
+  if (ids.length) {
+    return {
+      kind: 'complete',
+      ids,
+      ...(Object.keys(on).length ? { on } : {}),
+      ...(habits.length ? { habits } : {}),
+    }
+  }
+  if (habits.length) return { kind: 'habit', entries: habits }
   if (pathname === '/focus' && !id && (action === 'pause' || action === 'resume')) return { kind: 'focus', action }
   // `add` may be empty: the widget's button opens quick add (Android widgets hold no text field).
   const add = p.get('add')
@@ -85,6 +123,8 @@ const TASK_PATH = /^\/task\/([^/]+)\/?$/
 
 /** A widget tick naming its occurrence: `<taskId>@<YYYY-MM-DD>`. */
 const OCCURRENCE = /^(.+)@(\d{4}-\d{2}-\d{2})$/
+/** A Habit widget toggle: `<habitId>@<YYYY-MM-DD>:check|tiny|uncheck`. */
+const HABIT_ENTRY = /^(.+)@(\d{4}-\d{2}-\d{2}):(check|tiny|uncheck)(?:~([\d.eE+-]+))?$/
 
 /**
  * Writes a notification button's operation: Snooze 10 min or Dismiss, as `push-sw.js`
@@ -199,7 +239,25 @@ let applied = 0
 let failed = 0
 let stopped = false
 let added: string[] = []
-resettable('shellActions', () => { added = []; stopped = false })
+let storedHabits: HabitUrlEntry[] = []
+resettable('shellActions', () => { added = []; storedHabits = []; stopped = false })
+
+/** The dated check-ins stored by this page, including exact amount targets. */
+export function widgetHabitsStored(): readonly HabitUrlEntry[] {
+  return storedHabits
+}
+
+async function storeWidgetHabits(entries: HabitUrlEntry[]): Promise<boolean> {
+  let ok = true
+  for (const entry of entries) {
+    try {
+      const { applyWidgetHabit } = await import('./shellWidgetHabit')
+      await applyWidgetHabit(entry.id, entry.date, entry.op, Date.now(), entry.amount)
+      storedHabits.push(entry)
+    } catch { ok = false }
+  }
+  return ok
+}
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
 export function reminderActionsApplied(): number {
@@ -247,7 +305,7 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   const action = shellUrlAction(loc.search, loc.pathname)
   if (!action) return null
   const p = new URLSearchParams(loc.search)
-  for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
+  for (const k of ['reminder', 'action', 'add', 'complete', 'habit']) p.delete(k)
   if (action.kind === 'reminder') p.delete('at')
   if (action.kind === 'add') p.delete('id')
   const query = p.toString()
@@ -267,8 +325,14 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
       await counted(async () => {
         let ok = true
         for (const id of action.ids) await applyWidgetComplete(id, Date.now(), action.on?.[id]).catch(() => { ok = false })
-        return ok
+        return await storeWidgetHabits(action.habits ?? []) && ok
       })
+    }
+  }
+  else if (action.kind === 'habit') {
+    // Only in a background run: any app can open the visible app at an address (android-habit-widget D3).
+    if (has('background')) {
+      await counted(() => storeWidgetHabits(action.entries))
     }
   }
   else if (action.kind === 'focus') await applyFocusAction(action.action)

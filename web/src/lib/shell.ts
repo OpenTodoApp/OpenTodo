@@ -45,6 +45,7 @@ export interface OpenTodoShell {
   testNotification?(): Promise<boolean> | boolean | void
   /** ios-withdraw-reminders D1: a JSON `ShellReminderWithdrawals`; the shell removes those reminders' notifications shown before `before`. */
   withdrawReminders?(json: string): void
+  clearWidgets?(): void
   publishWidget?(json: string): void
   biometricStore?(keyB64: string): Promise<boolean> | boolean
   biometricRead?(): Promise<string | null> | string | null
@@ -268,6 +269,7 @@ export function forgetShellData(): void {
     void Promise.resolve(s.scheduleGeofences?.(JSON.stringify(NO_GEOFENCES))).catch(() => undefined)
   }
   // The icon badge goes with the account (ios-app-icon-badge D1).
+  if (has('widgets')) s.clearWidgets?.()
   if (has('widgets')) s.publishWidget?.(JSON.stringify({ updatedAt: Date.now(), locked: true, count: 0, overdue: 0, tasks: [], ...(has('badge') ? { badge: { counts: {} } } : {}) }))
   if (has('biometric')) s.biometricForget?.()
   if (has('push')) s.pushUnsubscribe?.()
@@ -321,6 +323,7 @@ export function allowUrgentAlarms(): boolean {
 /** What a background run saved, handed over with `backgroundDone` (android-quick-add-notification D4). */
 export interface ShellRunResult {
   added: string[]
+  habits?: readonly import('./shellActions').HabitUrlEntry[]
   /** The run's notification action was not stored (it failed or did not finish): the shell runs it again (#2183). */
   failed?: true
 }
@@ -329,7 +332,7 @@ export interface ShellRunResult {
 export function backgroundDone(result?: ShellRunResult): boolean {
   const s = shell()
   if (!s || !has('background') || !s.backgroundDone) return false
-  if (result?.added.length || result?.failed) s.backgroundDone(JSON.stringify(result))
+  if (result?.added.length || result?.habits?.length || result?.failed) s.backgroundDone(JSON.stringify(result))
   else s.backgroundDone()
   return true
 }

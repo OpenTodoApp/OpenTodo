@@ -1,0 +1,1 @@
+- **Track a habit from your Android home screen.** Pick a habit, see its history and check in offline. The web app syncs each check-in for the day you tapped.
