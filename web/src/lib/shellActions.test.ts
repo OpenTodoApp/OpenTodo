@@ -29,11 +29,16 @@ describe('shell address actions', () => {
   it('retains the original snooze instant after delayed background delivery', async () => {
     const until = Date.UTC(2026, 9, 20, 10)
     history.replaceState(null, '', `/?reminder=late-snooze&action=snooze&at=100&until=${until}`)
+    const link = location.href
+    await handleShellUrl(() => false)
+    expect(await db.reminders.get('late-snooze')).toBeUndefined()
+    history.replaceState(null, '', link)
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '1.0.0', capabilities: ['background'] }
     const clock = vi.spyOn(Date, 'now').mockReturnValue(until + 60_000)
     try {
       await handleShellUrl(() => false)
       expect(location.search).toBe('')
-    } finally { clock.mockRestore() }
+    } finally { clock.mockRestore(); delete window.opentodoShell }
     expect((await db.reminders.get('late-snooze'))?.fire_at).toBe(until)
   })
 
