@@ -16,6 +16,7 @@ import { reportSelecting } from '../lib/surfaceRequests'
 import { act } from 'react'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
 import { registerShortcutScope } from './shortcuts/dispatch'
+import { CONTRACT_VERSION } from '../generated/bridge'
 import type { ShellChannelMessage, ShellCounts, ShellListView, ShellSidebarView, ShellTheme } from '../generated/bridge'
 
 const DAY = '2026-12-04'
@@ -126,7 +127,7 @@ describe('the channel host', () => {
     const project = await createProject({ name: 'Deep Work' })
     const label = await createLabel({ name: 'Next action' })
     const path = `/?add=&project=${project}&label=${label}&priority=1&due=tomorrow`
-    asShell()
+    asShell(['surfaces'], CONTRACT_VERSION)
     const r = await render(<ShellChannelGate />)
     try {
       await waitFor(() => events().includes('ready'), 'ready')
