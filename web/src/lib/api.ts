@@ -628,6 +628,7 @@ export const api = {
     request<{ event: CalendarEvent; replaces: string }>('POST', `${eventPath(connectionId, eventId)}/undo`),
   calendarFeed: () => request<{ feed: CalendarFeed | null }>('GET', '/api/v1/calendar-feeds/feed'),
   rotateCalendarFeed: () => request<{ feed: CalendarFeed; url: string }>('POST', '/api/v1/calendar-feeds/feed'),
+  setCalendarFeedHabits: (includeHabits: boolean) => request<{ feed: CalendarFeed }>('PATCH', '/api/v1/calendar-feeds/feed', { includeHabits }),
   revokeCalendarFeed: () => request<void>('DELETE', '/api/v1/calendar-feeds/feed'),
   // Calendar sync (OpenSpec change calendar-two-way): connections are server data, never ops.
   calendarSyncSwitch: ownerSwitch<{ enabled: boolean; google: boolean; microsoft?: boolean; max_connections: number }, { enabled: boolean }>('calendar-sync'),

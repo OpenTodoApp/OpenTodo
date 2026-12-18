@@ -60,7 +60,7 @@ Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** 
 
 ## Links to tasks
 
-A task's link in a calendar event, from the [calendar feed](calendar-feeds.md) or [calendar sync](calendar-sync.md), opens Safari. On a task's page Safari shows a banner with **Open**, which opens the task in the app. The app only opens links to the server it is connected to. Once you close the banner, Safari stops showing it on that site. iOS can't open these links in the app straight away, because a self-hosted server's address can't be built into the app.
+A task's link in a calendar event, from the [calendar feed](calendar-feeds.md) or [calendar sync](calendar-sync.md), opens Safari. On a task's page Safari shows a banner with **Open**, which opens the task in the app. On a [link that completes a task](android-app.md#complete-a-task-from-an-nfc-tag) (the task's link with `?complete`), the app asks **Complete task** as the web app does. The app only opens links to the server it is connected to. Once you close the banner, Safari stops showing it on that site. iOS can't open these links in the app straight away, because a self-hosted server's address can't be built into the app.
 
 ## Offline
 
@@ -76,7 +76,7 @@ Ask Siri **"What's on today in OpenTodo"**: it answers with today's count, the o
 
 Siri also acts on the tasks you have. **"Complete a task in OpenTodo"** and **"Reschedule a task in OpenTodo"** ask which task, offering today's tasks and matching what you say, and Reschedule asks for the day. **"Find tasks in OpenTodo"** reads out up to five open tasks by their words, project or due day. The app answers these itself from what is on your phone, also offline, so the change syncs as any other. An encrypted account has to be unlocked first; if the app takes too long to answer, Siri says so and nothing changes.
 
-All eight are in the Shortcuts app, ready to use in your own shortcuts, and any of them can go on the Action Button (**Settings → Action Button → Shortcut**). Siri knows the phrases in each of the app's languages that it speaks itself.
+All eight are in the Shortcuts app, ready to use in your own shortcuts, and any of them can go on the Action Button (**Settings → Action Button → Shortcut**). To tick a chore where it happens, make a personal automation **When NFC tag is scanned** that runs **Complete a task** with that task chosen: a tap on the tag completes it (a repeating task moves to its next date). Siri knows the phrases in each of the app's languages that it speaks itself.
 
 ## Widgets
 
@@ -126,7 +126,7 @@ The copy never leaves the phone. It is deleted when you sign out, reset the pass
 
 ## Voice notes and photos
 
-The web app records voice notes and can attach a photo taken with the camera. iOS ends an app that asks for either without declaring it first, so the app declares both and the system's question comes from the app; as everywhere else, only your server is ever loaded, so no other page can ask. The Android app declares the microphone and asks the first time you dictate. It does not declare the camera, so taking a photo from the page stays iOS-only.
+The web app records voice notes and can attach a photo taken with the camera. iOS ends an app that asks for either without declaring it first, so the app declares both and the system's question comes from the app; as everywhere else, only your server is ever loaded, so no other page can ask. The Android app declares the microphone and asks the first time you dictate. It does not declare the camera: the phone's camera app [takes the photo](android-app.md#taking-a-photo).
 
 ## Native screens (beta)
 
@@ -148,7 +148,7 @@ On an iPad, or any window 600 pt wide or more, the app shows its own sidebar bes
 
 The Apple Watch app shows Today from your iPhone: tap a task to complete it, and the **+** adds one by dictation, scribble or keyboard, as quick add on the phone would read it. Its complication shows your next task and how many are left today. The watch never syncs or talks to your server itself: everything goes through the OpenTodo app on your iPhone, which answers even when it is closed. While an encrypted account is locked, the watch shows the count only.
 
-The watch app is not in TestFlight yet.
+It comes with the iPhone app: open the **Watch** app on your iPhone, find OpenTodo and tap **Install**.
 
 ## Building it
 

@@ -10,7 +10,7 @@ import { useAllLabels, useProjects } from '../lib/localData'
 import { addFilterHistory, clearFilterDraft, compile, getFilterDraft, saveFilterDraft, type FilterDraft, fieldSuggestions, getFilterHistory, mentionsState, namesWorkspace, originSuggestions, parse, withCompletedTasks, type Node } from '../lib/filter'
 import { useWorkspaceFilter } from './useWorkspaceFilter'
 import { useFieldDefs } from './useFields'
-import { compareTasks, createView, groupTasks, viewGroupOptions } from '../lib/views'
+import { compareTasks, createView, groupTasks, otherPeople, viewGroupOptions, viewRowProps } from '../lib/views'
 import { navigate } from './router'
 import { setCurrentFilter } from './listActions'
 import { useListKeys } from './useListKeys'
@@ -35,13 +35,13 @@ import { useWorkspaceState } from '../lib/localData'
 import { currentWorkspaceId } from '../lib/workspaces'
 import { ACTION_TOAST_MS, showBulkToast } from './bulk/toastStore'
 import { scoreOf, UrgencyContext, useUrgencyOf } from './useUrgency'
-import { GROUP_BY_OPTIONS, readSortBy, ROW_PROPERTIES, SORT_BY_OPTIONS, SORT_DIR_OPTIONS, VIEW_LAYOUTS, type GroupBy, type RowProperty, type SortBy, type SortDir, type ViewLayout } from '../lib/types'
+import { GROUP_BY_OPTIONS, readHiddenProps, readSortBy, SORT_BY_OPTIONS, SORT_DIR_OPTIONS, storedHiddenProps, VIEW_LAYOUTS, type GroupBy, type SortBy, type SortDir, type ViewLayout } from '../lib/types'
 import { composing } from '../lib/composeKey'
 
 const DEBOUNCE_MS = 150
 
 /** A new view's display options: the saved view defaults (custom-views "Grouping and sort options"). */
-export const NEW_VIEW_DISPLAY: ViewDisplay = { layout: 'list', groupBy: 'project', sortBy: 'due', sortDir: 'asc', showCompleted: false, hidden: [], cardNotes: false }
+export const NEW_VIEW_DISPLAY: ViewDisplay = { layout: 'list', groupBy: 'project', sortBy: 'due', sortDir: 'asc', showCompleted: false, hidden: readHiddenProps([]), cardNotes: false }
 
 /**
  * Order by on the New view page: no Manual order, which only a saved view can keep
@@ -56,7 +56,7 @@ const DRAFT_DEBOUNCE_MS = 300
 export function toDraft(query: string, d: ViewDisplay): FilterDraft {
   return {
     query, group_by: d.groupBy, sort_by: d.sortBy, sort_dir: d.sortDir, layout: d.layout, show_completed: d.showCompleted,
-    hidden_props: [...d.hidden], ...(d.rowLayout ? { row_layout: d.rowLayout } : {}), ...(d.cardNotes ? { card_notes: true } : {}),
+    hidden_props: storedHiddenProps(d.hidden), ...(d.rowLayout ? { row_layout: d.rowLayout } : {}), ...(d.cardNotes ? { card_notes: true } : {}),
   }
 }
 
@@ -70,7 +70,7 @@ export function displayOfDraft(d: FilterDraft): ViewDisplay {
     sortDir: pick<SortDir>(d.sort_dir, SORT_DIR_OPTIONS, NEW_VIEW_DISPLAY.sortDir),
     showCompleted: d.show_completed === true,
     cardNotes: d.card_notes === true,
-    hidden: d.hidden_props.filter((p): p is RowProperty => (ROW_PROPERTIES as readonly string[]).includes(p)),
+    hidden: readHiddenProps(d.hidden_props),
     ...(d.row_layout && (ROW_LAYOUTS as readonly string[]).includes(d.row_layout) ? { rowLayout: d.row_layout as RowLayout } : {}),
   }
 }
@@ -237,7 +237,7 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
   async function save(name: string) {
     const id = await createView({
       name, query, group_by: display.groupBy, sort_by: display.sortBy, sort_dir: display.sortDir,
-      layout: display.layout, show_completed: display.showCompleted, hidden_props: [...display.hidden], row_layout: display.rowLayout, card_notes: display.cardNotes,
+      layout: display.layout, show_completed: display.showCompleted, hidden_props: storedHiddenProps(display.hidden), row_layout: display.rowLayout, card_notes: display.cardNotes,
     })
     remember(query)
     await draftWs.saved()
@@ -251,7 +251,7 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
         <PageHeader title={<ViewsCrumb name={t('New view')} />} meta={count ?? undefined} help="filter"
           actions={<Button variant="secondary" size="sm" disabled={!canSave} onClick={() => setSaving(true)}>{t('Save as view')}</Button>} />
       )}
-      <ViewToolbar query={query} filterOpen={filterOpen} setFilterOpen={setFilterOpen} display={{ ...display, rowLayout: display.rowLayout ?? account }} sortOptions={NEW_VIEW_SORT_OPTIONS} sortFields={fieldDefs} groupOptions={viewGroupOptions(ws.workspaces?.length ?? 0, display.groupBy)}
+      <ViewToolbar query={query} filterOpen={filterOpen} setFilterOpen={setFilterOpen} display={{ ...display, rowLayout: display.rowLayout ?? account }} sortOptions={NEW_VIEW_SORT_OPTIONS} sortFields={fieldDefs} groupOptions={viewGroupOptions(ws.workspaces?.length ?? 0, display.groupBy, otherPeople(directory))} rowProps={viewRowProps(ws.workspaces?.length ?? 0, display.hidden)}
         onDisplay={(patch) => setDisplay((d) => ({ ...d, ...patch }))}
         onAdd={() => document.querySelector<HTMLButtonElement>('[data-filter-panel] [data-add-condition]')?.click()} />
       {filterOpen && (
@@ -272,7 +272,7 @@ export function FilterView({ initialQuery = '' }: { initialQuery?: string } = {}
         </div>
       )}
 
-      <QueryResults list={list} facts={facts} groups={groups} display={display} foldScope="filter" label={t('Filter results')} listRef={listRef} urgency={urgency} />
+      <QueryResults list={list} facts={facts} groups={groups} display={display} foldScope="filter" label={t('Filter results')} listRef={listRef} urgency={urgency} workspaceOf={ws.workspaceOf} />
     </PageBody></UrgencyContext.Provider>
   )
 }

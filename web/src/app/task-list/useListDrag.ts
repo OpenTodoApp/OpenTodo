@@ -123,9 +123,13 @@ export function useListDrag({ manual, source, moveToSection, onDropped, onReorde
     const contextual = st.rows.some((r) => r.task.id === task.id && r.contextual)
     // A project's list with open sub-projects: a task reorders among its own project's rows only (subproject-inline D5).
     const blocks = !st.reorder && !!st.groups?.some((g) => g.subProject && g.rows.length)
+    // Include sub-projects (project-include-subprojects D4): a sub-project's task outside an open block takes no
+    // place among the rows, so it keeps its own project, section and order; a section header still moves it in.
+    const foreign = !st.reorder && !!st.project && !!task.project_id && task.project_id !== st.project
+      && !st.groups?.some((g) => g.subProject && g.rows.some((r) => r.task.id === task.id))
     const projectOfRow = (id: string) => st.rows.find((r) => r.task.id === id)?.task.project_id
     // Ticked tasks of several projects take no place among rows: each project keeps its own order.
-    const mixed = !!group && blocks && group.some((id) => projectOfRow(id) !== task.project_id)
+    const mixed = !!group && (blocks || !!st.project) && group.some((id) => projectOfRow(id) !== task.project_id)
     const step = indentStep(row)
     const height = host?.offsetHeight ?? 0
     let column: string | null = null
@@ -173,6 +177,8 @@ export function useListDrag({ manual, source, moveToSection, onDropped, onReorde
           else id = null
         }
         if (id && blocks && projectOfRow(id) !== task.project_id) id = null
+        // Nor does a row take a sub-project's task, or the project's own task beside one (D4).
+        if (id && (foreign || (!!dragState.current.project && !blocks && projectOfRow(id) !== task.project_id))) id = null
         // The Completed column has no order of its own: a card over it, or a completed card anywhere, goes to the column (board-completed-column D3).
         const doneColumn = now.board && id ? completedMove(now.sectionOfRow, task.id, id) : null
         if (doneColumn !== null) id = null

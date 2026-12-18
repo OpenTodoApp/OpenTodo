@@ -35,7 +35,9 @@ class FakeServer(https: okhttp3.tls.HandshakeCertificates? = null) {
                 val path = request.path ?: "/"
                 paths += path
                 return when {
-                    path == "/pick-file" -> html(PICK_FILE_PAGE)
+                    // An import's input names its types; a task's attachments name none (android-camera-photo).
+                    path == "/pick-file" -> html(pickPage(" accept=\".json,.csv,.txt,.zip,text/csv\""))
+                    path == "/pick-attachment" -> html(pickPage(""))
                     path == "/import-upload" && request.method == "POST" -> {
                         uploads += request.body.readUtf8()
                         MockResponse().setHeader("Content-Type", "application/json").setBody("{}")
@@ -67,8 +69,8 @@ class FakeServer(https: okhttp3.tls.HandshakeCertificates? = null) {
 
     companion object {
         /** A file input over the whole page; `window.picked` is the picked file's name and text, or why it could not be read. */
-        private const val PICK_FILE_PAGE = "<!doctype html><title>OpenTodo test</title>" +
-            "<input type=file id=f style=\"position:fixed;left:0;top:0;width:100vw;height:100vh\"><script>window.picked='';" +
+        private fun pickPage(accept: String) = "<!doctype html><title>OpenTodo test</title>" +
+            "<input type=file id=f$accept style=\"position:fixed;left:0;top:0;width:100vw;height:100vh\"><script>window.picked='';" +
             "document.getElementById('f').onchange=function(e){var x=e.target.files[0];if(!x){window.picked='no file';return}" +
             // Read, then sent as the import sends it (web/src/lib/api.ts upload(): the bytes read
             // first, posted as multipart with the options part). One read after the other: each

@@ -1,0 +1,2 @@
+- **The setup token can come from a file.** `OPENTODO_SETUP_TOKEN_FILE` names a file read when the first account is created, so a companion such as OpenTodoFamily can guard a new server without anyone typing a token.
+- **Connect an app.** Settings → Account → Sessions shows this server's address as a QR code and as text to copy, so an app such as OpenTodoFamily finds it by scanning.

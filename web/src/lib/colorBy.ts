@@ -36,12 +36,16 @@ export interface ColorByContext {
   labels: ReadonlyMap<string, Pick<Label, 'id' | 'color' | 'position' | 'deleted_at'>>
 }
 
+/** What Colour by reads of a task; a habit's own colour stands in for its project's. */
+export type ColorByTask = Pick<Task, 'project_id' | 'labels' | 'priority'> & Partial<Pick<Task, 'habit' | 'habit_color'>>
+
 /**
- * The hue of `task` under `mode`: its project's (the default); the first of its labels,
+ * The hue of `task` under `mode`: its project's (the default), or a habit's own colour
+ * when it has one (issue #3002); the first of its labels,
  * in the user's label order, whose colour is not the default grey; or its priority's.
  * Otherwise the neutral hue.
  */
-export function colorBy(task: Pick<Task, 'project_id' | 'labels' | 'priority'>, mode: ColorByMode, ctx: ColorByContext): HueName {
+export function colorBy(task: ColorByTask, mode: ColorByMode, ctx: ColorByContext): HueName {
   if (mode === 'priority') return task.priority === 1 || task.priority === 2 || task.priority === 3 ? PRIORITY_HUE[task.priority] : NEUTRAL_HUE
   if (mode === 'label') {
     const own = (task.labels ?? []).map((id) => ctx.labels.get(id)).filter((l): l is NonNullable<typeof l> => !!l && !l.deleted_at)
@@ -52,5 +56,6 @@ export function colorBy(task: Pick<Task, 'project_id' | 'labels' | 'priority'>, 
     }
     return NEUTRAL_HUE
   }
+  if (task.habit && task.habit_color) return hueFor(task.habit_color)
   return hueFor(task.project_id ? ctx.projects.get(task.project_id)?.color : null)
 }

@@ -27,6 +27,7 @@
     <string name="error_client_cert">Der Server verlangt ein Client-Zertifikat, und keines wurde gewählt. Versuche es erneut, um eines zu wählen.</string>
     <string name="channel_reminders">Erinnerungen</string>
     <string name="channel_urgent">Dringende Erinnerungen</string>
+    <string name="channel_quiet">Stille Erinnerungen</string>
     <string name="reminder_generic">Erinnerung</string>
     <string name="reminder_text">Aufgabenerinnerung</string>
     <string name="action_snooze">10 Min. später</string>
@@ -112,6 +113,8 @@
     <string name="frame_inbox">Eingang</string>
     <string name="frame_upcoming">Demnächst</string>
     <string name="frame_search">Suchen</string>
+    <string name="frame_projects">Projekte</string>
+    <string name="frame_open_menu">Menü öffnen</string>
     <string name="frame_add_task">Aufgabe hinzufügen</string>
     <string name="frame_tabs">Hauptziele</string>
     <plurals name="frame_tasks">

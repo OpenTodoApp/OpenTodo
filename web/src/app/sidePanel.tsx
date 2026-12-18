@@ -11,12 +11,18 @@ import { Icon, IconButton, useMediaQuery } from '../ui'
 import { InboxEmptyPane } from './InboxEmptyPane'
 import { closeTaskPanel, followTask, panelTaskId, type PanelWidthStore, setPanelTaskId, setPanelWidth, setTaskSplit, sidePanelDocks, SPLIT_QUERY, TASK_PANEL_WIDTH, useSidePanelOpen } from './panel'
 import { openTaskPage } from './taskTrail'
+import { useTabletUi } from './tablet'
 import type { RowClickIntent } from './rowClick'
 import { inlineDelta, inlineKey } from '../lib/direction'
 
-/** Whether this account opens tasks in the side panel (the synced preference, D1); the screen width is not considered. */
+/**
+ * Whether this account opens tasks in the side panel (the synced preference, D1); the screen width is not considered.
+ * On a touch tablet a task floats beside the list unless the person chose otherwise (calm-mobile, "Tablet bar and panel").
+ */
 export function useSidePanelChosen(): boolean {
-  return readTaskOpen(useUserPrefsRow()) === 'panel'
+  const row = useUserPrefsRow()
+  const tablet = useTabletUi()
+  return readTaskOpen(row) === 'panel' || (tablet && !row?.task_open)
 }
 
 /**

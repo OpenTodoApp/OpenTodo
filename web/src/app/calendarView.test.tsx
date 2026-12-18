@@ -3,6 +3,7 @@
 // and Week calendar views"): it remembers Day or Week per device, renders through
 // the page template, and its planning list lives in the shell's panel slot.
 import 'fake-indexeddb/auto'
+import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readCalendarMode } from '../lib/calendarMode'
 import { db, setMeta } from '../lib/db'
@@ -184,6 +185,23 @@ describe('calendar events', () => {
     vi.restoreAllMocks()
     await r.unmount()
   })
+
+  it('names a calendar sync account that stopped syncing, linking to its settings (issue 3044)', async () => {
+    await seed()
+    const since = new Date(2026, 9, 14, 9, 5).getTime()
+    await db.calendarSubscriptions.put({ ...sub, managed: true, connectionId: 'c1', connectionName: 'Fastmail', syncState: 'failed', syncedAt: since })
+    const r = await render(<CalendarView mode="day" />)
+    await waitFor(() => r.container.querySelector('[data-calendars-status="sync"]') !== null)
+    const line = r.container.querySelector('[data-calendars-status="sync"]')!
+    expect(line.textContent).toBe('Fastmail hasn’t synced since 09:05')
+    expect(line.getAttribute('href')).toBe('/settings/integrations/calendars')
+    await r.unmount()
+    await db.calendarSubscriptions.put({ ...sub, managed: true, connectionId: 'c1', connectionName: 'Fastmail', syncedAt: since })
+    const ok = await render(<CalendarView mode="day" />)
+    await waitFor(() => ok.container.querySelector('[data-event="ev1"]') !== null)
+    expect(ok.container.querySelector('[data-calendars-status="sync"]')).toBeNull()
+    await ok.unmount()
+  })
 })
 
 describe('Week on a phone (ux-overhaul, time-blocking "Week on a phone")', () => {
@@ -313,6 +331,27 @@ describe('calendar block duration sizing (issue #2669)', () => {
     expect(heightOf(m30)).toBe('24px')
     expect(heightOf(m45)).toBe('36px')
     expect(heightOf(m90)).toBe('72px')
+    await r.unmount()
+  })
+})
+
+// GitHub issue 3072: the head of a day around its lane takes a date-only task too.
+describe('Week: a lane task dropped on another day\'s head', () => {
+  it('moves to that day and stays date-only', async () => {
+    const id = await createTask({ title: 'Water the plants', due: { date: '2026-10-14' } })
+    const r = await render(<CalendarView mode="week" />)
+    await waitFor(() => !!r.container.querySelector(`[data-lane-task="${id}"]`), 'the lane task')
+    const head = () => r.container.querySelector('[data-day-header="2026-10-16"], [data-day-strip="2026-10-16"]')
+    expect(head()).toBeTruthy()
+    // The pointer is over the day's head, outside its dashed lane.
+    document.elementFromPoint = () => head()
+    const init = { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse', clientX: 10, clientY: 10 }
+    const task = r.container.querySelector(`[data-lane-task="${id}"]`)!
+    await act(async () => { task.dispatchEvent(new PointerEvent('pointerdown', init)) })
+    await act(async () => { window.dispatchEvent(new PointerEvent('pointermove', { ...init, clientX: 60 })) })
+    await act(async () => { window.dispatchEvent(new PointerEvent('pointerup', { ...init, clientX: 60 })) })
+    await waitFor(async () => (await db.tasks.get(id))?.due?.date === '2026-10-16', 'the new day')
+    expect((await db.tasks.get(id))!.due).toEqual({ date: '2026-10-16' })
     await r.unmount()
   })
 })

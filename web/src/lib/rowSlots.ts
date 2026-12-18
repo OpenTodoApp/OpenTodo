@@ -61,12 +61,16 @@ export function listSlotsOff(tasks: Iterable<SlotFields>, omitLabel?: string, li
   return unusedSlots(tasks, { omitLabel, tracked: true, links })
 }
 
-/** `unusedSlots` for a list, live: it changes only when a slot's use changes, so the rows (memoized) keep their props. */
+/**
+ * `unusedSlots` for a list, live: it changes only when a slot's use changes, so the rows
+ * (memoized) keep their props. When a row shows tracked time the value also carries
+ * `tracked`, which widens the estimate slot for the whole list so `22m / 5m` is never
+ * cut (time-tracking "Tracked time over the estimate").
+ */
 export function useUnusedSlots(tasks: readonly SlotFields[] | undefined, opts: SlotOptions = {}): string {
   const { omitLabel, hidden, dateShown, links } = opts
   const base = useMemo(() => unusedSlots(tasks ?? [], { omitLabel, hidden, dateShown, links }), [tasks, omitLabel, hidden, dateShown, links])
-  // Only while no estimate is set does tracked time decide the estimate slot.
-  const ids = useMemo(() => (tasks && base.split(' ').includes('estimate') && !hidden?.includes('estimate') ? tasks.map((t) => t.id) : null), [tasks, base, hidden])
+  const ids = useMemo(() => (tasks && !hidden?.includes('estimate') ? tasks.map((t) => t.id) : null), [tasks, hidden])
   const tracked = useAnyTracked(ids)
-  return tracked ? base.split(' ').filter((s) => s !== 'estimate').join(' ') : base
+  return tracked ? [...base.split(' ').filter((s) => s && s !== 'estimate'), 'tracked'].join(' ') : base
 }

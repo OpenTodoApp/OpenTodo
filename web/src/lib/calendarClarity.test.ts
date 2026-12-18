@@ -10,6 +10,7 @@ import { calendarTasks, dayLoad, deadlineMarkers } from './calendar'
 import { colorBy, NEUTRAL_HUE, normalizeColorBy, PRIORITY_HUE } from './colorBy'
 import { splitLabels, withLabels } from './filter/labelTerms'
 import { parse } from './filter'
+import { parse as parseLine } from './nlp/parse'
 import { nextViewMode } from './sections'
 import type { Label, Task } from './types'
 
@@ -70,6 +71,16 @@ describe('colorBy (D3)', () => {
     expect(colorBy(task(), 'project', ctx)).toBe(NEUTRAL_HUE)
   })
 
+  it('a habit with its own colour takes it under Project, else its project hue (#3002)', () => {
+    expect(colorBy(task({ project_id: 'p', habit: true, habit_color: '#8b5cf6' }), 'project', ctx)).toBe('violet')
+    expect(colorBy(task({ habit: true, habit_color: '#8b5cf6' }), 'project', ctx)).toBe('violet')
+    expect(colorBy(task({ project_id: 'p', habit: true, habit_color: '' }), 'project', ctx)).toBe('green')
+    // Only a habit: a stray colour on a task that is no longer one is not read.
+    expect(colorBy(task({ project_id: 'p', habit: false, habit_color: '#8b5cf6' }), 'project', ctx)).toBe('green')
+    // Label and Priority keep their meaning.
+    expect(colorBy(task({ priority: 1, habit: true, habit_color: '#8b5cf6' }), 'priority', ctx)).toBe('red')
+  })
+
   it('Label takes the first coloured label in the label order, skipping the default grey', () => {
     expect(colorBy(task({ labels: ['errand', 'call'] }), 'label', ctx)).toBe('blue')
     expect(colorBy(task({ labels: ['grey', 'errand'] }), 'label', ctx)).toBe('orange')
@@ -122,13 +133,27 @@ describe('label checkboxes write the query (D4)', () => {
 
 describe('adding on a day (D2)', () => {
   it('a line without a date is due on the dialog day, at the grid time when given', () => {
-    expect(dueOnDay({}, '2026-11-19', '14:30', '2026-11-18')).toEqual({ date: '2026-11-19', time: '14:30' })
-    expect(dueOnDay({}, '2026-11-19', undefined, '2026-11-18')).toEqual({ date: '2026-11-19' })
+    expect(dueOnDay({}, '2026-11-19', '14:30')).toEqual({ date: '2026-11-19', time: '14:30' })
+    expect(dueOnDay({}, '2026-11-19')).toEqual({ date: '2026-11-19' })
   })
 
-  it('a bare time ("at 4pm", parsed as today) moves to the dialog day; a named day stays', () => {
-    expect(dueOnDay({ due: { date: '2026-11-18', time: '16:00' } }, '2026-11-19', undefined, '2026-11-18')).toEqual({ date: '2026-11-19', time: '16:00' })
-    expect(dueOnDay({ due: { date: '2026-11-25' } }, '2026-11-19', '09:00', '2026-11-18')).toEqual({ date: '2026-11-25' })
+  it('a named day stays', () => {
+    expect(dueOnDay({ due: { date: '2026-11-25' } }, '2026-11-19', '09:00')).toEqual({ date: '2026-11-25' })
+  })
+
+  // #3116: quick add reads a time alone on the dialog's day, so the chip and the task agree.
+  it('a time alone is that time on the dialog day, even one already past now', () => {
+    const ctx = { today: '2026-12-17', now: '15:00', languages: ['en'], projects: [], day: '2027-01-04' }
+    for (const line of ['10:00 do a thing', 'do a thing at 4pm']) {
+      const r = parseLine(line, ctx)
+      expect(r.due?.date).toBe('2027-01-04')
+      expect(r.chips.find((c) => c.kind === 'due')?.value).toEqual(r.due)
+    }
+    expect(parseLine('call 10:00', { ...ctx, day: '2026-12-17' }).due).toEqual({ date: '2026-12-17', time: '10:00' })
+    // Without a day a passed time still rolls to tomorrow; a named day is read from today.
+    expect(parseLine('call 10:00', { ...ctx, day: undefined }).due?.date).toBe('2026-12-18')
+    expect(parseLine('call tomorrow 10:00', ctx).due).toEqual({ date: '2026-12-18', time: '10:00' })
+    expect(parseLine('call in 2 hours', ctx).due?.date).toBe('2026-12-17')
   })
 
   it('q adds on the selected day, else today when shown, else the first day', () => {

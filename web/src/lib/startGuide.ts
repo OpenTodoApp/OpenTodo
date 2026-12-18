@@ -1,12 +1,12 @@
-// Whether the start guide was asked for again (OpenSpec change lean-chrome D5, D6;
-// first-run "Three-step first run", open-loops "Choosing how you work in Settings").
+// Whether the first-run setup was asked for again (OpenSpec changes lean-chrome D5, D6, full-page-setup;
+// first-run "Full-page setup", open-loops "Choosing how you work in Settings").
 // A tiny store after helpRequest.ts: Settings → Account → How you work calls
-// openStartGuide(), and the guide the Shell mounts (app/FirstRun.tsx FirstRunGuide)
-// opens over the current screen at its first step. Nothing is stored or synced:
-// the request lives in memory on this device, and closing the guide clears it.
-// The guide's own first-visit opening does not go through here; it follows the
+// openStartGuide(), and the host the Shell mounts (app/FirstRun.tsx FirstRunGuide)
+// opens the setup over the current screen at its first step. Nothing is stored or synced:
+// the request lives in memory on this device, and closing it clears it.
+// The setup's own first-visit opening does not go through here; it follows the
 // synced `first_run` preference (useFirstRun). The sidebar's "Start guide" entry
-// (moments-and-onboarding D5) opens it at its last view, "Your first day".
+// (moments-and-onboarding D5) opens "Your first day", the first-day checklist.
 import { createStore } from './store'
 
 export type StartGuideRequest = 'start' | 'first-day'

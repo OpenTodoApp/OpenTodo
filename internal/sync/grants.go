@@ -316,8 +316,13 @@ func closedWorkspace(ctx context.Context, q querier, projectID string) (string, 
 // InClosedWorkspace reports whether a project belongs to a created workspace,
 // whose directory names its possible members (the share dialog adds them by id).
 func (s *Service) InClosedWorkspace(ctx context.Context, projectID string) (bool, error) {
-	ws, err := closedWorkspace(ctx, s.db, projectID)
+	ws, err := s.ClosedWorkspaceOf(ctx, projectID)
 	return ws != "", err
+}
+
+// ClosedWorkspaceOf is the created workspace a project belongs to, or "".
+func (s *Service) ClosedWorkspaceOf(ctx context.Context, projectID string) (string, error) {
+	return closedWorkspace(ctx, s.db, projectID)
 }
 
 // requireInDirectory refuses targetID with ErrNotInWorkspace when the project

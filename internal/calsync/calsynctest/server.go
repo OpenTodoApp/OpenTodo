@@ -73,6 +73,12 @@ type Server struct {
 	KeepDeletedUIDs bool
 	// Addresses are the principal's calendar-user-address-set (mailto: URIs).
 	Addresses []string
+	// RefuseKindChange acts like Google Calendar, which answers 409 to a PUT
+	// that turns an all-day event into a timed one or back (#3061).
+	RefuseKindChange bool
+	// RefuseWrites, when set, answers every PUT and DELETE of an event with
+	// this status, like Fastmail with a read-only app password (405).
+	RefuseWrites int
 
 	// redirect answers the next request of a method with a redirect.
 	redirectMethod string
@@ -551,6 +557,10 @@ func (s *Server) syncReport(w http.ResponseWriter, base string, c *Calendar, tok
 
 func (s *Server) object(w http.ResponseWriter, r *http.Request, c *Calendar, id, member string, body []byte) {
 	o := c.objects[member]
+	if s.RefuseWrites != 0 && (r.Method == http.MethodPut || r.Method == http.MethodDelete) {
+		http.Error(w, "refused", s.RefuseWrites)
+		return
+	}
 	switch r.Method {
 	case http.MethodGet:
 		if o == nil {
@@ -570,6 +580,10 @@ func (s *Server) object(w http.ResponseWriter, r *http.Request, c *Calendar, id,
 		}
 		if o == nil && s.KeepDeletedUIDs && s.uidTaken(c, uidOf(string(body))) {
 			http.Error(w, "uid in use", http.StatusConflict)
+			return
+		}
+		if o != nil && s.RefuseKindChange && allDay(o.Data) != allDay(string(body)) {
+			http.Error(w, "kind changed", http.StatusConflict)
 			return
 		}
 		n := &Object{Data: string(body), ETag: s.nextETag(string(body))}
@@ -621,6 +635,16 @@ func uidOf(data string) string {
 		}
 	}
 	return ""
+}
+
+// allDay reports whether a calendar object's first DTSTART is a date.
+func allDay(data string) bool {
+	for line := range strings.SplitSeq(data, "\n") {
+		if strings.HasPrefix(line, "DTSTART") {
+			return strings.Contains(line, "VALUE=DATE") && !strings.Contains(line, "VALUE=DATE-TIME")
+		}
+	}
+	return false
 }
 
 // precondition applies If-None-Match: * and If-Match.

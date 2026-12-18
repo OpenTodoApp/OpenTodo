@@ -1,0 +1,29 @@
+---
+title: Design decisions
+summary: "The design decisions taken for the app, newest first, each with its date and the change it came from, so a settled question is not reopened."
+audience: developer
+section: Internals
+specs: [design-system]
+screens: []
+order: 33
+---
+# Design decisions
+
+Each row is a design choice the maintainer made, newest first. Read this page before proposing a design: a question answered here is not asked again. To change a decision, add a row that says which one it replaces; a row is never edited away. Where a decision became a rule, the rule is in [Design patterns](design-patterns.md) or the [interface guide](interface-guide.md).
+
+| Date | Decision | From |
+| --- | --- | --- |
+| 2026-12-16 | The phone is "Calma": four icon tabs (Today, Upcoming, Inbox, Projects) in a floating pill beside a round New task button, search top-left, the bell only while unread, one quiet line under each task. Light finish "Luce", dark finish "Notte". Chosen over "Una riga" (no tab bar) and "Posti" (a home of tiles); four labelled tabs were rejected as cramped. | `calm-mobile` |
+| 2026-12-16 | On a phone, Projects shows outlined cards with segmented progress and the next task; Notes, Habits and Calendar are tiles after them, only while on. Tinted cards with icon tiles were rejected as dated. | `calm-mobile` |
+| 2026-12-16 | On a phone, habits are one row on Today that opens the Habits page; habit cards on Today were rejected because long names do not fit. | `calm-mobile` |
+| 2026-12-16 | On a tablet, the tabs are a floating icon rail and a task opens in a floating panel; three columns with the task always open was rejected. | `calm-mobile` |
+| 2026-12-16 | The app's default themes are Calma "Luce" (near-white canvas, ink text) and "Notte" (night blue surfaces, bright emerald text) on every platform, Watch included; offered only as extra themes, or only on phones and tablets, was rejected. | `calm-mobile` |
+| 2026-12-16 | The first run is a full-page setup on one dark stage ("Notte": night blue, a dot grid, an accent glow, large tight Inter), chosen over a warm paper look with a serif ("Alba") and a ruled notebook ("Carta"). It runs Welcome, How do you work?, What is it for? (starts that preselect features), Turn on what you need, It's all set (with the support links). It replaces the start guide's first opening and the welcome note's. | `full-page-setup` |
+| 2026-12-15 | Design is planned in the workbench, not in Figma: a new screen or pattern is first a proposal under Proposals, chosen by the maintainer, then built. | `design-guide` |
+| 2026-12-15 | Settings → Features is one list of setting rows, each feature once, grouped Planning, Work, Notes and habits. "Plan" was rejected as a group name because it clashes with the Plan screen. | `features-one-list`, #3016 |
+| 2026-12-15 | Habits is one row: on turns on the workspace's switch too (for someone who may), off turns off only the person's own preference. | `features-one-list`, #3016 |
+| 2026-12-15 | Tiles with one line stay in the start guide's Add more and the footer sheet; Settings keeps rows. | `features-one-list`, #3016 |
+| 2026-12-15 | What else OpenTodo can do is reached from a `blocks` icon button with a count beside the bell in the sidebar footer. A "7 more features" row among the destinations was rejected: that area is for places, not nudges. | `start-guide-discovery`, #3017 |
+| 2026-12-15 | The start guide runs task, then Add more (tiles with one line each), then How you work. Suggestions (a habit, a repeat) are offered once per account. | `start-guide-discovery`, #3017 |
+| 2026-12-15 | A new account starts with the core; the other features are switched on when wanted. | `simple-core`, #2981 |
+| Earlier | A button that only dismisses says Close, never Done. | #801 |

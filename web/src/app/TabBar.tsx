@@ -57,6 +57,8 @@ const TABS: { id: string; label: () => string; icon: IconName; route?: Route }[]
   { id: 'inbox', label: () => t('Inbox', { context: 'tab' }), icon: 'inbox', route: { view: 'inbox' } },
   { id: 'today', label: () => t('Today'), icon: 'sun', route: { view: 'today' } },
   { id: 'upcoming', label: () => t('Upcoming', { context: 'tab' }), icon: 'calendar-days', route: { view: 'upcoming' } },
+  { id: 'projects', label: () => t('Projects'), icon: 'folder', route: { view: 'projects' } },
+  // A native frame from before calm-mobile ends its bar with Search: its tap still opens it.
   { id: 'search', label: () => t('Search'), icon: 'search' },
 ]
 const TAB_BY_ID = Object.fromEntries(TABS.map((item) => [item.id, item]))
@@ -89,14 +91,6 @@ function useTabHold() {
 }
 
 /**
- * A tab's name: at most two lines broken at spaces only (`break-keep` also for Chinese and Japanese),
- * balanced, with an ellipsis when a word does not fit. As wide as its tab and 0.75 px into the 2 px gap
- * on each side, so a name that just fits ("Demnächst", "Aujourd’hui", "Rechercher") is not cut by a
- * fraction of a pixel, and stays clear of the next tab's.
- */
-const TAB_LABEL = 'w-[calc(100%+1.5px)] shrink-0 text-center whitespace-normal break-keep text-balance line-clamp-2 text-ellipsis leading-[1.1]'
-
-/**
  * What each tab does (app-shell "Phone navigation"): a tap opens its list or Search, a hold
  * on Today opens the day's next timed task (else Today) and on Inbox opens the Inbox with
  * quick add. The web tab bar and the native frame's (native-chrome-android D4) share it.
@@ -113,8 +107,8 @@ export function useTabActions(onSearch: () => void): { tap: (id: string) => void
 }
 
 export function TabBar({ route, onSearch, minimised = false, withAdd = false }: { route: Route; onSearch: () => void; minimised?: boolean; withAdd?: boolean }) {
-  // Search is not a destination: it stays last, whatever order the three lists are in.
-  const tabs = [...tabBarDestinations(useUserPrefsRow()).map((id) => TAB_BY_ID[id]), TAB_BY_ID.search]
+  // The three lists in the person's order, then Projects (calm-mobile); Search is in the page's bar.
+  const tabs = [...tabBarDestinations(useUserPrefsRow()).map((id) => TAB_BY_ID[id]), TAB_BY_ID.projects]
   const nav = useRef<HTMLElement>(null)
   useTabBarRoom(nav)
   const counts = useTabCounts()
@@ -127,29 +121,58 @@ export function TabBar({ route, onSearch, minimised = false, withAdd = false }: 
     <nav ref={nav} aria-label={t('Primary destinations')} data-tab-bar data-minimised={minimised || undefined}
       className={tabBarFrame(withAdd && !minimised)}>
       {tabs.map((item) => {
-        const active = !!item.route && route.view === item.route.view
+        const active = !!item.route && (route.view === item.route.view || (item.id === 'projects' && route.view === 'project'))
         const onClick = () => { if (hold.held.current) { hold.held.current = false; return } tapTab(item.id) }
         // The current tab's screen lists its tasks: no count there (phone-calm D8).
         const count = active ? 0 : item.id === 'inbox' ? counts.inbox : item.id === 'today' ? counts.today : 0
         return (
           <button key={item.id} type="button" onClick={onClick} {...hold.props(holds[item.id])} data-tab={item.id} data-focus-key={`tab-${item.id}`} aria-current={active ? 'page' : undefined}
-            aria-haspopup={item.id === 'search' ? 'dialog' : undefined}
-            className={`${TAB_FRAME} text-hint transition-[min-height] duration-(--duration-ui) press-selected select-none [-webkit-touch-callout:none] ${minimised ? 'min-h-10' : TAB_HEIGHT} ${active ? 'bg-selected text-strong' : 'text-muted'}`}>
+            className={`${TAB_FRAME} text-hint transition-[min-height] duration-(--duration-ui) press-selected select-none [-webkit-touch-callout:none] ${minimised ? 'min-h-10' : TAB_HEIGHT} ${active ? 'bg-raised text-accent shadow-2' : 'text-muted'}`}>
             <span className="relative flex">
               <Icon name={item.icon} size="md" />
               {/* Open tasks there: one accent dot on the icon, never a filled count (state-fixes); the name says the number. */}
               {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="absolute -top-0.5 -end-1 h-1.5 w-1.5 rounded-full bg-accent" />}
             </span>
-            {/* Minimised, the word stays the tab's name for assistive technology. As wide as the tab: a name
-                too long for it (a large text size, a long translation) wraps at a space to two lines, and a
-                word too long for the tab ends in an ellipsis inside it. */}
-            <span data-tab-label className={minimised ? 'sr-only' : TAB_LABEL}>{item.label()}</span>
+            {/* The tabs are icons (calm-mobile D2): the word stays the tab's name for assistive technology. */}
+            <span data-tab-label className="sr-only">{item.label()}</span>
             {count > 0 && <span className="sr-only">{`, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}`}</span>}
           </button>
         )
       })}
     </nav>
     </>
+  )
+}
+
+/**
+ * The touch tablet's rail (calm-mobile, "Tablet bar and panel"): the menu that opens the
+ * sidebar as a drawer, Search, the tab bar's four destinations and Add, as one floating
+ * pill on the leading edge. The tabs are the tab bar's, in the person's order.
+ */
+export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; onMenu: () => void; onSearch: () => void; onAdd: () => void }) {
+  const tabs = [...tabBarDestinations(useUserPrefsRow()).map((id) => TAB_BY_ID[id]), TAB_BY_ID.projects]
+  const counts = useTabCounts()
+  const button = 'flex size-12 items-center justify-center rounded-full press-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+  return (
+    <nav aria-label={t('Primary destinations')} data-tablet-rail
+      className="fixed inset-s-[calc(0.75rem+var(--safe-start))] top-1/2 z-bar flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-default bg-surface/90 p-1.5 shadow-3 backdrop-blur-xl dark:bg-raised/90">
+      <button type="button" onClick={onMenu} aria-label={t('Open menu')} data-rail-menu className={`${button} text-muted`}><Icon name="menu" size="md" /></button>
+      <button type="button" onClick={onSearch} aria-label={t('Search')} aria-haspopup="dialog" data-rail-search className={`${button} text-muted`}><Icon name="search" size="md" /></button>
+      <span aria-hidden className="my-1 w-6 border-t border-soft" />
+      {tabs.map((item) => {
+        const active = !!item.route && (route.view === item.route.view || (item.id === 'projects' && route.view === 'project'))
+        const count = active ? 0 : item.id === 'inbox' ? counts.inbox : item.id === 'today' ? counts.today : 0
+        return (
+          <button key={item.id} type="button" onClick={() => item.route && navigate(item.route)} data-rail-tab={item.id} aria-current={active ? 'page' : undefined}
+            className={`${button} relative ${active ? 'bg-raised text-accent shadow-2 dark:bg-surface' : 'text-muted'}`}>
+            <Icon name={item.icon} size="md" />
+            {count > 0 && <span aria-hidden data-dot className="absolute top-2.5 end-2.5 h-1.5 w-1.5 rounded-full bg-accent" />}
+            <span className="sr-only">{item.label()}{count > 0 ? `, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}` : ''}</span>
+          </button>
+        )
+      })}
+      <button type="button" onClick={onAdd} aria-label={t('Add task')} aria-haspopup="dialog" data-rail-add className={`${button} mt-1 bg-accent text-on-accent press-accent-hover`}><Icon name="plus" size="md" /></button>
+    </nav>
   )
 }
 
@@ -181,7 +204,8 @@ export function FramedChrome({ onSearch, onDrawer, onQuickAdd, chrome, insetBott
     openQuickAdd: () => latest.current.onQuickAdd(),
   }), [])
   const { shown, minimised, add, addTask = false } = chrome
-  useLayoutEffect(() => { reportChrome({ shown, minimised, add, addTask }) }, [shown, minimised, add, addTask])
+  // The page's header has Search, so the frame's bar ends with Projects (calm-mobile D2).
+  useLayoutEffect(() => { reportChrome({ shown, minimised, add, addTask, projects: true }) }, [shown, minimised, add, addTask])
   // The room under the last row: the native bar's, where it is shown.
   useLayoutEffect(() => {
     const root = document.documentElement.style

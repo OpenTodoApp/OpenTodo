@@ -327,7 +327,7 @@ Wherever a task docks, the panel's left edge SHALL be a resize handle. Dragging 
 - **THEN** the panel stops at the window's width less 38 rem, and the list's rows drop their right-hand cells as their width requires
 
 ### Requirement: Phone navigation
-Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcoming in the user's primary destination order (`appearance-preferences` "Primary destination order"), then Search. With no stored order that is Inbox, Today, Upcoming and Search. Search is not a destination and SHALL stay last, and the bar SHALL NOT gain further destinations. The phone drawer opens from the shell bar's menu button (see "Phone drawer"). The bar SHALL float as a rounded capsule inset from the sides and above the bottom safe area, with the content scrolling on under it. The bar SHALL mark the current tab in the strong text tone on a pill rather than in the accent, and a round add button beside the bar's end, at its height, SHALL open quick add as a bottom sheet with the keyboard up; where the button is not offered the bar SHALL take its place. The bar and the button SHALL hide while a sheet is open and on the task page, which has its own bar with Back and the task's menu; the next and previous task are items of that menu. Tabs SHALL be at least 48 px tall and SHALL respect the bottom safe area. Every list SHALL reserve the bar's and the button's footprint under its last row, so neither covers a row or its metadata at the end of the list. While the content scrolls down by more than 24 px the bar SHALL minimise to its icons and the button SHALL slide out below it; on any scroll up, at the end of the content, or 600 ms after scrolling stops, both SHALL return. When the system requests reduced motion the bar and the button SHALL stay in place at all times. The Inbox and Today tabs SHALL show their open counts, the numbers the drawer shows, on the tab's icon, hidden at zero and on the current tab, whose screen already shows its tasks, and the count SHALL be part of the tab's accessible name while it shows. The content scrolling under the bar SHALL fade into the page's background behind it, so a row's text does not show through the bar. A hold on the Today tab SHALL open the first open task due today at a time still ahead (Today itself when there is none), and a hold on the Inbox tab SHALL open the Inbox with quick add open; a tap keeps its meaning. This is presentation only; every action behind the bar and the button is the same local operation offline.
+Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcoming in the user's primary destination order (`appearance-preferences` "Primary destination order"), then Projects. With no stored order that is Inbox, Today, Upcoming and Projects. Projects SHALL stay last, is current on the Projects page and on any project, and the bar SHALL NOT gain further destinations. Each tab SHALL show only its icon, with its name as its accessible name. Search SHALL sit at the top-left of the bar of the four tab screens, beside the menu button, and SHALL open the search palette. The phone drawer opens from the shell bar's menu button (see "Phone drawer"). The bar SHALL float as a rounded capsule inset from the sides and above the bottom safe area, with the content scrolling on under it. The bar SHALL mark the current tab with its icon in the accent on a raised pill, and a round add button beside the bar's end, at its height, SHALL open quick add as a bottom sheet with the keyboard up; where the button is not offered the bar SHALL take its place. The bar and the button SHALL hide while a sheet is open and on the task page, which has its own bar with Back and the task's menu; the next and previous task are items of that menu. Tabs SHALL be at least 48 px tall and SHALL respect the bottom safe area. Every list SHALL reserve the bar's and the button's footprint under its last row, so neither covers a row or its metadata at the end of the list. While the content scrolls down by more than 24 px the bar SHALL minimise to its icons and the button SHALL slide out below it; on any scroll up, at the end of the content, or 600 ms after scrolling stops, both SHALL return. When the system requests reduced motion the bar and the button SHALL stay in place at all times. The Inbox and Today tabs SHALL show their open counts, the numbers the drawer shows, on the tab's icon, hidden at zero and on the current tab, whose screen already shows its tasks, and the count SHALL be part of the tab's accessible name while it shows. The content scrolling under the bar SHALL fade into the page's background behind it, so a row's text does not show through the bar. A hold on the Today tab SHALL open the first open task due today at a time still ahead (Today itself when there is none), and a hold on the Inbox tab SHALL open the Inbox with quick add open; a tap keeps its meaning. This is presentation only; every action behind the bar and the button is the same local operation offline.
 
 #### Scenario: Two taps to any primary view
 - **WHEN** the user is in a project on a phone and taps Today in the bar
@@ -335,11 +335,11 @@ Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcomin
 
 #### Scenario: Four tabs
 - **WHEN** the Inbox is open on a 390 px phone and the user has never reordered destinations
-- **THEN** the tab bar shows Inbox, Today, Upcoming and Search in that order, Inbox is marked current in the strong text tone, and no tab is in the accent colour
+- **THEN** the tab bar shows the icons of Inbox, Today, Upcoming and Projects in that order, and only the Inbox icon is in the accent, on a raised pill
 
 #### Scenario: Tab order follows the sidebar
 - **WHEN** the user moved Today above Inbox in Settings → Appearance and opens the app on a 390 px phone
-- **THEN** the tab bar shows Today, Inbox, Upcoming and Search, Search is last, and no tab is in the accent colour
+- **THEN** the tab bar shows Today, Inbox, Upcoming and Projects, and Projects is last
 
 #### Scenario: Add from anywhere
 - **WHEN** the user taps the add button beside the tab bar in Upcoming
@@ -372,6 +372,14 @@ Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcomin
 #### Scenario: The current tab has no count
 - **WHEN** Today is open on a phone with five open tasks in the Inbox and three for today
 - **THEN** the Inbox tab shows 5 and the Today tab shows no count
+
+#### Scenario: Search from a tab screen
+- **WHEN** Today is open on a phone and the user taps Search at the top-left
+- **THEN** the search palette opens
+
+#### Scenario: Projects stays current inside a project
+- **WHEN** the user opens a project from the Projects tab on a phone
+- **THEN** the Projects tab is still marked current
 
 ### Requirement: Resizable sidebar
 From 1024 px the sidebar SHALL be resizable by dragging its edge between 15 rem and 22.5 rem, remembered per device, and SHALL be collapsible to icons with the sidebar toggle on the sidebar's edge and the shortcut `[`.
@@ -486,7 +494,7 @@ State in the sidebar SHALL be marked with one language: a small dot in the accen
 - **THEN** the filter row keeps its error mark with the message in its accessible name, and the sidebar's end shows the alert icon in the danger colour with "Sync error" beside it
 
 ### Requirement: Notification bell marker
-The notification bell in the sidebar footer SHALL show a dot in the accent colour for one unread notification, a small count in the accent colour above one, and nothing with none; its accessible name SHALL state the number ("Notifications, 2 unread"). The mark is read from the local notification cache, so it is correct offline and changes with every sync; nothing is written for it.
+The notification bell in the sidebar footer SHALL be shown only once the device's notification cache holds at least one notification, read or unread; before that, and while the cache is being read, the footer SHALL have no bell, and once shown it SHALL stay. The bell SHALL show a dot in the accent colour for one unread notification, a small count in the accent colour above one, and nothing with none; its accessible name SHALL state the number ("Notifications, 2 unread"). The mark is read from the local notification cache, so it is correct offline and changes with every sync; nothing is written for it.
 
 #### Scenario: One notification
 - **WHEN** one unread notification arrives on sync
@@ -495,6 +503,10 @@ The notification bell in the sidebar footer SHALL show a dot in the accent colou
 #### Scenario: Several notifications
 - **WHEN** a third unread notification arrives
 - **THEN** the bell shows "3" in a small accent count, never in red, and reading the first one from the list changes it to "2"
+
+#### Scenario: Nothing has reached the device
+- **WHEN** a person who works alone opens the app on an account that never received a notification
+- **THEN** the sidebar footer has no bell, and when the first notification arrives on sync the bell appears with its dot and stays after it is read
 
 ### Requirement: Favourites group
 The Favourites group of the Tasks space SHALL list the user's pinned projects, labels and saved filters in the user's order, each with the icon or colour and the live open-task count its own group shows, opening the same destination. Pinned standalone notes SHALL be listed in the Notes space's Pinned group instead (see "Sidebar spaces"), and the favourites list SHALL keep their entries unchanged. Items SHALL be reorderable from their menus and by keyboard, and unpinnable from their menus. The group SHALL reflect pins, order and renames from the user's other devices after sync, and SHALL render from local data so it is correct offline.

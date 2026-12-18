@@ -95,6 +95,23 @@ describe('calendar feeds panel', () => {
     await r.unmount()
   })
 
+  it('keeps habits out of the feed with its switch (feed-without-habits)', async () => {
+    serve({
+      'GET /api/v1/settings/calendar-feeds': { enabled: true },
+      'GET /api/v1/calendar-feeds/subscriptions': { subscriptions: [] },
+      'GET /api/v1/calendar-feeds/feed': { feed: { createdAt: NOW, lastUsedAt: null, includeHabits: true } },
+      'PATCH /api/v1/calendar-feeds/feed': { feed: { createdAt: NOW, lastUsedAt: null, includeHabits: false } },
+    })
+    const r = await render(<CalendarFeedsPanel isOwner />)
+    const habits = () => r.container.querySelector<HTMLElement>('[data-testid="calendar-task-feed"] [role="switch"]')
+    await waitFor(() => habits()?.getAttribute('aria-checked') === 'true')
+    expect(habits()!.closest('label')!.textContent).toBe('Include habits')
+    await click(habits()!)
+    await waitFor(() => habits()?.getAttribute('aria-checked') === 'false')
+    expect(calls).toContain('PATCH /api/v1/calendar-feeds/feed')
+    await r.unmount()
+  })
+
   it('keeps the last loaded list offline with actions disabled', async () => {
     await db.calendarSubscriptions.put({ ...failing, lastError: undefined })
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)

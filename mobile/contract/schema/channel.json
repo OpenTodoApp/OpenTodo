@@ -224,9 +224,9 @@
       "x-since": 1
     },
     "ShellTab": {
-      "description": "A tab of the phone's tab bar.",
+      "description": "A tab of the phone's tab bar. `projects` only goes to a web app whose `chrome` said `projects`.",
       "type": "string",
-      "enum": ["inbox", "today", "upcoming", "search"],
+      "enum": ["inbox", "today", "upcoming", "search", "projects"],
       "x-since": 1
     },
     "ShellTabPress": {
@@ -258,7 +258,8 @@
         "shown": { "type": "boolean" },
         "minimised": { "type": "boolean" },
         "add": { "type": "boolean" },
-        "addTask": { "description": "The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4).", "type": "boolean" }
+        "addTask": { "description": "The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4).", "type": "boolean" },
+        "projects": { "description": "The bar ends with Projects, and Search is in the page's own header (calm-mobile D2). An older web app says nothing: its bar ends with Search.", "type": "boolean" }
       },
       "required": ["shown", "minimised", "add"],
       "additionalProperties": false,
@@ -465,7 +466,8 @@
         "menu": { "type": "string", "maxLength": 60 },
         "more": { "description": "The line under a section with `more` rows left out, with `{count}` where the number goes; a tap opens the web list.", "type": "string", "maxLength": 120 },
         "syncing": { "type": "string", "maxLength": 60 },
-        "drawer": { "description": "The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button.", "type": "string", "maxLength": 60 }
+        "drawer": { "description": "The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button.", "type": "string", "maxLength": 60 },
+        "nothing": { "description": "What Upcoming's week says under the strip when the chosen day has no tasks (calm-mobile); absent, a day without tasks cannot be chosen.", "type": "string", "maxLength": 60 }
       },
       "required": ["undo", "menu", "more", "syncing"],
       "additionalProperties": false,

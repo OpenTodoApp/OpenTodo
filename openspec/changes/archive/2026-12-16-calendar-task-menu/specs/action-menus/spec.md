@@ -1,0 +1,16 @@
+## ADDED Requirements
+
+### Requirement: A task's right-click menu in the calendar
+A right-click on a task in the Day, Week, Month and Plan views of the calendar (a block on the grid, a row of a day's unscheduled lane, a span bar, a Month or Plan row, a task inside a slot) SHALL open that task's actions menu, the same menu a task row in a list opens with the same items, pickers and Undo, positioned at the pointer, and SHALL suppress the browser's own menu over the task. A done or skipped occurrence shown in the calendar SHALL get the same menu, whose first action reopens it. A projected occurrence SHALL keep its own occurrence menu, an empty place SHALL keep the calendar's add menu, and an event of a connected calendar SHALL keep the browser's menu. A `contextmenu` raised by touch over a task SHALL be suppressed but SHALL NOT open the menu, because the long press drags the task; while a drag is lifted, a right-click SHALL do nothing. The menu SHALL load on first use, outside the first load.
+
+#### Scenario: Complete from the calendar
+- **WHEN** the user right-clicks a date-only task in Wednesday's lane in Week and chooses Complete
+- **THEN** the task is completed, with Undo, without opening it
+
+#### Scenario: A skipped occurrence
+- **WHEN** completed tasks are shown and the user right-clicks a skipped occurrence of a repeating task
+- **THEN** its menu opens and offers Reopen
+
+#### Scenario: A projection keeps its menu
+- **WHEN** the user right-clicks a projected future occurrence
+- **THEN** the occurrence menu opens (Open, Complete this occurrence, Skip this occurrence, Move to…), not the task's actions menu

@@ -36,7 +36,11 @@ type Vocab struct {
 	// ByWords ("by", "bis", "entro", "até") are also Before words: directly
 	// before a date with no time after it they make it the deadline, before a
 	// time they go with the due time (quick-add-by-deadline D1, D2).
-	ByWords      []string `json:"byWords"`
+	ByWords []string `json:"byWords"`
+	// StartOnWords ("start", "Beginn", "inicio") directly before a date or a
+	// time make it the task's start (quick-add-start D1); apart from
+	// StartWords, which only give a rule its first date.
+	StartOnWords []string `json:"startOnWords"`
 	SomedayWords []string `json:"somedayWords"`
 	// SectorPhrases are the time sector phrases by the word they mean
 	// (time-sectors D8): "this-week" → ["this week", "sometime this week"].

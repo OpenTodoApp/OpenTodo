@@ -1,1 +1,0 @@
-- **Native screens on iPad.** With Native screens (beta) on, an iPad shows the app's own sidebar beside the lists, opens a task in a pane beside its list from 900 pt, shrinks the sidebar to a rail in narrow windows and opens quick add as a centred sheet. Space and Delete complete and delete the focused task.

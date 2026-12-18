@@ -28,7 +28,15 @@ A native surface SHALL draw with the colour roles of the account's current theme
 - **THEN** the first native frame is drawn in Gruvbox Dark, not in the default theme
 
 ### Requirement: The native frame on Android phones
-With Native screens on, the Android app SHALL draw the phone's tab bar, its add button and the navigation between screens natively, around the web pages, below 600 dp of window width. The tab bar SHALL behave as `app-shell` "Phone navigation" specifies: the destinations in the person's order with Search last, the counts on Inbox and Today, the holds, the minimising while scrolling and none of it under reduced motion. Opening a deeper page SHALL push a screen with the platform's transition, and the system back gesture, the predictive back preview and the left-edge swipe on a pushed page SHALL return to the previous screen. At a tab's root the left-edge swipe SHALL open the menu drawer. Every web page SHALL keep its content, its header, its sheets and its dialogs. The frame writes no data. Offline the frame works fully, because it shows the web app's pages and the counts computed from local data.
+With Native screens on, the Android app SHALL draw the phone's tab bar, its add button and the navigation between screens natively, around the web pages, below 600 dp of window width. The tab bar SHALL behave as `app-shell` "Phone navigation" specifies: the destinations in the person's order, then Projects, as icons with the current one in the accent on a raised pill, the counts on Inbox and Today, the holds, the minimising while scrolling and none of it under reduced motion. Search is in the page's own header. A web app that does not say its bar ends with Projects SHALL get Search in that place, as it has no Search of its own; the frame SHALL send the Projects tab only to a web app that said so. Opening a deeper page SHALL push a screen with the platform's transition, and the system back gesture, the predictive back preview and the left-edge swipe on a pushed page SHALL return to the previous screen. At a tab's root the left-edge swipe SHALL open the menu drawer. Every web page SHALL keep its content, its header, its sheets and its dialogs. The frame writes no data. Offline the frame works fully, because it shows the web app's pages and the counts computed from local data.
+
+#### Scenario: Projects in the bar
+- **WHEN** Native screens is on and the person taps Projects in the tab bar
+- **THEN** the Projects screen shows and the Projects tab is marked, as it stays on a project's page
+
+#### Scenario: An older server
+- **WHEN** the app shows the web app of a server from before Projects was a tab
+- **THEN** the bar ends with Search, which opens search as before
 
 #### Scenario: Switch tabs
 - **WHEN** Native screens is on and the person taps Upcoming in the tab bar on Today
@@ -107,15 +115,19 @@ The native Today SHALL keep its last content on the device under the same rules 
 - **THEN** the row leaves at once, and the task is completed once, when the web app is ready
 
 ### Requirement: Native lists on Android
-With Native screens on, Inbox, Upcoming, a project in its List layout and a label in the Android app SHALL be native surfaces that show what the phone lists show, in the same order and with the same words: the groups and sections with their headings and counts, the rows with their details, the empty state, Upcoming's week of days under its title, each Upcoming day's events, a project's colour, sections, folds and completed tasks, and a label's colour. Rows SHALL behave as in the native Today: complete with a tap on the circle or a swipe right, schedule with a swipe left, the row's actions on a hold (Move to project among them), the task's page on a tap, and Undo; reordering these lists stays in the web list. Folding a section SHALL be stored where the web list stores it. Every change SHALL be an intent the web app applies through its own operations, offline included. Lists in other layouts and the other lists stay web pages inside the native frame.
+With Native screens on, Inbox, Upcoming, a project in its List layout and a label in the Android app SHALL be native surfaces that show what the phone lists show, in the same order and with the same words: the groups and sections with their headings and counts, the rows with their details, the empty state, Upcoming's week of days under its title (drawn as the phone draws it: fixed circles that stay pinned under the header), each Upcoming day's events, a project's colour, sections, folds and completed tasks, and a label's colour. Rows SHALL behave as in the native Today: complete with a tap on the circle or a swipe right, schedule with a swipe left, the row's actions on a hold (Move to project among them), the task's page on a tap, and Undo; reordering these lists stays in the web list. Folding a section SHALL be stored where the web list stores it. Every change SHALL be an intent the web app applies through its own operations, offline included. Lists in other layouts and the other lists stay web pages inside the native frame.
 
 #### Scenario: Complete in the Inbox
 - **WHEN** the person swipes a task to the right in the native Inbox
 - **THEN** the row leaves, a message offers Undo, and the laptop shows the task completed after the next sync
 
 #### Scenario: Upcoming's week
-- **WHEN** Upcoming lists five tasks tomorrow and one on the third day, and the person taps the third day's pill
-- **THEN** tomorrow's pill shows three dots, the third day's one, the other days none and cannot be chosen, and the list scrolls to the third day
+- **WHEN** Upcoming lists five tasks tomorrow and one on the third day, and the person taps the third day
+- **THEN** tomorrow and the third day show one dot each, the other days none; the third day is marked in the accent and the list scrolls until its heading is just under the week, which stays pinned under the header while the list scrolls
+
+#### Scenario: A day with nothing planned
+- **WHEN** the person taps a day of Upcoming's week without tasks
+- **THEN** the day is marked, "Nothing planned" shows under the week and the list does not move
 
 #### Scenario: A folded section
 - **WHEN** the person folds the section "Later" of a project in the native list
@@ -189,13 +201,6 @@ The words, the folds and what each does SHALL come from the web app.
 - **WHEN** the person chooses Board from a native project's menu
 - **THEN** the project's board shows, and the web project page shows it as a board too
 
-### Requirement: Tab names share one size
-At any font size the native tab bar on Android SHALL draw all tab names at one size: the largest at which every name fits its tab on one line, and no larger than the bar's cap.
-
-#### Scenario: 200% font
-- **WHEN** the system font is at 200%
-- **THEN** "Inbox", "Today", "Upcoming" and "Search" are drawn at the same size, each on one line
-
 ### Requirement: The native quick-add sheet tints and suggests as the web sheet
 The native quick-add sheet SHALL:
 - tint each recognised part of the line in its chip's colour;
@@ -212,20 +217,24 @@ A keystroke SHALL redraw the field once, and the preview that follows it SHALL r
 - **THEN** the project menu opens, and choosing "Home" puts its token in the line
 
 ### Requirement: Native screens on Android tablets
-With Native screens on, the Android app SHALL draw a native sidebar and the native set of the phone (Today, Inbox, Upcoming, a project in its List layout, a label and quick add) in a window of 600 dp or wider, laid out as the web app's tablet layout is at the same width: from 600 dp the sidebar beside the content, and from 900 dp the sidebar, the list and the open task side by side. The sidebar SHALL list the same destinations, favourites, projects, labels and filters as the web sidebar, in the same order, with the same counts and folds, and SHALL open the web sidebar's dialogs for editing it. A task opened from a native list at 900 dp or wider SHALL show in a detail pane beside the list, which keeps its scroll and marks the open row. A hardware keyboard SHALL move through, open and complete the rows of a native list with the arrow keys, Enter and Space, and every other key SHALL reach the web app's shortcuts. Rotating, folding, unfolding or resizing the window SHALL keep the route, the open task and the list's scroll. The frame writes no data. Offline it works fully, as the phone frame does, and an encrypted account that is locked shows the sidebar's destinations and counts without project or label names.
+With Native screens on, the Android app SHALL draw the native set of the phone (Today, Inbox, Upcoming, a project in its List layout, a label and quick add) in a window of 600 dp or wider, laid out as the web app's touch tablet layout (calm-mobile D5): a floating rail of icons at the leading edge (menu, Search, the three lists, Projects, add), the list beside it, and a task opened from a native list in a floating panel at the trailing edge over the list. The menu button SHALL open the native sidebar as a drawer over the content, which lists the same destinations, favourites, projects, labels and filters as the web sidebar, in the same order, with the same counts and folds, and SHALL open the web sidebar's dialogs for editing it; choosing an entry, tapping outside or going back closes it. The list under the panel keeps its scroll and marks the open row; tapping outside the panel or going back closes it. A hardware keyboard SHALL move through, open and complete the rows of a native list with the arrow keys, Enter and Space, and every other key SHALL reach the web app's shortcuts. Rotating, folding, unfolding or resizing the window SHALL keep the route, the open task and the list's scroll. The frame writes no data. Offline it works fully, as the phone frame does, and an encrypted account that is locked shows the sidebar's destinations and counts without project or label names.
 
 #### Scenario: A tablet in landscape
 - **WHEN** Native screens is on, the window is 1280 dp wide, and the person taps a task in the native Inbox
-- **THEN** the sidebar, the Inbox and the task page are side by side, and the Inbox keeps its scroll with the task's row marked
+- **THEN** the task page floats at the trailing edge over the Inbox, the rail stays at the leading edge, and the Inbox keeps its scroll with the task's row marked
+
+#### Scenario: The menu
+- **WHEN** the person taps the menu button on the rail and then a project in the drawer
+- **THEN** the sidebar slides in over the content, and choosing the project closes it and shows the project
 
 #### Scenario: Unfolding a foldable
-- **WHEN** the person reads a task pushed over the native Inbox on a folded phone 412 dp wide, then unfolds it to 900 dp or more
-- **THEN** the sidebar appears, the Inbox shows beside it at the same scroll, and the same task shows in the detail pane with its page as it was
+- **WHEN** the person reads a task pushed over the native Inbox on a folded phone 412 dp wide, then unfolds it to 600 dp or more
+- **THEN** the rail appears, the Inbox shows beside it at the same scroll, and the same task floats in the panel with its page as it was
 
 #### Scenario: The keyboard
 - **WHEN** a native Today has focus and the person presses Down twice, then Space, then `q`
 - **THEN** the focus moves to the second row, that task completes with Undo, and the quick-add sheet opens as the web shortcut does
 
 #### Scenario: Same as the web sidebar
-- **WHEN** the person turns Native screens off and on again on a tablet
-- **THEN** the sidebar lists the same entries, in the same order, with the same counts and folded groups, and no pane moves
+- **WHEN** the person turns Native screens off and on again on a tablet and opens the menu
+- **THEN** the drawer lists the same entries, in the same order, with the same counts and folded groups

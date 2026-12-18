@@ -39,14 +39,14 @@ const titles = (g: { rows: { task: Task }[] }) => g.rows.map((r) => r.task.title
 
 describe('listDisplayOf', () => {
   it('reads missing, empty and unknown values as the page default', () => {
-    expect(listDisplayOf('project', null)).toEqual({ groupBy: 'section', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', hidden: [] })
+    expect(listDisplayOf('project', null)).toEqual({ groupBy: 'section', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', hidden: [], subProjects: false })
     expect(listDisplayOf('label', { group_by: '', sort_by: 'colour', sort_dir: 'up' }, 'detailed')).toEqual({ groupBy: 'project', sortBy: 'position', sortDir: 'asc', rowLayout: 'detailed', hidden: [] })
     // The page's own layout wins over the account's.
     expect(listDisplayOf('label', { row_layout: 'line' }, 'detailed').rowLayout).toBe('line')
     // A label page has no sections and no grouping by label; a project none by project.
     expect(listDisplayOf('label', { group_by: 'section' }).groupBy).toBe('project')
     expect(listDisplayOf('project', { group_by: 'project' }).groupBy).toBe('section')
-    expect(listDisplayOf('project', { group_by: 'priority', sort_by: 'deadline', sort_dir: 'desc' })).toEqual({ groupBy: 'priority', sortBy: 'deadline', sortDir: 'desc', rowLayout: 'line', hidden: [] })
+    expect(listDisplayOf('project', { group_by: 'priority', sort_by: 'deadline', sort_dir: 'desc' })).toEqual({ groupBy: 'priority', sortBy: 'deadline', sortDir: 'desc', rowLayout: 'line', hidden: [], subProjects: false })
     expect(listDisplayOf('project', { sort_by: fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc') }).sortBy).toBe(fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc'))
     expect(listDisplayOf('project', { sort_by: 'field:' }).sortBy).toBe('position')
     // urgency-sort: offered on project, label and Inbox pages; Today and Upcoming keep their own orders.

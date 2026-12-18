@@ -15,7 +15,7 @@ A daily note is an ordinary [note](notes.md) that belongs to one day: a place fo
 
 ## Turn it on
 
-Daily notes is off until you turn it on in **Settings › General › Notes**. There you also choose:
+Daily notes is off until you turn it on in **Settings › Features › Notes**. There you also choose:
 
 - **Project for daily notes**: where new daily notes go. Notes from earlier days stay where they are.
 - **Template**: the built-in **Daily** (Plan, Notes, What I finished today), one of your own [note templates](note-templates.md), or **No template**. A template you later move to the Trash still shows as chosen, and new days start from the built-in Daily until you pick another.
@@ -29,7 +29,7 @@ While it is off, nothing below is shown and the daily notes you already have sta
 - **Today's note** under All notes in the Notes sidebar,
 - the note button in Today's header.
 
-Today is your date after your day start (Settings › General), so at 01:30 with a day that starts at 04:00 you get yesterday's note.
+Today is your date after your day start (Settings › Account › Language and region), so at 01:30 with a day that starts at 04:00 you get yesterday's note.
 
 A day without a note opens as a draft showing the filled template. The note is written only when you change something: type, paste, tick a box or format. Opening days and leaving them untouched writes nothing.
 

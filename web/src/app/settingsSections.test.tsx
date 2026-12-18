@@ -36,10 +36,10 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const TEN = ['account', 'workspaces', 'appearance', 'general', 'features', 'language', 'notifications', 'capture', 'about', 'ai', 'integrations', 'data', 'people', 'server'] as const
+const TEN = ['account', 'appearance', 'general', 'features', 'notifications', 'capture', 'workspaces', 'ai', 'integrations', 'data', 'people', 'server', 'about'] as const
 
 describe('routes', () => {
-  it('parses and builds /settings/<section> for the fourteen sections', () => {
+  it('parses and builds /settings/<section> for the thirteen sections', () => {
     expect(SETTINGS_SECTION_IDS).toEqual(TEN)
     for (const id of SETTINGS_SECTION_IDS) {
       expect(parseRoute(`/settings/${id}`)).toEqual({ view: 'settings', section: id })
@@ -49,13 +49,17 @@ describe('routes', () => {
   })
 
   it('opens General → Features as the Features section, replacing the address (settings-features-section D4)', () => {
-    expect(parseRoute('/settings/general/features')).toEqual({ view: 'settings', section: 'features' })
-    expect(canonicalPath('/settings/general/features')).toBe('/settings/features')
-    expect(canonicalPath('/settings/general/maps')).toBeNull()
+    expect(parseRoute('/settings/general/features')).toEqual({ view: 'settings', section: 'features', page: 'all' })
+    expect(canonicalPath('/settings/general/features')).toBe('/settings/features/all')
+    // settings-regroup D1: the features' own settings moved from General to Features.
+    expect(canonicalPath('/settings/general/maps')).toBe('/settings/features/maps')
+    expect(canonicalPath('/settings/general/focus')).toBe('/settings/features/focus')
+    expect(canonicalPath('/settings/general/notes')).toBe('/settings/features/notes')
+    expect(canonicalPath('/settings/general/keyboard')).toBeNull()
   })
 
   it('opens every legacy id as the section or sub-page that holds its content, replacing the address', () => {
-    expect(Object.keys(LEGACY_SETTINGS_IDS).sort()).toEqual(['access', 'activity', 'admin', 'backups', 'encryption', 'preferences', 'projects', 'security'])
+    expect(Object.keys(LEGACY_SETTINGS_IDS).sort()).toEqual(['access', 'activity', 'admin', 'backups', 'encryption', 'language', 'preferences', 'projects', 'security'])
     expect(parseRoute('/settings/security')).toEqual({ view: 'settings', section: 'account', page: 'security' })
     expect(parseRoute('/settings/encryption')).toEqual({ view: 'settings', section: 'account', page: 'security', anchor: 'encryption' })
     expect(parseRoute('/settings/activity')).toEqual({ view: 'settings', section: 'account', page: 'security', anchor: 'sessions' })
@@ -65,6 +69,8 @@ describe('routes', () => {
     expect(parseRoute('/settings/admin')).toEqual({ view: 'settings', section: 'people' })
     expect(parseRoute('/settings/access')).toEqual({ view: 'settings', section: 'people', page: 'access-policies' })
     expect(parseRoute('/settings/backups')).toEqual({ view: 'settings', section: 'server', page: 'backups' })
+    expect(parseRoute('/settings/language')).toEqual({ view: 'settings', section: 'account', page: 'language' })
+    expect(canonicalPath('/settings/language/date-time')).toBe('/settings/account/language')
     // The address is rewritten in place to the page that holds the content.
     expect(canonicalPath('/settings/security')).toBe('/settings/account/security')
     expect(canonicalPath('/settings/preferences')).toBe('/settings/general')
@@ -99,17 +105,18 @@ describe('section table', () => {
     }
   })
 
-  it('groups the fourteen sections in the stated order per role, omitting empty groups', () => {
+  it('groups the twelve listed sections in the stated order per role, omitting empty groups', () => {
     const shape = (u: User) => groupedSections(u).map((g) => [g.group.label, g.sections.map((s) => s.id)])
     expect(shape(owner)).toEqual([
-      ['You', ['account', 'workspaces', 'appearance']],
-      ['App', ['general', 'features', 'language', 'notifications', 'capture', 'about']],
-      ['Connections', ['ai', 'integrations']],
-      ['Data', ['data']],
-      ['Server', ['people', 'server']],
+      ['You', ['account', 'appearance']],
+      ['How you work', ['general', 'features', 'notifications', 'capture']],
+      ['Together and connected', ['workspaces', 'ai', 'integrations', 'data']],
+      ['This server', ['people', 'server']],
     ])
-    expect(shape(admin).at(-1)).toEqual(['Server', ['people']])
-    expect(shape(member).map((g) => g[0])).toEqual(['You', 'App', 'Connections', 'Data'])
+    expect(shape(admin).at(-1)).toEqual(['This server', ['people']])
+    expect(shape(member).map((g) => g[0])).toEqual(['You', 'How you work', 'Together and connected'])
+    // About is set apart (settings-regroup D1): not listed, still opened by its address.
+    expect(resolveSection(member, 'about')?.label).toBe('About')
     expect(firstSection(member).id).toBe('account')
   })
 
@@ -165,8 +172,11 @@ describe('the list', () => {
     const html = render(member)
     expect(html).toContain('data-settings-list')
     expect(html).toContain('aria-label="Search settings"')
-    for (const g of ['you', 'app', 'data']) expect(html).toContain(`aria-labelledby="group-${g}"`)
-    expect(html).toContain('>Data</h2>')
+    for (const g of ['you', 'work', 'together']) expect(html).toContain(`aria-labelledby="group-${g}"`)
+    expect(html).toContain('>Together and connected</h2>')
+    // About is in the footer line, not among the sections (settings-regroup D1).
+    expect(html).toContain('href="/settings/about"')
+    expect(html).toContain('About and support')
     expect(html).not.toContain('group-server')
     expect(render(owner)).toContain('aria-labelledby="group-server"')
     for (const id of ['account', 'appearance', 'general', 'notifications', 'capture', 'integrations', 'data']) expect(html).toContain(`href="/settings/${id}"`)
@@ -212,9 +222,9 @@ describe('opening a section', () => {
     expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>Keyboard<\/h1>/)
     expect(html).toContain('Vim keybindings')
     expect(render(member, 'general', 'start')).toContain('Start view on this device')
-    expect(render(member, 'general', 'focus')).toContain('id="focus-heading"')
-    // Language, date and time and the calendar grid share one page (settings-calm D2).
-    const language = render(member, 'language', 'language')
+    expect(render(member, 'features', 'focus')).toContain('id="focus-heading"')
+    // Language, date and time and the calendar grid share one page (settings-calm D2), a page of Account (settings-regroup D1).
+    const language = render(member, 'account', 'language')
     expect(language).toContain('id="language-heading"')
     expect(language).toContain('id="date-time-heading"')
     expect(language).toContain('id="calendar-heading"')
@@ -228,17 +238,18 @@ describe('opening a section', () => {
   it('lists the sub-pages of each section with an overview, in order', () => {
     // From 1024 px the list of pages is the pane beside the section's first page (settings-calm D1).
     const rows = (u: User, id: SettingsSectionId) => [...render(u, id).matchAll(/data-settings-pane-page="([a-z-]+)"/g)].map((m) => m[1])
-    expect(rows(member, 'account')).toEqual(['profile', 'security', 'invitations'])
+    expect(rows(member, 'account')).toEqual(['profile', 'security', 'language', 'invitations'])
     expect(rows(member, 'appearance')).toEqual(['theme', 'layout'])
-    expect(rows(member, 'general')).toEqual(['start', 'keyboard', 'focus', 'priorities', 'tasks', 'notes', 'maps'])
+    expect(rows(member, 'general')).toEqual(['start', 'priorities', 'tasks', 'keyboard'])
+    expect(rows(member, 'features')).toEqual(['all', 'focus', 'notes', 'maps'])
     expect(rows(member, 'notifications')).toEqual(['reminders', 'push', 'channels', 'digest'])
     expect(rows(member, 'capture')).toEqual(['quick-add', 'voice', 'browser', 'email'])
     expect(rows(member, 'integrations')).toEqual(['calendars', 'issues', 'webhooks', 'app-links', 'tokens'])
     expect(rows(member, 'ai')).toEqual(['assistant', 'apps', 'agents', 'routines'])
     expect(rows(owner, 'people')).toEqual(['users', 'access-policies', 'sso'])
     expect(rows(owner, 'server')).toEqual(['backups', 'attachments', 'outgoing-email', 'branding', 'defaults', 'automations', 'speech', 'audit'])
-    // One-page sections (Workspaces, About, Data, Language and region) have no overview.
-    for (const id of ['workspaces', 'about', 'data', 'language'] as const) expect(rows(member, id)).toEqual([])
+    // One-page sections (Workspaces, About, Data) have no overview.
+    for (const id of ['workspaces', 'about', 'data'] as const) expect(rows(member, id)).toEqual([])
     // The overview shows no card of its pages.
     expect(render(owner, 'integrations')).not.toContain('id="webhooks-heading"')
   })

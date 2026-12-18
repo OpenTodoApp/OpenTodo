@@ -181,7 +181,7 @@ test('every UI check measures a story once it has settled (waitForStory)', async
   // helpers and tests that open none.
   const dir = new URL('./ui-check/', import.meta.url)
   const checks = readdirSync(dir).filter((f) => /\.(mjs|ts)$/.test(f) && !['serve.mjs', 'serve-cli.mjs', 'baselines.mjs', 'playwright.config.ts', 'exempt.mjs', 'exempt.test.mjs'].includes(f))
-  assert.deepEqual(checks.sort(), ['a11y.mjs', 'alignment.spec.ts', 'edge-toggle.spec.ts', 'header-row.spec.ts', 'motion.mjs', 'text-size.spec.ts', 'visual.spec.ts'])
+  assert.deepEqual(checks.sort(), ['a11y.mjs', 'alignment.spec.ts', 'edge-toggle.spec.ts', 'header-row.spec.ts', 'motion.mjs', 'proposal-shots.mjs', 'text-size.spec.ts', 'visual.spec.ts'])
   for (const f of checks) {
     const src = readFileSync(new URL(f, dir), 'utf8')
     assert.match(src, /(await|=>) watchStory\(/, `${f}: watch every page it opens (serve.mjs watchStory)`)

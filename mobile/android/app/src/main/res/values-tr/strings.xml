@@ -27,6 +27,7 @@
     <string name="error_client_cert">Sunucu bir istemci sertifikası istiyor ve hiçbiri seçilmedi. Birini seçmek için yeniden deneyin.</string>
     <string name="channel_reminders">Hatırlatıcılar</string>
     <string name="channel_urgent">Acil hatırlatıcılar</string>
+    <string name="channel_quiet">Sessiz hatırlatıcılar</string>
     <string name="reminder_generic">Hatırlatıcı</string>
     <string name="reminder_text">Görev hatırlatıcısı</string>
     <string name="action_snooze">10 dk ertele</string>
@@ -112,6 +113,8 @@
     <string name="frame_inbox">Gelenler</string>
     <string name="frame_upcoming">Yaklaşan</string>
     <string name="frame_search">Ara</string>
+    <string name="frame_projects">Projeler</string>
+    <string name="frame_open_menu">Menüyü aç</string>
     <string name="frame_add_task">Görev ekle</string>
     <string name="frame_tabs">Birincil hedefler</string>
     <plurals name="frame_tasks">

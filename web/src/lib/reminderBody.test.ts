@@ -11,4 +11,15 @@ describe('reminder notification body (arabic-rtl D5)', () => {
     expect(tinyText(task)).toBe('⁨One page⁩ يكفي')
     expect(reminderBody(task, 0)).toBe('One page يكفي')
   })
+
+  // #3002: one due time (14:00), reminders at 14:00, 17:00 and 21:00.
+  it('a habit names each reminder\'s own time; a task names its due', () => {
+    const at = (h: number) => new Date(2026, 10, 3, h, 0).getTime()
+    const habit = { habit: true, habit_tiny: '', due: { date: '2026-11-03', time: '14:00' } }
+    expect(reminderBody(habit, at(14))).toBe('Today 14:00')
+    expect(reminderBody(habit, at(17))).toBe('Today 17:00')
+    expect(reminderBody(habit, at(21))).toBe('Today 21:00')
+    expect(reminderBody({ ...habit, habit: false }, at(17))).toBe('Today 14:00')
+    expect(reminderBody({ ...habit, due: { date: '2026-11-03' } }, at(17))).toBe('Today')
+  })
 })

@@ -32,7 +32,7 @@ describe('index', () => {
 
   it('finds rows by label, description and keywords, ranked with "Week starts on" first for "week"', () => {
     const hits = searchSettingsRanked('week', member)
-    expect(hits[0].section.id).toBe('language')
+    expect(hits[0].section.id).toBe('account')
     expect(hits[0].entry.label).toBe('Week starts on')
     expect(searchSettingsRanked('passkey', member)[0].entry).toMatchObject({ section: 'account', page: 'security', label: 'Passkeys', anchor: 'security-heading' })
     expect(searchSettingsRanked('2fa', member).map((h) => h.entry.label)).toContain('Two-factor authentication')
@@ -80,20 +80,20 @@ describe('search field', () => {
     const r = await render(<SettingsList user={member} />)
     const field = r.container.querySelector<HTMLInputElement>('input[aria-label="Search settings"]')!
     await type(field, 'week')
-    await waitFor(() => !!r.container.querySelector('[data-settings-result="language:date-time-heading"]'), 'the week result')
+    await waitFor(() => !!r.container.querySelector('[data-settings-result="account:date-time-heading"]'), 'the week result')
     const results = r.container.querySelector('[data-settings-results]')!
     expect(results.textContent).toContain('Language and region')
-    expect(results.querySelector('[data-settings-result="language:date-time-heading"]')?.textContent).toContain('Week starts on')
+    expect(results.querySelector('[data-settings-result="account:date-time-heading"]')?.textContent).toContain('Week starts on')
     await key(field, 'Enter')
     // Enter submits the search form.
     await flush()
     field.form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
-    await waitFor(() => location.pathname === '/settings/language', 'the result opened')
-    expect(location.pathname).toBe('/settings/language')
+    await waitFor(() => location.pathname === '/settings/account/language', 'the result opened')
+    expect(location.pathname).toBe('/settings/account/language')
     await r.unmount()
 
     // The section page focuses the row the search asked for and tints its card.
-    const page = await render(<SettingsView user={member} onLogout={() => {}} section="language" page="date-time" />)
+    const page = await render(<SettingsView user={member} onLogout={() => {}} section="account" page="language" />)
     await waitFor(() => document.activeElement?.id === 'date-time-heading', 'focus on the row the search asked for')
     expect(document.activeElement?.id).toBe('date-time-heading')
     expect(document.activeElement?.closest('[data-settings-card]')?.getAttribute('data-settings-highlight')).toBe('on')

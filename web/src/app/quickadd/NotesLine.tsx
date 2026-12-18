@@ -27,6 +27,10 @@ export function useNotesField(line: RefObject<HTMLTextAreaElement | null>, initi
   return { notes, setNotes, ref, open, close }
 }
 
+/** Ctrl/⌘+Enter: add the task and open it (#3138). */
+export const addOpenKey = (e: { key: string; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean }): boolean =>
+  e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.shiftKey
+
 export const NotesLine = forwardRef<HTMLTextAreaElement, {
   value: string
   onChange: (value: string) => void
@@ -35,7 +39,9 @@ export const NotesLine = forwardRef<HTMLTextAreaElement, {
   className?: string
   /** The line's text size, so both fields read at one step. */
   size?: string
-}>(function NotesLine({ value, onChange, onClose, className = '', size = '' }, ref) {
+  /** Ctrl/⌘+Enter: add the task and open it, as from the line (#3138). */
+  onAddAndOpen?: () => void
+}>(function NotesLine({ value, onChange, onClose, className = '', size = '', onAddAndOpen }, ref) {
   const box = `ui-input border-transparent bg-transparent px-1 py-0.5 shadow-none dark:bg-transparent ${size}`
   return (
     <div className={className}>
@@ -46,7 +52,10 @@ export const NotesLine = forwardRef<HTMLTextAreaElement, {
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
             if (composing(e)) return
-            if (e.key === 'Enter' && !e.shiftKey) {
+            if (onAddAndOpen && addOpenKey(e)) {
+              e.preventDefault()
+              onAddAndOpen()
+            } else if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault()
               e.currentTarget.form?.requestSubmit()
             } else if (e.key === 'Backspace' && value === '') {

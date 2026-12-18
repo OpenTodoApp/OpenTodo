@@ -11,7 +11,11 @@ import { resetCatalogueCache } from '../../lib/rules/catalogue'
 import { canEditRoutine, sharedCatalogue, sharedProjectOf } from '../../lib/rules/shared'
 import { createRule } from '../../lib/rules/store'
 import { parseRoute, routePath } from '../router'
-import type { Membership, ProjectRole, RoutineStep } from '../../lib/types'
+import type { Membership, ProjectRole, RoutineStep, Section } from '../../lib/types'
+import { NEW_ROUTINE } from '../../lib/rules/draft'
+import type { StepInput } from '../../lib/rules/steps'
+import type { RoutineNames } from './data'
+import { LiteralPicker } from './words'
 import { click, mockFetch, render, type, waitFor } from '../../ui/test-utils'
 import { RoutineEditor } from './RoutineEditor'
 import { RoutinesView } from './RoutinesView'
@@ -136,5 +140,28 @@ describe('shared routines on this device', () => {
     await waitFor(() => !!document.querySelector('[data-shared-routine]'), 'the shared line')
     await click(document.querySelector<HTMLElement>('[data-routine-save]')!)
     await waitFor(async () => (await db.rules.toArray()).some((r) => r.project_id === home), 'saved in the project')
+  })
+})
+
+// #3024: Change tasks in a shared routine offers its own project's sections.
+describe('Change tasks in a shared routine', () => {
+  it('offers the routine project and its sections, and no other project', async () => {
+    const home = await createProject({ name: 'Household' })
+    const mine = await createProject({ name: 'Mine' })
+    await share(home, 'owner')
+    const projects = (await db.projects.toArray()).filter((p) => p.id === home || p.id === mine)
+    const section = (id: string, project_id: string, name: string) => ({ id, project_id, name, position: 1, deleted_at: null }) as unknown as Section
+    const names = { labels: [], projects, sections: [section('s1', home, 'Backlog'), section('s2', mine, 'Later')], views: [], webhooks: [], tasks: [] } as unknown as RoutineNames
+    const def = { name: 'set', accepts: [], literal: 'actions' } as unknown as StepInput
+    const options = async (project?: string) => {
+      const ctx = { draft: NEW_ROUTINE, types: {}, outputs: new Map<string, string>(), names, project }
+      const { container } = await render(<LiteralPicker step={{ id: 'b', kind: 'change_tasks' }} def={def} ctx={ctx} onSet={() => {}} me="me" />)
+      return () => [...container.querySelectorAll('[data-rule-any-section] option')].map((o) => o.textContent).join(',')
+    }
+    const shared = await options(home)
+    await waitFor(() => shared() === 'Keep,Backlog', 'the routine project only')
+    // A personal routine keeps shared projects out, as before.
+    const personal = await options()
+    await waitFor(() => personal() === 'Keep,Later', 'personal projects only')
   })
 })

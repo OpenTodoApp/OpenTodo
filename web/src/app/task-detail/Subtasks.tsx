@@ -6,11 +6,17 @@
 // With two subtasks or more the head has "One at a time" (subtask-flow): the task's
 // subtasks are then offered in list order, each after the one before. Where the list
 // has its add line, each open subtask has a handle that moves it (subtask-panel-order).
+// An open subtask shows its do date and its labels after its title, in the list row's
+// words and tones (subtask-row-facts, GitHub issue #2791).
 import { type FormEvent, useMemo, useRef, useState } from 'react'
 import { createSubtask } from '../../lib/ops'
 import type { Task } from '../../lib/types'
 import { t } from '../../lib/i18n'
-import { Icon, MoveHandle, ProgressRing, ReadAs, Switch, ToneText } from '../../ui'
+import { Icon, LabelChips, MoveHandle, ProgressRing, ReadAs, Switch, ToneText } from '../../ui'
+import { describeDue, localDueOf, logicalToday } from '../../lib/dates'
+import { useLabels } from '../../lib/localData'
+import { useDateTimeFormat } from '../DateTimePrefsProvider'
+import { ladderTone } from '../rowTone'
 import { progressMap } from '../../lib/subtasks'
 import { taskFlowOf } from '../../lib/flow'
 import { useFlowView } from '../../lib/useFlow'
@@ -51,6 +57,10 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
   const flowView = useFlowView(all, useToday())
   // A subtask with subtasks of its own shows their progress, as a row in a list does (#2940).
   const nested = useMemo(() => progressMap(all ?? []), [all])
+  const labels = useLabels()
+  const labelMap = useMemo(() => new Map(labels.map((l) => [l.id, l])), [labels])
+  const dt = useDateTimeFormat()
+  const today = logicalToday()
   // Two open subtasks or more can change places, where the task itself can still be worked on.
   const order = useSubtaskOrder(task, items)
   const movable = add && !readOnly && !task.completed_at && items.filter((c) => !c.completed_at).length > 1
@@ -85,6 +95,8 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
         {order.list.map((c, i) => {
           const after = c.completed_at ? null : flowView.waitsFor(c.id)
           const own = nested.get(c.id)
+          const due = c.completed_at ? null : describeDue(c.due, today, undefined, dt.resolved)
+          const chips = c.completed_at ? [] : (c.labels ?? []).flatMap((id) => labelMap.get(id) ?? [])
           return (
           <li key={c.id} ref={(el) => { order.rows.current[i] = el }} data-subtask-row={c.id} className={`${row}${order.dragging === c.id ? ' bg-sunken dark:bg-raised' : ''}`}>
             <button
@@ -103,6 +115,8 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
             <button type="button" className={`min-w-0 flex-1 truncate text-start text-body ${c.completed_at ? 'text-faint line-through' : after ? 'text-muted' : 'text-default'}`} onClick={() => onOpen?.(c.id)} data-waiting={after ? '' : undefined}>
               {c.title || <span className="italic text-faint">{t('Untitled')}</span>}
             </button>
+            {chips.length > 0 && <span className="flex min-w-0 shrink items-center max-md:hidden" data-subtask-labels><LabelChips labels={chips} max={1} /></span>}
+            {due && c.due && <ToneText tone={ladderTone(localDueOf(c.due).date, today)} icon="calendar-days" className="shrink-0" data-subtask-due="">{due.label}</ToneText>}
             {own && own.total > 0 && (
               <ToneText leading={<ProgressRing value={own.done / own.total} size={12} className="" />} className="shrink-0" data-subtask-children=""
                 label={t('{done} of {total} subtasks completed', { done: own.done, total: own.total })}>

@@ -811,6 +811,8 @@ export type NewTaskInput = {
   deadline?: string | null
   /** "someday" or a date (someday-and-evening); only sent when set. */
   start?: string | null
+  /** "HH:MM" a dated start begins at (start-time); only sent with a dated `start`. */
+  start_time?: string | null
   evening?: boolean
   /** Draw from `start` to `due` (multi-day-tasks); only sent when set. */
   span?: boolean
@@ -875,6 +877,7 @@ export async function planTask(input: NewTaskInput, position?: number, id = uuid
   if (input.deadline) extra.deadline = input.deadline
   // Only parked, deferred or evening tasks carry these (someday-and-evening).
   if (input.start) extra.start = input.start
+  if (input.start && input.start !== 'someday' && input.start_time) extra.start_time = input.start_time
   // Only spans carry the flag (multi-day-tasks).
   if (input.span) extra.span = true
   if (input.evening) extra.evening = true

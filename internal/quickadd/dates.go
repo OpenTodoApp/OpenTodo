@@ -32,8 +32,11 @@ type dateMatch struct {
 }
 
 type timeMatch struct {
-	time     string
-	date     string
+	time string
+	date string
+	// minutes is the length of a time range ("15:00-16:30"), which becomes
+	// the estimate (quick-add-time-ranges D1).
+	minutes  int
 	from, to int
 }
 
@@ -368,6 +371,44 @@ func matchDeadlineAt(tokens []token, i int, ctx *dateCtx) *dateMatch {
 			if best == nil || dm.to > best.to {
 				best = &dateMatch{date: dm.date, from: i, to: dm.to}
 			}
+		}
+	}
+	return best
+}
+
+// startMatch is a start phrase: the day it names and the time after it, if any.
+type startMatch struct {
+	date, time string
+	from, to   int
+}
+
+// matchStartAt is a start word directly followed by a date phrase and an
+// optional time ("start friday 9am"), or by a time alone, which starts today
+// ("start at 9am") (quick-add-start D1).
+func matchStartAt(tokens []token, i int, ctx *dateCtx) *startMatch {
+	if tok(tokens, i) == nil {
+		return nil
+	}
+	var best *startMatch
+	for _, v := range ctx.vocabs {
+		n := phraseAt(tokens, i, v.StartOnWords)
+		if n == 0 {
+			continue
+		}
+		var m *startMatch
+		if dm := matchDateAt(tokens, i+n, ctx); dm != nil {
+			m = &startMatch{date: dm.date, from: i, to: dm.to}
+			if tm := matchTimeAt(tokens, dm.to, ctx); tm != nil {
+				m.time, m.to = tm.time, tm.to
+			}
+		} else if tm := matchTimeAt(tokens, i+n, ctx); tm != nil {
+			m = &startMatch{date: tm.date, time: tm.time, from: i, to: tm.to}
+			if m.date == "" {
+				m.date = ctx.today
+			}
+		}
+		if m != nil && (best == nil || m.to > best.to) {
+			best = m
 		}
 	}
 	return best
@@ -781,8 +822,96 @@ func matchTimeAt(tokens []token, i int, ctx *dateCtx) *timeMatch {
 		if t, n, ok := clockAt(tokens, j, v, at > 0, anyHourSuffix); ok {
 			consider(&timeMatch{time: t, from: i, to: j + n})
 		}
+		if t, mins, n, ok := rangeAt(tokens, j, at > 0); ok {
+			consider(&timeMatch{time: t, minutes: mins, from: i, to: j + n})
+		}
 	}
 	return best
+}
+
+var (
+	rangeRE    = regexp.MustCompile(`^(\d{1,2})(?::(\d{2}))?(am|pm|a\.m\.|p\.m\.)?[-–](\d{1,2})(?::(\d{2}))?(am|pm|a\.m\.|p\.m\.)?$`)
+	meridiemRE = regexp.MustCompile(`^(am|pm|a\.m\.|p\.m\.)$`)
+)
+
+// rangeAt reads a time range at token j (quick-add-time-ranges D1):
+// "15:00-16:30", "15-16", "3-4pm", "3pm-4:30pm", "9:30–11", with a hyphen or an
+// en dash and spaces or not. Up to five tokens read as one; a token joins only
+// next to the dash or as an am/pm word, so "1 3-4pm" is not "13-4pm". Two bare
+// hours are a range only after an "at" word or when the end is 13 or later
+// ("3-4 tomatoes" stays text). The range must end after it starts: one past
+// midnight is not a range. Mirrors rangeAt in web/src/lib/nlp/dates.ts.
+func rangeAt(tokens []token, j int, afterAt bool) (string, int, int, bool) {
+	var bestT string
+	bestM, bestN := 0, 0
+	joined := ""
+	dash := func(s string, end bool) bool {
+		if end {
+			return strings.HasSuffix(s, "-") || strings.HasSuffix(s, "–")
+		}
+		return strings.HasPrefix(s, "-") || strings.HasPrefix(s, "–")
+	}
+	for n := 1; n <= 5 && j+n <= len(tokens); n++ {
+		t := tokens[j+n-1]
+		if t.quoted {
+			break
+		}
+		if n > 1 && !dash(t.norm, false) && !dash(joined, true) && !meridiemRE.MatchString(t.norm) {
+			break
+		}
+		joined += t.norm
+		if tm, mins, ok := readRange(joined, afterAt); ok {
+			bestT, bestM, bestN = tm, mins, n
+		}
+	}
+	return bestT, bestM, bestN, bestN > 0
+}
+
+func readRange(s string, afterAt bool) (string, int, bool) {
+	m := rangeRE.FindStringSubmatch(s)
+	if m == nil {
+		return "", 0, false
+	}
+	atoi := func(x string) int { n, _ := strconv.Atoi(x); return n }
+	sh, sm, eh, em := atoi(m[1]), atoi(m[2]), atoi(m[4]), atoi(m[5])
+	if sm > 59 || em > 59 {
+		return "", 0, false
+	}
+	if m[2] == "" && m[3] == "" && m[5] == "" && m[6] == "" && !afterAt && eh < 13 {
+		return "", 0, false
+	}
+	hour := func(h int, mer string) int {
+		if mer == "" {
+			if h > 23 {
+				return -1
+			}
+			return h
+		}
+		if h < 1 || h > 12 {
+			return -1
+		}
+		return to24(h, strings.HasPrefix(mer, "p"))
+	}
+	h0, h1 := hour(sh, m[3]), hour(eh, m[6])
+	if h0 < 0 || h1 < 0 {
+		return "", 0, false
+	}
+	start, end := h0*60+sm, h1*60+em
+	// An am or pm on one end reaches the other when it keeps the start before the end ("3-4pm" is 15:00).
+	if m[3] == "" && m[6] != "" && sh >= 1 && sh <= 12 {
+		if s := to24(sh, strings.HasPrefix(m[6], "p"))*60 + sm; s < end {
+			start = s
+		}
+	}
+	if m[6] == "" && m[3] != "" && eh >= 1 && eh <= 12 {
+		if e := to24(eh, strings.HasPrefix(m[3], "p"))*60 + em; e > start {
+			end = e
+		}
+	}
+	if end <= start {
+		return "", 0, false
+	}
+	return clock(start/60, start%60), end - start, true
 }
 
 // inTimeAt reads "in N hours" and "in N minutes": that clock time from now,

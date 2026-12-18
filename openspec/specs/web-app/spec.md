@@ -646,7 +646,7 @@ After sign-in the client SHALL ask the browser to keep its storage persistent, s
 - **THEN** the app requests it once, and works the same whatever the answer
 
 ### Requirement: Task panel facets
-The panel SHALL group the task's properties into four facet lines, each with a leading icon and parts separated by a middle dot: Where (project › section, the parent task, the origin), When (do on, repeat, deadline, start, evening, reminders, zone), How (priority, estimate, labels) and Who (assignee, blocked by, blocks). Where, When and How SHALL always be shown; Who SHALL be shown when any of its parts has a value. A part SHALL read with the words the list row uses for the same fact.
+The panel SHALL group the task's properties into four facet lines, each with a leading icon and parts separated by a middle dot: Where (project › section, the parent task, the origin, except an import's origin without a link), When (do on, repeat, deadline, start, evening, reminders, zone), How (priority, estimate, labels) and Who (assignee, blocked by, blocks). Where, When and How SHALL always be shown; Who SHALL be shown when any of its parts has a value. A part SHALL read with the words the list row uses for the same fact. An import's origin without a link ("Imported from Todoist") SHALL NOT be a part of the Where line: it SHALL be shown as one quiet line at the foot of the panel's properties, after the notes, while an origin with a link keeps its part in Where.
 
 #### Scenario: Full task reads as four lines
 - **WHEN** the user opens a task due tomorrow at 09:00 that repeats every 3 months, has a deadline in 9 days, a start two days ago, two reminders, priority 2, a 2 h estimate, three labels, is assigned to the user and waits for "Collect the numbers", in "Website launch › Doing"
@@ -667,6 +667,14 @@ The panel SHALL group the task's properties into four facet lines, each with a l
 #### Scenario: Viewer reads the lines
 - **WHEN** a viewer of a shared project opens one of its tasks
 - **THEN** the facet lines render as text, no part opens an editor, and the Add menu is absent
+
+#### Scenario: Import origin without a link at the foot
+- **WHEN** the user opens a task imported from Todoist, whose origin has no link
+- **THEN** the Where line shows its project without the origin, and "Imported from Todoist" is one quiet line after the notes
+
+#### Scenario: Import origin with a link stays
+- **WHEN** the user opens a task imported from Trello, whose origin links to the card
+- **THEN** "Imported from Trello" is a part of the Where line that opens the card
 
 ### Requirement: Facet editors are popovers
 Activating a part SHALL open its editor as a popover anchored to the part from 640 px and as a bottom sheet below, with the facet's name and icon as its title and a footer offering Clear (when the part has a value) and Close. The panel's content SHALL not move while a popover is open. Close, Escape or a committed single-value edit SHALL close the popover and return focus to the part; Clear SHALL remove the value and close it.
@@ -1569,3 +1577,37 @@ A completed task's facts SHALL show when it was completed, in the viewer's clock
 #### Scenario: Open task
 - **WHEN** the user opens a task that is not completed
 - **THEN** its facts show no completion
+
+### Requirement: A link that completes a task
+Opening a task's address with `complete` (`/task/<id>?complete`, with any value or none) in the signed-in app SHALL show the task's page and, once the first sync has ended, ask **Complete task** with the task's title, offering Cancel and Complete. Complete SHALL complete the task as ticking its row does (a repeating task its current occurrence, with Undo); Cancel SHALL write nothing. `complete` SHALL be removed from the address as the app opens, so a reload asks nothing. A task the device does not have SHALL get "This task no longer exists." and Close alone; a task in a project the user only views SHALL get the read-only reason and Close alone; a task already done SHALL ask nothing. The link SHALL never complete a task without the answer, and a background run of a native shell SHALL neither ask nor complete from it. The completion SHALL be written locally first, work offline and sync and converge like any completion.
+
+#### Scenario: A tag on the washing machine
+- **WHEN** the user opens `/task/<id>?complete` for the open task "Empty the washing machine" and chooses Complete
+- **THEN** the task is completed with an Undo, and the address is `/task/<id>`
+
+#### Scenario: Cancel
+- **WHEN** the user opens the same link and chooses Cancel
+- **THEN** the task is still open and nothing is written
+
+#### Scenario: A repeating chore
+- **WHEN** the task repeats every week and the user completes it from the link
+- **THEN** its current occurrence is completed and it moves to its next date
+
+#### Scenario: Not signed in
+- **WHEN** the link is opened in a browser without a session
+- **THEN** the sign-in screen shows and nothing is asked or written
+
+### Requirement: Deadline and Blocked by in a task row's menu
+The actions menu of one task's row (right-click, the row's More actions and the touch hold) SHALL offer **Deadline…** and **Blocked by…**, showing the `d` and `b` shortcuts, to whoever may edit the task, wherever the menu offers Open details. Each SHALL open the task as Open details does and open that field's picker there, the same picker the task panel shows and that `d` and `b` open; the picker SHALL write as it does from the task panel, offline first, with its usual Undo and convergence. A menu for several selected tasks, and a viewer's menu, SHALL NOT offer them.
+
+#### Scenario: A deadline from the Inbox
+- **WHEN** the user right-clicks "Call the plumber" in the Inbox and chooses Deadline…
+- **THEN** the task opens beside the list with its Deadline picker open, and a date chosen there is the task's deadline
+
+#### Scenario: A blocker from the row's menu
+- **WHEN** the user opens the More actions menu of "Paint the hall" and chooses Blocked by…
+- **THEN** the task opens with its Blocked by picker open, listing the open tasks it can wait for
+
+#### Scenario: Several tasks or a viewer
+- **WHEN** three rows are ticked and the user right-clicks one of them, or a viewer of a shared project opens a row's menu
+- **THEN** neither Deadline… nor Blocked by… is offered

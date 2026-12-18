@@ -98,7 +98,7 @@ export function useProjectBulk(ids: readonly string[], tickable: (id: string) =>
     <SelectionBar ids={ticked} onClear={clear} menuOpen={false} onMenuOpenChange={() => {}} onDone={selectMode ? clear : undefined}
       menu={(_, cls) => <>
         {archived
-          ? <button type="button" className={cls} onClick={() => act(restoreProjectsUndoable(ticked).then((r) => { selection.clear(); if (r.entry) showUndoToast(r.label, r.entry.id) }))} data-projects-restore>{t('Restore')}</button>
+          ? <button type="button" className={cls} onClick={() => { selection.clear(); act(restoreProjectsUndoable(ticked).then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) })) }} data-projects-restore>{t('Restore')}</button>
           : <button type="button" className={cls} onClick={() => archiveTickedProjects(ticked, selection.clear)} data-projects-archive>{t('Archive')}</button>}
         {ticked.every(trashable) && <button type="button" className={cls} onClick={() => trashTickedProjects(ticked, selection.clear)} data-projects-trash>{t('Move to Trash')}</button>}
       </>} />
