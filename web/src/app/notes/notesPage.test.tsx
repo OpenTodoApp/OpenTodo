@@ -662,8 +662,8 @@ describe('Unlinked', () => {
   })
 })
 
-describe('the row (notes-space D5)', () => {
-  it('is one line: kind, title, where it lives, labels, time', async () => {
+describe('the row (notes-foglio D1)', () => {
+  it('shows kind, title, time, two lines of text, where it lives and labels (notes-foglio D1)', async () => {
     await db.labels.put({ id: 'l-err', name: 'errand', color: '#0aa', position: 0, created_at: 0, deleted_at: null, _clock: {} })
     const p = await createProject({ name: 'Home' })
     await createTask({ title: 'Call the plumber', project_id: p, labels: ['l-err'], description: 'ask about the boiler' })
@@ -676,7 +676,7 @@ describe('the row (notes-space D5)', () => {
     expect(plumber.querySelector('[data-note-place]')!.textContent).toBe('Home')
     expect(plumber.querySelector('[data-note-labels]')!.textContent).toContain('errand')
     expect(plumber.querySelector('time')).not.toBeNull()
-    expect(plumber.textContent).not.toContain('boiler')
+    expect(plumber.querySelector('[data-note-preview]')!.textContent).toBe('ask about the boiler')
     expect(row.className).toContain('@container/note')
     const loose = [...rows(container)].find((r) => r.textContent?.includes('Loose'))!
     expect(loose.querySelector('[data-note-place]')!.textContent).toBe('Inbox')

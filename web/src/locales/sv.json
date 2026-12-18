@@ -8313,5 +8313,6 @@
   "Show a note here": "Visa en anteckning här",
   "This note is empty.": "Anteckningen är tom.",
   "Whole note": "Hela anteckningen",
-  "{note}, section {section}": "{note}, avsnitt {section}"
+  "{note}, section {section}": "{note}, avsnitt {section}",
+  "Edited {when}": "Ändrad {when}"
 }

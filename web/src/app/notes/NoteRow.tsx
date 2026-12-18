@@ -1,17 +1,14 @@
-// One row of the Notes page (OpenSpec change notes-space, design D5): one line on a
-// row grid of fixed tracks: the kind icon, the title (while searching, the snippet
-// after it with its matched words highlighted, as text), where the note lives, its
-// labels and the relative time of the last change, right-aligned. The row is its own
-// size container: under 40 rem the labels leave and the place narrows. Below 768 px
-// (phone-titles-everywhere D3) the title takes up to two lines across the row and the
-// time and the place stand on a line under it, the snippet on its own line between. At
-// least 48 px tall on phones; a note with attachments (a standalone note's or a task's) shows
-// a paperclip and their number after its title (GitHub issue 1477); a standalone note's menu holds Pin, Turn into task and Delete (no
-// swipe actions), and a long press opens it.
+// One row of the Notes page (OpenSpec change notes-foglio, design D1): the kind icon, the
+// title with its markers and the relative time of the last change on the first line; two
+// lines of the note's text as plain text (while searching, the matched passage with its words
+// highlighted) under it; then where the note lives and its labels. A note with attachments
+// shows a paperclip and their number after its title (GitHub issue 1477); a standalone note's
+// menu holds Pin, Turn into task and Delete (no swipe actions), and a long press opens it.
 import type { ReactNode } from 'react'
 import type { SnippetSegment } from '../../lib/noteSearch'
 import type { NoteEntry } from '../../lib/noteList'
 import { firstLineOf } from '../../lib/noteCapture'
+import { stripMarkdown } from '../../lib/noteSearch'
 import type { Label, Project } from '../../lib/types'
 import { Icon, LabelChips, Menu, MenuGroup, MenuItem, type IconName } from '../../ui'
 import { t } from '../../lib/i18n'
@@ -47,9 +44,12 @@ export interface NoteRowProps {
   tick?: { ticked: boolean; shown: boolean; onTick: (range: boolean) => void }
 }
 
-/** The row grid (D5): icon, title, place, labels, time; the same tracks on every row, so the columns line up. */
-// Narrow, the place is as wide as its name up to 5 rem (an empty one takes none), so the title keeps the room.
-const GRID = 'grid grid-cols-[1.25rem_minmax(0,1fr)_auto_auto] gap-x-2 max-md:grid-cols-[1.25rem_auto_minmax(0,1fr)] @min-[40rem]/note:grid-cols-[1.25rem_minmax(0,1fr)_10rem_8rem_5rem] @min-[40rem]/note:gap-x-3'
+/** The start of a note's text as plain text, enough for two lines; `skipFirst` drops the line the title came from. */
+export function previewOf(text: string, skipFirst = false): string {
+  let s = text.slice(0, 600)
+  if (skipFirst) s = s.replace(/^[^\n]*\n?/, '')
+  return stripMarkdown(s).replace(/\s+/g, ' ').trim().slice(0, 240)
+}
 
 export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle, current, cursor, onOpen, menu, tick }: NoteRowProps) {
   // A note without a title goes by its first line (notes-stream D6).
@@ -59,8 +59,10 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
   const noteFiles = useNoteAttachmentCount(entry.source === 'note' ? entry.id : '')
   const taskFiles = useAttachmentCount(entry.source === 'task' ? entry.id : '')
   const files = entry.source === 'note' ? noteFiles : entry.source === 'task' ? taskFiles : 0
+  // Two lines of the text as plain text (notes-foglio D1); a note named by its first line starts after it.
+  const preview = previewOf(entry.text, !entry.title.trim() && entry.source === 'note')
   return (
-    <li className={`group relative flex min-h-12 items-center gap-1 rounded-control @container/note max-md:items-start md:min-h-(--size-row) ${tick?.ticked ? 'bg-accent-soft' : current ? 'bg-selected-row' : cursor ? 'bg-sunken dark:bg-raised' : 'hover:bg-sunken dark:hover:bg-raised'}`}
+    <li className={`group relative flex min-h-12 items-start gap-1 rounded-control @container/note md:min-h-(--size-row) ${tick?.ticked ? 'bg-accent-soft' : current ? 'bg-selected-row' : cursor ? 'bg-sunken dark:bg-raised' : 'hover:bg-sunken dark:hover:bg-raised'}`}
       data-note-key={entry.key} data-note-source={entry.source} data-cursor={cursor || undefined} data-ticked={tick?.ticked || undefined}
       // A long press (a right click on a computer) opens the row's menu (notes-home D6).
       onContextMenu={menu ? (e) => {
@@ -75,28 +77,34 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
           if (tick && (tick.shown || e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); tick.onTick(e.shiftKey); return }
           onOpen()
         }}
-        className={`${GRID} min-w-0 flex-1 items-baseline rounded-control px-2 py-1.5 text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus`}>
-        {/* The checkbox takes the kind icon's 20 px slot, so the row's grid does not move (D2). */}
+        className="grid min-w-0 flex-1 grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2 gap-y-0.5 rounded-control px-2 py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
+        {/* The checkbox takes the kind icon's 20 px slot, so the row does not move (D2). */}
         {tick?.shown
-          ? <span aria-hidden className={`flex h-4 w-4 items-center justify-center self-center justify-self-center rounded-[4px] border max-md:mt-0.5 max-md:self-start ${tick.ticked ? 'border-accent bg-accent text-on-accent' : 'border-strong'}`} data-note-tick>{tick.ticked && <Icon name="check" size={12} />}</span>
-          : <span className="flex h-5 w-5 items-center justify-center self-center text-muted max-md:self-start"><Icon name={SOURCE_ICON[entry.source]} label={SOURCE_NAME[entry.source]()} /></span>}
-        <span className={`flex min-w-0 items-baseline gap-x-2 max-md:col-span-2 ${snippet?.length ? 'max-md:flex-wrap' : ''}`} data-note-line>
-          <span className={`user-text title-phone min-w-0 text-body ${snippet?.length ? 'md:max-w-[60%] md:shrink-0' : ''} ${entry.title.trim() ? 'text-default' : 'text-muted'}`} data-note-title>{title}</span>
+          ? <span aria-hidden className={`mt-0.5 flex h-4 w-4 items-center justify-center justify-self-center rounded-[4px] border ${tick.ticked ? 'border-accent bg-accent text-on-accent' : 'border-strong'}`} data-note-tick>{tick.ticked && <Icon name="check" size={12} />}</span>
+          : <span className="flex h-5 w-5 items-center justify-center text-muted"><Icon name={SOURCE_ICON[entry.source]} label={SOURCE_NAME[entry.source]()} /></span>}
+        {/* Line 1 (notes-foglio D1): the title, its markers, and when it changed at the end. */}
+        <span className="flex min-w-0 items-baseline gap-x-2" data-note-line>
+          <span className={`user-text min-w-0 flex-1 truncate text-body font-medium ${entry.title.trim() ? 'text-strong' : 'text-muted'}`} data-note-title>{title}</span>
           {entry.template && <span className="shrink-0 text-meta text-faint" data-note-template>{t('Template')}</span>}
           {entry.shelved && <span className="shrink-0 text-meta text-faint" data-note-shelved>{t('Shelved')}</span>}
           {entry.marker && <span className="shrink-0 text-meta text-faint" data-note-marker={entry.marker}>{entry.marker === 'completed' ? t('Completed') : t('Archived')}</span>}
           {files > 0 && <span className="flex shrink-0 items-center gap-0.5 self-center text-meta text-faint" data-note-attachments={files}>
             <Icon name="paperclip" size="xs" label={t('{n, plural, one {# attachment} other {# attachments}}', { n: files })} /><span aria-hidden>{files}</span>
           </span>}
-          {snippet?.length ? <span className="user-text min-w-0 flex-1 truncate text-meta text-muted max-md:basis-full" data-note-snippet><Snippet segments={snippet} /></span> : null}
+          <time className="shrink-0 text-meta whitespace-nowrap text-faint tabular-nums" aria-label={updatedTitle}
+            dateTime={entry.updated ? new Date(entry.updated).toISOString() : undefined}>{updated}</time>
         </span>
-        <span className="flex min-w-0 max-w-20 items-center justify-end gap-1 text-meta text-faint max-md:col-start-3 max-md:row-start-2 max-md:max-w-none max-md:justify-start @min-[40rem]/note:max-w-none @min-[40rem]/note:justify-start" data-note-place>
-          {project && <ProjectMark project={project} size="xs" />}
-          <span className="truncate">{place}</span>
-        </span>
-        <span className="hidden min-w-0 overflow-hidden @min-[40rem]/note:flex" data-note-labels>{labels.length > 0 && <LabelChips labels={labels} />}</span>
-        <time className="text-end text-meta whitespace-nowrap text-faint tabular-nums max-md:col-start-2 max-md:row-start-2 max-md:text-start" aria-label={updatedTitle}
-          dateTime={entry.updated ? new Date(entry.updated).toISOString() : undefined}>{updated}</time>
+        {/* Line 2: up to two lines of the text, or while searching the matched passage. */}
+        {snippet?.length
+          ? <span className="user-text col-start-2 line-clamp-2 text-meta text-muted" data-note-snippet><Snippet segments={snippet} /></span>
+          : preview ? <span className="user-text col-start-2 line-clamp-2 text-meta text-muted" data-note-preview>{preview}</span> : null}
+        {/* Line 3: where the note lives and its labels. */}
+        {(place || labels.length > 0) && (
+          <span className="col-start-2 flex min-w-0 items-center gap-2 text-meta text-faint">
+            {place && <span className="flex min-w-0 items-center gap-1" data-note-place>{project && <ProjectMark project={project} size="xs" />}<span className="truncate">{place}</span></span>}
+            {labels.length > 0 && <span className="flex min-w-0 overflow-hidden" data-note-labels><LabelChips labels={labels} /></span>}
+          </span>
+        )}
       </button>
       {/* Revealed on hover or focus with a mouse, always shown on touch (.hover-reveal). */}
       {/* The slot is kept on rows without a menu too, so every row's time lines up. */}

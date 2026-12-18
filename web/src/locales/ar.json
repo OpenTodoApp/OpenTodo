@@ -8313,5 +8313,6 @@
   "Show a note here": "عرض ملاحظة هنا",
   "This note is empty.": "هذه الملاحظة فارغة.",
   "Whole note": "الملاحظة كاملة",
-  "{note}, section {section}": "{note}، القسم {section}"
+  "{note}, section {section}": "{note}، القسم {section}",
+  "Edited {when}": "عُدّلت {when}"
 }

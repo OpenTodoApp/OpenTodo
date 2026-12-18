@@ -6,7 +6,7 @@
 
 ## 2. Build
 
-- [ ] 2.1 List rows with snippets (computer and phone), phone filter chips.
+- [x] 2.1 List rows with snippets (computer and phone), phone filter chips.
 - [ ] 2.2 Note sheet: large title, chips for project and labels, icon actions, reading width.
 - [ ] 2.3 Tabs for open notes; Ctrl+K finds notes.
 - [ ] 2.4 Shots at 1280 and 390, light and dark; docs; changelog; `make check`.

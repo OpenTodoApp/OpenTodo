@@ -19,7 +19,7 @@ import { pushPendingNotes } from '../../lib/sync'
 import type { Label, Note } from '../../lib/types'
 import { resettable } from '../../lib/moduleState'
 import { useResetOnChange } from '../../lib/useResetOnChange'
-import { Button, Combobox, hueFor, Icon, LabelChip, PageBody, PageHeader, Tooltip } from '../../ui'
+import { Button, ComboboxPanel, hueFor, Icon, LabelChip, PageBody, PageHeader, Popover, Tooltip } from '../../ui'
 import { t } from '../../lib/i18n'
 import { act } from '../actionError'
 import { LinkedRefs, Markdown } from '../Markdown'
@@ -27,6 +27,10 @@ import { PanelFrame } from '../PanelFrame'
 import { applyPanelWidth, NOTE_PANEL_WIDTH } from '../panel'
 import { PanelResizeHandle } from '../sidePanel'
 import { ProjectPickerField } from '../ProjectPickerField'
+import { ProjectMark } from '../ProjectMark'
+import { relativeLabel } from '../task-detail/RelativeTime'
+import { updatedOf } from '../../lib/noteList'
+import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { navigate } from '../router'
 import { isFavourite, setFavourite } from '../../lib/favourites'
 import { deleteNote, makeTask, turnNoteIntoTask } from './noteActions'
@@ -111,9 +115,9 @@ function TitleInput({ note, readOnly, autoFocus }: { note: Note; readOnly: boole
   const saveRef = useRef(save)
   saveRef.current = save
   useEffect(() => () => saveRef.current('now'), [note.id])
-  if (readOnly) return <h2 className="user-text text-h3 text-strong" data-note-title-field>{note.title.trim() || t('Untitled note')}</h2>
+  if (readOnly) return <h2 className="user-text text-h1 text-strong" data-note-title-field>{note.title.trim() || t('Untitled note')}</h2>
   return (
-    <input className="user-text w-full min-w-0 rounded-control bg-transparent px-1 py-1 text-h3 font-semibold text-strong placeholder:text-faint focus-visible:outline-2 focus-visible:outline-focus"
+    <input className="user-text w-full min-w-0 rounded-control bg-transparent px-1 py-1 text-h1 font-semibold text-strong placeholder:text-faint focus-visible:outline-2 focus-visible:outline-focus"
       aria-label={t('Title')} placeholder={t('Untitled note')} value={value} maxLength={500} autoFocus={autoFocus} data-note-title-field
       onFocus={() => { focused.current = true }}
       onChange={(e) => {
@@ -131,26 +135,42 @@ function TitleInput({ note, readOnly, autoFocus }: { note: Note; readOnly: boole
   )
 }
 
+/** The note's labels as chips under the title, then Label to add one (notes-foglio D2). */
 function LabelsField({ note, readOnly, labels }: { note: Note; readOnly: boolean; labels: readonly Label[] }) {
+  const [open, setOpen] = useState(false)
+  const anchor = useRef<HTMLButtonElement>(null)
   const byId = new Map(labels.map((l) => [l.id, l]))
   const chosen = (note.labels ?? []).map((id) => byId.get(id)).filter((l): l is Label => !!l && !l.deleted_at)
   return (
-    <div className="space-y-1" data-note-labels>
-      {chosen.length > 0 && (
-        <div className="flex flex-wrap gap-1">
-          {chosen.map((l) => <LabelChip key={l.id} name={l.name} color={l.color} onRemove={readOnly ? undefined : () => act(toggleNoteLabel(note.id, l.id))} />)}
-        </div>
-      )}
+    <>
+      {chosen.map((l) => <span key={l.id} data-note-labels><LabelChip name={l.name} color={l.color} onRemove={readOnly ? undefined : () => act(toggleNoteLabel(note.id, l.id))} /></span>)}
       {!readOnly && (
-        <Combobox<Label> label={t('Labels')} placeholder={t('Add label…')} emptyText={t('No labels yet. Type a name and press Enter.')}
-          source={labels.filter((l) => !l.deleted_at)} getKey={(l) => l.id} getLabel={(l) => l.name} multiple selected={note.labels ?? []} rankContext="label"
-          renderLeading={(l) => <span aria-hidden="true" className="h-2 w-2 rounded-full bg-hue-solid" data-hue={hueFor(l.color)} />}
-          onPick={(l) => act(toggleNoteLabel(note.id, l.id))}
-          onCreate={(name) => act((async () => toggleNoteLabel(note.id, await createLabel({ name })))())} />
+        <>
+          <button ref={anchor} type="button" className="note-chip note-chip--add" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} data-note-add-label>
+            <Icon name="plus" size="xs" />{t('Label')}
+          </button>
+          <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} label={t('Labels')} align="start" width="sm:w-72" className="p-2">
+            <ComboboxPanel<Label> label={t('Labels')} placeholder={t('Add label…')} emptyText={t('No labels yet. Type a name and press Enter.')}
+              source={labels.filter((l) => !l.deleted_at)} getKey={(l) => l.id} getLabel={(l) => l.name} multiple selected={note.labels ?? []} rankContext="label"
+              renderLeading={(l) => <span aria-hidden="true" className="h-2 w-2 rounded-full bg-hue-solid" data-hue={hueFor(l.color)} />}
+              onPick={(l) => act(toggleNoteLabel(note.id, l.id))}
+              onCreate={(name) => act((async () => toggleNoteLabel(note.id, await createLabel({ name })))())}
+              onClose={() => setOpen(false)} />
+          </Popover>
+        </>
       )}
-    </div>
+    </>
   )
 }
+
+/** When the note last changed, under its title. */
+function Edited({ note }: { note: Note }) {
+  const dt = useDateTimeFormat()
+  const ts = updatedOf(note._clock, NOTE_CHANGE_FIELDS) || note.created_at || 0
+  if (!ts) return null
+  return <span className="text-meta text-faint" data-note-edited>{t('Edited {when}', { when: relativeLabel(ts, Date.now(), (ms) => dt.formatInstant(ms, 'date')) })}</span>
+}
+const NOTE_CHANGE_FIELDS = ['title', 'notes_doc', 'description', 'labels', 'project_id']
 
 /** The note's fields: title, editor, Project, Labels. */
 export function NoteForm({ note, readOnly }: { note: Note; readOnly: boolean }) {
@@ -170,7 +190,18 @@ export function NoteForm({ note, readOnly }: { note: Note; readOnly: boolean }) 
   const [AttachmentsRow] = useState(() => attachmentsRowChunk.loaded() ?? LazyAttachmentsRow)
   return (
     <div ref={form} className="space-y-4" data-note-form={note.id}>
-      <TitleInput note={note} readOnly={readOnly} autoFocus={focus === 'title'} />
+      <div className="space-y-2">
+        <TitleInput note={note} readOnly={readOnly} autoFocus={focus === 'title'} />
+        {/* Project and labels as chips under the title (notes-foglio D2), then when it changed. */}
+        <div className="flex flex-wrap items-center gap-1.5 px-1" data-note-meta>
+          {readOnly
+            ? <span className="note-chip" data-note-project>{project ? <ProjectMark project={project} size="xs" /> : <Icon name="circle" size="xs" />}{project?.name ?? t('No project')}</span>
+            : <span data-note-project><ProjectPickerField look="chip" label={t('Project')} projects={projects} value={note.project_id ?? null} inbox={false} noneLabel={t('No project')} rankContext="note.project"
+                onChange={(id) => act(setNoteProject(note.id, id).then((next) => { if (next !== note.id) navigate({ view: 'notes', id: next }, { replace: true }) }))} /></span>}
+          <LabelsField note={note} readOnly={readOnly} labels={labels} />
+          <Edited note={note} />
+        </div>
+      </div>
       {/* The rendered body sits in a frame of its own while the editor loads, so its text takes the same room the
           editor's frame gives the corner; a code block's Copy button stays at the block's own corner. */}
       <Suspense fallback={<div className="notes-frame"><div className="notes-host" aria-busy="true"><div className="notes-editor">{note.description ? <Markdown source={note.description} taskId={noteParent(note.id)} /> : <p className="text-faint">{t('Add notes…')}</p>}</div></div></div>}>
@@ -178,15 +209,6 @@ export function NoteForm({ note, readOnly }: { note: Note; readOnly: boolean }) 
       </Suspense>
       {/* Viewers attach too (note-attachments D2); nothing shows until the note has a file. */}
       <Suspense fallback={null}><AttachmentsRow taskId={noteParent(note.id)} note={note} userId={me ?? undefined} role={role} dropTarget={form} /></Suspense>
-      <div className="grid gap-3 sm:grid-cols-[auto_1fr] sm:items-start">
-        <span className="pt-2 text-meta text-muted">{t('Project')}</span>
-        {readOnly
-          ? <span className="pt-2 text-body">{project?.name ?? t('No project')}</span>
-          : <ProjectPickerField label={t('Project')} projects={projects} value={note.project_id ?? null} inbox={false} noneLabel={t('No project')} rankContext="note.project"
-              onChange={(id) => act(setNoteProject(note.id, id).then((next) => { if (next !== note.id) navigate({ view: 'notes', id: next }, { replace: true }) }))} />}
-        <span className="pt-2 text-meta text-muted">{t('Labels')}</span>
-        <LabelsField note={note} readOnly={readOnly} labels={labels} />
-      </div>
       <LinkedRefs kind="note" id={note.id} />
       <NoteTasks noteId={note.id} readOnly={readOnly} />
       <NearbyNotes noteId={note.id} />

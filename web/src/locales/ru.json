@@ -8313,5 +8313,6 @@
   "Show a note here": "Показать заметку здесь",
   "This note is empty.": "Эта заметка пуста.",
   "Whole note": "Вся заметка",
-  "{note}, section {section}": "{note}, раздел {section}"
+  "{note}, section {section}": "{note}, раздел {section}",
+  "Edited {when}": "Изменено {when}"
 }

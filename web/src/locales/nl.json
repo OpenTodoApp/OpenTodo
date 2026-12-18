@@ -8313,5 +8313,6 @@
   "Show a note here": "Een notitie hier tonen",
   "This note is empty.": "Deze notitie is leeg.",
   "Whole note": "Hele notitie",
-  "{note}, section {section}": "{note}, sectie {section}"
+  "{note}, section {section}": "{note}, sectie {section}",
+  "Edited {when}": "Bewerkt {when}"
 }

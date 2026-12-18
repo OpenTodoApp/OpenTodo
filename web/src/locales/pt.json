@@ -8313,5 +8313,6 @@
   "Show a note here": "Mostrar uma nota aqui",
   "This note is empty.": "Esta nota está vazia.",
   "Whole note": "Nota inteira",
-  "{note}, section {section}": "{note}, secção {section}"
+  "{note}, section {section}": "{note}, secção {section}",
+  "Edited {when}": "Editada {when}"
 }

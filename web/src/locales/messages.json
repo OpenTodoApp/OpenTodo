@@ -6233,6 +6233,9 @@
   "Edit “{text}”": [
     "web/src/app/assistant/MemorySettings.tsx"
   ],
+  "Edited {when}": [
+    "web/src/app/notes/NoteEditor.tsx"
+  ],
   "Editing events is off for this connection": [
     "web/src/lib/calendarEventEdits.ts",
     "web/src/lib/i18n/errors.ts"
@@ -9656,6 +9659,7 @@
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",

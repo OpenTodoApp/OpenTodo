@@ -8313,5 +8313,6 @@
   "Show a note here": "在此显示笔记",
   "This note is empty.": "此笔记为空。",
   "Whole note": "整篇笔记",
-  "{note}, section {section}": "{note}，章节 {section}"
+  "{note}, section {section}": "{note}，章节 {section}",
+  "Edited {when}": "{when}编辑"
 }

@@ -1047,6 +1047,10 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .md-callout[data-callout="caution"] { --callout-bg: var(--ot-danger-soft); --callout-text: var(--ot-danger-soft-text); }
 .md-callout__title { @apply m-0 flex items-center gap-1.5 font-semibold; color: var(--callout-text); }
 .notes-editor blockquote.md-callout { @apply border-s-0 ps-3; }
+/* A note's project and labels under its title (notes-foglio D2): quiet pills. */
+.note-chip { @apply inline-flex max-w-full min-h-7 items-center gap-1.5 rounded-full border border-soft px-2.5 py-0.5 text-meta text-default; }
+button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
+.note-chip--add { @apply border-transparent text-muted; }
 /* Another note shown in place (note-embeds): a quiet card with the note's link on top. */
 /* In the editor the link node holds it: the host is a block of its own. */
 .note-embed-host { display: block; }

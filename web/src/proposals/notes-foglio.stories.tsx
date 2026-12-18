@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState, type ReactNode } from 'react'
-import { Icon, type IconName } from '../ui'
+import { Button, Icon, type IconName } from '../ui'
 import { Callout } from '../app/Callout'
 
 // Design proposal for OpenSpec change notes-foglio (docs/design-system.md "Proposing a design").
@@ -117,7 +117,7 @@ function Versions() {
   const [at, setAt] = useState(1)
   return (
     <aside aria-label="Versions" className="w-72 shrink-0 space-y-3 border-s border-soft p-4">
-      <div className="flex items-center justify-between"><h2 className="font-semibold text-strong">Versions</h2><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm">Save version</button></div>
+      <div className="flex items-center justify-between"><h2 className="font-semibold text-strong">Versions</h2><Button variant="secondary" size="sm">Save version</Button></div>
       <ul className="space-y-0.5">
         {VERSIONS.map((v, i) => (
           <li key={v.label}><button type="button" onClick={() => setAt(i)} aria-current={i === at}
@@ -129,7 +129,7 @@ function Versions() {
         <p><del className="bg-danger-soft text-on-danger-soft">4 × 1 100 €</del> <ins className="bg-success-soft text-on-success-soft no-underline">4 × 1 250 €</ins></p>
         <p><ins className="bg-success-soft text-on-success-soft no-underline">+ Ask for the second quote</ins></p>
       </div>
-      <button type="button" className="ui-btn ui-btn--primary ui-btn--sm w-full">Restore this version</button>
+      <Button variant="primary" size="sm" className="w-full">Restore this version</Button>
     </aside>
   )
 }

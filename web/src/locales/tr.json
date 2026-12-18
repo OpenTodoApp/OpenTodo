@@ -8313,5 +8313,6 @@
   "Show a note here": "Burada bir not göster",
   "This note is empty.": "Bu not boş.",
   "Whole note": "Notun tamamı",
-  "{note}, section {section}": "{note}, {section} bölümü"
+  "{note}, section {section}": "{note}, {section} bölümü",
+  "Edited {when}": "{when} düzenlendi"
 }

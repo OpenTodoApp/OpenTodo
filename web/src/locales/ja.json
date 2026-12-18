@@ -8313,5 +8313,6 @@
   "Show a note here": "ここにノートを表示",
   "This note is empty.": "このノートは空です。",
   "Whole note": "ノート全体",
-  "{note}, section {section}": "{note}、セクション {section}"
+  "{note}, section {section}": "{note}、セクション {section}",
+  "Edited {when}": "{when}に編集"
 }
