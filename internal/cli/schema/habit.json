@@ -22,6 +22,7 @@
     "back_on_track": {"type": "boolean"},
     "kept_days": {"type": "integer"},
     "graduated_at": {"type": ["string", "null"]},
-    "encrypted": {"type": "boolean"}
+    "encrypted": {"type": "boolean"},
+    "mode": {"type": "string", "enum": ["avoid"], "description": "present as \"avoid\" for an avoidance habit"}
   }
 }

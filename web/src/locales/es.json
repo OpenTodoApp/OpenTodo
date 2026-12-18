@@ -8299,5 +8299,17 @@
   "Introduction": "Introducción",
   "App colour": "Color de la app",
   "Use the app colour": "Usar el color de la app",
-  "The name beside the logo is one line.": "El nombre junto al logotipo es una sola línea."
+  "The name beside the logo is one line.": "El nombre junto al logotipo es una sola línea.",
+  "Avoid": "Evitar",
+  "Build": "Construir",
+  "Clear slip": "Quitar tropiezo",
+  "Clear slip for {title}": "Quitar tropiezo de {title}",
+  "Habit type": "Tipo de hábito",
+  "Log slip": "Registrar tropiezo",
+  "Log slip for {title}": "Registrar tropiezo en {title}",
+  "Slip cleared": "Tropiezo quitado",
+  "Slip logged": "Tropiezo registrado",
+  "Slipped today": "Tropiezo hoy",
+  "e.g. No soda": "p. ej. Sin refrescos",
+  "slipped": "con tropiezo"
 }

@@ -8299,5 +8299,17 @@
   "Introduction": "Úvod",
   "App colour": "Barva aplikace",
   "Use the app colour": "Použít barvu aplikace",
-  "The name beside the logo is one line.": "Název vedle loga je na jednom řádku."
+  "The name beside the logo is one line.": "Název vedle loga je na jednom řádku.",
+  "Avoid": "Vyhnout se",
+  "Build": "Budovat",
+  "Clear slip": "Zrušit přešlap",
+  "Clear slip for {title}": "Zrušit přešlap pro {title}",
+  "Habit type": "Typ návyku",
+  "Log slip": "Zapsat přešlap",
+  "Log slip for {title}": "Zapsat přešlap pro {title}",
+  "Slip cleared": "Přešlap zrušen",
+  "Slip logged": "Přešlap zapsán",
+  "Slipped today": "Dnes přešlap",
+  "e.g. No soda": "např. Žádná limonáda",
+  "slipped": "přešlap"
 }

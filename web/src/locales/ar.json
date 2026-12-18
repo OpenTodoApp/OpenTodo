@@ -8299,5 +8299,17 @@
   "Introduction": "مقدمة",
   "App colour": "لون التطبيق",
   "Use the app colour": "استخدام لون التطبيق",
-  "The name beside the logo is one line.": "الاسم بجانب الشعار سطر واحد."
+  "The name beside the logo is one line.": "الاسم بجانب الشعار سطر واحد.",
+  "Avoid": "تجنب",
+  "Build": "بناء",
+  "Clear slip": "إزالة الزلة",
+  "Clear slip for {title}": "إزالة الزلة لـ {title}",
+  "Habit type": "نوع العادة",
+  "Log slip": "تسجيل زلة",
+  "Log slip for {title}": "تسجيل زلة لـ {title}",
+  "Slip cleared": "أُزيلت الزلة",
+  "Slip logged": "سُجّلت الزلة",
+  "Slipped today": "زلة اليوم",
+  "e.g. No soda": "مثلاً: بلا مشروبات غازية",
+  "slipped": "زلة"
 }

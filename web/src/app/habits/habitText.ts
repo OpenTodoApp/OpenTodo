@@ -7,7 +7,7 @@ import { msg, t, translatedMap } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 
 export const STATE_TEXT = translatedMap<DayState>({
-  done: msg('done'), tiny: msg('tiny version'), partial: msg('part of the amount'), skipped: msg('skipped'), missed: msg('missed'), rest: msg('rest day'), pending: msg('due, not done yet'), upcoming: msg('upcoming'), blank: msg('not scheduled'),
+  done: msg('done'), tiny: msg('tiny version'), partial: msg('part of the amount'), skipped: msg('skipped'), slipped: msg('slipped'), missed: msg('missed'), rest: msg('rest day'), pending: msg('due, not done yet'), upcoming: msg('upcoming'), blank: msg('not scheduled'),
 })
 
 /** "6 October, skipped": a day of the month grid; "…, with a note" when the day has one (habit-notes D3). */

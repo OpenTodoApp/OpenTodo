@@ -8299,5 +8299,17 @@
   "Introduction": "Introdução",
   "App colour": "Cor da app",
   "Use the app colour": "Usar a cor da app",
-  "The name beside the logo is one line.": "O nome ao lado do logótipo é uma só linha."
+  "The name beside the logo is one line.": "O nome ao lado do logótipo é uma só linha.",
+  "Avoid": "Evitar",
+  "Build": "Criar",
+  "Clear slip": "Remover deslize",
+  "Clear slip for {title}": "Remover deslize de {title}",
+  "Habit type": "Tipo de hábito",
+  "Log slip": "Registar deslize",
+  "Log slip for {title}": "Registar deslize em {title}",
+  "Slip cleared": "Deslize removido",
+  "Slip logged": "Deslize registado",
+  "Slipped today": "Deslize hoje",
+  "e.g. No soda": "ex. Sem refrigerante",
+  "slipped": "deslize"
 }

@@ -8299,5 +8299,17 @@
   "Introduction": "Introduction",
   "App colour": "Couleur de l’app",
   "Use the app colour": "Utiliser la couleur de l’app",
-  "The name beside the logo is one line.": "Le nom à côté du logo tient sur une ligne."
+  "The name beside the logo is one line.": "Le nom à côté du logo tient sur une ligne.",
+  "Avoid": "Éviter",
+  "Build": "Construire",
+  "Clear slip": "Effacer l’écart",
+  "Clear slip for {title}": "Effacer l’écart pour {title}",
+  "Habit type": "Type d’habitude",
+  "Log slip": "Noter un écart",
+  "Log slip for {title}": "Noter un écart pour {title}",
+  "Slip cleared": "Écart effacé",
+  "Slip logged": "Écart noté",
+  "Slipped today": "Écart aujourd’hui",
+  "e.g. No soda": "p. ex. Pas de soda",
+  "slipped": "écart"
 }

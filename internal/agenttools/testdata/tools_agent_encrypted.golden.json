@@ -985,6 +985,13 @@
                   "description": "true: the app's check button asks how much to add to an amount habit's day instead of adding habit_step.",
                   "type": "boolean"
                 },
+                "habit_mode": {
+                  "description": "Avoidance habit when \"avoid\": unlogged scheduled days count as clean and slips are logged with state \"slipped\". Empty string (default) is a build habit.",
+                  "enum": [
+                    "avoid"
+                  ],
+                  "type": "string"
+                },
                 "habit_period": {
                   "description": "The period of habit_target.",
                   "enum": [
@@ -1253,6 +1260,13 @@
                 "habit_ask": {
                   "description": "true: the app's check button asks how much to add to an amount habit's day instead of adding habit_step.",
                   "type": "boolean"
+                },
+                "habit_mode": {
+                  "description": "Avoidance habit when \"avoid\": unlogged scheduled days count as clean and slips are logged with state \"slipped\". Empty string (default) is a build habit.",
+                  "enum": [
+                    "avoid"
+                  ],
+                  "type": "string"
                 },
                 "habit_period": {
                   "description": "The period of habit_target.",
@@ -1873,11 +1887,12 @@
             "type": "number"
           },
           "state": {
-            "description": "Required unless amount or set_amount is given.",
+            "description": "Required unless amount or set_amount is given. Use slipped on an avoidance habit.",
             "enum": [
               "done",
               "tiny",
               "skipped",
+              "slipped",
               "clear"
             ],
             "type": "string"

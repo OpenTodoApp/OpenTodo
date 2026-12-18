@@ -86,8 +86,8 @@ export const inLater = (item: StartTask, today: string): boolean => isSomeday(it
  * check-ins: its series date names an occurrence, never a missed day, so it is
  * never late (#2948). Read from the task alone, so habits.ts stays out of the first load.
  */
-export function restsBetweenCheckIns(x: Pick<Task, 'habit' | 'habit_target' | 'habit_period'>): boolean {
-  return !!x.habit && (x.habit_target ?? 0) > 0 && (x.habit_period === 'week' || x.habit_period === 'month')
+export function restsBetweenCheckIns(x: Pick<Task, 'habit' | 'habit_target' | 'habit_period' | 'habit_mode'>): boolean {
+  return !!x.habit && (x.habit_mode === 'avoid' || ((x.habit_target ?? 0) > 0 && (x.habit_period === 'week' || x.habit_period === 'month')))
 }
 
 export function overdueInToday(item: DatedTask, today: string): boolean {

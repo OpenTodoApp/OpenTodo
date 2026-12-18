@@ -8299,5 +8299,17 @@
   "Introduction": "Einleitung",
   "App colour": "App-Farbe",
   "Use the app colour": "App-Farbe verwenden",
-  "The name beside the logo is one line.": "Der Name neben dem Logo ist eine Zeile."
+  "The name beside the logo is one line.": "Der Name neben dem Logo ist eine Zeile.",
+  "Avoid": "Vermeiden",
+  "Build": "Aufbauen",
+  "Clear slip": "Ausrutscher entfernen",
+  "Clear slip for {title}": "Ausrutscher für {title} entfernen",
+  "Habit type": "Gewohnheitstyp",
+  "Log slip": "Ausrutscher eintragen",
+  "Log slip for {title}": "Ausrutscher für {title} eintragen",
+  "Slip cleared": "Ausrutscher entfernt",
+  "Slip logged": "Ausrutscher eingetragen",
+  "Slipped today": "Heute ausgerutscht",
+  "e.g. No soda": "z. B. Keine Limonade",
+  "slipped": "ausgerutscht"
 }

@@ -12,13 +12,13 @@
 import { useTaskFeature } from '../../lib/allWorkspaces'
 import { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import { continuedIds, habitGoal, habitRowsOf, habitStats, habitStep, habitTarget, isGraduated, isOpenHabit, threadDays, type DayState, type HabitStats } from '../../lib/habits'
+import { continuedIds, habitGoal, habitRowsOf, habitStats, habitStep, habitTarget, isAvoidHabit, isGraduated, isOpenHabit, threadDays, type DayState, type HabitStats } from '../../lib/habits'
 import { t } from '../../lib/i18n'
 import type { Project, Task } from '../../lib/types'
 import { act } from '../actionError'
 import { navigate } from '../router'
 import { addStepName, habitHue, measureText } from './habitText'
-import { checkInWithUndo, uncheckWithUndo } from './habitUndo'
+import { checkInWithUndo, pickDay, uncheckWithUndo } from './habitUndo'
 import { CheckInNoteSlot } from './CheckInNoteSlot'
 import { DayMark } from './DayMark'
 import { useHabitOptions } from './useHabitOptions'
@@ -123,7 +123,7 @@ export function TodayStrip({ tasks, projects, today }: { tasks: readonly Task[];
         className={`mb-1.5 rounded-control text-meta max-md:mx-2 font-medium text-muted hover:text-default ${focus}`}>{t('Habits')}</button>
       <ul ref={box} className={stacked ? 'grid gap-2' : 'flex flex-wrap gap-2'}
         style={grid && stacked ? { gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))${more > 0 ? ' auto' : ''}` } : undefined} data-strip>
-        {shown.map((c) => <HabitCard key={c.task.id} {...c} stacked={stacked} measured={measured} />)}
+        {shown.map((c) => <HabitCard key={c.task.id} {...c} today={today} stacked={stacked} measured={measured} />)}
         {more > 0 && (
           <li data-strip-chip="more" className="flex">
             {/* A narrow cell, not a card: it reads as "and more", never as an empty habit. */}
@@ -152,20 +152,28 @@ function cardMeasure(stats: HabitStats | null, unit?: string): string | null {
  * the check-in back (habits-complete D4); an amount habit's mark keeps adding and fills
  * by its share. The title's button covers the rest of the card and opens the habit.
  */
-function HabitCard({ task, kept, stacked, measured, stats, state, hue }: { task: Task; kept: boolean; stacked: boolean; measured: boolean; stats: HabitStats | null; state: DayState; hue: string }) {
+function HabitCard({ task, kept, today, stacked, measured, stats, state, hue }: { task: Task; kept: boolean; today: string; stacked: boolean; measured: boolean; stats: HabitStats | null; state: DayState; hue: string }) {
   const title = task.title || t('Untitled')
+  const avoid = isAvoidHabit(task)
   const amount = habitGoal(task) > 0
   const share = amount && stats?.goal ? Math.min(1, (stats.amount ?? 0) / stats.goal) : undefined
   const measure = cardMeasure(stats, task.habit_unit)
-  const mark: DayState = kept ? state : 'pending'
+  const mark: DayState = avoid ? state : kept ? state : 'pending'
+  const label = avoid
+    ? (kept ? t('Log slip for {title}', { title }) : t('Clear slip for {title}', { title }))
+    : amount ? addStepName(habitStep(task), task.habit_unit, title, task.habit_ask) : t('Check in {title}', { title })
+  const onTap = () => {
+    if (avoid) return act(pickDay(task.id, today, kept ? 'slipped' : 'clear'))
+    return act(kept && !amount ? uncheckWithUndo(task.id) : checkInWithUndo(task.id, false))
+  }
   return (
     <li data-strip-chip={task.id} data-hue={hue} data-kept-card={kept || undefined}
       className={`relative flex min-w-0 rounded-card border max-md:rounded-phone-card transition-colors duration-(--duration-moment)
         ${stacked ? 'flex-col items-center gap-1.5 px-1.5 pt-2.5 pb-2' : 'max-w-[min(16rem,100%)] items-center gap-2 px-2 py-2'}
         ${kept ? 'ui-group-tint border-transparent' : 'border-default bg-surface hover:bg-hover dark:bg-raised dark:hover:bg-hover'}`}>
-      <button type="button" aria-label={amount ? addStepName(habitStep(task), task.habit_unit, title, task.habit_ask) : t('Check in {title}', { title })}
+      <button type="button" aria-label={label}
         aria-pressed={amount ? undefined : kept} data-kept={kept || undefined} data-strip-check
-        onClick={() => act(kept && !amount ? uncheckWithUndo(task.id) : checkInWithUndo(task.id, false))}
+        onClick={onTap}
         className={`touch-target relative z-1 flex shrink-0 items-center justify-center rounded-full ${kept ? '[&>span]:ring-2 [&>span]:ring-surface' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&>[data-ring=due]]:hover:bg-hue-soft`}>
         <DayMark state={mark} later={false} share={share} size="lg" />
       </button>

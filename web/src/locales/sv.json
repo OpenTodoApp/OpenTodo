@@ -8299,5 +8299,17 @@
   "Introduction": "Inledning",
   "App colour": "Appens färg",
   "Use the app colour": "Använd appens färg",
-  "The name beside the logo is one line.": "Namnet bredvid logotypen är en rad."
+  "The name beside the logo is one line.": "Namnet bredvid logotypen är en rad.",
+  "Avoid": "Undvik",
+  "Build": "Bygg upp",
+  "Clear slip": "Ta bort snedsteg",
+  "Clear slip for {title}": "Ta bort snedsteg för {title}",
+  "Habit type": "Vanetyp",
+  "Log slip": "Registrera snedsteg",
+  "Log slip for {title}": "Registrera snedsteg för {title}",
+  "Slip cleared": "Snedsteg borttaget",
+  "Slip logged": "Snedsteg registrerat",
+  "Slipped today": "Snedsteg i dag",
+  "e.g. No soda": "t.ex. ingen läsk",
+  "slipped": "snedsteg"
 }

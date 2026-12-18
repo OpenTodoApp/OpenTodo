@@ -8299,5 +8299,17 @@
   "Introduction": "Inleiding",
   "App colour": "App-kleur",
   "Use the app colour": "App-kleur gebruiken",
-  "The name beside the logo is one line.": "De naam naast het logo is één regel."
+  "The name beside the logo is one line.": "De naam naast het logo is één regel.",
+  "Avoid": "Vermijden",
+  "Build": "Opbouwen",
+  "Clear slip": "Uitglijder wissen",
+  "Clear slip for {title}": "Uitglijder wissen voor {title}",
+  "Habit type": "Type gewoonte",
+  "Log slip": "Uitglijder melden",
+  "Log slip for {title}": "Uitglijder melden voor {title}",
+  "Slip cleared": "Uitglijder gewist",
+  "Slip logged": "Uitglijder gemeld",
+  "Slipped today": "Vandaag uitgegleden",
+  "e.g. No soda": "bijv. Geen frisdrank",
+  "slipped": "uitgegleden"
 }

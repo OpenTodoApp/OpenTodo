@@ -2617,6 +2617,9 @@
   "Available now": [
     "web/src/app/filter/conditionText.ts"
   ],
+  "Avoid": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Away": [
     "web/src/app/away/AwayDialog.tsx"
   ],
@@ -2959,6 +2962,9 @@
   ],
   "Bucket": [
     "web/src/app/BackupsPanel.tsx"
+  ],
+  "Build": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "Builders on site": [
     "web/src/app/themes/previewData.ts"
@@ -3749,6 +3755,14 @@
   ],
   "Clear memory?": [
     "web/src/app/assistant/MemorySettings.tsx"
+  ],
+  "Clear slip": [
+    "web/src/app/habits/HabitRow.tsx"
+  ],
+  "Clear slip for {title}": [
+    "web/src/app/habits/HabitRow.tsx",
+    "web/src/app/habits/TodayStrip.tsx",
+    "web/src/phone/screens/PhoneHabits.tsx"
   ],
   "Clear the app": [
     "web/src/app/import/SwitchFromPicker.tsx"
@@ -5083,6 +5097,7 @@
     "web/src/lib/review.ts"
   ],
   "Day skipped": [
+    "web/src/lib/habitActions.ts",
     "web/src/lib/occurrenceActions.ts",
     "web/src/lib/undoActions.ts"
   ],
@@ -8304,6 +8319,9 @@
   "Habit saved": [
     "web/src/lib/habitActions.ts"
   ],
+  "Habit type": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Habits": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
@@ -10393,6 +10411,15 @@
   ],
   "Log entry": [
     "web/src/app/goals/GoalPage.tsx"
+  ],
+  "Log slip": [
+    "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/habits/HabitRow.tsx"
+  ],
+  "Log slip for {title}": [
+    "web/src/app/habits/HabitRow.tsx",
+    "web/src/app/habits/TodayStrip.tsx",
+    "web/src/phone/screens/PhoneHabits.tsx"
   ],
   "Log the tiny version": [
     "web/src/app/habits/HabitPage.tsx",
@@ -18122,8 +18149,19 @@
   "Skips {occurrences, plural, one {# occurrence} other {# occurrences}} of {series, plural, one {# repeating task} other {# repeating tasks}}": [
     "web/src/app/away/AwayDialog.tsx"
   ],
+  "Slip cleared": [
+    "web/src/lib/habitActions.ts"
+  ],
+  "Slip logged": [
+    "web/src/lib/habitActions.ts"
+  ],
   "Slipped": [
-    "web/src/app/review/MonthlyLook.tsx"
+    "web/src/app/habits/DayMenu.tsx",
+    "web/src/app/review/MonthlyLook.tsx",
+    "web/src/phone/screens/PhoneHabits.tsx"
+  ],
+  "Slipped today": [
+    "web/src/app/habits/HabitPage.tsx"
   ],
   "Slot": [
     "web/src/app/calendar/SlotDetails.tsx",
@@ -24751,6 +24789,9 @@
   "e.g. Chore manager": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
+  "e.g. No soda": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "e.g. Read 10 minutes": [
     "web/src/app/habits/HabitForm.tsx"
   ],
@@ -25867,6 +25908,9 @@
   ],
   "slate": [
     "web/src/lib/colourNames.ts"
+  ],
+  "slipped": [
+    "web/src/app/habits/habitText.ts"
   ],
   "smtp.example.com": [
     "web/src/app/OutgoingEmailPanel.tsx"

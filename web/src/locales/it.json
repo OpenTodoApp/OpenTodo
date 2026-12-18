@@ -8299,5 +8299,17 @@
   "Introduction": "Introduzione",
   "App colour": "Colore dell’app",
   "Use the app colour": "Usa il colore dell’app",
-  "The name beside the logo is one line.": "Il nome accanto al logo sta su una riga."
+  "The name beside the logo is one line.": "Il nome accanto al logo sta su una riga.",
+  "Avoid": "Evitare",
+  "Build": "Costruire",
+  "Clear slip": "Rimuovi passo falso",
+  "Clear slip for {title}": "Rimuovi passo falso per {title}",
+  "Habit type": "Tipo di abitudine",
+  "Log slip": "Segna passo falso",
+  "Log slip for {title}": "Segna passo falso per {title}",
+  "Slip cleared": "Passo falso rimosso",
+  "Slip logged": "Passo falso segnato",
+  "Slipped today": "Passo falso oggi",
+  "e.g. No soda": "es. Niente bibite",
+  "slipped": "passo falso"
 }

@@ -8299,5 +8299,17 @@
   "Introduction": "Вступление",
   "App colour": "Цвет приложения",
   "Use the app colour": "Использовать цвет приложения",
-  "The name beside the logo is one line.": "Название рядом с логотипом занимает одну строку."
+  "The name beside the logo is one line.": "Название рядом с логотипом занимает одну строку.",
+  "Avoid": "Избегать",
+  "Build": "Выработать",
+  "Clear slip": "Убрать срыв",
+  "Clear slip for {title}": "Убрать срыв для «{title}»",
+  "Habit type": "Тип привычки",
+  "Log slip": "Отметить срыв",
+  "Log slip for {title}": "Отметить срыв для «{title}»",
+  "Slip cleared": "Срыв убран",
+  "Slip logged": "Срыв отмечен",
+  "Slipped today": "Сегодня срыв",
+  "e.g. No soda": "напр. Без газировки",
+  "slipped": "срыв"
 }

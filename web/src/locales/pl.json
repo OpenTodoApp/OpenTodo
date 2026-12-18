@@ -8299,5 +8299,17 @@
   "Introduction": "Wstęp",
   "App colour": "Kolor aplikacji",
   "Use the app colour": "Użyj koloru aplikacji",
-  "The name beside the logo is one line.": "Nazwa obok logo mieści się w jednym wierszu."
+  "The name beside the logo is one line.": "Nazwa obok logo mieści się w jednym wierszu.",
+  "Avoid": "Unikanie",
+  "Build": "Budowanie",
+  "Clear slip": "Usuń wpadkę",
+  "Clear slip for {title}": "Usuń wpadkę dla {title}",
+  "Habit type": "Rodzaj nawyku",
+  "Log slip": "Zapisz wpadkę",
+  "Log slip for {title}": "Zapisz wpadkę dla {title}",
+  "Slip cleared": "Wpadka usunięta",
+  "Slip logged": "Wpadka zapisana",
+  "Slipped today": "Wpadka dzisiaj",
+  "e.g. No soda": "np. Bez napojów gazowanych",
+  "slipped": "wpadka"
 }
