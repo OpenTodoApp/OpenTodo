@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-18 | Widgets on a home screen show the day as a ring (done of all) with the next task first and a Done button; the Lock Screen and the Apple Watch show it as a dial (tasks with a time as dots on the clock, the minutes to the next). Chosen from a prototype over "Calma" (plain lists everywhere) and the dial everywhere. | `widget-ring-dial` |
 | 2026-12-18 | A background picture of your own is one Appearance row: Off, Veil (blurred behind the whole app) or Header (behind a day page's title), off by default, Header first chosen. Its strength is fixed: no opacity slider. Chosen from a prototype over "Rest" (the picture only when Today is empty). | `background-picture`, #3193 |
 | 2026-12-17 | On a phone the tab bar and the round add button stay in place while the page scrolls, at full size, with no animation; the bar no longer minimises and the button no longer slides away (replaces phone-v2 D6). The bell stays in the menu (replaces "the bell only while unread" of 2026-12-16). | `calm-steady-bar`, `calm-mobile` |
 | 2026-12-16 | The phone is "Calma": four icon tabs (Today, Upcoming, Inbox, Projects) in a floating pill beside a round New task button, search top-left, the bell only while unread, one quiet line under each task. Light finish "Luce", dark finish "Notte". Chosen over "Una riga" (no tab bar) and "Posti" (a home of tiles); four labelled tabs were rejected as cramped. | `calm-mobile` |
