@@ -6,7 +6,7 @@
 import { db } from './db'
 import { resettable } from './moduleState'
 import { backgroundDone, has } from './shell'
-import { notificationAddsSaved, reminderActionsApplied, reminderActionsFailed, shellUrlAction, stopShellActions } from './shellActions'
+import { notificationAddsSaved, reminderActionsApplied, reminderActionsFailed, shellUrlAction, stopShellActions, widgetHabitsStored } from './shellActions'
 import { syncSnapshot } from './sync'
 
 /** The app gives up waiting after this long; the shell has its own, longer limit. */
@@ -58,7 +58,7 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   const started = now()
   const action = shellUrlAction(opts.search ?? location.search)
   // A quick-add notification's reply is saved in the run (android-quick-add-notification D4).
-  const wantsAction = action?.kind === 'reminder' || action?.kind === 'complete' || (action?.kind === 'add' && !!action.text.trim())
+  const wantsAction = action?.kind === 'reminder' || action?.kind === 'complete' || action?.kind === 'habit' || (action?.kind === 'add' && !!action.text.trim())
   const appliedAtStart = reminderActionsApplied()
   const failedAtStart = reminderActionsFailed()
   // Captures from Siri are filed first, so the run also waits for their sync (apple-shortcuts D2).
@@ -83,5 +83,6 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   // again, so one still waiting stops rather than write as well (#2183).
   const failed = wantsAction && reminderActionsApplied() === appliedAtStart
   if (failed) stopShellActions()
-  backgroundDone({ added: [...notificationAddsSaved()], ...(failed ? { failed } : {}) })
+  const habits = widgetHabitsStored()
+  backgroundDone({ added: [...notificationAddsSaved()], ...(habits.length ? { habits } : {}), ...(failed ? { failed } : {}) })
 }

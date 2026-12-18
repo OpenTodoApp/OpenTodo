@@ -6,15 +6,19 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.work.ForegroundInfo
 import androidx.work.OutOfQuotaPolicy
 import android.webkit.ClientCertRequest
+import android.webkit.CookieManager
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -33,6 +37,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -56,9 +64,38 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         val origin = Prefs(applicationContext).server ?: return Result.success().also { addFailed(addText, addId, emptySet()) }
         // android-widget-list D2: a widget run takes every tick queued so far; a later run of the
         // chain that finds the queue empty has nothing to do.
+        val prefs = Prefs(applicationContext)
         val widgetRun = inputData.getBoolean(WIDGET_RUN, false)
-        val ticks = if (widgetRun) Prefs(applicationContext).takeWidgetQueue().takeIf { it.isNotEmpty() } ?: return Result.success() else emptyList()
-        val path = if (widgetRun) WidgetStore.completePath(ticks)
+        val fallbackHabits = ArrayList<String>()
+        val confirmedHabits = mutableSetOf<String>()
+        val habitRun = inputData.getBoolean(HABIT_RUN, false)
+        var retryHabits = false
+        val path = if (widgetRun) {
+            val taskIds = prefs.widgetTaskBatch()
+            if (taskIds.isEmpty()) return Result.success()
+            WidgetStore.completePath(taskIds)
+        } else if (habitRun) {
+            val model = HabitModel.parse(prefs.widget)
+            val habitEntries = prefs.habitBatch(model)
+            if (habitEntries.isEmpty()) return Result.success()
+            val tz = TimeZone.getDefault().id
+            for (entry in habitEntries) {
+                val action = HabitCompat.parseWireEntry(entry)
+                if (action == null) { prefs.acknowledgeHabit(entry); continue }
+                val body = HabitCompat.restLogBody(action, model?.habit(action.id), tz)
+                when (withContext(Dispatchers.IO) { postHabitLog(origin, action.id, body) }) {
+                    HabitRestResult.OK -> prefs.acknowledgeHabit(entry)
+                    HabitRestResult.RETRY -> retryHabits = true
+                    HabitRestResult.FALLBACK -> fallbackHabits += entry
+                }
+            }
+            WidgetStore.widgetActionPath(emptyList(), fallbackHabits) ?: run {
+                // Publication can take a full hidden run. Keep the serialized tap queue free
+                // for the next REST write while the normal coalesced refresh updates widgets.
+                HiddenRun.enqueueRefresh(applicationContext)
+                return if (retryHabits) Result.retry() else Result.success()
+            }
+        }
         else if (addText != null && addId != null) QuickAddNotification.replyPath(addText, addId)
         else inputData.getString("path")?.takeIf { it.startsWith("/") } ?: "/"
         // The phone's copy of the web app (native-shells, Offline start), as the visible app uses
@@ -120,17 +157,111 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 }
             }
             val done = CompletableDeferred<Unit>()
-            Bridge(applicationContext, origin, null) { r -> result = r; done.complete(Unit) }.install(web)
+            val habitDone = CompletableDeferred<Unit>()
+            val hasHabitAction = fallbackHabits.isNotEmpty()
+            fun confirm(matches: (HabitCompat.HabitAction) -> Boolean) {
+                for (entry in fallbackHabits) {
+                    if (HabitCompat.parseWireEntry(entry)?.let(matches) == true) confirmedHabits += entry
+                }
+                if (confirmedHabits.size == fallbackHabits.size) habitDone.complete(Unit)
+            }
+            var lastPublication: HabitModel? = null
+            val bridge = Bridge(
+                context = applicationContext,
+                origin = origin,
+                host = null,
+                backgroundDone = { r ->
+                    result = r
+                    val receipts = habitReceipts(r)
+                    confirm { it in receipts || lastPublication?.let { model -> publishedHabitMatches(model, it) } == true }
+                    done.complete(Unit)
+                },
+                habitPublication = { model ->
+                    lastPublication = model
+                    if (done.isCompleted) confirm { publishedHabitMatches(model, it) }
+                },
+                compatHabitDone = { lastPublication?.let { model -> confirm { publishedHabitMatches(model, it) } } },
+            )
+            bridge.install(web)
+            if (hasHabitAction && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                WebViewCompat.addDocumentStartJavaScript(web, HabitCompat.toggleScript(HabitModel.parse(prefs.widget)?.logicalToday()?.toString() ?: java.time.LocalDate.now().toString()), setOf(origin))
+            }
             web.loadUrl(url)
             // A server that never answers (a home address seen from another network) opens the copy too.
             timer.postDelayed({ if (!answered.get() && !fromCopy.get() && store.hasShell()) openCopy() }, COPY_DEADLINE_MS)
-            try { heard = awaitBackgroundDone(done, LIMIT_MS) } finally { timer.removeCallbacksAndMessages(null); web.stopLoading(); web.destroy() }
+            try {
+                withTimeoutOrNull(LIMIT_MS) {
+                    if (hasHabitAction) habitDone.await() else done.await()
+                }
+                heard = done.isCompleted
+            } finally {
+                timer.removeCallbacksAndMessages(null)
+                web.stopLoading()
+                web.destroy()
+            }
         }
+        if (habitRun) {
+            confirmedHabits.forEach(prefs::acknowledgeHabit)
+            if (retryHabits || confirmedHabits.size < fallbackHabits.size) return Result.retry()
+        }
+        // Failed ticks stay in the active batch until the next run.
+        if (widgetRun && !notStored(heard, loadFailed, result)) prefs.acknowledgeWidgetTasks()
         addFailed(addText, addId, QuickAddNotification.added(result))
-        // #2795: ticks the run did not store go back to the queue, for this run's next try or the next tick.
-        if (widgetRun && notStored(heard, loadFailed, result)) ticks.forEach { Prefs(applicationContext).queueWidgetCompletion(it) }
         val again = if (widgetRun) retriesWidget(heard, loadFailed, result, runAttemptCount) else retriesAction(path, heard, loadFailed, result, runAttemptCount)
         return if (again) Result.retry() else Result.success()
+    }
+
+    private enum class HabitRestResult { OK, RETRY, FALLBACK }
+
+    /**
+     * Logs a widget habit toggle directly through `POST /api/v1/habits/{id}/log` using the
+     * WebView's session cookie so the server writes genuine op-log entries immediately without
+     * relying on DOM rendering in a hidden 0x0 WebView. Falls back to WebView if unsupported.
+     */
+    private fun postHabitLog(origin: String, habitId: String, jsonBody: String): HabitRestResult {
+        val url = "$origin/api/v1/habits/${URLEncoder.encode(habitId, "UTF-8")}/log"
+        val cookies = try {
+            CookieManager.getInstance().getCookie(url)
+        } catch (e: Exception) {
+            Log.w(HABIT_LOG_TAG, "Habit log cookie lookup failed: ${e.javaClass.simpleName}")
+            null
+        }
+        if (cookies.isNullOrBlank()) {
+            Log.i(HABIT_LOG_TAG, "No session cookie for habit log, using WebView")
+            return HabitRestResult.FALLBACK
+        }
+        val conn = try {
+            URL(url).openConnection() as HttpURLConnection
+        } catch (e: Exception) {
+            Log.w(HABIT_LOG_TAG, "Habit log connection failed: ${e.javaClass.simpleName}")
+            return HabitRestResult.RETRY
+        }
+        return try {
+            ClientCerts.secure(applicationContext, conn)
+            conn.instanceFollowRedirects = false
+            conn.requestMethod = "POST"
+            conn.connectTimeout = 15_000
+            conn.readTimeout = 15_000
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.setRequestProperty("Origin", origin)
+            conn.setRequestProperty("Sec-Fetch-Site", "same-origin")
+            conn.setRequestProperty("Cookie", cookies)
+            conn.outputStream.use { it.write(jsonBody.toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            Log.i(HABIT_LOG_TAG, "Habit log HTTP $code")
+            when (code) {
+                in 200..299 -> if (conn.contentType?.substringBefore(';')?.trim()?.equals("application/json", ignoreCase = true) == true)
+                    HabitRestResult.OK else HabitRestResult.FALLBACK
+                in 500..599 -> HabitRestResult.RETRY
+                else -> HabitRestResult.FALLBACK
+            }
+        } catch (e: Exception) {
+            Log.w(HABIT_LOG_TAG, "Habit log request failed: ${e.javaClass.simpleName}")
+            HabitRestResult.RETRY
+        } finally {
+            conn.disconnect()
+        }
     }
 
     /** A reply the run did not save comes back as a notification that opens quick add with it (D4). */
@@ -163,10 +294,37 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         /** Runs of one notification action at most, the first included (#2183). */
         const val ACTION_ATTEMPTS = 5
         const val WIDGET_RUN = "widget"
+        const val HABIT_RUN = "habit"
         const val QUICK_ADD_TEXT = "quickAddText"
         const val QUICK_ADD_ID = "quickAddId"
+        private const val HABIT_LOG_TAG = "OpenTodoHabit"
         private const val SYNC_CHANNEL = "sync"
         private const val SYNC_NOTIFICATION = 7301
+    }
+}
+
+/** Older bundles can confirm a date through a fresh widget publication. */
+internal fun publishedHabitMatches(model: HabitModel, action: HabitCompat.HabitAction): Boolean {
+    if (model.locked) return false
+    val habit = model.habit(action.id) ?: return false
+    if (action.amount != null) return model.today == action.date && habit.amount == action.amount
+    val day = habit.days.find { it.day == action.date } ?: return false
+    return when (action.op) {
+        HabitPending.OP_CHECK -> day.state == "done"
+        HabitPending.OP_TINY -> day.state == "tiny"
+        else -> day.state in setOf("missed", "pending", "rest", "blank")
+    }
+}
+
+/** A web bundle with dated actions acknowledges each operation it stored. */
+internal fun habitReceipts(json: String?): Set<HabitCompat.HabitAction> {
+    val entries = try { JSONObject(json ?: return emptySet()).optJSONArray("habits") } catch (_: Exception) { null } ?: return emptySet()
+    return buildSet {
+        for (i in 0 until entries.length()) {
+            val item = entries.optJSONObject(i) ?: continue
+            add(HabitCompat.HabitAction(item.optString("id"), item.optString("date"), item.optString("op"),
+                item.optDouble("amount").takeIf { it.isFinite() && it >= 0 }))
+        }
     }
 }
 
@@ -201,12 +359,14 @@ internal fun runFailed(json: String?): Boolean = try {
 object HiddenRun {
     private const val PERIODIC = "refresh"
     private const val PUSHED = "pushed"
-    private const val WIDGET = "widget"
+
+    // Declare network use so Android can grant background network access when it runs the job.
+    private val connected = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
     fun schedulePeriodic(context: Context) {
         if (Prefs(context).server == null) return
         val req = PeriodicWorkRequestBuilder<HiddenRunWorker>(1, TimeUnit.HOURS)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setConstraints(connected)
             .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, req)
     }
@@ -233,20 +393,16 @@ object HiddenRun {
         WorkManager.getInstance(context).enqueue(req)
     }
 
-    /**
-     * A tap on the Today widget's completion circle (android-widget-list D2): a run that completes
-     * every tick queued when it starts (Prefs.takeWidgetQueue), so quick ticks share one
-     * web view; appended to one chain, so a tick made while a run is going gets the next run, and
-     * each id is sent once. Expedited when the system allows, else as soon as it can. Like a
-     * notification action, applied locally at once and synced when there is a network.
-     */
-    fun enqueueWidgetRun(context: Context) {
+    /** Serialize each queue independently so offline task ticks can use the cached app immediately. */
+    fun enqueueWidgetRun(context: Context, habit: Boolean = false) {
         if (Prefs(context).server == null) return
+        val key = if (habit) HiddenRunWorker.HABIT_RUN else HiddenRunWorker.WIDGET_RUN
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
-            .setInputData(workDataOf(HiddenRunWorker.WIDGET_RUN to true))
+            .setInputData(workDataOf(key to true))
+            .apply { if (habit) setConstraints(connected) }
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(WIDGET, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
+        WorkManager.getInstance(context).enqueueUniqueWork(key, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 
     /**
@@ -257,7 +413,7 @@ object HiddenRun {
         if (Prefs(context).server == null) return
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
             .setInputData(workDataOf("path" to "/"))
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setConstraints(connected)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(PUSHED, ExistingWorkPolicy.KEEP, req)
     }
