@@ -8,7 +8,7 @@ The prototype served as the workbench proposal: the maintainer chose from it bef
 
 ## D2. Veil
 
-A fixed `::before` on the shell draws the picture, blurred (24 px), behind everything (`isolation: isolate`, `z-index: -1`). The same layer lays a veil of the canvas (78 %) over it, so about a fifth of the picture shows. The sidebar column, the content frame and the phone's list drop their fill to let it through; bars, cards, menus, dialogs and drawers keep their solid colours, so nothing scrolls visibly under a bar. The sidebar's sticky group headers drop their fill with the column.
+A fixed `::before` on the shell draws the picture, blurred (24 px), behind everything (`isolation: isolate`, `z-index: -1`). The same layer lays a veil of the canvas (70 %) over it, so about a third of the picture shows. The sidebar column, the content frame and the phone's list drop their fill to let it through; bars, cards, menus, dialogs and drawers keep their solid colours, so nothing scrolls visibly under a bar. The sidebar's sticky group headers drop their fill with the column.
 
 ## D3. Header
 

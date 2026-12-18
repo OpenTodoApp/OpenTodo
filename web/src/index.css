@@ -2528,7 +2528,7 @@ span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
    data-bg-picture and --bg-picture-url on <html> come from public/appearance.js and
    lib/backgroundPicture.ts. The strength is fixed so text keeps its contrast. Veil: one fixed
    layer behind the whole app draws the picture, blurred, under a veil of the canvas (about a
-   fifth of the picture shows); the sidebar column, the content frame and the phone's list let
+   third of the picture shows); the sidebar column, the content frame and the phone's list let
    it through, while bars, cards, menus and drawers keep their solid colours. Header: the picture
    behind a day page's title (Today, Upcoming), under a dark scrim, with the head's text in white. */
 html[data-bg-picture="veil"] [data-app-shell] { isolation: isolate; }
@@ -2539,7 +2539,7 @@ html[data-bg-picture="veil"] [data-app-shell]::before {
   z-index: -1;
   pointer-events: none;
   filter: blur(24px);
-  background: linear-gradient(color-mix(in srgb, var(--ot-canvas) 78%, transparent), color-mix(in srgb, var(--ot-canvas) 78%, transparent)), var(--bg-picture-url) center / cover no-repeat;
+  background: linear-gradient(color-mix(in srgb, var(--ot-canvas) 70%, transparent), color-mix(in srgb, var(--ot-canvas) 70%, transparent)), var(--bg-picture-url) center / cover no-repeat;
 }
 html[data-bg-picture="veil"] [data-app-shell] > main[data-app-frame],
 html[data-bg-picture="veil"] [data-app-shell] [data-phone-screen] { background-color: transparent; }
@@ -2570,9 +2570,29 @@ html[data-bg-picture="header"] [data-phone-head][data-day-head] {
   --ot-border-input: rgb(255 255 255 / 0.5);
   color: #fff;
 }
+/* On a phone the picture runs to the top, behind the bar (clear until the page scrolls), and the
+   list starts on a rounded edge over it. */
 html[data-bg-picture="header"] [data-phone-head][data-day-head] {
-  padding-top: 6rem;
-  margin-top: 0.25rem;
+  margin-top: calc(-3rem - max(0.25rem, var(--safe-top)));
+  padding-top: calc(10rem + max(0.25rem, var(--safe-top)));
+  padding-bottom: 2.25rem;
   margin-inline: calc(-1 * var(--spacing-page-gutter) - 0.25rem);
   padding-inline: calc(var(--spacing-page-gutter) + 0.25rem);
+  margin-bottom: 0.25rem;
+}
+html[data-bg-picture="header"] [data-phone-head][data-day-head]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1.25rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--ot-canvas);
+}
+html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [data-day-head]) {
+  --ot-text-strong: #fff;
+  --ot-text: #fff;
+  --ot-muted: rgb(255 255 255 / 0.9);
+  --ot-hover: rgb(255 255 255 / 0.16);
+  color: #fff;
 }
