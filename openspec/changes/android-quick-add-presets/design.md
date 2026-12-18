@@ -9,4 +9,4 @@
 - **D5 — Picker data.** Configuration runs on the launcher, including while offline, before a preset exists. It must offer projects, labels and workspaces the person has not chosen yet, including when changing a saved preset. The bounded lists in D1 support that picker without opening the account UI or making another request. A widget instance or pinned entry stores only the selected IDs and options.
 - **D6 — Interface budget and data.** The existing capture sheet keeps its single row of parser-owned chips. The picker adds no list chrome, sidebar destination, keyboard shortcut or scroll region to the app. The bridge schema gains optional directory fields and a draft-preparation intent. The sync schema is unchanged.
 
-- **D6 — Widget configuration.** All Android versions use the same required, reconfigurable picker. Widgets keep their own theme. Shortcuts use the same five preset fields without the widget appearance control.
+- **D7 — Widget configuration.** All Android versions use the same required, reconfigurable picker. Widgets keep their own theme. Shortcuts use the same five preset fields without the widget appearance control.

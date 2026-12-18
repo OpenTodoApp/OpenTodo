@@ -1,1 +1,1 @@
-- **Android Quick add widget and shortcut presets.** Choose a workspace, project, labels, priority, due date and draft text for each widget or launcher shortcut. The preset opens as one editable line with the usual Quick add chips.
+- **Android Quick add widget and shortcut presets.** Choose a workspace, project, labels, priority and due date for each widget or launcher shortcut. The preset opens as one editable line with the usual Quick add chips.
