@@ -617,6 +617,26 @@ const shots = [
       await p.getByRole('switch', { name: /daily notes/i }).first().click(); await settle(p, 500)
     }
   } },
+  // The Insert bar and Details (notes-studio): a note with headings, a callout and a link, Details open beside it; removed after.
+  { name: 'note-insert-and-details', server: D, async run(p) {
+    await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    p.studioNotes = await p.evaluate(async () => {
+      const post = async (title, description) => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, description }) })).json()).id
+      const budget = await post('Budget 2027', 'Kitchen 5 600 €, painting 900 €.')
+      const call = await post('Kitchen planning call', `> [!NOTE]\n> The fitters come on Tuesday at 8:00.\n\n## Agenda\n\n- [ ] Pick the worktop\n- [ ] Measure the window wall\n\n## Budget\n\n\`\`\`math\n\\text{total} = 4 \\times 1250 + 600\n\`\`\`\n\n## Next steps\n\nSee [Budget 2027](?note=${budget}).`)
+      return [budget, call]
+    })
+    await go(p, demoBase, '/notes', () => p.locator(`[data-note-key="note:${p.studioNotes[1]}"]`).waitFor())
+    await settle(p, 1500)
+    await p.locator(`[data-note-key="note:${p.studioNotes[1]}"] [data-note-open]`).click()
+    await p.locator('[data-notes-insert]').waitFor()
+    await p.locator('[data-note-details-toggle]').click()
+    await p.locator('[data-note-details]').waitFor()
+    await settle(p, 800)
+  }, async after(p) {
+    await p.locator('[data-note-details-toggle]').click().catch(() => {})
+    for (const id of p.studioNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
+  } },
   // Several notes at once (notes-bulk-actions): three new notes ticked, the Actions menu open; removed after.
   { name: 'notes-bulk', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())

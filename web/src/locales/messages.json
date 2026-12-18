@@ -4363,6 +4363,7 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Connections": [
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Connections of {title}": [
@@ -4813,6 +4814,7 @@
   "Created": [
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/filter/conditionText.ts",
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/review/MonthlyLook.tsx",
     "web/src/app/review/StatsView.tsx",
@@ -5603,6 +5605,8 @@
     "web/src/app/DemoBanner.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/ImportScreen.tsx",
+    "web/src/app/notes/NoteDetails.tsx",
+    "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/lib/desk.ts",
@@ -8568,6 +8572,7 @@
   ],
   "History could not be loaded.": [
     "web/src/app/HistoryPanel.tsx",
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/notes/NoteVersionsDialog.tsx",
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
@@ -8576,6 +8581,7 @@
   ],
   "History needs a connection to the server.": [
     "web/src/app/HistoryPanel.tsx",
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/notes/NoteVersionsDialog.tsx"
   ],
   "Home": [
@@ -9223,6 +9229,7 @@
     "web/src/lib/colourNames.ts"
   ],
   "Info": [
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/themes/tokenNames.ts"
   ],
   "Information and tips.": [
@@ -9233,6 +9240,9 @@
   ],
   "Input border": [
     "web/src/app/themes/tokenNames.ts"
+  ],
+  "Insert": [
+    "web/src/app/editor/InsertBar.tsx"
   ],
   "Insert a value": [
     "web/src/app/routines/pickers.tsx"
@@ -9518,7 +9528,8 @@
   "Journal": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/notes/DailyNote.tsx",
-    "web/src/app/notes/Journal.tsx"
+    "web/src/app/notes/Journal.tsx",
+    "web/src/app/notes/NotesSidebar.tsx"
   ],
   "Jump to latest": [
     "web/src/app/assistant/useFollowStream.tsx"
@@ -9829,6 +9840,7 @@
     "web/src/app/bulk/UndoToast.tsx"
   ],
   "Last changed": [
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/notes/NotesPage.tsx"
   ],
   "Last compacted": [
@@ -10161,7 +10173,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Linked from": [
-    "web/src/app/connections/ConnectionsDialog.tsx"
+    "web/src/app/connections/ConnectionsDialog.tsx",
+    "web/src/app/notes/NoteDetails.tsx"
   ],
   "Linked items": [
     "web/src/app/goals/GoalPage.tsx"
@@ -10180,7 +10193,8 @@
     "web/src/app/sso.ts"
   ],
   "Links": [
-    "web/src/app/connections/ConnectionsDialog.tsx"
+    "web/src/app/connections/ConnectionsDialog.tsx",
+    "web/src/app/notes/NoteDetails.tsx"
   ],
   "Links start with http:// or https://.": [
     "web/src/app/task-detail/AttachmentsRow.tsx",
@@ -10291,6 +10305,7 @@
   ],
   "Loading history": [
     "web/src/app/HistoryPanel.tsx",
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/notes/NoteVersionsDialog.tsx",
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx"
@@ -11005,6 +11020,7 @@
   "More": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/TriageBar.tsx",
+    "web/src/app/editor/InsertBar.tsx",
     "web/src/app/review/charts.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/wordPicker.tsx",
@@ -11947,6 +11963,7 @@
     "web/src/app/RemindersField.tsx"
   ],
   "No earlier versions yet.": [
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/notes/NoteVersionsDialog.tsx"
   ],
   "No effect yet: the server owner has not allowed assistants to make changes.": [
@@ -12670,6 +12687,7 @@
     "web/src/app/RelayConfirm.tsx",
     "web/src/app/ShareCapture.tsx",
     "web/src/app/TrashView.tsx",
+    "web/src/app/editor/InsertBar.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
@@ -12836,6 +12854,9 @@
   ],
   "Nothing from this share was kept: the browser did not say where it came from. Update the browser, then share again.": [
     "web/src/app/ShareCapture.tsx"
+  ],
+  "Nothing here yet.": [
+    "web/src/app/notes/NoteDetails.tsx"
   ],
   "Nothing is assigned to you.": [
     "web/src/app/task-list/ListChrome.tsx"
@@ -14123,7 +14144,8 @@
   ],
   "Outline": [
     "web/src/app/assistant/ChangeSetReview.tsx",
-    "web/src/app/editor/NoteOutline.tsx"
+    "web/src/app/editor/NoteOutline.tsx",
+    "web/src/app/notes/NoteDetails.tsx"
   ],
   "Outline only": [
     "web/src/app/AppearanceSection.tsx"
@@ -19198,6 +19220,7 @@
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/assistant/blocks/TasksBlock.tsx",
     "web/src/app/display/DisplayColumn.tsx",
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/settingsSections.ts",
@@ -22687,7 +22710,8 @@
     "web/src/page/FormLook.tsx"
   ],
   "Untitled heading": [
-    "web/src/app/editor/NoteOutline.tsx"
+    "web/src/app/editor/NoteOutline.tsx",
+    "web/src/app/notes/NoteDetails.tsx"
   ],
   "Untitled location": [
     "web/src/app/locations/LocationEditor.tsx",
@@ -23068,6 +23092,7 @@
     "web/src/app/settingsSections.ts"
   ],
   "Versions": [
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteVersionsDialog.tsx",
     "web/src/app/task-detail/HistoryTab.tsx"
@@ -23577,6 +23602,7 @@
     "web/src/app/encryptionShared.tsx"
   ],
   "Words": [
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
   "Work": [

@@ -50,20 +50,16 @@ export function textVersions(versions: readonly Version[], project: (doc: string
 
 type Load = 'loading' | 'ready' | 'offline' | 'error'
 
-export default function NoteVersionsDialog({ note, editable, onClose }: { note: Note; editable: boolean; onClose: () => void }) {
-  const dt = useDateTimeFormat()
-  const memberships = useMembershipMap()
-  const me = useMe()
+/** The note's text versions from the server's history, newest first (D1); shared with the note's Details (notes-studio D3). */
+export function useNoteVersions(id: string): { state: Load; versions: NoteVersion[] } {
   const [state, setState] = useState<Load>('loading')
   const [versions, setVersions] = useState<NoteVersion[]>([])
-  const [chosen, setChosen] = useState(0)
-  const [device, setDevice] = useState('')
-  useEffect(() => { void getDeviceId().then(setDevice) }, [])
   useEffect(() => {
     let live = true
+    setState('loading')
     void (async () => {
       try {
-        const [page, rich] = await Promise.all([fetchHistory('note', note.id), import('../../lib/richtext')])
+        const [page, rich] = await Promise.all([fetchHistory('note', id), import('../../lib/richtext')])
         if (!live) return
         setVersions(textVersions(toVersions(page.changeSets), rich.projectDoc))
         setState('ready')
@@ -72,7 +68,25 @@ export default function NoteVersionsDialog({ note, editable, onClose }: { note: 
       }
     })()
     return () => { live = false }
-  }, [note.id])
+  }, [id])
+  return { state, versions }
+}
+
+/** Who wrote a version, from which device. */
+export function useVersionAuthor(): (v: NoteVersion) => string {
+  const memberships = useMembershipMap()
+  const me = useMe()
+  const [device, setDevice] = useState('')
+  useEffect(() => { void getDeviceId().then(setDevice) }, [])
+  return (v) => deviceLabel(v, device, me ?? undefined, [...memberships.values()])
+}
+
+export default function NoteVersionsDialog({ note, editable, onClose, start }: { note: Note; editable: boolean; onClose: () => void; /** The version to show first (its id); the newest when absent. */ start?: string }) {
+  const dt = useDateTimeFormat()
+  const { state, versions } = useNoteVersions(note.id)
+  const [picked, setChosen] = useState<number | null>(null)
+  const chosen = picked ?? Math.max(0, versions.findIndex((v) => v.id === start))
+  const who = useVersionAuthor()
   const now = noteText(note)
   const version = versions[chosen]
   const diff = useMemo(() => (version ? lineDiff(version.text, now) : []), [version, now])
@@ -82,7 +96,6 @@ export default function NoteVersionsDialog({ note, editable, onClose }: { note: 
     act(mutate('note', note.id, { description: version.text }))
     onClose()
   }
-  const who = (v: NoteVersion) => deviceLabel(v, device, me ?? undefined, [...memberships.values()])
   return (
     <Dialog title={t('Versions')} onClose={onClose} size="xl" testId="note-versions"
       footer={editable && version && (

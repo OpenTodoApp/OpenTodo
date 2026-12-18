@@ -30,9 +30,16 @@ describe('a callout in the editor', () => {
 
   it('shows the marker as typed while the caret is on it', () => {
     const v = editor('> [!NOTE] Hello')
+    v.dom.dispatchEvent(new FocusEvent('focus'))
     v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 4)))
     expect(v.dom.querySelector('.md-callout__marker')).toBeNull()
     expect(v.dom.querySelector('blockquote.md-callout')).not.toBeNull()
+  })
+
+  it('shows the name when the note opens with the caret at its start, until the editor has focus', () => {
+    const v = editor('> [!NOTE] Hello')
+    expect(v.state.selection.head).toBeLessThanOrEqual(4)
+    expect(v.dom.querySelector('.md-callout__marker')).not.toBeNull()
   })
 
   it('leaves an ordinary quote alone', () => {

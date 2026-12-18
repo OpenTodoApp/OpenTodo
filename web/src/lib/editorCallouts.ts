@@ -9,9 +9,11 @@ import { type EditorState, Plugin, PluginKey } from 'prosemirror-state'
 import { Decoration, DecorationSet } from 'prosemirror-view'
 import { calloutAt, calloutName } from './callout'
 
-const key = new PluginKey<DecorationSet>('callouts')
+interface CalloutState { set: DecorationSet; focused: boolean }
+const key = new PluginKey<CalloutState>('callouts')
 
-function decorations(state: EditorState): DecorationSet {
+/** `focused`: the marker reads as typed only while the editor has focus and the caret is on it, so a note opened with the caret at its start still shows the kind's name. */
+function decorations(state: EditorState, focused: boolean): DecorationSet {
   const out: Decoration[] = []
   const head = state.selection.head
   state.doc.descendants((node: PMNode, pos: number) => {
@@ -25,7 +27,7 @@ function decorations(state: EditorState): DecorationSet {
         out.push(Decoration.node(pos, pos + node.nodeSize, { class: 'md-callout', 'data-callout': found.kind }))
         const from = pos + 2
         const to = from + found.length
-        const editing = head >= from && head <= to
+        const editing = focused && head >= from && head <= to
         if (!editing) out.push(Decoration.inline(from, to, { class: 'md-callout__marker', 'data-label': calloutName(found.kind) }))
       }
     }
@@ -35,13 +37,23 @@ function decorations(state: EditorState): DecorationSet {
 }
 
 /** Draws callout quotes as boxes and their markers as the kind's name. */
-export function calloutsPlugin(): Plugin<DecorationSet> {
-  return new Plugin<DecorationSet>({
+export function calloutsPlugin(): Plugin<CalloutState> {
+  return new Plugin<CalloutState>({
     key,
     state: {
-      init: (_, state) => decorations(state),
-      apply: (tr, old, _before, state) => (tr.docChanged || tr.selectionSet ? decorations(state) : old),
+      init: (_, state) => ({ set: decorations(state, false), focused: false }),
+      apply: (tr, old, _before, state) => {
+        const meta = tr.getMeta(key) as boolean | undefined
+        const focused = meta ?? old.focused
+        return tr.docChanged || tr.selectionSet || focused !== old.focused ? { set: decorations(state, focused), focused } : old
+      },
     },
-    props: { decorations: (state) => key.getState(state) },
+    props: {
+      decorations: (state) => key.getState(state)?.set,
+      handleDOMEvents: {
+        focus: (view) => { view.dispatch(view.state.tr.setMeta(key, true)); return false },
+        blur: (view) => { view.dispatch(view.state.tr.setMeta(key, false)); return false },
+      },
+    },
   })
 }
