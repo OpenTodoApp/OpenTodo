@@ -10,6 +10,8 @@ import { t } from '../lib/i18n'
 import { defaultPriorityName } from '../lib/priority'
 import { Button, Field, IconButton, Input, Notice, Select, Textarea } from '../ui'
 import { Ended } from './TaskPageScreen'
+import { accentAttrs, FormHeading } from './FormLook'
+import type { FormAccent } from '../lib/types'
 
 /** A field as the form API serves it (forms.go handleFormDefinition). */
 export interface PublicFormField { key: string; label: string; help?: string; required?: boolean; kind: string; options?: string[] }
@@ -22,6 +24,11 @@ export interface PublicForm {
   confirmEmail: boolean
   honeypot: string
   stamp: string
+  /** The form's look (desk-form-look): the logo's version (0: none), the name beside it, the introduction and the colour. */
+  logo?: number
+  brand?: string
+  intro?: string
+  accent?: FormAccent | null
 }
 
 /** What a submission or a confirmation answers. */
@@ -60,31 +67,36 @@ export function formTokenFromPath(path: string): string {
 export function FormPageScreen({ path, search, hash }: { path: string; search: string; hash: string }) {
   const token = formTokenFromPath(path)
   const embed = new URLSearchParams(search).get('embed') === '1'
+  // The form's colour, once the form is loaded (desk-form-look D3): on the whole page, so Send, links and focus take it.
+  const [accent, setAccent] = useState<FormAccent | null>(null)
   return (
-    <main className={embed ? 'w-full bg-canvas p-4' : 'mx-auto min-h-dvh w-full max-w-xl bg-canvas px-4 pb-8 pt-[max(2rem,var(--safe-top))] sm:px-6'} data-screen="request-form">
-      {token === 'confirm' ? <ConfirmForm secret={hash.replace(/^#/, '')} /> : <RequestForm token={token} search={search} />}
+    <main {...accentAttrs(accent)} className={embed ? 'w-full bg-canvas p-4' : 'mx-auto min-h-dvh w-full max-w-xl bg-canvas px-4 pb-8 pt-[max(2rem,var(--safe-top))] sm:px-6'} data-screen="request-form">
+      {token === 'confirm' ? <ConfirmForm secret={hash.replace(/^#/, '')} /> : <RequestForm token={token} search={search} embed={embed} onAccent={setAccent} />}
     </main>
   )
 }
 
 type Load = { kind: 'loading' } | { kind: 'gone' } | { kind: 'failed'; text: string } | { kind: 'ready'; form: PublicForm }
 
-function RequestForm({ token, search }: { token: string; search: string }) {
+function RequestForm({ token, search, embed, onAccent }: { token: string; search: string; embed: boolean; onAccent: (a: FormAccent | null) => void }) {
   const [load, setLoad] = useState<Load>({ kind: 'loading' })
   const [sent, setSent] = useState<FormSent | null>(null)
   useEffect(() => {
     if (!token) return setLoad({ kind: 'gone' })
     void call<PublicForm>(`/api/v1/forms/${encodeURIComponent(token)}`).then((r) => {
-      if (!failed(r)) setLoad({ kind: 'ready', form: r })
+      if (!failed(r)) {
+        setLoad({ kind: 'ready', form: r })
+        onAccent(r.accent ?? null)
+      }
       else if (r.status === 404) setLoad({ kind: 'gone' })
       else setLoad({ kind: 'failed', text: failureText(r) })
     })
-  }, [token])
+  }, [token, onAccent])
   if (sent) return <Sent sent={sent} />
   if (load.kind === 'loading') return <p className="text-body text-muted" data-story-pending>{t('Loading…')}</p>
   if (load.kind === 'gone') return <Ended title={t(ERROR_MESSAGES.form_invalid)} body={t('The link was revoked or has expired. Ask the person who sent it for a new one.')} />
   if (load.kind === 'failed') return <Notice tone="warning">{load.text}</Notice>
-  return <RequestFormView token={token} form={load.form} search={search} onSent={setSent} />
+  return <RequestFormView token={token} form={load.form} search={search} embed={embed} onSent={setSent} />
 }
 
 /** The values a visitor starts with: query parameters named by a field's key prefill it (spec "Prefilled from a sticker"). */
@@ -99,7 +111,7 @@ function prefill(form: PublicForm, search: string): Record<string, string> {
 }
 
 /** The form with its fields, the requester's name and email, the hidden field and the files; exported for tests and stories. */
-export function RequestFormView({ token, form, search = '', onSent }: { token: string; form: PublicForm; search?: string; onSent: (s: FormSent) => void }) {
+export function RequestFormView({ token, form, search = '', embed = false, onSent }: { token: string; form: PublicForm; search?: string; embed?: boolean; onSent: (s: FormSent) => void }) {
   const [values, setValues] = useState<Record<string, string>>(() => prefill(form, search))
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -136,7 +148,10 @@ export function RequestFormView({ token, form, search = '', onSent }: { token: s
   const label = (f: { label: string; required?: boolean }) => (f.required ? `${f.label} *` : f.label)
   return (
     <form className="space-y-4" onSubmit={(e) => void submit(e)} data-request-form>
-      <h1 className="user-text text-h1 font-semibold text-strong">{form.name || t('Untitled form')}</h1>
+      <FormHeading name={form.name} embed={embed} look={{
+        brand: form.brand, intro: form.intro,
+        logoUrl: form.logo ? `/api/v1/forms/${encodeURIComponent(token)}/logo?v=${form.logo}` : undefined,
+      }} />
       {form.fields.map((f) => (
         <Field key={f.key} label={<span className="user-text">{label(f)}</span>} description={f.help || undefined}>
           <Control field={f} value={values[f.key] ?? ''} onChange={(v) => setValues((s) => ({ ...s, [f.key]: v }))} />

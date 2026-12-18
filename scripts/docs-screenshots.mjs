@@ -321,6 +321,52 @@ async function groceries(ctx, remove = false) {
   return g.id
 }
 
+// ------------------------------------------------------------------ service desk
+// A desk with one form that has a look of its own (desk-form-look), made for the
+// request-form shot and deleted after its second theme, with the owner switch back off,
+// so the other plain scenes have no desk. The logo is drawn in the browser.
+let deskForm = null
+let deskShots = 0
+async function deskScene(ctx, p, remove = false) {
+  const api = async (method, path, body, raw) => {
+    const r = await ctx.request.fetch(plainBase + path, { method, headers: { Origin: plainBase, 'Content-Type': raw ? 'image/png' : 'application/json' }, data: raw ?? (body === undefined ? undefined : JSON.stringify(body)) })
+    if (!r.ok()) throw new Error(`${method} ${path} → ${r.status()} ${await r.text()}`)
+    const t = await r.text(); return t ? JSON.parse(t) : null
+  }
+  if (remove) {
+    if (deskForm) await api('DELETE', `/api/v1/projects/${deskForm.project}`)
+    await api('PUT', '/api/v1/settings/desks', { enabled: false })
+    deskForm = null; return null
+  }
+  if (deskForm) return deskForm
+  await api('PUT', '/api/v1/settings/desks', { enabled: true })
+  const project = await api('POST', '/api/v1/projects', { name: 'Printer support', color: '#c2410c' })
+  await api('PATCH', `/api/v1/projects/${project.id}`, { desk: true })
+  const id = `form-${Date.now()}`
+  const ts = Date.now()
+  const op = (field, value, i) => ({ id: `${id}-${i}`, entity: 'form', entityId: id, field, value, ts: ts + i, device: 'docs-desk' })
+  const fields = [
+    { key: 'subject', target: 'title', label: 'Subject', required: true },
+    { key: 'details', target: 'description', label: 'Details', help: 'What happened, and since when' },
+  ]
+  const accent = { input: '#c2410c', light: '#c2410c', dark: '#f2a272', on: '#ffffff' }
+  const values = [['project_id', project.id], ['name', 'Printer support'], ['fields', fields], ['created_at', ts], ['brand', 'Studio Verdi'],
+    ['intro', 'Write to us here for faults and requests. We answer within one working day, Monday to Friday.'], ['accent', accent]]
+  await api('POST', '/api/v1/sync', { device: 'docs-desk', cursor: 0, ops: values.map(([f, v], i) => op(f, v, i)) })
+  // The logo: a monogram drawn on a canvas, sent as a PNG.
+  const png = await p.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256
+    const g = c.getContext('2d'); g.fillStyle = '#c2410c'; g.beginPath(); g.roundRect(0, 0, 256, 256, 64); g.fill()
+    g.fillStyle = '#ffffff'; g.font = 'bold 110px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SV', 128, 136)
+    const b = await new Promise((done) => c.toBlob(done, 'image/png'))
+    return [...new Uint8Array(await b.arrayBuffer())]
+  })
+  await api('PUT', `/api/v1/forms/${id}/logo`, undefined, Buffer.from(png))
+  const link = await api('POST', `/api/v1/forms/${id}/link`, {})
+  deskForm = { project: project.id, link: link.link }
+  return deskForm
+}
+
 // ------------------------------------------------------------------ assistant instance
 // The in-app assistant (in-app-assistant) on its own instance, so the other
 // screenshots keep their header: the "compatible endpoint" is the scripted fake
@@ -1210,6 +1256,11 @@ const shots = [
     await p.goto(plain.pageLink); await p.getByRole('heading', { level: 1, name: 'Paint the fence' }).waitFor(); await settle(p, 800)
   } },
   // A note page as a guest sees it (note-public-links): the same document at /n/<secret>.
+  // A request form with a look of its own, as a client sees it (desk-form-look): /f/<token>.
+  { name: 'request-form', server: P, async run(p, { ctx }) {
+    const { link } = await deskScene(ctx, p)
+    await p.goto(link); await p.getByRole('heading', { level: 1, name: 'Printer support' }).waitFor(); await p.locator('[data-form-logo]').waitFor(); await settle(p, 800)
+  }, async after(p, { ctx }) { if (++deskShots % 2 === 0) await deskScene(ctx, p, true) } },
   { name: 'note-page', server: P, async run(p) {
     await p.goto(plain.notePageLink); await p.getByRole('heading', { level: 1, name: 'Babysitter how-to' }).waitFor(); await settle(p, 800)
   } },

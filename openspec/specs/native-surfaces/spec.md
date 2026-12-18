@@ -59,11 +59,19 @@ With Native screens on, the Android app SHALL draw the phone's tab bar, its add 
 - **THEN** the app shows the tablet layout of "Native screens on Android tablets"
 
 ### Requirement: The Native screens setting
-The Android app, and the iOS app once it has the frame, SHALL offer **Native screens (beta)** in Settings → Appearance when the app and the web app both support the native frame. It SHALL be off by default and SHALL apply at once without a reload of the data, keeping the current route. It SHALL be stored on the device only and never synced. With it off, the app SHALL behave exactly as before this capability.
+The Android app, and the iOS app once it has the frame, SHALL offer **Native screens** in Settings → Appearance when the app and the web app both support the native frame. It SHALL be on unless the person turned it off, on a new install and on an update alike, and SHALL never change a value the person set. It SHALL apply at once without a reload of the data, keeping the current route. It SHALL be stored on the device only and never synced. With it off, the app SHALL behave exactly as before this capability.
 
 #### Scenario: Turn it on
 - **WHEN** the person turns Native screens on in Settings
 - **THEN** the native tab bar appears, Settings stays open as a page in the frame, and Back returns to the screen before Settings
+
+#### Scenario: A new install
+- **WHEN** the person installs the app and signs in for the first time
+- **THEN** the native frame, Today and the lists show without visiting Settings
+
+#### Scenario: Turned off before
+- **WHEN** the person had turned Native screens off and updates the app
+- **THEN** it stays off
 
 #### Scenario: Not offered
 - **WHEN** the app runs against a server whose web app does not support the frame
@@ -238,3 +246,14 @@ With Native screens on, the Android app SHALL draw the native set of the phone (
 #### Scenario: Same as the web sidebar
 - **WHEN** the person turns Native screens off and on again on a tablet and opens the menu
 - **THEN** the drawer lists the same entries, in the same order, with the same counts and folded groups
+
+### Requirement: The watch complication as a dial
+The Apple Watch complication SHALL draw today as the iPhone's Lock Screen dial does: circular (the 12-hour face with the tasks with a time as dots and the hands), rectangular (the minutes to the next task, its title and the line of the day), inline (the minutes and the title) and corner (the minutes). The times SHALL come from the phone with the rows the watch already receives; a phone that sends no times SHALL leave the dial with the hands only. The complication SHALL never sync or call the server, and while the phone's account is locked SHALL show today's count without any title.
+
+#### Scenario: The next task on the wrist
+- **WHEN** the next task "Send the invoice" is at 11:00 and it is 10:41
+- **THEN** the rectangular complication shows "in 19 min", "Send the invoice" and the line of the day with the 11:00 dot filled
+
+#### Scenario: Locked
+- **WHEN** the phone's encrypted account is locked
+- **THEN** the complication shows today's count and no title

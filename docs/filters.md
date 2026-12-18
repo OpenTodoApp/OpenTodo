@@ -124,7 +124,7 @@ text     := word | '"' chars '"'
 | `energy` | tasks with an [energy](method/set-up.md#energy-levels) set (Deep, Medium or Low) |
 | `no energy` | tasks without one |
 | `energy: value` | tasks whose energy is `deep`, `medium` or `low`, ignoring case; quotes allowed. Any other value is an error. The terms work whether or not **Energy levels** is on |
-| `request` | the requests of a [service desk](api.md#service-desks): tasks a request form created, with a requester |
+| `request` | the requests of a [service desk](service-desk.md): tasks a request form created, with a requester |
 | `request: status` | requests whose status is `new`, `open`, `waiting`, `resolved` or `closed`, ignoring case. A status this version does not know reads as `open`; any other value is an error. `request: new \| request: open` is a desk's queue |
 | `billable` | tasks that are [billable](billing.md), by their own flag or their project's. `billable & completed = last week` lists the work to invoice. The term works whether or not **Billing** is on |
 | `assigned` | tasks that have an assignee |

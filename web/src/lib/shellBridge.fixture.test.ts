@@ -14,7 +14,7 @@ import { allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShel
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
-import { shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget } from './shellPublish'
+import { shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWithdrawals } from './shellPublish'
 import { progressMap } from './subtasks'
 import { projectedOccurrences } from './occurrences'
 import { parseRoute } from '../app/router'
@@ -33,6 +33,7 @@ import { quickAddNotificationState, setQuickAddNotification } from './shellQuick
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
 import { shellCounts, tabCountsOf } from '../app/tabCounts'
 import type { ShellChannelMessage, ShellCounts, ShellFindQuery, ShellListView, ShellQuickAddLine, ShellQuickAddPreview, ShellRoles, ShellTheme } from '../generated/bridge'
+import { CONTRACT_VERSION } from '../generated/bridge'
 import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
 import { listView, notNative, type ListInput } from '../app/surfaces/listView'
@@ -144,7 +145,7 @@ const regionExpect = (p: ShellGeofencePayload) => p.regions.map((r) => ({ id: r.
 interface Fixture {
   description: string
   /** The bridge method and the exact argument string the web app passes. */
-  method: 'scheduleReminders' | 'publishWidget' | 'scheduleGeofences' | 'publishFocus'
+  method: 'scheduleReminders' | 'withdrawReminders' | 'publishWidget' | 'scheduleGeofences' | 'publishFocus'
   payload: string
   now: number
   expect: unknown
@@ -245,6 +246,13 @@ function fixtures(): Record<string, Fixture> {
     // Past the 7 days published: no count for the day, so the badge is left alone.
     { now: Date.UTC(2026, 10, 5, 12, 0), count: off ? 0 : null },
   ]
+  // ios-withdraw-reminders D2: a completed task, and an occurrence of a series completed three hours ago.
+  const withdrawals = shellWithdrawals([
+    ...reminders,
+    reminder('r-water', 'water', NOW + 21 * HOUR),
+    reminder('r-water-early', 'water', NOW + 20 * HOUR),
+  ], [...tasks, series, task('water-1', { series_id: 'water', completed_at: NOW - 3 * HOUR } as Partial<Task>)], NOW)
+  const shown = (id: string, at: number, removed: boolean) => ({ identifier: `opentodo.reminder.${id}`, at, removed })
   const signOut = captureSignOut()
   const signedOutWidget = { ...JSON.parse(signOut.widget), updatedAt: NOW }
   const geo = shellGeofences(locationReminders, placeTasks, places, { titles: true, encrypted: false })
@@ -292,6 +300,11 @@ function fixtures(): Record<string, Fixture> {
       description: 'An urgent reminder (ios-urgent-alarms D3) carries urgent: true, the others no urgent at all. The iPhone and Android apps ring an urgent one as an alarm where they can (android-urgent-alarms D3); every other shell schedules it as an ordinary reminder.',
       method: 'scheduleReminders', payload: JSON.stringify(urgent), now: NOW,
       expect: urgent.map((r) => ({ id: r.id, taskId: r.taskId, fireAt: r.fireAt, title: r.title ?? null, due: r.due ?? null, urgent: r.urgent === true })),
+    },
+    'reminders-withdraw.json': {
+      description: 'Withdrawals (ios-withdraw-reminders): the reminders of tasks completed in the last 7 days, each with the time of the completion, newest first; for an occurrence of a repeating task, its series\' reminders. A shell removes a delivered reminder notification of a listed reminder only when it showed at or before `before`: delivered lists what a phone shows and whether it goes. The next occurrence\'s notification, shown after the completion, stays.',
+      method: 'withdrawReminders', payload: JSON.stringify(withdrawals), now: NOW,
+      expect: { delivered: [shown('r-done', NOW - 2 * HOUR, true), shown('r-water-early', NOW - 4 * HOUR, true), shown('r-water', NOW - 2 * HOUR, false), shown('r-soon', NOW - 60_000, false), shown('test', NOW - 2 * HOUR, false)] },
     },
     'reminders-signed-out.json': {
       description: 'Sign-out: the schedule is emptied.',
@@ -810,7 +823,7 @@ function quickAddFixtures(): Record<string, unknown> {
   const dateTime = resolveDateTime({ date_format: 'iso', time_format: '24h', week_start: 'mon' })
   const context = (languages: string[]) => ({ today: TODAY, now: '08:00', languages, projects, weekStart: 1 })
   const preview = (description: string, line: ShellQuickAddLine, languages: string[] | null) => {
-    const v: ShellQuickAddPreview = quickAddPreview({ line, context: languages ? context(languages) : null, projects, labels, today: TODAY, dateTime, locked: false })
+    const v: ShellQuickAddPreview = quickAddPreview({ line, context: languages ? context(languages) : null, projects, labels, today: TODAY, dateTime, locked: false, reminder: true })
     return {
       description: `The quick-add view (native-quick-add D1): ${description}`,
       view: 'quick-add',
@@ -841,7 +854,7 @@ function channelFixtures(): Record<string, unknown> {
   return {
     'channel-messages.json': {
       description: 'Version 2 channel messages (bridge-contract D4 to D7). from says who sends it; the receiver validates the envelope, then reads args or data with the definition CHANNEL names for name. Fields a side does not know are ignored; an error code it does not know reads as absent, and the request still failed.',
-      version: 1,
+      version: CONTRACT_VERSION,
       messages: [
         m('shell', { v: 2, id: 'q-1', kind: 'query', name: 'counts' }, 'a one-off read of counts'),
         m('page', { v: 2, id: 'q-1', kind: 'answer', data: counts as unknown as Record<string, unknown> }, 'the answer to q-1: ShellCounts'),

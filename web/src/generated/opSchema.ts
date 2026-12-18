@@ -2,7 +2,7 @@
 // Declare a field in internal/sync/ops.go, then run
 // UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema
 import type {
-  Attachment, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeEntry, UserPrefs, View,
+  Attachment, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeEntry, UserPrefs, View,
 } from '../lib/types'
 
 /**
@@ -437,6 +437,16 @@ export interface FormFields {
    */
   attachments?: boolean
   confirm_email?: boolean
+  /**
+   * The form's look (desk-form-look D1), written by the owner and admins:
+   * the logo's version (the server writes it when a picture is uploaded
+   * and serves the picture by the form's id; 0 is none), the name beside
+   * the logo, the introduction and the colour.
+   */
+  logo?: number
+  brand?: string
+  intro?: string
+  accent?: FormAccent | null
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -1654,7 +1664,7 @@ export const OP_DEFAULTS = {
     name: '', project_id: '', workspace_id: null, type: 'text', options: '', default_value: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<FieldDef, 'id' | '_clock'>,
   form: {
-    project_id: '', name: '', fields: [], presets: null, confirmation: '', redirect_url: '', origins: [], attachments: false, confirm_email: false, position: 0, created_at: 0, deleted_at: null,
+    project_id: '', name: '', fields: [], presets: null, confirmation: '', redirect_url: '', origins: [], attachments: false, confirm_email: false, logo: 0, brand: '', intro: '', accent: null, position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Form, 'id' | '_clock'>,
   note: {
     title: '', notes_doc: '', description: '', project_id: null, labels: [], position: 0, created_at: 0, deleted_at: null, workspace_id: null, template: false, shelved_at: null, day: '', appends: {},
@@ -1730,7 +1740,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   task: ['title', 'description', 'ical_extra', 'notes_doc', 'habit_tiny', 'habit_anchor', 'habit_unit', 'origin', 'location', 'billing_text', 'requester'],
   section: ['name'],
   field: ['name', 'options', 'default_value'],
-  form: ['name', 'fields', 'confirmation'],
+  form: ['name', 'fields', 'confirmation', 'brand', 'intro'],
   note: ['title', 'notes_doc', 'description'],
   label: ['name'],
   view: ['name', 'query'],

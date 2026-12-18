@@ -138,6 +138,7 @@ targets:
       - path: Shared/Localizable.xcstrings
       - path: Shared/Contract
       - path: OpenTodo/WidgetPublication.swift
+      - path: Shared/Watch/DayDial.swift
       - path: OpenTodo/FocusActivity.swift
       - path: OpenTodo/Store.swift
       - path: OpenTodo/JSON.swift

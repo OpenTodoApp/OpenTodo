@@ -22,6 +22,11 @@ final class BridgeHost: BridgeActions {
         await Reminders.shared.replace(json, interactive: interactive)
     }
 
+    /// ios-withdraw-reminders D4: from either run; it removes, so it never asks.
+    func bridgedWithdrawReminders(_ json: String) {
+        Task { @MainActor in await Reminders.shared.withdraw(json) }
+    }
+
     /// The test notification asks for the permission, so a run without a screen sends none.
     func bridgedTestNotification() async -> Bool {
         guard interactive else { return false }
