@@ -59,13 +59,15 @@ describe('the journal', () => {
   it('"Pick a day": a day\'s title opens its note, and reading wrote nothing', async () => {
     await mutate('user_prefs', USER_PREFS_ID, { daily_notes: true, daily_notes_template: 'none' })
     await day('2026-11-12', 'Slept badly')
-    const outbox = await db.outbox.count()
+    // The note's editor upgrades a plain-text note to its document when it opens (ops foldNote): that write is the editor's, not the journal's.
+    const written = async () => (await db.outbox.toArray()).filter((op) => op.field !== 'notes_doc').length
+    const outbox = await written()
     await act(async () => navigate({ view: 'notes', journal: true }))
     const { container } = await render(<Routed />)
     await waitFor(() => !!container.querySelector('[data-journal-day="2026-11-12"] a'), 'the day')
     await click(container.querySelector('[data-journal-day="2026-11-12"] a')!)
     await waitFor(() => !!container.querySelector('[data-daily-note="2026-11-12"]'), 'the day\'s note')
     await flush()
-    expect(await db.outbox.count()).toBe(outbox)
+    expect(await written()).toBe(outbox)
   })
 })
