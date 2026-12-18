@@ -325,9 +325,17 @@ var Schema = map[string]map[string]Field{
 		// its requester confirms their email address.
 		"attachments":   {Kind: kBool, Default: `false`},
 		"confirm_email": {Kind: kBool, Default: `false`},
-		"position":      {Kind: kNumber, Default: `0`},
-		"created_at":    {Kind: kNumber, Default: `0`},
-		"deleted_at":    {Kind: kNullableNumber, Default: `null`},
+		// The form's look (desk-form-look D1), written by the owner and admins:
+		// the logo's version (the server writes it when a picture is uploaded
+		// and serves the picture by the form's id; 0 is none), the name beside
+		// the logo, the introduction and the colour.
+		"logo":       {Kind: kNumber, Default: `0`},
+		"brand":      {Kind: kFormBrand, Default: `""`, Content: true},
+		"intro":      {Kind: kFormIntro, Default: `""`, Content: true},
+		"accent":     {Kind: kFormAccent, Default: `null`},
+		"position":   {Kind: kNumber, Default: `0`},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	// note: a standalone note (OpenSpec change notes-overview, design D1), not a
 	// task: it never shows in task lists, counts, calendars, filters or
