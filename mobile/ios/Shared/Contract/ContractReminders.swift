@@ -63,3 +63,23 @@ public struct ShellReminder: Codable, Equatable, Sendable, ContractValidating {
 
 /// The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`; the shell arms the first 500.
 public typealias ShellReminderSchedule = [ShellReminder]
+
+/// A reminder whose task was completed (ios-withdraw-reminders D2): the shell removes its delivered notification when it was shown at or before `before`.
+public struct ShellReminderWithdrawal: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    /// The completion of its task (for a repeating task, of the occurrence), milliseconds since the epoch.
+    public var before: Int
+
+    public init(id: String, before: Int) {
+        self.id = id
+        self.before = before
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellReminderWithdrawal.id") }
+    }
+}
+
+/// The argument of `withdrawReminders`: the reminders of tasks completed in the last 7 days, newest completion first (ios-withdraw-reminders D3).
+public typealias ShellReminderWithdrawals = [ShellReminderWithdrawal]

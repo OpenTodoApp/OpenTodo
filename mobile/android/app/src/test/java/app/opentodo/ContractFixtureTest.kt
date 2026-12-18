@@ -24,6 +24,7 @@ import app.opentodo.contract.ShellTheme
 import app.opentodo.kit.FallbackRoles
 import app.opentodo.contract.ShellWidgetData
 import app.opentodo.contract.parseShellReminderSchedule
+import app.opentodo.contract.parseShellReminderWithdrawals
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -49,6 +50,7 @@ class ContractFixtureTest {
     /** Parses [payload] for [method] and writes it back as a JSON value. */
     private fun roundTrip(method: String, payload: String): Any = when (method) {
         "scheduleReminders" -> JSONArray().also { a -> parseShellReminderSchedule(payload).forEach { a.put(it.toJson()) } }
+        "withdrawReminders" -> JSONArray().also { a -> parseShellReminderWithdrawals(payload).forEach { a.put(it.toJson()) } }
         "publishWidget" -> ShellWidgetData.parse(payload).toJson()
         "scheduleGeofences" -> ShellGeofencePayload.parse(payload).toJson()
         "publishFocus" -> ShellFocus.parse(payload).toJson()

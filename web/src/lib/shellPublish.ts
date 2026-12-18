@@ -18,7 +18,7 @@ import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDispl
 import { deadlineDatesOn } from './deadlineDates'
 import { encryptionSnapshot, onEncryptionChange } from './e2ee'
 import { publishGeofences } from './geofences'
-import { has, publishWidget, scheduleReminders, shell, shellVisible, type ShellPermission, type ShellReminder, type ShellWidgetData, type ShellWidgetDetails } from './shell'
+import { has, publishWidget, scheduleReminders, shell, shellVisible, withdrawReminders, type ShellPermission, type ShellReminder, type ShellReminderWithdrawal, type ShellWidgetData, type ShellWidgetDetails } from './shell'
 import type { ShellWidgetUpcomingRow } from '../generated/bridge'
 import { dayOrder, upcomingDayOrder, type DayOrderInput } from './listGroups'
 import { projectedOccurrences, projectionsByDate, type Projection } from './occurrences'
@@ -91,6 +91,35 @@ export function shellReminders(reminders: readonly Reminder[], tasks: readonly T
     out.push(item)
   }
   return out.sort((a, b) => a.fireAt - b.fireAt)
+}
+
+/** The most withdrawals handed over at once (the contract's maxItems). */
+const WITHDRAW_MAX = 500
+
+/**
+ * The reminders whose notifications a completion made out of date (ios-withdraw-reminders
+ * D2, D3): each time reminder on a task completed in the last 7 days, or on the series of an
+ * occurrence completed then, with the time of that completion; newest first, at most 500.
+ * The shell removes a notification only when it showed at or before `before`, so the next
+ * occurrence's notification stays. A skipped occurrence is no completion.
+ */
+export function shellWithdrawals(reminders: readonly Reminder[], tasks: readonly Task[], now: number): ShellReminderWithdrawal[] {
+  const done = new Map<string, number>()
+  for (const task of tasks) {
+    const at = task.completed_at
+    if (at == null || at < now - WEEK_MS || task.deleted_at || task.skipped) continue
+    for (const id of task.series_id ? [task.id, task.series_id] : [task.id]) {
+      if ((done.get(id) ?? 0) < at) done.set(id, at)
+    }
+  }
+  if (!done.size) return []
+  const out: ShellReminderWithdrawal[] = []
+  for (const r of reminders) {
+    const before = done.get(r.task_id)
+    if (before === undefined || r.deleted_at || r.kind === 'arrive' || r.kind === 'leave') continue
+    out.push({ id: r.id, before })
+  }
+  return out.sort((a, b) => b.before - a.before || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).slice(0, WITHDRAW_MAX)
 }
 
 const NO_PROGRESS: ReadonlyMap<string, Progress> = new Map()
@@ -480,6 +509,8 @@ export async function publishReminders(now = Date.now()): Promise<ShellPermissio
   // A kept subtask fires no reminder (keep-open-subtasks D3).
   const list = shellReminders(reminders, withoutKept(tasks), now, { titles, encrypted: enc.enabled, away: prefs?.away, silent: !reminderSoundOn(prefs) }, projects)
   const permission = await scheduleReminders(list)
+  // ios-withdraw-reminders D4: with every hand-over, so a completion synced in either run closes its notifications.
+  if (has('withdraw-reminders')) withdrawReminders(shellWithdrawals(reminders, tasks, now))
   if (!list.length || !shellVisible()) return permission
   if (permission === 'denied') await autoOffShellNotifications()
   else if (permission === 'exact-denied' && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EXACT_ALARMS_EVENT))
