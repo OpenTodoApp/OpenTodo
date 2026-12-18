@@ -138,7 +138,7 @@ class TodayWidget : AppWidgetProvider() {
             }
             for (id in ids) {
                 val v = RemoteViews(context.packageName, R.layout.widget_today)
-                WidgetTheme.applyListContainer(v, prefs.widgetTheme(id), R.id.widget_title)
+                WidgetTheme.applyListContainer(v, prefs.widgetTheme(id), R.id.widget_title, ring = true)
                 v.setOnClickPendingIntent(R.id.header, WidgetStore.open(context, "/today", 100))
                 v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
                 v.setOnClickPendingIntent(R.id.more, WidgetMenuActivity.pending(context, id, context.getString(R.string.widget_today), "/today"))
@@ -148,9 +148,9 @@ class TodayWidget : AppWidgetProvider() {
                 val done = if (model != null && completed != null) WidgetRing.done(completed.today, model, pending) else null
                 if (open != null && done != null) {
                     v.setViewVisibility(R.id.ring_box, View.VISIBLE)
-                    v.setImageViewBitmap(R.id.ring, WidgetRing.bitmap(context, prefs.widgetTheme(id), WidgetRing.fraction(done, open)))
+                    v.setImageViewBitmap(R.id.ring_track, WidgetRing.bitmap(context, 1f))
+                    v.setImageViewBitmap(R.id.ring, WidgetRing.bitmap(context, WidgetRing.fraction(done, open)))
                     v.setTextViewText(R.id.ring_count, open.toString())
-                    prefs.widgetTheme(id).palette()?.let { v.setTextColor(R.id.ring_count, it.text) }
                     v.setTextViewText(R.id.count, "")
                     v.setTextViewText(R.id.updated, context.getString(R.string.widget_ring_done, done, done + open) + " · " + updated)
                     v.setContentDescription(R.id.ring_box, context.getString(R.string.widget_ring_done, done, done + open))

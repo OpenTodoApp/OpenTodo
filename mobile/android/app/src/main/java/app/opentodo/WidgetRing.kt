@@ -1,9 +1,9 @@
 package app.opentodo
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 
@@ -26,21 +26,14 @@ object WidgetRing {
         return published + ticked
     }
 
-    fun bitmap(context: Context, theme: WidgetTheme, fraction: Float, sizeDp: Int = 44): Bitmap {
+    /** The arc in white, from 12 o'clock; the layout tints it (the track and the accent), as colours set from code would bake in the theme of the moment (#966). */
+    fun bitmap(context: Context, fraction: Float, sizeDp: Int = 44): Bitmap {
         val px = (sizeDp * context.resources.displayMetrics.density).toInt().coerceAtLeast(1)
-        val palette = theme.palette() ?: if (night(context)) WidgetTheme.DARK_PALETTE else WidgetTheme.LIGHT_PALETTE
         val stroke = px * 0.13f
         val box = RectF(stroke / 2, stroke / 2, px - stroke / 2, px - stroke / 2)
         val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND }
-        paint.color = palette.track
-        c.drawOval(box, paint)
-        paint.color = palette.accent
-        if (fraction > 0f) c.drawArc(box, -90f, 360f * fraction.coerceAtMost(1f), false, paint)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND; color = Color.WHITE }
+        if (fraction > 0f) Canvas(bmp).drawArc(box, -90f, 360f * fraction.coerceAtMost(1f), false, paint)
         return bmp
     }
-
-    private fun night(context: Context): Boolean =
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 }

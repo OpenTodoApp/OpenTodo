@@ -109,12 +109,19 @@ enum class WidgetTheme(val wire: String) {
             titleId: Int,
             hasAdd: Boolean = true,
             moreId: Int? = null,
+            ring: Boolean = false,
         ) {
             val p = applySurface(v, R.id.widget_root, theme) ?: return
             v.setTextColor(titleId, p.text)
             v.setTextColor(R.id.count, p.muted)
             v.setTextColor(R.id.updated, p.muted)
             v.setTextColor(R.id.message, p.muted)
+            // The Today widget's ring (widget-ring-dial D1).
+            if (ring) {
+                v.setTextColor(R.id.ring_count, p.text)
+                tintIcon(v, R.id.ring_track, p.track)
+                tintIcon(v, R.id.ring, p.accent)
+            }
             if (hasAdd) tintIcon(v, R.id.add, p.accent)
             if (moreId != null) tintIcon(v, moreId, p.muted)
         }
