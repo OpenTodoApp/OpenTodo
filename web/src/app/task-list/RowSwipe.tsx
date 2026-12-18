@@ -3,9 +3,10 @@
 // and the one-time cue.
 // Moves are applied to the row's children directly, so a gesture re-renders the
 // row once (when it locks a direction), not on every pixel.
-import { type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { customSwipes, primaryChoice, swipeName, swipeSettings, type SwipeChoice } from '../swipeSettings'
-import { SwipeTray, SwipePickerDialog, type SwipePicker } from './SwipeTray'
+import type { SwipePicker } from './SwipeTray'
+import { lazy } from '../../lib/lazy'
 import { duplicateTask } from '../../lib/duplicate'
 import { deleteWithUndo } from '../undoable'
 import { useTask } from '../../lib/localData'
@@ -25,6 +26,9 @@ import { createStore } from '../../lib/store'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { inlineDelta } from '../../lib/direction'
 import { ScheduleSheetDrawContext } from './rowDraw'
+
+const SwipeTray = lazy(() => import('./SwipeTray').then((m) => ({ default: m.SwipeTray })))
+const SwipePickerDialog = lazy(() => import('./SwipeTray').then((m) => ({ default: m.SwipePickerDialog })))
 
 const EDGE = 'data-swipe-edge'
 
@@ -135,8 +139,8 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
   }, [canEdit, enabled, choose, choices, custom, settings, onEditTitle])
   const doneTask = !!task.completed_at
   const editOnLeft = dir === 'left' && canEdit
-  if (enabled && picker) return { onPointerDown, layers: <SwipePickerDialog picker={picker} id={task.id} close={() => setPicker(null)} /> }
-  if (enabled && tray) return { onPointerDown, layers: <SwipeTray choices={choices(tray)} done={doneTask} onChoose={choose} close={() => setTray(null)} /> }
+  if (enabled && picker) return { onPointerDown, layers: <Suspense fallback={null}><SwipePickerDialog picker={picker} id={task.id} close={() => setPicker(null)} /></Suspense> }
+  if (enabled && tray) return { onPointerDown, layers: <Suspense fallback={null}><SwipeTray choices={choices(tray)} done={doneTask} onChoose={choose} close={() => setTray(null)} /></Suspense> }
   if (custom && dir) {
     const first = primaryChoice(settings[dir], !!onEditTitle)
     const edge = dir === 'right' ? 'inset-s-0' : 'inset-e-0'
