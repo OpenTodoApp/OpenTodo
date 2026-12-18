@@ -32,10 +32,11 @@ final class Prefs {
         }
     }
 
-    /// Native screens (native-chrome-ios D1): the frame draws the tab bar and Back. Off by default.
+    /// Native screens (native-default D1): the frame always draws the tab bar and Back.
+    /// An older web app's `frame-setting` is ignored and a stored value is never read.
     var nativeScreens: Bool {
-        get { defaults.bool(forKey: "frame.nativeScreens") }
-        set { defaults.set(newValue, forKey: "frame.nativeScreens") }
+        get { true }
+        set {}
     }
 
     /// The cold start's record (native-chrome-ios D6): its picture is a file, this says whose it is.

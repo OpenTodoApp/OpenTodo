@@ -368,7 +368,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-tablet-ios` | The same native set on iPad | In progress (3 of 9) |
 | `watch-companion-ios` | An Apple Watch app with complications | In progress (4 of 7) |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
-| `native-default` | Native screens on by default | Planned |
+| `native-default` | Native screens always on in the Android and iOS apps; the switch is gone | Shipped |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (4 of 5) |
 
 <!-- roadmap:end -->

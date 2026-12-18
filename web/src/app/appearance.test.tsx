@@ -348,7 +348,7 @@ describe('Appearance → Text size (text-size 1.4)', () => {
   })
 })
 
-describe('Appearance → Native screens (native-chrome-android 1.4)', () => {
+describe('Appearance → Native screens (native-chrome-android 1.4, native-default 2.1)', () => {
   afterEach(() => setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 }))
 
   it('is hidden unless the app offers the native frame', async () => {
@@ -359,7 +359,16 @@ describe('Appearance → Native screens (native-chrome-android 1.4)', () => {
     await r.unmount()
   })
 
-  it('in an app with the frame it is off by default; turning it on asks the app, which answers with the new state', async () => {
+  it('an app with native screens on shows no row', async () => {
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
+    const r = await render(<AppearanceSection />)
+    await waitFor(() => r.container.textContent !== '', 'the section')
+    await flush()
+    expect(document.querySelector('#appearance-native-screens-switch')).toBeNull()
+    await r.unmount()
+  })
+
+  it('an older app with them off shows the row; turning it on asks the app, and the row goes once it answers', async () => {
     const asked: boolean[] = []
     const off = setFrameOut({ chrome: () => {}, setting: (on) => void asked.push(on) })
     setFrameState({ available: true, setting: false, hosted: false, insetBottom: 0 })
@@ -372,7 +381,7 @@ describe('Appearance → Native screens (native-chrome-android 1.4)', () => {
     // Stored by the app, on this device only: nothing is synced.
     expect((await db.outbox.toArray()).filter((o) => o.entity === 'user_prefs')).toEqual([])
     setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
-    await waitFor(() => sw().getAttribute('aria-checked') === 'true', 'the switch on')
+    await waitFor(() => !document.querySelector('#appearance-native-screens-switch'), 'the row gone')
     off()
     await r.unmount()
   })
