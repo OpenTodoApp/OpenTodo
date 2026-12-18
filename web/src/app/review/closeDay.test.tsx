@@ -7,7 +7,8 @@ import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
-import { createProject, createTask, resetDeviceId, REVIEW_DEFAULTS, setTaskCompleted } from '../../lib/ops'
+import { createTask, createProject, resetDeviceId, REVIEW_DEFAULTS, setTaskCompleted, updateTask } from '../../lib/ops'
+import { createHabit } from '../../lib/habitActions'
 import { closeTheDay } from '../../lib/closeDay'
 import { canReopenDay, carryOverOf, closeDay, reopenDay } from '../../lib/review'
 import { SHORTCUTS } from '../../lib/shortcuts'
@@ -235,6 +236,21 @@ describe('Close the day is the viewer’s (issue 2127)', () => {
     seen.disconnect()
     expect([...planned]).toEqual(['2'])
     expect(rows().map((x) => x.querySelector('[data-carry-title]')!.textContent)).toEqual(['Mine', 'Free'])
+    await r.unmount()
+  })
+
+  it('Habit series are never carry-over rows: overdue builds and avoidance habits stay out (habit-review-exclusion)', async () => {
+    const plain = await createTask({ title: 'Plain overdue', due: { date: '2026-10-12' } })
+    const build = await createTask({ title: 'Build habit', due: { date: '2026-10-12' }, recurrence: 'every day' })
+    await updateTask(build, { habit: true })
+    const avoid = (await createHabit({ title: 'Avoid habit', rule: 'every day', mode: 'avoid', tiny: '', anchor: '', part: null }))!.id
+    await db.tasks.update(avoid, { due: { date: '2026-10-12' } })
+    const r = await shell({ view: 'review', step: 'close' })
+    await waitFor(() => figure('planned') === '1')
+    await key(document.body, ']')
+    await waitFor(() => stepOf() === 'moves' && rows().length === 1)
+    expect(rows().map((x) => x.querySelector('[data-carry-title]')!.textContent)).toEqual(['Plain overdue'])
+    expect(plain).toBeTruthy()
     await r.unmount()
   })
 
