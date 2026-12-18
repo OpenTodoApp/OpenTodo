@@ -1448,10 +1448,10 @@
     "web/src/app/WorkspaceGroups.tsx"
   ],
   "Add to {slot} {time}": [
-    "web/src/app/task-list/RowSwipe.tsx"
+    "web/src/app/task-list/useSlotChoices.ts"
   ],
   "Add to {slot} {time}, {day}": [
-    "web/src/app/task-list/RowSwipe.tsx"
+    "web/src/app/task-list/useSlotChoices.ts"
   ],
   "Add to {title}": [
     "web/src/app/ShareCapture.tsx"
@@ -5034,7 +5034,7 @@
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
-    "web/src/app/task-list/RowSwipe.tsx",
+    "web/src/app/task-list/RowScheduleSheet.tsx",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/fields.ts",
     "web/src/lib/rules/sentence.ts"
@@ -6143,6 +6143,7 @@
     "web/src/app/desk/DeskDialog.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/profile/ProfileSection.tsx",
+    "web/src/app/swipeSettings.ts",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-list/RowActionCluster.tsx",
@@ -6241,9 +6242,6 @@
   ],
   "Edit this occurrence alone and move the series on": [
     "web/src/app/RecurrenceField.tsx"
-  ],
-  "Edit title": [
-    "web/src/app/swipeSettings.ts"
   ],
   "Edit webhook": [
     "web/src/app/WebhooksPanel.tsx"
@@ -11811,7 +11809,7 @@
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/swipeSettings.ts",
     "web/src/app/task-list/EarlierActions.tsx",
-    "web/src/app/task-list/RowSwipe.tsx",
+    "web/src/app/task-list/RowScheduleSheet.tsx",
     "web/src/lib/dates.ts",
     "web/src/lib/sectorNames.ts"
   ],
@@ -14524,7 +14522,7 @@
     "web/src/app/task-list/EarlierActions.tsx"
   ],
   "Pick a day…": [
-    "web/src/app/task-list/RowSwipe.tsx"
+    "web/src/app/task-list/RowScheduleSheet.tsx"
   ],
   "Pick a start. The next step shows what it turns on.": [
     "web/src/app/Setup.tsx"
@@ -16926,6 +16924,7 @@
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/RowActionCluster.tsx",
+    "web/src/app/task-list/RowScheduleSheet.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/lib/settingsCopy.ts",
     "web/src/phone/screens/PhoneTaskView.tsx"
@@ -18345,7 +18344,7 @@
     "web/src/app/method/chooseNext.ts",
     "web/src/app/review/CarryOver.tsx",
     "web/src/app/rules/RuleFields.tsx",
-    "web/src/app/task-list/RowSwipe.tsx",
+    "web/src/app/task-list/RowScheduleSheet.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/lib/assistant.ts",
     "web/src/lib/dates.ts",
@@ -21821,7 +21820,7 @@
     "web/src/app/surfaces/useTodayView.ts",
     "web/src/app/swipeSettings.ts",
     "web/src/app/task-list/EarlierActions.tsx",
-    "web/src/app/task-list/RowSwipe.tsx",
+    "web/src/app/task-list/RowScheduleSheet.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/lib/dates.ts",
@@ -21918,7 +21917,7 @@
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/swipeSettings.ts",
     "web/src/app/task-list/EarlierActions.tsx",
-    "web/src/app/task-list/RowSwipe.tsx",
+    "web/src/app/task-list/RowScheduleSheet.tsx",
     "web/src/lib/dates.ts",
     "web/src/lib/views.ts",
     "web/src/push-sw.js"
