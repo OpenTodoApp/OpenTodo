@@ -622,7 +622,8 @@ export interface CompactRowProps {
   /** The phone agenda's 44 px rows. */
   large?: boolean
   onPointerDown?: (e: React.PointerEvent) => void
-  onSelect: () => void
+  /** A click or tap that does not open the row by itself; the click, for "Click a task to" (calendar-click-open). */
+  onSelect: (e: React.MouseEvent) => void
   onOpen: () => void
   /** Hooks of the screen that hosts the row (`data-plan-task`). */
   attrs?: Record<`data-${string}`, string>
@@ -680,7 +681,7 @@ function CompactRow({ task, date, time, today, selected, readOnly = false, proje
   return (
     <button data-drag-id="compact-row" type="button" tabIndex={large ? 0 : -1} {...attrs} data-row-shape="compact" data-hue={hue ?? hueFor(project?.color ?? null)} aria-pressed={selected}
       onPointerDown={canDrag ? onPointerDown : undefined}
-      onClick={(e) => { e.stopPropagation(); if (selected && large) onOpen(); else onSelect() }}
+      onClick={(e) => { e.stopPropagation(); if (selected && large) onOpen(); else onSelect(e) }}
       onDoubleClick={onOpen}
       onKeyDown={large ? (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); onOpen() } } : undefined}
       className={`ui-block ui-block--row flex w-full min-w-0 touch-manipulation items-center gap-x-1 px-1 text-start ${large ? 'title-phone-row min-h-11 py-1 text-body' : 'flex-wrap py-0.5 text-meta'} ${task.completed_at || date < today ? 'ui-block--past' : ''} ${selected ? 'ring-1 ring-accent' : ''} ${canDrag ? 'cursor-grab' : ''}`}>

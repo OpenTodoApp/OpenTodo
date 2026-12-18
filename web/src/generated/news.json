@@ -2,6 +2,16 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.24.0",
+   "date": "2026-12-18",
+   "body": "Your day as a ring in the iPhone widget, and as a dial on the Lock Screen and the Apple Watch. The Android and iOS apps now draw their main screens natively. Request forms can carry your logo, introduction and colour. Also new: a background picture, reminders by touch in quick add, archived sections and Include sub-projects."
+  },
+  {
+   "version": "1.23.1",
+   "date": "2026-12-17",
+   "body": "OpenTodo is calmer on phones and tablets. Four icon tabs, Projects as cards, one Habits row on Today and a week that stays in view on Upcoming. The task page shows Date, Reminder and Project, and the rest waits under Add details. The new default themes are Luce in light mode and Notte in dark mode."
+  },
+  {
    "version": "1.22.2",
    "date": "2026-12-16",
    "body": "The Apple Watch app now reaches the App Store with the iPhone app. The first sign-in opens a full-page setup that asks how you work and turns on what you need. Right-click a task in the calendar for its actions menu, and put Review next to Inbox and Today in the sidebar."

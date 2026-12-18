@@ -50,7 +50,7 @@ import { useBoardMoves } from './useBoardMoves'
 import { LayoutTrigger, ProjectDisplayLead, usePhoneListActions } from './ListChrome'
 import { useCalmUpcoming, useListMotion } from './ListGroups'
 import { useListSplit } from './useInboxSplit'
-import { afterListAdd, afterListAddMany } from './afterListAdd'
+import { afterListAdd, afterListAddMany, followAnchor } from './afterListAdd'
 import { addTasksUndoable } from '../../lib/pasteTasks'
 import { useListBindings } from './useListBindings'
 import { useListDrag } from './useListDrag'
@@ -257,7 +257,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   const { ui, actions, actionsFrom, selectMode, setSelectMode, addingTo, rowMenu } = useListUi(selection.ticked, ticked, menuItems, expandedId)
   // Observe panel presence only so moving the cursor between docked tasks does not redraw the list.
   const panelOpen = usePanelHasTask()
-  const inbox = useListSplit({ inbox: route.view === 'inbox', rows, ownRows: m.ownRows, selectedId, setSelectedId, ticking: selection.ticked.size > 0, dockId })
+  const inbox = useListSplit({ on: viewMode !== 'calendar', inbox: route.view === 'inbox', rows, ownRows: m.ownRows, selectedId, setSelectedId, ticking: selection.ticked.size > 0, dockId })
   const quickAddRef = useRef<HTMLTextAreaElement>(null)
   // The first-day checklist's "Plan today" (moments-and-onboarding D5): Today opened after the first task.
   useEffect(() => { if (route.view === 'today') void noteTodayOpened() }, [route.view])
@@ -321,17 +321,25 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
       }
     })
   }, [route, today, userId, taskMap])
-  const onAdd = useCallback(async (input: QuickAddInput) => {
+  const add = useCallback(async (input: QuickAddInput, open: boolean) => {
     // Top or bottom (add-position D3); `o` keeps its anchor, so that entry appends before it moves.
     const placement = insertAfter.current ? 'bottom' : await preferredPlacement()
     const [task] = await withDefaults([input])
     const id = await createUnlessReused({ placement, ...task }, createTaskThenSuggest) // null: a reusable list reused an item (reusable-lists D3)
+    if (id && open) {
+      // Ctrl/⌘+Enter (#3138): the new task in the side panel, in place of a note about it.
+      await followAnchor(id, { insertAfter, sectionMap: drag.latestSectionMap })
+      setOpenId(id)
+      return
+    }
     // The `o` move, the Inbox's note, or the note for a row out of sight (add-position D5).
     const list = listTitle(route.view, m.currentProject?.name, m.currentLabel?.name, m.currentPlace?.name)
     if (id) await afterListAdd(id, { route, today, insertAfter, sectionMap: drag.latestSectionMap, list, placement: projectManual ? placement : undefined, root: listRoot.current, select: setSelectedId })
     // A title done twice lately offers to repeat it, once per account (start-guide-discovery D3).
     if (id && !task.due && !task.recurrence) void offerRepeat(id)
   }, [withDefaults, route, today, drag.latestSectionMap, projectManual, m.currentProject, m.currentLabel, m.currentPlace, setSelectedId])
+  const onAdd = useCallback((input: QuickAddInput) => add(input, false), [add])
+  const onAddAndOpen = useCallback((input: QuickAddInput) => add(input, true), [add])
   // A pasted list (paste-to-tasks D3): every line with the view's defaults, one batch, one Undo.
   const onAddMany = useCallback(async (inputs: QuickAddInput[]) => {
     const placement = insertAfter.current ? 'bottom' : await preferredPlacement()
@@ -405,7 +413,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
     m, workspaceName, rows, taskGroups, groups, columns, board, timeline, projectId, today, taskMap, isReadOnly, viewMode,
     upcomingCal, selectedId, setSelectedId, currentColumn, setCurrentColumn, revealed, setRevealed, collapsedGroups, summarised,
     selection, ticked, contextIds, inline, renderInline, editTitle, menuItems, ui, actions, actionsFrom, selectMode, setSelectMode, addingTo, expandedId, rowMenu,
-    quickAddRef, listRoot, toggleViewMode, chooseViewMode, toggleSection, dayOrderIds, ownOrder, manual, listReorder, drag, onAdd, onAddMany,
+    quickAddRef, listRoot, toggleViewMode, chooseViewMode, toggleSection, dayOrderIds, ownOrder, manual, listReorder, drag, onAdd, onAddAndOpen, onAddMany,
     toggleComplete, setPrompt, acceptPrompt, listedTasks, rowActions, edgeOf, boardGroups, queryFilter, cardNotes,
     // The query filter is the Filter menu's Custom… step now (quick-filters D1); kept for the phone screen, which still renders it.
     queryHost: null as ReactNode, own, hiddenDone, showCompleted,

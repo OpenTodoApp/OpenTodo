@@ -1,7 +1,7 @@
 // Pure reminder time arithmetic (OpenSpec change `reminders`), shared by the data
 // layer, the in-app watcher and the UI. No imports from the data layer so ops.ts
 // can use it without a cycle (dates.ts is pure).
-import { isZoned, zonedInstant } from './dates'
+import { hhmmOf, isZoned, todayISO, zonedInstant } from './dates'
 import type { Due, Reminder, Task } from './types'
 import { t, msg, translatedList } from './i18n'
 
@@ -69,6 +69,26 @@ export function snoozeUntil(choice: SnoozeChoice, now: number): number {
   const d = new Date(now)
   const [hh, mm] = DEFAULT_REMINDER_TIME.split(':').map(Number)
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, hh, mm, 0, 0).getTime()
+}
+
+/** A local date and wall-clock time for an instant (the date and time fields edit these). */
+export function toLocalParts(ms: number): { date: string; time: string } {
+  const d = new Date(ms)
+  return { date: todayISO(d), time: hhmmOf(d) }
+}
+
+/** The instant of a local date and wall-clock time. */
+export function fromLocalParts(date: string, time: string): number | null {
+  const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
+  const tm = /^(\d{2}):(\d{2})$/.exec(time)
+  if (!dm || !tm) return null
+  return new Date(+dm[1], +dm[2] - 1, +dm[3], +tm[1], +tm[2]).getTime()
+}
+
+/** Snooze until… (issue #3123) starts at the next full hour, local time. */
+export function snoozeUntilStart(now: number): { date: string; time: string } {
+  const d = new Date(now)
+  return toLocalParts(new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() + 1, 0, 0, 0).getTime())
 }
 
 /** Presets offered in the detail panel, in minutes relative to the due time. */

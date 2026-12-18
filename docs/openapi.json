@@ -913,6 +913,13 @@
               "null"
             ]
           },
+          "archived_at": {
+            "description": "When the section was archived (OpenSpec change archive-sections, GitHub issue #2622), Unix ms, or null. An archived section and its tasks leave the project's list and board for its folded \"Archived sections\" group; the tasks are otherwise unchanged. Additive; older clients ignore it.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "color": {
             "description": "A palette colour (#rrggbb) and a name from the icon catalogue, or null (OpenSpec change icons-and-section-style, design D4–D5). Not user text, so neither is an encrypted content field. Sync checks the kind only: a newer client may write an icon this server does not know yet.",
             "type": [
@@ -7062,7 +7069,10 @@
                       "dir": "example"
                     },
                     "retention": {
+                      "keepDaily": 1,
+                      "keepHourly": 1,
                       "keepLast": 1,
+                      "keepWeekly": 1,
                       "maxAgeDays": 1
                     },
                     "s3": {
@@ -7128,7 +7138,16 @@
                         },
                         "retention": {
                           "properties": {
+                            "keepDaily": {
+                              "type": "number"
+                            },
+                            "keepHourly": {
+                              "type": "number"
+                            },
                             "keepLast": {
+                              "type": "number"
+                            },
+                            "keepWeekly": {
                               "type": "number"
                             },
                             "maxAgeDays": {
@@ -7136,7 +7155,10 @@
                             }
                           },
                           "required": [
+                            "keepDaily",
+                            "keepHourly",
                             "keepLast",
+                            "keepWeekly",
                             "maxAgeDays"
                           ],
                           "type": "object"
@@ -7272,7 +7294,10 @@
                     "dir": "example"
                   },
                   "retention": {
+                    "keepDaily": 1,
+                    "keepHourly": 1,
                     "keepLast": 1,
+                    "keepWeekly": 1,
                     "maxAgeDays": 1
                   },
                   "s3": {
@@ -7342,7 +7367,16 @@
                       },
                       "retention": {
                         "properties": {
+                          "keepDaily": {
+                            "type": "number"
+                          },
+                          "keepHourly": {
+                            "type": "number"
+                          },
                           "keepLast": {
+                            "type": "number"
+                          },
+                          "keepWeekly": {
                             "type": "number"
                           },
                           "maxAgeDays": {
@@ -7350,7 +7384,10 @@
                           }
                         },
                         "required": [
+                          "keepDaily",
+                          "keepHourly",
                           "keepLast",
+                          "keepWeekly",
                           "maxAgeDays"
                         ],
                         "type": "object"
@@ -7470,7 +7507,10 @@
                       "dir": "example"
                     },
                     "retention": {
+                      "keepDaily": 1,
+                      "keepHourly": 1,
                       "keepLast": 1,
+                      "keepWeekly": 1,
                       "maxAgeDays": 1
                     },
                     "s3": {
@@ -7536,7 +7576,16 @@
                         },
                         "retention": {
                           "properties": {
+                            "keepDaily": {
+                              "type": "number"
+                            },
+                            "keepHourly": {
+                              "type": "number"
+                            },
                             "keepLast": {
+                              "type": "number"
+                            },
+                            "keepWeekly": {
                               "type": "number"
                             },
                             "maxAgeDays": {
@@ -7544,7 +7593,10 @@
                             }
                           },
                           "required": [
+                            "keepDaily",
+                            "keepHourly",
                             "keepLast",
+                            "keepWeekly",
                             "maxAgeDays"
                           ],
                           "type": "object"
@@ -12883,6 +12935,41 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/form-logos/{id}": {
+      "get": {
+        "description": "the form's logo, `image/png` (for the builder)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getFormLogosById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a form logo",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/forms/confirm": {
       "post": {
         "description": "`{secret}` from the mailed confirmation link, which finds its form → 201 as `submit`; the request is created once\n\nNo authentication.",
@@ -13153,6 +13240,123 @@
         "x-opentodo-policy": "signed-in.full-tokens.recent"
       }
     },
+    "/api/v1/forms/{id}/logo": {
+      "delete": {
+        "description": "remove the logo → 204\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "deleteFormsByIdLogo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete form logo",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "get": {
+        "description": "the form's logo, `image/png`, while the link is live\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getFormsByTokenLogo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Get form logo",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "public"
+      },
+      "put": {
+        "description": "a PNG or JPEG of at most 1 MB as the body → `{logo}`, the logo's new version; see [The form's look](https://open-todo.app/docs/api/#service-desks)\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putFormsByIdLogo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "logo": 1
+                },
+                "schema": {
+                  "properties": {
+                    "logo": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "logo"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update form logo",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
     "/api/v1/forms/{token}": {
       "get": {
         "description": "the form as a visitor sees it, with a signed `stamp`\n\nNo authentication.",
@@ -13175,7 +13379,15 @@
             "content": {
               "application/json": {
                 "example": {
+                  "accent": {
+                    "button": "example",
+                    "dark": "example",
+                    "input": "example",
+                    "light": "example",
+                    "on": "example"
+                  },
                   "attachments": false,
+                  "brand": "example",
                   "confirmEmail": false,
                   "fields": [
                     {}
@@ -13188,13 +13400,47 @@
                     ]
                   },
                   "honeypot": "example",
+                  "intro": "example",
+                  "logo": 1,
                   "name": "Ada",
                   "stamp": "example"
                 },
                 "schema": {
                   "properties": {
+                    "accent": {
+                      "properties": {
+                        "button": {
+                          "type": "string"
+                        },
+                        "dark": {
+                          "type": "string"
+                        },
+                        "input": {
+                          "type": "string"
+                        },
+                        "light": {
+                          "type": "string"
+                        },
+                        "on": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "dark",
+                        "input",
+                        "light",
+                        "on"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
                     "attachments": {
                       "type": "boolean"
+                    },
+                    "brand": {
+                      "type": "string"
                     },
                     "confirmEmail": {
                       "type": "boolean"
@@ -13232,6 +13478,12 @@
                     },
                     "honeypot": {
                       "type": "string"
+                    },
+                    "intro": {
+                      "type": "string"
+                    },
+                    "logo": {
+                      "type": "number"
                     },
                     "name": {
                       "type": "string"
@@ -40929,6 +41181,12 @@
                       "null"
                     ]
                   },
+                  "archived_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
                   "color": {
                     "type": [
                       "string",
@@ -41120,6 +41378,12 @@
                   "aisle": {
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "archived_at": {
+                    "type": [
+                      "number",
                       "null"
                     ]
                   },

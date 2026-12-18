@@ -41,6 +41,7 @@ The format is detected from the content, in this order; the preview shows what w
 | `todoist-csv` | a header starting with `TYPE` and containing `CONTENT`, `PRIORITY`, `INDENT` | one project exported from Todoist, see [Todoist](#todoist-todoist-csv-todoist-backup) |
 | `todoist-backup` | a ZIP of `todoist-csv` files | Todoist's backup of every project |
 | `ticktick-csv` | a preamble starting with `Date:`, then a `Folder Name, List Name, Title, Kind` header | TickTick's CSV backup, see [TickTick](#ticktick-ticktick-csv) |
+| `ticktick-habits` | an Excel workbook (`.xlsx`) | TickTick's habit export, see [TickTick habits](#ticktick-habits-ticktick-habits) |
 | `linear-csv` | a header with `ID`, `Team`, `Title`, `Status`, `Priority` and `UUID` | Linear's workspace export, see [Linear](#linear-linear-csv) |
 | `notion-csv` | a ZIP whose CSV files are named `<database> <32 hex>.csv` (or `…_all.csv`); never a bare CSV, which can still be imported by choosing the format | Notion's Markdown & CSV export, see [Notion](#notion-notion-csv) |
 | `omnifocus-csv` | a header starting `Task ID`, `Type`, `Name`, `Status`, `Project` with a `Context` or `Tags` column (UTF-8 or UTF-16) | OmniFocus's CSV export, see [OmniFocus](#omnifocus-omnifocus-csv) |
@@ -118,6 +119,28 @@ TickTick's backup is one CSV, created from its settings (Backup). It starts with
 | `Repeat` (RRULE) | a recurrence rule, when the grammar can express it |
 | `Status` 2 / -1 | completed / completed with the label `canceled` (abandoned) |
 | `taskId` | the task's origin, `{kind: "import", provider: "ticktick", id: <taskId>}` (`origin: ticktick`); a checklist item's id is its task's id with `:item:<n>` |
+
+### TickTick habits (`ticktick-habits`)
+
+TickTick exports habits separately, as an Excel workbook with one sheet per habit. Each sheet starts with the habit's details (`Habit Name`, `Habit Status`, `Goal`, `Frequency`, …), then a log with the columns `Date`, `Time`, `Status`, `Total check-ins`, `Mood` and `Habit Log`. The workbook is read on the server with no outside program; it is unpacked under the ZIP limits above. Every sheet becomes a [habit](habits.md) in your Inbox or the target project, with its log:
+
+| TickTick | Becomes |
+| --- | --- |
+| `Habit Name` | the habit's name; a habit already imported from TickTick is skipped |
+| `Quote` | the description |
+| `Frequency` `every day`, or a rule OpenTodo can express | the habit's schedule |
+| `Frequency` with a number of days per week or month | a target, for example 3 a week |
+| another `Frequency` | every day, with a warning |
+| `Goal` above 1 a day, for example `8 Glass/day` | an amount habit (8 glass); `Count` is no unit |
+| `Habit Status` `ARCHIVED` | a graduated habit, with its history |
+| `Reminder` | not imported; the preview says so |
+| `Section` | not imported |
+| a log row `Completed` | a done day, at the logged time |
+| a log row not completed | a skipped day; for an amount habit with check-ins, a partial day |
+| `Total check-ins` | the day's amount of an amount habit |
+| `Mood`, `Habit Log` | the day's note |
+
+The habit's next date is today, or the next scheduled day when today is already logged. Days after today are left out. Undo removes the habits with their log.
 
 ### Linear (`linear-csv`)
 

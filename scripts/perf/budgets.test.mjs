@@ -73,3 +73,50 @@ test('the verdict is the median of the runs against the limit', () => {
   assert.equal(sync.failure, 'first sync, desktop, 41 s, budget 30 s')
   assert.match(r.metrics.find((m) => m.id === 'cold-start').failure, /not measured/)
 })
+
+// perf-relative-browser-budgets: the desktop and phone time limits follow the browser reference.
+const relative = (baselines) => ({ ...structuredClone(budgets), browserReference: { baselines, backstop: 1.5, units: ['ms', 's'] } })
+
+test('a slower runner gets a higher time limit', () => {
+  const r = evaluate(relative({ phone: 20 }), 'phone', { 'browser-reference': [25, 24, 26], 'complete-task': [240, 230, 245] })
+  assert.equal(r.scale, 1.25)
+  const m = r.metrics.find((x) => x.id === 'complete-task')
+  assert.equal(m.scaled, 250)
+  assert.equal(m.ok, true)
+})
+
+test('a faster runner gets a lower time limit', () => {
+  const r = evaluate(relative({ desktop: 10 }), 'desktop', { 'browser-reference': [5], 'cursor-move': [30] })
+  const m = r.metrics.find((x) => x.id === 'cursor-move')
+  assert.equal(m.scaled, 25)
+  assert.equal(m.ok, false)
+  assert.equal(m.failure, 'cursor move, p95, desktop, 30 ms, budget 50 ms (25 ms on this runner)')
+})
+
+test('a regression on a slow runner is caught by the backstop', () => {
+  // The 3-4x first sync of #2326's history: a runner twice as slow is capped at 1.5 times.
+  const r = evaluate(relative({ desktop: 10 }), 'desktop', { 'browser-reference': [20], 'first-sync': [50] })
+  const m = r.metrics.find((x) => x.id === 'first-sync')
+  assert.equal(m.scaled, 45)
+  assert.equal(m.failure, 'first sync, desktop, 50 s, budget 30 s (45 s on this runner)')
+})
+
+test('memory, and a setting without a baseline or a reference sample, stay absolute', () => {
+  const heap = evaluate(relative({ desktop: 10 }), 'desktop', { 'browser-reference': [20], 'js-heap': [160] }).metrics.find((x) => x.id === 'js-heap')
+  assert.equal(heap.scaled, undefined)
+  assert.equal(heap.failure, 'JS heap after the session, desktop, 160 MB, budget 150 MB')
+  const noBaseline = evaluate(relative({ desktop: 10 }), 'phone', { 'browser-reference': [80], 'complete-task': [216] })
+  assert.equal(noBaseline.scale, undefined)
+  assert.equal(noBaseline.metrics.find((x) => x.id === 'complete-task').ok, false)
+  const noSample = evaluate(relative({ desktop: 10 }), 'desktop', { 'cursor-move': [60] })
+  assert.equal(noSample.metrics.find((x) => x.id === 'cursor-move').failure, 'cursor move, p95, desktop, 60 ms, budget 50 ms')
+})
+
+test('the browser reference baselines are in gated browser settings', () => {
+  const ref = budgets.browserReference
+  assert.ok(ref.backstop >= 1 && ref.backstop <= 2, 'backstop')
+  for (const [s, v] of Object.entries(ref.baselines)) {
+    assert.ok(['desktop', 'phone'].includes(s), s)
+    assert.ok(v > 0, `${s}: ${v}`)
+  }
+})

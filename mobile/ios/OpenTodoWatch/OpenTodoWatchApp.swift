@@ -14,6 +14,8 @@ struct OpenTodoWatchApp: App {
     var body: some Scene {
         WindowGroup {
             TodayView(store: store)
+                // Calma "Notte" (calm-mobile D7): the watch keeps its black face and takes the night accent.
+                .tint(TodayView.accent)
         }
     }
 }
@@ -100,7 +102,7 @@ struct TodayView: View {
                     } label: {
                         HStack(alignment: .firstTextBaseline) {
                             Image(systemName: row.done ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(row.done ? .green : Self.tint(row.priority))
+                                .foregroundStyle(row.done ? Self.accent : Self.tint(row.priority))
                             VStack(alignment: .leading) {
                                 Text(row.title)
                                     .strikethrough(row.done)
@@ -128,6 +130,9 @@ struct TodayView: View {
             }
         }
     }
+
+    /// Notte's emerald (`accent-text` of the dark theme, #41D69A).
+    static let accent = Color(red: 0x41 / 255, green: 0xD6 / 255, blue: 0x9A / 255)
 
     private static func tint(_ priority: Int) -> Color {
         switch priority {

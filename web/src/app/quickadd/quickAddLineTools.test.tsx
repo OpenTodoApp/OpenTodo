@@ -122,7 +122,7 @@ describe('field buttons in quick add in a list', () => {
     const group = q('[data-quick-add-tools]')!
     expect(group.getAttribute('role')).toBe('group')
     const names = [...group.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))
-    expect(names).toEqual(['Pick a date', 'Priority', 'Project', 'Label'])
+    expect(names).toEqual(['Pick a date', 'Reminder', 'Priority', 'Project', 'Label'])
     for (const b of group.querySelectorAll('button')) expect(b.tabIndex).toBe(0)
     // The buttons come after the field in document (tab) order.
     expect(field().compareDocumentPosition(tool('priority')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

@@ -183,14 +183,15 @@
 }
 
 :root, [data-theme="light"] {
-  --ot-canvas: oklch(0.9542 0.0034 247.86);
+  /* Calma "Luce" (calm-mobile D7): a near-white canvas and ink text. */
+  --ot-canvas: oklch(0.9789 0.0029 264.54);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
   --ot-surface: oklch(1 0 0);
   --ot-raised: oklch(0.9757 0 0);
-  --ot-sunken: oklch(0.9632 0.0034 247.86);
+  --ot-sunken: oklch(0.97 0.0029 264.54);
   /* The tone scale (tokens-v2 D6): to make text quieter, step down one tone. */
-  --ot-text-strong: oklch(0.2126 0.0067 258.37);
+  --ot-text-strong: oklch(0.1767 0.0114 260.64);
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
   --ot-pop: oklch(1 0 0);
   --ot-hover: oklch(0.9787 0 0);
@@ -201,9 +202,9 @@
   --ot-shadow-near: oklch(0.2126 0.03 265 / 0.06);
   --ot-shadow-far: oklch(0.2126 0.03 265 / 0.14);
   color-scheme: light;
-  --ot-text: oklch(0.2126 0.0067 258.37);
+  --ot-text: oklch(0.1767 0.0114 260.64);
   --ot-muted: oklch(0.491 0.0142 259.82);
-  --ot-faint: oklch(0.5145 0.0133 252.19);
+  --ot-faint: oklch(0.5145 0.0133 260.64);
   /* Edges: a container, a softer divider, a control. */
   --ot-border: oklch(0.905 0.0046 258.33);
   --ot-border-soft: oklch(0.915 0.0046 258.33);
@@ -309,33 +310,33 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ot-canvas: oklch(0.1635 0.0045 264.44);
+    --ot-canvas: oklch(0.1635 0.034 269.55);
     --ot-coffee: oklch(0.9 0.19 100);
     --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-    --ot-surface: oklch(0.1959 0.0062 271.09);
-    --ot-raised: oklch(0.2184 0.0079 274.56);
-    --ot-sunken: oklch(0.1824 0.0063 271.05);
-    --ot-text-strong: oklch(0.9459 0.0029 264.54);
+    --ot-surface: oklch(0.1959 0.036 269.55);
+    --ot-raised: oklch(0.2184 0.038 269.55);
+    --ot-sunken: oklch(0.1824 0.035 269.55);
+    --ot-text-strong: oklch(0.9576 0.0087 264.52);
     /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-    --ot-pop: oklch(0.2271 0.0079 274.58);
-    --ot-hover: oklch(0.2141 0.008 274.55);
-    --ot-selected: oklch(0.2728 0.0097 268.32);
-    --ot-selected-row: oklch(0.2389 0.0082 264.41);
-    --ot-line-strong: oklch(0.3122 0.0099 260.71);
+    --ot-pop: oklch(0.2271 0.038 269.55);
+    --ot-hover: oklch(0.2141 0.037 269.55);
+    --ot-selected: oklch(0.2728 0.042 269.55);
+    --ot-selected-row: oklch(0.2389 0.04 269.55);
+    --ot-line-strong: oklch(0.3335 0.0495 269.5);
     --ot-shadow-near: oklch(0 0 0 / 0.32);
     --ot-shadow-far: oklch(0 0 0 / 0.48);
     color-scheme: dark;
-    --ot-text: oklch(0.9459 0.0029 264.54);
-    --ot-muted: oklch(0.7273 0.0111 261.78);
-    --ot-faint: oklch(0.66 0.0147 262.36);
-    --ot-border: oklch(0.2641 0.008 264.43);
-    --ot-border-soft: oklch(0.255 0.0082 264.41);
-    --ot-border-input: oklch(0.6 0.02 262);
+    --ot-text: oklch(0.9576 0.0087 264.52);
+    --ot-muted: oklch(0.7413 0.0302 268.27);
+    --ot-faint: oklch(0.6696 0.0328 267.07);
+    --ot-border: oklch(0.2928 0.0437 268.95);
+    --ot-border-soft: oklch(0.2703 0.0374 269.55);
+    --ot-border-input: oklch(0.6 0.02 269.55);
     /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
     --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
     --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
     --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22));
+    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
     --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
     --ot-sidebar: var(--ot-canvas);
     --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -380,33 +381,34 @@
   }
 }
 :root[data-theme="dark"], [data-theme="dark"] {
-  --ot-canvas: oklch(0.1635 0.0045 264.44);
+  /* Calma "Notte" (calm-mobile D7): night blue surfaces, cool grey text, a brighter emerald. */
+  --ot-canvas: oklch(0.1635 0.034 269.55);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-  --ot-surface: oklch(0.1959 0.0062 271.09);
-  --ot-raised: oklch(0.2184 0.0079 274.56);
-  --ot-sunken: oklch(0.1824 0.0063 271.05);
-  --ot-text-strong: oklch(0.9459 0.0029 264.54);
+  --ot-surface: oklch(0.1959 0.036 269.55);
+  --ot-raised: oklch(0.2184 0.038 269.55);
+  --ot-sunken: oklch(0.1824 0.035 269.55);
+  --ot-text-strong: oklch(0.9576 0.0087 264.52);
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-  --ot-pop: oklch(0.2271 0.0079 274.58);
-  --ot-hover: oklch(0.2141 0.008 274.55);
-  --ot-selected: oklch(0.2728 0.0097 268.32);
-  --ot-selected-row: oklch(0.2389 0.0082 264.41);
-  --ot-line-strong: oklch(0.3122 0.0099 260.71);
+  --ot-pop: oklch(0.2271 0.038 269.55);
+  --ot-hover: oklch(0.2141 0.037 269.55);
+  --ot-selected: oklch(0.2728 0.042 269.55);
+  --ot-selected-row: oklch(0.2389 0.04 269.55);
+  --ot-line-strong: oklch(0.3335 0.0495 269.5);
   --ot-shadow-near: oklch(0 0 0 / 0.32);
   --ot-shadow-far: oklch(0 0 0 / 0.48);
   color-scheme: dark;
-  --ot-text: oklch(0.9459 0.0029 264.54);
-  --ot-muted: oklch(0.7273 0.0111 261.78);
-  --ot-faint: oklch(0.66 0.0147 262.36);
-  --ot-border: oklch(0.2641 0.008 264.43);
-  --ot-border-soft: oklch(0.255 0.0082 264.41);
-  --ot-border-input: oklch(0.6 0.02 262);
+  --ot-text: oklch(0.9576 0.0087 264.52);
+  --ot-muted: oklch(0.7413 0.0302 268.27);
+  --ot-faint: oklch(0.6696 0.0328 267.07);
+  --ot-border: oklch(0.2928 0.0437 268.95);
+  --ot-border-soft: oklch(0.2703 0.0374 269.55);
+  --ot-border-input: oklch(0.6 0.02 269.55);
   /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
   --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22));
+  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
   --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -465,7 +467,7 @@
    so a nested tile gets its own steps. A derived step that misses its contrast
    minimum may be overridden here next to a comment naming the pair; theme.test.ts
    counts the overrides. */
-[data-accent="emerald"] { --ot-al-accent: oklch(0.5081 0.1049 165.61); --ot-ad-accent-text: oklch(0.7729 0.1535 163.22); --ot-a-on-accent: oklch(1 0 0); }
+[data-accent="emerald"] { --ot-al-accent: oklch(0.5081 0.1049 165.61); --ot-ad-accent-text: oklch(0.7834 0.1521 161.93); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="blue"] { --ot-al-accent: oklch(0.4882 0.2172 264.38); --ot-ad-accent-text: oklch(0.7137 0.1434 254.62); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="indigo"] { --ot-al-accent: oklch(0.4568 0.2146 277.02); --ot-ad-accent-text: oklch(0.6801 0.1583 276.93); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="violet"] { --ot-al-accent: oklch(0.4907 0.2412 292.58); --ot-ad-accent-text: oklch(0.709 0.1592 293.54); --ot-a-on-accent: oklch(1 0 0); }
@@ -494,7 +496,7 @@
     --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
     --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
     --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22));
+    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
     --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
     --ot-sidebar: var(--ot-canvas);
     --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -507,7 +509,7 @@
   --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22));
+  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
   --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -2521,3 +2523,76 @@ span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
   }
 }
 @keyframes setup-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* A background picture of your own (OpenSpec change background-picture), on this device only:
+   data-bg-picture and --bg-picture-url on <html> come from public/appearance.js and
+   lib/backgroundPicture.ts. The strength is fixed so text keeps its contrast. Veil: one fixed
+   layer behind the whole app draws the picture, blurred, under a veil of the canvas (about a
+   third of the picture shows); the sidebar column, the content frame and the phone's list let
+   it through, while bars, cards, menus and drawers keep their solid colours. Header: the picture
+   behind a day page's title (Today, Upcoming), under a dark scrim, with the head's text in white. */
+html[data-bg-picture="veil"] [data-app-shell] { isolation: isolate; }
+html[data-bg-picture="veil"] [data-app-shell]::before {
+  content: "";
+  position: fixed;
+  inset: -3rem;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(24px);
+  background: linear-gradient(color-mix(in srgb, var(--ot-canvas) 70%, transparent), color-mix(in srgb, var(--ot-canvas) 70%, transparent)), var(--bg-picture-url) center / cover no-repeat;
+}
+html[data-bg-picture="veil"] [data-app-shell] > main[data-app-frame],
+html[data-bg-picture="veil"] [data-app-shell] [data-phone-screen] { background-color: transparent; }
+@media (min-width: 48rem) and (pointer: fine), (min-width: 80rem) {
+  html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] { --sidebar-bg: transparent; }
+  /* The sidebar's sticky group headers take the column's colour: clear like it. */
+  html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] [class*="bg-(--sidebar-bg"] { background-color: transparent; }
+}
+html[data-bg-picture="header"] [data-page-head="day"],
+html[data-bg-picture="header"] [data-phone-head][data-day-head] {
+  position: relative;
+  top: auto;
+  margin-inline: calc(-1 * var(--spacing-page-gutter));
+  padding-inline: var(--spacing-page-gutter);
+  padding-top: 7rem;
+  padding-bottom: 1rem;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.38) 45%, rgb(0 0 0 / 0.64)), var(--bg-picture-url) center / cover no-repeat;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  --ot-text-strong: #fff;
+  --ot-text: #fff;
+  --ot-muted: rgb(255 255 255 / 0.88);
+  --ot-accent-text: #fff;
+  --ot-danger: #ffc2b8;
+  --ot-warning: #ffe0a3;
+  --ot-hover: rgb(255 255 255 / 0.16);
+  --ot-surface: rgb(0 0 0 / 0.24);
+  --ot-border: rgb(255 255 255 / 0.36);
+  --ot-border-input: rgb(255 255 255 / 0.5);
+  color: #fff;
+}
+/* On a phone the picture runs to the top, behind the bar (clear until the page scrolls), and the
+   list starts on a rounded edge over it. */
+html[data-bg-picture="header"] [data-phone-head][data-day-head] {
+  margin-top: calc(-3rem - max(0.25rem, var(--safe-top)));
+  padding-top: calc(10rem + max(0.25rem, var(--safe-top)));
+  padding-bottom: 2.25rem;
+  margin-inline: calc(-1 * var(--spacing-page-gutter) - 0.25rem);
+  padding-inline: calc(var(--spacing-page-gutter) + 0.25rem);
+  margin-bottom: 0.25rem;
+}
+html[data-bg-picture="header"] [data-phone-head][data-day-head]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1.25rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--ot-canvas);
+}
+html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [data-day-head]) {
+  --ot-text-strong: #fff;
+  --ot-text: #fff;
+  --ot-muted: rgb(255 255 255 / 0.9);
+  --ot-hover: rgb(255 255 255 / 0.16);
+  color: #fff;
+}

@@ -45,7 +45,7 @@ import { hueName } from '../../lib/colourNames'
 import { t, msg, translatedList } from '../../lib/i18n'
 import { customPriorityName, isNoPriority } from '../../lib/priority'
 import { DAY_PARTS, dayPartName, dayPartOf } from '../../lib/dayParts'
-import { dayPartUndoable, deleteSectionUndoable, eveningUndoable, priorityUndoable, sectionToTaskUndoable, sectorUndoable, skipOccurrence } from '../../lib/undoActions'
+import { dayPartUndoable, archiveSectionUndoable, deleteSectionUndoable, eveningUndoable, priorityUndoable, sectionToTaskUndoable, sectorUndoable, skipOccurrence } from '../../lib/undoActions'
 import { sectorChoices } from '../../lib/sectorNames'
 import { runGiveBackSlot, runTakeSlot, type SlotState } from '../task-list/slotActions'
 import { runFocusPress, type FocusMenuState } from '../focus/focusRequest'
@@ -442,7 +442,7 @@ export function commands(ctx: PaletteContext): Command[] {
       section: s.row,
       rename: () => prompt(t('Rename section'), t('Section name'), s.row.name, (n) => renameSection(s.row.id, n)),
       move: (d) => reorderSection(s.row.id, d),
-      remove: () => withUndoToast(deleteSectionUndoable(s.row.id)), toTask: () => withUndoToast(sectionToTaskUndoable(s.row.id)),
+      remove: () => withUndoToast(deleteSectionUndoable(s.row.id)), toTask: () => withUndoToast(sectionToTaskUndoable(s.row.id)), archive: s.row.project_id ? (on) => withUndoToast(archiveSectionUndoable(s.row.id, on)) : undefined,
     }), 'section'))
   }
 
@@ -540,7 +540,7 @@ export function commands(ctx: PaletteContext): Command[] {
 function turnOnCommands(on: (id: FeatureId) => boolean): Command[] {
   return FEATURES.filter((id) => !on(id)).map((id) => ({
     id: `feature:on:${id}`, label: t('Turn on {feature}', { feature: featureName(id) }), icon: 'sliders-horizontal' as const,
-    keywords: `${id} ${featureName(id)} feature enable add`, run: () => navigate({ view: 'settings', section: 'features' }),
+    keywords: `${id} ${featureName(id)} feature enable add`, run: () => navigate({ view: 'settings', section: 'features', page: 'all' }),
   }))
 }
 

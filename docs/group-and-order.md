@@ -3,7 +3,7 @@ title: Group and order a list
 summary: Group a project's or a label's tasks by section, date, deadline, priority or label and order them by priority, date, deadline, title or urgency, kept for each project and label.
 audience: user
 section: Guides
-specs: [list-display-options, custom-views, manual-ordering, task-list-presentation]
+specs: [list-display-options, custom-views, manual-ordering, task-list-presentation, project-organization]
 screens: []
 order: 18
 ---
@@ -18,13 +18,15 @@ Project lists and label pages have **Display options**, the button at the right 
 - In a project: **Section** (the default), **None**, **Due date**, **Deadline**, **Priority** or **Label**.
 - On a label's page: **Project** (the default), **None**, **Due date**, **Deadline** or **Priority**.
 
-Due date groups read *Earlier*, *Today*, *Tomorrow*, later dates and *No date*; [deadline](deadlines-and-start-dates.md#deadlines) groups the same, ending with *No deadline*. A task with several labels appears under the first in your label order. Section groups keep their headings, folding and **+** buttons.
+Due date groups read *Earlier*, *Today*, *Tomorrow*, later dates and *No date*; [deadline](deadlines-and-start-dates.md#deadlines) groups end with *No deadline*. A task with several labels appears under the first in your label order. Section groups keep their headings, folding and **+** buttons.
+
+**Include sub-projects** adds every sub-project's open tasks, each naming its project.
 
 ## Order by
 
-**Manual order** (the default, the order you drag tasks into), **Priority**, **Due date**, **Created**, **Deadline**, **Title** or **[Urgency](urgency-order.md)**. **More options** holds the direction; for priority, *descending* puts priority 1 first. Tasks without a date or deadline come last either way.
+**Manual order** (the default, the order you drag tasks into), **Priority**, **Due date**, **Created**, **Deadline**, **Title** or **[Urgency](urgency-order.md)**. **More options** holds the direction; **Priority** starts *descending*, priority 1 first. Undated tasks come last either way.
 
-Number and Date fields also appear in **Order by**. Same-named fields match across a label's projects without regard to case. When types differ, numbers precede dates and text in either direction; direction reverses values within each type and missing values stay last. Text fields from other projects take part too.
+Number and Date fields also appear in **Order by**; same-named fields match across a label's projects, ignoring case. When types differ, numbers precede dates and text in either direction; direction reverses values within each type and missing values stay last. Other projects' text fields count too.
 
 Subtasks stay under their parent, also in **Later**, where deferred and parked tasks go: by section, a folded line at the end of each section; otherwise one group at the end, before **Completed**.
 
@@ -36,7 +38,7 @@ The choice is kept per project and label and syncs to your devices. In a shared 
 
 ## Drag while another order is shown
 
-Dragging a task between others in a project or on a label's page, or moving it with <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd>, while another order is shown switches the page back to **Manual order**, then moves the task. The grouping stays. A project's board and timeline keep their own layout; the button shows in the list layout only.
+Dragging a task between others in a project or on a label's page, or moving it with <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd>, while another order is shown switches the page back to **Manual order**, then moves the task. The grouping stays. On a project's board, each column follows the project's order; the timeline keeps its own.
 
 ## Your own order on a label page or saved view
 

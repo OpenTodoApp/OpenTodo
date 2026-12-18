@@ -16,12 +16,25 @@ const prop = (n: string) => root().style.getPropertyValue(n)
 const metas = () => [...document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map((m) => [m.content, m.getAttribute('media') ?? ''])
 
 beforeEach(() => {
-  for (const a of ['data-theme', 'data-accent', 'data-ot-theme', 'style']) root().removeAttribute(a)
+  for (const a of ['data-theme', 'data-accent', 'data-ot-theme', 'data-bg-picture', 'style']) root().removeAttribute(a)
   for (const m of [...document.head.querySelectorAll('meta, style')]) m.remove()
   localStorage.clear()
 })
 
 describe('appearance.js', () => {
+  it('draws a kept background picture, and nothing that is not a redrawn JPEG (background-picture)', () => {
+    localStorage.setItem('opentodo.backgroundPicture', 'veil')
+    localStorage.setItem('opentodo.backgroundPictureData', 'data:image/jpeg;base64,AAAA')
+    boot()
+    expect(root().getAttribute('data-bg-picture')).toBe('veil')
+    expect(prop('--bg-picture-url')).toBe('url("data:image/jpeg;base64,AAAA")')
+    root().removeAttribute('data-bg-picture')
+    root().removeAttribute('style')
+    localStorage.setItem('opentodo.backgroundPictureData', 'data:image/jpeg;base64,AA") url("https://example.com/x')
+    boot()
+    expect(root().hasAttribute('data-bg-picture')).toBe(false)
+  })
+
   it('applies a built-in theme and its bar', () => {
     localStorage.setItem('ot.appearance', JSON.stringify({ mode: 'light', accent: 'teal', bar: '#0f766e' }))
     boot()
@@ -146,7 +159,7 @@ describe('appearance.js with a cached theme', () => {
     // happy-dom reports a light scheme.
     expect(style()).toBe(themeCss(light))
     expect(root().getAttribute('data-theme')).toBe('light')
-    expect(metas()).toEqual([['#268bd2', '(prefers-color-scheme: light)'], ['#0d0e10', '(prefers-color-scheme: dark)']])
+    expect(metas()).toEqual([['#268bd2', '(prefers-color-scheme: light)'], ['#080d1d', '(prefers-color-scheme: dark)']])
   })
 
   it('shows the default for a malformed cache, never a partial theme', () => {
@@ -156,7 +169,7 @@ describe('appearance.js with a cached theme', () => {
     boot()
     expect(style()).toBeNull()
     expect(root().hasAttribute('data-ot-theme')).toBe(false)
-    expect(metas()).toEqual([['#0d0e10', '']])
+    expect(metas()).toEqual([['#080d1d', '']])
   })
 
   it('ignores a theme cached for the other side', () => {

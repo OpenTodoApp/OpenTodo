@@ -10,7 +10,7 @@
     "canvas": "#f2e5bc",
     "surface": "#fbf1c7",
     "text": "#3c3836",
-    "accent": "oklch(0.4936 0.0822 155.4)",
+    "accent": "oklch(0.4886 0.0822 155.4)",
     "success": "oklch(0.5013 0.1072 106.46)",
     "warning": "oklch(0.5076 0.1096 70.67)",
     "danger": "#9d0006",
@@ -19,7 +19,7 @@
   "tokens": {
     "text-strong": "#282828",
     "muted": "#665c54",
-    "faint": "oklch(0.5055 0.0234 62.57)",
+    "faint": "oklch(0.503 0.0234 62.57)",
     "selected": "#ebdbb2",
     "hue-red": "#9d0006",
     "hue-orange": "#af3a03",

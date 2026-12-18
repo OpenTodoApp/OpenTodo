@@ -320,3 +320,4 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, release APK at `cc0071ec`, server from 
 | `tablet-shells` 3.2 | iPad with a keyboard, Android tablet or foldable | `tablet-shells` (phases 4 and 5): emulator and iPad simulator, recorded as such |
 | `notes-on-the-go` 1.1, 1.2: Voice note from the icon (running app and cold start), "New note" and "Record a voice note" through Siri, the labels in German | an Android phone and an iPhone | the owner's next device run |
 | `ios-unreachable-server` 1.3, `task-completion-sound` 3.2 (Xcode half) | a Mac with Xcode | the first rented Mac day (phase 5) |
+| `widget-ring-dial`: the iPhone Today widget at three sizes, the Lock Screen dial in its tinted look, the watch complication on a face, the Android ring header in light and dark | an iPhone, an Apple Watch, an Android phone or emulator | the owner's next TestFlight run |

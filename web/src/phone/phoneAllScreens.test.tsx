@@ -168,7 +168,8 @@ describe('the page menu under the phone header', () => {
   const NO_MENU = { menu: null, help: true }
   const PAGES: [Route, string, { menu: string[] | null; help: boolean }][] = [
     // A phone's one add is in the bar; the rest of the create actions are menu items (header-diet).
-    [{ view: 'projects' }, 'Projects', { menu: ['Collapse all', 'Expand all', 'From a template…', 'Help', 'Select all', 'Select projects'], help: false }],
+    // The Projects tab is cards (calm-mobile): the template and the archived projects in its menu.
+    [{ view: 'projects' }, 'Projects', { menu: ['Archived projects', 'From a template…', 'Help'], help: false }],
     [{ view: 'labels' }, 'Labels', NO_MENU], [{ view: 'views' }, 'Views', { menu: ['Help', 'New dashboard'], help: false }], [{ view: 'anytime', first: true }, 'Anytime', { menu: ['First task per project', 'Help'], help: false }], [{ view: 'waiting' }, 'ViewsWaiting', NO_MENU],
   ]
   for (const [route, name, offered] of PAGES) {

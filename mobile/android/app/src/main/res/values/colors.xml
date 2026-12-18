@@ -2,15 +2,15 @@
 <resources>
     <color name="background">#FFFFFFFF</color>
     <!-- The launch screen: the web app's default canvas (shell-first-paint). -->
-    <color name="launch_background">#FFEEF0F2</color>
+    <color name="launch_background">#FFF7F8FA</color>
     <color name="text">#FF1B1F24</color>
     <color name="text_muted">#FF5B6470</color>
-    <color name="accent">#FF2F6FEB</color>
+    <color name="accent">#FF157A5C</color>
     <color name="widget_background">#F2FFFFFF</color>
     <color name="widget_text">#FF1B1F24</color>
     <color name="widget_muted">#FF5B6470</color>
     <color name="widget_track">#1F1B1F24</color>
-    <color name="widget_accent">#FF2F6FEB</color>
+    <color name="widget_accent">#FF157A5C</color>
     <color name="overdue">#FFBF3530</color>
     <color name="site_bar">#FFEEF1F5</color>
     <!-- The rows' priority circles: the web app's priority tokens ot-p1 to ot-p3 in web/src/index.css (widget-rows-like-app D3). -->

@@ -45,12 +45,16 @@
       "workspace_id"
     ],
     "form": [
+      "accent",
       "attachments",
+      "brand",
       "confirm_email",
       "confirmation",
       "created_at",
       "deleted_at",
       "fields",
+      "intro",
+      "logo",
       "name",
       "origins",
       "position",
@@ -198,7 +202,8 @@
       "reviewed_at",
       "row_layout",
       "sort_by",
-      "sort_dir"
+      "sort_dir",
+      "sub_projects"
     ],
     "reminder": [
       "created_at",
@@ -249,6 +254,7 @@
     ],
     "section": [
       "aisle",
+      "archived_at",
       "color",
       "created_at",
       "deleted_at",
@@ -402,8 +408,10 @@
       "priority_name_3",
       "priority_name_4",
       "quick_filters",
+      "quick_queries",
       "reminder_default_dated",
       "reminder_default_timed",
+      "reminder_sound",
       "routines_hide_successes",
       "routines_seen_at",
       "row_click",
@@ -499,8 +507,10 @@
       "options"
     ],
     "form": [
+      "brand",
       "confirmation",
       "fields",
+      "intro",
       "name"
     ],
     "frame": [
@@ -571,7 +581,8 @@
       "priority_name_1",
       "priority_name_2",
       "priority_name_3",
-      "priority_name_4"
+      "priority_name_4",
+      "quick_queries"
     ],
     "view": [
       "name",

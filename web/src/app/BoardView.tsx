@@ -7,47 +7,21 @@ import { requestQuickAddSheet } from './QuickAddSheet'
 import type { ReactNode } from 'react'
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { lazy } from '../lib/lazy'
-import type { Label, Project, Section, Task } from '../lib/types'
+import type { Label, Project, Task } from '../lib/types'
 import { AddSection, SectionHeader, SectionMark, SectionQuickAdd } from './Sections'
 import { t } from '../lib/i18n'
-import { resettable } from '../lib/moduleState'
 import { isGhost } from './motion'
-import { requestStatusName, type RequestStatus } from '../lib/requests'
+import { requestStatusName } from '../lib/requests'
 import { panBoard } from './boardPan'
-
-export interface BoardColumn {
-  /** Section id, or '' for "No section". */
-  key: string
-  section: Section | null
-  cards: Task[]
-  /** Folded to a strip on this device (board-polish D1): the section is collapsed. */
-  folded?: boolean
-  /** The Completed column (board-completed-column): completed cards, no quick add, no manual order. */
-  completed?: boolean
-  /** A desk board's request status column (desk-forms D2): a drop sets the status; '' holds the other tasks. */
-  status?: RequestStatus | ''
-  /** A shared board's column of one member (board-by-assignee): a drop assigns; id '' holds the unassigned tasks and a drop there unassigns. */
-  assignee?: { id: string; name: string }
-}
+import { announceOnBoard, boardNote, sectionTarget, subscribeNote, type BoardColumn } from './boardShared'
+// The board's helpers live in boardShared, so the lists can use them without loading the board; the column type stays importable from here.
+export type { BoardColumn } from './boardShared'
 
 /** A column of a status or an assignee rather than a section: no quick add, no fold, no section to move. */
 const byField = (col: BoardColumn) => col.status !== undefined || col.assignee !== undefined
 
-/** The drop target key of a section ('' = "No section"); shared with the list headings. */
-export const sectionTarget = (key: string) => `section:${key}`
-
 // A folded column's button (board-polish D2): loaded with the first fold, the strip around it is drawn here.
 const FoldedStrip = lazy(() => import('./FoldedStrip'))
-
-// What the board says politely, such as "Moved to Done" after a keyboard move into a folded column (D3).
-let boardNote = ''
-const noteListeners = new Set<() => void>()
-export function announceOnBoard(text: string): void {
-  boardNote = text
-  for (const l of noteListeners) l()
-}
-const subscribeNote = (l: () => void) => { noteListeners.add(l); return () => { noteListeners.delete(l) } }
-resettable('boardNote', () => { boardNote = '' })
 
 /** The gap between columns (gap-3) in px, for the phone's current column. */
 const GAP = 12
@@ -105,7 +79,7 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
   // A mouse drags the background to pan (board-drag-pan D1).
   const boardRef = useCallback((el: HTMLDivElement | null) => { scroller.current = el; return panBoard(el) }, [])
   const [current, setCurrent] = useState(0)
-  const announcement = useSyncExternalStore(subscribeNote, () => boardNote, () => '')
+  const announcement = useSyncExternalStore(subscribeNote, boardNote, () => '')
   useEffect(() => () => announceOnBoard(''), [])
   // Folding the last columns leaves fewer dots: keep the current one among them.
   useEffect(() => { if (current > 0 && current >= open.length) setCurrent(Math.max(0, open.length - 1)) }, [current, open.length])

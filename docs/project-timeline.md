@@ -13,6 +13,7 @@ order: 31
 
 Open the project's display button (it names the layout, such as **List**) and choose **Timeline** (or press <kbd>v</kbd> until it shows). Each open task is a row, in list order under its sections and with subtasks indented. Its bar, in the project's colour, runs from its start to its due date or deadline, whichever is later; a task with a single date gets a one-day bar, and the part before today is dimmed. A long bar carries the task's name; a short one is followed by its length, such as **1 day**. A thin mark shows the due day inside a longer bar and a diamond shows the deadline. A task whose deadline or due day has passed is late: its bar turns red and says how late it is, such as **2 days late**. A note that would cross the today line is moved just past it, and one at the end of the timeline sits before its bar. A green line marks today, under its date drawn on green. Tasks with no dates, or parked in Someday, wait under **Unscheduled** at the end.
 
+- **Add a task** with the **+** on a section's heading: it goes into that section, and a date typed with it, such as `fri`, puts it on the timeline at once.
 - **Drag a bar** to move all its dates by the same number of days. The due time stays the same.
 - **Drag the left or right end** to set the start or the deadline. If the task has none yet, one is created.
 - **Drag an unscheduled task** from its name onto a day to give it that due date.

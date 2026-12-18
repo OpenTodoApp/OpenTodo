@@ -500,6 +500,15 @@ describe('parse: spec scenarios', () => {
     expect(after.priority).toBeNull()
   })
 
+  it('a time range shows a due chip and an estimate chip on the same words (quick-add-time-ranges)', () => {
+    const r = parse('Exam 6:25 pm - 9 PM', ctx())
+    expect(r).toMatchObject({ title: 'Exam', due: { date: TODAY, time: '18:25' }, estimateMinutes: 155 })
+    const range = { start: 5, end: 19, text: '6:25 pm - 9 PM' }
+    expect(r.chips.map((c) => [c.kind, c.spans])).toEqual([['due', [range]], ['estimate', [range]]])
+    // Dismissing either chip keeps the whole range as text.
+    expect(parse('Exam 6:25 pm - 9 PM', ctx({ dismissed: [range] }))).toMatchObject({ title: 'Exam 6:25 pm - 9 PM', due: null, estimateMinutes: null })
+  })
+
   it('explicit tokens are reported so they can override view defaults', () => {
     expect(parse('Plan trip next Monday #travel', ctx())).toMatchObject({ title: 'Plan trip', due: { date: '2026-10-12' }, projectId: 'p-travel' })
   })

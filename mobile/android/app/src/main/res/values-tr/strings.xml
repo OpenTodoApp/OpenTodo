@@ -27,6 +27,7 @@
     <string name="error_client_cert">Sunucu bir istemci sertifikası istiyor ve hiçbiri seçilmedi. Birini seçmek için yeniden deneyin.</string>
     <string name="channel_reminders">Hatırlatıcılar</string>
     <string name="channel_urgent">Acil hatırlatıcılar</string>
+    <string name="channel_quiet">Sessiz hatırlatıcılar</string>
     <string name="reminder_generic">Hatırlatıcı</string>
     <string name="reminder_text">Görev hatırlatıcısı</string>
     <string name="action_snooze">10 dk ertele</string>
@@ -50,6 +51,7 @@
     <string name="widget_open_app">Bu widget’ı doldurmak için OpenTodo’yu bir kez açın.</string>
     <string name="widget_locked">Kilitli. Görevler: %1$d, geciken: %2$d</string>
     <string name="widget_empty">Bugün için başka görev kalmadı.</string>
+    <string name="widget_ring_done">%1$d/%2$d bitti</string>
     <string name="widget_untitled">Görev</string>
     <string name="widget_more">+ %1$d daha</string>
     <string name="widget_earlier">Daha önce</string>
@@ -112,6 +114,8 @@
     <string name="frame_inbox">Gelenler</string>
     <string name="frame_upcoming">Yaklaşan</string>
     <string name="frame_search">Ara</string>
+    <string name="frame_projects">Projeler</string>
+    <string name="frame_open_menu">Menüyü aç</string>
     <string name="frame_add_task">Görev ekle</string>
     <string name="frame_tabs">Birincil hedefler</string>
     <plurals name="frame_tasks">

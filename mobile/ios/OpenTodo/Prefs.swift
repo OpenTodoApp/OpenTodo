@@ -32,9 +32,9 @@ final class Prefs {
         }
     }
 
-    /// Native screens (native-chrome-ios D1): the frame draws the tab bar and Back. Off by default.
+    /// Native screens (native-default D1): the frame draws the tab bar and Back. On unless the person turned it off.
     var nativeScreens: Bool {
-        get { defaults.bool(forKey: "frame.nativeScreens") }
+        get { defaults.object(forKey: "frame.nativeScreens") as? Bool ?? true }
         set { defaults.set(newValue, forKey: "frame.nativeScreens") }
     }
 

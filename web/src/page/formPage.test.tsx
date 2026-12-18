@@ -48,6 +48,25 @@ describe('the form page', () => {
     await r.unmount()
   })
 
+  it('shows the form\'s look: logo, name, introduction and colour; embedded without logo and name (desk-form-look)', async () => {
+    const accent = { input: '#c2410c', light: '#c2410c', dark: '#f0a070', on: '#ffffff' }
+    answer = () => ({ status: 200, body: { ...form, logo: 7, brand: 'Studio Verdi', intro: 'We answer\nin a day.', accent } })
+    let r = await render(page())
+    await waitFor(() => !!r.container.querySelector('[data-request-form]'), 'the form')
+    expect(r.container.querySelector<HTMLImageElement>('[data-form-logo]')!.getAttribute('src')).toBe(`/api/v1/forms/${TOKEN}/logo?v=7`)
+    expect(r.container.querySelector('[data-form-brand]')!.textContent).toBe('Studio Verdi')
+    expect(r.container.querySelector('[data-form-intro]')!.textContent).toBe('We answer\nin a day.')
+    const main = r.container.querySelector<HTMLElement>('main')!
+    expect(main.dataset.accent).toBe('custom')
+    expect(main.style.getPropertyValue('--ot-al-accent')).toBe('#c2410c')
+    await r.unmount()
+    r = await render(page('?embed=1'))
+    await waitFor(() => !!r.container.querySelector('[data-request-form]'), 'the embedded form')
+    expect(r.container.querySelector('[data-form-brand]')).toBeNull()
+    expect(r.container.querySelector('[data-form-intro]')).not.toBeNull()
+    await r.unmount()
+  })
+
   it('a revoked link says the form is no longer available', async () => {
     answer = () => ({ status: 404, body: { error: { code: 'form_invalid', message: 'form not found' } } })
     const r = await render(page())

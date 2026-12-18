@@ -503,6 +503,15 @@ export interface FormPresets {
   billable?: boolean
 }
 
+/** A form's colour, derived as a custom accent (desk-form-look D1). */
+export interface FormAccent {
+  input: string
+  light: string
+  dark: string
+  on: string
+  button?: string
+}
+
 /**
  * A desk's request form (OpenSpec `desk-forms`): it lives in its project's
  * sharing scope like a section; its public link is server data.
@@ -678,8 +687,11 @@ export interface OnDropRule {
 }
 
 /** Trigger kinds of an automation rule (automation-rules "Rule validation"). */
-export const RULE_TRIGGERS = ['task.created', 'task.completed', 'task.reopened', 'label.added', 'label.removed', 'assigned.to_me', 'task.moved', 'due.reached', 'overdue', 'schedule', 'manual',
+export const RULE_TRIGGERS = ['task.created', 'task.completed', 'task.reopened', 'label.added', 'label.removed', 'assigned.to_me', 'task.moved', 'task.changed', 'due.reached', 'overdue', 'schedule', 'manual',
   'note.created', 'note.edited', 'note.label.added'] as const
+/** The fields a `task.changed` trigger can watch (task-changed-trigger D2), in display order. */
+export const TASK_CHANGE_FIELDS = ['due', 'deadline', 'start', 'project', 'section', 'priority', 'assignee'] as const
+export type TaskChangeField = (typeof TASK_CHANGE_FIELDS)[number]
 export type RuleTriggerKind = (typeof RULE_TRIGGERS)[number]
 
 /** An automation rule's trigger: one kind with the members it takes. */
@@ -695,6 +707,8 @@ export interface RuleTrigger {
   month_days?: (number | 'last')[]
   /** `manual`: what it runs on, a task (also when absent) or a note (notes-in-routines D2). */
   on?: 'task' | 'note'
+  /** `task.changed`: fires when one of these fields of an existing task changes. */
+  fields?: TaskChangeField[]
 }
 
 /** A date predicate (`due`, `deadline`). */
@@ -2097,7 +2111,8 @@ export interface BackupSettings {
   s3: { endpoint: string; region: string; bucket: string; prefix: string; accessKey: string; pathStyle: boolean }
   webdav: { url: string; username: string; allowHttp: boolean }
   schedule: { frequency: BackupFrequency; time: string; weekday: number }
-  retention: { keepLast: number; maxAgeDays: number }
+  /** keepHourly/keepDaily/keepWeekly: also keep the newest archive of each of the last N hours, days or ISO weeks; 0 = off. */
+  retention: { keepLast: number; maxAgeDays: number; keepHourly: number; keepDaily: number; keepWeekly: number }
   compress: boolean
   scheduleSince?: number
 }
@@ -2287,7 +2302,7 @@ export interface AuditSettings {
 
 export type ImportFormat =
   | 'opentodo' | 'things-db' | 'json-items' | 'json-lists' | 'json-generic'
-  | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'linear-csv' | 'csv'
+  | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'linear-csv' | 'csv'
   | 'google-tasks-json' | 'trello-json' | 'asana-csv' | 'microsoft-todo-json' | 'apple-reminders-json' | 'anydo-json'
   | 'notion-csv'
   | 'omnifocus-csv'
@@ -2297,7 +2312,7 @@ export type ImportFormat =
   | 'ics'
   | 'markdown-notes' | 'enex'
 export const IMPORT_FORMATS: readonly ImportFormat[] = [
-  'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'linear-csv',
+  'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'ticktick-habits', 'linear-csv',
   'google-tasks-json', 'trello-json', 'asana-csv', 'microsoft-todo-json', 'apple-reminders-json', 'anydo-json',
   'vikunja-export',
   'tududi-db',

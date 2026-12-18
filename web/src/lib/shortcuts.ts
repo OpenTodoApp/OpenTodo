@@ -138,6 +138,8 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'palette.add-open', keys: ['Shift+Enter'], description: 'In the command bar\'s Add mode: add the task and open it', section: 'everywhere', scope: 'global', local: true },
   { id: 'palette.fields', keys: ['↓', '↑'], description: 'In the command bar\'s Add mode: move over the fields; Tab edits the highlighted one', section: 'everywhere', scope: 'global', local: true },
   // Inside quick add's line (quick-add-notes D2); the command bar keeps Shift+Enter for add and open.
+  // #3138: the list's line and the command bar's Add mode alike; the bar keeps Shift+Enter too.
+  { id: 'quickadd.add-open', keys: ['Ctrl+Enter', '⌘+Enter'], description: 'In quick add: add the task and open it', section: 'everywhere', scope: 'global', local: true },
   { id: 'quickadd.notes', keys: ['Shift+Enter'], description: 'In quick add: write notes under the title; Enter adds the task with them', section: 'everywhere', scope: 'global', local: true },
   { id: 'global.assistant', keys: ['Shift+I'], description: 'Open the assistant (when the server owner has turned it on): ask about your tasks, review proposed changes; Enter sends, Esc closes', section: 'everywhere', scope: 'global' },
   { id: 'assistant.review', keys: ['Enter', 'Esc'], description: 'Apply the checked changes / discard the proposal; Space toggles an item', section: 'everywhere', scope: 'global', local: true, when: 'proposed changes', overrides: ['list.open', 'list.escape', 'calendar.escape', 'month.open', 'month.escape', 'plan.open', 'plan.escape', 'feed.open', 'dashboard.open', 'trash.confirm', 'trash.escape', 'dashboard.escape', 'share.escape', 'panel.escape', 'task.escape', 'routines.escape', 'list.archive-offer'] },
@@ -145,6 +147,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'list.dictate', keys: ['Shift+V'], description: 'Dictate into quick add (turn voice capture on in Settings first); Esc or a pause stops, Enter saves', section: 'everywhere', scope: 'list' },
   { id: 'list.dictate-stop', keys: ['Esc'], description: 'Stop dictating', section: 'everywhere', scope: 'list', hidden: true, typing: true, overrides: ['list.escape', 'panel.escape'] },
   { id: 'global.row-menu', keys: ['.', 'Shift+F10', 'Menu'], description: 'Open the menu of the focused row: a label, view, section heading or project', section: 'everywhere', scope: 'global', local: true },
+  { id: 'section.delete', keys: ['Delete', 'Backspace'], description: 'Delete the section; it asks first, and Undo restores it', section: 'everywhere', scope: 'global', local: true, when: 'focused section heading', overrides: ['list.delete'] },
   { id: 'labels.rename', keys: ['F2'], description: 'Rename the label in place; Alt+↑ / Alt+↓ move it, Alt+Shift+↑ / ↓ to the top / bottom', section: 'everywhere', scope: 'view', views: ['labels'], local: true, when: 'focused label' },
   { id: 'list.escape', keys: ['Esc'], description: 'Close the panel or the picker, else clear the selection', section: 'everywhere', scope: 'list', typing: true },
   { id: 'global.help', keys: ['?'], description: 'Toggle this cheat sheet', section: 'everywhere', scope: 'global' },

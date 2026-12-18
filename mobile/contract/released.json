@@ -117,7 +117,8 @@
       "surfaces",
       "frame",
       "root-back",
-      "app-lock"
+      "app-lock",
+      "withdraw-reminders"
     ]
   },
   "ShellChannelError": {
@@ -170,7 +171,8 @@
       "shown": "boolean",
       "minimised": "boolean",
       "add": "boolean",
-      "addTask": "boolean"
+      "addTask": "boolean",
+      "projects": "boolean"
     },
     "required": [
       "add",
@@ -535,7 +537,8 @@
       "menu": "string",
       "more": "string",
       "syncing": "string",
-      "drawer": "string"
+      "drawer": "string",
+      "nothing": "string"
     },
     "required": [
       "menu",
@@ -794,7 +797,8 @@
       "date",
       "priority",
       "project",
-      "label"
+      "label",
+      "reminder"
     ]
   },
   "ShellQuickAddWords": {
@@ -842,7 +846,8 @@
       "fireAt": "integer",
       "title": "string",
       "due": "string",
-      "urgent": "const true"
+      "urgent": "const true",
+      "silent": "const true"
     },
     "required": [
       "fireAt",
@@ -852,6 +857,19 @@
   },
   "ShellReminderSchedule": {
     "type": "ShellReminder[]"
+  },
+  "ShellReminderWithdrawal": {
+    "fields": {
+      "id": "string",
+      "before": "integer"
+    },
+    "required": [
+      "before",
+      "id"
+    ]
+  },
+  "ShellReminderWithdrawals": {
+    "type": "ShellReminderWithdrawal[]"
   },
   "ShellRoles": {
     "type": "{string}"
@@ -997,7 +1015,8 @@
       "inbox",
       "today",
       "upcoming",
-      "search"
+      "search",
+      "projects"
     ]
   },
   "ShellTabPress": {

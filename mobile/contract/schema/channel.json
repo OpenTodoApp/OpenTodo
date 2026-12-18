@@ -224,9 +224,9 @@
       "x-since": 1
     },
     "ShellTab": {
-      "description": "A tab of the phone's tab bar.",
+      "description": "A tab of the phone's tab bar. `projects` only goes to a web app whose `chrome` said `projects`.",
       "type": "string",
-      "enum": ["inbox", "today", "upcoming", "search"],
+      "enum": ["inbox", "today", "upcoming", "search", "projects"],
       "x-since": 1
     },
     "ShellTabPress": {
@@ -258,7 +258,8 @@
         "shown": { "type": "boolean" },
         "minimised": { "type": "boolean" },
         "add": { "type": "boolean" },
-        "addTask": { "description": "The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4).", "type": "boolean" }
+        "addTask": { "description": "The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4).", "type": "boolean" },
+        "projects": { "description": "The bar ends with Projects, and Search is in the page's own header (calm-mobile D2). An older web app says nothing: its bar ends with Search.", "type": "boolean" }
       },
       "required": ["shown", "minimised", "add"],
       "additionalProperties": false,
@@ -465,7 +466,8 @@
         "menu": { "type": "string", "maxLength": 60 },
         "more": { "description": "The line under a section with `more` rows left out, with `{count}` where the number goes; a tap opens the web list.", "type": "string", "maxLength": 120 },
         "syncing": { "type": "string", "maxLength": 60 },
-        "drawer": { "description": "The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button.", "type": "string", "maxLength": 60 }
+        "drawer": { "description": "The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button.", "type": "string", "maxLength": 60 },
+        "nothing": { "description": "What Upcoming's week says under the strip when the chosen day has no tasks (calm-mobile); absent, a day without tasks cannot be chosen.", "type": "string", "maxLength": 60 }
       },
       "required": ["undo", "menu", "more", "syncing"],
       "additionalProperties": false,
@@ -704,13 +706,13 @@
       "x-since": 1
     },
     "ShellQuickAddToolId": {
-      "description": "Which tool: the date menu, priority, project or label.",
+      "description": "Which tool: the date menu, priority, project, label or reminder (contract 2: the web app sends `reminder` only to a shell of contract version 2 or later).",
       "type": "string",
-      "enum": ["date", "priority", "project", "label"],
+      "enum": ["date", "priority", "project", "label", "reminder"],
       "x-since": 1
     },
     "ShellQuickAddTool": {
-      "description": "A tool of the sheet's tool row (date, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options.",
+      "description": "A tool of the sheet's tool row (date, reminder, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options.",
       "type": "object",
       "properties": {
         "id": { "$ref": "#/$defs/ShellQuickAddToolId" },
@@ -759,7 +761,7 @@
         "chips": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddChip" }, "maxItems": 30 },
         "unmatched": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddMiss" }, "maxItems": 20 },
         "dates": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddOption" }, "maxItems": 6 },
-        "tools": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddTool" }, "maxItems": 4 },
+        "tools": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddTool" }, "maxItems": 8 },
         "words": { "$ref": "#/$defs/ShellQuickAddWords" },
         "placeholders": { "description": "Dashed chips for what the line does not name yet, Project and Label (native-lists-polish D7): each opens its tool.", "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddPlaceholder" }, "maxItems": 4 }
       },

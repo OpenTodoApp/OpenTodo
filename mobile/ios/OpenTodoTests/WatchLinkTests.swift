@@ -144,4 +144,52 @@ final class WatchLinkTests: XCTestCase {
         XCTAssertEqual(WatchRequest(r.dictionary()), r)
         XCTAssertNil(WatchRequest(["other": 1]))
     }
+
+    // widget-ring-dial
+
+    func testTheDialReadsTimesAndPicksTheNextTask() {
+        XCTAssertEqual(DayDial.minutes("09:30"), 570)
+        XCTAssertEqual(DayDial.minutes("7:05"), 425)
+        XCTAssertNil(DayDial.minutes("Today 09:30"))
+        XCTAssertNil(DayDial.minutes("25:00"))
+        XCTAssertNil(DayDial.minutes(nil))
+        // 10:41: the 11:00 task is next, though 09:30 is open; without times, the first open one.
+        XCTAssertEqual(DayDial.next(times: [450, 570, 660, 900], done: [true, false, false, false], now: 641), 2)
+        XCTAssertEqual(DayDial.next(times: [nil, nil], done: [true, false], now: 641), 1)
+        XCTAssertNil(DayDial.next(times: [450], done: [true], now: 641))
+        XCTAssertEqual(DayDial.until(660, now: 641), 19)
+        XCTAssertNil(DayDial.until(570, now: 641))
+    }
+
+    func testTheRingAndTheFace() {
+        XCTAssertEqual(DayDial.fraction(done: 1, open: 6), 1.0 / 7, accuracy: 1e-9)
+        XCTAssertEqual(DayDial.fraction(done: 0, open: 0), 1)
+        let three = DayDial.point(minutes: 180, radius: 0.5)
+        XCTAssertEqual(three.x, 1, accuracy: 1e-9)
+        XCTAssertEqual(three.y, 0.5, accuracy: 1e-9)
+        let fifteen = DayDial.point(minutes: 900, radius: 0.5)
+        XCTAssertEqual(fifteen.x, three.x, accuracy: 1e-9)
+        XCTAssertEqual(DayDial.line(minutes: 7 * 60), 0)
+        XCTAssertEqual(DayDial.line(minutes: 23 * 60), 1)
+    }
+
+    func testTheWatchGetsTheTimesFromThePublication() throws {
+        let p = WidgetPublication.Publication(updatedAt: 1, locked: false, count: 3, overdue: 1, tasks: [
+            .init(id: "late", title: "Late", time: "08:00", priority: 4, overdue: true),
+            .init(id: "call", title: "Call", time: "09:30", priority: 1, overdue: false),
+            .init(id: "plain", title: "Plain", time: nil, priority: 4, overdue: false),
+        ])
+        XCTAssertEqual(WatchLink.times(p), ["call": "09:30"])
+        XCTAssertEqual(WatchLink.times(WidgetPublication.Publication(updatedAt: 1, locked: true, count: 1, overdue: 0, tasks: [])), [:])
+        let today = try view("today-seeded.json", as: ShellListView.self)
+        let c = try XCTUnwrap(WatchLink.context(today: today, counts: nil, at: Date(), times: ["call": "09:30"]))
+        XCTAssertEqual(c.rows.first { $0.id == "call" }?.time, "09:30")
+        XCTAssertEqual(c.nextTask(now: 9 * 60)?.id, "call")
+        XCTAssertEqual(c.dots(now: 9 * 60), [DayDot(minutes: 570, done: false, next: true)])
+        // An older phone's context, without times, still reads.
+        let old = Data(#"{"rows":[{"id":"a","title":"A","priority":4,"done":false}],"count":1,"locked":false,"at":0}"#.utf8)
+        let decoded = try JSONDecoder().decode(WatchContext.self, from: old)
+        XCTAssertNil(decoded.rows[0].time)
+        XCTAssertEqual(decoded.dots(now: 0), [])
+    }
 }

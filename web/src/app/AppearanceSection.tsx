@@ -18,7 +18,7 @@ import { useFeatures } from '../lib/features'
 import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, moveDestination, PROMOTABLE, type Promotable, readAppearance, readSidebarCounts, setAppearance, setCustomAccent, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
 import { useUserPrefsRow } from '../lib/localData'
 import type { ThemeModePref, UserPrefs } from '../lib/types'
-import { Icon, IconButton, LazyAccentPicker, Popover, Select, SettingRow, SettingsSection, Skeleton, Switch, ActionMenu } from '../ui'
+import { Button, ErrorText, Icon, IconButton, LazyAccentPicker, Popover, Select, SettingRow, SettingsSection, Skeleton, Switch, ActionMenu } from '../ui'
 import { ACCENTS, CUSTOM_ACCENT, type ThemeAccent } from '../ui'
 import { t, msg, translatedMap } from '../lib/i18n'
 import { accentName } from '../lib/colourNames'
@@ -35,6 +35,8 @@ import { requestFrameSetting, useFrameState } from './nativeFrame'
 import { setTextSize, TEXT_SIZES, type TextSize, useTextSize } from '../lib/textSize'
 import { readTaskOpen, setTaskOpen, type TaskOpenPref } from '../lib/userPrefs'
 import { useLoaded } from '../lib/useLoaded'
+import { chooseBackgroundPicture } from '../lib/backgroundPictureFile'
+import { BACKGROUND_PICTURE_MODES, removeBackgroundPicture, setBackgroundPictureMode, useBackgroundPicture, useBackgroundPictureMode, type BackgroundPictureMode, type PictureError } from '../lib/backgroundPicture'
 import { readRowClick, ROW_CLICK_LABEL, ROW_CLICK_PREFS, setRowClick, useServerRowClick, type RowClickMode, type RowClickPref } from '../lib/rowClickPref'
 import { accountRowLayout, ROW_LAYOUTS, setAccountRowLayout, type RowLayout } from '../lib/rowLayout'
 import { ROW_LAYOUT_LABEL } from './views/DisplayPanel'
@@ -85,6 +87,41 @@ export interface AppearanceViewProps {
   textSize?: { value: TextSize; onChange: (v: TextSize) => void }
   /** The theme of each side (theme-engine D14): the lists to show and writing a choice. */
   themes?: ThemeSettingsProps
+}
+
+const BACKGROUND_LABEL = translatedMap<BackgroundPictureMode>({ off: msg('Off'), veil: msg('Veil'), header: msg('Header') })
+const PICTURE_ERROR = translatedMap<PictureError>({
+  file: msg('Choose a JPEG, PNG or WebP picture under 15 MB.'),
+  storage: msg("This device couldn't keep that picture. Try a smaller one."),
+})
+
+/**
+ * A background picture of your own, on this device (background-picture D1): Off, Veil
+ * (blurred behind the whole app) or Header (behind a day page's title), once a picture is chosen.
+ */
+function BackgroundPictureRow() {
+  const mode = useBackgroundPictureMode()
+  const picture = useBackgroundPicture()
+  const input = useRef<HTMLInputElement>(null)
+  const [error, setError] = useState<PictureError | null>(null)
+  const pick = async (file: File | undefined) => {
+    if (input.current) input.current.value = ''
+    if (file) setError(await chooseBackgroundPicture(file))
+  }
+  return (
+    <SettingRow id="appearance-background-picture" {...rowCopy('appearance', 'backgroundPicture')} control={
+      <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
+        {picture && <Segmented label={t('Background picture')} items={BACKGROUND_PICTURE_MODES} labels={BACKGROUND_LABEL} value={mode} onChange={setBackgroundPictureMode} testId="appearance-background-picture" />}
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" onClick={() => input.current?.click()}>{picture ? t('Change picture') : t('Choose picture')}</Button>
+          {picture && <Button variant="ghost" size="sm" onClick={() => { setError(null); removeBackgroundPicture() }}>{t('Remove picture')}</Button>}
+          <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" className="sr-only" tabIndex={-1} aria-hidden="true"
+            data-testid="background-picture-file" onChange={(e) => void pick(e.target.files?.[0])} />
+        </div>
+        {error && <ErrorText role="alert">{PICTURE_ERROR[error]}</ErrorText>}
+      </div>
+    } />
+  )
 }
 
 /** Roving focus over a radio group: arrows move and select, Home and End jump. */
@@ -180,6 +217,7 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
           </Select>
         } />
       )}
+      <BackgroundPictureRow />
       {onDensity && (
         <SettingRow id="appearance-density" {...rowCopy('appearance', 'density')}
           control={<Segmented label={t('Density')} items={DENSITIES} labels={DENSITY_LABEL} value={value.density ?? 'comfortable'} onChange={onDensity} testId="appearance-density" />} />
@@ -214,7 +252,7 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
       )}
       {nativeScreens && (
         <SettingRow id="appearance-native-screens" {...rowCopy('appearance', 'nativeScreens')} htmlFor="appearance-native-screens-switch"
-          control={<Switch id="appearance-native-screens-switch" checked={nativeScreens.on} onChange={nativeScreens.onChange} label={t('Native screens (beta)')} hideLabel />} />
+          control={<Switch id="appearance-native-screens-switch" checked={nativeScreens.on} onChange={nativeScreens.onChange} label={t('Native screens')} hideLabel />} />
       )}
     </SettingsSection>
   )

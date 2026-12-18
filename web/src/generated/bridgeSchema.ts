@@ -220,7 +220,8 @@ export const DEFS: Record<string, Node> = {
       "inbox",
       "today",
       "upcoming",
-      "search"
+      "search",
+      "projects"
     ],
     "x-since": 1
   },
@@ -271,6 +272,9 @@ export const DEFS: Record<string, Node> = {
         "type": "boolean"
       },
       "addTask": {
+        "type": "boolean"
+      },
+      "projects": {
         "type": "boolean"
       }
     },
@@ -753,6 +757,10 @@ export const DEFS: Record<string, Node> = {
         "maxLength": 60
       },
       "drawer": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "nothing": {
         "type": "string",
         "maxLength": 60
       }
@@ -1319,7 +1327,8 @@ export const DEFS: Record<string, Node> = {
       "date",
       "priority",
       "project",
-      "label"
+      "label",
+      "reminder"
     ],
     "x-since": 1
   },
@@ -1456,7 +1465,7 @@ export const DEFS: Record<string, Node> = {
         "items": {
           "$ref": "#/$defs/ShellQuickAddTool"
         },
-        "maxItems": 4
+        "maxItems": 8
       },
       "words": {
         "$ref": "#/$defs/ShellQuickAddWords"
@@ -1822,6 +1831,9 @@ export const DEFS: Record<string, Node> = {
       },
       "urgent": {
         "const": true
+      },
+      "silent": {
+        "const": true
       }
     },
     "required": [
@@ -1839,6 +1851,32 @@ export const DEFS: Record<string, Node> = {
     },
     "maxItems": 10000,
     "x-since": 0
+  },
+  "ShellReminderWithdrawal": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "before": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "before"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellReminderWithdrawals": {
+    "type": "array",
+    "items": {
+      "$ref": "#/$defs/ShellReminderWithdrawal"
+    },
+    "maxItems": 500,
+    "x-since": 1
   },
   "ShellCapability": {
     "type": "string",
@@ -1869,7 +1907,8 @@ export const DEFS: Record<string, Node> = {
       "surfaces",
       "frame",
       "root-back",
-      "app-lock"
+      "app-lock",
+      "withdraw-reminders"
     ],
     "x-since": 0
   },
@@ -2444,6 +2483,7 @@ export const METHODS: Record<string, string> = {
   "publishFocus": "ShellFocus",
   "scheduleGeofences": "ShellGeofencePayload",
   "scheduleReminders": "ShellReminderSchedule",
+  "withdrawReminders": "ShellReminderWithdrawals",
   "setSystemBars": "ShellSystemBars",
   "quickAddNotification": "ShellQuickAddRequest",
   "publishWidget": "ShellWidgetData"
