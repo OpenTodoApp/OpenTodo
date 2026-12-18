@@ -64,7 +64,7 @@ export function PhonePageHeader({ title, meta, subtitle, leading, actions, barAc
               {search && <IconButton icon="search" label={t('Search')} onClick={openPhoneSearch} aria-haspopup="dialog" className="touch-target" data-bar-search />}
             </>}
         trailing={<PageActions actions={barActions ? actions : undefined} overflow={overflow} menu={menu} help={help} helpInMenu />} />
-      <div className="px-1 pb-4 pt-1" data-phone-head>
+      <div className="px-1 pb-4 pt-1" data-phone-head data-day-head={view === 'today' || view === 'upcoming' || undefined}>
         <div ref={head} className="flex min-w-0 items-center gap-2">
           {leading}
           {typeof title === 'string'

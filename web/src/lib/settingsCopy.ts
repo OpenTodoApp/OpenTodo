@@ -245,6 +245,7 @@ export const SETTINGS_COPY = {
       customThemes: { label: msg('Your themes'), description: msg('Make your own theme, or import a theme file.') },
       theme: { label: msg('Accent') },
       textSize: { label: msg('Text size') },
+      backgroundPicture: { label: msg('Background picture'), description: msg('Stays on this device.'), keywords: ['wallpaper', 'photo', 'image'] },
       priorityCircles: { label: msg('Priority circles'), description: msg('Choose how P1 and P2 look in task lists and details.') },
       density: { label: msg('Density'), description: msg('Compact tightens rows, headers and the sidebar; touch targets stay full size.') },
       rows: { label: msg('Task rows'), description: msg('Detailed adds the parent task and a line of dates, priority and labels.') },
