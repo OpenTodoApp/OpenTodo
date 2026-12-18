@@ -8028,7 +8028,7 @@
   "“{text}” is not a website address such as https://example.com": "‘{text}’ is geen websiteadres zoals https://example.com",
   "Native channel": "Native kanaal",
   "Dropped messages: {list}": "Verworpen berichten: {list}",
-  "Native screens (beta)": "Native schermen (bèta)",
+  "Native screens": "Native schermen",
   "The app draws the tab bar and page transitions itself, on this device.": "De app tekent de tabbalk en de paginaovergangen zelf, op dit apparaat.",
   "{habit}, done today": "{habit}, vandaag gedaan",
   "{habit}, due today": "{habit}, vandaag te doen",

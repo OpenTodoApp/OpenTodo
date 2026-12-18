@@ -50,6 +50,8 @@ class BridgeTest {
         allowExactAlarms()
         server = FakeServer()
         Prefs(context).server = server.origin
+        // The bridge without the native frame (on by default since native-default): FrameTest covers it on.
+        Prefs(context).nativeScreens = false
     }
 
     @After fun tearDown() {
