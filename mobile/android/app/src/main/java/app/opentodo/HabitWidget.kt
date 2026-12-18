@@ -153,7 +153,7 @@ class HabitWidget : AppWidgetProvider() {
                     else -> context.getString(R.string.widget_habit)
                 }
                 val sub = when {
-                    model == null -> context.getString(R.string.widget_open_app)
+                    model == null -> context.getString(if (rawWidget == null) R.string.widget_open_app else R.string.widget_habit_server_update)
                     model.locked -> if (habit != null) context.getString(R.string.widget_habit_locked, habit.streak) else context.getString(R.string.widget_habit_unlock)
                     habit == null -> context.getString(R.string.widget_habit_choose)
                     else -> subtitle(context, habit, compact = mode == SizeMode.COMPACT || minW < 180)
@@ -174,7 +174,7 @@ class HabitWidget : AppWidgetProvider() {
                 v.setViewVisibility(R.id.habit_subtitle, View.VISIBLE)
                 v.setImageViewResource(R.id.habit_check, checkDrawable(if (model?.locked == true) null else habit, separateTinyButton = showTiny))
 
-                v.setOnClickPendingIntent(R.id.habit_body, openTarget)
+                v.setOnClickPendingIntent(R.id.habit_body, if (mode == SizeMode.COMPACT) toggleTarget else openTarget)
                 v.setOnClickPendingIntent(R.id.habit_check, toggleTarget)
                 v.setContentDescription(R.id.habit_check, checkLabel(context, habit, title, separateTinyButton = showTiny))
                 v.setViewVisibility(R.id.habit_check, if (habit != null && unlocked) View.VISIBLE else View.GONE)

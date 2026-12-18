@@ -2393,7 +2393,7 @@ export const DEFS: Record<string, Node> = {
       "pending",
       "upcoming"
     ],
-    "x-since": 1
+    "x-since": 3
   },
   "ShellWidgetHabitDay": {
     "type": "object",
@@ -2411,7 +2411,7 @@ export const DEFS: Record<string, Node> = {
       "state"
     ],
     "additionalProperties": false,
-    "x-since": 1
+    "x-since": 3
   },
   "ShellWidgetHabitState": {
     "type": "string",
@@ -2420,7 +2420,7 @@ export const DEFS: Record<string, Node> = {
       "due",
       "later"
     ],
-    "x-since": 1
+    "x-since": 3
   },
   "ShellWidgetHabit": {
     "type": "object",
@@ -2488,7 +2488,7 @@ export const DEFS: Record<string, Node> = {
       "streak"
     ],
     "additionalProperties": false,
-    "x-since": 1
+    "x-since": 3
   },
   "ShellWidgetBadge": {
     "type": "object",

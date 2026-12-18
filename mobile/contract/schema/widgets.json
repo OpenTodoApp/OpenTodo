@@ -322,7 +322,7 @@
         "pending",
         "upcoming"
       ],
-      "x-since": 1
+      "x-since": 3
     },
     "ShellWidgetHabitDay": {
       "description": "One day cell of a Habit widget's 28-day history.",
@@ -341,7 +341,7 @@
         "state"
       ],
       "additionalProperties": false,
-      "x-since": 1
+      "x-since": 3
     },
     "ShellWidgetHabitState": {
       "description": "Where a habit's current occurrence stands today.",
@@ -351,7 +351,7 @@
         "due",
         "later"
       ],
-      "x-since": 1
+      "x-since": 3
     },
     "ShellWidgetHabit": {
       "description": "One habit for the Habit widget (android-habit-widget D1). Locked: id, checked and streak only, no title, unit or days.",
@@ -418,7 +418,7 @@
         "streak"
       ],
       "additionalProperties": false,
-      "x-since": 1
+      "x-since": 3
     },
     "ShellWidgetBadge": {
       "description": "The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge.",

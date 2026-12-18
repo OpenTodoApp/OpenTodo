@@ -249,7 +249,7 @@ export async function applyWidgetHabit(id: string, date: string, op: HabitAction
   const goal = habitGoal(series)
   if (date < today && date !== series.due?.date && !editableDay(day, today)) return
   if (amount != null && goal > 0) {
-    if ((day.amount ?? 0) !== amount) await changeAmount(id, { exact: amount }, { now, today, date })
+    if (op === 'check' && (day.amount ?? 0) < amount) await changeAmount(id, { exact: amount }, { now, today, date })
     return
   }
   if (date < today) {
