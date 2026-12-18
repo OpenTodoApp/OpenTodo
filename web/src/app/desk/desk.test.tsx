@@ -121,7 +121,7 @@ describe('desk mode', () => {
 
 describe('the form builder', () => {
   const form = { id: 'f', name: 'Bug', fields: [{ key: 'subject', target: 'title', label: 'Subject', required: true }], presets: null, confirmation: '', redirect_url: '', origins: [] } as unknown as Form
-  const draft = (d: Partial<Draft>): Draft => ({ name: 'Bug', fields: fieldsOf(form), confirmation: '', redirect_url: '', presets: {}, ...d })
+  const draft = (d: Partial<Draft>): Draft => ({ name: 'Bug', fields: fieldsOf(form), confirmation: '', redirect_url: '', presets: {}, brand: '', intro: '', accent: null, ...d })
 
   it('checks a name, labels and the address after sending', () => {
     expect(draftError(draft({}))).toBeNull()
@@ -137,6 +137,14 @@ describe('the form builder', () => {
     expect(draftPatch(form, draft({ redirect_url: 'https://a.ch', presets: { priority: 1 } }), true)).toEqual({ redirect_url: 'https://a.ch', presets: { priority: 1 } })
   })
 
+  it('writes the look only for the owner and admins (desk-form-look)', () => {
+    const accent = { input: '#c2410c', light: '#c2410c', dark: '#f0a070', on: '#ffffff' }
+    const look = draft({ brand: ' Studio Verdi ', intro: 'We answer in a day.', accent })
+    expect(draftPatch(form, look, false)).toEqual({})
+    expect(draftPatch(form, look, true)).toEqual({ brand: 'Studio Verdi', intro: 'We answer in a day.', accent })
+    expect(draftError(draft({ brand: 'two\nlines' }))).toBe('The name beside the logo is one line.')
+  })
+
   it('adds a field, previews it and saves the list', async () => {
     const p = await project(true)
     const id = await createForm(p.id, 'Hardware problem', [])
@@ -147,9 +155,15 @@ describe('the form builder', () => {
     await waitFor(() => document.querySelectorAll('[data-form-field]').length === 3, 'the new field')
     expect(document.querySelector('[data-form-preview]')!.textContent).toContain('Priority')
     expect(document.querySelector('[data-form-presets]')).not.toBeNull()
+    // The look: the name and the introduction show in the preview as they are typed.
+    await type(document.querySelector<HTMLInputElement>('[data-form-brand]')!, 'Studio Verdi')
+    await type(document.querySelector<HTMLTextAreaElement>('[data-form-intro]')!, 'We answer in a day.')
+    expect(document.querySelector('[data-form-preview] [data-form-brand]')!.textContent).toBe('Studio Verdi')
+    expect(document.querySelector('[data-form-preview] [data-form-intro]')!.textContent).toBe('We answer in a day.')
     await click(document.querySelector('[data-form-save]')!)
     await waitFor(async () => fieldsOf(await db.forms.get(id)).length === 3, 'saved')
     expect(fieldsOf(await db.forms.get(id))[2]).toMatchObject({ key: 'priority', target: 'priority', label: 'Priority' })
+    expect(await db.forms.get(id)).toMatchObject({ brand: 'Studio Verdi', intro: 'We answer in a day.' })
     await r.unmount()
   })
 
@@ -159,6 +173,7 @@ describe('the form builder', () => {
     const r = await render(<FormBuilder form={(await db.forms.get(id))!} project={p} role="editor" onClose={() => {}} />)
     expect(document.querySelector('[data-form-presets]')).toBeNull()
     expect(document.querySelector('[data-form-redirect]')).toBeNull()
+    expect(document.querySelector('[data-form-look]')).toBeNull()
     const title = document.querySelector('[data-form-field="subject"]')!
     expect(title.querySelector('[aria-label="Remove field"]')).toBeNull()
     await type(document.querySelector<HTMLInputElement>('[data-form-name]')!, 'Hardware problem 2 ')

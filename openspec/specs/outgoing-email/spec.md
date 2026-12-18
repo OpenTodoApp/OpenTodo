@@ -81,7 +81,7 @@ The server SHALL connect with implicit TLS for security `tls`, SHALL require the
 - **THEN** the responses are 429 `rate_limited`, 403 `forbidden` and 401 `unauthorized` respectively, and no message is sent
 
 ### Requirement: Message kinds and content
-The server SHALL send only these kinds: `verify_signup`, `password_reset`, `invitation`, `project_invite` and `test`. Every message SHALL be plain text (UTF-8), SHALL name the server by its public origin, SHALL carry at most one action link on its own line, SHALL state when the link expires, SHALL carry `Auto-Submitted: auto-generated` and a Message-ID, and SHALL contain no other person's email address and no task, project, label or comment content.
+The server SHALL send only these kinds: `verify_signup`, `password_reset`, `invitation`, `project_invite`, `test`, `request_confirm`, `request_received`, `request_reply` and `request_resolved`. Every message SHALL be plain text (UTF-8), SHALL name the server by its public origin, SHALL carry at most one action link on its own line, SHALL state when the link expires (or that a request page's link does not), SHALL carry `Auto-Submitted: auto-generated` and a Message-ID, and SHALL contain no other person's email address. No message SHALL contain task, project, label or comment content, except the three request kinds that follow a request: each is sent only to the address the request's requester proved by confirming their submission, only while the request's requester still has that address, and carries only what the request page shows (the request's title, and for `request_reply` the public reply's text), with a link to the request page minted for that message, of which only a hash is stored. No message SHALL carry text a stranger or a member wrote to an address nobody proved: `request_confirm` carries only the link and its expiry, not even the recipient's address or the form's link, and a request made without a confirmation SHALL never be mailed. `request_received` SHALL have a fixed subject: the request's title SHALL appear only in its text. The language of a request message SHALL be one of the server's listed languages, chosen from the submitting browser's `Accept-Language`, never text taken from the header.
 
 #### Scenario: Password reset message
 - **WHEN** a reset message is sent for `/reset/otr_…` expiring in 24 hours
@@ -94,6 +94,26 @@ The server SHALL send only these kinds: `verify_signup`, `password_reset`, `invi
 #### Scenario: Link secrets never logged
 - **WHEN** any message is sent or fails
 - **THEN** no log line and no audit event contains the link or its secret
+
+#### Scenario: Reply to the requester
+- **WHEN** an agent replies publicly to a request with an internal note written before it
+- **THEN** the requester's `request_reply` message carries the public reply and the page link, and nothing of the internal note
+
+#### Scenario: Confirming a submission
+- **WHEN** a visitor submits a form that needs email confirmation
+- **THEN** a `request_confirm` message reaches the address they typed, with the confirmation link `/f/confirm#<secret>` and its expiry of 24 hours, and nothing they sent: not what they wrote, not the address, not the form's link
+
+#### Scenario: Received message subject
+- **WHEN** a confirmed request titled "Your account is locked, call this number" is created
+- **THEN** the `request_received` message's subject is the fixed "Request received" in the requester's language, and the title appears only in its text
+
+#### Scenario: A stranger types someone else's address
+- **WHEN** a visitor submits a form without email confirmation with another person's address and a title that reads like a phishing message
+- **THEN** that address receives nothing, and the visitor sees the request page's link once
+
+#### Scenario: A member repoints a request
+- **WHEN** a member changes a confirmed request's requester to another address and then replies publicly
+- **THEN** no message is sent to either address, and the request's page link stops working
 
 ### Requirement: Message language
 A message SHALL be written in the first language of the `Accept-Language` header of the request that caused it that the server supports (`en`, `de`, `fr`, `es`, `it`, `pt`, `zh`), else in English. Subject and body SHALL be translated together; the link and the server origin are not translated. For a verification message the language SHALL be the one captured at registration, so a resend uses the same language. The language is chosen while handling that request and is not an operation.
@@ -126,7 +146,7 @@ A message addressed to an account with end-to-end encryption enabled SHALL conta
 - **THEN** the server refuses to build the message and records nothing but the refusal reason, instead of sending placeholders or ciphertext
 
 ### Requirement: Sending limits
-The server SHALL send at most 5 messages of one kind to one recipient address per hour and at most 100 transactional messages per hour in total. A message refused by a limit SHALL NOT be sent, SHALL be recorded as `email.failed` with reason `rate_limited`, and SHALL make an authenticated request fail with 429 `rate_limited` while anonymous requests keep their neutral answer.
+The server SHALL send at most 5 messages of one kind to one recipient address per hour and at most 100 transactional messages per hour in total. The request kinds, which strangers cause through public forms, SHALL NOT count towards or wait for those 100: they SHALL have their own limits of 40 per hour on the server and 20 per hour across all desks of one owner, kept separately for the kinds a form's visitors cause (`request_confirm`, `request_received`) and the kinds the team's work causes (`request_reply`, `request_resolved`), so strangers can't use up the team's messages. A message refused by a limit SHALL NOT be sent, SHALL be recorded as `email.failed` with reason `rate_limited`, and SHALL make an authenticated request fail with 429 `rate_limited` while anonymous requests keep their neutral answer.
 
 #### Scenario: Sixth reset for one address
 - **WHEN** six password reset requests for the same address arrive within an hour
@@ -135,6 +155,14 @@ The server SHALL send at most 5 messages of one kind to one recipient address pe
 #### Scenario: Server-wide cap
 - **WHEN** 100 transactional messages were sent in the last hour and an admin sends an invitation by email
 - **THEN** the response is 429 `rate_limited`, no invitation is created, and nothing is sent
+
+#### Scenario: Forms can't starve password resets
+- **WHEN** request forms caused 40 messages in the last hour and someone asks for a password reset
+- **THEN** the reset message is sent, and the next request message waits for the hour to pass
+
+#### Scenario: Strangers can't silence the team
+- **WHEN** strangers' submissions caused 20 confirmations for one desk owner's forms in the last hour and a member replies publicly to a confirmed request
+- **THEN** the requester's `request_reply` message is sent
 
 ### Requirement: Failure behaviour
 A message SHALL be sent synchronously with a timeout of at most 15 seconds and SHALL NOT be queued or retried automatically. A failure SHALL be logged without the recipient's address, recorded as `email.failed` with the stage as reason, and reported to an authenticated caller as 502 `email_failed`; a flow that answers neutrally keeps its answer. Rolling updates and restarts lose nothing because nothing is queued.

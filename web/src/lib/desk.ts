@@ -74,7 +74,7 @@ export async function createForm(projectId: string, name: string, after: readonl
 }
 
 /** Change a form's own fields; each is its own op, so edits on two devices both win. */
-export async function updateForm(id: string, patch: Partial<Pick<Form, 'name' | 'fields' | 'presets' | 'confirmation' | 'redirect_url' | 'origins'>>): Promise<void> {
+export async function updateForm(id: string, patch: Partial<Pick<Form, 'name' | 'fields' | 'presets' | 'confirmation' | 'redirect_url' | 'origins' | 'brand' | 'intro' | 'accent'>>): Promise<void> {
   await mutate('form', id, patch)
 }
 

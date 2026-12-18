@@ -261,3 +261,90 @@ func DecodeFormPresets(raw json.RawMessage) FormPresets {
 	}
 	return p
 }
+
+// The longest name beside a form's logo and the longest introduction, in
+// characters (desk-form-look D1).
+const (
+	MaxFormBrand = 60
+	MaxFormIntro = 500
+)
+
+// formText decodes a look's text value, reporting ok=false for a value that is
+// not a string and skip=true for ciphertext, which the server can't read.
+func formText(raw json.RawMessage) (s string, skip bool, err error) {
+	if err := json.Unmarshal(raw, &s); err != nil {
+		return "", false, errors.New("must be a string")
+	}
+	return s, e2ee.IsCiphertext(s), nil
+}
+
+// checkFormBrand accepts "", ciphertext or one line of at most MaxFormBrand characters.
+func checkFormBrand(raw json.RawMessage) error {
+	s, skip, err := formText(raw)
+	if err != nil || skip || s == "" {
+		return err
+	}
+	if !oneLine(s, MaxFormBrand) || !utf8.ValidString(s) {
+		return fmt.Errorf("must be one line of at most %d characters", MaxFormBrand)
+	}
+	return nil
+}
+
+// checkFormIntro accepts "", ciphertext or text of at most MaxFormIntro characters.
+func checkFormIntro(raw json.RawMessage) error {
+	s, skip, err := formText(raw)
+	if err != nil || skip {
+		return err
+	}
+	if !utf8.ValidString(s) || utf8.RuneCountInString(s) > MaxFormIntro {
+		return fmt.Errorf("must be at most %d characters", MaxFormIntro)
+	}
+	return nil
+}
+
+// FormAccent is a form's colour as the app derives a custom accent
+// (accent-colour D4): the picked colour and its light, dark, on-accent and
+// optional dark-button values, each "#rrggbb".
+type FormAccent struct {
+	Input  string `json:"input"`
+	Light  string `json:"light"`
+	Dark   string `json:"dark"`
+	On     string `json:"on"`
+	Button string `json:"button,omitempty"`
+}
+
+var hexColour = regexp.MustCompile(`^#[0-9a-f]{6}$`)
+
+// Validate checks that every value is a lower-case "#rrggbb".
+func (a FormAccent) Validate() error {
+	for _, v := range []string{a.Input, a.Light, a.Dark, a.On} {
+		if !hexColour.MatchString(v) {
+			return errors.New(`accent values must be colours "#rrggbb"`)
+		}
+	}
+	if a.Button != "" && !hexColour.MatchString(a.Button) {
+		return errors.New(`accent values must be colours "#rrggbb"`)
+	}
+	return nil
+}
+
+// checkFormAccent accepts a FormAccent (null is handled by orNull).
+func checkFormAccent(raw json.RawMessage) error {
+	var a FormAccent
+	if err := strictDecode(raw, &a); err != nil {
+		return errors.New(`must be {input, light, dark, on, button?}`)
+	}
+	return a.Validate()
+}
+
+// DecodeFormAccent reads a form's colour, or nil when it has none or it is unreadable.
+func DecodeFormAccent(raw json.RawMessage) *FormAccent {
+	if IsNull(raw) {
+		return nil
+	}
+	var a FormAccent
+	if strictDecode(raw, &a) != nil || a.Validate() != nil {
+		return nil
+	}
+	return &a
+}

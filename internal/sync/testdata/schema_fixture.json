@@ -45,12 +45,16 @@
       "workspace_id"
     ],
     "form": [
+      "accent",
       "attachments",
+      "brand",
       "confirm_email",
       "confirmation",
       "created_at",
       "deleted_at",
       "fields",
+      "intro",
+      "logo",
       "name",
       "origins",
       "position",
@@ -503,8 +507,10 @@
       "options"
     ],
     "form": [
+      "brand",
       "confirmation",
       "fields",
+      "intro",
       "name"
     ],
     "frame": [
