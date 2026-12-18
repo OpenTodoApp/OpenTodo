@@ -233,6 +233,7 @@ func recordMore(x *exampleRecorder, note string) {
 	x.e.enableMCP(true)
 	x.e.connectOAuth(x.e.createOAuthClient("Gemini", "agent"))
 	x.call("GET /api/v1/me/oauth-grants", "/api/v1/me/oauth-grants", nil, 200)
+	x.call("POST /api/v1/tasks/query", "/api/v1/tasks/query", map[string]any{"query": "available"}, 200)
 }
 
 // create makes a task without recording the call and returns its id.

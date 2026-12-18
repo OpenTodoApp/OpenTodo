@@ -463,5 +463,5 @@ func parseWordsFor(lang string) parseWords {
 // isReadOnlyPost reports the POST routes that change nothing, so read tokens may
 // call them (isWriteRequest).
 func isReadOnlyPost(r *http.Request) bool {
-	return r.Method == http.MethodPost && r.URL.Path == parsePath
+	return r.Method == http.MethodPost && (r.URL.Path == parsePath || r.URL.Path == "/api/v1/tasks/query")
 }

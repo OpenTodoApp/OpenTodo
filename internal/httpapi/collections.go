@@ -30,6 +30,11 @@ func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "unknown collection")
 		return
 	}
+	if entity == "task" && r.URL.Query().Has("workspace_id") {
+		if r, ok = s.taskWorkspace(w, r); !ok {
+			return
+		}
+	}
 	after, before, msg := completionRange(r, entity)
 	if msg != "" {
 		writeError(w, http.StatusBadRequest, "invalid_input", msg)
@@ -76,7 +81,15 @@ func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{r.PathValue("collection"): list})
+	result := map[string]any{r.PathValue("collection"): list}
+	if entity == "task" && r.URL.Query().Get("include_state") == "true" {
+		filtered := match != nil || after != 0 || before != 0
+		if err := s.addTaskState(r.Context(), result, list, filtered); err != nil {
+			s.internal(w, err)
+			return
+		}
+	}
+	writeJSON(w, http.StatusOK, result)
 }
 
 func (s *Server) handleGet(w http.ResponseWriter, r *http.Request) {
