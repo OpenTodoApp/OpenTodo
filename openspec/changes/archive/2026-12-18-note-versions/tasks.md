@@ -7,4 +7,4 @@
 
 ## 2. Docs and release
 
-- [ ] 2.1 Guide text in `docs/`; shots; changelog; `make check`.
+- [x] 2.1 Guide text in `docs/`; shots; changelog; `make check`.

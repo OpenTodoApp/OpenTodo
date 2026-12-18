@@ -10,4 +10,4 @@
 
 - [x] 2.1 Shots of an embed at 1280 and 390, light and dark.
 - [x] 2.2 Guide text in `docs/`; `make docs` and `make docs-check`.
-- [ ] 2.3 Changelog fragment `changelog.d/Added/note-embeds.md`; `make bundle-budget`; `make check`.
+- [x] 2.3 Changelog fragment `changelog.d/Added/note-embeds.md`; `make bundle-budget`; `make check`.

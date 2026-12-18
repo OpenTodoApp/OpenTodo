@@ -11,4 +11,4 @@
 
 - [x] 2.1 Before/after shots of a note with a formula and a diagram at 1280 and 390, light and dark (no new story: the drawing lives inside the existing code block stories' component).
 - [x] 2.2 Guide text in `docs/` for formulas and diagrams; `make docs` and `make docs-check`.
-- [ ] 2.3 Changelog fragment `changelog.d/Added/note-math-diagrams.md`; `make bundle-budget`; `make check`.
+- [x] 2.3 Changelog fragment `changelog.d/Added/note-math-diagrams.md`; `make bundle-budget`; `make check`.

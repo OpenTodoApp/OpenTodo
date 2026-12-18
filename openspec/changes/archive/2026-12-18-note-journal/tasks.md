@@ -11,4 +11,4 @@
 
 ## 3. Docs and release
 
-- [ ] 3.1 Guide text in `docs/`; shots; changelog; `make check`.
+- [x] 3.1 Guide text in `docs/`; shots; changelog; `make check`.

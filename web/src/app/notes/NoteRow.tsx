@@ -86,7 +86,7 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
           : <span className="flex h-5 w-5 items-center justify-center text-muted"><Icon name={SOURCE_ICON[entry.source]} label={SOURCE_NAME[entry.source]()} /></span>}
         {/* Line 1 (notes-foglio D1): the title, its markers, and when it changed at the end. */}
         <span className="flex min-w-0 items-baseline gap-x-2" data-note-line>
-          <span className={`user-text min-w-0 flex-1 truncate text-body font-medium ${entry.title.trim() ? 'text-strong' : 'text-muted'}`} data-note-title>{title}</span>
+          <span className={`user-text title-phone min-w-0 text-body flex-1 font-medium ${entry.title.trim() ? 'text-strong' : 'text-muted'}`} data-note-title>{title}</span>
           {entry.template && <span className="shrink-0 text-meta text-faint" data-note-template>{t('Template')}</span>}
           {entry.shelved && <span className="shrink-0 text-meta text-faint" data-note-shelved>{t('Shelved')}</span>}
           {entry.marker && <span className="shrink-0 text-meta text-faint" data-note-marker={entry.marker}>{entry.marker === 'completed' ? t('Completed') : t('Archived')}</span>}

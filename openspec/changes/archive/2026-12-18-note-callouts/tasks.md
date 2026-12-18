@@ -13,4 +13,4 @@
 
 - [x] 3.1 Shots of callouts at 1280 and 390, light and dark, and of a printed note.
 - [x] 3.2 Guide text in `docs/`; `make docs` and `make docs-check`.
-- [ ] 3.3 Changelog fragment `changelog.d/Added/note-callouts.md`; `make bundle-budget`; `make check`.
+- [x] 3.3 Changelog fragment `changelog.d/Added/note-callouts.md`; `make bundle-budget`; `make check`.
