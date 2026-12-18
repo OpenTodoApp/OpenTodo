@@ -31,6 +31,20 @@ describe('Today at a glance', () => {
     expect(g.next?.id).toBe('soon')
   })
 
+  it('counts plain and repeating task completions, but never habit occurrence records (habit-glance-tasks)', () => {
+    const listed = [task('open', { due: { date: TODAY, time: '16:00' } })]
+    const all = [
+      ...listed,
+      task('habit-1', { habit: true, recurrence: 'every day', due: { date: TODAY } }),
+      task('checkin', { series_id: 'habit-1', completed_at: at('08:00') }),
+      task('repeat-1', { recurrence: 'every week', due: { date: TODAY } }),
+      task('repeat-done', { series_id: 'repeat-1', completed_at: at('09:00') }),
+      task('done', { completed_at: at('09:30') }),
+    ]
+    const g = glanceOf(listed, all, 0, TODAY, at('10:30'))
+    expect([g.done, g.total]).toEqual([2, 3])
+  })
+
   it('falls back to the first task of the day without a time once every time has passed', () => {
     const g = glanceOf([task('past', { due: { date: TODAY, time: '09:00' } }), task('untimed')], [], 0, TODAY, at('20:00'))
     expect(g.next?.id).toBe('untimed')
