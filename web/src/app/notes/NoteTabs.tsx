@@ -49,7 +49,7 @@ export function NoteTabs({ current }: { current: string }) {
               className="min-w-0 truncate px-2 py-1 text-meta focus-visible:outline-2 focus-visible:outline-focus"
               onClick={() => open(id)} onKeyDown={(e) => onKey(e, i)}>{title}</button>
             {shown.length > 1 && (
-              <button type="button" aria-hidden="true" tabIndex={-1} title={t('Close {title}', { title })} onClick={() => close(id)}
+              <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => close(id)}
                 className={`me-0.5 flex size-6 shrink-0 items-center justify-center rounded-control text-faint hover:text-strong ${selected ? '' : 'opacity-0 group-hover/tab:opacity-100 focus-visible:opacity-100'}`}>
                 <Icon name="x" size="xs" />
               </button>
