@@ -952,6 +952,7 @@
   ],
   "Actions": [
     "web/src/app/ProjectsTable.tsx",
+    "web/src/app/ShellNotifications.tsx",
     "web/src/app/TaskListView.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/bulk/useBulkList.tsx",
@@ -6133,6 +6134,7 @@
     "web/src/app/IssuesPanel.tsx",
     "web/src/app/NotificationChannels.tsx",
     "web/src/app/RemindersField.tsx",
+    "web/src/app/ShellNotifications.tsx",
     "web/src/app/WebhooksPanel.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/FrameBand.tsx",
@@ -18257,6 +18259,7 @@
   ],
   "Snooze": [
     "web/src/app/ReminderToasts.tsx",
+    "web/src/app/SnoozeLink.tsx",
     "web/src/app/SnoozeUntil.tsx"
   ],
   "Snooze 10 min": [

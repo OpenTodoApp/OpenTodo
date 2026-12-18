@@ -42,6 +42,8 @@ export interface OpenTodoShell {
   /** text-size D3: the page applies `textScale` itself, so the Android web view stops scaling its text. */
   textScaleApplied?(): void
   scheduleReminders?(json: string): Promise<ShellPermission> | ShellPermission | void
+  openNotificationActions?(): void
+  confirmSnooze?(id: string, at: number, until: number): void
   testNotification?(): Promise<boolean> | boolean | void
   /** ios-withdraw-reminders D1: a JSON `ShellReminderWithdrawals`; the shell removes those reminders' notifications shown before `before`. */
   withdrawReminders?(json: string): void

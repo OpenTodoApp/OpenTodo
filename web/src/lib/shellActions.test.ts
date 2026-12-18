@@ -7,7 +7,7 @@ import { db } from './db'
 import { occurrenceId } from './ids'
 import { completeTask, createTask, mutate, resetDeviceId } from './ops'
 import { addReminder } from './reminders'
-import { afterFirstSync, applyReminderAction, handleShellUrl, pendingCompleteLink, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddDraft } from './shellActions'
+import { afterFirstSync, applyReminderAction, handleShellUrl, pendingCompleteLink, pendingSnooze, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddDraft } from './shellActions'
 import type { Op } from './types'
 
 beforeEach(async () => {
@@ -17,6 +17,15 @@ beforeEach(async () => {
 })
 
 describe('shell address actions', () => {
+  it('opens the snooze picker without writing a reminder', async () => {
+    history.replaceState(null, '', '/?reminder=r1&action=pick-snooze&at=100')
+    await handleShellUrl(() => false)
+    expect(location.search).toBe('')
+    expect(pendingSnooze.get()).toEqual({ id: 'r1', at: 100 })
+    pendingSnooze.set(null)
+    expect(await db.reminders.count()).toBe(0)
+  })
+
   it('retains the original snooze instant after delayed background delivery', async () => {
     const until = Date.UTC(2026, 9, 20, 10)
     history.replaceState(null, '', `/?reminder=late-snooze&action=snooze&at=100&until=${until}`)

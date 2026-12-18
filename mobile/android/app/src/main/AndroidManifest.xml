@@ -129,13 +129,7 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
-        <!-- android-notification-actions: notification picker and action settings. -->
-        <activity
-            android:name=".SnoozeUntilActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:taskAffinity=""
-            android:theme="@style/Theme.OpenTodo.Picker" />
+        <!-- android-notification-actions: notification action settings. -->
 
         <activity
             android:name=".NotificationActionsActivity"

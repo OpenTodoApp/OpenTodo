@@ -134,17 +134,6 @@ class Bridge(
             }
         }
         WebViewCompat.addDocumentStartJavaScript(webView, script(BuildConfig.VERSION_NAME, capabilities(), BuildConfig.PLAY_BUILD, context.resources.configuration.fontScale), rules)
-        if (host != null) {
-            WebViewCompat.addDocumentStartJavaScript(
-                webView,
-                NotificationActions.settingsScript(
-                    title = context.getString(R.string.notif_actions_title),
-                    buttonLabel = context.getString(R.string.notif_actions_configure),
-                    status = NotificationActions.statusSummary(context),
-                ),
-                rules,
-            )
-        }
         return true
     }
 
@@ -196,6 +185,10 @@ class Bridge(
             // shell-reveal-on-paint D2: only the visible app has a launch screen to end.
             "painted" -> if (host != null) main.post { host.painted() }
             "textScaleApplied" -> if (host != null) main.post { host.textScaleApplied() }
+            "confirmSnooze" -> if (host != null) main.post {
+                ReminderActions.run(context, args.optString(0), ReminderNotificationAction.SNOOZE_UNTIL.wire,
+                    args.optLong(1), args.optLong(2))
+            }
             "openNotificationActions" -> if (host != null) main.post { host.openNotificationActions() }
             // shell-push D5: only the visible app may start the distributor's link screen (host).
             "pushSubscribe" -> args.optString(0).let { vapid -> main.post { Push.subscribe(context, host, vapid) { answer(it) } } }
@@ -357,6 +350,8 @@ class Bridge(
                 saveFile: function (json) { return call('saveFile', [String(json)]) },
                 haptic: function (kind) { send('haptic', [String(kind)]) },
                 playCompletionSound: function () { send('playCompletionSound', []) },
+                openNotificationActions: function () { send('openNotificationActions', []) },
+                confirmSnooze: function (id, at, until) { send('confirmSnooze', [String(id), at, until]) },
                 openAlarmSettings: function () { send('openAlarmSettings', []) },
                 allowUrgentAlarms: function () { send('allowUrgentAlarms', []) },
                 backgroundDone: function (json) { send('backgroundDone', json == null ? [] : [String(json)]) },

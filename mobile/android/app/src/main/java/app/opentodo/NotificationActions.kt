@@ -3,11 +3,7 @@ package app.opentodo
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
-import java.time.DayOfWeek
 import java.time.Instant
-import java.time.LocalDate
-import java.time.temporal.TemporalAdjusters
-import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 
@@ -95,18 +91,6 @@ object NotificationActions {
         return next
     }
 
-    fun suggestedTimes(today: LocalDate): List<LocalDateTime> = listOf(
-        today.atTime(18, 0),
-        today.plusDays(1).atTime(9, 0),
-        today.with(TemporalAdjusters.next(DayOfWeek.SATURDAY)).atTime(9, 0),
-        today.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).atTime(9, 0),
-    ).distinct().sorted()
-
-    /** Reject skipped wall times. On a repeated hour choose the first instant still ahead. */
-    fun pickedTarget(local: LocalDateTime, zone: ZoneId, now: Long, fireAt: Long): Long? =
-        zone.rules.getValidOffsets(local).map { local.toInstant(it).toEpochMilli() }
-            .firstOrNull { it > now && !ReminderSchedule.sameFiring(fireAt, it) }
-
     /** Computes the target Unix ms for a snooze action, or null for non-snooze actions. */
     fun snoozeTargetMs(
         action: ReminderNotificationAction,
@@ -145,86 +129,5 @@ object NotificationActions {
         ReminderNotificationAction.SNOOZE_TOMORROW -> R.string.action_snooze_tomorrow
         ReminderNotificationAction.SNOOZE_UNTIL -> R.string.action_snooze_until
         ReminderNotificationAction.DISMISS -> R.string.action_dismiss
-    }
-
-    fun statusSummary(context: Context): String =
-        configured(context).joinToString(" · ") { context.getString(labelRes(it)) }
-
-    /**
-     * Document-start script for `MainActivity`: injects a native-styled Settings card inside
-     * Settings → Notifications so users can customize reminder notification buttons right in the app.
-     */
-    fun settingsScript(title: String, buttonLabel: String, status: String): String {
-        val qTitle = JSONObject.quote(title)
-        val qBtn = JSONObject.quote(buttonLabel)
-        val qStatus = JSONObject.quote(status)
-        return """
-            (function () {
-              if (window.__opentodoNotifActionsSettings) return;
-              window.__opentodoNotifActionsSettings = true;
-              var curStatus = $qStatus;
-              window.__opentodoNotifActionsUpdate = function (s) {
-                curStatus = String(s || '');
-                document.querySelectorAll('[data-opentodo-notif-actions-status]').forEach(function (el) { el.textContent = curStatus; });
-              };
-              function shouldShow() {
-                var p = location.pathname || '';
-                if (p.indexOf('/settings/notifications') === 0) return true;
-                return !!document.querySelector('[data-testid="location-reminders-settings"]');
-              }
-              function mount() {
-                if (!shouldShow()) return;
-                if (document.querySelector('[data-opentodo-notif-actions-settings]')) return;
-                var anchor = document.querySelector('[data-testid="location-reminders-settings"]') ||
-                  document.querySelector('[data-settings-card]');
-                if (!anchor || !anchor.parentElement) return;
-                var sec = document.createElement('section');
-                sec.setAttribute('data-opentodo-notif-actions-settings', '1');
-                sec.setAttribute('data-settings-card', '');
-                sec.className = 'ui-settings-section';
-                sec.style.marginTop = '1.5rem';
-                var head = document.createElement('div');
-                head.className = 'min-w-0';
-                var h = document.createElement('h2');
-                h.className = 'text-body font-semibold text-strong outline-none';
-                h.textContent = $qTitle;
-                head.appendChild(h);
-                var body = document.createElement('div');
-                body.className = 'mt-3 divide-y divide-soft border-y border-soft';
-                var row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-4 py-3';
-                var left = document.createElement('div');
-                left.className = 'min-w-0 flex-1';
-                var lbl = document.createElement('div');
-                lbl.className = 'text-body text-strong';
-                lbl.textContent = $qTitle;
-                var sub = document.createElement('div');
-                sub.className = 'text-meta text-muted';
-                sub.setAttribute('data-opentodo-notif-actions-status', '1');
-                sub.textContent = curStatus;
-                left.appendChild(lbl);
-                left.appendChild(sub);
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'ui-btn ui-btn--secondary ui-btn--sm shrink-0';
-                btn.textContent = $qBtn;
-                btn.addEventListener('click', function () {
-                  try { window.opentodoNative && window.opentodoNative.postMessage(JSON.stringify({ method: 'openNotificationActions', args: [] })); } catch (e) {}
-                });
-                row.appendChild(left);
-                row.appendChild(btn);
-                body.appendChild(row);
-                sec.appendChild(head);
-                sec.appendChild(body);
-                anchor.parentElement.insertBefore(sec, anchor.nextSibling);
-              }
-              function start() {
-                mount();
-                new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
-              }
-              if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
-              else start();
-            })();
-        """.trimIndent()
     }
 }
