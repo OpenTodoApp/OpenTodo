@@ -878,6 +878,9 @@ export const tasksFoldedKey = (projectId: string) => `project:${projectId}:tasks
 export const SUB_PROJECTS = 'sub-projects'
 /** In the per-device collapse set while a project's Sub-projects group is folded. */
 export const subProjectsFoldedKey = (projectId: string) => `project:${projectId}:sub-projects:folded`
+/** The Sub-projects bar and the sub-project groups that lead a project's groups (subproject-inline D1), or null. */
+export const subProjectLead = (groups: readonly ListGroup[]): ListGroup[] | null =>
+  groups[0]?.key === SUB_PROJECTS ? groups.filter((g) => g.key === SUB_PROJECTS || g.subProject) : null
 /** In the same set while a sub-project is open in its parent's list; folded by default (subproject-inline D2). */
 export const inlineOpenKey = (projectId: string) => `project:${projectId}:inline:open`
 
