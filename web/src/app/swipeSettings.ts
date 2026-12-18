@@ -31,7 +31,7 @@ export function setSlot(side: SwipeChoice[], index: number, action: SwipeChoice 
 export function swipeName(action: SwipeChoice, done = false) {
   return {
     complete: done ? t('Reopen') : t('Complete'), schedule: t('Schedule'), today: t('Today'),
-    tomorrow: t('Tomorrow'), 'next-week': t('Next week'), 'edit-title': t('Edit title'),
+    tomorrow: t('Tomorrow'), 'next-week': t('Next week'), 'edit-title': t('Edit'),
     priority: t('Priority'), move: t('Move to project'), labels: t('Labels'), duplicate: t('Duplicate'), delete: t('Delete'),
   }[action]
 }
