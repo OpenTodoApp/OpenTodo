@@ -1,0 +1,1 @@
+- **Checking in a habit again no longer completes the days ahead.** Once today is kept, another check-in (from the Habits screen, Today, the habit's page or a reminder's Done) writes nothing; on a day the habit is not due, it checks in the next occurrence early once, never the ones after it.
