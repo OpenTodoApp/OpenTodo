@@ -3906,6 +3906,9 @@
   "Close the task panel, else clear the selection; in triage, leave it": [
     "web/src/app/vim/commands.ts"
   ],
+  "Close {title}": [
+    "web/src/app/notes/NoteTabs.tsx"
+  ],
   "Closed|request": [
     "web/src/lib/requests.ts"
   ],
@@ -13703,6 +13706,9 @@
   "Open note": [
     "web/src/app/assistant/blocks/NoteBlock.tsx"
   ],
+  "Open notes": [
+    "web/src/app/notes/NoteTabs.tsx"
+  ],
   "Open on GitHub": [
     "web/src/app/FeedbackDialog.tsx"
   ],
@@ -22662,6 +22668,7 @@
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/notes/NoteTabs.tsx",
     "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/notes/ResurfaceView.tsx",

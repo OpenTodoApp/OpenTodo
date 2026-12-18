@@ -8314,5 +8314,7 @@
   "This note is empty.": "此笔记为空。",
   "Whole note": "整篇笔记",
   "{note}, section {section}": "{note}，章节 {section}",
-  "Edited {when}": "{when}编辑"
+  "Edited {when}": "{when}编辑",
+  "Close {title}": "关闭{title}",
+  "Open notes": "打开的笔记"
 }

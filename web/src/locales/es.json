@@ -8314,5 +8314,7 @@
   "This note is empty.": "Esta nota está vacía.",
   "Whole note": "Nota completa",
   "{note}, section {section}": "{note}, sección {section}",
-  "Edited {when}": "Editada {when}"
+  "Edited {when}": "Editada {when}",
+  "Close {title}": "Cerrar {title}",
+  "Open notes": "Notas abiertas"
 }

@@ -8314,5 +8314,7 @@
   "This note is empty.": "Deze notitie is leeg.",
   "Whole note": "Hele notitie",
   "{note}, section {section}": "{note}, sectie {section}",
-  "Edited {when}": "Bewerkt {when}"
+  "Edited {when}": "Bewerkt {when}",
+  "Close {title}": "{title} sluiten",
+  "Open notes": "Open notities"
 }

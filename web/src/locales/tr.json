@@ -8314,5 +8314,7 @@
   "This note is empty.": "Bu not boş.",
   "Whole note": "Notun tamamı",
   "{note}, section {section}": "{note}, {section} bölümü",
-  "Edited {when}": "{when} düzenlendi"
+  "Edited {when}": "{when} düzenlendi",
+  "Close {title}": "{title} kapat",
+  "Open notes": "Açık notlar"
 }

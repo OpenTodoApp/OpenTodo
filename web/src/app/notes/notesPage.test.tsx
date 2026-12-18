@@ -322,7 +322,7 @@ describe('opening notes', () => {
     navigate({ view: 'notes', id })
     const panel = await render(<NotePanel id={id} />)
     await waitFor(() => !!panel.container.querySelector('[data-note-title-field]'), 'the editor')
-    const field = panel.container.querySelector<HTMLInputElement>('[data-note-title-field]')!
+    const field = panel.container.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!
     await act(async () => field.focus())
     await type(field, 'Shopping ')
     // The timed save writes the trimmed title, which comes back to the field.
@@ -354,7 +354,7 @@ describe('opening notes', () => {
     const id = await createNote({ title: 'Wi-Fi' })
     const { container } = await page(id)
     await waitFor(() => !!container.querySelector(`[data-note-page="${id}"]`), 'the note page')
-    expect(container.querySelector<HTMLInputElement>('[data-note-title-field]')!.value).toBe('Wi-Fi')
+    expect(container.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!.value).toBe('Wi-Fi')
     expect(panelOccupant()).toBeNull()
   })
 
@@ -495,7 +495,7 @@ describe('writing from the search field', () => {
     await unmount()
     const shown = await page(created.id)
     await waitFor(() => !!document.activeElement?.closest(`[data-note-page="${created.id}"] .notes-editor`), 'the caret in the body', 10_000)
-    expect(shown.container.querySelector<HTMLInputElement>('[data-note-title-field]')!.value).toBe('Shopping')
+    expect(shown.container.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!.value).toBe('Shopping')
   })
 
   it('Enter twice while the note is being created makes one note', async () => {

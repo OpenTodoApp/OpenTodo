@@ -8314,5 +8314,7 @@
   "This note is empty.": "Anteckningen är tom.",
   "Whole note": "Hela anteckningen",
   "{note}, section {section}": "{note}, avsnitt {section}",
-  "Edited {when}": "Ändrad {when}"
+  "Edited {when}": "Ändrad {when}",
+  "Close {title}": "Stäng {title}",
+  "Open notes": "Öppna anteckningar"
 }

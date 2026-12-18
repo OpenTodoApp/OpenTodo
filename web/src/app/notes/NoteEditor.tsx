@@ -39,6 +39,7 @@ import { downloadNote, printNote } from './noteExport'
 import { canPrint } from '../menus/printItem'
 import { shelveTickedNotes } from './NoteBulkActions'
 import { NoteTasks } from './NoteTasks'
+import { NoteTabs } from './NoteTabs'
 import { NearbyNotes } from './NearbyNotes'
 import { openConnections, useConnected } from '../signals'
 import { useRules } from '../../lib/rules/store'
@@ -117,11 +118,12 @@ function TitleInput({ note, readOnly, autoFocus }: { note: Note; readOnly: boole
   useEffect(() => () => saveRef.current('now'), [note.id])
   if (readOnly) return <h2 className="user-text text-h1 text-strong" data-note-title-field>{note.title.trim() || t('Untitled note')}</h2>
   return (
-    <input className="user-text w-full min-w-0 rounded-control bg-transparent px-1 py-1 text-h1 font-semibold text-strong placeholder:text-faint focus-visible:outline-2 focus-visible:outline-focus"
+    // A textarea one line tall that grows with the title, so a long title wraps instead of scrolling (notes-foglio D2).
+    <textarea rows={1} className="user-text block w-full min-w-0 resize-none overflow-hidden rounded-control bg-transparent px-1 py-1 text-h1 font-semibold text-strong [field-sizing:content] placeholder:text-faint focus-visible:outline-2 focus-visible:outline-focus"
       aria-label={t('Title')} placeholder={t('Untitled note')} value={value} maxLength={500} autoFocus={autoFocus} data-note-title-field
       onFocus={() => { focused.current = true }}
       onChange={(e) => {
-        setValue(e.target.value)
+        setValue(e.target.value.replace(/[\r\n]+/g, ' '))
         dirty.current = true
         if (timer.current) clearTimeout(timer.current)
         timer.current = setTimeout(() => saveRef.current('deferred'), TITLE_SAVE_MS)
@@ -297,7 +299,7 @@ export function NotePanel({ id }: { id: string }) {
   useEffect(() => { if (note === null || note?.deleted_at) toList() }, [note])
   if (!note || note.deleted_at) return null
   return (
-    <PanelFrame title={t('Note')} testId="note" onClose={toList} actions={<NoteActions note={note} editable={editable} />}
+    <PanelFrame title={t('Note')} head={<NoteTabs current={note.id} />} testId="note" onClose={toList} actions={<NoteActions note={note} editable={editable} />}
       edge={<PanelResizeHandle store={NOTE_PANEL_WIDTH} label={t('Resize the note')} />}>
       <div data-outline-room>
         <div className="note-column px-2 pt-2 pb-12 lg:px-4" data-note-column>

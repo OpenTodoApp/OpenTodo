@@ -7,6 +7,6 @@
 ## 2. Build
 
 - [x] 2.1 List rows with snippets (computer and phone), phone filter chips.
-- [ ] 2.2 Note sheet: large title, chips for project and labels, icon actions, reading width.
-- [ ] 2.3 Tabs for open notes; Ctrl+K finds notes.
+- [x] 2.2 Note sheet: large title, chips for project and labels, icon actions, reading width.
+- [x] 2.3 Tabs for open notes (Ctrl+K already finds notes by title and text).
 - [ ] 2.4 Shots at 1280 and 390, light and dark; docs; changelog; `make check`.

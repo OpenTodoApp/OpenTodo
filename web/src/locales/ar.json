@@ -8314,5 +8314,7 @@
   "This note is empty.": "هذه الملاحظة فارغة.",
   "Whole note": "الملاحظة كاملة",
   "{note}, section {section}": "{note}، القسم {section}",
-  "Edited {when}": "عُدّلت {when}"
+  "Edited {when}": "عُدّلت {when}",
+  "Close {title}": "إغلاق {title}",
+  "Open notes": "الملاحظات المفتوحة"
 }
