@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, it, vi } from 'vitest'
 import { beginSwipe } from './rowSwipe'
-import { customSwipes, defaults, setSlot } from './swipeSettings'
+import { customSwipes, defaults, primaryChoice, setSlot } from './swipeSettings'
 
 it('allows an empty direction and swaps a selected action without duplicates', () => {
   expect(customSwipes(defaults)).toBe(false)
@@ -26,4 +26,9 @@ it('only opens a tray on a short release and never on cancellation', () => {
   gesture(110, 'pointercancel')
   expect(onEnd).toHaveBeenLastCalledWith(null)
   expect(onTray).toHaveBeenCalledTimes(1)
+})
+
+it('does not turn a secondary delete into a full swipe when edit is unavailable', () => {
+  expect(primaryChoice(['edit-title', 'delete'], false)).toBeUndefined()
+  expect(primaryChoice(['edit-title', 'delete'], true)).toBe('edit-title')
 })

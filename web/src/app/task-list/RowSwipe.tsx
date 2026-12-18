@@ -4,7 +4,7 @@
 // Moves are applied to the row's children directly, so a gesture re-renders the
 // row once (when it locks a direction), not on every pixel.
 import { type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { customSwipes, swipeName, swipeSettings, type SwipeChoice } from '../swipeSettings'
+import { customSwipes, primaryChoice, swipeName, swipeSettings, type SwipeChoice } from '../swipeSettings'
 import { SwipeTray, SwipePickerDialog, type SwipePicker } from './SwipeTray'
 import { duplicateTask } from '../../lib/duplicate'
 import { deleteWithUndo } from '../undoable'
@@ -107,7 +107,7 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
     const el = e.currentTarget
     beginSwipe(e, {
       titleOnLeft: canEdit,
-      tray: (side) => choices(side).length > 1,
+      tray: (side) => settings[side].length > 1,
       onTray: (side) => { if (live.current) setTray(side) },
       canStart: () => live.current,
       onLock: (d) => { el.style.overflow = 'hidden'; setDir(d) },
@@ -125,16 +125,20 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
         const done = () => { el.style.overflow = ''; for (const c of movable(el)) { c.style.transition = ''; c.style.transform = '' }; setDir(null) }
         if (fire || reduced) done()
         else setTimeout(done, SWIPE.returnMs)
-        if (fire && live.current) choose(fire === 'edit-title' ? fire : choices(fire)[0])
+        if (!fire || !live.current) return
+        if (fire === 'edit-title') return choose(fire)
+        const primary = primaryChoice(settings[fire], !!onEditTitle)
+        if (primary) choose(primary)
+        else if (choices(fire).length) setTray(fire)
       },
     })
-  }, [canEdit, enabled, choose, choices, custom])
+  }, [canEdit, enabled, choose, choices, custom, settings, onEditTitle])
   const doneTask = !!task.completed_at
   const editOnLeft = dir === 'left' && canEdit
   if (enabled && picker) return { onPointerDown, layers: <SwipePickerDialog picker={picker} id={task.id} close={() => setPicker(null)} /> }
   if (enabled && tray) return { onPointerDown, layers: <SwipeTray choices={choices(tray)} done={doneTask} onChoose={choose} close={() => setTray(null)} /> }
   if (custom && dir) {
-    const first = choices(dir)[0]
+    const first = primaryChoice(settings[dir], !!onEditTitle)
     const edge = dir === 'right' ? 'inset-s-0' : 'inset-e-0'
     return { onPointerDown, layers: first && (
       <span aria-hidden="true" {...{ [EDGE]: dir }}

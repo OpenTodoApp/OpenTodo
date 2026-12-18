@@ -35,3 +35,8 @@ export function swipeName(action: SwipeChoice, done = false) {
     priority: t('Priority'), move: t('Move to project'), labels: t('Labels'), duplicate: t('Duplicate'), delete: t('Delete'),
   }[action]
 }
+
+/** Never promote a destructive secondary action when the primary is unavailable. */
+export function primaryChoice(side: SwipeChoice[], canEditTitle: boolean) {
+  return side[0] === 'edit-title' && !canEditTitle ? undefined : side[0]
+}
