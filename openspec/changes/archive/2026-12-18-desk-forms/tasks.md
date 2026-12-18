@@ -32,5 +32,5 @@
 ## 4. API, agents, docs
 
 - [x] 4.1 REST shapes and agent tools: `request_status`, `requester` (untrusted text), comment `visibility` (REST at creation; agents write internal notes only), read-only forms (`GET /api/v1/projects/{id}/forms`); tests and goldens
-- [ ] 4.2 Docs: a "Service desk" guide with screenshots, `docs/filters.md`, the security docs (new public routes); `make docs-check` (`docs/api.md` "Service desks" is done)
-- [ ] 4.3 Security review of the change before archiving; changelog fragment; `make check`, `make openspec-validate`
+- [x] 4.2 Docs: a "Service desk" guide with screenshots, `docs/filters.md`, the security docs (new public routes); `make docs-check` (`docs/api.md` "Service desks" is done)
+- [x] 4.3 Security review of the change before archiving; changelog fragment; `make check`, `make openspec-validate`

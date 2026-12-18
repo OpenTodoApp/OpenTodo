@@ -1036,6 +1036,7 @@
     "web/src/app/PlanView.tsx",
     "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/assistant/MemorySettings.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
@@ -2113,6 +2114,9 @@
   ],
   "App code": [
     "web/src/app/AppCodeRow.tsx"
+  ],
+  "App colour": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "App icon badge": [
     "web/src/lib/settingsCopy.ts"
@@ -3276,6 +3280,7 @@
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/app/DigestCard.tsx",
     "web/src/app/assistant/AssistantDevice.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/import/SwitchFromPicker.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
@@ -3941,6 +3946,7 @@
     "web/src/app/SidebarAppearance.tsx",
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/menus/objectMenu.tsx",
     "web/src/app/menus/projectAppearance.tsx",
@@ -9211,6 +9217,9 @@
   "Internal note": [
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
+  "Introduction": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "Invalid date \"{date}\" at position {pos}": [
     "web/src/lib/filter/parse.ts"
   ],
@@ -10403,7 +10412,9 @@
     "web/src/app/focus/FocusParts.tsx"
   ],
   "Logo": [
-    "web/src/lib/settingsCopy.ts"
+    "web/src/app/desk/FormBuilder.tsx",
+    "web/src/lib/settingsCopy.ts",
+    "web/src/page/FormLook.tsx"
   ],
   "Long": [
     "web/src/app/focus/FocusSettings.tsx"
@@ -10416,6 +10427,9 @@
   ],
   "Long titles wrap in lists, boards and Today instead of ending with an ellipsis.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Look": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "Look ahead": [
     "web/src/lib/review.ts"
@@ -11351,6 +11365,9 @@
   ],
   "Name and colour": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Name beside the logo": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "Name changed": [
     "web/src/app/auditFormat.ts"
@@ -15621,6 +15638,7 @@
     "web/src/app/ShareDialog.tsx",
     "web/src/app/WorkspaceGroups.tsx",
     "web/src/app/WorkspaceMembers.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/routines/wordPicker.tsx",
@@ -19841,6 +19859,9 @@
   "The model provider rejected the API key. The server owner can check it in Settings → Integrations → Assistant.": [
     "web/src/lib/assistant.ts"
   ],
+  "The name beside the logo is one line.": [
+    "web/src/app/desk/FormBuilder.tsx"
+  ],
   "The name is at most {max} characters.": [
     "web/src/app/BrandingPanel.tsx"
   ],
@@ -22570,9 +22591,8 @@
   "Untitled form": [
     "web/src/app/desk/DeskDialog.tsx",
     "web/src/app/desk/FormBuilder.tsx",
-    "web/src/app/desk/FormPreview.tsx",
     "web/src/app/desk/FormShareDialog.tsx",
-    "web/src/page/FormPageScreen.tsx"
+    "web/src/page/FormLook.tsx"
   ],
   "Untitled heading": [
     "web/src/app/editor/NoteOutline.tsx"
@@ -22832,6 +22852,9 @@
   ],
   "Use template": [
     "web/src/app/notes/NoteEditor.tsx"
+  ],
+  "Use the app colour": [
+    "web/src/app/desk/FormBuilder.tsx"
   ],
   "Use the app’s scheme, like zotero": [
     "web/src/lib/settingsCopy.ts"
