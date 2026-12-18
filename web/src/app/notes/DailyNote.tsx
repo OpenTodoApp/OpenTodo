@@ -131,7 +131,7 @@ function DailyContent({ day }: { day: string }) {
   if (loading || !draft) return null
   return (
     <div className="space-y-4" data-daily-day={day}>
-      <h2 className="user-text px-1 py-1 text-h3 font-semibold text-strong">{draft.title}</h2>
+      <h2 className="user-text text-h1 text-strong">{draft.title}</h2>
       <DraftBody day={day} draft={draft} onCreating={setCreating} />
     </div>
   )
@@ -162,7 +162,7 @@ export function DailyNotePage({ day }: { day: string }) {
   useDayKeys(day)
   return (
     <PageBody width="form" data-daily-note={day}>
-      <PageHeader title={dailyTitle(day)} back={{ label: t('Notes'), onClick: toList }} menu={<DailyActions day={day} />} />
+      <PageHeader title={dailyTitle(day)} titleInBody back={{ label: t('Notes'), onClick: toList }} menu={<DailyActions day={day} />} />
       <DailyContent day={day} />
     </PageBody>
   )

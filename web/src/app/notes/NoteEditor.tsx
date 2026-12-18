@@ -334,7 +334,7 @@ export function NotePage({ id }: { id: string }) {
   }
   return (
     <PageBody width="form" data-note-page={id}>
-      <PageHeader title={note.title.trim() || t('Untitled note')} back={{ label: t('Notes'), onClick: toList }} menu={<NoteActions note={note} editable={editable} />} />
+      <PageHeader title={note.title.trim() || t('Untitled note')} titleInBody back={{ label: t('Notes'), onClick: toList }} menu={<NoteActions note={note} editable={editable} />} />
       <NoteForm note={note} readOnly={!editable} />
     </PageBody>
   )
