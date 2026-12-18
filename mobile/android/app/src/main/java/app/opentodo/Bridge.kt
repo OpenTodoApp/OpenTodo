@@ -84,7 +84,6 @@ class Bridge(
     }
 
     private val main = Handler(Looper.getMainLooper())
-    private var attachedWebView: WebView? = null
 
     /**
      * bridge-contract D4: the version 2 channel, for the native surfaces of the visible app.
@@ -122,7 +121,6 @@ class Bridge(
     fun install(webView: WebView): Boolean {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) ||
             !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return false
-        attachedWebView = webView
         val rules = setOf(origin)
         WebViewCompat.addWebMessageListener(webView, "opentodoNative", rules) { _, message, sourceOrigin, isMainFrame, reply ->
             if (isMainFrame && originOf(sourceOrigin) == origin) handle(message.data ?: return@addWebMessageListener, reply)
@@ -150,15 +148,7 @@ class Bridge(
             "scheduleReminders" -> scheduleReminders(args.optString(0, "[]"), answer)
             "scheduleGeofences" -> scheduleGeofences(args.optString(0, ""), answer)
             "testNotification" -> answer(Notifier.test(context))
-            "publishWidget" -> {
-                val raw = args.optString(0, "")
-                val wv = attachedWebView
-                if (wv != null && WidgetMetaCompat.needsEnrich(raw)) {
-                    main.post { wv.evaluateForServer(origin, WidgetMetaCompat.enrichScript(raw)) }
-                } else {
-                    WidgetStore.publish(context, raw)
-                }
-            }
+            "publishWidget" -> WidgetStore.publish(context, args.optString(0, ""))
             // focus-live-activity D1: the whole session each time; only the visible app has a session to show.
             "publishFocus" -> if (host != null) Focus.publish(context, args.optString(0, ""))
             "biometricStore" -> {
