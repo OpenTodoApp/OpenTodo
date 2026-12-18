@@ -103,10 +103,10 @@ function Tabs({ tabs, cur, onOpen, onClose }: { tabs: string[]; cur: string; onO
   return (
     <div role="tablist" aria-label="Open notes" className="flex items-end gap-1 border-b border-soft px-3 pt-2">
       {tabs.map((id) => (
-        <div key={id} role="tab" aria-selected={id === cur} tabIndex={0} onClick={() => onOpen(id)}
-          className={`flex max-w-48 cursor-pointer items-center gap-1.5 rounded-t-control px-3 py-1.5 text-meta ${id === cur ? 'bg-surface text-strong shadow-[inset_0_-2px_0_var(--ot-accent)]' : 'text-muted hover:bg-hover'}`}>
-          <span className="truncate">{BY[id].title}</span>
-          <button type="button" aria-label={`Close ${BY[id].title}`} onClick={(e) => { e.stopPropagation(); onClose(id) }} className="text-faint hover:text-strong"><Icon name="x" size="xs" /></button>
+        <div key={id} role="presentation"
+          className={`flex max-w-48 items-center gap-0.5 rounded-t-control ${id === cur ? 'bg-surface text-strong shadow-[inset_0_-2px_0_var(--ot-accent)]' : 'text-muted hover:bg-hover'}`}>
+          <button type="button" role="tab" aria-selected={id === cur} tabIndex={id === cur ? 0 : -1} onClick={() => onOpen(id)} className="min-w-0 truncate py-1.5 ps-3 text-meta">{BY[id].title}</button>
+          <button type="button" aria-hidden="true" tabIndex={-1} title={`Close ${BY[id].title}`} onClick={() => onClose(id)} className="me-1 flex size-6 items-center justify-center rounded-control text-faint hover:text-strong"><Icon name="x" size="xs" /></button>
         </div>
       ))}
     </div>

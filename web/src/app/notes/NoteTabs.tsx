@@ -25,6 +25,12 @@ export function NoteTabs({ current }: { current: string }) {
     if (id === current) navigate(next ? { view: 'notes', id: next } : { view: 'notes' })
   }
   const onKey = (e: KeyboardEvent, at: number) => {
+    // Delete closes the tab in focus: the close button is for the pointer, so the tablist holds only tabs (axe aria-required-children).
+    if (e.key === 'Delete' && shown.length > 1) {
+      e.preventDefault()
+      close(shown[at])
+      return
+    }
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     if (!step) return
     e.preventDefault()
@@ -43,8 +49,8 @@ export function NoteTabs({ current }: { current: string }) {
               className="min-w-0 truncate px-2 py-1 text-meta focus-visible:outline-2 focus-visible:outline-focus"
               onClick={() => open(id)} onKeyDown={(e) => onKey(e, i)}>{title}</button>
             {shown.length > 1 && (
-              <button type="button" aria-label={t('Close {title}', { title })} onClick={() => close(id)}
-                className={`me-1 rounded-control p-0.5 text-faint hover:text-strong ${selected ? '' : 'opacity-0 group-hover/tab:opacity-100 focus-visible:opacity-100'}`}>
+              <button type="button" aria-hidden="true" tabIndex={-1} title={t('Close {title}', { title })} onClick={() => close(id)}
+                className={`me-0.5 flex size-6 shrink-0 items-center justify-center rounded-control text-faint hover:text-strong ${selected ? '' : 'opacity-0 group-hover/tab:opacity-100 focus-visible:opacity-100'}`}>
                 <Icon name="x" size="xs" />
               </button>
             )}
