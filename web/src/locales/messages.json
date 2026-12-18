@@ -2695,6 +2695,10 @@
   "Background noise": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Background picture": [
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Backing up…": [
     "web/src/app/BackupsPanel.tsx"
   ],
@@ -3297,6 +3301,7 @@
     "web/src/app/PasswordSection.tsx"
   ],
   "Change picture": [
+    "web/src/app/AppearanceSection.tsx",
     "web/src/app/profile/ProfileSection.tsx"
   ],
   "Change provider or key": [
@@ -3512,6 +3517,9 @@
   "Choose": [
     "web/src/app/palette/BarParts.tsx"
   ],
+  "Choose a JPEG, PNG or WebP picture under 15 MB.": [
+    "web/src/app/AppearanceSection.tsx"
+  ],
   "Choose a PNG or JPEG image.": [
     "web/src/app/BrandingPanel.tsx"
   ],
@@ -3654,6 +3662,9 @@
   ],
   "Choose one of the offered Anthropic models.": [
     "web/src/app/assistant/AssistantSettings.tsx"
+  ],
+  "Choose picture": [
+    "web/src/app/AppearanceSection.tsx"
   ],
   "Choose read-only access or access that may make changes.": [
     "web/src/lib/i18n/errors.ts"
@@ -8358,6 +8369,9 @@
   "Have none of the labels": [
     "web/src/app/rules/RuleFields.tsx"
   ],
+  "Header": [
+    "web/src/app/AppearanceSection.tsx"
+  ],
   "Header row on or off": [
     "web/src/app/editorCommands.ts"
   ],
@@ -9127,7 +9141,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Include sub-projects": [
-    "web/src/app/filter/ConditionEditor.tsx"
+    "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Include sub-projects ({n})": [
     "web/src/app/ShareSubprojects.tsx"
@@ -13007,6 +13022,7 @@
   ],
   "Off": [
     "web/src/app/AppBadge.tsx",
+    "web/src/app/AppearanceSection.tsx",
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CaldavPanel.tsx",
     "web/src/app/CalendarFeedsPanel.tsx",
@@ -15660,6 +15676,7 @@
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
   "Remove picture": [
+    "web/src/app/AppearanceSection.tsx",
     "web/src/app/profile/PictureDialog.tsx"
   ],
   "Remove sample tasks": [
@@ -18553,6 +18570,9 @@
   "Stays in Today": [
     "web/src/app/review/CarryOver.tsx"
   ],
+  "Stays on this device.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Step deleted: {step}": [
     "web/src/app/routines/RoutineEditor.tsx"
   ],
@@ -20709,6 +20729,9 @@
     "web/src/app/assistant/AssistantSettings.tsx",
     "web/src/app/routines/RoutinesDevice.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "This device couldn't keep that picture. Try a smaller one.": [
+    "web/src/app/AppearanceSection.tsx"
   ],
   "This device does not answer AI connectors from this session.": [
     "web/src/lib/i18n/errors.ts"
@@ -22896,6 +22919,9 @@
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/routines/words.tsx",
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Veil": [
+    "web/src/app/AppearanceSection.tsx"
   ],
   "Verify": [
     "web/src/app/AuthScreen.tsx",
@@ -27208,6 +27234,7 @@
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/useSidebarCounts.ts",
+    "web/src/phone/screens/PhoneProjects.tsx",
     "web/src/ui/patterns/ListGroupHeader.tsx"
   ],
   "{n, plural, one {# open} other {# open}}": [
