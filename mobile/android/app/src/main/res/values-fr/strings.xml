@@ -143,8 +143,6 @@
     <string name="quick_add_preset_labels">Étiquettes</string>
     <string name="quick_add_preset_priority">Priorité</string>
     <string name="quick_add_preset_due">Échéance</string>
-    <string name="quick_add_preset_text">Texte prérempli</string>
-    <string name="quick_add_preset_label">Nom du bouton</string>
     <string name="quick_add_preset_current">Espace actuel</string>
     <string name="quick_add_preset_none">Aucun</string>
     <string name="quick_add_preset_default">Par défaut</string>

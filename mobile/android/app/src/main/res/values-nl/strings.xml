@@ -143,8 +143,6 @@
     <string name="quick_add_preset_labels">Labels</string>
     <string name="quick_add_preset_priority">Prioriteit</string>
     <string name="quick_add_preset_due">Vervaldatum</string>
-    <string name="quick_add_preset_text">Vooringevulde tekst</string>
-    <string name="quick_add_preset_label">Knoplabel</string>
     <string name="quick_add_preset_current">Huidige werkruimte</string>
     <string name="quick_add_preset_none">Geen</string>
     <string name="quick_add_preset_default">Standaard</string>

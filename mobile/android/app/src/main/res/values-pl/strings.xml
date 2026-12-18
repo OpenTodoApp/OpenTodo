@@ -145,8 +145,6 @@
     <string name="quick_add_preset_labels">Etykiety</string>
     <string name="quick_add_preset_priority">Priorytet</string>
     <string name="quick_add_preset_due">Termin</string>
-    <string name="quick_add_preset_text">Wstępny tekst</string>
-    <string name="quick_add_preset_label">Etykieta przycisku</string>
     <string name="quick_add_preset_current">Bieżąca przestrzeń</string>
     <string name="quick_add_preset_none">Brak</string>
     <string name="quick_add_preset_default">Domyślny</string>

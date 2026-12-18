@@ -25,8 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,14 +37,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -92,7 +88,10 @@ class QuickAddConfigActivity : ComponentActivity() {
             ComposeView(this).apply {
                 setContent {
                     ProvideKit(theme) {
+                        var selectedTheme by remember { mutableStateOf(prefs.widgetTheme(widgetId)) }
                         QuickAddConfigSheet(
+                            widgetTheme = if (shortcutMode) null else selectedTheme,
+                            onTheme = { selectedTheme = it },
                             model = model,
                             initial = existing,
                             onDismiss = { finish() },
@@ -113,6 +112,7 @@ class QuickAddConfigActivity : ComponentActivity() {
                                         )
                                     setResult(RESULT_OK, out)
                                 } else {
+                                    prefs.setWidgetTheme(widgetId, selectedTheme)
                                     prefs.setWidgetQuickAdd(widgetId, if (preset.isEmpty()) null else preset.toJson())
                                     QuickAddWidget.draw(this@QuickAddConfigActivity, manager, intArrayOf(widgetId))
                                     setResult(RESULT_OK, widgetResult())
@@ -135,6 +135,8 @@ private enum class ConfigSubPage { MAIN, WORKSPACE, PROJECT, LABELS }
 private fun QuickAddConfigSheet(
     model: WidgetModel?,
     initial: QuickAddPreset?,
+    widgetTheme: WidgetTheme?,
+    onTheme: (WidgetTheme) -> Unit,
     onDismiss: () -> Unit,
     onSave: (QuickAddPreset) -> Unit,
 ) {
@@ -145,8 +147,6 @@ private fun QuickAddConfigSheet(
     val labelIds = remember { mutableStateListOf<String>().apply { initial?.labelIds?.let(::addAll) } }
     var priority by remember { mutableStateOf(initial?.priority) }
     var due by remember { mutableStateOf(initial?.due) }
-    var text by remember { mutableStateOf(initial?.text ?: "") }
-    var label by remember { mutableStateOf(initial?.label ?: "") }
 
     val workspaces = remember(model) { model?.pickableWorkspaces().orEmpty() }
     val projects = remember(model, workspaceId) { model?.pickableProjects(workspaceId).orEmpty() }
@@ -219,8 +219,6 @@ private fun QuickAddConfigSheet(
                                             labelIds = labelIds.toList(),
                                             priority = priority,
                                             due = due,
-                                            text = text.trim(),
-                                            label = label.trim(),
                                         ),
                                     )
                                 },
@@ -357,21 +355,11 @@ private fun QuickAddConfigSheet(
                         )
                     }
 
-                    Spacer(Modifier.height(14.dp))
-                    SectionLabel(stringResource(R.string.quick_add_preset_text))
-                    KitInput(
-                        value = text,
-                        onValueChange = { text = it },
-                        placeholder = stringResource(R.string.quick_add_preset_text),
-                    )
 
-                    Spacer(Modifier.height(12.dp))
-                    SectionLabel(stringResource(R.string.quick_add_preset_label))
-                    KitInput(
-                        value = label,
-                        onValueChange = { label = it },
-                        placeholder = stringResource(R.string.widget_quick_add_label),
-                    )
+                    if (widgetTheme != null) {
+                        Spacer(Modifier.height(14.dp))
+                        WidgetThemeSelector(selected = widgetTheme, onSelect = onTheme)
+                    }
                 }
 
                 ConfigSubPage.WORKSPACE -> {
@@ -381,6 +369,8 @@ private fun QuickAddConfigSheet(
                             selected = workspaceId == null,
                             onClick = {
                                 workspaceId = null
+                                projectId = null
+                                labelIds.clear()
                                 subPage = ConfigSubPage.MAIN
                             },
                         )
@@ -427,6 +417,7 @@ private fun QuickAddConfigSheet(
                                 label = p.name ?: "",
                                 selected = projectId == p.id,
                                 onClick = {
+                                    if (workspaceId == null) workspaceId = p.workspaceId
                                     projectId = p.id
                                     subPage = ConfigSubPage.MAIN
                                 },
@@ -457,7 +448,11 @@ private fun QuickAddConfigSheet(
                                     label = "@${lbl.name ?: ""}",
                                     selected = checked,
                                     onClick = {
-                                        if (checked) labelIds.remove(lbl.id) else labelIds.add(lbl.id)
+                                        if (checked) labelIds.remove(lbl.id)
+                                        else if (labelIds.size < QuickAddPreset.MAX_LABELS) {
+                                            if (workspaceId == null) workspaceId = lbl.workspaceId
+                                            labelIds.add(lbl.id)
+                                        }
                                     },
                                 )
                             }
@@ -587,34 +582,5 @@ private fun ChoiceChip(
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         BasicText(label, style = textStyle)
-    }
-}
-
-@Composable
-private fun KitInput(value: String, onValueChange: (String) -> Unit, placeholder: String) {
-    val kit = Kit.current
-    val shape = RoundedCornerShape(Tokens.Radius.CONTROL.dp)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 44.dp)
-            .clip(shape)
-            .background(kit.color("sunken"))
-            .border(1.dp, kit.color("borderSoft"), shape)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        if (value.isEmpty()) {
-            BasicText(placeholder, style = kit.text(Tokens.Type.PROSE, "faint"))
-        }
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = true,
-            textStyle = kit.text(Tokens.Type.PROSE, "textStrong"),
-            cursorBrush = SolidColor(kit.color("accent")),
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }

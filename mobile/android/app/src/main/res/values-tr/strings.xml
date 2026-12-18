@@ -143,8 +143,6 @@
     <string name="quick_add_preset_labels">Etiketler</string>
     <string name="quick_add_preset_priority">Öncelik</string>
     <string name="quick_add_preset_due">Bitiş tarihi</string>
-    <string name="quick_add_preset_text">Ön doldurma metni</string>
-    <string name="quick_add_preset_label">Düğme etiketi</string>
     <string name="quick_add_preset_current">Geçerli çalışma alanı</string>
     <string name="quick_add_preset_none">Yok</string>
     <string name="quick_add_preset_default">Varsayılan</string>
