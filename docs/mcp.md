@@ -327,7 +327,7 @@ The server can't tell whether an envelope was made with the right key: a wrong o
 `ot mcp --decrypt` is the [stdio bridge](cli.md#mcp-bridge-and-encryption) with your account key on your machine:
 
 1. `ot encryption unlock` asks for your encryption passphrase (or `--recovery` for the recovery key), unwraps the key locally and stores it for the profile in an owner-only file next to the CLI's configuration. The server only serves the wrapped key record; the passphrase and the key never leave your computer.
-2. Point your MCP client (Claude Desktop, Claude Code, any stdio client) at `ot mcp --decrypt`, with a `read` token for a read-only assistant or an `agent` token for one that makes changes.
+2. Point your MCP client (Claude Desktop, Claude Code, any stdio client) at `ot mcp --decrypt`, with a `read` token for a read-only assistant or an `agent` token for one that makes changes. The token may be [limited to chosen workspaces](#a-token-for-some-workspaces): unlock with a token over every workspace first; the stored key stays when you switch.
 
 The bridge then encrypts every title, name and comment body an assistant writes before it reaches the server, choosing the new item's id first, and replaces each "Encrypted item" placeholder in results with the decrypted text, inside the same `untrusted_text` objects, by reading the raw value over the REST API. Writes still go through the switches, limits and audit above.
 
