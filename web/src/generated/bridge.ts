@@ -866,7 +866,7 @@ export interface BridgeMethods {
 }
 
 /** The version of this contract (mobile/contract/VERSION), which a shell reports as `schema`. */
-export const CONTRACT_VERSION = 2
+export const CONTRACT_VERSION = 3
 
 /** The views of the version 2 channel: the arguments of a query or subscription and the data of its answer and pushes. */
 export interface ChannelViews {
@@ -1010,10 +1010,10 @@ export const SINCE = {
   ShellWidgetCalendar: 0,
   ShellWidgetInbox: 0,
   ShellWidgetProject: 0,
-  ShellWidgetHabitDayState: 1,
-  ShellWidgetHabitDay: 1,
-  ShellWidgetHabitState: 1,
-  ShellWidgetHabit: 1,
+  ShellWidgetHabitDayState: 3,
+  ShellWidgetHabitDay: 3,
+  ShellWidgetHabitState: 3,
+  ShellWidgetHabit: 3,
   ShellWidgetBadge: 0,
   ShellWidgetAction: 0,
   ShellWidgetData: 0,

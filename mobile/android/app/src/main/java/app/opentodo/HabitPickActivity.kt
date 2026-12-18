@@ -113,6 +113,7 @@ class HabitPickActivity : ComponentActivity() {
                     val emptyMessage = when {
                         model?.locked == true -> getString(R.string.widget_habit_unlock)
                         model != null -> getString(R.string.widget_habit_none)
+                        rawWidget != null -> getString(R.string.widget_habit_server_update)
                         else -> getString(R.string.widget_open_app)
                     }
                     ProvideKit(theme) {

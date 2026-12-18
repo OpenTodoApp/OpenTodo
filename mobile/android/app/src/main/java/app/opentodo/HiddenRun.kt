@@ -129,7 +129,7 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         // Each habit work item carries one dated, idempotent intent. Only the engine can acknowledge it.
         if (path.startsWith("/habits?habit=")) {
             val saved = runCatching { JSONObject(result ?: "{}").optJSONArray("habits")?.length() == 1 }.getOrDefault(false)
-            return if (saved) Result.success() else Result.retry()
+            return if (saved || runAttemptCount + 1 >= ACTION_ATTEMPTS) Result.success() else Result.retry()
         }
         addFailed(addText, addId, QuickAddNotification.added(result))
         // #2795: ticks the run did not store go back to the queue, for this run's next try or the next tick.
