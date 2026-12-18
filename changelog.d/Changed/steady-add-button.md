@@ -1,1 +1,0 @@
-- **The add button stays put on a phone.** The round + and the tab bar keep their place and size while you scroll, instead of sliding away and coming back.

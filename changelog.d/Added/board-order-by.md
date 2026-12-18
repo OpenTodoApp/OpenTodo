@@ -1,1 +1,0 @@
-- **Order by on a project's board.** The board's display options now offer Order by and the direction. Each column's cards follow the project's order (by due date, for example), the same choice as its list. Dragging a card within a column switches back to Manual order.

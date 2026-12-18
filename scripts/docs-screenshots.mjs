@@ -362,6 +362,8 @@ async function deskScene(ctx, p, remove = false) {
     return [...new Uint8Array(await b.arrayBuffer())]
   })
   await api('PUT', `/api/v1/forms/${id}/logo`, undefined, Buffer.from(png))
+  // Publishing a link needs a recent sign-in (step-up); a long run's session is older.
+  await api('POST', '/api/v1/auth/reauth', { password: PASSWORD })
   const link = await api('POST', `/api/v1/forms/${id}/link`, {})
   deskForm = { project: project.id, link: link.link }
   return deskForm

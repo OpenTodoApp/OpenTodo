@@ -1,1 +1,0 @@
-- **A project with no tasks of its own opens on its sub-projects.** The "This project has no open tasks" picture no longer sits above the Sub-projects group, on the web, the phone layout and the native apps (#3180).

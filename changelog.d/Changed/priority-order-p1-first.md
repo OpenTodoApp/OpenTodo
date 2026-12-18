@@ -1,1 +1,0 @@
-- **Ordering by Priority starts with priority 1 first.** Choosing Priority in Order by, or pressing `r o p`, now sets the direction to descending; reverse it under More options and that choice stays (#3172).
