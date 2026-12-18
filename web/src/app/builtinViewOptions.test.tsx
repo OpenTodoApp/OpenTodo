@@ -149,8 +149,8 @@ describe('Upcoming', () => {
     const before = titles().join()
     await keys('r g p')
     expect((await prefs()).upcoming_group_by).toBeUndefined()
+    // Priority starts with priority 1 first (#3172).
     await keys('r o p')
-    await keys('r r')
     await waitFor(() => titles().join() === 'Important,At nine', 'priority order in the day')
     expect(before).not.toBe(titles().join())
     expect(await prefs()).toMatchObject({ upcoming_sort_by: 'priority', upcoming_sort_dir: 'desc' })
