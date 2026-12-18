@@ -5,7 +5,7 @@
 // everything works offline and converges as ordinary field operations.
 import { addDaysISO, logicalToday } from './dates'
 import { db, tableOf } from './db'
-import { answeredAhead, habitGoal, habitRule, habitStep, habitTarget, isGraduated, scheduled } from './habits'
+import { habitDays, habitGoal, habitRule, habitStep, habitTarget, isGraduated, scheduled } from './habits'
 import { planAmount, type AmountChange } from './habitAmounts'
 import { lineageOf } from './lineage'
 import { pieceId } from './ids'
@@ -27,6 +27,17 @@ import type { DayChoice } from './habitLog'
 import { planPastDay, planUncheck } from './habitLog'
 import { nameId } from './ids'
 import { relativeFireAt } from './reminderTime'
+
+/**
+ * Whether a check-in on `today` has nothing left to answer (#3177): today is kept, or
+ * an occurrence after today was already checked in early or skipped. A check-in only
+ * answers today, or the habit's next occurrence early once, never one beyond it.
+ */
+function answeredAhead(series: Task, tasks: Iterable<Task>, today: string): boolean {
+  const due = series.due?.date
+  return habitDays(series, tasks, today, due && due > today ? due : today, today)
+    .some((d) => d.state === 'done' || d.state === 'tiny' || (d.date > today && d.state === 'skipped'))
+}
 
 /** The last date the rule schedules before `today`, within a year; null when none. */
 function lastScheduledBefore(series: Task, today: string): string | null {
