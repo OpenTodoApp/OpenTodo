@@ -708,7 +708,7 @@ describe('workspace-scoped widget publication (android-view-widget)', () => {
   it('omits names and rows while locked', () => {
     const tasks = [task('i-work', { title: 'Secret', workspace_id: 'w-work' })]
     expect(shellWorkspaces(wsState, true)).toEqual([
-      { id: 'w-personal', default: true },
+      { id: 'w-personal' },
       { id: 'w-work' },
     ])
     expect(shellWorkspaceInboxes(tasks, tasks, true, { workspaces: wsState })).toEqual([

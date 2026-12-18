@@ -143,4 +143,5 @@
     <string name="widget_view_workspace">Çalışma alanı</string>
     <string name="widget_view_all_workspaces">Tüm çalışma alanları</string>
     <string name="widget_view_section">Görünüm</string>
+    <string name="widget_view_current">Geçerli çalışma alanı</string>
 </resources>

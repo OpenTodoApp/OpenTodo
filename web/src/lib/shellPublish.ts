@@ -420,7 +420,7 @@ export function shellWorkspaces(workspaces: WorkspaceState, locked: boolean): No
   return workspaces.list.slice(0, 50).map((w) => ({
     id: w.id,
     ...(locked ? {} : { name: w.name }),
-    ...(w.id === workspaces.defaultId ? { default: true } : {}),
+    ...(!locked && w.id === workspaces.defaultId ? { default: true } : {}),
   }))
 }
 
