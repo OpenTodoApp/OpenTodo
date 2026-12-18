@@ -46,7 +46,7 @@ export default function NoteEmbed({ id, label, section: chosen, onSection }: { i
           onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); open() }}>
           <Icon name="notebook-pen" size="xs" />{title}
         </a>
-        {section && <span className="truncate text-faint" data-embed-section>› {section}</span>}
+        {section && <span className="flex min-w-0 items-center gap-1 text-faint" data-embed-section><Icon name="chevron-right" size="xs" /><span className="truncate">{section}</span></span>}
         {onSection && <SectionMenu headings={headingsOf(source).map((h) => h.text)} section={section} onSection={onSection} />}
       </header>
       {nested
