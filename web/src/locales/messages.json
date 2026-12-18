@@ -4932,6 +4932,7 @@
     "web/src/app/DefaultRemindersSettings.tsx",
     "web/src/app/PlanView.tsx",
     "web/src/app/RemindersField.tsx",
+    "web/src/app/quickadd/reminderChoices.ts",
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Cut at the limit": [
@@ -15653,6 +15654,7 @@
     "web/src/app/ParseChips.tsx",
     "web/src/app/ReminderToasts.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
+    "web/src/app/quickadd/LineReminderPanel.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/lib/facets.ts",
@@ -21867,6 +21869,7 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/palette/registry.ts",
+    "web/src/app/quickadd/reminderChoices.ts",
     "web/src/app/review/CarryOver.tsx",
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
