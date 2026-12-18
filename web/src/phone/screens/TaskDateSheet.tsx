@@ -11,7 +11,7 @@ import { act } from '../../app/actionError'
 import { useDateTimeFormat } from '../../app/DateTimePrefsProvider'
 import { TimeOfDay } from '../../app/task-detail/WhenControl'
 import { calendarEditWithUndo, parkWithUndo, setDueWithUndo } from '../../app/undoable'
-import { useSlotChoices } from '../../app/task-list/RowScheduleSheet'
+import { useSlotChoices } from '../../app/task-list/useSlotChoices'
 import { useToday, useViewerZone } from '../../app/useViews'
 import { PhoneDatePanel, type DateChoice } from '../components/PhoneDateSheet'
 
