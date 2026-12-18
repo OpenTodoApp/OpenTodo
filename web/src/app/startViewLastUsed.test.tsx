@@ -9,8 +9,8 @@ import { LAST_LIST_KEY, lastList, rememberList } from '../lib/lastList'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { User, Workspace } from '../lib/types'
 import { resolveStartView, setStartView } from '../lib/views'
-import { switchTo } from '../lib/workspaces'
-import { render, minWidthPx, waitFor } from '../ui/test-utils'
+import { currentWorkspaceId, storeWorkspaces, switchTo } from '../lib/workspaces'
+import { click, render, minWidthPx, type, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
@@ -135,6 +135,32 @@ describe('the Last used start view on launch', () => {
     await opened()
     expect(location.pathname).toBe('/')
     await r.unmount()
+  })
+
+  it('opens and saves a shortcut draft in its project even when another workspace and start view are active', async () => {
+    await storeWorkspaces([
+      { id: 'home', name: 'Home', default: true, icon: '', color: '', role: 'owner', ownerId: 'u1', members: [], groups: [] },
+      { id: 'work', name: 'Work', default: false, icon: '', color: '', role: 'owner', ownerId: 'u1', members: [], groups: [] },
+    ])
+    await switchTo('work')
+    const pid = await createProject({ name: 'Groceries' })
+    await switchTo('home')
+    await setStartView('last')
+    await rememberList({ view: 'today' })
+    history.replaceState(null, '', `/?add=Milk&project=${pid}&priority=1`)
+    const r = await launch()
+    try {
+      await waitFor(() => document.querySelector<HTMLTextAreaElement>('[data-quick-add-sheet] textarea')?.value === '#Groceries p1 Milk', 'the editable preset opens')
+      await waitFor(() => !!document.querySelector('[data-sheet-chip="project"]'), 'quick add recognizes the project')
+      expect(openStartView).not.toHaveBeenCalled()
+      expect(location.pathname).toBe('/')
+      expect(await db.tasks.count()).toBe(0)
+      await type(document.querySelector<HTMLTextAreaElement>('[data-quick-add-sheet] textarea')!, '#Groceries p2 Oat milk')
+      await click(document.querySelector('[data-sheet-send]')!)
+      await waitFor(async () => (await db.tasks.count()) === 1, 'the draft is saved locally')
+      expect(await currentWorkspaceId()).toBe('work')
+      expect(await db.tasks.toArray()).toMatchObject([{ title: 'Oat milk', priority: 2, project_id: pid }])
+    } finally { await r.unmount() }
   })
 
   it('leaves a deep link or a notification tap alone', async () => {

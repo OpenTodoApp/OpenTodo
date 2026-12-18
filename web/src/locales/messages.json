@@ -9286,7 +9286,8 @@
   ],
   "Invalid query": [
     "web/src/app/calendar/queryFilter.tsx",
-    "web/src/app/task-list/QuickQueryForm.tsx"
+    "web/src/app/task-list/QuickQueryForm.tsx",
+    "web/src/lib/shellQuickAddPreset.ts"
   ],
   "Invitation": [
     "web/src/app/auditFormat.ts"
@@ -14248,7 +14249,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Parse natural language in quick add": [
-    "web/src/app/QuickAddSettings.tsx"
+    "web/src/app/QuickAddSettings.tsx",
+    "web/src/lib/shellQuickAddPreset.ts"
   ],
   "Part of the day": [
     "web/src/app/ParseChips.tsx",
@@ -19491,7 +19493,8 @@
     "web/src/app/ReauthDialog.tsx"
   ],
   "That project is not available any more.": [
-    "web/src/app/actionError.ts"
+    "web/src/app/actionError.ts",
+    "web/src/lib/shellQuickAddPreset.ts"
   ],
   "That setup code is not right. Copy it from the server log and try again.": [
     "web/src/app/AuthScreen.tsx",
@@ -19523,7 +19526,8 @@
     "web/src/app/SecurityPanel.tsx"
   ],
   "That workspace is no longer available": [
-    "web/src/app/workspaceNav.ts"
+    "web/src/app/workspaceNav.ts",
+    "web/src/lib/shellQuickAddPreset.ts"
   ],
   "The AI answer appears when you Test · about {n} tokens": [
     "web/src/app/routines/StepCard.tsx"
@@ -20507,7 +20511,8 @@
     "web/src/app/ToastActionHost.tsx"
   ],
   "The title is too long.": [
-    "web/src/app/assistant/ItemEditor.tsx"
+    "web/src/app/assistant/ItemEditor.tsx",
+    "web/src/lib/shellQuickAddPreset.ts"
   ],
   "The token is removed from the server and nothing is polled any more. The {n, plural, one {# task} other {# tasks}} it created stay as ordinary tasks.": [
     "web/src/app/IssuesPanel.tsx"
@@ -21056,7 +21061,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "This label no longer exists.": [
-    "web/src/app/task-list/ListChrome.tsx"
+    "web/src/app/task-list/ListChrome.tsx",
+    "web/src/lib/shellQuickAddPreset.ts"
   ],
   "This language could not be loaded; your choice applies once it can be.": [
     "web/src/lib/settingsCopy.ts"
@@ -22550,7 +22556,8 @@
     "web/src/app/UnlockScreen.tsx"
   ],
   "Unlock your tasks": [
-    "web/src/app/UnlockScreen.tsx"
+    "web/src/app/UnlockScreen.tsx",
+    "web/src/lib/shellQuickAddPreset.ts"
   ],
   "Unlocked on this device · key version {version}": [
     "web/src/app/EncryptionPanel.tsx"
@@ -27022,6 +27029,7 @@
     "web/src/lib/theme/files.ts"
   ],
   "{key} is not valid.": [
+    "web/src/lib/shellQuickAddPreset.ts",
     "web/src/lib/theme/files.ts"
   ],
   "{key} is outside the colours a screen can show.": [
