@@ -162,7 +162,7 @@ data class WidgetModel(
 
     /** Projects available for [workspaceId] (all projects when [workspaceId] is null or projects have no workspaceId). */
     fun pickableProjects(workspaceId: String?): List<Project> =
-        pickable().filter { workspaceId == null || it.workspaceId == null || it.workspaceId == workspaceId }
+        if (locked) emptyList() else projects.orEmpty().filter { it.name != null && (workspaceId == null || it.workspaceId == null || it.workspaceId == workspaceId) }
 
     /** Labels available for [workspaceId] (all labels when [workspaceId] is null or labels have no workspaceId); none while locked. */
     fun pickableLabels(workspaceId: String?): List<Label> =
