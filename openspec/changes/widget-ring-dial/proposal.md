@@ -5,7 +5,7 @@ The widgets show the right tasks but look like a plain list, and the iPhone has 
 ## What Changes
 
 - The Today widget on the iPhone comes in three sizes and shows the day as a ring that closes as tasks are completed: small (the ring with what is left, the next task under it), medium (the ring with done of all, the next task with its time, the minutes to it and a Done button), large (the ring, today's rows with their circles, Add task).
-- The Android Today widget gets the same ring in its header and, when it is two rows high, the medium layout with the next task and Done.
+- The Android Today widget gets the same ring in its header, and the Android widgets take the Calma emerald accent.
 - New Lock Screen widgets on the iPhone draw the day as a dial: the tasks with a time as dots on a clock face, the hands at the current time, the next task filled and the minutes to it; a rectangular one with the next task over a line of the day; an inline one with the minutes and the title.
 - The Apple Watch complication becomes the same dial (circular, rectangular, inline and corner).
 - Every widget keeps its rules: data only from the web app's publication, counts only while locked, completion only through the web app's own operations.

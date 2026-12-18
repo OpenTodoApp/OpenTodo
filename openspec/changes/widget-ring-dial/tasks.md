@@ -16,7 +16,7 @@
 
 ## 4. Android
 
-- [ ] 4.1 The Today widget's ring header and the two-row layout with the next task and Done (D6). Verify: `./gradlew :app:testDebugUnitTest` and the Android build in CI.
+- [ ] 4.1 The Today widget's ring header and the Calma accent (D6). Verify: `./gradlew :app:testDebugUnitTest` and the Android build in CI.
 
 ## 5. Docs
 

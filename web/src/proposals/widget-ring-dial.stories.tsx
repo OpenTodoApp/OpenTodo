@@ -167,12 +167,27 @@ function IPhoneHome() {
   )
 }
 
+function AndroidToday({ day }: { day: Day }) {
+  return (
+    <Card w={342} h={354} radius={28}>
+      <div className="mb-2 flex items-center gap-2.5">
+        <Ring day={day} size={44} stroke={13}><span className="text-[14px] font-bold text-strong">{day.open.length}</span></Ring>
+        <div className="flex-1">
+          <div className="text-[16px] font-bold text-strong">Today</div>
+          <div className="text-[12px] text-muted">{day.doneN} of {day.total} done · Updated 10:40</div>
+        </div>
+        <span className="flex size-10 items-center justify-center text-accent"><Icon name="plus" size="md" /></span>
+      </div>
+      <Rows day={day} rows={ROWS} />
+    </Card>
+  )
+}
+
 function AndroidHome() {
   const day = useDay()
   return (
     <Phone wall="bg-sunken">
-      <Medium day={day} w={342} h={170} radius={28} />
-      <Large day={day} w={342} h={354} radius={28} />
+      <AndroidToday day={day} />
     </Phone>
   )
 }

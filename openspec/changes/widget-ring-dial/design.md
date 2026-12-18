@@ -12,19 +12,19 @@
 The ring's fraction is `completed.today / (completed.today + count)` from the publication the web app already sends (the Completed widget's numbers). With nothing done and nothing open the ring is full and the widget says there is nothing left. Without `completed` (an older web app) the widget draws no ring, only the count, as before.
 
 ### D2. The next task
-The next task is the first open task of today with a time at or after now; without one, the first open task. The minutes to it are drawn by the system from a date (`Text(date, style: .relative)` on iOS), so they move between publications without a timeline entry per minute.
+The next task is the first open task of today with a time at or after now; without one, the first open task. The minutes to it come from the timeline's entry, one a minute for the next hour (D4), so they move between publications.
 
 ### D3. Done on the medium widget
-Done is the row circle's action with a label: the same `CompleteTaskIntent` (iOS 17) and the same Android activity template, so a tick hides the task at once and the web app completes it in a background run. Where the publication does not allow completing, Done is not drawn.
+Done is the row circle's action with a label: the same `CompleteTaskIntent` (iOS 17), so a tick hides the task at once and the web app completes it in a background run. Where the publication does not allow completing, Done is not drawn.
 
 ### D4. The dial
-A 12-hour face. Each of today's tasks with a time is a dot at its time on a circle inside the ticks: filled when done, a ring when open, larger and filled in the accent for the next one. The hands show the entry's time; the timeline has an entry every 5 minutes for the next hour (WidgetKit keeps them; no request), so the hands move in 5-minute steps. In the Lock Screen's and the watch's tinted modes everything is one colour and the dots still differ in size and fill, not hue alone.
+A 12-hour face. Each of today's open tasks with a time (the publication lists open tasks only) is a dot at its time on a circle inside the ticks: a ring, larger and filled in the accent for the next one, filled and muted once ticked on the widget. The hands show the entry's time; the timeline has an entry every minute for the next hour and WidgetKit asks again after the last (no request of its own), so the hands and the minutes move each minute. In the Lock Screen's and the watch's tinted modes everything is one colour and the dots still differ in size and fill, not hue alone.
 
 ### D5. The watch learns the times from the phone
 `WatchRow` gains an optional `time` ("HH:mm"), filled by the phone from the Today widget's publication by task id. An older phone sends none and the dial draws only the hands and the minutes words it has. The watch still never syncs and holds no key (watch-companion-ios D1).
 
-### D6. Android sizes
-The Android Today widget keeps its scrolling list. Its header gains the ring (a bitmap drawn once per update, as the Calendar widget's cells) with "n of m done". When the widget is two cells high or less, the provider uses the medium layout (ring, next task, Done) through the size map of Android 12 (`RemoteViews(Map<SizeF, RemoteViews>)`); older Android keeps the list.
+### D6. Android
+The Android Today widget keeps its scrolling list and its sizes. Its header gains the ring (a bitmap drawn once per update, as a RemoteViews has no arc) with the open count inside and "n of m done" under the title. A layout per size (Android 12's size map) with the next task and Done was left out: it needs a device check that this change cannot do, and the list already has a circle per row. The widget accent becomes the Calma emerald, as in the app.
 
 ## Interface budget
 
