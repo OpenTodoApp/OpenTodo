@@ -669,7 +669,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 			o.LocalDate, o.LocalTime = date, clock
 		}
 		out.Due = o
-		out.Overdue = isOpen(t) && date < today && !isTargetHabit(t)
+		out.Overdue = isOpen(t) && date < today && !isTargetHabit(t) && !habits.IsAvoid(t)
 		out.NextOccurrences = snap.nextOccurrences(t, d.Date, today)
 	}
 	return out

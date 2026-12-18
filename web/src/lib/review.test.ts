@@ -83,16 +83,6 @@ describe('review steps', () => {
     expect(steps([{ ...a, completed_at: 5 }, { ...b, due: { date: '2026-10-20' } }], [project('p')]).done.back).toBe(true)
   })
 
-  it('Look back never lists habit series: overdue builds and avoidance habits stay out (habit-weekly-review)', () => {
-    const plain = task('plain', { project_id: 'p', due: { date: '2026-10-10' } })
-    const build = task('build', { project_id: 'p', due: { date: '2026-10-10' }, recurrence: 'every day', habit: true })
-    const avoid = task('avoid', { project_id: 'p', due: { date: '2026-10-10' }, recurrence: 'every day', habit: true, habit_mode: 'avoid' })
-    const s = steps([plain, build, avoid], [project('p')])
-    expect(s.overdue.map((t) => t.id)).toEqual(['plain'])
-    expect(s.ahead.map((t) => t.id)).toEqual([])
-    expect(s.inbox.map((t) => t.id)).toEqual([])
-  })
-
   it('Projects: the walk holds every project the user can edit and that is due, never reviewed first; done once none is due and each has a next action', () => {
     const member = (projectId: string, role: Membership['role']): Membership => ({ projectId, role, ownerId: 'ana', members: [] })
     const projects = [project('garage', 'Garage', { position: 1 }), project('taxes', 'Taxes', { position: 2 }), project('v', 'Viewed'), project('e', 'Edited', { position: 3 }), project('old', 'old', { archived: true })]

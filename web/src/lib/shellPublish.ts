@@ -13,7 +13,6 @@ import { groupToday, groupUpcoming, todayList, upcomingList, withoutArchived } f
 import { monthGrid } from './month'
 import { db, getMeta, setMeta } from './db'
 import { blockedMap } from './dependencies'
-import { isAvoidHabit } from './habits'
 import { inboxTasks } from './inbox'
 import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
 import { deadlineDatesOn } from './deadlineDates'
@@ -180,7 +179,7 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
  */
 export function widgetTasks(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived' | 'deleted_at'>[]): Task[] {
   const trashed = new Set(projects.filter((p) => p.deleted_at).map((p) => p.id))
-  const open = withoutKept(tasks).filter((task) => !task.deleted_at && !task.completed_at && !isAvoidHabit(task) && !(task.project_id && trashed.has(task.project_id)))
+  const open = withoutKept(tasks).filter((task) => !task.deleted_at && !task.completed_at && task.habit_mode !== 'avoid' && !(task.project_id && trashed.has(task.project_id)))
   return withoutArchived(open, projects)
 }
 

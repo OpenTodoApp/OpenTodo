@@ -1,2 +1,0 @@
-- Habit check-ins now log the scheduled today instead of the overdue current occurrence (`habit-checkin-today`): an overdue habit checked in today records today and rolls past today, missed days in between stay missed.
-- Avoidance habits no longer appear in the Today, Upcoming, Calendar, Project, or Inbox widgets (`habit-avoidance-widgets`).

@@ -14,9 +14,8 @@
 // run, which saves the task with that id (android-quick-add-notification D4); the
 // visible app only ever prefills. A task's address with `complete`, `/task/<id>?complete`
 // (complete-link: an NFC tag, a shortcut), asks in the visible app whether to complete it.
-import { localDueOf, logicalToday } from './dates'
+import { localDueOf } from './dates'
 import { db } from './db'
-import { isAvoidHabit } from './habits'
 import { completeTask } from './ops'
 import { lineageRows } from './lineageRows'
 import { pauseSession, resumeSession } from './focus/session'
@@ -174,21 +173,15 @@ export function afterFirstSync(read: () => SyncView = syncSnapshot, listen: (fn:
 /**
  * The widget's completion circle (android-widget-list D2): completes an open task
  * through completeTask, as a tap in the list does (a repeating task moves to its
- * next occurrence). A habit's circle is its check-in (habit-checkin-today D1):
- * it logs today when today is scheduled, while a tick naming a future
- * occurrence (`on`) still completes that occurrence. A task already completed,
- * deleted or unknown is left alone, and so is one no longer due on `on`, the
- * day of the occurrence ticked: a repeating task another run or device already
- * advanced is not advanced twice (android-upcoming-calendar-widgets D6).
+ * next occurrence). A task already completed, deleted or unknown is left alone, and
+ * so is one no longer due on `on`, the day of the occurrence ticked: a repeating task
+ * another run or device already advanced is not advanced twice
+ * (android-upcoming-calendar-widgets D6).
  */
 export async function applyWidgetComplete(id: string, now = Date.now(), on?: string): Promise<void> {
   const task = await db.tasks.get(id)
   if (!task || task.deleted_at || task.completed_at) return
   if (on !== undefined && (task.due ? localDueOf(task.due).date : null) !== on) return
-  if (task.habit && !isAvoidHabit(task) && (on === undefined || on === logicalToday())) {
-    await (await import('./habitActions')).checkIn(task.id, false, { now })
-    return
-  }
   await completeTask(task.id, { now })
 }
 

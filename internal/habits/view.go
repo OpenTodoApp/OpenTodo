@@ -10,7 +10,6 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/daypart"
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
-	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -261,12 +260,11 @@ type Write struct {
 }
 
 // PlanLog plans logging the habit id (stored row) on date as state with an
-// optional note, as the app does: its own date completes or skips the current
-// occurrence and moves the series; today while the series is overdue logs
-// today and rolls the series past today (habit-checkin-today D1); an earlier
-// scheduled day writes its record alone; clear tombstones the day's
-// record. note "" leaves a record's note as it is. Nothing to write returns no
-// writes and no error.
+// optional note, as the app does: the current occurrence (its own date, or
+// today while the series is overdue) completes or skips and moves the series;
+// an earlier scheduled day (or any day of an avoidance habit) writes its record
+// alone; clear tombstones the day's record. note "" leaves a record's note as
+// it is. Nothing to write returns no writes and no error.
 func PlanLog(id string, row opsync.Entity, tasks []opsync.Entity, date, state, note string, now int64, today string) ([]Write, error) {
 	if !IsOpen(row) {
 		return nil, ErrNotAHabit
@@ -285,15 +283,7 @@ func PlanLog(id string, row opsync.Entity, tasks []opsync.Entity, date, state, n
 		return nil, ErrInvalidState
 	}
 	due := dueDate(row)
-	if !avoid && due != "" && date == due && state != LogClear {
-		return planCurrent(id, row, tasks, state, note, now, today)
-	}
-	if !avoid && due != "" && date == today && due < today && state != LogClear {
-		if _, _, target := Target(row); !target {
-			if m := measureOf(id, row, tasks, Options{}); m != nil && m.isScheduled(today) {
-				return planTodayLog(id, row, tasks, state, note, now, today)
-			}
-		}
+	if !avoid && due != "" && (date == due || (date == today && due < today)) && state != LogClear {
 		return planCurrent(id, row, tasks, state, note, now, today)
 	}
 	days := Days(id, row, tasks, date, date, today)
@@ -303,12 +293,6 @@ func PlanLog(id string, row opsync.Entity, tasks []opsync.Entity, date, state, n
 		}
 		return nil, ErrNotADay
 	}
-	return pastDayWrites(id, row, tasks, date, state, note, now)
-}
-
-// pastDayWrites writes (or clears) the record of date alone, without moving
-// the series. Callers check the day is editable first.
-func pastDayWrites(id string, row opsync.Entity, tasks []opsync.Entity, date, state, note string, now int64) ([]Write, error) {
 	piece := PieceFor(id, row, tasks, date)
 	rid := opsync.OccurrenceID(piece, date)
 	var existing opsync.Entity
@@ -341,77 +325,6 @@ func pastDayWrites(id string, row opsync.Entity, tasks []opsync.Entity, date, st
 	rec := opsync.HabitRecordFields(src, piece, date, now)
 	maps.Copy(rec, patch)
 	return []Write{{ID: rid, Create: true, Patch: rec}}, nil
-}
-
-// planTodayLog logs today (habit-checkin-today D1): today's record, and —
-// when the series is due on or before today and today is its own piece — the
-// series rolled to the first scheduled date after today. Missed days in
-// between stay missed. When the end condition leaves no next date, the series
-// completes like planCurrent's end.
-func planTodayLog(id string, row opsync.Entity, tasks []opsync.Entity, state, note string, now int64, today string) ([]Write, error) {
-	rec, err := pastDayWrites(id, row, tasks, today, state, note, now)
-	if err != nil || len(rec) == 0 {
-		return rec, err
-	}
-	due := dueDate(row)
-	if due == "" || due > today || PieceFor(id, row, tasks, today) != id {
-		return rec, nil
-	}
-	rule, ok := Rule(row)
-	if !ok {
-		return rec, nil
-	}
-	m := measureOf(id, row, tasks, Options{})
-	if m == nil {
-		return rec, nil
-	}
-	except := map[string]bool{}
-	taken := 0
-	for d, r := range m.records {
-		except[d] = true
-		if d != today && (r == Done || r == Tiny || r == markOpen) {
-			taken++
-		}
-	}
-	next, ok, err := rule.Bounded(m.partOf(today).end).NextFree(due, today, today, taken, except)
-	for err == nil && ok && next <= today {
-		next, ok, err = rule.Bounded(m.partOf(today).end).NextFree(next, today, today, taken, except)
-	}
-	if err != nil {
-		return nil, err
-	}
-	if !ok {
-		return []Write{{ID: id, Patch: map[string]json.RawMessage{"completed_at": opsync.JSONOf(now)}}}, nil
-	}
-	return append(rec, Write{ID: id, Patch: movedDates(row, due, next)}), nil
-}
-
-// movedDates are the series' fields on another occurrence: the due date moves
-// to to (time and zone kept), and a deadline and start move by the same number
-// of calendar days (web moveDates).
-func movedDates(row opsync.Entity, from, to string) map[string]json.RawMessage {
-	out := map[string]json.RawMessage{}
-	var d struct {
-		Date string `json:"date"`
-		Time string `json:"time"`
-		TZ   string `json:"tz"`
-	}
-	_ = json.Unmarshal(row["due"], &d)
-	nd := map[string]string{"date": to}
-	if d.Time != "" {
-		nd["time"] = d.Time
-	}
-	if d.TZ != "" {
-		nd["tz"] = d.TZ
-	}
-	out["due"] = opsync.JSONOf(nd)
-	if dl := row.String("deadline"); dl != "" {
-		out["deadline"] = opsync.JSONOf(recurrence.ShiftDate(dl, from, to))
-	}
-	if st := row.String("start"); st != "" && st != "someday" {
-		out["start"] = opsync.JSONOf(recurrence.ShiftDate(st, from, to))
-	}
-	return out
 }
 
 // planCurrent acts on the current occurrence: complete (done or tiny) or skip,

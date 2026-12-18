@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { db, useDatabase } from '../../lib/db'
-import { createHabit, setPastDay } from '../../lib/habitActions'
+import { createHabit, checkIn, setPastDay } from '../../lib/habitActions'
 import { habitStats, isAvoidHabit, keptDays, threadDays } from '../../lib/habits'
 import { planLog } from '../../lib/habitLog'
 import { resetDeviceId } from '../../lib/ops'
@@ -30,6 +30,9 @@ describe('avoidance habits', () => {
     expect((await db.tasks.get(id))!.due?.date).toBe('2026-11-10')
     expect(habitStats(series, all, '2026-11-14')).toMatchObject({ current: 0, best: 4, pending: false, overdue: false })
     expect(threadDays(series, all, '2026-11-14').at(-1)?.state).toBe('slipped')
+    // checkIn() on an avoidance habit is a no-op and never moves the anchor date
+    expect(await checkIn(id, false, { today: '2026-11-14', now: 250 })).toBeNull()
+    expect((await db.tasks.get(id))!.due?.date).toBe('2026-11-10')
 
     // Clear the slip -> streak returns to 4
     await setPastDay(id, '2026-11-14', 'clear', 300, '2026-11-14')

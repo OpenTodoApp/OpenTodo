@@ -130,8 +130,7 @@ export const freshlyReviewed = (w: Pick<WalkProject, 'reviewedAt' | 'due'>): boo
 export function reviewSteps(input: ReviewInput): ReviewSteps {
   const shared = new Set((input.memberships as Map<string, Membership>).keys())
   const statsInput: StatsInput = { tasks: input.tasks, projects: input.projects, shared, me: input.me, today: input.today }
-  // Habit series are never review task rows (habit-weekly-review): they have their own Habits section.
-  const counted = countedTasks(statsInput).filter((t) => !t.habit)
+  const counted = countedTasks(statsInput)
   const inbox = counted.filter(qualifies).sort((a, b) => a.position - b.position || (a.id < b.id ? -1 : 1))
   const overdue = overdueOf(counted, input.projects, input.today)
   const until = addDaysISO(input.today, 6)
@@ -140,7 +139,7 @@ export function reviewSteps(input: ReviewInput): ReviewSteps {
     .filter((task) => task.completed_at === null && task.due && task.due.date >= input.today && task.due.date <= until && !(task.project_id && archived.has(task.project_id)))
     .sort((a, b) => (a.due!.date < b.due!.date ? -1 : a.due!.date > b.due!.date ? 1 : a.priority - b.priority))
   const someday = input.tasks
-    .filter((task) => !task.deleted_at && !task.completed_at && !task.habit && isSomeday(task) && !(task.project_id && archived.has(task.project_id)))
+    .filter((task) => !task.deleted_at && !task.completed_at && isSomeday(task) && !(task.project_id && archived.has(task.project_id)))
     .sort((a, b) => a.created_at - b.created_at)
   const all = walkCandidates(input)
   const walk = all.filter((w) => w.due)

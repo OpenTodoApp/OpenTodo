@@ -11,7 +11,7 @@ import { noteDatesOf } from '../../lib/habitNotes'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 import { Icon, Tooltip, type HueName, ActionMenu, type ActionItem } from '../../ui'
-import { formatDate } from '../../lib/dates'
+import { formatDate, logicalToday } from '../../lib/dates'
 import { act } from '../actionError'
 import { checkInWithUndo, pickDay, skipWithUndo, stepAmount, uncheckWithUndo } from './habitUndo'
 import { navigate } from '../router'
@@ -78,7 +78,7 @@ export function checkInItems(series: Task, state: CheckState, today: string): Ac
  */
 export function onCheck(series: Task, state: CheckState, today?: string): Promise<void> {
   if (isAvoidHabit(series)) {
-    const d = today ?? new Date().toISOString().slice(0, 10)
+    const d = today ?? logicalToday()
     return pickDay(series.id, d, state === 'kept' ? 'slipped' : 'clear')
   }
   if (state === 'kept' && habitGoal(series) === 0) return uncheckWithUndo(series.id)

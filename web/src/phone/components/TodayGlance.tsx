@@ -19,9 +19,9 @@ import { openTaskFromList } from '../transition'
 
 const hhmm = (ms: number) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
 
-/** The tasks completed today, a skipped occurrence not counted. Habit occurrence records are not tasks (habit-glance-tasks): habits have their own count. */
+/** The tasks completed today, a skipped occurrence not counted. */
 export function doneToday(all: readonly Task[], today: string): number {
-  return all.filter((x) => !x.series_id && x.completed_at && !x.skipped && dayOf(x.completed_at) === today).length
+  return all.filter((x) => x.completed_at && !x.skipped && dayOf(x.completed_at) === today).length
 }
 
 /** What the tiles show: from the tasks Today lists, every task (for those completed today) and the earlier count. */
