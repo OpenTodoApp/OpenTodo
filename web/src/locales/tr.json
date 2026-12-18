@@ -8028,7 +8028,7 @@
   "“{text}” is not a website address such as https://example.com": "“{text}” https://example.com gibi bir site adresi değil",
   "Native channel": "Yerel kanal",
   "Dropped messages: {list}": "Atılan iletiler: {list}",
-  "Native screens (beta)": "Yerel ekranlar (beta)",
+  "Native screens": "Yerel ekranlar",
   "The app draws the tab bar and page transitions itself, on this device.": "Uygulama sekme çubuğunu ve sayfa geçişlerini bu cihazda kendisi çizer.",
   "{habit}, done today": "{habit}, bugün yapıldı",
   "{habit}, due today": "{habit}, bugün yapılacak",

@@ -174,9 +174,9 @@ Add `?complete` to a task's link (**Copy link** in the task's **⋯** menu, then
 
 Back closes what is open (a dialog, a sheet, a task), then goes back through the app. On the screen the app started on, Back opens the sidebar; Back again, with that sidebar still open, leaves the app. A sidebar you opened with the menu button closes with Back, as before. On a tablet, where the sidebar is always shown, Back on the first screen leaves the app.
 
-## Native screens (beta)
+## Native screens
 
-**Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back, the back gesture with its preview, and a swipe from the left edge slide it away again. At Inbox, Today or Upcoming the swipe from the left edge opens the menu. The other pages, their sheets and their menus stay the same.
+**Settings → Appearance → Theme → Native screens** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back, the back gesture with its preview, and a swipe from the left edge slide it away again. At Inbox, Today or Upcoming the swipe from the left edge opens the menu. The other pages, their sheets and their menus stay the same.
 
 It is on at first and applies to this device only, at once. To go back to the web app's own look, turn the switch off.
 

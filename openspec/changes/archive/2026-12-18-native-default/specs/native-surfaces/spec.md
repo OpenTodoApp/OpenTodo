@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The Native screens setting
-The Android app, and the iOS app once it has the frame, SHALL offer **Native screens (beta)** in Settings → Appearance when the app and the web app both support the native frame. It SHALL be on unless the person turned it off, on a new install and on an update alike, and SHALL never change a value the person set. It SHALL apply at once without a reload of the data, keeping the current route. It SHALL be stored on the device only and never synced. With it off, the app SHALL behave exactly as before this capability.
+The Android app, and the iOS app once it has the frame, SHALL offer **Native screens** in Settings → Appearance when the app and the web app both support the native frame. It SHALL be on unless the person turned it off, on a new install and on an update alike, and SHALL never change a value the person set. It SHALL apply at once without a reload of the data, keeping the current route. It SHALL be stored on the device only and never synced. With it off, the app SHALL behave exactly as before this capability.
 
 #### Scenario: Turn it on
 - **WHEN** the person turns Native screens on in Settings

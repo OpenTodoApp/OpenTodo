@@ -128,9 +128,9 @@ The copy never leaves the phone. It is deleted when you sign out, reset the pass
 
 The web app records voice notes and can attach a photo taken with the camera. iOS ends an app that asks for either without declaring it first, so the app declares both and the system's question comes from the app; as everywhere else, only your server is ever loaded, so no other page can ask. The Android app declares the microphone and asks the first time you dictate. It does not declare the camera: the phone's camera app [takes the photo](android-app.md#taking-a-photo).
 
-## Native screens (beta)
+## Native screens
 
-**Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on an iPhone or iPad with iOS 17 or later. A task or a project slides in over the page you were on, and a swipe from the left edge slides it away again. At Inbox, Today or Upcoming the same swipe opens the menu. The other pages, their sheets and their menus stay the same. It is on at first and applies to this device only, at once; turn the switch off for the web app's own look.
+**Settings → Appearance → Theme → Native screens** lets the app itself draw the tab bar, the add button and the moves between screens on an iPhone or iPad with iOS 17 or later. A task or a project slides in over the page you were on, and a swipe from the left edge slides it away again. At Inbox, Today or Upcoming the same swipe opens the menu. The other pages, their sheets and their menus stay the same. It is on at first and applies to this device only, at once; turn the switch off for the web app's own look.
 
 Today is drawn by the app too. Swipe a task to the right to complete it, or to the left to pick a day. Hold a task for its actions, or hold it and move your finger to put it elsewhere in its group. Tap it to open it, and pull the list down to sync. When the app starts, the Today you left shows at once. With VoiceOver, each task's actions are in the Actions rotor.
 
