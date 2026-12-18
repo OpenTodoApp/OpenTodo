@@ -13,6 +13,8 @@ import android.os.Bundle
 import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -334,7 +336,10 @@ private fun WidgetMenuPopover(
                 .absoluteOffset { IntOffset(xPx, yPx) }
                 // The first visible frame already sits at the final, clamped anchor.
                 .alpha(if (measured) 1f else 0f)
-                .width(232.dp)
+                .width(with(density) { (containerSize.width - 2 * marginPx).coerceAtLeast(1).toDp().coerceAtMost(232.dp) })
+                .heightIn(max = with(density) {
+                    (containerSize.height - topInset - bottomInset - 2 * marginPx).coerceAtLeast(1).toDp()
+                })
                 .onSizeChanged { menuSize = it }
                 .shadow(14.dp, cardShape, ambientColor = Color.Black.copy(alpha = 0.28f), spotColor = Color.Black.copy(alpha = 0.28f))
                 .clip(cardShape)
@@ -344,7 +349,8 @@ private fun WidgetMenuPopover(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = {},
-                ),
+                )
+                .verticalScroll(rememberScrollState()),
         ) {
             Column(
                 Modifier
