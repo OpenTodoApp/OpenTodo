@@ -1,0 +1,1 @@
+- **The calendar follows "Click a task to".** With Open details, one click on a task in Day, Week, Month or Plan opens it, as it does in your lists.
