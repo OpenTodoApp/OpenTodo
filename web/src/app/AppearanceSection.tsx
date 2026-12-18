@@ -252,7 +252,7 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
       )}
       {nativeScreens && (
         <SettingRow id="appearance-native-screens" {...rowCopy('appearance', 'nativeScreens')} htmlFor="appearance-native-screens-switch"
-          control={<Switch id="appearance-native-screens-switch" checked={nativeScreens.on} onChange={nativeScreens.onChange} label={t('Native screens (beta)')} hideLabel />} />
+          control={<Switch id="appearance-native-screens-switch" checked={nativeScreens.on} onChange={nativeScreens.onChange} label={t('Native screens')} hideLabel />} />
       )}
     </SettingsSection>
   )

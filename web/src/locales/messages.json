@@ -11444,7 +11444,7 @@
   "Native channel": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Native screens (beta)": [
+  "Native screens": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
   ],

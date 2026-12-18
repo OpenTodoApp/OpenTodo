@@ -8028,7 +8028,7 @@
   "“{text}” is not a website address such as https://example.com": "«{text}» — не адрес сайта вроде https://example.com",
   "Native channel": "Нативный канал",
   "Dropped messages: {list}": "Отброшенные сообщения: {list}",
-  "Native screens (beta)": "Нативные экраны (бета)",
+  "Native screens": "Нативные экраны",
   "The app draws the tab bar and page transitions itself, on this device.": "Приложение само рисует панель вкладок и переходы между страницами на этом устройстве.",
   "{habit}, done today": "{habit}, выполнено сегодня",
   "{habit}, due today": "{habit}, на сегодня",

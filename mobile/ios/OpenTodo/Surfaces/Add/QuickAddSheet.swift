@@ -222,7 +222,7 @@ struct QuickAddChip: View {
     /// The web sheet's icon for a chip's field (FIELD_ICON), by the chip's kind.
     static let symbols: [String: String] = [
         "due": "calendar", "someday": "calendar", "evening": "calendar", "daypart": "calendar", "sector": "calendar",
-        "priority": "flag", "project": "folder", "label": "tag", "recurrence": "repeat",
+        "priority": "flag", "project": "folder", "label": "tag", "recurrence": "repeat", "reminder": "bell",
     ]
 
     var body: some View {
@@ -266,7 +266,7 @@ struct Dashed<Content: View>: View {
     }
 }
 
-/// The tool row: Date, Priority, Project and Label, More options, and send; icons keep it on one
+/// The tool row: Date, Reminder, Priority, Project and Label, More options, and send; icons keep it on one
 /// line at any text size, so send stays on screen.
 struct QuickAddTools: View {
     @ObservedObject var surface: QuickAddSurface
@@ -275,6 +275,7 @@ struct QuickAddTools: View {
     static func symbol(_ id: ShellQuickAddToolId) -> String {
         switch id {
         case .date: return "calendar"
+        case .reminder: return "bell"
         case .priority: return "flag"
         case .project: return "folder"
         case .label: return "tag"
