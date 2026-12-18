@@ -46,6 +46,11 @@ final class BridgeHost: BridgeActions {
         FocusLive.shared.publish(json)
     }
 
+    /// native-shells "Device calendars for the web app": a background run reads, never asks.
+    func bridgedReadDeviceCalendars(_ json: String) async -> String {
+        await DeviceCalendars.read(json, interactive: interactive)
+    }
+
     func bridgedBiometricStore(_ keyB64: String) async -> Bool {
         guard interactive, let key = BiometricKeyStore.decode(keyB64) else { return false }
         return BiometricKeyStore.store(key)

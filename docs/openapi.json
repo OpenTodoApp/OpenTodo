@@ -7756,7 +7756,7 @@
     },
     "/api/v1/calendar-feeds/events": {
       "get": {
-        "description": "at most 92 days; `{events: [{id, subscriptionId, uid, summary, location, start, end, allDay, free, rev?, access?, changedBy?}], subscriptions: [{id, name, color, enabled, lastSuccessAt, workspaceId, mine, managed?, connectionId?, calendarUrl?, caps?, editEvents?, syncState?, connectionName?, syncedAt?}]}` (`managed`: a calendar of a [calendar sync](https://open-todo.app/docs/api/#calendar-sync) connection, which also carries `connectionId`, `calendarUrl`, `caps`, `editEvents`, `connectionName`, `syncedAt` (the connection's last success) and, while the connection is `failed`, `reconnect` or `stopped`, `syncState`; its events carry `rev`, the version to send with a change, `access: {update, delete, reason?}` ([Calendar events](https://open-todo.app/docs/api/#calendar-events)) and, while an assistant's change can be undone, `changedBy: {kind: \"assistant\", name}`); answers while calendar feeds or calendar sync is on; `start` and `end` are shaped like a task's `due` (`{date, time?, tz?}`; no `tz` means floating)",
+        "description": "at most 92 days; `{events: [{id, subscriptionId, uid, summary, location, start, end, allDay, free, rev?, access?, changedBy?}], subscriptions: [{id, name, color, enabled, lastSuccessAt, workspaceId, mine, managed?, connectionId?, calendarUrl?, caps?, editEvents?, syncState?, connectionName?, syncedAt?, source?, deviceName?, busyOnly?}]}` (`source: \"device\"` with `deviceName` and `busyOnly` for a [calendar from a device](https://open-todo.app/docs/api/#calendars-from-a-device), whose events are read-only and, when busy only, have an empty `summary` and `location`) (`managed`: a calendar of a [calendar sync](https://open-todo.app/docs/api/#calendar-sync) connection, which also carries `connectionId`, `calendarUrl`, `caps`, `editEvents`, `connectionName`, `syncedAt` (the connection's last success) and, while the connection is `failed`, `reconnect` or `stopped`, `syncState`; its events carry `rev`, the version to send with a change, `access: {update, delete, reason?}` ([Calendar events](https://open-todo.app/docs/api/#calendar-events)) and, while an assistant's change can be undone, `changedBy: {kind: \"assistant\", name}`); answers while calendar feeds or calendar sync is on; `start` and `end` are shaped like a task's `due` (`{date, time?, tz?}`; no `tz` means floating)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -7799,6 +7799,7 @@
                   ],
                   "subscriptions": [
                     {
+                      "busyOnly": false,
                       "calendarUrl": "https://todo.example.com/",
                       "caps": {
                         "create": false,
@@ -7808,6 +7809,7 @@
                       "color": "#3b82f6",
                       "connectionId": "00000000-0000-4000-8000-000000000001",
                       "connectionName": "Ada",
+                      "deviceName": "Ada",
                       "editEvents": false,
                       "enabled": false,
                       "id": "00000000-0000-4000-8000-000000000001",
@@ -7815,6 +7817,7 @@
                       "managed": false,
                       "mine": false,
                       "name": "Ada",
+                      "source": "example",
                       "syncState": "example",
                       "syncedAt": 1794906000000,
                       "workspaceId": "00000000-0000-4000-8000-000000000001"
@@ -7954,6 +7957,9 @@
                     "subscriptions": {
                       "items": {
                         "properties": {
+                          "busyOnly": {
+                            "type": "boolean"
+                          },
                           "calendarUrl": {
                             "type": "string"
                           },
@@ -7985,6 +7991,9 @@
                           "connectionName": {
                             "type": "string"
                           },
+                          "deviceName": {
+                            "type": "string"
+                          },
                           "editEvents": {
                             "type": "boolean"
                           },
@@ -8007,6 +8016,9 @@
                             "type": "boolean"
                           },
                           "name": {
+                            "type": "string"
+                          },
+                          "source": {
                             "type": "string"
                           },
                           "syncState": {
@@ -8317,7 +8329,7 @@
     },
     "/api/v1/calendar-feeds/subscriptions": {
       "get": {
-        "description": "`{subscriptions: [...]}` with status: `name`, `color`, `enabled`, `eventCount`, `lastSuccessAt`, `lastError` (`timeout`, `http_404`, `too_large`, `invalid_calendar`, `private_target`, …), `stoppedReason`, `warnings`, `workspaceId` (the workspace it is [shared with](https://open-todo.app/docs/api/#calendar-feeds), or `null`) and `mine`; one that someone else shares has `mine: false` and an empty `url`",
+        "description": "`{subscriptions: [...]}` with status: `name`, `color`, `enabled`, `eventCount`, `lastSuccessAt`, `lastError` (`timeout`, `http_404`, `too_large`, `invalid_calendar`, `private_target`, …), `stoppedReason`, `warnings`, `workspaceId` (the workspace it is [shared with](https://open-todo.app/docs/api/#calendar-feeds), or `null`) and `mine`; one that someone else shares has `mine: false` and an empty `url`; `source` (`url` or `device`) and, for a [calendar from a device](https://open-todo.app/docs/api/#calendars-from-a-device), `deviceName`, `busyOnly` and, for its owner, `deviceId`, `deviceCalendarId` and `uploadHash`",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -8329,8 +8341,12 @@
                 "example": {
                   "subscriptions": [
                     {
+                      "busyOnly": false,
                       "color": "#3b82f6",
                       "createdAt": 1794906000000,
+                      "deviceCalendarId": "00000000-0000-4000-8000-000000000001",
+                      "deviceId": "00000000-0000-4000-8000-000000000001",
+                      "deviceName": "Ada",
                       "enabled": false,
                       "eventCount": 1,
                       "id": "00000000-0000-4000-8000-000000000001",
@@ -8342,8 +8358,10 @@
                       "name": "Ada",
                       "nextFetchAt": 1794906000000,
                       "refreshSeconds": 1,
+                      "source": "example",
                       "stoppedReason": "example",
                       "updatedAt": 1794906000000,
+                      "uploadHash": "example",
                       "url": "https://todo.example.com/",
                       "warnings": [
                         "example"
@@ -8357,11 +8375,23 @@
                     "subscriptions": {
                       "items": {
                         "properties": {
+                          "busyOnly": {
+                            "type": "boolean"
+                          },
                           "color": {
                             "type": "string"
                           },
                           "createdAt": {
                             "type": "number"
+                          },
+                          "deviceCalendarId": {
+                            "type": "string"
+                          },
+                          "deviceId": {
+                            "type": "string"
+                          },
+                          "deviceName": {
+                            "type": "string"
                           },
                           "enabled": {
                             "type": "boolean"
@@ -8405,11 +8435,17 @@
                               "null"
                             ]
                           },
+                          "source": {
+                            "type": "string"
+                          },
                           "stoppedReason": {
                             "type": "string"
                           },
                           "updatedAt": {
                             "type": "number"
+                          },
+                          "uploadHash": {
+                            "type": "string"
                           },
                           "url": {
                             "type": "string"
@@ -8428,6 +8464,7 @@
                           }
                         },
                         "required": [
+                          "busyOnly",
                           "color",
                           "createdAt",
                           "enabled",
@@ -8441,6 +8478,7 @@
                           "name",
                           "nextFetchAt",
                           "refreshSeconds",
+                          "source",
                           "stoppedReason",
                           "updatedAt",
                           "url",
@@ -8475,7 +8513,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
-        "description": "`{url, name?, color?, workspaceId?}`; `workspaceId` shares it with a workspace you are in (`404 not_found` otherwise); `webcal://` is read as `https://`; the address must not be on a private network unless the owner allows private targets for webhooks (`400 private_target`); at most 10 per account (`400 limit_reached`); fetched once before answering `201 {subscription}`",
+        "description": "`{url, name?, color?, workspaceId?}`; `workspaceId` shares it with a workspace you are in (`404 not_found` otherwise); `webcal://` is read as `https://`; the address must not be on a private network unless the owner allows private targets for webhooks (`400 private_target`); at most 10 per account (`400 limit_reached`); fetched once before answering `201 {subscription}`. Or `{device: {id, name, calendarId}, name?, color?, busyOnly?, workspaceId?}` for a [calendar from a device](https://open-todo.app/docs/api/#calendars-from-a-device): never fetched, `201 {subscription}`, or `200` with the existing one when this device already has the calendar",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -8484,17 +8522,52 @@
           "content": {
             "application/json": {
               "example": {
+                "busyOnly": false,
                 "color": "#3b82f6",
+                "device": {
+                  "calendarId": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Ada"
+                },
                 "enabled": false,
                 "name": "Ada",
+                "stoppedReason": "example",
                 "url": "https://todo.example.com/",
                 "workspaceId": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
                 "properties": {
+                  "busyOnly": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
                   "color": {
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "device": {
+                    "properties": {
+                      "calendarId": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "calendarId",
+                      "id",
+                      "name"
+                    ],
+                    "type": [
+                      "object",
                       "null"
                     ]
                   },
@@ -8505,6 +8578,12 @@
                     ]
                   },
                   "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "stoppedReason": {
                     "type": [
                       "string",
                       "null"
@@ -8535,8 +8614,12 @@
               "application/json": {
                 "example": {
                   "subscription": {
+                    "busyOnly": false,
                     "color": "#3b82f6",
                     "createdAt": 1794906000000,
+                    "deviceCalendarId": "00000000-0000-4000-8000-000000000001",
+                    "deviceId": "00000000-0000-4000-8000-000000000001",
+                    "deviceName": "Ada",
                     "enabled": false,
                     "eventCount": 1,
                     "id": "00000000-0000-4000-8000-000000000001",
@@ -8548,8 +8631,10 @@
                     "name": "Ada",
                     "nextFetchAt": 1794906000000,
                     "refreshSeconds": 1,
+                    "source": "example",
                     "stoppedReason": "example",
                     "updatedAt": 1794906000000,
+                    "uploadHash": "example",
                     "url": "https://todo.example.com/",
                     "warnings": [
                       "example"
@@ -8561,11 +8646,23 @@
                   "properties": {
                     "subscription": {
                       "properties": {
+                        "busyOnly": {
+                          "type": "boolean"
+                        },
                         "color": {
                           "type": "string"
                         },
                         "createdAt": {
                           "type": "number"
+                        },
+                        "deviceCalendarId": {
+                          "type": "string"
+                        },
+                        "deviceId": {
+                          "type": "string"
+                        },
+                        "deviceName": {
+                          "type": "string"
                         },
                         "enabled": {
                           "type": "boolean"
@@ -8609,11 +8706,17 @@
                             "null"
                           ]
                         },
+                        "source": {
+                          "type": "string"
+                        },
                         "stoppedReason": {
                           "type": "string"
                         },
                         "updatedAt": {
                           "type": "number"
+                        },
+                        "uploadHash": {
+                          "type": "string"
                         },
                         "url": {
                           "type": "string"
@@ -8632,6 +8735,7 @@
                         }
                       },
                       "required": [
+                        "busyOnly",
                         "color",
                         "createdAt",
                         "enabled",
@@ -8645,6 +8749,7 @@
                         "name",
                         "nextFetchAt",
                         "refreshSeconds",
+                        "source",
                         "stoppedReason",
                         "updatedAt",
                         "url",
@@ -8715,7 +8820,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "patch": {
-        "description": "`{url?, name?, color?, enabled?, workspaceId?}`; `workspaceId: null` stops sharing it; a new URL is checked and fetched; `enabled: true` restarts a subscription stopped for a private target",
+        "description": "`{url?, name?, color?, enabled?, workspaceId?}`; `workspaceId: null` stops sharing it; a new URL is checked and fetched; `enabled: true` restarts a subscription stopped for a private target. A calendar from a device takes `busyOnly?` and `stoppedReason?` (`device_access`, `device_calendar_gone` or `\"\"` to clear) instead of `url` (`400 invalid_input` otherwise)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -8734,17 +8839,52 @@
           "content": {
             "application/json": {
               "example": {
+                "busyOnly": false,
                 "color": "#3b82f6",
+                "device": {
+                  "calendarId": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Ada"
+                },
                 "enabled": false,
                 "name": "Ada",
+                "stoppedReason": "example",
                 "url": "https://todo.example.com/",
                 "workspaceId": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
                 "properties": {
+                  "busyOnly": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
                   "color": {
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "device": {
+                    "properties": {
+                      "calendarId": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "calendarId",
+                      "id",
+                      "name"
+                    ],
+                    "type": [
+                      "object",
                       "null"
                     ]
                   },
@@ -8755,6 +8895,12 @@
                     ]
                   },
                   "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "stoppedReason": {
                     "type": [
                       "string",
                       "null"
@@ -8785,8 +8931,12 @@
               "application/json": {
                 "example": {
                   "subscription": {
+                    "busyOnly": false,
                     "color": "#3b82f6",
                     "createdAt": 1794906000000,
+                    "deviceCalendarId": "00000000-0000-4000-8000-000000000001",
+                    "deviceId": "00000000-0000-4000-8000-000000000001",
+                    "deviceName": "Ada",
                     "enabled": false,
                     "eventCount": 1,
                     "id": "00000000-0000-4000-8000-000000000001",
@@ -8798,8 +8948,10 @@
                     "name": "Ada",
                     "nextFetchAt": 1794906000000,
                     "refreshSeconds": 1,
+                    "source": "example",
                     "stoppedReason": "example",
                     "updatedAt": 1794906000000,
+                    "uploadHash": "example",
                     "url": "https://todo.example.com/",
                     "warnings": [
                       "example"
@@ -8811,11 +8963,23 @@
                   "properties": {
                     "subscription": {
                       "properties": {
+                        "busyOnly": {
+                          "type": "boolean"
+                        },
                         "color": {
                           "type": "string"
                         },
                         "createdAt": {
                           "type": "number"
+                        },
+                        "deviceCalendarId": {
+                          "type": "string"
+                        },
+                        "deviceId": {
+                          "type": "string"
+                        },
+                        "deviceName": {
+                          "type": "string"
                         },
                         "enabled": {
                           "type": "boolean"
@@ -8859,11 +9023,17 @@
                             "null"
                           ]
                         },
+                        "source": {
+                          "type": "string"
+                        },
                         "stoppedReason": {
                           "type": "string"
                         },
                         "updatedAt": {
                           "type": "number"
+                        },
+                        "uploadHash": {
+                          "type": "string"
                         },
                         "url": {
                           "type": "string"
@@ -8882,6 +9052,7 @@
                         }
                       },
                       "required": [
+                        "busyOnly",
                         "color",
                         "createdAt",
                         "enabled",
@@ -8895,6 +9066,7 @@
                         "name",
                         "nextFetchAt",
                         "refreshSeconds",
+                        "source",
                         "stoppedReason",
                         "updatedAt",
                         "url",
@@ -8930,13 +9102,13 @@
         "x-opentodo-policy": "signed-in"
       }
     },
-    "/api/v1/calendar-feeds/subscriptions/{id}/refresh": {
-      "post": {
-        "description": "fetch now, `200 {subscription}`",
+    "/api/v1/calendar-feeds/subscriptions/{id}/occurrences": {
+      "put": {
+        "description": "a [calendar from a device](https://open-todo.app/docs/api/#calendars-from-a-device): `{deviceId, from, to, hash, truncated?, occurrences: [{uid, instance, summary?, location?, start, end, allDay?, free?}]}`, at most 2 MiB, a window of at most 130 days and 5,000 occurrences; replaces the calendar's events and answers `200 {subscription, changed}`; `changed` is false when `hash` is the one stored and nothing was written. `400 invalid_input` names the field (`summary` or `location` on a busy-only calendar), `403 forbidden` for one someone else shares, `409 conflict` for another device, a URL subscription or a disabled one",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
-        "operationId": "postCalendarFeedsSubscriptionsByIdRefresh",
+        "operationId": "putCalendarFeedsSubscriptionsByIdOccurrences",
         "parameters": [
           {
             "in": "path",
@@ -8947,14 +9119,158 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "deviceId": "00000000-0000-4000-8000-000000000001",
+                "from": "example",
+                "hash": "example",
+                "occurrences": [
+                  {
+                    "allDay": false,
+                    "end": {
+                      "date": "2026-11-20",
+                      "time": "example",
+                      "tz": "Europe/Rome"
+                    },
+                    "free": false,
+                    "instance": "example",
+                    "location": "example",
+                    "start": {
+                      "date": "2026-11-20",
+                      "time": "example",
+                      "tz": "Europe/Rome"
+                    },
+                    "summary": "example",
+                    "uid": "example"
+                  }
+                ],
+                "to": "example",
+                "truncated": false
+              },
+              "schema": {
+                "properties": {
+                  "deviceId": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "hash": {
+                    "type": "string"
+                  },
+                  "occurrences": {
+                    "items": {
+                      "properties": {
+                        "allDay": {
+                          "type": "boolean"
+                        },
+                        "end": {
+                          "properties": {
+                            "date": {
+                              "type": "string"
+                            },
+                            "time": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tz": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "date"
+                          ],
+                          "type": "object"
+                        },
+                        "free": {
+                          "type": "boolean"
+                        },
+                        "instance": {
+                          "type": "string"
+                        },
+                        "location": {
+                          "type": "string"
+                        },
+                        "start": {
+                          "properties": {
+                            "date": {
+                              "type": "string"
+                            },
+                            "time": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tz": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "date"
+                          ],
+                          "type": "object"
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "uid": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "end",
+                        "instance",
+                        "start",
+                        "uid"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "to": {
+                    "type": "string"
+                  },
+                  "truncated": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "deviceId",
+                  "from",
+                  "hash",
+                  "occurrences",
+                  "to"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "example": {
+                  "changed": false,
                   "subscription": {
+                    "busyOnly": false,
                     "color": "#3b82f6",
                     "createdAt": 1794906000000,
+                    "deviceCalendarId": "00000000-0000-4000-8000-000000000001",
+                    "deviceId": "00000000-0000-4000-8000-000000000001",
+                    "deviceName": "Ada",
                     "enabled": false,
                     "eventCount": 1,
                     "id": "00000000-0000-4000-8000-000000000001",
@@ -8966,8 +9282,10 @@
                     "name": "Ada",
                     "nextFetchAt": 1794906000000,
                     "refreshSeconds": 1,
+                    "source": "example",
                     "stoppedReason": "example",
                     "updatedAt": 1794906000000,
+                    "uploadHash": "example",
                     "url": "https://todo.example.com/",
                     "warnings": [
                       "example"
@@ -8977,13 +9295,28 @@
                 },
                 "schema": {
                   "properties": {
+                    "changed": {
+                      "type": "boolean"
+                    },
                     "subscription": {
                       "properties": {
+                        "busyOnly": {
+                          "type": "boolean"
+                        },
                         "color": {
                           "type": "string"
                         },
                         "createdAt": {
                           "type": "number"
+                        },
+                        "deviceCalendarId": {
+                          "type": "string"
+                        },
+                        "deviceId": {
+                          "type": "string"
+                        },
+                        "deviceName": {
+                          "type": "string"
                         },
                         "enabled": {
                           "type": "boolean"
@@ -9027,11 +9360,17 @@
                             "null"
                           ]
                         },
+                        "source": {
+                          "type": "string"
+                        },
                         "stoppedReason": {
                           "type": "string"
                         },
                         "updatedAt": {
                           "type": "number"
+                        },
+                        "uploadHash": {
+                          "type": "string"
                         },
                         "url": {
                           "type": "string"
@@ -9050,6 +9389,7 @@
                         }
                       },
                       "required": [
+                        "busyOnly",
                         "color",
                         "createdAt",
                         "enabled",
@@ -9063,6 +9403,202 @@
                         "name",
                         "nextFetchAt",
                         "refreshSeconds",
+                        "source",
+                        "stoppedReason",
+                        "updatedAt",
+                        "url",
+                        "warnings",
+                        "workspaceId"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "changed",
+                    "subscription"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update calendar feeds subscription occurrences",
+        "tags": [
+          "Calendar feeds"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/calendar-feeds/subscriptions/{id}/refresh": {
+      "post": {
+        "description": "fetch now, `200 {subscription}`",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#calendar-feeds"
+        },
+        "operationId": "postCalendarFeedsSubscriptionsByIdRefresh",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "subscription": {
+                    "busyOnly": false,
+                    "color": "#3b82f6",
+                    "createdAt": 1794906000000,
+                    "deviceCalendarId": "00000000-0000-4000-8000-000000000001",
+                    "deviceId": "00000000-0000-4000-8000-000000000001",
+                    "deviceName": "Ada",
+                    "enabled": false,
+                    "eventCount": 1,
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "intervalSeconds": 1,
+                    "lastError": "example",
+                    "lastFetchAt": 1794906000000,
+                    "lastSuccessAt": 1794906000000,
+                    "mine": false,
+                    "name": "Ada",
+                    "nextFetchAt": 1794906000000,
+                    "refreshSeconds": 1,
+                    "source": "example",
+                    "stoppedReason": "example",
+                    "updatedAt": 1794906000000,
+                    "uploadHash": "example",
+                    "url": "https://todo.example.com/",
+                    "warnings": [
+                      "example"
+                    ],
+                    "workspaceId": "00000000-0000-4000-8000-000000000001"
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "subscription": {
+                      "properties": {
+                        "busyOnly": {
+                          "type": "boolean"
+                        },
+                        "color": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "deviceCalendarId": {
+                          "type": "string"
+                        },
+                        "deviceId": {
+                          "type": "string"
+                        },
+                        "deviceName": {
+                          "type": "string"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "eventCount": {
+                          "type": "number"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "intervalSeconds": {
+                          "type": "number"
+                        },
+                        "lastError": {
+                          "type": "string"
+                        },
+                        "lastFetchAt": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "lastSuccessAt": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "mine": {
+                          "type": "boolean"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "nextFetchAt": {
+                          "type": "number"
+                        },
+                        "refreshSeconds": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "stoppedReason": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "number"
+                        },
+                        "uploadHash": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "warnings": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "workspaceId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "busyOnly",
+                        "color",
+                        "createdAt",
+                        "enabled",
+                        "eventCount",
+                        "id",
+                        "intervalSeconds",
+                        "lastError",
+                        "lastFetchAt",
+                        "lastSuccessAt",
+                        "mine",
+                        "name",
+                        "nextFetchAt",
+                        "refreshSeconds",
+                        "source",
                         "stoppedReason",
                         "updatedAt",
                         "url",

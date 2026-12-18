@@ -8286,5 +8286,21 @@
   "The language, the date and time formats, and the calendar grid.": "Språket, datum- och tidsformaten och kalenderrutnätet.",
   "Together and connected": "Tillsammans och anslutet",
   "Turn features on, and the settings of the focus timer, notes and maps": "Slå på funktioner, och inställningarna för fokustimer, anteckningar och kartor",
-  "Turn on only what you use; everything else stays out of the way.": "Slå bara på det du använder; resten står inte i vägen."
+  "Turn on only what you use; everything else stays out of the way.": "Slå bara på det du använder; resten står inte i vägen.",
+  "Add calendars from this device": "Lägg till kalendrar från den här enheten",
+  "Add calendars from this iPhone": "Lägg till kalendrar från den här iPhonen",
+  "Busy only": "Bara upptagen",
+  "Calendars as of {wallTime} · {device}": "Kalendrar per {wallTime} · {device}",
+  "Calendars on this device": "Kalendrar på den här enheten",
+  "Calendars on this iPhone": "Kalendrar på den här iPhonen",
+  "From {device} · {ago}": "Från {device} · {ago}",
+  "No calendars on this device.": "Inga kalendrar på den här enheten.",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodo kan inte läsa kalendrarna på den här enheten. Tillåt full åtkomst i Inställningar → OpenTodo → Kalendrar.",
+  "Phone": "Telefon",
+  "The calendar is no longer on {device}": "Kalendern finns inte längre på {device}",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "Titlar i kalendrar som inte är ”Bara upptagen” lagras okrypterade på din server.",
+  "Waiting for {device}": "Väntar på {device}",
+  "a device": "en enhet",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device} tillåter inte längre att kalendrar läses"
 }

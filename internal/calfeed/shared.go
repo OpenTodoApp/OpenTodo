@@ -66,7 +66,8 @@ func (r Reader) visible() (string, []any) {
 func (r Reader) view(s Subscription) Subscription {
 	s.Mine = s.UserID == r.UserID
 	if !s.Mine {
-		s.URL = ""
+		// A device calendar's ids and hash are its owner's device's (device-calendars D1).
+		s.URL, s.DeviceID, s.DeviceCalendarID, s.UploadHash = "", "", "", ""
 	}
 	return s
 }

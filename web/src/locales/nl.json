@@ -8286,5 +8286,21 @@
   "The language, the date and time formats, and the calendar grid.": "De taal, de datum- en tijdnotatie en het kalenderraster.",
   "Together and connected": "Samen en verbonden",
   "Turn features on, and the settings of the focus timer, notes and maps": "Functies aanzetten, en de instellingen van de focustimer, notities en kaarten",
-  "Turn on only what you use; everything else stays out of the way.": "Zet alleen aan wat je gebruikt; de rest zit niet in de weg."
+  "Turn on only what you use; everything else stays out of the way.": "Zet alleen aan wat je gebruikt; de rest zit niet in de weg.",
+  "Add calendars from this device": "Agenda's van dit apparaat toevoegen",
+  "Add calendars from this iPhone": "Agenda's van deze iPhone toevoegen",
+  "Busy only": "Alleen bezet",
+  "Calendars as of {wallTime} · {device}": "Agenda's van {wallTime} · {device}",
+  "Calendars on this device": "Agenda's op dit apparaat",
+  "Calendars on this iPhone": "Agenda's op deze iPhone",
+  "From {device} · {ago}": "Van {device} · {ago}",
+  "No calendars on this device.": "Geen agenda's op dit apparaat.",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodo kan de agenda's op dit apparaat niet lezen. Sta volledige toegang toe in Instellingen → OpenTodo → Agenda's.",
+  "Phone": "Telefoon",
+  "The calendar is no longer on {device}": "De agenda staat niet meer op {device}",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "Titels van agenda's die niet op alleen bezet staan, worden onversleuteld op je server bewaard.",
+  "Waiting for {device}": "Wachten op {device}",
+  "a device": "een apparaat",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device} staat het lezen van agenda's niet meer toe"
 }

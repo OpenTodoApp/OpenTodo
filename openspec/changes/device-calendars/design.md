@@ -87,7 +87,7 @@
 
 ## Data model impact
 
-One new table, `calendar_device_sources`, in migration `0084`. Nothing else in the schema changes.
+One new table, `calendar_device_sources`, in migration `0086`. Nothing else in the schema changes.
 
 ```sql
 CREATE TABLE IF NOT EXISTS calendar_device_sources (

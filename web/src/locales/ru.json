@@ -8286,5 +8286,21 @@
   "The language, the date and time formats, and the calendar grid.": "Язык, форматы даты и времени и сетка календаря.",
   "Together and connected": "Вместе и на связи",
   "Turn features on, and the settings of the focus timer, notes and maps": "Включение функций и настройки таймера фокуса, заметок и карт",
-  "Turn on only what you use; everything else stays out of the way.": "Включайте только то, чем пользуетесь; остальное не мешает."
+  "Turn on only what you use; everything else stays out of the way.": "Включайте только то, чем пользуетесь; остальное не мешает.",
+  "Add calendars from this device": "Добавить календари с этого устройства",
+  "Add calendars from this iPhone": "Добавить календари с этого iPhone",
+  "Busy only": "Только занятость",
+  "Calendars as of {wallTime} · {device}": "Календари на {wallTime} · {device}",
+  "Calendars on this device": "Календари на этом устройстве",
+  "Calendars on this iPhone": "Календари на этом iPhone",
+  "From {device} · {ago}": "С {device} · {ago}",
+  "No calendars on this device.": "На этом устройстве нет календарей.",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodo не может читать календари на этом устройстве. Разрешите полный доступ в Настройки → OpenTodo → Календари.",
+  "Phone": "Телефон",
+  "The calendar is no longer on {device}": "Календаря больше нет на {device}",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "Названия календарей без режима «Только занятость» хранятся на вашем сервере без шифрования.",
+  "Waiting for {device}": "Ожидание {device}",
+  "a device": "устройство",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device} больше не разрешает читать календари"
 }

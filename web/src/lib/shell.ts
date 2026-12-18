@@ -116,6 +116,11 @@ export interface OpenTodoShell {
    * Answers the state after it, `on` or `off`.
    */
   appLock?(state?: 'on' | 'off'): Promise<string> | string
+  /**
+   * device-calendars D5: a JSON `ShellDeviceCalendarsRequest`; answers a JSON `ShellDeviceCalendars`.
+   * The shell asks for access only for `requestAccess` in the visible app.
+   */
+  readDeviceCalendars?(json: string): Promise<string> | string
 }
 
 /** The app lock on this phone (`app-lock`); null outside a shell that lists it. */

@@ -1,0 +1,193 @@
+{
+  "description": "Calendars the device can read, handed to the page to upload (device-calendars D5).",
+  "$defs": {
+    "ShellCalendarAccess": {
+      "description": "What the system allows the app to do with calendars. Only `full` lets the shell read events; a value the page does not know reads as not full.",
+      "type": "string",
+      "enum": [
+        "full",
+        "denied",
+        "restricted",
+        "writeOnly",
+        "notDetermined"
+      ],
+      "x-since": 2
+    },
+    "ShellDeviceCalendarsRequest": {
+      "description": "The argument of `readDeviceCalendars`: the days to read (inclusive, `YYYY-MM-DD`) and the calendars whose occurrences to return. The shell asks the system for access only when `requestAccess` is true and nothing was decided yet.",
+      "type": "object",
+      "properties": {
+        "requestAccess": {
+          "type": "boolean"
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "calendarIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "requestAccess",
+        "from",
+        "to",
+        "calendarIds"
+      ],
+      "additionalProperties": false,
+      "x-since": 2
+    },
+    "ShellDeviceCalendar": {
+      "description": "One calendar the device can read: the device's id for it, its title, its colour as #rrggbb and the account it belongs to (iCloud, Google, Exchange…).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "account": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "color",
+        "account"
+      ],
+      "additionalProperties": false,
+      "x-since": 2
+    },
+    "ShellDeviceWhen": {
+      "description": "One end of an occurrence, shaped like a task's due: a date, and for a timed event a wall clock and the event's IANA zone, no zone for a floating one.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "time": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "tz": {
+          "type": "string",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "date"
+      ],
+      "additionalProperties": false,
+      "x-since": 2
+    },
+    "ShellDeviceOccurrence": {
+      "description": "One occurrence of an asked calendar, with recurrences expanded by the system. `instance` tells occurrences of one event apart. The shell hands over what the system gives; the page drops the details of a busy-only calendar.",
+      "type": "object",
+      "properties": {
+        "calendarId": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "instance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "start": {
+          "$ref": "#/$defs/ShellDeviceWhen"
+        },
+        "end": {
+          "$ref": "#/$defs/ShellDeviceWhen"
+        },
+        "allDay": {
+          "type": "boolean"
+        },
+        "free": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "calendarId",
+        "uid",
+        "instance",
+        "start",
+        "end",
+        "allDay",
+        "free"
+      ],
+      "additionalProperties": false,
+      "x-since": 2
+    },
+    "ShellDeviceCalendars": {
+      "description": "The answer of `readDeviceCalendars`: the access status, the id of the device's calendar store (stable across sign-outs, so the page names this device by it), every calendar the device can read, and the occurrences of the asked ones in the asked days. Without full access both lists are empty.",
+      "type": "object",
+      "properties": {
+        "access": {
+          "$ref": "#/$defs/ShellCalendarAccess"
+        },
+        "storeId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "calendars": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellDeviceCalendar"
+          },
+          "maxItems": 200
+        },
+        "occurrences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellDeviceOccurrence"
+          },
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "access",
+        "storeId",
+        "calendars",
+        "occurrences"
+      ],
+      "additionalProperties": false,
+      "x-since": 2
+    }
+  },
+  "x-methods": {
+    "readDeviceCalendars": "ShellDeviceCalendarsRequest"
+  }
+}

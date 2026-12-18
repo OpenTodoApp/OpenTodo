@@ -8286,5 +8286,21 @@
   "The language, the date and time formats, and the calendar grid.": "El idioma, los formatos de fecha y hora y la cuadrícula del calendario.",
   "Together and connected": "Juntos y conectados",
   "Turn features on, and the settings of the focus timer, notes and maps": "Activa funciones, y los ajustes del temporizador de enfoque, las notas y los mapas",
-  "Turn on only what you use; everything else stays out of the way.": "Activa solo lo que usas; lo demás no estorba."
+  "Turn on only what you use; everything else stays out of the way.": "Activa solo lo que usas; lo demás no estorba.",
+  "Add calendars from this device": "Añadir calendarios de este dispositivo",
+  "Add calendars from this iPhone": "Añadir calendarios de este iPhone",
+  "Busy only": "Solo ocupado",
+  "Calendars as of {wallTime} · {device}": "Calendarios a las {wallTime} · {device}",
+  "Calendars on this device": "Calendarios en este dispositivo",
+  "Calendars on this iPhone": "Calendarios en este iPhone",
+  "From {device} · {ago}": "Desde {device} · {ago}",
+  "No calendars on this device.": "No hay calendarios en este dispositivo.",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodo no puede leer los calendarios de este dispositivo. Permite el acceso total en Ajustes → OpenTodo → Calendarios.",
+  "Phone": "Teléfono",
+  "The calendar is no longer on {device}": "El calendario ya no está en {device}",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "Los títulos de los calendarios que no son solo ocupado se guardan sin cifrar en tu servidor.",
+  "Waiting for {device}": "Esperando a {device}",
+  "a device": "un dispositivo",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device} ya no permite leer los calendarios"
 }

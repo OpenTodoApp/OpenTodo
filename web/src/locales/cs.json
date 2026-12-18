@@ -8286,5 +8286,21 @@
   "The language, the date and time formats, and the calendar grid.": "Jazyk, formáty data a času a mřížka kalendáře.",
   "Together and connected": "Společně a propojeně",
   "Turn features on, and the settings of the focus timer, notes and maps": "Zapnout funkce a nastavení časovače soustředění, poznámek a map",
-  "Turn on only what you use; everything else stays out of the way.": "Zapněte jen to, co používáte; zbytek nepřekáží."
+  "Turn on only what you use; everything else stays out of the way.": "Zapněte jen to, co používáte; zbytek nepřekáží.",
+  "Add calendars from this device": "Přidat kalendáře z tohoto zařízení",
+  "Add calendars from this iPhone": "Přidat kalendáře z tohoto iPhonu",
+  "Busy only": "Jen obsazeno",
+  "Calendars as of {wallTime} · {device}": "Kalendáře k {wallTime} · {device}",
+  "Calendars on this device": "Kalendáře v tomto zařízení",
+  "Calendars on this iPhone": "Kalendáře v tomto iPhonu",
+  "From {device} · {ago}": "Z {device} · {ago}",
+  "No calendars on this device.": "V tomto zařízení nejsou žádné kalendáře.",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodo nemůže číst kalendáře v tomto zařízení. Povolte plný přístup v Nastavení → OpenTodo → Kalendáře.",
+  "Phone": "Telefon",
+  "The calendar is no longer on {device}": "Kalendář už v {device} není",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "Názvy kalendářů, které nejsou jen obsazeno, se ukládají na váš server nešifrované.",
+  "Waiting for {device}": "Čeká se na {device}",
+  "a device": "zařízení",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device} už nepovoluje čtení kalendářů"
 }
