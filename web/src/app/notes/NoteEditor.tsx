@@ -31,6 +31,8 @@ import { navigate } from '../router'
 import { isFavourite, setFavourite } from '../../lib/favourites'
 import { deleteNote, makeTask, turnNoteIntoTask } from './noteActions'
 import { NoteMenu } from './NoteRow'
+import { downloadNote, printNote } from './noteExport'
+import { canPrint } from '../menus/printItem'
 import { shelveTickedNotes } from './NoteBulkActions'
 import { NoteTasks } from './NoteTasks'
 import { NearbyNotes } from './NearbyNotes'
@@ -239,6 +241,7 @@ export function NoteActions({ note, editable }: { note: Note; editable: boolean 
       shelved={!!note.shelved_at} onShelve={editable ? () => shelveTickedNotes([note.id], note.shelved_at ? new Set([note.id]) : undefined) : undefined}
       onTurnIntoTask={editable ? () => void turnNoteIntoTask(note.id).then((id) => { if (id) toList() }) : undefined}
       onPublish={canPublish ? () => setPageDialog(true) : undefined} published={!!page}
+      onPrint={canPrint() ? () => printNote(note) : undefined} onDownload={() => downloadNote(note)}
       onDelete={editable ? () => { toList(); void deleteNote(note.id) } : undefined} />
     {pageDialog && <Suspense fallback={null}><NotePageDialog note={note} status={page} onClose={() => setPageDialog(false)} /></Suspense>}
     </>

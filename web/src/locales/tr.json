@@ -8303,5 +8303,10 @@
   "Diagram": "Diyagram",
   "Formula": "Formül",
   "Could not draw this diagram": "Bu diyagram çizilemedi",
-  "Could not draw this formula": "Bu formül çizilemedi"
+  "Could not draw this formula": "Bu formül çizilemedi",
+  "Callout": "Bilgi kutusu",
+  "Caution": "Dikkat",
+  "Download as Markdown": "Markdown olarak indir",
+  "Important": "Önemli",
+  "Tip": "İpucu"
 }

@@ -8303,5 +8303,10 @@
   "Diagram": "图表",
   "Formula": "公式",
   "Could not draw this diagram": "无法绘制此图表",
-  "Could not draw this formula": "无法绘制此公式"
+  "Could not draw this formula": "无法绘制此公式",
+  "Callout": "标注",
+  "Caution": "小心",
+  "Download as Markdown": "下载为 Markdown",
+  "Important": "重要",
+  "Tip": "提示"
 }

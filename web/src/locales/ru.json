@@ -8303,5 +8303,10 @@
   "Diagram": "Диаграмма",
   "Formula": "Формула",
   "Could not draw this diagram": "Не удалось нарисовать эту диаграмму",
-  "Could not draw this formula": "Не удалось нарисовать эту формулу"
+  "Could not draw this formula": "Не удалось нарисовать эту формулу",
+  "Callout": "Выноска",
+  "Caution": "Осторожно",
+  "Download as Markdown": "Скачать как Markdown",
+  "Important": "Важно",
+  "Tip": "Совет"
 }

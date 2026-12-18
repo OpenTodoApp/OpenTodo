@@ -37,3 +37,19 @@ describe('Formula and Diagram', () => {
     expect(md(v)).toBe('Order of work\n\n```mermaid\n' + DIAGRAM_EXAMPLE + '\n```')
   })
 })
+
+describe('Callout, Tip and Warning (note-callouts)', () => {
+  it('makes the line a callout quote led by its marker', () => {
+    const v = viewWith([para('Fitters on Tuesday')], () => 3)
+    cmd('callout-warning').run(v, env)
+    expect(md(v)).toBe('> [!WARNING]\n> Fitters on Tuesday')
+    expect(v.state.selection.$from.parent.textContent).toBe('[!WARNING]\nFitters on Tuesday')
+  })
+
+  it('on an empty line leaves the caret after the marker', () => {
+    const v = viewWith([para('')], (size) => size - 1)
+    cmd('callout').run(v, env)
+    expect(md(v)).toBe('> [!NOTE]\n>')
+    expect(v.state.selection.from).toBe(v.state.doc.content.size - 2)
+  })
+})

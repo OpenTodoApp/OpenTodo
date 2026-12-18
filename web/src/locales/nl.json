@@ -8303,5 +8303,10 @@
   "Diagram": "Diagram",
   "Formula": "Formule",
   "Could not draw this diagram": "Dit diagram kan niet worden getekend",
-  "Could not draw this formula": "Deze formule kan niet worden getekend"
+  "Could not draw this formula": "Deze formule kan niet worden getekend",
+  "Callout": "Kader",
+  "Caution": "Let op",
+  "Download as Markdown": "Downloaden als Markdown",
+  "Important": "Belangrijk",
+  "Tip": "Tip"
 }

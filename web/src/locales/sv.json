@@ -8303,5 +8303,10 @@
   "Diagram": "Diagram",
   "Formula": "Formel",
   "Could not draw this diagram": "Det går inte att rita det här diagrammet",
-  "Could not draw this formula": "Det går inte att rita den här formeln"
+  "Could not draw this formula": "Det går inte att rita den här formeln",
+  "Callout": "Faktaruta",
+  "Caution": "Varning",
+  "Download as Markdown": "Ladda ner som Markdown",
+  "Important": "Viktigt",
+  "Tip": "Tips"
 }

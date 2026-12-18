@@ -21,6 +21,8 @@ function escapeText(s: string, inLink: boolean, pipe = false): string {
     const next = s[i + 1] ?? ' '
     // A footnote reference `[^1]` (outside the subset) is kept as typed.
     const footnote = c === '[' && !inLink && /^\[\^[^\]\s[]+\](?!\()/.test(s.slice(i))
+    // So is a callout's type `[!NOTE]` (note-callouts): GitHub and Obsidian read it unescaped.
+      || (c === '[' && !inLink && /^\[![A-Za-z]+\](?![(\[])/.test(s.slice(i)))
     if (c === '\\' || c === '`' || c === '*' || (c === '[' && !footnote) || (inLink && c === ']') || (pipe && c === '|')) out += `\\${c}`
     else if (c === '~' && (next === '~' || prev === '~' || i === 0 || i === s.length - 1)) out += '\\~'
     else if (c === '_' && (!/[\p{L}\p{N}]/u.test(prev) || !/[\p{L}\p{N}]/u.test(next))) out += '\\_'

@@ -8303,5 +8303,10 @@
   "Diagram": "図",
   "Formula": "数式",
   "Could not draw this diagram": "この図を描画できません",
-  "Could not draw this formula": "この数式を描画できません"
+  "Could not draw this formula": "この数式を描画できません",
+  "Callout": "コールアウト",
+  "Caution": "注意",
+  "Download as Markdown": "Markdown でダウンロード",
+  "Important": "重要",
+  "Tip": "ヒント"
 }

@@ -1036,6 +1036,19 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor .ProseMirror-hideselection *::selection { background: transparent; }
 /* editor-everywhere: quotes, code blocks, tables (scrolling in their own box), images, mentions. */
 .notes-editor blockquote { @apply space-y-2 border-s-[3px] border-strong ps-4; }
+/* A callout (note-callouts): a quote led by [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] or
+   [!CAUTION] is a soft box in its kind's colour, its name in bold first. The editor keeps
+   the marker in the text and draws it as the name (data-label) unless the caret is on it. */
+.md-callout { @apply space-y-1 rounded-control border-0 px-3 py-2 text-default; background: var(--callout-bg); }
+.md-callout[data-callout="note"] { --callout-bg: var(--ot-info-soft); --callout-text: var(--ot-info-soft-text); }
+.md-callout[data-callout="tip"] { --callout-bg: var(--ot-success-soft); --callout-text: var(--ot-success-soft-text); }
+.md-callout[data-callout="important"] { --callout-bg: var(--ot-accent-soft); --callout-text: var(--ot-accent-soft-text); }
+.md-callout[data-callout="warning"] { --callout-bg: var(--ot-warning-soft); --callout-text: var(--ot-warning-soft-text); }
+.md-callout[data-callout="caution"] { --callout-bg: var(--ot-danger-soft); --callout-text: var(--ot-danger-soft-text); }
+.md-callout__title { @apply m-0 flex items-center gap-1.5 font-semibold; color: var(--callout-text); }
+.notes-editor blockquote.md-callout { @apply border-s-0 ps-3; }
+.md-callout__marker { font-size: 0; }
+.md-callout__marker::before { content: attr(data-label); font-size: var(--text-body); font-weight: 600; color: var(--callout-text); }
 .notes-editor pre { @apply overflow-x-auto rounded-control bg-sunken p-2 font-mono text-meta dark:bg-raised; white-space: pre; }
 /* notes-writing D5, D7: a code block reads as a page of code: 13/20, 12 px in, the Copy
    button over its top corner (on hover where there is one) instead of a row of its own,
@@ -2446,7 +2459,16 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
   [data-row-title] { -webkit-line-clamp: none !important; line-clamp: none !important; }
   [data-task-id] { break-inside: avoid; }
   [data-group-header] { break-after: avoid; }
+  /* A note printed from its menu (note-callouts D3): only its copy under <body> (noteExport.ts), as drawn on screen.
+     In this layer: an !important in a layer beats an unlayered one. */
+  :root[data-print-note] #root { display: none !important; }
+  :root[data-print-note] #print-note { display: block !important; max-width: 48rem; margin-inline: auto; }
+  #print-note > h1 { @apply mb-4 text-h2 font-semibold; }
+  #print-note > .notes-editor { padding-inline: 0 !important; }
+  #print-note .md-callout, #print-note pre, #print-note .md-drawing, #print-note table, #print-note img { break-inside: avoid; }
+  #print-note .md-callout { border: 1px solid var(--ot-border); }
 }
+#print-note { display: none; }
 }
 
 /* Outside every layer, so a rotate utility on a mirrored chevron loses to it. */

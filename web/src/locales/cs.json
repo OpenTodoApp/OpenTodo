@@ -8303,5 +8303,10 @@
   "Diagram": "Diagram",
   "Formula": "Vzorec",
   "Could not draw this diagram": "Tento diagram nelze vykreslit",
-  "Could not draw this formula": "Tento vzorec nelze vykreslit"
+  "Could not draw this formula": "Tento vzorec nelze vykreslit",
+  "Callout": "Upozornění",
+  "Caution": "Pozor",
+  "Download as Markdown": "Stáhnout jako Markdown",
+  "Important": "Důležité",
+  "Tip": "Tip"
 }

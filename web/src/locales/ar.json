@@ -8303,5 +8303,10 @@
   "Diagram": "مخطط",
   "Formula": "صيغة",
   "Could not draw this diagram": "تعذّر رسم هذا المخطط",
-  "Could not draw this formula": "تعذّر رسم هذه الصيغة"
+  "Could not draw this formula": "تعذّر رسم هذه الصيغة",
+  "Callout": "تنبيه",
+  "Caution": "حذر",
+  "Download as Markdown": "تنزيل بصيغة Markdown",
+  "Important": "مهم",
+  "Tip": "نصيحة"
 }

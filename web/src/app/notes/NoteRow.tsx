@@ -110,7 +110,7 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
  * personal, so a viewer of a shared project has it too), then Turn into task and
  * Delete for a note the user may change.
  */
-export function NoteMenu({ onAttach, pinned, onPin, shelved, onShelve, shelveKey, onConnections, onMakeTask, makeTaskKey, onTurnIntoTask, onDelete, routines, onRunRoutine, offline, template, onTemplate, onPublish, published, pinKey, label = t('Note actions') }: {
+export function NoteMenu({ onAttach, pinned, onPin, shelved, onShelve, shelveKey, onConnections, onMakeTask, makeTaskKey, onTurnIntoTask, onDelete, routines, onRunRoutine, offline, template, onTemplate, onPublish, published, onPrint, onDownload, pinKey, label = t('Note actions') }: {
   pinned: boolean; onPin: () => void; onTurnIntoTask?: () => void; onDelete?: () => void
   /** Make task (note-tasks): a task from the note, which stays; absent for a viewer. `makeTaskKey` is the row's `t`. */
   onMakeTask?: () => void; makeTaskKey?: string
@@ -130,6 +130,9 @@ export function NoteMenu({ onAttach, pinned, onPin, shelved, onShelve, shelveKey
   onPublish?: () => void
   /** The note has an active page: the item opens its status. */
   published?: boolean
+  /** Print… and Download as Markdown (note-callouts D3): the open note's menu only; Print is left out where the window cannot print. */
+  onPrint?: () => void
+  onDownload?: () => void
   /** Show connections (notes-graph D3): passed while the note links with something. */
   onConnections?: () => void
   /** The list row's key for Pin (`p` on a focused row); the panel's menu has none. */
@@ -146,6 +149,8 @@ export function NoteMenu({ onAttach, pinned, onPin, shelved, onShelve, shelveKey
       {onPublish && <MenuItem label={published ? t('Note page…') : t('Publish note page…')} icon="globe"
         description={offline ? t('Note pages need a connection') : t('A read-only page anyone with the link can open')}
         disabled={offline} onSelect={onPublish} data-publish-note-page />}
+      {onPrint && <MenuItem label={t('Print…')} icon="printer" onSelect={onPrint} data-note-print />}
+      {onDownload && <MenuItem label={t('Download as Markdown')} icon="download" onSelect={onDownload} data-note-download />}
       {onTemplate && <MenuItem label={template ? t('Stop using as template') : t('Use as template')} icon="copy" onSelect={onTemplate} data-note-template-toggle={template ? 'off' : 'on'} />}
       {onMakeTask && <MenuItem label={t('Make task')} icon="circle-check-big" shortcut={makeTaskKey} description={t('The note stays; the task links back to it')} onSelect={onMakeTask} data-note-make-task />}
       {onTurnIntoTask && <MenuItem label={t('Turn into task')} icon="arrow-right" description={t('The note goes to the Trash; Undo brings it back')} onSelect={onTurnIntoTask} data-note-to-task />}

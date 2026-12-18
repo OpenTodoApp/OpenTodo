@@ -29,6 +29,7 @@ import { suggestPlugin, type SuggestBridge } from './editorSuggest'
 import { refOf, titleOf } from './noteLinks'
 import { tablePlugins, tableShiftTab, tableTab } from './editorTables'
 import { bareLinksPlugin } from './editorBareLinks'
+import { calloutsPlugin } from './editorCallouts'
 import { markersPlugin, stepOutKeys } from './editorMarkers'
 import { taskLinePlugin } from './editorTaskLines'
 import { typographyRules } from './editorTypography'
@@ -683,6 +684,7 @@ export function plugins(hooks: EditorHooks): Plugin[] {
     dropCursor({ width: 2, color: false, class: 'editor-dropcursor' }),
     gapCursor(),
     markersPlugin(),
+    calloutsPlugin(),
     taskLinePlugin(),
     highlightPlugin(),
     trailingParagraph(),

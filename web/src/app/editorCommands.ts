@@ -3,6 +3,7 @@
 // menu, so every action is reachable from the keyboard and works the same in
 // the notes and in the comment composer. Lazy chunk only.
 import { setBlockType, toggleMark, wrapIn } from 'prosemirror-commands'
+import { Fragment } from 'prosemirror-model'
 import { liftListItem, sinkListItem, wrapInList } from 'prosemirror-schema-list'
 import { TextSelection, type Command } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
@@ -86,6 +87,24 @@ const insertDrawing = (lang: string, example: string): Command => (state, dispat
   return true
 }
 
+/**
+ * Makes the caret's line a callout of `kind` (note-callouts): the line goes into a
+ * quote led by its marker, `[!NOTE]` and the like, and the caret stays at its end.
+ */
+const makeCallout = (kind: string): Command => (state, dispatch) => {
+  const { $from } = state.selection
+  const line = $from.parent
+  if (!line.isTextblock || line.type !== schema.nodes.paragraph || $from.depth < 1) return false
+  if (!dispatch) return true
+  const marker = `[!${kind.toUpperCase()}]\n`
+  const para = schema.nodes.paragraph.create(line.attrs, Fragment.from(schema.text(marker)).append(line.content))
+  const quote = schema.nodes.blockquote.create(null, para)
+  const from = $from.before()
+  const tr = state.tr.replaceWith(from, $from.after(), quote)
+  dispatch(tr.setSelection(TextSelection.create(tr.doc, from + 2 + para.content.size)).scrollIntoView())
+  return true
+}
+
 /** Ask for an address: with a selection it links the text, else it inserts the address as a link. */
 function link(view: EditorView, env: CommandEnv): void {
   if (!view.state.selection.empty) {
@@ -148,6 +167,9 @@ export function editorCommands(): EditorCommand[] {
     ...tableCommands(),
     { id: 'quote', label: t('Quote'), icon: 'text-quote', keywords: 'blockquote', run: exec(wrapIn(nodes.blockquote)) },
     { id: 'code', label: t('Code block'), icon: 'code', keywords: 'pre fence', run: exec(setBlockType(nodes.code_block)) },
+    { id: 'callout', label: t('Callout'), icon: 'info', keywords: 'note box admonition alert info', run: exec(makeCallout('note')) },
+    { id: 'callout-tip', label: t('Tip'), icon: 'lightbulb', keywords: 'callout box hint', run: exec(makeCallout('tip')) },
+    { id: 'callout-warning', label: t('Warning'), icon: 'triangle-alert', keywords: 'callout box caution danger', run: exec(makeCallout('warning')) },
     { id: 'formula', label: t('Formula'), icon: 'sigma', keywords: 'math latex tex equation katex', run: exec(insertDrawing('math', FORMULA_EXAMPLE)) },
     { id: 'diagram', label: t('Diagram'), icon: 'workflow', keywords: 'mermaid flowchart chart sequence gantt', run: exec(insertDrawing('mermaid', DIAGRAM_EXAMPLE)) },
     { id: 'link', label: t('Link'), icon: 'link', keywords: 'url address', run: link },

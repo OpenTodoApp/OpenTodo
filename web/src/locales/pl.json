@@ -8303,5 +8303,10 @@
   "Diagram": "Diagram",
   "Formula": "Wzór",
   "Could not draw this diagram": "Nie można narysować tego diagramu",
-  "Could not draw this formula": "Nie można narysować tego wzoru"
+  "Could not draw this formula": "Nie można narysować tego wzoru",
+  "Callout": "Wyróżnienie",
+  "Caution": "Uwaga",
+  "Download as Markdown": "Pobierz jako Markdown",
+  "Important": "Ważne",
+  "Tip": "Wskazówka"
 }

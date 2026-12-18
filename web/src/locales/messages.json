@@ -3130,6 +3130,9 @@
   "Calendars unavailable offline for this day": [
     "web/src/app/calendar/CapacityLine.tsx"
   ],
+  "Callout": [
+    "web/src/app/editorCommands.ts"
+  ],
   "Calls to return": [
     "web/src/lib/review.ts"
   ],
@@ -3272,6 +3275,9 @@
   ],
   "Caught, not yet decided.": [
     "web/src/lib/method/vocabulary.json"
+  ],
+  "Caution": [
+    "web/src/lib/callout.ts"
   ],
   "Centre on {title}": [
     "web/src/app/connections/ConnectionsDialog.tsx"
@@ -5874,6 +5880,9 @@
   ],
   "Download archive": [
     "web/src/app/ServerArchivePanel.tsx"
+  ],
+  "Download as Markdown": [
+    "web/src/app/notes/NoteRow.tsx"
   ],
   "Download as a template": [
     "web/src/app/themes/ThemeEditor.tsx"
@@ -8773,6 +8782,9 @@
   ],
   "Import: {note}": [
     "web/src/app/DataSettings.tsx"
+  ],
+  "Important": [
+    "web/src/lib/callout.ts"
   ],
   "Important, not urgent": [
     "web/src/lib/boardTemplates.ts"
@@ -12630,6 +12642,7 @@
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/assistantBlocks.ts",
+    "web/src/lib/callout.ts",
     "web/src/lib/originText.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/page/NotePageScreen.tsx"
@@ -14748,7 +14761,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Print…": [
-    "web/src/app/menus/printItem.tsx"
+    "web/src/app/menus/printItem.tsx",
+    "web/src/app/notes/NoteRow.tsx"
   ],
   "Priorities": [
     "web/src/app/settingsSections.ts",
@@ -21602,6 +21616,10 @@
     "web/src/lib/assistant.ts",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
+  "Tip": [
+    "web/src/app/editorCommands.ts",
+    "web/src/lib/callout.ts"
+  ],
   "Title": [
     "web/src/app/ImportScreen.tsx",
     "web/src/app/RelayConfirm.tsx",
@@ -22635,6 +22653,7 @@
     "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/notes/TemplatePicker.tsx",
     "web/src/app/notes/WeekInNotes.tsx",
+    "web/src/app/notes/noteExport.ts",
     "web/src/app/palette/notesSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/wordPicker.tsx",
@@ -23159,7 +23178,9 @@
     "web/src/app/method/MethodListView.tsx"
   ],
   "Warning": [
-    "web/src/app/themes/tokenNames.ts"
+    "web/src/app/editorCommands.ts",
+    "web/src/app/themes/tokenNames.ts",
+    "web/src/lib/callout.ts"
   ],
   "Warnings and due soon.": [
     "web/src/app/themes/templateText.ts"
