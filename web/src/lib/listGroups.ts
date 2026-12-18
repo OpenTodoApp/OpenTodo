@@ -468,6 +468,16 @@ export function boardColumns(buckets: SectionBucket[] | null, collapsed: readonl
 }
 
 /**
+ * A project board's cards in the page's Order by (board-order-by D1): each column's cards
+ * sorted as the list's rows are, the Completed column still most recent first; under
+ * manual order (ascending) the columns as they are, by position.
+ */
+export function orderColumns(columns: ListColumn[], d: ListDisplay | undefined, ctx: { projects?: readonly Project[]; fields?: readonly FieldDef[]; score?: (task: Task) => number | null; fieldPlacement?: FieldPlacement } = {}): ListColumn[] {
+  const order = displayOrder(d, undefined, ctx.projects, ctx.fields, ctx.score, ctx.fieldPlacement)
+  return order ? columns.map((c) => (c.completed ? c : { ...c, cards: [...c.cards].sort(order) })) : columns
+}
+
+/**
  * A desk's board by request status (desk-forms D2): the tasks that are not requests
  * first while there are any, then one column per status in workflow order; the
  * cards keep the sections' order. Keys are `request:<status>`, never a section id.

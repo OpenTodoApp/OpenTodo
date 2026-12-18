@@ -38,7 +38,7 @@ The choice is kept per project and label and syncs to your devices. In a shared 
 
 ## Drag while another order is shown
 
-Dragging a task between others in a project or on a label's page, or moving it with <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd>, while another order is shown switches the page back to **Manual order**, then moves the task. The grouping stays. A project's board and timeline keep their own layout; the button shows in the list layout only.
+Dragging a task between others in a project or on a label's page, or moving it with <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd>, while another order is shown switches the page back to **Manual order**, then moves the task. The grouping stays. On a project's board, each column follows the project's order; the timeline keeps its own.
 
 ## Your own order on a label page or saved view
 
