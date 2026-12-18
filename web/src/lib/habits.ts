@@ -589,6 +589,17 @@ function targetDayState(records: Map<string, RecordMark>, first: string | null, 
   return n >= target ? 'rest' : 'pending'
 }
 
+/**
+ * Whether a check-in on `today` has nothing left to answer (#3177): today is kept, or
+ * an occurrence after today was already checked in early or skipped. A check-in only
+ * answers today, or the habit's next occurrence early once, never one beyond it.
+ */
+export function answeredAhead(series: Task, tasks: Iterable<Task>, today: string): boolean {
+  const due = series.due?.date
+  return habitDays(series, tasks, today, due && due > today ? due : today, today)
+    .some((d) => d.state === 'done' || d.state === 'tiny' || (d.date > today && d.state === 'skipped'))
+}
+
 /** The thread's days: the seven days ending on `today`. */
 export function threadDays(series: Task, tasks: Iterable<Task>, today: string, opts?: HabitOptions): DayCell[] {
   return habitDays(series, tasks, isoOf(dayOf(today) - 6), today, today, opts)

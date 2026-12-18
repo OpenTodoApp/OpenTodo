@@ -5,7 +5,7 @@
 // everything works offline and converges as ordinary field operations.
 import { addDaysISO, logicalToday } from './dates'
 import { db, tableOf } from './db'
-import { habitGoal, habitRule, habitStep, habitTarget, isGraduated, scheduled } from './habits'
+import { answeredAhead, habitGoal, habitRule, habitStep, habitTarget, isGraduated, scheduled } from './habits'
 import { planAmount, type AmountChange } from './habitAmounts'
 import { lineageOf } from './lineage'
 import { pieceId } from './ids'
@@ -280,6 +280,9 @@ export async function checkIn(seriesId: string, tiny = false, opts: { now?: numb
     const r = changes && await apply(changes, t('Checked in'))
     return r ? { ...r, recordId: changes[0].entityId } : null
   }
+  // A check-in answers today, or the next occurrence early on a day the habit is not
+  // due: never a later one, so repeated taps cannot walk the series ahead (#3177).
+  if (series && !habitTarget(series) && answeredAhead(series, await lineageRows(seriesId), today)) return null
   // An overdue habit's check-in is for today (#2798): today gets the record, and the
   // series moves on as it would from its oldest open day, which stays unkept.
   const rule = series && habitRule(series)
