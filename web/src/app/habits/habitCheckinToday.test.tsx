@@ -60,4 +60,25 @@ describe('check-in logs today (habit-checkin-today)', () => {
     const record = (planned as { entityId: string }[]).find((c) => c.entityId === occurrenceId(id, '2026-12-16'))
     expect(record).toBeDefined()
   })
+
+  it('uncheck rolls back an early check-in to the occurrence date', async () => {
+    const id = await createTask({ title: 'Gym', due: { date: '2026-12-18' }, recurrence: 'every mon, wed, fri' })
+    await updateTask(id, { habit: true })
+    // Thursday 2026-12-17 is unscheduled: early completion of Friday, series rolls to Monday.
+    await checkIn(id, false, { today: '2026-12-17', now: 200 })
+    expect((await db.tasks.get(id))!.due?.date).toBe('2026-12-21')
+    await uncheckToday(id, 300, '2026-12-17')
+    expect((await db.tasks.get(occurrenceId(id, '2026-12-18')))?.deleted_at).not.toBeNull()
+    expect((await db.tasks.get(id))!.due?.date).toBe('2026-12-18')
+  })
+
+  it('clearing the future current-occurrence day rolls the series back to it', async () => {
+    const id = await createTask({ title: 'Gym', due: { date: '2026-12-18' }, recurrence: 'every mon, wed, fri' })
+    await updateTask(id, { habit: true })
+    await checkIn(id, false, { today: '2026-12-17', now: 200 })
+    const { setPastDay } = await import('../../lib/habitActions')
+    await setPastDay(id, '2026-12-18', 'clear', 300, '2026-12-17')
+    expect((await db.tasks.get(occurrenceId(id, '2026-12-18')))?.deleted_at).not.toBeNull()
+    expect((await db.tasks.get(id))!.due?.date).toBe('2026-12-18')
+  })
 })

@@ -111,15 +111,29 @@ export function planLog(series: Task, tasks: readonly Task[], date: string, stat
  * Takes back today's check-in (OpenSpec change habits-complete, design D4): today's
  * done or tiny record goes, and a series that moved past today is due today again,
  * its time, start and deadline moved alike. When a later day of the lineage has been
- * recorded since (an early check-in), only the record goes. Null when there is nothing
- * to take back, and for an amount habit, whose day follows its tallies.
+ * recorded since (an early check-in), only the record goes. With no today record,
+ * a completed future current occurrence rolls back to its own date
+ * (habit-early-rollback D2). Null when there is nothing to take back, and for an
+ * amount habit, whose day follows its tallies.
  */
 export function planUncheck(series: Task, tasks: readonly Task[], today: string, now: number): Change[] | null {
   if (!isOpenHabit(series) || habitGoal(series) > 0) return null
   const piece = pieceFor(series, tasks, today)
   const id = occurrenceId(piece.id, today)
   const record = tasks.find((x) => x.id === id && !x.deleted_at)
-  if (!record?.completed_at || record.skipped) return null
+  if (!record?.completed_at || record.skipped) {
+    // No today record: roll back an early-checked future occurrence to its own date.
+    const due = series.due?.date
+    if (!due || due <= today) return null
+    const ahead = tasks.filter((x) => !x.deleted_at && x.series_id === series.id && x.completed_at && !x.skipped && (recordDate(x) ?? '') > today && (recordDate(x) ?? '') < due)
+    const last = ahead.sort((a, b) => ((recordDate(a) ?? '') < (recordDate(b) ?? '') ? -1 : 1)).at(-1)
+    if (!last?.id) return null
+    const date = recordDate(last) as string
+    return [
+      { entity: 'task', entityId: last.id, patch: { deleted_at: now } },
+      { entity: 'task', entityId: series.id, patch: moveDates(series, date, today) },
+    ]
+  }
   const changes: Change[] = [{ entity: 'task', entityId: id, patch: { deleted_at: now } }]
   const due = series.due?.date
   if (piece.id !== series.id || !due || due <= today) return changes

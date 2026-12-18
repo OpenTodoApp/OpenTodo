@@ -14,7 +14,7 @@ import { nextFree } from './occurrences'
 import { actOnOccurrenceUndoable, type OccurrenceResult } from './occurrenceActions'
 import { getDeviceId, planTask, type Change } from './ops'
 import { canonicalOf, compatibleRule, firstOccurrence, parseRule } from './recurrence'
-import { recordFields, seriesBudget } from './recurring'
+import { moveDates, recordFields, seriesBudget } from './recurring'
 import { copyReminders } from './seriesPlan'
 import { endedRule } from './seriesSplit'
 import type { Due, Reminder, Task } from './types'
@@ -300,9 +300,6 @@ export async function checkIn(seriesId: string, tiny = false, opts: { now?: numb
     const r = changes && await apply(changes, t('Checked in'))
     return r ? { ...r, recordId: changes[0].entityId } : null
   }
-  // A check-in answers today, or the next occurrence early on a day the habit is not
-  // due: never a later one, so repeated taps cannot walk the series ahead (#3177).
-  if (series && !habitTarget(series) && answeredAhead(series, await lineageRows(seriesId), today)) return null
   // An overdue habit's check-in is for today (habit-checkin-today D1): today gets
   // the record, and the series rolls to the first scheduled date after today.
   if (series && !isAvoidHabit(series) && series.due && series.due.date <= today && todayScheduled(series, rows, today)) {
@@ -314,6 +311,9 @@ export async function checkIn(seriesId: string, tiny = false, opts: { now?: numb
       return { ...r, recordId: ended ? seriesId : occurrenceId(pieceFor(series, rows, today).id, today) }
     }
   }
+  // A check-in answers today, or the next occurrence early on a day the habit is not
+  // due: never a later one, so repeated taps cannot walk the series ahead (#3177).
+  if (series && !habitTarget(series) && answeredAhead(series, await lineageRows(seriesId), today)) return null
   return actOnOccurrenceUndoable(seriesId, null, { kind: 'complete', ...(tiny ? { tiny: true } : {}) }, opts)
 }
 
@@ -331,11 +331,15 @@ export async function changeAmount(seriesId: string, how: AmountChange, opts: { 
   return apply(plan.changes, unit ? t('{amount} of {goal} {unit}', { amount: plan.amount, goal: plan.goal, unit }) : t('{amount} of {goal}', { amount: plan.amount, goal: plan.goal }))
 }
 
-/** Set a past day (D6) or an avoidance habit's day with an Undo offer. */
+/** Set a past day (D6) or an avoidance habit's day with an Undo offer. Clearing the future current-occurrence day rolls the series back to it (habit-early-rollback D2). */
 export async function setPastDay(seriesId: string, date: string, choice: DayChoice, now = Date.now(), today = logicalToday()) {
   const series = await db.tasks.get(seriesId)
   if (!series) return null
-  const changes = planPastDay(series, await lineageRows(seriesId), date, choice, now, today)
+  const rows = await lineageRows(seriesId)
+  let changes = planPastDay(series, rows, date, choice, now, today)
+  if (choice === 'clear' && date > today && series.due?.date && series.due.date > date && changes) {
+    changes = [...changes, { entity: 'task' as const, entityId: seriesId, patch: moveDates(series, date, today) }]
+  }
   const label = choice === 'clear'
     ? (isAvoidHabit(series) ? t('Slip cleared') : t('Day cleared'))
     : choice === 'slipped'
