@@ -1,1 +1,1 @@
-- **Native screens are always on in the Android and iOS apps.** The app draws the tab bar, Today, the lists, quick add and the tablet sidebar itself on every device, and the Native screens switch is gone from Settings.
+- **Native screens are on by default in the Android and iOS apps.** The app draws the tab bar, Today, the lists, quick add and the tablet sidebar itself, unless you turned Native screens off in Settings → Appearance, where the switch stays.

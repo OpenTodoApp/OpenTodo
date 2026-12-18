@@ -419,7 +419,7 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | `native-tablet-ios` | The same native set on iPad | |
 | `watch-companion-ios` | An Apple Watch app with complications | |
 | [`focus-live-activity`](openspec/changes/focus-live-activity/) | Focus on the lock screen and the Dynamic Island | |
-| [`native-default`](openspec/changes/archive/2026-12-18-native-default/) | **Shipped.** Native screens always on in the Android and iOS apps; the switch is gone | |
+| [`native-default`](openspec/changes/archive/2026-12-18-native-default/) | **Shipped.** Native screens on by default in the Android and iOS apps; the switch stays as the way back | |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | |
 
 ## Future ideas

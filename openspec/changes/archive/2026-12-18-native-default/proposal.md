@@ -1,25 +1,23 @@
-# Native screens always on
+# Native screens on by default
 
-Step of the umbrella change `native-surfaces`, phase 7. The owner chose (2026-12-18) to make native screens a feature of the apps, not an option: the Android and iOS apps always draw them, and the Native screens switch goes away.
+Step of the umbrella change `native-surfaces`, phase 7: the Native screens switch turns on by default. The switch stays as the way back.
 
 ## Why
 
-The native frame, Today, the lists, quick add and the tablet layouts are built on Android and iOS, behind a switch that is off by default. Most people never open Settings, so they never get them, and two ways of drawing the same screens double what every change has to keep working.
+The native frame, Today, the lists, quick add and the tablet layouts are built on Android and iOS, behind a switch that is off by default. Most people never open Settings, so they never get them.
 
 ## What Changes
 
-- The Android and iOS apps draw native screens on every install, whatever was stored before.
-- The web app shows no Native screens row for an app that has them on. An older app that still reports them off keeps the row while it is off, so its person can still turn them on; once on, the row goes.
-- The docs drop "(beta)" and the switch.
+- Native screens is on for every install where the person never set the switch, new or updated. Someone who turned it off keeps it off.
+- The switch stays in Settings → Appearance and works at once.
 
-This replaces the earlier plan of two releases (on for new installs, then for those who never set the switch) and its conditions: the owner accepted shipping without the skipped device rows of `mobile/AUDIT.md` and the tester round.
+The owner chose (2026-12-18) one step instead of the two releases first planned (new installs, then everyone), and to ship without the skipped device rows of `mobile/AUDIT.md` and the tester round.
 
-Not **BREAKING**. No op field, no server change, no new environment variable, no channel change (`frame-setting` stays in the contract for older apps; the new apps ignore it).
+Not **BREAKING**. No op field, no server change, no new environment variable, no channel change.
 
 ## Out of scope
 
-- Removing the hosted chrome: the web app keeps its own tab bar and sidebar for older apps and the browser.
-- Removing `frame-setting` from the channel contract.
+- Removing the hosted chrome: the web app keeps its own tab bar and sidebar for the switch off, older apps and the browser.
 
 ROADMAP.md: "Native surfaces", phase 7.
 
@@ -31,8 +29,8 @@ None.
 
 ### Modified Capabilities
 
-- `native-surfaces`: the Native screens setting becomes a fixed part of the apps.
+- `native-surfaces`: the default of the Native screens setting.
 
 ## Impact
 
-- Changed: `Prefs.nativeScreens` (iOS, Android), the Native screens row in `web/src/app/AppearanceSection.tsx`, `docs/android-app.md`, `docs/ios-app.md`, `mobile/README.md`.
+- Changed: `Prefs.nativeScreens` (iOS, Android), `docs/android-app.md`, `docs/ios-app.md`, `mobile/README.md`.

@@ -81,7 +81,7 @@ export interface AppearanceViewProps {
   completionSound?: { on: boolean; onChange: (on: boolean) => void }
   /** The pinch-zoom switch, only on a touch device (design-system "Fields never zoom the screen on touch", #1386). */
   zoom?: { on: boolean; onChange: (on: boolean) => void }
-  /** Native screens (native-chrome-android D3), only in an older app that offers the native frame with it off; this device only. */
+  /** Native screens (native-chrome-android D3), only in an app that offers the native frame; this device only. */
   nativeScreens?: { on: boolean; onChange: (on: boolean) => void }
   /** This device's text size (text-size, #1414): Default follows the device. */
   textSize?: { value: TextSize; onChange: (v: TextSize) => void }
@@ -396,8 +396,7 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
     haptics={canVibrate() ? { on: hapticsPrefOn(row), onChange: (on) => act(setHapticsPref(on)) } : undefined}
     completionSound={canPlayCompletionSound() ? { on: completionSoundOn(row), onChange: (on) => act(setCompletionSound(on)) } : undefined}
     zoom={canSetZoom() ? { on: allowZoom, onChange: setAllowZoom } : undefined}
-    // Native screens are always on in the apps (native-default D2): only an older app that reports them off gets the row.
-    nativeScreens={frame.available && !frame.setting ? { on: false, onChange: requestFrameSetting } : undefined}
+    nativeScreens={frame.available ? { on: frame.setting, onChange: requestFrameSetting } : undefined}
     textSize={{ value: textSize, onChange: setTextSize }} />
 }
 

@@ -59,19 +59,19 @@ With Native screens on, the Android app SHALL draw the phone's tab bar, its add 
 - **THEN** the app shows the tablet layout of "Native screens on Android tablets"
 
 ### Requirement: The Native screens setting
-The Android and iOS apps SHALL always draw native screens where they support the native frame, with no setting to turn them off, whatever an earlier version stored. Settings → Appearance SHALL offer **Native screens** only to an older app that reports them off, so its person can turn them on; the row SHALL go once they are on. Turning them on SHALL apply at once without a reload of the data, keeping the current route, and SHALL be stored on the device only and never synced.
-
-#### Scenario: An app with native screens
-- **WHEN** the person opens Settings → Appearance in the Android or iOS app
-- **THEN** native screens are drawn and Settings shows no Native screens row
-
-#### Scenario: Turned off before the update
-- **WHEN** the person had turned Native screens off and updates the app
-- **THEN** native screens are drawn
+The Android app, and the iOS app once it has the frame, SHALL offer **Native screens (beta)** in Settings → Appearance when the app and the web app both support the native frame. It SHALL be on unless the person turned it off, on a new install and on an update alike, and SHALL never change a value the person set. It SHALL apply at once without a reload of the data, keeping the current route. It SHALL be stored on the device only and never synced. With it off, the app SHALL behave exactly as before this capability.
 
 #### Scenario: Turn it on
-- **WHEN** an app from before this change reports Native screens off and the person turns them on in Settings
-- **THEN** the native tab bar appears, Settings stays open as a page in the frame, and the Native screens row is gone
+- **WHEN** the person turns Native screens on in Settings
+- **THEN** the native tab bar appears, Settings stays open as a page in the frame, and Back returns to the screen before Settings
+
+#### Scenario: A new install
+- **WHEN** the person installs the app and signs in for the first time
+- **THEN** the native frame, Today and the lists show without visiting Settings
+
+#### Scenario: Turned off before
+- **WHEN** the person had turned Native screens off and updates the app
+- **THEN** it stays off
 
 #### Scenario: Not offered
 - **WHEN** the app runs against a server whose web app does not support the frame
