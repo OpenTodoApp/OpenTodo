@@ -1,0 +1,1 @@
+- **Link to one line of a note.** Type `[[` or `![[` and a few words to link to, or show in place, a single paragraph or checklist item of another note; the link opens the note on that line.

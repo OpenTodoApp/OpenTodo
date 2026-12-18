@@ -5,6 +5,7 @@
 // change; at most 8, shown grouped as Notes, Tasks, Projects. In a note of a shared
 // project only that project's items are offered (owner decision 1). Lazy chunk only.
 import { normalizeText } from './noteSearch'
+import { noteLines, plainLine } from './blockRef'
 import type { LinkKind } from './noteLinkGrammar'
 import type { Note, Project, Task } from './types'
 
@@ -22,6 +23,8 @@ export interface LinkCandidate {
   habit?: { measure: string | null }
   /** A day's daily note, YYYY-MM-DD (note-journal D3): the note may not exist yet and is written when linked. */
   day?: string
+  /** One line of the note (note-block-refs): where it is and its Markdown, to write its mark when chosen; `title` is its text, `secondary` the note's title. */
+  line?: { at: number; source: string; task: boolean }
 }
 
 export interface LinkPickerInput {
@@ -87,4 +90,37 @@ export function linkCandidates(query: string, input: LinkPickerInput): LinkCandi
 export function offersNewNote(query: string, rows: readonly LinkCandidate[]): boolean {
   const q = normalizeText(query.trim())
   return !!q && !rows.some((r) => normalizeText(r.title) === q)
+}
+
+/** How many lines the picker lists, under the other rows (note-block-refs). */
+export const MAX_LINE_ROWS = 5
+
+const normalNote = new WeakMap<object, string>()
+
+/**
+ * Paragraphs and list items of other notes holding every typed word, once three
+ * letters are typed (note-block-refs D2), from the most recently changed notes.
+ */
+export function lineCandidates(query: string, input: Pick<LinkPickerInput, 'notes' | 'scope' | 'self' | 'untitled'>): LinkCandidate[] {
+  const q = normalizeText(query.trim())
+  if (q.replace(/\s/g, '').length < 3) return []
+  const words = q.split(/\s+/).filter(Boolean)
+  const notes = input.notes
+    .filter((n) => !n.deleted_at && (input.scope === null || n.project_id === input.scope) && `note:${n.id}` !== input.self && n.description)
+    .sort((a, b) => updated(b) - updated(a))
+  const out: LinkCandidate[] = []
+  for (const n of notes) {
+    const text = n.description ?? ''
+    let whole = normalNote.get(n)
+    if (whole === undefined) normalNote.set(n, (whole = normalizeText(text)))
+    if (!words.every((w) => whole.includes(w))) continue
+    for (const l of noteLines(text)) {
+      const plain = plainLine(l.text)
+      const nl = normalizeText(plain)
+      if (!plain || !words.every((w) => nl.includes(w))) continue
+      out.push({ kind: 'note', id: n.id, title: plain, secondary: n.title.trim() || input.untitled, done: false, line: { at: l.at, source: l.source, task: /^(?:[-*+]|\d+[.)])\s+\[[ xX]\]/.test(l.source) } })
+      if (out.length >= MAX_LINE_ROWS) return out
+    }
+  }
+  return out
 }

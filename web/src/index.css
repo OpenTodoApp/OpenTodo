@@ -1061,6 +1061,10 @@ button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:o
 .note-embed__body { @apply space-y-2; }
 .note-embed--gone { @apply flex items-center gap-1.5 text-faint; }
 .md-callout__marker { font-size: 0; }
+/* note-block-refs D4, D5: a line's mark is drawn at size zero, faint while the caret is on its line; a line opened from a link is lit for a moment. */
+.notes-editor .line-mark { font-size: 0; }
+.notes-editor .line-mark--shown { @apply text-faint; font-size: 0.75em; }
+.line-lit { @apply rounded-control; animation: row-rolled 2s ease-out; }
 .md-callout__marker::before { content: attr(data-label); font-size: var(--text-body); font-weight: 600; color: var(--callout-text); }
 .notes-editor pre { @apply overflow-x-auto rounded-control bg-sunken p-2 font-mono text-meta dark:bg-raised; white-space: pre; }
 /* notes-writing D5, D7: a code block reads as a page of code: 13/20, 12 px in, the Copy
@@ -1124,6 +1128,9 @@ button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:o
    through; one the reader cannot open is muted text with no hover. */
 .note-ref { @apply inline-flex max-w-full items-baseline gap-0.5 rounded-chip px-0.5 text-accent no-underline transition-colors duration-(--duration-ui) ease-calm; }
 .note-ref svg { @apply shrink-0 self-center; }
+/* A link to one line (note-block-refs D4) wraps as text: title › words. */
+.note-ref[data-ref-line] { @apply inline; }
+.note-ref[data-ref-line] svg { @apply inline align-[-0.125em]; }
 @media (hover: hover) { a.note-ref:hover { @apply bg-accent-soft underline; } }
 a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-ref[data-ref-state="done"] { @apply text-muted line-through; }

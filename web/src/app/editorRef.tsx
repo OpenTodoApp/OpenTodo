@@ -9,7 +9,9 @@ import { lazy } from '../lib/lazy'
 import type { Node as PMNode } from 'prosemirror-model'
 import { TextSelection } from 'prosemirror-state'
 import type { EditorView, NodeView } from 'prosemirror-view'
-import { refOf, resolve, watchLinks } from '../lib/noteLinks'
+import { readableNote, refOf, resolve, watchLinks } from '../lib/noteLinks'
+import { labelMark, lineOf, lineWords } from '../lib/blockRef'
+import { noteText } from '../lib/noteList'
 import { openRef, RefChip } from './RefChip'
 
 // A note shown in place (note-embeds D1): its own chunk, the label until it loads.
@@ -59,13 +61,19 @@ class RefView implements NodeView {
       return
     }
     const target = resolve(ref.kind, ref.id)
+    // A link to one line of a note (note-block-refs D4): its first words while the note has it.
+    const mark = ref.kind === 'note' ? labelMark(label) : null
+    const note = mark ? readableNote(ref.id) : null
+    const found = mark && note ? lineOf(noteText(note), mark) : null
+    const line = found ? mark ?? undefined : undefined
     this.root.render(
-      <RefChip kind={ref.kind} id={ref.id} title={target?.title ?? null} label={label} done={target?.done} habit={target?.habit} priority={target?.priority} tabIndex={this.view.editable ? -1 : undefined}
+      <RefChip kind={ref.kind} id={ref.id} title={target?.title ?? null} label={mark ? label.slice(0, -8) : label} done={target?.done} habit={target?.habit} priority={target?.priority} tabIndex={this.view.editable ? -1 : undefined}
+        line={line} words={found ? lineWords(found.text) : undefined}
         onOpen={(e) => {
           e.preventDefault()
           // Keep the editor's own Ctrl-click (a web link in a new tab) away from it.
           e.stopPropagation()
-          if (!this.view.editable || e.metaKey || e.ctrlKey) return openRef(ref.kind, ref.id)
+          if (!this.view.editable || e.metaKey || e.ctrlKey) return openRef(ref.kind, ref.id, line)
           // A plain click while writing puts the caret after the link.
           this.caretAfter()
         }} />,

@@ -563,8 +563,9 @@ const shots = [
   { name: 'note-embeds', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
     const add = (title, description) => p.evaluate(async ([t, d]) => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: t, description: d }) })).json()).id, [title, description])
-    const kitchen = await add('Kitchen plan', '## Budget\n\nCabinets 4 × 1250, worktop 600, fitting 900.\n\n## Order of work\n\n1. Measure\n2. Order\n3. Fit')
-    const review = await add('Weekly review', `Where the kitchen stands:\n\n![Kitchen plan#Budget](?note=${kitchen})\n\nNext week: book the fitters.`)
+    const kitchen = await add('Kitchen plan', '## Budget\n\nCabinets 4 × 1250, worktop 600, fitting 900.\n\n## Order of work\n\n- [ ] Book the fitters for Monday ^f1t7rs\n- [ ] Order the worktop')
+    // One line of a note too (note-block-refs): a link to the fitters' item.
+    const review = await add('Weekly review', `Where the kitchen stands:\n\n![Kitchen plan#Budget](?note=${kitchen})\n\nNext week: [Kitchen plan#^f1t7rs](?note=${kitchen}).`)
     p.embedNotes = [kitchen, review]
     const row = p.locator(`[data-note-key="note:${review}"] [data-note-open]`); await row.waitFor(); await row.click()
     await p.locator('[data-note-embed] [data-embed-section]').first().waitFor()

@@ -13,7 +13,8 @@ import { CodeBlock } from './CodeBlock'
 /** What the app resolves on the device: embedded attachments and links to tasks. */
 export interface MarkdownEmbeds {
   Image: ComponentType<{ id: string; alt: string; taskId: string | null }>
-  RefLink: ComponentType<{ kind: 'task' | 'note' | 'project'; id: string; children: ReactNode }>
+  /** `line`: one line of a note, by its mark (note-block-refs D4). */
+  RefLink: ComponentType<{ kind: 'task' | 'note' | 'project'; id: string; line?: string; children: ReactNode }>
   /** Another note shown in place (note-embeds); without it the embed reads as a link. */
   Note?: ComponentType<{ id: string; label: string }>
 }
@@ -140,7 +141,7 @@ function renderInline(n: Inline, i: number, ctx: Ctx): ReactNode {
       }
       return <Tooltip key={i} label={ctx.mentions?.get(n.v) ?? `@${n.v}`}><span className="mention-chip" data-mention-token={n.v}>@{n.v}</span></Tooltip>
     case 'ref':
-      return ctx.embeds ? <ctx.embeds.RefLink key={i} kind={n.kind} id={n.id}>{inl(n.c)}</ctx.embeds.RefLink> : <Fragment key={i}>{inl(n.c)}</Fragment>
+      return ctx.embeds ? <ctx.embeds.RefLink key={i} kind={n.kind} id={n.id} line={n.line}>{inl(n.c)}</ctx.embeds.RefLink> : <Fragment key={i}>{inl(n.c)}</Fragment>
     case 'link': {
       if (n.app) {
         // A link into another app: text with the address in its tooltip unless

@@ -33,21 +33,22 @@ export default function NoteEmbed({ id, label, section: chosen, onSection }: { i
   const source = noteText(note)
   // The editor knows the section; rendered Markdown reads it from the label.
   const part = chosen === undefined ? embedPart(label, source) : partOf(source, chosen)
-  const { section } = part
-  // A section's heading is already in the header.
+  // One line (note-block-refs D4) shows alone; a section's heading is already in the header.
+  const line = part.section?.startsWith('^') ?? false
+  const section = line ? null : part.section
   const text = section ? part.text.replace(/^[^\n]*\n?/, '') : part.text
   const open = () => openRef('note', id)
   // A note inside itself, or deeper than two embeds, is a link (D3).
   const nested = chain.includes(id) || chain.length >= EMBED_DEPTH
   return (
-    <section className="note-embed" data-note-embed={id} aria-label={section ? t('{note}, section {section}', { note: title, section }) : title}>
+    <section className="note-embed" data-note-embed={id} data-embed-line={line || undefined} aria-label={section ? t('{note}, section {section}', { note: title, section }) : title}>
       <header className="note-embed__head">
         <a href={`?note=${id}`} className="note-ref" data-ref="note" data-ref-state="live"
           onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); open() }}>
           <Icon name="notebook-pen" size="xs" />{title}
         </a>
         {section && <span className="flex min-w-0 items-center gap-1 text-faint" data-embed-section><Icon name="chevron-right" size="xs" /><span className="truncate">{section}</span></span>}
-        {onSection && <SectionMenu headings={headingsOf(source).map((h) => h.text)} section={section} onSection={onSection} />}
+        {onSection && <SectionMenu headings={headingsOf(source).map((h) => h.text)} section={line ? '' : section} onSection={onSection} />}
       </header>
       {nested
         ? null

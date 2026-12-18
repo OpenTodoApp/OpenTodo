@@ -28,7 +28,8 @@ import { pushPendingNotes } from '../lib/sync'
 import { useMe } from '../lib/timeEntries'
 import type { Suggest } from '../lib/editorSuggest'
 import { suggestKey } from '../lib/editorSuggest'
-import { linkCandidates, MAX_LINK_ROWS, type LinkCandidate } from '../lib/linkPicker'
+import { lineCandidates, linkCandidates, MAX_LINK_ROWS, type LinkCandidate } from '../lib/linkPicker'
+import { markNoteLine } from '../lib/lineMark'
 import { dayOfQuery } from '../lib/dayLinks'
 import { dailyTitle, ensureDailyNote } from '../lib/dailyNotes'
 import { dailyNoteId } from '../lib/dailyNoteId'
@@ -162,8 +163,8 @@ function insertLink(view: EditorView, s: Suggest, kind: LinkCandidate['kind'], i
  * A note shown in place of the typed `![[text` (note-embeds D4): on a line of its own,
  * the rest of the line moving below it, the caret on the line after it.
  */
-function insertEmbed(view: EditorView, s: Suggest, id: string, title: string) {
-  const embed = schema.nodes.paragraph.create(null, schema.nodes.ref.create({ href: hrefOf('note', id), label: title, embed: '' }))
+function insertEmbed(view: EditorView, s: Suggest, id: string, title: string, section = '') {
+  const embed = schema.nodes.paragraph.create(null, schema.nodes.ref.create({ href: hrefOf('note', id), label: section ? `${title}#${section}` : title, embed: section }))
   const tr = view.state.tr.delete(s.from, s.to)
   const $at = tr.doc.resolve(s.from)
   const line = $at.parent
@@ -177,6 +178,18 @@ function insertEmbed(view: EditorView, s: Suggest, id: string, title: string) {
   const between = s.from + 1
   tr.insert(between, embed)
   return tr.setSelection(TextSelection.create(tr.doc, between + embed.nodeSize + 1)).scrollIntoView()
+}
+
+/** A link to one line of a note, or that line shown in place, once the line has its mark (note-block-refs D2, D3). */
+function insertLine(view: EditorView, item: LinkCandidate, line: NonNullable<LinkCandidate['line']>) {
+  void (async () => {
+    const mark = await markNoteLine(item.id, line)
+    const cur = suggestKey.getState(view.state)?.active
+    if (!mark || view.isDestroyed || !cur || cur.kind !== 'link') return
+    const title = item.secondary ?? ''
+    view.dispatch(cur.embed ? insertEmbed(view, cur, item.id, title, `^${mark}`) : insertLink(view, { ...cur, embed: false }, 'note', item.id, `${title}#^${mark}`))
+    view.focus()
+  })()
 }
 
 /** Make habits next to Make tasks in a project or standalone note, only while Habits is on (habit-notes D5). */
@@ -228,11 +241,14 @@ function useLinkPicker(o: { self: string; projectId: string | null; enabled: boo
   if (!o.enabled) return undefined
   return {
     candidates: (query) => {
-      const rows = withHabits(linkCandidates(query, { tasks, projects, notes, scope, self: o.self, untitled: t('Untitled note') }), tasks, habits)
+      const input = { tasks, projects, notes, scope, self: o.self, untitled: t('Untitled note') }
+      const rows = withHabits(linkCandidates(query, input), tasks, habits)
       const day = dayCandidate(query, me, daily)
-      return day && `note:${day.id}` !== o.self ? [day, ...rows.filter((r) => r.id !== day.id)].slice(0, MAX_LINK_ROWS) : rows
+      // Lines of other notes after the other rows (note-block-refs D2).
+      return [...(day && `note:${day.id}` !== o.self ? [day, ...rows.filter((r) => r.id !== day.id)].slice(0, MAX_LINK_ROWS) : rows), ...lineCandidates(query, input)]
     },
     insert: (view, s, item) => {
+      if (item.line) return insertLine(view, item, item.line)
       if (!item.day) {
         view.dispatch(insertLink(view, s, item.kind, item.id, item.title))
         view.focus()

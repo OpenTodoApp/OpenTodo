@@ -19,7 +19,7 @@ export function Markdown(props: MarkdownProps) {
 
 // Internal links load with a small chunk of their own (note-links D2): the stored text shows until then.
 const RefLinkLazy = lazy(() => import('./RefChip'))
-function RefLink(props: { kind: 'task' | 'note' | 'project'; id: string; children: ReactNode }) {
+function RefLink(props: { kind: 'task' | 'note' | 'project'; id: string; line?: string; children: ReactNode }) {
   return <Suspense fallback={props.children}><RefLinkLazy {...props} /></Suspense>
 }
 

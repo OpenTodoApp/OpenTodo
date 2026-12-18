@@ -32,6 +32,8 @@ import { sectionOf } from './noteSection'
 import { tablePlugins, tableShiftTab, tableTab } from './editorTables'
 import { bareLinksPlugin } from './editorBareLinks'
 import { calloutsPlugin } from './editorCallouts'
+import { labelMark } from './blockRef'
+import { lineMarksPlugin } from './editorBlockIds'
 import { markersPlugin, stepOutKeys } from './editorMarkers'
 import { taskLinePlugin } from './editorTaskLines'
 import { typographyRules } from './editorTypography'
@@ -188,7 +190,11 @@ function refRun(node: PMNode): Run {
     if (shown) return { text: shown.label, marks: { link: { href, embed: shown.section } } }
     return { text: (node.attrs.label as string) || href, marks: { link: { href, embed } } }
   }
-  return { text: titleOf(href) || (node.attrs.label as string) || href, marks: { link: { href } } }
+  // A link to one line keeps `#^mark` after the title (note-block-refs D3).
+  const label = node.attrs.label as string
+  const title = titleOf(href)
+  const mark = title && labelMark(label)
+  return { text: (mark ? `${title}#^${mark}` : title) || label || href, marks: { link: { href } } }
 }
 
 /** What an embed reads as now: the note's title, with `#section` while the note has that heading; null when out of reach. */
@@ -196,7 +202,8 @@ function embedOf(href: string, section: string): { label: string; section: strin
   const ref = refOf(href)
   const note = ref?.kind === 'note' ? readableNote(ref.id) : null
   if (!note) return null
-  const kept = section && sectionOf(noteText(note), section) !== null ? section : ''
+  // A line's mark stays: the note may not have it on this device yet (note-block-refs D2).
+  const kept = section && (section.startsWith('^') || sectionOf(noteText(note), section) !== null) ? section : ''
   const title = noteTitle(note.title)
   return { label: kept ? `${title}#${kept}` : title, section: kept }
 }
@@ -706,6 +713,7 @@ export function plugins(hooks: EditorHooks): Plugin[] {
     gapCursor(),
     markersPlugin(),
     calloutsPlugin(),
+    lineMarksPlugin(),
     taskLinePlugin(),
     highlightPlugin(),
     trailingParagraph(),

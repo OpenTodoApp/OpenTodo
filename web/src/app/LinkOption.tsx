@@ -13,14 +13,19 @@ export const HABIT_ICON: IconName = 'leaf'
 /** Show connections (notes-graph D3), wherever it is offered. */
 export const CONNECTIONS_ICON: IconName = 'waypoints'
 
-export function linkGroupLabel(kind: LinkKind): string {
-  return kind === 'note' ? t('Notes') : kind === 'task' ? t('Tasks') : t('Projects')
+/** The group a row is listed under: lines of notes (note-block-refs) after the notes, tasks and projects. */
+export function linkGroup(c: LinkCandidate): LinkKind | 'line' {
+  return c.line ? 'line' : c.kind
+}
+
+export function linkGroupLabel(group: LinkKind | 'line'): string {
+  return group === 'line' ? t('Lines in notes') : group === 'note' ? t('Notes') : group === 'task' ? t('Tasks') : t('Projects')
 }
 
 export function LinkOption({ c }: { c: LinkCandidate }) {
   return (
     <span className="flex min-w-0 flex-1 items-center gap-2" data-link-option={c.kind}>
-      <Icon name={c.habit ? HABIT_ICON : c.day ? 'calendar-days' : LINK_ICON[c.kind]} size="sm" className="shrink-0 text-muted" />
+      <Icon name={c.habit ? HABIT_ICON : c.day ? 'calendar-days' : c.line ? (c.line.task ? 'list-checks' : 'text-quote') : LINK_ICON[c.kind]} size="sm" className="shrink-0 text-muted" />
       <span className={`user-text min-w-0 truncate ${c.done ? 'text-muted line-through' : ''}`}>{c.title}</span>
       {c.habit?.measure && <span className="ms-auto shrink-0 text-meta tabular-nums text-muted" data-link-measure>{c.habit.measure}</span>}
       {c.secondary && !c.habit?.measure && <span className="user-text ms-auto min-w-0 max-w-[45%] shrink truncate text-meta text-faint">{c.secondary}</span>}

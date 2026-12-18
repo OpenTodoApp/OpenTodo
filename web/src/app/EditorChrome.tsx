@@ -15,7 +15,7 @@ import { Icon, IconButton, type IconName, Menu, MenuItem, Popover, useAnchored, 
 import { editorCommands, filterCommands, tableCommands, type CommandEnv, type EditorCommand } from './editorCommands'
 import { MentionOption } from './task-detail/MentionOption'
 import { offersNewNote, type LinkCandidate } from '../lib/linkPicker'
-import { LinkOption, linkGroupLabel } from './LinkOption'
+import { LinkOption, linkGroup, linkGroupLabel } from './LinkOption'
 import { inlineKey } from '../lib/direction'
 
 // A person or a workspace group (group-mentions D4).
@@ -153,7 +153,7 @@ function linkItems(env: CommandEnv, query: string, embed: boolean): Item[] {
   return items
 }
 
-const itemKey = (item: Item): string => item.kind === 'command' ? item.cmd.id : item.kind === 'member' ? item.m.userId : item.kind === 'link' ? `${item.c.kind}:${item.c.id}` : 'new'
+const itemKey = (item: Item): string => item.kind === 'command' ? item.cmd.id : item.kind === 'member' ? item.m.userId : item.kind === 'link' ? `${item.c.kind}:${item.c.id}${item.c.line ? `:${item.c.line.at}` : ''}` : 'new'
 
 /** The `/`, `@` or `[[` list at the caret: a listbox; focus stays in the editor. */
 function SuggestList({ id, open, items, active, onPick }: { id: string; open: { s: Suggest; view: EditorView }; items: Item[]; active: number; onPick: (item: Item) => void }) {
@@ -167,9 +167,9 @@ function SuggestList({ id, open, items, active, onPick }: { id: string; open: { 
     <ul ref={list} id={id} role="listbox" aria-label={label} className={`slash-menu fixed${link ? ' link-menu' : ''}`} style={{ /* physical: viewport coordinates */ left: pos?.left ?? 0, top: pos?.top ?? 0, opacity: pos ? 1 : 0 }} data-suggest={open.s.kind}>
       {items.map((item, i) => {
         const prev = items[i - 1]
-        const group = item.kind === 'link' && (prev?.kind !== 'link' || prev.c.kind !== item.c.kind) ? linkGroupLabel(item.c.kind) : null
+        const group = item.kind === 'link' && (prev?.kind !== 'link' || linkGroup(prev.c) !== linkGroup(item.c)) ? linkGroup(item.c) : null
         return [
-          group && <li key={`g:${item.kind === 'link' ? item.c.kind : ''}`} role="presentation" className="link-menu__group">{group}</li>,
+          group && <li key={`g:${group}`} role="presentation" className="link-menu__group">{linkGroupLabel(group)}</li>,
           <li key={itemKey(item)} id={`${id}-${i}`} role="option" aria-selected={i === active}
             className="pop-option"
             onMouseDown={(e) => { e.preventDefault(); onPick(item) }}>

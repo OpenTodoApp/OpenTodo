@@ -220,6 +220,8 @@ function collapse(s: string): string {
  * (`*` and `_` unless inside a word, `~~`), inline code backticks, table pipes, link and image
  * targets and backslash escapes removed; whitespace collapsed to single spaces.
  */
+const LINE_MARKS = /#\^[a-z0-9]{6}\b|[ \t]\^[a-z0-9]{6}[ \t]*$/g
+
 export function stripMarkdown(md: string): string {
   const lines: string[] = []
   // A note without any inline marker has none on any line (asked with indexOf, as in collapse).
@@ -234,7 +236,9 @@ export function stripMarkdown(md: string): string {
     if (!plainStart && dropLine(raw)) continue
     const line = plainStart ? raw : stripLinePrefix(raw)
     // The inline pass copies a line without any of its markers as it is.
-    lines.push(!inline || !INLINE_MARKERS.test(line) ? line : stripInline(ASCII.test(line) ? line : [...line]))
+    const plain = !inline || !INLINE_MARKERS.test(line) ? line : stripInline(ASCII.test(line) ? line : [...line])
+    // A line's mark and a link's `#^mark` (note-block-refs D5) are not words.
+    lines.push(plain.includes('^') ? plain.replace(LINE_MARKS, '') : plain)
   }
   return collapse(lines.join(' '))
 }

@@ -3,6 +3,8 @@
 // the next heading of the same or a higher level. Headings inside fenced code
 // blocks do not count. Plain functions, loaded with the embed's chunk.
 
+import { lineOf } from './blockRef'
+
 const FENCE = /^ {0,3}(```+|~~~+)/
 const HEADING = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
 
@@ -40,8 +42,12 @@ export function headingsOf(markdown: string): NoteHeading[] {
 
 const same = (a: string, b: string) => a.trim().localeCompare(b.trim(), undefined, { sensitivity: 'accent' }) === 0
 
-/** The section under the first heading named `heading` (its heading included), or null when the note has none. */
+/**
+ * The section under the first heading named `heading` (its heading included), or null
+ * when the note has none; `^k3f9a2` names one line by its mark (note-block-refs D4).
+ */
 export function sectionOf(markdown: string, heading: string): string | null {
+  if (/^\^[a-z0-9]{6}$/.test(heading)) return lineOf(markdown, heading.slice(1))?.source ?? null
   const lines = headingLines(markdown)
   const start = lines.findIndex((l) => l.heading && same(l.heading.text, heading))
   if (start < 0) return null

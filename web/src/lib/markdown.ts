@@ -24,7 +24,7 @@ export type Inline =
   /** `app`: a link into another app (app-links D3), clickable only for a viewer who allowed its scheme. */
   | { t: 'link'; href: string; c: Inline[]; app?: true }
   /** A link to a task, note or project of this app (Make subtask, note-links D1). */
-  | { t: 'ref'; kind: 'task' | 'note' | 'project'; id: string; c: Inline[] }
+  | { t: 'ref'; kind: 'task' | 'note' | 'project'; id: string; c: Inline[]; line?: string }
   /** `@token` of a member the caller resolved. */
   | { t: 'mention'; v: string }
   | { t: 'br' }
@@ -52,6 +52,8 @@ const IMAGE = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(attachment:([A-Za-z0-9_-]+)\)\s*$
 const EMBED = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(\?note=([A-Za-z0-9_-]+)\)\s*$/
 const RULE_CELL = /^:?-+:?$/
 const REF_HREF = /^\?(task|note|project)=([A-Za-z0-9_-]+)$/
+/** A line's mark at the end of a paragraph (note-block-refs D1), dropped when rendered. */
+const LINE_MARK = /[ \t]\^[a-z0-9]{6}[ \t]*$/
 
 /**
  * The rel of every link written by a user (comments, notes): no referrer, no
@@ -202,7 +204,8 @@ export function parseMarkdown(src: string, depth = 0, opts: MarkdownOptions = {}
     }
     const para: string[] = []
     while (i < lines.length && lines[i].trim() && (para.length === 0 || !startsBlock(lines, i))) para.push(lines[i++].trim())
-    out.push({ t: 'p', c: inline(para.join('\n')) })
+    // A line's mark (note-block-refs D5) is never shown.
+    out.push({ t: 'p', c: inline(para.join('\n').replace(LINE_MARK, '')) })
   }
   return out
 }
@@ -262,9 +265,11 @@ export function parseInline(s: string, depth = 0, opts: MarkdownOptions = {}): I
         const ref = REF_HREF.exec(target)
         const href = safeHref(target)
         const app = !href && isAppLink(target)
-        const label = parseInline(s.slice(at + 1, close), depth + 1, opts)
+        // `Title#^mark` links to one line of a note (note-block-refs D3): the label reads as the title.
+        const mark = ref && /#\^([a-z0-9]{6})$/.exec(s.slice(at + 1, close))
+        const label = parseInline(s.slice(at + 1, mark ? close - 8 : close), depth + 1, opts)
         flush()
-        if (ref) out.push({ t: 'ref', kind: ref[1] as 'task', id: ref[2], c: label })
+        if (ref) out.push({ t: 'ref', kind: ref[1] as 'task', id: ref[2], c: label, ...(mark ? { line: mark[1] } : {}) })
         else if (href) out.push({ t: 'link', href, c: label })
         else if (app) out.push({ t: 'link', href: target, c: label, app: true })
         else out.push(...label)

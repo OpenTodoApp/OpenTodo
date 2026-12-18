@@ -10117,6 +10117,9 @@
     "web/src/app/themes/tokenNames.ts",
     "web/src/lib/rules/sentence.ts"
   ],
+  "Lines in notes": [
+    "web/src/app/LinkOption.tsx"
+  ],
   "Lines that start with // are notes: the app ignores them, and trailing commas too.": [
     "web/src/app/themes/templateText.ts"
   ],
