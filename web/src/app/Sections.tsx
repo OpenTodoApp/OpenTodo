@@ -11,10 +11,11 @@ import { useRowMenuShortcut } from './menus/useRowMenuShortcut'
 import { type FormEvent, type KeyboardEvent, type MouseEventHandler, useRef, useState } from 'react'
 import { preferredPlacement } from '../lib/userPrefs'
 import { selectTask } from './signals'
+import { setPanelTaskId } from './panel'
 import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { createSection, renameSection, reorderSection, setSectionStyle } from '../lib/sections'
-import { deleteSectionUndoable, sectionToProjectUndoable, sectionToTaskUndoable } from '../lib/undoActions'
+import { archiveSectionUndoable, deleteSectionUndoable, sectionToProjectUndoable, sectionToTaskUndoable } from '../lib/undoActions'
 import { withUndoToast } from './undoable'
 import type { Label, Membership, Project, Section } from '../lib/types'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
@@ -51,7 +52,8 @@ export function sectionTargets(projectId: string, projects: readonly Project[], 
 /** The section menu as data (labels-and-menus 3.1), in the one order of every object menu (menus-one-order). */
 export function sectionMenuGroups(title: string, o: { first: boolean; last: boolean; layout: 'list' | 'board'; count: number; /** The heading's menu: F2 and Alt+↑/↓ act on it, so the items show them. */ keys?: boolean },
   a: { rename: () => void; move: (delta: -1 | 1) => unknown; remove: () => unknown; section?: Section; flow?: ActionItem | null; /** "Turn into task", offered while the section has no open task (section-to-task). */ toTask?: () => unknown;
-    /** "Move to project" (move-section-to-project): the projects it can go to, and the move. */ moveTo?: { targets: SectionTarget[]; pick: (target: SectionTarget) => unknown } }): ActionGroup[] {
+    /** "Move to project" (move-section-to-project): the projects it can go to, and the move. */ moveTo?: { targets: SectionTarget[]; pick: (target: SectionTarget) => unknown }
+    /** "Archive section", or "Unarchive" on an archived one (archive-sections D1). */ archive?: (archived: boolean) => unknown }): ActionGroup[] {
   const section = a.section
   // Colour and icon (icons-and-section-style) in one step; a section may have no colour.
   const appearance = section ? [appearanceItem({
@@ -69,6 +71,9 @@ export function sectionMenuGroups(title: string, o: { first: boolean; last: bool
       } }] }] : []),
       ...(a.flow ? [{ items: [a.flow] }] : []),
       ...(a.toTask && !o.count && section?.name.trim() ? [{ items: [{ kind: 'action' as const, id: 'to-task', label: t('Turn into task'), icon: 'arrow-right' as const, onSelect: a.toTask }] }] : []),
+      ...(a.archive && section ? [{ items: [section.archived_at
+        ? { kind: 'action' as const, id: 'unarchive', label: t('Unarchive'), icon: 'rotate-ccw' as const, onSelect: () => a.archive!(false) }
+        : { kind: 'action' as const, id: 'archive', label: t('Archive section'), icon: 'archive' as const, onSelect: () => a.archive!(true) }] }] : []),
     ],
     end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', tone: 'danger', ...(o.keys ? { shortcut: 'Delete' } : {}), confirm: sectionDeleteConfirm(title, o.count, section, a.remove) }],
   })
@@ -151,6 +156,8 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
     move: (d) => reorderSection(section.id, d),
     remove: () => withUndoToast(deleteSectionUndoable(section.id)),
     toTask: () => withUndoToast(sectionToTaskUndoable(section.id)),
+    // An Inbox section has no project list to leave: not offered there.
+    archive: section.project_id ? (on) => withUndoToast(archiveSectionUndoable(section.id, on)) : undefined,
     moveTo: { targets: sectionTargets(section.project_id, projects, memberships), pick: (x) => withUndoToast(sectionToProjectUndoable(section.id, x.id, x.name)) },
   }) : [])]
   const confirm = useConfirm()
@@ -216,7 +223,7 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
   onClose: () => void
 }) {
   const root = useRef<HTMLDivElement>(null)
-  const onAdd = async ({ project_id, ...rest }: QuickAddInput) => {
+  const add = async ({ project_id, ...rest }: QuickAddInput, open: boolean) => {
     // A #project typed in the line wins; the section only applies inside this project.
     const target = project_id ?? project?.id ?? null
     // Top or bottom of the section or column (add-position D3).
@@ -224,6 +231,8 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
     // A reusable list reopens or points at an item it has (reusable-lists D3).
     const id = await createUnlessReused({ ...rest, placement, project_id: target, section_id: target === (project?.id ?? null) ? sectionId : null })
     if (!id) return
+    // Ctrl/⌘+Enter (#3138): the new task in the side panel.
+    if (open) { setPanelTaskId(id); return }
     // Out of sight in a long section or column: say where it went (add-position D5).
     const list = root.current?.closest<HTMLElement>('[data-list-page]')
     // Loaded with the first add: not needed on first load (web/bundle-budget.json).
@@ -252,7 +261,7 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
       if (to?.closest?.('[data-overlay-root]')) return
       if (!e.currentTarget.contains(to) && !(e.target as HTMLInputElement).value) onClose()
     }}>
-      <QuickAdd onAdd={onAdd} onAddMany={onAddMany} reuseProjectId={project && isReusable(project) ? project.id : null} projectId={project?.id ?? null} projects={projects} labels={labels} hideHint autoFocus placeholder={wide ? t('Add a task to {sectionName}…', { sectionName }) : t('Add a task…')} label={t('Add a task to {sectionName}', { sectionName })} />
+      <QuickAdd onAdd={(input) => add(input, false)} onAddAndOpen={(input) => add(input, true)} onAddMany={onAddMany} reuseProjectId={project && isReusable(project) ? project.id : null} projectId={project?.id ?? null} projects={projects} labels={labels} hideHint autoFocus placeholder={wide ? t('Add a task to {sectionName}…', { sectionName }) : t('Add a task…')} label={t('Add a task to {sectionName}', { sectionName })} />
     </div>
   )
 }

@@ -80,6 +80,9 @@ type Event struct {
 	// ForProject marks an event for one shared project's routines only
 	// (routines-shared D3): UserID is then their run-as person.
 	ForProject string
+	// Fields are the task.changed trigger fields an edit changed
+	// (task-changed-trigger D3), kept comma-separated in the fields column.
+	Fields []string
 }
 
 // Run is one row of a rule's run log (ids, counts and codes, never content).
@@ -173,8 +176,8 @@ func (s *Store) Enqueue(ctx context.Context, events []Event) error {
 				return err
 			}
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO rule_events (user_id, rule_id, task_id, kind, label_id, project_id, section_id, origin, occurrence, depth, created_at, for_project)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, e.UserID, e.RuleID, subject, e.Kind, e.LabelID, e.ProjectID, e.SectionID, e.Origin, e.Occurrence, e.Depth, now, e.ForProject); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO rule_events (user_id, rule_id, task_id, kind, label_id, project_id, section_id, origin, occurrence, depth, created_at, for_project, fields)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, e.UserID, e.RuleID, subject, e.Kind, e.LabelID, e.ProjectID, e.SectionID, e.Origin, e.Occurrence, e.Depth, now, e.ForProject, strings.Join(e.Fields, ",")); err != nil {
 			return err
 		}
 	}
@@ -184,14 +187,18 @@ func (s *Store) Enqueue(ctx context.Context, events []Event) error {
 // Take returns up to limit queued events, oldest first (so one user's events
 // keep the order of their batches).
 func (s *Store) Take(ctx context.Context, limit int) ([]Event, error) {
-	return store.AppendRows(ctx, s.db, nil, scanEvent, `SELECT id, user_id, rule_id, task_id, kind, label_id, project_id, section_id, origin, occurrence, depth, created_at, for_project
+	return store.AppendRows(ctx, s.db, nil, scanEvent, `SELECT id, user_id, rule_id, task_id, kind, label_id, project_id, section_id, origin, occurrence, depth, created_at, for_project, fields
 		FROM rule_events WHERE kind != ? OR created_at <= ? ORDER BY id LIMIT ?`, ruleval.NoteEdited, s.now().Add(-NoteEditQuiet).UnixMilli(), limit)
 }
 
 func scanEvent(row store.Scanner) (Event, error) {
 	var e Event
-	if err := row.Scan(&e.ID, &e.UserID, &e.RuleID, &e.TaskID, &e.Kind, &e.LabelID, &e.ProjectID, &e.SectionID, &e.Origin, &e.Occurrence, &e.Depth, &e.CreatedAt, &e.ForProject); err != nil {
+	var fields string
+	if err := row.Scan(&e.ID, &e.UserID, &e.RuleID, &e.TaskID, &e.Kind, &e.LabelID, &e.ProjectID, &e.SectionID, &e.Origin, &e.Occurrence, &e.Depth, &e.CreatedAt, &e.ForProject, &fields); err != nil {
 		return e, err
+	}
+	if fields != "" {
+		e.Fields = strings.Split(fields, ",")
 	}
 	e.TaskID, e.NoteID = splitSubject(e.TaskID)
 	return e, nil

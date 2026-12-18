@@ -26,7 +26,7 @@ import type { Task } from '../lib/types'
 import { t } from '../lib/i18n'
 import { act, reportActionError } from './actionError'
 import { CalendarRangeSwitch } from './CalendarRange'
-import { CalendarPageHeader, useCalendarChrome } from './calendar/useCalendarChrome'
+import { CalendarPageHeader, useCalendarChrome, useCalendarSidePanel } from './calendar/useCalendarChrome'
 import { useCalendarGo } from './calendar/scope'
 import { CalendarCompletedToggle } from './calendar/CalendarCompletedToggle'
 import { CalendarStatus } from './calendar/CalendarStatus'
@@ -123,6 +123,7 @@ export function PlanView({ date }: { date?: string }) {
   const [focused, setFocused] = useState(anchor)
   const [customOpen, setCustomOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  useCalendarSidePanel(selectedId) // Open tasks: In a side panel (calendar-side-panel)
   const setAdding = (d: string) => chrome.add.add({ date: d })
   const openId = usePanelTaskId()
   const gridRef = useRef<HTMLDivElement>(null)

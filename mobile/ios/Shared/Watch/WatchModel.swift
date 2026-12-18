@@ -12,6 +12,9 @@ struct WatchRow: Codable, Equatable, Identifiable {
     var detail: String?
     var priority: Int
     var done: Bool
+    /// The task's time today, "HH:mm", from the phone's widget publication (widget-ring-dial D5);
+    /// absent from an older phone and for a task without a time.
+    var time: String? = nil
 }
 
 /// What the phone hands the watch (D1): Today's rows, the count, and whether the account is
@@ -46,6 +49,19 @@ struct WatchContext: Codable, Equatable {
 
     /// The next open task for the complication (D4): none while locked.
     var next: WatchRow? { locked ? nil : rows.first { !$0.done } }
+
+    /// The next task for the dial (widget-ring-dial D2): the first open one with a time not yet past, else `next`.
+    func nextTask(now: Int) -> WatchRow? {
+        guard !locked else { return nil }
+        return DayDial.next(times: rows.map { DayDial.minutes($0.time) }, done: rows.map(\.done), now: now).map { rows[$0] }
+    }
+
+    /// Today's tasks with a time as the dial draws them (widget-ring-dial D4).
+    func dots(now: Int) -> [DayDot] {
+        guard !locked else { return [] }
+        let next = nextTask(now: now)?.id
+        return rows.compactMap { r in DayDial.minutes(r.time).map { DayDot(minutes: $0, done: r.done, next: r.id == next) } }
+    }
 }
 
 /// What the watch asks the phone (D2, D3): each request carries an id, so a retried transfer is applied once.

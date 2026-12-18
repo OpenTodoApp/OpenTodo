@@ -107,6 +107,8 @@ struct PullRefresh: Equatable {
 protocol BridgeActions: AnyObject {
     func bridgedScheduleReminders(_ json: String) async -> String
     func bridgedTestNotification() async -> Bool
+    /// ios-withdraw-reminders D1: the reminders of completed tasks, whose shown notifications go.
+    func bridgedWithdrawReminders(_ json: String)
     func bridgedPublishWidget(_ json: String)
     func bridgedBiometricStore(_ keyB64: String) async -> Bool
     func bridgedBiometricRead() async -> String?
@@ -155,8 +157,9 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     /// icon badge from the widgets' publication, in either run (ios-app-icon-badge D1).
     /// `surfaces` (bridge-contract D4): the version 2 channel, with `schema` in the page script;
     /// the visible app only. `frame` (native-chrome-ios D1): the native frame, on an iPhone with iOS 17.
+    /// `withdraw-reminders` (ios-withdraw-reminders D6): a completed task's shown reminders go, in either run.
     static func capabilities(biometric: Bool, share: Bool, haptics: Bool = true, surfaces: Bool = true, frame: Bool = false) -> [String] {
-        var caps = ["reminders", "widgets", "badge"]
+        var caps = ["reminders", "widgets", "badge", Reminders.withdrawCapability]
         if share { caps += ["share", "links", "obsidian-links", AppLink.capability, "system-bars", PullRefresh.capability, FirstPaint.capability, "completion-sound", ScrollTop.capability, "focus"] }
         if share && haptics { caps.append("haptics") }
         if !share { caps.append("background") }
@@ -209,6 +212,9 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             Task { @MainActor in answer(await actions.bridgedScheduleReminders(json)) }
         case "testNotification":
             Task { @MainActor in answer(await actions.bridgedTestNotification()) }
+        case "withdrawReminders":
+            actions.bridgedWithdrawReminders(string(0))
+            reply(nil, nil)
         case "publishWidget":
             actions.bridgedPublishWidget(string(0))
             reply(nil, nil)
@@ -341,6 +347,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             capabilities: Object.freeze(\(caps)),
             scheduleReminders: function (json) { return call('scheduleReminders', [String(json)]) },
             testNotification: function () { return call('testNotification') },
+            withdrawReminders: function (json) { call('withdrawReminders', [String(json)]) },
             publishWidget: function (json) { call('publishWidget', [String(json)]) },
             biometricStore: function (key) { return call('biometricStore', [String(key)]) },
             biometricRead: function () { return call('biometricRead') },

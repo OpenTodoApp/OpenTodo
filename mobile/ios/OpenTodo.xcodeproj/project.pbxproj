@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6BC6D67CDDD813036BBA8259 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
+		85ECC400E431A96752877566 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
+		86877DA285D84455F81B7258 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
+		2197838D4394A1E58BE91D17 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
 		7A1C0E5D2B9F4A6E8C3D1F03 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7A1C0E5D2B9F4A6E8C3D1F02 /* Assets.xcassets */; };
 		009994E7F3209F0067BA8876 /* TaskRowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC904D4B6328EAF767449FF /* TaskRowTests.swift */; };
 		019924B697460063BC288DD1 /* ShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AA01546E9D89832E97D0CC8 /* ShellView.swift */; };
@@ -225,6 +229,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B5A1258CF3FC8287E725D77B /* DayDial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayDial.swift; sourceTree = "<group>"; };
 		7A1C0E5D2B9F4A6E8C3D1F02 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		005EB50417B0A62E30902DB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		00A858E40802A5AA695816AC /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
@@ -438,6 +443,7 @@
 		69C11C49D8498F5347417429 /* Watch */ = {
 			isa = PBXGroup;
 			children = (
+				B5A1258CF3FC8287E725D77B /* DayDial.swift */,
 				AAEC2C41E7C8C07CA6E5F964 /* WatchModel.swift */,
 			);
 			path = Watch;
@@ -913,6 +919,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				86877DA285D84455F81B7258 /* DayDial.swift in Sources */,
 				F9304913D27047D51F991C6C /* OpenTodoWatchApp.swift in Sources */,
 				7629D3AC16237657A2EE61A4 /* WatchModel.swift in Sources */,
 			);
@@ -943,6 +950,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6BC6D67CDDD813036BBA8259 /* DayDial.swift in Sources */,
 				90227290A98E893447F9F5B9 /* AppBoundDomains.swift in Sources */,
 				9513C75F8A86142FD4F82915 /* AppDelegate.swift in Sources */,
 				EDA352FEE424EB7843F5725E /* AppLink.swift in Sources */,
@@ -1019,6 +1027,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				85ECC400E431A96752877566 /* DayDial.swift in Sources */,
 				9FFEB3465FA0C6CB292DF899 /* CompletedWidget.swift in Sources */,
 				F439E80A770EC806EE7FCAAA /* ContractChannel.swift in Sources */,
 				2CCEDFEED8E0B600053306E7 /* ContractFiles.swift in Sources */,
@@ -1070,6 +1079,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2197838D4394A1E58BE91D17 /* DayDial.swift in Sources */,
 				15A9C43AD7650108803AF6B1 /* TodayComplication.swift in Sources */,
 				A596830D9A2FFC97ECC84469 /* WatchModel.swift in Sources */,
 			);

@@ -4,11 +4,12 @@
 // a row it covers. Wider, the panel covers part of the list and the list stays usable.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
 import { minWidthPx, render, waitFor } from '../ui/test-utils'
+import { preloadTaskDetail } from './PanelHost'
 import { closePanel, openPanel, openTaskPanel, resetPanel, setTaskSplit } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
@@ -23,6 +24,8 @@ function viewport(width: number) {
   })) as typeof window.matchMedia
 }
 
+// The panel's details are a lazy chunk; fetch it once so the first test times the panel, not the import.
+beforeAll(() => preloadTaskDetail())
 beforeEach(async () => {
   await db.delete()
   await db.open()

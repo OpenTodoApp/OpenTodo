@@ -13,7 +13,7 @@ import { percentOf, projectProgressOf, shareOf, showsProgress } from '../../lib/
 import { inMaintenance } from '../../lib/reviewCadence'
 import { projectLine } from '../projectLine'
 import { t } from '../../lib/i18n'
-import { completedOpenKey } from '../../lib/listGroups'
+import { completedOpenKey, subProjectLead } from '../../lib/listGroups'
 import { cachedInbox, inboxLines, useRoutinesSeen } from '../../lib/rules/inbox'
 import { useHasRoutines } from '../../lib/rules/hasRoutines'
 import { useRules } from '../../lib/rules/store'
@@ -95,7 +95,9 @@ export function useListView(path: string): LiveList {
     if (!known || (list === 'project' && (!project || m.board || m.timeline)) || (list === 'label' && (!m.currentLabel || m.currentLabel.deleted_at))) return m.loaded || locked ? notNative(title) : null
     if (!m.loaded && !locked) return null
     const filtered = !!(m.duration || m.queryFilter?.query)
+    // A project led by its Sub-projects group is not empty (#3180).
     const quiet = m.ownRows.length === 0 && !upcomingCal.hasEvents && !groups.find((g) => g.key === 'all')?.folded && m.liveSections.length === 0
+      && (filtered || !subProjectLead(groups))
     const note = (project?.description ?? '').trim().split('\n').find((l) => l.trim())
     return listView({
       list, route: path, title,
@@ -110,6 +112,7 @@ export function useListView(path: string): LiveList {
       displayOptions: true,
       // As the phone list's rows (ListGroups): a list of one project, a label's or the Inbox leaves the project out.
       showProject: list === 'upcoming',
+      ...(m.withSubProjects && project ? { subProjectsOf: project.id } : {}),
       ...(list === 'label' && m.currentLabel ? { omitLabel: m.currentLabel.id } : {}),
       fold: foldCtx,
       // Reordering in these lists stays in the web list for now (the `reorder` intent moves Today's day order).

@@ -269,6 +269,11 @@ var Schema = map[string]map[string]Field{
 		// language; clients read an unknown key as null, and the REST API
 		// refuses it (invalid_aisle). Sync checks the kind only. Additive.
 		"aisle": {Kind: kNullableString, Default: `null`},
+		// When the section was archived (OpenSpec change archive-sections, GitHub
+		// issue #2622), Unix ms, or null. An archived section and its tasks leave
+		// the project's list and board for its folded "Archived sections" group;
+		// the tasks are otherwise unchanged. Additive; older clients ignore it.
+		"archived_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	// field: a custom field definition of one project (OpenSpec change
 	// custom-fields, design D1). Like a section it lives in its project's sharing
@@ -320,9 +325,17 @@ var Schema = map[string]map[string]Field{
 		// its requester confirms their email address.
 		"attachments":   {Kind: kBool, Default: `false`},
 		"confirm_email": {Kind: kBool, Default: `false`},
-		"position":      {Kind: kNumber, Default: `0`},
-		"created_at":    {Kind: kNumber, Default: `0`},
-		"deleted_at":    {Kind: kNullableNumber, Default: `null`},
+		// The form's look (desk-form-look D1), written by the owner and admins:
+		// the logo's version (the server writes it when a picture is uploaded
+		// and serves the picture by the form's id; 0 is none), the name beside
+		// the logo, the introduction and the colour.
+		"logo":       {Kind: kNumber, Default: `0`},
+		"brand":      {Kind: kFormBrand, Default: `""`, Content: true},
+		"intro":      {Kind: kFormIntro, Default: `""`, Content: true},
+		"accent":     {Kind: kFormAccent, Default: `null`},
+		"position":   {Kind: kNumber, Default: `0`},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	// note: a standalone note (OpenSpec change notes-overview, design D1), not a
 	// task: it never shows in task lists, counts, calendars, filters or
@@ -711,6 +724,10 @@ var Schema = map[string]map[string]Field{
 		// D4): "Show notes on cards" in the board's page menu. Personal like the
 		// row, also on a shared project (a viewer chooses too); missing reads as off.
 		"card_notes": {Kind: kBool, Default: `false`},
+		// Include sub-projects (OpenSpec change project-include-subprojects,
+		// GitHub issue #3102): the project's List also shows the open tasks of
+		// every sub-project at any depth. Personal like the row; missing reads as off.
+		"sub_projects": {Kind: kBool, Default: `false`},
 	},
 	// user_prefs: one user's date and time preferences (OpenSpec change
 	// `date-time-preferences`, design D1). Clients write a single row with the
@@ -812,6 +829,10 @@ var Schema = map[string]map[string]Field{
 		"haptics": {Kind: kString, Default: `""`},
 		// The optional completion sound is enabled only by an explicit "on".
 		"completion_sound": {Kind: kString, Default: `""`},
+		// Reminder notifications' sound on this user's devices (OpenSpec change
+		// reminder-sound, design D1): "off" shows them silently; clients read an
+		// empty or unknown value as "on" and keep the stored value.
+		"reminder_sound": {Kind: kString, Default: `""`},
 		// Completing a parent (OpenSpec change keep-open-subtasks, design D1):
 		// "keep" completes only the parent and leaves its open subtasks open
 		// (kept); empty or any other value completes them too.
@@ -1061,6 +1082,12 @@ var Schema = map[string]map[string]Field{
 		// every quick filter in the default order; ids missing from it follow
 		// in that order, shown; unknown ids are ignored and kept. Not content.
 		"quick_filters": {Kind: kString, Default: `""`},
+		// Named queries of the Filter menu (OpenSpec change quick-filter-queries,
+		// GitHub issue 3115): a JSON array of {"name", "query"} in the person's
+		// order, "" for none. Malformed reads as none; entries without a name or
+		// a query are ignored and unknown keys kept. Content: names and queries
+		// are the person's own words, like a saved view's.
+		"quick_queries": {Kind: kString, Default: `""`, Content: true},
 		// Billing (billable-tasks D3, D6): "on" shows the billing controls (empty
 		// or unknown reads as off and is kept); the snippets, one per line, are content.
 		"billing":          {Kind: kString, Default: `""`},

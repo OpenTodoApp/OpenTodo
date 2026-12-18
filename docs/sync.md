@@ -76,6 +76,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | section | `project_id` | string (project id, required; never changes) |
 | section | `position`, `created_at` | number |
 | section | `deleted_at` | number or null |
+| section | `archived_at` | number or null: when the section was archived (OpenSpec change `archive-sections`); it and its tasks leave the project's list and board for its "Archived sections" group, the tasks otherwise unchanged |
 | field | `name`, `options` | string: a custom field definition's name and, for a choice field, its options one per line |
 | field | `type` | string: `text`, `number`, `date`, `choice`, `link` or `checkbox`; never changes (custom-fields) |
 | field | `project_id` | string (project id, required; never changes) |
@@ -99,6 +100,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | view | `kind`, `group_by`, `sort_by`, `sort_dir` | string (enumeration, see "Saved views") |
 | view | `pinned` | boolean |
 | view, project_prefs | `card_notes` | boolean: the board's notes preview (OpenSpec change `board-polish`): cards show two lines of their notes as plain text; missing reads as `false` |
+| project_prefs | `sub_projects` | boolean: Include sub-projects (OpenSpec change `project-include-subprojects`): the project's List also shows the open tasks of every sub-project at any depth; missing reads as `false` |
 | view | `subtasks` | string: `"nested"` nests matching subtasks under their matching parent in the list layout; `""` or missing is the flat list |
 | view | `panels` | array of strings (view ids) |
 | view | `on_drop` | null or an on-drop rule object (see "Saved views") |

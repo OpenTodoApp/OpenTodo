@@ -1,0 +1,1 @@
+- **Deadline… and Blocked by… in a task's right-click menu.** They open the task with that picker ready, as `d` and `b` do.

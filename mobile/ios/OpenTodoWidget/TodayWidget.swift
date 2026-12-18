@@ -12,6 +12,8 @@ struct TodayEntry: TimelineEntry {
     let publication: WidgetPublication.Publication?
     /// The rows ticked on the widget that no publication has confirmed yet.
     var hidden: Set<String> = []
+    /// What was done today, for the ring (widget-ring-dial D1); nil from an older web app.
+    var completed: WidgetPublication.Completed? = nil
 }
 
 struct TodayProvider: TimelineProvider {
@@ -30,7 +32,7 @@ struct TodayProvider: TimelineProvider {
     }
 
     private func entry(at date: Date) -> TodayEntry {
-        TodayEntry(date: date, publication: WidgetPublication.load(), hidden: WidgetPublication.hidden(now: date))
+        TodayEntry(date: date, publication: WidgetPublication.load(), hidden: WidgetPublication.hidden(now: date), completed: WidgetPublication.loadCompleted())
     }
 
     func getSnapshot(in context: Context, completion: @escaping (TodayEntry) -> Void) {
@@ -42,13 +44,14 @@ struct TodayProvider: TimelineProvider {
         // hidden row again once its 30 minutes are over (ios-widget-complete D3).
         let now = Date()
         var entries = [entry(at: now)]
+        // The dial's hands and the minutes to the next task move each minute for the next hour
+        // (widget-ring-dial D2, D4); WidgetKit asks again after the last entry.
+        let minute = Calendar.current.dateInterval(of: .minute, for: now)?.start ?? now
+        for step in 1...60 { entries.append(entry(at: minute.addingTimeInterval(Double(step) * 60))) }
         if let back = WidgetPublication.nextReturn(after: now) { entries.append(entry(at: back)) }
         // The rows' deadline countdowns move at the start of the app's next day (widget-rows-like-app D2),
         // and WidgetKit asks again after it, so they keep moving on the days the app does not run.
-        guard let next = WidgetPublication.load()?.nextDayStart(after: now) else {
-            return completion(Timeline(entries: entries, policy: .never))
-        }
-        entries.append(entry(at: next))
+        if let next = WidgetPublication.load()?.nextDayStart(after: now), next < minute.addingTimeInterval(3600) { entries.append(entry(at: next)) }
         completion(Timeline(entries: entries.sorted { $0.date < $1.date }, policy: .atEnd))
     }
 }
@@ -75,45 +78,247 @@ struct CompleteTaskIntent: AppIntent {
     }
 }
 
-struct TodayWidgetView: View {
+/// The day as the Today widget draws it (widget-ring-dial D1, D2): what is done and open, the next
+/// task and the dots of the dial, from the publication and the rows ticked on the widget.
+struct TodayDay {
     let entry: TodayEntry
 
-    private var rows: [WidgetPublication.Task] {
-        Array((entry.publication?.visibleTasks(hidden: entry.hidden) ?? []).prefix(5))
+    var publication: WidgetPublication.Publication? { entry.publication }
+    var locked: Bool { publication?.locked ?? false }
+    var rows: [WidgetPublication.Task] { publication?.visibleTasks(hidden: entry.hidden) ?? [] }
+    var open: Int { publication?.visibleCount(hidden: entry.hidden) ?? 0 }
+    var overdue: Int { publication?.visibleOverdue(hidden: entry.hidden) ?? 0 }
+    var now: Int { DayDial.minutes(of: entry.date) }
+
+    /// Done today: the published count plus the rows ticked here and not yet confirmed (D1); nil
+    /// from an older web app, which then gets no ring.
+    var done: Int? {
+        guard let completed = entry.completed else { return nil }
+        let ticked = (publication?.tasks ?? []).filter { entry.hidden.contains($0.id) }.count
+        return completed.today + ticked
     }
 
-    private var updated: String {
-        guard let at = entry.publication?.updatedAt, at > 0 else { return "" }
-        let date = Date(timeIntervalSince1970: at / 1000)
-        return String(localized: "Updated \(date.formatted(date: .omitted, time: .shortened))")
+    var fraction: Double { DayDial.fraction(done: done ?? 0, open: open) }
+    var total: Int { (done ?? 0) + open }
+
+    /// The next task (D2), among the rows still shown; none while locked.
+    var next: WidgetPublication.Task? {
+        let today = rows.filter { !$0.overdue }
+        let i = DayDial.next(times: today.map { DayDial.minutes($0.time) }, done: today.map { _ in false }, now: now)
+        return i.map { today[$0] } ?? rows.first
+    }
+
+    /// The words for the minutes to the next task, nil without a time still ahead.
+    var wait: String? {
+        guard let next, !next.overdue, let left = DayDial.until(DayDial.minutes(next.time), now: now) else { return nil }
+        return DayDial.inWords(left)
+    }
+
+    /// Today's tasks with a time (D4): a ticked one drawn done.
+    var dots: [DayDot] {
+        guard !locked else { return [] }
+        let nextID = next?.id
+        return (publication?.tasks ?? []).filter { !$0.overdue }.compactMap { t in
+            DayDial.minutes(t.time).map { DayDot(minutes: $0, done: entry.hidden.contains(t.id), next: t.id == nextID && !entry.hidden.contains(t.id)) }
+        }
+    }
+}
+
+struct TodayWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: TodayEntry
+
+    private var day: TodayDay { TodayDay(entry: entry) }
+
+    var body: some View {
+        switch family {
+        case .systemSmall: small.modifier(WidgetBackground()).tint(CalmaAccent.color)
+        case .systemLarge: large.modifier(WidgetBackground()).tint(CalmaAccent.color)
+        case .accessoryCircular: TodayLockCircular(day: day)
+        case .accessoryRectangular: TodayLockRectangular(day: day)
+        case .accessoryInline: TodayLockInline(day: day)
+        default: medium.modifier(WidgetBackground()).tint(CalmaAccent.color)
+        }
+    }
+
+    // MARK: Home Screen (D1, D2, D3)
+
+    @ViewBuilder
+    private func ring(_ size: CGFloat, line: CGFloat, @ViewBuilder label: @escaping () -> some View) -> some View {
+        if day.done != nil {
+            DayRing(fraction: day.fraction, lineWidth: line, label: label).frame(width: size, height: size)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("\(day.done ?? 0) of \(day.total) done today"))
+        } else {
+            label().frame(width: size, height: size)
+        }
+    }
+
+    private var empty: Text? {
+        if entry.publication == nil { return Text("Open OpenTodo to fill this widget.") }
+        if day.rows.isEmpty { return Text(day.locked && day.open > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing left for today.") }
+        return nil
+    }
+
+    private var small: some View {
+        VStack(spacing: 6) {
+            ring(92, line: 11) {
+                VStack(spacing: 0) {
+                    Text(day.open, format: .number).font(.title.weight(.bold)).monospacedDigit()
+                    Text("to do").font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxHeight: .infinity)
+            if let next = day.next {
+                (Text(next.time.map { "\($0) " } ?? "").foregroundColor(CalmaAccent.color).fontWeight(.semibold) + Text(next.title ?? String(localized: "Task")))
+                    .font(.caption).lineLimit(1)
+            } else if let empty {
+                empty.font(.caption2).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.center)
+            }
+        }
+        .widgetURL(URL(string: "opentodo://today"))
+    }
+
+    private var medium: some View {
+        HStack(spacing: 16) {
+            ring(108, line: 10) {
+                VStack(spacing: 1) {
+                    if let done = day.done {
+                        Text(verbatim: "\(done)/\(day.total)").font(.title2.weight(.bold)).monospacedDigit()
+                        Text("done today").font(.caption2).foregroundStyle(.secondary)
+                    } else {
+                        Text(day.open, format: .number).font(.title.weight(.bold)).monospacedDigit()
+                        Text("to do").font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                if let next = day.next {
+                    Text("Next").font(.caption2.weight(.semibold)).textCase(.uppercase).foregroundStyle(.secondary)
+                    Text(next.title ?? String(localized: "Task")).font(.headline).lineLimit(2)
+                    if let line = nextLine(next) { Text(line).font(.footnote).foregroundStyle(.secondary).lineLimit(1) }
+                    doneButton(next).padding(.top, 4)
+                } else if let empty {
+                    empty.font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .widgetURL(day.next?.link ?? URL(string: "opentodo://today"))
+    }
+
+    private func nextLine(_ next: WidgetPublication.Task) -> String? {
+        if next.overdue { return String(localized: "Overdue") }
+        switch (next.time, day.wait) {
+        case let (time?, wait?): return "\(time) · \(wait)"
+        case let (time?, nil): return time
+        default: return nil
+        }
+    }
+
+    /// Done completes the next task as its circle does (D3), on iOS 17 and when the web app can.
+    @ViewBuilder
+    private func doneButton(_ next: WidgetPublication.Task) -> some View {
+        if #available(iOS 17.0, *), entry.publication?.canComplete == true {
+            Button(intent: CompleteTaskIntent(taskID: next.id)) {
+                Text("Done").font(.footnote.weight(.semibold)).padding(.horizontal, 14).padding(.vertical, 6)
+                    .background(Capsule().fill(CalmaAccent.color)).foregroundStyle(CalmaAccent.on)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Complete \(next.title ?? String(localized: "Task"))"))
+        }
+    }
+
+    private var large: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 12) {
+                ring(64, line: 9) {
+                    if let done = day.done {
+                        Text(verbatim: "\(Int((Double(done) / Double(max(1, day.total)) * 100).rounded()))%").font(.subheadline.weight(.bold)).monospacedDigit()
+                    } else {
+                        Text(day.open, format: .number).font(.headline.weight(.bold))
+                    }
+                }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Today").font(.title3.weight(.semibold))
+                    Text(summary).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            if let empty {
+                empty.font(.caption).foregroundStyle(.secondary)
+            } else {
+                TaskRows(tasks: Array(day.rows.prefix(9)), publication: entry.publication, now: entry.date)
+            }
+            Spacer(minLength: 0)
+            Link(destination: URL(string: "opentodo://add")!) {
+                Label("Add task", systemImage: "plus").font(.footnote).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(Capsule().fill(.primary.opacity(0.07)))
+            }
+        }
+    }
+
+    private var summary: String {
+        guard let done = day.done else {
+            return day.overdue > 0 ? String(localized: "\(day.open) today · \(day.overdue) overdue") : String(localized: "\(day.open) today")
+        }
+        return String(localized: "\(done) of \(day.total) done · \(day.open) to do")
+    }
+}
+
+// MARK: Lock Screen (widget-ring-dial D4)
+
+struct TodayLockCircular: View {
+    let day: TodayDay
+
+    var body: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            if day.locked || day.publication == nil {
+                Text(day.open, format: .number).font(.title2.weight(.bold))
+            } else {
+                DayDialView(dots: day.dots, now: day.now, ticks: false).padding(4)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(TodayLockInline.words(day)))
+        .widgetURL(URL(string: "opentodo://today"))
+    }
+}
+
+struct TodayLockRectangular: View {
+    let day: TodayDay
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            if let next = day.next, !day.locked {
+                HStack(spacing: 4) {
+                    if let wait = day.wait { Text(wait).fontWeight(.semibold).widgetAccentableIfAvailable() }
+                    Text(next.title ?? String(localized: "Task")).lineLimit(1)
+                }
+                .font(.headline)
+                if !day.dots.isEmpty { DayLineView(dots: day.dots, now: day.now) }
+                else { Text("\(day.open) today").font(.caption).foregroundStyle(.secondary) }
+            } else {
+                Text("\(day.open) today").font(.headline)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .widgetURL(day.next?.link ?? URL(string: "opentodo://today"))
+    }
+}
+
+struct TodayLockInline: View {
+    let day: TodayDay
+
+    static func words(_ day: TodayDay) -> String {
+        guard !day.locked, let next = day.next else { return String(localized: "\(day.open) today") }
+        let title = next.title ?? String(localized: "Task")
+        return day.wait.map { "\($0) · \(title)" } ?? title
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text("Today").font(.headline)
-                Spacer()
-                Text(header).font(.subheadline).foregroundStyle(.secondary)
-            }
-            if entry.publication == nil {
-                Text("Open OpenTodo to fill this widget.").font(.caption).foregroundStyle(.secondary)
-            } else if rows.isEmpty {
-                Text(entry.publication?.locked == true && count > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing left for today.")
-                    .font(.caption).foregroundStyle(.secondary)
-            } else {
-                TaskRows(tasks: rows, publication: entry.publication, now: entry.date)
-            }
-            Spacer(minLength: 0)
-            if !updated.isEmpty { Text(updated).font(.caption2).foregroundStyle(.tertiary) }
-        }
-        .modifier(WidgetBackground())
-    }
-
-    private var count: Int { entry.publication?.visibleCount(hidden: entry.hidden) ?? 0 }
-
-    private var header: String {
-        let overdue = entry.publication?.visibleOverdue(hidden: entry.hidden) ?? 0
-        return overdue > 0 ? String(localized: "\(count) today · \(overdue) overdue") : String(localized: "\(count) today")
+        Text(Self.words(day))
     }
 }
 
@@ -299,7 +504,7 @@ struct TodayWidget: Widget {
         }
         .configurationDisplayName("Today")
         .description("Today's and overdue tasks from your own server.")
-        .supportedFamilies([.systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 

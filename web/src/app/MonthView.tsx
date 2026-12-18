@@ -26,7 +26,7 @@ import { CalendarCompletedToggle } from './calendar/CalendarCompletedToggle'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { setPanelTaskId, usePanelTaskId } from './panel'
 import { usePlanActions, usePlanPanel, type PlanActions } from './calendar/PlanPanel'
-import { CalendarPageHeader, useCalendarChrome, useDrawn } from './calendar/useCalendarChrome'
+import { CalendarPageHeader, useCalendarChrome, useCalendarSidePanel, useDrawn } from './calendar/useCalendarChrome'
 import { useCalendarGo } from './calendar/scope'
 import { DeadlineMarker } from './calendar/DeadlineMarker'
 import { keysOf } from '../lib/shortcuts'
@@ -162,6 +162,7 @@ export function MonthView({ date }: { date?: string }) {
 
   const [focused, setFocused] = useState(anchor)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  useCalendarSidePanel(selectedId) // Open tasks: In a side panel (calendar-side-panel)
   const [expanded, setExpanded] = useState<string | null>(null)
   const openId = usePanelTaskId()
   const gridRef = useRef<HTMLDivElement>(null)

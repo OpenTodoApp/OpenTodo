@@ -1,0 +1,1 @@
+- **Reminders without sound.** Settings → Notifications → Reminders → **Reminder sound** silences reminder notifications on all your devices: in the browser, on the Android app's new Quiet reminders channel and in the iPhone app. Urgent reminders still ring ([#3005](https://github.com/OpenTodoApp/OpenTodo/issues/3005)).

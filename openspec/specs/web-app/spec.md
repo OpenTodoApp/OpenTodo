@@ -70,7 +70,7 @@ The Earlier group of Today SHALL carry two actions in its header, visible at all
 - **THEN** Today does not list it, and the project's own list does; once the viewer checks "Show tasks assigned to others", Today lists it too
 
 ### Requirement: Task detail panel
-Opening a task SHALL show it as its own page at `/task/<id>` (see "Task page") for editing title, notes, project, priority, dates and every other task property, with complete, delete and close actions. The page SHALL list the properties the task has in its facts column, and offer every other property in one Add menu there (see "Task facts: what is set, and Add"). A task SHALL open from Enter on a selected row, from a double-click on a row, from Open task in an expanded row, from Open details or `Shift+Enter` in the desktop inline editor, from a finger tap or a click below 768 px, and from a click on a row under the account's "Open details" choice (`task-list-presentation` "Click a task to: the account's choice and the server's default"). Fine-pointer selection and editing in eligible lists follow `task-list-presentation` "A click selects the row, a second click edits its title". Enter in an already active inline editor saves the edit and closes the editor, as defined by "Inline title editing". Only a page that keeps a split SHALL show the task in the shell's panel slot beside its content instead, and only from 1024 px; below that it opens the page too. The pages that keep a split are Process the Inbox, the Inbox itself (see `inbox-triage` "Inbox list and detail"), and, for a user who chose the side panel (`appearance-preferences` "Task opening preference"), the lists of "Task details in a side panel". In the Inbox split the task under the cursor shows beside the list and Enter opens its page. Where another capability says the task panel or the detail panel, it means the task page, or the docked panel on a page that keeps a split.
+Opening a task SHALL show it as its own page at `/task/<id>` (see "Task page") for editing title, notes, project, priority, dates and every other task property, with complete, delete and close actions. The page SHALL list the properties the task has in its facts column, and offer every other property in one Add menu there (see "Task facts: what is set, and Add"). A task SHALL open from Enter on a selected row, from a double-click on a row, from Open task in an expanded row, from Open details or `Shift+Enter` in the desktop inline editor, from a finger tap or a click below 768 px, and from a click on a row under the account's "Open details" choice (`task-list-presentation` "Click a task to: the account's choice and the server's default"). Fine-pointer selection and editing in eligible lists follow `task-list-presentation` "A click selects the row, a second click edits its title". Enter in an already active inline editor saves the edit and closes the editor, as defined by "Inline title editing". Only a page that keeps a split SHALL show the task in the shell's panel slot beside its content instead, and only from 1024 px; below that it opens the page too. The pages that keep a split are Process the Inbox, the Inbox itself (see `inbox-triage` "Inbox list and detail"), and, for a user who chose the side panel (`appearance-preferences` "Task opening preference"), the lists and the calendar views of "Task details in a side panel". In the Inbox split the task under the cursor shows beside the list and Enter opens its page. Where another capability says the task panel or the detail panel, it means the task page, or the docked panel on a page that keeps a split.
 
 #### Scenario: Open from the list
 - **WHEN** the user presses Enter on a selected task, or taps a task's title on a touch screen
@@ -1074,7 +1074,13 @@ While the panel is closed:
 - Moving the cursor SHALL show nothing.
 - A click that selects a different row, a direct tap to open, Enter on a selected row, Open details, a task chosen in the command palette, and a link to a task in a note SHALL open the panel again with that task. Editing the selected title leaves the panel closed.
 
-Below 1024 px, and on the screens not listed (the calendar's Day, Week, Month and Plan, dashboards, the review screens, Close the day), a task SHALL open as its page whatever the preference. Expanding a row's details in place (`task-list-presentation` "Expanded rows") SHALL work as it does without the panel, and the rows SHALL lay out by their own width as the panel narrows the list. The panel SHALL read and edit the task through the same operations as the task page, so it works offline and converges like any edit.
+Below 1024 px, and on the screens not listed (dashboards, the review screens, Close the day), a task SHALL open as its page whatever the preference. Expanding a row's details in place (`task-list-presentation` "Expanded rows") SHALL work as it does without the panel, and the rows SHALL lay out by their own width as the panel narrows the list. The panel SHALL read and edit the task through the same operations as the task page, so it works offline and converges like any edit.
+
+The calendar's Day, Week, Month and Plan, in Calendar and in a project's Calendar layout, SHALL keep the side panel in the same slot from the same width, sharing it with the planning list ("Plan from a list"):
+- Opening a task there (a double-click, a second tap, a click under "Open details", Enter, the task menu's Open) SHALL show it in the panel, in place of the planning list when that is open. The calendar SHALL NOT show the empty pane, and selecting a task SHALL NOT replace the planning list.
+- While the panel shows a task, selecting another task in the calendar SHALL show that task, as moving the cursor does in a list.
+- Closing the task (its Close, or Escape in the calendar) SHALL empty the slot, and SHALL bring the planning list back when it was open before the task replaced it.
+- Below that width a task SHALL open as its page there as before, and the dashboards, the review screens and Close the day SHALL keep opening the page whatever the preference.
 
 #### Scenario: Click shows the task beside a project
 - **WHEN** a user with the side panel opens a project on a 1440 px wide screen and clicks the title of "Order the tiles"
@@ -1120,8 +1126,20 @@ Below 1024 px, and on the screens not listed (the calendar's Day, Week, Month an
 - **WHEN** a user with the side panel presses Enter on a selected task in a 900 px wide window
 - **THEN** the task opens as its page and no panel is shown
 
+#### Scenario: A task from the calendar takes the planning list's place
+- **WHEN** a user with the side panel has the planning list open in Week on a 1280 px screen and double-clicks the block of "Call the bank"
+- **THEN** "Call the bank" shows in the panel in place of the planning list, and no page opens
+
 #### Scenario: Calendar keeps its planning list
-- **WHEN** a user with the side panel double-clicks a task in Month
+- **WHEN** the panel shows "Call the bank" in Week after replacing the planning list, and the user clicks the panel's Close
+- **THEN** the planning list shows in the slot again
+
+#### Scenario: A project's Calendar layout
+- **WHEN** a user with the side panel double-clicks a task in a project's Calendar layout on a 1280 px screen
+- **THEN** the task shows in the panel beside the calendar and the project page stays
+
+#### Scenario: The calendar on a phone
+- **WHEN** a user with the side panel taps a task twice in Day on a 390 px wide phone
 - **THEN** the task opens as its page as before
 
 #### Scenario: A row still expands in place
@@ -1596,3 +1614,18 @@ Opening a task's address with `complete` (`/task/<id>?complete`, with any value 
 #### Scenario: Not signed in
 - **WHEN** the link is opened in a browser without a session
 - **THEN** the sign-in screen shows and nothing is asked or written
+
+### Requirement: Deadline and Blocked by in a task row's menu
+The actions menu of one task's row (right-click, the row's More actions and the touch hold) SHALL offer **Deadline…** and **Blocked by…**, showing the `d` and `b` shortcuts, to whoever may edit the task, wherever the menu offers Open details. Each SHALL open the task as Open details does and open that field's picker there, the same picker the task panel shows and that `d` and `b` open; the picker SHALL write as it does from the task panel, offline first, with its usual Undo and convergence. A menu for several selected tasks, and a viewer's menu, SHALL NOT offer them.
+
+#### Scenario: A deadline from the Inbox
+- **WHEN** the user right-clicks "Call the plumber" in the Inbox and chooses Deadline…
+- **THEN** the task opens beside the list with its Deadline picker open, and a date chosen there is the task's deadline
+
+#### Scenario: A blocker from the row's menu
+- **WHEN** the user opens the More actions menu of "Paint the hall" and chooses Blocked by…
+- **THEN** the task opens with its Blocked by picker open, listing the open tasks it can wait for
+
+#### Scenario: Several tasks or a viewer
+- **WHEN** three rows are ticked and the user right-clicks one of them, or a viewer of a shared project opens a row's menu
+- **THEN** neither Deadline… nor Blocked by… is offered

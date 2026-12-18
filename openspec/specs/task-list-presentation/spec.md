@@ -1293,6 +1293,8 @@ The account preference "Click a task to" in Settings → Appearance → Task det
 
 These choices govern a mouse, trackpad or pen click with a fine pointer at a viewport width of at least 768 px on a task row's title or empty area in the task lists (the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels, places, board cards, the Filter view, saved views, Next and Waiting). Under "Select, then edit the title" a first click SHALL select the row (and show the task beside the list where the side panel or the Inbox's split shows it), and a separate click on the title of the row that was already selected SHALL edit the title in place where the list offers inline editing and the task is writable. Under "Open details" such a click SHALL open the task as Enter does (its page, or the side panel or the Inbox's split where they show) and SHALL never start an inline title edit. Under both choices, `F2` SHALL edit the title, Enter SHALL open the task, a double-click SHALL open the task's page, Shift and Ctrl/⌘ clicks and Select mode SHALL tick rows, and touch and narrower windows SHALL keep their own taps and gestures.
 
+The calendar SHALL follow the same choice for a mouse, trackpad or pen click on a task in its Day, Week, Month and Plan (a block in the time grid, a row of the all-day lane, a multi-day bar, a row in a Month cell or a Plan column, a task inside a slot), in Calendar and in a project's Calendar layout alike. Under "Select, then edit the title" such a click SHALL select the task as before. Under "Open details" it SHALL select the task and open it as a double-click does (its page, or the dialog where "Open tasks: In a dialog" shows it); the second click of a double-click SHALL open nothing of its own. A click that ends a drag SHALL do neither. Touch keeps its own taps: a first tap selects and a second tap on the same task opens it.
+
 The owner SHALL set the server's default in Settings → Server → Task lists, "Select, then edit the title" until set. Every account whose choice is "Use the server default" SHALL follow it; an account's own choice SHALL always win. A device SHALL keep the last default it read, so it follows the default without a connection.
 
 The default SHALL be changed with `PUT /api/v1/settings/row-click` `{default}` (`select` or `open`), which requires a signed-in owner, is refused on a demo instance and is recorded as a `settings.changed` audit event. `GET /api/v1/auth/status` SHALL report it to signed-in callers as `rowClick: {default}`.
@@ -1320,6 +1322,14 @@ The default SHALL be changed with `PUT /api/v1/settings/row-click` `{default}` (
 #### Scenario: An unknown value is refused
 - **WHEN** the owner sends `PUT /api/v1/settings/row-click` `{"default": "expand"}`
 - **THEN** the server answers 400 `invalid_input` and the default is unchanged
+
+#### Scenario: Open details in the calendar
+- **WHEN** an account with "Open details" clicks the block of "Call the bank" in the calendar's Day, or its row in a project's Month
+- **THEN** the task opens as a double-click opens it, without a second click
+
+#### Scenario: Select in the calendar
+- **WHEN** an account with "Select, then edit the title" clicks the block of "Call the bank" in Week
+- **THEN** the block is selected and nothing opens, and a double-click opens the task
 
 ### Requirement: Touch title editing
 On a touch screen of any width, without a fine pointer, a writable task or subtask row in a list SHALL turn its title into the compact editor when a left swipe is released at 48 px or more and below 96 px. A release at 96 px or more SHALL open Schedule, and a tap on the title SHALL still open the task. The compact editor SHALL show the title field with **Save** and **Cancel**, and the keyboard's return key SHALL read Done.
@@ -1554,3 +1564,14 @@ In a project's Completed group (list layout, web and phone), a completed subtask
 #### Scenario: A subtask of an open task
 - **WHEN** "Call back" is completed while its parent "Book van" is still open
 - **THEN** "Call back" is a top-level row of the Completed group that names "Book van"
+
+### Requirement: A repeating task's completed occurrences in a project's list
+In a project's list that shows completed tasks, kept in place or in its Completed group, and in a board's Completed column, a repeating task SHALL show its open occurrence and, of its completed occurrence records, only the one completed most recently; older completed occurrences SHALL be left out of the list and of its "n completed" counts. Every other completed task SHALL be shown as before. This SHALL be presentation only: nothing SHALL be written or deleted, and the Completed view, search, the task's history and a habit's streaks SHALL keep every occurrence. It SHALL work offline from the device's own data and, since it writes nothing, converges with the tasks it reads: after a sync brings an occurrence completed on another device, the list SHALL show that one if it is the latest.
+
+#### Scenario: A daily task in place
+- **WHEN** "Water the plants" repeats every day, was completed on each of the last five days, and the project shows completed tasks in place
+- **THEN** the list shows the open "Water the plants" and one ticked "Water the plants", today's, and the Completed view still lists all five
+
+#### Scenario: In the Completed group
+- **WHEN** the same project shows completed tasks in its Completed group and the user ticks today's occurrence
+- **THEN** the group's count stays the same, today's occurrence replaces yesterday's in the group, and a one-off task completed earlier is still listed

@@ -53,6 +53,9 @@ var kindNames = map[kind]string{
 	kFormPresets:     "form_presets",
 	kRepeatMinutes:   "repeat_minutes",
 	kNullableClock:   "nullable_clock",
+	kFormBrand:       "form_brand",
+	kFormIntro:       "form_intro",
+	kFormAccent:      "form_accent",
 }
 
 // SchemaKinds is Schema as entity → field → kind name.

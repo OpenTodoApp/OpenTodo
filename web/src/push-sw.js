@@ -572,6 +572,8 @@
         icon: '/pwa-192.png',
         badge: '/pwa-192.png',
         timestamp: data.fireAt,
+        // reminder-sound D2: the account's Reminder sound off shows it silently; an urgent reminder keeps its sound.
+        silent: !!prefs && prefs.reminder_sound === 'off' && !(reminder && reminder.urgent === true),
         data: { reminderId: data.reminderId, taskId: data.taskId, fireAt: data.fireAt },
         actions: reminderActions(TEXT[languageOf(prefs)]),
       })

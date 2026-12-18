@@ -93,9 +93,10 @@ Plans change, and saying so is part of the roadmap.
 
 ## Recently shipped
 
+- **1.23** (17 December 2026): Calma, a calmer and simpler OpenTodo on phones and tablets.
+- **1.22** (15 December 2026): an Apple Watch app, Siri on iPhone, native screens on iPad, and new accounts that start simple.
+- **1.21** (14 December 2026): calendars shared with a workspace, repeating tasks that reopen their subtasks, and an app lock on Android.
 - **1.20** (12 December 2026): a security release, and notes that grow into a place to think: the Stream, voice notes, writing together, import from other notes apps.
-- **1.18** (10 December 2026): Goals, agent accounts for AI with delegation over A2A, calmer Settings.
-- **1.17** (7 December 2026): All workspaces across Today, Upcoming and the Calendar, Inbox sections, and habits that remind you several times a day.
 
 Every release, in full: [CHANGELOG.md](CHANGELOG.md).
 

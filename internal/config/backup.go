@@ -37,6 +37,9 @@ type BackupPreset struct {
 	Weekday    *int   // 0 = Sunday … 6 = Saturday
 	KeepLast   *int
 	MaxAgeDays *int
+	KeepHourly *int
+	KeepDaily  *int
+	KeepWeekly *int
 	Compress   *bool
 	Passphrase string
 }
@@ -135,6 +138,15 @@ func loadBackupPreset() (BackupPreset, error) {
 		return p, err
 	}
 	if p.MaxAgeDays, err = integer("OPENTODO_BACKUP_MAX_AGE_DAYS", 0); err != nil {
+		return p, err
+	}
+	if p.KeepHourly, err = integer("OPENTODO_BACKUP_KEEP_HOURLY", 0); err != nil {
+		return p, err
+	}
+	if p.KeepDaily, err = integer("OPENTODO_BACKUP_KEEP_DAILY", 0); err != nil {
+		return p, err
+	}
+	if p.KeepWeekly, err = integer("OPENTODO_BACKUP_KEEP_WEEKLY", 0); err != nil {
 		return p, err
 	}
 	if p.Compress, err = boolean("OPENTODO_BACKUP_COMPRESS"); err != nil {

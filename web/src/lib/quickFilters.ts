@@ -46,3 +46,25 @@ export function moveQuickFilter(entries: readonly QuickFilterEntry[], index: num
   ;[next[index], next[to]] = [next[to], next[index]]
   return next
 }
+
+/**
+ * A named query of the Filter menu (OpenSpec change quick-filter-queries): a name and
+ * a query in the filter language, shown after the quick filters. Stored as one synced,
+ * encrypted `user_prefs` string, a JSON array in the person's order; keys a newer
+ * client adds to an entry are kept.
+ */
+export interface QuickQuery { name: string; query: string; [key: string]: unknown }
+
+/** The named queries of `raw`; a malformed value reads as none, an entry without a name or a query is left out. */
+export function quickQueries(raw: string | null | undefined): QuickQuery[] {
+  if (!raw) return []
+  let parsed: unknown
+  try { parsed = JSON.parse(raw) } catch { return [] }
+  if (!Array.isArray(parsed)) return []
+  return parsed.filter((e): e is QuickQuery => !!e && typeof e === 'object' && typeof e.name === 'string' && typeof e.query === 'string' && !!e.name.trim() && !!e.query.trim())
+}
+
+/** Saves the named queries through the op log: synced to the person's devices, offline included. */
+export function saveQuickQueries(list: readonly QuickQuery[]): Promise<void> {
+  return mutate('user_prefs', USER_PREFS_ID, { quick_queries: list.length ? JSON.stringify(list) : '' })
+}

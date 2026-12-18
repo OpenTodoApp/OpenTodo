@@ -556,6 +556,7 @@ func TestWorkspaceReachRoutes(t *testing.T) {
 		"DELETE /api/v1/{collection}/{id}",
 		"GET /api/v1/calendar-feeds/events",
 		"GET /api/v1/calendar-feeds/subscriptions",
+		"GET /api/v1/me",
 		"GET /api/v1/workspaces",
 		"GET /api/v1/{collection}",
 		"GET /api/v1/{collection}/{id}",

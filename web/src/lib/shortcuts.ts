@@ -138,6 +138,8 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'palette.add-open', keys: ['Shift+Enter'], description: 'In the command bar\'s Add mode: add the task and open it', section: 'everywhere', scope: 'global', local: true },
   { id: 'palette.fields', keys: ['↓', '↑'], description: 'In the command bar\'s Add mode: move over the fields; Tab edits the highlighted one', section: 'everywhere', scope: 'global', local: true },
   // Inside quick add's line (quick-add-notes D2); the command bar keeps Shift+Enter for add and open.
+  // #3138: the list's line and the command bar's Add mode alike; the bar keeps Shift+Enter too.
+  { id: 'quickadd.add-open', keys: ['Ctrl+Enter', '⌘+Enter'], description: 'In quick add: add the task and open it', section: 'everywhere', scope: 'global', local: true },
   { id: 'quickadd.notes', keys: ['Shift+Enter'], description: 'In quick add: write notes under the title; Enter adds the task with them', section: 'everywhere', scope: 'global', local: true },
   { id: 'global.assistant', keys: ['Shift+I'], description: 'Open the assistant (when the server owner has turned it on): ask about your tasks, review proposed changes; Enter sends, Esc closes', section: 'everywhere', scope: 'global' },
   { id: 'assistant.review', keys: ['Enter', 'Esc'], description: 'Apply the checked changes / discard the proposal; Space toggles an item', section: 'everywhere', scope: 'global', local: true, when: 'proposed changes', overrides: ['list.open', 'list.escape', 'calendar.escape', 'month.open', 'month.escape', 'plan.open', 'plan.escape', 'feed.open', 'dashboard.open', 'trash.confirm', 'trash.escape', 'dashboard.escape', 'share.escape', 'panel.escape', 'task.escape', 'routines.escape', 'list.archive-offer'] },
