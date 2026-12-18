@@ -24,7 +24,7 @@ Due date groups read *Earlier*, *Today*, *Tomorrow*, later dates and *No date*; 
 
 ## Order by
 
-**Manual order** (the default, the order you drag tasks into), **Priority**, **Due date**, **Created**, **Deadline**, **Title** or **[Urgency](urgency-order.md)**. **More options** holds the direction; for priority, *descending* puts priority 1 first. Undated tasks come last either way.
+**Manual order** (the default, the order you drag tasks into), **Priority**, **Due date**, **Created**, **Deadline**, **Title** or **[Urgency](urgency-order.md)**. **More options** holds the direction; **Priority** starts *descending*, priority 1 first. Undated tasks come last either way.
 
 Number and Date fields also appear in **Order by**; same-named fields match across a label's projects, ignoring case. When types differ, numbers precede dates and text in either direction; direction reverses values within each type and missing values stay last. Other projects' text fields count too.
 
@@ -38,7 +38,7 @@ The choice is kept per project and label and syncs to your devices. In a shared 
 
 ## Drag while another order is shown
 
-Dragging a task between others in a project or on a label's page, or moving it with <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd>, while another order is shown switches the page back to **Manual order**, then moves the task. The grouping stays. A project's board and timeline keep their own layout; the button shows in the list layout only.
+Dragging a task between others in a project or on a label's page, or moving it with <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd>, while another order is shown switches the page back to **Manual order**, then moves the task. The grouping stays. On a project's board, each column follows the project's order; the timeline keeps its own.
 
 ## Your own order on a label page or saved view
 
