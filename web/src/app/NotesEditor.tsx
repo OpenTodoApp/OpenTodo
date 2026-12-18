@@ -358,11 +358,9 @@ function focusAt(v: EditorView, input: true | string) {
 
 export default function NotesEditor({ note, readOnly, autoFocus = false, onEscape, outline: outlinePlace = 'menu', copied, onCopied, insert = false }: {
   note: NoteTarget
-  /** The Insert bar over the text (notes-studio D2): a standalone note's. */
-  insert?: boolean
-  readOnly: boolean
-  copied?: boolean
-  onCopied?: () => void
+  readOnly: boolean; copied?: boolean
+  /** `insert`: the Insert bar over the text (notes-studio D2), a standalone note's. */
+  onCopied?: () => void; insert?: boolean
   /** The outline (note-outline D2): 'auto' for a column when the `[data-outline-room]` around the note is wide; else the menu. */
   outline?: OutlinePlace
   /** Focus the editor when it mounts (the project note opens in place); a string puts the caret at the end and types it there (a daily note's first keystrokes, daily-notes D3). */
@@ -597,8 +595,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
       readOnly && <CopyNoteButton key="copy" copied={!!copied} onCopied={onCopied} text={note.description ?? ''} />, outline.place === 'menu' && outline.element, !coarse && <SourceButton key="source" on={source.on} onToggle={source.toggle} />, formatting.offered && !source.on && <FormattingToggle key="formatting" className="ui-reveal" pressed={formatting.pressed} onToggle={formatting.set} controls={rowId} data-notes-formatting="" />,
     ]}>
       {outline.place === 'column' && !source.on && outline.element}
-      {insert && !readOnly && !source.on && <InsertBar view={view.current} env={env} />}
-      {!readOnly && !source.on && <EditorToolbar id={rowId} view={view.current} env={env} visible={editing || menuOpen} onMenu={setMenuOpen} always={formatting.open} />}
+      {insert && !readOnly && !source.on && <InsertBar view={view.current} env={env} />}{!readOnly && !source.on && <EditorToolbar id={rowId} view={view.current} env={env} visible={editing || menuOpen} onMenu={setMenuOpen} always={formatting.open} />}
       <div ref={host} className="notes-host" data-notes-editing={editing || undefined} hidden={source.on} />
       {source.element}
       {chrome.overlays}
