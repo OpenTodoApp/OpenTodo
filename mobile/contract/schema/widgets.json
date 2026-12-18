@@ -377,7 +377,7 @@
         "id"
       ],
       "additionalProperties": false,
-      "x-since": 1
+      "x-since": 3
     },
     "ShellWidgetLabel": {
       "description": "One label for Quick add presets (android-quick-add-presets D1). Locked: id only, no name.",
@@ -399,7 +399,7 @@
         "id"
       ],
       "additionalProperties": false,
-      "x-since": 1
+      "x-since": 3
     },
     "ShellWidgetBadge": {
       "description": "The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge.",

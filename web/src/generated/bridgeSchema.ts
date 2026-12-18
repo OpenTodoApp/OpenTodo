@@ -2553,7 +2553,7 @@ export const DEFS: Record<string, Node> = {
       "id"
     ],
     "additionalProperties": false,
-    "x-since": 1
+    "x-since": 3
   },
   "ShellWidgetLabel": {
     "type": "object",
@@ -2574,7 +2574,7 @@ export const DEFS: Record<string, Node> = {
       "id"
     ],
     "additionalProperties": false,
-    "x-since": 1
+    "x-since": 3
   },
   "ShellWidgetBadge": {
     "type": "object",
