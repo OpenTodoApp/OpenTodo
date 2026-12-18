@@ -10,7 +10,8 @@ import { addReminder } from './reminders'
 import { createHabit } from './habitActions'
 import { logicalToday } from './dates'
 import { createTask, mutate } from './ops'
-import { applyWidgetHabit, handleShellUrl } from './shellActions'
+import { handleShellUrl } from './shellActions'
+import { applyWidgetHabit } from './shellWidgetHabit'
 import { BACKGROUND_LIMIT_MS, BACKGROUND_NO_SYNC_MS, backgroundSettled, startBackgroundRun, type BackgroundState } from './shellBackground'
 
 const state = (over: Partial<BackgroundState> = {}): BackgroundState => ({ elapsed: 1000, sync: { state: 'idle', lastSyncedAt: 1 }, actionPending: false, outbox: 0, ...over })
