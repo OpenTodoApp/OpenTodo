@@ -1214,6 +1214,25 @@ When the page opens a file input that names no types, or names an image type or 
 - **WHEN** the user chooses a file to import
 - **THEN** Android's file picker opens without the camera, as before
 
+### Requirement: Withdrawn reminders close on the iPhone
+The web app SHALL hand a shell that lists `withdraw-reminders` the reminders of tasks completed in the last 7 days, each with the time of its task's completion (for a repeating task, the completion of its occurrence), with every hand-over of the schedule, in the visible app and in a background refresh. The iPhone shell SHALL remove each delivered reminder notification of those reminders that was shown at or before that completion, and SHALL stop an urgent reminder's alarm that rings for one. A notification shown after the completion and every other notification SHALL stay. Nothing SHALL be sent through the push relay, which stays content-free. Offline, the withdrawal follows the completion once the iPhone's web app has synced it; handing the same withdrawals again removes nothing more.
+
+#### Scenario: Completed on the computer
+- **WHEN** a reminder for "Call the dentist" shows on the iPhone and the user completes the task on a computer
+- **THEN** the iPhone's notification is gone once the app has synced, in front or at its next background refresh, and its Done can no longer complete the task again
+
+#### Scenario: A repeating task
+- **WHEN** the user completes today's occurrence of a daily task on a computer and tomorrow's reminder later shows on the iPhone
+- **THEN** today's notification is removed and tomorrow's stays
+
+#### Scenario: Urgent alarm ringing
+- **WHEN** an urgent reminder rings as an alarm on the iPhone and another member completes the shared task
+- **THEN** the alarm stops once the app has synced the completion
+
+#### Scenario: A shell without the capability
+- **WHEN** the web app runs in the Android app or a browser
+- **THEN** it hands over no withdrawals
+
 ### Requirement: The Today widget's ring
 The iPhone's Today widget SHALL come in small, medium and large sizes, and the Android Today widget SHALL show the same ring. The ring SHALL show the tasks done today out of those done today and those still open today, from the counts the web app published. The small size SHALL show the ring with the number of open tasks and the next task under it; the medium size SHALL show the ring with done of all, the next task with its time and the minutes left to it, and a Done button; the large size SHALL show the ring with the share done, today's rows with their completion circles, and Add task, which opens quick add. The next task SHALL be the first open task of today with a time not yet past, or else the first open task. Done SHALL complete the next task exactly as the row's circle does, and SHALL not be drawn where the publication does not allow completing. On Android the Today widget's header SHALL show the ring with the open count inside and "n of m done" under the title, above its list. Without the done count from the web app, the widget SHALL show the open count without a ring. While the account is locked the widget SHALL show the counts and the ring only, without titles or Done. Offline, a Done tap is stored as an operation like any completion and converges through the op log.
 
