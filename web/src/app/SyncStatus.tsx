@@ -106,8 +106,6 @@ function formatSyncDiagnostics(info: {
   return lines.join('\n')
 }
 
-
-
 /** Pure rendering of SyncStatus, for the workbench. @internal */
 export function SyncStatusView({ status: s, now, demo = false, compact = false, fallback = null }: { status: ShownStatus; now: number; demo?: boolean; compact?: boolean; fallback?: ReactNode }) {
   const dt = useDateTimeFormat()
@@ -118,6 +116,10 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
   useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current) }, [])
   const stale = syncStale(s.state, s.lastSyncedAt, now)
   const severity = syncSeverity(s.state, stale, demo)
+  if (open && (severity === 'healthy' || s.state === 'restricted')) {
+    setOpen(false)
+    setCopied(false)
+  }
   if (severity === 'healthy') return <>{fallback}</>
   const since = s.lastSyncedAt
     ? t('Not synced since {time}', { time: dt.formatInstant(s.lastSyncedAt, now - s.lastSyncedAt > 20 * 3_600_000 ? 'datetime' : 'time') })
