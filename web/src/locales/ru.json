@@ -8299,5 +8299,9 @@
   "Introduction": "Вступление",
   "App colour": "Цвет приложения",
   "Use the app colour": "Использовать цвет приложения",
-  "The name beside the logo is one line.": "Название рядом с логотипом занимает одну строку."
+  "The name beside the logo is one line.": "Название рядом с логотипом занимает одну строку.",
+  "Diagram": "Диаграмма",
+  "Formula": "Формула",
+  "Could not draw this diagram": "Не удалось нарисовать эту диаграмму",
+  "Could not draw this formula": "Не удалось нарисовать эту формулу"
 }

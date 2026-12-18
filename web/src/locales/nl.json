@@ -8299,5 +8299,9 @@
   "Introduction": "Inleiding",
   "App colour": "App-kleur",
   "Use the app colour": "App-kleur gebruiken",
-  "The name beside the logo is one line.": "De naam naast het logo is één regel."
+  "The name beside the logo is one line.": "De naam naast het logo is één regel.",
+  "Diagram": "Diagram",
+  "Formula": "Formule",
+  "Could not draw this diagram": "Dit diagram kan niet worden getekend",
+  "Could not draw this formula": "Deze formule kan niet worden getekend"
 }

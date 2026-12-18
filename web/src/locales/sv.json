@@ -8299,5 +8299,9 @@
   "Introduction": "Inledning",
   "App colour": "Appens färg",
   "Use the app colour": "Använd appens färg",
-  "The name beside the logo is one line.": "Namnet bredvid logotypen är en rad."
+  "The name beside the logo is one line.": "Namnet bredvid logotypen är en rad.",
+  "Diagram": "Diagram",
+  "Formula": "Formel",
+  "Could not draw this diagram": "Det går inte att rita det här diagrammet",
+  "Could not draw this formula": "Det går inte att rita den här formeln"
 }

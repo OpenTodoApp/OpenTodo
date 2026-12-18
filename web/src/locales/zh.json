@@ -8299,5 +8299,9 @@
   "Introduction": "简介",
   "App colour": "应用颜色",
   "Use the app colour": "使用应用颜色",
-  "The name beside the logo is one line.": "标志旁的名称只能有一行。"
+  "The name beside the logo is one line.": "标志旁的名称只能有一行。",
+  "Diagram": "图表",
+  "Formula": "公式",
+  "Could not draw this diagram": "无法绘制此图表",
+  "Could not draw this formula": "无法绘制此公式"
 }

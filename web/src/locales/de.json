@@ -8299,5 +8299,9 @@
   "Introduction": "Einleitung",
   "App colour": "App-Farbe",
   "Use the app colour": "App-Farbe verwenden",
-  "The name beside the logo is one line.": "Der Name neben dem Logo ist eine Zeile."
+  "The name beside the logo is one line.": "Der Name neben dem Logo ist eine Zeile.",
+  "Diagram": "Diagramm",
+  "Formula": "Formel",
+  "Could not draw this diagram": "Dieses Diagramm kann nicht gezeichnet werden",
+  "Could not draw this formula": "Diese Formel kann nicht gezeichnet werden"
 }

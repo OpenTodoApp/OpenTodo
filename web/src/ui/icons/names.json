@@ -129,6 +129,7 @@
   "settings",
   "shield-check",
   "shopping-cart",
+  "sigma",
   "signal-high",
   "signal-low",
   "signal-medium",
@@ -156,6 +157,7 @@
   "wallet",
   "waypoints",
   "webhook",
+  "workflow",
   "wrench",
   "x",
   "zap"

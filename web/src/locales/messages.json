@@ -4551,6 +4551,14 @@
     "web/src/app/NotesEditor.tsx",
     "web/src/app/assistant/MessageActions.tsx"
   ],
+  "Could not draw this diagram": [
+    "web/src/app/CodeDrawing.tsx",
+    "web/src/app/editorCode.tsx"
+  ],
+  "Could not draw this formula": [
+    "web/src/app/CodeDrawing.tsx",
+    "web/src/app/editorCode.tsx"
+  ],
   "Could not reach the server.": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
@@ -5614,6 +5622,11 @@
   ],
   "Devices that answer": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Diagram": [
+    "web/src/app/CodeDrawing.tsx",
+    "web/src/app/editorCode.tsx",
+    "web/src/app/editorCommands.ts"
   ],
   "Dictate a note": [
     "web/src/app/notes/NotesStream.tsx"
@@ -7676,6 +7689,9 @@
   ],
   "Forms": [
     "web/src/app/desk/DeskDialog.tsx"
+  ],
+  "Formula": [
+    "web/src/app/editorCommands.ts"
   ],
   "Forward": [
     "web/src/app/HistoryButtons.tsx"

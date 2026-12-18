@@ -8299,5 +8299,9 @@
   "Introduction": "مقدمة",
   "App colour": "لون التطبيق",
   "Use the app colour": "استخدام لون التطبيق",
-  "The name beside the logo is one line.": "الاسم بجانب الشعار سطر واحد."
+  "The name beside the logo is one line.": "الاسم بجانب الشعار سطر واحد.",
+  "Diagram": "مخطط",
+  "Formula": "صيغة",
+  "Could not draw this diagram": "تعذّر رسم هذا المخطط",
+  "Could not draw this formula": "تعذّر رسم هذه الصيغة"
 }

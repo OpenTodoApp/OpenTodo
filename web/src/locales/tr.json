@@ -8299,5 +8299,9 @@
   "Introduction": "Giriş",
   "App colour": "Uygulama rengi",
   "Use the app colour": "Uygulama rengini kullan",
-  "The name beside the logo is one line.": "Logonun yanındaki ad tek satırdır."
+  "The name beside the logo is one line.": "Logonun yanındaki ad tek satırdır.",
+  "Diagram": "Diyagram",
+  "Formula": "Formül",
+  "Could not draw this diagram": "Bu diyagram çizilemedi",
+  "Could not draw this formula": "Bu formül çizilemedi"
 }

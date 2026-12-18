@@ -8299,5 +8299,9 @@
   "Introduction": "Úvod",
   "App colour": "Barva aplikace",
   "Use the app colour": "Použít barvu aplikace",
-  "The name beside the logo is one line.": "Název vedle loga je na jednom řádku."
+  "The name beside the logo is one line.": "Název vedle loga je na jednom řádku.",
+  "Diagram": "Diagram",
+  "Formula": "Vzorec",
+  "Could not draw this diagram": "Tento diagram nelze vykreslit",
+  "Could not draw this formula": "Tento vzorec nelze vykreslit"
 }

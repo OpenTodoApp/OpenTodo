@@ -4,7 +4,7 @@
 // the notes and in the comment composer. Lazy chunk only.
 import { setBlockType, toggleMark, wrapIn } from 'prosemirror-commands'
 import { liftListItem, sinkListItem, wrapInList } from 'prosemirror-schema-list'
-import type { Command } from 'prosemirror-state'
+import { TextSelection, type Command } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import { formatDate } from '../lib/dates'
 import { checkLinesIn } from '../lib/editorNotes'
@@ -65,6 +65,25 @@ export interface EditorCommand {
 const exec = (cmd: Command) => (view: EditorView) => {
   cmd(view.state, view.dispatch, view)
   view.focus()
+}
+
+/** Examples a new formula or diagram block starts with (note-math-diagrams): short, and drawn at once. */
+export const FORMULA_EXAMPLE = 'a^2 + b^2 = c^2'
+export const DIAGRAM_EXAMPLE = 'flowchart LR\n  A[Start] --> B[Next] --> C[Done]'
+
+/**
+ * Inserts a code block of `lang` holding `example` (note-math-diagrams): it takes the
+ * place of an empty line, else it goes after the caret's block. The caret lands in it.
+ */
+const insertDrawing = (lang: string, example: string): Command => (state, dispatch) => {
+  const node = schema.nodes.code_block.create({ lang }, schema.text(example))
+  const { $from } = state.selection
+  const empty = $from.parent.isTextblock && $from.parent.content.size === 0 && $from.depth > 0
+  const at = empty ? $from.before() : $from.after()
+  if (!dispatch) return true
+  const tr = empty ? state.tr.replaceWith(at, $from.after(), node) : state.tr.insert(at, node)
+  dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 1 + example.length)).scrollIntoView())
+  return true
 }
 
 /** Ask for an address: with a selection it links the text, else it inserts the address as a link. */
@@ -129,6 +148,8 @@ export function editorCommands(): EditorCommand[] {
     ...tableCommands(),
     { id: 'quote', label: t('Quote'), icon: 'text-quote', keywords: 'blockquote', run: exec(wrapIn(nodes.blockquote)) },
     { id: 'code', label: t('Code block'), icon: 'code', keywords: 'pre fence', run: exec(setBlockType(nodes.code_block)) },
+    { id: 'formula', label: t('Formula'), icon: 'sigma', keywords: 'math latex tex equation katex', run: exec(insertDrawing('math', FORMULA_EXAMPLE)) },
+    { id: 'diagram', label: t('Diagram'), icon: 'workflow', keywords: 'mermaid flowchart chart sequence gantt', run: exec(insertDrawing('mermaid', DIAGRAM_EXAMPLE)) },
     { id: 'link', label: t('Link'), icon: 'link', keywords: 'url address', run: link },
     {
       id: 'linkto', label: t('Link to…'), icon: 'link', keywords: 'note task project reference wiki', available: (_v, env) => !!env.linkTo,
