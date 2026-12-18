@@ -18,4 +18,4 @@
 ## 3. Docs
 
 - [x] 3.1 `docs/api.md` (the logo routes and the new fields), the Service desk guide with its screenshot (`request-form`); `make docs-check`; changelog fragment
-- [ ] 3.2 Archive after `desk-forms`
+- [x] 3.2 Archive after `desk-forms`

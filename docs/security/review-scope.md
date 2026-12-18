@@ -60,6 +60,7 @@ Each item names the section of the threat model that describes its controls and 
 | `importer-parsers` | ZIP, CSV, JSON and SQLite imports; backup restore | [Importer parsers](threat-model.md#importer-parsers) | `internal/importer`, `internal/backup` |
 | `attachments` | Storage, quotas, serving of uploaded files | [Attachments](threat-model.md#attachments) | `internal/blobs`, `internal/httpapi/attachments.go` |
 | `public-links-and-task-pages` | Capability links: public lists, task pages, calendar feeds | [Public links and task pages](threat-model.md#public-links-and-task-pages) | `internal/httpapi/publiclinks.go`, `taskpages.go`, `calfeed.go` |
+| `request-forms` | Service desk forms, request pages and request mail | [Request form visitor](threat-model.md#request-form-visitor) | `internal/httpapi/forms*.go`, `form_logo.go`, `request_mail.go`, `internal/auth/formlinks.go`, `formpending.go` |
 | `host-mode-isolation` | Tenant isolation, the operator interface | [Host mode isolation](threat-model.md#host-mode-isolation) | `internal/host`, `internal/tenant` |
 | `demo-mode` | Public sandboxes and their limits | [Demo mode](threat-model.md#demo-mode) | `internal/demo`, `internal/httpapi/demo.go` |
 | `web-client` | Rendering of user content (Markdown, links), the service worker, the share target | [Web client](threat-model.md#web-client) | `web/src`, `web/src/push-sw.js` |

@@ -3,7 +3,7 @@ title: Service desk
 summary: Turn a shared project into a desk where clients open requests through a public form, follow them on a page of their own and talk with your team, without an account.
 audience: user
 section: Guides
-specs: [task-pages, comments]
+specs: [service-desks, request-forms, task-pages, comments]
 screens: []
 order: 76
 ---
