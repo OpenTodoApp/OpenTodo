@@ -63,8 +63,8 @@ describe('the Stream', () => {
     await flush()
     await waitFor(() => !!field(phone.container), 'the composer')
     await act(async () => { showNotesAs('list') })
-    await flush()
-    expect(field(phone.container)).toBeNull()
+    // The page re-renders from the stored choice; on a loaded runner that can take more than one flush.
+    await waitFor(() => !field(phone.container), 'the composer gone')
     expect(phone.container.querySelector('[data-page="notes"]')?.getAttribute('data-notes-mode')).toBe('list')
     expect(localStorage.getItem(NOTES_VIEW_KEY)).toBe('list')
   })
