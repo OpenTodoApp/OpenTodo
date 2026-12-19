@@ -20,9 +20,12 @@ start_server() {
   server=$!
   i=0; until curl -fs "$base/healthz" > /dev/null; do i=$((i + 1)); [ $i -lt 100 ] || { echo "the server did not start"; exit 1; }; sleep 0.2; done
 }
+[ -n "${XCODE:-}" ] && export DEVELOPER_DIR="$XCODE"
 udid_of() {
-  xcrun simctl list devices available -j | jq -r --arg n "$1" \
-    '[.devices | to_entries | sort_by(.key)[] | select(.key | test("iOS")) | .value[] | select(.name == $n)] | last | .udid // empty'
+  echo "$1" | tr ',' '\n' | while read -r n; do
+    xcrun simctl list devices available -j | jq -r --arg n "$n" \
+      '[.devices | to_entries | sort_by(.key)[] | select(.key | test("iOS")) | .value[] | select(.name == $n)] | last | .udid // empty'
+  done | head -1
 }
 # The Debug app reads Documents/shot.txt twice a second (AppModel, temporary).
 cmd() { docs=$(xcrun simctl get_app_container "$udid" "$bundle" data)/Documents; mkdir -p "$docs"; printf '%s' "$1" > "$docs/shot.tmp" && mv "$docs/shot.tmp" "$docs/shot.txt"; sleep 1.5; }
@@ -72,9 +75,9 @@ while IFS='|' read -r label name appearance display <&3; do
   xcrun simctl install "$udid" "$app"
   start_server
   xcrun simctl launch "$udid" "$bundle" -OPENTODO_RESET -OPENTODO_SERVER "$base" || echo "  launch failed"
-  sleep 25
+  sleep 30
   js "$AUTO"
-  shot 00-signin 8
+  shot 00-signin 20
   sleep 60
   js "$AUTO"; sleep 20
   go /today; shot 01-today 30

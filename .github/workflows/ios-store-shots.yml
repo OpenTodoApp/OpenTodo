@@ -10,18 +10,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: iphone63
-            runs: "iphone63-light|iPhone 18 Pro|light;iphone63-dark|iPhone 18 Pro|dark"
-          - name: iphone69
-            runs: "iphone69-light|iPhone 18 Pro Max|light"
-          - name: ipad13
-            runs: "ipad13-light|iPad Pro 13-inch (M5)|light;ipad13-dark|iPad Pro 13-inch (M5)|dark"
-          - name: duo-open
-            runs: "duo-open-light|iPhone Duo|light|3;duo-open-dark|iPhone Duo|dark|3"
-          - name: duo-folded
-            runs: "duo-folded-light|iPhone Duo|light|1"
-    runs-on: xcode-27
-    timeout-minutes: 60
+          - name: m15-iphone63
+            os: macos-15
+            runs: "iphone63-light|iPhone 16 Pro,iPhone 17 Pro|light;iphone63-dark|iPhone 16 Pro,iPhone 17 Pro|dark"
+          - name: m15-iphone69
+            os: macos-15
+            runs: "iphone69-light|iPhone 16 Pro Max,iPhone 17 Pro Max|light;iphone69-dark|iPhone 16 Pro Max,iPhone 17 Pro Max|dark"
+          - name: m15-ipad13
+            os: macos-15
+            runs: "ipad13-light|iPad Pro 13-inch (M4),iPad Pro 13-inch (M5)|light;ipad13-dark|iPad Pro 13-inch (M4),iPad Pro 13-inch (M5)|dark"
+          - name: x27-duo
+            os: xcode-27
+            xcode: /Applications/Xcode_27.2.app/Contents/Developer
+            runs: "duo-open-light|iPhone Duo|light|3;duo-folded-light|iPhone Duo|light|1;duo-open-dark|iPhone Duo|dark|3"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -41,7 +44,7 @@ jobs:
       - name: Shots
         env:
           RUNS: ${{ matrix.runs }}
-          DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+          XCODE: ${{ matrix.xcode }}
         run: scripts/ios-store-shots.sh dist/ios-store-shots
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
