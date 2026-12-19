@@ -4436,5 +4436,395 @@
    "velak"
   ],
   "dueTimeWords": []
+ },
+ "ca": {
+  "code": "ca",
+  "dayMonthOrder": "DM",
+  "dayWords": {
+   "avui": 0,
+   "aquest vespre": 0,
+   "aquesta nit": 0,
+   "dema": 1,
+   "dema passat": 2
+  },
+  "weekdays": [
+   [
+    "dilluns",
+    "dl"
+   ],
+   [
+    "dimarts",
+    "dt"
+   ],
+   [
+    "dimecres",
+    "dc"
+   ],
+   [
+    "dijous",
+    "dj"
+   ],
+   [
+    "divendres",
+    "dv"
+   ],
+   [
+    "dissabte",
+    "ds"
+   ],
+   [
+    "diumenge",
+    "dg"
+   ]
+  ],
+  "months": [
+   {
+    "names": [
+     "gener"
+    ],
+    "abbr": [
+     "gen"
+    ]
+   },
+   {
+    "names": [
+     "febrer"
+    ],
+    "abbr": [
+     "febr",
+     "feb"
+    ]
+   },
+   {
+    "names": [
+     "marc"
+    ],
+    "abbr": []
+   },
+   {
+    "names": [
+     "abril"
+    ],
+    "abbr": [
+     "abr",
+     "d'abril"
+    ]
+   },
+   {
+    "names": [
+     "maig"
+    ],
+    "abbr": []
+   },
+   {
+    "names": [
+     "juny"
+    ],
+    "abbr": []
+   },
+   {
+    "names": [
+     "juliol"
+    ],
+    "abbr": [
+     "jul"
+    ]
+   },
+   {
+    "names": [
+     "agost"
+    ],
+    "abbr": [
+     "ag",
+     "d'agost"
+    ]
+   },
+   {
+    "names": [
+     "setembre"
+    ],
+    "abbr": [
+     "set"
+    ]
+   },
+   {
+    "names": [
+     "octubre"
+    ],
+    "abbr": [
+     "oct",
+     "d'octubre"
+    ]
+   },
+   {
+    "names": [
+     "novembre"
+    ],
+    "abbr": [
+     "nov"
+    ]
+   },
+   {
+    "names": [
+     "desembre"
+    ],
+    "abbr": [
+     "des"
+    ]
+   }
+  ],
+  "before": [
+   "el",
+   "per",
+   "per al"
+  ],
+  "deadlineWords": [
+   "data de venciment",
+   "venciment",
+   "data limit",
+   "termini"
+  ],
+  "startOnWords": [
+   "inici",
+   "comenca"
+  ],
+  "byWords": [],
+  "somedayWords": [
+   "mes endavant",
+   "algun dia"
+  ],
+  "sectorPhrases": {
+   "this-week": [
+    "aquesta setmana",
+    "durant aquesta setmana"
+   ],
+   "next-week": [
+    "durant la setmana que ve",
+    "durant la propera setmana"
+   ],
+   "this-month": [
+    "aquest mes",
+    "durant aquest mes"
+   ],
+   "next-month": [
+    "durant el mes que ve",
+    "durant el proper mes"
+   ],
+   "this-quarter": [
+    "aquest trimestre",
+    "durant aquest trimestre"
+   ],
+   "next-quarter": [
+    "el trimestre que ve",
+    "el proper trimestre",
+    "durant el proper trimestre"
+   ]
+  },
+  "eveningWords": [
+   "aquest vespre",
+   "aquesta nit"
+  ],
+  "morningWords": [
+   "aquest mati"
+  ],
+  "afternoonWords": [
+   "aquesta tarda"
+  ],
+  "partWords": {
+   "morning": [
+    "al mati"
+   ],
+   "afternoon": [
+    "a la tarda"
+   ],
+   "evening": [
+    "al vespre",
+    "a la nit"
+   ]
+  },
+  "nextBefore": [
+   "proper",
+   "propera",
+   "proxim",
+   "proxima"
+  ],
+  "nextAfter": [
+   "que ve",
+   "vinent"
+  ],
+  "thisBefore": [
+   "aquest",
+   "aquesta"
+  ],
+  "inWords": [
+   "d'aqui a",
+   "en"
+  ],
+  "oneWords": [
+   "un",
+   "una"
+  ],
+  "units": {
+   "minute": [
+    "minut",
+    "minuts",
+    "min"
+   ],
+   "hour": [
+    "hora",
+    "hores"
+   ],
+   "day": [
+    "dia",
+    "dies"
+   ],
+   "week": [
+    "setmana",
+    "setmanes"
+   ],
+   "month": [
+    "mes",
+    "mesos"
+   ],
+   "year": [
+    "any",
+    "anys"
+   ]
+  },
+  "ofWords": [
+   "de"
+  ],
+  "atWords": [
+   "a les",
+   "a la",
+   "al"
+  ],
+  "hourWords": [
+   "hores",
+   "h"
+  ],
+  "hourSuffixH": true,
+  "timeWords": {
+   "migdia": "12:00",
+   "mitjanit": "00:00",
+   "a mitjanit": "00:00"
+  },
+  "am": [],
+  "pm": [],
+  "halfWords": [],
+  "guardedAbbreviations": [],
+  "every": [
+   "cada",
+   "tots els",
+   "totes les"
+  ],
+  "everyOne": {
+   "diariament": "day",
+   "setmanalment": "week",
+   "mensualment": "month",
+   "anualment": "year"
+  },
+  "weekdayAll": [
+   "dia feiner",
+   "dies feiners",
+   "feiner",
+   "feiners",
+   "dia laborable",
+   "dies laborables"
+  ],
+  "ordinals": {
+   "primer": 1,
+   "primera": 1,
+   "segon": 2,
+   "segona": 2,
+   "tercer": 3,
+   "tercera": 3,
+   "quart": 4,
+   "quarta": 4,
+   "ultim": -1,
+   "ultima": -1,
+   "darrer": -1,
+   "darrera": -1
+  },
+  "ordinalArticles": [],
+  "ordinalOf": [
+   "de"
+  ],
+  "ofMonthWords": [
+   "del mes",
+   "de mes",
+   "de cada mes"
+  ],
+  "ordinalsBeforeWeekday": {},
+  "andWords": [
+   "i"
+  ],
+  "afterCompletion": [
+   "despres de completar-la",
+   "despres de completar",
+   "en completar-la"
+  ],
+  "untilWords": [
+   "fins al",
+   "fins a",
+   "fins el"
+  ],
+  "timesWords": {
+   "before": [
+    "durant"
+   ],
+   "after": [
+    "vegades",
+    "cops"
+   ]
+  },
+  "everyOther": [
+   "cada dos",
+   "cada dues"
+  ],
+  "everyOtherAround": {
+   "before": [],
+   "after": []
+  },
+  "weekOnWords": [
+   "el",
+   "els"
+  ],
+  "cardinalMonthDays": true,
+  "repeatWords": [
+   "i repeteix",
+   "repeteix",
+   "i despres",
+   "despres",
+   "i"
+  ],
+  "startWords": [
+   "a partir de",
+   "a partir del",
+   "des de",
+   "des del",
+   "comencant",
+   "comencant el"
+  ],
+  "monthTextBefore": [
+   "de",
+   "del",
+   "des"
+  ],
+  "remindWords": [
+   "recorda-m'ho",
+   "recorda'm",
+   "avisa'm"
+  ],
+  "beforeWords": [
+   "abans"
+  ],
+  "afterWords": [
+   "despres"
+  ],
+  "dueTimeWords": [
+   "a l'hora prevista",
+   "a l'hora"
+  ]
  }
 }

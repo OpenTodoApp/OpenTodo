@@ -9,7 +9,7 @@ order: 32
 ---
 # Translating OpenTodo
 
-The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish and Polish, and in Russian, Japanese, Arabic, Czech and Swedish as community translations. People pick the language in **Settings → Account → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
+The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish and Polish, and in Russian, Japanese, Arabic, Czech, Swedish and Catalan as community translations. People pick the language in **Settings → Account → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
 
 ## How text is written
 
@@ -105,6 +105,7 @@ Every listed language has a reviewer who reads each catalog change. A language w
 | العربية | `ar` | community, machine draft, right to left | wanted: open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?template=translation.yml) to review it |
 | Čeština | `cs` | community, reviewed by a native speaker | hlinaCZ |
 | Svenska | `sv` | community, AI-assisted draft reviewed line by line by a native speaker | droidgren |
+| Català | `ca` | community, machine draft reviewed by a native speaker | pacoculebras |
 
 ## Writing a quick-add vocabulary
 
@@ -121,7 +122,7 @@ Arabic is laid out right to left: the app mirrors itself, so a translation never
 
 ## Glossary
 
-Use these terms consistently; they match the quick-add vocabulary and the server's email templates. German and Dutch use *du*/*je*, French *tu*, Spanish *tú*, Italian *tu*, Portuguese (Brazil) *você*, Simplified Chinese 你, Russian *вы*, Polish *ty*, Czech *ty*, Swedish *du*, Japanese です/ます for sentences, with plain nouns and verbs on buttons (保存, 完了), and Arabic the imperative with أنت. peilf reviews the Simplified Chinese catalog.
+Use these terms consistently; they match the quick-add vocabulary and the server's email templates. German and Dutch use *du*/*je*, French *tu*, Spanish *tú*, Italian *tu*, Portuguese (Brazil) *você*, Simplified Chinese 你, Russian *вы*, Polish *ty*, Czech *ty*, Swedish *du*, Catalan *tu* (buttons in the imperative: *Desa*, *Tanca*), Japanese です/ます for sentences, with plain nouns and verbs on buttons (保存, 完了), and Arabic the imperative with أنت. peilf reviews the Simplified Chinese catalog.
 
 | English | Deutsch | Français | Español | Italiano | Português | 简体中文 | Nederlands | Русский | Polski | Türkçe | 日本語 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

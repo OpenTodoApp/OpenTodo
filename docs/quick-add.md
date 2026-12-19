@@ -1,6 +1,6 @@
 ---
 title: Quick add syntax
-summary: "Every word quick add understands: dates, times, projects, labels, priorities, estimates, ten languages and voice capture."
+summary: "Every word quick add understands: dates, times, projects, labels, priorities, estimates, twelve languages and voice capture."
 audience: user
 section: Reference
 specs: [natural-language-capture, voice-capture, manual-ordering, task-list-presentation, task-assignment]
@@ -61,7 +61,7 @@ The same works when you edit a title in the task panel: type ` tomorrow p1` afte
 
 Type `#` or `@` and a list of your projects or labels opens under the field, narrowed as you type; arrows move, <kbd>Enter</kbd> or <kbd>Tab</kbd> picks, <kbd>Esc</kbd> closes it. When nothing has that name, the last entry creates it. That entry is never highlighted on its own: reach it with <kbd>↓</kbd> or click it. When it is the only entry, <kbd>Enter</kbd> adds the task and the `#name` stays in the title. `&` lists the members of the shared project the task goes to, the same way, and never creates anyone.
 
-Without the `+`, `45min` and `2h` also work, except that `2h` is left alone when French, Spanish or Portuguese is active, because those languages write times as `15h`.
+Without the `+`, `45min` and `2h` also work, except that `2h` is left alone when French, Spanish, Portuguese or Catalan is active, because those languages write times as `15h`.
 
 ### Time spent
 
@@ -160,7 +160,7 @@ When a line has two dates, the first one counts and the second stays in the titl
 
 ## Languages
 
-Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian and Latvian**. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
+Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian, Latvian and Catalan**. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
 
 | | Examples |
 | --- | --- |
@@ -173,6 +173,7 @@ Vocabulary is bundled for **English, German, French, Italian, Spanish, Portugues
 | Polish | `dziś`, `jutro o 9:30`, `pojutrze`, `w piątek`, `w środę o 15:00`, `w przyszły poniedziałek`, `za 3 dni`, `za 2 tygodnie`, `12 listopada`, `pon. 2 lis`, `o 17:00` |
 | Russian | `сегодня`, `завтра в 15:00`, `послезавтра`, `в пятницу`, `в следующую среду`, `через 3 дня`, `на следующей неделе`, `12 ноября`, `ср. 14 окт`, `в 3 часа дня` |
 | Latvian | `šodien`, `rīt plkst. 15:30`, `parīt`, `pirmdien`, `nākamajā pirmdienā`, `pēc 3 dienām`, `12. novembrī`, `katru pirmdienu`, `katru 2. nedēļu pirmdienā`, `ik pēc 3 dienām`, `līdz pirmdienai`, `atgādini man 30 minūtes pirms` |
+| Catalan | `avui`, `demà a les 15:30`, `demà passat`, `el proper dilluns`, `dimarts que ve`, `d’aquí a 3 dies`, `12 de novembre`, `3 d’octubre`, `a les 14 h`, `migdia`, `cada dilluns i dijous`, `cada primer dilluns del mes`, `més endavant`, `recorda-m’ho 30 minuts abans` |
 
 Ordinal weekdays work in every language, with the ordinal words or a number with its suffix (`2nd`, `2.`, `2º`, `2e`): `am zweiten Montag`, `dritten Freitag im November`, `le 2e lundi de novembre`, `secondo lunedì`, `tercer viernes de noviembre`, `segunda segunda-feira`, `última sexta`. In Portuguese, `segunda` and `quarta` count as *second* and *fourth* only right before a weekday; alone they are Monday and Wednesday.
 

@@ -15996,6 +15996,630 @@
     "recurrence": null,
     "reminders": []
    }
+  },
+  {
+   "name": "Catalan: Regar les plantes avui",
+   "line": "Regar les plantes avui",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Regar les plantes",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Pagar el lloguer demà",
+   "line": "Pagar el lloguer demà",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pagar el lloguer",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Trucar al dentista demà a les 15:30",
+   "line": "Trucar al dentista demà a les 15:30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Trucar al dentista",
+    "due": {
+     "date": "2026-10-10",
+     "time": "15:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Trucar demà passat",
+   "line": "Trucar demà passat",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Trucar",
+    "due": {
+     "date": "2026-10-11"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Reunió el proper dilluns",
+   "line": "Reunió el proper dilluns",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Reunió",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Reunió dimarts que ve",
+   "line": "Reunió dimarts que ve",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Reunió",
+    "due": {
+     "date": "2026-10-13"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Revisar d’aquí a 3 dies",
+   "line": "Revisar d’aquí a 3 dies",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Revisar",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Factura el 12 de novembre",
+   "line": "Factura el 12 de novembre",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Factura",
+    "due": {
+     "date": "2026-11-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Viatge 3 d’octubre a les 9",
+   "line": "Viatge 3 d’octubre a les 9",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Viatge",
+    "due": {
+     "date": "2027-10-03",
+     "time": "09:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Pagar factures d’octubre",
+   "line": "Pagar factures d’octubre",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pagar factures d’octubre",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Dinar a les 14 h",
+   "line": "Dinar a les 14 h",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dinar",
+    "due": {
+     "date": "2026-10-09",
+     "time": "14:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Sopar a mitjanit",
+   "line": "Sopar a mitjanit",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Sopar",
+    "due": {
+     "date": "2026-10-10",
+     "time": "00:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Anar a 3 llocs",
+   "line": "Anar a 3 llocs",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Anar a 3 llocs",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Regar les plantes cada dilluns",
+   "line": "Regar les plantes cada dilluns",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Regar les plantes",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Gimnàs cada dilluns i dijous",
+   "line": "Gimnàs cada dilluns i dijous",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Gimnàs",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every monday, thursday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Reunió cada primer dilluns del mes",
+   "line": "Reunió cada primer dilluns del mes",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Reunió",
+    "due": {
+     "date": "2026-11-02"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 1st monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Pagar el lloguer cada 5 de mes",
+   "line": "Pagar el lloguer cada 5 de mes",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pagar el lloguer",
+    "due": {
+     "date": "2026-11-05"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 5th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Fitxar cada dia feiner",
+   "line": "Fitxar cada dia feiner",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Fitxar",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every weekday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Classe cada dimarts fins al 15 de desembre",
+   "line": "Classe cada dimarts fins al 15 de desembre",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Classe",
+    "due": {
+     "date": "2026-10-13"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every tuesday until 2026-12-15",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Llegir cada 3 dies després de completar-la",
+   "line": "Llegir cada 3 dies després de completar-la",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Llegir",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 3 days after completion",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Trucar demà recorda-m’ho 30 minuts abans",
+   "line": "Trucar demà recorda-m’ho 30 minuts abans",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Trucar",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": -30
+     }
+    ]
+   }
+  },
+  {
+   "name": "Catalan: Lliurar la memòria data de venciment divendres",
+   "line": "Lliurar la memòria data de venciment divendres",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Lliurar la memòria",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": "2026-10-16"
+   }
+  },
+  {
+   "name": "Catalan: Aprendre a navegar més endavant",
+   "line": "Aprendre a navegar més endavant",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Aprendre a navegar",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "someday": true
+   }
+  },
+  {
+   "name": "Catalan: Llegir \"Demà\"",
+   "line": "Llegir \"Demà\"",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Llegir Demà",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Catalan: Anar a la platja amb el Pau",
+   "line": "Anar a la platja amb el Pau",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Anar a la platja amb el Pau",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
   }
  ]
 }

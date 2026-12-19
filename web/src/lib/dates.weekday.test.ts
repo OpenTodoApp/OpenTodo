@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { addDaysISO, setDateLocale, weekday, weekdayLabel } from './dates'
 
-const LANGUAGES = ['en', 'ar', 'cs', 'de', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'tr', 'zh']
+const LANGUAGES = ['en', 'ar', 'ca', 'cs', 'de', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'tr', 'zh']
 const WEEK = [0, 1, 2, 3, 4, 5, 6].map((i) => addDaysISO('2026-10-11', i))
 
 describe('weekday labels (#2816)', () => {
