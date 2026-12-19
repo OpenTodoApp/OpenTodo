@@ -4,7 +4,7 @@ summary: Turn a shared project into a desk where clients open requests through a
 audience: user
 section: Guides
 specs: [service-desks, request-forms, task-pages, comments]
-screens: []
+screens: [features/desk]
 order: 76
 ---
 # Service desk
@@ -13,7 +13,7 @@ order: 76
 
 A desk is a project that takes requests from people without an account: clients, tenants, the rest of the office. They fill in a form, get a page where they follow their request, and talk with your team there.
 
-Desks are off until the server owner turns them on through the [API](api.md#service-desks): `PUT /api/v1/settings/desks` with `{"enabled": true}`, signed in as the owner or with the owner's full token. Desks are not available on an account with [end-to-end encryption](e2ee.md): the server has to read requests to serve forms, pages and emails.
+Desks are off until the server owner turns on **Desk** in **Settings → Features**, under Work. Only the owner sees that switch; it applies to everyone on the server. Scripts can do the same through the [API](api.md#service-desks). Desks are not available on an account with [end-to-end encryption](e2ee.md): the server has to read requests to serve forms, pages and emails.
 
 ## Make a desk
 
