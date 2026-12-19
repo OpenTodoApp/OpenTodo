@@ -1,1 +1,1 @@
-Fixed: from Android 15, quick add grew by the keyboard's height, hiding its tools, and a list's header slid down after adding a task. Quick add now sits right on the keyboard and the list stays in place.
+Fixed: from Android 15, quick add grew by the keyboard's height, hiding its tools, and a list's header slid down after adding a task. Habits keeps its add button, the Projects tiles stay at the top, a reusable list's card shows its open tasks, and Show notes as → List works.

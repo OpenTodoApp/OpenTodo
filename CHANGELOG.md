@@ -6,13 +6,20 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
-## [1.24.1] - 2026-12-18
+## [1.24.1] - 2026-12-19
 
-A fix for the Android app: from Android 15, quick add grew by the keyboard's height and a list's header slid down after typing. Only the Android app changes; the server is the same as 1.24.0.
+Fixes for the phone apps. On Android 15 and later, quick add no longer grows by the keyboard's height; the iPhone app fills an iPhone Duo's inner screen; and on a phone, Habits keeps its add button, the Projects tiles stay in one place and Show notes as → List works.
+
+### Changed
+
+- **A reusable list's card on the phone's Projects tab shows its open tasks.** As an area's card does, it no longer shows "done of total" and a progress bar for a list that is restocked rather than finished.
 
 ### Fixed
 
 - **The Android app's quick add and lists keep their place around the keyboard.** From Android 15, the quick-add sheet grew by the keyboard's height and a list's header slid down after typing or a few taps; both now stay where they belong.
+- **The iPhone app fills an iPhone Duo's inner screen.** It was built with the iOS 26 SDK, so iOS showed it letterboxed at iPhone size; it is now built with Xcode 27 and gets the tablet layout when unfolded.
+- **Show notes as → List works on a phone.** Choosing List from the menu left the Stream on screen.
+- **Habits keeps the + on a phone, and the Projects tiles stay put.** The round add button on Habits starts a new habit, and Notes, Habits and Calendar now sit at the top of Projects, in the same place whatever the number of projects (#3237, #3238).
 
 ## [1.24.0] - 2026-12-18
 
