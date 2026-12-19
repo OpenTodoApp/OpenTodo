@@ -1,0 +1,1 @@
+- **A view's tab title names the view.** The tab of a page under Views read "Viewsupcoming – OpenTodo"; it now reads "upcoming – OpenTodo" (#3247).
