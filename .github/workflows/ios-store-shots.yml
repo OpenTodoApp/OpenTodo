@@ -17,11 +17,11 @@ jobs:
           - name: ipad13
             runs: "ipad13-light|iPad Pro 13-inch (M5)|light;ipad13-dark|iPad Pro 13-inch (M5)|dark"
           - name: duo-open
-            runs: "duo-open-light|iPhone Duo|light;duo-open-dark|iPhone Duo|dark"
+            runs: "duo-open-light|iPhone Duo|light|3;duo-open-dark|iPhone Duo|dark|3"
           - name: duo-folded
-            runs: "duo-folded-light|iPhone Duo|light"
+            runs: "duo-folded-light|iPhone Duo|light|1"
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

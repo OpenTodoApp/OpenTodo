@@ -1,12 +1,14 @@
-#!/bin/sh
+#!/bin/bash
 # Temporary: App Store screenshots of the iOS app in the Simulator against a demo server
-# (OPENTODO_DEMO=true), iPhone 6.9" and iPad 13", light and dark, English.
-set -eu
+# (OPENTODO_DEMO=true). No UI test: the Debug build takes the server at launch and the
+# opentodo://open and opentodo://js links (DEBUG only), and the shots come from simctl io.
+# RUNS="label|simulator|appearance|display;..." (display: screen id for the Duo, or empty)
+set -u
 out=${1:-dist/ios-store-shots}
 port=18080
 base=http://127.0.0.1:$port
 work=$(mktemp -d)
-rm -rf "$out" && mkdir -p "$out/screenshots" "$out/logs"
+mkdir -p "$out/screenshots" "$out/logs"
 out=$(cd "$out" && pwd)
 server=
 stop_server() { if [ -n "$server" ]; then kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; server=; fi; }
@@ -22,51 +24,68 @@ udid_of() {
   xcrun simctl list devices available -j | jq -r --arg n "$1" \
     '[.devices | to_entries | sort_by(.key)[] | select(.key | test("iOS")) | .value[] | select(.name == $n)] | last | .udid // empty'
 }
-export_shots() {
-  dir=$(mktemp -d "$work/attachments.XXXX")
-  xcrun xcresulttool export attachments --path "$2" --output-path "$dir" > /dev/null || { echo "$1: no attachments"; return 0; }
-  jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' "$dir/manifest.json" |
-    while IFS="$(printf '\t')" read -r file name; do
-      step=$(printf '%s' "$name" | sed -E 's/\.[A-Za-z]+$//; s/_[0-9]+_[0-9A-Fa-f-]{36}$//')
-      case "$file" in
-        *.png) cp "$dir/$file" "$out/screenshots/$1-$step.png" ;;
-        *) sips -s format png "$dir/$file" --out "$out/screenshots/$1-$step.png" > /dev/null 2>&1 || true ;;
-      esac
-    done
+uri() { jq -rn --arg c "$1" '$c|@uri'; }
+open_link() { xcrun simctl openurl "$udid" "$1" || echo "  openurl failed: $1"; }
+js() { open_link "opentodo://js?code=$(uri "$1")"; }
+go() { open_link "opentodo://open?path=$(uri "$1")"; }
+
+# Clicks the demo button, the start guide's Skip all and the reminder cards' Dismiss, every 400 ms.
+AUTO='(()=>{const c=()=>{for(const b of document.querySelectorAll("button")){const t=(b.textContent||"").trim();if(/^Try the demo/.test(t)||t==="Skip all"||t==="Dismiss")b.click()}};c();if(!window.__shot)window.__shot=setInterval(c,400)})()'
+PROJECT='fetch("/api/v1/projects").then(r=>r.json()).then(j=>{const p=j.projects.find(p=>p.name==="Home renovation");if(p)location.href="/project/"+p.id})'
+TASK='fetch("/api/v1/tasks").then(r=>r.json()).then(j=>{const t=j.tasks.find(t=>t.title==="Get three quotes for the kitchen");if(t)location.href="/task/"+t.id})'
+
+shot() {
+  sleep "${2:-12}"
+  js "$AUTO"; sleep 3
+  if [ -n "$display" ]; then xcrun simctl io "$udid" screenshot --display="$display" "$out/screenshots/$label-$1.png"
+  else xcrun simctl io "$udid" screenshot "$out/screenshots/$label-$1.png"; fi
+  echo "  $label-$1"
 }
+
 xcodebuild -version
 (cd mobile/ios && xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -configuration Debug -derivedDataPath build \
-  -destination 'generic/platform=iOS Simulator' build-for-testing -quiet) > "$out/logs/build.log" 2>&1 || { tail -50 "$out/logs/build.log"; exit 1; }
+  -destination 'generic/platform=iOS Simulator' build -quiet) > "$out/logs/build.log" 2>&1 || { tail -50 "$out/logs/build.log"; exit 1; }
+app=$(find mobile/ios/build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name 'OpenTodo.app' | head -1)
+[ -n "$app" ] || { echo "no app built"; ls mobile/ios/build/Build/Products/*; exit 1; }
+bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+echo "app $app ($bundle)"
+
 echo "$RUNS" | tr ';' '\n' > "$work/runs"
-while read -r run <&3; do
-  [ -n "$run" ] || continue
-  IFS='|' read -r label name appearance <<X
-$run
-X
+while IFS='|' read -r label name appearance display <&3; do
+  [ -n "$label" ] || continue
   udid=$(udid_of "$name")
   [ -n "$udid" ] || { echo "no simulator $name"; continue; }
-  echo "  $label: $name ($udid)"
+  echo "== $label: $name ($udid) $appearance display=${display:-default}"
   xcrun simctl shutdown "$udid" 2> /dev/null || true
   xcrun simctl erase "$udid"
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b > /dev/null
   xcrun simctl ui "$udid" appearance "$appearance"
   xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
-  case "$label" in
-    duo-open-*) xcrun simctl io "$udid" enumerate | grep -i -E "lcd|display|screen" | head -20 || true
-      xcrun simctl io "$udid" screenConfig --display=1 power off || true; xcrun simctl io "$udid" screenConfig --display=3 power on || true ;;
-    duo-folded-*) xcrun simctl io "$udid" screenConfig --display=3 power off || true; xcrun simctl io "$udid" screenConfig --display=1 power on || true ;;
-  esac
-  sleep 3
+  if [ -n "$display" ]; then
+    xcrun simctl io "$udid" enumerate 2>&1 | grep -i -E "lcd|power|display" | head -12 || true
+    other=1; [ "$display" = 1 ] && other=3
+    xcrun simctl io "$udid" screenConfig --display="$other" power off || true
+    xcrun simctl io "$udid" screenConfig --display="$display" power on || true
+  fi
+  sleep 5
+  xcrun simctl install "$udid" "$app"
   start_server
-  dark=0; [ "$appearance" = dark ] && dark=1
-  (cd mobile/ios && TEST_RUNNER_OPENTODO_STORE_SHOTS_URL=$base TEST_RUNNER_OPENTODO_STORE_SHOTS_DARK=$dark \
-    xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -configuration Debug -derivedDataPath build \
-    -destination "id=$udid" -only-testing:OpenTodoUITests/WalkthroughTests/testStoreShots -resultBundlePath "$work/$label.xcresult" \
-    test-without-building) > "$out/logs/$label.log" 2>&1 || echo "  $label: xcodebuild exited non-zero"
-  export_shots "$label" "$work/$label.xcresult"
-  case "$label" in duo-*) for d in 1 3; do xcrun simctl io "$udid" screenshot --display=$d "$out/screenshots/$label-zz-host-display$d.png" || true; done ;; esac
-  grep -h -o 'walkthrough note: .*' "$out/logs/$label.log" | sort -u || true
+  xcrun simctl launch "$udid" "$bundle" -OPENTODO_RESET -OPENTODO_SERVER "$base" || echo "  launch failed"
+  sleep 25
+  js "$AUTO"
+  shot 00-signin 8
+  sleep 20
+  go /today; shot 01-today 15
+  if [ "$appearance" = light ]; then go /upcoming; shot 02-upcoming; fi
+  js "$PROJECT"; shot 03-project 15
+  js "$TASK"; shot 04-task 15
+  if [ "$appearance" = light ]; then
+    go /day; shot 05-calendar 15
+    go /today; sleep 10
+    open_link "opentodo://add?text=$(uri 'Call the plumber tomorrow at 9am #Home renovation p1')"; shot 06-quick-add 12
+  fi
+  xcrun simctl terminate "$udid" "$bundle" || true
   xcrun simctl shutdown "$udid" || true
 done 3< "$work/runs"
 stop_server

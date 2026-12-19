@@ -11,6 +11,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var origin: URL?
     /// A path the web app should open once it is loaded (`/?task=…` from a notification).
     @Published var pendingPath: String?
+    /// Temporary (store screenshots): script for the page from `opentodo://js?code=`.
+    @Published var pendingJS: String?
     /// The home-screen shortcut's "Change server", which wipes data and therefore asks first.
     @Published var changeServerRequested = false
 
@@ -23,6 +25,11 @@ final class AppModel: ObservableObject {
             prefs.serverOrigin = nil
             prefs.insecureLocalServer = false
             prefs.loadedOrigin = nil
+        }
+        // Temporary (store screenshots): a server given at launch skips the first-run screen.
+        if let server = UserDefaults.standard.string(forKey: "OPENTODO_SERVER") {
+            prefs.serverOrigin = server
+            prefs.insecureLocalServer = true
         }
         #endif
         if let override = prefs.addressOverride, case let .ok(origin, _) = ServerAddress.parse(override), let url = URL(string: origin) {
@@ -74,6 +81,12 @@ final class AppModel: ObservableObject {
         let id = url.lastPathComponent
         let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         switch url.host?.lowercased() {
+        #if DEBUG
+        case "js":
+            pendingJS = query.first { $0.name == "code" }?.value
+        case "open":
+            pendingPath = query.first { $0.name == "path" }?.value
+        #endif
         case "task" where !id.isEmpty:
             show(task: id)
         case "reminder" where !id.isEmpty:

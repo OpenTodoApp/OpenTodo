@@ -137,6 +137,9 @@ final class Reminders {
             _ = await AlarmScheduler.replace([], interactive: false)
             return "denied"
         case .ask:
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "OPENTODO_SERVER") != nil { return "denied" }
+            #endif
             let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
             guard granted else {
                 _ = await AlarmScheduler.replace([], interactive: false)
@@ -241,7 +244,11 @@ final class Reminders {
         switch settings.authorizationStatus {
         case .authorized, .provisional, .ephemeral: return true
         case .denied: return false
-        default: return (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        default:
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "OPENTODO_SERVER") != nil { return false }
+            #endif
+            return (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
         }
     }
 
