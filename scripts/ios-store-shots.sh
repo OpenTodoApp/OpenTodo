@@ -30,7 +30,7 @@ export_shots() {
       step=$(printf '%s' "$name" | sed -E 's/\.[A-Za-z]+$//; s/_[0-9]+_[0-9A-Fa-f-]{36}$//')
       case "$file" in
         *.png) cp "$dir/$file" "$out/screenshots/$1-$step.png" ;;
-        *) sips -s format png "$dir/$file" --out "$out/screenshots/$1-$step.png" > /dev/null ;;
+        *) sips -s format png "$dir/$file" --out "$out/screenshots/$1-$step.png" > /dev/null 2>&1 || true ;;
       esac
     done
 }
