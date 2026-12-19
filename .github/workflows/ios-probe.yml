@@ -1,0 +1,23 @@
+name: iOS probe (temporary)
+on:
+  push:
+    branches: [claude/project-thread-t7lnmi]
+    paths: [.github/workflows/ios-probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - run: |
+          xcodebuild -version; ls /Applications | grep -i xcode
+          xcrun simctl list runtimes
+          xcrun simctl list devicetypes | grep -i -E "iphone|ipad"
+          xcrun simctl list devices available | grep -i -E "duo|iphone 1[6-9]|ipad pro"
+          xcrun simctl help | head -60
+          xcrun simctl help ui || true
+          xcrun simctl help io || true
+          for c in $(xcrun simctl help | awk '/^ +[a-z_]+ /{print $1}'); do case "$c" in *fold*|*posture*|*hinge*|*device_state*|*state*) echo "== $c"; xcrun simctl help "$c";; esac; done
+          udid=$(xcrun simctl list devices available | grep -i duo | head -1 | grep -o -E '[0-9A-F-]{36}' || true)
+          if [ -n "$udid" ]; then xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b; xcrun simctl io "$udid" screenshot /tmp/duo.png; sips -g pixelWidth -g pixelHeight /tmp/duo.png; xcrun simctl ui "$udid" 2>&1 | head; fi
