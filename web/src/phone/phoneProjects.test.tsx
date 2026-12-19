@@ -86,6 +86,17 @@ describe('Projects on a phone', () => {
     await r.unmount()
   })
 
+  it('shows a reusable list\'s open tasks and no progress bar', async () => {
+    const list = await createProject({ name: 'Groceries' })
+    await updateProject(list, { reusable: true })
+    await setTaskCompleted(await createTask({ title: 'Milk', project_id: list }), true)
+    await createTask({ title: 'Bread', project_id: list })
+    const r = await open()
+    await waitFor(() => card(list)?.querySelector('[data-project-count]')?.textContent === '1 open task', 'the open count')
+    expect(card(list)!.querySelector('[data-project-progress]')).toBeNull()
+    await r.unmount()
+  })
+
   it('shows a feature tile only while its feature is on', async () => {
     await storeWorkspaces([workspace({ notes: false, habits: false })])
     await createProject({ name: 'Home' })
