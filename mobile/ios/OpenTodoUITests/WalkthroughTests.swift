@@ -109,6 +109,79 @@ final class WalkthroughTests: XCTestCase {
         web.swipeUp(); step("settings-scrolled")
     }
 
+    /// App Store screenshots (temporary): the demo sandbox, the main screens, no audit.
+    func testStoreShots() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let server = env["OPENTODO_STORE_SHOTS_URL"] else { throw XCTSkip("needs OPENTODO_STORE_SHOTS_URL") }
+        let dark = env["OPENTODO_STORE_SHOTS_DARK"] == "1"
+        addUIInterruptionMonitor(withDescription: "system prompt") { alert in
+            for name in ["Not Now", "Don’t Allow", "Don't Allow", "Allow", "OK"] where alert.buttons[name].exists {
+                alert.buttons[name].tap()
+                return true
+            }
+            return false
+        }
+        app = XCUIApplication()
+        app.launchArguments = ["-OPENTODO_RESET"]
+        app.launch()
+        let address = app.textFields.firstMatch
+        guard address.waitForExistence(timeout: 20) else { return note("no address field") }
+        address.tap()
+        address.typeText(server)
+        app.buttons["Connect"].tap()
+        guard tap("Try the demo", prefix: true, timeout: 40) else { tree("no-demo"); return }
+        guard waitFor("Upcoming", timeout: 40) else { tree("no-today"); return }
+        if find("Skip all") != nil { tap("Skip all") }
+        Thread.sleep(forTimeInterval: 3)
+        tap("Today")
+        Thread.sleep(forTimeInterval: 2)
+        tree("today")
+        step("today", audit: false)
+        tap("Upcoming"); Thread.sleep(forTimeInterval: 1.5); step("upcoming", audit: false)
+        openFromMenu("Home renovation")
+        Thread.sleep(forTimeInterval: 1.5); tree("project"); step("project", audit: false)
+        if tap("Get three quotes for the kitchen", prefix: true) {
+            Thread.sleep(forTimeInterval: 1.5); tree("task"); step("task", audit: false)
+        }
+        if dark { return }
+        if !tap("Back to the list", timeout: 3) { app.navigationBars.buttons.firstMatch.tap() }
+        openFromMenu("Calendar")
+        Thread.sleep(forTimeInterval: 2); step("calendar", audit: false)
+        openFromMenu("Notes")
+        Thread.sleep(forTimeInterval: 2); step("notes", audit: false)
+        tap("Today")
+        Thread.sleep(forTimeInterval: 1.5)
+        if tap("Add task") {
+            Thread.sleep(forTimeInterval: 1.5)
+            app.typeText("Call the plumber tomorrow at 9am #Home p1")
+            Thread.sleep(forTimeInterval: 1.5); tree("quick-add"); step("quick-add", audit: false)
+        }
+    }
+
+    /// A place in the sidebar or menu: tapped directly when it shows, else after opening the menu.
+    private func openFromMenu(_ name: String) {
+        if tap(name, prefix: true, timeout: 2) { return }
+        for menu in ["Open menu", "Browse", "More", "Menu"] where find(menu) != nil {
+            tap(menu); Thread.sleep(forTimeInterval: 1.2); tree("menu-\(name)")
+            if tap(name, prefix: true, timeout: 4) { return }
+        }
+        note("could not open \(name)")
+    }
+
+    private func waitFor(_ label: String, timeout: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            if find(label) != nil { return true }
+            Thread.sleep(forTimeInterval: 0.5)
+        } while Date() < deadline
+        return false
+    }
+
+    /// The element tree in the log, to find names when a step misses.
+    private func tree(_ name: String) {
+        print("store-shots tree \(name) BEGIN\n\(app.debugDescription)\nstore-shots tree \(name) END")
+    }
+
     // MARK: - Steps
 
     /// A numbered screenshot kept in the result bundle, then the audit (not with the
@@ -160,7 +233,7 @@ final class WalkthroughTests: XCTestCase {
     private func find(_ label: String, prefix: Bool = false) -> XCUIElement? {
         let web = app.webViews.firstMatch
         let predicate = NSPredicate(format: prefix ? "label BEGINSWITH %@" : "label == %@", label)
-        for query in [web.buttons, web.links, web.descendants(matching: .any)] {
+        for query in [web.buttons, web.links, web.descendants(matching: .any), app.buttons, app.descendants(matching: .any)] {
             if let element = query.matching(predicate).allElementsBoundByIndex.first(where: { $0.isHittable }) { return element }
         }
         return nil
