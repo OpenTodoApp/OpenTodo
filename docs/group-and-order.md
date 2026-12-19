@@ -51,4 +51,4 @@ A label page and a [saved view](saved-views.md) keep their **own** manual order.
 - Unmoved tasks follow, in project order.
 - The order keeps up to 500 tasks per page, syncs and works offline; when two devices reorder offline, the last to sync wins.
 
-Anytime, Someday, Assigned to me, Completed and places have fixed orders; Today, Upcoming and the Inbox have [their own options](arrange-built-in-views.md). **New view** offers Manual order after the view is saved.
+Anytime, Someday, Assigned to me and places have fixed orders, Completed newest or oldest first; Today, Upcoming and the Inbox have [their own options](arrange-built-in-views.md). **New view** offers Manual order after the view is saved.

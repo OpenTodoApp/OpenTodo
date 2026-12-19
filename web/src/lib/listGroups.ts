@@ -13,7 +13,7 @@ import { appendTo, groupBy } from './collections'
 import type { FieldPlacement } from './fieldTree'
 import type { FilterContext } from './filter/evaluate'
 import { t } from './i18n'
-import { logbookHeading, type LogbookGroup } from './logbook'
+import { logbookHeading, periodHeading, type LogbookGroup } from './logbook'
 import { compareByPosition, compareDueThenPriority } from './ordering'
 import { effectiveSection, groupBySection } from './sections'
 import { breadcrumbOf, buildTaskTree } from './subtasks'
@@ -980,6 +980,8 @@ function flatGroups(p: GroupInput): ListGroup[] {
     // Grouped by project (completed-view-review D2): the project's name, "No project" for none (inbox-drop-unplaces D3).
     // Each group counts in the pill every list uses (rows-one-system D5).
     return p.logbook.groups.map((g): ListGroup => {
+      if (g.period === 'none') return { key: 'completed', heading: null, rows: g.tasks.map(row) }
+      if (g.period) return { key: `${g.period}:${g.date}`, heading: periodHeading(g.period, g.date, p.today, p.resolved), rows: g.tasks.map(row) }
       if (g.project === undefined) return { key: g.date, heading: logbookHeading(g.date, p.today, p.resolved), rows: g.tasks.map(row) }
       const id = g.project
       return {
