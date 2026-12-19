@@ -2,7 +2,7 @@
 
 ## Context
 
-Three things come close today. **Duplicate** (`project-templates` "Duplicate a task tree") copies a task and its open subtasks in place. Note templates are notes with a `template` flag; their proposal leaves task templates out ("a task template is a project template"). Kept subtasks (`subtasks` "Kept subtasks") are tasks that exist and can be edited but are left out of every list of open work, by a rule derived from synced fields.
+Three things come close today. **Duplicate** (`project-templates` "Duplicate a task tree") copies a task and its open subtasks in place. Note templates are notes with a `template` flag; their proposal leaves task templates out ("a task template is a project template"). In #2688 the maintainer agreed to a small, opt-in task template, with this design reviewed before any code. Kept subtasks (`subtasks` "Kept subtasks") are tasks that exist and can be edited but are left out of every list of open work, by a rule derived from synced fields.
 
 ## Goals / Non-Goals
 
@@ -40,7 +40,7 @@ Every field **Duplicate** carries, except do date, start date, deadline, repeat 
 
 ### Interface budget
 
-No row of chrome above a list, no visible task property, no primary sidebar destination, no new shortcut. One lazy page reached from **More** and the command palette, with one scroll region. Proposal stories for the page and the project picker follow once the direction is agreed.
+No row of chrome above a list, no visible task property, no primary sidebar destination, no new shortcut. One lazy page reached from **More** and the command palette, with one scroll region. Proposal stories for the page and the project picker come first when building starts (task 3.1), after this design is reviewed.
 
 ## Data model
 
@@ -59,8 +59,7 @@ No dependency. A few hundred bytes of the rule on the first load, as for kept ta
 
 Each with the choice made here.
 
-1. Is a task template wanted, given that the note templates proposal left it to project templates? Yes.
-2. Only top-level tasks as templates? Yes.
-3. Should a copy drop dates and repeats, or shift them by a start day as project templates do? Drop.
-4. A workspace feature switch? Yes; as with the other features, existing workspaces read it as on.
-5. Should the REST task list leave templates out by default? Yes, so that integrations do not show them as open tasks.
+1. Only top-level tasks as templates? Yes.
+2. Should a copy drop dates and repeats, or shift them by a start day as project templates do? Drop.
+3. A workspace feature switch? Yes; as with the other features, existing workspaces read it as on.
+4. Should the REST task list leave templates out by default? Yes, so that integrations do not show them as open tasks.
