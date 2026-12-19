@@ -40,7 +40,10 @@ TASK='fetch("/api/v1/tasks").then(r=>r.json()).then(j=>{const t=j.tasks.find(t=>
 shot() {
   sleep "${2:-12}"
   js "$AUTO"; sleep 3
-  if [ -n "$display" ]; then xcrun simctl io "$udid" screenshot --display="$display" "$out/screenshots/$label-$1.png"
+  if [ "$display" = both ]; then
+    xcrun simctl io "$udid" screenshot --display=1 "$out/screenshots/$label-outer-$1.png"
+    xcrun simctl io "$udid" screenshot --display=3 "$out/screenshots/$label-inner-$1.png"
+  elif [ -n "$display" ]; then xcrun simctl io "$udid" screenshot --display="$display" "$out/screenshots/$label-$1.png"
   else xcrun simctl io "$udid" screenshot "$out/screenshots/$label-$1.png"; fi
   echo "  $label-$1"
 }
@@ -65,13 +68,13 @@ while IFS='|' read -r label name appearance display <&3; do
   xcrun simctl bootstatus "$udid" -b > /dev/null
   xcrun simctl ui "$udid" appearance "$appearance"
   xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
-  if [ -n "$display" ]; then
+  if [ -n "$display" ] && [ "$display" != both ]; then
     xcrun simctl io "$udid" enumerate 2>&1 | grep -i -E "lcd|power|display" | head -12 || true
     other=1; [ "$display" = 1 ] && other=3
     xcrun simctl io "$udid" screenConfig --display="$other" power off || true
     xcrun simctl io "$udid" screenConfig --display="$display" power on || true
   fi
-  sleep 5
+  sleep 20
   xcrun simctl install "$udid" "$app"
   start_server
   xcrun simctl launch "$udid" "$bundle" -OPENTODO_RESET -OPENTODO_SERVER "$base" || echo "  launch failed"

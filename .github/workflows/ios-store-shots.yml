@@ -2,6 +2,7 @@ name: iOS store shots (temporary)
 on:
   push:
     branches: [claude/project-thread-t7lnmi]
+    paths-ignore: ['.github/workflows/**', 'scripts/**']
 permissions:
   contents: read
 jobs:

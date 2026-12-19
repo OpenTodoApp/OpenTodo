@@ -1,0 +1,45 @@
+name: iOS Duo shots (temporary)
+on:
+  push:
+    branches: [claude/project-thread-t7lnmi]
+    paths: ['.github/workflows/ios-duo-shots.yml', 'scripts/**']
+permissions:
+  contents: read
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: x27-duo
+            os: xcode-27
+            xcode: /Applications/Xcode_27.2.app/Contents/Developer
+            runs: "duo-light|iPhone Duo|light|both;duo-dark|iPhone Duo|dark|both"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Server
+        run: |
+          (cd web && npm ci --no-audit --no-fund && npm run build)
+          CGO_ENABLED=0 go build -trimpath -o bin/opentodo ./cmd/opentodo
+      - name: Simulators
+        run: xcrun simctl list devices available
+      - name: Shots
+        env:
+          RUNS: ${{ matrix.runs }}
+          XCODE: ${{ matrix.xcode }}
+        run: scripts/ios-store-shots.sh dist/ios-store-shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ios-store-shots-${{ matrix.name }}
+          path: dist/ios-store-shots
