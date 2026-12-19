@@ -8,7 +8,7 @@ import {
 import { intlLocale, resolveLanguage } from './locale'
 
 export { t, msg, formatNumber, formatList, translatedMap, translatedList, currentLanguage, currentLocale } from './catalog'
-export { isSimplifiedChineseTag, preferredLanguages, resolveLanguage } from './locale'
+export { isSimplifiedChineseTag, isTraditionalChineseTag, preferredLanguages, resolveLanguage } from './locale'
 export { errorMessage } from './errors'
 export { stripIsolates } from './format'
 export { useLanguageVersion } from './react'
