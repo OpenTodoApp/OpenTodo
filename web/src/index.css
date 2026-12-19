@@ -1005,9 +1005,10 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor ul:has(> li.task-item):not(:has(> li:not(.task-item))) { @apply ps-0; }
 .notes-editor li.task-item { @apply relative list-none ps-6; }
 .notes-editor li.task-item::before {
-  @apply absolute inset-s-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-chip border border-input text-hint leading-none text-on-accent;
+  @apply absolute inset-s-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-chip border border-input text-hint text-on-accent;
   content: "";
-  /* Centred on the first line at any body size. */
+  /* Use the list item's line height, including when its text wraps. */
+  line-height: inherit;
   top: calc(0.5lh - 0.4375rem);
 }
 .notes-editor li.task-item[data-checked="true"]::before {
