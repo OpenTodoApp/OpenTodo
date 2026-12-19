@@ -7,7 +7,15 @@ import { act } from '../actionError'
 import { swipeName, type SwipeChoice } from '../swipeSettings'
 import { BulkActionsMenu } from '../bulk/BulkActions'
 
-export function SwipeTray({ choices, done, onChoose, close }: {
+export default function SwipeTray({ id, panel, done, onChoose, close }: {
+  id: string; panel: SwipePicker | SwipeChoice[]; done: boolean; onChoose: (choice: SwipeChoice) => void; close: () => void
+}) {
+  return Array.isArray(panel)
+    ? <Choices choices={panel} done={done} onChoose={onChoose} close={close} />
+    : <SwipePickerDialog picker={panel} id={id} close={close} />
+}
+
+function Choices({ choices, done, onChoose, close }: {
   choices: SwipeChoice[]; done: boolean; onChoose: (choice: SwipeChoice) => void; close: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -29,7 +37,7 @@ export function SwipeTray({ choices, done, onChoose, close }: {
 }
 
 export type SwipePicker = 'priority' | 'labels' | 'move'
-export function SwipePickerDialog({ id, picker, close }: { id: string; picker: SwipePicker; close: () => void }) {
+function SwipePickerDialog({ id, picker, close }: { id: string; picker: SwipePicker; close: () => void }) {
   if (picker !== 'priority') return (
     <BulkActionsMenu ids={[id]} open startPicker={picker} trigger={<span className="sr-only" />} triggerClassName="sr-only"
       onOpenChange={(open) => { if (!open) close() }} />

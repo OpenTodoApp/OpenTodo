@@ -16,15 +16,13 @@ import { Icon } from '../../ui'
 import { act } from '../actionError'
 import { prefersReducedMotion, tick } from '../motion'
 import { beginSwipe, revealed, SWIPE, type SwipeDir } from '../rowSwipe'
-import { showBulkToast } from '../bulk/toastStore'
 import { createStore } from '../../lib/store'
-import { readString, writeString } from '../../lib/deviceStorage'
+import { readString } from '../../lib/deviceStorage'
 import { inlineDelta } from '../../lib/direction'
 import { ScheduleSheetDrawContext } from './rowDraw'
 
 const RowScheduleSheet = lazy(() => import('./RowScheduleSheet'))
-const SwipeTray = lazy(() => import('./SwipeTray').then((m) => ({ default: m.SwipeTray })))
-const SwipePickerDialog = lazy(() => import('./SwipeTray').then((m) => ({ default: m.SwipePickerDialog })))
+const SwipeTray = lazy(() => import('./SwipeTray'))
 
 const EDGE = 'data-swipe-edge'
 
@@ -76,9 +74,8 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
   }, [force, rowEl, dir])
   const settings = swipeSettings.use()
   const custom = customSwipes(settings)
-  const [tray, setTray] = useState<SwipeDir | null>(null)
+  const [tray, setTray] = useState<SwipeDir | SwipePicker | null>(null)
   const closeTray = useCallback(() => setTray(null), [])
-  const [picker, setPicker] = useState<SwipePicker | null>(null)
   const choices = useCallback((d: SwipeDir) => settings[d].filter((c) => c !== 'edit-title' || onEditTitle), [settings, onEditTitle])
   const choose = useCallback((choice?: SwipeChoice) => {
     setTray(null)
@@ -89,7 +86,7 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
       case 'edit-title': return onEditTitle?.()
       case 'delete': return act(deleteWithUndo(task.id))
       case 'duplicate': return act(duplicateTask(task.id))
-      case 'priority': case 'labels': case 'move': return setPicker(choice)
+      case 'priority': case 'labels': case 'move': return setTray(choice)
       default: return act(import('./RowScheduleSheet').then((m) => m.scheduleChoice(task, choice)))
     }
   }, [enabled, task, onComplete, onSchedule, onEditTitle])
@@ -132,8 +129,10 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
   }, [canEdit, enabled, choose, choices, custom, settings, onEditTitle])
   const doneTask = !!task.completed_at
   const editOnLeft = dir === 'left' && canEdit
-  if (enabled && picker) return { onPointerDown, layers: <Suspense fallback={null}><SwipePickerDialog picker={picker} id={task.id} close={() => setPicker(null)} /></Suspense> }
-  if (enabled && tray) return { onPointerDown, layers: <Suspense fallback={null}><SwipeTray choices={choices(tray)} done={doneTask} onChoose={choose} close={closeTray} /></Suspense> }
+  if (enabled && tray) {
+    const panel = tray === 'left' || tray === 'right' ? choices(tray) : tray
+    return { onPointerDown, layers: <Suspense fallback={null}><SwipeTray id={task.id} panel={panel} done={doneTask} onChoose={choose} close={closeTray} /></Suspense> }
+  }
   if (custom && dir) {
     const first = primaryChoice(settings[dir], !!onEditTitle)
     const edge = dir === 'right' ? 'inset-s-0' : 'inset-e-0'
@@ -197,22 +196,14 @@ export function useSwipeCue(root: React.RefObject<HTMLElement | null>, enabled: 
   useEffect(() => {
     if (customSwipes(swipeSettings.get()) || !enabled || rowCount === 0 || shown.current) return
     if (readString(CUE_KEY) === '1') return // private mode: show it
-    // The rows may land a frame after the count (large lists render in steps): look a few times.
-    let tries = 0
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const look = () => {
-      const first = root.current?.querySelector<HTMLElement>('[data-swipeable]')
-      if (!first) { if (++tries < 10) timer = setTimeout(look, 50); return }
-      shown.current = true
-      writeString(CUE_KEY, '1')
-      if (!prefersReducedMotion()) {
-        const peek = inlineDelta(40, first)
-        for (const c of movable(first)) c.animate?.([{ transform: 'translateX(0)' }, { transform: `translateX(${peek}px)` }, { transform: 'translateX(0)' }], { duration: 400, easing: 'ease-in-out' })
+    let cancelled = false
+    let stop: (() => void) | undefined
+    void import('./swipeCue').then(({ showSwipeCue }) => {
+      if (!cancelled && !shown.current && readString(CUE_KEY) !== '1') {
+        stop = showSwipeCue(root, CUE_KEY, (row) => { shown.current = true; return movable(row) })
       }
-      showBulkToast(t('Swipe right to complete, left to schedule. Also in a task\'s menu.'), null)
-    }
-    look()
-    return () => clearTimeout(timer)
+    }).catch(() => { /* An optional hint can wait for the next visit. */ })
+    return () => { cancelled = true; stop?.() }
   }, [root, enabled, rowCount])
 }
 

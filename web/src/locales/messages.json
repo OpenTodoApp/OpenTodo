@@ -19215,7 +19215,7 @@
     "web/src/app/SwipeSettingsRows.tsx"
   ],
   "Swipe right to complete, left to schedule. Also in a task's menu.": [
-    "web/src/app/task-list/RowSwipe.tsx"
+    "web/src/app/task-list/swipeCue.ts"
   ],
   "Switch to All workspaces": [
     "web/src/app/palette/registry.ts"
