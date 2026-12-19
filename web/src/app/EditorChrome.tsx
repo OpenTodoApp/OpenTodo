@@ -212,7 +212,7 @@ const ROW_COMMANDS: readonly { id: string; icon: IconName; label: () => string }
  * Escape returns to the editor with its selection; a command run from the row
  * puts focus back in the editor.
  */
-export function EditorToolbar({ id, view, env, visible, onMenu, coarse: forced, always = false }: {
+export function EditorToolbar({ id, view, env, visible, onMenu, coarse: forced, always = false, insert }: {
   /** The row's id, named by the Formatting toggle's aria-controls. */
   id?: string
   view: EditorView | null; env: CommandEnv; visible: boolean; onMenu: (open: boolean) => void
@@ -220,6 +220,8 @@ export function EditorToolbar({ id, view, env, visible, onMenu, coarse: forced, 
   coarse?: boolean
   /** Shown on request whatever the pointer and focus (the Formatting toggle, rich-comments D3, notes-toolbar-desktop D3). */
   always?: boolean
+  /** A note page's Insert button at the row's end (notes-atlas D4: one toolbar), given its tab index. */
+  insert?: (tabIndex: number) => ReactNode
 }) {
   const coarse = useMediaQuery('(pointer: coarse)') || !!forced
   const commands = useMemo(() => editorCommands(), [])
@@ -269,7 +271,7 @@ export function EditorToolbar({ id, view, env, visible, onMenu, coarse: forced, 
     setCurrent(next)
     list[next].focus()
   }
-  const tab = (i: number) => (i === Math.min(current, ROW_COMMANDS.length) ? 0 : -1)
+  const tab = (i: number) => (i === Math.min(current, ROW_COMMANDS.length + (insert ? 1 : 0)) ? 0 : -1)
   return (
     // Buttons keep the editor's focus and selection: a press never moves focus.
     <div ref={row} id={id} role="toolbar" aria-label={t('Formatting')} className="editor-toolbar" data-editor-toolbar
@@ -289,6 +291,7 @@ export function EditorToolbar({ id, view, env, visible, onMenu, coarse: forced, 
           }, 0)
         }} />)}
       </Menu>
+      {insert?.(tab(ROW_COMMANDS.length + 1))}
     </div>
   )
 }

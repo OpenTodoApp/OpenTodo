@@ -1215,8 +1215,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-graph__centre { @apply absolute bottom-3 inset-s-3 flex max-w-[calc(100%-5rem)] items-center gap-2 rounded-control border border-default bg-surface py-0.5 ps-2.5 pe-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
 /* A note's Insert bar (notes-studio D2): the blocks by name over the text, clear of the
    corner's buttons at its end; one line that never scrolls (what does not fit waits in More). */
-.notes-insert { @apply -ms-1 mb-2 flex items-center gap-0.5 overflow-hidden border-b border-soft px-1 pb-1.5; margin-inline-end: var(--notes-corner, 0px); scrollbar-width: none; }
-.notes-insert__item { @apply inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-control px-2 text-meta text-muted hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
+.notes-insert { @apply ms-auto inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-control border border-soft px-2.5 max-sm:px-0 text-meta font-medium text-default hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
 .notes-insert__tile { @apply flex min-h-11 w-full items-center gap-2 rounded-card border border-soft px-3 text-start text-body text-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
 /* A docked note's Details beside its text (notes-studio D3): sticky in the panel's scroller. */
 .note-details { @apply sticky top-0 max-h-[calc(100dvh-8rem)] w-72 shrink-0 overflow-y-auto border-s border-soft px-3 pt-3 pb-6; }
@@ -1287,6 +1286,33 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-outline__item[aria-current="location"] { box-shadow: inset 2px 0 0 var(--ot-accent); }
 .note-outline__item[aria-current="location"]:dir(rtl) { box-shadow: inset -2px 0 0 var(--ot-accent); }
 .note-column { @apply mx-auto w-full max-w-[40rem]; }
+/* notes-atlas D1, D3: the note as a page; the text in a reading column, the margin beside it on a wide screen. */
+.note-page { @apply flex items-start gap-10; }
+.note-page__text { @apply mx-auto w-full min-w-0 max-w-[42rem] flex-1 pb-16; }
+.note-page__text:has(.notes-frame[data-outline="column"]) { max-width: 55.5rem; padding-inline-start: 13.5rem; }
+.note-margin { @apply sticky top-4 w-60 shrink-0 space-y-6 pt-2 text-body; max-height: calc(100dvh - 6rem); overflow-y: auto; }
+.note-margin__head { @apply text-meta font-semibold text-faint; }
+.note-margin__outline { @apply border-s-2 border-soft ps-3 text-muted; }
+/* Stream (notes-atlas D5): each note a card with room around it; a day's heading sits apart.
+   A drawn formula or code block is cut with the card, never scrolled inside it. */
+.stream-list { @apply flex flex-col gap-2.5; }
+.stream-list > [data-stream-day] { @apply pt-3 first:pt-0; }
+.stream-entry { @apply rounded-card border border-soft bg-surface px-4 py-3 transition-colors hover:border-default; }
+.stream-entry [data-stream-text] :is(pre, .katex-display, .md-drawing) { overflow: hidden; }
+.stream-entry [data-stream-text] svg { max-width: 100%; height: auto; }
+/* Notes home (notes-atlas D2): Today and From your notes side by side, pinned notes as cards. */
+.notes-home { @apply mb-8 space-y-8; }
+.notes-home__now { @apply grid gap-4; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.notes-home__now:empty { display: none; }
+.notes-home__title { @apply text-meta font-semibold text-faint; }
+.notes-home__today { @apply flex flex-col gap-3 rounded-card border border-soft bg-surface p-4; }
+.notes-home__tasks { @apply flex flex-col gap-2 rounded-card border border-soft bg-surface p-4; }
+.notes-home__add { @apply w-full rounded-control border border-default bg-canvas px-3 py-2 text-body text-default placeholder:text-faint; }
+.notes-home__add:focus-visible { @apply outline-none ring-2 ring-accent; }
+.notes-home__cards { @apply grid gap-4; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.notes-card { @apply flex h-full min-h-[9.5rem] w-full flex-col gap-2 rounded-card border border-soft bg-surface p-4 text-start transition-colors hover:border-default hover:bg-hover; }
+.notes-card:focus-visible { @apply outline-none ring-2 ring-accent; }
+.notes-card__chip { @apply inline-flex items-center gap-1 rounded-chip bg-sunken px-2 py-0.5 text-meta text-muted; }
 .note-column:has(.notes-frame[data-outline="column"]) { max-width: 53.5rem; padding-inline-start: 13.5rem; }
 [data-task-notes-block]:has(.notes-frame[data-outline="column"]) { padding-inline-start: 13.5rem; }
 }
@@ -2397,12 +2423,6 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
    and what leaves 38 rem for the sidebar and the list. */
 :root[data-task-split] {
   --panel-w: clamp(22rem, var(--task-panel-w, clamp(26rem, 42vw, 44rem)), max(22rem, min(64rem, 100vw - 38rem)));
-}
-/* The Notes page's docked note (note-pane-width D1, D2): room to write, about half of the
-   content by default, or the width chosen with its own handle (`--note-panel-w`, this
-   device only), within the docked task's bounds. */
-:root[data-note-split] {
-  --panel-w: clamp(22rem, var(--note-panel-w, clamp(30rem, 46vw, 48rem)), max(22rem, min(64rem, 100vw - 38rem)));
 }
 /* The panel's resize handle: a hairline that takes the accent on hover, focus and drag. */
 .panel-resize::after {

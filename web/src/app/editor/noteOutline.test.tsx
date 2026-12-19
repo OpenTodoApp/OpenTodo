@@ -13,7 +13,7 @@ import { activeBody, decodeDoc, encodeDoc, newDoc, toModel, updateBody, type RNo
 import { click, flush, key, render } from '../../ui/test-utils'
 import { noteViewOf } from '../NotesEditor'
 import NotesEditor from '../NotesEditor'
-import { NotePanel } from '../notes/NoteEditor'
+import { NotePage } from '../notes/NoteEditor'
 import { open, setupTaskDetailTests, waitFor } from '../task-detail/taskDetail.testkit'
 
 setupTaskDetailTests()
@@ -47,7 +47,7 @@ describe('the outline', () => {
     wideRoom()
     const id = await createNote({ title: 'Trip' })
     await mutate('note', id, { notes_doc: docOf(trip) })
-    const { container, unmount } = await render(<NotePanel id={id} />)
+    const { container, unmount } = await render(<NotePage id={id} />)
     const v = await viewOf(document)
     await waitFor(() => !!document.querySelector('[data-note-outline="column"]'), 'the outline column')
     expect(document.querySelector('[data-outline-open]')).toBeNull()
@@ -81,7 +81,7 @@ describe('the outline', () => {
     wideRoom()
     const id = await createNote({ title: 'Short' })
     await mutate('note', id, { notes_doc: docOf([h(1, 'One'), p('a'), h(2, 'Two')]) })
-    const { unmount } = await render(<NotePanel id={id} />)
+    const { unmount } = await render(<NotePage id={id} />)
     await viewOf(document)
     await flush()
     expect(document.querySelector('[data-note-outline]')).toBeNull()
@@ -151,7 +151,7 @@ describe('the outline from the keyboard', () => {
     wideRoom()
     const id = await createNote({ title: 'Trip' })
     await mutate('note', id, { notes_doc: docOf(trip) })
-    const { unmount } = await render(<NotePanel id={id} />)
+    const { unmount } = await render(<NotePage id={id} />)
     const v = await viewOf(document)
     await waitFor(() => items().length === 3, 'the column')
     await act(async () => v.focus())

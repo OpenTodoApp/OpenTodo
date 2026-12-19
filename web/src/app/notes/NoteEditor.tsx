@@ -5,7 +5,7 @@
 // as a page on a phone. A viewer of a shared project gets it read-only, without
 // conversions. The title saves on the note editor's cadence (notes-save-cadence):
 // a timed save pushed later, leaving the field pushes at once.
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { lazy } from '../../lib/lazy'
 import { useLabels, useMembershipMap, useProjects, useUserPrefsRow } from '../../lib/localData'
 import { createLabel } from '../../lib/labels'
@@ -19,13 +19,10 @@ import { pushPendingNotes } from '../../lib/sync'
 import type { Label, Note } from '../../lib/types'
 import { resettable } from '../../lib/moduleState'
 import { useResetOnChange } from '../../lib/useResetOnChange'
-import { Button, ComboboxPanel, hueFor, Icon, LabelChip, PageBody, PageHeader, Popover, Tooltip } from '../../ui'
+import { Button, ComboboxPanel, hueFor, Icon, LabelChip, PageBody, PageHeader, Popover, Tooltip, useMediaQuery } from '../../ui'
 import { t } from '../../lib/i18n'
 import { act } from '../actionError'
 import { LinkedRefs, Markdown } from '../Markdown'
-import { PanelFrame } from '../PanelFrame'
-import { applyPanelWidth, NOTE_PANEL_WIDTH } from '../panel'
-import { PanelResizeHandle } from '../sidePanel'
 import { ProjectPickerField } from '../ProjectPickerField'
 import { ProjectMark } from '../ProjectMark'
 import { relativeLabel } from '../task-detail/RelativeTime'
@@ -48,7 +45,6 @@ import { knownNotePage, subscribeTaskPages, taskPagesVersion } from '../../lib/t
 import { attachmentsRowChunk, notesEditorChunk } from './noteEditorChunks'
 import { composing } from '../../lib/composeKey'
 import { readString, writeString } from '../../lib/deviceStorage'
-import type { DetailsPlace } from './NoteDetails'
 
 // The editor and a standalone note's files (note-attachments D5) load with chunks of their
 // own; once in, the form renders them without suspending (noteEditorChunks.ts, issue 1580).
@@ -66,17 +62,16 @@ const DETAILS_KEY = 'opentodo.note.details'
 const detailsListeners = new Set<() => void>()
 let detailsShown: boolean | null = null
 resettable('noteDetails', () => { detailsShown = null })
-const readDetails = () => (detailsShown ??= readString(DETAILS_KEY) === '1')
+// The margin shows unless it was hidden on this device (notes-atlas D3).
+const readDetails = () => (detailsShown ??= readString(DETAILS_KEY) !== '0')
 function setDetailsShown(on: boolean) {
   detailsShown = on
-  writeString(DETAILS_KEY, on ? '1' : null)
+  writeString(DETAILS_KEY, on ? null : '0')
   for (const l of detailsListeners) l()
 }
 function useDetailsShown(): boolean {
   return useSyncExternalStore((l) => { detailsListeners.add(l); return () => { detailsListeners.delete(l) } }, readDetails)
 }
-/** The docked panel's width from which Details sit beside the note rather than over it (px). */
-const DETAILS_COLUMN_PX = 720
 
 /** One-time focus for a new note: its title, or its body when it already has a title. */
 let openingFocus: { id: string; field: 'title' | 'body' } | null = null
@@ -198,7 +193,7 @@ function Edited({ note }: { note: Note }) {
 const NOTE_CHANGE_FIELDS = ['title', 'notes_doc', 'description', 'labels', 'project_id']
 
 /** The note's fields: title, editor, Project, Labels. */
-export function NoteForm({ note, readOnly, outline = 'auto' }: { note: Note; readOnly: boolean; /** 'menu' while the Details column shows the outline (notes-studio D3). */ outline?: 'auto' | 'menu' }) {
+export function NoteForm({ note, readOnly, outline = 'auto' }: { note: Note; readOnly: boolean; /** 'menu' while the Details column shows the outline (notes-studio D3); 'none' beside the page's margin (notes-atlas D3). */ outline?: 'auto' | 'menu' | 'none' }) {
   const projects = useProjects()
   const labels = useLabels()
   const project = projects.find((p) => p.id === note.project_id)
@@ -312,67 +307,22 @@ export function NoteActions({ note, editable, details }: { note: Note; editable:
   )
 }
 
-/**
- * While the note is docked, the root says so and carries the width this device chose
- * for it (note-pane-width D1): `:root[data-note-split]` sizes the slot from it, apart
- * from the docked task's width. Before paint, so the pane opens at its width.
- */
-function useNoteSplit() {
-  useLayoutEffect(() => {
-    const root = document.documentElement
-    root.setAttribute('data-note-split', '')
-    applyPanelWidth(NOTE_PANEL_WIDTH)
-    return () => root.removeAttribute('data-note-split')
-  }, [])
-}
+/** From this width the note page keeps its margin beside the text (notes-atlas D3). */
+export const NOTE_MARGIN_QUERY = '(min-width: 1100px)'
 
 /**
- * The docked panel on a computer: a non-task occupant of the shell's panel slot, resized
- * by its left edge like the docked task (D1). The text keeps a readable column, centred
- * when the pane is wide (D2).
+ * The note as a page (notes-atlas D1, D3): Back to Notes, the notes left open as tabs
+ * (from 768 px, once there are two), the text in a reading column
+ * and, on a wide screen, the margin beside it (outline, connections, history); on a
+ * narrower one the same margin opens as a sheet.
  */
-export function NotePanel({ id }: { id: string }) {
-  const note = useNoteRow(id)
-  const editable = useNoteEditable(note)
-  useNoteSplit()
-  const details = useDetailsShown()
-  // Beside the note when the panel has room for both, else a sheet over its end (D3).
-  const room = useRef<HTMLDivElement>(null)
-  const [wide, setWide] = useState(true)
-  useLayoutEffect(() => {
-    const el = room.current
-    if (!el) return
-    const measure = () => setWide(el.getBoundingClientRect().width >= DETAILS_COLUMN_PX)
-    measure()
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
-    ro?.observe(el)
-    return () => ro?.disconnect()
-  }, [note?.id])
-  // A note that is gone (deleted here or on another device) leaves the slot.
-  useEffect(() => { if (note === null || note?.deleted_at) toList() }, [note])
-  if (!note || note.deleted_at) return null
-  const place: DetailsPlace = wide ? 'column' : 'over'
-  return (
-    <PanelFrame title={t('Note')} head={<NoteTabs current={note.id} />} testId="note" onClose={toList}
-      actions={<NoteActions note={note} editable={editable} details={{ on: details, toggle: () => setDetailsShown(!details) }} />}
-      edge={<PanelResizeHandle store={NOTE_PANEL_WIDTH} label={t('Resize the note')} />}>
-      <div ref={room} className="relative flex items-start">
-        <div className="min-w-0 flex-1" data-outline-room>
-          <div className="note-column px-2 pt-2 pb-12 lg:px-4" data-note-column>
-            <NoteForm note={note} readOnly={!editable} outline={details && place === 'column' ? 'menu' : 'auto'} />
-          </div>
-        </div>
-        {details && <Suspense fallback={null}><NoteDetails note={note} editable={editable} place={place} onClose={() => setDetailsShown(false)} /></Suspense>}
-      </div>
-    </PanelFrame>
-  )
-}
-
-/** The note as a page on a phone. */
 export function NotePage({ id }: { id: string }) {
   const note = useNoteRow(id)
   const editable = useNoteEditable(note)
-  const [details, setDetails] = useState(false)
+  const roomy = useMediaQuery(NOTE_MARGIN_QUERY)
+  const tabbed = useMediaQuery('(min-width: 768px)')
+  const margin = useDetailsShown()
+  const [sheet, setSheet] = useState(false)
   if (note === undefined) return null
   if (!note || note.deleted_at) {
     return (
@@ -382,11 +332,17 @@ export function NotePage({ id }: { id: string }) {
       </PageBody>
     )
   }
+  const beside = roomy && margin
+  const toggle = () => (roomy ? setDetailsShown(!margin) : setSheet(!sheet))
   return (
-    <PageBody width="form" data-note-page={id}>
-      <PageHeader title={note.title.trim() || t('Untitled note')} titleInBody back={{ label: t('Notes'), onClick: toList }} menu={<NoteActions note={note} editable={editable} details={{ on: details, toggle: () => setDetails(!details) }} />} />
-      <NoteForm note={note} readOnly={!editable} />
-      {details && <Suspense fallback={null}><NoteDetails note={note} editable={editable} place="sheet" onClose={() => setDetails(false)} /></Suspense>}
+    <PageBody width="wide" data-note-page={id} data-note-margin={beside || undefined}>
+      <PageHeader title={note.title.trim() || t('Untitled note')} titleInBody back={{ label: t('Notes'), onClick: toList }} menu={<NoteActions note={note} editable={editable} details={{ on: roomy ? margin : sheet, toggle }} />} />
+      {tabbed && <div className="mb-3 flex"><NoteTabs current={id} hideAlone /></div>}
+      <div className="note-page" data-outline-room>
+        <div className="note-page__text" data-note-column><NoteForm note={note} readOnly={!editable} outline={beside ? 'none' : 'auto'} /></div>
+        {beside && <Suspense fallback={null}><NoteDetails note={note} editable={editable} place="margin" onClose={() => setDetailsShown(false)} /></Suspense>}
+      </div>
+      {sheet && !roomy && <Suspense fallback={null}><NoteDetails note={note} editable={editable} place="sheet" onClose={() => setSheet(false)} /></Suspense>}
     </PageBody>
   )
 }
