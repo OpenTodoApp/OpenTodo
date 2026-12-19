@@ -5,7 +5,7 @@
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import type { EditorView } from 'prosemirror-view'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
 import { db } from '../../lib/db'
 import { mutate } from '../../lib/ops'
 import { createNote } from '../../lib/noteOps'
@@ -38,6 +38,11 @@ const trip = [h(1, 'Flights'), p('Tuesday at 9'), h(2, 'Hotels'), p('Two nights'
 // The room around a docked note is 64 rem wide; layout is not computed in the test DOM.
 const clientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')!
 function wideRoom() {
+  // A wide note page with its margin hidden (notes-atlas D3): the note draws its own outline.
+  localStorage.setItem('opentodo.note.details', '0')
+  const media = window.matchMedia
+  window.matchMedia = ((q: string) => ({ ...media?.(q), matches: /min-width/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false, onchange: null })) as typeof window.matchMedia
+  onTestFinished(() => { window.matchMedia = media })
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get(this: HTMLElement) { return this.hasAttribute('data-outline-room') ? 1024 : 0 } })
 }
 afterEach(() => Object.defineProperty(HTMLElement.prototype, 'clientWidth', clientWidth))

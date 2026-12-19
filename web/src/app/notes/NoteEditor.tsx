@@ -339,7 +339,7 @@ export function NotePage({ id }: { id: string }) {
       <PageHeader title={note.title.trim() || t('Untitled note')} titleInBody back={{ label: t('Notes'), onClick: toList }} menu={<NoteActions note={note} editable={editable} details={{ on: roomy ? margin : sheet, toggle }} />} />
       {tabbed && <div className="mb-3 flex"><NoteTabs current={id} hideAlone /></div>}
       <div className="note-page" data-outline-room>
-        <div className="note-page__text" data-note-column><NoteForm note={note} readOnly={!editable} outline={beside ? 'none' : 'auto'} /></div>
+        <div className="note-page__text" data-note-column><NoteForm note={note} readOnly={!editable} outline={roomy && !margin ? 'auto' : 'none'} /></div>
         {beside && <Suspense fallback={null}><NoteDetails note={note} editable={editable} place="margin" onClose={() => setDetailsShown(false)} /></Suspense>}
       </div>
       {sheet && !roomy && <Suspense fallback={null}><NoteDetails note={note} editable={editable} place="sheet" onClose={() => setSheet(false)} /></Suspense>}

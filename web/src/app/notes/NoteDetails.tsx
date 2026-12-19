@@ -54,12 +54,12 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="px-2 py-1.5 text-meta text-muted">{children}</p>
 }
 
-function Group({ heading, rows }: { heading: string; rows: readonly Reference[] }) {
+function Group({ heading, rows, bare = false }: { heading: string; rows: readonly Reference[]; /** The margin leaves out each row's project, for room (notes-atlas D3). */ bare?: boolean }) {
   if (rows.length === 0) return null
   return (
     <section aria-label={heading} className="space-y-1">
       <h3 className="linked-refs__head">{heading}<span className="text-faint tabular-nums">{rows.length}</span></h3>
-      <ul className="space-y-0.5">{rows.map((r) => <ReferenceRow key={`${r.kind}:${r.id}`} r={r} project={r.kind === 'project' ? null : projectName(r.projectId)} />)}</ul>
+      <ul className="space-y-0.5">{rows.map((r) => <ReferenceRow key={`${r.kind}:${r.id}`} r={r} project={r.kind === 'project' || bare ? null : projectName(r.projectId)} />)}</ul>
     </section>
   )
 }
@@ -195,8 +195,8 @@ function Margin({ note, editable }: { note: Note; editable: boolean }) {
       {links && links.to.length + links.from.length > 0 && (
         <section aria-label={t('Connections')} className="space-y-3">
           <h3 className="note-margin__head">{t('Connections')}</h3>
-          <Group heading={t('Links')} rows={links.to} />
-          <Group heading={t('Linked from')} rows={links.from} />
+          <Group heading={t('Links')} rows={links.to} bare />
+          <Group heading={t('Linked from')} rows={links.from} bare />
         </section>
       )}
       <MarginVersions note={note} editable={editable} />
