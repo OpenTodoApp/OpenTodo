@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { buildAll, writeAll } from './build.mjs'
 import { runChecks } from './check.mjs'
-import { changeStatus, parseReleases, parseRoadmap, roadmapMarkdown, withRoadmap } from './roadmap.mjs'
+import { changeStatus, parseReleases, parseRoadmap, roadmapMarkdown, roadmapSource, withRoadmap } from './roadmap.mjs'
 import { SCREENSHOTS, SHOTS_DIR } from '../../../scripts/site-bundle.mjs'
 
 const WEBP = Buffer.from('UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==', 'base64')
@@ -108,6 +108,17 @@ describe('roadmap page', () => {
     expect(md).toContain('| `telegram-channel` | Telegram | Planned |')
     expect(withRoadmap('a\n<!-- roadmap:start x -->\nold\n<!-- roadmap:end -->\nb', 'NEW')).toBe('a\nNEW\nb')
     expect(withRoadmap('no markers', 'NEW')).toBeNull()
+  })
+
+  it('reads the roadmap in detail when the tree has one (roadmap-rethink)', () => {
+    expect(roadmapSource(root)).toBe(join(root, 'ROADMAP.md'))
+    write('openspec/roadmap.md', '# Roadmap in detail\n\n## Milestones\n\n### Calm and simple\n\n| Change | What | Issues |\n| --- | --- | --- |\n| [`plan-tweak`](changes/plan-tweak/) | Tweak it calmly | |\n')
+    write('ROADMAP.md', '# Roadmap\n\n## Short range\n\n- No tables here.\n')
+    expect(roadmapSource(root)).toBe(join(root, 'openspec/roadmap.md'))
+    const md = roadmapMarkdown(root)
+    expect(md).toContain('## Calm and simple')
+    expect(md).toContain('| `plan-tweak` | Tweak it calmly | In progress (2 of 3) |')
+    expect(md).not.toContain('Horizons')
   })
 
   it('fails the docs check when a task is checked without rebuilding', async () => {

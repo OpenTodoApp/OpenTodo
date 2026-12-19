@@ -34,7 +34,7 @@ order: 3
 - `obsidian/` the Obsidian community plugin (`obsidian-plugin`: TypeScript, desktop and mobile, no runtime dependency): send a line or a selection as tasks through the push-only sync exchange (device `obsidian:<install id>`, the per-device outbox, the token in Obsidian's per-device storage), bundling the quick-add parser, `web/src/lib/e2eeEnvelope.ts`/`crypto.ts` and `hlc.ts` with web's i18n replaced by `obsidian/src/shims/i18n.ts`; `src/vault/line.ts` is the TypeScript twin of the vault's line grammar (`internal/vault/testdata/lines.vectors.json`); strings in `obsidian/locales/` (checked by `make i18n-check`); `make obsidian` (type-check, tests with web's vitest, build with a 250 KB budget), `make obsidian-e2e`; each release is pushed to `OpenTodoApp/obsidian-opentodo` (`obsidian/scripts/mirror.mjs`).
 - `mobile/` native shells (`native-shells`): `mobile/android` the Android app (Kotlin, one Gradle module, AndroidX only, loads the web app from the configured server and talks to it through the bridge in `web/src/lib/shell.ts`; `make android` runs its tests, lint and checks and builds a debug APK; needs a JDK and the Android SDK; `mobile/README.md`); its store listing is `fastlane/metadata/android/` at the root, where F-Droid reads it (`fastlane/README.md`).
 - `internal/codesize` a test-only package that keeps functions under 150 lines and files under 1,100 (see [Conventions](#conventions)).
-- `docs/` architecture, sync protocol, API, self-hosting. `ROADMAP.md` maps features to change names.
+- `docs/` architecture, sync protocol, API, self-hosting. `ROADMAP.md` says where OpenTodo is going; `openspec/roadmap.md` maps it to change names.
 
 ## Conventions
 

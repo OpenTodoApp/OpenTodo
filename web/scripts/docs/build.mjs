@@ -2,7 +2,7 @@
 //   dist/docs-site/**          the docs website (pages, search.json, docs.css, docs.js, images), not committed
 //   web/src/generated/help.json the user guide for the in-app Help view, not committed
 //   docs/keyboard.md           its shortcut tables, regenerated from the app
-//   docs/roadmap.md            its tables, from ROADMAP.md, openspec/ and CHANGELOG.md (docs-1-0 D6)
+//   docs/roadmap.md            its tables, from openspec/roadmap.md, openspec/ and CHANGELOG.md (docs-1-0 D6, roadmap-rethink)
 //
 //   node scripts/docs/build.mjs [--site DIR]   (from web/; `make docs` from the root)
 //   node scripts/docs/help.mjs                 only help.json (`npm run help`; run before build, dev, test)
@@ -56,7 +56,7 @@ export async function buildAll(repoRoot, { site = OUT_SITE } = {}) {
     }
   }
 
-  // The roadmap page's tables come from ROADMAP.md and the OpenSpec folders (docs-1-0 D6).
+  // The roadmap page's tables come from openspec/roadmap.md and the OpenSpec folders (docs-1-0 D6, roadmap-rethink).
   const rm = pages.find((p) => p.rel === 'roadmap.md')
   if (rm) {
     const src = readFileSync(join(repoRoot, 'docs/roadmap.md'), 'utf8')
