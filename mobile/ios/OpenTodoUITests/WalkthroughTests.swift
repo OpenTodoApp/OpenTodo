@@ -129,38 +129,61 @@ final class WalkthroughTests: XCTestCase {
         address.tap()
         address.typeText(server)
         app.buttons["Connect"].tap()
-        guard tap("Try the demo", prefix: true, timeout: 40) else { tree("no-demo"); return }
-        guard waitFor("Upcoming", timeout: 40) else { tree("no-today"); return }
+        guard tap("Try the demo", prefix: true, timeout: 40) else { tree("no-demo"); step("no-demo", audit: false); return }
+        guard waitFor("Upcoming", prefix: true, timeout: 40) else { tree("no-today"); step("no-today", audit: false); return }
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for _ in 0..<3 {
+            let alert = springboard.alerts.firstMatch
+            if alert.waitForExistence(timeout: 3) {
+                for name in ["Allow", "Don’t Allow", "OK"] where alert.buttons[name].exists { alert.buttons[name].tap(); break }
+            }
+        }
         if find("Skip all") != nil { tap("Skip all") }
-        Thread.sleep(forTimeInterval: 3)
-        tap("Today")
         Thread.sleep(forTimeInterval: 2)
+        clearReminders()
+        tab("today", "Today")
+        Thread.sleep(forTimeInterval: 2)
+        clearReminders()
         tree("today")
         step("today", audit: false)
-        tap("Upcoming"); Thread.sleep(forTimeInterval: 1.5); step("upcoming", audit: false)
-        openFromMenu("Home renovation")
-        Thread.sleep(forTimeInterval: 1.5); tree("project"); step("project", audit: false)
+        tab("upcoming", "Upcoming"); Thread.sleep(forTimeInterval: 1.5); clearReminders(); step("upcoming", audit: false)
+        tab("projects", "Projects"); Thread.sleep(forTimeInterval: 1.5); tree("projects")
+        if !tap("Home renovation", prefix: true, timeout: 3) { openFromMenu("Home renovation") }
+        Thread.sleep(forTimeInterval: 1.5); clearReminders(); tree("project"); step("project", audit: false)
         if tap("Get three quotes for the kitchen", prefix: true) {
-            Thread.sleep(forTimeInterval: 1.5); tree("task"); step("task", audit: false)
+            Thread.sleep(forTimeInterval: 1.5); clearReminders(); tree("task"); step("task", audit: false)
         }
         if dark { return }
-        if !tap("Back to the list", timeout: 3) { app.navigationBars.buttons.firstMatch.tap() }
+        tab("today", "Today"); Thread.sleep(forTimeInterval: 1)
         openFromMenu("Calendar")
-        Thread.sleep(forTimeInterval: 2); step("calendar", audit: false)
-        openFromMenu("Notes")
-        Thread.sleep(forTimeInterval: 2); step("notes", audit: false)
-        tap("Today")
+        Thread.sleep(forTimeInterval: 2); clearReminders(); tree("calendar"); step("calendar", audit: false)
+        tab("today", "Today")
         Thread.sleep(forTimeInterval: 1.5)
-        if tap("Add task") {
-            Thread.sleep(forTimeInterval: 1.5)
-            app.typeText("Call the plumber tomorrow at 9am #Home p1")
-            Thread.sleep(forTimeInterval: 1.5); tree("quick-add"); step("quick-add", audit: false)
+        let add = app.buttons["frame-add"]
+        if add.exists && add.isHittable { add.tap() } else { tap("Add task") }
+        Thread.sleep(forTimeInterval: 1.5)
+        app.typeText("Call the plumber tomorrow at 9am #Home p1")
+        Thread.sleep(forTimeInterval: 1.5); tree("quick-add"); step("quick-add", audit: false)
+    }
+
+    /// A tab of the native frame by its identifier, else by name.
+    private func tab(_ id: String, _ name: String) {
+        let button = app.buttons["frame-tab-\(id)"]
+        if button.exists && button.isHittable { button.tap() } else if !tap(name, prefix: true, timeout: 3) { openFromMenu(name) }
+    }
+
+    /// Reminders that came due while the demo loaded: dismissed so they stay out of the shots.
+    private func clearReminders() {
+        for _ in 0..<4 {
+            guard let dismiss = find("Dismiss") else { return }
+            dismiss.tap()
+            Thread.sleep(forTimeInterval: 0.8)
         }
     }
 
     /// A place in the sidebar or menu: tapped directly when it shows, else after opening the menu.
     private func openFromMenu(_ name: String) {
-        if tap(name, prefix: true, timeout: 2) { return }
+        if tap(name, timeout: 1) { return }
         for menu in ["Open menu", "Browse", "More", "Menu"] where find(menu) != nil {
             tap(menu); Thread.sleep(forTimeInterval: 1.2); tree("menu-\(name)")
             if tap(name, prefix: true, timeout: 4) { return }
@@ -168,10 +191,10 @@ final class WalkthroughTests: XCTestCase {
         note("could not open \(name)")
     }
 
-    private func waitFor(_ label: String, timeout: TimeInterval) -> Bool {
+    private func waitFor(_ label: String, prefix: Bool = false, timeout: TimeInterval) -> Bool {
         let deadline = Date().addingTimeInterval(timeout)
         repeat {
-            if find(label) != nil { return true }
+            if find(label, prefix: prefix) != nil { return true }
             Thread.sleep(forTimeInterval: 0.5)
         } while Date() < deadline
         return false
@@ -233,9 +256,8 @@ final class WalkthroughTests: XCTestCase {
 
     /// The first hittable button, link or other element with this name.
     private func find(_ label: String, prefix: Bool = false) -> XCUIElement? {
-        let web = app.webViews.firstMatch
         let predicate = NSPredicate(format: prefix ? "label BEGINSWITH %@" : "label == %@", label)
-        for query in [web.buttons, web.links, web.descendants(matching: .any), app.buttons, app.descendants(matching: .any)] {
+        for query in [app.buttons, app.links, app.cells, app.staticTexts] {
             if let element = query.matching(predicate).allElementsBoundByIndex.first(where: { $0.isHittable }) { return element }
         }
         return nil
