@@ -20,6 +20,7 @@ Fixes for the phone apps. On Android 15 and later, quick add no longer grows by 
 - **The iPhone app fills an iPhone Duo's inner screen.** It was built with the iOS 26 SDK, so iOS showed it letterboxed at iPhone size; it is now built with Xcode 27 and gets the tablet layout when unfolded.
 - **Show notes as → List works on a phone.** Choosing List from the menu left the Stream on screen.
 - **Habits keeps the + on a phone, and the Projects tiles stay put.** The round add button on Habits starts a new habit, and Notes, Habits and Calendar now sit at the top of Projects, in the same place whatever the number of projects (#3237, #3238).
+- **A view's tab title names the view.** The tab of a page under Views read "Viewsupcoming – OpenTodo"; it now reads "upcoming – OpenTodo" (#3247).
 
 ## [1.24.0] - 2026-12-18
 
