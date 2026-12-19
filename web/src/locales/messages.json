@@ -1712,7 +1712,8 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "All notes": [
-    "web/src/app/Sidebar.tsx"
+    "web/src/app/Sidebar.tsx",
+    "web/src/app/notes/NotesPage.tsx"
   ],
   "All occurrences": [
     "web/src/app/filter/ConditionEditor.tsx",
@@ -9537,8 +9538,7 @@
   "Journal": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/notes/DailyNote.tsx",
-    "web/src/app/notes/Journal.tsx",
-    "web/src/app/notes/NotesSidebar.tsx"
+    "web/src/app/notes/Journal.tsx"
   ],
   "Jump to latest": [
     "web/src/app/assistant/useFollowStream.tsx"
@@ -11029,7 +11029,6 @@
   "More": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/TriageBar.tsx",
-    "web/src/app/editor/InsertBar.tsx",
     "web/src/app/review/charts.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/wordPicker.tsx",
@@ -12212,7 +12211,6 @@
     "web/src/app/SavedViewView.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
-    "web/src/app/notes/NotesHome.tsx",
     "web/src/app/palette/index.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
@@ -14601,7 +14599,6 @@
   ],
   "Pinned": [
     "web/src/app/notes/NotesHome.tsx",
-    "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/notes/NotesStream.tsx"
   ],
@@ -15137,6 +15134,7 @@
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/calendar/PlanPanel.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
+    "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
@@ -15528,7 +15526,6 @@
   ],
   "Recent": [
     "web/src/app/notes/NotesPage.tsx",
-    "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/ui/Combobox/useCombobox.ts"
   ],
@@ -16231,9 +16228,6 @@
   ],
   "Resize sidebar": [
     "web/src/app/Shell.tsx"
-  ],
-  "Resize the note": [
-    "web/src/app/notes/NoteEditor.tsx"
   ],
   "Resize the task panel": [
     "web/src/app/sidePanel.tsx"
@@ -17821,7 +17815,6 @@
     "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/habits/CheckIns.tsx",
     "web/src/app/notes/Journal.tsx",
-    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/routines/RunHistory.tsx",
@@ -23092,6 +23085,7 @@
     "web/src/lib/rules/catalogue.ts"
   ],
   "Version history": [
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx"
   ],
