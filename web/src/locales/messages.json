@@ -5579,7 +5579,8 @@
     "web/src/lib/assistant.ts"
   ],
   "Desk": [
-    "web/src/app/desk/DeskDialog.tsx"
+    "web/src/app/desk/DeskDialog.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Desk…": [
     "web/src/app/menus/projectMenu.tsx"
@@ -17634,6 +17635,9 @@
   ],
   "Shared project": [
     "web/src/app/SidebarProjects.tsx"
+  ],
+  "Shared projects take requests from clients through a form, without an account.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Shared with OpenTodo. Notes, labels and names of the people on this project are not shown.": [
     "web/src/app/PublicListScreen.tsx"
