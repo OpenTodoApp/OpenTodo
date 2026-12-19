@@ -23,6 +23,7 @@ import { dismissReminder, snoozeReminder } from './reminders'
 import { resettable } from './moduleState'
 import type { Span } from './nlp'
 import { has } from './shell'
+import type { HabitUrlEntry } from './shellWidgetHabit'
 import { seriesRule } from './recurring'
 import { deadlineFireAt, relativeFireAt } from './reminderTime'
 import type { Reminder, Task } from './types'
@@ -34,19 +35,10 @@ export const pendingCompleteLink = createStore<string | null>('pendingCompleteLi
 
 export type ReminderAction = 'snooze' | 'dismiss' | 'done'
 export type FocusAction = 'pause' | 'resume'
-export type HabitActionOp = 'check' | 'tiny' | 'uncheck'
-
-export interface HabitUrlEntry {
-  id: string
-  date: string
-  op: HabitActionOp
-  amount?: number
-}
-
 export type ShellUrlAction =
   | { kind: 'reminder'; id: string; action: ReminderAction; at?: number }
-  | { kind: 'complete'; ids: string[]; on?: Record<string, string>; habits?: HabitUrlEntry[] }
-  | { kind: 'habit'; entries: HabitUrlEntry[] }
+  | { kind: 'complete'; ids: string[]; on?: Record<string, string>; habits?: string[] }
+  | { kind: 'habit'; entries: string[] }
   | { kind: 'add'; text: string; id?: string }
   | { kind: 'focus'; action: FocusAction }
   | { kind: 'ask-complete'; id: string }
@@ -79,27 +71,8 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
     ids.push(id)
     if (m) on[id] = m[2]
   }
-  // Habit widget toggles (android-habit-widget D3): `?habit=<id>@<YYYY-MM-DD>:check|uncheck`.
-  const habits: HabitUrlEntry[] = []
-  const seenHabit = new Set<string>()
-  for (const entry of p.getAll('habit')) {
-    const m = HABIT_ENTRY.exec(entry)
-    if (!m || habits.length >= 50) continue
-    const key = `${m[1]}@${m[2]}`
-    const parsed: HabitUrlEntry = { id: m[1], date: m[2], op: m[3] as HabitActionOp }
-    if (m[4]) {
-      const amount = Number(m[4])
-      if (!Number.isFinite(amount) || amount < 0) continue
-      parsed.amount = amount
-    }
-    if (seenHabit.has(key)) {
-      const idx = habits.findIndex((h) => h.id === parsed.id && h.date === parsed.date)
-      if (idx >= 0) habits[idx] = parsed
-    } else {
-      seenHabit.add(key)
-      habits.push(parsed)
-    }
-  }
+  // Keep the dated entry parser and habit operations out of the web app's first load.
+  const habits = p.getAll('habit')
   if (ids.length) {
     return {
       kind: 'complete',
@@ -123,9 +96,6 @@ const TASK_PATH = /^\/task\/([^/]+)\/?$/
 
 /** A widget tick naming its occurrence: `<taskId>@<YYYY-MM-DD>`. */
 const OCCURRENCE = /^(.+)@(\d{4}-\d{2}-\d{2})$/
-/** A Habit widget toggle: `<habitId>@<YYYY-MM-DD>:check|tiny|uncheck`. */
-const HABIT_ENTRY = /^(.+)@(\d{4}-\d{2}-\d{2}):(check|tiny|uncheck)(?:~([\d.eE+-]+))?$/
-
 /**
  * Writes a notification button's operation: Snooze 10 min or Dismiss, as `push-sw.js`
  * does, or Done, which completes the reminder's task through completeTask (a repeating
@@ -247,16 +217,9 @@ export function widgetHabitsStored(): readonly HabitUrlEntry[] {
   return storedHabits
 }
 
-async function storeWidgetHabits(entries: HabitUrlEntry[]): Promise<boolean> {
-  let ok = true
-  for (const entry of entries) {
-    try {
-      const { applyWidgetHabit } = await import('./shellWidgetHabit')
-      await applyWidgetHabit(entry.id, entry.date, entry.op, Date.now(), entry.amount)
-      storedHabits.push(entry)
-    } catch { ok = false }
-  }
-  return ok
+async function storeWidgetHabits(entries: string[]): Promise<boolean> {
+  const { storeHabits } = await import('./shellWidgetHabit')
+  return storeHabits(entries, storedHabits)
 }
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
@@ -325,7 +288,8 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
       await counted(async () => {
         let ok = true
         for (const id of action.ids) await applyWidgetComplete(id, Date.now(), action.on?.[id]).catch(() => { ok = false })
-        return await storeWidgetHabits(action.habits ?? []) && ok
+        if (action.habits) return await storeWidgetHabits(action.habits) && ok
+        return ok
       })
     }
   }

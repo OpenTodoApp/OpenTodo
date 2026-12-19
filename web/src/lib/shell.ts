@@ -352,7 +352,7 @@ export function allowUrgentAlarms(): boolean {
 /** What a background run saved, handed over with `backgroundDone` (android-quick-add-notification D4). */
 export interface ShellRunResult {
   added: string[]
-  habits?: readonly import('./shellActions').HabitUrlEntry[]
+  habits?: readonly import('./shellWidgetHabit').HabitUrlEntry[]
   /** The run's notification action was not stored (it failed or did not finish): the shell runs it again (#2183). */
   failed?: true
 }

@@ -4,7 +4,44 @@ import { editableDay, habitDays, habitGoal } from './habits'
 import { lineageOf } from './lineage'
 import { lineageRows } from './lineageRows'
 import { changeAmount, checkIn, uncheckToday, setPastDay } from './habitActions'
-import type { HabitActionOp } from './shellActions'
+
+export type HabitActionOp = 'check' | 'tiny' | 'uncheck'
+
+export interface HabitUrlEntry {
+  id: string
+  date: string
+  op: HabitActionOp
+  amount?: number
+}
+
+/** A Habit widget toggle: `<habitId>@<YYYY-MM-DD>:check|tiny|uncheck`. */
+const HABIT_ENTRY = /^(.+)@(\d{4}-\d{2}-\d{2}):(check|tiny|uncheck)(?:~([\d.eE+-]+))?$/
+
+// Coalesce repeated taps on the same day. The last absolute intent wins.
+export async function storeHabits(entries: string[], stored: HabitUrlEntry[]): Promise<boolean> {
+  const pending = new Map<string, HabitUrlEntry>()
+  for (const raw of entries) {
+    const m = HABIT_ENTRY.exec(raw)
+    if (!m) continue
+    const key = m[1] + '@' + m[2]
+    if (pending.size >= 50 && !pending.has(key)) continue
+    const entry: HabitUrlEntry = { id: m[1], date: m[2], op: m[3] as HabitActionOp }
+    if (m[4]) {
+      const amount = Number(m[4])
+      if (!Number.isFinite(amount) || amount < 0) continue
+      entry.amount = amount
+    }
+    pending.set(key, entry)
+  }
+  let ok = pending.size > 0
+  for (const entry of pending.values()) {
+    try {
+      await applyWidgetHabit(entry.id, entry.date, entry.op, Date.now(), entry.amount)
+      stored.push(entry)
+    } catch { ok = false }
+  }
+  return ok
+}
 
 /**
  * The Habit widget's toggle (android-habit-widget D3): checks in or takes back today's check-in

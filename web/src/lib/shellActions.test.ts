@@ -358,7 +358,7 @@ describe('shell address actions', () => {
     window.opentodoShell = { bridge: 1, platform: 'android', app: '0.25.0', capabilities: ['background'] }
     history.replaceState(null, '', `/?habit=${id}@${today}:check`)
     const checkAction = await handleShellUrl(() => false)
-    expect(checkAction).toEqual({ kind: 'habit', entries: [{ id, date: today, op: 'check' }] })
+    expect(checkAction).toEqual({ kind: 'habit', entries: [`${id}@${today}:check`] })
     expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && r.completed_at != null)).toBe(true)
 
     history.replaceState(null, '', `/?habit=${id}@${today}:uncheck`)

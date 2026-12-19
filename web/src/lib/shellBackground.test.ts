@@ -120,7 +120,7 @@ describe('startBackgroundRun', () => {
   it('acknowledges only habits stored by the dated action handler', async () => {
     const created = await createHabit({ title: 'Water', rule: 'every day', tiny: '', anchor: '', part: null, amount: { goal: 8, unit: 'cups', step: 1 } })
     const date = logicalToday()
-    const search = `?habit=${created!.id}@${date}:check~2.0&habit=missing@${date}:check`
+    const search = `?habit=${created!.id}@${date}:check~1.0&habit=${created!.id}@${date}:check~2.0&habit=missing@${date}:check`
     const hist = { state: null, replaceState: () => undefined } as unknown as History
     const location = { pathname: '/habits', search, hash: '' } as Location
     await Promise.all([startBackgroundRun({ ...clock(), search }), handleShellUrl(() => false, location, hist)])
