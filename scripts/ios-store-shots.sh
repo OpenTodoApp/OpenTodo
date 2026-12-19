@@ -24,10 +24,10 @@ udid_of() {
   xcrun simctl list devices available -j | jq -r --arg n "$1" \
     '[.devices | to_entries | sort_by(.key)[] | select(.key | test("iOS")) | .value[] | select(.name == $n)] | last | .udid // empty'
 }
-uri() { jq -rn --arg c "$1" '$c|@uri'; }
-open_link() { xcrun simctl openurl "$udid" "$1" || echo "  openurl failed: $1"; }
-js() { open_link "opentodo://js?code=$(uri "$1")"; }
-go() { open_link "opentodo://open?path=$(uri "$1")"; }
+# The Debug app reads Documents/shot.txt twice a second (AppModel, temporary).
+cmd() { docs=$(xcrun simctl get_app_container "$udid" "$bundle" data)/Documents; mkdir -p "$docs"; printf '%s' "$1" > "$docs/shot.tmp" && mv "$docs/shot.tmp" "$docs/shot.txt"; sleep 1.5; }
+js() { cmd "js:$1"; }
+go() { cmd "open:$1"; }
 
 # Clicks the demo button, the start guide's Skip all and the reminder cards' Dismiss, every 400 ms.
 AUTO='(()=>{const c=()=>{for(const b of document.querySelectorAll("button")){const t=(b.textContent||"").trim();if(/^Try the demo/.test(t)||t==="Skip all"||t==="Dismiss")b.click()}};c();if(!window.__shot)window.__shot=setInterval(c,400)})()'
@@ -83,7 +83,7 @@ while IFS='|' read -r label name appearance display <&3; do
   if [ "$appearance" = light ]; then
     go /day; shot 05-calendar 15
     go /today; sleep 10
-    open_link "opentodo://add?text=$(uri 'Call the plumber tomorrow at 9am #Home renovation p1')"; shot 06-quick-add 12
+    cmd "add:Call the plumber tomorrow at 9am #Home renovation p1"; shot 06-quick-add 12
   fi
   xcrun simctl terminate "$udid" "$bundle" || true
   xcrun simctl shutdown "$udid" || true

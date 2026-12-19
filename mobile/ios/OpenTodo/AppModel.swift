@@ -30,6 +30,19 @@ final class AppModel: ObservableObject {
         if let server = UserDefaults.standard.string(forKey: "OPENTODO_SERVER") {
             prefs.serverOrigin = server
             prefs.insecureLocalServer = true
+            // Commands from the screenshot script: Documents/shot.txt, one of
+            // "js:<script>", "open:<path>", "add:<text>"; read once and deleted.
+            let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("shot.txt")
+            Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+                guard let text = try? String(contentsOf: file, encoding: .utf8) else { return }
+                try? FileManager.default.removeItem(at: file)
+                Task { @MainActor in
+                    guard let self else { return }
+                    if text.hasPrefix("js:") { self.pendingJS = String(text.dropFirst(3)) }
+                    else if text.hasPrefix("open:") { self.pendingPath = String(text.dropFirst(5)).trimmingCharacters(in: .whitespacesAndNewlines) }
+                    else if text.hasPrefix("add:") { self.show(add: String(text.dropFirst(4)).trimmingCharacters(in: .whitespacesAndNewlines)) }
+                }
+            }
         }
         #endif
         if let override = prefs.addressOverride, case let .ok(origin, _) = ServerAddress.parse(override), let url = URL(string: origin) {
