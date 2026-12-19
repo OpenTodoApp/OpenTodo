@@ -259,31 +259,31 @@ describe('the phone task page', () => {
     await waitFor(() => document.querySelectorAll('[role="menuitem"]').length > 0, 'the Add menu')
     return [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
   }
-  const item = (name: string) => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.startsWith(name))!
 
-  it('draws what the task has as rows and offers the rest in one Add row, none behind a "more"', async () => {
+  it('draws what the task has as rows, Do, Reminder and Project always, and offers the rest in one Add details row (calm-mobile D3)', async () => {
     const { r } = await open({ title: 'Renew passport', due: { date: addDaysISO(today, 1) }, priority: 2, estimate_minutes: 45 })
     await waitFor(() => !!part('estimate'), 'the facts')
     const rows = [...screen('task')!.querySelectorAll('[data-fact]')].map((el) => el.getAttribute('data-fact'))
-    // The desktop column's order; a dated task without a project has no Project row (task-facts-set-only).
-    expect(rows).toEqual(['due', 'priority', 'estimate'])
+    // The desktop column's order; Reminder and Project are rows unset too, in a quiet tone.
+    expect(rows).toEqual(['due', 'reminders', 'priority', 'estimate', 'project'])
+    expect(part('reminders')!.textContent).toContain('Add a reminder')
     for (const el of screen('task')!.querySelectorAll('[data-fact] > button')) expect(el.className).toContain('min-h-12')
     // One Add row ends the last card (task-facts-set-only): no chips, no "More properties".
     expect(screen('task')!.querySelectorAll('[data-fact-add]')).toHaveLength(1)
     expect(screen('task')!.querySelector('[data-fact-chips], [data-facts-more]')).toBeNull()
     expect(screen('task')!.querySelector('[data-fact-add] button')!.className).toContain('min-h-12')
+    expect(screen('task')!.querySelector('[data-fact-add] button')!.textContent).toBe('Add details')
     const items = await addItems()
-    for (const name of ['Deadline', 'Reminder', 'Repeat', 'Location', 'Labels', 'Project', 'Choose files…', 'Add a link…']) expect(items.some((l) => l.startsWith(name)), name).toBe(true)
-    expect(items.some((l) => l.startsWith('Estimate'))).toBe(false)
+    for (const name of ['Deadline', 'Repeat', 'Location', 'Labels', 'Choose files…', 'Add a link…']) expect(items.some((l) => l.startsWith(name)), name).toBe(true)
+    for (const name of ['Estimate', 'Reminder', 'Project', 'Do']) expect(items.some((l) => l.startsWith(name)), name).toBe(false)
     await r.unmount()
   })
 
-  it('a task without a date offers Do in Add, which opens the date sheet; Tomorrow sets the date, which becomes a row', async () => {
+  it('a task without a date has a quiet Do row, which opens the date sheet; Tomorrow sets the date', async () => {
     const { id, r } = await open({ title: 'Renew passport' })
-    await waitFor(() => !!screen('task')!.querySelector('[data-add-property]'), 'Add')
-    expect(part('due')).toBeNull()
-    await addItems()
-    await click(item('Do'))
+    await waitFor(() => !!part('due'), 'the Do row')
+    expect(part('due')!.textContent).toContain('Set a date')
+    await click(part('due')!)
     await waitFor(() => !!document.querySelector('[data-phone-date]'), 'the date sheet')
     expect([...document.querySelectorAll('[data-date-choice]')].map((el) => el.getAttribute('data-date-choice')))
       // A choice on the same day as one before it is left out (phone-ease D4): on a Sunday only Today and Tomorrow.
@@ -291,6 +291,18 @@ describe('the phone task page', () => {
     await click(document.querySelector('[data-date-choice="tomorrow"]')!)
     await waitFor(async () => (await stored(id))?.due?.date === addDaysISO(today, 1), 'the date set')
     await waitFor(() => !document.querySelector('[data-phone-date]') && !!part('due'), 'the sheet closed, the Do row shown')
+    await r.unmount()
+  })
+
+  it('Clear on Priority removes it, and Add details offers it again (calm-mobile)', async () => {
+    const { id, r } = await open({ title: 'Renew passport', priority: 1 })
+    await waitFor(() => !!part('priority'), 'the Priority row')
+    await click(part('priority')!)
+    const clear = await found(() => document.querySelector<HTMLElement>('[data-facet-clear]'), 'Clear')
+    await click(clear)
+    await waitFor(async () => (await stored(id))?.priority === 4, 'no priority')
+    await waitFor(() => !part('priority'), 'the Priority row gone')
+    expect((await addItems()).some((l) => l.startsWith('Priority'))).toBe(true)
     await r.unmount()
   })
 

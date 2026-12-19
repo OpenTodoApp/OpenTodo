@@ -1,1 +1,0 @@
-- **Move to project in a task's menu lists every workspace.** Right-click a task, or tick several, and pick a project or **No project** of another workspace to move them there, without switching first.

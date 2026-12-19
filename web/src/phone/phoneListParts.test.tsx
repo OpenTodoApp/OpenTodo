@@ -22,17 +22,17 @@ import { createNote } from '../lib/noteOps'
 import { markRoutinesSeen } from '../lib/rules/inbox'
 import { createRule } from '../lib/rules/store'
 import { createSampleTasks } from '../lib/sampleTasks'
+import { closeStartGuide, openStartGuide } from '../lib/startGuide'
 import { setCurrentUserId } from '../lib/sharing'
 import { logTime } from '../lib/timeEntries'
 import { createProject, createTask, setTaskCompleted, updateProject, updateTask } from '../lib/ops'
 import { createSection } from '../lib/sections'
 import type { CalendarEvent, CalendarSubscription, RoutineInboxRun, User } from '../lib/types'
-import { closeStartGuide, openStartGuide } from '../lib/startGuide'
 import { setBriefingShown, setTodayEventsShown, setUpcomingEventsShown } from '../lib/userPrefs'
 import { click, minWidthPx, mockFetch, render, type, waitFor } from '../ui/test-utils'
 import { setUpcomingProjections } from '../app/calendar/projectionSwitches'
 import { hideBulkToast } from '../app/bulk/toastStore'
-import { navigate, type Route } from '../app/router'
+import { navigate, routePath, type Route } from '../app/router'
 import { Shell } from '../app/Shell'
 import { setDueWithUndo } from '../app/undoable'
 
@@ -97,17 +97,23 @@ describe('Today in the phone list', () => {
     await r.unmount()
   })
 
-  it('shows a habit due today in the habits strip, above the rows and not as a row', async () => {
+  it('shows the habits due today as one row that opens Habits, not as task rows (calm-mobile)', async () => {
     const stretch = await createTask({ title: 'Stretch', due: { date: today }, recurrence: 'every day' })
     await updateTask(stretch, { habit: true })
+    const read = await createTask({ title: 'Read twenty pages of the book on the nightstand', due: { date: today }, recurrence: 'every day' })
+    await updateTask(read, { habit: true })
     const task = await createTask({ title: 'Write the notes', due: { date: today } })
     const r = await open({ view: 'today' })
-    await waitFor(() => !!inList('[data-today-habits]') && rowIds().includes(task), 'the habits strip')
-    const chip = inList(`[data-today-habits] [data-strip-chip="${stretch}"]`)!
-    expect(chip.textContent).toBe('Stretch')
-    expect(chip.querySelector('[data-strip-check]')!.getAttribute('aria-label')).toBe('Check in Stretch')
+    await waitFor(() => !!inList('[data-habits-row]') && rowIds().includes(task), 'the habits row')
+    const row = inList('[data-habits-row]')!
+    // Its name is what it shows (label-content-name-mismatch): no aria-label of its own.
+    expect(row.hasAttribute('aria-label')).toBe(false)
+    expect(row.textContent).toBe('Habits0 of 2')
+    expect(row.querySelector('[data-strip-chip]')).toBeNull()
     expect(rowIds()).toEqual([task])
-    expect(before(inList('[data-today-habits]')!, inList('[data-phone-row]')!)).toBe(true)
+    expect(before(row, inList('[data-phone-row]')!)).toBe(true)
+    row.click()
+    await waitFor(() => location.pathname === routePath({ view: 'habits' }), 'the Habits screen')
     await r.unmount()
   })
 
@@ -548,12 +554,20 @@ describe('calendar events, Start with Today and the sample offer in the phone li
     await r.unmount()
   })
 
-  it('an empty Inbox takes the start guide\'s sample tasks into the phone list', async () => {
+  it('an empty Inbox takes the setup\'s sample tasks into the phone list', async () => {
     const r = await open({ view: 'inbox' })
     await waitFor(() => !!inList('[data-empty-state="inbox"]'), 'the empty Inbox')
     expect(rowIds()).toEqual([])
+    // The setup's last step offers the samples while the setup is not finished.
     openStartGuide()
-    const offer = () => document.querySelector<HTMLElement>('[data-first-run] [data-first-run-sample]')
+    const step = () => document.querySelector('[data-setup]')?.getAttribute('data-setup')
+    await waitFor(() => step() === 'welcome', 'the setup')
+    while (step() !== 'done') {
+      const was = step()
+      await click(document.querySelector<HTMLElement>('[data-setup-next]')!)
+      await waitFor(() => step() !== was, 'the next step')
+    }
+    const offer = () => document.querySelector<HTMLElement>('[data-setup] [data-setup-sample]')
     await waitFor(() => !!offer(), 'the offer of sample tasks')
     expect(offer()!.textContent).toBe('Start with three sample tasks')
     await click(offer()!)
@@ -562,7 +576,7 @@ describe('calendar events, Start with Today and the sample offer in the phone li
     expect(allInList('[data-phone-row] [data-row-title]').map((el) => el.textContent)).toContain('Tick me off when you have read this')
     // The Inbox's one number counts the top-level tasks: the third's subtask is under it (count-top-level-tasks).
     await waitFor(() => !!document.body.textContent?.includes('2 to sort'), 'the samples counted in the head')
-    // Offered once.
+    // Taking it finishes the setup.
     await waitFor(() => !offer(), 'the offer gone')
     closeStartGuide()
     await r.unmount()

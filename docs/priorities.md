@@ -19,7 +19,7 @@ Every task starts at the fourth level, and while that level has no name of yours
 
 ## Rename a level
 
-Open **Settings → General → Priorities** and type a name beside each level's colour. It applies as you type, on all your devices, offline too. A name is one line of up to 24 characters. Leave a field empty for the default, or choose **Reset** to bring back all four.
+Open **Settings → Tasks → Priorities** and type a name beside each level's colour. It applies as you type, on all your devices, offline too. A name is one line of up to 24 characters. Leave a field empty for the default, or choose **Reset** to bring back all four.
 
 ## Where the names show
 

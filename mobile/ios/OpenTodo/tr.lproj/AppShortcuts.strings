@@ -7,3 +7,6 @@
 "What's on today in ${applicationName}" = "${applicationName} uygulamasında bugün ne var";
 "New note in ${applicationName}" = "${applicationName} uygulamasında yeni not";
 "Record a voice note in ${applicationName}" = "${applicationName} uygulamasında sesli not kaydet";
+"Complete a task in ${applicationName}" = "${applicationName} uygulamasında bir görevi tamamla";
+"Reschedule a task in ${applicationName}" = "${applicationName} uygulamasında bir görevi ertele";
+"Find tasks in ${applicationName}" = "${applicationName} uygulamasında görev bul";

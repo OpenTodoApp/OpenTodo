@@ -36,6 +36,8 @@ export interface RowInput {
   readOnly?: boolean
   /** The row names its project (not in a project's own list, a label's or the Inbox, as the phone list). */
   showProject?: boolean
+  /** A project's list with Include sub-projects on (project-include-subprojects D2): rows of its sub-projects name theirs. */
+  subProjectsOf?: string
   /** The label whose list this is: its rows leave its name out. */
   omitLabel?: string
   /** The list nests subtasks foldably (the list model's tree): a parent row carries its fold (native-lists-polish D2). */
@@ -97,7 +99,7 @@ export function rowView(r: ListRow, input: RowInput): ShellRowView {
   const labels = (task.labels ?? []).map((id) => input.labelMap.get(id)).filter((l): l is Label => !!l)
   const color = hueHex(project?.color)
   const facts = factsOf(task, r.implied, {
-    today: input.today, zone: input.zone, dateTime: input.dateTime, project: input.showProject === false ? undefined : project, progress: input.progress.get(task.id), labels, omitLabel: input.omitLabel, hidden: input.hidden, deadlineDates: input.deadlineDates,
+    today: input.today, zone: input.zone, dateTime: input.dateTime, project: input.showProject === false && !(input.subProjectsOf && task.project_id !== input.subProjectsOf) ? undefined : project, progress: input.progress.get(task.id), labels, omitLabel: input.omitLabel, hidden: input.hidden, deadlineDates: input.deadlineDates,
   })
   const shellFacts: ShellRowFact[] = facts.map((f) => ({
     kind: f.id, text: f.text,
@@ -150,4 +152,4 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
 }
 
 /** The words a native list draws that no part carries (ShellListWords). */
-export const listWords = (): ShellListWords => ({ undo: t('Undo'), menu: t('More actions'), more: t('{n} more', { n: '{count}' }), syncing: t('Syncing…'), drawer: t('Open menu') })
+export const listWords = (): ShellListWords => ({ undo: t('Undo'), menu: t('More actions'), more: t('{n} more', { n: '{count}' }), syncing: t('Syncing…'), drawer: t('Open menu'), nothing: t('Nothing planned') })

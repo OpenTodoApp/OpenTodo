@@ -3,12 +3,14 @@
 // issue #145): off by default, a closed Completed group at the end when on,
 // completing moves a task into it and reopening brings it back.
 import 'fake-indexeddb/auto'
+import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createProject, createTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
 import { createSection, loadShowCompleted, saveShowCompleted, saveViewMode } from '../lib/sections'
 import { click, render, mockFetch, noPublicLinks, waitFor } from '../ui/test-utils'
 import { TaskListView } from './TaskListView'
+import { setListDisplay } from '../lib/listDisplay'
 
 // The project header asks the server for its public links.
 beforeEach(() => mockFetch(noPublicLinks))
@@ -62,6 +64,23 @@ describe('Completed group in a project', () => {
     expect(titlesIn(group(r.container))).toEqual([])
     await click(toggleOf(r.container))
     await waitFor(() => titlesIn(group(r.container)).length === 2)
+    expect(titlesIn(group(r.container))).toEqual(['Eggs', 'Milk'])
+    await r.unmount()
+  })
+
+  it("follows the project's Order by (completed-follows-order, issue #3086)", async () => {
+    const { pid } = await groceries()
+    // Newest first is Eggs, Milk; Z to A by name is Milk, Eggs.
+    await saveShowCompleted(pid, true)
+    await setListDisplay({ kind: 'project', id: pid }, { sortBy: 'title', sortDir: 'desc' })
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    await waitFor(() => group(r.container) !== null)
+    await click(toggleOf(r.container))
+    await waitFor(() => titlesIn(group(r.container)).length === 2)
+    expect(titlesIn(group(r.container))).toEqual(['Milk', 'Eggs'])
+    // Back to manual order: newest completion first, as before.
+    await act(() => setListDisplay({ kind: 'project', id: pid }, { sortBy: 'position', sortDir: 'asc' }))
+    await waitFor(() => titlesIn(group(r.container))[0] === 'Eggs', 'newest first')
     expect(titlesIn(group(r.container))).toEqual(['Eggs', 'Milk'])
     await r.unmount()
   })
@@ -148,6 +167,39 @@ describe('completed subtasks in the Completed group (completed-subtasks-nested, 
     expect(group(r.container)!.querySelector('[data-group-count] .sr-only')?.textContent).toBe('3 completed tasks')
     expect(rows[2].querySelector('[data-breadcrumb]')?.textContent).toContain('Book van')
     expect(rows[1].querySelector('[data-breadcrumb]')).toBeNull()
+    await r.unmount()
+  })
+})
+
+describe('ticking completed tasks (issue #2964)', () => {
+  const ctrlClick = (el: Element) => act(async () => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, ctrlKey: true })) })
+  const status = (c: HTMLElement) => c.querySelector('[data-selection-bar] [role="status"]')?.textContent
+  const titleOf = (c: HTMLElement, id: string) => c.querySelector<HTMLElement>(`[data-task-id="${id}"] [data-row-title]`)!
+
+  it('counts the ticked tasks of the Completed group in the selection bar', async () => {
+    const { pid, milk, eggs } = await groceries()
+    await saveShowCompleted(pid, true)
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    await waitFor(() => group(r.container) !== null)
+    await click(toggleOf(r.container))
+    await waitFor(() => titlesIn(group(r.container)).length === 2)
+    await ctrlClick(titleOf(r.container, milk))
+    await ctrlClick(titleOf(r.container, eggs))
+    await waitFor(() => status(r.container) === '2 selected', 'two selected')
+    await r.unmount()
+  })
+
+  it('counts a ticked completed task revealed in its section', async () => {
+    const pid = await createProject({ name: 'Groceries' })
+    const done = await createSection(pid, 'Done')
+    const id = await createTask({ title: 'Milk', project_id: pid, section_id: done })
+    await setTaskCompleted(id, true)
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    await waitFor(() => r.container.querySelector('[data-reveal-completed]') !== null)
+    await click(r.container.querySelector('[data-reveal-completed]')!)
+    await waitFor(() => !!r.container.querySelector(`[data-revealed-completed] [data-task-id="${id}"]`), 'the revealed row')
+    await ctrlClick(titleOf(r.container, id))
+    await waitFor(() => status(r.container) === '1 selected', 'one selected')
     await r.unmount()
   })
 })

@@ -63,7 +63,7 @@ enum class WidgetTheme(val wire: String) {
             backgroundRes = R.drawable.widget_background_light,
             text = 0xFF1B1F24.toInt(),
             muted = 0xFF5B6470.toInt(),
-            accent = 0xFF2F6FEB.toInt(),
+            accent = 0xFF157A5C.toInt(),
             onAccent = 0xFFFFFFFF.toInt(),
             overdue = 0xFFBF3530.toInt(),
             track = 0x1F1B1F24.toInt(),
@@ -76,8 +76,8 @@ enum class WidgetTheme(val wire: String) {
             backgroundRes = R.drawable.widget_background_dark,
             text = 0xFFE8EAED.toInt(),
             muted = 0xFFA0A8B2.toInt(),
-            accent = 0xFF6A9BFF.toInt(),
-            onAccent = 0xFF14171B.toInt(),
+            accent = 0xFF41D69A.toInt(),
+            onAccent = 0xFF05261A.toInt(),
             overdue = 0xFFFF7A73.toInt(),
             track = 0x2EE8EAED.toInt(),
             priority1 = 0xFFF87171.toInt(),
@@ -109,12 +109,19 @@ enum class WidgetTheme(val wire: String) {
             titleId: Int,
             hasAdd: Boolean = true,
             moreId: Int? = null,
+            ring: Boolean = false,
         ) {
             val p = applySurface(v, R.id.widget_root, theme) ?: return
             v.setTextColor(titleId, p.text)
             v.setTextColor(R.id.count, p.muted)
             v.setTextColor(R.id.updated, p.muted)
             v.setTextColor(R.id.message, p.muted)
+            // The Today widget's ring (widget-ring-dial D1).
+            if (ring) {
+                v.setTextColor(R.id.ring_count, p.text)
+                tintIcon(v, R.id.ring_track, p.track)
+                tintIcon(v, R.id.ring, p.accent)
+            }
             if (hasAdd) tintIcon(v, R.id.add, p.accent)
             if (moreId != null) tintIcon(v, moreId, p.muted)
         }

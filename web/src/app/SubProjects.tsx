@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import { SUB_PROJECTS, type ListGroup } from '../lib/listGroups'
+import type { ListGroup } from '../lib/listGroups'
 import type { Project } from '../lib/types'
 import { ListGroupHeader } from '../ui'
 import { FoldButton, rowIndent } from './TaskRow'
@@ -39,10 +39,6 @@ function SubProjectRow({ project, count, depth = 0, open = false, onToggle, drop
 
 const NO_ROWS = () => null
 const NO_DROP = () => false
-
-/** The Sub-projects bar and the sub-project groups that lead a project's groups (subproject-inline D1), or null. */
-export const subProjectLead = (groups: readonly ListGroup[]): ListGroup[] | null =>
-  groups[0]?.key === SUB_PROJECTS ? groups.filter((g) => g.key === SUB_PROJECTS || g.subProject) : null
 
 /**
  * The "Sub-projects" group at the top of a project view, from the list model (subproject-inline

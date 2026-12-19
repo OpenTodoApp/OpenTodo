@@ -913,6 +913,13 @@
               "null"
             ]
           },
+          "archived_at": {
+            "description": "When the section was archived (OpenSpec change archive-sections, GitHub issue #2622), Unix ms, or null. An archived section and its tasks leave the project's list and board for its folded \"Archived sections\" group; the tasks are otherwise unchanged. Additive; older clients ignore it.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "color": {
             "description": "A palette colour (#rrggbb) and a name from the icon catalogue, or null (OpenSpec change icons-and-section-style, design D4–D5). Not user text, so neither is an encrypted content field. Sync checks the kind only: a newer client may write an icon this server does not know yet.",
             "type": [
@@ -7062,7 +7069,10 @@
                       "dir": "example"
                     },
                     "retention": {
+                      "keepDaily": 1,
+                      "keepHourly": 1,
                       "keepLast": 1,
+                      "keepWeekly": 1,
                       "maxAgeDays": 1
                     },
                     "s3": {
@@ -7128,7 +7138,16 @@
                         },
                         "retention": {
                           "properties": {
+                            "keepDaily": {
+                              "type": "number"
+                            },
+                            "keepHourly": {
+                              "type": "number"
+                            },
                             "keepLast": {
+                              "type": "number"
+                            },
+                            "keepWeekly": {
                               "type": "number"
                             },
                             "maxAgeDays": {
@@ -7136,7 +7155,10 @@
                             }
                           },
                           "required": [
+                            "keepDaily",
+                            "keepHourly",
                             "keepLast",
+                            "keepWeekly",
                             "maxAgeDays"
                           ],
                           "type": "object"
@@ -7272,7 +7294,10 @@
                     "dir": "example"
                   },
                   "retention": {
+                    "keepDaily": 1,
+                    "keepHourly": 1,
                     "keepLast": 1,
+                    "keepWeekly": 1,
                     "maxAgeDays": 1
                   },
                   "s3": {
@@ -7342,7 +7367,16 @@
                       },
                       "retention": {
                         "properties": {
+                          "keepDaily": {
+                            "type": "number"
+                          },
+                          "keepHourly": {
+                            "type": "number"
+                          },
                           "keepLast": {
+                            "type": "number"
+                          },
+                          "keepWeekly": {
                             "type": "number"
                           },
                           "maxAgeDays": {
@@ -7350,7 +7384,10 @@
                           }
                         },
                         "required": [
+                          "keepDaily",
+                          "keepHourly",
                           "keepLast",
+                          "keepWeekly",
                           "maxAgeDays"
                         ],
                         "type": "object"
@@ -7470,7 +7507,10 @@
                       "dir": "example"
                     },
                     "retention": {
+                      "keepDaily": 1,
+                      "keepHourly": 1,
                       "keepLast": 1,
+                      "keepWeekly": 1,
                       "maxAgeDays": 1
                     },
                     "s3": {
@@ -7536,7 +7576,16 @@
                         },
                         "retention": {
                           "properties": {
+                            "keepDaily": {
+                              "type": "number"
+                            },
+                            "keepHourly": {
+                              "type": "number"
+                            },
                             "keepLast": {
+                              "type": "number"
+                            },
+                            "keepWeekly": {
                               "type": "number"
                             },
                             "maxAgeDays": {
@@ -7544,7 +7593,10 @@
                             }
                           },
                           "required": [
+                            "keepDaily",
+                            "keepHourly",
                             "keepLast",
+                            "keepWeekly",
                             "maxAgeDays"
                           ],
                           "type": "object"
@@ -7704,7 +7756,7 @@
     },
     "/api/v1/calendar-feeds/events": {
       "get": {
-        "description": "at most 92 days; `{events: [{id, subscriptionId, uid, summary, location, start, end, allDay, free, rev?, access?, changedBy?}], subscriptions: [{id, name, color, enabled, lastSuccessAt, workspaceId, mine, managed?, connectionId?, calendarUrl?, caps?, editEvents?}]}` (`managed`: a calendar of a [calendar sync](https://open-todo.app/docs/api/#calendar-sync) connection, which also carries `connectionId`, `calendarUrl`, `caps` and `editEvents`; its events carry `rev`, the version to send with a change, `access: {update, delete, reason?}` ([Calendar events](https://open-todo.app/docs/api/#calendar-events)) and, while an assistant's change can be undone, `changedBy: {kind: \"assistant\", name}`); answers while calendar feeds or calendar sync is on; `start` and `end` are shaped like a task's `due` (`{date, time?, tz?}`; no `tz` means floating)",
+        "description": "at most 92 days; `{events: [{id, subscriptionId, uid, summary, location, start, end, allDay, free, rev?, access?, changedBy?}], subscriptions: [{id, name, color, enabled, lastSuccessAt, workspaceId, mine, managed?, connectionId?, calendarUrl?, caps?, editEvents?, syncState?, connectionName?, syncedAt?}]}` (`managed`: a calendar of a [calendar sync](https://open-todo.app/docs/api/#calendar-sync) connection, which also carries `connectionId`, `calendarUrl`, `caps`, `editEvents`, `connectionName`, `syncedAt` (the connection's last success) and, while the connection is `failed`, `reconnect` or `stopped`, `syncState`; its events carry `rev`, the version to send with a change, `access: {update, delete, reason?}` ([Calendar events](https://open-todo.app/docs/api/#calendar-events)) and, while an assistant's change can be undone, `changedBy: {kind: \"assistant\", name}`); answers while calendar feeds or calendar sync is on; `start` and `end` are shaped like a task's `due` (`{date, time?, tz?}`; no `tz` means floating)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -7755,6 +7807,7 @@
                       },
                       "color": "#3b82f6",
                       "connectionId": "00000000-0000-4000-8000-000000000001",
+                      "connectionName": "Ada",
                       "editEvents": false,
                       "enabled": false,
                       "id": "00000000-0000-4000-8000-000000000001",
@@ -7762,6 +7815,8 @@
                       "managed": false,
                       "mine": false,
                       "name": "Ada",
+                      "syncState": "example",
+                      "syncedAt": 1794906000000,
                       "workspaceId": "00000000-0000-4000-8000-000000000001"
                     }
                   ]
@@ -7927,6 +7982,9 @@
                           "connectionId": {
                             "type": "string"
                           },
+                          "connectionName": {
+                            "type": "string"
+                          },
                           "editEvents": {
                             "type": "boolean"
                           },
@@ -7950,6 +8008,15 @@
                           },
                           "name": {
                             "type": "string"
+                          },
+                          "syncState": {
+                            "type": "string"
+                          },
+                          "syncedAt": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
                           },
                           "workspaceId": {
                             "type": [
@@ -8021,7 +8088,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "get": {
-        "description": "`{feed: {createdAt, lastUsedAt} | null}`",
+        "description": "`{feed: {createdAt, lastUsedAt, includeHabits} | null}`",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -8033,6 +8100,7 @@
                 "example": {
                   "feed": {
                     "createdAt": 1794906000000,
+                    "includeHabits": false,
                     "lastUsedAt": 1794906000000
                   }
                 },
@@ -8043,6 +8111,9 @@
                         "createdAt": {
                           "type": "number"
                         },
+                        "includeHabits": {
+                          "type": "boolean"
+                        },
                         "lastUsedAt": {
                           "type": [
                             "number",
@@ -8052,6 +8123,7 @@
                       },
                       "required": [
                         "createdAt",
+                        "includeHabits",
                         "lastUsedAt"
                       ],
                       "type": [
@@ -8082,6 +8154,94 @@
         ],
         "x-opentodo-policy": "signed-in"
       },
+      "patch": {
+        "description": "`{includeHabits}`: `false` keeps habits out of the feed (on by default; rotating or revoking keeps the choice); `200 {feed}`, `404` when there is none",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#calendar-feeds"
+        },
+        "operationId": "patchCalendarFeedsFeed",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "includeHabits": false
+              },
+              "schema": {
+                "properties": {
+                  "includeHabits": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "feed": {
+                    "createdAt": 1794906000000,
+                    "includeHabits": false,
+                    "lastUsedAt": 1794906000000
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "feed": {
+                      "properties": {
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "includeHabits": {
+                          "type": "boolean"
+                        },
+                        "lastUsedAt": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "createdAt",
+                        "includeHabits",
+                        "lastUsedAt"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "feed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update calendar feeds feed",
+        "tags": [
+          "Calendar feeds"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
       "post": {
         "description": "create or replace the feed URL: `201 {feed, url}`, the only time the URL is shown; recorded as `calendar_feed.created` or `calendar_feed.rotated`\n\nNeeds a recently confirmed session or second factor.",
         "externalDocs": {
@@ -8095,6 +8255,7 @@
                 "example": {
                   "feed": {
                     "createdAt": 1794906000000,
+                    "includeHabits": false,
                     "lastUsedAt": 1794906000000
                   },
                   "url": "https://todo.example.com/"
@@ -8106,6 +8267,9 @@
                         "createdAt": {
                           "type": "number"
                         },
+                        "includeHabits": {
+                          "type": "boolean"
+                        },
                         "lastUsedAt": {
                           "type": [
                             "number",
@@ -8115,6 +8279,7 @@
                       },
                       "required": [
                         "createdAt",
+                        "includeHabits",
                         "lastUsedAt"
                       ],
                       "type": [
@@ -12770,6 +12935,41 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/form-logos/{id}": {
+      "get": {
+        "description": "the form's logo, `image/png` (for the builder)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getFormLogosById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a form logo",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/forms/confirm": {
       "post": {
         "description": "`{secret}` from the mailed confirmation link, which finds its form → 201 as `submit`; the request is created once\n\nNo authentication.",
@@ -13040,6 +13240,123 @@
         "x-opentodo-policy": "signed-in.full-tokens.recent"
       }
     },
+    "/api/v1/forms/{id}/logo": {
+      "delete": {
+        "description": "remove the logo → 204\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "deleteFormsByIdLogo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete form logo",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "get": {
+        "description": "the form's logo, `image/png`, while the link is live\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getFormsByTokenLogo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Get form logo",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "public"
+      },
+      "put": {
+        "description": "a PNG or JPEG of at most 1 MB as the body → `{logo}`, the logo's new version; see [The form's look](https://open-todo.app/docs/api/#service-desks)\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putFormsByIdLogo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "logo": 1
+                },
+                "schema": {
+                  "properties": {
+                    "logo": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "logo"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update form logo",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
     "/api/v1/forms/{token}": {
       "get": {
         "description": "the form as a visitor sees it, with a signed `stamp`\n\nNo authentication.",
@@ -13062,7 +13379,15 @@
             "content": {
               "application/json": {
                 "example": {
+                  "accent": {
+                    "button": "example",
+                    "dark": "example",
+                    "input": "example",
+                    "light": "example",
+                    "on": "example"
+                  },
                   "attachments": false,
+                  "brand": "example",
                   "confirmEmail": false,
                   "fields": [
                     {}
@@ -13075,13 +13400,47 @@
                     ]
                   },
                   "honeypot": "example",
+                  "intro": "example",
+                  "logo": 1,
                   "name": "Ada",
                   "stamp": "example"
                 },
                 "schema": {
                   "properties": {
+                    "accent": {
+                      "properties": {
+                        "button": {
+                          "type": "string"
+                        },
+                        "dark": {
+                          "type": "string"
+                        },
+                        "input": {
+                          "type": "string"
+                        },
+                        "light": {
+                          "type": "string"
+                        },
+                        "on": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "dark",
+                        "input",
+                        "light",
+                        "on"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
                     "attachments": {
                       "type": "boolean"
+                    },
+                    "brand": {
+                      "type": "string"
                     },
                     "confirmEmail": {
                       "type": "boolean"
@@ -13119,6 +13478,12 @@
                     },
                     "honeypot": {
                       "type": "string"
+                    },
+                    "intro": {
+                      "type": "string"
+                    },
+                    "logo": {
+                      "type": "number"
                     },
                     "name": {
                       "type": "string"
@@ -40816,6 +41181,12 @@
                       "null"
                     ]
                   },
+                  "archived_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
                   "color": {
                     "type": [
                       "string",
@@ -41007,6 +41378,12 @@
                   "aisle": {
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "archived_at": {
+                    "type": [
+                      "number",
                       "null"
                     ]
                   },
@@ -46329,7 +46706,15 @@
                     {
                       "color": "",
                       "default": true,
-                      "features": {},
+                      "features": {
+                        "focus": false,
+                        "habits": false,
+                        "locations": false,
+                        "notes": false,
+                        "reviews": false,
+                        "routines": false,
+                        "time-tracking": false
+                      },
                       "groups": [],
                       "icon": "",
                       "id": "00000000-0000-4000-8000-000000000010",
@@ -56603,7 +56988,8 @@
             "application/json": {
               "example": {
                 "email": "ada@example.com",
-                "role": "member"
+                "role": "member",
+                "userId": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
                 "properties": {
@@ -56612,11 +56998,15 @@
                   },
                   "role": {
                     "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
                   }
                 },
                 "required": [
                   "email",
-                  "role"
+                  "role",
+                  "userId"
                 ],
                 "type": "object"
               }

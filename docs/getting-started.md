@@ -67,4 +67,4 @@ Every guide on this site is also in the app: choose **Help** in your name's menu
 
 ## Where to go next
 
-Continue with [Your first task](your-first-task.md): the start guide, the full quick add line and completing. Then [install the app](install-app.md) on your phone or computer.
+Continue with [Your first task](your-first-task.md): the setup, the full quick add line and completing. Then [install the app](install-app.md) on your phone or computer.

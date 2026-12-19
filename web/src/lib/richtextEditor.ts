@@ -26,9 +26,12 @@ import { LINK_REL, safeHref } from './markdown'
 import { APP_HREF, canOpenAppLink, isAppLink } from './appLinks'
 import { MAX_DOC_CHARS, parseMarkdown, toModel, updateBody, type Marks, type RNode, type Run } from './richtext'
 import { suggestPlugin, type SuggestBridge } from './editorSuggest'
-import { refOf, titleOf } from './noteLinks'
+import { noteTitle, readableNote, refOf, titleOf } from './noteLinks'
+import { noteText } from './noteList'
+import { sectionOf } from './noteSection'
 import { tablePlugins, tableShiftTab, tableTab } from './editorTables'
 import { bareLinksPlugin } from './editorBareLinks'
+import { calloutsPlugin } from './editorCallouts'
 import { markersPlugin, stepOutKeys } from './editorMarkers'
 import { taskLinePlugin } from './editorTaskLines'
 import { typographyRules } from './editorTypography'
@@ -97,7 +100,8 @@ export const schema = new Schema({
     // link mark with an in-app address; the node view shows the target's current title.
     ref: {
       inline: true, group: 'inline', atom: true, selectable: false, draggable: false,
-      attrs: { href: {}, label: { default: '' } },
+      // `embed` (note-embeds D1): null for a link; for a note shown in place, its section ('' for the whole note).
+      attrs: { href: {}, label: { default: '' }, embed: { default: null } },
       // Only an in-app address (refOf) is a link node: pasted HTML with any other
       // data-ref-href (javascript:, another site) is read as an ordinary link or text.
       parseDOM: [{
@@ -105,12 +109,12 @@ export const schema = new Schema({
         getAttrs: (d) => {
           const href = (d as HTMLElement).getAttribute('data-ref-href') ?? ''
           if (!refOf(href)) return false
-          return { href, label: (d as HTMLElement).getAttribute('data-ref-label') ?? (d as HTMLElement).textContent ?? '' }
+          return { href, label: (d as HTMLElement).getAttribute('data-ref-label') ?? (d as HTMLElement).textContent ?? '', embed: (d as HTMLElement).getAttribute('data-embed') }
         },
       }],
       toDOM: (n) => {
         const href = refOf(n.attrs.href as string) ? (n.attrs.href as string) : undefined
-        return ['a', { href, 'data-ref-href': href, 'data-ref-label': n.attrs.label, class: 'note-ref' }, n.attrs.label]
+        return ['a', { href, 'data-ref-href': href, 'data-ref-label': n.attrs.label, 'data-embed': n.attrs.embed ?? undefined, class: 'note-ref' }, n.attrs.label]
       },
       leafText: (n) => n.attrs.label as string,
     },
@@ -177,7 +181,24 @@ function runsOfBlock(node: PMNode): Run[] {
  */
 function refRun(node: PMNode): Run {
   const href = node.attrs.href as string
+  const embed = node.attrs.embed as string | null
+  if (embed !== null) {
+    // A note shown in place reads `Title#Heading` while the heading is still in the note (note-embeds D1).
+    const shown = embedOf(href, embed)
+    if (shown) return { text: shown.label, marks: { link: { href, embed: shown.section } } }
+    return { text: (node.attrs.label as string) || href, marks: { link: { href, embed } } }
+  }
   return { text: titleOf(href) || (node.attrs.label as string) || href, marks: { link: { href } } }
+}
+
+/** What an embed reads as now: the note's title, with `#section` while the note has that heading; null when out of reach. */
+function embedOf(href: string, section: string): { label: string; section: string } | null {
+  const ref = refOf(href)
+  const note = ref?.kind === 'note' ? readableNote(ref.id) : null
+  if (!note) return null
+  const kept = section && sectionOf(noteText(note), section) !== null ? section : ''
+  const title = noteTitle(note.title)
+  return { label: kept ? `${title}#${kept}` : title, section: kept }
 }
 
 /** The neutral model of an editor document (what updateBody writes). */
@@ -215,7 +236,8 @@ function inline(runs: Run[] | undefined): PMNode[] {
     if (href && refOf(href)) {
       let label = r.text
       while (i + 1 < list.length && list[i + 1].marks.link?.href === href) label += list[++i].text
-      out.push(schema.nodes.ref.create({ href, label }))
+      const embed = r.marks.link?.embed
+      out.push(schema.nodes.ref.create({ href, label, embed: typeof embed === 'string' ? embed : null }))
       continue
     }
     // addToSet orders the marks and drops one the schema cannot hold with another
@@ -683,6 +705,7 @@ export function plugins(hooks: EditorHooks): Plugin[] {
     dropCursor({ width: 2, color: false, class: 'editor-dropcursor' }),
     gapCursor(),
     markersPlugin(),
+    calloutsPlugin(),
     taskLinePlugin(),
     highlightPlugin(),
     trailingParagraph(),

@@ -603,3 +603,37 @@ A list view and the New view page SHALL offer **Workspace** under Group by when 
 #### Scenario: Through the API
 - **WHEN** a client patches a view with `"group_by":"workspace"` with a valid session
 - **THEN** the response is 200 with `group_by` `workspace`, and an unknown value such as `"colour"` is still refused with 400 `invalid_input`
+
+### Requirement: Group by assignee
+A list view and the New view page SHALL offer **Assignee** under Group by when at least one other person shares a project with the user, or when the view is already grouped by it. Grouped by assignee, each task SHALL be listed once: the user's own tasks first under "You", then one group per other person, headed with their name (else their email) in alphabetical order, then "Other" for tasks assigned to someone the membership cache no longer knows, then "Unassigned"; only groups that hold a result SHALL show. On the Board layout each group SHALL be a column. A drag between assignee groups SHALL change only the task's place in the view's own order, never its assignee. The grouping SHALL be stored as the view's `group_by` `assignee`, written as an operation that works offline and converges per field by last-writer-wins; a client that does not know it SHALL show the view grouped by project without rewriting it. `/api/v1/views` SHALL accept `"group_by":"assignee"` on create and patch with the same authentication and error rules as every other option.
+
+#### Scenario: A shared view by assignee
+- **WHEN** the user, who shares a project with Zoe, groups the view `open` by Assignee
+- **THEN** the results show "You", "Zoe" and "Unassigned" groups in that order, each with its tasks
+
+#### Scenario: Nobody to share with
+- **WHEN** no project of the user is shared and the view is not grouped by Assignee
+- **THEN** Group by does not offer Assignee
+
+#### Scenario: Through the API
+- **WHEN** a client patches a view with `"group_by":"assignee"` with a valid session
+- **THEN** the response is 200 with `group_by` `assignee`, and an unknown value such as `"colour"` is still refused with 400 `invalid_input`
+
+### Requirement: Workspace on rows
+When the user has more than one workspace, or while the view shows it, the "Show on rows" of a list view's display panel and of the New view page SHALL offer a Workspace toggle, off by default for every view, existing and new. Turned on, each row and card of the view SHALL show the name of the task's workspace with its mark, and the project cell SHALL then leave out the workspace mark it carries in All workspaces. The choice SHALL be stored on the view as the value `+workspace` in `hidden_props`, which otherwise names the hidden properties; the API SHALL accept it there. A build that does not know the value SHALL ignore it. The change SHALL be written as an operation that works offline and converges like every other display option.
+
+#### Scenario: Off by default
+- **WHEN** a user with the workspaces "Work" and "Home" opens an existing view
+- **THEN** no row shows a workspace, and "Show on rows" offers Workspace turned off
+
+#### Scenario: Turn it on
+- **WHEN** the user turns on Workspace under "Show on rows" of a view matching tasks of both workspaces
+- **THEN** each row shows "Work" or "Home", the view stores `+workspace` in `hidden_props`, and other devices show it after sync
+
+#### Scenario: One workspace
+- **WHEN** the user has one workspace
+- **THEN** "Show on rows" does not offer Workspace
+
+#### Scenario: API
+- **WHEN** a script PATCHes `{"hidden_props":["+workspace"]}` on a list view with a bearer token
+- **THEN** the view is updated, and `{"hidden_props":["+colour"]}` is rejected with 400

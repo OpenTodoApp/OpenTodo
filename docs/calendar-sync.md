@@ -48,7 +48,7 @@ Tasks are written from 30 days back to a year ahead, the same tasks as the [task
 
 1. Create an **app password** at your provider (your account password usually does not work, and should not be given to another server anyway):
    - **iCloud**: sign in at account.apple.com → **Sign-In and Security** → **App-Specific Passwords**. Server `caldav.icloud.com`, username your Apple Account email.
-   - **Fastmail**: **Settings → Privacy & Security → Manage app passwords and access** → **New app password** with access to calendars (CalDAV). Server `caldav.fastmail.com`, username your full Fastmail address.
+   - **Fastmail**: **Settings → Privacy & Security → Manage app passwords and access** → **New app password** with read and write access to calendars (CalDAV); a read-only one cannot save tasks. Server `caldav.fastmail.com`, username your full Fastmail address.
    - **Nextcloud**: **Settings → Security → Devices & sessions** → **Create new app password**. Server `https://cloud.example.com/remote.php/dav`, username your Nextcloud user name.
    - **Synology, Radicale, Baïkal, mailbox.org and others**: the CalDAV address your server documents, or just its host name.
 2. Open **Settings → Integrations → Calendars → Sync** and choose **Connect CalDAV**.
@@ -134,7 +134,7 @@ While the app is in **Testing**, Google ends each person's access 7 days after t
 Outlook.com, Hotmail and Live accounts and Microsoft 365 work or school accounts connect through Microsoft Graph. With a Microsoft client set up by the server owner, choose **Connect Microsoft**. Microsoft asks you to pick an account and to allow OpenTodo to read your profile, read and write your calendars and read your mailbox settings (for your time zone), then sends you back to the panel to choose the calendars.
 
 - **A work or school account** may need your organisation's approval first. The panel then says that your organisation's administrator must approve OpenTodo: ask your IT department to grant admin consent to the app, then connect again.
-- **Times** follow your Outlook time zone (**Settings → General → Language and time** in Outlook on the web). Floating tasks and all-day tasks are written in it. When Microsoft does not say which zone your mailbox uses, times are written in UTC and the card says so.
+- **Times** follow your Outlook time zone (**Settings → Account → Language and region** in Outlook on the web). Floating tasks and all-day tasks are written in it. When Microsoft does not say which zone your mailbox uses, times are written in UTC and the card says so.
 - **Your own events** are never changed: OpenTodo marks the events it writes with a hidden property, and only those follow tasks.
 - **Removing the access**: at account.microsoft.com → **Privacy → Apps and services** (personal accounts) or myaccount.microsoft.com → **Apps** (work or school). The connection then asks you to **Reconnect**.
 
@@ -197,7 +197,9 @@ Changes made from the calendar appear in a task's history as "calendar sync".
 
 ## The connection card
 
-Each connection shows its state first: **Choose a calendar**, **Waiting** for the first check, **Up to date** with the time of the last check, **Failed** with the reason and the last success, **Reconnect** when the server refused the password or Google's or Microsoft's access was removed, or **Stopped** when the calendar tasks are written into no longer exists or can no longer be written, or when Microsoft refused the server owner's client secret. Below: the account, where tasks go, how many calendars are shown, and what the last check did.
+Each connection shows its state first: **Choose a calendar**, **Waiting** for the first check, **Up to date** with the time of the last check, **Failed** with the reason and the last success, **Reconnect** when the server refused the password, the calendar refused to save a task (the app password may only read: give it write access to calendars), or Google's or Microsoft's access was removed, or **Stopped** when the calendar tasks are written into no longer exists or can no longer be written, or when Microsoft refused the server owner's client secret. Below: the account, where tasks go, how many calendars are shown, and what the last check did.
+
+While a connection is **Failed**, **Reconnect** or **Stopped**, Day, Week, Month and Today's agenda say so above the calendar, for example "Fastmail hasn’t synced since 17:02"; choose it to open this card.
 
 A failed check is retried after 5 minutes, then after twice as long each time, up to 6 hours. When the calendar asks to wait (Microsoft's throttling), the next check waits at least as long as it asks. **Reconnect** takes a new app password, or signs in with Google or Microsoft again.
 

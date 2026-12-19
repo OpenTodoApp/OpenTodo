@@ -19,8 +19,8 @@ let sent: ShellChannelMessage[] = []
 let port: { postMessage: (json: string) => void; onmessage: ((e: { data: string }) => void) | null }
 let n = 0
 
-function asShell() {
-  window.opentodoShell = { bridge: 1, platform: 'android', app: '1.17.0', capabilities: ['surfaces'], schema: 1 }
+function asShell(schema = 1) {
+  window.opentodoShell = { bridge: 1, platform: 'android', app: '1.17.0', capabilities: ['surfaces'], schema }
   port = { postMessage: (json) => void sent.push(JSON.parse(json) as ShellChannelMessage), onmessage: null }
   window.opentodoShellChannel = port
 }
@@ -92,6 +92,33 @@ describe('the quick-add view and intent', () => {
     expect(colour('due')).not.toBe(colour('priority'))
     expect(view.placeholders?.map((p) => p.tool)).toEqual(['label'])
     expect(plain.placeholders?.map((p) => p.tool)).toEqual(['project', 'label'])
+  })
+
+  it('offers the reminder tool after the date to a shell that knows it, each preset the line with its words', async () => {
+    asShell(2)
+    await open()
+    const view = await ask('Call the plumber tomorrow 17:00')
+    expect(view.tools.map((t) => t.id)).toEqual(['date', 'reminder', 'priority', 'project', 'label'])
+    const reminder = view.tools.find((t) => t.id === 'reminder')!
+    expect(reminder.label).toBe('Reminder')
+    expect(reminder.options.map((o) => o.label)).toEqual(['At due time', '15 min before', '1 hour before', '1 day before', 'Tomorrow 09:00', 'Custom…'])
+    const hour = reminder.options.find((o) => o.label === '1 hour before')!
+    expect(hour.line).toBe('Call the plumber tomorrow 17:00 remind me 1 hour before')
+    expect(hour.caret).toBe(hour.line!.length)
+    expect(reminder.options.at(-1)!.line).toBe('Call the plumber tomorrow 17:00 remind me ')
+    // The picked line reads back with its reminder chip; without a due only the moment is offered.
+    const picked = await ask(hour.line!)
+    expect(picked.chips.find((c) => c.kind === 'reminder')?.text).toBe('1 hour before')
+    expect(picked.tools.find((t) => t.id === 'reminder')!.options.find((o) => o.id === hour.id)!.line).toBe(hour.line)
+    const plain = await ask('Call the plumber')
+    expect(plain.tools.find((t) => t.id === 'reminder')!.options.map((o) => o.id)).toEqual(['tomorrow', 'custom'])
+  })
+
+  it('leaves the reminder tool out for a shell of contract version 1, which would refuse it', async () => {
+    asShell(1)
+    await open()
+    const view = await ask('Call the plumber tomorrow 17:00')
+    expect(view.tools.map((t) => t.id)).toEqual(['date', 'priority', 'project', 'label'])
   })
 
   it('adds a section’s task to that section, unless the line names another project', async () => {

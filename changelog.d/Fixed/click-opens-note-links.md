@@ -1,1 +1,0 @@
-- **A click on a link in a note opens it** ([#2956](https://github.com/OpenTodoApp/opentodo/issues/2956)). Links in a task's notes and other notes used to open only with Ctrl or Cmd and a click. A plain click now opens them while you are not writing in the note; once the caret is in it, a click still places the caret.

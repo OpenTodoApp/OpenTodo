@@ -78,6 +78,7 @@ ${platform('linux', 'amd64')}
 
   def install
     bin.install Dir["ot-*"].first => "ot"
+    chmod 0555, bin/"ot"
     generate_completions_from_executable(bin/"ot", "completion")
   end
 

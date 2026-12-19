@@ -1,1 +1,0 @@
-- **Search says Inbox only for tasks the Inbox shows.** A task without a project that has a date, a start, Someday or a time sector, is done, or sits under such a task now reads "No project" in search instead of "Inbox".

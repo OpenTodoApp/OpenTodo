@@ -327,7 +327,7 @@ The server can't tell whether an envelope was made with the right key: a wrong o
 `ot mcp --decrypt` is the [stdio bridge](cli.md#mcp-bridge-and-encryption) with your account key on your machine:
 
 1. `ot encryption unlock` asks for your encryption passphrase (or `--recovery` for the recovery key), unwraps the key locally and stores it for the profile in an owner-only file next to the CLI's configuration. The server only serves the wrapped key record; the passphrase and the key never leave your computer.
-2. Point your MCP client (Claude Desktop, Claude Code, any stdio client) at `ot mcp --decrypt`, with a `read` token for a read-only assistant or an `agent` token for one that makes changes.
+2. Point your MCP client (Claude Desktop, Claude Code, any stdio client) at `ot mcp --decrypt`, with a `read` token for a read-only assistant or an `agent` token for one that makes changes. The token may be [limited to chosen workspaces](#a-token-for-some-workspaces): unlock with a token over every workspace first; the stored key stays when you switch.
 
 The bridge then encrypts every title, name and comment body an assistant writes before it reaches the server, choosing the new item's id first, and replaces each "Encrypted item" placeholder in results with the decrypted text, inside the same `untrusted_text` objects, by reading the raw value over the REST API. Writes still go through the switches, limits and audit above.
 
@@ -458,7 +458,7 @@ The server holds no key. For an account with [end-to-end encryption](e2ee.md), e
 
 You can create dedicated, non-interactive **agent accounts** (for example, *Chore manager* or *Email assistant*) in **Settings → AI → Agent accounts** (**New agent** asks for a name, the projects it works in, then shows its first token) or through `/api/v1/agents`. Each agent account is owned by one human user, has no password or browser login, and authenticates only with `agent`-scoped API tokens minted by its owner (`/api/v1/agents/{id}/tokens`).
 
-- **Membership & assignment**: an agent account can be added to workspaces and shared projects as a `member` (never `admin` or `owner`), so tasks can be assigned to it and its comments and edits appear under its own name.
+- **Membership & assignment**: an agent account can be added to workspaces and shared projects as a `member` (never `admin` or `owner`), so tasks can be assigned to it and its comments and edits appear under its own name. Only its owner adds it, always at once: switching it on for a project of a workspace you own or administer adds it to that workspace too, and `POST /api/v1/workspaces/{id}/members` takes its id as `userId`.
 - **Capability ceiling**: an agent account can only read and write tasks and comments in shared projects it belongs to (respecting the owner's and your own write switches and **Keep away from AI assistants**). It cannot create projects or workspaces, change membership, or access settings or credentials.
 - **When its owner is deactivated**: the agent account is disabled and its tokens are deleted with the owner's; reactivating the owner leaves it disabled until they turn it back on.
 - **Hosted limits**: active agent accounts count toward a hosted tenant's member limit; disabling an agent account immediately revokes its tokens and frees the seat. Self-hosted servers have no member limit.

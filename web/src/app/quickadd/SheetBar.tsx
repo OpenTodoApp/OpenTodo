@@ -4,7 +4,8 @@
 // week as dashed chips while the line has no date (phone-delight D6), and a dashed
 // placeholder for the project and the label while the line sets none; then a tool row that starts
 // a token at the end of the line, a Notes tool that opens the notes field
-// (quick-add-notes D2), and the send button. The buttons never take focus from the
+// (quick-add-notes D2), and the send button. The date and the reminder (quick-add-reminder)
+// tools open their pickers above the chips, one at a time. The buttons never take focus from the
 // fields, so the keyboard stays up.
 import { distinctChoices, logicalToday, quickChoices } from '../../lib/dates'
 import { findLabel, type Chip, type LabelRef, type ProjectRef } from '../../lib/nlp'
@@ -17,6 +18,7 @@ import { ProjectMark } from '../ProjectMark'
 import { FIELD_ICON, fieldOf, type FieldKind, type QuickAddProject } from './fields'
 import { FIELD_NAME } from './FieldRows'
 import { LineDatePicker, type LineDate } from './LineDatePicker'
+import { LineReminderPicker, type LineReminder } from './LineReminder'
 
 // The dates a line without one offers in one tap (phone-delight D6), from the date picker's quick dates.
 const DATE_CHIPS = new Set(['today', 'tomorrow', 'next-week'])
@@ -33,7 +35,7 @@ export function chipWords(chip: Chip, projects: readonly ProjectRef[], labels: r
   return text
 }
 
-export function SheetBar({ chips, projects, labels, line, onDismiss, onStart, canSend, energy = false, notes, date }: {
+export function SheetBar({ chips, projects, labels, line, onDismiss, onStart, canSend, energy = false, notes, date, reminder }: {
   chips: readonly Chip[]
   projects: readonly QuickAddProject[]
   labels: readonly LabelRef[]
@@ -48,6 +50,8 @@ export function SheetBar({ chips, projects, labels, line, onDismiss, onStart, ca
   notes?: { open: boolean; start: () => void }
   /** The date tool (phone-quickadd-date-picker): opens the date picker above the chips. */
   date?: LineDate
+  /** The reminder tool (quick-add-reminder): opens its presets above the chips. */
+  reminder?: LineReminder
 }) {
   const tools: FieldKind[] = energy ? [...TOOLS, 'energy'] : TOOLS
   const set = new Set(chips.map((c) => fieldOf(c.kind)))
@@ -57,6 +61,7 @@ export function SheetBar({ chips, projects, labels, line, onDismiss, onStart, ca
   return (
     <div data-quick-add-sheet-bar>
       {date?.open && <LineDatePicker id={date.id} due={date.due} onPick={date.pick} onKeyDown={date.escape} />}
+      {reminder && <LineReminderPicker reminder={reminder} />}
       {/* The chips wrap: a row that scrolls sideways fails reflow at 320 CSS px (WCAG 1.4.10, the accessibility gate's M18). */}
       <div className="flex flex-wrap gap-1.5 px-3 pb-3 pt-1" role="group" aria-label={t('Understood')}>
         {chips.map((c) => {
@@ -94,9 +99,15 @@ export function SheetBar({ chips, projects, labels, line, onDismiss, onStart, ca
       {/* Wraps at 320 CSS px, where seven tools and the send button are wider than the sheet (WCAG 1.4.10). */}
       <div className="flex flex-wrap items-center gap-1 border-t border-default px-2.5 py-2" role="toolbar" aria-label={t('Add details')}>
         {date && (
-          <button type="button" data-sheet-tool="when" onMouseDown={keepFocus} onClick={date.toggle} aria-label={FIELD_NAME.when} aria-expanded={date.open} aria-controls={date.id}
+          <button type="button" data-sheet-tool="when" onMouseDown={keepFocus} onClick={() => { reminder?.hide(); date.toggle() }} aria-label={FIELD_NAME.when} aria-expanded={date.open} aria-controls={date.id}
             className={`inline-flex h-[2.375rem] w-[2.375rem] items-center justify-center rounded-control hover:bg-hover hover:text-default ${date.open ? 'bg-selected text-default' : 'text-muted'}`}>
             <Icon name={FIELD_ICON.when} size={18} />
+          </button>
+        )}
+        {reminder && (
+          <button type="button" data-sheet-tool="reminder" onMouseDown={keepFocus} onClick={() => { date?.hide(); reminder.toggle() }} aria-label={FIELD_NAME.reminder} aria-expanded={reminder.open} aria-controls={reminder.id}
+            className={`inline-flex h-[2.375rem] w-[2.375rem] items-center justify-center rounded-control hover:bg-hover hover:text-default ${reminder.open ? 'bg-selected text-default' : 'text-muted'}`}>
+            <Icon name={FIELD_ICON.reminder} size={18} />
           </button>
         )}
         {tools.map((k) => (

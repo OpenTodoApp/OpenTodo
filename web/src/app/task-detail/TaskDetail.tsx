@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState, Suspense } from 'react'
 import { roleOf } from '../../lib/sharing'
 import type { Label, Project, Task } from '../../lib/types'
 import { focusInto, IconButton, overlayDepth, playExit, useMediaQuery } from '../../ui'
+import { useTabletUi } from '../tablet'
 import { navigate } from '../router'
 import { ProjectMark } from '../ProjectMark'
 import { panelTaskId, setPanelCovering } from '../panel'
@@ -29,6 +30,8 @@ import { act } from '../actionError'
 import { ReadOnlyNote, TaskHead, TaskRelations } from './TaskHead'
 import { useFollowing, useOccurrenceView } from './occurrenceView'
 import { TaskNotes } from './TaskNotes'
+import { originAtFoot, originOf } from '../../lib/taskOrigin'
+import { originText } from '../OriginChip'
 import { lazy } from '../../lib/lazy'
 import { TaskPath } from './TaskPath'
 import { useTaskDetail } from './useTaskDetail'
@@ -88,6 +91,8 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
   // it is on screen the page behind it is inert (setPanelCovering), so focus moves into the
   // panel; closing it puts focus back where it was when the panel opened (panel.ts).
   const covers = !useMediaQuery('(min-width: 48rem)') && docked
+  // On a touch tablet the panel floats over the trailing side; a tap outside it closes it (calm-mobile).
+  const floating = useTabletUi() && docked
   const shown = !!m.task
   useEffect(() => {
     const el = panel.current
@@ -97,6 +102,16 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
     if (overlayDepth() === 0) focusInto(el)
     return () => setPanelCovering(false)
   }, [covers, shown])
+  // A tap outside a picker or menu opened from the floating panel only closes that
+  // picker: overlays close on the press (document, capture), so the depth is read
+  // earlier, on the window, and the click that follows on the scrim is let go.
+  const pickerOpenAtPress = useRef(false)
+  useEffect(() => {
+    if (!floating) return
+    const onPress = () => { pickerOpenAtPress.current = overlayDepth() > 0 }
+    window.addEventListener('pointerdown', onPress, true)
+    return () => window.removeEventListener('pointerdown', onPress, true)
+  }, [floating])
   // The pinned bottom of the panel: the comment composer renders here while the
   // Comments tab is shown, so it is in view without scrolling (ux-overhaul).
   const [footer, setFooter] = useState<HTMLDivElement | null>(null)
@@ -106,9 +121,13 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
   const open = (id: string) => (onOpen ? onOpen(id) : navigate({ view: 'task', id }))
 
   return (
-    <aside ref={panel} data-detail-for={task.id} data-detail-variant={variant}
-      className={!docked ? 'flex min-h-0 w-full flex-1 flex-col bg-surface' : `fixed inset-y-0 inset-e-0 z-panel flex w-full flex-col border-s border-default bg-surface pb-safe max-[56.25rem]:pe-safe shadow-3 md:max-w-md min-[56.25rem]:relative min-[56.25rem]:z-auto min-[56.25rem]:w-(--panel-w) min-[56.25rem]:max-w-none min-[56.25rem]:shadow-none ${entering ? 'panel-enter' : ''}`}>
-      {docked && <PanelResizeHandle />}
+    <>
+    {floating && <div aria-hidden data-panel-scrim className="fixed inset-0 z-panel" onClick={() => { if (!pickerOpenAtPress.current) onClose() }} />}
+    <aside ref={panel} data-detail-for={task.id} data-detail-variant={variant} data-floating={floating || undefined}
+      className={!docked ? 'flex min-h-0 w-full flex-1 flex-col bg-surface' : floating
+        ? `fixed inset-y-[max(0.75rem,var(--safe-top))] inset-e-[calc(0.75rem+var(--safe-end))] z-panel flex w-[min(30rem,calc(100%-7rem))] flex-col overflow-hidden rounded-surface border border-default bg-surface shadow-3 ${entering ? 'panel-enter' : ''}`
+        : `fixed inset-y-0 inset-e-0 z-panel flex w-full flex-col border-s border-default bg-surface pb-safe max-[56.25rem]:pe-safe shadow-3 md:max-w-md min-[56.25rem]:relative min-[56.25rem]:z-auto min-[56.25rem]:w-(--panel-w) min-[56.25rem]:max-w-none min-[56.25rem]:shadow-none ${entering ? 'panel-enter' : ''}`}>
+      {docked && !floating && <PanelResizeHandle />}
       {/* Sticky header (ux-overhaul, web-app "Task panel layout"): the checkbox, the title, the menu, Close. */}
       <div data-panel-header className="border-b border-default pt-[max(0.5rem,var(--safe-top))]">
         {m.parents.length > 0 && (
@@ -155,11 +174,14 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
           <CompletionHistory task={task} />
           <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={panel} />
           <TaskNotes task={task} readOnly={locked} />
+          {/* An import's origin without a link, quietly at the foot (import-origin-quiet D1); Remove origin is in the header menu. */}
+          {originAtFoot(originOf(task)) && <p className="text-meta text-faint" data-origin-foot>{originText(originOf(task)!)}</p>}
         </div>
         <TaskTimeline task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} />
       </div>
       <div ref={setFooter} data-panel-footer className="shrink-0 border-t border-default bg-surface px-4 py-3 empty:hidden" />
       {m.pageDialog && <Suspense fallback={null}><TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} /></Suspense>}
     </aside>
+    </>
   )
 }

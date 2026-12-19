@@ -129,6 +129,7 @@ class TodayWidget : AppWidgetProvider() {
         fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val prefs = Prefs(context)
             val model = WidgetModel.parse(prefs.widget)
+            val completed = CompletedModel.parse(prefs.widget)
             val pending = WidgetStore.pending(context)
             val message = when {
                 model == null -> context.getString(R.string.widget_open_app)
@@ -137,12 +138,27 @@ class TodayWidget : AppWidgetProvider() {
             }
             for (id in ids) {
                 val v = RemoteViews(context.packageName, R.layout.widget_today)
-                WidgetTheme.applyListContainer(v, prefs.widgetTheme(id), R.id.widget_title)
+                WidgetTheme.applyListContainer(v, prefs.widgetTheme(id), R.id.widget_title, ring = true)
                 v.setOnClickPendingIntent(R.id.header, WidgetStore.open(context, "/today", 100))
                 v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
                 v.setOnClickPendingIntent(R.id.more, WidgetMenuActivity.pending(context, id, context.getString(R.string.widget_today), "/today"))
-                v.setTextViewText(R.id.count, model?.visibleCount(pending)?.toString() ?: "")
-                v.setTextViewText(R.id.updated, model?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it.updatedAt)) } ?: "")
+                val open = model?.visibleCount(pending)
+                val updated = model?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it.updatedAt)) } ?: ""
+                // widget-ring-dial D1: the ring needs today's done count; an older web app sends none.
+                val done = if (model != null && completed != null) WidgetRing.done(completed.today, model, pending) else null
+                if (open != null && done != null) {
+                    v.setViewVisibility(R.id.ring_box, View.VISIBLE)
+                    v.setImageViewBitmap(R.id.ring_track, WidgetRing.bitmap(context, 1f))
+                    v.setImageViewBitmap(R.id.ring, WidgetRing.bitmap(context, WidgetRing.fraction(done, open)))
+                    v.setTextViewText(R.id.ring_count, open.toString())
+                    v.setTextViewText(R.id.count, "")
+                    v.setTextViewText(R.id.updated, context.getString(R.string.widget_ring_done, done, done + open) + " · " + updated)
+                    v.setContentDescription(R.id.ring_box, context.getString(R.string.widget_ring_done, done, done + open))
+                } else {
+                    v.setViewVisibility(R.id.ring_box, View.GONE)
+                    v.setTextViewText(R.id.count, open?.toString() ?: "")
+                    v.setTextViewText(R.id.updated, updated)
+                }
                 v.setTextViewText(R.id.message, message)
                 // One adapter per widget: the data URI keeps the service intents apart.
                 val service = Intent(context, TodayListService::class.java)

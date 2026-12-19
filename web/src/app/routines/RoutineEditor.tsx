@@ -322,7 +322,7 @@ export function RoutineEditor({ rule, draft: initial, project, dropped, describe
 
   const types = useMemo(() => draftTypes(draft), [draft])
   const outputs = useMemo(() => outputNames(draft.steps, valueNamer(names), types), [draft.steps, names, types])
-  const ctx = useMemo(() => ({ draft, types, outputs, names }), [draft, types, outputs, names])
+  const ctx = useMemo(() => ({ draft, types, outputs, names, project: shared?.projectId }), [draft, types, outputs, names, shared?.projectId])
   const error = useMemo(() => draftError(draft), [draft])
   const triggerType = triggerOutput(draft.trigger, !!draft.condition)
   const runRef = useRef<HTMLButtonElement>(null)

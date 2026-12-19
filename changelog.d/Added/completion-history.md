@@ -1,1 +1,0 @@
-- **When a repeating task was done.** Its panel and page list under **Completed** the days its occurrences were completed, newest first, the last five and **Show all** for the rest. Skipped occurrences are left out.

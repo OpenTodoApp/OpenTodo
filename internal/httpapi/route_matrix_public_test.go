@@ -104,6 +104,7 @@ var publicRouteClasses = map[string]publicClass{
 	"GET /api/v1/pages/{secret}/maps/sprites/{file}":            pubSecret,
 	"GET /api/v1/forms/{token}":                                 pubSecret,
 	"POST /api/v1/forms/{token}/submit":                         pubSecret,
+	"GET /api/v1/forms/{token}/logo":                            pubSecret,
 	"POST /api/v1/forms/confirm":                                pubSecret,
 
 	"POST /api/v1/auth/register":        pubSignIn,

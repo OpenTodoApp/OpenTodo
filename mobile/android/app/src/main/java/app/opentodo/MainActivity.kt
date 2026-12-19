@@ -3,6 +3,7 @@ package app.opentodo
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -15,6 +16,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Base64
@@ -53,6 +55,7 @@ import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.annotation.VisibleForTesting
 import androidx.core.view.OneShotPreDrawListener
 import androidx.core.view.ViewCompat
@@ -134,9 +137,39 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             start()
         } else finish()
     }
+    /** The file a photo taken from the picker is written to (android-camera-photo), while the picker is open. */
+    private var photoFile: File? = null
     private val chooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
+        val picked = WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data)?.toList()
+        val photo = photoFile
+        photoFile = null
+        val answer = FilePick.answer(r.resultCode == RESULT_OK, picked, photo?.let { photoUri(it) }, photo?.length() ?: 0L)
+        // A photo not taken leaves no file behind; a taken one stays for the page until the next start.
+        if (photo != null && answer?.contains(photoUri(photo)) != true) photo.delete()
+        fileCallback?.onReceiveValue(answer?.toTypedArray())
         fileCallback = null
+    }
+
+    private fun photoUri(file: File): Uri = FileProvider.getUriForFile(this, "$packageName.files", file)
+
+    /**
+     * The camera beside the files (android-camera-photo), as Chrome offers it: the phone's camera
+     * app writes the photo to a file in the app's cache that only it may write. No camera
+     * permission is declared or asked; null when the file cannot be made.
+     */
+    private fun cameraIntent(): Intent? {
+        val dir = FileSaver.cameraDir(this)
+        val file = try {
+            dir.mkdirs()
+            File(dir, "IMG_${java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.ROOT).format(java.util.Date())}.jpg").also { it.delete() }
+        } catch (e: Exception) { return null }
+        val uri = photoUri(file)
+        photoFile = file
+        return Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+            putExtra(MediaStore.EXTRA_OUTPUT, uri)
+            clipData = ClipData.newRawUri("", uri)
+            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
     }
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         permissionDone?.invoke(granted && NotificationManagerCompat.from(this).areNotificationsEnabled())
@@ -243,7 +276,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                     siteBar.visibility == View.VISIBLE && serverInHistory() -> backToServer()
                     frame?.closeSheet() == true -> {}
                     // Give the phone drawer the gesture before traversing native or web history.
-                    siteBar.visibility != View.VISIBLE && ::web.isInitialized -> {
+                    siteBar.visibility != View.VISIBLE && ::web.isInitialized && frame?.tablet != true -> {
                         val script = if (openDrawer) Bridge.ROOT_LEFT_SWIPE_SCRIPT else Bridge.CLOSE_PHONE_DRAWER_SCRIPT
                         askPageToHandleBack(script)
                     }
@@ -841,12 +874,16 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             fileCallback = callback
             // Not params.createIntent(): its type filter (from the input's accept list) greys out
             // .csv/.sqlite on devices that don't know those extensions. Offer every openable file.
-            val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            val files = Intent(Intent.ACTION_GET_CONTENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
                 type = FilePick.TYPE
                 putExtra(Intent.EXTRA_ALLOW_MULTIPLE, FilePick.allowMultiple(params.mode))
             }
-            return try { chooser.launch(intent); true } catch (e: ActivityNotFoundException) { fileCallback = null; false }
+            photoFile = null
+            // A phone without a camera app: the chooser leaves the camera out by itself.
+            val camera = if (FilePick.offersCamera(params.acceptTypes)) cameraIntent() else null
+            val intent = if (camera == null) files else Intent.createChooser(files, null).putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(camera))
+            return try { chooser.launch(intent); true } catch (e: ActivityNotFoundException) { fileCallback = null; photoFile = null; false }
         }
 
         override fun onPermissionRequest(request: PermissionRequest) {

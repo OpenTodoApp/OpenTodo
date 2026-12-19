@@ -26,8 +26,10 @@ func TaskPageID(p string) string {
 // origin, its id escaped to unreserved characters only (A-Z a-z 0-9 - . _ ~),
 // so no comma ends the banner's argument and no quote leaves the attribute. The
 // service worker escapes the same way (ios-app-banner D3, the shared vectors in
-// web/src/lib/appBanner.vectors.json).
-func AppBannerArgument(origin, id string) string {
+// web/src/lib/appBanner.vectors.json). complete, for a page opened with
+// `?complete` (complete-link), adds that word alone, so the app asks too
+// (banner-complete-link D1); no other part of the query is handed over.
+func AppBannerArgument(origin, id string, complete bool) string {
 	var b strings.Builder
 	b.WriteString(strings.TrimRight(origin, "/") + "/task/")
 	for i := 0; i < len(id); i++ {
@@ -37,6 +39,9 @@ func AppBannerArgument(origin, id string) string {
 			continue
 		}
 		fmt.Fprintf(&b, "%%%02X", c)
+	}
+	if complete {
+		b.WriteString("?complete")
 	}
 	return b.String()
 }

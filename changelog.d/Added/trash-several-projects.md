@@ -1,1 +1,0 @@
-- **Move several projects to the Trash at once.** On the Projects page, tick projects (or **Select all**) and choose **Move to Trash**; the **Archived** tab can now tick projects too and restore or delete them together, with one Undo.

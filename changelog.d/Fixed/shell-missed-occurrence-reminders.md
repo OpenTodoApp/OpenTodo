@@ -1,1 +1,0 @@
-- **The phone apps notify again for a repeating task left open.** A daily task not completed the day before showed its reminder in the app but rang no Android or iPhone notification; the app now hands the next occurrence day's firing to the phone.

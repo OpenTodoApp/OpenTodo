@@ -65,7 +65,7 @@ export default defineConfig({
         // The dark canvas (DARK_BAR in src/ui/tokens/accents.ts): a manifest has one splash
         // colour, and a bright flash on a phone in dark mode is worse than a dark splash
         // before a light app. appearance.test.ts pins it to DARK_BAR.
-        background_color: '#0d0e10',
+        background_color: '#080d1d',
         display: 'standalone',
         start_url: '/',
         scope: '/',

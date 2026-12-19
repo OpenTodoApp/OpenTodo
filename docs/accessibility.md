@@ -61,7 +61,7 @@ Not covered: what people write themselves (an image without a description in a n
 | 1.4.13 Content on hover or focus | AA | Supports | tooltips stay while pointed at and close with Escape |
 | 2.1.1 Keyboard | A | Supports | every action has a key or a focusable control; focus walk on every screen; keyboard pass in the audit |
 | 2.1.2 No keyboard trap | A | Supports | dialogs keep focus inside and return it on Escape |
-| 2.1.4 Character key shortcuts | A | Supports | single-key shortcuts can be turned off (**Settings → General → Keyboard**) and never fire while typing |
+| 2.1.4 Character key shortcuts | A | Supports | single-key shortcuts can be turned off (**Settings → Tasks → Keyboard**) and never fire while typing |
 | 2.2.1 Timing adjustable | A | Supports | toasts pause while pointed at or focused; nothing else has a time limit |
 | 2.2.2 Pause, stop, hide | A | Supports | no moving content; motion follows the system's reduced-motion setting |
 | 2.3.1 Three flashes | A | Supports | nothing flashes |
@@ -211,7 +211,7 @@ The automated gate runs on every pull request; "not toured" screens are only rea
 | `project-invite-member` | rare | pass | not in the manual audit |
 | `workspace-invite` | rare | pass | not in the manual audit |
 | `owner-setup` | rare | not toured (see note) | not in the manual audit |
-| `start-guide` | rare | not toured (see note) | not in the manual audit |
+| `setup` | rare | not toured (see note) | not in the manual audit |
 | `spotlight` | rare | pass | not in the manual audit |
 | `template-dialog` | rare | pass | not in the manual audit |
 | `fields-dialog` | rare | pass | not in the manual audit |

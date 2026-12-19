@@ -103,6 +103,33 @@ func TestFixtureComposition(t *testing.T) {
 	}
 }
 
+// TestFixtureHasEveryFeatureOn: the benchmarks open Notes and the other
+// optional features, which a new account starts without (issue #3077).
+func TestFixtureHasEveryFeatureOn(t *testing.T) {
+	dir, s := build(t)
+	db, err := store.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	for _, user := range []string{s.OwnerID, s.MemberID} {
+		all, err := opsync.NewService(db).Workspaces(context.Background(), user)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, ws := range all {
+			if !ws.Default {
+				continue
+			}
+			for f, on := range ws.Features {
+				if !on {
+					t.Errorf("%s: %s is off in the default workspace", user, f)
+				}
+			}
+		}
+	}
+}
+
 // TestFixtureIsDeterministic: the same seed builds the same entities, values
 // and op ids (account ids come from the auth service and are replaced).
 func TestFixtureIsDeterministic(t *testing.T) {

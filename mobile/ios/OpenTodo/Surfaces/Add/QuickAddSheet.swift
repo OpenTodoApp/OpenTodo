@@ -11,8 +11,10 @@ struct QuickAddSheet: View {
 
     var body: some View {
         if surface.shown {
+            GeometryReader { g in
             ZStack(alignment: .bottom) {
-                Sheet(onDismiss: { surface.close() }, header: { EmptyView() }) {
+                // From 600 pt a centred dialog 560 pt wide (native-tablet-ios D5); below, a sheet.
+                Sheet(onDismiss: { surface.close() }, dialogWidth: Self.dialogWidth(g.size.width), header: { EmptyView() }) {
                     VStack(spacing: 0) {
                         if let t = surface.toast {
                             // Each add's toast has its own time: the same "Added" twice is two toasts.
@@ -31,8 +33,12 @@ struct QuickAddSheet: View {
                     QuickAddToolSheet(tool: t, onDismiss: { surface.closeTool() }, onPick: { surface.pick($0) })
                 }
             }
+            }
         }
     }
+
+    /// The dialog's width in a window `width` wide: 560 pt from 600 pt (D5), else the sheet.
+    static func dialogWidth(_ width: CGFloat) -> Double? { width >= TabletLayout.from ? 560 : nil }
 
     private var field: some View {
         let placeholder = surface.preview?.words.placeholder ?? ""
@@ -216,7 +222,7 @@ struct QuickAddChip: View {
     /// The web sheet's icon for a chip's field (FIELD_ICON), by the chip's kind.
     static let symbols: [String: String] = [
         "due": "calendar", "someday": "calendar", "evening": "calendar", "daypart": "calendar", "sector": "calendar",
-        "priority": "flag", "project": "folder", "label": "tag", "recurrence": "repeat",
+        "priority": "flag", "project": "folder", "label": "tag", "recurrence": "repeat", "reminder": "bell",
     ]
 
     var body: some View {
@@ -260,7 +266,7 @@ struct Dashed<Content: View>: View {
     }
 }
 
-/// The tool row: Date, Priority, Project and Label, More options, and send; icons keep it on one
+/// The tool row: Date, Reminder, Priority, Project and Label, More options, and send; icons keep it on one
 /// line at any text size, so send stays on screen.
 struct QuickAddTools: View {
     @ObservedObject var surface: QuickAddSurface
@@ -269,6 +275,7 @@ struct QuickAddTools: View {
     static func symbol(_ id: ShellQuickAddToolId) -> String {
         switch id {
         case .date: return "calendar"
+        case .reminder: return "bell"
         case .priority: return "flag"
         case .project: return "folder"
         case .label: return "tag"

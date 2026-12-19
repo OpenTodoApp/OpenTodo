@@ -1,1 +1,0 @@
-- **A saved view's tasks over the API.** `GET /api/v1/views/{id}/tasks` answers the tasks a view matches now, in its sort, evaluated on the server like in the app, so a client needs no filter parser of its own. The API docs also say how to reorder projects: `PATCH` a project's `position`.

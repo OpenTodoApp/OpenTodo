@@ -37,7 +37,7 @@ func (s *Server) appBannerWeb(next http.Handler) http.Handler {
 			// still opens the app, at its start (D3).
 			argument := ""
 			if origin := s.cfg.Origin(); origin != "" {
-				argument = web.AppBannerArgument(origin, id)
+				argument = web.AppBannerArgument(origin, id, r.URL.Query().Has("complete"))
 			}
 			body = web.InjectAppBanner(body, argument)
 			h.Set("Content-Length", strconv.Itoa(len(body)))

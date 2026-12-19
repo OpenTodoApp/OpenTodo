@@ -9,6 +9,7 @@ import { addReminder } from './reminders'
 import { checkReminders, SHOWN_KEY, type ShownSet } from './reminderWatcher'
 import { describeDue, logicalDay, resolveDateTime, todayISO } from './dates'
 import { setUserPref, type DateTimePrefs } from './userPrefs'
+import { setReminderSound } from './reminderSoundPref'
 import { applyReminderAction, handleShellUrl } from './shellActions'
 import { occurrenceId } from './ids'
 import source from '../push-sw.js?raw'
@@ -97,6 +98,19 @@ describe('service worker reminder handlers', () => {
     expect(await checkReminders(now)).toEqual([])
   })
 
+  it('reminder-sound: with Reminder sound off the notification is silent', async () => {
+    const { taskId, reminderId, now } = await setup()
+    const loud = loadWorker()
+    await dispatch(loud, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: now - 1000 }))
+    expect(loud.shown[0].options.silent).toBe(false)
+    await setReminderSound(false)
+    db.close()
+    await db.open()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: now - 500 }))
+    expect(sw.shown[0].options.silent).toBe(true)
+  })
+
   it('a habit with a tiny version names it in the body (habits-home "Reminder text")', async () => {
     const now = Date.now()
     const taskId = await createTask({ title: 'Read', due: { date: '2026-10-11', time: '21:00' }, recurrence: 'every day' })
@@ -108,6 +122,22 @@ describe('service worker reminder handlers', () => {
     await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: now - 1000 }))
     expect(sw.shown[0].title).toBe('Read')
     expect(sw.shown[0].options.body).toBe('One page is enough')
+  })
+
+  // #3002: a habit reminds at 14:00, 17:00 and 21:00 with one due time (14:00); each reminder names its own time.
+  it('a habit\'s later reminder names its own time, not the habit\'s due time', async () => {
+    const today = todayISO()
+    const taskId = await createTask({ title: 'Push-ups', due: { date: today, time: '14:00' }, recurrence: 'every day' })
+    await db.tasks.update(taskId, { habit: true })
+    const [y, m, d] = today.split('-').map(Number)
+    const fireAt = new Date(y, m - 1, d, 17, 0).getTime()
+    const reminderId = await addReminder(taskId, { kind: 'relative', offset_minutes: 180 })
+    db.close()
+    await db.open()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt }))
+    expect(sw.shown[0].options.body).toBe(describeDue({ date: today, time: '17:00' }, todayISO())!.label)
+    expect(sw.shown[0].options.body).toContain('17:00')
   })
 
   it('push while the app is focused goes to the app only', async () => {

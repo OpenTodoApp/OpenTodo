@@ -17,6 +17,7 @@ import { DeadlineMarker } from './DeadlineMarker'
 import { EventChip, EventRow } from '../CalendarEvents'
 import { TaskRow } from '../TaskRow'
 import { CalendarRowDrawContext } from '../task-list/rowDraw'
+import { clickOpens } from './doubleTap'
 
 /** One day of the Plan: its rows, its events and its load. */
 export interface PlanDayData {
@@ -52,7 +53,8 @@ export function PlanTaskRow({ task, date, time, today, selected, canEdit, projec
 }) {
   return (
     <TaskRow shape="compact" task={task} date={date} time={time} today={today} selected={selected} readOnly={!canEdit} project={project} hue={hue} large={large} position={position}
-      onPointerDown={task.completed_at ? undefined : onPointerDown} onSelect={onSelect} onOpen={onOpen} attrs={{ 'data-plan-task': task.id }} />
+      onPointerDown={task.completed_at ? undefined : onPointerDown} onOpen={onOpen} attrs={{ 'data-plan-task': task.id }}
+      onSelect={(e) => { onSelect(); if (clickOpens(e)) onOpen() }} />
   )
 }
 

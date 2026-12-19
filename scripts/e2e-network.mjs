@@ -16,6 +16,7 @@
 // Env: OPENTODO_BIN (default bin/opentodo), CHROMIUM_PATH.
 import { createServer } from 'node:http'
 import { launch, loadPlaywright, startServer } from './lib/harness.mjs'
+import { allFeaturesOn, caller } from './lib/features.mjs'
 
 const pw = await loadPlaywright()
 const step = (s) => console.log('·', s)
@@ -69,6 +70,7 @@ async function audit(name, env, mapsOn) {
   const api = ctx.request
   const reg = await api.post(`${base}/api/v1/auth/register`, { data: { email: 'ada@example.com', name: 'Ada', password: 'correct horse battery staple' } })
   assert(reg.status() === 201, `${name}: register ${reg.status()}`)
+  await allFeaturesOn(caller(api, base))
   const loc = { name: 'Colosseo', address: 'Piazza del Colosseo, 00184 Roma, Italia', lat: 41.890942, lon: 12.491903 }
   const task = await api.post(`${base}/api/v1/tasks`, { data: { title: 'Visit the Colosseum', location: loc } })
   assert(task.ok(), `${name}: task ${task.status()}`)

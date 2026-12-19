@@ -17,6 +17,7 @@ import { completeWithUndo } from '../undoable'
 import { act } from '../actionError'
 import { formatTime, resizeZone, useGridScale } from './grid'
 import { SlotDetails } from './SlotDetails'
+import { clickOpens } from './doubleTap'
 
 type DragStart = ReturnType<typeof useCalendarDrag>['start']
 
@@ -149,6 +150,7 @@ function SlotRow({ task, tabIndex, onKeyDown, onFocus, onOpen, onDragStart }: {
         className="flex h-6 cursor-grab items-center gap-1 rounded-chip px-0.5 text-meta outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-focus"
         onKeyDown={onKeyDown} onFocus={onFocus}
         onPointerDown={(e) => { e.stopPropagation(); if (!done) onDragStart(e, { taskId: task.id, kind: 'move' }) }}
+        onClick={(e) => { if (clickOpens(e)) onOpen(task.id) }}
         onDoubleClick={() => onOpen(task.id)}>
         <span aria-hidden data-slot-check className={`inline-flex h-3.5 w-3.5 shrink-0 cursor-pointer items-center justify-center rounded-full border ${done ? 'border-transparent bg-hue-solid text-on-accent' : 'border-current'}`}
           onClick={(e) => { e.stopPropagation(); act(completeWithUndo(task.id, !done)) }}>

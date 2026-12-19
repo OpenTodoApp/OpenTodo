@@ -96,8 +96,8 @@ class ProjectWidgetTest {
         WidgetStore.publish(context, publication)
         choose(0, "garden")
         choose(1, "work")
-        waitForWidget("both titles") { text(0, R.id.pick) == "Garden" && text(1, R.id.pick) == "Work" }
-        assertEquals("3", text(0, R.id.count))
+        // A redraw can still be landing once the titles show: wait for the count too.
+        waitForWidget("both titles and the count") { text(0, R.id.pick) == "Garden" && text(1, R.id.pick) == "Work" && text(0, R.id.count) == "3" }
         assertEquals(listOf("Buy seeds", "Plan the beds", context.getString(R.string.widget_more, 1)), lines(0))
         assertEquals(listOf("Send the report"), lines(1))
         // Switching one leaves the other as it was.

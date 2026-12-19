@@ -14,7 +14,7 @@ import { allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShel
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
-import { shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget } from './shellPublish'
+import { shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWithdrawals } from './shellPublish'
 import { progressMap } from './subtasks'
 import { projectedOccurrences } from './occurrences'
 import { parseRoute } from '../app/router'
@@ -32,12 +32,14 @@ import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
 import { shellCounts, tabCountsOf } from '../app/tabCounts'
-import type { ShellChannelMessage, ShellCounts, ShellListView, ShellQuickAddLine, ShellQuickAddPreview, ShellRoles, ShellTheme } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellFindQuery, ShellListView, ShellQuickAddLine, ShellQuickAddPreview, ShellRoles, ShellTheme } from '../generated/bridge'
+import { CONTRACT_VERSION } from '../generated/bridge'
 import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
 import { listView, notNative, type ListInput } from '../app/surfaces/listView'
 import { quickAddPreview } from '../app/surfaces/quickAddView'
 import { sidebarView, type SidebarInput } from '../app/surfaces/sidebarView'
+import { findTasks } from '../app/surfaces/findQuery'
 import { buildProjectTree } from './projects'
 import type { Label, Project, View } from './types'
 import { resolveDateTime } from './dates'
@@ -143,7 +145,7 @@ const regionExpect = (p: ShellGeofencePayload) => p.regions.map((r) => ({ id: r.
 interface Fixture {
   description: string
   /** The bridge method and the exact argument string the web app passes. */
-  method: 'scheduleReminders' | 'publishWidget' | 'scheduleGeofences' | 'publishFocus'
+  method: 'scheduleReminders' | 'withdrawReminders' | 'publishWidget' | 'scheduleGeofences' | 'publishFocus'
   payload: string
   now: number
   expect: unknown
@@ -244,6 +246,13 @@ function fixtures(): Record<string, Fixture> {
     // Past the 7 days published: no count for the day, so the badge is left alone.
     { now: Date.UTC(2026, 10, 5, 12, 0), count: off ? 0 : null },
   ]
+  // ios-withdraw-reminders D2: a completed task, and an occurrence of a series completed three hours ago.
+  const withdrawals = shellWithdrawals([
+    ...reminders,
+    reminder('r-water', 'water', NOW + 21 * HOUR),
+    reminder('r-water-early', 'water', NOW + 20 * HOUR),
+  ], [...tasks, series, task('water-1', { series_id: 'water', completed_at: NOW - 3 * HOUR } as Partial<Task>)], NOW)
+  const shown = (id: string, at: number, removed: boolean) => ({ identifier: `opentodo.reminder.${id}`, at, removed })
   const signOut = captureSignOut()
   const signedOutWidget = { ...JSON.parse(signOut.widget), updatedAt: NOW }
   const geo = shellGeofences(locationReminders, placeTasks, places, { titles: true, encrypted: false })
@@ -291,6 +300,11 @@ function fixtures(): Record<string, Fixture> {
       description: 'An urgent reminder (ios-urgent-alarms D3) carries urgent: true, the others no urgent at all. The iPhone and Android apps ring an urgent one as an alarm where they can (android-urgent-alarms D3); every other shell schedules it as an ordinary reminder.',
       method: 'scheduleReminders', payload: JSON.stringify(urgent), now: NOW,
       expect: urgent.map((r) => ({ id: r.id, taskId: r.taskId, fireAt: r.fireAt, title: r.title ?? null, due: r.due ?? null, urgent: r.urgent === true })),
+    },
+    'reminders-withdraw.json': {
+      description: 'Withdrawals (ios-withdraw-reminders): the reminders of tasks completed in the last 7 days, each with the time of the completion, newest first; for an occurrence of a repeating task, its series\' reminders. A shell removes a delivered reminder notification of a listed reminder only when it showed at or before `before`: delivered lists what a phone shows and whether it goes. The next occurrence\'s notification, shown after the completion, stays.',
+      method: 'withdrawReminders', payload: JSON.stringify(withdrawals), now: NOW,
+      expect: { delivered: [shown('r-done', NOW - 2 * HOUR, true), shown('r-water-early', NOW - 4 * HOUR, true), shown('r-water', NOW - 2 * HOUR, false), shown('r-soon', NOW - 60_000, false), shown('test', NOW - 2 * HOUR, false)] },
     },
     'reminders-signed-out.json': {
       description: 'Sign-out: the schedule is emptied.',
@@ -787,6 +801,29 @@ function sidebarFixtures(): Record<string, unknown> {
   }
 }
 
+/**
+ * The `find` query (app-intents-engine D1) from the real function: Siri's "Find tasks" and the
+ * task entities read these. Two tasks found by their words, and a locked account.
+ */
+function findFixtures(): Record<string, unknown> {
+  const project = (id: string, name: string): Project =>
+    ({ id, name, color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null }) as Project
+  const task = (id: string, title: string, project_id: string | null, date?: string): Task =>
+    ({ id, title, project_id, parent_id: null, due: date ? { date } : null, labels: [], completed_at: null, deleted_at: null }) as unknown as Task
+  const tasks = [task('t-plumber', 'Call the plumber', 'home', '2026-12-16'), task('t-anna', 'Call Anna', 'work', '2026-12-15'), task('t-milk', 'Buy milk', null)]
+  const projects = [project('home', 'Zuhause'), project('work', 'Work')]
+  const entry = (description: string, query: ShellFindQuery, locked: boolean) => ({
+    description: `The find query (app-intents-engine D1): ${description}`,
+    view: 'find',
+    args: JSON.stringify(query),
+    data: JSON.stringify(findTasks(query, tasks, projects, locked)),
+  })
+  return {
+    'find-found.json': entry('the open tasks whose title holds "call", by due day.', { text: 'call' }, false),
+    'find-locked.json': entry('a locked encrypted account: nothing read.', { text: 'call' }, true),
+  }
+}
+
 /** The `quick-add` view (native-quick-add D1): a line's preview as the native sheet draws it. */
 function quickAddFixtures(): Record<string, unknown> {
   const projects = [{ id: 'home', name: 'Home', color: '#2563eb' }, { id: 'work', name: 'Work' }]
@@ -794,7 +831,7 @@ function quickAddFixtures(): Record<string, unknown> {
   const dateTime = resolveDateTime({ date_format: 'iso', time_format: '24h', week_start: 'mon' })
   const context = (languages: string[]) => ({ today: TODAY, now: '08:00', languages, projects, weekStart: 1 })
   const preview = (description: string, line: ShellQuickAddLine, languages: string[] | null) => {
-    const v: ShellQuickAddPreview = quickAddPreview({ line, context: languages ? context(languages) : null, projects, labels, today: TODAY, dateTime, locked: false })
+    const v: ShellQuickAddPreview = quickAddPreview({ line, context: languages ? context(languages) : null, projects, labels, today: TODAY, dateTime, locked: false, reminder: true })
     return {
       description: `The quick-add view (native-quick-add D1): ${description}`,
       view: 'quick-add',
@@ -825,7 +862,7 @@ function channelFixtures(): Record<string, unknown> {
   return {
     'channel-messages.json': {
       description: 'Version 2 channel messages (bridge-contract D4 to D7). from says who sends it; the receiver validates the envelope, then reads args or data with the definition CHANNEL names for name. Fields a side does not know are ignored; an error code it does not know reads as absent, and the request still failed.',
-      version: 1,
+      version: CONTRACT_VERSION,
       messages: [
         m('shell', { v: 2, id: 'q-1', kind: 'query', name: 'counts' }, 'a one-off read of counts'),
         m('page', { v: 2, id: 'q-1', kind: 'answer', data: counts as unknown as Record<string, unknown> }, 'the answer to q-1: ShellCounts'),
@@ -938,7 +975,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
     const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...sidebarFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -983,6 +1020,10 @@ describe('Android bridge fixtures', () => {
     for (const [name, f] of Object.entries(countsFixtures()) as [string, { data: string }][]) expect(validate('ShellCounts', JSON.parse(f.data)), name).toBeNull()
     for (const [name, f] of Object.entries({ ...todayFixtures(), ...listFixtures() }) as [string, { data: string }][]) expect(validate('ShellListView', JSON.parse(f.data)), name).toBeNull()
     for (const [name, f] of Object.entries(sidebarFixtures()) as [string, { data: string }][]) expect(validate('ShellSidebarView', JSON.parse(f.data)), name).toBeNull()
+    for (const [name, f] of Object.entries(findFixtures()) as [string, { data: string; args: string }][]) {
+      expect(validate('ShellFound', JSON.parse(f.data)), name).toBeNull()
+      expect(validate('ShellFindQuery', JSON.parse(f.args)), name).toBeNull()
+    }
     for (const [name, f] of Object.entries(quickAddFixtures()) as [string, { data: string; line: string }][]) {
       expect(validate('ShellQuickAddPreview', JSON.parse(f.data)), name).toBeNull()
       expect(validate('ShellQuickAddLine', JSON.parse(f.line)), name).toBeNull()

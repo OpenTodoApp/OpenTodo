@@ -13,6 +13,7 @@ data class ShellReminder(
     val title: String? = null,
     val due: String? = null,
     val urgent: Boolean? = null,
+    val silent: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -21,6 +22,7 @@ data class ShellReminder(
         title?.let { put("title", it) }
         due?.let { put("due", it) }
         urgent?.let { put("urgent", it) }
+        silent?.let { put("silent", it) }
     }
 
     companion object {
@@ -32,6 +34,7 @@ data class ShellReminder(
             title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellReminder.title", 0, Int.MAX_VALUE) },
             due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellReminder.due", 0, Int.MAX_VALUE) },
             urgent = o.opt("urgent")?.let { if (ContractJson.same(it, true)) true else null },
+            silent = o.opt("silent")?.let { if (ContractJson.same(it, true)) true else null },
         )
 
         fun parse(json: String): ShellReminder = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellReminder"))
@@ -45,3 +48,32 @@ internal fun ShellReminderScheduleParse(v: Any?, at: String): ShellReminderSched
 
 /** Reads the JSON text of a [ShellReminderSchedule]; throws [ContractException] on a wrong value. */
 fun parseShellReminderSchedule(json: String): ShellReminderSchedule = ShellReminderScheduleParse(ContractJson.parse(json), "ShellReminderSchedule")
+
+/** A reminder whose task was completed (ios-withdraw-reminders D2): the shell removes its delivered notification when it was shown at or before `before`. */
+data class ShellReminderWithdrawal(
+    val id: String,
+    val before: Long,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("before", before)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellReminderWithdrawal = ShellReminderWithdrawal(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellReminderWithdrawal.id"), "ShellReminderWithdrawal.id", 0, 200),
+            before = ContractJson.long(ContractJson.need(o, "before", "ShellReminderWithdrawal.before"), "ShellReminderWithdrawal.before"),
+        )
+
+        fun parse(json: String): ShellReminderWithdrawal = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellReminderWithdrawal"))
+    }
+}
+
+/** The argument of `withdrawReminders`: the reminders of tasks completed in the last 7 days, newest completion first (ios-withdraw-reminders D3). */
+typealias ShellReminderWithdrawals = List<ShellReminderWithdrawal>
+
+internal fun ShellReminderWithdrawalsParse(v: Any?, at: String): ShellReminderWithdrawals = ContractJson.list(v, at, 500) { v, a -> ShellReminderWithdrawal.fromJson(ContractJson.obj(v, a)) }
+
+/** Reads the JSON text of a [ShellReminderWithdrawals]; throws [ContractException] on a wrong value. */
+fun parseShellReminderWithdrawals(json: String): ShellReminderWithdrawals = ShellReminderWithdrawalsParse(ContractJson.parse(json), "ShellReminderWithdrawals")

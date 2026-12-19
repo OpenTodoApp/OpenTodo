@@ -1025,7 +1025,7 @@ jobs:
   # on every iOS change. The signed upload is the ios-testflight job below.
   ios:
     name: iOS (build and test)
-    runs-on: macos-15
+    runs-on: xcode-27  # the iOS 27 SDK: the app fills an iPhone Duo's inner screen
     timeout-minutes: 40
     needs: [changes]
     if: needs.changes.outputs.ios == 'true'
@@ -1047,7 +1047,7 @@ jobs:
         timeout-minutes: 15
         run: |
           sim=$(xcrun simctl list devices available | sed -n 's/^[[:space:]]*//; s/ (.*//; /^iPhone/p' | head -1)
-          # The newest runtime, as xcodebuild's name= chose (iOS 26.2 with Xcode 16.4 in recent runs).
+          # The newest runtime, as xcodebuild's name= chose (iOS 27.2 on the xcode-27 image).
           udid=$(xcrun simctl list devices available -j | jq -r --arg n "$sim" '
             [.devices | to_entries[] | select(.key | test("SimRuntime\\.iOS-"))
              | {v: (.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | [(.a|tonumber), (.b|tonumber)]), d: .value[]}
@@ -1082,6 +1082,12 @@ jobs:
           path: mobile/ios/build/Logs/Test/*.xcresult
           if-no-files-found: ignore
           retention-days: 7
+      # The Apple Watch companion (watch-companion-ios) on its own, for the watch simulator and unsigned;
+      # the archive below carries it inside the iPhone app.
+      - name: The watch app and its complication (watchOS simulator build)
+        run: |
+          cd mobile/ios && xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodoWatch -configuration Debug \
+            -derivedDataPath build -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO build
       - name: Archive with the newest Xcode, signed ad hoc (the TestFlight job's first half)
         run: |
           scripts/release/ios-testflight.sh xcode

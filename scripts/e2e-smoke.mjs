@@ -41,27 +41,34 @@ await page.getByLabel('Email').fill('ada@example.com')
 await page.getByLabel(/Password/).fill('correct horse battery staple')
 await page.getByRole('button', { name: 'Create owner account' }).click()
 
-step('welcome note after setup')
-// The owner of a new server is thanked once (welcome-note); closing it is remembered.
-const welcome = page.locator('[data-testid="welcome"]')
-await welcome.waitFor()
-await welcome.getByRole('link', { name: /Buy me a coffee/ }).waitFor()
-await page.locator('[data-welcome-close]').click()
-await welcome.waitFor({ state: 'detached' })
-await page.reload()
-
-step('start guide after the welcome note')
-// The first-run guide opens as a dialog once the welcome note is closed (lean-chrome);
-// closing it in any way finishes it, so it does not come back after a reload.
-const guide = page.locator('[data-testid="start-guide"]')
-await guide.waitFor()
-await guide.locator('[data-first-run-skip-all]').click()
-await guide.waitFor({ state: 'detached' })
+step('full-page setup after the owner account')
+// The first sign-in opens the full-page setup (full-page-setup); finishing it is
+// remembered, so it does not come back after a reload. A new account starts with
+// the core only (#2746): the features step turns Reviews on for the close-the-day
+// and project review steps below.
+const setup = page.locator('[data-setup]')
+await page.locator('[data-setup="welcome"]').waitFor()
+await setup.locator('[data-setup-next]').click()
+await page.locator('[data-setup="work"]').waitFor()
+await setup.locator('[data-setup-next]').click()
+await page.locator('[data-setup="preset"]').waitFor()
+await setup.locator('[data-setup-basics]').click()
+await setup.locator('[data-setup-next]').click()
+await page.locator('[data-setup="features"]').waitFor()
+const reviews = setup.locator('[data-feature-switch="reviews"]')
+if (await reviews.getAttribute('aria-checked') !== 'false') throw new Error('the basics start with Reviews on')
+await reviews.click()
+await setup.locator('[data-feature-switch="reviews"][aria-checked="true"]').waitFor()
+await setup.locator('[data-setup-next]').click()
+await page.locator('[data-setup="done"]').waitFor()
+await setup.locator('[data-setup-support]').getByRole('link', { name: /Buy me a coffee/ }).waitFor()
+await snap(page, 'setup-done')
+await setup.locator('[data-setup-next]').click()
+await setup.waitFor({ state: 'detached' })
 await page.reload()
 await page.getByRole('combobox', { name: 'Add a task' }).waitFor()
 await page.waitForTimeout(500)
-if (await welcome.count()) throw new Error('the welcome note came back after a reload')
-if (await guide.count()) throw new Error('the start guide came back after a reload')
+if (await setup.count()) throw new Error('the setup came back after a reload')
 
 step('inbox after setup')
 const quick = page.getByRole('combobox', { name: 'Add a task' })

@@ -152,6 +152,10 @@ The UnifiedPush app and its server see an encrypted message, its size and its ti
 
 **Use my location** in a task's [location](locations-and-places.md) asks Android for your location the first time (precise or approximate both work), and only your server's pages get the position, once per tap; the Google Play version doesn't ask and the editor says the position was not shared. **Open in maps** opens your maps app at the point, or the point on openstreetmap.org in the browser when no maps app is installed.
 
+## Taking a photo
+
+**Attach → Choose files…** on a task or a note, and every other place that takes an image, offers the camera next to your files. The photo you take is added as if you had picked it. The phone's camera app takes it, so OpenTodo asks for no camera permission. An import or a theme opens your files only.
+
 ## Saving files
 
 Whatever the app saves opens Android's save dialog, where you choose the folder: the recovery key and recovery codes, an export, a theme, an attachment. Close the dialog and nothing is saved. An attached image or PDF opens in the phone's viewer instead, such as Photos or a PDF viewer, without a copy in Downloads; to keep it, tap the download button next to the attachment. The viewer reads a temporary copy, which the app deletes when you come back to it. Files the app makes on the phone (the recovery key, recovery codes, themes, decrypted attachments) need a server on the same release as the app or newer; exports and attachments from the server save with any server.
@@ -162,17 +166,21 @@ The app opens on its icon over the app's background colour, light or dark with t
 
 Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server).
 
+### Complete a task from an NFC tag
+
+Add `?complete` to a task's link (**Copy link** in the task's **⋯** menu, then `https://your-server/task/<id>?complete`) and write it to an NFC tag, on the washing machine or the bin. A tap of the phone opens it in the browser you are signed in to, which asks **Complete task** with the task's title: **Complete** ticks it as its checkbox does (a repeating task moves to its next date, with Undo), **Cancel** changes nothing. It works offline and syncs later like any completion. The link never completes anything by itself: it needs your signed-in session and your answer. The Android app does not open your server's links itself, so the tag opens the browser.
+
 ## Back
 
 On a phone with Android gesture navigation, swipe in from the left edge to open the sidebar on the current screen. Swipe from the left again to close it. You can also open it with the menu button.
 
-The Back button or a swipe from the right closes an open dialog, sheet or sidebar first. With those closed, Back goes to the previous screen or leaves the app from its first screen. On a tablet the sidebar is a column, and Back from the first screen leaves the app.
+The Back button or a swipe from the right closes an open dialog, sheet or sidebar first. With those closed, Back goes to the previous screen or leaves the app from its first screen. On a tablet with Native screens on, the rail’s menu opens the sidebar and Back closes it before leaving the screen.
 
-## Native screens (beta)
+## Native screens
 
-**Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back slides it away again, with a preview during the system Back gesture. The system left-edge swipe follows the sidebar rules above. A swipe started just inside a native list can open the menu at a tab or go back from a pushed screen. The other pages, their sheets and their menus stay the same.
+**Settings → Appearance → Theme → Native screens** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back slides it away again, with a preview during the system Back gesture. The system left-edge swipe follows the sidebar rules above. A swipe started just inside a native list can open the menu at a tab or go back from a pushed screen. The other pages, their sheets and their menus stay the same.
 
-It is off at first and applies to this device only, at once. To go back to the usual look, turn the switch off.
+It is on at first and applies to this device only, at once. To go back to the web app's own look, turn the switch off.
 
 With Native screens on, **Today** is drawn by the app too: the same tasks, groups, details and words as the page, scrolled and animated by the phone. Tap the circle or swipe a row to the right to complete it, swipe to the left to schedule it, hold it for its menu, and hold then move it to change the day's order where Today lets you. Undo appears at the bottom, as on the page. The briefing, the habits, today's events and Close the day show as short cards that open their page. Selection, the date sheet and Log a win open the page's own sheets over Today. Changes made offline are kept and sync as usual.
 
@@ -209,7 +217,7 @@ The app appears in Android's share menu for links, text, photos and files, also 
 
 Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized. Each widget follows the phone's light or dark theme; to keep one always light or always dark, choose **Theme** in that widget's settings. The **⋯** at the top of a list widget refreshes it, opens its settings or opens it in the app.
 
-**Today** lists your tasks for [Today](today-and-upcoming.md) in a list that scrolls: overdue ones under **Earlier** with their date, the rest under **Today**, each with its time and project when it has them. Tap a task to open it, the circle beside it to complete it, and **+** to open quick add. A completed task leaves the widget at once; the app records the completion in the background, as if you had ticked it in the app (a repeating task moves to its next date), and syncs it when the phone is online. Without a connection the completion waits on the phone like any other change. If the completion could not be recorded (an older server, the app could not start in the background, or your session or a [login wall's](#behind-a-login-page-pangolin-authelia-and-others) session has expired), it is not applied and the task comes back after half an hour; open the app, sign in again if it asks, and tick it there. The header shows the number of tasks and when the list was last updated.
+**Today** lists your tasks for [Today](today-and-upcoming.md) in a list that scrolls: overdue ones under **Earlier** with their date, the rest under **Today**, each with its time and project when it has them. Tap a task to open it, the circle beside it to complete it, and **+** to open quick add. A completed task leaves the widget at once; the app records the completion in the background, as if you had ticked it in the app (a repeating task moves to its next date), and syncs it when the phone is online. Without a connection the completion waits on the phone like any other change. If the completion could not be recorded (an older server, the app could not start in the background, or your session or a [login wall's](#behind-a-login-page-pangolin-authelia-and-others) session has expired), it is not applied and the task comes back after half an hour; open the app, sign in again if it asks, and tick it there. The header shows a ring that closes as you complete today's tasks, with the number left inside, how many are done and when the list was last updated.
 
 **Upcoming** lists what comes after today, as [Upcoming](today-and-upcoming.md) does, under a heading for each day (**Tomorrow**, then the weekday and date), each task with its time and project. It follows the options you chose for Upcoming in the app: with **Start with Today** it begins with today's tasks under **Today**, each day keeps the order chosen in **Display options**, and with **Show repeating occurrences** on this phone the next dates of repeating tasks follow each day's tasks, without a circle. Tap a task to open it, the circle to complete it (as in Today: a repeating task shows again under its next date), **+** for quick add, and the header to open Upcoming.
 
@@ -219,7 +227,7 @@ Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Ca
 
 In all four, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and under the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
 
-**Calendar** shows a month, starting on your first day of the week (**Settings → Language and region → Date and time**), with a dot under each day that has open tasks (a repeating task on its next date) and today ringed. Tap a day to open it in [Day](calendar-views.md), or the month's name to open Month; while the current workspace has [Calendar switched off](workspace-features.md), both open Upcoming instead. The arrows move to the next five months and back; each Calendar widget keeps its own month.
+**Calendar** shows a month, starting on your first day of the week (**Settings → Account → Language and region → Date and time**), with a dot under each day that has open tasks (a repeating task on its next date) and today ringed. Tap a day to open it in [Day](calendar-views.md), or the month's name to open Month; while the current workspace has [Calendar switched off](workspace-features.md), both open Upcoming instead. The arrows move to the next five months and back; each Calendar widget keeps its own month.
 
 The widgets list the tasks the app's own lists show: open subtasks you [kept](keep-open-subtasks.md) when completing their parent stay out, and so do tasks of archived or trashed projects. They cover every workspace of your account, except Inbox, which follows the workspace you are in.
 

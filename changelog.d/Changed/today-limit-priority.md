@@ -1,1 +1,0 @@
-- **The Today limit fills its slots by priority.** After your focus and the tasks you let in, a P1 takes a slot ahead of lower-priority tasks, so it no longer waits folded away; within a priority, first come, first served as before.
