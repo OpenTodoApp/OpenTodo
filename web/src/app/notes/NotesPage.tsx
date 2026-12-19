@@ -233,6 +233,12 @@ function modeOf(route: Route, wide: boolean): NotesMode {
   return wide ? 'list' : 'stream'
 }
 
+/** Show notes as (the header's switch): List has no address of its own (/notes), so it is remembered first, or a phone would open its Stream. */
+export function showNotesAs(m: NotesMode, id?: string) {
+  writeString(NOTES_VIEW_KEY, m)
+  navigate({ view: 'notes', ...(id ? { id } : {}), graph: m === 'graph', stream: m === 'stream' })
+}
+
 /** List | Stream | Graph in the header (notes-graph-page D1, notes-stream D1): three buttons on a computer, a menu of the three on a phone. */
 export function NotesModeSwitch({ mode, onChange, compact }: { mode: NotesMode; onChange: (m: NotesMode) => void; compact: boolean }) {
   const label = { list: t('List'), stream: t('Stream'), graph: t('Graph') }
@@ -461,7 +467,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const graphEntries = useMemo(() => onShelf(entries, tokens, ''), [entries, tokens]) // Graph: chips are the topic, words find (D4, D5); no shelved node
   const matches = useMemo(() => (graphMode && typed ? rows.map((r) => r.entry.key) : null), [graphMode, typed, rows])
   const topic = useMemo(() => (graphMode && tokens.length > 0 && filtered ? new Set(filtered.map((e) => e.key)) : null), [graphMode, tokens.length, filtered])
-  const switchMode = (m: NotesMode) => navigate({ view: 'notes', ...(id ? { id } : {}), graph: m === 'graph', stream: m === 'stream' })
+  const switchMode = (m: NotesMode) => showNotesAs(m, id)
 
   const changeTokens = (next: NoteToken[]) => {
     setTokens(next)
