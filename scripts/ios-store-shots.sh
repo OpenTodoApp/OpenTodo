@@ -37,15 +37,9 @@ export_shots() {
 xcodebuild -version
 (cd mobile/ios && xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -configuration Debug -derivedDataPath build \
   -destination 'generic/platform=iOS Simulator' build-for-testing -quiet) > "$out/logs/build.log" 2>&1 || { tail -50 "$out/logs/build.log"; exit 1; }
-for run in \
-  "iphone63-light|iPhone 18 Pro|light" \
-  "iphone69-light|iPhone 18 Pro Max|light" \
-  "ipad13-light|iPad Pro 13-inch (M5)|light" \
-  "duo-open-light|iPhone Duo|light" \
-  "duo-folded-light|iPhone Duo|light" \
-  "iphone63-dark|iPhone 18 Pro|dark" \
-  "ipad13-dark|iPad Pro 13-inch (M5)|dark" \
-  "duo-open-dark|iPhone Duo|dark"; do
+echo "$RUNS" | tr ';' '\n' > "$work/runs"
+while read -r run <&3; do
+  [ -n "$run" ] || continue
   IFS='|' read -r label name appearance <<X
 $run
 X
@@ -74,6 +68,6 @@ X
   case "$label" in duo-*) for d in 1 3; do xcrun simctl io "$udid" screenshot --display=$d "$out/screenshots/$label-zz-host-display$d.png" || true; done ;; esac
   grep -h -o 'walkthrough note: .*' "$out/logs/$label.log" | sort -u || true
   xcrun simctl shutdown "$udid" || true
-done
+done 3< "$work/runs"
 stop_server
 ls -la "$out/screenshots"

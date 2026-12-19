@@ -6,6 +6,20 @@ permissions:
   contents: read
 jobs:
   shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iphone63
+            runs: "iphone63-light|iPhone 18 Pro|light;iphone63-dark|iPhone 18 Pro|dark"
+          - name: iphone69
+            runs: "iphone69-light|iPhone 18 Pro Max|light"
+          - name: ipad13
+            runs: "ipad13-light|iPad Pro 13-inch (M5)|light;ipad13-dark|iPad Pro 13-inch (M5)|dark"
+          - name: duo-open
+            runs: "duo-open-light|iPhone Duo|light;duo-open-dark|iPhone Duo|dark"
+          - name: duo-folded
+            runs: "duo-folded-light|iPhone Duo|light"
     runs-on: xcode-27
     timeout-minutes: 90
     steps:
@@ -26,10 +40,11 @@ jobs:
         run: xcrun simctl list devices available
       - name: Shots
         env:
+          RUNS: ${{ matrix.runs }}
           DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
         run: scripts/ios-store-shots.sh dist/ios-store-shots
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: ios-store-shots
+          name: ios-store-shots-${{ matrix.name }}
           path: dist/ios-store-shots
