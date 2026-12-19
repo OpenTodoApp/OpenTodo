@@ -99,8 +99,9 @@ xcode)
   # older than the newest one it has installed. The SDK decides how much of an iPhone Duo's inner
   # screen the app may fill (letterboxed before the iOS 27 SDK). A name such as Xcode_27.3.app can be
   # a link to a beta or a release candidate: only a final release is taken.
+  # (grep, not `case`: macOS's bash 3.2 cannot read a `case` pattern's `)` inside `$( )`.)
   newest=$(for x in $(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -E '/Xcode_[0-9.]+\.app$'); do
-    case "$(readlink -f "$x")" in *[Bb]eta* | *Release_Candidate* | *_RC*) ;; *) echo "$x" ;; esac
+    readlink -f "$x" | grep -qiE 'beta|release_candidate|_rc' || echo "$x"
   done | sort -V | tail -1 || true)
   [ -n "$newest" ] || die "no Xcode_<version>.app in /Applications"
   sudo xcode-select -s "$newest/Contents/Developer"
