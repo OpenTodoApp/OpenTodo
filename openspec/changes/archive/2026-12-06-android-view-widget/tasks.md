@@ -1,6 +1,6 @@
 # Tasks
 
-- [x] Extend `mobile/contract/schema/widgets.json` (`x-since: 1`) with `workspaceId`, `ShellWidgetWorkspace`, and `ShellWidgetWorkspaceInbox`, and regenerate contract artifacts (`make bridge-contract`)
+- [x] Extend `mobile/contract/schema/widgets.json` (`x-since: 3`) with `workspaceId`, `ShellWidgetWorkspace`, and `ShellWidgetWorkspaceInbox`, and regenerate contract artifacts (`make bridge-contract`)
 - [x] Publish `workspaceId`, `workspaces`, and `workspaceInboxes` from `web/src/lib/shellPublish.ts` with unit tests
 - [x] Extend `WidgetModel.kt` and `Prefs.kt` to parse workspaces, workspace inboxes, and row `workspaceId`, with workspace-filtered view helpers
 - [x] Add `ViewWidget.kt`, `ViewConfigActivity.kt`, XML widget metadata & layout, manifest entries, and `Widgets.kt`/`Bridge.kt` wiring

@@ -6,7 +6,7 @@ OpenTodo currently offers separate fixed Android widgets for Today, Upcoming, In
 
 ## What Changes
 
-- Extend the additive `publishWidget` bridge contract (`mobile/contract/schema/widgets.json`, `x-since: 1`) with:
+- Extend the additive `publishWidget` bridge contract (`mobile/contract/schema/widgets.json`, `x-since: 3`) with:
   - optional `workspaceId` on `ShellWidgetTodayRow`, `ShellWidgetUpcomingRow`, and `ShellWidgetProject` (omitted while locked)
   - `ShellWidgetWorkspace` (`workspaces`) and `ShellWidgetWorkspaceInbox` (`workspaceInboxes`) on `ShellWidgetData`
 - Update `web/src/lib/shellPublish.ts` to populate `workspaceId`, `workspaces`, and `workspaceInboxes` using `Partition` (counts only while locked).
