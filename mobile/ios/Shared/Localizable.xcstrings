@@ -1898,6 +1898,12 @@
             "value": "Eingang"
           }
         },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inbox"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -5318,6 +5324,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Demnächst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upcoming"
           }
         },
         "es": {
