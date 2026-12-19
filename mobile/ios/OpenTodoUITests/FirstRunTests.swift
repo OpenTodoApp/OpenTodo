@@ -76,7 +76,10 @@ final class FirstRunTests: XCTestCase {
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
-        field.typeText("Todo.Example.invalid\n")
+        field.typeText("Todo.Example.invalid")
+        // Connect, not Return: the check takes the focus from the field, which iOS 27's typing
+        // events report as a failure when it happens during the keystroke.
+        app.buttons["Connect"].tap()
         XCTAssertTrue(app.staticTexts["No answer from that address. Check the address and your connection."].waitForExistence(timeout: 30))
         XCTAssertEqual(field.value as? String, "https://todo.example.invalid")
         attach("first-run-https-shown")
