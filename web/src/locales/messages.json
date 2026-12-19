@@ -3828,7 +3828,6 @@
     "web/src/app/PanelFrame.tsx",
     "web/src/app/ShareDialog.tsx",
     "web/src/app/SsoPanel.tsx",
-    "web/src/app/SyncDetails.tsx",
     "web/src/app/ThemeAbout.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/notes/NotePageDialog.tsx",

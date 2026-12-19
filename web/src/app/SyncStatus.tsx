@@ -122,7 +122,7 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
     : s.state === 'restricted' ? t('The server owner requires two-factor authentication for your account. Click to set it up; your changes upload afterwards.')
     : s.error ?? (stale ? null : s.lastSyncedAt ? t('Last synced {time}', { time: dt.formatInstant(s.lastSyncedAt, now - s.lastSyncedAt > 20 * 3_600_000 ? 'datetime' : 'time') }) : since)
   const name = detail ? `${text}. ${detail}` : text
-  // A sync error with the server's sentence: announced once, and a tap opens the details popover with Copy + Close.
+  // A sync error with the server's sentence: announced once, and a tap opens the details popover with Copy and Retry.
   const failed = s.state === 'error' && !!s.error
   const look = LOOK[severity]
   return (

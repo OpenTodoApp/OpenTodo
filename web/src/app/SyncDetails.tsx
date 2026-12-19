@@ -58,7 +58,6 @@ export default function SyncDetails({ anchor, text, detail, status: s, close }: 
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button variant="secondary" size="sm" icon={copied ? 'check' : 'copy'} onClick={handleCopy} data-sync-copy>{copied ? t('Copied') : t('Copy')}</Button>
           <Button variant="secondary" size="sm" icon="rotate-ccw" onClick={() => requestSync(0)} data-sync-retry>{t('Retry')}</Button>
-          <Button variant="primary" size="sm" onClick={close} data-sync-close>{t('Close')}</Button>
         </div>
       </div>
     </Popover>

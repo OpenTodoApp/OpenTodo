@@ -1,7 +1,7 @@
 // sync-indicator-attention (#2132): nothing while sync is healthy (the brand line keeps its
 // place), a warning for what recovers on its own, an error for what needs the person, each
 // with words, a shaped icon and an accessible name, never the colour alone. A sync error's
-// detail is announced once and shown in full in a toast on click (audit fix 3).
+// label is announced once and its details open in a popover.
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, useSyncExternalStore } from 'react'
@@ -203,7 +203,7 @@ describe('SyncStatus in error state', () => {
   })
 
   for (const compact of [false, true]) {
-    it(`a click opens the sync details popover with Copy, Retry, and Close${compact ? ' (icon rail)' : ''}`, async () => {
+    it(`sync details offer Copy and Retry and close on recovery${compact ? ' (icon rail)' : ''}`, async () => {
       const writeText = vi.fn(async () => {})
       Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
       const r = await render(<SyncStatus compact={compact} />)
@@ -212,6 +212,7 @@ describe('SyncStatus in error state', () => {
       act(() => { button()!.click() })
       await waitFor(() => document.querySelector('[data-sync-popover]') !== null, 'the details popover')
       expect(document.querySelector('[data-sync-popover-detail]')!.textContent).toBe(message)
+      expect([...document.querySelectorAll('[data-sync-popover] button')].map((b) => b.textContent)).toEqual(['Copy', 'Retry'])
       expect(document.querySelector('[data-sync-popover-diagnostics]')!.textContent).toContain('Pending changes: 2')
 
       act(() => { document.querySelector<HTMLButtonElement>('[data-sync-copy]')!.click() })
@@ -222,8 +223,13 @@ describe('SyncStatus in error state', () => {
       act(() => { document.querySelector<HTMLButtonElement>('[data-sync-retry]')!.click() })
       expect(syncRetries).toBe(1)
 
-      act(() => { document.querySelector<HTMLButtonElement>('[data-sync-close]')!.click() })
-      await waitFor(() => document.querySelector('[data-sync-popover]') === null, 'popover closed')
+      act(() => setState({ state: 'syncing', error: null }))
+      expect(document.querySelector('[data-sync-popover-detail]')!.textContent).toBe(message)
+      act(() => setState({ state: 'idle', pending: 0, lastSyncedAt: Date.now() }))
+      await waitFor(() => document.querySelector('[data-sync-popover]') === null, 'popover closed on recovery')
+      act(() => setState({ state: 'error', error: message }))
+      expect(button()!.getAttribute('aria-expanded')).toBeNull()
+      expect(document.querySelector('[data-sync-popover]')).toBeNull()
       await r.unmount()
     })
   }

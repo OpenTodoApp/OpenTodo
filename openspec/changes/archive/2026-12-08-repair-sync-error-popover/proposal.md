@@ -1,11 +1,11 @@
 ## Why
 
-Copy safe sync diagnostics so native actions remain consistent with the app.
+A brief toast disappears before someone can read a sync error or copy a report.
 
 ## What Changes
 
-The sync status SHALL offer retry and a copyable diagnostic containing bounded operational fields. It SHALL exclude server response bodies and report success only after copying succeeds.
+Open the full error in a popover with Copy and Retry. Close it automatically when sync recovers. Keep server response text out of copied reports.
 
 ## Impact
 
-The sync-error-popover surface and its compatibility paths.
+The sidebar and icon rail use the same sync details. Two-factor setup still opens enrolment directly.
