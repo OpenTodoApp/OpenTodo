@@ -75,15 +75,15 @@ while IFS='|' read -r label name appearance display <&3; do
   sleep 25
   js "$AUTO"
   shot 00-signin 8
-  sleep 20
-  go /today; shot 01-today 15
-  if [ "$appearance" = light ]; then go /upcoming; shot 02-upcoming; fi
-  js "$PROJECT"; shot 03-project 15
-  js "$TASK"; shot 04-task 15
+  sleep 60
+  js "$AUTO"; sleep 20
+  go /today; shot 01-today 30
+  if [ "$appearance" = light ]; then go /upcoming; shot 02-upcoming 30; fi
+  js "$PROJECT"; shot 03-project 35
+  js "$TASK"; shot 04-task 35
   if [ "$appearance" = light ]; then
-    go /day; shot 05-calendar 15
-    go /today; sleep 10
-    cmd "add:Call the plumber tomorrow at 9am #Home renovation p1"; shot 06-quick-add 12
+    go /day; shot 05-calendar 30
+    go "/today?add=$(jq -rn --arg c 'Call the plumber tomorrow at 9am #Home renovation p1' '$c|@uri')"; shot 06-quick-add 30
   fi
   xcrun simctl terminate "$udid" "$bundle" || true
   xcrun simctl shutdown "$udid" || true
