@@ -19,6 +19,7 @@ import { UndoToast } from './bulk/UndoToast'
 import { panelTaskId, resetPanel } from './panel'
 import { TaskListView } from './TaskListView'
 import { TaskRow } from './TaskRow'
+import { defaults, swipeSettings } from './swipeSettings'
 
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
@@ -75,6 +76,22 @@ async function swipe(el: HTMLElement, xs: number[], { y = 0, ms = 120, settles =
 }
 
 describe('swipe actions on a touch list', () => {
+  it('Escape closes the custom tray without choosing an action', async () => {
+    swipeSettings.set({ left: ['today', 'delete'], right: defaults.right })
+    try {
+      const [id] = await inbox('Keep this task')
+      await swipe(row(id), [-20, -64])
+      await waitFor(() => row(id).textContent!.includes('Delete'), 'the swipe tray opened')
+      await key(document.body, 'Escape')
+      await waitFor(() => !row(id).textContent!.includes('Delete'), 'the tray closed')
+      const task = await db.tasks.get(id)
+      expect(task?.deleted_at).toBeNull()
+      expect(task?.due).toBeNull()
+    } finally {
+      swipeSettings.set(defaults)
+    }
+  })
+
   it('releasing a short left swipe edits the title immediately', async () => {
     const [a, b] = await inbox('First task', 'Second task')
     await swipe(row(b), [-20, -64], { settles: false })

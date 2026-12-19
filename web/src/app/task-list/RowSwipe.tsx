@@ -77,6 +77,7 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
   const settings = swipeSettings.use()
   const custom = customSwipes(settings)
   const [tray, setTray] = useState<SwipeDir | null>(null)
+  const closeTray = useCallback(() => setTray(null), [])
   const [picker, setPicker] = useState<SwipePicker | null>(null)
   const choices = useCallback((d: SwipeDir) => settings[d].filter((c) => c !== 'edit-title' || onEditTitle), [settings, onEditTitle])
   const choose = useCallback((choice?: SwipeChoice) => {
@@ -132,7 +133,7 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
   const doneTask = !!task.completed_at
   const editOnLeft = dir === 'left' && canEdit
   if (enabled && picker) return { onPointerDown, layers: <Suspense fallback={null}><SwipePickerDialog picker={picker} id={task.id} close={() => setPicker(null)} /></Suspense> }
-  if (enabled && tray) return { onPointerDown, layers: <Suspense fallback={null}><SwipeTray choices={choices(tray)} done={doneTask} onChoose={choose} close={() => setTray(null)} /></Suspense> }
+  if (enabled && tray) return { onPointerDown, layers: <Suspense fallback={null}><SwipeTray choices={choices(tray)} done={doneTask} onChoose={choose} close={closeTray} /></Suspense> }
   if (custom && dir) {
     const first = primaryChoice(settings[dir], !!onEditTitle)
     const edge = dir === 'right' ? 'inset-s-0' : 'inset-e-0'
