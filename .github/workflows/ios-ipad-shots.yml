@@ -11,12 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: m15-ipad-pro
+          - name: m15-ipad-web
             os: macos-15
-            runs: "ipad13-light|iPad Pro 13-inch (M4)|light"
-          - name: m15-ipad-air
-            os: macos-15
-            runs: "ipadair13-light|iPad Air 13-inch (M3),iPad Air 13-inch (M2)|light"
+            extra: "-frame.nativeScreens NO"
+            runs: "ipad13-light|iPad Pro 13-inch (M4)|light;ipad13-dark|iPad Pro 13-inch (M4)|dark"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     steps:
@@ -39,9 +37,11 @@ jobs:
         env:
           RUNS: ${{ matrix.runs }}
           XCODE: ${{ matrix.xcode }}
+          LAUNCH_EXTRA: ${{ matrix.extra }}
         run: scripts/ios-store-shots.sh dist/ios-store-shots
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: ios-store-shots-${{ matrix.name }}
           path: dist/ios-store-shots
+# rerun 2

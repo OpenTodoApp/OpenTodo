@@ -77,7 +77,7 @@ while IFS='|' read -r label name appearance display <&3; do
   sleep 20
   xcrun simctl install "$udid" "$app"
   start_server
-  xcrun simctl launch "$udid" "$bundle" -OPENTODO_RESET -OPENTODO_SERVER "$base" || echo "  launch failed"
+  xcrun simctl launch "$udid" "$bundle" -OPENTODO_RESET -OPENTODO_SERVER "$base" ${LAUNCH_EXTRA:-} || echo "  launch failed"
   sleep 30
   js "$AUTO"
   shot 00-signin 20
