@@ -26,7 +26,7 @@ A standalone note opened from the Notes page SHALL open as its own page at every
 
 ### Requirement: One toolbar on a note page
 
-An editable note on its page SHALL show one toolbar above its text, always: Bold, Italic, Link, Bullet list, Checklist and More formatting, then **Insert** at the end, which SHALL open every block available at the caret as a grid of named tiles (a sheet on a phone). Below 640 px Insert SHALL show only its icon, named for assistive technology. The toolbar SHALL NOT show in a read-only note or in Markdown mode. Typing "/" SHALL still work.
+An editable note on its page SHALL show one toolbar above its text, always: Bold, Italic, Link, Bullet list, Checklist and More formatting, then **Insert** at the end, which SHALL open every block available at the caret as a grid of named tiles (a sheet on a phone). Below 640 px Insert SHALL show only its icon, named for assistive technology, and Bullet list SHALL move into More formatting so the row fits without scrolling sideways. The toolbar SHALL NOT show in a read-only note or in Markdown mode. Typing "/" SHALL still work.
 
 #### Scenario: A formula from Insert
 - **WHEN** the user chooses Insert and then Formula
