@@ -70,6 +70,7 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         var result: String? = null
         var heard = false
         var loadFailed = false
+        var networkFailed = false
         withContext(Dispatchers.Main) {
             val web = WebView(applicationContext)
             val timer = Handler(Looper.getMainLooper())
@@ -106,7 +107,8 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 // A network failure opens the copy once, when the phone has one.
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                     if (!request.isForMainFrame) return
-                    if (!fromCopy.get() && ShellCache.networkError(error.errorCode) && store.hasShell()) timer.post { openCopy() }
+                    if (ShellCache.networkError(error.errorCode)) networkFailed = true
+                    if (!fromCopy.get() && networkFailed && store.hasShell()) timer.post { openCopy() }
                     else loadFailed = true
                 }
 
@@ -128,8 +130,8 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         }
         // Each habit work item carries one dated, idempotent intent. Only the engine can acknowledge it.
         if (path.startsWith("/habits?habit=")) {
-            val saved = runCatching { JSONObject(result ?: "{}").optJSONArray("habits")?.length() == 1 }.getOrDefault(false)
-            return if (saved || runAttemptCount + 1 >= ACTION_ATTEMPTS) Result.success() else Result.retry()
+            val offline = networkFailed || fromCopy.get()
+            return if (retriesHabit(result, runAttemptCount, offline)) Result.retry() else Result.success()
         }
         addFailed(addText, addId, QuickAddNotification.added(result))
         // #2795: ticks the run did not store go back to the queue, for this run's next try or the next tick.
@@ -188,6 +190,16 @@ internal suspend fun awaitBackgroundDone(done: Deferred<Unit>, limitMs: Long): B
  */
 internal fun retriesAction(path: String, heard: Boolean, loadFailed: Boolean, result: String?, attempt: Int): Boolean =
     path.startsWith("/?reminder=") && notStored(heard, loadFailed, result) && attempt + 1 < HiddenRunWorker.ACTION_ATTEMPTS
+
+/**
+ * A cached engine can save a check-in offline. If it cannot, keep the dated work in
+ * order until the server is reachable. Bound failures from a reachable engine so
+ * one invalid action cannot permanently stall later check-ins.
+ */
+internal fun retriesHabit(result: String?, attempt: Int, offline: Boolean): Boolean {
+    val saved = runCatching { JSONObject(result ?: "{}").optJSONArray("habits")?.length() == 1 }.getOrDefault(false)
+    return !saved && (offline || attempt + 1 < HiddenRunWorker.ACTION_ATTEMPTS)
+}
 
 /** #2795: a widget run whose ticks were not stored puts them back in the queue and runs again, as a notification action does. */
 internal fun retriesWidget(heard: Boolean, loadFailed: Boolean, result: String?, attempt: Int): Boolean =
