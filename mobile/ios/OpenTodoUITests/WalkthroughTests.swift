@@ -190,10 +190,12 @@ final class WalkthroughTests: XCTestCase {
         count += 1
         current = String(format: "%02d-%@", count, name)
         Thread.sleep(forTimeInterval: 1.5)
-        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        shot.name = current
-        shot.lifetime = .keepAlways
-        add(shot)
+        for (i, screen) in XCUIScreen.screens.enumerated() {
+            let shot = XCTAttachment(screenshot: screen.screenshot())
+            shot.name = i == 0 ? current : "\(current)-screen\(i)"
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
         if audit { self.audit() }
     }
 

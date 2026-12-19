@@ -38,10 +38,14 @@ xcodebuild -version
 (cd mobile/ios && xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -configuration Debug -derivedDataPath build \
   -destination 'generic/platform=iOS Simulator' build-for-testing -quiet) > "$out/logs/build.log" 2>&1 || { tail -50 "$out/logs/build.log"; exit 1; }
 for run in \
-  "iphone-light|${IPHONE:-iPhone 16 Pro Max}|light" \
-  "ipad-light|${IPAD:-iPad Pro 13-inch (M4)}|light" \
-  "iphone-dark|${IPHONE:-iPhone 16 Pro Max}|dark" \
-  "ipad-dark|${IPAD:-iPad Pro 13-inch (M4)}|dark"; do
+  "iphone63-light|iPhone 18 Pro|light" \
+  "iphone69-light|iPhone 18 Pro Max|light" \
+  "ipad13-light|iPad Pro 13-inch (M5)|light" \
+  "duo-open-light|iPhone Duo|light" \
+  "duo-folded-light|iPhone Duo|light" \
+  "iphone63-dark|iPhone 18 Pro|dark" \
+  "ipad13-dark|iPad Pro 13-inch (M5)|dark" \
+  "duo-open-dark|iPhone Duo|dark"; do
   IFS='|' read -r label name appearance <<X
 $run
 X
@@ -54,7 +58,12 @@ X
   xcrun simctl bootstatus "$udid" -b > /dev/null
   xcrun simctl ui "$udid" appearance "$appearance"
   xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
-  case "$label" in ipad-*) xcrun simctl spawn "$udid" defaults write com.apple.UIKit UIInterfaceOrientation -int 3 || true ;; esac
+  case "$label" in
+    duo-open-*) xcrun simctl io "$udid" enumerate | grep -i -E "lcd|display|screen" | head -20 || true
+      xcrun simctl io "$udid" screenConfig --display=1 power off || true; xcrun simctl io "$udid" screenConfig --display=3 power on || true ;;
+    duo-folded-*) xcrun simctl io "$udid" screenConfig --display=3 power off || true; xcrun simctl io "$udid" screenConfig --display=1 power on || true ;;
+  esac
+  sleep 3
   start_server
   dark=0; [ "$appearance" = dark ] && dark=1
   (cd mobile/ios && TEST_RUNNER_OPENTODO_STORE_SHOTS_URL=$base TEST_RUNNER_OPENTODO_STORE_SHOTS_DARK=$dark \
@@ -62,6 +71,7 @@ X
     -destination "id=$udid" -only-testing:OpenTodoUITests/WalkthroughTests/testStoreShots -resultBundlePath "$work/$label.xcresult" \
     test-without-building) > "$out/logs/$label.log" 2>&1 || echo "  $label: xcodebuild exited non-zero"
   export_shots "$label" "$work/$label.xcresult"
+  case "$label" in duo-*) for d in 1 3; do xcrun simctl io "$udid" screenshot --display=$d "$out/screenshots/$label-zz-host-display$d.png" || true; done ;; esac
   grep -h -o 'walkthrough note: .*' "$out/logs/$label.log" | sort -u || true
   xcrun simctl shutdown "$udid" || true
 done
