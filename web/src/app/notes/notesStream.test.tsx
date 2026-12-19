@@ -2,6 +2,7 @@
 // The Stream (notes-stream): the composer saves a note with its project and labels and
 // keeps the field; entries are grouped by day; a phone opens in the Stream.
 import 'fake-indexeddb/auto'
+import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from '../../lib/db'
 import { createNote } from '../../lib/noteOps'
@@ -10,7 +11,7 @@ import { setCurrentUserId } from '../../lib/sharing'
 import { flush, key, minWidthPx, render, type, waitFor } from '../../ui/test-utils'
 import { resetPanel } from '../panel'
 import { navigate, NOTES_VIEW_KEY } from '../router'
-import { NotesPage } from './NotesPage'
+import { NotesPage, showNotesAs } from './NotesPage'
 import { streamGroups, STREAM_DRAFT_KEY } from './NotesStream'
 
 const original = window.matchMedia
@@ -53,6 +54,19 @@ describe('the Stream', () => {
     const computer = await render(<NotesPage />)
     await flush()
     expect(field(computer.container)).toBeNull()
+  })
+
+  it('a phone shown as List stays on the List (#3235)', async () => {
+    width = 390
+    navigate({ view: 'notes' })
+    const phone = await render(<NotesPage />)
+    await flush()
+    await waitFor(() => !!field(phone.container), 'the composer')
+    await act(async () => { showNotesAs('list') })
+    await flush()
+    expect(field(phone.container)).toBeNull()
+    expect(phone.container.querySelector('[data-page="notes"]')?.getAttribute('data-notes-mode')).toBe('list')
+    expect(localStorage.getItem(NOTES_VIEW_KEY)).toBe('list')
   })
 
   it('Cmd/Ctrl+Enter saves with the project and label, keeps the field, and the entry shows under Today', async () => {
