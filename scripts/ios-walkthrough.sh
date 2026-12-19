@@ -70,7 +70,7 @@ export_shots() {
       step=$(printf '%s' "$name" | sed -E 's/\.[A-Za-z]+$//; s/_[0-9]+_[0-9A-Fa-f-]{36}$//')
       case "$file" in
         *.png) cp "$dir/$file" "$out/screenshots/$1-$step.png" ;;
-        *) sips -s format png "$dir/$file" --out "$out/screenshots/$1-$step.png" > /dev/null ;;
+        *) sips -s format png "$dir/$file" --out "$out/screenshots/$1-$step.png" > /dev/null 2>&1 || true ;;
       esac
     done
 }
@@ -105,6 +105,12 @@ EOF
   xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 || true
   start_server
   seed
+  case " ${ONLY_LABELS:-$label} " in *" $label "*) ;; *) continue ;; esac
+  ( for k in 1 2 3 4 5 6; do sleep 45
+      apid=$(pgrep -f 'OpenTodo.app/OpenTodo$' | head -1)
+      xcrun simctl io "$udid" screenshot "$out/screenshots/$label-zz-host-$k.png" > /dev/null 2>&1 || true
+      [ -n "$apid" ] && { ps -o pid,stat,%cpu -p "$apid" | tail -1 >> "$out/logs/$label-cpu.txt"; sample "$apid" 2 -file "$out/logs/$label-sample-$k.txt" > /dev/null 2>&1 || true; }
+    done ) &
   bundle=$work/$label.xcresult
   (cd mobile/ios && TEST_RUNNER_OPENTODO_WALKTHROUGH_URL=$base TEST_RUNNER_OPENTODO_WALKTHROUGH_EMAIL=$email \
     TEST_RUNNER_OPENTODO_WALKTHROUGH_PASSWORD=$password \

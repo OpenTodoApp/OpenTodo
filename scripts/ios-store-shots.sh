@@ -83,6 +83,10 @@ while IFS='|' read -r label name appearance display <&3; do
   shot 00-signin 20
   sleep 60
   js "$AUTO"; sleep 20
+  apid=$(pgrep -f 'OpenTodo.app/OpenTodo$' | head -1); echo "  app pid $apid"
+  [ -n "$apid" ] && sample "$apid" 3 -file "$out/logs/$label-sample-after-signin.txt" > /dev/null 2>&1 || true
+  ps -o pid,stat,%cpu,command -p "$apid" 2>/dev/null || true
+  for wp in $(pgrep -f 'com.apple.WebKit.WebContent' ); do ps -o pid,%cpu,command -p $wp | tail -1; done
   go /today; shot 01-today 30
   if [ "$appearance" = light ]; then go /upcoming; shot 02-upcoming 30; fi
   js "$PROJECT"; shot 03-project 35

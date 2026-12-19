@@ -2,7 +2,7 @@ name: iOS Duo shots (temporary)
 on:
   push:
     branches: [claude/project-thread-t7lnmi]
-    paths: ['.github/workflows/ios-duo-shots.yml', 'scripts/**']
+    paths: ['.github/workflows/ios-duo-shots.yml']
 permissions:
   contents: read
 jobs:
