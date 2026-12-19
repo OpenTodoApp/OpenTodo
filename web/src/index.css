@@ -1215,7 +1215,9 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-graph__centre { @apply absolute bottom-3 inset-s-3 flex max-w-[calc(100%-5rem)] items-center gap-2 rounded-control border border-default bg-surface py-0.5 ps-2.5 pe-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
 /* A note's Insert bar (notes-studio D2): the blocks by name over the text, clear of the
    corner's buttons at its end; one line that never scrolls (what does not fit waits in More). */
-.notes-insert { @apply ms-auto inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-control border border-soft px-2.5 max-sm:px-0 text-meta font-medium text-default hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
+.notes-insert { @apply relative ms-auto inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-control border border-soft px-2.5 max-sm:px-0 text-meta font-medium text-default hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
+/* A phone's note page keeps its one toolbar within the width (reflow, M18). */
+[data-note-page] .editor-toolbar { @apply max-sm:gap-0; }
 .notes-insert__tile { @apply flex min-h-11 w-full items-center gap-2 rounded-card border border-soft px-3 text-start text-body text-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
 /* A docked note's Details beside its text (notes-studio D3): sticky in the panel's scroller. */
 .note-details { @apply sticky top-0 max-h-[calc(100dvh-8rem)] w-72 shrink-0 overflow-y-auto border-s border-soft px-3 pt-3 pb-6; }
