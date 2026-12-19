@@ -1,0 +1,1 @@
+Fixed: from Android 15, quick add grew by the keyboard's height, hiding its tools, and a list's header slid down after adding a task. Quick add now sits right on the keyboard and the list stays in place.

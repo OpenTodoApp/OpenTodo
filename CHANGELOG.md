@@ -6,6 +6,14 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.24.1] - 2026-12-18
+
+A fix for the Android app: from Android 15, quick add grew by the keyboard's height and a list's header slid down after typing. Only the Android app changes; the server is the same as 1.24.0.
+
+### Fixed
+
+- **The Android app's quick add and lists keep their place around the keyboard.** From Android 15, the quick-add sheet grew by the keyboard's height and a list's header slid down after typing or a few taps; both now stay where they belong.
+
 ## [1.24.0] - 2026-12-18
 
 **Widgets, native screens by default, and service desks with your own look.** The iPhone's Today widget becomes a ring that closes as you complete tasks, with a dial on the Lock Screen and the Apple Watch, and the Android and iOS apps now draw their main screens natively by default. A desk's request form can carry your logo, name, introduction and colour, and a new guide explains service desks. You can also put a picture of your own behind the app, add a reminder by touch in quick add, snooze until a time you pick, archive sections, move them between projects, see sub-projects' tasks in one list and import habits from TickTick. Settings has fewer sections, and the app downloads less before its first screen.
@@ -2858,7 +2866,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.24.0...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.24.1...HEAD
+[1.24.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.24.0...v1.24.1
 [1.24.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.23.1...v1.24.0
 [1.23.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.2...v1.23.1
 [1.22.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.1...v1.22.2
