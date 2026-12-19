@@ -108,6 +108,16 @@ describe('Projects on a phone', () => {
     await r.unmount()
   })
 
+  it('puts the feature tiles first, whatever the number of projects', async () => {
+    const home = await createProject({ name: 'Home' })
+    await createProject({ name: 'Work' })
+    const r = await open()
+    await waitFor(() => !!card(home) && !!document.querySelector('[data-feature-tiles]'), 'the cards and the tiles')
+    const tiles = document.querySelector('[data-feature-tiles]')!
+    expect(tiles.compareDocumentPosition(card(home)!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await r.unmount()
+  })
+
   it('keeps the table from 768 px', async () => {
     width = 1024
     navigate({ view: 'projects' })

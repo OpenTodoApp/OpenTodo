@@ -369,6 +369,20 @@ test('after retiring a certificate, sign asks again while Apple still counts it 
   assert.deepEqual(waits, [20000, 40000], 'a growing pause between the tries after retiring')
 })
 
+test('when Apple still counts the retired certificate after every retry, sign says to run again later', async () => {
+  const dir = signingDir()
+  const waits = []
+  const profile = { type: 'profiles', id: 'Pold', attributes: { name: 'OpenTodo CI app.open-todo.ios 3.1', createdDate: '2026-11-01T10:00:00Z' }, relationships: { certificates: { data: [{ type: 'certificates', id: 'Cold' }] } } }
+  const { call } = fakeAsc({
+    'POST /v1/certificates': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'You already have a current Distribution certificate or a pending certificate request.' }] }],
+    'GET /v1/profiles': () => [200, { data: [profile] }],
+    'DELETE /v1/certificates/Cold': () => [204, null],
+    'DELETE /v1/profiles/Pold': () => [204, null],
+  })
+  await assert.rejects(prepareSigning(call, { dir, team: 'TEAM123456', log: () => {}, wait: async (ms) => { waits.push(ms) } }), /revoked Cold, made by an earlier run, but Apple still counted it after every retry: run the workflow again in a few minutes/)
+  assert.deepEqual(waits, [20000, 40000, 60000, 80000, 100000], 'about five minutes in all')
+})
+
 test('at the certificate limit with no certificate of an earlier run, sign stops and says what to do', async () => {
   const dir = signingDir()
   const { call, calls } = fakeAsc({

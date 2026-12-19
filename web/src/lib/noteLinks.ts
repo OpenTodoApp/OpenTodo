@@ -152,6 +152,12 @@ export function resolveIn(w: World, kind: LinkKind, id: string): Target | null {
   return n && !n.deleted_at && !projectGone(w, n.project_id) ? { kind, id, title: noteTitle(n.title), projectId: n.project_id, done: false } : null
 }
 
+/** A note the device can read, for showing it in place (note-embeds), or null as for a link. */
+export function readableNote(id: string): Note | null {
+  const w = read()
+  return w && resolveIn(w, 'note', id) ? w.noteById.get(id) ?? null : null
+}
+
 /** The current title of an internal address, or null (not internal, or unreachable). */
 export function titleOf(href: string): string | null {
   const r = refOf(href)

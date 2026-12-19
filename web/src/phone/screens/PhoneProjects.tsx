@@ -1,8 +1,8 @@
 // The Projects tab on a phone (OpenSpec change calm-mobile, phone-ui "The Projects tab
 // as cards"): each top-level project as an outlined card with its mark, its name, how
 // many of its tasks are done out of all ("2 of 7"), a progress bar in segments in its
-// colour and its next open task (an area or a reusable list: its open tasks instead, no bar, project-flow "Areas", reusable-lists); then Notes, Habits and Calendar as tiles, each only while its feature
-// is on, and New project. A card counts its sub-projects too, and opens the project,
+// colour and its next open task (an area or a reusable list: its open tasks instead, no bar, project-flow "Areas", reusable-lists), after Notes, Habits and Calendar as tiles, each only while its feature
+// is on (first, phone-steady-places D2); then New project. A card counts its sub-projects too, and opens the project,
 // which lists them. Everything is read from the device's rows, so it holds offline and
 // follows sync. The archived projects stay in the desktop page (/projects#archived).
 import { useMemo, useState } from 'react'
@@ -77,18 +77,9 @@ export function PhoneProjects() {
           <MenuItem label={t('From a template…')} icon="copy" onSelect={requestTemplateDialog} />
           <MenuItem label={t('Archived projects')} icon="archive" onSelect={() => navigate({ view: 'projects', archived: true })} />
         </>} />
-      {!loaded && <Skeleton shape="row" count={4} label={t('Loading the list…')} />}
-      {loaded && cards.length === 0 && (
-        <EmptyState icon="folder" title={t('No projects yet')}
-          body={t('Projects hold tasks; labels describe them. Create a project to group work in the sidebar.')} />
-      )}
-      {loaded && cards.length > 0 && (
-        <ul className="flex flex-col gap-3" aria-label={t('Projects')}>
-          {cards.map((c) => <li key={c.project.id}><ProjectCard {...c} /></li>)}
-        </ul>
-      )}
+      {/* First, so they keep their place whatever the number of projects (phone-steady-places D2). */}
       {shown.length > 0 && (
-        <ul className="mt-3 grid grid-cols-3 gap-3" data-feature-tiles>
+        <ul className="mb-3 grid grid-cols-3 gap-3" data-feature-tiles>
           {shown.map((x) => (
             <li key={x.id}>
               <button type="button" onClick={() => navigate(x.to)} data-feature-tile={x.id}
@@ -98,6 +89,16 @@ export function PhoneProjects() {
               </button>
             </li>
           ))}
+        </ul>
+      )}
+      {!loaded && <Skeleton shape="row" count={4} label={t('Loading the list…')} />}
+      {loaded && cards.length === 0 && (
+        <EmptyState icon="folder" title={t('No projects yet')}
+          body={t('Projects hold tasks; labels describe them. Create a project to group work in the sidebar.')} />
+      )}
+      {loaded && cards.length > 0 && (
+        <ul className="flex flex-col gap-3" aria-label={t('Projects')}>
+          {cards.map((c) => <li key={c.project.id}><ProjectCard {...c} /></li>)}
         </ul>
       )}
       {loaded && (

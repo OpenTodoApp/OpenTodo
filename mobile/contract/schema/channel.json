@@ -706,13 +706,13 @@
       "x-since": 1
     },
     "ShellQuickAddToolId": {
-      "description": "Which tool: the date menu, priority, project or label.",
+      "description": "Which tool: the date menu, priority, project, label or reminder (contract 2: the web app sends `reminder` only to a shell of contract version 2 or later).",
       "type": "string",
-      "enum": ["date", "priority", "project", "label"],
+      "enum": ["date", "priority", "project", "label", "reminder"],
       "x-since": 1
     },
     "ShellQuickAddTool": {
-      "description": "A tool of the sheet's tool row (date, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options.",
+      "description": "A tool of the sheet's tool row (date, reminder, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options.",
       "type": "object",
       "properties": {
         "id": { "$ref": "#/$defs/ShellQuickAddToolId" },
@@ -761,7 +761,7 @@
         "chips": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddChip" }, "maxItems": 30 },
         "unmatched": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddMiss" }, "maxItems": 20 },
         "dates": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddOption" }, "maxItems": 6 },
-        "tools": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddTool" }, "maxItems": 4 },
+        "tools": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddTool" }, "maxItems": 8 },
         "words": { "$ref": "#/$defs/ShellQuickAddWords" },
         "placeholders": { "description": "Dashed chips for what the line does not name yet, Project and Label (native-lists-polish D7): each opens its tool.", "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddPlaceholder" }, "maxItems": 4 }
       },

@@ -117,7 +117,8 @@
       "surfaces",
       "frame",
       "root-back",
-      "app-lock"
+      "app-lock",
+      "withdraw-reminders"
     ]
   },
   "ShellChannelError": {
@@ -796,7 +797,8 @@
       "date",
       "priority",
       "project",
-      "label"
+      "label",
+      "reminder"
     ]
   },
   "ShellQuickAddWords": {
@@ -844,7 +846,8 @@
       "fireAt": "integer",
       "title": "string",
       "due": "string",
-      "urgent": "const true"
+      "urgent": "const true",
+      "silent": "const true"
     },
     "required": [
       "fireAt",
@@ -854,6 +857,19 @@
   },
   "ShellReminderSchedule": {
     "type": "ShellReminder[]"
+  },
+  "ShellReminderWithdrawal": {
+    "fields": {
+      "id": "string",
+      "before": "integer"
+    },
+    "required": [
+      "before",
+      "id"
+    ]
+  },
+  "ShellReminderWithdrawals": {
+    "type": "ShellReminderWithdrawal[]"
   },
   "ShellRoles": {
     "type": "{string}"

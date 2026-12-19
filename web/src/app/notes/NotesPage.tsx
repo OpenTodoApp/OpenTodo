@@ -51,6 +51,8 @@ import { focusBodyOnOpen, focusTitleOnOpen, NotePage, NotePanel } from './NoteEd
 // A daily note (daily-notes): its own chunk, loaded when one is opened.
 const DailyNotePanel = lazy(() => import('./DailyNote').then((m) => ({ default: m.DailyNotePanel })))
 const DailyNotePage = lazy(() => import('./DailyNote').then((m) => ({ default: m.DailyNotePage })))
+// The journal (note-journal D1): its own chunk too.
+const Journal = lazy(() => import('./Journal'))
 import { createNoteWithUndo, deleteNote, makeTask, turnNoteIntoTask } from './noteActions'
 import { NoteMenu, NoteRow } from './NoteRow'
 import { StreamComposer, StreamView, StreamEntry } from './NotesStream'
@@ -92,16 +94,17 @@ export function readNoteFilters(): NoteFilters {
 const PANEL_KEY = 'note:'
 
 /** Opens the standalone note `id` in the shell's panel slot; null closes a note the page put there. */
-function useDockedNote(id: string | null, day: string | null = null) {
+function useDockedNote(id: string | null, day: string | null = null, journal = false) {
   useEffect(() => {
-    if (!id && !day) {
+    if (!id && !day && !journal) {
       if (panelOccupant()?.kind === 'custom' && (panelOccupant() as { key: string }).key.startsWith(PANEL_KEY)) closePanel()
       return
     }
     // A daily note (daily-notes D5) by its day: it may not exist yet.
-    if (day) openPanel(`${PANEL_KEY}day:${day}`, () => <Suspense fallback={null}><DailyNotePanel key={day} day={day} /></Suspense>)
+    if (journal) openPanel(`${PANEL_KEY}journal`, () => <Suspense fallback={null}><Journal docked /></Suspense>)
+    else if (day) openPanel(`${PANEL_KEY}day:${day}`, () => <Suspense fallback={null}><DailyNotePanel key={day} day={day} /></Suspense>)
     else if (id) openPanel(`${PANEL_KEY}${id}`, () => <NotePanel key={id} id={id} />)
-  }, [id, day])
+  }, [id, day, journal])
   useEffect(() => () => {
     const o = panelOccupant()
     if (o?.kind === 'custom' && o.key.startsWith(PANEL_KEY)) closePanel()
@@ -231,6 +234,12 @@ function modeOf(route: Route, wide: boolean): NotesMode {
   const stored = readString(NOTES_VIEW_KEY)
   if (route.graph === false || route.stream === false || stored === 'list') return 'list'
   return wide ? 'list' : 'stream'
+}
+
+/** Show notes as (the header's switch): List has no address of its own (/notes), so it is remembered first, or a phone would open its Stream. */
+export function showNotesAs(m: NotesMode, id?: string) {
+  writeString(NOTES_VIEW_KEY, m)
+  navigate({ view: 'notes', ...(id ? { id } : {}), graph: m === 'graph', stream: m === 'stream' })
 }
 
 /** List | Stream | Graph in the header (notes-graph-page D1, notes-stream D1): three buttons on a computer, a menu of the three on a phone. */
@@ -376,7 +385,7 @@ function NotesStreamEntry({ entry, openId, pinned, editable, projectById, labelB
 /** `r` on the Notes page (voice-notes-capture D2), where the browser can record. */
 const recordVoiceNote = () => { if (canRecord()) openVoiceNote() }
 
-export function NotesPage({ id, day }: { id?: string; day?: string }) {
+export function NotesPage({ id, day, journal = false }: { id?: string; day?: string; journal?: boolean }) {
   const route = useRoute()
   const desktopWide = useMediaQuery(DESKTOP_HEADER_QUERY)
   const mode = modeOf(route, desktopWide)
@@ -407,8 +416,8 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   // chunks, so no fallback holds back the reveal (linkedRefsChunk.ts, noteEditorChunks.ts).
   useEffect(() => { void loadLinkedReferences(); void loadNoteFormChunks() }, [])
   // On a computer the note is docked beside the list; on a phone it is the page.
-  const phonePage = (!!id || !!day) && !docks
-  useDockedNote(id && docks ? id : null, day && docks ? day : null)
+  const phonePage = (!!id || !!day || journal) && !docks
+  useDockedNote(id && docks ? id : null, day && docks ? day : null, journal && docks)
 
   const noteTasks = useMemo(() => openTasksByNote(tasks), [tasks]) // the Stream's task count (note-tasks D4)
   const entries = useStableEntries(useMemo(() => noteEntries(tasks, projects, notes), [tasks, projects, notes]))
@@ -461,7 +470,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const graphEntries = useMemo(() => onShelf(entries, tokens, ''), [entries, tokens]) // Graph: chips are the topic, words find (D4, D5); no shelved node
   const matches = useMemo(() => (graphMode && typed ? rows.map((r) => r.entry.key) : null), [graphMode, typed, rows])
   const topic = useMemo(() => (graphMode && tokens.length > 0 && filtered ? new Set(filtered.map((e) => e.key)) : null), [graphMode, tokens.length, filtered])
-  const switchMode = (m: NotesMode) => navigate({ view: 'notes', ...(id ? { id } : {}), graph: m === 'graph', stream: m === 'stream' })
+  const switchMode = (m: NotesMode) => showNotesAs(m, id)
 
   const changeTokens = (next: NoteToken[]) => {
     setTokens(next)
@@ -513,7 +522,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
     'notes.view-mode': () => switchMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]),
   }, { view: 'notes', enabled: !phonePage })
 
-  if (phonePage) return day ? <Suspense fallback={null}><DailyNotePage day={day} /></Suspense> : <NotePage id={id as string} />
+  if (phonePage) return journal ? <Suspense fallback={null}><Journal /></Suspense> : day ? <Suspense fallback={null}><DailyNotePage day={day} /></Suspense> : <NotePage id={id as string} />
 
   const searchRow = !streamMode || searchShown || !!text || tokens.length > 0
   const projectById = new Map(projects.map((p) => [p.id, p]))
