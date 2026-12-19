@@ -21,4 +21,4 @@
 ## 4. Ship
 
 - [x] 4.1 Tests, stories, locales, docs, changelog, design decision, proposal story
-- [ ] 4.2 Before/after shots at 1280 and 390, light and dark; full make check
+- [x] 4.2 Before/after shots at 1280 and 390, light and dark; full make check
