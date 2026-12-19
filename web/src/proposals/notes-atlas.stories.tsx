@@ -38,7 +38,7 @@ function Home() {
           {pinned.map((n) => (
             <li key={n.title}>
               <div className="notes-card">
-                <span className="flex items-center gap-2 text-meta text-muted"><span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-hue-solid" data-hue={n.hue} />{n.project}<span className="ms-auto text-faint">just now</span></span>
+                <span className="flex items-center gap-2 text-meta text-muted"><span aria-hidden className="h-2.5 w-2.5 rounded-full bg-hue-solid" data-hue={n.hue} />{n.project}<span className="ms-auto text-faint">just now</span></span>
                 <span className="text-h3 font-semibold text-strong">{n.title}</span>
                 <span className="line-clamp-3 text-body text-muted">{n.words}</span>
                 {n.boxes > 0 && <span className="flex items-center gap-2 text-meta text-muted"><span className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken"><span className="block h-full rounded-full bg-accent" style={{ width: `${(100 * n.done) / n.boxes}%` }} /></span>{n.done} of {n.boxes}</span>}

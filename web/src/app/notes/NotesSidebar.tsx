@@ -75,7 +75,7 @@ export function NotesSidebar({ route, collapsed }: { route: Route; collapsed: bo
         <SidebarGroup title={t('Projects')} collapsed={collapsed} testId="sidebar-notes-collections">
           {collections.map(({ p, n }) => (
             <SidebarItem key={p.id} data-space-collection={p.id} label={p.name} count={n} collapsed={collapsed}
-              leading={<span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-hue-solid" data-hue={hueFor(p.color)} />}
+              leading={<span aria-hidden className="h-2.5 w-2.5 rounded-full bg-hue-solid" data-hue={hueFor(p.color)} />}
               onClick={() => openCollection(p.id, p.name)} />
           ))}
         </SidebarGroup>

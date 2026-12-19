@@ -145,7 +145,7 @@ function PinnedCard({ entry, project, updated }: { entry: NoteEntry; project: Pr
   return (
     <button type="button" className="notes-card" onClick={() => openNote({ source: entry.source, id: entry.id })} data-note-card={entry.key}>
       <span className="flex items-center gap-2 text-meta text-muted">
-        {project && <><span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-sm bg-hue-solid" data-hue={hueFor(project.color)} /><span className="user-text truncate">{project.name}</span></>}
+        {project && <><span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-hue-solid" data-hue={hueFor(project.color)} /><span className="user-text truncate">{project.name}</span></>}
         <span className="ms-auto shrink-0 text-faint">{updated}</span>
       </span>
       <span className="user-text line-clamp-2 text-h3 font-semibold text-strong">{entry.title.trim() || t('Untitled note')}</span>
