@@ -178,7 +178,7 @@ data class WidgetModel(
 
     /** Projects offered for [workspaceId] (null = all workspaces). */
     fun pickableProjects(workspaceId: String?): List<Project> =
-        if (workspaceId.isNullOrEmpty()) pickable() else pickable().filter { it.workspaceId == workspaceId }
+        if (locked) emptyList() else projects.orEmpty().filter { it.name != null && matchesWorkspace(it.workspaceId, workspaceId) }
 
     private fun matchesWorkspace(rowWorkspaceId: String?, filterWorkspaceId: String?): Boolean =
         filterWorkspaceId.isNullOrEmpty() || rowWorkspaceId == filterWorkspaceId

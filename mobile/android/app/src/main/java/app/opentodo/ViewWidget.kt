@@ -201,7 +201,7 @@ internal class ViewListFactory(private val context: Context, private val widgetI
             val isUpcoming = config.view == ViewWidgetConfig.Kind.UPCOMING
             val shownDate = if (!isUpcoming) item.row.date?.let { TodayWidget.shortDate(it, monthDay) } else null
             val dayArg = if (isUpcoming) item.row.date else null
-            WidgetRows.row(context, item.row, canComplete, shownDate, dayArg, style)
+            WidgetRows.row(context, item.row, canComplete && !item.row.projected, shownDate, dayArg, style, config.openPath())
         }
         is WidgetModel.Item.Heading -> WidgetRows.heading(
             context,
