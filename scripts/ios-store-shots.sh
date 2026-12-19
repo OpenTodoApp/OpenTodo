@@ -91,6 +91,8 @@ while IFS='|' read -r label name appearance display <&3; do
     go /day; shot 05-calendar 30
     go "/today?add=$(jq -rn --arg c 'Call the plumber tomorrow at 9am #Home renovation p1' '$c|@uri')"; shot 06-quick-add 30
   fi
+  xcrun simctl spawn "$udid" log show --last 15m --style compact --predicate 'process == "OpenTodo" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "hang" OR eventMessage CONTAINS[c] "js")' > "$out/logs/$label-device.log" 2>&1 || true
+  xcrun simctl spawn "$udid" log show --last 15m --style compact --predicate 'eventMessage CONTAINS[c] "OpenTodo" AND (messageType == error OR messageType == fault)' > "$out/logs/$label-system.log" 2>&1 || true
   xcrun simctl terminate "$udid" "$bundle" || true
   xcrun simctl shutdown "$udid" || true
 done 3< "$work/runs"
