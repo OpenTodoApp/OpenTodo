@@ -18,9 +18,7 @@ SETS = {
       ("Water the plants", None, 4, False),
     ],
     "afternoon": [
-      ("Go for a run", "07:30", 4, True),
       ("Call the plumber", "09:30", 1, True),
-      ("Send the invoice to Studio Rossi", "11:00", 2, True),
       ("Review the Q1 budget", "16:00", 3, False),
       ("Pick up the kids", "17:30", 4, False),
       ("Book the dentist", None, 3, False),
@@ -36,9 +34,7 @@ SETS = {
       ("Innaffiare le piante", None, 4, False),
     ],
     "afternoon": [
-      ("Correre al parco", "07:30", 4, True),
       ("Chiamare l'idraulico", "09:30", 1, True),
-      ("Mandare la fattura a Studio Rossi", "11:00", 2, True),
       ("Rivedere il budget Q1", "16:00", 3, False),
       ("Prendere i bambini", "17:30", 4, False),
       ("Prenotare il dentista", None, 3, False),

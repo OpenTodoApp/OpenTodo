@@ -22,6 +22,8 @@ jobs:
       - name: Build, seed, shoot
         run: |
           set -x
+          # The simulator shows the host clock: 9:41 for the shots.
+          sudo systemsetup -setusingnetworktime off || true
           mkdir -p shots
           cd mobile/ios
           xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodoWatch -configuration Debug \
@@ -29,7 +31,7 @@ jobs:
           APP=$(find build/Build/Products -maxdepth 2 -name '*.app' -path '*watchsimulator*' | grep -v -i widget | head -1)
           echo "app: $APP"; ls "$APP"
           BID=app.open-todo.ios.watchkitapp
-          for model in "Apple Watch Series 11 (46mm)" "Apple Watch Series 10 (46mm)" "Apple Watch Ultra 3 (49mm)" "Apple Watch Ultra 2 (49mm)"; do
+          for model in "Apple Watch Series 11 (46mm)" "Apple Watch Ultra 3 (49mm)"; do
             UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; m=sys.argv[1]; print(next((d['udid'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['name']==m), ''))" "$model")
             [ -z "$UDID" ] && { echo "no $model"; continue; }
             tag=$(echo "$model" | tr -cd 'A-Za-z0-9' )
@@ -52,6 +54,7 @@ jobs:
                 xcrun simctl spawn "$UDID" killall cfprefsd 2>/dev/null || true
                 sleep 1
                 LOCALE=$([ $lang = it ] && echo it_IT || echo en_US)
+                sudo date 1219094126 || true
                 xcrun simctl launch "$UDID" $BID -AppleLanguages "($lang)" -AppleLocale $LOCALE
                 sleep 6
                 xcrun simctl io "$UDID" screenshot --type=png "$GITHUB_WORKSPACE/shots/$tag-$lang-$set.png"
