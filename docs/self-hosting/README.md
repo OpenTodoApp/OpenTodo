@@ -10,6 +10,8 @@ order: 1
 
 Follow the eight steps in order. Each one is short and links to the page with the details. Nothing has to be configured: every setting is optional ([configuration reference](configuration.md)).
 
+Never run a server before? Start with [Your first install](first-install.md): where OpenTodo can run, how your phone reaches it and https at home. Don't want a server at all? [PikaPods](pikapods.md) runs OpenTodo for you.
+
 1. [Install](#1-install)
 2. [First run](#2-first-run)
 3. [Reverse proxy and TLS](#3-reverse-proxy-and-tls)
