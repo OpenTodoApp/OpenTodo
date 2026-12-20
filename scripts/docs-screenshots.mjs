@@ -467,7 +467,7 @@ const shots = [
     for (const id of p.notesHome) {
       const row = p.locator(`[data-note-key="note:${id}"]`); await row.waitFor()
       await row.locator('[data-note-menu]').click(); await p.locator('[data-note-pin="pin"]').click()
-      await p.locator(`[data-notes-group="pinned"]`).waitFor()
+      await p.locator(`[data-note-card="note:${id}"]`).waitFor()
     }
     await p.mouse.move(900, 700); await settle(p, 500)
   }, async after(p) {
@@ -619,7 +619,7 @@ const shots = [
       await p.getByRole('switch', { name: /daily notes/i }).first().click(); await settle(p, 500)
     }
   } },
-  // The Insert bar and Details (notes-studio): a note with headings, a callout and a link, Details open beside it; removed after.
+  // The note page (notes-atlas): a note with headings, a callout and a link, its margin beside it; removed after.
   { name: 'note-insert-and-details', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
     p.studioNotes = await p.evaluate(async () => {
@@ -632,11 +632,9 @@ const shots = [
     await settle(p, 1500)
     await p.locator(`[data-note-key="note:${p.studioNotes[1]}"] [data-note-open]`).click()
     await p.locator('[data-notes-insert]').waitFor()
-    await p.locator('[data-note-details-toggle]').click()
-    await p.locator('[data-note-details]').waitFor()
+    await p.locator('[data-details-place="margin"], [data-note-details]').first().waitFor().catch(() => {})
     await settle(p, 800)
   }, async after(p) {
-    await p.locator('[data-note-details-toggle]').click().catch(() => {})
     for (const id of p.studioNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
   } },
   // Several notes at once (notes-bulk-actions): three new notes ticked, the Actions menu open; removed after.

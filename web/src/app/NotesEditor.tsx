@@ -49,7 +49,7 @@ import { logicalToday, parseClock } from '../lib/dates'
 import { EditorToolbar, openCellMenu, useEditorChrome } from './EditorChrome'
 import { useNotesRowTop } from './notesRowTop'
 import { FormattingToggle, useFormattingToggle } from './FormattingToggle'
-import { InsertBar } from './editor/InsertBar'
+import { InsertButton } from './editor/InsertBar'
 import type { CommandEnv, LinkPickerEnv } from './editorCommands'
 import { codeViews } from './editorCode'
 import { imageViews } from './editorImage'
@@ -423,7 +423,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   }
   const chrome = useEditorChrome({ id: `${useId()}-notes`, env, members, me })
   const envRef = useLatest(env)
-  const outline = useNoteOutline({ view, frame, readOnly, place: outlinePlace })
+  const outline = useNoteOutline({ view, frame, readOnly, place: outlinePlace === 'none' ? 'menu' : outlinePlace })
   const outlineRef = useLatest(outline)
   const sourceRef = useLatest(source)
 
@@ -590,12 +590,12 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
 
   if (unreadable) return <UnreadableNote text={task.description ?? ''} />
   return (
-    <NotesCorner frame={frame} rowTop={rowTop} extra={presenceExtraRem(peopleIn(others).length)} formatting={formatting.offered || undefined} outlinePlace={outline.place} source={source.on} buttons={[
+    <NotesCorner frame={frame} rowTop={rowTop} extra={presenceExtraRem(peopleIn(others).length)} formatting={(formatting.offered && !insert) || undefined} outlinePlace={outline.place} source={source.on} buttons={[
       others.length > 0 && <PresenceAvatars key="presence" others={others} />,
-      readOnly && <CopyNoteButton key="copy" copied={!!copied} onCopied={onCopied} text={note.description ?? ''} />, outline.place === 'menu' && outline.element, !coarse && <SourceButton key="source" on={source.on} onToggle={source.toggle} />, formatting.offered && !source.on && <FormattingToggle key="formatting" className="ui-reveal" pressed={formatting.pressed} onToggle={formatting.set} controls={rowId} data-notes-formatting="" />,
+      readOnly && <CopyNoteButton key="copy" copied={!!copied} onCopied={onCopied} text={note.description ?? ''} />, outline.place === 'menu' && outlinePlace !== 'none' && outline.element, !coarse && <SourceButton key="source" on={source.on} onToggle={source.toggle} />, formatting.offered && !source.on && !insert && <FormattingToggle key="formatting" className="ui-reveal" pressed={formatting.pressed} onToggle={formatting.set} controls={rowId} data-notes-formatting="" />,
     ]}>
       {outline.place === 'column' && !source.on && outline.element}
-      {insert && !readOnly && !source.on && <InsertBar view={view.current} env={env} />}{!readOnly && !source.on && <EditorToolbar id={rowId} view={view.current} env={env} visible={editing || menuOpen} onMenu={setMenuOpen} always={formatting.open} />}
+      {!readOnly && !source.on && <EditorToolbar id={rowId} view={view.current} env={env} visible={editing || menuOpen} onMenu={setMenuOpen} always={insert || formatting.open} insert={insert ? (i) => <InsertButton view={view.current} env={env} tabIndex={i} /> : undefined} />}
       <div ref={host} className="notes-host" data-notes-editing={editing || undefined} hidden={source.on} />
       {source.element}
       {chrome.overlays}

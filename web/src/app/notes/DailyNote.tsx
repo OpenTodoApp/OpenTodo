@@ -15,7 +15,6 @@ import { Button, IconButton, PageBody, PageHeader, Popover } from '../../ui'
 import { lazy } from '../../lib/lazy'
 import { act } from '../actionError'
 import { Markdown } from '../Markdown'
-import { PanelFrame } from '../PanelFrame'
 import { navigate } from '../router'
 import { useShortcutScope } from '../shortcuts'
 import { NoteActions, NoteForm, typeOnOpen, useNoteEditable } from './NoteEditor'
@@ -143,21 +142,7 @@ function DailyActions({ day }: { day: string }) {
   return <><DayNav day={day} />{note && <NoteActions note={note} editable={editable} />}</>
 }
 
-/** The daily note in the docked panel on a computer. */
-export function DailyNotePanel({ day }: { day: string }) {
-  useDayKeys(day)
-  return (
-    <PanelFrame title={dailyTitle(day)} testId="daily-note" onClose={toList} actions={<DailyActions day={day} />}>
-      <div data-outline-room>
-        <div className="note-column px-2 pt-2 pb-12 lg:px-4" data-note-column data-daily-note={day}>
-          <DailyContent day={day} />
-        </div>
-      </div>
-    </PanelFrame>
-  )
-}
-
-/** The daily note as a page on a phone. */
+/** The daily note as a page, at every width (notes-atlas D1). */
 export function DailyNotePage({ day }: { day: string }) {
   useDayKeys(day)
   return (
