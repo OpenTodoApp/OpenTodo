@@ -5659,7 +5659,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
-        "description": "set an away period, `{from, to, projects?, labels?, pauseReminders?}` → `{away, skipped}`; see [Away](https://open-todo.app/docs/api/#away)",
+        "description": "set an away period, `{from, to, projects?, labels?, workspaces?, pauseReminders?}` → `{away, skipped}`; see [Away](https://open-todo.app/docs/api/#away)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -5696,6 +5696,12 @@
                   },
                   "to": {
                     "type": "string"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   }
                 },
                 "required": [

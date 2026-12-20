@@ -9721,7 +9721,8 @@
         "labels": "array?",
         "pauseReminders": "boolean|null?",
         "projects": "array?",
-        "to": "string"
+        "to": "string",
+        "workspaces": "array?"
       },
       "response": {
         "away": "string",

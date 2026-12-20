@@ -17098,6 +17098,9 @@
   "Search templates…": [
     "web/src/app/templates/TemplateLibrary.tsx"
   ],
+  "Search workspaces, projects and labels": [
+    "web/src/app/away/AwayDialog.tsx"
+  ],
   "Second factor disabled": [
     "web/src/app/auditFormat.ts"
   ],
@@ -20735,8 +20738,10 @@
     "web/src/app/habits/habitRule.ts",
     "web/src/app/habits/useHabitsModel.ts",
     "web/src/app/task-detail/Facets.tsx",
-    "web/src/lib/activity.ts",
     "web/src/lib/listGroups.ts"
+  ],
+  "This Evening|activity": [
+    "web/src/lib/activity.ts"
   ],
   "This account has been deactivated. Ask the server owner or an admin to reactivate it.": [
     "web/src/app/AuthScreen.tsx"
@@ -23712,6 +23717,7 @@
   ],
   "Workspace": [
     "web/src/app/ImportScreen.tsx",
+    "web/src/app/away/AwayDialog.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/routines/StepCard.tsx",
     "web/src/app/views/DisplayPanel.tsx"
@@ -23767,6 +23773,9 @@
   "Workspaces need a connection to your server. The lists below are from this device.": [
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspacesSettings.tsx"
+  ],
+  "Workspaces, projects and labels": [
+    "web/src/app/away/AwayDialog.tsx"
   ],
   "Workspaces, their members, groups and invite links": [
     "web/src/app/settingsSections.ts"
@@ -24579,13 +24588,13 @@
   "assigned to me": [
     "web/src/lib/rules/summary.ts"
   ],
-  "assigned to {name}": [
-    "web/src/lib/activity.ts"
-  ],
   "assignee": [
     "web/src/lib/activityRuns.ts",
     "web/src/lib/history.ts",
     "web/src/lib/rules/summary.ts"
+  ],
+  "assignee|activity": [
+    "web/src/lib/activityRuns.ts"
   ],
   "assigns to me": [
     "web/src/lib/rules/summary.ts"
@@ -24752,12 +24761,14 @@
     "web/src/lib/activity.ts",
     "web/src/lib/activityRuns.ts"
   ],
+  "commented on {task}": [
+    "web/src/lib/activity.ts"
+  ],
   "comments": [
     "web/src/lib/assistantDisclosure.ts"
   ],
   "completed": [
     "web/src/app/task-detail/HistoryTab.tsx",
-    "web/src/lib/activity.ts",
     "web/src/lib/rules/proposal.ts"
   ],
   "completed the task": [
@@ -24765,6 +24776,9 @@
   ],
   "completed {when}": [
     "web/src/lib/facets.ts"
+  ],
+  "completed|activity": [
+    "web/src/lib/activity.ts"
   ],
   "completed|version": [
     "web/src/lib/historyVersions.ts"
@@ -24868,6 +24882,9 @@
     "web/src/lib/activity.ts",
     "web/src/lib/activityRuns.ts"
   ],
+  "deleted a comment on {task}": [
+    "web/src/lib/activity.ts"
+  ],
   "deleted account": [
     "web/src/app/auditFormat.ts"
   ],
@@ -24917,6 +24934,9 @@
   ],
   "due dates, repeats, priorities, estimates and completion": [
     "web/src/lib/assistantDisclosure.ts"
+  ],
+  "due date|activity": [
+    "web/src/lib/activityRuns.ts"
   ],
   "due earlier": [
     "web/src/lib/rules/summary.ts"
@@ -24968,12 +24988,14 @@
   "edited": [
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/assistant/blocks/ProposalShapes.tsx",
-    "web/src/app/task-detail/CommentsTab.tsx",
-    "web/src/lib/activity.ts"
+    "web/src/app/task-detail/CommentsTab.tsx"
   ],
   "edited a comment": [
     "web/src/lib/activity.ts",
     "web/src/lib/activityRuns.ts"
+  ],
+  "edited a comment on {task}": [
+    "web/src/lib/activity.ts"
   ],
   "edited the notes": [
     "web/src/lib/historyVersions.ts"
@@ -24983,6 +25005,9 @@
   ],
   "edited the {field}": [
     "web/src/lib/historyVersions.ts"
+  ],
+  "edited|activity": [
+    "web/src/lib/activity.ts"
   ],
   "editor": [
     "web/src/lib/roleNames.ts"
@@ -25030,6 +25055,9 @@
   ],
   "estimate at most {n} min": [
     "web/src/lib/rules/summary.ts"
+  ],
+  "estimate|activity": [
+    "web/src/lib/activityRuns.ts"
   ],
   "evening": [
     "web/src/lib/dayParts.ts",
@@ -25323,6 +25351,9 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "labels": [
+    "web/src/lib/activityRuns.ts"
+  ],
+  "labels|activity": [
     "web/src/lib/activityRuns.ts"
   ],
   "last change": [
@@ -25660,6 +25691,9 @@
   "notes, search, look up, journal, reference": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "notes|activity": [
+    "web/src/lib/activityRuns.ts"
+  ],
   "nothing tracked": [
     "web/src/lib/rules/summary.ts"
   ],
@@ -25727,12 +25761,6 @@
   "only when I run it on a note": [
     "web/src/lib/rules/summary.ts"
   ],
-  "on|comment": [
-    "web/src/app/FeedView.tsx",
-    "web/src/app/ProjectActivity.tsx",
-    "web/src/app/WorkspaceActivity.tsx",
-    "web/src/app/assistant/blocks/ActivityBlock.tsx"
-  ],
   "open": [
     "web/src/app/MembersPanel.tsx"
   ],
@@ -25755,6 +25783,9 @@
   ],
   "order, arrange, rank": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "order|activity": [
+    "web/src/lib/activityRuns.ts"
   ],
   "origin": [
     "web/src/lib/history.ts"
@@ -25800,6 +25831,9 @@
     "web/src/lib/ops.ts"
   ],
   "parent task": [
+    "web/src/lib/activityRuns.ts"
+  ],
+  "parent task|activity": [
     "web/src/lib/activityRuns.ts"
   ],
   "part of the amount": [
@@ -25853,6 +25887,9 @@
     "web/src/lib/rules/index.ts",
     "web/src/lib/rules/summary.ts"
   ],
+  "priority|activity": [
+    "web/src/lib/activityRuns.ts"
+  ],
   "project": [
     "web/src/lib/activityRuns.ts",
     "web/src/lib/history.ts",
@@ -25881,6 +25918,9 @@
   ],
   "projected": [
     "web/src/app/calendar/PlanRow.tsx"
+  ],
+  "project|activity": [
+    "web/src/lib/activityRuns.ts"
   ],
   "proposed": [
     "web/src/app/assistant/blocks/CalendarBlock.tsx"
@@ -25951,6 +25991,9 @@
   "repeat rule": [
     "web/src/lib/activityRuns.ts"
   ],
+  "repeat rule|activity": [
+    "web/src/lib/activityRuns.ts"
+  ],
   "repeating, projected": [
     "web/src/app/calendar/projections.tsx"
   ],
@@ -26010,6 +26053,9 @@
   ],
   "section, add, columns": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "section|activity": [
+    "web/src/lib/activityRuns.ts"
   ],
   "secure connection failed": [
     "web/src/app/auditFormat.ts"
@@ -26763,9 +26809,6 @@
   ],
   "{accounts, plural, one {# account} other {# accounts}}, {projects, plural, one {# project} other {# projects}}, {tasks, plural, one {# task} other {# tasks}}": [
     "web/src/app/RestoreSection.tsx"
-  ],
-  "{actor} {action}": [
-    "web/src/lib/activityRuns.ts"
   ],
   "{added} new, {reused} already yours": [
     "web/src/app/templates/TemplateLibrary.tsx"
@@ -28607,6 +28650,12 @@
   "{when}: details": [
     "web/src/app/routines/StepCard.tsx"
   ],
+  "{who, select, self {<b>{actor}</b> {action}} other {<b>{actor}</b> {action}}}": [
+    "web/src/lib/activity.ts"
+  ],
+  "{whom, select, self {assigned to {name}} other {assigned to {name}}}": [
+    "web/src/lib/activity.ts"
+  ],
   "· ignored: {columns}": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -28648,6 +28697,9 @@
   ],
   "“{text}” is not a website address such as https://example.com": [
     "web/src/app/desk/FormShareDialog.tsx"
+  ],
+  "“{title}”": [
+    "web/src/lib/activity.ts"
   ],
   "“{title}” already waits for this task, so it cannot block it": [
     "web/src/lib/dependencies.ts"
