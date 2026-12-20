@@ -8203,6 +8203,7 @@
   "Agents may forward tasks": "Los agentes pueden pasar tareas",
   "Your server switch “AI may change tasks” is off.": "Tu interruptor de servidor “La IA puede cambiar tareas” está desactivado.",
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "{n, plural, one {Cada mes} other {Cada # meses}} el {ordinal, select, first {primer} second {segundo} third {tercer} fourth {cuarto} other {último}} día laborable",
+  "Every {n, plural, one {# month} other {# months}} on the last day": "{n, plural, one {Cada mes} other {Cada # meses}} el último día",
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "{n, plural, one {Cada mes} other {Cada # meses}} el {ordinal, select, first {primer} second {segundo} third {tercer} fourth {cuarto} other {último}} {wd, select, mon {lunes} tue {martes} wed {miércoles} thu {jueves} fri {viernes} sat {sábado} other {domingo}}",
   "Forward": "Adelante",
   "Time grid": "Cuadrícula horaria",

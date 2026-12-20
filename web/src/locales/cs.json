@@ -8203,6 +8203,7 @@
   "Agents may forward tasks": "Agenti smějí předávat úkoly",
   "Your server switch “AI may change tasks” is off.": "Tvůj serverový přepínač “AI smí měnit úkoly” je vypnutý.",
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "{n, plural, one {Každý měsíc} few {Každé # měsíce} many {Každé # měsíce} other {Každých # měsíců}} {ordinal, select, first {první} second {druhý} third {třetí} fourth {čtvrtý} other {poslední}} všední den",
+  "Every {n, plural, one {# month} other {# months}} on the last day": "{n, plural, one {Každý měsíc} few {Každé # měsíce} many {Každé # měsíce} other {Každých # měsíců}} v poslední den",
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "{n, plural, one {Každý měsíc} few {Každé # měsíce} many {Každé # měsíce} other {Každých # měsíců}} {ordinal, select, first {první} second {druhý} third {třetí} fourth {čtvrtý} other {poslední}} {wd, select, mon {pondělí} tue {úterý} wed {středu} thu {čtvrtek} fri {pátek} sat {sobotu} other {neděli}}",
   "Forward": "Vpřed",
   "Time grid": "Časová mřížka",
