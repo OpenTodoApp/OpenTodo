@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 import { createView } from '../lib/views'
-import { ViewsView } from './ViewsView'
+import { ViewsView } from './ViewsPage'
 import { seedBase, seedInbox, withSeed } from './stories/fixtures'
 
 // Core screen: Filters (`/views`), every saved filter and board (OpenSpec change

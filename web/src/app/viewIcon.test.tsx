@@ -12,7 +12,8 @@ import { createView } from '../lib/views'
 import { click, render, waitFor } from '../ui/test-utils'
 import { buildEntries } from './palette'
 import { Sidebar } from './Sidebar'
-import { ViewMenu, ViewsView } from './ViewsView'
+import { ViewMenu } from './ViewsView'
+import { ViewsView } from './ViewsPage'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const iconItem = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((b) => b.textContent?.includes('Appearance…'))
