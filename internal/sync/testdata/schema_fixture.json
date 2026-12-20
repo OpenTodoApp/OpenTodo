@@ -282,6 +282,7 @@
       "completed_at",
       "completed_by",
       "created_at",
+      "created_by",
       "day_part",
       "deadline",
       "deleted_at",

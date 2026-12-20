@@ -1,0 +1,1 @@
+- **"Ramble into tasks" is now "Talk it into tasks".** The command palette entry that turns a spoken brain dump into tasks has a name of its own; typing "ramble" still finds it.

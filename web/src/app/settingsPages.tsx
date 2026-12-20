@@ -110,7 +110,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'general/tasks': () => <TasksSection />,
   'features/notes': () => <><DailyNotesSection /><ResurfaceSection /></>,
   'features/maps': () => <MapsUserSection />,
-  'features/all': () => <FeaturesSettings />,
+  'features/all': ({ user }) => <FeaturesSettings isOwner={user.role === 'owner'} />,
   // Settings → Language and region (settings-calm D2): the language, the formats and the calendar grid on one page.
   'account/language': () => <><LanguageSection /><DateTimeSection /><CalendarSettingsSection /></>,
   // The phone UI's switch sits with how the app looks; it shows only on a phone (phone-ui-trial D3).

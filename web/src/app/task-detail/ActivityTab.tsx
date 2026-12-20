@@ -4,7 +4,7 @@
 // pending); older pages come from the server. The task timeline (TaskTimeline,
 // task-panel-timeline D1) draws the runs among the comments.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { describeEvent, fetchActivity, guestActorLabel, mergeOlder, usePendingOpIds, useTaskActivity } from '../../lib/activity'
+import { activitySentence, describeEvent, fetchActivity, guestActorLabel, isOwnEvent, mergeOlder, usePendingOpIds, useTaskActivity } from '../../lib/activity'
 import { type ActivityRun, groupRuns, summarizeRun } from '../../lib/activityRuns'
 import { isNetworkError } from '../../lib/api'
 import { useAllProjects, useTasksById, useMembershipMap } from '../../lib/localData'
@@ -27,6 +27,8 @@ const KIND_ICON: Record<ActivityKind, IconName> = {
 /** What a run needs to read: names, project names, task titles, and how to open a comment. */
 export interface RunProps {
   name: (id: string, ev?: ActivityEvent) => string
+  /** Whether the reader made the event ("You"), for languages that conjugate; others by default. */
+  self?: (id: string, ev?: ActivityEvent) => boolean
   project: (id: string | null) => string
   /** Titles of tasks named in events (what a task waits for), when known on this device. */
   task?: (id: string) => string | undefined
@@ -36,10 +38,12 @@ export interface RunProps {
 }
 
 /** One run: a comment line, or a person's changes that expand to their events (the task timeline draws these too). */
-export function RunItem({ run, name, project, task, onOpenComment, now }: { run: ActivityRun } & RunProps) {
+export function RunItem({ run, name, self, project, task, onOpenComment, now }: { run: ActivityRun } & RunProps) {
   const [open, setOpen] = useState(false)
   const first = run.events[0]
   const actor = name(run.actor, first)
+  const own = self?.(run.actor, first) ?? false
+  const isMe = (id: string) => self?.(id) ?? false
   const pending = run.pending && <Tooltip label={t('Not yet synced')}><span className="ms-1 rounded-chip text-meta italic text-warning" tabIndex={0}>{t('pending')}</span></Tooltip>
   if (run.type === 'comment') {
     return (
@@ -48,7 +52,7 @@ export function RunItem({ run, name, project, task, onOpenComment, now }: { run:
         <Icon name="message-circle" size="sm" className="shrink-0 text-faint" />
         <button type="button" className="min-w-0 flex-1 rounded-chip text-start hover:underline focus-visible:outline-2 focus-visible:outline-focus"
           onClick={() => onOpenComment(first.entityId)}>
-          {summarizeRun(run, actor)}
+          {summarizeRun(run, actor, own)}
         </button>
         {pending}
         <RelativeTime ts={run.ts} now={now} className="shrink-0" />
@@ -66,10 +70,10 @@ export function RunItem({ run, name, project, task, onOpenComment, now }: { run:
             <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}
               className="inline-flex max-w-full items-start gap-1 rounded-chip text-start hover:underline focus-visible:outline-2 focus-visible:outline-focus">
               <Icon name="chevron-right" size="xs" className={`mt-1 shrink-0 transition-transform duration-(--duration-ui) ${open ? 'rotate-90' : ''}`} />
-              <span className="user-text">{summarizeRun(run, actor)}</span>
+              <span className="user-text">{summarizeRun(run, actor, own)}</span>
             </button>
           ) : (
-            <span className="user-text">{actor} {describeEvent(first, (id) => name(id), project, task)}</span>
+            <span className="user-text">{activitySentence(own, actor, describeEvent(first, (id) => name(id), project, task, undefined, isMe))}</span>
           )}
           {pending}
         </div>
@@ -80,7 +84,7 @@ export function RunItem({ run, name, project, task, onOpenComment, now }: { run:
           {run.events.map((ev) => (
             <li key={ev.id} className="flex items-baseline gap-2 text-meta text-muted" data-event={ev.kind}>
               <Icon name={KIND_ICON[ev.kind] ?? 'pencil'} size="xs" className="shrink-0 text-faint" />
-              <span className="user-text min-w-0 flex-1">{describeEvent(ev, (id) => name(id), project, task)}</span>
+              <span className="user-text min-w-0 flex-1">{describeEvent(ev, (id) => name(id), project, task, undefined, isMe)}</span>
               <RelativeTime ts={ev.ts} now={now} className="shrink-0" />
             </li>
           ))}
@@ -118,6 +122,7 @@ export function useActivityRuns(task: Task, userId?: string) {
     if (id && id === me) return t('You')
     return memberName(id, memberships) ?? (ev?.actorName || older.find((e) => e.actor === id && e.actorName)?.actorName) ?? t('Someone')
   }, [me, memberships, older])
+  const self = useCallback((id: string, ev?: ActivityEvent) => isOwnEvent(id, ev, me), [me])
   const project = useCallback((id: string | null) => (id ? projects.find((p) => p.id === id)?.name ?? t('another project') : t('Inbox')), [projects])
   const runs = useMemo(() => groupRuns(mergeOlder(local, older), { pending }), [local, older, pending])
   // Titles for the tasks a dependencies event names (task-dependencies D8).
@@ -140,5 +145,5 @@ export function useActivityRuns(task: Task, userId?: string) {
     }
   }
 
-  return { runs, name, project, taskTitle, canLoadOlder: more && online, loadState, loadOlder }
+  return { runs, name, self, project, taskTitle, canLoadOlder: more && online, loadState, loadOlder }
 }

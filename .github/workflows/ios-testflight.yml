@@ -65,7 +65,7 @@ concurrency:
 jobs:
   ios-testflight:
     name: iOS (TestFlight upload)
-    runs-on: macos-15
+    runs-on: xcode-27  # the iOS 27 SDK: the app fills an iPhone Duo's inner screen
     timeout-minutes: 100
     environment: release
     env:

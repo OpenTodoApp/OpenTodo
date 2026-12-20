@@ -1,7 +1,6 @@
 // Labels: the overview (`g l`), the sidebar rows, the label menu and the edit panel
 // (OpenSpec change labels-and-menus, group 5). Every write goes through lib/labels,
 // so it works offline and converges like any other edit.
-import { keysOf } from '../lib/shortcuts'
 import { type FormEvent, type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useLabels, useProjects } from '../lib/localData'
 import { beginDrag } from '../lib/dnd'
@@ -15,9 +14,8 @@ import { useOpenTasks } from '../lib/liveTasks'
 import { labelCounts, patchLabelCounts } from '../lib/sidebarCounts'
 import { Derived } from '../lib/taskDelta'
 import type { Label } from '../lib/types'
-import { Badge, Button, DESKTOP_HEADER_QUERY, IconButton, useMediaQuery, PageBody, PageHeader, ReadAs, ActionMenu, useConfirm, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../ui'
+import { Badge, ReadAs, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec } from '../ui'
 import { Icon, Tooltip } from '../ui'
-import { EmptyState } from '../ui'
 import { hueFor } from '../ui'
 import { useRowMenuShortcut } from './menus/useRowMenuShortcut'
 import { navigate, type Route } from './router'
@@ -315,42 +313,4 @@ export function duplicatePair(labels: Label[]): [Label, Label] | null {
     seen.set(k, l)
   }
   return null
-}
-
-/** The `g l` overview (labels-and-menus 5.3): a list you manage. */
-export function LabelsView({ route }: { route: Route }) {
-  const { labels, counts, duplicates } = useLabelData()
-  const [adding, setAdding] = useState(false)
-  const [swapped, setSwapped] = useState(false)
-  const confirm = useConfirm()
-  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
-  const { drop, start } = useLabelDrag()
-  const pair = useMemo(() => duplicatePair(labels), [labels])
-  const [source, target] = pair ? (swapped ? [pair[1], pair[0]] : pair) : [null, null]
-  return (
-    <PageBody width="list">
-      {/* A phone has one add in its bar, never a button row under the title (header-diet). */}
-      <PageHeader title={t('Labels')} meta={labels.length} help="labels" barActions={!desktop}
-        actions={desktop ? <Button variant="primary" size="sm" icon="plus" onClick={() => setAdding(true)}>{t('New label')}</Button>
-          : <IconButton icon="plus" size="sm" label={t('New label')} className="touch-target" onClick={() => setAdding(true)} />} />
-      {adding && <NewLabelForm onDone={() => setAdding(false)} className="mb-3 max-w-xs" />}
-      {source && target && (
-        <div role="note" className="mb-3 flex flex-wrap items-center gap-2 rounded-control bg-warning-soft px-3 py-2 text-meta text-on-warning-soft" data-testid="duplicate-banner">
-          <span className="flex-1">
-            {t('{size} labels share a name. Merge “{name}” into “{name2}”?', { size: duplicates.size, name: source.name, name2: target.name })}
-          </span>
-          <Button variant="ghost" size="sm" className="text-meta" onClick={() => setSwapped((v) => !v)} aria-label={t('Swap which label is kept')}>{t('Swap')}</Button>
-          <Button size="sm" icon="merge" className="text-meta" onClick={() => confirm.ask(mergeConfirm(source, target))}> {t('Merge…')}</Button>
-        </div>
-      )}
-      <div className="space-y-0.5">
-        {labels.map((l) => <LabelRow key={l.id} label={l} labels={labels} count={counts.get(l.id)} duplicate={duplicates.has(l.id)} route={route} drop={drop} onDragStart={start} />)}
-      </div>
-      {labels.length === 0 && !adding && (
-        <EmptyState icon="tag" title={t('No labels yet')} body={<>{t.rich('Labels group tasks across projects. Add one to a selected task with {kbd}, or create one here.', { kbd: <Kbd hint k={keysOf('list.labels')} /> })}</>}
-          control={<Button variant="primary" size="sm" icon="plus" className="text-meta" onClick={() => setAdding(true)}> {t('New label')}</Button>} />
-      )}
-      {confirm.element}
-    </PageBody>
-  )
 }

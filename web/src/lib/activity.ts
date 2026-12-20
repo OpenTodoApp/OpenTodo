@@ -7,6 +7,7 @@
 // `activity` table (author, old value, project), so the history works offline;
 // events are derived from those rows when a view reads them. Each project keeps
 // at most LOCAL_RETENTION events; older ones come from the server on demand.
+import type { ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Dexie from 'dexie'
 import { api } from './api'
@@ -15,7 +16,7 @@ import { db } from './db'
 import { fieldValueLabel } from './fieldNames'
 import { formatMinutes } from './duration'
 import type { ActivityChange, ActivityEntry, ActivityEvent, ActivityKind, ActivityPage, Op } from './types'
-import { t, msg, translatedMap, translatedList } from './i18n'
+import { t, msg, formatList, translatedMap, translatedList } from './i18n'
 import { resettable } from './moduleState'
 
 /** Device prefix of a public link's ops (OpenSpec `public-links`). */
@@ -59,6 +60,37 @@ export function guestActorLabel(ev: Pick<ActivityEvent, 'device' | 'changes' | '
   const typed = ev?.changes.find((c) => c.field === 'guest_name')?.to
   if (typeof typed === 'string' && typed) return t('{name} (guest, task page)', { name: typed })
   return ev?.actorName || t(PAGE_ACTOR_LABEL)
+}
+
+/** True for an event the signed-in account made itself, not as a guest, a rule or a public link. */
+export function isOwnEvent(actor: string, ev: Pick<ActivityEvent, 'device' | 'changes' | 'actorName'> | undefined, me: string | null | undefined): boolean {
+  return !!me && actor === me && guestActorLabel(ev) === null
+}
+
+// The actor and what they did as one message, not glued together, so a language can
+// conjugate the verb for the reader and for others (German "Du hast die Aufgabe
+// erledigt", "Anna hat die Aufgabe erledigt"). `<b>` marks the actor.
+const ACTIVITY_LINE = msg('{who, select, self {<b>{actor}</b> {action}} other {<b>{actor}</b> {action}}}')
+
+/** An activity line as text: "You completed the task". `self` when the reader did it (isOwnEvent). */
+export function activitySentence(self: boolean, actor: string, action: string): string {
+  return t(ACTIVITY_LINE, { who: self ? 'self' : 'other', actor, action })
+}
+
+/**
+ * A comment event with its task inside the phrase ("commented on {task}"), so a
+ * language can put the task where it belongs (German "einen Kommentar zu {task}
+ * geschrieben"). `task` is the link or button views show for the task.
+ */
+export function describeCommentOn(ev: Pick<ActivityEvent, 'kind'>, task: ReactNode): ReactNode {
+  if (ev.kind === 'commented') return t.rich('commented on {task}', { task })
+  if (ev.kind === 'comment_edited') return t.rich('edited a comment on {task}', { task })
+  return t.rich('deleted a comment on {task}', { task })
+}
+
+/** An activity line as a React node, the actor rendered by `b` and the action given as a node. */
+export function activityLine(self: boolean, actor: string, action: ReactNode, b: (chunks: ReactNode) => ReactNode): ReactNode {
+  return t.rich(ACTIVITY_LINE, { who: self ? 'self' : 'other', actor, action, b })
 }
 
 /** Ops by one actor on one entity within this many ms of the group's first op fold into one event. */
@@ -489,28 +521,34 @@ function dueText(v: unknown): string {
 /**
  * The verb phrase of an event, e.g. "completed", "moved the due date to
  * 2026-10-12", "assigned to Bob". `name` resolves account ids, `project`
- * project ids.
+ * project ids. Shown on its own or after the actor through activityLine, never
+ * glued to the actor directly.
  */
 export function describeEvent(ev: ActivityEvent, name: (id: string) => string, project: (id: string | null) => string, task?: (id: string) => string | undefined,
   /** A deleted item a reusable list's duplicate collapse merged (reusable-lists D4). */
-  merged?: (id: string) => boolean): string {
+  merged?: (id: string) => boolean,
+  /** Whether an account id is the reader's, for "assigned to you" in languages that decline it. */
+  isMe?: (id: string) => boolean): string {
   const to = (f: string) => ev.changes.find((c) => c.field === f)?.to
   const isProject = ev.entity === 'project'
   switch (ev.kind) {
     case 'created': return isProject ? t('created the project') : t('created the task')
-    case 'completed': return t('completed')
+    case 'completed': return t('completed', { context: 'activity' })
     case 'reopened': return t('reopened')
     case 'deleted': return isProject ? t('deleted the project') : merged?.(ev.entityId) ? t('merged a duplicate') : t('deleted the task')
     case 'restored': return isProject ? t('restored the project') : t('restored the task')
     case 'rescheduled': return to('due') ? t('moved the due date to {date}', { date: dueText(to('due')) }) : t('removed the due date')
-    case 'assigned': return t('assigned to {name}', { name: name(String(to('assignee_id'))) })
+    case 'assigned': {
+      const id = String(to('assignee_id'))
+      return t('{whom, select, self {assigned to {name}} other {assigned to {name}}}', { whom: isMe?.(id) ? 'self' : 'other', name: name(id) })
+    }
     case 'unassigned': return t('removed the assignee')
     case 'moved': return t('moved to {project}', { project: project((to('project_id') as string | null) ?? null) })
     case 'dependencies': {
       const ids = (to('blocked_by') as string[] | null) ?? []
       if (!ids.length) return t('stopped waiting for other tasks')
       const titles = task ? ids.map((id) => task(id)).filter((x): x is string => !!x) : []
-      return titles.length === ids.length ? t('now waits for {tasks}', { tasks: titles.map((x) => `“${x}”`).join(', ') }) : t('changed what this task waits for')
+      return titles.length === ids.length ? t('now waits for {tasks}', { tasks: formatList(titles.map((title) => t('“{title}”', { title }))) }) : t('changed what this task waits for')
     }
     case 'archived': return t('archived the project')
     case 'unarchived': return t('unarchived the project')
@@ -521,7 +559,7 @@ export function describeEvent(ev: ActivityEvent, name: (id: string) => string, p
     case 'time_changed': return t('changed tracked time')
     default: {
       const fields = [...new Set(ev.changes.filter((c) => canon(c.from) !== canon(c.to)).map((c) => FIELD_LABELS[c.field] ?? fieldValueLabel(c.field) ?? c.field))]
-      return fields.length ? t('changed {fields}', { fields: fields.join(', ') }) : t('edited')
+      return fields.length ? t('changed {fields}', { fields: formatList(fields) }) : t('edited', { context: 'activity' })
     }
   }
 }
@@ -530,7 +568,7 @@ const FIELD_LABELS = translatedMap<string>({
   title: msg('the title'), description: msg('the notes'), priority: msg('the priority'), labels: msg('the labels'), parent_id: msg('the parent task'),
   position: msg('the order'), estimate_minutes: msg('the estimate'), recurrence: msg('the repeat rule'), name: msg('the name'), color: msg('the colour'),
   series_id: msg('the series'), deadline: msg('the deadline'),
-  start: msg('when it starts'), start_time: msg('when it starts'), evening: msg('This Evening'), origin: msg('the origin'),
+  start: msg('when it starts'), start_time: msg('when it starts'), evening: () => t('This Evening', { context: 'activity' }), origin: msg('the origin'),
   day_part: msg('the part of the day'), sector: msg('the time sector'),
 })
 
