@@ -298,6 +298,42 @@
           "(type)": "array"
         }
       },
+      "label add": {
+        "args": {
+          "name": "required"
+        },
+        "flags": {
+          "color": "string"
+        },
+        "output": {
+          "(type)": "ref:label"
+        }
+      },
+      "label list": {
+        "output": {
+          "(type)": "array"
+        }
+      },
+      "label rename": {
+        "args": {
+          "new-name": "required",
+          "ref": "required"
+        },
+        "output": {
+          "(type)": "ref:label"
+        }
+      },
+      "label rm": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "yes": "bool"
+        },
+        "output": {
+          "(type)": "ref:label"
+        }
+      },
       "list": {
         "flags": {
           "all": "bool",
