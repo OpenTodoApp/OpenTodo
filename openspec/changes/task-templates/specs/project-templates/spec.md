@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: What a copy carries
-A copy (a duplicate, or a project started from a template) SHALL contain the source's projects with note, colour and sub-projects, its sections, and its open tasks and open subtasks with every task field except assignee, under new ids and in the same relative order. A duplicated project SHALL keep its templates as templates, with their completed subtasks; a template file SHALL leave templated tasks out, as the file format does not carry `template`. Otherwise completed tasks, occurrence records, deleted items, assignees, comments and reminders SHALL NOT be copied. Labels SHALL be matched by name ignoring case and created when missing.
+A copy (a duplicate, or a project started from a template) SHALL contain the source's projects with note, colour and sub-projects, its sections, and its open tasks and open subtasks with every task field except assignee, under new ids and in the same relative order. A duplicated project SHALL keep its templates (`task-templates` "A task can be a template") as templates, with their completed subtasks; a template file SHALL leave templated tasks out, as the file format does not carry `template`. Otherwise completed tasks, occurrence records, deleted items, assignees, comments and reminders SHALL NOT be copied. Labels SHALL be matched by name ignoring case and created when missing.
 
 #### Scenario: Open tasks and structure
 - **WHEN** a project with sections "Before" and "During", a completed task, an open task with two subtasks (one completed) and a recurring task is duplicated

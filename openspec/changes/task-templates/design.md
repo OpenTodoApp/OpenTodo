@@ -2,11 +2,13 @@
 
 ## Context
 
-Three things come close today. **Duplicate** (`project-templates` "Duplicate a task tree") copies a task and its open subtasks in place. Note templates are notes with a `template` flag; their proposal leaves task templates out ("a task template is a project template"). In #2688 the maintainer agreed to a small, opt-in task template, with this design reviewed before any code. Kept subtasks (`subtasks` "Kept subtasks") are tasks that exist and can be edited but are left out of every list of open work, by a rule derived from synced fields.
+Four things come close today. **Duplicate** (`project-templates` "Duplicate a task tree") copies a task and its open subtasks in place. A reusable list (`reusable-lists`) is a project whose ticked items are reopened in place. Note templates are notes with a `template` flag; their proposal leaves task templates out ("a task template is a project template"). Kept subtasks (`subtasks` "Kept subtasks") are tasks that exist and can be edited but are left out of every list of open work, by a rule derived from synced fields.
+
+In #2688 the maintainer agreed to start with this OpenSpec change for "a small, opt-in scope", with the design reviewed before any code. This design is wider than that in two places, both marked below and both easy to cut: the feature is on in existing workspaces (D7), and the ways out of the app are specified in full (D3).
 
 ## Goals / Non-Goals
 
-Goals: keep a task tree as a master that does not look like work to do; start a fresh copy of it anywhere, offline; add as little as possible.
+Goals: keep a task tree as a master that does not look like work to do, anywhere; start a fresh copy of it anywhere, offline; add as little as possible.
 
 Non-goals: a template language, scheduled creation, a library, linked copies.
 
@@ -20,40 +22,83 @@ Alternatives considered:
 - **A separate template entity.** Rejected: the same fields, a second editor and a second sharing path.
 - **A label or a special project.** Rejected: labels and projects belong to the user, and moving the task out of its project loses where it belongs.
 - **Project templates only.** Rejected for this case: one tree inside a project is not a project, and saving and uploading a file is a lot for something used often.
+- **A reusable list.** It is a project, and it reopens ticked items in place; it does not give a fresh tree inside another project.
 - **A routine step that copies a tree.** It still needs a master task that stays out of the lists.
 
 ### D2. Which tasks are templated is derived
 
-The flag counts only on a task without a parent. A task is **templated** when it is such a task or a descendant of one. Nothing is written to the subtasks, so adding, moving in and moving out need no extra ops and every device derives the same set. A flagged task moved under another task is an ordinary subtask until it is top-level again. The rule lives once per language beside the kept rule (`web/src/lib/subtasks.ts`, `internal/kept`), pinned by shared vectors.
+The flag counts only on a task without a parent. A task is **templated** when it is not deleted and is such a task or has a templated ancestor. The walk up `parent_id` ends as not templated at a missing or deleted ancestor and at a cycle, exactly as the kept walk does, so both rules share their edge cases and their test shapes. Nothing is written to the subtasks, so adding, moving in and moving out need no extra ops and every device derives the same set. A flagged task moved under another task is an ordinary subtask until it is top-level again. Completion plays no part. The rule lives once per language beside the kept rule (`web/src/lib/subtasks.ts`, `internal/kept`), pinned by shared vectors, and the vault engines (Go and the Obsidian plugin) read the same vectors.
 
-### D3. Left out where kept tasks are, and at the data exits
+### D3. Left out where kept tasks are, in the lists of completed work, and at the ways out
 
-The task snapshot on the device and the server's tool snapshot already drop kept tasks; templated tasks are dropped at the same points. Unlike kept tasks they are also left out of CalDAV, calendar feeds, the Obsidian vault, public links, routines and the REST task list, because a template is never work to do. Export, backup and Trash keep them.
+The task snapshot on the device and the server's tool snapshot already drop kept tasks; templated tasks are dropped at the same points. Kept tasks are open by definition, so the lists of completed work (Completed, statistics, the digest) need the rule added. Unlike kept tasks, templated tasks are also left out at the ways out of the app, because a template is never work to do:
+
+- **CalDAV, the task feed and calendar sync** read one view (`internal/httpapi/davroutes`, `load` and `FeedTasksIn`). Leaving templated tasks out of that view covers all three, and a templated task's resource then answers as a trashed task's does today: 404 to GET and DELETE, 412 to a PUT with `If-Match`. A PUT without a condition, or with the template's UID, makes a new ordinary task, as the create path already does for an id that is taken. The one new piece is the sync-collection report: the subtasks of a new template have no change of their own, so the report has to list them as removed from the top task's change, as it already does for a task whose parent or project changed.
+- **The vault** is a device with its own engine, so it derives the rule itself and takes the lines out as it does for trashed tasks, without pushing a deletion. A line that names a templated task is treated as a line with an unknown id.
+- **Public links** leave the tasks out and answer a tick as for a task outside the project. A link already handed out stays valid.
+- **Routines and pickers** do not find or offer them, and a templated task does not block.
+
+Export, backup, sync between devices and Trash keep them.
+
+Alternatives considered:
+- **Treat templates as kept tasks are treated at the ways out (leave them in).** This is the smallest change and matches the scope named in #2688; a calendar app, a vault file and a public page would then show the template as an open task. It is the cut offered in Open Questions 6.
+- **Refuse a PUT to a templated task's resource with 403.** Rejected: calendar apps retry or show an error for a resource they were told is gone, and it needs a second lookup the trashed-task path does not have.
 
 ### D4. No ticking in a template
 
-The template view has no checkbox, so a step cannot be ticked off by mistake. A client that does not know the rule, or the API, can still complete one; the copy ignores completion, so no step goes missing.
+The template view has no checkbox, so a step cannot be ticked off by mistake. A client that does not know the rule, or the API, can still complete one; so can the user before the tree becomes a template. The view therefore shows every step the same way and ignores completion, and the copy ignores it too, so no step goes missing. Stop using as template shows the steps as they were, completed ones completed.
 
 ### D5. What a copy carries
 
-Every field **Duplicate** carries, except do date, start date, deadline, repeat and assignee; every live descendant, all open. A dated copy of an irregular task would mostly be dated wrong. The same planner and batch limit as `duplicateTask` are used.
+The planner (`planTree` in `web/src/lib/templates.ts`) and its limit of 1,000 tasks are reused. The reader differs from Duplicate's (`treeFromTask`), which reads open tasks only: the template reader takes every descendant that is not deleted and writes it open. A copy carries what the planner carries apart from dates and repeats: title, description, notes, priority, labels, estimate, the evening mark and the dependencies inside the tree. It never carries do date, start date, deadline, repeat, assignee, completion, reminders, comments or attachments. A dated copy of an irregular task would mostly be dated wrong. For Duplicate project, the project reader keeps `template` on a top-level task and, under a template, its completed subtasks.
+
+### D6. Shared projects
+
+`template` is a task field like any other, so in a shared project it is the project's data and every member's device derives the same set. Whoever may edit the task may set and clear it; viewers may not. The effect on other members is stated rather than prevented: the tree leaves their lists and reminders, assignees are kept and get no notification, and the change is an activity event with its author. A member on an older app keeps seeing ordinary tasks (see Risks).
+
+Alternative considered: **offer Use as template only in unshared projects.** Smaller, but a shared packing or cleaning list is a main use, and the field would still arrive through sync from the API.
+
+### D7. A workspace feature, on in existing workspaces
+
+`task-templates` is the ninth workspace feature. By the existing rule a missing key reads as on, so every existing workspace has it on after the upgrade, and only accounts created afterwards start with it off. That is the same as for every feature added before, and it is not the "off by default" named in #2688 for existing users. What an existing user sees is two menu entries and one row in More.
+
+A ninth feature touches every place that lists the eight: the setup's tiles and its Help page, the "more features" count, Settings → Features, Settings → Workspaces → Features, the palette and the sidebar. No start of the setup turns it on. In Settings → Features it sits in Planning after Routines.
+
+With the feature off, a template would be out of the lists with no way back. So the Task templates page stays reachable by its link and from its Features row, shows the standard line that the feature is off, and lists the templates with Stop using as template only.
+
+Alternative considered: **a personal switch** in Settings → Features (a synced preference, like Goals), off for every account, existing ones included. It is opt-in for everyone and needs no change to the setup or the workspace specs; but in a shared project one member would see the feature and another not, while the field hides the tasks for both. It is the cut offered in Open Questions 3.
+
+### D8. Reminders
+
+While templated, no reminder fires. A reminder that fell due meanwhile fires once the task is ordinary again, which is what a kept subtask does and needs no new state. Dropping such reminders would need the time the flag was cleared and a rule of its own.
+
+### D9. REST
+
+`template` on the REST task is the stored flag, with no derived field next to it: a client that needs the set asks for `template=true`. `GET /api/v1/tasks` leaves templated tasks out by default, so integrations that list tasks (and `ot`, which lists through it) do not show them as open work; no answer changes until a task is made a template.
 
 ### Interface budget
 
-No row of chrome above a list, no visible task property, no primary sidebar destination, no new shortcut. One lazy page reached from **More** and the command palette, with one scroll region. Proposal stories for the page and the project picker come first when building starts (task 3.1), after this design is reviewed.
+No row of chrome above a list, no visible task property, no primary sidebar destination, no new shortcut. One lazy page reached from **More** and the command palette, with one scroll region; one more tile in the setup and one more row in Settings → Features.
+
+Patterns of `docs/design-patterns.md` used: "Settings are rows, discovery is tiles" (a row in Settings, a tile in the setup and the features sheet), "The control for a setting" (a `Switch`), "Where an item goes in the sidebar" (More, not a destination), "One feature, one place" (the row is in Planning, with the workspace scope shown on the row) and "Words on screen". No new pattern.
+
+Proposal stories, `Proposals/task-templates` in `web/src/proposals/`: the Task templates page (with templates, empty, and with the feature off), an open template, and the New task from template picker. They are the first step of building (task 3.1), after this design is reviewed; the alternative the maintainer chooses is recorded here then.
 
 ## Data model
 
-One additive field, `task.template` (bool, default false). No rename, no migration.
+One additive field, `task.template` (bool, default false), and one additive workspace feature id, `task-templates`. No rename, no migration.
 
 ## Size and memory
 
-No dependency. A few hundred bytes of the rule on the first load, as for kept tasks; the page is lazy. Image size unchanged; one set of ids per snapshot in memory.
+No dependency. A few hundred bytes of the rule on the first load, as for kept tasks; the page is lazy. Image size unchanged; one set of ids per snapshot in memory, and one per CalDAV view.
 
 ## Risks / Trade-offs
 
-- An older app or cached web app shows templated tasks as ordinary tasks until it is updated. Nothing is lost; the flag is kept.
+- An older app or cached web app shows templated tasks as ordinary tasks until it is updated, and may fire its own local reminders. Nothing is lost; the flag is kept. The server's lists, pushes and ways out follow the rule whatever the app.
+- An older `ot vault` or Obsidian plugin keeps templated tasks as lines. Edits there are ordinary operations.
 - The list of places that must leave templated tasks out is long. Reusing the kept rule covers most of it; shared vectors and one test per surface cover the rest.
+- A calendar app that writes to a template's old address without a condition makes a second task under the same resource name; when the template is stopped, two tasks answer to that name and the first wins.
+- Nine tiles in the setup instead of eight.
 
 ## Open Questions
 
@@ -61,5 +106,8 @@ Each with the choice made here.
 
 1. Only top-level tasks as templates? Yes.
 2. Should a copy drop dates and repeats, or shift them by a start day as project templates do? Drop.
-3. A workspace feature switch? Yes; as with the other features, existing workspaces read it as on.
+3. A workspace feature, on in existing workspaces, or a personal switch that is off for everyone (D7)? A workspace feature.
 4. Should the REST task list leave templates out by default? Yes, so that integrations do not show them as open tasks.
+5. Should a copy include completed steps, written open, or only open ones as Duplicate does (D4, D5)? Include them: a step ticked by mistake must not go missing. The cost is that steps completed long before the tree became a template come back in every copy until they are deleted from the template.
+6. Should the rules for CalDAV, the task feed, calendar sync, the vault and public links be part of this change, or should those treat a template as a kept subtask for now (D3)? Part of this change.
+7. Should a reminder that fell due while its task was templated fire after Stop using as template, or be dropped (D8)? Fire, as for kept subtasks.
