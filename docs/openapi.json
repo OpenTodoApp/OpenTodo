@@ -564,6 +564,10 @@
           "sort_dir": {
             "type": "string"
           },
+          "undated": {
+            "description": "Where tasks without a value go under a date order (GitHub issue #3264): \"first\", or \"\" and anything else for last. An enumeration as a string, like sort_dir.",
+            "type": "string"
+          },
           "workspace_id": {
             "description": "Workspace of the label, null for the default (OpenSpec change workspaces).",
             "type": [
@@ -1021,6 +1025,13 @@
           "created_at": {
             "type": "number"
           },
+          "created_by": {
+            "description": "Account id of whoever created the task, or null when unknown (OpenSpec change task-created-by, design D1); additive. Written in the creating batch (devices, ApplyStrict's StampCreatedBy) and never changed after (checkCreatedBy). Records and split pieces copy their series' value.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "day_part": {
             "description": "The part of the day besides Evening (OpenSpec change day-parts, design D1): null, \"morning\" or \"afternoon\". Evening stays the evening flag; clients write both fields in one batch (D2), and a task with the flag set reads as Evening whatever this holds. Not content; additive.",
             "type": [
@@ -1403,6 +1414,10 @@
           },
           "subtasks": {
             "description": "Nest subtasks in the List layout (GitHub issue 1108): \"nested\" shows a match under its parent when both match, as Today's option does; \"\" or any other value is the flat list.",
+            "type": "string"
+          },
+          "undated": {
+            "description": "Where tasks without a value go under a date order (GitHub issue #3264): \"first\", or \"\" for last.",
             "type": "string"
           },
           "workspace_id": {
@@ -5652,7 +5667,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
-        "description": "set an away period, `{from, to, projects?, labels?, pauseReminders?}` → `{away, skipped}`; see [Away](https://open-todo.app/docs/api/#away)",
+        "description": "set an away period, `{from, to, projects?, labels?, workspaces?, pauseReminders?}` → `{away, skipped}`; see [Away](https://open-todo.app/docs/api/#away)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -5689,6 +5704,12 @@
                   },
                   "to": {
                     "type": "string"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   }
                 },
                 "required": [
@@ -19293,6 +19314,9 @@
                   "sort_dir": {
                     "type": "string"
                   },
+                  "undated": {
+                    "type": "string"
+                  },
                   "workspace_id": {
                     "type": [
                       "string",
@@ -19486,6 +19510,9 @@
                   "sort_dir": {
                     "type": "string"
                   },
+                  "undated": {
+                    "type": "string"
+                  },
                   "workspace_id": {
                     "type": [
                       "string",
@@ -19647,7 +19674,7 @@
     },
     "/api/v1/maps/search": {
       "get": {
-        "description": "`?q=…\u0026lang=en\u0026limit=5` (1–10) → `{results: [{name, address, lat, lon}]}`; 30 searches a minute per account with `/reverse` (`429 rate_limited`)\n\nRefuses read and agent tokens.",
+        "description": "`?q=…\u0026lang=en\u0026limit=5` (1–10)`\u0026near=45.07,7.68` (optional: results there first, rounded to about a kilometre) → `{results: [{name, address, lat, lon}], attribution?: {name, url}}` (`attribution` names the search service to credit beside the results, Geoapify); 30 searches a minute per account with `/reverse` (`429 rate_limited`)\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#maps"
         },
@@ -19657,6 +19684,10 @@
             "content": {
               "application/json": {
                 "example": {
+                  "attribution": {
+                    "name": "Ada",
+                    "url": "https://todo.example.com/"
+                  },
                   "results": [
                     {
                       "address": "example",
@@ -19668,6 +19699,21 @@
                 },
                 "schema": {
                   "properties": {
+                    "attribution": {
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "url"
+                      ],
+                      "type": "object"
+                    },
                     "results": {
                       "items": {
                         "properties": {
@@ -28427,6 +28473,7 @@
                   ],
                   "body_version": "1794906000115:server:0a1b2c3d",
                   "created_at": 1794906000114,
+                  "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "- fence\n- beds",
                   "energy": null,
                   "fields": {},
@@ -43477,7 +43524,7 @@
     },
     "/api/v1/settings/maps": {
       "get": {
-        "description": "`{enabled, tiles_url, geocoder_url, locked, defaults: {tiles_url, geocoder_url}}`; `PUT {enabled, tiles_url?, geocoder_url?}` (empty URLs use the defaults). A value set by `OPENTODO_MAPS*` is listed in `locked` and cannot be changed. Changes are audited as `settings.changed` (`maps.enabled`, `maps.tiles_url`, `maps.geocoder_url`); refused on a demo\n\nOnly the server's owner.",
+        "description": "`{enabled, tiles_url, geocoder_url, geocoder, geocoder_key_set, locked, defaults: {tiles_url, geocoder_url}}`; `PUT {enabled, tiles_url?, geocoder_url?, geocoder?, geocoder_key?}` (empty URLs use the defaults; `geocoder` is `photon` or `geoapify`; `geocoder_key` stores Geoapify's key after a test search, `\"\"` removes it, and the key is never returned: `400 invalid_input` when Geoapify refuses it). `geocoder` reads `geoapify` only while a key is stored. A value set by `OPENTODO_MAPS*` is listed in `locked` and cannot be changed. Changes are audited as `settings.changed` (`maps.enabled`, `maps.tiles_url`, `maps.geocoder_url`, `maps.geocoder`, `maps.geocoder_key` as set or removed, never the key); refused on a demo\n\nOnly the server's owner.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#maps"
         },
@@ -43492,6 +43539,8 @@
                     "tiles_url": "https://todo.example.com/"
                   },
                   "enabled": false,
+                  "geocoder": "example",
+                  "geocoder_key_set": false,
                   "geocoder_url": "https://todo.example.com/",
                   "locked": [
                     "example"
@@ -43518,6 +43567,12 @@
                     "enabled": {
                       "type": "boolean"
                     },
+                    "geocoder": {
+                      "type": "string"
+                    },
+                    "geocoder_key_set": {
+                      "type": "boolean"
+                    },
                     "geocoder_url": {
                       "type": "string"
                     },
@@ -43534,6 +43589,8 @@
                   "required": [
                     "defaults",
                     "enabled",
+                    "geocoder",
+                    "geocoder_key_set",
                     "geocoder_url",
                     "locked",
                     "tiles_url"
@@ -43558,7 +43615,7 @@
         "x-opentodo-policy": "owner-only"
       },
       "put": {
-        "description": "`{enabled, tiles_url, geocoder_url, locked, defaults: {tiles_url, geocoder_url}}`; `PUT {enabled, tiles_url?, geocoder_url?}` (empty URLs use the defaults). A value set by `OPENTODO_MAPS*` is listed in `locked` and cannot be changed. Changes are audited as `settings.changed` (`maps.enabled`, `maps.tiles_url`, `maps.geocoder_url`); refused on a demo\n\nOnly the server's owner. Needs a session or an admin token; full tokens are refused.",
+        "description": "`{enabled, tiles_url, geocoder_url, geocoder, geocoder_key_set, locked, defaults: {tiles_url, geocoder_url}}`; `PUT {enabled, tiles_url?, geocoder_url?, geocoder?, geocoder_key?}` (empty URLs use the defaults; `geocoder` is `photon` or `geoapify`; `geocoder_key` stores Geoapify's key after a test search, `\"\"` removes it, and the key is never returned: `400 invalid_input` when Geoapify refuses it). `geocoder` reads `geoapify` only while a key is stored. A value set by `OPENTODO_MAPS*` is listed in `locked` and cannot be changed. Changes are audited as `settings.changed` (`maps.enabled`, `maps.tiles_url`, `maps.geocoder_url`, `maps.geocoder`, `maps.geocoder_key` as set or removed, never the key); refused on a demo\n\nOnly the server's owner. Needs a session or an admin token; full tokens are refused.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#maps"
         },
@@ -43568,6 +43625,8 @@
             "application/json": {
               "example": {
                 "enabled": false,
+                "geocoder": "example",
+                "geocoder_key": "example",
                 "geocoder_url": "https://todo.example.com/",
                 "tiles_url": "https://todo.example.com/"
               },
@@ -43576,6 +43635,18 @@
                   "enabled": {
                     "type": [
                       "boolean",
+                      "null"
+                    ]
+                  },
+                  "geocoder": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "geocoder_key": {
+                    "type": [
+                      "string",
                       "null"
                     ]
                   },
@@ -43608,6 +43679,8 @@
                     "tiles_url": "https://todo.example.com/"
                   },
                   "enabled": false,
+                  "geocoder": "example",
+                  "geocoder_key_set": false,
                   "geocoder_url": "https://todo.example.com/",
                   "locked": [
                     "example"
@@ -43634,6 +43707,12 @@
                     "enabled": {
                       "type": "boolean"
                     },
+                    "geocoder": {
+                      "type": "string"
+                    },
+                    "geocoder_key_set": {
+                      "type": "boolean"
+                    },
                     "geocoder_url": {
                       "type": "string"
                     },
@@ -43650,6 +43729,8 @@
                   "required": [
                     "defaults",
                     "enabled",
+                    "geocoder",
+                    "geocoder_key_set",
                     "geocoder_url",
                     "locked",
                     "tiles_url"
@@ -46593,7 +46674,7 @@
           "content": {
             "application/json": {
               "example": {
-                "cursor": 53,
+                "cursor": 54,
                 "device": "laptop",
                 "ops": [
                   {
@@ -46692,7 +46773,7 @@
               "application/json": {
                 "example": {
                   "applied": 1,
-                  "cursor": 54,
+                  "cursor": 55,
                   "duplicates": 0,
                   "generation": "0a1b2c3d4e5f60718293a4b5c6d7e8f9",
                   "hasMore": false,
@@ -47252,6 +47333,7 @@
                       "appends": [],
                       "body_version": "1794906000034:server:0a1b2c3d",
                       "created_at": 1794906000033,
+                      "created_by": "00000000-0000-4000-8000-000000000001",
                       "description": "Two litres, dark green.",
                       "due": {
                         "date": "2026-11-20",
@@ -47394,6 +47476,12 @@
                   },
                   "created_at": {
                     "type": "number"
+                  },
+                  "created_by": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "day_part": {
                     "description": "The part of the day: morning, afternoon, or null (the evening is the `evening` flag).",
@@ -47673,6 +47761,7 @@
                   "appends": [],
                   "body_version": "1794906000034:server:0a1b2c3d",
                   "created_at": 1794906000033,
+                  "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "Two litres, dark green.",
                   "due": {
                     "date": "2026-11-20",
@@ -47802,6 +47891,7 @@
                   "appends": [],
                   "body_version": "1794906000034:server:0a1b2c3d",
                   "created_at": 1794906000033,
+                  "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "Two litres, dark green.",
                   "due": {
                     "date": "2026-11-20",
@@ -47930,6 +48020,12 @@
                   },
                   "created_at": {
                     "type": "number"
+                  },
+                  "created_by": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "day_part": {
                     "description": "The part of the day: morning, afternoon, or null (the evening is the `evening` flag).",
@@ -48209,6 +48305,7 @@
                   "appends": [],
                   "body_version": "1794906000034:server:0a1b2c3d",
                   "created_at": 1794906000033,
+                  "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "Two litres, dark green.",
                   "due": {
                     "date": "2026-11-20",
@@ -49169,6 +49266,7 @@
                   "body_version": "0",
                   "completed_at": null,
                   "created_at": 1794906000140,
+                  "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-27"
@@ -49241,6 +49339,7 @@
                   "completed_at": 1794906000150,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
                   "created_at": 1794906000150,
+                  "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-20"
@@ -49313,6 +49412,7 @@
                   "completed_at": 1794906000145,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
                   "created_at": 1794906000145,
+                  "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
                     "date": "2026-12-04"
@@ -50031,6 +50131,7 @@
                   "body_version": "0",
                   "completed_at": null,
                   "created_at": 1794906000159,
+                  "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
                     "date": "2026-11-25",
@@ -52357,6 +52458,7 @@
                       "sort_by": "example",
                       "sort_dir": "example",
                       "subtasks": "example",
+                      "undated": "2026-11-20",
                       "workspace_id": "00000000-0000-4000-8000-000000000001"
                     }
                   ]
@@ -52429,6 +52531,7 @@
                 "sort_by": "example",
                 "sort_dir": "example",
                 "subtasks": "example",
+                "undated": "2026-11-20",
                 "workspace_id": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
@@ -52512,6 +52615,9 @@
                   "subtasks": {
                     "type": "string"
                   },
+                  "undated": {
+                    "type": "string"
+                  },
                   "workspace_id": {
                     "type": [
                       "string",
@@ -52558,6 +52664,7 @@
                   "sort_by": "example",
                   "sort_dir": "example",
                   "subtasks": "example",
+                  "undated": "2026-11-20",
                   "workspace_id": "00000000-0000-4000-8000-000000000001"
                 },
                 "schema": {
@@ -52664,6 +52771,7 @@
                   "sort_by": "example",
                   "sort_dir": "example",
                   "subtasks": "example",
+                  "undated": "2026-11-20",
                   "workspace_id": "00000000-0000-4000-8000-000000000001"
                 },
                 "schema": {
@@ -52733,6 +52841,7 @@
                 "sort_by": "example",
                 "sort_dir": "example",
                 "subtasks": "example",
+                "undated": "2026-11-20",
                 "workspace_id": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
@@ -52816,6 +52925,9 @@
                   "subtasks": {
                     "type": "string"
                   },
+                  "undated": {
+                    "type": "string"
+                  },
                   "workspace_id": {
                     "type": [
                       "string",
@@ -52862,6 +52974,7 @@
                   "sort_by": "example",
                   "sort_dir": "example",
                   "subtasks": "example",
+                  "undated": "2026-11-20",
                   "workspace_id": "00000000-0000-4000-8000-000000000001"
                 },
                 "schema": {
@@ -52912,6 +53025,7 @@
                       "appends": [],
                       "body_version": "1794906000034:server:0a1b2c3d",
                       "created_at": 1794906000033,
+                      "created_by": "00000000-0000-4000-8000-000000000001",
                       "description": "Two litres, dark green.",
                       "due": {
                         "date": "2026-11-20",

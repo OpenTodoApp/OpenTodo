@@ -209,6 +209,8 @@ export function recordFields(series: Task, date: string, now: number, today: str
     priority: series.priority, labels: [...series.labels], position: series.position,
     created_at: now, deleted_at: null, estimate_minutes: series.estimate_minutes, recurrence: null, series_id: series.id,
     ...dates, occurrence_date: date, completed_at: null, skipped: false,
+    // Whoever created the series created its records (task-created-by D5), never the writer.
+    created_by: series.created_by ?? null,
     // Same project, same column (board-view); only sent when set.
     ...(series.section_id ? { section_id: series.section_id } : {}),
     ...(series.start === 'someday' ? { start: series.start } : {}),

@@ -26,7 +26,7 @@ A repeat rule is typed into the **Repeat** field of a task, as described in [Rec
 | `every last day`, `every last friday` | at the end of the month |
 | `every 2nd tuesday` | the second Tuesday of each month |
 | `every first weekday`, `every last weekday` | the first or last Monday to Friday of each month |
-| `every 6 months on the last weekday`, `every 3 months on the 2nd tuesday` | the same, every few months |
+| `every 6 months on the last weekday`, `every 6 months on the last day` | the same, every few months |
 | `every year` | once a year on the same date |
 
 Two extras work with any of these:

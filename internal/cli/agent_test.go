@@ -583,6 +583,7 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 	h.seedFrame()
 	h.seedSlot()
 	h.put("note", "meet0001", map[string]any{"title": "Meeting", "description": "- agenda", "labels": []string{}, "project_id": nil, "deleted_at": nil})
+	h.put("label", "lbl00001", map[string]any{"name": "errands", "deleted_at": nil})
 	h.put("objective", "obj00001", map[string]any{"title": "Ship", "period": "2026-Q4", "position": 1, "done_at": 0})
 	h.put("task", "habi0001", map[string]any{"title": "Stretch", "recurrence": "every day", "habit": true, "due": map[string]any{"date": "2030-01-07"}, "labels": []string{}, "project_id": nil, "completed_at": nil, "deleted_at": nil})
 	cfgBefore, _ := os.ReadFile(h.configPath)
@@ -593,6 +594,9 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 		{"done", "rent", "plum"},
 		{"reopen", "done0001"},
 		{"rm", "book"},
+		{"label", "add", "Dry label"},
+		{"label", "rename", "errands", "chores"},
+		{"label", "rm", "errands"},
 		{"project", "add", "Dry project"},
 		{"project", "rename", "Home", "Elsewhere"},
 		{"project", "edit", "Home", "--reusable", "--aisles"},
@@ -674,8 +678,8 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 	if h.task("rent0001")["completed_at"] != nil || h.task("book0001") == nil || h.task("plum0001")["title"] != "Call the plumber" {
 		t.Fatal("a dry run changed tasks")
 	}
-	if n := len(h.apiJSON("GET", "/api/v1/labels", nil)["labels"].([]any)); n != 0 {
-		t.Fatalf("a dry run created %d labels", n)
+	if ls := h.apiJSON("GET", "/api/v1/labels", nil)["labels"].([]any); len(ls) != 1 || ls[0].(map[string]any)["name"] != "errands" {
+		t.Fatalf("a dry run changed the labels: %v", ls)
 	}
 	if cfg, _ := os.ReadFile(h.configPath); string(cfg) != string(cfgBefore) {
 		t.Fatal("a dry run changed the config file")

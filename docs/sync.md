@@ -53,6 +53,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | task | `position`, `created_at` | number |
 | task | `completed_at`, `deleted_at` | number or null |
 | task | `completed_by` | string (account id) or null: who completed the task, written in the same batch as `completed_at` (the signed-in account when completing, null when reopening); null when unknown. Meaningful only while `completed_at` is set. Server-side completions (REST, assistant tools, CalDAV) add it when the batch does not; public link ticks write null (completed-date-filters) |
+| task | `created_by` | string (account id) or null: who created the task, written in the batch that creates it (the signed-in account) and refused with `created_by_set` when it would change once set, or be given to a task the scope already holds without one unless the batch also writes its `created_at` (a copy into another sharing scope keeps the original's). Occurrence records and split pieces carry their series' value. Server-side creations (REST, assistant tools, CalDAV, email, rules) add it when the batch does not; the sync path never adds it (task-created-by) |
 | task | `estimate_minutes` | integer 1–10080 (minutes) or null; with `due.time` it forms a calendar block (time-blocking) |
 | task | `deadline` | `"YYYY-MM-DD"` (a date that exists, no time or zone) or null; the day the task must be finished by, separate from the planned `due` (deadlines) |
 | task | `start` | null (anytime), `"someday"` (parked) or `"YYYY-MM-DD"`, the day before which the task is deferred (someday-and-evening) |
@@ -101,6 +102,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | view | `pinned` | boolean |
 | view, project_prefs | `card_notes` | boolean: the board's notes preview (OpenSpec change `board-polish`): cards show two lines of their notes as plain text; missing reads as `false` |
 | project_prefs | `sub_projects` | boolean: Include sub-projects (OpenSpec change `project-include-subprojects`): the project's List also shows the open tasks of every sub-project at any depth; missing reads as `false` |
+| view, project_prefs, label | `undated` | string: `"first"` lists tasks without a date first under a date order or grouping (GitHub issue #3264); `""` or missing keeps them last. `user_prefs.inbox_undated` is the Inbox's |
 | view | `subtasks` | string: `"nested"` nests matching subtasks under their matching parent in the list layout; `""` or missing is the flat list |
 | view | `panels` | array of strings (view ids) |
 | view | `on_drop` | null or an on-drop rule object (see "Saved views") |

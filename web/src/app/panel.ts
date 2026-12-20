@@ -104,15 +104,15 @@ function setSidePanelOpen(open: boolean): void {
 }
 
 /**
- * A docked panel's width (task-side-panel D3, note-pane-width D1): CSS pixels on this
- * device, never synced, kept under `key` and set on the root as `cssVar`, which
- * `:root[data-task-split]` (the docked task) or `:root[data-note-split]` (the Notes
- * page's note) reads as `--panel-w` and bounds. Each keeps its own width.
+ * A docked panel's width (task-side-panel D3): CSS pixels on this device, never synced,
+ * kept under `key` and set on the root as `cssVar`, which `:root[data-task-split]` (the
+ * docked task) reads as `--panel-w` and bounds.
  */
 export interface PanelWidthStore { key: string; cssVar: string }
 export const PANEL_WIDTH_KEY = 'opentodo.taskPanel.width'
 export const TASK_PANEL_WIDTH: PanelWidthStore = { key: PANEL_WIDTH_KEY, cssVar: '--task-panel-w' }
-export const NOTE_PANEL_WIDTH: PanelWidthStore = { key: 'opentodo.notePanel.width', cssVar: '--note-panel-w' }
+/** The calendar's planning list, docked (plan-list-resizable, GitHub issue #3234). */
+export const PLAN_PANEL_WIDTH: PanelWidthStore = { key: 'opentodo.planPanel.width', cssVar: '--plan-panel-w' }
 export function storedPanelWidth(store: PanelWidthStore = TASK_PANEL_WIDTH): number | null {
   const n = Number(readString(store.key))
   return Number.isFinite(n) && n > 0 ? n : null

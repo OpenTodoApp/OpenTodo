@@ -427,6 +427,25 @@ export function useAllTaskRows(): Task[] {
   return useLiveQuery(() => db.tasks.toArray(), [], NO_TASK_ROWS)
 }
 
+/**
+ * Statistics' task rows, deleted ones too: those of the current workspace, or of the
+ * shown workspaces in All workspaces (workspaces "The current workspace on a device",
+ * #3209); `outside` holds the ids of the other workspaces' tasks, whose time entries
+ * do not count either.
+ */
+export interface WorkspaceTaskRows { tasks: Task[]; outside: ReadonlySet<string> }
+const NO_WORKSPACE_ROWS: WorkspaceTaskRows = { tasks: NO_TASK_ROWS, outside: new Set() }
+
+export function useWorkspaceTaskRows(): WorkspaceTaskRows {
+  return useLiveQuery(async () => {
+    const [state, projects, tasks] = await Promise.all([readWorkspaceState(), db.projects.toArray(), db.tasks.toArray()])
+    const here = tasksIn(state, projects, tasks)
+    if (here.length === tasks.length) return { tasks: here, outside: new Set<string>() }
+    const kept = new Set(here.map((x) => x.id))
+    return { tasks: here, outside: new Set(tasks.filter((x) => !kept.has(x.id)).map((x) => x.id)) }
+  }, [], NO_WORKSPACE_ROWS)
+}
+
 /** Whether any live task exists; undefined while loading. Stops at the first one. */
 export function useHasTask(): boolean | undefined {
   return useLiveQuery(async () => !!(await db.tasks.filter((task) => !task.deleted_at).first()), [])

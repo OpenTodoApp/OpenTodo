@@ -47,8 +47,8 @@ describe('messages', () => {
 
   it('context keys, rich text, select and fallback to the English source', async () => {
     await applyLanguagePreference('fr', ['en-US'])
-    expect(t('on', { context: 'comment' })).toBe('sur')
-    expect(t('on')).toBe('activé')
+    expect(t('Open', { context: 'state' })).toBe('Ouvertes')
+    expect(t('Open')).toBe('Ouvrir')
     const html = renderToStaticMarkup(createElement('p', null, t.rich('Signed in as <b>{name}</b>.', { name: 'Ana', b: (s) => createElement('b', null, s) })))
     expect(html).toBe('<p>Connecté en tant que <b>Ana</b>.</p>')
     expect(t('{entity, select, task {a task} project {a project} label {a label} section {a section} comment {a comment} view {a view} field {a field} reminder {a reminder} other {an item}}', { entity: 'label' })).toBe('une étiquette')

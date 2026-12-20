@@ -40,33 +40,33 @@ const field = (root: ParentNode) => root.querySelector<HTMLTextAreaElement>('[da
 const entries = (root: ParentNode) => [...root.querySelectorAll('[data-stream-entry]')]
 
 describe('the Stream', () => {
-  it('a phone opens Notes in the Stream; a computer keeps the List', async () => {
+  it('a phone and a computer open Notes in the List with its home (notes-atlas D2)', async () => {
+    await createNote({ title: 'Wi-Fi' })
+    for (const w of [390, 1280]) {
+      width = w
+      navigate({ view: 'notes' })
+      const r = await render(<NotesPage />)
+      await flush()
+      await waitFor(() => !!r.container.querySelector('[data-notes-home]'), 'the home')
+      expect(field(r.container)).toBeNull()
+      expect(r.container.querySelector('[data-page="notes"]')?.getAttribute('data-notes-mode')).toBe('list')
+      await r.unmount()
+    }
+  })
+
+  it('a phone shown as Stream stays on the Stream', async () => {
     width = 390
     navigate({ view: 'notes' })
     const phone = await render(<NotesPage />)
     await flush()
+    await act(async () => { showNotesAs('stream') })
     await waitFor(() => !!field(phone.container), 'the composer')
     expect(localStorage.getItem(NOTES_VIEW_KEY)).toBe('stream')
     await phone.unmount()
-    localStorage.clear()
-    width = 1280
     navigate({ view: 'notes' })
-    const computer = await render(<NotesPage />)
+    const again = await render(<NotesPage />)
     await flush()
-    expect(field(computer.container)).toBeNull()
-  })
-
-  it('a phone shown as List stays on the List (#3235)', async () => {
-    width = 390
-    navigate({ view: 'notes' })
-    const phone = await render(<NotesPage />)
-    await flush()
-    await waitFor(() => !!field(phone.container), 'the composer')
-    await act(async () => { showNotesAs('list') })
-    // The page re-renders from the stored choice; on a loaded runner that can take more than one flush.
-    await waitFor(() => !field(phone.container), 'the composer gone')
-    expect(phone.container.querySelector('[data-page="notes"]')?.getAttribute('data-notes-mode')).toBe('list')
-    expect(localStorage.getItem(NOTES_VIEW_KEY)).toBe('list')
+    await waitFor(() => !!field(again.container), 'the composer again')
   })
 
   it('Cmd/Ctrl+Enter saves with the project and label, keeps the field, and the entry shows under Today', async () => {

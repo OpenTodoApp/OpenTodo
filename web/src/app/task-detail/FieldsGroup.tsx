@@ -156,7 +156,7 @@ function ChoiceEditor({ id, def, value, readOnly, onPick }: { id: string; def: F
       </button>
       <Popover open={open} onClose={close} anchor={anchor} label={def.name} align="start" width="sm:w-72" className="p-2">
         <ComboboxPanel<string> label={def.name} placeholder={t('Find an option…')} source={items}
-          getKey={(o) => o} getLabel={(o) => (o === CLEAR ? t('Clear') : o)} pinned={value ? [CLEAR] : []} selected={value ? [value] : []}
+          getKey={(o) => o} getLabel={(o) => (o === CLEAR ? t('Clear', { context: 'value' }) : o)} pinned={value ? [CLEAR] : []} selected={value ? [value] : []}
           emptyText={t('No option matches.')} onPick={(o) => { onPick(o === CLEAR ? null : o); close() }} onClose={close} />
       </Popover>
     </>

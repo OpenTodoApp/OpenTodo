@@ -1,0 +1,1 @@
+- **Upcoming lists a task with a start date under its do-on date also when it is in a project.** It used to show only in the project's folded Later group (#3208).

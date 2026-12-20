@@ -11,7 +11,7 @@ order: 21
 
 <picture><source srcset="images/note-versions-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/note-versions-light.webp" alt="The Versions window of a note: two versions on the left, the lines added since the older one on the right."></picture>
 
-Every edit of a note is kept on your server. In an open note, choose **Details** (the panel button beside the note's menu), then **Versions**, and pick a version. In a daily note, the **Versions** button (the clock with an arrow) opens them directly.
+Every edit of a note is kept on your server. In an open note, choose **Version history** in the margin beside the text (on a narrower screen, **Details** in the note's menu, then **Versions**), and pick a version. In a daily note, the **Versions** button (the clock with an arrow) opens them directly.
 
 - The list shows when the text changed, newest first, with who changed it and from which device. Edits one person makes on one device within a few minutes count as one version.
 - Choose a version to see what changed since then: removed lines in red, added lines in green.

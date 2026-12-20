@@ -16,7 +16,14 @@ export type { DayMonthOrder, Vocabulary } from './types'
 /** Every bundled vocabulary, keyed by primary language subtag. */
 export const VOCABULARIES: Record<string, Vocabulary> = { en, de, fr, it, es, pt, nl, tr, pl, ru, lv }
 
-export const BUNDLED_LANGUAGES = Object.keys(VOCABULARIES)
+/** Languages read by a segmenter loaded on demand rather than a vocabulary: Simplified Chinese (#3288). */
+export const SEGMENTED_LANGUAGES = ['zh']
+
+/** Languages with a vocabulary of their own (voice capture's choices). */
+export const VOCABULARY_LANGUAGES = Object.keys(VOCABULARIES)
+
+/** Every quick-add language. */
+export const BUNDLED_LANGUAGES = [...VOCABULARY_LANGUAGES, ...SEGMENTED_LANGUAGES]
 
 /**
  * Fold a word for matching: lower case, no diacritics, "ß" → "ss", typographic
@@ -40,12 +47,18 @@ export function activeLanguages(preferred: readonly string[]): string[] {
   const out: string[] = []
   for (const tag of preferred) {
     const code = tag.toLowerCase().split(/[-_]/)[0]
-    if (code in VOCABULARIES && !out.includes(code)) out.push(code)
+    if ((code in VOCABULARIES || SEGMENTED_LANGUAGES.includes(code)) && !out.includes(code)) out.push(code)
   }
   if (!out.includes('en')) out.push('en')
   return out
 }
 
+/** The active languages that have a vocabulary, in order: Chinese reads as English words (#3288). */
+export function vocabularyLanguages(preferred: readonly string[]): string[] {
+  return activeLanguages(preferred).filter((code) => code in VOCABULARIES)
+}
+
 export function vocabulariesFor(languages: readonly string[]): Vocabulary[] {
-  return activeLanguages(languages).map((code) => VOCABULARIES[code])
+  // A segmented language reads its phrases as English words (zh.ts), so it adds no vocabulary.
+  return vocabularyLanguages(languages).map((code) => VOCABULARIES[code])
 }

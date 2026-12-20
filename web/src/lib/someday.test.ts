@@ -50,15 +50,15 @@ describe('predicates (2.1)', () => {
     expect(inLater(t, today)).toBe(true)
     expect(isDeferred(t, today)).toBe(true)
   })
-  it('due later than start: not in Upcoming while deferred', () => {
-    expect(inUpcoming(T({ due: '2026-10-24', start: '2026-10-21' }), '2026-10-14')).toBe(false)
+  it('due later than start: in Upcoming under its do-on date while deferred, with a project too (#3208)', () => {
+    expect(inUpcoming(T({ due: '2026-10-24', start: '2026-10-21' }), '2026-10-14')).toBe(true)
   })
   it('project-less deferred task with a future due date (including start == due): in Upcoming', () => {
     const sameDay = { ...T({ due: '2026-10-21', start: '2026-10-21' }), project_id: null }
     const laterDue = { ...T({ due: '2026-10-24', start: '2026-10-21' }), project_id: null }
     expect(inUpcoming(sameDay, '2026-10-14')).toBe(true)
     expect(inUpcoming(laterDue, '2026-10-14')).toBe(true)
-    expect(inUpcoming({ ...sameDay, project_id: 'p1' }, '2026-10-14')).toBe(false)
+    expect(inUpcoming({ ...sameDay, project_id: 'p1' }, '2026-10-14')).toBe(true)
   })
   it('hard date wins over deferral', () => {
     expect(inToday(T({ start: '2026-10-21', deadline: '2026-10-14' }), '2026-10-14')).toBe(true)

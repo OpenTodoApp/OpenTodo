@@ -1,0 +1,1 @@
+- **Search and Statistics stay in the workspace you are in.** Ctrl+K listed tasks from every workspace and Statistics counted them all; now both follow the current workspace, and All workspaces covers every one (#3209).

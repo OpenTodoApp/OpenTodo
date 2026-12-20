@@ -13,6 +13,7 @@ import {
   createPlace, deletePlace, formatCoordinates, geoOf, linkedPlaceId, parseCoordinates, placeEncrypted, placeManaged, reorderPlaces, reverseAddress,
   round6, updatePlace, useLocationReminders, useMapsOn,
 } from '../../lib/locations'
+import type { MapResult } from '../../lib/api'
 import type { Geo, Place } from '../../lib/types'
 import { Button, EmptyState, Input, PageBody, PageHeader, Field, ActionMenu, useConfirm, useMediaQuery, type ActionGroup } from '../../ui'
 import { t } from '../../lib/i18n'
@@ -21,6 +22,8 @@ import { navigate } from '../router'
 import { hasWebGL, LocationMap } from './LocationMap'
 import type { MapCircle, MapPoint } from './MapView'
 import { usePlaces } from './LocationEditor'
+import { AddressField } from './AddressField'
+import { searchNear } from '../../lib/addressSearch'
 
 /** The two-pane layout's width (locations-map D1). */
 const SPLIT_QUERY = '(min-width: 64rem)'
@@ -53,6 +56,8 @@ function PlaceForm({ place, at, onAt, onDone, onCreated }: {
   const [address, setAddress] = useState(initial.address)
   const [coords, setCoords] = useState(initial.geo ? formatCoordinates(initial.geo.lat, initial.geo.lon) : '')
   const [error, setError] = useState('')
+  const mapsOn = useMapsOn()
+  const places = usePlaces()
   // Typed by the user (never replaced) and filled from the map (replaced by the next point).
   const typed = useRef({ name: !!place, address: !!place })
   const filled = useRef({ name: false, address: false })
@@ -109,6 +114,24 @@ function PlaceForm({ place, at, onAt, onDone, onCreated }: {
       reportActionError(err)
     }
   }
+  // A found address (address-search-key): its address line and coordinates, and its
+  // name where none is typed; the pin moves there without a second, reverse lookup.
+  // A point picked on the map later replaces what this filled, as it would its own.
+  const found = (r: MapResult) => {
+    setAddress(r.address)
+    typed.current.address = false
+    filled.current.address = true
+    if (!typed.current.name || !name.trim()) {
+      setName((r.name || r.address.split(',')[0]).trim().slice(0, 200))
+      typed.current.name = false
+      filled.current.name = true
+    }
+    const geo = { lat: r.lat, lon: r.lon }
+    looked.current = geo
+    setCoords(formatCoordinates(geo.lat, geo.lon))
+    setError('')
+    onAt?.(geo)
+  }
   const type = (field: 'name' | 'address', set: (v: string) => void) => (e: ChangeEvent<HTMLInputElement>) => {
     typed.current[field] = true
     filled.current[field] = false
@@ -123,9 +146,8 @@ function PlaceForm({ place, at, onAt, onDone, onCreated }: {
       <Field label={t('Name')}>
         <Input autoFocus value={name} maxLength={200} onChange={type('name', setName)} placeholder={t('Home, Office, Gym…')} />
       </Field>
-      <Field label={t('Address')}>
-        <Input value={address} maxLength={500} onChange={type('address', setAddress)} />
-      </Field>
+      <AddressField value={address} search={mapsOn} near={() => searchNear(places)} onPick={found}
+        onChange={(v) => { typed.current.address = true; filled.current.address = false; setAddress(v) }} />
       <Field label={t('Coordinates')} error={error || undefined}>
         <Input value={coords} inputMode="decimal" placeholder="45.4642, 9.19" onChange={(e) => {
           setCoords(e.target.value)

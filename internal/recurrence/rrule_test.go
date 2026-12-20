@@ -32,6 +32,7 @@ func TestRRULERoundTrip(t *testing.T) {
 		"every 4th thursday of november":              "FREQ=YEARLY;BYMONTH=11;BYDAY=4TH",
 		"every 2nd monday of october for 5 times":     "FREQ=YEARLY;BYMONTH=10;BYDAY=2MO;COUNT=5",
 		"every 6 months on the last weekday":          "FREQ=MONTHLY;INTERVAL=6;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1",
+		"every 6 months on the last day":              "FREQ=MONTHLY;INTERVAL=6;BYMONTHDAY=-1",
 		"every 3 months on the 2nd tuesday":           "FREQ=MONTHLY;INTERVAL=3;BYDAY=2TU",
 	}
 	for text, rrule := range cases {
@@ -66,6 +67,7 @@ func TestFromRRULEClientSpellings(t *testing.T) {
 		// Remember the Milk's export of "every 6 months on the last weekday".
 		"FREQ=MONTHLY;INTERVAL=6;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1;WKST=SU": "every 6 months on the last weekday",
 		"FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR":                               "every last friday",
+		"FREQ=MONTHLY;INTERVAL=6;BYMONTHDAY=-1":                            "every 6 months on the last day",
 		"FREQ=MONTHLY;BYMONTHDAY=15,1":                                     "every 1st, 15th",
 	}
 	for rr, want := range ok {

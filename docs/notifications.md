@@ -33,6 +33,8 @@ While OpenTodo is open, a reminder appears in the corner of the screen when it's
 
 If the OpenTodo tab is in the background and your browser allows notifications for it, you get a system notification instead.
 
+To hide them on one device, turn off **Reminders in the app** in **Settings → Notifications → Reminders** there; push still arrives.
+
 How to add reminders is covered in [Recurring tasks and reminders](recurring-and-reminders.md#add-a-reminder).
 
 ## Get reminders when the app is closed
@@ -53,7 +55,7 @@ A push message contains only an id and a time, encrypted so the push service can
 
 ### Language
 
-The text of a notification (when the task is due, like **Today 14:00**, then **Snooze 10 min**, **Dismiss**, the test message) is written in your [interface language](language.md) and formats, read on the device from your synced preferences, so it needs nothing from the server. A device that has not synced your preferences yet writes it in English.
+A notification's text (**Today 14:00**, **Snooze 10 min**, **Dismiss**, the test message) follows your [interface language](language.md) and formats, read on the device from your synced preferences. A device that has not synced them yet writes English.
 
 ## A weekly digest by email
 

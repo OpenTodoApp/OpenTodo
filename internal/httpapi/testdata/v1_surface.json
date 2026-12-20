@@ -298,6 +298,42 @@
           "(type)": "array"
         }
       },
+      "label add": {
+        "args": {
+          "name": "required"
+        },
+        "flags": {
+          "color": "string"
+        },
+        "output": {
+          "(type)": "ref:label"
+        }
+      },
+      "label list": {
+        "output": {
+          "(type)": "array"
+        }
+      },
+      "label rename": {
+        "args": {
+          "new-name": "required",
+          "ref": "required"
+        },
+        "output": {
+          "(type)": "ref:label"
+        }
+      },
+      "label rm": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "yes": "bool"
+        },
+        "output": {
+          "(type)": "ref:label"
+        }
+      },
       "list": {
         "flags": {
           "all": "bool",
@@ -1516,6 +1552,7 @@
         "completed_at": "number|null",
         "completed_by": "string|null",
         "created_at": "number",
+        "created_by": "string|null",
         "day_part": "string|null",
         "deadline": "string|null",
         "deleted_at": "number|null",
@@ -2523,6 +2560,7 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       },
       "notes": {
@@ -2570,7 +2608,8 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
-        "sub_projects": "bool"
+        "sub_projects": "bool",
+        "undated": "string"
       },
       "projects": {
         "aisles": "bool",
@@ -2670,6 +2709,7 @@
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
         "created_at": "number",
+        "created_by": "nullable_string",
         "day_part": "day_part",
         "deadline": "date",
         "deleted_at": "nullable_number",
@@ -2789,6 +2829,7 @@
         "inbox_row_layout": "string",
         "inbox_sort_by": "string",
         "inbox_sort_dir": "string",
+        "inbox_undated": "string",
         "language": "string",
         "maps": "string",
         "method_mode": "string",
@@ -2868,6 +2909,7 @@
         "sort_by": "string",
         "sort_dir": "string",
         "subtasks": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -3304,6 +3346,7 @@
         "tasks[].blocked_by": "array",
         "tasks[].completed": "boolean",
         "tasks[].created_at": "string",
+        "tasks[].created_by": "string",
         "tasks[].due": "object",
         "tasks[].evening": "boolean",
         "tasks[].fields": "object",
@@ -3502,6 +3545,7 @@
         "due_today[].blocked_by": "array",
         "due_today[].completed": "boolean",
         "due_today[].created_at": "string",
+        "due_today[].created_by": "string",
         "due_today[].due": "object",
         "due_today[].evening": "boolean",
         "due_today[].fields": "object",
@@ -3828,6 +3872,7 @@
       "row_layout": "string",
       "sort_by": "string",
       "sort_dir": "string",
+      "undated": "string",
       "workspace_id": "nullable_string"
     },
     "memory": {
@@ -3897,7 +3942,8 @@
       "row_layout": "string",
       "sort_by": "string",
       "sort_dir": "string",
-      "sub_projects": "bool"
+      "sub_projects": "bool",
+      "undated": "string"
     },
     "reminder": {
       "created_at": "number",
@@ -3976,6 +4022,7 @@
       "completed_at": "nullable_number",
       "completed_by": "nullable_string",
       "created_at": "number",
+      "created_by": "nullable_string",
       "day_part": "day_part",
       "deadline": "date",
       "deleted_at": "nullable_number",
@@ -4091,6 +4138,7 @@
       "inbox_row_layout": "string",
       "inbox_sort_by": "string",
       "inbox_sort_dir": "string",
+      "inbox_undated": "string",
       "language": "string",
       "maps": "string",
       "method_mode": "string",
@@ -4169,6 +4217,7 @@
       "sort_by": "string",
       "sort_dir": "string",
       "subtasks": "string",
+      "undated": "string",
       "workspace_id": "nullable_string"
     }
   },
@@ -5758,6 +5807,7 @@
         "labels[].row_layout": "string",
         "labels[].sort_by": "string",
         "labels[].sort_dir": "string",
+        "labels[].undated": "string",
         "labels[].workspace_id": "nullable_string"
       }
     },
@@ -5776,6 +5826,7 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -5798,6 +5849,9 @@
     "GET /api/v1/maps/search": {
       "policy": "signed-in.full-tokens",
       "response": {
+        "attribution": "object",
+        "attribution.name": "string",
+        "attribution.url": "string",
         "results": "array",
         "results[].address": "string",
         "results[].lat": "number",
@@ -7370,6 +7424,8 @@
         "defaults.geocoder_url": "string",
         "defaults.tiles_url": "string",
         "enabled": "boolean",
+        "geocoder": "string",
+        "geocoder_key_set": "boolean",
         "geocoder_url": "string",
         "locked": "array",
         "tiles_url": "string"
@@ -7602,6 +7658,7 @@
         "tasks[].completed_at": "nullable_number",
         "tasks[].completed_by": "nullable_string",
         "tasks[].created_at": "number",
+        "tasks[].created_by": "nullable_string",
         "tasks[].day_part": "day_part",
         "tasks[].deadline": "date",
         "tasks[].deleted_at": "nullable_number",
@@ -7666,6 +7723,7 @@
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
         "created_at": "number",
+        "created_by": "nullable_string",
         "day_part": "day_part",
         "deadline": "date",
         "deleted_at": "nullable_number",
@@ -7995,6 +8053,7 @@
         "views[].sort_by": "string",
         "views[].sort_dir": "string",
         "views[].subtasks": "string",
+        "views[].undated": "string",
         "views[].workspace_id": "nullable_string"
       }
     },
@@ -8023,6 +8082,7 @@
         "sort_by": "string",
         "sort_dir": "string",
         "subtasks": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -8701,6 +8761,7 @@
         "row_layout": "string?",
         "sort_by": "string?",
         "sort_dir": "string?",
+        "undated": "string?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -8716,6 +8777,7 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -9059,6 +9121,7 @@
         "completed_at": "nullable_number?",
         "completed_by": "nullable_string?",
         "created_at": "number?",
+        "created_by": "nullable_string?",
         "day_part": "day_part?",
         "deadline": "date?",
         "deleted_at": "nullable_number?",
@@ -9118,6 +9181,7 @@
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
         "created_at": "number",
+        "created_by": "nullable_string",
         "day_part": "day_part",
         "deadline": "date",
         "deleted_at": "nullable_number",
@@ -9229,6 +9293,7 @@
         "sort_by": "string?",
         "sort_dir": "string?",
         "subtasks": "string?",
+        "undated": "string?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -9254,6 +9319,7 @@
         "sort_by": "string",
         "sort_dir": "string",
         "subtasks": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -9707,7 +9773,8 @@
         "labels": "array?",
         "pauseReminders": "boolean|null?",
         "projects": "array?",
-        "to": "string"
+        "to": "string",
+        "workspaces": "array?"
       },
       "response": {
         "away": "string",
@@ -10687,6 +10754,7 @@
         "row_layout": "string?",
         "sort_by": "string?",
         "sort_dir": "string?",
+        "undated": "string?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -10702,6 +10770,7 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -12451,6 +12520,7 @@
         "completed_at": "nullable_number?",
         "completed_by": "nullable_string?",
         "created_at": "number?",
+        "created_by": "nullable_string?",
         "day_part": "day_part?",
         "deadline": "date?",
         "deleted_at": "nullable_number?",
@@ -12510,6 +12580,7 @@
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
         "created_at": "number",
+        "created_by": "nullable_string",
         "day_part": "day_part",
         "deadline": "date",
         "deleted_at": "nullable_number",
@@ -12830,6 +12901,7 @@
         "sort_by": "string?",
         "sort_dir": "string?",
         "subtasks": "string?",
+        "undated": "string?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -12855,6 +12927,7 @@
         "sort_by": "string",
         "sort_dir": "string",
         "subtasks": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -13623,6 +13696,8 @@
       "policy": "owner-only.credential",
       "request": {
         "enabled": "boolean|null?",
+        "geocoder": "string|null?",
+        "geocoder_key": "string|null?",
         "geocoder_url": "string|null?",
         "tiles_url": "string|null?"
       },
@@ -13631,6 +13706,8 @@
         "defaults.geocoder_url": "string",
         "defaults.tiles_url": "string",
         "enabled": "boolean",
+        "geocoder": "string",
+        "geocoder_key_set": "boolean",
         "geocoder_url": "string",
         "locked": "array",
         "tiles_url": "string"

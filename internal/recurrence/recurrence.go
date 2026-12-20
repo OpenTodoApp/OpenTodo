@@ -53,7 +53,7 @@ var unitNames = [...]string{"day", "week", "month", "year"}
 // Rule is a parsed recurrence rule. The zero value is not valid; use Parse.
 type Rule struct {
 	kind            kind
-	interval        int // N for kInterval; for kWeekdays the week interval, for a monthly kWorkday or kNthWeekday the month interval (0 or 1: every week or month)
+	interval        int // N for kInterval; for kWeekdays the week interval, for kLastDay or a monthly kWorkday or kNthWeekday the month interval (0 or 1: every week or month)
 	unit            unit
 	days            uint8  // bit (1<<isoWeekday) for kWeekdays / kWeekday
 	monthDays       uint32 // bit (1<<d) for each day d (1..31) of kMonthDay
@@ -345,9 +345,9 @@ func unitOf(s string) unit {
 	return uDay
 }
 
-// parseMonthOn reads `[the] <ordinal> weekday` or `[the] <ordinal> <weekday>`
-// from toks[i] for `every N months on …` and makes r that pattern every n
-// months (n ≤ 1: every month, the plain monthly rule). It returns the index after it.
+// parseMonthOn reads `[the] <ordinal> weekday`, `[the] <ordinal> <weekday>` or
+// `[the] last day` from toks[i] for `every N months on …` and makes r that pattern
+// every n months (n ≤ 1: every month, the plain monthly rule). It returns the index after it.
 func (r *Rule) parseMonthOn(toks []string, i, n int) (int, error) {
 	at := func(k int) string {
 		if k < len(toks) {
@@ -375,6 +375,14 @@ func (r *Rule) parseMonthOn(toks []string, i, n int) (int, error) {
 		r.kind, r.ordinal, r.interval = kWorkday, ord, n
 		return i + 2, nil
 	}
+	if at(i+1) == "day" {
+		// every 6 months on the last day (GitHub issue #3219); a numbered day is `every 15th`.
+		if ord != -1 {
+			return 0, fail("expected a weekday after %q", at(i))
+		}
+		r.kind, r.interval = kLastDay, n
+		return i + 2, nil
+	}
 	wd, ok := weekdayAliases[at(i+1)]
 	if !ok {
 		return 0, fail("expected a weekday after %q", at(i))
@@ -383,9 +391,9 @@ func (r *Rule) parseMonthOn(toks []string, i, n int) (int, error) {
 	return i + 2, nil
 }
 
-// monthPhased reports a weekday-of-month rule that repeats every N > 1 months.
+// monthPhased reports a last-day or weekday-of-month rule that repeats every N > 1 months.
 func (r Rule) monthPhased() bool {
-	return (r.kind == kWorkday || r.kind == kNthWeekday && r.month == 0) && r.interval > 1
+	return (r.kind == kLastDay || r.kind == kWorkday || r.kind == kNthWeekday && r.month == 0) && r.interval > 1
 }
 
 // parseWeekdayList reads `name ((, | and | , and) name)*` starting at toks[i]
@@ -492,6 +500,9 @@ func (r Rule) Canonical() string {
 			fmt.Fprintf(&b, "%d%s", d, ordinalSuffix(d))
 		}
 	case kLastDay:
+		if r.interval > 1 {
+			fmt.Fprintf(&b, "%d months on the ", r.interval)
+		}
 		b.WriteString("last day")
 	case kWorkday:
 		if r.interval > 1 {
