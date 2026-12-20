@@ -188,8 +188,7 @@ func (s *Service) fetch(ctx context.Context, u string) ([]byte, string, time.Dur
 	res, err := s.client.Do(req)
 	if err != nil {
 		// The URL may carry an API key: name only the cause.
-		var ue *url.Error
-		if errors.As(err, &ue) {
+		if ue, ok := errors.AsType[*url.Error](err); ok {
 			err = ue.Err
 		}
 		return nil, "", 0, fmt.Errorf("%w: %v", ErrUnavailable, err)
