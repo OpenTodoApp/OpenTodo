@@ -8,7 +8,7 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 
 ## [1.25.0] - 2026-12-20
 
-**Notes, redesigned, and a round of fixes for the phone apps.** Notes open on a home with today's note, tasks from your notes and pinned notes; a note is a page of its own with an Insert bar and a margin for its outline, connections and versions, and it can hold callouts, formulas, diagrams and other notes. A journal reads your daily notes one after the other. Quick add reads Simplified Chinese, the Apple Watch gets a clearer Today complication and an Add task one, address search fills a location's coordinates, Desk turns on from Settings and a project can be the start view. On Android 15 and later quick add no longer grows by the keyboard's height, and the iPhone app fills an iPhone Duo's inner screen.
+**Notes, redesigned, and a round of fixes for the phone apps.** Notes open on a home with today's note, tasks from your notes and pinned notes; a note is a page of its own with an Insert bar and a margin for its outline, connections and versions, and it can hold callouts, formulas, diagrams and other notes. A journal reads your daily notes one after the other. Quick add reads Simplified Chinese, the Apple Watch gets a clearer Today complication and an Add task one, address search fills a location's coordinates, Desk turns on from Settings and a project can be the start view. On Android 15 and later quick add no longer grows by the keyboard's height, the iPhone app fills an iPhone Duo's inner screen, and the iPad app no longer freezes after you sign in.
 
 **Upgrade notes.** No database migration. Upgrade the server before your devices: new synced fields (who created a task, where tasks without a date go) are refused by an older server. No new settings are required; address search through Geoapify is optional, in Settings → Server → Maps.
 
@@ -51,6 +51,7 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 ### Fixed
 
 - **The Android app's quick add and lists keep their place around the keyboard.** From Android 15, the quick-add sheet grew by the keyboard's height and a list's header slid down after typing or a few taps; both now stay where they belong.
+- **The iPad app no longer freezes after you sign in.** Since 1.24.0 turned Native screens on, a window 600 pt or wider laid itself out again and again while it waited for the sidebar, so the app showed the Inbox and took no touch.
 - **The iPhone app fills an iPhone Duo's inner screen.** It was built with the iOS 26 SDK, so iOS showed it letterboxed at iPhone size; it is now built with Xcode 27 and gets the tablet layout when unfolded.
 - **Search and Statistics stay in the workspace you are in.** Ctrl+K listed tasks from every workspace and Statistics counted them all; now both follow the current workspace, and All workspaces covers every one (#3209).
 - **Outlook calendars with many repeating meetings sync again.** A Microsoft 365 or Outlook.com calendar stopped with "The calendar server sent more than 4 MB at once" when its repeating meetings carried long invitation texts, because every occurrence repeated that text in the listing. Calendar sync now lists events without their text, which it never used, so a page of 250 events stays well under the limit (#3251).

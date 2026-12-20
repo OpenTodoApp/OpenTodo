@@ -658,4 +658,25 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertFalse(frame.coldStart())
         XCTAssertFalse(frame.coldShowing)
     }
+
+    /// An iPad-wide window waits for the sidebar's view with the phone's layout: a layout must not
+    /// ask for another one, or the main thread lays out forever and the app takes no touch.
+    func testAWideWindowWaitingForTheSidebarLaysOutOnce() {
+        settings.nativeScreens = true
+        page("ready")
+        frame.view.frame = CGRect(x: 0, y: 0, width: 1024, height: 768)
+        frame.view.layoutIfNeeded()
+        XCTAssertFalse(frame.tablet, "no sidebar view yet")
+        XCTAssertFalse(frame.view.layer.needsLayout())
+        frame.view.layoutIfNeeded()
+        XCTAssertFalse(frame.view.layer.needsLayout())
+    }
+
+    func testTheSameDrawerStateAsksForNoLayout() {
+        frame.view.layoutIfNeeded()
+        frame.view.drawerOpen = false
+        XCTAssertFalse(frame.view.layer.needsLayout())
+        frame.view.drawerOpen = true
+        XCTAssertTrue(frame.view.layer.needsLayout())
+    }
 }
