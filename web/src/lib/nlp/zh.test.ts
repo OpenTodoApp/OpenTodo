@@ -1,5 +1,5 @@
 // Simplified Chinese quick add (GitHub issue #3288, OpenSpec change quick-add-chinese).
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { parse, type ParseContext } from './parse'
 import { loadChinese, segmenterFor } from './segment'
 import { activeLanguages, BUNDLED_LANGUAGES, vocabulariesFor } from './vocab'
@@ -13,7 +13,8 @@ const read = (line: string, over: Partial<ParseContext> = {}) => {
   return { title: r.title, due: r.due, recurrence: r.recurrence, deadline: r.deadline, start: r.start, evening: r.evening, dayPart: r.dayPart, priority: r.priority, projectId: r.projectId }
 }
 
-beforeAll(() => loadChinese())
+// Module state is reset before each test; the import itself stays cached.
+beforeEach(() => loadChinese())
 
 describe('Chinese quick add', () => {
   it('is a quick-add language without a vocabulary of its own, and its segmenter loads on demand', () => {
