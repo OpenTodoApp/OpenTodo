@@ -1,0 +1,1 @@
+- The Calendar's planning list can be resized from its left edge, like a docked task, and keeps its width on the device (#3234).

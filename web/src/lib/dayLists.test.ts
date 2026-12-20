@@ -89,8 +89,9 @@ describe('day lists', () => {
     const trip = task({ title: 'Trip', start: '2026-11-03', due: { date: '2026-11-05' }, span: true })
     const chore = task({ title: 'Chore', project_id: 'p', start: '2026-11-03', due: { date: '2026-11-05' } })
     const before = '2026-11-01'
-    expect(upcomingList([trip, chore], before).map((t) => t.title)).toEqual(['Trip'])
-    expect(groupUpcoming(upcomingList([trip, chore], before), before)).toEqual([{ date: '2026-11-03', tasks: [trip] }])
+    // The deferred chore is listed under its do-on date, the span under its first day (#3208).
+    expect(upcomingList([trip, chore], before).map((t) => t.title)).toEqual(['Trip', 'Chore'])
+    expect(groupUpcoming(upcomingList([trip], before), before)).toEqual([{ date: '2026-11-03', tasks: [trip] }])
     expect(todayList([trip], before)).toEqual([])
     const during = '2026-11-04'
     expect(todayList([trip], during).map((t) => t.title)).toEqual(['Trip'])
@@ -125,7 +126,7 @@ describe('day lists', () => {
 
   it('a flag without a valid range lists as a plain task', () => {
     const odd = task({ title: 'Odd', project_id: 'p', start: '2026-11-05', due: { date: '2026-11-05' }, span: true })
-    expect(groupUpcoming(upcomingList([odd], '2026-11-01'), '2026-11-01')).toEqual([])
+    expect(groupUpcoming(upcomingList([odd], '2026-11-01'), '2026-11-01')).toEqual([{ date: '2026-11-05', tasks: [odd] }])
     expect(todayList([odd], '2026-11-05').map((t) => t.title)).toEqual(['Odd'])
   })
 })

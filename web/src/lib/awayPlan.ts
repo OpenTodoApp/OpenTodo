@@ -13,8 +13,11 @@ import { currentOccurrence, isOccurrenceRecord, moveDates, occurrenceFields, rec
 import { isActionable, planActOn } from './seriesPlan'
 import type { Task } from './types'
 
-/** What an away period covers (D2): every series, or those in the projects or with the labels chosen. */
-export type AwayScope = { all: true } | { all: false; projects: readonly string[]; labels: readonly string[] }
+/**
+ * What an away period covers (D2): every series, or those in the projects, with the labels or
+ * in the workspaces chosen (away-workspace, GitHub issue #3206).
+ */
+export type AwayScope = { all: true } | { all: false; projects: readonly string[]; labels: readonly string[]; workspaces?: readonly string[] }
 
 /** Whether `task` is an open series an away period may cover. */
 export function isOpenSeries(task: Task): boolean {
@@ -25,6 +28,8 @@ export function isOpenSeries(task: Task): boolean {
 export interface AwayWhose {
   me: string | null
   shared: (projectId: string) => boolean
+  /** The workspace a series belongs to (its project's, else its own); needed when the scope names workspaces. */
+  workspaceOf?: (task: Task) => string
 }
 
 /**
@@ -36,6 +41,7 @@ export function covers(scope: AwayScope, task: Task, whose: AwayWhose = { me: nu
   if (task.assignee_id && task.assignee_id !== whose.me) return false
   if (task.project_id && whose.shared(task.project_id)) return !scope.all && scope.projects.includes(task.project_id)
   if (scope.all) return true
+  if (scope.workspaces?.length && whose.workspaceOf && scope.workspaces.includes(whose.workspaceOf(task))) return true
   return (!!task.project_id && scope.projects.includes(task.project_id)) || task.labels.some((l) => scope.labels.includes(l))
 }
 

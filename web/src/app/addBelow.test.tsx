@@ -122,6 +122,29 @@ describe('add below (issue 1036)', () => {
     await r.unmount()
   })
 
+  // Issue 3200: the browser's scroll on focus sent a long list to its bottom after each entry.
+  it('focuses the line without the browser\'s scroll on focus, after each entry too', async () => {
+    const t = await outline()
+    navigate({ view: 'project', id: t.project })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(t.c), 'the outline')
+    const real = HTMLElement.prototype.focus
+    const calls: { el: HTMLElement; options?: FocusOptions; stack?: string }[] = []
+    HTMLElement.prototype.focus = function (this: HTMLElement, options?: FocusOptions) { calls.push({ el: this, options, stack: new Error().stack }); real.call(this, options) }
+    try {
+      await openMenuItem(t.e, 'add-below')
+      await typeLine('Paint')
+      await waitFor(() => line()?.closest('li')?.previousElementSibling?.textContent?.includes('Paint') ?? false, 'the line under Paint')
+      // Ours, on opening and after the entry; React's own focus restore after moving the field is left alone.
+      const ours = calls.filter((c) => c.el === line() && !c.stack?.split('\n')[2]?.includes('node_modules'))
+      expect(ours.length).toBeGreaterThanOrEqual(2)
+      expect(ours.every((c) => c.options?.preventScroll === true)).toBe(true)
+    } finally {
+      HTMLElement.prototype.focus = real
+      await r.unmount()
+    }
+  })
+
   it('a long title wraps in the line and Enter adds it whole, a line break as a space (issue 1549)', async () => {
     const t = await outline()
     navigate({ view: 'project', id: t.project })

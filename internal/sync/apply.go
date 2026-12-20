@@ -10,7 +10,9 @@ import (
 // apply is Apply and ApplyStrict: it validates the batch, then in one
 // transaction admits, resolves and stores each op (applyBatch.applyOne), and
 // finally charges the write guard, commits and notifies (finish).
-func (s *Service) apply(ctx context.Context, userID string, ops []Op, strict bool) (ApplyResult, error) {
+// added is how many ops at the end of ops the server added (ApplyStrict); they
+// do not count towards MaxOpsPerRequest.
+func (s *Service) apply(ctx context.Context, userID string, ops []Op, strict bool, added int) (ApplyResult, error) {
 	// A server-side write of a client-sealed v2 envelope takes its stamp as the
 	// op's timestamp (e2ee-rollback D3).
 	stamped := strict || ctx.Value(stampKey{}) != nil
@@ -31,7 +33,7 @@ func (s *Service) apply(ctx context.Context, userID string, ops []Op, strict boo
 	if r := reachOf(ctx); r != nil {
 		defer r.stale()
 	}
-	guard, err := s.validateBatch(ctx, ops)
+	guard, err := s.validateBatch(ctx, ops, added)
 	if err != nil {
 		return ApplyResult{}, err
 	}
@@ -88,8 +90,8 @@ func (s *Service) apply(ctx context.Context, userID string, ops []Op, strict boo
 
 // validateBatch checks the batch size and every op's shape, and the write
 // guard's per-op limits, before anything is read or written.
-func (s *Service) validateBatch(ctx context.Context, ops []Op) (WriteGuard, error) {
-	if len(ops) > MaxOpsPerRequest {
+func (s *Service) validateBatch(ctx context.Context, ops []Op, added int) (WriteGuard, error) {
+	if len(ops)-added > MaxOpsPerRequest {
 		return nil, fmt.Errorf("%w: at most %d ops per request", ErrInvalidOp, MaxOpsPerRequest)
 	}
 	guard := s.guardFor(ctx)
