@@ -6,7 +6,7 @@
 import { useCallback, useMemo } from 'react'
 import type { AssistantBlock } from '../../../lib/assistantBlocks'
 import { useBlockActivity, useBlockTasks } from '../../../lib/assistantBlockData'
-import { describeEvent, guestActorLabel } from '../../../lib/activity'
+import { activityLine, describeCommentOn, describeEvent, guestActorLabel, isOwnEvent } from '../../../lib/activity'
 import { t } from '../../../lib/i18n'
 import { useAllProjects, useMembershipMap } from '../../../lib/localData'
 import { memberName, useMe } from '../../../lib/sharing'
@@ -38,16 +38,15 @@ export default function ActivityBlock({ block }: { block: Extract<AssistantBlock
         <ol className="space-y-1.5" aria-label={t('Activity')}>
           {events.map((e) => {
             const title = block.of === 'project' && e.taskId && e.entity !== 'project' ? titles.get(e.taskId) || e.taskTitle || t('a task') : null
+            const link = title
+              ? <button type="button" className="text-default underline decoration-dotted underline-offset-2 user-text" onClick={() => openTaskPanel(e.taskId!)}>{title}</button> : null
             return (
               <li key={e.id} className="flex items-baseline gap-3 text-meta" data-event={e.kind}>
                 <span className="min-w-0 flex-1 text-muted">
-                  <strong className="font-medium text-default">{guestActorLabel(e) ?? name(e.actor)}</strong>{' '}
-                  {describeEvent(e, name, projectName)}
-                  {title && (
-                    <> {e.entity === 'comment' ? t('on', { context: 'comment' }) : '·'}{' '}
-                      <button type="button" className="text-default underline decoration-dotted underline-offset-2 user-text" onClick={() => openTaskPanel(e.taskId!)}>{title}</button>
-                    </>
-                  )}
+                  {activityLine(isOwnEvent(e.actor, e, me), guestActorLabel(e) ?? name(e.actor),
+                    link && e.entity === 'comment' ? describeCommentOn(e, link) : describeEvent(e, name, projectName, undefined, undefined, (id) => id === me),
+                    (s) => <strong className="font-medium text-default">{s}</strong>)}
+                  {link && e.entity !== 'comment' && <> · {link}</>}
                 </span>
                 <time className="shrink-0 tabular-nums text-faint" dateTime={new Date(e.ts).toISOString()}>{dt.formatInstant(e.ts, 'datetime')}</time>
               </li>
