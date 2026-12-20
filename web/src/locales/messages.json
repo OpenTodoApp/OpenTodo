@@ -2461,6 +2461,7 @@
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/listExtras.tsx",
     "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/rules/proposal.ts"
   ],
   "Assistant": [
@@ -5059,7 +5060,7 @@
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
-    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/fields.ts",
     "web/src/lib/rules/sentence.ts"
   ],
@@ -5188,6 +5189,7 @@
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/WaitingSoon.tsx",
     "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/facets.ts",
     "web/src/lib/rules/proposal.ts",
     "web/src/lib/shortcuts.ts"
@@ -6542,7 +6544,7 @@
     "web/src/app/task-detail/EnergyChoice.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
-    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/facets.ts",
     "web/src/lib/rules/proposal.ts",
     "web/src/lib/rules/sentence.ts"
@@ -6682,7 +6684,7 @@
     "web/src/app/review/BentoSlots.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
-    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/facets.ts"
   ],
   "Estimate presets": [
@@ -9796,7 +9798,7 @@
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/RowDetails.tsx",
     "web/src/app/themes/tokenNames.ts",
-    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/facets.ts",
     "web/src/lib/rules/proposal.ts",
     "web/src/lib/rules/sentence.ts",
@@ -12809,7 +12811,7 @@
     "web/src/app/settingsSections.ts",
     "web/src/app/task-detail/TaskNotes.tsx",
     "web/src/app/themes/EditorSections.tsx",
-    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/features.ts",
     "web/src/lib/review.ts",
     "web/src/lib/rules/sentence.ts",
@@ -14109,7 +14111,7 @@
   "Origin": [
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
-    "web/src/app/views/DisplayPanel.tsx"
+    "web/src/app/views/rowPropertyLabels.ts"
   ],
   "Origin is {value}": [
     "web/src/app/filter/conditionText.ts"
@@ -14936,6 +14938,9 @@
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Priority details": [
+    "web/src/app/views/rowPropertyLabels.ts"
+  ],
   "Priority is {name}": [
     "web/src/app/filter/conditionText.ts"
   ],
@@ -15036,6 +15041,7 @@
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/dashboard.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/rules/proposal.ts",
@@ -18579,7 +18585,7 @@
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/WhenControl.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
-    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/facets.ts",
     "web/src/lib/rules/proposal.ts",
     "web/src/lib/rules/sentence.ts"
@@ -23743,7 +23749,8 @@
     "web/src/app/away/AwayDialog.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/routines/StepCard.tsx",
-    "web/src/app/views/DisplayPanel.tsx"
+    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts"
   ],
   "Workspace changed": [
     "web/src/app/auditFormat.ts"

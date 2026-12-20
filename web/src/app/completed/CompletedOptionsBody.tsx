@@ -11,7 +11,7 @@ import { useProjects } from '../../lib/localData'
 import { INBOX_KEY, itemKeywords, projectSource, type PickerItem } from '../../lib/pickerSources'
 import { Button, ComboboxPanel, Icon } from '../../ui'
 import { ProjectMark } from '../ProjectMark'
-import { PROPERTY_LABEL } from '../views/DisplayPanel'
+import { PROPERTY_LABEL } from '../views/rowPropertyLabels'
 
 const GROUP_LABEL = translatedMap<CompletedGroupBy>({ day: msg('Day'), week: msg('Week'), month: msg('Month'), project: msg('Project'), none: msg('None') })
 
@@ -48,7 +48,7 @@ export default function CompletedOptionsBody({ value }: { value: CompletedDispla
       <div className="border-t border-soft p-3">
         <p id="completed-props-label" className="mb-2 text-muted">{t('Show on rows')}</p>
         <div role="group" aria-labelledby="completed-props-label" className="flex flex-wrap gap-1.5" data-display-props>
-          {ROW_PROPERTIES.map((p) => {
+          {ROW_PROPERTIES.filter((p) => p !== 'priority_details').map((p) => {
             const shown = !value.hidden.includes(p)
             return (
               <button key={p} type="button" aria-pressed={shown} data-prop={p} onClick={() => toggleProp(p)}
