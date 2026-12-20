@@ -7,7 +7,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { isNetworkError, type MapAttribution, type MapResult } from '../../lib/api'
 import { composing } from '../../lib/composeKey'
-import { searchAddresses } from '../../lib/locations'
+import { searchAddresses } from '../../lib/addressSearch'
 import type { Geo } from '../../lib/types'
 import { Field, Icon, Input, Popover } from '../../ui'
 import { t } from '../../lib/i18n'

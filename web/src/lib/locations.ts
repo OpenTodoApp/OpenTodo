@@ -4,10 +4,9 @@
 // `place_id` the task shows the place's current members while the place exists,
 // and its own snapshot otherwise (design D2). Maps and address search go through
 // the server's map proxy and are on unless the server or the user turned them off.
-import { resettable } from './moduleState'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
-import { api, type MapAttribution, type MapResult } from './api'
+import { api, type MapResult } from './api'
 import { db, getMeta, setMeta } from './db'
 import { useFeature } from './features'
 import { currentLanguage, t } from './i18n'
@@ -295,46 +294,9 @@ export function useMapsOn(): boolean {
 
 // ---- search ----
 
-/**
- * Searches an address through the server's map proxy, in the interface language,
- * with results near `near` first (address-search-key; the server rounds it to
- * about a kilometre).
- */
-export async function searchAddress(q: string, near?: Geo | null): Promise<MapResult[]> {
-  return (await searchAddresses(q, near)).results
-}
-
-/** searchAddress with the service to credit beside the results (Geoapify's free plan asks for it). */
-export async function searchAddresses(q: string, near?: Geo | null): Promise<{ results: MapResult[]; attribution: MapAttribution | null }> {
-  const res = await api.mapSearch(q, currentLanguage(), near ?? undefined)
-  return { results: res.results, attribution: res.attribution ?? null }
-}
-
-let lastPosition: Geo | null = null
-resettable('searchNear', () => { lastPosition = null })
-
-/**
- * Where address results should rank first: this device's position when the user
- * has already allowed it (never asks), otherwise the first saved location with
- * coordinates, otherwise nowhere in particular.
- */
-export async function searchNear(places: readonly Place[]): Promise<Geo | null> {
-  if (!lastPosition && typeof navigator !== 'undefined' && navigator.geolocation && navigator.permissions?.query) {
-    try {
-      const status = await navigator.permissions.query({ name: 'geolocation' as PermissionName })
-      if (status.state === 'granted') {
-        lastPosition = await new Promise<Geo | null>((resolve) => navigator.geolocation.getCurrentPosition(
-          (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }), () => resolve(null),
-          { enableHighAccuracy: false, timeout: 3000, maximumAge: 30 * 60_000 }))
-      }
-    } catch { /* no permissions API: fall back to the places */ }
-  }
-  if (lastPosition) return lastPosition
-  for (const p of places) {
-    const g = geoOf(p)
-    if (g && g !== 'encrypted') return g
-  }
-  return null
+/** Searches an address through the server's map proxy, in the interface language. */
+export async function searchAddress(q: string): Promise<MapResult[]> {
+  return (await api.mapSearch(q, currentLanguage())).results
 }
 
 /** The nearest address to a point, or null. */

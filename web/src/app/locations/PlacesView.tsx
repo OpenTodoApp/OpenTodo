@@ -11,7 +11,7 @@ import { composing } from '../../lib/composeKey'
 import { useOpenTasks } from '../../lib/liveTasks'
 import {
   createPlace, deletePlace, formatCoordinates, geoOf, linkedPlaceId, parseCoordinates, placeEncrypted, placeManaged, reorderPlaces, reverseAddress,
-  round6, searchNear, updatePlace, useLocationReminders, useMapsOn,
+  round6, updatePlace, useLocationReminders, useMapsOn,
 } from '../../lib/locations'
 import type { MapResult } from '../../lib/api'
 import type { Geo, Place } from '../../lib/types'
@@ -23,6 +23,7 @@ import { hasWebGL, LocationMap } from './LocationMap'
 import type { MapCircle, MapPoint } from './MapView'
 import { usePlaces } from './LocationEditor'
 import { AddressField } from './AddressField'
+import { searchNear } from '../../lib/addressSearch'
 
 /** The two-pane layout's width (locations-map D1). */
 const SPLIT_QUERY = '(min-width: 64rem)'

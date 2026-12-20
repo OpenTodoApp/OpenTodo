@@ -8,13 +8,14 @@ import { useCallback, useMemo, useState } from 'react'
 import { isNetworkError, type MapAttribution, type MapResult } from '../../lib/api'
 import {
   createPlace, formatCoordinates, locationFromPlace, locationLabel, makeLocation, MAX_NAME, openInMapsHref, parseCoordinates,
-  reverseAddress, searchAddresses, searchNear, setTaskLocation, useLivePlaces, useMapsOn, useShownLocation,
+  reverseAddress, setTaskLocation, useLivePlaces, useMapsOn, useShownLocation,
 } from '../../lib/locations'
 import type { Geo, Place, Task, TaskLocation } from '../../lib/types'
 import { Button, coarsePointer, ComboboxPanel, Icon, Input, type AsyncSource } from '../../ui'
 import { t } from '../../lib/i18n'
 import { act, reportActionError } from '../actionError'
 import { LocationMap } from './LocationMap'
+import { searchAddresses, searchNear } from '../../lib/addressSearch'
 import { messageOf } from '../../lib/errorText'
 
 /** The live places in their order. */
