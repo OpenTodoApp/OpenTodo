@@ -99,7 +99,7 @@ export function AddressField({ value, onChange, onPick, search, near }: {
           {results.map((r, i) => (
             <li key={`${i}:${r.lat},${r.lon}`} id={`${listId}-${i}`} role="option" aria-selected={i === active}
               onMouseDown={(e) => e.preventDefault()} onClick={() => pick(r)} onMouseEnter={() => setActive(i)}
-              className={`flex cursor-default items-start gap-2 rounded-control px-2.5 py-1.5 ${i === active ? 'bg-selected' : 'hover:bg-hover'}`}>
+              className={`flex items-start gap-2 rounded-control px-2.5 py-1.5 ${i === active ? 'bg-selected' : 'hover:bg-hover'}`}>
               <Icon name="map-pin" size="sm" className="mt-0.5 shrink-0 text-faint" />
               <span className="min-w-0">
                 <span className="block truncate text-body text-strong">{r.name || r.address}</span>
