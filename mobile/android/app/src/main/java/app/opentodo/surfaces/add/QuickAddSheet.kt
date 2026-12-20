@@ -54,6 +54,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -96,14 +97,11 @@ fun QuickAddSheet(s: QuickAddSurface) {
     // part, so a keystroke redraws the field alone (native-lists-polish D8).
     val words by remember(s) { derivedStateOf { s.preview?.words } }
     val focus = remember { FocusRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
     // The sheet shows with the keyboard, not two frames before it (OnePlus 6: it sat at the bottom,
     // then jumped); without a keyboard (a hardware one) it shows after [KEYBOARD_WAIT_MS].
     val imeUp = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     var waited by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        focus.requestFocus()
-        keyboard?.show()
         kotlinx.coroutines.delay(KEYBOARD_WAIT_MS)
         waited = true
     }
@@ -147,6 +145,17 @@ private fun Field(s: QuickAddSurface, placeholder: String?, focus: FocusRequeste
     val options = remember { KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send) }
     val actions = remember(s) { KeyboardActions(onSend = { s.send() }) }
     val empty = value.text.isEmpty()
+    // The field takes the focus and the keyboard once its own window has the focus: from 600 dp the
+    // sheet is a dialog, a window of its own that gets the focus after the activity's, and asking
+    // before that left the keyboard shut when the + of a widget opened it on a Fold (GitHub issue #3217).
+    val keyboard = LocalSoftwareKeyboardController.current
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(windowFocused) {
+        if (windowFocused) {
+            focus.requestFocus()
+            keyboard?.show()
+        }
+    }
     Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) {
         if (empty) BasicText(placeholder ?: "", style = kit.text(Tokens.Type.PROSE, "faint"))
         BasicTextField(
