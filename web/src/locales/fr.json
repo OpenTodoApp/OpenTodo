@@ -8325,5 +8325,12 @@
   "The note is the same as this version.": "La note est identique à cette version.",
   "Choose a day": "Choisir un jour",
   "Daily note": "Note du jour",
-  "Journal": "Journal"
+  "Journal": "Journal",
+  "A key is saved. Type a new one to replace it.": "Une clé est enregistrée. Saisissez-en une nouvelle pour la remplacer.",
+  "Geoapify (your API key)": "Geoapify (votre clé API)",
+  "Get a key at geoapify.com": "Obtenir une clé sur geoapify.com",
+  "Photon (free)": "Photon (gratuit)",
+  "Photon server": "Serveur Photon",
+  "Powered by {name}": "Fourni par {name}",
+  "Remove the key": "Supprimer la clé"
 }

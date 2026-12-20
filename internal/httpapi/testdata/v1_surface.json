@@ -5798,6 +5798,9 @@
     "GET /api/v1/maps/search": {
       "policy": "signed-in.full-tokens",
       "response": {
+        "attribution": "object",
+        "attribution.name": "string",
+        "attribution.url": "string",
         "results": "array",
         "results[].address": "string",
         "results[].lat": "number",
@@ -7370,6 +7373,8 @@
         "defaults.geocoder_url": "string",
         "defaults.tiles_url": "string",
         "enabled": "boolean",
+        "geocoder": "string",
+        "geocoder_key_set": "boolean",
         "geocoder_url": "string",
         "locked": "array",
         "tiles_url": "string"
@@ -13623,6 +13628,8 @@
       "policy": "owner-only.credential",
       "request": {
         "enabled": "boolean|null?",
+        "geocoder": "string|null?",
+        "geocoder_key": "string|null?",
         "geocoder_url": "string|null?",
         "tiles_url": "string|null?"
       },
@@ -13631,6 +13638,8 @@
         "defaults.geocoder_url": "string",
         "defaults.tiles_url": "string",
         "enabled": "boolean",
+        "geocoder": "string",
+        "geocoder_key_set": "boolean",
         "geocoder_url": "string",
         "locked": "array",
         "tiles_url": "string"
