@@ -19647,7 +19647,7 @@
     },
     "/api/v1/maps/search": {
       "get": {
-        "description": "`?q=…\u0026lang=en\u0026limit=5` (1–10) → `{results: [{name, address, lat, lon}]}`; 30 searches a minute per account with `/reverse` (`429 rate_limited`)\n\nRefuses read and agent tokens.",
+        "description": "`?q=…\u0026lang=en\u0026limit=5` (1–10)`\u0026near=45.07,7.68` (optional: results there first, rounded to about a kilometre) → `{results: [{name, address, lat, lon}], attribution?: {name, url}}` (`attribution` names the search service to credit beside the results, Geoapify); 30 searches a minute per account with `/reverse` (`429 rate_limited`)\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#maps"
         },
@@ -19657,6 +19657,10 @@
             "content": {
               "application/json": {
                 "example": {
+                  "attribution": {
+                    "name": "Ada",
+                    "url": "https://todo.example.com/"
+                  },
                   "results": [
                     {
                       "address": "example",
@@ -19668,6 +19672,21 @@
                 },
                 "schema": {
                   "properties": {
+                    "attribution": {
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "url"
+                      ],
+                      "type": "object"
+                    },
                     "results": {
                       "items": {
                         "properties": {
@@ -43477,7 +43496,7 @@
     },
     "/api/v1/settings/maps": {
       "get": {
-        "description": "`{enabled, tiles_url, geocoder_url, locked, defaults: {tiles_url, geocoder_url}}`; `PUT {enabled, tiles_url?, geocoder_url?}` (empty URLs use the defaults). A value set by `OPENTODO_MAPS*` is listed in `locked` and cannot be changed. Changes are audited as `settings.changed` (`maps.enabled`, `maps.tiles_url`, `maps.geocoder_url`); refused on a demo\n\nOnly the server's owner.",
+        "description": "`{enabled, tiles_url, geocoder_url, geocoder, geocoder_key_set, locked, defaults: {tiles_url, geocoder_url}}`; `PUT {enabled, tiles_url?, geocoder_url?, geocoder?, geocoder_key?}` (empty URLs use the defaults; `geocoder` is `photon` or `geoapify`; `geocoder_key` stores Geoapify's key after a test search, `\"\"` removes it, and the key is never returned: `400 invalid_input` when Geoapify refuses it). `geocoder` reads `geoapify` only while a key is stored. A value set by `OPENTODO_MAPS*` is listed in `locked` and cannot be changed. Changes are audited as `settings.changed` (`maps.enabled`, `maps.tiles_url`, `maps.geocoder_url`, `maps.geocoder`, `maps.geocoder_key` as set or removed, never the key); refused on a demo\n\nOnly the server's owner.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#maps"
         },
@@ -43492,6 +43511,8 @@
                     "tiles_url": "https://todo.example.com/"
                   },
                   "enabled": false,
+                  "geocoder": "example",
+                  "geocoder_key_set": false,
                   "geocoder_url": "https://todo.example.com/",
                   "locked": [
                     "example"
@@ -43518,6 +43539,12 @@
                     "enabled": {
                       "type": "boolean"
                     },
+                    "geocoder": {
+                      "type": "string"
+                    },
+                    "geocoder_key_set": {
+                      "type": "boolean"
+                    },
                     "geocoder_url": {
                       "type": "string"
                     },
@@ -43534,6 +43561,8 @@
                   "required": [
                     "defaults",
                     "enabled",
+                    "geocoder",
+                    "geocoder_key_set",
                     "geocoder_url",
                     "locked",
                     "tiles_url"
@@ -43558,7 +43587,7 @@
         "x-opentodo-policy": "owner-only"
       },
       "put": {
-        "description": "`{enabled, tiles_url, geocoder_url, locked, defaults: {tiles_url, geocoder_url}}`; `PUT {enabled, tiles_url?, geocoder_url?}` (empty URLs use the defaults). A value set by `OPENTODO_MAPS*` is listed in `locked` and cannot be changed. Changes are audited as `settings.changed` (`maps.enabled`, `maps.tiles_url`, `maps.geocoder_url`); refused on a demo\n\nOnly the server's owner. Needs a session or an admin token; full tokens are refused.",
+        "description": "`{enabled, tiles_url, geocoder_url, geocoder, geocoder_key_set, locked, defaults: {tiles_url, geocoder_url}}`; `PUT {enabled, tiles_url?, geocoder_url?, geocoder?, geocoder_key?}` (empty URLs use the defaults; `geocoder` is `photon` or `geoapify`; `geocoder_key` stores Geoapify's key after a test search, `\"\"` removes it, and the key is never returned: `400 invalid_input` when Geoapify refuses it). `geocoder` reads `geoapify` only while a key is stored. A value set by `OPENTODO_MAPS*` is listed in `locked` and cannot be changed. Changes are audited as `settings.changed` (`maps.enabled`, `maps.tiles_url`, `maps.geocoder_url`, `maps.geocoder`, `maps.geocoder_key` as set or removed, never the key); refused on a demo\n\nOnly the server's owner. Needs a session or an admin token; full tokens are refused.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#maps"
         },
@@ -43568,6 +43597,8 @@
             "application/json": {
               "example": {
                 "enabled": false,
+                "geocoder": "example",
+                "geocoder_key": "example",
                 "geocoder_url": "https://todo.example.com/",
                 "tiles_url": "https://todo.example.com/"
               },
@@ -43576,6 +43607,18 @@
                   "enabled": {
                     "type": [
                       "boolean",
+                      "null"
+                    ]
+                  },
+                  "geocoder": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "geocoder_key": {
+                    "type": [
+                      "string",
                       "null"
                     ]
                   },
@@ -43608,6 +43651,8 @@
                     "tiles_url": "https://todo.example.com/"
                   },
                   "enabled": false,
+                  "geocoder": "example",
+                  "geocoder_key_set": false,
                   "geocoder_url": "https://todo.example.com/",
                   "locked": [
                     "example"
@@ -43634,6 +43679,12 @@
                     "enabled": {
                       "type": "boolean"
                     },
+                    "geocoder": {
+                      "type": "string"
+                    },
+                    "geocoder_key_set": {
+                      "type": "boolean"
+                    },
                     "geocoder_url": {
                       "type": "string"
                     },
@@ -43650,6 +43701,8 @@
                   "required": [
                     "defaults",
                     "enabled",
+                    "geocoder",
+                    "geocoder_key_set",
                     "geocoder_url",
                     "locked",
                     "tiles_url"

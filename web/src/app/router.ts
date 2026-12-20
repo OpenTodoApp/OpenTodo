@@ -538,9 +538,30 @@ resettable('routeShow', () => { show = swap })
 // The last address outside the Focus screen, where its Esc returns (focus-mode D7).
 let beforeFocus = current.startsWith('/focus') ? '/' : current
 const isFocusPath = (p: string) => p === '/focus' || p.startsWith('/focus/')
+// The last Projects screen shown this visit (projects-tab-restores-screen): the
+// Projects tab returns to it after another tab, instead of the top level.
+let lastProjects: Route | null = null
+function rememberProjects(path: string): void {
+  const r = parseRoute(path)
+  if (r.view === 'project' || r.view === 'projects') lastProjects = r.view === 'project' ? r : { view: 'projects' }
+}
+rememberProjects(current)
+resettable('lastProjects', () => { lastProjects = null; rememberProjects(current) })
 function track(next: string): void {
   if (!isFocusPath(current) && isFocusPath(next)) beforeFocus = current
+  rememberProjects(next)
   current = next
+}
+
+/**
+ * Where the Projects tab goes: the project last shown this visit when another
+ * screen is current, else the top-level Projects page (also from a project,
+ * so the tab still reaches every project).
+ */
+export function projectsTabRoute(): Route {
+  const r = parseRoute(current)
+  if (r.view === 'project' || r.view === 'projects') return { view: 'projects' }
+  return lastProjects ?? { view: 'projects' }
 }
 
 /** The view to go back to from the Focus screen: the last one shown before it, else the Inbox. */

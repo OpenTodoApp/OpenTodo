@@ -95,7 +95,9 @@ Only when every gate passes:
   - `WINGET_TOKEN`: a classic token (`public_repo`) of the GitHub account that owns the fork `<account>/winget-pkgs`; the job opens the pull request in `microsoft/winget-pkgs` from it.
   - `CHOCOLATEY_API_KEY`: the API key of the Chocolatey account that owns `opentodo-cli`.
 
-  winget and Chocolatey publish after their own review (a few days; the check reports them as pending until then). To publish a channel again, or only check what each serves: **Actions → Package managers → Run workflow** with the tag (and **publish** off to only check). A run again changes nothing a channel already has. The check also runs every night against the latest release.
+  - `PACKAGE_CHANNELS`, a repository **variable** (not a secret): the channels that are set up, separated by spaces, from `homebrew scoop linux-repo aur winget chocolatey`. The nightly check and a check by hand read it to know which channels to install from, so they never wait for the `release` environment's approval; after a publish, each publish job says whether it had its secrets instead. Add a channel here when its secrets are added.
+
+  A publish waits for one approval of the `release` environment, for all the publish jobs together. winget and Chocolatey publish after their own review (a few days; the check reports them as pending until then). To publish a channel again, or only check what each serves: **Actions → Package managers → Run workflow** with the tag (and **publish** off to only check). A run again changes nothing a channel already has. The check also runs every night against the latest release.
 
 **Promote stable.** The release moves `stable` by itself. Check that `ghcr.io/opentodoapp/opentodo:stable` now has the release's digest (`docker buildx imagetools inspect`). Run **Actions → Promote stable** with the version only when it did not (a failed or re-run image job), or to roll back to an older release: it repoints `stable` without rebuilding.
 
