@@ -100,8 +100,9 @@ The Nextcloud Tasks web app only shows calendars stored in Nextcloud itself. Use
 | `RELATED-TO;RELTYPE=DEPENDS-ON` | [Blocked by](tasks-and-projects.md#wait-for-another-task) | One line per blocker in the same calendar. A UID that is not in the calendar (yet) is kept as client data. Blockers in other projects of the same sharing are kept when a client sends the task back. A change that would make tasks wait for each other is refused with 403. |
 | `RRULE` | recurrence | See below. |
 | `CREATED` | creation time | Used when a task is created. |
+| `URL` | [origin](import.md#origins) | A web address or a [link to another app](app-links.md) becomes the task's origin when it has none, so the row and the task page show it and open it; a later `URL` updates it. An origin from anywhere else is kept. The line is also kept as client data and served back unchanged. |
 | `DTSTAMP`, `LAST-MODIFIED` | | Derived from the newest change to the task. `SEQUENCE` is ignored. |
-| everything else | `ical_extra` | Alarms the reminder model cannot express (sound or email alarms, repeating alarms, more than 20), `X-` properties, `URL`, `GEO`, `CLASS`, `DURATION`, a `DTSTART` that sets nothing, unsupported `RRULE`s… are stored verbatim in the task's opaque `ical_extra` field and returned unchanged, so a client never loses them when another device edits the task. The same properties sent back in another order, or a kept alarm sent back under a new `UID`, change nothing. |
+| everything else | `ical_extra` | Alarms the reminder model cannot express (sound or email alarms, repeating alarms, more than 20), `X-` properties, `GEO`, `CLASS`, `DURATION`, a `DTSTART` that sets nothing, unsupported `RRULE`s… are stored verbatim in the task's opaque `ical_extra` field and returned unchanged, so a client never loses them when another device edits the task. The same properties sent back in another order, or a kept alarm sent back under a new `UID`, change nothing. |
 
 Fields without a VTODO counterpart (project section, assignee, position, comments) are left untouched by CalDAV writes. A task moved to another list loses its section, as in the app.
 
