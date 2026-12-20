@@ -15155,6 +15155,7 @@
   "Projects": [
     "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/LinkOption.tsx",
+    "web/src/app/PreferencesPanels.tsx",
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/ProjectsView.tsx",
     "web/src/app/SidebarProjects.tsx",
@@ -17089,6 +17090,9 @@
   ],
   "Search templates…": [
     "web/src/app/templates/TemplateLibrary.tsx"
+  ],
+  "Search workspaces, projects and labels": [
+    "web/src/app/away/AwayDialog.tsx"
   ],
   "Second factor disabled": [
     "web/src/app/auditFormat.ts"
@@ -23700,6 +23704,7 @@
   ],
   "Workspace": [
     "web/src/app/ImportScreen.tsx",
+    "web/src/app/away/AwayDialog.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/routines/StepCard.tsx",
     "web/src/app/views/DisplayPanel.tsx"
@@ -23755,6 +23760,9 @@
   "Workspaces need a connection to your server. The lists below are from this device.": [
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspacesSettings.tsx"
+  ],
+  "Workspaces, projects and labels": [
+    "web/src/app/away/AwayDialog.tsx"
   ],
   "Workspaces, their members, groups and invite links": [
     "web/src/app/settingsSections.ts"

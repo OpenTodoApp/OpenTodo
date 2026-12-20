@@ -8338,5 +8338,7 @@
   "Photon (free)": "Photon (bezpłatny)",
   "Photon server": "Serwer Photon",
   "Powered by {name}": "Dostarczane przez {name}",
-  "Remove the key": "Usuń klucz"
+  "Remove the key": "Usuń klucz",
+  "Workspaces, projects and labels": "Obszary robocze, projekty i etykiety",
+  "Search workspaces, projects and labels": "Szukaj obszarów roboczych, projektów i etykiet"
 }

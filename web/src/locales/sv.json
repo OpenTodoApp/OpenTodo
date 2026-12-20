@@ -8338,5 +8338,7 @@
   "Photon (free)": "Photon (gratis)",
   "Photon server": "Photon-server",
   "Powered by {name}": "Drivs av {name}",
-  "Remove the key": "Ta bort nyckeln"
+  "Remove the key": "Ta bort nyckeln",
+  "Workspaces, projects and labels": "Arbetsytor, projekt och etiketter",
+  "Search workspaces, projects and labels": "Sök arbetsytor, projekt och etiketter"
 }

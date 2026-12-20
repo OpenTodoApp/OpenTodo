@@ -17,15 +17,17 @@ import (
 // completion-relative series due in the period moves to the day after it, and
 // a habit also gets the skipped record of that date.
 
-// AwayScope is what a period covers: every series, or those in the projects
-// or with the labels chosen. A series assigned to someone other than Me is
+// AwayScope is what a period covers: every series, or those in the projects,
+// with the labels or in the workspaces chosen (away-workspace, #3206; Place
+// gives a series' workspace and is needed only with Workspaces). A series assigned to someone other than Me is
 // never covered, and one of a Shared project only when its project is chosen:
 // a person's time away never moves a teammate's work.
 type AwayScope struct {
-	All              bool
-	Projects, Labels []string
-	Me               string
-	Shared           map[string]bool
+	All                          bool
+	Projects, Labels, Workspaces []string
+	Place                        func(Entity) string
+	Me                           string
+	Shared                       map[string]bool
 }
 
 func (sc AwayScope) covers(row Entity) bool {
@@ -37,6 +39,9 @@ func (sc AwayScope) covers(row Entity) bool {
 		return !sc.All && slices.Contains(sc.Projects, p)
 	}
 	if sc.All {
+		return true
+	}
+	if len(sc.Workspaces) > 0 && sc.Place != nil && slices.Contains(sc.Workspaces, sc.Place(row)) {
 		return true
 	}
 	if p != "" && slices.Contains(sc.Projects, p) {

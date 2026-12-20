@@ -8338,5 +8338,7 @@
   "Photon (free)": "Photon（無料）",
   "Photon server": "Photon サーバー",
   "Powered by {name}": "Powered by {name}",
-  "Remove the key": "キーを削除"
+  "Remove the key": "キーを削除",
+  "Workspaces, projects and labels": "ワークスペース、プロジェクト、ラベル",
+  "Search workspaces, projects and labels": "ワークスペース、プロジェクト、ラベルを検索"
 }
