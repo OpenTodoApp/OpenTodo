@@ -52,6 +52,9 @@ struct TodayComplicationView: View {
     private var done: Int { locked ? 0 : entry.context?.rows.filter(\.done).count ?? 0 }
     private var open: Int { locked ? 0 : entry.context?.rows.filter { !$0.done }.count ?? 0 }
 
+    /// Minutes to the next task with a time, for the round slot's countdown.
+    private var minutes: Int? { DayDial.until(DayDial.minutes(next?.time), now: now) }
+
     private var wait: String? {
         DayDial.until(DayDial.minutes(next?.time), now: now).map(DayDial.inWords)
     }
@@ -65,7 +68,7 @@ struct TodayComplicationView: View {
         Group {
             switch family {
             case .accessoryCircular:
-                TodayCircle(count: count, wait: locked ? nil : wait, done: done, open: open, empty: entry.context == nil)
+                TodayCircle(count: count, wait: minutes, done: done, open: open, empty: entry.context == nil)
             case .accessoryInline:
                 Text(words)
             case .accessoryCorner:
