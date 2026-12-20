@@ -9092,6 +9092,9 @@
   "In the afternoon": [
     "web/src/app/filter/conditionText.ts"
   ],
+  "In the app": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "In the calendar: dated tasks as events, multi-day tasks over their days.": [
     "web/src/app/CaldavPanel.tsx"
   ],
@@ -13613,6 +13616,9 @@
   "Only items in the Trash can be deleted permanently. Delete it first.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "Only on this device. Push and system notifications still arrive.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Only people who already have an account on this server can use it. The server owner can let members invite new people in Settings → People.": [
     "web/src/app/InviteLinksSection.tsx"
   ],
@@ -15756,6 +15762,9 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Reminders are scheduled on this phone and shown without a push service.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Reminders in the app": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Reminders may arrive a few minutes late.": [

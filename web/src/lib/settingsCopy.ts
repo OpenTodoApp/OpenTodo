@@ -528,6 +528,14 @@ export const SETTINGS_COPY = {
       sound: { label: msg('Reminder sound'), description: msg('On all your devices. Urgent reminders still ring.') },
     },
   },
+  // Reminders as cards inside the app (reminders-in-app-switch D1): a per-device switch.
+  'reminder-cards': {
+    title: msg('In the app'),
+    icon: 'bell',
+    rows: {
+      cards: { label: msg('Reminders in the app'), description: msg('Only on this device. Push and system notifications still arrive.') },
+    },
+  },
   // Where new tasks are added (add-position D1): the synced user_prefs.add_position.
   'add-position': {
     title: msg('New tasks'),
