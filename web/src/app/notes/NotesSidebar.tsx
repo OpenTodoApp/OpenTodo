@@ -13,6 +13,7 @@ import { act } from '../actionError'
 import { NoteFavouriteMenu } from '../FavouritesGroup'
 import { navigate, type Route } from '../router'
 import { useFavourites } from '../useFavourites'
+import { JournalMonth } from './Journal'
 
 /** How many recently changed notes the space lists. */
 export const RECENT_NOTES = 5
@@ -71,6 +72,12 @@ export function NotesSidebar({ route, collapsed }: { route: Route; collapsed: bo
       {recent.length > 0 && (
         <SidebarGroup title={t('Recent')} collapsed={collapsed} testId="sidebar-notes-recent">
           {recent.map((n) => <div key={n.id}>{row(n.id, n.title)}</div>)}
+        </SidebarGroup>
+      )}
+      {/* The journal's month, days with a daily note marked (notes-studio D4). */}
+      {!collapsed && (
+        <SidebarGroup title={t('Journal')} collapsed={collapsed} testId="sidebar-notes-journal">
+          <div className="px-1 pb-2" data-sidebar-journal><JournalMonth value={route.view === 'notes' ? route.day ?? null : null} /></div>
         </SidebarGroup>
       )}
     </div>

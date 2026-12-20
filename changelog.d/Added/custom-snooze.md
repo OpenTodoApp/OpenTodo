@@ -1,1 +1,0 @@
-- **Snooze a reminder until a time you pick.** The reminder card offers **Until…** after its presets: pick a date and time, and it fires again then, on every device.

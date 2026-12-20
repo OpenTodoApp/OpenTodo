@@ -16,12 +16,25 @@ const prop = (n: string) => root().style.getPropertyValue(n)
 const metas = () => [...document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map((m) => [m.content, m.getAttribute('media') ?? ''])
 
 beforeEach(() => {
-  for (const a of ['data-theme', 'data-accent', 'data-ot-theme', 'style']) root().removeAttribute(a)
+  for (const a of ['data-theme', 'data-accent', 'data-ot-theme', 'data-bg-picture', 'style']) root().removeAttribute(a)
   for (const m of [...document.head.querySelectorAll('meta, style')]) m.remove()
   localStorage.clear()
 })
 
 describe('appearance.js', () => {
+  it('draws a kept background picture, and nothing that is not a redrawn JPEG (background-picture)', () => {
+    localStorage.setItem('opentodo.backgroundPicture', 'veil')
+    localStorage.setItem('opentodo.backgroundPictureData', 'data:image/jpeg;base64,AAAA')
+    boot()
+    expect(root().getAttribute('data-bg-picture')).toBe('veil')
+    expect(prop('--bg-picture-url')).toBe('url("data:image/jpeg;base64,AAAA")')
+    root().removeAttribute('data-bg-picture')
+    root().removeAttribute('style')
+    localStorage.setItem('opentodo.backgroundPictureData', 'data:image/jpeg;base64,AA") url("https://example.com/x')
+    boot()
+    expect(root().hasAttribute('data-bg-picture')).toBe(false)
+  })
+
   it('applies a built-in theme and its bar', () => {
     localStorage.setItem('ot.appearance', JSON.stringify({ mode: 'light', accent: 'teal', bar: '#0f766e' }))
     boot()

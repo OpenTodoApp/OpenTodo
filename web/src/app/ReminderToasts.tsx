@@ -1,7 +1,8 @@
 import { Button, Icon, Menu, MenuItem, ToastRegion, useMediaQuery } from '../ui'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { getTask, touchReminders } from '../lib/localData'
+import { currentUserPrefsRow, getTask, touchReminders } from '../lib/localData'
+import { reminderSoundOn } from '../lib/reminderSoundPref'
 import { hlcSeed } from '../lib/hlc'
 import { pushEnabledHere, swRegistration } from '../lib/push'
 import { dismissReminder, snoozeReminder } from '../lib/reminders'
@@ -159,6 +160,7 @@ async function notifyIfHidden(list: DueReminder[], notified: Set<string>): Promi
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
   if (await pushEnabledHere()) return // the push path covers this device
   const reg = await swRegistration(1000)
+  const sound = reminderSoundOn(currentUserPrefsRow())
   for (const d of list) {
     const key = `${d.reminder.id}@${d.reminder.fire_at}`
     if (notified.has(key)) continue
@@ -166,6 +168,8 @@ async function notifyIfHidden(list: DueReminder[], notified: Set<string>): Promi
     const options: NotificationOptions = {
       // Shown as it fires, so the due's words are as of its firing (push-due-date D1); a habit names that firing's time.
       body: reminderBody(d.task, d.reminder.fire_at ?? Date.now()) ?? t('Reminder'), tag: `reminder:${d.reminder.id}`, icon: '/pwa-192.png',
+      // reminder-sound D2: silent when the account turned Reminder sound off; an urgent reminder keeps its sound.
+      silent: !sound && d.reminder.urgent !== true,
       data: { reminderId: d.reminder.id, taskId: d.task.id, fireAt: d.reminder.fire_at },
     }
     try {

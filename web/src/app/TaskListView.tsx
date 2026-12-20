@@ -10,7 +10,7 @@ import { Suspense, useRef, type CSSProperties } from 'react'
 import { preloadable } from '../lib/lazy'
 import { ProjectCalendarLayout } from './task-list/listExtras'
 import { t } from '../lib/i18n'
-import { completedOpenKey, flatRow } from '../lib/listGroups'
+import { completedOpenKey, flatRow, subProjectLead } from '../lib/listGroups'
 import { canEditTasks, roleOf } from '../lib/sharing'
 import { LOGBOOK_PAGE } from '../lib/logbook'
 import { setCompletedDisplay } from '../lib/completedDisplay'
@@ -28,7 +28,7 @@ import { QuickAdd } from './QuickAdd'
 import { QUICK_ADD_DRAFT_KEYS } from './quickadd/draft'
 import { AddSection } from './Sections'
 import { INBOX_HOME } from '../lib/sections'
-import { SubProjectsGroup, subProjectLead } from './SubProjects'
+import { SubProjectsGroup } from './SubProjects'
 import { CompleteParentPrompt, EmptyState, FilteredEmpty, HiddenNote, ListPageActions, MissingTarget, phoneGroups, placeholderFor, ReadOnlyQuickAdd, RowPickerDialogs } from './task-list/ListChrome'
 import { GroupedList, LogbookMore, useRowRenderer } from './task-list/ListGroups'
 import { STICKY_QUICK_ADD, useStickyQuickAdd } from './task-list/stickyQuickAdd'
@@ -83,7 +83,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
     view: route.view, labelId: route.view === 'label' ? route.id : undefined, withSubProjectsOf: m.withSubProjects ? projectId ?? undefined : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
     habits: m.habits, isReadOnly, board, manual, ownOrder: !!ownOrder, dayOrderIds, treeView: m.treeView || m.nested, dropAt: drag.dropAt, draggingId: drag.draggingId, ticked: selection.ticked,
     showCheckbox: selectMode || (fine && selection.ticked.size > 0), selectMode, fieldColumns: m.fieldColumns, projectFieldDefs: m.projectFieldDefs, siblingPos: m.siblingPos,
-    timeColumn: m.timeColumn, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, hidden: m.display?.hidden, actions: rowActions, ...useAddLines(rows, ui), edgeOf, cardNotes,
+    timeColumn: m.timeColumn, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, hidden: m.rowHidden, actions: rowActions, ...useAddLines(rows, ui), edgeOf, cardNotes,
     inlineId: inline?.id ?? null, renderInline, expandedId, swipe: useListSwipe(listRoot, !fine && selection.ticked.size === 0 && !selectMode && !board, rows.length),
     swipeEditTitle: !timeline,
     editInPlace: !board && !timeline,
@@ -139,6 +139,8 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
           {timeline && <SubProjectsGroup groups={subProjectLead(taskGroups) ?? []} projects={m.projects} toggle={m.toggleCollapsed} />}
           {own.length === 0 && !upcomingCal.hasEvents && !taskGroups.find((g) => g.key === 'all')?.folded && !(board || m.liveSections.length > 0) && (m.duration || m.queryFilter?.query || completedNarrowed
             ? <FilteredEmpty onClear={() => { m.chooseDuration(null); m.queryFilter?.setQuery(''); m.setCompletedQuery(''); if (completedNarrowed) setCompletedDisplay({ projects: [] }) }} />
+            // A project led by its Sub-projects group has content at the top: no empty page above it (#3180).
+            : subProjectLead(taskGroups) ? null
             : <EmptyState view={route.view} waiting={groups.find((g) => g.key === 'blocked')?.count ?? 0} readOnly={m.projectReadOnly}
                 completed={hiddenDone} onShowCompleted={showCompleted} />)}
 

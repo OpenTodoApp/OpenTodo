@@ -413,10 +413,10 @@ export interface ShellQuickAddOption {
   color?: string
 }
 
-/** Which tool: the date menu, priority, project or label. */
-export type ShellQuickAddToolId = "date" | "priority" | "project" | "label"
+/** Which tool: the date menu, priority, project, label or reminder (contract 2: the web app sends `reminder` only to a shell of contract version 2 or later). */
+export type ShellQuickAddToolId = "date" | "priority" | "project" | "label" | "reminder"
 
-/** A tool of the sheet's tool row (date, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options. */
+/** A tool of the sheet's tool row (date, reminder, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options. */
 export interface ShellQuickAddTool {
   id: ShellQuickAddToolId
   label: string
@@ -582,15 +582,27 @@ export interface ShellReminder {
   due?: string
   /** Only on an urgent reminder, which the iPhone and Android apps ring as an alarm (ios-urgent-alarms D3, android-urgent-alarms). */
   urgent?: true
+  /** Only while the account's Reminder sound is off, never on an urgent reminder: the shell shows the notification without a sound (reminder-sound D3). */
+  silent?: true
 }
 
 /** The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`; the shell arms the first 500. */
 export type ShellReminderSchedule = ShellReminder[]
 
+/** A reminder whose task was completed (ios-withdraw-reminders D2): the shell removes its delivered notification when it was shown at or before `before`. */
+export interface ShellReminderWithdrawal {
+  id: string
+  /** The completion of its task (for a repeating task, of the occurrence), milliseconds since the epoch. */
+  before: number
+}
+
+/** The argument of `withdrawReminders`: the reminders of tasks completed in the last 7 days, newest completion first (ios-withdraw-reminders D3). */
+export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
+
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -784,13 +796,14 @@ export interface BridgeMethods {
   publishFocus: ShellFocus
   scheduleGeofences: ShellGeofencePayload
   scheduleReminders: ShellReminderSchedule
+  withdrawReminders: ShellReminderWithdrawals
   setSystemBars: ShellSystemBars
   quickAddNotification: ShellQuickAddRequest
   publishWidget: ShellWidgetData
 }
 
 /** The version of this contract (mobile/contract/VERSION), which a shell reports as `schema`. */
-export const CONTRACT_VERSION = 1
+export const CONTRACT_VERSION = 2
 
 /** The views of the version 2 channel: the arguments of a query or subscription and the data of its answer and pushes. */
 export interface ChannelViews {
@@ -905,6 +918,8 @@ export const SINCE = {
   ShellPushState: 0,
   ShellReminder: 0,
   ShellReminderSchedule: 0,
+  ShellReminderWithdrawal: 1,
+  ShellReminderWithdrawals: 1,
   ShellCapability: 0,
   ShellPermission: 0,
   ShellHaptic: 0,

@@ -692,7 +692,7 @@ async function touchInput(p, base) {
     const cs = getComputedStyle(el)
     return cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 ? `outline on ${el.tagName.toLowerCase()}` : cs.boxShadow !== 'none' && el.matches('.ui-input') ? `ring on ${el.tagName.toLowerCase()}` : ''
   })
-  for (const [name, path, selector, twice] of [['field', '/settings/general/focus', 'input.ui-input:visible', false], ['switch', '/settings/general/focus', '[role="switch"]:visible', true]]) {
+  for (const [name, path, selector, twice] of [['field', '/settings/features/focus', 'input.ui-input:visible', false], ['switch', '/settings/features/focus', '[role="switch"]:visible', true]]) {
     await p.goto(base + path)
     const target = p.locator(selector).first()
     await target.waitFor({ timeout: 10000 }).catch(() => {})

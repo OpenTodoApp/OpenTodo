@@ -5,7 +5,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
-import { createProject, createTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
+import { createProject, createTask, resetDeviceId, setTaskCompleted, updateProject } from '../lib/ops'
 import type { User, WorkspaceEntry } from '../lib/types'
 import { storeWorkspaces } from '../lib/workspaces'
 import { minWidthPx, render, waitFor } from '../ui/test-utils'
@@ -71,6 +71,32 @@ describe('Projects on a phone', () => {
     await r.unmount()
   })
 
+  it('shows an area\'s open tasks, sub-projects included, and no progress bar (#3181)', async () => {
+    const home = await createProject({ name: 'Home' })
+    await updateProject(home, { flow_mode: 'area' })
+    const garden = await createProject({ name: 'Garden', parent_id: home })
+    await setTaskCompleted(await createTask({ title: 'Buy paint', project_id: home }), true)
+    await createTask({ title: 'Paint the fence', project_id: home })
+    await createTask({ title: 'Plant the roses', project_id: garden })
+    // A deferred task is not open yet, as in the sidebar.
+    await createTask({ title: 'Prune', project_id: home, start: '2099-01-01' })
+    const r = await open()
+    await waitFor(() => card(home)?.querySelector('[data-project-count]')?.textContent === '2 open tasks', 'the open count')
+    expect(card(home)!.querySelector('[data-project-progress]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('shows a reusable list\'s open tasks and no progress bar', async () => {
+    const list = await createProject({ name: 'Groceries' })
+    await updateProject(list, { reusable: true })
+    await setTaskCompleted(await createTask({ title: 'Milk', project_id: list }), true)
+    await createTask({ title: 'Bread', project_id: list })
+    const r = await open()
+    await waitFor(() => card(list)?.querySelector('[data-project-count]')?.textContent === '1 open task', 'the open count')
+    expect(card(list)!.querySelector('[data-project-progress]')).toBeNull()
+    await r.unmount()
+  })
+
   it('shows a feature tile only while its feature is on', async () => {
     await storeWorkspaces([workspace({ notes: false, habits: false })])
     await createProject({ name: 'Home' })
@@ -79,6 +105,16 @@ describe('Projects on a phone', () => {
     await waitFor(() => !document.querySelector('[data-feature-tile="notes"]'), 'no Notes tile')
     expect(document.querySelector('[data-feature-tile="calendar"]')).not.toBeNull()
     expect(document.querySelector('[data-new-project]')).not.toBeNull()
+    await r.unmount()
+  })
+
+  it('puts the feature tiles first, whatever the number of projects', async () => {
+    const home = await createProject({ name: 'Home' })
+    await createProject({ name: 'Work' })
+    const r = await open()
+    await waitFor(() => !!card(home) && !!document.querySelector('[data-feature-tiles]'), 'the cards and the tiles')
+    const tiles = document.querySelector('[data-feature-tiles]')!
+    expect(tiles.compareDocumentPosition(card(home)!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await r.unmount()
   })
 

@@ -1,1 +1,0 @@
-- **A project's Completed group follows its Order by.** In a list ordered by name, ticked items are by name too, so one is quick to find and untick. In manual order the most recently completed still comes first.

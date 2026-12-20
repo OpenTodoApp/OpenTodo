@@ -45,12 +45,16 @@
       "workspace_id"
     ],
     "form": [
+      "accent",
       "attachments",
+      "brand",
       "confirm_email",
       "confirmation",
       "created_at",
       "deleted_at",
       "fields",
+      "intro",
+      "logo",
       "name",
       "origins",
       "position",
@@ -250,6 +254,7 @@
     ],
     "section": [
       "aisle",
+      "archived_at",
       "color",
       "created_at",
       "deleted_at",
@@ -406,6 +411,7 @@
       "quick_queries",
       "reminder_default_dated",
       "reminder_default_timed",
+      "reminder_sound",
       "routines_hide_successes",
       "routines_seen_at",
       "row_click",
@@ -501,8 +507,10 @@
       "options"
     ],
     "form": [
+      "brand",
       "confirmation",
       "fields",
+      "intro",
       "name"
     ],
     "frame": [

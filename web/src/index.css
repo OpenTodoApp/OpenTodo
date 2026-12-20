@@ -1036,6 +1036,32 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor .ProseMirror-hideselection *::selection { background: transparent; }
 /* editor-everywhere: quotes, code blocks, tables (scrolling in their own box), images, mentions. */
 .notes-editor blockquote { @apply space-y-2 border-s-[3px] border-strong ps-4; }
+/* A callout (note-callouts): a quote led by [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] or
+   [!CAUTION] is a soft box in its kind's colour, its name in bold first. The editor keeps
+   the marker in the text and draws it as the name (data-label) unless the caret is on it. */
+.md-callout { @apply space-y-1 rounded-control border-0 px-3 py-2 text-default; background: var(--callout-bg); }
+.md-callout[data-callout="note"] { --callout-bg: var(--ot-info-soft); --callout-text: var(--ot-info-soft-text); }
+.md-callout[data-callout="tip"] { --callout-bg: var(--ot-success-soft); --callout-text: var(--ot-success-soft-text); }
+.md-callout[data-callout="important"] { --callout-bg: var(--ot-accent-soft); --callout-text: var(--ot-accent-soft-text); }
+.md-callout[data-callout="warning"] { --callout-bg: var(--ot-warning-soft); --callout-text: var(--ot-warning-soft-text); }
+.md-callout[data-callout="caution"] { --callout-bg: var(--ot-danger-soft); --callout-text: var(--ot-danger-soft-text); }
+.md-callout__title { @apply m-0 flex items-center gap-1.5 font-semibold; color: var(--callout-text); }
+.notes-editor blockquote.md-callout { @apply border-s-0 ps-3; }
+/* A note's project and labels under its title (notes-foglio D2): quiet pills. */
+.note-chip { @apply inline-flex max-w-full min-h-7 items-center gap-1.5 rounded-full border border-soft px-2.5 py-0.5 text-meta text-default; }
+button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
+.note-chip--add { @apply border-transparent text-muted; }
+/* Another note shown in place (note-embeds): a quiet card with the note's link on top. */
+/* In the editor the link node holds it: the host is a block of its own. */
+.note-embed-host { display: block; }
+/* Alone on its line, it needs no caret line before or after it. */
+.notes-editor p:has(> .note-embed-host) > :is(.ProseMirror-separator, .ProseMirror-trailingBreak) { display: none !important; }
+.note-embed { @apply my-2 block rounded-control border border-soft px-3 py-2; }
+.note-embed__head { @apply mb-1 flex min-w-0 items-center gap-1.5 text-meta; }
+.note-embed__body { @apply space-y-2; }
+.note-embed--gone { @apply flex items-center gap-1.5 text-faint; }
+.md-callout__marker { font-size: 0; }
+.md-callout__marker::before { content: attr(data-label); font-size: var(--text-body); font-weight: 600; color: var(--callout-text); }
 .notes-editor pre { @apply overflow-x-auto rounded-control bg-sunken p-2 font-mono text-meta dark:bg-raised; white-space: pre; }
 /* notes-writing D5, D7: a code block reads as a page of code: 13/20, 12 px in, the Copy
    button over its top corner (on hover where there is one) instead of a row of its own,
@@ -1187,6 +1213,16 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-graph__empty { @apply pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center; }
 .notes-graph__zoom { @apply absolute inset-e-3 bottom-3 flex flex-col gap-0.5 rounded-control border border-default bg-surface p-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
 .notes-graph__centre { @apply absolute bottom-3 inset-s-3 flex max-w-[calc(100%-5rem)] items-center gap-2 rounded-control border border-default bg-surface py-0.5 ps-2.5 pe-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
+/* A note's Insert bar (notes-studio D2): the blocks by name over the text, clear of the
+   corner's buttons at its end; one line that never scrolls (what does not fit waits in More). */
+.notes-insert { @apply -ms-1 mb-2 flex items-center gap-0.5 overflow-hidden border-b border-soft px-1 pb-1.5; margin-inline-end: var(--notes-corner, 0px); scrollbar-width: none; }
+.notes-insert__item { @apply inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-control px-2 text-meta text-muted hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
+.notes-insert__tile { @apply flex min-h-11 w-full items-center gap-2 rounded-card border border-soft px-3 text-start text-body text-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
+/* A docked note's Details beside its text (notes-studio D3): sticky in the panel's scroller. */
+.note-details { @apply sticky top-0 max-h-[calc(100dvh-8rem)] w-72 shrink-0 overflow-y-auto border-s border-soft px-3 pt-3 pb-6; }
+/* On a narrow panel, over the note's end (the room is the note's height; the card sticks). */
+.note-details-over { @apply absolute inset-y-0 end-0 z-raised; }
+.note-details-over > .note-details { @apply w-80 rounded-s-card bg-surface shadow-2; }
 .editor-toolbar { @apply -mx-2 mb-1 flex items-center gap-1 overflow-x-auto px-2 py-1; }
 /* A note's formatting row stays in view while a long note scrolls (#2014, #3001): it sticks
    at the top of the panel's or page's scroller, just under the page's own sticky header
@@ -1225,6 +1261,18 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
    the bar and the code, so it takes the rendered block's look and keeps the editor's
    own code typography. */
 .notes-editor .md-code > pre { @apply m-0; }
+/* A formula or diagram (note-math-diagrams D2): drawn under its source in the
+   editor, in place of the source in rendered Markdown. It scrolls sideways when it is
+   wider than the note, and follows the text colour. */
+.md-drawing { @apply overflow-x-auto px-3 py-2 text-center text-default; }
+.md-drawing:empty { @apply hidden; }
+.md-drawing[aria-busy] { @apply min-h-10; }
+.md-drawing svg { @apply mx-auto h-auto max-w-full; }
+.md-drawing .katex-display { @apply m-0; }
+.md-code[data-drawn] { @apply bg-transparent dark:bg-transparent; }
+.md-code[data-drawn] > .md-code__bar { @apply absolute inset-e-0 top-0; }
+.notes-editor .md-drawing { @apply border-t border-soft; }
+.md-drawing__failed { @apply m-0 text-start; }
 /* A note's outline (note-outline D2): the Outline button beside the Formatting toggle,
    or a column in the start margin, sticky inside the note's scroller and never a
    scroller of its own; the room around the note makes space for it. */
@@ -2434,7 +2482,16 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
   [data-row-title] { -webkit-line-clamp: none !important; line-clamp: none !important; }
   [data-task-id] { break-inside: avoid; }
   [data-group-header] { break-after: avoid; }
+  /* A note printed from its menu (note-callouts D3): only its copy under <body> (noteExport.ts), as drawn on screen.
+     In this layer: an !important in a layer beats an unlayered one. */
+  :root[data-print-note] #root { display: none !important; }
+  :root[data-print-note] #print-note { display: block !important; max-width: 48rem; margin-inline: auto; }
+  #print-note > h1 { @apply mb-4 text-h2 font-semibold; }
+  #print-note > .notes-editor { padding-inline: 0 !important; }
+  #print-note .md-callout, #print-note pre, #print-note .md-drawing, #print-note table, #print-note img { break-inside: avoid; }
+  #print-note .md-callout { border: 1px solid var(--ot-border); }
 }
+#print-note { display: none; }
 }
 
 /* Outside every layer, so a rotate utility on a mirrored chevron loses to it. */
@@ -2523,3 +2580,76 @@ span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
   }
 }
 @keyframes setup-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* A background picture of your own (OpenSpec change background-picture), on this device only:
+   data-bg-picture and --bg-picture-url on <html> come from public/appearance.js and
+   lib/backgroundPicture.ts. The strength is fixed so text keeps its contrast. Veil: one fixed
+   layer behind the whole app draws the picture, blurred, under a veil of the canvas (about a
+   third of the picture shows); the sidebar column, the content frame and the phone's list let
+   it through, while bars, cards, menus and drawers keep their solid colours. Header: the picture
+   behind a day page's title (Today, Upcoming), under a dark scrim, with the head's text in white. */
+html[data-bg-picture="veil"] [data-app-shell] { isolation: isolate; }
+html[data-bg-picture="veil"] [data-app-shell]::before {
+  content: "";
+  position: fixed;
+  inset: -3rem;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(24px);
+  background: linear-gradient(color-mix(in srgb, var(--ot-canvas) 70%, transparent), color-mix(in srgb, var(--ot-canvas) 70%, transparent)), var(--bg-picture-url) center / cover no-repeat;
+}
+html[data-bg-picture="veil"] [data-app-shell] > main[data-app-frame],
+html[data-bg-picture="veil"] [data-app-shell] [data-phone-screen] { background-color: transparent; }
+@media (min-width: 48rem) and (pointer: fine), (min-width: 80rem) {
+  html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] { --sidebar-bg: transparent; }
+  /* The sidebar's sticky group headers take the column's colour: clear like it. */
+  html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] [class*="bg-(--sidebar-bg"] { background-color: transparent; }
+}
+html[data-bg-picture="header"] [data-page-head="day"],
+html[data-bg-picture="header"] [data-phone-head][data-day-head] {
+  position: relative;
+  top: auto;
+  margin-inline: calc(-1 * var(--spacing-page-gutter));
+  padding-inline: var(--spacing-page-gutter);
+  padding-top: 7rem;
+  padding-bottom: 1rem;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.38) 45%, rgb(0 0 0 / 0.64)), var(--bg-picture-url) center / cover no-repeat;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  --ot-text-strong: #fff;
+  --ot-text: #fff;
+  --ot-muted: rgb(255 255 255 / 0.88);
+  --ot-accent-text: #fff;
+  --ot-danger: #ffc2b8;
+  --ot-warning: #ffe0a3;
+  --ot-hover: rgb(255 255 255 / 0.16);
+  --ot-surface: rgb(0 0 0 / 0.24);
+  --ot-border: rgb(255 255 255 / 0.36);
+  --ot-border-input: rgb(255 255 255 / 0.5);
+  color: #fff;
+}
+/* On a phone the picture runs to the top, behind the bar (clear until the page scrolls), and the
+   list starts on a rounded edge over it. */
+html[data-bg-picture="header"] [data-phone-head][data-day-head] {
+  margin-top: calc(-3rem - max(0.25rem, var(--safe-top)));
+  padding-top: calc(10rem + max(0.25rem, var(--safe-top)));
+  padding-bottom: 2.25rem;
+  margin-inline: calc(-1 * var(--spacing-page-gutter) - 0.25rem);
+  padding-inline: calc(var(--spacing-page-gutter) + 0.25rem);
+  margin-bottom: 0.25rem;
+}
+html[data-bg-picture="header"] [data-phone-head][data-day-head]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1.25rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--ot-canvas);
+}
+html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [data-day-head]) {
+  --ot-text-strong: #fff;
+  --ot-text: #fff;
+  --ot-muted: rgb(255 255 255 / 0.9);
+  --ot-hover: rgb(255 255 255 / 0.16);
+  color: #fff;
+}

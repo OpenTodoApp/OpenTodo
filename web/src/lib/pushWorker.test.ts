@@ -9,6 +9,7 @@ import { addReminder } from './reminders'
 import { checkReminders, SHOWN_KEY, type ShownSet } from './reminderWatcher'
 import { describeDue, logicalDay, resolveDateTime, todayISO } from './dates'
 import { setUserPref, type DateTimePrefs } from './userPrefs'
+import { setReminderSound } from './reminderSoundPref'
 import { applyReminderAction, handleShellUrl } from './shellActions'
 import { occurrenceId } from './ids'
 import source from '../push-sw.js?raw'
@@ -95,6 +96,19 @@ describe('service worker reminder handlers', () => {
     expect(shown[reminderId]).toEqual({ fireAt: now - 1000, by: 'sw' })
     // The in-app path does not repeat a reminder the worker already showed.
     expect(await checkReminders(now)).toEqual([])
+  })
+
+  it('reminder-sound: with Reminder sound off the notification is silent', async () => {
+    const { taskId, reminderId, now } = await setup()
+    const loud = loadWorker()
+    await dispatch(loud, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: now - 1000 }))
+    expect(loud.shown[0].options.silent).toBe(false)
+    await setReminderSound(false)
+    db.close()
+    await db.open()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: now - 500 }))
+    expect(sw.shown[0].options.silent).toBe(true)
   })
 
   it('a habit with a tiny version names it in the body (habits-home "Reminder text")', async () => {

@@ -1,0 +1,1 @@
+- **Show a note inside another.** Type `![[` (or `/` and Embed note…) to show another note, or one of its sections, in place. It stays up to date with the original and is stored as a link, `![Title#Heading](?note=…)`.

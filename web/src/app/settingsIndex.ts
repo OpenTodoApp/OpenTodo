@@ -148,6 +148,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   calendar: { section: 'account', page: 'language', keywords: 'capacity hours working hours' },
   // Notifications
   'default-reminders': { section: 'notifications', page: 'reminders', keywords: 'reminder default automatic alarm due time all-day before' },
+  'reminder-sound': { section: 'notifications', page: 'reminders', keywords: 'sound silent quiet mute vibrate notification' },
   notifications: { section: 'notifications', page: 'push', keywords: 'reminders push' },
   'location-reminders': { section: 'notifications', page: 'push', keywords: 'location place geofence arrive leave gps background phone android iphone' },
   'app-badge': { section: 'notifications', page: 'push', keywords: 'badge count icon home screen today' },

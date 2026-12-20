@@ -269,6 +269,11 @@ var Schema = map[string]map[string]Field{
 		// language; clients read an unknown key as null, and the REST API
 		// refuses it (invalid_aisle). Sync checks the kind only. Additive.
 		"aisle": {Kind: kNullableString, Default: `null`},
+		// When the section was archived (OpenSpec change archive-sections, GitHub
+		// issue #2622), Unix ms, or null. An archived section and its tasks leave
+		// the project's list and board for its folded "Archived sections" group;
+		// the tasks are otherwise unchanged. Additive; older clients ignore it.
+		"archived_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	// field: a custom field definition of one project (OpenSpec change
 	// custom-fields, design D1). Like a section it lives in its project's sharing
@@ -320,9 +325,17 @@ var Schema = map[string]map[string]Field{
 		// its requester confirms their email address.
 		"attachments":   {Kind: kBool, Default: `false`},
 		"confirm_email": {Kind: kBool, Default: `false`},
-		"position":      {Kind: kNumber, Default: `0`},
-		"created_at":    {Kind: kNumber, Default: `0`},
-		"deleted_at":    {Kind: kNullableNumber, Default: `null`},
+		// The form's look (desk-form-look D1), written by the owner and admins:
+		// the logo's version (the server writes it when a picture is uploaded
+		// and serves the picture by the form's id; 0 is none), the name beside
+		// the logo, the introduction and the colour.
+		"logo":       {Kind: kNumber, Default: `0`},
+		"brand":      {Kind: kFormBrand, Default: `""`, Content: true},
+		"intro":      {Kind: kFormIntro, Default: `""`, Content: true},
+		"accent":     {Kind: kFormAccent, Default: `null`},
+		"position":   {Kind: kNumber, Default: `0`},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	// note: a standalone note (OpenSpec change notes-overview, design D1), not a
 	// task: it never shows in task lists, counts, calendars, filters or
@@ -816,6 +829,10 @@ var Schema = map[string]map[string]Field{
 		"haptics": {Kind: kString, Default: `""`},
 		// The optional completion sound is enabled only by an explicit "on".
 		"completion_sound": {Kind: kString, Default: `""`},
+		// Reminder notifications' sound on this user's devices (OpenSpec change
+		// reminder-sound, design D1): "off" shows them silently; clients read an
+		// empty or unknown value as "on" and keep the stored value.
+		"reminder_sound": {Kind: kString, Default: `""`},
 		// Completing a parent (OpenSpec change keep-open-subtasks, design D1):
 		// "keep" completes only the parent and leaves its open subtasks open
 		// (kept); empty or any other value completes them too.
