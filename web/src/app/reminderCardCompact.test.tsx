@@ -71,11 +71,11 @@ describe('the reminder card', () => {
   // reminders-in-app-switch (#3261): the device's switch off, no card; on again, the card is back.
   it('shows no card while Reminders in the app is off on this device', async () => {
     media(false)
-    await setReminderCardsShown(false)
     await twoDue()
     const r = await render(<ReminderToasts />)
-    await new Promise((ok) => setTimeout(ok, 300))
-    expect(cards()).toHaveLength(0)
+    await waitFor(() => cards().length === 2, 'the cards')
+    await setReminderCardsShown(false)
+    await waitFor(() => cards().length === 0, 'no card while off')
     await setReminderCardsShown(true)
     await waitFor(() => cards().length === 2, 'the cards back')
     await r.unmount()
