@@ -34,7 +34,9 @@ var (
 	viewRowLayouts = []string{"", "line", "detailed"}
 	// viewSubtasks: Nest subtasks in the List layout, or the flat list (GitHub issue 1108).
 	viewSubtasks = []string{"", "nested"}
-	viewEnumSets = map[string][]string{"kind": viewKinds, "group_by": viewGroupBy, "sort_dir": viewSortDir, "layout": viewLayouts, "row_layout": viewRowLayouts, "subtasks": viewSubtasks}
+	// viewUndated: tasks without a value first or last under a date order (GitHub issue 3264).
+	viewUndated  = []string{"", "first", "last"}
+	viewEnumSets = map[string][]string{"kind": viewKinds, "group_by": viewGroupBy, "sort_dir": viewSortDir, "layout": viewLayouts, "row_layout": viewRowLayouts, "subtasks": viewSubtasks, "undated": viewUndated}
 	// viewRowProps are the row properties a view can hide (views-and-display D3), and
 	// "+workspace", which shows the opt-in Workspace property (row-workspace-chip D1).
 	viewRowProps = []string{"date", "project", "labels", "estimate", "assignee", "deadline", "start", "origin", "energy", "notes", "+workspace"}
