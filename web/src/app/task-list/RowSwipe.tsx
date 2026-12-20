@@ -21,7 +21,6 @@ import { inlineDelta } from '../../lib/direction'
 import { ScheduleSheetDrawContext } from './rowDraw'
 import { useSlotChoices, type ScheduleChoice } from './slotChoices'
 
-
 const EDGE = 'data-swipe-edge'
 
 /** Every child of the row but the edge: what the finger moves. */
