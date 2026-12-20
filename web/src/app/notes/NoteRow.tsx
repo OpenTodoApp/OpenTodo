@@ -8,6 +8,7 @@ import type { ReactNode } from 'react'
 import type { SnippetSegment } from '../../lib/noteSearch'
 import type { NoteEntry } from '../../lib/noteList'
 import { firstLineOf } from '../../lib/noteCapture'
+import { withoutDrawn } from '../../lib/notePreview'
 import { stripMarkdown } from '../../lib/noteSearch'
 import type { Label, Project } from '../../lib/types'
 import { Icon, LabelChips, Menu, MenuGroup, MenuItem, type IconName } from '../../ui'
@@ -46,7 +47,7 @@ export interface NoteRowProps {
 
 /** The start of a note's text as plain text, enough for two lines; `skipFirst` drops the line the title came from. */
 export function previewOf(text: string, skipFirst = false): string {
-  let s = text.slice(0, 600)
+  let s = withoutDrawn(text.slice(0, 1200)).slice(0, 600) // formulas and diagrams only read drawn (notes-atlas D5)
   if (skipFirst) s = s.replace(/^[^\n]*\n?/, '')
   // A callout's marker (note-callouts) is not text.
   s = s.replace(/^(\s*>\s*)\[![A-Za-z]+\][+-]?/gm, '$1')

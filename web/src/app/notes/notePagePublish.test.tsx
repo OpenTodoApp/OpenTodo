@@ -9,7 +9,7 @@ import { resetDeviceId } from '../../lib/ops'
 import { setCurrentUserId } from '../../lib/sharing'
 import { setKnownTaskPages } from '../../lib/taskPageStore'
 import { click, key, render, waitFor } from '../../ui/test-utils'
-import { NotePanel } from './NoteEditor'
+import { NotePage } from './NoteEditor'
 
 const ME = 'u-me'
 let run = 0
@@ -56,7 +56,7 @@ async function openMenu(container: HTMLElement) {
 describe('publishing from a note', () => {
   it('Publish and copy: the link once, the one-time notice, then the Published marker', async () => {
     const id = await createNote({ title: 'Babysitter how-to', description: 'Bedtime at 8' })
-    const r = await render(<NotePanel id={id} />)
+    const r = await render(<NotePage id={id} />)
     await openMenu(r.container)
     const item = document.querySelector<HTMLButtonElement>('[data-publish-note-page]')!
     expect(item.textContent).toContain('Publish note page…')
@@ -87,7 +87,7 @@ describe('publishing from a note', () => {
 
   it('Keyboard only: menu, publish, copy and close with Tab, Enter and Escape; focus returns to the menu button', async () => {
     const id = await createNote({ title: 'Babysitter how-to' })
-    const r = await render(<NotePanel id={id} />)
+    const r = await render(<NotePage id={id} />)
     const trigger = await openMenu(r.container)
     // Arrow keys reach the item; Enter chooses it.
     for (let i = 0; i < 10 && !document.activeElement?.hasAttribute('data-publish-note-page'); i++) await key(document.activeElement!, 'ArrowDown')
@@ -114,7 +114,7 @@ describe('publishing from a note', () => {
     const id = await createNote({ title: 'Offline note' })
     setKnownTaskPages([{ ...STATUS, noteId: id, kind: 'note', taskId: '', rights: 'view', includeMap: false, replies: 0, ticks: 0, pendingReplies: 0 }])
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
-    const r = await render(<NotePanel id={id} />)
+    const r = await render(<NotePage id={id} />)
     await openMenu(r.container)
     const item = document.querySelector<HTMLButtonElement>('[data-publish-note-page]')!
     expect(item.disabled).toBe(true)
