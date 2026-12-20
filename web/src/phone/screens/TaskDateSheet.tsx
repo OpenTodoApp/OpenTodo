@@ -51,7 +51,7 @@ export function TaskDateSheet({ task, schedule = false, readOnly = false, onClos
 
   return (
     <Dialog title={t('Do on')} placement="bottom" onClose={onClose} testId="phone-date-sheet"
-      actions={clear && !readOnly ? <Button variant="danger" size="sm" onClick={clear} data-date-clear>{t('Clear')}</Button> : undefined}>
+      actions={clear && !readOnly ? <Button variant="danger" size="sm" onClick={clear} data-date-clear>{t('Clear', { context: 'value' })}</Button> : undefined}>
       {/* Marked as a task's property editor, which it is: the checks find every editor by this. */}
       <div data-facet-editor>
         <PhoneDatePanel value={view?.date ?? null} today={today} choices={choices} weekStart={dt.weekStart}

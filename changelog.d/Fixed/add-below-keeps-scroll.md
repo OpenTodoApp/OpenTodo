@@ -1,0 +1,1 @@
+- **Adding tasks with Add task below keeps a long list where it was.** After each entry it jumped to the bottom of the list, on a computer and on a phone (#3200).

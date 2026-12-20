@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { formatShort, formatTime } from '../../lib/dates'
 import { clockOf, frameSourceRequest, frameTarget } from '../../lib/frames'
 import { t } from '../../lib/i18n'
 import { useLabels } from '../../lib/localData'
 import { Button, ComboboxPanel, EmptyState, hueFor, Icon, Kbd, Popover, useMediaQuery, type IconName } from '../../ui'
-import { closePanel, openPanel, panelOccupant, panelPage, SPLIT_QUERY, usePanelOccupantKey, watchPanelTaskId } from '../panel'
+import { applyPanelWidth, closePanel, openPanel, panelOccupant, panelPage, PLAN_PANEL_WIDTH, SPLIT_QUERY, usePanelOccupantKey, watchPanelTaskId } from '../panel'
 import { PanelFrame } from '../PanelFrame'
+import { PanelResizeHandle } from '../sidePanel'
 import { useViewData } from '../useViews'
 import { planSources, planSourceTasks, readTray, resolveSource, saveTray, SECTORS_SOURCE, type PlanSource, type PlanSourceKind } from './planSource'
 import { useTimeSectors } from '../../lib/sectorPrefs'
@@ -125,6 +126,21 @@ export function openPlanPanel(): void {
 }
 
 /**
+ * While the list is docked, the slot takes the planning list's width: the one kept on this
+ * device with its handle, else the docked panel's default (plan-list-resizable). Before
+ * paint, so the list opens at its width.
+ */
+function usePlanWidth(docked: boolean) {
+  useLayoutEffect(() => {
+    if (!docked) return
+    const root = document.documentElement
+    root.setAttribute('data-plan-docked', '')
+    applyPanelWidth(PLAN_PANEL_WIDTH)
+    return () => root.removeAttribute('data-plan-docked')
+  }, [docked])
+}
+
+/**
  * The planning list in the shell's panel slot (time-blocking "Day and Week calendar
  * views"): the open tasks of one source (Inbox, no date, overdue, a project, a label or
  * a saved view; plan-list-sources), chosen with the Combobox, to drag onto a time or place with `s`.
@@ -153,8 +169,11 @@ export function PlanPanel() {
   useEffect(() => () => { frameTarget.set(null); frameSourceRequest.set(null) }, [])
   const target = frameTarget.use()
   const host = usePlanSplitHost()
+  usePlanWidth(!host)
   const frame = (
     <PanelFrame title={t('Plan')} testId="calendar-plan" inline={!!host} onClose={closePlan} onEscape={() => current()?.onEscape?.() ?? false}
+      // Docked, its own width with its own handle (plan-list-resizable, GitHub issue #3234); drawn in place on a phone, none.
+      edge={host ? undefined : <PanelResizeHandle store={PLAN_PANEL_WIDTH} label={t('Resize the planning list')} />}
       actions={(
         <>
           {/* The source picker is the Combobox (plan-list-sources D2): type to find a project, a label or a saved view. */}

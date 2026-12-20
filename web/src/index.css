@@ -2426,6 +2426,15 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
 :root[data-task-split] {
   --panel-w: clamp(22rem, var(--task-panel-w, clamp(26rem, 42vw, 44rem)), max(22rem, min(64rem, 100vw - 38rem)));
 }
+/* The calendar's planning list (plan-list-resizable, GitHub issue #3234): the docked panel's
+   width, or the width chosen with its own handle (`--plan-panel-w`, this device only), within
+   the docked task's bounds. */
+:root[data-plan-docked] {
+  --panel-w: clamp(22rem, var(--plan-panel-w, 26rem), max(22rem, min(64rem, 100vw - 38rem)));
+}
+@media (min-width: 90rem) {
+  :root[data-plan-docked] { --panel-w: clamp(22rem, var(--plan-panel-w, 30rem), max(22rem, min(64rem, 100vw - 38rem))); }
+}
 /* The panel's resize handle: a hairline that takes the accent on hover, focus and drag. */
 .panel-resize::after {
   content: ""; position: absolute; inset-block: 0; left: 50%; width: 2px; transform: translateX(-50%);

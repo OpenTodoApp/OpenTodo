@@ -455,6 +455,13 @@ describe('the Project widget (android-project-widget D1)', () => {
     ])
   })
 
+  it('follows each project\'s Display options order, subtasks still after their parent (#3230)', () => {
+    const displays = new Map([['garden', { sortBy: 'due' as const, sortDir: 'asc' as const }]])
+    expect(shellProjects(tasks, projects, false, progressMap(tasks), displays)[0].tasks.map((x) => x.id)).toEqual(['plan', 'measure', 'seeds'])
+    const desc = new Map([['garden', { sortBy: 'position' as const, sortDir: 'desc' as const }]])
+    expect(shellProjects(tasks, projects, false, progressMap(tasks), desc)[0].tasks.map((x) => x.id)).toEqual(['plan', 'measure', 'seeds'])
+  })
+
   it('caps the projects at 50 and the rows at 20, counting every open task', () => {
     const many = Array.from({ length: 60 }, (_, n) => project(`p${String(n).padStart(2, '0')}`, n))
     const rows = Array.from({ length: 25 }, (_, n) => task(`t${n}`, { project_id: 'p00', position: n } as Partial<Task>))
