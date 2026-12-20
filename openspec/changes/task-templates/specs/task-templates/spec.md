@@ -34,9 +34,9 @@ A task SHALL be **templated** when it is not deleted and either has no parent an
 - **THEN** both give the same templated ids
 
 ### Requirement: Templated tasks are not work to do
-A templated task SHALL be left out of every list and count that leaves out a kept subtask (`subtasks` "Kept subtasks"), and also of Completed, statistics, the weekly review, the digest and every other list or count of completed work, whatever its `completed_at`. It SHALL NOT be offered by a picker that links one task to another (blockers, a parent, a habit, a task link in a note), SHALL NOT block another task (`task-dependencies` "Blocked state is derived") and SHALL be found by no routine (`routines` "Which tasks a routine finds"); a routine step that names one SHALL treat it as it treats a task in the Trash. Starting a timer or a Focus session on a templated task SHALL NOT be offered; an entry or a session already running keeps its Stop.
+A templated task SHALL be left out of every list and count that leaves out a kept subtask (`subtasks` "Kept subtasks"), and also of Completed, statistics, the weekly review, the digest and every other list or count of completed work, whatever its `completed_at`. It SHALL NOT be offered by a picker that links one task to another (blockers, a parent, a habit, a task link in a note), SHALL NOT block another task (`task-dependencies` "Blocked state is derived") and SHALL be found by no routine (`routines` "Which tasks a routine finds"); a routine step that names one (Get a specific task, Change tasks, a parent for Create tasks) SHALL fail with `not_found`, as for a task in the Trash. Starting a timer or a Focus session on a templated task SHALL NOT be offered; an entry or a session already running keeps its Stop.
 
-A templated task SHALL fire no reminder, in the browser, on a phone or by push, while it is templated; a reminder that fell due meanwhile SHALL fire once the task is no longer templated, as for a kept subtask. It SHALL also be left out of CalDAV, the task feed, calendar sync, the vault and public links, as `caldav-sync`, `calendar-feeds`, `calendar-sync`, `markdown-vault` and `public-links` say. Export, backup, sync between devices and Trash SHALL include it. The rule SHALL be applied from the data the device holds, offline included.
+A templated task SHALL fire no reminder, in the browser, on a phone or by push, while it is templated; a reminder that fell due meanwhile SHALL fire once the task is no longer templated, as for a kept subtask. It SHALL also be left out of CalDAV, the task feed, calendar sync, the vault and public links, and its published page SHALL be unavailable, as `caldav-sync`, `calendar-feeds`, `calendar-sync`, `markdown-vault`, `public-links` and `task-pages` say. Export, backup, sync between devices and Trash SHALL include it. The rule SHALL be applied from the data the device holds, offline included.
 
 #### Scenario: Out of lists and counts
 - **WHEN** "Packing list" with twelve subtasks becomes a template
@@ -59,13 +59,13 @@ A templated task SHALL fire no reminder, in the browser, on a phone or by push, 
 - **THEN** the running pill stays with Stop, and no new timer can be started on that task
 
 ### Requirement: Templates in shared projects
-In a shared project the field is the project's data: once an owner, admin or editor makes a task a template, the tree SHALL leave the lists, counts and search of every member after their next sync, and no member's reminder for it SHALL fire, by push or on a device that knows the rule. Assignees SHALL be kept and SHALL get no notification about the change; the tasks SHALL be left out of each member's assigned lists while templated. The task's Activity SHALL show who made it a template and who stopped, as an event of its own. Any member who may edit the task MAY stop using it as a template.
+In a shared project the field is the project's data: once an owner, admin or editor makes a task a template, the tree SHALL leave the lists, counts and search of every member after their next sync, and no member's reminder for it SHALL fire, by push or on a device that knows the rule. Assignees SHALL be kept and SHALL get no notification about the change; the tasks SHALL be left out of each member's assigned lists while templated. The task's and the project's Activity SHALL show the change with its author, as an edit of the field ("changed template"); no new kind of event is added. Any member who may edit the task MAY stop using it as a template.
 
 A member's device on an app from before this change SHALL keep showing the tree as ordinary tasks, may fire its own local reminders and may complete steps; these are ordinary operations, and a copy ignores completion. The server's lists, pushes and exits follow the rule whatever the member's app.
 
 #### Scenario: A tree with tasks assigned to another member
 - **WHEN** an editor makes "Office move" a template in a shared project while two of its subtasks are assigned to Bob and one has a reminder for him
-- **THEN** after Bob's device syncs the three tasks are in none of his lists, the reminder does not fire, the subtasks are still assigned to Bob, and the task's Activity names the editor
+- **THEN** after Bob's device syncs the three tasks are in none of his lists, the reminder does not fire, the subtasks are still assigned to Bob, and the task's Activity reads that the editor changed template
 
 #### Scenario: A member on an older app
 - **WHEN** Bob's phone runs an app from before this change and he completes a step of the template there
