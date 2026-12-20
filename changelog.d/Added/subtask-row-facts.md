@@ -1,1 +1,0 @@
-- **Subtask dates and labels** ([#2791](https://github.com/OpenTodoApp/opentodo/issues/2791)). In a task's Subtasks list, each open subtask shows its date after its title, coloured as in your lists, and on a wider screen its labels.

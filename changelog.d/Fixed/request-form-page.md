@@ -1,1 +1,0 @@
-- **A request form's link opens the form.** `/f/<token>` said the page was no longer available; it now shows the form, sends it and shows the confirmation, and `/f/confirm` confirms an emailed request when its button is pressed.

@@ -1,1 +1,0 @@
-- **Installing `ot` from a Homebrew tap works.** The generated formula copied the release binary without its executable bit, so the completion step failed and Homebrew rolled the whole install back. A tap's formula now makes `ot` executable before using it. (#2977)

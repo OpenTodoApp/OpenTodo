@@ -43,6 +43,11 @@ const framed = (insetBottom) => {
   window.opentodoShellChannel = port
 }
 mkdirSync(OUT, { recursive: true })
+// BG_PICTURE=veil:<file.jpg> (or header:) keeps that JPEG as the device's background picture (background-picture).
+const bgPicture = process.env.BG_PICTURE && (() => {
+  const [mode, file] = process.env.BG_PICTURE.split(/:(.*)/s)
+  return { mode, url: `data:image/jpeg;base64,${readFileSync(file).toString('base64')}` }
+})()
 
 const targets = wanted.map((w) => {
   if (w.startsWith('/')) return { file: w.slice(1).replace(/[^\w-]+/g, '_') || 'root', screen: { path: w } }
@@ -66,7 +71,8 @@ for (const width of widths) for (const theme of themes) {
     if (t.screen.widths && !t.screen.widths.some((w) => (w < 768) === (width < 768))) { console.log(`skip ${t.file} at ${width}: not a screen at this width`); continue }
     const p = await (t.screen.anon ? anon : signedIn).newPage()
     if (process.env.FRAMED) await p.addInitScript(framed, Number(process.env.FRAMED))
-    const file = join(OUT, `${t.file}${process.env.FRAMED ? '-framed' : ''}-${width}-${theme}.png`)
+    if (bgPicture) await p.addInitScript(({ mode, url }) => { localStorage.setItem('opentodo.backgroundPicture', mode); localStorage.setItem('opentodo.backgroundPictureData', url) }, bgPicture)
+    const file = join(OUT, `${t.file}${process.env.FRAMED ? '-framed' : ''}${bgPicture ? `-bg-${bgPicture.mode}` : ''}-${width}-${theme}.png`)
     try {
       await openScreen(p, state.base + t.screen.path)
       await (t.screen.ready ? t.screen.ready(p) : p.waitForLoadState('networkidle'))

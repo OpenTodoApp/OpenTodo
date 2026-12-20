@@ -10,15 +10,14 @@ import type { IconName } from '../ui'
 import type { SettingsSectionId } from './router'
 import { t, msg, translatedList, currentLanguage, currentLocale } from '../lib/i18n'
 
-export type SettingsGroupId = 'you' | 'app' | 'connections' | 'data' | 'server'
+export type SettingsGroupId = 'you' | 'work' | 'together' | 'server'
 
 /** The list's groups, in order. */
 export const SETTINGS_GROUPS: readonly { id: SettingsGroupId; label: string }[] = translatedList([
   { id: 'you' as const, label: msg('You') },
-  { id: 'app' as const, label: msg('App') },
-  { id: 'connections' as const, label: msg('Connections') },
-  { id: 'data' as const, label: msg('Data') },
-  { id: 'server' as const, label: msg('Server') },
+  { id: 'work' as const, label: msg('How you work') },
+  { id: 'together' as const, label: msg('Together and connected') },
+  { id: 'server' as const, label: msg('This server') },
 ], 'label')
 
 /** One sub-page of a section (settings-subpages D1): a row on the overview, a page at /settings/<section>/<id>. */
@@ -66,6 +65,8 @@ export interface SettingsSection {
   scope?: SettingsScope
   /** Show the overview at every width, instead of the first sub-page from 1024 px (ai-settings-clarity D1). */
   overview?: 'always'
+  /** Left out of the section list and the home's group cards, still opened by its address (About, settings-regroup D1). */
+  unlisted?: true
 }
 
 const owner = (u: User) => u.role === 'owner'
@@ -74,23 +75,20 @@ const page = (p: SettingsPage): SettingsPage => p
 const pages = (list: SettingsPage[]): readonly SettingsPage[] => translatedList<SettingsPage, 'label'>(list, 'label')
 
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<SettingsSection, 'label'>([
+  // settings-regroup D1: You, How you work, Together and connected, This server.
   {
     id: 'account', label: msg('Account'), group: 'you', icon: 'user-check',
-    description: () => t('Profile, security, invitations, sessions and encryption'),
+    description: () => t('Profile, security and sessions, language and region, and invitations'),
     pages: pages([
       page({ id: 'profile', label: msg('Profile'), icon: 'user-round', help: 'settings/account', anchors: ['profile', 'how-you-work'] }),
       // Security holds the sign-in settings, end-to-end encryption, the sessions and the recent activity (settings-calm D2).
       page({ id: 'security', label: msg('Security'), icon: 'shield-check', help: 'settings/security', anchors: ['security', 'session', 'sessions', 'encryption', 'activity'],
         demo: [msg('password and two-factor authentication'), msg('passkeys'), msg('linked accounts'), msg('end-to-end encryption')] }),
+      // The language, the date and time formats and the calendar grid (settings-calm D2), a page of Account since settings-regroup.
+      page({ id: 'language', label: msg('Language and region'), icon: 'languages', help: 'settings/language' }),
       // Invitations to join a project or workspace (member-add-consent).
       page({ id: 'invitations', label: msg('Invitations'), icon: 'mail', help: 'settings/invitations', anchors: ['invitations'] }),
     ]),
-  },
-  // workspaces: the account's workspaces, their members, groups and invite links.
-  {
-    id: 'workspaces', label: msg('Workspaces'), group: 'you', icon: 'layers',
-    description: () => t('Workspaces, their members, groups and invite links'),
-    demo: () => [msg('workspaces')],
   },
   {
     id: 'appearance', label: msg('Appearance'), group: 'you', icon: 'palette', description: () => t('Light or dark, colour theme, density, the sidebar and how tasks open'),
@@ -100,35 +98,32 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       page({ id: 'layout', label: msg('Layout'), icon: 'panel-left-open', help: 'settings/appearance' }),
     ]),
   },
+  // Tasks (settings-regroup D1): what was General without the features' own settings; its id stays general.
   {
-    id: 'general', label: msg('General'), group: 'app', icon: 'settings', description: () => t('Start view, briefing, keyboard, focus timer, priorities, notes and maps'),
+    id: 'general', label: msg('Tasks'), group: 'work', icon: 'list-checks', description: () => t('Start view, briefing, priorities, completing tasks and the keyboard'),
     pages: pages([
       page({ id: 'start', label: msg('Start view and briefing'), icon: 'house', help: 'settings/start-view' }),
-      page({ id: 'keyboard', label: msg('Keyboard'), icon: 'keyboard', help: 'settings/keyboard', scope: 'device' }),
-      page({ id: 'focus', label: msg('Focus timer'), icon: 'timer', help: 'settings/focus' }),
       // priority-names: the person's names for the four levels.
       page({ id: 'priorities', label: msg('Priorities'), icon: 'flag', help: 'settings/priorities' }),
       // keep-open-subtasks D1: completing a parent.
-      page({ id: 'tasks', label: msg('Tasks'), icon: 'list-checks', help: 'settings/tasks' }),
+      page({ id: 'tasks', label: msg('Completing tasks'), icon: 'list-checks', help: 'settings/tasks' }),
+      page({ id: 'keyboard', label: msg('Keyboard'), icon: 'keyboard', help: 'settings/keyboard', scope: 'device' }),
+    ]),
+  },
+  // settings-features-section D1: the optional features; settings-regroup D1: with the settings of the focus timer, notes and maps.
+  {
+    id: 'features', label: msg('Features'), group: 'work', icon: 'sliders-horizontal',
+    description: () => t('Turn features on, and the settings of the focus timer, notes and maps'),
+    pages: pages([
+      page({ id: 'all', label: msg('All features'), icon: 'sliders-horizontal', help: 'settings/features' }),
+      page({ id: 'focus', label: msg('Focus timer'), icon: 'timer', help: 'settings/focus' }),
       // daily-notes: one note per day.
       page({ id: 'notes', label: msg('Notes'), icon: 'notebook-pen', help: 'settings/notes' }),
       page({ id: 'maps', label: msg('Maps'), icon: 'map', help: 'settings/general' }),
     ]),
   },
-  // settings-features-section D1: the optional features, a section of their own after General.
   {
-    id: 'features', label: msg('Features'), group: 'app', icon: 'sliders-horizontal',
-    description: () => t('Habits, Goals, Time sectors, Billing and other optional features'),
-  },
-  {
-    id: 'language', label: msg('Language and region'), group: 'app', icon: 'languages', description: () => t('Language, date and time formats, the first day of the week and the calendar grid'),
-    // One page (settings-calm D2): the language, the date and time formats and the calendar grid.
-    pages: pages([
-      page({ id: 'language', label: msg('Language and region'), icon: 'languages', help: 'settings/language' }),
-    ]),
-  },
-  {
-    id: 'notifications', label: msg('Notifications'), group: 'app', icon: 'bell',
+    id: 'notifications', label: msg('Notifications'), group: 'work', icon: 'bell',
     description: () => t('Default reminders, push notifications on this device, delivery channels and the weekly digest'),
     pages: pages([
       page({ id: 'reminders', label: msg('Reminders'), icon: 'alarm-clock', help: 'settings/default-reminders' }),
@@ -138,7 +133,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     ]),
   },
   {
-    id: 'capture', label: msg('Capture'), group: 'app', icon: 'send',
+    id: 'capture', label: msg('Capture'), group: 'work', icon: 'send',
     description: () => t('Quick add, voice, the bookmarklet and extension, and email to task'),
     pages: pages([
       page({ id: 'quick-add', label: msg('Quick add'), icon: 'zap', help: 'settings/quick-add' }),
@@ -147,12 +142,16 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       page({ id: 'email', label: msg('Email to task'), icon: 'mail', help: 'settings/email', demo: [msg('email to task')] }),
     ]),
   },
-  // welcome-note: the version, docs, website, feedback and support links.
-  { id: 'about', label: msg('About'), group: 'app', icon: 'heart', description: () => t('Version, documentation, website, feedback and support') },
+  // workspaces: the account's workspaces, their members, groups and invite links.
+  {
+    id: 'workspaces', label: msg('Workspaces'), group: 'together', icon: 'layers',
+    description: () => t('Workspaces, their members, groups and invite links'),
+    demo: () => [msg('workspaces')],
+  },
   // The AI section (settings-ai D1, ai-settings-clarity D1–D2): an overview that starts from what you want
   // to do, the three ways to use AI, then routines and memory. API tokens are under Integrations.
   {
-    id: 'ai', label: msg('AI'), group: 'connections', icon: 'sparkles', overview: 'always',
+    id: 'ai', label: msg('AI'), group: 'together', icon: 'sparkles', overview: 'always',
     description: () => t('The assistant, AI apps that use your tasks, and agent accounts'),
     pages: pages([
       // The built-in assistant: who answers, whether you accept it, and this device's switches.
@@ -167,7 +166,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     ]),
   },
   {
-    id: 'integrations', label: msg('Integrations'), group: 'connections', icon: 'link',
+    id: 'integrations', label: msg('Integrations'), group: 'together', icon: 'link',
     description: () => t('Calendar apps (CalDAV), calendar feeds and sync, issues, webhooks, links to other apps and API tokens'),
     pages: pages([
       // CalDAV apps, feeds and sync in one page with tabs (settings-calm D2).
@@ -180,7 +179,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       page({ id: 'tokens', label: msg('API tokens'), icon: 'key', help: 'settings/tokens', demo: [msg('API tokens')] }),
     ]),
   },
-  { id: 'data', label: msg('Data'), group: 'data', icon: 'download', description: () => t('Export, import, sync status and archived projects') },
+  { id: 'data', label: msg('Data'), group: 'together', icon: 'download', description: () => t('Export, import, sync status and archived projects') },
   {
     id: 'people', label: msg('People'), group: 'server', icon: 'users',
     description: (u) => (owner(u) ? (getHosted() ? t('Users, invitations, members and access policies') : t('Users, invitations, members, access policies and single sign-on')) : t('Users, invitations and members')),
@@ -209,6 +208,9 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       page({ id: 'audit', label: msg('Audit log'), icon: 'scroll-text', help: 'settings/server', anchors: ['audit-log'] }),
     ]),
   },
+  // welcome-note: the version, docs, website, feedback and support links. Reached from the list's
+  // footer line and the sidebar's brand line, not listed among the sections (settings-regroup D1).
+  { id: 'about', label: msg('About'), group: 'you', icon: 'heart', unlisted: true, description: () => t('Version, documentation, website, feedback and support') },
 ], 'label')
 
 /** Whom a section or one of its pages applies to (settings-foundation D4). */
@@ -223,7 +225,7 @@ export function visibleSections(user: User): SettingsSection[] {
 
 /** Visible sections grouped for the list; empty groups are omitted. */
 export function groupedSections(user: User): { group: (typeof SETTINGS_GROUPS)[number]; sections: SettingsSection[] }[] {
-  const visible = visibleSections(user)
+  const visible = visibleSections(user).filter((s) => !s.unlisted)
   return SETTINGS_GROUPS.map((group) => ({ group, sections: visible.filter((s) => s.group === group.id) })).filter((g) => g.sections.length > 0)
 }
 

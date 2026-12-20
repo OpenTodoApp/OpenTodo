@@ -17,8 +17,10 @@ import SwiftUI
 final class Reminders {
     static let shared = Reminders()
 
-    static let identifierPrefix = "opentodo.reminder."
+    nonisolated static let identifierPrefix = "opentodo.reminder."
     static let categoryIdentifier = "opentodo.reminder"
+    /// The bridge capability of `withdrawReminders` (ios-withdraw-reminders D6).
+    nonisolated static let withdrawCapability = "withdraw-reminders"
     /// iOS keeps at most 64 pending notifications per app.
     static let maxPending = 64
 
@@ -32,6 +34,8 @@ final class Reminders {
         var urgent = false
         /// The notification's body, the due as of the firing day ("Today 14:00", push-due-date D4).
         var due: String? = nil
+        /// Shown without a sound: the account's Reminder sound is off (reminder-sound D3); absent means no.
+        var silent = false
     }
 
     /// A reminder handed over up to this late still fires, at once (ms).
@@ -60,7 +64,7 @@ final class Reminders {
             let title = r.title.map { String($0.prefix(200)) }
             let due = r.due.map { String($0.prefix(100)) }
             return Handed(id: r.id, taskId: r.taskId, fireAt: Double(r.fireAt), title: title?.isEmpty == false ? title : nil,
-                          urgent: r.urgent == true, due: due?.isEmpty == false ? due : nil)
+                          urgent: r.urgent == true, due: due?.isEmpty == false ? due : nil, silent: r.silent == true)
         }
     }
 
@@ -152,7 +156,7 @@ final class Reminders {
             let content = UNMutableNotificationContent()
             content.title = reminder.title ?? String(localized: "OpenTodo reminder")
             content.body = reminder.due ?? ""
-            content.sound = .default
+            content.sound = reminder.silent ? nil : .default
             content.categoryIdentifier = Self.categoryIdentifier
             content.userInfo = ["reminder": reminder.id, "task": reminder.taskId]
             let identifier = Self.identifierPrefix + reminder.id
@@ -170,6 +174,34 @@ final class Reminders {
             try? await center.add(request)
         }
         return "granted"
+    }
+
+    /// The delivered notifications a withdrawal removes (ios-withdraw-reminders D2): a listed
+    /// reminder's, shown at or before the completion of its task. One shown later (the next
+    /// occurrence of a repeating task) and every other notification stay. Pure, so the rule is
+    /// tested against the shared fixture without a delivered notification.
+    nonisolated static func withdrawn(_ withdrawals: [ShellReminderWithdrawal], delivered: [(identifier: String, date: Date)]) -> [String] {
+        var before: [String: Int] = [:]
+        for w in withdrawals {
+            let id = identifierPrefix + w.id
+            before[id] = max(before[id] ?? w.before, w.before)
+        }
+        return delivered.filter { d in
+            guard let at = before[d.identifier] else { return false }
+            return d.date.timeIntervalSince1970 * 1000 <= Double(at)
+        }.map(\.identifier)
+    }
+
+    /// Removes what the web app's withdrawals make out of date (ios-withdraw-reminders D1, D5):
+    /// shown notifications, and an urgent reminder's alarm that rings. Never asks for anything.
+    func withdraw(_ json: String) async {
+        let withdrawals = Contract.decodeEach(ShellReminderWithdrawal.self, from: json)
+        guard !withdrawals.isEmpty else { return }
+        let center = UNUserNotificationCenter.current()
+        let delivered = await center.deliveredNotifications().map { (identifier: $0.request.identifier, date: $0.date) }
+        let gone = Self.withdrawn(withdrawals, delivered: delivered)
+        if !gone.isEmpty { center.removeDeliveredNotifications(withIdentifiers: gone) }
+        AlarmScheduler.stop(withdrawals)
     }
 
     /// Only the visible app calls this (`BridgeHost`), so it may ask.
@@ -307,6 +339,19 @@ enum Alarms {
         return plan
     }
 
+    /// The ringing alarms a withdrawal stops (ios-withdraw-reminders D5): a listed reminder's,
+    /// armed for a time at or before the completion of its task. `ringing` holds the signatures
+    /// of the ringing alarms; one whose signature is unknown is not in it and rings on.
+    static func stops(ringing: [UUID: String], withdrawals: [ShellReminderWithdrawal]) -> [UUID] {
+        var stop: [UUID] = []
+        for w in withdrawals {
+            let id = alarmID(w.id)
+            guard let signature = ringing[id], let at = armedAt(signature), at <= Double(w.before), !stop.contains(id) else { continue }
+            stop.append(id)
+        }
+        return stop
+    }
+
     /// The time an alarm was armed for, read back from its signature (ms).
     static func armedAt(_ signature: String?) -> Double? {
         guard let head = signature?.split(separator: "|").first else { return nil }
@@ -343,6 +388,15 @@ enum AlarmScheduler {
         }
         #endif
         return []
+    }
+
+    /// Stops the ringing alarms of withdrawn reminders (ios-withdraw-reminders D5).
+    static func stop(_ withdrawals: [ShellReminderWithdrawal]) {
+        #if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            AlarmKitScheduler.stop(withdrawals)
+        }
+        #endif
     }
 }
 
@@ -407,6 +461,15 @@ enum AlarmKitScheduler {
         }
         UserDefaults.standard.set(signatures, forKey: signaturesKey)
         return armed
+    }
+
+    static func stop(_ withdrawals: [ShellReminderWithdrawal]) {
+        let manager = AlarmManager.shared
+        let stored = UserDefaults.standard.dictionary(forKey: signaturesKey) as? [String: String] ?? [:]
+        let alarms = (try? manager.alarms) ?? []
+        var ringing: [UUID: String] = [:]
+        for alarm in alarms where alarm.state == .alerting { ringing[alarm.id] = stored[alarm.id.uuidString] }
+        for id in Alarms.stops(ringing: ringing, withdrawals: withdrawals) { try? manager.stop(id: id) }
     }
 
     /// The alarm: the task's title or the generic text, Stop (the system's, design D6) and

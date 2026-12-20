@@ -5,7 +5,7 @@
 // axis, the bars and the date edits, each one batch of ordinary field ops.
 // physical-file: a time axis drawn from computed left offsets, kept left to right in a dir="ltr" box (arabic-rtl D8).
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Button, DESKTOP_HEADER_QUERY, Icon, ReadAs, useMediaQuery } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, Icon, IconButton, ReadAs, useMediaQuery } from '../ui'
 import { addDaysISO, daysBetweenISO, formatDate, viewedTask, formatDateRange, monthName } from '../lib/dates'
 import { isBlocked } from '../lib/dependencies'
 import { getTask } from '../lib/localData'
@@ -13,7 +13,9 @@ import { beginDrag, dropTargetAt, edgeStep } from '../lib/dnd'
 import { calendarEditUndoable } from '../lib/undoActions'
 import { calendarEditWithUndo } from './undoable'
 import { axis, dayOffset, edges, shiftDates, spanOf, touchGrab, type Span, type Zoom } from '../lib/timeline'
-import type { Task } from '../lib/types'
+import type { Label, Project, Section, Task } from '../lib/types'
+import { requestQuickAddSheet } from './QuickAddSheet'
+import { SectionQuickAdd } from './Sections'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { useShortcutScope } from './shortcuts'
 import { t } from '../lib/i18n'
@@ -44,7 +46,16 @@ const LABEL_MIN_PX = 96
 export interface TimelineGroup {
   key: string
   heading: string | null
+  /** A project's section group (`section:<id>`, "No section" without one): its heading offers "+". */
+  section?: Section | null
   rows: { task: Task; depth: number }[]
+}
+
+/** What a section heading's "+" adds into (timeline-add-task): the project and the quick add's pickers. */
+export interface TimelineAdd {
+  project: Project
+  projects: Project[]
+  labels: Label[]
 }
 
 interface Line {
@@ -111,7 +122,7 @@ function edgeScrollX(grid: () => HTMLElement | null, inset: () => number): { at:
   }
 }
 
-export function TimelineView({ groups, today, zone, editable, selectedId, onSelect, onOpen, byId, hue }: {
+export function TimelineView({ groups, today, zone, editable, selectedId, onSelect, onOpen, byId, hue, add }: {
   groups: readonly TimelineGroup[]
   today: string
   zone?: string
@@ -123,11 +134,15 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
   byId: ReadonlyMap<string, Task>
   /** The project's hue for the bars (surfaces-v2 D1); undefined draws them in the neutral hue. */
   hue?: string
+  /** Set when the user may add tasks: each section heading gets the list's "+" (timeline-add-task). */
+  add?: TimelineAdd
 }) {
   const { resolved } = useDateTimeFormat()
   const zoom = useTimelineZoom()
   const [anchor, setAnchor] = useState(today)
   const [dragging, setDragging] = useState(false)
+  // The section whose quick add is open under its heading, by group key (timeline-add-task).
+  const [addingTo, setAddingTo] = useState<string | null>(null)
   // Below 768 px a name sits above its bar; on touch a tap on a name opens the task.
   const stacked = !useMediaQuery(DESKTOP_HEADER_QUERY)
   const coarse = useMediaQuery('(pointer: coarse)')
@@ -147,7 +162,7 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
   const { sections, unscheduled, lines } = useMemo(() => {
     let rowsAbove = 0, headsAbove = 0
     const all: Line[] = []
-    const sections: { key: string; heading: string | null; lines: Line[] }[] = []
+    const sections: { key: string; heading: string | null; section?: Section | null; lines: Line[] }[] = []
     const later: Line[] = []
     for (const g of groups) {
       const mine: Line[] = []
@@ -159,7 +174,7 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
         mine.push(line)
         all.push(line)
       }
-      if (mine.length) sections.push({ key: g.key, heading: g.heading, lines: mine })
+      if (mine.length) sections.push({ key: g.key, heading: g.heading, section: g.section, lines: mine })
       else if (g.heading) headsAbove--
     }
     if (later.length) headsAbove++
@@ -297,17 +312,34 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
     )
   }
 
-  // A section heading is the list's group bar (D5): sentence case, the name and its number of rows.
-  const heading = (key: string, text: string, count: number) => (
+  // A section heading is the list's group bar (D5): sentence case, the name and its number of rows,
+  // and a section's "+" as in the list: a quick add under it on a desktop, the add sheet on a phone (timeline-add-task).
+  const heading = (key: string, text: string, count: number, section?: Section | null) => (
     <div key={`h:${key}`} role="row" data-timeline-group={key} className="flex border-b border-default bg-raised" style={{ height: ROW_PX }}>
       <div role="rowheader" className={`sticky inset-s-0 z-raised flex shrink-0 items-center gap-1.5 bg-raised px-2 ${stacked ? 'max-w-[100cqw]' : 'w-[40vw] max-w-64 border-e border-default sm:w-64'}`}>
         <span className="min-w-0 truncate text-meta font-medium text-default">{text}</span>
         <span className="text-meta tabular-nums text-faint" data-group-count><ReadAs label={t('{n, plural, one {# open task} other {# open tasks}}', { n: count })}>{count}</ReadAs></span>
+        {add && key.startsWith('section:') && (
+          <IconButton icon="plus" size="sm" className="ms-auto" label={t('Add a task to {title}', { title: text })} data-timeline-add={key} onClick={(e) => {
+            if (stacked && requestQuickAddSheet({ projectId: add.project.id, sectionId: section?.id ?? null, sectionName: text, trigger: e.currentTarget })) return
+            setAddingTo(key)
+          }} />
+        )}
       </div>
       {/* The rest of the row, and no wider: below 768 px the name is part of the axis' width, so the grid ends where the axis does. */}
       <div data-group-rest className="min-w-0 flex-1" />
     </div>
   )
+
+  // The open quick add, a row of its own under the heading, held to the visible width and over the today line.
+  // The arrows, drawn from the rows' fixed heights, hide while it is open.
+  const addRow = (s: { key: string; heading: string | null; section?: Section | null }) => (add && addingTo === s.key && s.heading ? (
+    <div key={`add:${s.key}`} role="row" data-timeline-adding={s.key} className="relative z-sticky border-b border-default bg-surface">
+      <div role="gridcell" className="sticky inset-s-0 w-[100cqw] max-w-3xl">
+        <SectionQuickAdd project={add.project} sectionId={s.section?.id ?? null} sectionName={s.heading} projects={add.projects} labels={add.labels} onClose={() => setAddingTo(null)} />
+      </div>
+    </div>
+  ) : null)
 
   const headerRows = 1
   return (
@@ -330,7 +362,7 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
           </div>
           {/* Rows */}
           <div className={`relative ${dragging ? 'pointer-events-none' : ''}`}>
-            {sections.map((s) => [s.heading ? heading(s.key, s.heading, s.lines.length) : null, ...s.lines.map(label)])}
+            {sections.map((s) => [s.heading ? heading(s.key, s.heading, s.lines.length, s.section) : null, addRow(s), ...s.lines.map(label)])}
             {unscheduled.length > 0 && [heading('unscheduled', t('Unscheduled'), unscheduled.length), ...unscheduled.map(label)]}
             {lines.length === 0 && <p className="px-3 py-6 text-meta text-faint">{t('No open tasks in this project.')}</p>}
           </div>
@@ -338,7 +370,7 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
           {dayOffset(ax.from, today) >= 0 && dayOffset(ax.from, today) < totalDays && (
             <div data-today-line className="pointer-events-none absolute bottom-0 z-raised w-0.5 -translate-x-1/2 bg-accent" style={{ top: axisPx, left: `calc(${names} + ${(dayOffset(ax.from, today) + 0.5) * px}px)` }} />
           )}
-          {arrows.length > 0 && (
+          {arrows.length > 0 && !addingTo && (
             <TimelineArrows top={axisPx} left={names} width={width} height={headCount * ROW_PX + scheduled * rowPx + unscheduled.length * laterPx}
               arrows={arrows.map(({ from, to, a, b }) => ({ key: `${from}>${to}`, x1: x(a.span!.to) + px, y1: barY(a), x2: x(b.span!.from), y2: barY(b) }))} />
           )}

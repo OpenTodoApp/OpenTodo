@@ -252,12 +252,13 @@ public enum ShellNavStep: String, Codable, CaseIterable, Sendable {
     case replace
 }
 
-/// A tab of the phone's tab bar.
+/// A tab of the phone's tab bar. `projects` only goes to a web app whose `chrome` said `projects`.
 public enum ShellTab: String, Codable, CaseIterable, Sendable {
     case inbox
     case today
     case upcoming
     case search
+    case projects
 }
 
 /// The `tab` intent: the person tapped a tab of the native bar, or held it (`hold`), and the web app does what its own tab does.
@@ -300,12 +301,15 @@ public struct ShellChrome: Codable, Equatable, Sendable, ContractValidating {
     public var add: Bool
     /// The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4).
     public var addTask: Bool?
+    /// The bar ends with Projects, and Search is in the page's own header (calm-mobile D2). An older web app says nothing: its bar ends with Search.
+    public var projects: Bool?
 
-    public init(shown: Bool, minimised: Bool, add: Bool, addTask: Bool? = nil) {
+    public init(shown: Bool, minimised: Bool, add: Bool, addTask: Bool? = nil, projects: Bool? = nil) {
         self.shown = shown
         self.minimised = minimised
         self.add = add
         self.addTask = addTask
+        self.projects = projects
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -853,13 +857,16 @@ public struct ShellListWords: Codable, Equatable, Sendable, ContractValidating {
     public var syncing: String
     /// The name of the header's button that opens the menu of places (the web header's ☰); absent, no such button.
     public var drawer: String?
+    /// What Upcoming's week says under the strip when the chosen day has no tasks (calm-mobile); absent, a day without tasks cannot be chosen.
+    public var nothing: String?
 
-    public init(undo: String, menu: String, more: String, syncing: String, drawer: String? = nil) {
+    public init(undo: String, menu: String, more: String, syncing: String, drawer: String? = nil, nothing: String? = nil) {
         self.undo = undo
         self.menu = menu
         self.more = more
         self.syncing = syncing
         self.drawer = drawer
+        self.nothing = nothing
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -870,6 +877,9 @@ public struct ShellListWords: Codable, Equatable, Sendable, ContractValidating {
         guard syncing.utf16.count <= 60 else { throw ContractError.invalid("ShellListWords.syncing") }
         if let v = drawer {
             guard v.utf16.count <= 60 else { throw ContractError.invalid("ShellListWords.drawer") }
+        }
+        if let v = nothing {
+            guard v.utf16.count <= 60 else { throw ContractError.invalid("ShellListWords.nothing") }
         }
     }
 }
@@ -1394,15 +1404,16 @@ public struct ShellQuickAddOption: Codable, Equatable, Sendable, ContractValidat
     }
 }
 
-/// Which tool: the date menu, priority, project or label.
+/// Which tool: the date menu, priority, project, label or reminder (contract 2: the web app sends `reminder` only to a shell of contract version 2 or later).
 public enum ShellQuickAddToolId: String, Codable, CaseIterable, Sendable {
     case date
     case priority
     case project
     case label
+    case reminder
 }
 
-/// A tool of the sheet's tool row (date, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options.
+/// A tool of the sheet's tool row (date, reminder, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options.
 public struct ShellQuickAddTool: Codable, Equatable, Sendable, ContractValidating {
     public var id: ShellQuickAddToolId
     public var label: String
@@ -1520,7 +1531,7 @@ public struct ShellQuickAddPreview: Codable, Equatable, Sendable, ContractValida
         for item in dates {
             try item.validate()
         }
-        guard tools.count <= 4 else { throw ContractError.invalid("ShellQuickAddPreview.tools") }
+        guard tools.count <= 8 else { throw ContractError.invalid("ShellQuickAddPreview.tools") }
         for item in tools {
             try item.validate()
         }

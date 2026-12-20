@@ -159,6 +159,9 @@ var lateColumns = []column{
 	// A note page that shows the note's passage comments, chosen when it is
 	// published (note-pages-comments D1). Off on pages made before.
 	{table: "task_pages", name: "include_comments", def: "INTEGER NOT NULL DEFAULT 0"},
+	// The fields a task.changed event names (task-changed-trigger D3),
+	// comma-separated; empty for every other kind.
+	{table: "rule_events", name: "fields", def: "TEXT NOT NULL DEFAULT ''"},
 }
 
 // addColumns adds each column its table lacks, with its backfill. A table not

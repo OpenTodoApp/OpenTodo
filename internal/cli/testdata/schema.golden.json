@@ -1670,6 +1670,11 @@
           "description": "colour as #rrggbb (default: derived from the name)"
         },
         {
+          "name": "parent",
+          "type": "string",
+          "description": "the parent project, an open one: name, id or unique id prefix"
+        },
+        {
           "name": "idempotency-key",
           "type": "string",
           "description": "1-128 characters of [A-Za-z0-9._:-]; running again with the same key returns the same entity instead of creating another"
@@ -1710,7 +1715,7 @@
     },
     {
       "name": "project edit",
-      "summary": "change a project's reusable-list mode",
+      "summary": "change a project's parent or its reusable-list mode",
       "args": [
         {
           "name": "ref",
@@ -1719,6 +1724,11 @@
         }
       ],
       "flags": [
+        {
+          "name": "parent",
+          "type": "string",
+          "description": "the parent project, an open one: name, id or unique id prefix (none moves it to the top level)"
+        },
         {
           "name": "reusable",
           "type": "bool",

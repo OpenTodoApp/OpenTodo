@@ -242,3 +242,33 @@ A project's, a section's, a label's and a view's menu SHALL offer "Appearance…
 #### Scenario: No dot row
 - **WHEN** the owner opens the project menu at 1280 px
 - **THEN** its first item is Rename, with no row of colours above it
+
+### Requirement: A task's right-click menu in the calendar
+A right-click on a task in the Day, Week, Month and Plan views of the calendar (a block on the grid, a row of a day's unscheduled lane, a span bar, a Month or Plan row, a task inside a slot) SHALL open that task's actions menu, the same menu a task row in a list opens with the same items, pickers and Undo, positioned at the pointer, and SHALL suppress the browser's own menu over the task. A done or skipped occurrence shown in the calendar SHALL get the same menu, whose first action reopens it. A projected occurrence SHALL keep its own occurrence menu, an empty place SHALL keep the calendar's add menu, and an event of a connected calendar SHALL keep the browser's menu. A `contextmenu` raised by touch over a task SHALL be suppressed but SHALL NOT open the menu, because the long press drags the task; while a drag is lifted, a right-click SHALL do nothing. The menu SHALL load on first use, outside the first load.
+
+#### Scenario: Complete from the calendar
+- **WHEN** the user right-clicks a date-only task in Wednesday's lane in Week and chooses Complete
+- **THEN** the task is completed, with Undo, without opening it
+
+#### Scenario: A skipped occurrence
+- **WHEN** completed tasks are shown and the user right-clicks a skipped occurrence of a repeating task
+- **THEN** its menu opens and offers Reopen
+
+#### Scenario: A projection keeps its menu
+- **WHEN** the user right-clicks a projected future occurrence
+- **THEN** the occurrence menu opens (Open, Complete this occurrence, Skip this occurrence, Move to…), not the task's actions menu
+
+### Requirement: Delete a focused section heading from the keyboard
+When a section heading is focused by someone who may edit the section, pressing Delete or Backspace outside a text field SHALL open the same confirmation as the heading menu's "Delete section…", naming the section and the open tasks that move to "No section", with focus on Cancel; it SHALL NOT move the selected task to the Trash. Confirming SHALL delete the section as the menu does, with Undo; Cancel and Escape SHALL change nothing. A viewer's heading SHALL answer neither key. The menu's "Delete section…" SHALL show the key, and the shortcut SHALL be listed in the `?` keyboard help. The deletion is the existing local write, so it works offline and converges like a deletion from the menu.
+
+#### Scenario: Delete asks first
+- **WHEN** the heading of "Doing", which has 2 open tasks, has focus and the user presses Delete
+- **THEN** the "Delete section “Doing”?" confirmation opens and says its 2 open tasks move to "No section", and nothing is deleted yet
+
+#### Scenario: Confirm and undo
+- **WHEN** the user confirms with "Delete section" and then chooses Undo in the toast
+- **THEN** the section is deleted, its tasks are under "No section", and Undo brings the section back with its tasks
+
+#### Scenario: A viewer
+- **WHEN** a viewer of a shared project presses Delete on a section heading
+- **THEN** nothing happens

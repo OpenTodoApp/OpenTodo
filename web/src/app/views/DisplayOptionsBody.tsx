@@ -10,7 +10,7 @@ import { ROW_LAYOUTS, type RowLayout } from '../../lib/rowLayout'
 import { COLOR_BY_MODES, type ColorByMode } from '../../lib/colorBy'
 import { COLOR_BY_LABEL } from '../calendar/colorByControls'
 import { fieldSortOptions } from '../../lib/fieldSortOptions'
-import { GROUP_LABEL, LAYOUT_LABEL, PROPERTY_LABEL, ROW_LAYOUT_LABEL, SORT_LABEL, type DisplayPanelProps, type PanelValue, type ViewDisplay } from './DisplayPanel'
+import { GROUP_LABEL, LAYOUT_LABEL, orderPatch, PROPERTY_LABEL, ROW_LAYOUT_LABEL, SORT_LABEL, type DisplayPanelProps, type PanelValue, type ViewDisplay } from './DisplayPanel'
 import { DisplayChoice } from './DisplayChoice'
 
 const LAYOUT_ICON: Record<ViewLayout, IconName> = { list: 'list', board: 'kanban' }
@@ -61,7 +61,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
         <OptionRow label={t('Order by')}>
           <select className="ui-input w-full py-1 text-meta" aria-label={t('Order by')} value={value.sortBy}
             // Urgency starts most urgent first, its ascending (urgency-sort D1); the direction stays under More options.
-            onChange={(e) => onChange(e.target.value === 'urgency' ? { sortBy: 'urgency', sortDir: 'asc' } : { sortBy: e.target.value as SortBy })}>
+            onChange={(e) => onChange(orderPatch(e.target.value as SortBy))}>
             {sortOptions.map((s) => <option key={s} value={s}>{SORT_LABEL[s]}</option>)}
             {fieldOptions.length > 0 && <optgroup label={t('Custom fields')}>
               {fieldOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -90,6 +90,11 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
             <option value="hide">{t('Hide')}</option>
           </select>
         </OptionRow>}
+        {value.subProjects !== undefined && (
+          <div className="pt-1" data-display-sub-projects>
+            <Switch checked={value.subProjects} onChange={(on) => onChange({ subProjects: on })} label={t('Include sub-projects')} />
+          </div>
+        )}
         {value.subtasks !== undefined && (
           <div className="pt-1" data-display-subtasks>
             <Switch checked={value.subtasks} onChange={(on) => onChange({ subtasks: on })} label={t('Nest subtasks')} />

@@ -56,6 +56,15 @@ class ReminderScheduleTest {
         assertTrue(!ReminderSchedule.toJson(list.drop(1)).contains("urgent"))
     }
 
+    /** reminder-sound D3: only a JSON `true` makes a reminder silent, and the stored schedule keeps it (a push reads it there). */
+    @Test fun silentIsReadStrictlyAndStored() {
+        val json = """[{"id":"a","taskId":"t","fireAt":${now + hour},"silent":true},{"id":"b","taskId":"t","fireAt":${now + hour},"silent":"true"},{"id":"c","taskId":"t","fireAt":${now + hour}}]"""
+        val list = ReminderSchedule.parse(json, now)
+        assertEquals(listOf(true, false, false), list.map { it.silent })
+        assertEquals(list, ReminderSchedule.parse(ReminderSchedule.toJson(list), null))
+        assertTrue(!ReminderSchedule.toJson(list.drop(1)).contains("silent"))
+    }
+
     @Test fun anUrgentReminderIsAnAlarmClockOnlyWhenExact() {
         val urgent = ShellReminder("a", "t", now, null, urgent = true)
         assertTrue(UrgentAlarms.armAsAlarmClock(urgent, exact = true))

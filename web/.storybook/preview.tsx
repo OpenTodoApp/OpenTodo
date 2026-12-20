@@ -106,7 +106,7 @@ const preview: Preview = {
   parameters: {
     layout: 'fullscreen',
     options: {
-      storySort: { order: ['Introduction', 'Foundations', 'UI', 'Screens', 'Settings', 'Phone'] },
+      storySort: { order: ['Introduction', 'Guide', ['Design system', 'Interface guide', 'Patterns', 'Pattern examples', 'Decisions', 'Proposing a design'], 'Proposals', 'Foundations', 'UI', 'Screens', 'Settings', 'Phone'] },
     },
     viewport: {
       options: {

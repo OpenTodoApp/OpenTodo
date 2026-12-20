@@ -183,14 +183,15 @@
 }
 
 :root, [data-theme="light"] {
-  --ot-canvas: oklch(0.9542 0.0034 247.86);
+  /* Calma "Luce" (calm-mobile D7): a near-white canvas and ink text. */
+  --ot-canvas: oklch(0.9789 0.0029 264.54);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
   --ot-surface: oklch(1 0 0);
   --ot-raised: oklch(0.9757 0 0);
-  --ot-sunken: oklch(0.9632 0.0034 247.86);
+  --ot-sunken: oklch(0.97 0.0029 264.54);
   /* The tone scale (tokens-v2 D6): to make text quieter, step down one tone. */
-  --ot-text-strong: oklch(0.2126 0.0067 258.37);
+  --ot-text-strong: oklch(0.1767 0.0114 260.64);
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
   --ot-pop: oklch(1 0 0);
   --ot-hover: oklch(0.9787 0 0);
@@ -201,9 +202,9 @@
   --ot-shadow-near: oklch(0.2126 0.03 265 / 0.06);
   --ot-shadow-far: oklch(0.2126 0.03 265 / 0.14);
   color-scheme: light;
-  --ot-text: oklch(0.2126 0.0067 258.37);
+  --ot-text: oklch(0.1767 0.0114 260.64);
   --ot-muted: oklch(0.491 0.0142 259.82);
-  --ot-faint: oklch(0.5145 0.0133 252.19);
+  --ot-faint: oklch(0.5145 0.0133 260.64);
   /* Edges: a container, a softer divider, a control. */
   --ot-border: oklch(0.905 0.0046 258.33);
   --ot-border-soft: oklch(0.915 0.0046 258.33);
@@ -309,33 +310,33 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ot-canvas: oklch(0.1635 0.0045 264.44);
+    --ot-canvas: oklch(0.1635 0.034 269.55);
     --ot-coffee: oklch(0.9 0.19 100);
     --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-    --ot-surface: oklch(0.1959 0.0062 271.09);
-    --ot-raised: oklch(0.2184 0.0079 274.56);
-    --ot-sunken: oklch(0.1824 0.0063 271.05);
-    --ot-text-strong: oklch(0.9459 0.0029 264.54);
+    --ot-surface: oklch(0.1959 0.036 269.55);
+    --ot-raised: oklch(0.2184 0.038 269.55);
+    --ot-sunken: oklch(0.1824 0.035 269.55);
+    --ot-text-strong: oklch(0.9576 0.0087 264.52);
     /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-    --ot-pop: oklch(0.2271 0.0079 274.58);
-    --ot-hover: oklch(0.2141 0.008 274.55);
-    --ot-selected: oklch(0.2728 0.0097 268.32);
-    --ot-selected-row: oklch(0.2389 0.0082 264.41);
-    --ot-line-strong: oklch(0.3122 0.0099 260.71);
+    --ot-pop: oklch(0.2271 0.038 269.55);
+    --ot-hover: oklch(0.2141 0.037 269.55);
+    --ot-selected: oklch(0.2728 0.042 269.55);
+    --ot-selected-row: oklch(0.2389 0.04 269.55);
+    --ot-line-strong: oklch(0.3335 0.0495 269.5);
     --ot-shadow-near: oklch(0 0 0 / 0.32);
     --ot-shadow-far: oklch(0 0 0 / 0.48);
     color-scheme: dark;
-    --ot-text: oklch(0.9459 0.0029 264.54);
-    --ot-muted: oklch(0.7273 0.0111 261.78);
-    --ot-faint: oklch(0.66 0.0147 262.36);
-    --ot-border: oklch(0.2641 0.008 264.43);
-    --ot-border-soft: oklch(0.255 0.0082 264.41);
-    --ot-border-input: oklch(0.6 0.02 262);
+    --ot-text: oklch(0.9576 0.0087 264.52);
+    --ot-muted: oklch(0.7413 0.0302 268.27);
+    --ot-faint: oklch(0.6696 0.0328 267.07);
+    --ot-border: oklch(0.2928 0.0437 268.95);
+    --ot-border-soft: oklch(0.2703 0.0374 269.55);
+    --ot-border-input: oklch(0.6 0.02 269.55);
     /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
     --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
     --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
     --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22));
+    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
     --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
     --ot-sidebar: var(--ot-canvas);
     --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -380,33 +381,34 @@
   }
 }
 :root[data-theme="dark"], [data-theme="dark"] {
-  --ot-canvas: oklch(0.1635 0.0045 264.44);
+  /* Calma "Notte" (calm-mobile D7): night blue surfaces, cool grey text, a brighter emerald. */
+  --ot-canvas: oklch(0.1635 0.034 269.55);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-  --ot-surface: oklch(0.1959 0.0062 271.09);
-  --ot-raised: oklch(0.2184 0.0079 274.56);
-  --ot-sunken: oklch(0.1824 0.0063 271.05);
-  --ot-text-strong: oklch(0.9459 0.0029 264.54);
+  --ot-surface: oklch(0.1959 0.036 269.55);
+  --ot-raised: oklch(0.2184 0.038 269.55);
+  --ot-sunken: oklch(0.1824 0.035 269.55);
+  --ot-text-strong: oklch(0.9576 0.0087 264.52);
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-  --ot-pop: oklch(0.2271 0.0079 274.58);
-  --ot-hover: oklch(0.2141 0.008 274.55);
-  --ot-selected: oklch(0.2728 0.0097 268.32);
-  --ot-selected-row: oklch(0.2389 0.0082 264.41);
-  --ot-line-strong: oklch(0.3122 0.0099 260.71);
+  --ot-pop: oklch(0.2271 0.038 269.55);
+  --ot-hover: oklch(0.2141 0.037 269.55);
+  --ot-selected: oklch(0.2728 0.042 269.55);
+  --ot-selected-row: oklch(0.2389 0.04 269.55);
+  --ot-line-strong: oklch(0.3335 0.0495 269.5);
   --ot-shadow-near: oklch(0 0 0 / 0.32);
   --ot-shadow-far: oklch(0 0 0 / 0.48);
   color-scheme: dark;
-  --ot-text: oklch(0.9459 0.0029 264.54);
-  --ot-muted: oklch(0.7273 0.0111 261.78);
-  --ot-faint: oklch(0.66 0.0147 262.36);
-  --ot-border: oklch(0.2641 0.008 264.43);
-  --ot-border-soft: oklch(0.255 0.0082 264.41);
-  --ot-border-input: oklch(0.6 0.02 262);
+  --ot-text: oklch(0.9576 0.0087 264.52);
+  --ot-muted: oklch(0.7413 0.0302 268.27);
+  --ot-faint: oklch(0.6696 0.0328 267.07);
+  --ot-border: oklch(0.2928 0.0437 268.95);
+  --ot-border-soft: oklch(0.2703 0.0374 269.55);
+  --ot-border-input: oklch(0.6 0.02 269.55);
   /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
   --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22));
+  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
   --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -465,7 +467,7 @@
    so a nested tile gets its own steps. A derived step that misses its contrast
    minimum may be overridden here next to a comment naming the pair; theme.test.ts
    counts the overrides. */
-[data-accent="emerald"] { --ot-al-accent: oklch(0.5081 0.1049 165.61); --ot-ad-accent-text: oklch(0.7729 0.1535 163.22); --ot-a-on-accent: oklch(1 0 0); }
+[data-accent="emerald"] { --ot-al-accent: oklch(0.5081 0.1049 165.61); --ot-ad-accent-text: oklch(0.7834 0.1521 161.93); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="blue"] { --ot-al-accent: oklch(0.4882 0.2172 264.38); --ot-ad-accent-text: oklch(0.7137 0.1434 254.62); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="indigo"] { --ot-al-accent: oklch(0.4568 0.2146 277.02); --ot-ad-accent-text: oklch(0.6801 0.1583 276.93); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="violet"] { --ot-al-accent: oklch(0.4907 0.2412 292.58); --ot-ad-accent-text: oklch(0.709 0.1592 293.54); --ot-a-on-accent: oklch(1 0 0); }
@@ -494,7 +496,7 @@
     --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
     --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
     --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22));
+    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
     --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
     --ot-sidebar: var(--ot-canvas);
     --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -507,7 +509,7 @@
   --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22));
+  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
   --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -1034,6 +1036,32 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor .ProseMirror-hideselection *::selection { background: transparent; }
 /* editor-everywhere: quotes, code blocks, tables (scrolling in their own box), images, mentions. */
 .notes-editor blockquote { @apply space-y-2 border-s-[3px] border-strong ps-4; }
+/* A callout (note-callouts): a quote led by [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] or
+   [!CAUTION] is a soft box in its kind's colour, its name in bold first. The editor keeps
+   the marker in the text and draws it as the name (data-label) unless the caret is on it. */
+.md-callout { @apply space-y-1 rounded-control border-0 px-3 py-2 text-default; background: var(--callout-bg); }
+.md-callout[data-callout="note"] { --callout-bg: var(--ot-info-soft); --callout-text: var(--ot-info-soft-text); }
+.md-callout[data-callout="tip"] { --callout-bg: var(--ot-success-soft); --callout-text: var(--ot-success-soft-text); }
+.md-callout[data-callout="important"] { --callout-bg: var(--ot-accent-soft); --callout-text: var(--ot-accent-soft-text); }
+.md-callout[data-callout="warning"] { --callout-bg: var(--ot-warning-soft); --callout-text: var(--ot-warning-soft-text); }
+.md-callout[data-callout="caution"] { --callout-bg: var(--ot-danger-soft); --callout-text: var(--ot-danger-soft-text); }
+.md-callout__title { @apply m-0 flex items-center gap-1.5 font-semibold; color: var(--callout-text); }
+.notes-editor blockquote.md-callout { @apply border-s-0 ps-3; }
+/* A note's project and labels under its title (notes-foglio D2): quiet pills. */
+.note-chip { @apply inline-flex max-w-full min-h-7 items-center gap-1.5 rounded-full border border-soft px-2.5 py-0.5 text-meta text-default; }
+button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
+.note-chip--add { @apply border-transparent text-muted; }
+/* Another note shown in place (note-embeds): a quiet card with the note's link on top. */
+/* In the editor the link node holds it: the host is a block of its own. */
+.note-embed-host { display: block; }
+/* Alone on its line, it needs no caret line before or after it. */
+.notes-editor p:has(> .note-embed-host) > :is(.ProseMirror-separator, .ProseMirror-trailingBreak) { display: none !important; }
+.note-embed { @apply my-2 block rounded-control border border-soft px-3 py-2; }
+.note-embed__head { @apply mb-1 flex min-w-0 items-center gap-1.5 text-meta; }
+.note-embed__body { @apply space-y-2; }
+.note-embed--gone { @apply flex items-center gap-1.5 text-faint; }
+.md-callout__marker { font-size: 0; }
+.md-callout__marker::before { content: attr(data-label); font-size: var(--text-body); font-weight: 600; color: var(--callout-text); }
 .notes-editor pre { @apply overflow-x-auto rounded-control bg-sunken p-2 font-mono text-meta dark:bg-raised; white-space: pre; }
 /* notes-writing D5, D7: a code block reads as a page of code: 13/20, 12 px in, the Copy
    button over its top corner (on hover where there is one) instead of a row of its own,
@@ -1185,6 +1213,16 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-graph__empty { @apply pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center; }
 .notes-graph__zoom { @apply absolute inset-e-3 bottom-3 flex flex-col gap-0.5 rounded-control border border-default bg-surface p-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
 .notes-graph__centre { @apply absolute bottom-3 inset-s-3 flex max-w-[calc(100%-5rem)] items-center gap-2 rounded-control border border-default bg-surface py-0.5 ps-2.5 pe-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
+/* A note's Insert bar (notes-studio D2): the blocks by name over the text, clear of the
+   corner's buttons at its end; one line that never scrolls (what does not fit waits in More). */
+.notes-insert { @apply -ms-1 mb-2 flex items-center gap-0.5 overflow-hidden border-b border-soft px-1 pb-1.5; margin-inline-end: var(--notes-corner, 0px); scrollbar-width: none; }
+.notes-insert__item { @apply inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-control px-2 text-meta text-muted hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
+.notes-insert__tile { @apply flex min-h-11 w-full items-center gap-2 rounded-card border border-soft px-3 text-start text-body text-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
+/* A docked note's Details beside its text (notes-studio D3): sticky in the panel's scroller. */
+.note-details { @apply sticky top-0 max-h-[calc(100dvh-8rem)] w-72 shrink-0 overflow-y-auto border-s border-soft px-3 pt-3 pb-6; }
+/* On a narrow panel, over the note's end (the room is the note's height; the card sticks). */
+.note-details-over { @apply absolute inset-y-0 end-0 z-raised; }
+.note-details-over > .note-details { @apply w-80 rounded-s-card bg-surface shadow-2; }
 .editor-toolbar { @apply -mx-2 mb-1 flex items-center gap-1 overflow-x-auto px-2 py-1; }
 /* A note's formatting row stays in view while a long note scrolls (#2014, #3001): it sticks
    at the top of the panel's or page's scroller, just under the page's own sticky header
@@ -1223,6 +1261,18 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
    the bar and the code, so it takes the rendered block's look and keeps the editor's
    own code typography. */
 .notes-editor .md-code > pre { @apply m-0; }
+/* A formula or diagram (note-math-diagrams D2): drawn under its source in the
+   editor, in place of the source in rendered Markdown. It scrolls sideways when it is
+   wider than the note, and follows the text colour. */
+.md-drawing { @apply overflow-x-auto px-3 py-2 text-center text-default; }
+.md-drawing:empty { @apply hidden; }
+.md-drawing[aria-busy] { @apply min-h-10; }
+.md-drawing svg { @apply mx-auto h-auto max-w-full; }
+.md-drawing .katex-display { @apply m-0; }
+.md-code[data-drawn] { @apply bg-transparent dark:bg-transparent; }
+.md-code[data-drawn] > .md-code__bar { @apply absolute inset-e-0 top-0; }
+.notes-editor .md-drawing { @apply border-t border-soft; }
+.md-drawing__failed { @apply m-0 text-start; }
 /* A note's outline (note-outline D2): the Outline button beside the Formatting toggle,
    or a column in the start margin, sticky inside the note's scroller and never a
    scroller of its own; the room around the note makes space for it. */
@@ -2432,7 +2482,16 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
   [data-row-title] { -webkit-line-clamp: none !important; line-clamp: none !important; }
   [data-task-id] { break-inside: avoid; }
   [data-group-header] { break-after: avoid; }
+  /* A note printed from its menu (note-callouts D3): only its copy under <body> (noteExport.ts), as drawn on screen.
+     In this layer: an !important in a layer beats an unlayered one. */
+  :root[data-print-note] #root { display: none !important; }
+  :root[data-print-note] #print-note { display: block !important; max-width: 48rem; margin-inline: auto; }
+  #print-note > h1 { @apply mb-4 text-h2 font-semibold; }
+  #print-note > .notes-editor { padding-inline: 0 !important; }
+  #print-note .md-callout, #print-note pre, #print-note .md-drawing, #print-note table, #print-note img { break-inside: avoid; }
+  #print-note .md-callout { border: 1px solid var(--ot-border); }
 }
+#print-note { display: none; }
 }
 
 /* Outside every layer, so a rotate utility on a mirrored chevron loses to it. */
@@ -2486,4 +2545,111 @@ span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
     background-color: var(--ot-muted);
     mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
   }
+}
+
+/* The first-run setup's stage (full-page-setup D2, the "Notte" look the maintainer chose):
+   always dark (the element carries data-theme="dark"), a night-blue ground with a dot
+   grid and a glow of the person's accent, the display type tight and large. */
+:root {
+  --ot-setup-ground: oklch(0.17 0.03 264);
+  --ot-setup-dot: oklch(1 0 0 / 0.09);
+  --ot-setup-card: oklch(1 0 0 / 0.05);
+  --ot-setup-card-hover: oklch(1 0 0 / 0.08);
+  --ot-setup-step: oklch(1 0 0 / 0.16);
+}
+@layer components {
+  .setup-stage {
+    background:
+      radial-gradient(55% 60% at 82% 0%, color-mix(in oklch, var(--ot-accent) 24%, transparent) 0%, transparent 70%),
+      radial-gradient(circle at 1px 1px, var(--ot-setup-dot) 1px, transparent 1.5px) 0 0 / 28px 28px,
+      var(--ot-setup-ground);
+  }
+  .setup-display { margin: 0; font-weight: 650; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; color: var(--ot-text-strong); }
+  .setup-lead { font-size: 1.1875rem; line-height: 1.5; }
+  .setup-text { font-size: 0.9375rem; line-height: 1.5; }
+  .setup-card {
+    @apply touch-target rounded-[1.125rem] border-2 border-default transition duration-(--duration-ui) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
+    background: var(--ot-setup-card);
+  }
+  @media (hover: hover) { button.setup-card:not(.setup-card--on):hover { background: var(--ot-setup-card-hover); } }
+  .setup-card--on { border-color: var(--ot-accent); background: var(--ot-accent-soft); }
+  .setup-dot { background: var(--ot-setup-step); }
+  .setup-next { border-radius: 9999px; padding-inline: 1.75rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .setup-step { animation: setup-in 360ms var(--ease-calm) both; }
+  }
+}
+@keyframes setup-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* A background picture of your own (OpenSpec change background-picture), on this device only:
+   data-bg-picture and --bg-picture-url on <html> come from public/appearance.js and
+   lib/backgroundPicture.ts. The strength is fixed so text keeps its contrast. Veil: one fixed
+   layer behind the whole app draws the picture, blurred, under a veil of the canvas (about a
+   third of the picture shows); the sidebar column, the content frame and the phone's list let
+   it through, while bars, cards, menus and drawers keep their solid colours. Header: the picture
+   behind a day page's title (Today, Upcoming), under a dark scrim, with the head's text in white. */
+html[data-bg-picture="veil"] [data-app-shell] { isolation: isolate; }
+html[data-bg-picture="veil"] [data-app-shell]::before {
+  content: "";
+  position: fixed;
+  inset: -3rem;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(24px);
+  background: linear-gradient(color-mix(in srgb, var(--ot-canvas) 70%, transparent), color-mix(in srgb, var(--ot-canvas) 70%, transparent)), var(--bg-picture-url) center / cover no-repeat;
+}
+html[data-bg-picture="veil"] [data-app-shell] > main[data-app-frame],
+html[data-bg-picture="veil"] [data-app-shell] [data-phone-screen] { background-color: transparent; }
+@media (min-width: 48rem) and (pointer: fine), (min-width: 80rem) {
+  html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] { --sidebar-bg: transparent; }
+  /* The sidebar's sticky group headers take the column's colour: clear like it. */
+  html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] [class*="bg-(--sidebar-bg"] { background-color: transparent; }
+}
+html[data-bg-picture="header"] [data-page-head="day"],
+html[data-bg-picture="header"] [data-phone-head][data-day-head] {
+  position: relative;
+  top: auto;
+  margin-inline: calc(-1 * var(--spacing-page-gutter));
+  padding-inline: var(--spacing-page-gutter);
+  padding-top: 7rem;
+  padding-bottom: 1rem;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.38) 45%, rgb(0 0 0 / 0.64)), var(--bg-picture-url) center / cover no-repeat;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  --ot-text-strong: #fff;
+  --ot-text: #fff;
+  --ot-muted: rgb(255 255 255 / 0.88);
+  --ot-accent-text: #fff;
+  --ot-danger: #ffc2b8;
+  --ot-warning: #ffe0a3;
+  --ot-hover: rgb(255 255 255 / 0.16);
+  --ot-surface: rgb(0 0 0 / 0.24);
+  --ot-border: rgb(255 255 255 / 0.36);
+  --ot-border-input: rgb(255 255 255 / 0.5);
+  color: #fff;
+}
+/* On a phone the picture runs to the top, behind the bar (clear until the page scrolls), and the
+   list starts on a rounded edge over it. */
+html[data-bg-picture="header"] [data-phone-head][data-day-head] {
+  margin-top: calc(-3rem - max(0.25rem, var(--safe-top)));
+  padding-top: calc(10rem + max(0.25rem, var(--safe-top)));
+  padding-bottom: 2.25rem;
+  margin-inline: calc(-1 * var(--spacing-page-gutter) - 0.25rem);
+  padding-inline: calc(var(--spacing-page-gutter) + 0.25rem);
+  margin-bottom: 0.25rem;
+}
+html[data-bg-picture="header"] [data-phone-head][data-day-head]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1.25rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--ot-canvas);
+}
+html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [data-day-head]) {
+  --ot-text-strong: #fff;
+  --ot-text: #fff;
+  --ot-muted: rgb(255 255 255 / 0.9);
+  --ot-hover: rgb(255 255 255 / 0.16);
+  color: #fff;
 }

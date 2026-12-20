@@ -1,1 +1,0 @@
-- **The client guide answers its open questions.** [Build a client](docs/build-a-client.md) says how often a third-party sync client should poll (no more often than every 30 seconds, every 5 minutes with the live stream), that the OpenAPI sync request now types op values as any JSON, and that a server ignores features it does not know (#1438).

@@ -75,7 +75,7 @@ func (c *setupCode) discard() {
 // the log (XXXX-XXXX-XXXX-XXXX), or "" when none is needed. Calling it again
 // keeps the code already generated.
 func (s *Service) PrepareSetupCode(ctx context.Context) (string, error) {
-	if s.setupToken != "" || (!s.setupCodeOn && !s.setupHostCheck) {
+	if s.currentSetupToken() != "" || (!s.setupCodeOn && !s.setupHostCheck) {
 		return "", nil
 	}
 	n, err := s.UserCount(ctx)
@@ -102,7 +102,7 @@ func (s *Service) SetSetupCodeRequired(on bool) { s.setupCodeOn = on }
 // from this machine needs the setup code: the code is turned on and no setup
 // token is configured (a token always wins). It matters only while no account
 // exists.
-func (s *Service) SetupCodeRequired() bool { return s.setupCodeOn && s.setupToken == "" }
+func (s *Service) SetupCodeRequired() bool { return s.setupCodeOn && s.currentSetupToken() == "" }
 
 // SetSetupHostCheck turns on the first-run host check (OpenSpec change
 // host-check-without-base-url): with no OPENTODO_BASE_URL, a first
@@ -128,7 +128,7 @@ type SetupFrom struct {
 // on, one addressed to an unverified host needs it too, even from this
 // machine, since a browser here may be showing another site's page.
 func (s *Service) SetupCodeNeeded(from SetupFrom) bool {
-	if s.setupToken != "" {
+	if s.currentSetupToken() != "" {
 		return false
 	}
 	return (s.setupCodeOn && !from.Local) || (s.setupHostCheck && from.UnverifiedHost)
@@ -137,5 +137,5 @@ func (s *Service) SetupCodeNeeded(from SetupFrom) bool {
 // SetupCodeOnlyForHosts reports whether the setup code exists only for the
 // host check: the code itself is off and no token is configured.
 func (s *Service) SetupCodeOnlyForHosts() bool {
-	return s.setupToken == "" && !s.setupCodeOn && s.setupHostCheck
+	return s.currentSetupToken() == "" && !s.setupCodeOn && s.setupHostCheck
 }

@@ -363,6 +363,8 @@ struct CardRow: View {
     var body: some View {
         if card.kind == "close-day" {
             CloseDay(card: card, onTap: onTap)
+        } else if card.kind == "habits" {
+            HabitsRow(card: card, onTap: onTap)
         } else {
             let shape = RoundedRectangle(cornerRadius: Tokens.Radius.control, style: .continuous)
             let content = HStack(spacing: 8) {
@@ -446,45 +448,67 @@ struct DayEvents: View {
     }
 }
 
-/// Upcoming's week (WeekStrip): seven pills sharing the width, each its weekday, its date and up to
-/// three dots for its tasks. A day with tasks scrolls the list to it; a day without is drawn but
-/// cannot be chosen. A pill is named by the view's words (its weekday and date, then its tasks).
+/// Upcoming's week (WeekStrip, calm-mobile): seven fixed circles, each under its weekday with one
+/// dot when the day holds tasks. A tap marks the day in the accent (`picked`); a day with tasks
+/// scrolls the list to it, a day without reads `nothing` under the strip. Without `nothing` (an
+/// older web app) a day without tasks cannot be chosen. A day is named by the view's words (its
+/// weekday and date, then its tasks). `pinned` draws it on the canvas with a hairline below.
 struct WeekStrip: View {
     let days: [ShellListStripDay]
+    var picked: String? = nil
+    var nothing: String? = nil
+    var pinned = false
     let onDay: (ShellListStripDay) -> Void
     @Environment(\.kit) private var kit
 
-    /// Past this text size "Wed" no longer fits a seventh of the width: the pills' words stop
-    /// growing there, while each pill's name, the days' headings and the rows grow in full.
+    /// Past this text size "Wed" no longer fits a seventh of the width: the days' words stop
+    /// growing there, while each day's name, the days' headings and the rows grow in full.
     static let largest: DynamicTypeSize = .xxLarge
 
+    private var empty: Bool {
+        guard let picked, nothing != nil else { return false }
+        return (days.first { $0.id == picked }?.count ?? 0) == 0
+    }
+
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(days, id: \.id) { d in pill(d) }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 0) {
+                ForEach(days, id: \.id) { d in
+                    day(d)
+                    if d.id != days.last?.id { Spacer(minLength: 0) }
+                }
+            }
+            if empty, let nothing {
+                Text(nothing).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("faint"))
+                    .padding(.leading, 4)
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
         }
         .dynamicTypeSize(...Self.largest)
-        .padding(.bottom, 20)
+        .padding(.bottom, pinned ? 10 : 12)
+        .background(pinned ? kit.color("canvas") : Color.clear)
+        .overlay(alignment: .bottom) { if pinned { kit.color("borderSoft").frame(height: 1) } }
     }
 
     @ViewBuilder
-    private func pill(_ d: ShellListStripDay) -> some View {
-        let on = d.count > 0
-        let shape = RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard, style: .continuous)
+    private func day(_ d: ShellListStripDay) -> some View {
+        let has = d.count > 0
+        let on = d.id == picked
+        let choosable = has || nothing != nil
         let content = VStack(spacing: 4) {
-            Text(d.label).kitFont(Tokens.TypeScale.hint).foregroundColor(kit.color("muted")).lineLimit(1)
-            Text(d.day).kitFont(Tokens.TypeScale.title, tabular: true).foregroundColor(kit.color(on ? "textStrong" : "faint")).lineLimit(1)
-            HStack(spacing: 2) {
-                ForEach(0..<min(d.count, 3), id: \.self) { _ in Circle().fill(kit.color("accent")).frame(width: 6, height: 6) }
-            }
-            .frame(height: 6)
+            Text(d.label.uppercased()).kitFont(Tokens.TypeScale.hint, weight: 600).foregroundColor(kit.color(on ? "accent" : "muted")).lineLimit(1)
+            Text(d.day).kitFont(Tokens.TypeScale.title, tabular: true).foregroundColor(kit.color(on ? "onAccent" : has ? "textStrong" : "faint")).lineLimit(1)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(on ? kit.color("accent") : Color.clear))
+            Circle().fill(has ? kit.color("accent") : Color.clear).frame(width: 4, height: 4)
         }
-        .frame(maxWidth: .infinity, minHeight: Tokens.Size.hitTarget)
-        .padding(.vertical, 10)
-        .background(on ? AnyView(shape.fill(ListLook.card(kit)).shadow(color: kit.color("scrim").opacity(0.25), radius: 2, y: 1)) : AnyView(Color.clear))
-        .contentShape(shape)
+        .frame(width: 44)
+        .frame(minHeight: Tokens.Size.hitTarget)
+        .padding(.vertical, 2)
+        .contentShape(Rectangle())
         Group {
-            if on {
-                Button { onDay(d) } label: { content }.buttonStyle(CardPress())
+            if choosable {
+                Button { onDay(d) } label: { content }.buttonStyle(.plain)
                     .accessibilityAddTraits(.isButton)
             } else {
                 content
@@ -492,6 +516,38 @@ struct WeekStrip: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(d.a11y)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Today's habits as one row (TodayHabitsRow, calm-mobile): "Habits", how many are kept, and a
+/// chevron; a tap opens Habits.
+struct HabitsRow: View {
+    let card: ShellListCard
+    let onTap: () -> Void
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard, style: .continuous)
+        Button(action: onTap) {
+            HStack(spacing: 12) {
+                Text(card.title).kitFont(Tokens.TypeScale.body, weight: 600).foregroundColor(kit.color("textStrong")).lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let summary = card.summary {
+                    Text(summary).kitFont(Tokens.TypeScale.body, tabular: true).foregroundColor(kit.color("muted")).lineLimit(1)
+                }
+                Chevron(role: "faint")
+            }
+            .padding(.horizontal, 16).padding(.vertical, 10).frame(minHeight: 56)
+            .background(shape.fill(ListLook.card(kit)))
+            .contentShape(shape)
+        }
+        .buttonStyle(CardPress())
+        .disabled(card.route == nil)
+        .padding(.bottom, 12)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([card.title, card.summary].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityAddTraits(.isButton)
     }
 }
 

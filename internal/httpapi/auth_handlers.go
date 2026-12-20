@@ -444,7 +444,25 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 		}
 		out["config_warnings"] = warnings
 	}
+	// A token limited to chosen workspaces gets only what a client needs to
+	// start (token-workspaces-me D1): nothing that may describe the rest of the
+	// account, and any field added later stays out until listed here.
+	if sessionFrom(r.Context()) == nil && tokenFrom(r.Context()).Workspaces != nil {
+		for k := range out {
+			if !limitedTokenMeFields[k] {
+				delete(out, k)
+			}
+		}
+	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// limitedTokenMeFields are the members of GET /api/v1/me a token limited to
+// chosen workspaces receives (token-workspaces-me D1): the user, the
+// credential, the encryption state and the person's own preferences.
+var limitedTokenMeFields = map[string]bool{
+	"user": true, "auth": true, "encryption": true, "minClientVersion": true,
+	"time_format": true, "day_parts": true, "energy_levels": true, "time_sectors": true, "keep_open_subtasks": true,
 }
 
 // credentialInfo describes how the request authenticated (agent-ready-cli D7):

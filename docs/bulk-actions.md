@@ -33,4 +33,4 @@ Today's **Earlier** group has two actions in its header: **Move all to today** a
 
 ## Drop on the sidebar
 
-Drag a task onto a sidebar project to move it, onto **Inbox** to move it there (its date is cleared unless it repeats), onto a label to add it, or onto **Today** to plan it today. A ticked task takes every ticked one along, among a list's rows too (onto a task, they nest); one **Undo** reverts it. A view-only project takes no drops; a label it already has changes nothing. Without a mouse, use **Move to project** in the task's menu (<kbd>.</kbd>) and <kbd>Shift</kbd>+<kbd>L</kbd> for labels.
+Drag a task onto a sidebar project to move it, onto **Inbox** to move it there (its date is cleared unless it repeats), onto a label to add it, onto **Today** to plan it today, or onto **Anytime** to take its date off (not its deadline). A ticked task takes every ticked one along, among a list's rows too (onto a task, they nest); one **Undo** reverts it. A view-only project takes no drops; a label it already has changes nothing. Without a mouse, use **Move to project** in the task's menu (<kbd>.</kbd>) and <kbd>Shift</kbd>+<kbd>L</kbd> for labels.

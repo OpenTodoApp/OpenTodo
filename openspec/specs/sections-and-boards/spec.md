@@ -70,7 +70,7 @@ A section with no open tasks SHALL show its header only, with "n completed" and 
 - **THEN** its tasks are hidden on that device and the section stays expanded on the user's other devices
 
 ### Requirement: Board view
-Every project SHALL offer a board view with one column per section ordered by section position, preceded by a "No section" column only when it has open tasks, each listing the section's open tasks as cards ordered by position with a per-column count and quick-add. Each column SHALL be drawn as one surface: a sunken band with the card radius that holds the column header and its cards and runs the full height of the board whatever the number of cards, so a column reads as a container on the page and not as cards floating on the canvas. The column header SHALL show, inside the surface, the section's icon or colour dot when it has one (OpenSpec `sections-and-boards` "Section colour and icon"), the title, the open-task count in the muted tone with tabular figures, and the column menu; on a board of filters it SHALL also show the rule mark in the muted tone (OpenSpec `custom-views`). In an editable project every column SHALL end its cards with an "Add a task" affordance inside the surface, and the row of columns SHALL end with an "Add a section" column: a dashed outline of the board's height with a plus icon that turns into the section name field. A card SHALL use the raised surface at the first elevation and lift to the second elevation on hover or focus; it SHALL show the title on at most two lines, then, only when the board's notes preview is on (see "Notes preview on cards"), up to two lines of the notes as plain text, and then one property row: the date with a calendar icon in its due tone, the estimate with a clock icon and the subtask progress with a check icon first, then the task's other facts and its label chips, and the assignee at the row's end. A column MAY be folded to a strip (see "Fold a board column"). The board SHALL be one of three project layouts (list, board, timeline per `project-timeline`), chosen with the view toggle or by cycling with `v`, remembered per project per device and not synced.
+Every project SHALL offer a board view with one column per section ordered by section position, preceded by a "No section" column only when it has open tasks, each listing the section's open tasks as cards ordered by position, or by the project's Order by when another is chosen (OpenSpec `list-display-options` "Display options on project and label pages"), with a per-column count and quick-add. Each column SHALL be drawn as one surface: a sunken band with the card radius that holds the column header and its cards and runs the full height of the board whatever the number of cards, so a column reads as a container on the page and not as cards floating on the canvas. The column header SHALL show, inside the surface, the section's icon or colour dot when it has one (OpenSpec `sections-and-boards` "Section colour and icon"), the title, the open-task count in the muted tone with tabular figures, and the column menu; on a board of filters it SHALL also show the rule mark in the muted tone (OpenSpec `custom-views`). In an editable project every column SHALL end its cards with an "Add a task" affordance inside the surface, and the row of columns SHALL end with an "Add a section" column: a dashed outline of the board's height with a plus icon that turns into the section name field. A card SHALL use the raised surface at the first elevation and lift to the second elevation on hover or focus; it SHALL show the title on at most two lines, then, only when the board's notes preview is on (see "Notes preview on cards"), up to two lines of the notes as plain text, and then one property row: the date with a calendar icon in its due tone, the estimate with a clock icon and the subtask progress with a check icon first, then the task's other facts and its label chips, and the assignee at the row's end. A column MAY be folded to a strip (see "Fold a board column"). The board SHALL be one of three project layouts (list, board, timeline per `project-timeline`), chosen with the view toggle or by cycling with `v`, remembered per project per device and not synced.
 
 #### Scenario: Switch to board
 - **WHEN** the user presses the view toggle or `v` in a project
@@ -425,3 +425,33 @@ The section menu, in the list heading, on the board column and in the command pa
 #### Scenario: Not for a section with tasks
 - **WHEN** the section "Doing" holds an open task
 - **THEN** its menu does not offer "Turn into task"
+
+### Requirement: Archive a section
+The menu of a project's section (its heading, its board column and the command palette) SHALL offer "Archive section" for a section that is not archived and "Unarchive" for one that is, to whoever may edit the project's sections; an Inbox section SHALL offer neither. Archiving SHALL write the section's `archived_at` to the time of archiving and Unarchive SHALL write null, each as one operation with Undo that works offline and converges like any other field; neither SHALL write any task. An archived section and the top-level tasks in it, with their subtasks, SHALL leave the project's list under every grouping and the project's board, and the list SHALL end with a group "Archived sections" counting the archived sections, folded by default and opened per device. Open, it SHALL show each archived section with its heading, menu and tasks. The tasks SHALL otherwise be unchanged: Today, Upcoming, search, reminders, feeds and every list that is not the project's list or board SHALL show them as before.
+
+#### Scenario: Archive a finished section
+- **WHEN** the user chooses "Archive section" in the menu of "Old stuff", which holds the task "Fence"
+- **THEN** "Old stuff" and "Fence" leave the list and the board of the project, the list ends with a folded "Archived sections" group counting 1, and the change reaches other devices after sync
+
+#### Scenario: Look inside and bring it back
+- **WHEN** the user opens "Archived sections" and chooses "Unarchive" in the menu of "Old stuff"
+- **THEN** "Old stuff" is shown with "Fence" under the group, then returns among the project's sections, and the group goes when no section is archived
+
+#### Scenario: Tasks unchanged
+- **WHEN** "Fence", due today, is in the archived section "Old stuff"
+- **THEN** Today still lists "Fence", and no operation was written to it
+
+### Requirement: Move a section to another project
+The section menu, in the list heading and on the board column, SHALL offer "Move to project…" for a section of a project, while another live, unarchived project can take it. It SHALL open a project picker that lists those projects with their parents' names. Choosing one SHALL move the section to the end of that project's sections, with every task filed under it, open or completed, and their subtasks, as one step that a single Undo reverses. A subtask filed under the section whose parent is elsewhere SHALL stay with its parent. The section keeps its name, colour, icon and flow; a section of the same name already in the target SHALL stay a separate section. Custom field values SHALL travel with the tasks, as when a task moves to another project. A section SHALL only move between projects that are not shared: who can see a task never changes, so a section of a shared project offers no move, and shared projects are not offered as targets. An Inbox section offers no move. The move works offline and converges as ordinary field operations.
+
+#### Scenario: Move a section with its tasks
+- **WHEN** the project "Home" has the section "Outside" with "Mow" (and its subtask "Sharpen the blade") and the completed "Rake", and the user chooses "Move to project…" in its menu and picks "Garden"
+- **THEN** "Outside" is the last section of "Garden", with "Mow", "Sharpen the blade" and "Rake" in it, and "Home" no longer shows it
+
+#### Scenario: Undo
+- **WHEN** the user chooses Undo on the "Moved to Garden" toast
+- **THEN** "Outside" and its tasks are back in "Home", where they were
+
+#### Scenario: Shared projects
+- **WHEN** the project "Team" is shared
+- **THEN** the picker of a section of "Home" does not list "Team", and a section of "Team" offers no "Move to project…"

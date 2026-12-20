@@ -1222,3 +1222,56 @@ The parser SHALL recognise a start word (English `start` or `starts`, or its bun
 #### Scenario: Typed in Today
 - **WHEN** the user enters `Essay start monday` in Today
 - **THEN** the task starts Monday and has no due date
+
+### Requirement: Add and open from quick add
+In a list's quick add (the list's line and a section's add row) Ctrl+Enter, or ⌘+Enter on a Mac, SHALL add the task exactly as Enter does (the view's defaults, the add position, an `o` anchor) and then open it: in the side panel on a page that keeps one, otherwise as its page. No note about where the task went SHALL follow. The key SHALL work from the quick-add notes field too, and in the command bar's Add mode, which keeps Shift+Enter as well. Enter SHALL keep adding and leave the box ready for the next task. The task is written with the same create op as Enter, offline included.
+
+#### Scenario: Add and open from a project
+- **WHEN** the user is in the project House with the side panel, types `Paint the fence tomorrow` in its quick add and presses Ctrl+Enter
+- **THEN** the task `Paint the fence` is created in House, due tomorrow, and opens in the side panel, and the quick add is empty
+
+#### Scenario: From the notes
+- **WHEN** the user types `Book the hotel`, presses Shift+Enter, writes `near the station` in the notes and presses ⌘+Enter
+- **THEN** the task is created with those notes and opens
+
+#### Scenario: Enter still stays
+- **WHEN** the user types `Call Ana` in a list's quick add and presses Enter
+- **THEN** the task is created and the box is ready for the next task, with no task opened
+
+### Requirement: Time ranges
+A quick-add line SHALL read a dashed time range, `H[:MM][am|pm]` then a hyphen or an en dash then `H[:MM][am|pm]`, with or without spaces around the dash or before `am`/`pm` (`15:00-16:30`, `15-16`, `3-4pm`, `3pm-4:30pm`, `9:30–11`, `6:25 pm - 9 PM`), the same in every language. The start SHALL set the due time as a single time does, and the length SHALL set the estimate, unless the line also has an estimate token, which SHALL win. `am`/`pm` on one end SHALL apply to the other end when it has none and that keeps the start before the end. A range whose end is not after its start (past midnight) SHALL NOT be a range and SHALL stay in the title. Two bare hours SHALL be a range only after an "at" word or when the end hour is 13 or later; a dashed pair that the line's date order reads as a date SHALL stay a date. The due chip and the estimate chip SHALL cover the range's words, and dismissing either SHALL keep the whole range as text. Parsing stays pure and offline, and the task is written as one create op like any quick-add line.
+
+#### Scenario: A range with spaces and pm words
+- **WHEN** today is 2026-10-09 at 10:00 and the user enters `Exam 6:25 pm - 9 PM`
+- **THEN** the title is `Exam`, the task is due `{date: "2026-10-09", time: "18:25"}` and its estimate is 155 minutes
+
+#### Scenario: pm on the end
+- **WHEN** today is 2026-10-09 at 10:00 and the user enters `Call 3-4pm`, then `Meet 11-1pm`
+- **THEN** the first is due at 15:00 with a 60-minute estimate, and the second at 11:00 with a 120-minute estimate
+
+#### Scenario: An estimate token wins
+- **WHEN** the user enters `Call 15:00 - 16:00 +2h`
+- **THEN** the task is due at 15:00 with a 120-minute estimate
+
+#### Scenario: Not a range
+- **WHEN** the user enters `Shift 22:00-02:00`, then `Buy 3-4 tomatoes`
+- **THEN** both titles are the lines as typed, with no due date and no estimate
+
+### Requirement: A reminder from quick add's tools
+Every quick add with a tool row (the phone's sheet, a list's quick add line and the native sheets) SHALL offer a reminder by touch: a Reminder tool after the date tool that opens one row of presets (at the due time, 15 minutes, one hour and one day before, and tomorrow at 09:00) and Custom…, which writes the reminder word at the end of the line. A reminder picked there SHALL be written into the line as reminder words the parser reads back ("remind me 1 hour before"), so the reminder chip and the saved reminder come from parsing exactly as typed words do. A pick SHALL keep the reminders already on the line, and SHALL offer a reminder relative to the due only while the line has a due.
+
+#### Scenario: Pick a reminder
+- **WHEN** the line reads `Call the plumber tomorrow 17:00` and the user picks one hour before
+- **THEN** the line reads `Call the plumber tomorrow 17:00 remind me 1 hour before`, a reminder chip reads `1 hour before`, the field keeps focus, and sending adds the task with a reminder at 16:00 tomorrow
+
+#### Scenario: Words in the line's language
+- **WHEN** the line's language is German, the line has a due and the user picks one hour before
+- **THEN** the line ends with `erinnere mich 1 Stunde vorher`, and in every bundled language the words written parse back as the picked reminder
+
+#### Scenario: A native shell that does not know the tool
+- **WHEN** the native sheet of a shell generated from contract version 1 asks for a line's preview
+- **THEN** the preview has no Reminder tool, and its other tools are as before
+
+#### Scenario: No offset without a due
+- **WHEN** the line reads `Call the plumber` and the user opens the reminder choices
+- **THEN** only Tomorrow 09:00 and Custom… are offered
