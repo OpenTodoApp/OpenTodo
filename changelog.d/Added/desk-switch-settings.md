@@ -1,1 +1,0 @@
-- **Turn on Desk in Settings.** The server owner now turns service desks on and off with the Desk switch in Settings → Features, under Work, instead of through the API.

@@ -1,1 +1,0 @@
-- **Tasks record who created them.** A new task carries `created_by`, the account that added it, in the API, the export and the assistant tools, so an app on the API can tell who added an item to a shared list. Tasks created before this read null.

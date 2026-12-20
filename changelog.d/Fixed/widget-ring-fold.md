@@ -1,1 +1,0 @@
-- **The Today widget's ring is whole again on Android.** Its bottom edge was cut off, as on a Galaxy Fold (#3224).

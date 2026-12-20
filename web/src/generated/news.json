@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.25.0",
+   "date": "2026-12-20",
+   "body": "Notes, redesigned: a home with today's note, a page for each note with an Insert bar and a margin for its outline and versions, and callouts, formulas, diagrams and a journal. Quick add reads Simplified Chinese, and the Apple Watch gets a clearer Today complication and an Add task one. Address search fills a location's coordinates, and Desk turns on from Settings. On Android 15 quick add keeps its size with the keyboard, and the iPhone app fills an iPhone Duo's inner screen."
+  },
+  {
    "version": "1.24.0",
    "date": "2026-12-18",
    "body": "Your day as a ring in the iPhone widget, and as a dial on the Lock Screen and the Apple Watch. The Android and iOS apps now draw their main screens natively. Request forms can carry your logo, introduction and colour. Also new: a background picture, reminders by touch in quick add, archived sections and Include sub-projects."

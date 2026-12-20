@@ -1,1 +1,0 @@
-- **A saved view's icon lines up with its name in the sidebar.** In Favourites and Views it sat a little above the text.

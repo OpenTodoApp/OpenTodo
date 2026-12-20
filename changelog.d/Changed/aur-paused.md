@@ -1,1 +1,0 @@
-- **No AUR package for now.** Publishing `ot` to the AUR is paused until OpenTodo has an AUR maintainer account (the AUR is not taking new ones). On Arch Linux, install the Linux binary from the release assets.

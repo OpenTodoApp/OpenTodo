@@ -1,1 +1,0 @@
-- **Planning from a project keeps its sections.** **Plan from a list** shows a project's tasks under its section headings, in the project's order, with subtasks indented under their parent; a saved view keeps its groups.

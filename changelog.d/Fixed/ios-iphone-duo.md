@@ -1,1 +1,0 @@
-- **The iPhone app fills an iPhone Duo's inner screen.** It was built with the iOS 26 SDK, so iOS showed it letterboxed at iPhone size; it is now built with Xcode 27 and gets the tablet layout when unfolded.

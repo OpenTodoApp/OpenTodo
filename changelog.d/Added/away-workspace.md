@@ -1,1 +1,0 @@
-- **Away for a whole workspace.** Under **Only**, Away now lists your workspaces too: choosing Work covers its projects and its tasks without a project. The API takes `workspaces` and the CLI `--workspace` (#3206).

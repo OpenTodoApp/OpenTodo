@@ -1,1 +1,0 @@
-- **Apple Watch: a clearer Today complication and a new Add task one.** In a round slot, Today now shows one number: the minutes to your next task within the hour, or how many tasks are left today, in a ring, instead of a small clock face. The new Add task complication opens a new task to say by voice, with its day and time.

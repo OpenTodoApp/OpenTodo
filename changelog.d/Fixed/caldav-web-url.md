@@ -1,1 +1,0 @@
-- **A web link from a calendar app shows on the task** ([#3306](https://github.com/OpenTodoApp/OpenTodo/issues/3306)). A page shared into a reminders app and synced over CalDAV arrives in the task's URL field; OpenTodo kept it hidden. It now becomes the task's origin: the row shows the site at its end and opens it, and so does the task page.

@@ -1,1 +1,0 @@
-- **Lists on very wide screens.** On a window wider than about 1600 px, a list's rows keep to a readable column from the left edge, so a task's date and project stay close to its title. Boards, timelines and Columns still use the whole width.

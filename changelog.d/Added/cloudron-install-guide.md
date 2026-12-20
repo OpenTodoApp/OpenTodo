@@ -1,1 +1,0 @@
-- **Cloudron install guide.** [Running on Cloudron](docs/self-hosting/cloudron.md) links the Cloudron App Store package, its source and documentation, and the Cloudron forum for problems with the package.
