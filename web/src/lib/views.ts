@@ -102,10 +102,8 @@ export function inUpcoming(item: DatedTask, today: string): boolean {
   // A span is listed once, under its first day, and only before it (multi-day-tasks D5).
   if (spanOf(item)) return !item.completed_at && isDeferred(item, today)
   if (item.completed_at) return false
-  // A deferred task without a project has no Later group to hold it; keep it reachable in Upcoming under its due date.
-  if (item.project_id === null && isDeferred(item, today) && item.due) { // inbox-rule-ok: a scheduled task, listed in Upcoming
-    return localDueOf(item.due).date > today
-  }
+  // A deferred task with a do-on date is listed under that date, with a project or without (GitHub issue #3208).
+  if (isDeferred(item, today) && item.due) return localDueOf(item.due).date > today
   if (!isActive(item, today)) return false
   if (item.due) return localDueOf(item.due).date > today
   const deadline = item.deadline ?? null
