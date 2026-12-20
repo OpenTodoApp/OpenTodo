@@ -436,9 +436,16 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
   onDragStart: DragStart
 }) {
   const pxPerMin = useGridScale()
+  const axisStart = useDayAxisStart()
   const top = b.start * pxPerMin
   // At least one title line tall; the layout gives such blocks their own lane (issue 526).
   const height = Math.max(MIN_BLOCK_MINUTES * pxPerMin, (b.end - b.start) * pxPerMin)
+  const rawEnd = block.estimated && task.estimate_minutes ? block.start + task.estimate_minutes : block.end
+  const endLabel = rawEnd >= DAY_MINUTES
+    ? (rawEnd === DAY_MINUTES && axisStart === 0
+      ? formatTime(DAY_MINUTES - 1)
+      : `${formatTime(rawEnd % DAY_MINUTES)}${rawEnd > DAY_MINUTES ? ' (+1)' : ''}`)
+    : formatTime(rawEnd)
   const ghost = dragging ? 'opacity-40' : '' // tone-lint-allow: the dragged block's ghost
   const lines = blockTitleLines(height)
   return (
@@ -481,7 +488,7 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
       </div>
       {height >= BLOCK_TIME_LINE_FROM && (
         <div aria-hidden dir="ltr" className="truncate text-hint tabular-nums rtl:text-end">
-          <span className="tabular-nums">{formatTime(block.start)}–{formatTime(block.end === DAY_MINUTES ? DAY_MINUTES - 1 : block.end)}</span>
+          <span className="tabular-nums">{formatTime(block.start)}–{endLabel}</span>
           {block.estimated && <span className="ms-1">{formatMinutes(task.estimate_minutes!)}</span>}
         </div>
       )}

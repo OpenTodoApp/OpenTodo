@@ -7,10 +7,11 @@
 // When `axisStart === 360` (06:00), a logical day column for 2026-12-20 displays:
 //   - visual [0, 1080)     → 2026-12-20 06:00..23:59
 //   - visual [1080, 1440)  → 2026-12-21 00:00..05:59 (+1)
-import { DAY_MINUTES, MIN_BLOCK_MINUTES } from './calendar'
+import { DAY_MINUTES, DEFAULT_BLOCK_MINUTES, MIN_BLOCK_MINUTES } from './calendar'
 import type { DayData } from './calendarDays'
 import { addDaysISO } from './dates'
 import { layoutDay, MAX_LANES, type BlockInput } from './layout'
+import type { Task } from './types'
 
 /** Minutes from the top of a logical day column for a real wall minute on `itemDate`. */
 export function wallToVisual(wallMin: number, axisStart: number): number {
@@ -48,10 +49,16 @@ export function axisHourInfo(visualHour: number, axisStart: number): { hour: num
  * so time labels, drags, resizes, and summary cards remain exact; only `layout.blocks`
  * holds visual row coordinates `[0, 1440)`.
  */
-export function rotateCalendarDays(rawDays: readonly DayData[], dates: readonly string[], axisStart: number): DayData[] {
+export function rotateCalendarDays(
+  rawDays: readonly DayData[],
+  dates: readonly string[],
+  axisStart: number,
+  taskMap?: ReadonlyMap<string, Pick<Task, 'estimate_minutes'>>,
+): DayData[] {
   if (axisStart <= 0) return rawDays.slice(0, dates.length)
   const byDate = new Map(rawDays.map((d) => [d.date, d]))
   const split = DAY_MINUTES - axisStart
+  const maxVisualEnd = DAY_MINUTES + axisStart
 
   return dates.map((d) => {
     const cur = byDate.get(d)
@@ -73,7 +80,7 @@ export function rotateCalendarDays(rawDays: readonly DayData[], dates: readonly 
     const pushCurrent = (id: string, start: number, end: number) => {
       if (end <= axisStart) return
       const vStart = Math.max(0, start - axisStart)
-      const vEnd = Math.min(DAY_MINUTES, end) - axisStart
+      const vEnd = Math.min(maxVisualEnd, end) - axisStart
       if (vEnd > vStart) items.push({ id, start: vStart, end: vEnd })
     }
 
@@ -88,7 +95,14 @@ export function rotateCalendarDays(rawDays: readonly DayData[], dates: readonly 
       else items.push({ id, start: vStart, end: vEnd })
     }
 
-    for (const [id, b] of cur.blocks) pushCurrent(id, b.start, b.end)
+    for (const [id, b] of cur.blocks) {
+      // `blockFor` clamps task end times to 24:00; on a rotated axis extend them up to `day_start (+1)`.
+      const tk = taskMap?.get(id)
+      const rawLength = tk && tk.estimate_minutes !== null && tk.estimate_minutes > 0 ? tk.estimate_minutes : DEFAULT_BLOCK_MINUTES
+      const realEnd = Math.min(maxVisualEnd, Math.max(b.end, b.start + rawLength))
+      if (realEnd !== b.end) blocks.set(id, { ...b, end: realEnd })
+      pushCurrent(id, b.start, realEnd)
+    }
     for (const [id, e] of cur.events) pushCurrent(id, e.start, e.end)
     for (const [id, s] of cur.slots) pushCurrent(id, s.start, s.end)
     for (const [id, p] of cur.projected) pushCurrent(id, p.block.start, p.block.end)

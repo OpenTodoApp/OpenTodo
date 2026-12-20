@@ -68,4 +68,14 @@ describe('dayAxis coordinate transforms', () => {
     expect([blocks[0].start, blocks[0].end]).toEqual([1020, 1200]) // 23:00..02:00 (+1) on rotated 06:00 axis
     expect(rotated[1].layout.blocks).toEqual([])
   })
+
+  it('extends a late-night task block past 24:00 up to axisStart (+1)', () => {
+    const tasks = [task('late-span', '2026-12-20', '22:15', 180)] // 22:15 → 01:15 (+1)
+    const raw = calendarDays(['2026-12-20', '2026-12-21'], tasks, [])
+    const map = new Map(tasks.map((tk) => [tk.id, tk]))
+    const rotated = rotateCalendarDays(raw, ['2026-12-20'], 300, map) // 05:00 day_start
+
+    expect(rotated[0].blocks.get('late-span')?.end).toBe(1515) // 25:15 = 01:15 (+1)
+    expect(rotated[0].layout.blocks).toMatchObject([{ id: 'late-span', start: 1035, end: 1215 }]) // 180 min tall
+  })
 })

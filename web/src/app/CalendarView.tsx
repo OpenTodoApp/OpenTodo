@@ -155,7 +155,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   const extendedDates = useMemo(() => (axisStart > 0 ? [...dates, addDaysISO(dates[dates.length - 1], 1)] : dates), [dates, axisStart])
   const extendedDrawn = useMemo(() => (axisStart > 0 ? calendarTasks(allTasks, projects, extendedDates[0], extendedDates[extendedDates.length - 1], showCompleted) : drawn), [axisStart, allTasks, projects, extendedDates, showCompleted, drawn])
   const rawDays = useMemo(() => calendarDays(extendedDates, extendedDrawn, feeds.visibleEvents, zone, slotViews, projections), [extendedDates, extendedDrawn, feeds.visibleEvents, zone, slotViews, projections])
-  const days = useMemo(() => rotateCalendarDays(rawDays, dates, axisStart), [rawDays, dates, axisStart])
+  const days = useMemo(() => rotateCalendarDays(rawDays, dates, axisStart, taskMap), [rawDays, dates, axisStart, taskMap])
   const { slotIndex, heldBy } = useSlotIndex(days)
   const taskOrder = useMemo(() => calendarOrder(days), [days])
   // Frames (calendar-frames): background bands of the shown days, never part of the order or capacity.
