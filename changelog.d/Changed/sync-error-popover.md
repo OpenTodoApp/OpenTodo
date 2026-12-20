@@ -1,1 +1,0 @@
-- **Inspect a sync error from the sidebar.** Tap the status to read the full message, retry sync or copy a diagnostic report that omits server response text. The details close automatically when sync recovers.

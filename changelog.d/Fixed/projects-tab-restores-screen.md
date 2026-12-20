@@ -1,1 +1,0 @@
-- **The Projects tab returns to the project you last had open.** Switching to Today and back no longer loses the sub-project you were in; tapping Projects from a project still opens the full list.

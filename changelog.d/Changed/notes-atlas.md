@@ -1,1 +1,0 @@
-- **Notes, redesigned.** The Notes page opens on a home with today's note, tasks from your notes and pinned notes as cards; a note opens as its own page with one toolbar (Insert at its end) and a margin with its outline, connections, versions and info; the sidebar lists projects that hold notes; Stream entries are cards.

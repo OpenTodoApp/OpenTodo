@@ -1,1 +1,0 @@
-- **Tasks imported with a Todoist API token keep Todoist as their origin.** They show "Imported from Todoist" like tasks from a Todoist backup; before, the token import left the origin empty.

@@ -1,1 +1,0 @@
-- **Quick add opens with the keyboard on a tablet or an unfolded phone.** From 600 dp the sheet is a dialog, and it asked for the keyboard before its window had the focus, so the + of a widget left it shut (#3217).

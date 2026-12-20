@@ -1,1 +1,0 @@
-- Quick add reads Simplified Chinese written without spaces: `明天下午3点开会`, `下周五`, `每周一三五`, `周五前` and more; the reader loads only when Chinese is among your languages (#3288).
