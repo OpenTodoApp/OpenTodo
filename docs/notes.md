@@ -15,19 +15,19 @@ The **Notes** page lists your notes, such as a packing list, and your projects' 
 
 ## Spaces in the sidebar
 
-The switch at the top of the sidebar shows **Tasks** (Inbox, Today, projects, labels), **Notes** (**All notes**, your pinned notes and the five changed last) or, with [Habits](habits.md) on, **Habits**.. Opening a note shows Notes, a habit shows Habits, a task or task view shows Tasks; Each device remembers its space; on a phone the control tops the menu and the tab bar stays.
+The switch at the top of the sidebar shows **Tasks** (Inbox, Today, projects, labels), **Notes** (**All notes**, your pinned notes and the projects that hold notes, each with how many; choose one to list its notes) or, with [Habits](habits.md) on, **Habits**.. Opening a note shows Notes, a habit shows Habits, a task or task view shows Tasks; Each device remembers its space; on a phone the control tops the menu and the tab bar stays.
 
 ## The list
 
-Notes you pin come first, under **Pinned**; every other note follows under **Recent**, the latest change first unless you [sort them](notes-sort.md), 50 at a time, with **Show more** and a count of all of them. A note counts as changed when its text changes: moving a task to another day does not move its note up the list.
+The list opens on the notes home: **Today** (with [daily notes](daily-notes.md) on) and a field that adds a line to it, **From your notes** and **Pinned** notes as cards. Below, **All notes** lists every note, the latest change first unless you [sort them](notes-sort.md), 50 at a time, with **Show more** and a count of all of them. A note counts as changed when its text changes: moving a task to another day does not move its note up the list.
 
-Each note is one line: its kind, its title (with a paperclip and a count when it holds files), where it lives (its project, or Inbox), its labels and when it last changed. On a phone a long title takes two lines, above the time and place. A completed task and an archived project are marked. Open a row: a task's note opens the task, a project's note opens the project with its note ready, and a standalone note opens beside the list, or as its own page on a phone.
+Each note is one line: its kind, its title (with a paperclip and a count when it holds files), where it lives (its project, or Inbox), its labels and when it last changed. On a phone a long title takes two lines, above the time and place. A completed task and an archived project are marked. Open a row: a task's note opens the task, a project's note opens the project with its note ready, and a standalone note opens as its own page (see [The note page](note-insert-and-details.md)).
 
 Narrow the list with tokens such as `in:Renovation` or `@errand`: see [Narrow notes with tokens](note-tokens.md).
 
 ## Writing a note
 
-**New note** (or `q` on the page) creates a standalone note, as does typing a title in the search field and pressing <kbd>Enter</kbd> when no note matches. Give it a title, format it like a task note, and choose a project and labels below it. An untitled note goes by its [first line](notes-stream.md). See [Note templates](note-templates.md) and [Daily notes](daily-notes.md). A note can also start from [your voice](voice-notes.md), [a photo](scan-to-note.md), [a web page](capture.md#browser-extension) or [another app](import.md#notes-from-other-apps-markdown-notes-enex). Notes save as you type and sync like everything else, offline included. On a computer, resize the note beside the list by its left edge: drag it, click it (widest, then back), or focus it or press ← or →; each device keeps its width.
+**New note** (or `q` on the page) creates a standalone note, as does typing a title in the search field and pressing <kbd>Enter</kbd> when no note matches. Give it a title, format it like a task note, and choose a project and labels below it. An untitled note goes by its [first line](notes-stream.md). See [Note templates](note-templates.md) and [Daily notes](daily-notes.md). A note can also start from [your voice](voice-notes.md), [a photo](scan-to-note.md), [a web page](capture.md#browser-extension) or [another app](import.md#notes-from-other-apps-markdown-notes-enex). Notes save as you type and sync like everything else, offline included.
 
 On phones, Back finishes a note.
 
