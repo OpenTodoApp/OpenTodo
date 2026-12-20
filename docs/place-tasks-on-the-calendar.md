@@ -39,4 +39,4 @@ With **Count meetings in capacity** on, busy [meetings](other-calendars.md) join
 
 Tasks that overlap in time are shown side by side, with a marker, so nothing hides behind something else.
 
-Your day length and the hours the grid shows are set per device in **Settings → Language and region → Calendar grid**; see [Adjust the grid](time-blocking.md#adjust-the-grid).
+Your day length and the hours the grid shows are set per device in **Settings → Account → Language and region → Calendar grid**; see [Adjust the grid](time-blocking.md#adjust-the-grid).

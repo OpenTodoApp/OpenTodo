@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { refreshViewerZone } from './dates'
 import { getMeta, setMeta, useDatabase } from './db'
 import { applyOps, createProject, deleteProject, getDeviceId, resetDeviceId } from './ops'
-import { fieldSortBy, type FieldDef, type Label, type Op, type Project, type Task, type View } from './types'
+import { fieldSortBy, readHiddenProps, storedHiddenProps, type FieldDef, type Label, type Op, type Project, type Task, type View } from './types'
 import {
   MAX_PANELS, START_VIEW_KEY, addPanel, compareTasks, createView, dashboardPanels, deleteView, displayOptions, evaluateViews, groupTasks, isKnownStartView,
-  movePanel, removePanel, reorderView, resolveStartView, runView, setOnDrop, setPanels, setStartView, updateView, viewOptions, type ViewContext,
+  movePanel, removePanel, reorderView, resolveStartView, runView, setOnDrop, setPanels, setStartView, updateView, viewGroupOptions, viewOptions, viewRowProps, otherPeople, type ViewContext,
 } from './views'
 
 let n = 0
@@ -471,6 +471,36 @@ describe('runView', () => {
     expect(r.ok && r.groups.map((g) => [g.heading, ids(g.tasks)])).toEqual([['Tomorrow', ['a']], ['No deadline', ['b']]])
   })
 
+  it('groups by workspace in the workspaces\' order, and offers it with several workspaces (group-by-workspace)', () => {
+    const workspaces = [{ id: 'w-home', name: 'Home' }, { id: 'w-work', name: 'Work' }, { id: 'w-club', name: 'Club' }]
+    const where: Record<string, string> = { a: 'w-work', b: 'w-home', c: 'w-work' }
+    const ctx = { ...CTX, workspaces, workspaceOf: (tk: Task) => where[tk.id] }
+    const groups = groupTasks([task({ id: 'a' }), task({ id: 'b' }), task({ id: 'c' })], 'workspace', ctx)
+    expect(groups.map((g) => [g.heading, ids(g.tasks)])).toEqual([['Home', ['b']], ['Work', ['a', 'c']]])
+    const r = runView(view({ id: 'v', query: 'open', group_by: 'workspace' }), { ...ctx, tasks: [task({ id: 'a' })] })
+    expect(r.ok && r.groups.map((g) => g.heading)).toEqual(['Work'])
+    // Without the workspaces the tasks stay in one group.
+    expect(groupTasks([task({ id: 'a' })], 'workspace', CTX).map((g) => g.heading)).toEqual([''])
+    expect(viewGroupOptions(1, 'project')).not.toContain('workspace')
+    expect(viewGroupOptions(2, 'project')).toContain('workspace')
+    expect(viewGroupOptions(1, 'workspace')).toContain('workspace')
+  })
+
+  it('groups by assignee: you, the others by name, Other, Unassigned; offered with someone to share with (group-by-assignee)', () => {
+    const members = [{ userId: 'u-me', name: 'Me Myself', email: 'me@x' }, { userId: 'u-zoe', name: 'Zoe', email: 'z@x' }, { userId: 'u-ann', name: '', email: 'ann@x' }]
+    const ctx = { ...CTX, me: 'u-me', members }
+    const tasks = [task({ id: 'a', assignee_id: 'u-zoe' }), task({ id: 'b' }), task({ id: 'c', assignee_id: 'u-me' }), task({ id: 'd', assignee_id: 'u-gone' }), task({ id: 'e', assignee_id: 'u-ann' })]
+    expect(groupTasks(tasks, 'assignee', ctx).map((g) => [g.key, g.heading, ids(g.tasks)])).toEqual([
+      ['person:u-me', 'You', ['c']], ['person:u-ann', 'ann@x', ['e']], ['person:u-zoe', 'Zoe', ['a']], ['person:?', 'Other', ['d']], ['person:', 'Unassigned', ['b']],
+    ])
+    const r = runView(view({ id: 'v', query: 'open', group_by: 'assignee' }), { ...ctx, tasks: [task({ id: 'a', assignee_id: 'u-zoe' })] })
+    expect(r.ok && r.groups.map((g) => g.heading)).toEqual(['Zoe'])
+    expect(viewGroupOptions(1, 'project', 0)).not.toContain('assignee')
+    expect(viewGroupOptions(1, 'project', 1)).toContain('assignee')
+    expect(viewGroupOptions(1, 'assignee', 0)).toContain('assignee')
+    expect(otherPeople(ctx)).toBe(2)
+  })
+
   it('reads unknown option values as defaults', () => {
     const r = runView(view({ id: 'v', query: '@work', group_by: 'colour', sort_by: 'mood' }), CTX)
     expect(r.ok && r.groups[0].heading).toBe('No project')
@@ -485,13 +515,25 @@ describe('runView', () => {
 
 describe('display options (views-and-display)', () => {
   it('a view without the fields reads as a list of open matches showing every property', () => {
-    expect(displayOptions(view({ id: 'v', query: '@work' }))).toEqual({ layout: 'list', showCompleted: false, hidden: [], cardNotes: false, nested: false })
+    expect(displayOptions(view({ id: 'v', query: '@work' }))).toEqual({ layout: 'list', showCompleted: false, hidden: ['workspace'], cardNotes: false, nested: false })
   })
 
   it('unknown values from a newer client fall back without being rewritten', () => {
     const v = view({ id: 'v', query: '@work', layout: 'gallery', hidden_props: ['mood', 'estimate', 'date'], show_completed: 'yes' as never })
-    expect(displayOptions(v)).toEqual({ layout: 'list', showCompleted: false, hidden: ['date', 'estimate'], cardNotes: false, nested: false })
+    expect(displayOptions(v)).toEqual({ layout: 'list', showCompleted: false, hidden: ['date', 'estimate', 'workspace'], cardNotes: false, nested: false })
     expect(v.layout).toBe('gallery')
+  })
+
+  it('Workspace on rows is off until `+workspace` is stored, and is offered with several workspaces (row-workspace-chip)', () => {
+    expect(displayOptions(view({ id: 'v', query: '@work', hidden_props: ['estimate', '+workspace'] })).hidden).toEqual(['estimate'])
+    expect(readHiddenProps(['workspace', 'project'])).toEqual(['project', 'workspace'])
+    expect(storedHiddenProps(['estimate', 'workspace'])).toEqual(['estimate'])
+    expect(storedHiddenProps(['estimate'])).toEqual(['estimate', '+workspace'])
+    expect(storedHiddenProps(readHiddenProps(['date', '+workspace']))).toEqual(['date', '+workspace'])
+    expect(viewRowProps(1, ['workspace'])).not.toContain('workspace')
+    expect(viewRowProps(2, ['workspace'])).toContain('workspace')
+    // Still offered while shown, so it can be turned off.
+    expect(viewRowProps(1, [])).toContain('workspace')
   })
 
   it('Completed tasks: Show lists completed matches, and leaves a query that names a state alone', () => {

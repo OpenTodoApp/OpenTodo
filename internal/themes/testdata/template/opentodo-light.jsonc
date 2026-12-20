@@ -11,9 +11,9 @@
   "kind": "light", // light or dark.
   "seeds": {
     // Base colours.
-    "canvas": "oklch(0.9542 0.0034 247.86)", // The canvas seed.
+    "canvas": "oklch(0.9789 0.0029 264.54)", // The canvas seed.
     "surface": "oklch(1 0 0)", // The surface seed.
-    "text": "oklch(0.2126 0.0067 258.37)", // The text seed.
+    "text": "oklch(0.1767 0.0114 260.64)", // The text seed.
     "accent": "oklch(0.5081 0.1049 165.61)", // The accent seed.
     // Status colours.
     // "success": "#047857", // The success seed.
@@ -25,16 +25,16 @@
     // Every other colour.
     // — surfaces —
     // "raised": "#f7f7f7", // raised
-    // "sunken": "#f1f3f5", // sunken
+    // "sunken": "#f4f5f7", // sunken
     // "pop": "#ffffff", // pop
     // "hover": "#f8f8f8", // hover
     // "selected": "#e7e9ec", // selected
     // "selected-row": "#f1f3f5", // selected-row
-    // "sidebar": "#eef0f2", // sidebar
+    // "sidebar": "#f7f8fa", // sidebar
     // — text —
-    // "text-strong": "#17191c", // text-strong
+    // "text-strong": "#0e1116", // text-strong
     // "muted": "#5c6169", // muted
-    // "faint": "#62686f", // faint
+    // "faint": "#63686f", // faint
     // — lines —
     // "border": "#dee0e3", // border
     // "border-soft": "#e1e3e6", // border-soft
@@ -93,4 +93,5 @@
   // "shape": {"radius":{"chip":6,"control":7,"card":8,"surface":10,"popover":12}}, // Corners.
   // "type": {"family":"inter","list":13}, // Type.
   // "titleWeight": 400, // Weight.
+  // "groupTint": 7, // Tint.
 }

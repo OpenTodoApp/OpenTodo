@@ -15,6 +15,7 @@ type vTask struct {
 	Due       *string `json:"due"`
 	Habit     bool    `json:"habit"`
 	Blocked   bool    `json:"blocked"`
+	Priority  int     `json:"priority"`
 	Available *bool   `json:"available"`
 	Time      *string `json:"time"`
 	Deadline  *string `json:"deadline"`
@@ -75,7 +76,7 @@ func TestVectors(t *testing.T) {
 			avail := map[string]bool{}
 			var tasks []Task
 			for _, x := range v.Tasks {
-				task := Task{ID: x.ID, CreatedAt: x.CreatedAt, Earlier: x.Earlier, Habit: x.Habit, Blocked: x.Blocked}
+				task := Task{ID: x.ID, CreatedAt: x.CreatedAt, Earlier: x.Earlier, Habit: x.Habit, Blocked: x.Blocked, Priority: x.Priority}
 				if x.Due != nil {
 					task.Due = *x.Due
 				}

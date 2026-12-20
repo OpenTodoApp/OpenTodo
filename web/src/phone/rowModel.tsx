@@ -1,15 +1,17 @@
 // A task as a phone row (OpenSpec change phone-ui-trial, "Phone task rows"): the
 // words of its one line of facts, from the functions the desktop row and the task
 // page read (`describeDue`, the subtask progress, the project), in a fixed order:
-// when, subtasks, repeat, project, labels. At most four. The list's Show on rows can
+// when, deadline, subtasks, repeat, project, workspace (a view's opt-in), labels. At most four. The list's Show on rows can
 // leave out the date, the project and the labels (OpenSpec change phone-row-labels).
-import { addDaysISO, describeDue } from '../lib/dates'
+import { addDaysISO, describeDeadline, describeDue, formatDate, localDueOf } from '../lib/dates'
 import type { ResolvedDateTime } from '../lib/dates'
 import { t } from '../lib/i18n'
 import type { ListRow } from '../lib/listGroups'
 import type { Progress } from '../lib/subtasks'
-import type { Label, Project, RowProperty, Task } from '../lib/types'
+import type { Label, Project, RowProperty, Task, Workspace } from '../lib/types'
+import { workspaceLabel } from '../lib/workspaces'
 import { ProjectMark } from '../app/ProjectMark'
+import { WorkspaceMark } from '../app/WorkspaceMark'
 import { shortAddresses } from '../lib/shortAddress'
 import { MAX_ROW_FACTS, type PhoneRowFact, type PhoneRowModel } from './components/PhoneRow'
 
@@ -31,6 +33,10 @@ export interface FactsOf {
   omitLabel?: string
   /** The properties the list's Show on rows hides. */
   hidden?: readonly RowProperty[]
+  /** The task's workspace, given only where a view's Show on rows turns Workspace on (row-workspace-chip). */
+  workspace?: Workspace
+  /** The account shows deadlines as dates (deadline-dates) instead of the countdown. */
+  deadlineDates?: boolean
 }
 
 /** The facts of one task, for a row that is given its project and progress (the list's rows, phone-lists D4). */
@@ -46,10 +52,17 @@ export function factsOf(task: Task, implied: ListRow['implied'], of: FactsOf): P
     const text = sameDay ? due.time : yesterday ? [t('Yesterday'), due.time].filter(Boolean).join(' ') : due.label
     if (text) facts.push({ id: 'due', text, tone: due.tone === 'overdue' ? 'danger' : due.tone === 'today' ? 'accent' : undefined })
   }
+  // The deadline, as the desktop row says it: the countdown, or the date with deadlines as dates (phone-row-deadline D1).
+  const deadline = task.completed_at || hides('deadline') ? null : describeDeadline(task.deadline, of.today, task.due ? localDueOf(task.due, of.zone).date : null)
+  if (deadline) {
+    const text = of.deadlineDates ? formatDate(task.deadline!, 'compact', of.dateTime, of.today) : deadline.label
+    facts.push({ id: 'deadline', text, icon: 'hourglass', label: t('Deadline {date}, {label}', { date: formatDate(task.deadline!, 'long', of.dateTime, of.today), label: deadline.label }), tone: deadline.tone === 'overdue' ? 'danger' : undefined })
+  }
   const sub = of.progress
   if (sub && sub.total > 0) facts.push({ id: 'subtasks', text: `${sub.done}/${sub.total}`, icon: 'list-checks' })
   if (task.recurrence) facts.push({ id: 'repeat', text: task.recurrence, icon: 'repeat' })
   if (of.project && !implied?.project && !hides('project')) facts.push({ id: 'project', text: of.project.name, mark: <ProjectMark project={of.project} /> })
+  if (of.workspace) facts.push({ id: 'workspace', text: workspaceLabel(of.workspace.name, of.workspace.default), mark: <WorkspaceMark workspace={of.workspace} size={16} /> })
   const names = hides('labels') ? [] : (of.labels ?? []).filter((l) => l.id !== of.omitLabel && !l.deleted_at).map((l) => l.name)
   if (names.length) facts.push({ id: 'labels', text: names.join(', '), icon: 'tag' })
   return facts.slice(0, MAX_ROW_FACTS)

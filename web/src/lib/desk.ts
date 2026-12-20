@@ -74,7 +74,7 @@ export async function createForm(projectId: string, name: string, after: readonl
 }
 
 /** Change a form's own fields; each is its own op, so edits on two devices both win. */
-export async function updateForm(id: string, patch: Partial<Pick<Form, 'name' | 'fields' | 'presets' | 'confirmation' | 'redirect_url' | 'origins'>>): Promise<void> {
+export async function updateForm(id: string, patch: Partial<Pick<Form, 'name' | 'fields' | 'presets' | 'confirmation' | 'redirect_url' | 'origins' | 'brand' | 'intro' | 'accent'>>): Promise<void> {
   await mutate('form', id, patch)
 }
 
@@ -146,13 +146,22 @@ export function originOf(text: string): string | null {
   }
 }
 
-/** How a desk's board draws its columns on this device: by section or by request status. */
-export type BoardColumnsBy = 'sections' | 'status'
+/**
+ * How a project's board draws its columns on this device: by section, by request
+ * status (a desk, desk-forms D2) or by assignee (a project shared with others,
+ * board-by-assignee). A choice the project no longer offers reads as sections.
+ */
+export type BoardColumnsBy = 'sections' | 'status' | 'assignee'
 const columnsKey = (projectId: string) => `board.columns.${projectId}`
 
-export function useBoardColumnsBy(projectId: string | null): BoardColumnsBy {
+/** The column choices of a project's board: sections, then request status on a desk, then assignee on a project shared with others. */
+export function boardColumnChoices(desk: boolean, shared: boolean): BoardColumnsBy[] {
+  return ['sections', ...(desk ? ['status' as const] : []), ...(shared ? ['assignee' as const] : [])]
+}
+
+export function useBoardColumnsBy(projectId: string | null, offered: readonly BoardColumnsBy[]): BoardColumnsBy {
   const v = useMeta<unknown>(columnsKey(projectId ?? ''), 'sections')
-  return v === 'status' ? 'status' : 'sections'
+  return offered.find((by) => by === v) ?? 'sections'
 }
 
 export async function setBoardColumnsBy(projectId: string, by: BoardColumnsBy): Promise<void> {

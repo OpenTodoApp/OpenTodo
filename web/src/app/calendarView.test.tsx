@@ -3,15 +3,19 @@
 // and Week calendar views"): it remembers Day or Week per device, renders through
 // the page template, and its planning list lives in the shell's panel slot.
 import 'fake-indexeddb/auto'
+import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readCalendarMode } from '../lib/calendarMode'
 import { db, setMeta } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { click, flush, key, render, minWidthPx, waitFor } from '../ui/test-utils'
 import { CalendarView } from './CalendarView'
+import { MonthView } from './MonthView'
+import { PlanView } from './PlanView'
 import { panelOccupant, resetPanel } from './panel'
 import { PanelHost } from './PanelHost'
 import { parseRoute } from './router'
+import { setServerRowClick } from '../lib/rowClickPref'
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -184,6 +188,69 @@ describe('calendar events', () => {
     vi.restoreAllMocks()
     await r.unmount()
   })
+
+  it('names a calendar sync account that stopped syncing, linking to its settings (issue 3044)', async () => {
+    await seed()
+    const since = new Date(2026, 9, 14, 9, 5).getTime()
+    await db.calendarSubscriptions.put({ ...sub, managed: true, connectionId: 'c1', connectionName: 'Fastmail', syncState: 'failed', syncedAt: since })
+    const r = await render(<CalendarView mode="day" />)
+    await waitFor(() => r.container.querySelector('[data-calendars-status="sync"]') !== null)
+    const line = r.container.querySelector('[data-calendars-status="sync"]')!
+    expect(line.textContent).toBe('Fastmail hasn’t synced since 09:05')
+    expect(line.getAttribute('href')).toBe('/settings/integrations/calendars')
+    await r.unmount()
+    await db.calendarSubscriptions.put({ ...sub, managed: true, connectionId: 'c1', connectionName: 'Fastmail', syncedAt: since })
+    const ok = await render(<CalendarView mode="day" />)
+    await waitFor(() => ok.container.querySelector('[data-event="ev1"]') !== null)
+    expect(ok.container.querySelector('[data-calendars-status="sync"]')).toBeNull()
+    await ok.unmount()
+  })
+})
+
+describe('Click a task to: Open details (calendar-click-open, GitHub issue #3161)', () => {
+  afterEach(() => setServerRowClick('select'))
+  const mouseClick = (el: Element, detail: number) => act(async () => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail })) })
+
+  it('a click on a block opens the task; under Select it only selects', async () => {
+    history.replaceState(null, '', '/day/2026-10-14')
+    const id = await createTask({ title: 'Call the bank', due: { date: '2026-10-14', time: '15:00' }, estimate_minutes: 30 })
+    const r = await render(<CalendarView mode="day" />)
+    await waitFor(() => !!r.container.querySelector(`[data-block="${id}"]`), 'the block')
+    const block = () => r.container.querySelector(`[data-block="${id}"]`)!
+    await mouseClick(block(), 1)
+    expect(location.pathname).toBe('/day/2026-10-14')
+    expect(block().getAttribute('aria-pressed') ?? block().className).toMatch(/true|ring/)
+
+    setServerRowClick('open')
+    // The second click of a double-click opens nothing of its own.
+    await mouseClick(block(), 2)
+    expect(location.pathname).toBe('/day/2026-10-14')
+    await mouseClick(block(), 1)
+    await waitFor(() => location.pathname === `/task/${id}`, 'the task page')
+    await r.unmount()
+  })
+
+  it('a click on a Month row opens the task', async () => {
+    setServerRowClick('open')
+    history.replaceState(null, '', '/month/2026-10-14')
+    const id = await createTask({ title: 'Pay rent', due: { date: '2026-10-16' } })
+    const r = await render(<MonthView />)
+    await waitFor(() => !!r.container.querySelector(`[data-month-task="${id}"]`), 'the row')
+    await mouseClick(r.container.querySelector(`[data-month-task="${id}"]`)!, 1)
+    await waitFor(() => location.pathname === `/task/${id}`, 'the task page')
+    await r.unmount()
+  })
+
+  it('a click on a Plan row opens the task', async () => {
+    setServerRowClick('open')
+    history.replaceState(null, '', '/plan/2026-10-14')
+    const id = await createTask({ title: 'Book the hall', due: { date: '2026-10-15' } })
+    const r = await render(<PlanView date="2026-10-14" />)
+    await waitFor(() => !!r.container.querySelector(`[data-plan-task="${id}"]`), 'the row')
+    await mouseClick(r.container.querySelector(`[data-plan-task="${id}"]`)!, 1)
+    await waitFor(() => location.pathname === `/task/${id}`, 'the task page')
+    await r.unmount()
+  })
 })
 
 describe('Week on a phone (ux-overhaul, time-blocking "Week on a phone")', () => {
@@ -211,6 +278,40 @@ describe('Week on a phone (ux-overhaul, time-blocking "Week on a phone")', () =>
     expect(timed.className).toContain('ring-accent')
     await key(timed, 'Enter')
     await waitFor(() => location.pathname.startsWith('/task/'))
+    await r.unmount()
+  })
+})
+
+describe('Week as a time grid on a phone (#2724)', () => {
+  const original = window.matchMedia
+  afterEach(() => { window.matchMedia = original })
+  const touch = (el: Element, type: 'touchstart' | 'touchend', x: number, y: number) => {
+    const ev = new Event(type, { bubbles: true }) as Event & Record<string, unknown>
+    const point = [{ clientX: x, clientY: y }]
+    Object.assign(ev, type === 'touchstart' ? { touches: point, changedTouches: point } : { touches: [], changedTouches: point })
+    el.dispatchEvent(ev)
+  }
+  it('shows three days from the anchor as a time grid, and a swipe moves three days', async () => {
+    window.matchMedia = ((q: string) => ({
+      matches: minWidthPx(q) <= 390, media: q, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
+    })) as typeof window.matchMedia
+    await setMeta('calendar.grid', { phoneWeekGrid: true })
+    const timed = await createTask({ title: 'Timed one', due: { date: '2026-10-15', time: '09:30' }, estimate_minutes: 30 })
+    const r = await render(<CalendarView mode="week" />)
+    await waitFor(() => r.container.querySelector(`[data-block="${timed}"]`) !== null, 'the block in the grid')
+    expect([...r.container.querySelectorAll<HTMLElement>('[data-drop-day]')].map((c) => c.dataset.dropDay)).toEqual(['2026-10-14', '2026-10-15', '2026-10-16'])
+    expect(r.container.querySelector('[data-week-agenda]')).toBeNull()
+    expect(r.container.querySelector('[aria-label="Next days"]')).toBeTruthy()
+    const scroller = r.container.querySelector('[data-calendar-scroller]')!
+    // Mostly vertical: a scroll, not a swipe.
+    touch(scroller, 'touchstart', 300, 300)
+    touch(scroller, 'touchend', 220, 100)
+    await flush()
+    expect(location.pathname).not.toContain('2026-10-17')
+    touch(scroller, 'touchstart', 300, 300)
+    touch(scroller, 'touchend', 150, 310)
+    await waitFor(() => location.pathname.includes('2026-10-17'), 'three days on')
     await r.unmount()
   })
 })
@@ -279,6 +380,27 @@ describe('calendar block duration sizing (issue #2669)', () => {
     expect(heightOf(m30)).toBe('24px')
     expect(heightOf(m45)).toBe('36px')
     expect(heightOf(m90)).toBe('72px')
+    await r.unmount()
+  })
+})
+
+// GitHub issue 3072: the head of a day around its lane takes a date-only task too.
+describe('Week: a lane task dropped on another day\'s head', () => {
+  it('moves to that day and stays date-only', async () => {
+    const id = await createTask({ title: 'Water the plants', due: { date: '2026-10-14' } })
+    const r = await render(<CalendarView mode="week" />)
+    await waitFor(() => !!r.container.querySelector(`[data-lane-task="${id}"]`), 'the lane task')
+    const head = () => r.container.querySelector('[data-day-header="2026-10-16"], [data-day-strip="2026-10-16"]')
+    expect(head()).toBeTruthy()
+    // The pointer is over the day's head, outside its dashed lane.
+    document.elementFromPoint = () => head()
+    const init = { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse', clientX: 10, clientY: 10 }
+    const task = r.container.querySelector(`[data-lane-task="${id}"]`)!
+    await act(async () => { task.dispatchEvent(new PointerEvent('pointerdown', init)) })
+    await act(async () => { window.dispatchEvent(new PointerEvent('pointermove', { ...init, clientX: 60 })) })
+    await act(async () => { window.dispatchEvent(new PointerEvent('pointerup', { ...init, clientX: 60 })) })
+    await waitFor(async () => (await db.tasks.get(id))?.due?.date === '2026-10-16', 'the new day')
+    expect((await db.tasks.get(id))!.due).toEqual({ date: '2026-10-16' })
     await r.unmount()
   })
 })

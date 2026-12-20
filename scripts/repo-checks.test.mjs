@@ -238,9 +238,10 @@ test('Dependabot waits a cooldown before proposing a release', () => {
   }
 })
 
-test('CodeQL (Go and TypeScript) and a pinned gosec run on every pull request', () => {
+test('CodeQL (Go and TypeScript) and a pinned gosec run on every pull request and in the merge queue', () => {
   const sec = read('.github/workflows/security.yml')
   assert.match(sec, /^ {2}pull_request:/m)
+  assert.match(sec, /^ {2}merge_group:/m, 'the code scanning rule on main needs results for merge queue commits')
   assert.match(sec, /language: go\n/)
   assert.match(sec, /language: javascript-typescript\n/)
   assert.match(sec, /run: make gosec-sarif/)
@@ -399,7 +400,9 @@ test('published artefacts are signed and attested, with OIDC only where needed',
     const top = text.slice(0, text.indexOf('\njobs:'))
     assert.doesNotMatch(top, /id-token|attestations/, `${f}: OIDC and attestation permissions belong on the jobs that need them`)
     for (const [id, block] of Object.entries(jobsOf(text))) {
-      if (/id-token: write/.test(block)) assert.ok(f.endsWith('ci.yml') && ['docker', 'release'].includes(id), `${f}: ${id} must not ask for id-token`)
+      // actions/deploy-pages proves the run to Pages with OIDC (design-guide D5).
+      const allowed = (f.endsWith('ci.yml') && ['docker', 'release'].includes(id)) || (f.endsWith('storybook-pages.yml') && id === 'deploy')
+      if (/id-token: write/.test(block)) assert.ok(allowed, `${f}: ${id} must not ask for id-token`)
     }
   }
 })

@@ -125,7 +125,7 @@ Each user SHALL have a density preference, `comfortable` (default) or `compact`,
 - **THEN** a row with a one-line title is 44 px tall, as in 1.0, and its check and its open control are each at least 44 px tall
 
 ### Requirement: Sidebar destinations preference
-Each user SHALL have a synced list of promoted destinations, shown after the six primary sidebar items. Any of these can be promoted: Completed, Updates, Trash, New view and Focus. The default is empty. Settings → Appearance SHALL offer one switch per destination, in every "How you work" mode. A client SHALL ignore unknown entries and keep the stored value unchanged. An entry written before this version for a place that is no longer a destination (Loop home, Next, Anytime, Waiting, Someday, Assigned to me, Habits) SHALL be ignored the same way and kept; Anytime is a primary destination, Habits is a sidebar space (`app-shell` "Sidebar spaces"), and a promoted Waiting, Someday or Assigned to me SHALL be shown in the Favourites group as a pinned built-in view (`custom-views` "Built-in views") until it is unpinned, which removes that entry from the list.
+Each user SHALL have a synced list of promoted destinations, shown after the six primary sidebar items. Any of these can be promoted: Completed, Updates, Trash, New view, Focus and Review. A promoted Review SHALL keep its due marker and tooltip (`weekly-review` "Rhythm markers") among the primary items, and SHALL be left out of the primary items and of the Appearance list while the workspace has the Reviews feature off, as Focus is with Focus off; the stored entry SHALL be kept. The default is empty. Settings → Appearance SHALL offer one switch per destination, in every "How you work" mode. A client SHALL ignore unknown entries and keep the stored value unchanged. An entry written before this version for a place that is no longer a destination (Loop home, Next, Anytime, Waiting, Someday, Assigned to me, Habits) SHALL be ignored the same way and kept; Anytime is a primary destination, Habits is a sidebar space (`app-shell` "Sidebar spaces"), and a promoted Waiting, Someday or Assigned to me SHALL be shown in the Favourites group as a pinned built-in view (`custom-views` "Built-in views") until it is unpinned, which removes that entry from the list.
 
 #### Scenario: Promote Someday
 - **WHEN** the user opens Settings → Appearance after this change
@@ -154,6 +154,14 @@ Each user SHALL have a synced list of promoted destinations, shown after the six
 #### Scenario: A promoted Habits from before
 - **WHEN** a user's stored list is `focus,habits` from an earlier version
 - **THEN** Focus is among the primary items, Habits is not, Appearance has no Habits switch, the Habits space is in the switch, and nothing is written; a client that predates this change still shows Habits promoted
+
+#### Scenario: Promote Review
+- **WHEN** the user turns on Review in Settings → Appearance while a weekly review is due
+- **THEN** Review is listed among the primary items with its due dot on every device after sync, More no longer lists it, and a client that predates this change ignores the `review` entry and keeps the stored value unchanged
+
+#### Scenario: Reviews off
+- **WHEN** Review is promoted and the workspace turns the Reviews feature off
+- **THEN** Review is neither among the primary items nor in the Appearance list, and the stored promotion is kept for when Reviews is on again
 
 ### Requirement: Favourites preference
 Each user SHALL have a synced, ordered list of favourites, each an entry naming a kind (project, label, saved filter or standalone note) and an id, stored and synced like the promoted destinations as an additive preference; the default is empty. A client SHALL ignore entries of an unknown kind or whose item is missing, archived or deleted, and keep the stored value unchanged. A saved filter whose own pinned flag is set SHALL be treated as a favourite even when the list does not name it, after the listed entries.
@@ -221,9 +229,9 @@ Each user SHALL have a `haptics` preference, `on` or `off`, defaulting to `on`, 
 - **THEN** it ignores the field and keeps syncing as before
 
 ### Requirement: Task opening preference
-Each user SHALL have a preference for how a task opens from a list, `page` (the default) or `panel`, stored as the additive field `task_open` of the user's preferences. It SHALL be written as an operation on the user's personal data like mode and theme, so it applies on every device of that user and never on another user's. It SHALL be editable offline and take effect at once on the editing device, and concurrent edits SHALL converge by last-writer-wins. A client SHALL treat an empty or unknown value as `page` and keep the stored value unchanged. `panel` opens tasks in the side panel of `web-app` "Task details in a side panel", on screens at least 1024 px wide only; on a narrower screen the preference has no effect.
+Each user SHALL have a preference for how a task opens from a list, `page` (the default), `panel` or `dialog`, stored as the additive field `task_open` of the user's preferences. It SHALL be written as an operation on the user's personal data like mode and theme, so it applies on every device of that user and never on another user's. It SHALL be editable offline and take effect at once on the editing device, and concurrent edits SHALL converge by last-writer-wins. A client SHALL treat an empty or unknown value as `page` and keep the stored value unchanged. `panel` opens tasks in the side panel of `web-app` "Task details in a side panel", on screens at least 1024 px wide only, and `dialog` opens them in the centred dialog of `web-app` "Task details in a dialog", on screens at least 1024 px wide only; on a narrower screen the preference has no effect.
 
-Settings → Appearance → Task details SHALL offer it as "Open tasks" with the choices "As a page" and "In a side panel", saying that the panel needs a window at least 1024 px wide and that the choice applies on all the user's devices. Searching settings for "side panel" or "open tasks" SHALL find the row.
+Settings → Appearance → Task details SHALL offer it as "Open tasks" with the choices "As a page", "In a side panel" and "In a dialog", saying that the panel and the dialog need a window at least 1024 px wide and that the choice applies on all the user's devices. Searching settings for "side panel" or "open tasks" SHALL find the row.
 
 #### Scenario: New account
 - **WHEN** a user who never changed the preference opens a task in Today on a 1280 px wide screen
@@ -232,6 +240,10 @@ Settings → Appearance → Task details SHALL offer it as "Open tasks" with the
 #### Scenario: Choose the side panel on two devices
 - **WHEN** the user picks "In a side panel" on a desktop and the user's laptop syncs later
 - **THEN** both open tasks in the side panel, the laptop without a reload, and the user's phone still opens them as pages
+
+#### Scenario: Choose the dialog
+- **WHEN** the user picks "In a dialog" and opens a task from Upcoming on a 1280 px wide screen
+- **THEN** the task opens in a centred dialog over Upcoming, and the user's phone still opens tasks as pages
 
 #### Scenario: Choose offline
 - **WHEN** the device is offline and the user picks "In a side panel"
@@ -435,3 +447,26 @@ Settings → Appearance SHALL offer **Text size** with Default, Large, Larger an
 #### Scenario: A long name wraps at a space
 - **WHEN** the interface is in French on a 360 px phone at the default text size
 - **THEN** "Boîte de réception" wraps to two lines inside the Inbox tab, a word too long for the tab ends in an ellipsis, and the tab bar is as tall as in English, where every name shows whole on one line
+
+### Requirement: Background picture per device
+Settings → Appearance SHALL offer a Background picture row. The person SHALL be able to choose a picture file, change it and remove it, and with a picture kept choose Off, Veil or Header; without one the mode SHALL be Off. The picture SHALL be redrawn on the device as a JPEG of at most 1600 px on its longest side, kept in device storage, and SHALL NOT be synced, uploaded, exported or requested from any server. A file that is not a raster picture, an SVG, or a file over 15 MB SHALL be refused with a message and change nothing; a picture device storage refuses SHALL leave the kept one as it was. The picture's strength SHALL be fixed.
+
+#### Scenario: Choosing the first picture
+- **WHEN** the person chooses a JPEG in the Background picture row with no picture kept
+- **THEN** the picture is kept on the device and the mode is Header
+
+#### Scenario: Veil
+- **WHEN** the mode is Veil
+- **THEN** the picture is shown blurred behind the whole app under a veil of the theme's colours, and a drawer keeps its solid surface
+
+#### Scenario: Header
+- **WHEN** the mode is Header
+- **THEN** the head of Today and Upcoming shows the picture under a dark scrim with its text in white, and no other page shows it
+
+#### Scenario: A file that is not a picture
+- **WHEN** the person chooses a text file or an SVG
+- **THEN** the row shows a message, and the kept picture and the mode stay as they were
+
+#### Scenario: Removing the picture
+- **WHEN** the person removes the picture
+- **THEN** it is deleted from the device and the mode is Off

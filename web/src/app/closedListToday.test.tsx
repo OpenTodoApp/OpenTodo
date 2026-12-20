@@ -143,7 +143,7 @@ describe('slots and Waiting for a slot (3.1, 3.2)', () => {
     expect((await db.outbox.toArray()).slice(before).every((o) => o.entity === 'task' && o.entityId === ids.C)).toBe(true)
   })
 
-  it('a new task on a full day waits first in line; the limit off restores Today', async () => {
+  it('a new P1 task on a full day takes a slot and the last one waits; the limit off restores Today', async () => {
     await sevenTasks()
     await setTodayLimit(5)
     await openToday()
@@ -152,7 +152,8 @@ describe('slots and Waiting for a slot (3.1, 3.2)', () => {
     await createTask({ title: 'Call the bank', priority: 1, due: { date: TODAY } })
     await click(group('waiting')!.querySelector('button[aria-expanded]')!)
     await waitFor(() => titlesIn('waiting').length === 3)
-    expect(titlesIn('waiting')).toEqual(['F', 'G', 'Call the bank'])
+    expect(titlesIn('waiting')).toEqual(['E', 'F', 'G'])
+    expect(row('Call the bank')?.closest('[data-group="waiting"]')).toBeNull()
     await setTodayLimit(0)
     await waitFor(() => !group('waiting'))
     expect(row('Call the bank')).toBeDefined()

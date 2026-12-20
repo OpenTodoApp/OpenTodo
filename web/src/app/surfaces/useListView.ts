@@ -6,13 +6,14 @@ import { useCallback, useMemo } from 'react'
 import type { ShellListView } from '../../generated/bridge'
 import { act } from '../actionError'
 import { briefingHead } from '../Briefing'
+import { useDeadlineDates } from '../../lib/deadlineDates'
 import { useEncryption } from '../../lib/e2ee'
 import { formatInstant } from '../../lib/dates'
 import { percentOf, projectProgressOf, shareOf, showsProgress } from '../../lib/progress'
 import { inMaintenance } from '../../lib/reviewCadence'
 import { projectLine } from '../projectLine'
 import { t } from '../../lib/i18n'
-import { completedOpenKey } from '../../lib/listGroups'
+import { completedOpenKey, subProjectLead } from '../../lib/listGroups'
 import { cachedInbox, inboxLines, useRoutinesSeen } from '../../lib/rules/inbox'
 import { useHasRoutines } from '../../lib/rules/hasRoutines'
 import { useRules } from '../../lib/rules/store'
@@ -51,6 +52,7 @@ export function useListView(path: string): LiveList {
   const known = nativeListRoute(path)
   const route = known ?? INBOX
   const list = route.view as NativeList
+  const deadlineDates = useDeadlineDates()
   const m = useListModel(route, userId)
   const enc = useEncryption()
   const locked = enc.enabled && !enc.unlocked
@@ -93,12 +95,14 @@ export function useListView(path: string): LiveList {
     if (!known || (list === 'project' && (!project || m.board || m.timeline)) || (list === 'label' && (!m.currentLabel || m.currentLabel.deleted_at))) return m.loaded || locked ? notNative(title) : null
     if (!m.loaded && !locked) return null
     const filtered = !!(m.duration || m.queryFilter?.query)
+    // A project led by its Sub-projects group is not empty (#3180).
     const quiet = m.ownRows.length === 0 && !upcomingCal.hasEvents && !groups.find((g) => g.key === 'all')?.folded && m.liveSections.length === 0
+      && (filtered || !subProjectLead(groups))
     const note = (project?.description ?? '').trim().split('\n').find((l) => l.trim())
     return listView({
       list, route: path, title,
       subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : projectMeta || (briefing ? briefingHead(briefing) : undefined),
-      groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden,
+      groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates,
       readOnly: m.projectReadOnly,
       folds: m.treeView,
       sectionAdd: m.sectionsEditable,
@@ -108,12 +112,14 @@ export function useListView(path: string): LiveList {
       displayOptions: true,
       // As the phone list's rows (ListGroups): a list of one project, a label's or the Inbox leaves the project out.
       showProject: list === 'upcoming',
+      ...(m.withSubProjects && project ? { subProjectsOf: project.id } : {}),
       ...(list === 'label' && m.currentLabel ? { omitLabel: m.currentLabel.id } : {}),
       fold: foldCtx,
       // Reordering in these lists stays in the web list for now (the `reorder` intent moves Today's day order).
       reorderable: () => false,
       earlierActions: !!m.upcomingToday,
       eventsFor,
+      ...(upcoming && cal.toggle !== undefined ? { eventsShown: cal.toggle } : {}),
       color: list === 'project' ? project?.color : list === 'label' ? m.currentLabel?.color : undefined,
       ...(m.showCompleted && project ? { completed: { tasks: m.completedTasks, open: m.completedOpen } } : {}),
       ...(note && project ? { note: { title: note.replace(/^#+\s*/, ''), route: routePath({ view: 'project', id: project.id }) } } : {}),
@@ -121,7 +127,7 @@ export function useListView(path: string): LiveList {
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta])
+  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.projectId) {

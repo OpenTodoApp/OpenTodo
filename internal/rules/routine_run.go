@@ -348,7 +348,17 @@ func (st *runState) completion(m merged, add func(string, string, map[string]jso
 	}
 	if ok {
 		add("task", recID, record)
-		return []written{{Entity: "task", ID: recID, Fields: fieldsOf(record), Created: true}}, nil
+		out := []written{{Entity: "task", ID: recID, Fields: fieldsOf(record), Created: true}}
+		// A recurring checklist starts again (recurring-checklists D1).
+		reopen, err := st.e.Sync.SubtasksToReopen(st.ctx, st.w.uid, m.id, base)
+		if err != nil {
+			return nil, err
+		}
+		for _, sub := range reopen {
+			add("task", sub, map[string]json.RawMessage{"completed_at": json.RawMessage("null")})
+			out = append(out, written{Entity: "task", ID: sub, Fields: []string{"completed_at"}})
+		}
+		return out, nil
 	}
 	var out []written
 	for _, sub := range st.w.openDescendants(m.id) {

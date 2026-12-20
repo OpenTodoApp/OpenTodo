@@ -1,7 +1,7 @@
 // A task as a phone row (OpenSpec change phone-ui-trial, "Phone task rows"): the one
 // line of facts, in a fixed order, at most four, in the words the app uses elsewhere.
 import { describe, expect, it } from 'vitest'
-import type { Label, Project, Task } from '../lib/types'
+import type { Label, Project, Task, Workspace } from '../lib/types'
 import { MAX_ROW_FACTS } from './components/PhoneRow'
 import { factsOf, rowOf, shownTitle } from './rowModel'
 
@@ -12,6 +12,12 @@ const full = { ...of, project: work, progress: { done: 1, total: 3 } }
 const task = (patch: Partial<Task>) => ({ id: 't', title: 'Send the invoice', priority: 4, ...patch }) as Task
 
 describe('a phone row', () => {
+  it('shows the workspace only when a view turns it on (row-workspace-chip)', () => {
+    const studio = { id: 'w2', name: 'Studio', icon: '', color: '', default: false, role: 'owner', ownerId: 'u' } as Workspace
+    expect(factsOf(task({ project_id: work.id }), undefined, { ...of, project: work }).map((f) => f.id)).toEqual(['project'])
+    expect(factsOf(task({ project_id: work.id }), undefined, { ...of, project: work, workspace: studio }).map((f) => [f.id, f.text])).toEqual([['project', 'Work'], ['workspace', 'Studio']])
+  })
+
   it('a web address in the title reads short, the full title as its description (inbox-row-polish D3)', () => {
     const long = 'Read https://example.com/a/very/long/path/that/does/not/fit/segmentsegmentsegmentsegment?ref=x'
     const row = rowOf(task({ title: long }), undefined, { today: '2026-12-07' })
@@ -22,7 +28,7 @@ describe('a phone row', () => {
     expect(plain.fullTitle).toBeUndefined()
   })
 
-  it('orders its facts: when, subtasks, repeat, project', () => {
+  it('orders its facts: when, deadline, subtasks, repeat, project', () => {
     const facts = factsOf(task({ due: { date: '2026-10-12' }, recurrence: 'every month', project_id: work.id }), undefined, full)
     expect(facts.map((f) => f.id)).toEqual(['due', 'subtasks', 'repeat', 'project'])
     expect(facts[0].tone).toBe('danger')
@@ -30,6 +36,21 @@ describe('a phone row', () => {
     expect(facts[2].text).toBe('every month')
     expect(facts[3].text).toBe('Work')
     expect(facts.length).toBeLessThanOrEqual(MAX_ROW_FACTS)
+  })
+
+  it('shows the deadline after the date, as the desktop row says it (phone-row-deadline)', () => {
+    const facts = factsOf(task({ due: { date: '2026-10-15' }, deadline: '2026-10-17', project_id: work.id }), undefined, { ...of, project: work })
+    expect(facts.map((f) => f.id)).toEqual(['due', 'deadline', 'project'])
+    expect(facts[1]).toMatchObject({ text: '3d', icon: 'hourglass' })
+    expect(facts[1].tone).toBeUndefined()
+    expect(facts[1].label).toMatch(/^Deadline .*, 3d$/)
+    // Passed, or planned after it: danger, as on the desktop row.
+    expect(factsOf(task({ deadline: '2026-10-12' }), undefined, of)[0]).toMatchObject({ text: '2d over', tone: 'danger' })
+    expect(factsOf(task({ due: { date: '2026-10-20' }, deadline: '2026-10-18' }), undefined, of)[1].tone).toBe('danger')
+    // As a date with deadlines as dates; never on a done task; Show on rows can turn it off.
+    expect(factsOf(task({ deadline: '2026-10-17' }), undefined, { ...of, deadlineDates: true })[0].text).not.toBe('3d')
+    expect(factsOf(task({ deadline: '2026-10-17', completed_at: 1_760_432_400_000 }), undefined, of)).toEqual([])
+    expect(factsOf(task({ deadline: '2026-10-17' }), undefined, { ...of, hidden: ['deadline'] })).toEqual([])
   })
 
   it('under a heading that names the day shows the time alone, and nothing for a task without a time', () => {

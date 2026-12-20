@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { currentDateTime } from './dates'
 import { isDeferred } from './views'
 import { buildProjectTree } from './projects'
-import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, tasksForView, type GroupInput, type ListGroup } from './listGroups'
+import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, latestOccurrences, patchCompletedBySection, withCompletedInPlace, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, tasksForView, type GroupInput, type ListGroup } from './listGroups'
 import { defaultListDisplay, type ListDisplay } from './listDisplay'
 import { setPriorityNames } from './priority'
 import { buildTaskTree } from './subtasks'
@@ -345,10 +345,11 @@ describe('listGroups', () => {
     const buckets = sectionBuckets('p', tree, [s1, s2])
     const base = input({ view: 'project', projectId: 'p', tasks: split.active, laterTasks: split.later, tree, buckets, sectionCount: 2 })
     // Folded by default: each Later shows its count and no rows; "No section" is listed for its Later alone.
+    // A task counts once with its subtasks (count-top-level-tasks): s1's Later is Deferred with Sub.
     const folded = listGroups(base)
     expect(folded.map((g) => [g.key, g.count, g.folded ?? null, titles(g)])).toEqual([
       ['section:', 0, null, []], ['later:', 2, true, []],
-      ['section:s1', 1, null, ['Active']], ['later:s1', 2, true, []],
+      ['section:s1', 1, null, ['Active']], ['later:s1', 1, true, []],
       ['section:s2', 0, null, []], ['later:s2', 1, true, []],
     ])
     expect(folded[3]).toMatchObject({ heading: 'Later', laterOf: 's1', openKey: laterOpenKey('p', 's1') })
@@ -525,6 +526,23 @@ describe('row positions and section counts', () => {
     expect([...m.keys()]).toEqual(['s1'])
     expect(m.get('s1')).toEqual([done])
     expect(completedBySection([done], null, new Map()).size).toBe(0)
+  })
+
+  it('a repeating task keeps only its latest completed occurrence in the list (repeating-completed-latest)', () => {
+    const s1 = section('s1', 'p', 1)
+    const series = task({ id: 'water', project_id: 'p', recurrence: 'every day' })
+    const old = task({ id: 'water-1', project_id: 'p', section_id: 's1', series_id: 'water', completed_at: 10 })
+    const latest = task({ id: 'water-2', project_id: 'p', series_id: 'water', completed_at: 30 })
+    const middle = task({ id: 'water-3', project_id: 'p', section_id: 's1', series_id: 'water', completed_at: 20 })
+    const oneOff = task({ id: 'call', project_id: 'p', section_id: 's1', completed_at: 5 })
+    const m = completedBySection([series, old, latest, middle, oneOff], 'p', new Map([[s1.id, s1]]))
+    expect(m.get('s1')).toEqual([oneOff])
+    expect(m.get('')).toEqual([latest])
+    expect(latestOccurrences([old, oneOff, middle, latest]).map((t) => t.id)).toEqual(['call', 'water-2'])
+    expect(withCompletedInPlace([series], [series, old, latest, middle, oneOff], 'p', null).map((t) => t.id)).toEqual(['water', 'water-2', 'call'])
+    // Ticking today's occurrence hides the one before it, so the incremental patch works it out in full.
+    const today = task({ id: 'water-4', project_id: 'p', series_id: 'water', completed_at: 40 })
+    expect(patchCompletedBySection(m, [{ id: today.id, before: undefined, after: today }], [], 'p', new Map([[s1.id, s1]]))).toBeNull()
   })
 })
 
@@ -752,6 +770,16 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(byLabel[1].rows[0].implied).toEqual({ date: TODAY })
     expect(shape(listGroups(today([a, b], { display: d('today', { groupBy: 'none' }) })))).toEqual([['day:all', null, ['A', 'B']]])
     expect(shape(listGroups(today([late, a, b], { display: d('today', { groupBy: 'none' }) })))).toEqual([['earlier', 'Earlier', ['Late']], ['day:all', 'Today', ['A', 'B']]])
+  })
+
+  it('Today by assignee: you first, Unassigned last, Earlier in place (group-by-assignee)', () => {
+    const late = task({ title: 'Late', due: { date: '2026-10-13' }, assignee_id: 'u-me' })
+    const mine = task({ title: 'Mine', due: { date: TODAY }, assignee_id: 'u-me' })
+    const free = task({ title: 'Free', due: { date: TODAY } })
+    const people = { me: 'u-me', members: [{ userId: 'u-me', name: 'Me', email: 'me@x' }, { userId: 'u-jo', name: 'Jo', email: 'jo@x' }] }
+    const g = listGroups(today([late, mine, free], { people, display: d('today', { groupBy: 'assignee' }) }))
+    expect(shape(g)).toEqual([['earlier', 'Earlier', ['Late']], ['day:person:u-me', 'You', ['Mine']], ['day:person:', 'Unassigned', ['Free']]])
+    expect(g[1].daySlot && !g[1].named).toBe(true)
   })
 
   it('Today by deadline: the day\'s own tasks under their deadline, Earlier and Blocked in place (group-by-deadline)', () => {

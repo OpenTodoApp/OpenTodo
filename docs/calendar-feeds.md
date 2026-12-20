@@ -4,7 +4,7 @@ summary: Show your other calendars next to your tasks in the calendar views, and
 audience: user
 section: Guides
 specs: [calendar-feeds, calendar-event-edits]
-screens: [settings/calendar-feeds]
+screens: [settings/calendar-feeds, features/calendar]
 order: 63
 ---
 # Calendar feeds
@@ -38,11 +38,11 @@ In **Settings → Integrations → Calendars → Feeds**, under **Your tasks as 
 - **Outlook**: *Add calendar* → **Subscribe from web**.
 - **Apple Calendar**: **File → New Calendar Subscription**.
 
-The feed holds your open tasks due from 30 days ago to a year ahead, including tasks in projects shared with you. Tasks in archived projects are left out. Repeating tasks repeat in the calendar app too. A task with a time and an estimate becomes an event of that length. A task with a time but no estimate becomes a 30-minute event, and a date-only task becomes an all-day event. A multi-day task becomes one all-day event over its days. Completed tasks drop out. Calendar apps refresh subscriptions on their own schedule.
+The feed holds your open tasks due from 30 days ago to a year ahead, including tasks in projects shared with you, not those in archived projects, nor [habits](recurring-and-reminders.md#track-a-habit) once you turn off **Include habits**. Repeating tasks repeat in the calendar app too. A task with a time and an estimate becomes an event of that length. A task with a time but no estimate becomes a 30-minute event, and a date-only task becomes an all-day event. A multi-day task becomes one all-day event over its days. Calendar apps refresh subscriptions on their own schedule.
 
 ### Rotate or revoke
 
-Anyone who has the address can read the tasks in it, so treat it like a password.
+Anyone with the address can read its tasks, so treat it like a password.
 
 - **Rotate** creates a new address. The old one stops working at once, so calendar apps need the new address.
 - **Revoke** turns the feed off.

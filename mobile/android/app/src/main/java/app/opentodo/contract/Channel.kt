@@ -255,12 +255,13 @@ enum class ShellNavStep(val wire: String) {
     }
 }
 
-/** A tab of the phone's tab bar. */
+/** A tab of the phone's tab bar. `projects` only goes to a web app whose `chrome` said `projects`. */
 enum class ShellTab(val wire: String) {
     INBOX("inbox"),
     TODAY("today"),
     UPCOMING("upcoming"),
     SEARCH("search"),
+    PROJECTS("projects"),
     ;
 
     companion object {
@@ -320,12 +321,14 @@ data class ShellChrome(
     val minimised: Boolean,
     val add: Boolean,
     val addTask: Boolean? = null,
+    val projects: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("shown", shown)
         put("minimised", minimised)
         put("add", add)
         addTask?.let { put("addTask", it) }
+        projects?.let { put("projects", it) }
     }
 
     companion object {
@@ -335,6 +338,7 @@ data class ShellChrome(
             minimised = ContractJson.bool(ContractJson.need(o, "minimised", "ShellChrome.minimised"), "ShellChrome.minimised"),
             add = ContractJson.bool(ContractJson.need(o, "add", "ShellChrome.add"), "ShellChrome.add"),
             addTask = o.opt("addTask")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellChrome.addTask") },
+            projects = o.opt("projects")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellChrome.projects") },
         )
 
         fun parse(json: String): ShellChrome = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellChrome"))
@@ -501,7 +505,7 @@ data class ShellRowAction(
     }
 }
 
-/** One of a row's facts, in the phone row's order (when, subtasks, repeat, project, labels): its words, their tone, and a project's colour. */
+/** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour. */
 data class ShellRowFact(
     val kind: String,
     val text: String,
@@ -781,6 +785,7 @@ data class ShellListWords(
     val more: String,
     val syncing: String,
     val drawer: String? = null,
+    val nothing: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("undo", undo)
@@ -788,6 +793,7 @@ data class ShellListWords(
         put("more", more)
         put("syncing", syncing)
         drawer?.let { put("drawer", it) }
+        nothing?.let { put("nothing", it) }
     }
 
     companion object {
@@ -798,6 +804,7 @@ data class ShellListWords(
             more = ContractJson.str(ContractJson.need(o, "more", "ShellListWords.more"), "ShellListWords.more", 0, 120),
             syncing = ContractJson.str(ContractJson.need(o, "syncing", "ShellListWords.syncing"), "ShellListWords.syncing", 0, 60),
             drawer = o.opt("drawer")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListWords.drawer", 0, 60) },
+            nothing = o.opt("nothing")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListWords.nothing", 0, 60) },
         )
 
         fun parse(json: String): ShellListWords = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListWords"))
@@ -1038,6 +1045,78 @@ data class ShellSidebarView(
     }
 }
 
+/** The `find` query (app-intents-engine D1): open tasks whose title holds `text`, in a project whose name holds `project`, due on `due`. Each part is optional; none finds nothing. */
+data class ShellFindQuery(
+    val text: String? = null,
+    val project: String? = null,
+    val due: String? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        text?.let { put("text", it) }
+        project?.let { put("project", it) }
+        due?.let { put("due", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellFindQuery = ShellFindQuery(
+            text = o.opt("text")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellFindQuery.text", 0, 200) },
+            project = o.opt("project")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellFindQuery.project", 0, 200) },
+            due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellFindQuery.due", 0, Int.MAX_VALUE, Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}\$")) },
+        )
+
+        fun parse(json: String): ShellFindQuery = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellFindQuery"))
+    }
+}
+
+/** A task the `find` query found: its id, its title, its project's name and its due day. */
+data class ShellFoundTask(
+    val id: String,
+    val title: String,
+    val project: String? = null,
+    val due: String? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("title", title)
+        project?.let { put("project", it) }
+        due?.let { put("due", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellFoundTask = ShellFoundTask(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellFoundTask.id"), "ShellFoundTask.id", 1, 200),
+            title = ContractJson.str(ContractJson.need(o, "title", "ShellFoundTask.title"), "ShellFoundTask.title", 0, 4000),
+            project = o.opt("project")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellFoundTask.project", 0, 200) },
+            due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellFoundTask.due", 0, Int.MAX_VALUE, Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}\$")) },
+        )
+
+        fun parse(json: String): ShellFoundTask = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellFoundTask"))
+    }
+}
+
+/** The `find` query's answer: at most 20 open tasks, by due day then title. `locked`: the account is locked, so nothing was read. */
+data class ShellFound(
+    val tasks: List<ShellFoundTask>,
+    val locked: Boolean? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("tasks", org.json.JSONArray().also { a -> tasks.forEach { a.put(it.toJson()) } })
+        locked?.let { put("locked", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellFound = ShellFound(
+            tasks = ContractJson.list(ContractJson.need(o, "tasks", "ShellFound.tasks"), "ShellFound.tasks", 20) { v, a -> ShellFoundTask.fromJson(ContractJson.obj(v, a)) },
+            locked = o.opt("locked")?.let { if (ContractJson.same(it, true)) true else null },
+        )
+
+        fun parse(json: String): ShellFound = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellFound"))
+    }
+}
+
 /** Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`). */
 data class ShellListRef(
     val route: String,
@@ -1227,12 +1306,13 @@ data class ShellQuickAddOption(
     }
 }
 
-/** Which tool: the date menu, priority, project or label. */
+/** Which tool: the date menu, priority, project, label or reminder (contract 2: the web app sends `reminder` only to a shell of contract version 2 or later). */
 enum class ShellQuickAddToolId(val wire: String) {
     DATE("date"),
     PRIORITY("priority"),
     PROJECT("project"),
     LABEL("label"),
+    REMINDER("reminder"),
     ;
 
     companion object {
@@ -1244,7 +1324,7 @@ enum class ShellQuickAddToolId(val wire: String) {
     }
 }
 
-/** A tool of the sheet's tool row (date, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options. */
+/** A tool of the sheet's tool row (date, reminder, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options. */
 data class ShellQuickAddTool(
     val id: ShellQuickAddToolId,
     val label: String,
@@ -1361,7 +1441,7 @@ data class ShellQuickAddPreview(
             chips = ContractJson.list(ContractJson.need(o, "chips", "ShellQuickAddPreview.chips"), "ShellQuickAddPreview.chips", 30) { v, a -> ShellQuickAddChip.fromJson(ContractJson.obj(v, a)) },
             unmatched = ContractJson.list(ContractJson.need(o, "unmatched", "ShellQuickAddPreview.unmatched"), "ShellQuickAddPreview.unmatched", 20) { v, a -> ShellQuickAddMiss.fromJson(ContractJson.obj(v, a)) },
             dates = ContractJson.list(ContractJson.need(o, "dates", "ShellQuickAddPreview.dates"), "ShellQuickAddPreview.dates", 6) { v, a -> ShellQuickAddOption.fromJson(ContractJson.obj(v, a)) },
-            tools = ContractJson.list(ContractJson.need(o, "tools", "ShellQuickAddPreview.tools"), "ShellQuickAddPreview.tools", 4) { v, a -> ShellQuickAddTool.fromJson(ContractJson.obj(v, a)) },
+            tools = ContractJson.list(ContractJson.need(o, "tools", "ShellQuickAddPreview.tools"), "ShellQuickAddPreview.tools", 8) { v, a -> ShellQuickAddTool.fromJson(ContractJson.obj(v, a)) },
             words = ShellQuickAddWords.fromJson(ContractJson.obj(ContractJson.need(o, "words", "ShellQuickAddPreview.words"), "ShellQuickAddPreview.words")),
             placeholders = o.opt("placeholders")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellQuickAddPreview.placeholders", 4) { v, a -> ShellQuickAddPlaceholder.fromJson(ContractJson.obj(v, a)) } },
         )

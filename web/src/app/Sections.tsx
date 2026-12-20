@@ -1,21 +1,23 @@
 // Section headings, per-section quick add and "Add section" (OpenSpec `board-view`).
 // Shared by the grouped list and the board columns. Every write goes through
 // lib/sections, so all of it works offline and converges like any other edit.
-import { Button, CatalogueIcon, DESKTOP_HEADER_QUERY, hueFor, Icon, IconButton, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem } from '../ui'
+import { Button, CatalogueIcon, DESKTOP_HEADER_QUERY, hueFor, Icon, IconButton, isCatalogueIcon, ListGroupHeader, useMediaQuery, ActionMenu, useConfirm, type ActionGroup, type ActionItem, type ConfirmSpec } from '../ui'
 import { sectionFlowItem } from './menus/flowMenu'
 import { useMethodMode } from '../lib/method/mode'
-import { useProjects } from '../lib/localData'
+import { useMembershipMap, useProjects } from '../lib/localData'
+import { scopeOf } from '../lib/sharing'
 import { appearanceItem, moveItems, objectMenu, renameItem } from './menus/objectMenu'
 import { useRowMenuShortcut } from './menus/useRowMenuShortcut'
 import { type FormEvent, type KeyboardEvent, type MouseEventHandler, useRef, useState } from 'react'
 import { preferredPlacement } from '../lib/userPrefs'
 import { selectTask } from './signals'
+import { setPanelTaskId } from './panel'
 import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { createSection, renameSection, reorderSection, setSectionStyle } from '../lib/sections'
-import { deleteSectionUndoable } from '../lib/undoActions'
+import { archiveSectionUndoable, deleteSectionUndoable, sectionToProjectUndoable, sectionToTaskUndoable } from '../lib/undoActions'
 import { withUndoToast } from './undoable'
-import type { Label, Project, Section } from '../lib/types'
+import type { Label, Membership, Project, Section } from '../lib/types'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
@@ -23,9 +25,35 @@ import { addManyToList, createUnlessReused } from './reuseAdd'
 import { isReusable } from '../lib/reusable'
 import { composing } from '../lib/composeKey'
 
+/** A project a section can move to (move-section-to-project), with its parents' names. */
+export interface SectionTarget { id: string; name: string; path: string[] }
+
+/**
+ * Where a section of `projectId` can move: the other live, unarchived projects, each
+ * with its parent path, when the section's project and the target are both the user's
+ * own; a section of a shared project moves nowhere (one sharing scope).
+ */
+export function sectionTargets(projectId: string, projects: readonly Project[], memberships: Map<string, Membership>): SectionTarget[] {
+  if (!projectId || scopeOf(projectId, memberships) !== 'personal') return []
+  const live = projects.filter((p) => !p.deleted_at && !p.archived)
+  const byId = new Map(live.map((p) => [p.id, p]))
+  const pathOf = (p: Project): string[] => {
+    const out: string[] = []
+    const seen = new Set<string>()
+    for (let cur = p.parent_id ? byId.get(p.parent_id) : undefined; cur && !seen.has(cur.id); cur = cur.parent_id ? byId.get(cur.parent_id) : undefined) {
+      seen.add(cur.id)
+      out.unshift(cur.name)
+    }
+    return out
+  }
+  return live.filter((p) => p.id !== projectId && scopeOf(p.id, memberships) === 'personal').map((p) => ({ id: p.id, name: p.name, path: pathOf(p) }))
+}
+
 /** The section menu as data (labels-and-menus 3.1), in the one order of every object menu (menus-one-order). */
 export function sectionMenuGroups(title: string, o: { first: boolean; last: boolean; layout: 'list' | 'board'; count: number; /** The heading's menu: F2 and Alt+↑/↓ act on it, so the items show them. */ keys?: boolean },
-  a: { rename: () => void; move: (delta: -1 | 1) => unknown; remove: () => unknown; section?: Section; flow?: ActionItem | null }): ActionGroup[] {
+  a: { rename: () => void; move: (delta: -1 | 1) => unknown; remove: () => unknown; section?: Section; flow?: ActionItem | null; /** "Turn into task", offered while the section has no open task (section-to-task). */ toTask?: () => unknown;
+    /** "Move to project" (move-section-to-project): the projects it can go to, and the move. */ moveTo?: { targets: SectionTarget[]; pick: (target: SectionTarget) => unknown }
+    /** "Archive section", or "Unarchive" on an archived one (archive-sections D1). */ archive?: (archived: boolean) => unknown }): ActionGroup[] {
   const section = a.section
   // Colour and icon (icons-and-section-style) in one step; a section may have no colour.
   const appearance = section ? [appearanceItem({
@@ -35,17 +63,33 @@ export function sectionMenuGroups(title: string, o: { first: boolean; last: bool
   return objectMenu({
     head: [renameItem(a.rename, { key: o.keys }), ...appearance],
     moves: moveItems(a.move, o, { board: o.layout === 'board', keys: o.keys }),
-    groups: a.flow ? [{ items: [a.flow] }] : [],
-    end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', tone: 'danger', confirm: {
-      title: t('Delete section “{name}”?', { name: title }),
-      body: !o.count ? t('It has no open tasks.')
-        // An Inbox section's tasks stay in the Inbox (inbox-sections D2).
-        : section && !section.project_id ? t('{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}', { n: o.count })
-          : t('{n, plural, one {Its open task moves to “No section” in this project.} other {Its # open tasks move to “No section” in this project.}}', { n: o.count }),
-      confirmLabel: t('Delete section'),
-      onConfirm: a.remove,
-    } }],
+    groups: [
+      ...(a.moveTo?.targets.length ? [{ items: [{ kind: 'picker' as const, id: 'move-project', label: t('Move to project'), icon: 'folder-input' as const, picker: {
+        title: t('Move to project'), placeholder: t('Find a project…'), emptyText: t('No project matches.'),
+        source: a.moveTo.targets, getKey: (x: SectionTarget) => x.id, getLabel: (x: SectionTarget) => x.name, getPath: (x: SectionTarget) => x.path,
+        rankContext: 'section-move', onPick: (x: SectionTarget) => { void a.moveTo?.pick(x) },
+      } }] }] : []),
+      ...(a.flow ? [{ items: [a.flow] }] : []),
+      ...(a.toTask && !o.count && section?.name.trim() ? [{ items: [{ kind: 'action' as const, id: 'to-task', label: t('Turn into task'), icon: 'arrow-right' as const, onSelect: a.toTask }] }] : []),
+      ...(a.archive && section ? [{ items: [section.archived_at
+        ? { kind: 'action' as const, id: 'unarchive', label: t('Unarchive'), icon: 'rotate-ccw' as const, onSelect: () => a.archive!(false) }
+        : { kind: 'action' as const, id: 'archive', label: t('Archive section'), icon: 'archive' as const, onSelect: () => a.archive!(true) }] }] : []),
+    ],
+    end: [{ kind: 'confirm', id: 'delete', label: t('Delete section'), icon: 'trash-2', tone: 'danger', ...(o.keys ? { shortcut: 'Delete' } : {}), confirm: sectionDeleteConfirm(title, o.count, section, a.remove) }],
   })
+}
+
+/** "Delete section…"'s confirmation: from the menu, and from Delete on the focused heading (section-delete-key). */
+export function sectionDeleteConfirm(title: string, count: number, section: Section | undefined, remove: () => unknown): ConfirmSpec {
+  return {
+    title: t('Delete section “{name}”?', { name: title }),
+    body: !count ? t('It has no open tasks.')
+      // An Inbox section's tasks stay in the Inbox (inbox-sections D2).
+      : section && !section.project_id ? t('{n, plural, one {Its open task moves to “No section” in the Inbox.} other {Its # open tasks move to “No section” in the Inbox.}}', { n: count })
+        : t('{n, plural, one {Its open task moves to “No section” in this project.} other {Its # open tasks move to “No section” in this project.}}', { n: count }),
+    confirmLabel: t('Delete section'),
+    onConfirm: remove,
+  }
 }
 
 /**
@@ -100,7 +144,9 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
   const startRename = () => { if (section) { setName(section.name); setRenaming(true) } }
   // "Flow…" (project-flow-modes D7): for whoever may rename the section.
   const mode = useMethodMode()
-  const project = useProjects().find((p) => p.id === section?.project_id)
+  const projects = useProjects()
+  const project = projects.find((p) => p.id === section?.project_id)
+  const memberships = useMembershipMap()
   const fold: ActionGroup[] = onFold ? [{ items: [{ kind: 'action', id: 'fold', label: t('Fold column'), icon: 'panel-left-close', shortcut: 'z', onSelect: onFold }] }] : []
   const groups = [...fold, ...(section && editable ? sectionMenuGroups(title, { first, last, layout, count, keys: true }, {
     section,
@@ -109,11 +155,18 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
     rename: startRename,
     move: (d) => reorderSection(section.id, d),
     remove: () => withUndoToast(deleteSectionUndoable(section.id)),
+    toTask: () => withUndoToast(sectionToTaskUndoable(section.id)),
+    // An Inbox section has no project list to leave: not offered there.
+    archive: section.project_id ? (on) => withUndoToast(archiveSectionUndoable(section.id, on)) : undefined,
+    moveTo: { targets: sectionTargets(section.project_id, projects, memberships), pick: (x) => withUndoToast(sectionToProjectUndoable(section.id, x.id, x.name)) },
   }) : [])]
+  const confirm = useConfirm()
   const onRowKey = useRowMenuShortcut({
     openMenu: () => setMenuOpen(true),
     rename: startRename,
     move: (to) => { if (section && (to === -1 || to === 1)) act(reorderSection(section.id, to)) },
+    // Delete asks as the menu's Delete section… does (section-delete-key).
+    remove: () => { if (section) confirm.ask(sectionDeleteConfirm(title, count, section, () => withUndoToast(deleteSectionUndoable(section.id)))) },
   })
 
   const titleNode = renaming && section ? (
@@ -155,6 +208,7 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
             )}
           </>
         ) : undefined} />
+      {confirm.element}
     </div>
   )
 }
@@ -169,7 +223,7 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
   onClose: () => void
 }) {
   const root = useRef<HTMLDivElement>(null)
-  const onAdd = async ({ project_id, ...rest }: QuickAddInput) => {
+  const add = async ({ project_id, ...rest }: QuickAddInput, open: boolean) => {
     // A #project typed in the line wins; the section only applies inside this project.
     const target = project_id ?? project?.id ?? null
     // Top or bottom of the section or column (add-position D3).
@@ -177,6 +231,8 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
     // A reusable list reopens or points at an item it has (reusable-lists D3).
     const id = await createUnlessReused({ ...rest, placement, project_id: target, section_id: target === (project?.id ?? null) ? sectionId : null })
     if (!id) return
+    // Ctrl/⌘+Enter (#3138): the new task in the side panel.
+    if (open) { setPanelTaskId(id); return }
     // Out of sight in a long section or column: say where it went (add-position D5).
     const list = root.current?.closest<HTMLElement>('[data-list-page]')
     // Loaded with the first add: not needed on first load (web/bundle-budget.json).
@@ -205,7 +261,7 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
       if (to?.closest?.('[data-overlay-root]')) return
       if (!e.currentTarget.contains(to) && !(e.target as HTMLInputElement).value) onClose()
     }}>
-      <QuickAdd onAdd={onAdd} onAddMany={onAddMany} reuseProjectId={project && isReusable(project) ? project.id : null} projectId={project?.id ?? null} projects={projects} labels={labels} hideHint autoFocus placeholder={wide ? t('Add a task to {sectionName}…', { sectionName }) : t('Add a task…')} label={t('Add a task to {sectionName}', { sectionName })} />
+      <QuickAdd onAdd={(input) => add(input, false)} onAddAndOpen={(input) => add(input, true)} onAddMany={onAddMany} reuseProjectId={project && isReusable(project) ? project.id : null} projectId={project?.id ?? null} projects={projects} labels={labels} hideHint autoFocus placeholder={wide ? t('Add a task to {sectionName}…', { sectionName }) : t('Add a task…')} label={t('Add a task to {sectionName}', { sectionName })} />
     </div>
   )
 }

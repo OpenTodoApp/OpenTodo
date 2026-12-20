@@ -24,7 +24,7 @@ The paths are cumulative: a full offline client still uses the REST routes for a
 - **The server URL is the user's own.** It is an origin such as `https://todo.example.com`; there is no central service to discover. Check it with `GET /api/v1/health` (no sign-in) before asking for credentials.
 - **Speak HTTPS.** A plain `http` URL exposes the token on the network, and some features (passkeys) refuse it.
 - **The API is versioned by path, not by header.** Every route is under `/api/v1`; within 1.x routes, fields and error codes only grow ([stability and compatibility](stability.md)).
-- **A machine-readable description exists.** `GET /api/v1/openapi.json` needs no sign-in, and the same file is committed as [`docs/openapi.json`](openapi.json) and attached to releases. Use it for types and route discovery. It does not describe op payloads in detail, and its generated op schema does not match the sync request in two ways: it types `value` as a string where the wire format carries inline JSON, and it requires `actor` and `seq` on input where the server fills them itself. For `/api/v1/sync`, follow [sync.md](sync.md#exchange) rather than the generated `Op` shape (see [Open questions](#open-questions)).
+- **A machine-readable description exists.** `GET /api/v1/openapi.json` needs no sign-in, and the same file is committed as [`docs/openapi.json`](openapi.json) and attached to releases. Use it for types and route discovery. Its sync request types an op's `value` as any JSON value and does not require `actor` or `seq`, which the server fills; which values a field takes is in [sync.md](sync.md#schema-v1), not in the description.
 - **The bridge inside the official apps is not an API.** `window.opentodoShell`, its channel and the contract in `mobile/contract` connect the web app to the iPhone and Android apps that ship with the same release. They change with each release, exist only inside those apps, and are not a way for another client to reach a server: use `/api/v1`.
 - **The official apps are references, not dependencies.** `ot` is an online REST client, the Obsidian plugin is push-only and `ot vault` is a full sync loop; each is small enough to read.
 
@@ -125,12 +125,10 @@ Some validation errors add `field`. Branch on `code`, not on the human-readable 
 
 A refused request answers **429 `rate_limited`** (or `account_locked` after repeated failed sign-ins). The documented windows include 10 login attempts a minute per address, 60 quick-add parses a minute per account, 60 new comments a minute and 30 email invitations an hour ([behaviour notes](api.md#behaviour-notes)).
 
-`Retry-After` is sent by some limits and not by others. Verified in the current code: `account_locked`, the live-stream `busy` 503, calendar feeds, routine runs and the assistant's own limits set it; the login and quick-add limits return 429 **without** it ([`internal/httpapi/auth_handlers.go`](../internal/httpapi/auth_handlers.go), [`quickadd.go`](../internal/httpapi/quickadd.go), [`accountlock.go`](../internal/httpapi/accountlock.go)). So:
+`Retry-After` is sent by the limits a client meets in normal use: failed sign-ins, quick-add parses, `account_locked`, the live-stream `busy` 503, calendar feeds, routine runs, agent writes and the assistant. Some other limits still answer 429 without it. So:
 
 1. If `Retry-After` is present, wait at least that many seconds (or until that HTTP date).
 2. Otherwise back off exponentially with jitter and a cap; do not retry immediately.
-
-This gap is recorded in [Open questions](#open-questions).
 
 ### 11. Fail safely on the network
 
@@ -197,7 +195,7 @@ Persist `last` with the outbox. `clock_skew` is the feature that makes the serve
 
 ### 4. Send the right `features`
 
-`features` is an optional array of protocol additions the device handles; unknown entries are ignored by the server, and there is no capability query or version handshake ([exchange](sync.md#exchange)).
+`features` is an optional array of protocol additions the device handles; unknown entries are ignored by the server, and there is no capability query or version handshake ([exchange](sync.md#exchange)). A server that does not know a feature answers as it did before it, so send every feature you handle and cope with both answers.
 
 | Feature | What it changes | Use it when |
 | --- | --- | --- |
@@ -274,7 +272,7 @@ Remove an entry only after the answer is in; a crash before that replays it, and
 
 Sending must never wait for the network. The Obsidian plugin pushes on start, when the network returns, every minute while something waits, and on demand ([`obsidian/src/main.ts`](../obsidian/src/main.ts)). Use the same shape: a trigger on start/online, a timer while the outbox is non-empty, and a manual "send now".
 
-`/api/v1/sync` has no documented per-account rate limit, but that is not permission to spin: a 429 can still arrive from a proxy or a demo instance, and a 503 `busy` comes with `Retry-After`. Use a timer, jittered exponential backoff on failure, and a cap.
+`/api/v1/sync` has no per-account rate limit, but that is not permission to spin: a 429 can still arrive from a proxy or a demo instance, and a 503 `busy` comes with `Retry-After`. Use a timer, jittered exponential backoff on failure, and a cap. A client that pulls should do what the web app does: exchange at once when it has something to send, listen on the [live stream](sync.md#live-updates) and poll every 5 minutes as a safety net, and without the stream poll no more often than every 30 seconds ([`web/src/lib/sync.ts`](../web/src/lib/sync.ts)).
 
 ### 9. Encrypted accounts
 
@@ -294,8 +292,6 @@ This path is a roadmap, not a drop-in algorithm. Follow the linked specification
 8. **Encrypted accounts.** The server stores a wrapped key record and never decrypts. The account key is AES-256-GCM; the passphrase key is PBKDF2-HMAC-SHA-256 with a 16-byte salt and 600,000 iterations; the recovery key is HKDF-SHA-256. A value is `enc:v1:` plus base64url of a 12-byte nonce, ciphertext and a 16-byte tag, with AAD `entity + "\0" + entityId + "\0" + field`; attachments use the `OTAT1` chunk format. Test vectors are in [`web/src/lib/e2ee.vectors.json`](../web/src/lib/e2ee.vectors.json), pinned in Go and TypeScript ([how it works](e2ee.md#how-it-works), [shared contracts](contracts.md)). Encrypt at the point where ops leave the device, never before local application; decrypt before applying. Shared projects are never encrypted. A content field larger than 48,000 UTF-8 bytes cannot be encrypted within the 64 KB value limit.
 9. **Shared contracts to reproduce.** A full client needs the op schema, the clock and winner rule, recurrence and occurrence projection, zoned due dates, manual order, subtask and sub-project tree rules, dependencies, activity derivation, filter parsing and evaluation, relative reminder recomputation, note merging and the encryption format. Most of these are pinned by a shared fixture that a Go and a TypeScript test both read; note merging and manual order live in the client and the protocol. Do not re-derive the rules from prose alone ([shared contracts](contracts.md), [manual order](sync.md#manual-order), [reminders](sync.md#reminders)).
 10. **State to persist.** Server URL and token; device id; clock seed and offset; outbox; cursor; generation; backfill acknowledgement; every entity row with its per-field clocks and tombstones; memberships; workspaces; pending purges; note documents and pending appends; decrypted data and, if encrypted, the unwrapped key (or the wrapped record plus the user's passphrase-derived key); per-device UI state such as the start view and collapsed projects, which are deliberately never synced ([saved views](sync.md#saved-views)).
-
-Open questions for this path are listed below; a first implementation should not invent answers.
 
 ## Shared contracts and server responsibilities
 
@@ -338,15 +334,6 @@ The answer is not a request body for `POST /api/v1/tasks`. `fields.labels` is `[
 - **Deprecation is announced, not silent.** A deprecated route keeps working and sends `Deprecation` and `Sunset`; removal only happens by serving a new major path ([deprecation](stability.md#deprecation)).
 - **Upgrades keep devices.** A 1.x server accepts every 1.x client, and devices continue from their cursor without a full download. A server restore changes the log generation; that is the documented resync trigger ([upgrades](stability.md#upgrades)).
 - **The OpenAPI description only grows** within 1.x and is generated from the same route analysis. Do not treat its current gaps as permission to invent contracts ([OpenAPI description](api.md#openapi-description)).
-
-## Open questions
-
-These are the places where the code and the prose still leave a client author guessing. They are questions for the maintainer, not license to invent behavior.
-
-1. **`Retry-After` on 429.** Some limits set it and some do not (login and quick-add currently do not). Should third-party clients always back off when it is absent, and should the API reference say which limits set it? The guide currently says "use it when present, back off otherwise".
-2. **Generated sync schema.** `docs/openapi.json` types an op's `value` as a string and marks `actor` and `seq` as required on **input**, while the server accepts inline JSON `value` and ignores/stamps `actor` and `seq`. Should the generator special-case `Op`, or should clients keep reading [sync.md](sync.md#operation) for the op envelope?
-3. **Sync pressure.** `/api/v1/sync` has no documented per-account rate limit, while the web app polls every 30 s (5 min with live updates) and the Obsidian plugin pushes every 60 s. Is there a recommended floor for a third-party poller?
-4. **Feature discovery.** `features` is client-to-server only. Is that permanent, or will a server eventually advertise supported features so a client can avoid sending a feature it cannot use?
 
 ## References
 

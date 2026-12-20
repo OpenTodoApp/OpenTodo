@@ -7,6 +7,16 @@
 // mode (or of the system scheme), every name and value checked against fixed
 // patterns, written as the same rule src/lib/theme/apply.ts writes. Never derived here.
 (function () {
+  // A background picture of your own (background-picture), on this device: the mode and
+  // the redrawn JPEG that src/lib/backgroundPicture.ts keeps; nothing else is ever drawn.
+  try {
+    var bgMode = localStorage.getItem('opentodo.backgroundPicture')
+    var bgData = localStorage.getItem('opentodo.backgroundPictureData')
+    if ((bgMode === 'veil' || bgMode === 'header') && bgData && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(bgData)) {
+      document.documentElement.setAttribute('data-bg-picture', bgMode)
+      document.documentElement.style.setProperty('--bg-picture-url', 'url("' + bgData + '")')
+    }
+  } catch (e) { /* storage blocked: no picture */ }
   // The text size (text-size D2, D3), as src/lib/textSize.ts computes it: an explicit
   // step, else the Android shell's font scale or the iOS shell's Dynamic Type body size
   // (17 px at the default size), clamped to 0.85 to 2.
@@ -85,8 +95,10 @@
         if (t.titleWeight !== 500 && t.titleWeight !== 600 && t.titleWeight !== 700) return null
         shape.push('--ot-title-weight:' + t.titleWeight)
       }
+      if (t.groupTint !== undefined && (typeof t.groupTint !== 'number' || t.groupTint % 1 !== 0 || t.groupTint < 5 || t.groupTint > 50)) return null
       var css = 'html:root[data-ot-theme]:not([data-contrast="high"]){' + colours.join(';') + ';color-scheme:' + side + '}'
       if (shape.length) css += 'html:root[data-ot-theme]{' + shape.join(';') + '}'
+      if (t.groupTint !== undefined) css += 'html:root[data-ot-theme]:not([data-contrast="high"]) .ui-group-tint{background:color-mix(in oklab,var(--hue-solid) ' + t.groupTint + '%,var(--ot-surface))}'
       return { id: t.id, bar: t.bar, css: css }
     }
     var light = theme('light')
@@ -102,7 +114,7 @@
       root.setAttribute('data-ot-theme', shown.id)
     }
     var lightBar = light ? light.bar : bar
-    var darkBar = dark ? dark.bar : '#0d0e10'
+    var darkBar = dark ? dark.bar : '#080d1d'
     var metas = document.querySelectorAll('meta[name="theme-color"]')
     for (var m = 0; m < metas.length; m++) metas[m].parentNode.removeChild(metas[m])
     var add = function (content, media) {

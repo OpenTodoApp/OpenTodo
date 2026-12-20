@@ -1,1 +1,0 @@
-- **The iPhone app no longer opens to a blank screen after a long time unused.** When iOS had ended the page in the background, the app now opens it again on its way back to the foreground, and pull to refresh works on a page that is gone.

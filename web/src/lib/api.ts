@@ -374,7 +374,7 @@ export const api = {
   transferProject: (projectId: string, userId: string) =>
     request<Membership>('POST', `/api/v1/projects/${encodeURIComponent(projectId)}/transfer`, { userId }),
   // Trash and history (OpenSpec change `trash-and-history`): history is read live, never cached.
-  history: (entity: 'task' | 'project', id: string, before?: number) =>
+  history: (entity: 'task' | 'project' | 'note', id: string, before?: number) =>
     request<HistoryPage>('GET', `/api/v1/${entity}s/${encodeURIComponent(id)}/history${before ? `?before=${before}` : ''}`),
   purge: (entity: 'task' | 'project' | 'note', id: string) =>
     request<{ purged: PurgeCounts }>('DELETE', `/api/v1/${entity}s/${encodeURIComponent(id)}/purge`),
@@ -610,9 +610,9 @@ export const api = {
   // Calendar feeds (OpenSpec calendar-feeds).
   calendarFeedsSwitch: ownerSwitch('calendar-feeds'),
   calendarSubscriptions: () => request<{ subscriptions: CalendarSubscription[] }>('GET', '/api/v1/calendar-feeds/subscriptions'),
-  createCalendarSubscription: (body: { url: string; name?: string; color?: string }) =>
+  createCalendarSubscription: (body: { url: string; name?: string; color?: string; workspaceId?: string | null }) =>
     request<{ subscription: CalendarSubscription }>('POST', '/api/v1/calendar-feeds/subscriptions', body),
-  updateCalendarSubscription: (id: string, body: { url?: string; name?: string; color?: string; enabled?: boolean }) =>
+  updateCalendarSubscription: (id: string, body: { url?: string; name?: string; color?: string; enabled?: boolean; workspaceId?: string | null }) =>
     request<{ subscription: CalendarSubscription }>('PATCH', `/api/v1/calendar-feeds/subscriptions/${encodeURIComponent(id)}`, body),
   deleteCalendarSubscription: (id: string) => request<void>('DELETE', `/api/v1/calendar-feeds/subscriptions/${encodeURIComponent(id)}`),
   refreshCalendarSubscription: (id: string) =>
@@ -628,6 +628,7 @@ export const api = {
     request<{ event: CalendarEvent; replaces: string }>('POST', `${eventPath(connectionId, eventId)}/undo`),
   calendarFeed: () => request<{ feed: CalendarFeed | null }>('GET', '/api/v1/calendar-feeds/feed'),
   rotateCalendarFeed: () => request<{ feed: CalendarFeed; url: string }>('POST', '/api/v1/calendar-feeds/feed'),
+  setCalendarFeedHabits: (includeHabits: boolean) => request<{ feed: CalendarFeed }>('PATCH', '/api/v1/calendar-feeds/feed', { includeHabits }),
   revokeCalendarFeed: () => request<void>('DELETE', '/api/v1/calendar-feeds/feed'),
   // Calendar sync (OpenSpec change calendar-two-way): connections are server data, never ops.
   calendarSyncSwitch: ownerSwitch<{ enabled: boolean; google: boolean; microsoft?: boolean; max_connections: number }, { enabled: boolean }>('calendar-sync'),
@@ -726,6 +727,9 @@ export const api = {
   confirmEmail: (token: string) => request<Profile>('POST', '/api/v1/me/email/confirm', { token }),
   putAvatar: (picture: Blob) => sendRaw<Profile>('PUT', '/api/v1/me/avatar', picture),
   deleteAvatar: () => request<Profile>('DELETE', '/api/v1/me/avatar'),
+  // A request form's logo (desk-form-look D2): the picture as the body; the answer is its version.
+  putFormLogo: (formId: string, picture: Blob) => sendRaw<{ logo: number }>('PUT', `/api/v1/forms/${encodeURIComponent(formId)}/logo`, picture),
+  deleteFormLogo: (formId: string) => request<void>('DELETE', `/api/v1/forms/${encodeURIComponent(formId)}/logo`),
   // Speech to text (settings-refresh D7): the owner's service, and one phrase through it.
   speechSettings: () => request<SpeechSettings>('GET', '/api/v1/settings/stt'),
   updateSpeechSettings: (input: SpeechSettingsInput) => request<SpeechSettings>('PUT', '/api/v1/settings/stt', input),

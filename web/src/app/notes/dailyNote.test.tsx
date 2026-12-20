@@ -75,6 +75,20 @@ describe('a daily note', () => {
     expect(note.day).toBe('2026-11-12')
     await waitFor(() => !!container.querySelector('[data-note-form]'), 'the note opens as a note')
   })
+
+  it('"First keystroke": the keys typed before the note opens land in it, in order (GitHub issue #3021)', async () => {
+    await mutate('user_prefs', USER_PREFS_ID, { daily_notes: true, daily_notes_template: 'none' })
+    await act(async () => navigate({ view: 'notes', day: '2026-11-12' }))
+    const { container } = await render(<Routed />)
+    await waitFor(() => !!container.querySelector('[data-daily-draft] [role="textbox"]'), 'the draft')
+    const draft = container.querySelector('[data-daily-draft] [role="textbox"]')!
+    await key(draft, 'H')
+    if (draft.isConnected) await key(draft, 'i')
+    await waitFor(() => !!container.querySelector('.ProseMirror'), 'the editor')
+    await waitFor(() => container.querySelector('.ProseMirror')!.textContent!.includes('Hi'), 'the typed text in the note')
+    // In the note's first write, so no later fold of its document can drop it.
+    expect((await db.notes.get(dailyNoteId('u1', '2026-11-12')))!.description).toContain('H')
+  })
 })
 
 describe('"Setting off"', () => {

@@ -7,10 +7,12 @@ import app.opentodo.contract.ShellReminder as ContractReminder
 /**
  * One reminder the web app handed over (bridge v1 `scheduleReminders`). [due] is the notification's
  * body, the task's due as of the firing day ("Today 14:00"), handed over with the title (push-due-date D4).
- * [urgent] rings it as an alarm (android-urgent-alarms D1); only a JSON `true` sets it.
+ * [urgent] rings it as an alarm (android-urgent-alarms D1); only a JSON `true` sets it. [silent] shows
+ * it on the quiet channel (reminder-sound D3: the account's Reminder sound is off); only a JSON `true` sets it.
  */
 data class ShellReminder(
     val id: String, val taskId: String, val fireAt: Long, val title: String?, val due: String? = null, val urgent: Boolean = false,
+    val silent: Boolean = false,
 )
 
 /** Parsing and filtering of the handed-over schedule; pure so the rules are unit-tested. */
@@ -34,7 +36,7 @@ object ReminderSchedule {
             if (r.id.isEmpty() || r.id.length > 100 || r.taskId.isEmpty() || r.taskId.length > 100 || r.fireAt < 0) continue
             if (now != null && (r.fireAt < now - GRACE_MS || r.fireAt > now + HORIZON_MS)) continue
             if (!seen.add(r.id)) continue
-            out.add(ShellReminder(r.id, r.taskId, r.fireAt, r.title?.take(200)?.ifEmpty { null }, r.due?.take(100)?.ifEmpty { null }, r.urgent == true))
+            out.add(ShellReminder(r.id, r.taskId, r.fireAt, r.title?.take(200)?.ifEmpty { null }, r.due?.take(100)?.ifEmpty { null }, r.urgent == true, r.silent == true))
         }
         return out.sortedBy { it.fireAt }.take(MAX)
     }
@@ -46,6 +48,7 @@ object ReminderSchedule {
             if (r.title != null) put("title", r.title)
             if (r.due != null) put("due", r.due)
             if (r.urgent) put("urgent", true)
+            if (r.silent) put("silent", true)
         })
         return arr.toString()
     }

@@ -32,9 +32,11 @@ While OpenTodo is open, a reminder pops up in the corner of the screen with **Do
 
 To get reminders when the app is closed, turn on notifications for each device in **Settings → Notifications**. On an iPhone this needs the installed app. See [Notifications](notifications.md).
 
-Snoozing or dismissing on one device applies to all of them.
+Snoozing or dismissing on one device applies to all of them. Once the task is completed, by you on any device or by someone you share it with, its reminder notification goes away in the browsers and the Android app, and in the iPhone app once it has synced. Safari keeps it until you dismiss it.
 
 A repeating task or habit you haven't completed or skipped reminds you again on each later day it comes around, at the same time, until you complete or skip it. Reminders at a fixed date and time, and tasks that repeat after completion, fire only once.
+
+To be nagged until the task is done, **Edit** a reminder and choose an interval under **Repeat**. It goes off again at each interval until you complete the task. Dismissing answers one time only.
 
 ## Location reminders
 

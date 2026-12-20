@@ -44,6 +44,7 @@ func habitProps(props map[string]any) map[string]any {
 	props["habit_amount"] = map[string]any{"type": "number", "minimum": 0, "description": "An amount habit: the day's amount (8 for 8 glasses); 0 removes it."}
 	props["habit_unit"] = map[string]any{"type": "string", "maxLength": 40, "description": "The unit of habit_amount (\"glasses\")."}
 	props["habit_step"] = map[string]any{"type": "number", "exclusiveMinimum": 0, "description": "What one check-in adds to an amount habit's day. Default 1."}
+	props["habit_ask"] = map[string]any{"type": "boolean", "description": "true: the app's check button asks how much to add to an amount habit's day instead of adding habit_step."}
 	return props
 }
 
@@ -78,6 +79,13 @@ func targetPatch(p string, it args, c Caller, patch map[string]json.RawMessage) 
 			return argErr(p + "habit_step: must be more than 0")
 		}
 		patch["habit_step"] = raw(n)
+	}
+	if v, ok := it["habit_ask"]; ok {
+		var ask bool
+		if json.Unmarshal(v, &ask) != nil {
+			return argErr(p + "habit_ask: must be true or false")
+		}
+		patch["habit_ask"] = raw(ask)
 	}
 	n, has, err := num("habit_target")
 	if err != nil {

@@ -22,6 +22,28 @@ const NAMES: Record<FeatureId, string> = {
 /** A feature's name in the interface language. */
 export const featureName = (id: FeatureId): string => t(NAMES[id])
 
+/**
+ * The order the setup and the footer sheet show the tiles in when each
+ * carries its line (start-guide-discovery D1): the features people most often did
+ * not know about first (#2750), then the rest.
+ */
+export const FEATURE_DISCOVERY_ORDER: readonly FeatureId[] = ['notes', 'habits', 'routines', 'calendar', 'focus', 'reviews', 'time-tracking', 'locations']
+
+// Everyday words only: no method vocabulary (first-run "Plain words in the setup").
+const LINES: Record<FeatureId, string> = {
+  notes: msg('Ideas, lists and daily notes'),
+  habits: msg('Keep a streak, like reading daily'),
+  routines: msg('Rules that run steps for you'),
+  calendar: msg('Your day by the hour'),
+  focus: msg('One task, one timer'),
+  reviews: msg('Close the day, review the week'),
+  'time-tracking': msg('See where your time goes'),
+  locations: msg('Tasks for a place, on a map'),
+}
+
+/** What a feature is for, in one line in the interface language (start-guide-discovery D1). */
+export const featureLine = (id: FeatureId): string => t(LINES[id])
+
 /** Whether the workspace allows the feature: anything but an explicit `false` is on. */
 export function featureOn(ws: Pick<Workspace, 'features'> | null | undefined, id: FeatureId): boolean {
   return ws?.features?.[id] !== false

@@ -60,9 +60,13 @@ workspace has to allow custom MCP servers. OpenAI describes the steps in
    server**.
 3. Enter a name and a description, and under **Connection** enter
    `https://<your-server>/mcp` as the MCP server URL.
-4. Under authentication, choose OAuth. Where ChatGPT offers fields for an OAuth
-   client ID and secret, enter the ones from step 1. Review the risk warning and
-   select **I understand and want to continue**, then **Create as a plugin**.
+4. Under authentication, choose OAuth and open the **advanced settings**. Set
+   **Registration method** to **User-Defined OAuth Client**: the fields for the
+   OAuth client ID and secret appear; enter the ones from step 1. ChatGPT notes
+   "CIMD is unavailable because the server did not advertise CIMD support"; that
+   is expected. Leave **Token endpoint auth method** on `client_secret_post`
+   (`client_secret_basic` works too). Review the risk warning and select **I
+   understand and want to continue**, then **Create as a plugin**.
 5. ChatGPT sends you to OpenTodo. Sign in if asked; OpenTodo asks **Connect
    ChatGPT to your account?** and shows `chatgpt.com` as where the answer goes.
    Press **Allow**.

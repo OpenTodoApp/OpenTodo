@@ -21,6 +21,21 @@ type Execer interface {
 	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
 }
 
+// CoreFeatures is the features map a new account's default workspace starts
+// with (OpenSpec change simple-core, issue #2746): the core only, every other
+// switchable feature off. Calendar stays on: it is a primary destination. The
+// ids are internal/sync's workspace feature ids.
+const CoreFeatures = `{"focus":false,"habits":false,"locations":false,"notes":false,"reviews":false,"routines":false,"time-tracking":false}`
+
+// StartWithCore stores CoreFeatures on userID's default workspace; account
+// creation calls it right after EnsureDefaultWorkspace, in the same transaction.
+func StartWithCore(ctx context.Context, q Execer, userID string) error {
+	if _, err := q.ExecContext(ctx, `UPDATE workspaces SET features = ? WHERE id = ?`, CoreFeatures, DefaultWorkspaceID(userID)); err != nil {
+		return fmt.Errorf("start with the core: %w", err)
+	}
+	return nil
+}
+
 // EnsureDefaultWorkspace creates userID's default workspace and its owner row
 // when they are missing; account creation calls it in the same transaction as
 // the users row. Running it again changes nothing.

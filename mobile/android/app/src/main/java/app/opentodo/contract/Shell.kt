@@ -33,6 +33,8 @@ enum class ShellCapability(val wire: String) {
     SURFACES("surfaces"),
     FRAME("frame"),
     ROOT_BACK("root-back"),
+    APP_LOCK("app-lock"),
+    WITHDRAW_REMINDERS("withdraw-reminders"),
     ;
 
     companion object {

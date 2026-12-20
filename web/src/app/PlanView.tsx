@@ -26,7 +26,7 @@ import type { Task } from '../lib/types'
 import { t } from '../lib/i18n'
 import { act, reportActionError } from './actionError'
 import { CalendarRangeSwitch } from './CalendarRange'
-import { CalendarPageHeader, useCalendarChrome } from './calendar/useCalendarChrome'
+import { CalendarPageHeader, useCalendarChrome, useCalendarSidePanel } from './calendar/useCalendarChrome'
 import { useCalendarGo } from './calendar/scope'
 import { CalendarCompletedToggle } from './calendar/CalendarCompletedToggle'
 import { CalendarStatus } from './calendar/CalendarStatus'
@@ -42,6 +42,7 @@ import { completeWithUndo, setDueWithUndo, spanWithUndo } from './undoable'
 import { moveSpanPatch, spanOf } from '../lib/span'
 import { useToday, useViewerZone } from './useViews'
 import { inlineKey } from '../lib/direction'
+import { useCalendarTaskMenu } from './calendar/taskMenu'
 
 /** How long the keyboard rests on a day before its legend opens (calendar-quarter-and-plan-polish D5). */
 const TIP_DELAY = 400
@@ -122,6 +123,7 @@ export function PlanView({ date }: { date?: string }) {
   const [focused, setFocused] = useState(anchor)
   const [customOpen, setCustomOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  useCalendarSidePanel(selectedId) // Open tasks: In a side panel (calendar-side-panel)
   const setAdding = (d: string) => chrome.add.add({ date: d })
   const openId = usePanelTaskId()
   const gridRef = useRef<HTMLDivElement>(null)
@@ -227,6 +229,8 @@ export function PlanView({ date }: { date?: string }) {
   const from = dates[0], to = dates[dates.length - 1]
   // From today the span names itself; elsewhere the dates do (rows-one-system D8). The grid shows each day.
   const title = anchor === today ? t('Next {n} days', { n: span }) : `${formatShort(from)} – ${formatShort(to)}`
+  // A task's right-click menu, as in a list (calendar-task-menu).
+  const taskMenu = useCalendarTaskMenu(useCallback((id: string) => rawMap.has(id), [rawMap]), setPanelTaskId)
   const rowProps = { today, selectedId, canEdit, projectMap, hueOf: chrome.color.hueOf, subMap: feeds.subMap, zone, onPointerDown: startDrag, onOpen: (id: string) => { setSelectedId(id); setPanelTaskId(id) } }
   const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
   // The active filter is one chip in the lead line (design D4).
@@ -256,7 +260,8 @@ export function PlanView({ date }: { date?: string }) {
   </>
 
   return (
-    <PageBody width="full" className="flex min-h-full flex-col" data-calendar-page="plan">
+    <PageBody width="full" className="flex min-h-full flex-col" data-calendar-page="plan" onContextMenu={taskMenu.onContextMenu}>
+      {taskMenu.element}
       <CalendarPageHeader chrome={chrome} title={title} meta={meta} actions={rangeActions} overflow={overflow} />
       {/* Inside the content, above the columns; Tab reaches it before the first column (plan-objectives D3). */}
       {objectivesOn && <Suspense fallback={null}><ObjectivesStrip today={today} spanStart={dates[0]} /></Suspense>}

@@ -15,8 +15,9 @@ import { hueFor, Icon, Popover } from '../../ui'
 import type { useCalendarDrag } from '../calendarDrag'
 import { completeWithUndo } from '../undoable'
 import { act } from '../actionError'
-import { formatTime, PX_PER_MIN, resizeZone } from './grid'
+import { formatTime, resizeZone, useGridScale } from './grid'
 import { SlotDetails } from './SlotDetails'
+import { clickOpens } from './doubleTap'
 
 type DragStart = ReturnType<typeof useCalendarDrag>['start']
 
@@ -37,6 +38,7 @@ export function SlotBlock({ view, b, past, selected, dragging, dropTarget, onSel
   onOpen: (id: string) => void
   onDragStart: DragStart
 }) {
+  const pxPerMin = useGridScale()
   const [open, setOpen] = useState(false)
   const [editTitle, setEditTitle] = useState(false)
   const anchor = useRef<HTMLButtonElement>(null)
@@ -50,8 +52,8 @@ export function SlotBlock({ view, b, past, selected, dragging, dropTarget, onSel
     setOpen(true)
   }, [request, view.slot.id])
 
-  const top = b.start * PX_PER_MIN
-  const height = Math.max(MIN_BLOCK_MINUTES * PX_PER_MIN, (Math.min(b.end, DAY_MINUTES) - b.start) * PX_PER_MIN)
+  const top = b.start * pxPerMin
+  const height = Math.max(MIN_BLOCK_MINUTES * pxPerMin, (Math.min(b.end, DAY_MINUTES) - b.start) * pxPerMin)
   const rows = [...view.open, ...view.done]
   const room = Math.max(0, Math.floor((height - HEAD_PX - 2) / ROW_PX))
   const fits = rows.length <= room ? rows.length : Math.max(0, room - 1)
@@ -148,6 +150,7 @@ function SlotRow({ task, tabIndex, onKeyDown, onFocus, onOpen, onDragStart }: {
         className="flex h-6 cursor-grab items-center gap-1 rounded-chip px-0.5 text-meta outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-focus"
         onKeyDown={onKeyDown} onFocus={onFocus}
         onPointerDown={(e) => { e.stopPropagation(); if (!done) onDragStart(e, { taskId: task.id, kind: 'move' }) }}
+        onClick={(e) => { if (clickOpens(e)) onOpen(task.id) }}
         onDoubleClick={() => onOpen(task.id)}>
         <span aria-hidden data-slot-check className={`inline-flex h-3.5 w-3.5 shrink-0 cursor-pointer items-center justify-center rounded-full border ${done ? 'border-transparent bg-hue-solid text-on-accent' : 'border-current'}`}
           onClick={(e) => { e.stopPropagation(); act(completeWithUndo(task.id, !done)) }}>

@@ -22,6 +22,7 @@ import type { Project, Task } from './types'
 import { readWorkspaceState, tasksIn, type WorkspaceState } from './workspaces'
 import { locateById, noteChanges, patchSorted, type TaskChange } from './taskDelta'
 import { isKept, keptIds } from './subtasks'
+import { advanceStartClock } from './startClock'
 
 export interface TaskSets { every: Task[]; here: Task[] }
 
@@ -164,6 +165,8 @@ export function taskSnapshot(): LiveSnapshot<TaskSets> {
   let noted: Set<string> | 'all' | null = null
   let timer: ReturnType<typeof setTimeout> | null = null
   let running = false
+  /** Moves the start clock each minute (start-time D2). */
+  let clockTimer: ReturnType<typeof setInterval> | null = null
 
   /** The context the snapshot was derived with: a change of rows alone patches it. */
   let derivedWith: { state: WorkspaceState; projects: Project[] } | null = null
@@ -232,6 +235,8 @@ export function taskSnapshot(): LiveSnapshot<TaskSets> {
     rows = null
     Dexie.on('storagemutated', onMutated)
     apply('all')
+    // A timed start that has come changes what the lists hold with no write: derive them again in full.
+    clockTimer = setInterval(() => { if (rows && advanceStartClock(rows)) publish() }, 60_000)
     if (isHeld()) holdTimer()
     contextSub = liveQuery(async () => ({ state: await readWorkspaceState(), projects: await db.projects.toArray() }))
       .subscribe({ next: (v) => {
@@ -250,6 +255,8 @@ export function taskSnapshot(): LiveSnapshot<TaskSets> {
     Dexie.on('storagemutated').unsubscribe(onMutated)
     contextSub?.unsubscribe()
     contextSub = null
+    if (clockTimer) clearInterval(clockTimer)
+    clockTimer = null
     if (timer) clearTimeout(timer)
     timer = null
     noted = null

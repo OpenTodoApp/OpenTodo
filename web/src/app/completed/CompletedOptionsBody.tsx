@@ -1,13 +1,19 @@
-// The Completed view's display panel (OpenSpec change completed-view-review, D1): Group
-// by Day or Project, then the projects it is narrowed to, chosen with the Combobox
-// (the Inbox included); none chosen shows every completion. Loaded with the first open.
+// The Completed view's display panel (OpenSpec changes completed-view-review D1,
+// completed-view-options D1): Group by Day, Week, Month, Project or None, the order
+// (newest or oldest first), Show on rows as on every list, then the projects it is
+// narrowed to, chosen with the Combobox (the Inbox included); none chosen shows every
+// completion. Loaded with the first open.
 import { useMemo } from 'react'
-import { setCompletedDisplay, type CompletedDisplay, type CompletedGroupBy } from '../../lib/completedDisplay'
-import { t } from '../../lib/i18n'
+import { COMPLETED_GROUPS, setCompletedDisplay, type CompletedDisplay, type CompletedGroupBy, type CompletedOrder } from '../../lib/completedDisplay'
+import { msg, t, translatedMap } from '../../lib/i18n'
+import { ROW_PROPERTIES, type RowProperty } from '../../lib/types'
 import { useProjects } from '../../lib/localData'
 import { INBOX_KEY, itemKeywords, projectSource, type PickerItem } from '../../lib/pickerSources'
 import { Button, ComboboxPanel, Icon } from '../../ui'
 import { ProjectMark } from '../ProjectMark'
+import { PROPERTY_LABEL } from '../views/DisplayPanel'
+
+const GROUP_LABEL = translatedMap<CompletedGroupBy>({ day: msg('Day'), week: msg('Week'), month: msg('Month'), project: msg('Project'), none: msg('None') })
 
 export default function CompletedOptionsBody({ value }: { value: CompletedDisplay }) {
   const projects = useProjects()
@@ -19,6 +25,7 @@ export default function CompletedOptionsBody({ value }: { value: CompletedDispla
     const k = keyOf(i)
     setCompletedDisplay({ projects: value.projects.includes(k) ? value.projects.filter((p) => p !== k) : [...value.projects, k] })
   }
+  const toggleProp = (p: RowProperty) => setCompletedDisplay({ hidden: value.hidden.includes(p) ? value.hidden.filter((x) => x !== p) : [...value.hidden, p] })
   return (
     <div data-display-panel data-completed-options className="text-meta">
       <div className="space-y-2 p-3">
@@ -26,9 +33,30 @@ export default function CompletedOptionsBody({ value }: { value: CompletedDispla
           <span className="text-muted" aria-hidden>{t('Group by')}</span>
           <select className="ui-input w-full py-1 text-meta" aria-label={t('Group by')} value={value.groupBy} data-completed-group
             onChange={(e) => setCompletedDisplay({ groupBy: e.target.value as CompletedGroupBy })}>
-            <option value="day">{t('Day')}</option>
-            <option value="project">{t('Project')}</option>
+            {COMPLETED_GROUPS.map((g) => <option key={g} value={g}>{GROUP_LABEL[g]}</option>)}
           </select>
+        </div>
+        <div className="grid grid-cols-[1fr_10rem] items-center gap-3">
+          <span className="text-muted" aria-hidden>{t('Order')}</span>
+          <select className="ui-input w-full py-1 text-meta" aria-label={t('Order')} value={value.order} data-completed-order
+            onChange={(e) => setCompletedDisplay({ order: e.target.value as CompletedOrder })}>
+            <option value="newest">{t('Newest')}</option>
+            <option value="oldest">{t('Oldest')}</option>
+          </select>
+        </div>
+      </div>
+      <div className="border-t border-soft p-3">
+        <p id="completed-props-label" className="mb-2 text-muted">{t('Show on rows')}</p>
+        <div role="group" aria-labelledby="completed-props-label" className="flex flex-wrap gap-1.5" data-display-props>
+          {ROW_PROPERTIES.map((p) => {
+            const shown = !value.hidden.includes(p)
+            return (
+              <button key={p} type="button" aria-pressed={shown} data-prop={p} onClick={() => toggleProp(p)}
+                className={`touch-target rounded-chip border px-2.5 py-1 ${shown ? 'border-strong bg-raised text-strong' : 'border-soft text-faint hover:text-muted'}`}>
+                {PROPERTY_LABEL[p]}
+              </button>
+            )
+          })}
         </div>
       </div>
       <div className="border-t border-default p-2" data-completed-projects>

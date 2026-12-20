@@ -67,7 +67,8 @@
           "project": "Zuhause",
           "priority": 4,
           "deadline": "2026-10-30",
-          "subtasks": null
+          "subtasks": null,
+          "projected": false
         },
         {
           "id": "later",
@@ -78,7 +79,8 @@
           "project": null,
           "priority": 4,
           "deadline": null,
-          "subtasks": null
+          "subtasks": null,
+          "projected": false
         }
       ],
       "more": 0

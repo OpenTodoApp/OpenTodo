@@ -9,7 +9,7 @@ import type { ProposedChange } from './assistantTypes'
 import { addDaysISO, logicalToday, weekStartOf } from './dates'
 import { db, tableOf } from './db'
 import { memberSet } from './rotation'
-import { getDeviceId, keepsSubtasksNow, planCompletePlain, planProjectChange, type Change } from './ops'
+import { getDeviceId, keepsSubtasksNow, planCompletePlain, planProjectChange, planReopenSubtasks, type Change } from './ops'
 import { planCompletion, seriesRule, skipsInstead } from './recurring'
 import { refusedSeries, withNotMoved } from './seriesDates'
 import { assignableIn, canEditTask, currentUserId, membershipMap, scopeOf } from './sharing'
@@ -44,7 +44,8 @@ export function planComplete(tasks: readonly Task[], all: Task[], now: number, t
     const rule = seriesRule(task)
     const members = task.project_id ? memberSet(memberships?.get(task.project_id)) : undefined
     const plan = rule ? planCompletion(task, rule, all, now, today, members) : null
-    if (plan && plan.kind === 'roll') out.push(...plan.changes)
+    // A recurring checklist reopens its subtasks in the same batch (recurring-checklists D1).
+    if (plan && plan.kind === 'roll') out.push(...plan.changes, ...(task.reopen_subtasks ? planReopenSubtasks(task.id, all) : []))
     else out.push(...planCompletePlain(task.id, all, now, keep))
   }
   return mergeChanges(out)
@@ -116,7 +117,15 @@ function topmost(tasks: readonly Task[], all: Task[]): Task[] {
  * the schedule, so the task without a project is an Inbox task (lib/inbox.ts).
  * Only with `projectId: null`; a drop into a "No project" group keeps the date.
  */
-export type MoveTarget = { projectId: string | null; sectionId?: string | null; inbox?: boolean }
+export type MoveTarget = {
+  projectId: string | null; sectionId?: string | null; inbox?: boolean
+  /**
+   * Another workspace's "No project" (move-menu-every-workspace): the `workspace_id`
+   * the tasks get there (null for the default workspace), with `projectId` null.
+   * Only the workspace changes: the schedule stays and `inbox` is ignored.
+   */
+  workspace?: string | null
+}
 
 /**
  * The fields that place a task in time, cleared (inbox-drop-unplaces D1): the do-on
@@ -153,7 +162,13 @@ export function repeatingStays(tasks: readonly Task[], all: Task[]): Task[] {
 export function planMoveGroups(tasks: readonly Task[], all: Task[], target: MoveTarget,
   memberships: Map<string, Membership>, me: string | null, now = Date.now(), keep?: KeepWorkspace): { task: Task; changes: Change[] }[] {
   const out: { task: Task; changes: Change[] }[] = []
+  const toWorkspace = target.projectId === null ? target.workspace : undefined
   for (const tk of topmost(tasks, all)) {
+    if (toWorkspace !== undefined) {
+      const changes = planWorkspaceMove(tk, all, toWorkspace, memberships, me, now)
+      if (changes.length) out.push({ task: tk, changes })
+      continue
+    }
     const sameProject = (tk.project_id ?? null) === target.projectId
     const unschedule = target.inbox && target.projectId === null ? unschedulePatch(tk) : {}
     if (sameProject) {
@@ -167,6 +182,21 @@ export function planMoveGroups(tasks: readonly Task[], all: Task[], target: Move
     out.push({ task: tk, changes: planProjectChange(tk, all, patch, cross, now, keep).changes })
   }
   return out
+}
+
+/**
+ * One task (with its subtree) to another workspace's Inbox, as the task panel's
+ * project picker moves it (workspaces "Move an Inbox task"): a task without a project
+ * changes only its workspace, leaving its parent; a task in a project leaves it and
+ * lands in that workspace, as a copy when it leaves a shared project.
+ */
+function planWorkspaceMove(tk: Task, all: Task[], workspace: string | null, memberships: Map<string, Membership>, me: string | null, now: number): Change[] {
+  if (tk.project_id == null) {
+    if ((tk.workspace_id ?? null) === workspace && !tk.parent_id) return []
+    return [{ entity: 'task', entityId: tk.id, patch: tk.parent_id ? { workspace_id: workspace, parent_id: null } : { workspace_id: workspace } }]
+  }
+  const cross = scopeOf(tk.project_id, memberships) !== scopeOf(null, memberships) ? { assignable: assignableIn(null, memberships, me) } : undefined
+  return planProjectChange(tk, all, { project_id: null }, cross, now, () => workspace).changes
 }
 
 /** Move to a project (and optionally a section); across sharing scopes as copies plus tombstones. */
@@ -350,5 +380,9 @@ export function commonSharedProject(tasks: readonly Task[], memberships: Map<str
  */
 export function useTickedTasks(ids: readonly string[], key: string) {
   // `key` is the selection's identity (the ids joined).
-  return useLiveQuery(() => readTicked(ids).then((r) => ({ key, tasks: r.tasks })), [key])
+  return useLiveQuery(() => readTicked(ids).then((r) => {
+    // Any open subtask of the ticked tasks: Copy subtasks to project is offered (copy-subtasks).
+    const ticked = new Set(ids)
+    return { key, tasks: r.tasks, subtasks: r.all.some((c) => !!c.parent_id && ticked.has(c.parent_id) && !c.completed_at) }
+  }), [key])
 }

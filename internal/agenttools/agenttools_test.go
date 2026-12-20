@@ -903,3 +903,39 @@ func TestHabitInResults(t *testing.T) {
 		t.Fatalf("series = %v", s)
 	}
 }
+
+// TestNoEmptyEnumValue: some clients (Gemini) refuse the whole tool list when an
+// enum holds "" (#2908), so no tool's schema lists one.
+func TestNoEmptyEnumValue(t *testing.T) {
+	var walk func(name string, v any)
+	walk = func(name string, v any) {
+		switch x := v.(type) {
+		case map[string]any:
+			if enum, ok := x["enum"]; ok {
+				raw, _ := json.Marshal(enum)
+				var vals []any
+				_ = json.Unmarshal(raw, &vals)
+				for _, e := range vals {
+					if e == "" {
+						t.Fatalf("%s: enum %s holds an empty string", name, raw)
+					}
+				}
+			}
+			for k, c := range x {
+				walk(name+"."+k, c)
+			}
+		case []any:
+			for _, c := range x {
+				walk(name, c)
+			}
+		}
+	}
+	for _, c := range []Caller{agent("u")} {
+		for _, d := range New(nil, Options{}).Definitions(c) {
+			raw, _ := json.Marshal(d.InputSchema)
+			var v any
+			_ = json.Unmarshal(raw, &v)
+			walk(d.Name, v)
+		}
+	}
+}

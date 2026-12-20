@@ -17,6 +17,14 @@ var weeksOn = regexp.MustCompile(`^every ([0-9]+) weeks on ([a-z, ]+?)((?: until
 // the same dates and the new form is the only correct one.
 var weekdayOfMonth = regexp.MustCompile(`^every (?:[1-4](?:st|nd|rd|th)|last) [a-z]+ of [a-z]+(?: until .*| for .*)?$`)
 
+// monthsOn is a weekday of the month every N months (month-interval-weekdays):
+// no 1.0 rule gives those dates, so the new form is the only correct one.
+var monthsOn = regexp.MustCompile(`^every [0-9]+ months on the (?:[1-4](?:st|nd|rd|th)|last) [a-z]+(?: until .*| for .*)?$`)
+
+// monthDays is a third, several days of the month (month-days-list): 1.0 reads
+// one day a month only, so no 1.0 rule gives these dates.
+var monthDays = regexp.MustCompile(`^every [0-9]+(?:st|nd|rd|th)(?:, [0-9]+(?:st|nd|rd|th))+(?: until .*| for .*)?$`)
+
 // Check returns an error when a writer stored rule for a task due on due
 // ("YYYY-MM-DD" or "") in a form 1.0 cannot read although a rule 1.0 reads
 // gives the same dates: every N weeks, every 7N days or every <weekdays>,
@@ -29,7 +37,7 @@ func Check(rule, due string) error {
 	if err != nil {
 		return fmt.Errorf("%q is not a rule: %v", rule, err)
 	}
-	if weekdayOfMonth.MatchString(r.Canonical()) {
+	if weekdayOfMonth.MatchString(r.Canonical()) || monthsOn.MatchString(r.Canonical()) || monthDays.MatchString(r.Canonical()) {
 		return nil
 	}
 	m := weeksOn.FindStringSubmatch(r.Canonical())

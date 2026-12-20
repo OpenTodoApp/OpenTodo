@@ -120,3 +120,11 @@ describe('Pick (routines-dynamic-data D2)', () => {
     expect(outputNames(all.steps, undefined, draftTypes(all)).get('b')).toBe('the picked tasks')
   })
 })
+
+describe('a task is changed (task-changed-trigger, #3094)', () => {
+  const names = { labels: [], projects: [], sections: [] }
+  it('names the fields it watches', () => {
+    expect(triggerText({ kind: 'task.changed', fields: ['due', 'project'] }, names)).toBe('when a task changes (date, project)')
+    expect(triggerText({ kind: 'task.changed', fields: ['start'] }, names)).toBe('when a task changes (start date)')
+  })
+})

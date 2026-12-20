@@ -34,20 +34,20 @@ function snapshot(root, dir = root, out = {}) {
   return out
 }
 
-test('scaffolding sv writes every surface, lists nothing, and the status shows Swedish at zero', () => {
+test('scaffolding fi writes every surface, lists nothing, and the status shows Finnish at zero', () => {
   const root = copy()
   try {
     const before = snapshot(root)
-    const written = scaffold(root, 'sv', 'Svenska')
-    for (const rel of ['web/src/locales/sv.json', 'extension/_locales/sv/messages.json', 'mobile/android/app/src/main/res/values-sv/strings.xml', 'internal/mail/templates/digest.sv.txt', 'web/src/lib/nlp/vocab/sv.ts', 'web/src/push-sw.js', 'docs/translating.md']) {
+    const written = scaffold(root, 'fi', 'Suomi')
+    for (const rel of ['web/src/locales/fi.json', 'extension/_locales/fi/messages.json', 'mobile/android/app/src/main/res/values-fi/strings.xml', 'internal/mail/templates/digest.fi.txt', 'web/src/lib/nlp/vocab/fi.ts', 'web/src/push-sw.js', 'docs/translating.md']) {
       assert.ok(written.includes(rel), rel)
       assert.ok(existsSync(join(root, rel)), rel)
     }
-    assert.equal(readFileSync(join(root, 'web/src/locales/sv.json'), 'utf8'), '{}\n')
-    assert.match(readFileSync(join(root, 'internal/mail/templates/test.sv.txt'), 'utf8'), /^# TODO translate\n/)
-    const ext = JSON.parse(readFileSync(join(root, 'extension/_locales/sv/messages.json'), 'utf8'))
+    assert.equal(readFileSync(join(root, 'web/src/locales/fi.json'), 'utf8'), '{}\n')
+    assert.match(readFileSync(join(root, 'internal/mail/templates/test.fi.txt'), 'utf8'), /^# TODO translate\n/)
+    const ext = JSON.parse(readFileSync(join(root, 'extension/_locales/fi/messages.json'), 'utf8'))
     assert.ok(Object.values(ext).every((e) => e.description.startsWith('TODO translate')))
-    assert.match(readFileSync(join(root, 'docs/translating.md'), 'utf8'), /<!-- \| Svenska \| `sv` \| community \|/)
+    assert.match(readFileSync(join(root, 'docs/translating.md'), 'utf8'), /<!-- \| Suomi \| `fi` \| community \|/)
     // Never listed: SHIPPED, mail.Languages, the channel table and Bundled are unchanged.
     for (const rel of ['/web/src/locales/index.ts', '/internal/mail/message.go', '/internal/channels/messages.go', '/internal/quickadd/vocab.go', '/web/src/lib/nlp/vocab/index.ts']) {
       assert.equal(readFileSync(join(root, rel), 'utf8'), before[rel], rel)
@@ -56,13 +56,13 @@ test('scaffolding sv writes every surface, lists nothing, and the status shows S
     const after = snapshot(root)
     const changed = Object.keys(before).filter((k) => after[k] !== before[k]).sort()
     assert.deepEqual(changed, ['/docs/translating.md', '/web/src/push-sw.js'])
-    // The status lists Swedish as work in progress at 0 on every surface it has.
-    const sv = status(root).find((r) => r.code === 'sv')
-    assert.equal(sv.tier, 'work in progress')
+    // The status lists Finnish as work in progress at 0 on every surface it has.
+    const fi = status(root).find((r) => r.code === 'fi')
+    assert.equal(fi.tier, 'work in progress')
     for (const s of ['web', 'notifications', 'extension', 'android', 'emails', 'vocabulary']) {
-      assert.ok(sv.surfaces[s], s)
-      assert.equal(sv.surfaces[s].translated, 0, s)
-      assert.ok(sv.surfaces[s].total > 0, s)
+      assert.ok(fi.surfaces[s], s)
+      assert.equal(fi.surfaces[s].translated, 0, s)
+      assert.ok(fi.surfaces[s].total > 0, s)
     }
   } finally {
     rmSync(root, { recursive: true, force: true })
@@ -72,9 +72,9 @@ test('scaffolding sv writes every surface, lists nothing, and the status shows S
 test('the vocabulary stub has every field of English, empty, and type-checks', () => {
   const root = copy()
   try {
-    scaffold(root, 'sv', 'Svenska')
-    const stub = readFileSync(join(root, 'web/src/lib/nlp/vocab/sv.ts'), 'utf8')
-    assert.match(stub, /export const sv: Vocabulary = \{\n {2}code: 'sv',/)
+    scaffold(root, 'fi', 'Suomi')
+    const stub = readFileSync(join(root, 'web/src/lib/nlp/vocab/fi.ts'), 'utf8')
+    assert.match(stub, /export const fi: Vocabulary = \{\n {2}code: 'fi',/)
     assert.match(stub, /\n {2}weekdays: \[\[\], \[\], \[\], \[\], \[\], \[\], \[\]\],\n/)
     assert.equal(stub.match(/\{ names: \[\], abbr: \[\] \}/g)?.length, 12)
     assert.match(stub, /\n {2}dayWords: \{\},\n/)
@@ -82,7 +82,7 @@ test('the vocabulary stub has every field of English, empty, and type-checks', (
     assert.doesNotMatch(stub, /'(today|tomorrow|monday|january)'/)
     const tsc = join(repo, 'web/node_modules/.bin/tsc')
     if (existsSync(tsc)) {
-      const out = spawnSync(tsc, ['--noEmit', '--strict', '--skipLibCheck', join(root, 'web/src/lib/nlp/vocab/sv.ts')], { encoding: 'utf8' })
+      const out = spawnSync(tsc, ['--noEmit', '--strict', '--skipLibCheck', join(root, 'web/src/lib/nlp/vocab/fi.ts')], { encoding: 'utf8' })
       assert.equal(out.status, 0, out.stdout + out.stderr)
     }
   } finally {
@@ -96,9 +96,9 @@ test('an existing language is refused, naming what exists, and no file changes',
     const before = snapshot(root)
     assert.throws(() => scaffold(root, 'de', 'Deutsch'), /de already exists: SHIPPED in web\/src\/locales\/index\.ts, web\/src\/locales\/de\.json/)
     assert.throws(() => scaffold(root, 'en', 'English'), /en already exists: English is the source language/)
-    scaffold(root, 'sv', 'Svenska')
+    scaffold(root, 'fi', 'Suomi')
     const once = snapshot(root)
-    assert.throws(() => scaffold(root, 'sv', 'Svenska'), /sv already exists: web\/src\/locales\/sv\.json/)
+    assert.throws(() => scaffold(root, 'fi', 'Suomi'), /fi already exists: web\/src\/locales\/fi\.json/)
     assert.deepEqual(snapshot(root), once)
     assert.notDeepEqual(once, before)
   } finally {
@@ -110,10 +110,10 @@ test('an invalid code or a missing name is refused before anything is written', 
   const root = copy()
   try {
     const before = snapshot(root)
-    for (const code of ['SV', 'sv-SE', 's', 'swed', '', undefined, '../x']) {
-      assert.throws(() => scaffold(root, code, 'Svenska'), /is not a language code/, String(code))
+    for (const code of ['FI', 'fi-FI', 'f', 'suom', '', undefined, '../x']) {
+      assert.throws(() => scaffold(root, code, 'Suomi'), /is not a language code/, String(code))
     }
-    assert.throws(() => scaffold(root, 'sv', ' '), /name the language/)
+    assert.throws(() => scaffold(root, 'fi', ' '), /name the language/)
     assert.deepEqual(snapshot(root), before)
   } finally {
     rmSync(root, { recursive: true, force: true })
@@ -124,8 +124,8 @@ test('the command line prints what it wrote and exits 1 on a refusal', () => {
   const root = copy()
   try {
     const script = fileURLToPath(new URL('./new-language.mjs', import.meta.url))
-    const ok = execFileSync(process.execPath, [script, 'sv', 'Svenska', '--root', root], { encoding: 'utf8' })
-    assert.match(ok, /wrote web\/src\/locales\/sv\.json/)
+    const ok = execFileSync(process.execPath, [script, 'fi', 'Suomi', '--root', root], { encoding: 'utf8' })
+    assert.match(ok, /wrote web\/src\/locales\/fi\.json/)
     assert.match(ok, /Next, by hand:/)
     const refused = spawnSync(process.execPath, [script, 'de', 'Deutsch', '--root', root], { encoding: 'utf8' })
     assert.equal(refused.status, 1)

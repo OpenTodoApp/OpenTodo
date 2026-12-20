@@ -1,1 +1,0 @@
-- **Signed updates no longer report "the server's list of files couldn't be read" after a proxy hiccup.** A gateway error from a proxy such as Cloudflare Tunnel while the server restarts now counts as being offline, and a warning left by one clears once the list reads again.

@@ -13,9 +13,7 @@ import { act } from 'react'
 import { FeaturesSettings } from '../FeaturesSettings'
 import { HowYouWorkSection } from './HowYouWorkSection'
 import { FirstRunGuide } from '../FirstRun'
-import { parseRoute } from '../router'
 import { closeStartGuide } from '../../lib/startGuide'
-import type { User } from '../../lib/types'
 
 let n = 0
 beforeEach(() => {
@@ -89,20 +87,16 @@ describe('The mode is presentation only (open-loops "How you work preference")',
     expect((await db.tasks.toArray()).map((x) => x.title)).toEqual(['Measure wall'])
   })
 
-  it('Start guide again: it opens over the Inbox at step one, and closing it writes nothing (settings-refresh D3)', async () => {
+  it('Setup again: it opens on Welcome over the current screen, and leaving it writes nothing (full-page-setup D6)', async () => {
     await setMethodMode('companion')
-    const user: User = { id: 'u1', email: 'ada@example.com', name: 'Ada', role: 'owner', createdAt: 1 }
-    const r = await render(<><HowYouWorkSection /><FirstRunGuide user={user} /></>)
+    const r = await render(<><HowYouWorkSection /><FirstRunGuide /></>)
     await waitFor(() => radio('companion')?.getAttribute('aria-checked') === 'true')
     const before = await db.outbox.count()
-    expect(document.querySelector('[data-first-run]')).toBeNull()
+    expect(document.querySelector('[data-setup]')).toBeNull()
     await click(document.querySelector('[data-start-guide-again]')!)
-    await waitFor(() => !!document.querySelector('[data-overlay="dialog"] [data-first-run]'))
-    expect(document.querySelector('[data-first-run]')!.getAttribute('data-first-run-step')).toBe('task')
-    // The guide's first step adds a task to the Inbox, so it opens there.
-    expect(parseRoute(location.pathname).view).toBe('inbox')
-    await click(document.querySelector('[data-overlay="dialog"] [data-overlay-close]')!)
-    await waitFor(() => !document.querySelector('[data-first-run]'))
+    await waitFor(() => document.querySelector('[data-setup]')?.getAttribute('data-setup') === 'welcome')
+    await click(document.querySelector('[data-setup-skip]')!)
+    await waitFor(() => !document.querySelector('[data-setup]'))
     expect(await db.outbox.count()).toBe(before)
     expect(readMethodMode(await db.userPrefs.get('me'))).toBe('companion')
     expect((await db.userPrefs.get('me'))?.first_run ?? '').toBe('')
@@ -140,9 +134,9 @@ describe('Formatting button (notes-toolbar-desktop D4)', () => {
   })
 })
 
-// workspace-feature-switches D3: the workspace gates, the personal row hides, the preference stays.
+// workspace-feature-switches D3, features-one-list D3/D4: the workspace gates; Habits shows off, Objectives hides, the preferences stay.
 describe('A feature the current workspace has off', () => {
-  it('hides the Habits and Objectives rows and keeps the stored preferences', async () => {
+  it('shows Habits off, hides Objectives and keeps the stored preferences', async () => {
     const { storeWorkspaces, switchTo } = await import('../../lib/workspaces')
     const ws = (id: string, extra = {}) => ({ id, name: id, icon: '', color: '', default: false, role: 'owner' as const, ownerId: 'u1', members: [], groups: [], ...extra })
     await db.userPrefs.put({ id: 'me', objectives: 'on', habits: 'on' } as never)
@@ -150,7 +144,7 @@ describe('A feature the current workspace has off', () => {
     const r = await render(<FeaturesSettings />)
     await waitFor(() => !!document.querySelector('[data-objectives-switch]') && !!document.querySelector('[data-habits-switch]'))
     await switchTo('w-fam')
-    await waitFor(() => !document.querySelector('[data-objectives-switch]') && !document.querySelector('[data-habits-switch]'))
+    await waitFor(() => !document.querySelector('[data-objectives-switch]') && document.querySelector('#habits-switch')?.getAttribute('aria-checked') === 'false')
     expect(document.querySelector('[data-energy-levels-switch]')).not.toBeNull()
     const prefs = await db.userPrefs.get('me')
     expect([prefs?.objectives, prefs?.habits]).toEqual(['on', 'on'])

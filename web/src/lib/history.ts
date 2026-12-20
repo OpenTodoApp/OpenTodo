@@ -8,14 +8,14 @@ import { decryptChanges } from './e2ee'
 import { updateProject, updateTask } from './ops'
 import type { ChangeSet, HistoryPage, Membership, Origin, Project, Task } from './types'
 import { originText } from './originText'
-import { formatDate, formatInstant } from './dates'
+import { formatDate, formatInstant, formatTime } from './dates'
 import { fieldValueLabel } from './fieldNames'
 import { t, msg, translatedMap } from './i18n'
 import { priorityShort } from './priority'
 import { dayPartName } from './dayParts'
 
 /** One page of history; ciphertext values (OpenSpec e2ee) are decrypted for display. */
-export async function fetchHistory(entity: 'task' | 'project', id: string, before?: number): Promise<HistoryPage> {
+export async function fetchHistory(entity: 'task' | 'project' | 'note', id: string, before?: number): Promise<HistoryPage> {
   const page = await api.history(entity, id, before)
   const decrypted = await Promise.all(page.changeSets.map(async (s) => ({ ...s, changes: await decryptChanges(entity, id, s.changes, s.ts) })))
   // A write that kept the value (for example the plain-text copy of a note rewritten
@@ -57,7 +57,7 @@ export function deviceLabel(set: Pick<ChangeSet, 'device' | 'userId' | 'device_l
 
 /** Fields whose old value can be put back from the timeline. */
 export const RESTORABLE: Record<'task' | 'project', readonly string[]> = {
-  task: ['title', 'description', 'priority', 'due', 'labels', 'estimate_minutes', 'deadline', 'start', 'evening', 'day_part', 'sector', 'recurrence', 'completed_at', 'deleted_at', 'project_id', 'parent_id'],
+  task: ['title', 'description', 'priority', 'due', 'labels', 'estimate_minutes', 'deadline', 'start', 'start_time', 'evening', 'day_part', 'sector', 'recurrence', 'completed_at', 'deleted_at', 'project_id', 'parent_id'],
   // A project's note (project-notes): its Markdown projection; the device folds it into notes_doc.
   project: ['name', 'color', 'archived', 'parent_id', 'deleted_at', 'description', 'status'],
 }
@@ -104,6 +104,7 @@ export function formatValue(field: string, value: unknown, names?: (field: strin
   }
   if (field === 'deadline' && typeof value === 'string') return formatDate(value, 'compact')
   if (field === 'start' && typeof value === 'string') return value === 'someday' ? t('Someday') : formatDate(value, 'compact')
+  if (field === 'start_time' && typeof value === 'string') return formatTime(value)
   if (field === 'evening' && typeof value === 'boolean') return value ? t('on') : t('off')
   if (field === 'day_part' && (value === 'morning' || value === 'afternoon')) return dayPartName(value)
   if (field === 'priority') return priorityShort(Number(value))

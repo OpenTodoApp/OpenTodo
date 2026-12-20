@@ -270,7 +270,8 @@ func TestCalendarEventAuthorization(t *testing.T) {
 			}
 		}
 	}
-	if resp, out := c.do("GET", "/api/v1/calendar-feeds/events?from="+e.day+"&to="+e.day, nil, bearer(limited)...); resp.StatusCode != 403 || errCode(out) != "token_restricted" {
+	if resp, out := c.do("GET", "/api/v1/calendar-feeds/events?from="+e.day+"&to="+e.day, nil, bearer(limited)...); resp.StatusCode != 200 || len(out["events"].([]any)) != 0 || len(out["subscriptions"].([]any)) != 0 {
+		// It may ask for events, and gets none of a connected calendar (workspace-calendars).
 		t.Fatalf("limited events route = %d %v", resp.StatusCode, out)
 	}
 	if after := e.cal.Count("GET") + e.cal.Count("PUT"); after != before {
@@ -308,5 +309,26 @@ func TestEventErrorCodesMatchCalsync(t *testing.T) {
 		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || body.Error.Code != c || rec.Code < 400 || rec.Code == 500 {
 			t.Errorf("%s answered %d %s (%v)", c, rec.Code, rec.Body, err)
 		}
+	}
+}
+
+// A connection that needs attention says so on its calendars' entries, so Day,
+// Week and Today can show it (GitHub issue 3044).
+func TestCalendarEventsCarryConnectionHealth(t *testing.T) {
+	e := newEventEnv(t)
+	_, out := e.event("Standup")
+	sub := out["subscriptions"].([]any)[0].(map[string]any)
+	if sub["syncState"] != nil || sub["connectionName"] == "" || sub["syncedAt"] == nil {
+		t.Fatalf("healthy = %v", sub)
+	}
+	e.cal.Password = "revoked"
+	resp, body := e.do("POST", "/api/v1/calendar-sync/connections/"+e.id+"/sync", nil)
+	if resp.StatusCode != 200 {
+		t.Fatalf("sync = %d %v", resp.StatusCode, body)
+	}
+	_, out = e.event("Standup")
+	sub = out["subscriptions"].([]any)[0].(map[string]any)
+	if sub["syncState"] != "reconnect" || sub["syncedAt"] == nil {
+		t.Fatalf("refused = %v", sub)
 	}
 }

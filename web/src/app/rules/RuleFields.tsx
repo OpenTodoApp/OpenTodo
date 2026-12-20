@@ -2,7 +2,7 @@
 // the trigger, the condition and the actions. Each part edits one whole value;
 // the dialog saves them through createRule/updateRule.
 import { useState, type ReactNode } from 'react'
-import { RULE_DUE, RULE_START, RULE_STATE, type Label, type Priority, type Project, type RuleActions, type RuleCondition, type RuleTrigger, type RuleTriggerKind, type Section, type Webhook } from '../../lib/types'
+import { RULE_DUE, RULE_START, RULE_STATE, TASK_CHANGE_FIELDS, type TaskChangeField, type Label, type Priority, type Project, type RuleActions, type RuleCondition, type RuleTrigger, type RuleTriggerKind, type Section, type Webhook } from '../../lib/types'
 import { t, msg, translatedMap } from '../../lib/i18n'
 import { customPriorityName, priorityName } from '../../lib/priority'
 import { listOf } from '../../lib/rules/match'
@@ -18,6 +18,7 @@ export const TRIGGER_LABEL = translatedMap<RuleTriggerKind>({
   'label.removed': msg('A label is removed'),
   'assigned.to_me': msg('A task is assigned to me'),
   'task.moved': msg('A task is moved'),
+  'task.changed': msg('A task is changed'),
   'due.reached': msg('A task is due'),
   overdue: msg('A task’s date passes'),
   schedule: msg('On a schedule'),
@@ -31,6 +32,9 @@ export const MANUAL_NOTE_LABEL = msg('Only when I run it on a note')
 const DUE_LABEL = translatedMap({ today: msg('Today'), tomorrow: msg('Tomorrow'), 'next-week': msg('Next week'), clear: msg('No date') })
 const START_LABEL = translatedMap({ someday: msg('Someday'), clear: msg('Clear the start') })
 const STATE_LABEL = translatedMap({ complete: msg('Complete'), reopen: msg('Reopen') })
+const CHANGE_FIELD_LABEL = translatedMap<TaskChangeField>({
+  due: msg('Date'), deadline: msg('Deadline'), start: msg('Start'), project: msg('Project'), section: msg('Section'), priority: msg('Priority'), assignee: msg('Assignee'),
+})
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
 const MONTH_DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 const WEEKDAY_SHORT = translatedMap<string>({ 1: msg('Mon'), 2: msg('Tue'), 3: msg('Wed'), 4: msg('Thu'), 5: msg('Fri'), 6: msg('Sat'), 7: msg('Sun') })
@@ -87,11 +91,12 @@ function LabelSelect({ value, labels, onChange }: { value: string | undefined; l
 }
 
 /** A trigger of this kind, as it starts when chosen (a schedule: Sundays at 18:00). */
-export const triggerOf = (kind: RuleTriggerKind): RuleTrigger => (kind === 'schedule' ? { kind, at: '18:00', weekdays: [7] } : { kind })
+export const triggerOf = (kind: RuleTriggerKind): RuleTrigger =>
+  kind === 'schedule' ? { kind, at: '18:00', weekdays: [7] } : kind === 'task.changed' ? { kind, fields: ['due'] } : { kind }
 
 /** Whether a trigger kind takes members beyond its kind (a time and days, a label, a project). */
 export const triggerHasDetails = (kind: RuleTriggerKind): boolean =>
-  kind === 'schedule' || kind === 'label.added' || kind === 'label.removed' || kind === 'task.moved' || kind === 'note.label.added'
+  kind === 'schedule' || kind === 'label.added' || kind === 'label.removed' || kind === 'task.moved' || kind === 'task.changed' || kind === 'note.label.added'
 
 /** The members a trigger's kind takes: a schedule's time and days, a label, a project and section. */
 export function TriggerDetails({ value, onChange, names, sharedProjects }: { value: RuleTrigger; onChange: (v: RuleTrigger) => void; names: Names; sharedProjects: Set<string> }) {
@@ -113,6 +118,20 @@ export function TriggerDetails({ value, onChange, names, sharedProjects }: { val
           {value.project_id && <SectionSelect projectId={value.project_id} value={value.section_id ?? null} sections={names.sections}
             onChange={(id) => onChange({ kind: 'task.moved', project_id: value.project_id, ...(id ? { section_id: id } : {}) })} />}
         </>
+      )}
+      {value.kind === 'task.changed' && (
+        // At least one field stays chosen (task-changed-trigger D2).
+        <div className="flex flex-wrap gap-1" role="group" aria-label={t('Fields')} data-change-fields>
+          {TASK_CHANGE_FIELDS.map((f) => {
+            const fields = value.fields ?? []
+            const on = fields.includes(f)
+            const next = on ? fields.filter((x) => x !== f) : TASK_CHANGE_FIELDS.filter((x) => x === f || fields.includes(x))
+            return (
+              <Button key={f} variant={on ? 'primary' : 'ghost'} size="sm" aria-pressed={on}
+                onClick={() => next.length && onChange({ kind: 'task.changed', fields: next })}>{CHANGE_FIELD_LABEL[f]}</Button>
+            )
+          })}
+        </div>
       )}
       {value.kind === 'schedule' && (
         <>

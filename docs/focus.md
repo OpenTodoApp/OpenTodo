@@ -4,7 +4,7 @@ summary: Work on one task at a time with a Pomodoro, Flowtime or Countdown timer
 audience: user
 section: Guides
 specs: [web-app, settings-navigation, focus-mode, action-menus, app-shell]
-screens: [focus, settings/focus]
+screens: [focus, settings/focus, features/focus]
 order: 22
 ---
 # Focus
@@ -37,7 +37,7 @@ Breaks show **Break · 4 min** and **End the break**; elsewhere the pill shows *
 Choose the timer in the menu or in Settings.
 
 - **Pomodoro**: 25 minutes of work, then a 5 minute break, and a 15 minute break after every fourth session. All four numbers are yours to change.
-- **Flowtime**: counts up from 0:00 until you select **Stop the timer**, then offers a break.
+- **Flowtime**: counts up from 0:00, across tasks, until you select **Stop the timer**, then offers a break.
 - **Countdown**: asks for a length first, from 5 to 180 minutes, and remembers the last one on this device. Your [presets](focus-options.md#countdown-presets) start a length in one tap.
 
 When a session ends, Focus shows the time worked and offers the next step, with completing the task, the next task and [a few more minutes](focus-options.md#a-few-more-minutes) beside it. A tone, a [break reminder](focus-options.md#breaks-sound-and-notifications) and a notification are optional.
@@ -47,7 +47,7 @@ When a session ends, Focus shows the time worked and offers the next step, with 
 | Key | What it does |
 | --- | --- |
 | <kbd>Space</kbd> | Start, pause or resume |
-| <kbd>Enter</kbd> | Complete the task and end the session |
+| <kbd>Enter</kbd> | Complete the task |
 | <kbd>b</kbd> | Take a break now, or end the break |
 | <kbd>n</kbd> | Next task of today's focus |
 | <kbd>Esc</kbd> | Back to where you were; the session keeps running |
@@ -64,4 +64,4 @@ The [Android app](android-app.md#focus-in-the-notifications) shows a running ses
 
 ## Settings
 
-**Settings → General → Focus timer** holds the timer, the lengths, the auto-starts, and the [break reminder, sound, presets and noise](focus-options.md), for all your devices.
+**Settings → Features → Focus timer** holds the timer, the lengths, the auto-starts, and the [break reminder, sound, presets and noise](focus-options.md), for all your devices.

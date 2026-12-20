@@ -97,6 +97,11 @@ export interface Task extends TaskFields {
   /** This Evening: grouped below the day's tasks in Today. Read with `?? false`. */
   evening?: boolean
   /**
+   * The wall time "HH:MM" a dated start begins at (OpenSpec change `start-time`), or
+   * null for the whole start day. Read only while `start` is a date.
+   */
+  start_time?: string | null
+  /**
    * Draw the task as a span from `start` to `due.date` (OpenSpec change
    * `multi-day-tasks`). Only drawing changes; read with `spanOf` in `lib/span.ts`,
    * which ignores the flag without a valid range. Read with `?? false`.
@@ -370,6 +375,7 @@ export interface Goal extends GoalFields {
   target_date: string | null
   parent_id: string | null
   counts_towards_parent: boolean
+  weight: number
   pinned_to_today: boolean
   color: string
   icon: string | null
@@ -497,6 +503,15 @@ export interface FormPresets {
   billable?: boolean
 }
 
+/** A form's colour, derived as a custom accent (desk-form-look D1). */
+export interface FormAccent {
+  input: string
+  light: string
+  dark: string
+  on: string
+  button?: string
+}
+
 /**
  * A desk's request form (OpenSpec `desk-forms`): it lives in its project's
  * sharing scope like a section; its public link is server data.
@@ -553,13 +568,13 @@ export interface Label extends LabelFields {
 }
 
 export type ViewKind = 'list' | 'dashboard'
-export type GroupBy = 'project' | 'due' | 'deadline' | 'priority' | 'label' | 'none'
+export type GroupBy = 'project' | 'due' | 'deadline' | 'priority' | 'label' | 'assignee' | 'workspace' | 'none'
 export type FieldSortBy = `field:${string}`
 export type SortBy = 'due' | 'priority' | 'position' | 'created' | 'title' | 'deadline' | 'urgency' | FieldSortBy
 export type SortDir = 'asc' | 'desc'
 
 export const VIEW_KINDS: readonly ViewKind[] = ['list', 'dashboard']
-export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'deadline', 'priority', 'label', 'none']
+export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'deadline', 'priority', 'label', 'assignee', 'workspace', 'none']
 export const SORT_BY_OPTIONS: readonly SortBy[] = ['due', 'priority', 'position', 'created', 'deadline', 'title', 'urgency']
 
 const FIELD_SORT_PREFIX = 'field:'
@@ -591,8 +606,27 @@ export const SORT_DIR_OPTIONS: readonly SortDir[] = ['asc', 'desc']
 export type ViewLayout = 'list' | 'board'
 export const VIEW_LAYOUTS: readonly ViewLayout[] = ['list', 'board']
 /** What a row can show beside its title (views-and-display D3), in the display panel's order. */
-export type RowProperty = 'date' | 'project' | 'labels' | 'estimate' | 'assignee' | 'deadline' | 'start' | 'origin' | 'energy' | 'notes'
+export type RowProperty = 'date' | 'project' | 'labels' | 'estimate' | 'assignee' | 'deadline' | 'start' | 'origin' | 'energy' | 'notes' | 'workspace'
+/** The properties every page's Show on rows offers, shown until hidden. */
 export const ROW_PROPERTIES: readonly RowProperty[] = ['date', 'project', 'labels', 'estimate', 'assignee', 'deadline', 'start', 'origin', 'energy', 'notes']
+/**
+ * A view's opt-in properties (row-workspace-chip D1): hidden until shown, stored in
+ * hidden_props as `+name` while shown. Only views offer them.
+ */
+export const OPT_IN_ROW_PROPERTIES: readonly RowProperty[] = ['workspace']
+/** A view's Show on rows, in the panel's order. */
+export const VIEW_ROW_PROPERTIES: readonly RowProperty[] = [...ROW_PROPERTIES, ...OPT_IN_ROW_PROPERTIES]
+
+/** A view's hidden properties from its stored hidden_props: the named ones, and each opt-in one not stored as `+name`. */
+export function readHiddenProps(stored: unknown): RowProperty[] {
+  const list: unknown[] = Array.isArray(stored) ? stored : []
+  return VIEW_ROW_PROPERTIES.filter((p) => OPT_IN_ROW_PROPERTIES.includes(p) ? !list.includes(`+${p}`) : list.includes(p))
+}
+
+/** The stored hidden_props of a view's hidden properties: the inverse of readHiddenProps. */
+export function storedHiddenProps(hidden: readonly RowProperty[]): string[] {
+  return VIEW_ROW_PROPERTIES.flatMap((p) => OPT_IN_ROW_PROPERTIES.includes(p) ? (hidden.includes(p) ? [] : [`+${p}`]) : hidden.includes(p) ? [p] : [])
+}
 
 /**
  * A saved view (OpenSpec `custom-views`): a filter query plus presentation options.
@@ -618,7 +652,7 @@ export interface View extends ViewFields {
   layout?: string
   /** List views only: completed matches are listed too, when the query does not name a state itself. */
   show_completed?: boolean
-  /** List views only: the row properties the view hides (ROW_PROPERTIES); empty shows them all. */
+  /** List views only: the row properties the view hides (ROW_PROPERTIES), and `+workspace` while it shows the opt-in Workspace (readHiddenProps). */
   hidden_props?: string[]
   /** The view's row layout (row-layouts D1): 'line' or 'detailed'; '' or absent follows the account's. */
   row_layout?: string
@@ -653,8 +687,11 @@ export interface OnDropRule {
 }
 
 /** Trigger kinds of an automation rule (automation-rules "Rule validation"). */
-export const RULE_TRIGGERS = ['task.created', 'task.completed', 'task.reopened', 'label.added', 'label.removed', 'assigned.to_me', 'task.moved', 'due.reached', 'overdue', 'schedule', 'manual',
+export const RULE_TRIGGERS = ['task.created', 'task.completed', 'task.reopened', 'label.added', 'label.removed', 'assigned.to_me', 'task.moved', 'task.changed', 'due.reached', 'overdue', 'schedule', 'manual',
   'note.created', 'note.edited', 'note.label.added'] as const
+/** The fields a `task.changed` trigger can watch (task-changed-trigger D2), in display order. */
+export const TASK_CHANGE_FIELDS = ['due', 'deadline', 'start', 'project', 'section', 'priority', 'assignee'] as const
+export type TaskChangeField = (typeof TASK_CHANGE_FIELDS)[number]
 export type RuleTriggerKind = (typeof RULE_TRIGGERS)[number]
 
 /** An automation rule's trigger: one kind with the members it takes. */
@@ -670,6 +707,8 @@ export interface RuleTrigger {
   month_days?: (number | 'last')[]
   /** `manual`: what it runs on, a task (also when absent) or a note (notes-in-routines D2). */
   on?: 'task' | 'note'
+  /** `task.changed`: fires when one of these fields of an existing task changes. */
+  fields?: TaskChangeField[]
 }
 
 /** A date predicate (`due`, `deadline`). */
@@ -942,6 +981,8 @@ export interface Reminder extends ReminderFields {
   radius_m?: number | null
   /** Rings as an alarm in the iPhone app (ios-urgent-alarms); absent on rows from older clients. */
   urgent?: boolean
+  /** Fires again every that many minutes, 15–1,440, until the task is completed (repeating-reminders); absent on rows from older clients. */
+  repeat_minutes?: number | null
   _clock: Clock
 }
 
@@ -1109,6 +1150,8 @@ export interface UserPrefs extends UserPrefsFields {
   method_mode: string
   /** The first-day checklist (moments-and-onboarding D5): "hidden" once hidden on any device; anything else reads as shown. */
   start_checklist: string
+  /** One-time suggestions (start-guide-discovery D4): comma-separated tip ids already offered; unknown ids are kept. */
+  tips: string
   /**
    * Focus timer preferences (focus-mode D5): mode pomodoro | flowtime | countdown,
    * auto-start none | breaks | work | both, sound off | on; lengths in minutes
@@ -1545,10 +1588,19 @@ export interface CalendarSubscription {
   eventCount?: number
   /** A calendar of a calendar sync connection (calendar-two-way), not one of the user's subscriptions. */
   managed?: boolean
+  /** The workspace it is shared with (workspace-calendars); null or absent: nobody. */
+  workspaceId?: string | null
+  /** False for a calendar someone else shares: no address, and read-only. Absent from an older server: yours. */
+  mine?: boolean
   connectionId?: string
   calendarUrl?: string
   caps?: CalendarCaps
   editEvents?: boolean
+  /** Its connection needs attention (calsync-health-in-views): absent while it syncs. */
+  syncState?: 'failed' | 'reconnect' | 'stopped'
+  connectionName?: string
+  /** The connection's last successful sync (Unix ms). */
+  syncedAt?: number | null
 }
 
 /** One calendar of a calendar sync account, as discovery found it. */
@@ -1731,6 +1783,8 @@ export interface IssueActionResult {
 export interface CalendarFeed {
   createdAt: number
   lastUsedAt: number | null
+  /** False keeps habits out of the feed (feed-without-habits); absent from an older server means true. */
+  includeHabits?: boolean
 }
 
 /** The owner's attachment settings (Settings → People → Attachments). */
@@ -2057,7 +2111,8 @@ export interface BackupSettings {
   s3: { endpoint: string; region: string; bucket: string; prefix: string; accessKey: string; pathStyle: boolean }
   webdav: { url: string; username: string; allowHttp: boolean }
   schedule: { frequency: BackupFrequency; time: string; weekday: number }
-  retention: { keepLast: number; maxAgeDays: number }
+  /** keepHourly/keepDaily/keepWeekly: also keep the newest archive of each of the last N hours, days or ISO weeks; 0 = off. */
+  retention: { keepLast: number; maxAgeDays: number; keepHourly: number; keepDaily: number; keepWeekly: number }
   compress: boolean
   scheduleSince?: number
 }
@@ -2247,7 +2302,7 @@ export interface AuditSettings {
 
 export type ImportFormat =
   | 'opentodo' | 'things-db' | 'json-items' | 'json-lists' | 'json-generic'
-  | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'linear-csv' | 'csv'
+  | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'linear-csv' | 'csv'
   | 'google-tasks-json' | 'trello-json' | 'asana-csv' | 'microsoft-todo-json' | 'apple-reminders-json' | 'anydo-json'
   | 'notion-csv'
   | 'omnifocus-csv'
@@ -2257,7 +2312,7 @@ export type ImportFormat =
   | 'ics'
   | 'markdown-notes' | 'enex'
 export const IMPORT_FORMATS: readonly ImportFormat[] = [
-  'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'linear-csv',
+  'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'ticktick-habits', 'linear-csv',
   'google-tasks-json', 'trello-json', 'asana-csv', 'microsoft-todo-json', 'apple-reminders-json', 'anydo-json',
   'vikunja-export',
   'tududi-db',

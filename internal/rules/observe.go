@@ -1,6 +1,7 @@
 package rules
 
 import (
+	"bytes"
 	"context"
 	"slices"
 	"strings"
@@ -115,6 +116,11 @@ func Derive(c opsync.Change) []Event {
 	if f, ok := c.Fields["assignee_id"]; ok && opsync.StringOf(f.To) != "" && opsync.StringOf(f.To) == c.UserID {
 		out = append(out, ev(ruleval.AssignedToMe))
 	}
+	if changed := changedFields(c); len(changed) > 0 {
+		x := ev(ruleval.TaskChanged)
+		x.Fields = changed
+		out = append(out, x)
+	}
 	_, project := c.Fields["project_id"]
 	_, section := c.Fields["section_id"]
 	if project || section {
@@ -126,6 +132,24 @@ func Derive(c opsync.Change) []Event {
 			x.SectionID = opsync.StringOf(f.To)
 		}
 		out = append(out, x)
+	}
+	return out
+}
+
+// changedFields names the task.changed trigger fields an edit of an existing
+// task changed, once each; a new task changes none (task-changed-trigger D3).
+func changedFields(c opsync.Change) []string {
+	if _, created := c.Fields["created_at"]; created {
+		return nil
+	}
+	var out []string
+	for _, name := range ruleval.ChangedFieldOrder {
+		for _, f := range ruleval.ChangedFields[name] {
+			if fc, ok := c.Fields[f]; ok && !bytes.Equal(fc.From, fc.To) {
+				out = append(out, name)
+				break
+			}
+		}
 	}
 	return out
 }

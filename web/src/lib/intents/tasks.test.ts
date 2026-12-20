@@ -8,6 +8,7 @@ import { db, useDatabase } from '../db'
 import { publishEncryption } from '../e2ee'
 import { createTask, deleteTask, resetDeviceId } from '../ops'
 import type { Task } from '../types'
+import { USER_PREFS_ID } from '../userPrefs'
 import { runTaskIntent, runUndo, type IntentContext } from './tasks'
 
 const TODAY = '2026-10-30'
@@ -148,5 +149,14 @@ describe('the task intent', () => {
     expect(layouts).toEqual([['/project/p1', 'board']])
     expect(await runTaskIntent({ action: 'layout', ids: [], layout: 'gone', route: '/project/p1' }, ctx())).toMatchObject({ error: 'invalid' })
     expect(await runTaskIntent({ action: 'layout', ids: [] }, ctx())).toMatchObject({ error: 'invalid' })
+  })
+
+  it('shows or hides the calendar events of Today and Upcoming (today-agenda, #2849)', async () => {
+    expect(await runTaskIntent({ action: 'events', ids: [], view: 'today', open: true }, ctx())).toEqual({ status: 'applied' })
+    expect(await runTaskIntent({ action: 'events', ids: [], view: 'upcoming', open: false }, ctx())).toEqual({ status: 'applied' })
+    const prefs = await db.userPrefs.get(USER_PREFS_ID)
+    expect(prefs).toMatchObject({ today_events: 'shown', upcoming_events: 'hidden' })
+    expect(await runTaskIntent({ action: 'events', ids: [], view: 'inbox', open: true }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'events', ids: [], view: 'today' }, ctx())).toMatchObject({ error: 'invalid' })
   })
 })

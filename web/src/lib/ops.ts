@@ -21,7 +21,7 @@ import { isRequest } from './requests'
 import { DOC_FIELDS, DocTooLargeError, isDocField, loadRichText, MAX_DOC_CHARS, MAX_DOC_CHARS_ENCRYPTED, MAX_TEXT_VALUE, NOTE_ENTITIES, fitsTextValue, textValueBytes, type RichText } from './docfields'
 import { byteLength, MAX_PLAINTEXT_BYTES } from './crypto'
 import { encryptionSnapshot, isContentField } from './e2ee'
-import type { RowEncryption } from './types'
+import type { Membership, RowEncryption } from './types'
 import { t } from './i18n'
 import { uuid } from './ids'
 import { lineageRows } from './lineageRows'
@@ -811,6 +811,8 @@ export type NewTaskInput = {
   deadline?: string | null
   /** "someday" or a date (someday-and-evening); only sent when set. */
   start?: string | null
+  /** "HH:MM" a dated start begins at (start-time); only sent with a dated `start`. */
+  start_time?: string | null
   evening?: boolean
   /** Draw from `start` to `due` (multi-day-tasks); only sent when set. */
   span?: boolean
@@ -875,6 +877,7 @@ export async function planTask(input: NewTaskInput, position?: number, id = uuid
   if (input.deadline) extra.deadline = input.deadline
   // Only parked, deferred or evening tasks carry these (someday-and-evening).
   if (input.start) extra.start = input.start
+  if (input.start && input.start !== 'someday' && input.start_time) extra.start_time = input.start_time
   // Only spans carry the flag (multi-day-tasks).
   if (input.span) extra.span = true
   if (input.evening) extra.evening = true
@@ -888,6 +891,9 @@ export async function planTask(input: NewTaskInput, position?: number, id = uuid
   if (input.location) extra.location = input.location
   // A task without a project or parent lands in the current workspace's Inbox (workspaces).
   if (!input.project_id && !input.parent_id) Object.assign(extra, await workspaceFields())
+  // The fields' default values where the task lands (field-defaults D1); fields.ts imports this module.
+  const defaults = input.project_id ? await (await import('./fields')).defaultValues(input.project_id) : null
+  if (defaults) extra.fields = defaults
   return { id, change: { entity: 'task', entityId: id, patch: {
     title: input.title.trim(), description: input.description ?? '', project_id: input.project_id ?? null, parent_id: input.parent_id ?? null,
     priority: input.priority ?? 4, due, labels: input.labels ?? [], position: at, created_at: now,
@@ -1169,10 +1175,17 @@ export function planProjectChange(task: Task, all: Task[], patch: Partial<Omit<T
  * stays behind, so a subtask is always in its parent's project. A move into another
  * sharing scope becomes copy + tombstone and returns the copy's id.
  */
+/** A start that is no longer a date drops its time in the same batch (start-time D1). */
+export function withStartTime<P extends Partial<Task>>(task: Pick<Task, 'start_time'> | undefined, patch: P): P {
+  if ('start' in patch && (!patch.start || patch.start === 'someday') && !('start_time' in patch) && task?.start_time) return { ...patch, start_time: null }
+  return patch
+}
+
 /** What else a patch writes on its task: un-parking on a date, ending a repetition with no date. */
 function fullPatch(task: Task | undefined, patch: Partial<Omit<Task, 'id' | '_clock'>>): Partial<Omit<Task, 'id' | '_clock'>> {
   // Scheduling a parked task un-parks it in the same batch (someday-and-evening D3).
   if (!('start' in patch) && patch.due && task?.start === 'someday') patch = { ...patch, start: null }
+  patch = withStartTime(task, patch)
   // A recurrence rule needs a due date; clearing the date ends the repetition.
   if (patch.due === null && !('recurrence' in patch) && task?.recurrence) patch = { ...patch, recurrence: null }
   return patch
@@ -1368,6 +1381,21 @@ export function planCompletePlain(id: string, all: Task[], now: number, keep = f
 }
 
 /**
+ * The subtasks a recurring checklist reopens when its series moves on
+ * (recurring-checklists D1): every completed live descendant, except one that
+ * repeats on its own rule. Trashed ones stay gone; the record of the occurrence and
+ * the history keep what was done.
+ */
+export function planReopenSubtasks(id: string, all: Task[]): Change[] {
+  const changes: Change[] = []
+  for (const d of descendants(id, all)) {
+    const task = all.find((x) => x.id === d)
+    if (task && task.completed_at && !task.deleted_at && !task.recurrence) changes.push({ entity: 'task', entityId: d, patch: { completed_at: null } })
+  }
+  return changes
+}
+
+/**
  * Complete a task. For a recurring series this records the occurrence (an entity
  * whose id is derived from the series id and occurrence date) and moves the series
  * to its next occurrence in one batch; once the end condition is reached it
@@ -1398,7 +1426,9 @@ export async function completeTask(id: string, opts: { now?: number; today?: str
       return
     }
     recordId = plan.recordId
-    await mutateMany([...plan.changes, ...stops])
+    // A recurring checklist starts again (recurring-checklists D1): in the same batch, one Undo.
+    const reopen = series.reopen_subtasks ? planReopenSubtasks(id, await liveSubtree(id)) : []
+    await mutateMany([...plan.changes, ...reopen, ...stops])
   })
   if (plain) await completePlain(id, now, stops)
   return recordId
@@ -1504,32 +1534,51 @@ export async function updateProject(id: string, patch: Partial<Omit<Project, 'id
  * open tasks are copied into the owner's Inbox, since a task never leaves its scope.
  */
 export async function deleteProject(id: string): Promise<void> {
-  const project = await db.projects.get(id)
   const memberships = await membershipMap()
-  const shared = memberships.has(id)
-  if (shared && roleOf(id, memberships) !== 'owner') throw new Error(t('only the owner can delete a shared project'))
+  if (memberships.has(id) && roleOf(id, memberships) !== 'owner') throw new Error(t('only the owner can delete a shared project'))
+  await mutateMany(await planDeleteProjects([id], memberships))
+}
+
+/**
+ * The changes that move `ids` to the Trash as deleting each one does (deleteProject),
+ * in one list (trash-several-projects): a sub-project left out moves up to its nearest
+ * ancestor that stays. The caller checks the roles.
+ */
+export async function planDeleteProjects(ids: readonly string[], memberships: Map<string, Membership>, now = Date.now()): Promise<Change[]> {
+  const gone = new Set(ids)
+  const all = await liveProjects()
+  const byId = new Map(all.map((p) => [p.id, p]))
   const changes: Change[] = []
-  const now = Date.now()
-  if (shared) {
-    const tasks = await db.tasks.where('project_id').equals(id).toArray()
-    const live = tasks.filter((task) => !task.deleted_at)
-    changes.push(...copyTasks(live.filter((tk) => !tk.completed_at), null, assignableIn(null, memberships, await currentUserId())).changes)
-    for (const item of live) changes.push({ entity: 'task', entityId: item.id, patch: { deleted_at: now } })
-    // Its standalone notes go to the Trash for everyone, and the owner keeps a
-    // personal copy of each, in the project's workspace (notes-overview D2).
-    for (const note of await db.notes.where('project_id').equals(id).toArray()) {
-      if (note.deleted_at) continue
-      changes.push(copyNoteChange(note, null, project?.workspace_id ?? null))
-      changes.push({ entity: 'note', entityId: note.id, patch: { deleted_at: now } })
+  for (const id of gone) {
+    const project = byId.get(id) ?? await db.projects.get(id)
+    const shared = memberships.has(id)
+    if (shared) {
+      const tasks = await db.tasks.where('project_id').equals(id).toArray()
+      const live = tasks.filter((task) => !task.deleted_at)
+      changes.push(...copyTasks(live.filter((tk) => !tk.completed_at), null, assignableIn(null, memberships, await currentUserId())).changes)
+      for (const item of live) changes.push({ entity: 'task', entityId: item.id, patch: { deleted_at: now } })
+      // Its standalone notes go to the Trash for everyone, and the owner keeps a
+      // personal copy of each, in the project's workspace (notes-overview D2).
+      for (const note of await db.notes.where('project_id').equals(id).toArray()) {
+        if (note.deleted_at) continue
+        changes.push(copyNoteChange(note, null, project?.workspace_id ?? null))
+        changes.push({ entity: 'note', entityId: note.id, patch: { deleted_at: now } })
+      }
     }
   }
-  const parentId = project?.parent_id ?? null
-  for (const p of await liveProjects()) {
-    // A sub-project never inherits itself as parent (only possible inside an unresolved cycle).
-    if (p.parent_id === id && p.id !== id) changes.push({ entity: 'project', entityId: p.id, patch: { parent_id: parentId === p.id ? null : parentId } })
+  // A sub-project left out moves up to the nearest ancestor that is not deleted with it.
+  const stays = (from: string | null, self: string): string | null => {
+    const seen = new Set<string>()
+    let cur = from
+    while (cur && gone.has(cur) && !seen.has(cur)) { seen.add(cur); cur = byId.get(cur)?.parent_id ?? null }
+    return cur && !gone.has(cur) && cur !== self ? cur : null
   }
-  changes.push({ entity: 'project', entityId: id, patch: { deleted_at: now } })
-  await mutateMany(changes)
+  for (const p of all) {
+    // A sub-project never inherits itself as parent (only possible inside an unresolved cycle).
+    if (p.parent_id && gone.has(p.parent_id) && !gone.has(p.id) && p.id !== p.parent_id) changes.push({ entity: 'project', entityId: p.id, patch: { parent_id: stays(p.parent_id, p.id) } })
+  }
+  for (const id of gone) changes.push({ entity: 'project', entityId: id, patch: { deleted_at: now } })
+  return changes
 }
 
 /**

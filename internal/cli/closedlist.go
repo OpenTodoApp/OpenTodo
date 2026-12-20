@@ -80,7 +80,7 @@ func (a *App) todayClosedList(ctx context.Context, c *client, all []task, projec
 			deadline = *row.Deadline
 		}
 		in.Tasks = append(in.Tasks, closedlist.Task{ID: t.ID, CreatedAt: int64(t.CreatedAt), Earlier: due != "" && due < today, Due: due,
-			Habit: row.Habit, Blocked: !available(t), Time: clock, Deadline: deadline})
+			Habit: row.Habit, Blocked: !available(t), Time: clock, Deadline: deadline, Priority: t.Priority})
 	}
 	f := closedlist.Compute(in, nil)
 	s := &todaySplit{waiting: f.WaitingSet(), rank: map[string]int{}, soon: closedlist.TimeSensitive(f.WaitingTasks(in.Tasks), today, now)}

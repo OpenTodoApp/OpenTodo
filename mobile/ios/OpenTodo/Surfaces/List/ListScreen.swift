@@ -13,6 +13,10 @@ struct ListScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var titleShown = true
     @State private var titleBottom: CGFloat = .infinity
+    /// Upcoming's week (calm-mobile): the chosen day, and whether the strip's own place has
+    /// scrolled away, when it stays under the header.
+    @State private var picked: String?
+    @State private var stripGone = false
 
     var body: some View {
         let view = surface.view
@@ -53,7 +57,15 @@ struct ListScreen: View {
             .animation(reduceMotion ? nil : .timingCurve(Tokens.Ease.calm.x1, Tokens.Ease.calm.y1, Tokens.Ease.calm.x2, Tokens.Ease.calm.y2,
                                                          duration: Double(Tokens.Duration.emphasis) / 1000),
                        value: blocks.map(\.id) + blocks.flatMap(\.rowIds))
-            .safeAreaInset(edge: .top, spacing: 0) { header(view) }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    header(view)
+                    if stripGone, let days = view?.strip, !days.isEmpty {
+                        WeekStrip(days: days, picked: picked, nothing: view?.words.nothing, pinned: true) { d in pick(d, proxy: proxy) }
+                            .padding(.horizontal, Tokens.Space.pageGutter)
+                    }
+                }
+            }
         }
         .background(alignment: .top) {
             ZStack(alignment: .top) {
@@ -132,7 +144,10 @@ struct ListScreen: View {
             }
             .plainRow()
         case .strip(let days):
-            WeekStrip(days: days) { d in go(to: d.id, proxy: proxy) }.plainRow()
+            WeekStrip(days: days, picked: picked, nothing: view?.words.nothing) { d in pick(d, proxy: proxy) }
+                .onAppear { stripGone = false }
+                .onDisappear { stripGone = true }
+                .plainRow()
         case .events(_, let events):
             DayEvents(events: events).plainRow()
         case .card(let card):
@@ -192,7 +207,10 @@ struct ListScreen: View {
             .padding(.leading, indent)
             .listRowInsets(EdgeInsets(top: 0, leading: Tokens.Space.pageGutter, bottom: 0, trailing: Tokens.Space.pageGutter))
             .listRowSeparator(.hidden)
-            .listRowBackground(RowCard(first: first, last: last, indent: indent).padding(.horizontal, Tokens.Space.pageGutter))
+            .listRowBackground(RowCard(first: first, last: last, indent: indent, selected: r.route == surface.openRoute).padding(.horizontal, Tokens.Space.pageGutter))
+            // A hardware keyboard on a focused row: Space completes, Delete deletes (native-tablet-ios D4).
+            .modifier(RowKeys(complete: complete.map { a in { surface.act(a, section: section) } },
+                              delete: r.actions.first { $0.id == "delete" }.map { a in { surface.act(a, section: section) } }))
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                 if let complete {
                     Button {
@@ -217,6 +235,12 @@ struct ListScreen: View {
     }
 
     /// Opens the section `id` if it is folded and scrolls to its heading.
+    /// A day of the week: marked, and its tasks scrolled to just under the strip.
+    private func pick(_ d: ShellListStripDay, proxy: ScrollViewProxy) {
+        picked = d.id
+        if d.count > 0 { go(to: d.id, proxy: proxy) }
+    }
+
     private func go(to id: String, proxy: ScrollViewProxy) {
         let heading = surface.items.first { $0.id == "head:\(id)" }
         if case .heading(let section, let open)? = heading, !open {
@@ -234,6 +258,30 @@ struct ListScreen: View {
         guard next != ids else { return }
         playHaptic("tick")
         surface.reorder(section: section, ids: next, id: id)
+    }
+}
+
+/// The keys a focused native row acts on itself, beyond Return and the arrows (native-tablet-ios D4):
+/// Space completes, Delete deletes. Every other key goes on to the web app's shortcuts.
+struct RowKeys: ViewModifier {
+    let complete: (() -> Void)?
+    let delete: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        // An iPad, where a hardware keyboard is at home; an iPhone's rows keep their taps as they are.
+        if #available(iOS 17, *), UIDevice.current.userInterfaceIdiom == .pad {
+            content
+                .focusable()
+                .onKeyPress(keys: [.space, .delete, .deleteForward], phases: .down) { press in
+                    guard press.modifiers.isEmpty else { return .ignored }
+                    let act = press.key == .space ? complete : delete
+                    guard let act else { return .ignored }
+                    act()
+                    return .handled
+                }
+        } else {
+            content
+        }
     }
 }
 

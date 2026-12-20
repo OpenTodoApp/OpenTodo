@@ -100,8 +100,8 @@ describe('sub-projects above the tasks', () => {
     expect(order[0]).toBe('sub-projects')
     expect(order[1]).toBe('bar:Tasks')
     expect(order.slice(2).every((o) => o.startsWith('task:'))).toBe(true)
-    // The bar counts the open rows below it.
-    expect(visibleText(r.container.querySelector('[data-group="all"] [data-group-header] [data-group-count]')!)).toBe('3')
+    // The bar counts the top-level tasks below it; a subtask counts with its parent (#2807).
+    expect(visibleText(r.container.querySelector('[data-group="all"] [data-group-header] [data-group-count]')!)).toBe('2')
     // Top-level tasks are not indented; only the subtask is.
     const depth = (id: string) => r.container.querySelector(`[data-task-id="${id}"]`)!.getAttribute('data-depth')
     expect(depth(paint)).toBe('0')
@@ -129,6 +129,25 @@ describe('sub-projects above the tasks', () => {
     const other = await render(<TaskListView route={{ view: 'project', id: errands }} />)
     await waitFor(() => other.container.textContent!.includes('Stamps'), 'another project keeps its tasks open')
     await other.unmount()
+  })
+
+  it('leads with the sub-projects and no empty state when the project has no tasks of its own (#3180)', async () => {
+    const home = await createProject({ name: 'Home' })
+    const garden = await createProject({ name: 'Garden', parent_id: home })
+    await createTask({ title: 'Mow', project_id: garden })
+    const r = await render(<TaskListView route={{ view: 'project', id: home }} />)
+    await waitFor(() => r.container.querySelector('[data-sub-projects] [data-sub-project]') !== null, 'the Sub-projects group')
+    expect(r.container.querySelector('[data-empty-state]')).toBeNull()
+    expect(outline(r.container)[0]).toBe('sub-projects')
+    await r.unmount()
+    // A leaf project with no open tasks keeps its empty state.
+    const leaf = await render(<TaskListView route={{ view: 'project', id: garden }} />)
+    await waitFor(() => leaf.container.textContent!.includes('Mow'), 'the leaf project')
+    await leaf.unmount()
+    const errands = await createProject({ name: 'Errands' })
+    const empty = await render(<TaskListView route={{ view: 'project', id: errands }} />)
+    await waitFor(() => empty.container.querySelector('[data-empty-state="project"]') !== null, 'the empty state of a leaf project')
+    await empty.unmount()
   })
 
   it('adds no Tasks bar to a leaf project, nor where sections already head the tasks', async () => {

@@ -17,9 +17,9 @@
       "input": "#1d4ed8",
       "note": "Blue light accent",
       "light": "#1d4ed8",
-      "dark": "#5185ff",
+      "dark": "#4e83ff",
       "on": "#ffffff",
-      "button": "#2153dd",
+      "button": "#2051db",
       "adjusted": {
         "lightness": false,
         "hue": false
@@ -41,7 +41,7 @@
       "input": "#6d28d9",
       "note": "Violet light accent",
       "light": "#6d28d9",
-      "dark": "#9871ff",
+      "dark": "#976fff",
       "on": "#ffffff",
       "button": "#7433e2",
       "adjusted": {
@@ -77,7 +77,7 @@
       "input": "#0f766e",
       "note": "Teal light accent",
       "light": "#0f766e",
-      "dark": "#3f9990",
+      "dark": "#3e978e",
       "on": "#ffffff",
       "button": null,
       "adjusted": {
@@ -113,7 +113,7 @@
       "input": "#ffff00",
       "note": "yellow",
       "light": "#707000",
-      "dark": "#dede00",
+      "dark": "#f8f800",
       "on": "#ffffff",
       "button": null,
       "adjusted": {
@@ -125,7 +125,7 @@
       "input": "#00ff00",
       "note": "lime",
       "light": "#007f00",
-      "dark": "#00f900",
+      "dark": "#00ff00",
       "on": "#ffffff",
       "button": null,
       "adjusted": {
@@ -137,7 +137,7 @@
       "input": "#00ffff",
       "note": "cyan",
       "light": "#007a7a",
-      "dark": "#00f0f0",
+      "dark": "#00ffff",
       "on": "#ffffff",
       "button": null,
       "adjusted": {
@@ -173,7 +173,7 @@
       "input": "#ffffff",
       "note": "white",
       "light": "#6d6d6d",
-      "dark": "#d9d9d9",
+      "dark": "#f2f2f2",
       "on": "#ffffff",
       "button": null,
       "adjusted": {
@@ -209,7 +209,7 @@
       "input": "#d93025",
       "note": "near-danger red",
       "light": "#c53d00",
-      "dark": "#f45417",
+      "dark": "#f35213",
       "on": "#ffffff",
       "button": null,
       "adjusted": {
@@ -233,7 +233,7 @@
       "input": "#ffe066",
       "note": "pale yellow (spec scenario)",
       "light": "#816c00",
-      "dark": "#f5d65b",
+      "dark": "#ffe066",
       "on": "#ffffff",
       "button": null,
       "adjusted": {

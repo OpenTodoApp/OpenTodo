@@ -192,3 +192,52 @@ func TestRestRecurringCompletionShiftsDeadline(t *testing.T) {
 		t.Fatalf("no occurrence record in %v", out["tasks"])
 	}
 }
+
+// TestCaldavDeadlineBeforeDue: a deadline that would put DUE before DTSTART is
+// not served (issue #2984); the task is served with DTSTART equal to DUE, and
+// a client sending it back keeps the deadline, the due date, its reminders and
+// no stored DTSTART.
+func TestCaldavDeadlineBeforeDue(t *testing.T) {
+	e, c := davSetup(t)
+	for _, tc := range []struct {
+		due  map[string]any
+		want []string
+	}{
+		{map[string]any{"date": "2026-12-20", "time": "18:00"}, []string{"DUE:20261220T180000\r\n", "DTSTART:20261220T180000\r\n"}},
+		{map[string]any{"date": "2026-12-20"}, []string{"DUE;VALUE=DATE:20261220\r\n", "DTSTART;VALUE=DATE:20261220\r\n"}},
+		{map[string]any{"date": "2026-12-18", "time": "18:00"}, []string{"DUE:20261218T180000\r\n", "DTSTART:20261218T180000\r\n"}},
+	} {
+		resp, out := e.do("POST", "/api/v1/tasks", map[string]any{"title": "Report", "due": tc.due, "deadline": "2026-12-18"})
+		e.mustStatus(resp, 201, out)
+		id := out["id"].(string)
+		resp, rem := e.do("POST", "/api/v1/reminders", map[string]any{"task_id": id, "kind": "relative", "offset_minutes": -30})
+		e.mustStatus(resp, 201, rem)
+		_, ics := c.must("GET", c.cal("inbox")+id+".ics", "", 200)
+		for _, want := range tc.want {
+			if !strings.Contains(ics, want) {
+				t.Fatalf("%v: GET lacks %q:\n%s", tc.due, want, ics)
+			}
+		}
+		if strings.Count(ics, "DUE") != 1 || strings.Count(ics, "DTSTART") != 1 {
+			t.Fatalf("%v: one DUE and one DTSTART:\n%s", tc.due, ics)
+		}
+		c.must("PUT", c.cal("inbox")+id+".ics", ics, 204)
+		if ops := e.caldavOps(id); len(ops) != 0 {
+			t.Fatalf("%v: unchanged PUT wrote %v", tc.due, ops)
+		}
+		if ops := e.caldavOps(rem["id"].(string)); len(ops) != 0 {
+			t.Fatalf("%v: unchanged alarm wrote %v", tc.due, ops)
+		}
+		// A client moving the task moves the due date only.
+		moved := strings.ReplaceAll(ics, "20261220", "20261221")
+		moved = strings.ReplaceAll(moved, "20261218T", "20261221T")
+		c.must("PUT", c.cal("inbox")+id+".ics", moved, 204)
+		got := e.task(id)
+		if got["deadline"] != "2026-12-18" || got["due"].(map[string]any)["date"] != "2026-12-21" || strings.Contains(fmt.Sprint(got["ical_extra"]), "DTSTART") {
+			t.Fatalf("%v: after move: %v", tc.due, got)
+		}
+		if r := e.reminders(id); len(r) != 1 || r[0]["kind"] != "relative" {
+			t.Fatalf("%v: reminders %v", tc.due, r)
+		}
+	}
+}

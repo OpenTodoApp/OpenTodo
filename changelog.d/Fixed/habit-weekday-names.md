@@ -1,1 +1,0 @@
-- **Habits show each day's own short name.** The week board, the seven-day thread, the month grid and the weekday chart cut the long weekday name to two letters, so in Chinese, Arabic and Turkish several days read the same. They now use the language's short (or narrow) weekday.

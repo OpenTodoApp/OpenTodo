@@ -9,6 +9,7 @@ import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.work.ForegroundInfo
 import androidx.work.OutOfQuotaPolicy
+import android.webkit.ClientCertRequest
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -111,6 +112,11 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
 
                 override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
                     if (request.isForMainFrame) loadFailed = true
+                }
+
+                // The certificate chosen in the app for the server (android-client-certificates D2); a run never asks.
+                override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
+                    ClientCerts.answer(applicationContext, null, request)
                 }
             }
             val done = CompletableDeferred<Unit>()

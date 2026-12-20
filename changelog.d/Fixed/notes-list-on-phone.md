@@ -1,0 +1,1 @@
+- **Show notes as → List works on a phone.** Choosing List from the menu left the Stream on screen.

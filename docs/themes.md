@@ -192,6 +192,7 @@ A theme is a small JSON file (`.opentodo-theme.json`). It names a few **seeds**,
 | `type.family` | no | `inter` (the bundled typeface, the default), `system`, `serif`, `mono`, or `{ "local": "Font name" }` for a font installed on the device (letters, digits, spaces and hyphens). Never a font from another host. |
 | `type.list` | no | The list text size in pixels: `13` (the default), `14` or `15`. It scales with the browser's font size. |
 | `titleWeight` | no | How heavy task titles are: `400` (the default), `500`, `600` or `700`. A version of OpenTodo from before this key keeps it and shows regular titles. |
+| `groupTint` | no | How strongly a project's or section's colour tints its group header: the percent of the colour on the surface, a whole number from `5` to `50` (`30` for clearly coloured headers). Without it, headers keep OpenTodo's soft tint. Task rows are unchanged, and high contrast keeps its own colours. A version of OpenTodo from before this key keeps it and shows the default tint. |
 
 A colour is `#rrggbb` or `oklch(L C H)` with L from 0 to 1, C from 0 to 0.4 and H from 0 to 360, inside the sRGB gamut. Only `scrim` may be translucent (`#rrggbbaa` or `oklch(L C H / a)`). Nothing else is accepted, so a theme can never carry CSS, a `url()` or a reference to another value. A file is at most 16 KB. The app and the server accept and refuse exactly the same files.
 
@@ -223,6 +224,10 @@ Every theme in the repository passes the same contrast rules as the stylesheet (
 ## Privacy and storage
 
 Your theme choices are preferences, not content: they are not end-to-end encrypted, also when your account is. Your own themes are not encrypted either, as they are colours and short labels: on an encrypted account the editor says *Themes are not encrypted. Don't put private information in a theme's name or notes.* Choices and themes are part of the JSON export and come back with an import, keeping their ids so your choices still apply. A theme never contacts another server: there are no web fonts, images or links in a theme, and its source is only text. Each device remembers the resolved colours of your two themes so the first frame is already in your theme; that memory never syncs. Working out a theme's colours from its base colours can take a moment for some colours, so the app does it in the background and shows the remembered colours meanwhile.
+
+## Background picture
+
+Settings → Appearance → **Background picture** puts a picture of your own in the app, apart from any theme. Choose a picture file, then **Veil** (the picture, blurred, behind the whole app under a veil of your theme's colours) or **Header** (the picture behind the title of Today and Upcoming, with the title in white). Its strength is fixed, so text keeps its contrast in light and dark. The picture is redrawn in the app (longest side 1600 px) and kept on that device only: it is not synced, not uploaded, not part of the export, and nothing is requested from anywhere for it.
 
 ## No custom CSS
 

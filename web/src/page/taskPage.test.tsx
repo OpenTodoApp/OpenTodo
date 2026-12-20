@@ -57,6 +57,17 @@ describe('a live page', () => {
     await r.unmount()
   })
 
+  it('shows a link to another app as text: nothing would ask the guest before it opens (app-links)', async () => {
+    const links = [{ id: 'a1', name: 'Invoice', url: 'ms-word:ofe|u|https://example.com/a.docx' }, { id: 'a2', name: '', url: 'vscode://file/etc' }]
+    answer = () => live('view', { links })
+    const r = await render(<TaskPageScreen secret={SECRET} fragment="" />)
+    await waitFor(() => !!r.container.querySelector('#page-attachments'), 'the attachments')
+    const section = r.container.querySelector('[aria-labelledby=page-attachments]')!
+    expect([...section.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Invoice', 'vscode://file/etc'])
+    expect(section.querySelector('a')).toBeNull()
+    await r.unmount()
+  })
+
   it('tick rights: Space ticks a subtask, focus stays on it, the server is told', async () => {
     answer = (m, p) => (m === 'POST' && p.endsWith('/tick') ? { status: 200, body: { taskId: 's1', completed_at: 2 } } : live('tick'))
     const r = await render(<TaskPageScreen secret={SECRET} fragment="" />)

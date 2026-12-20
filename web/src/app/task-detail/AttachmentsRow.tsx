@@ -4,10 +4,11 @@
 // Enter opens, Delete removes, F2 renames.
 import { type KeyboardEvent, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  AttachmentError, contentUrl, formatBytes, isImage, parentNote, parseLink, queueFiles, queueLink, removeAttachment, renameAttachment,
+  AttachmentError, contentUrl, formatBytes, isImage, parentNote, parseAttachmentLink, queueFiles, queueLink, removeAttachment, renameAttachment,
   retryUpload, stateOf, useAttachmentLimits, useUploadProgress, type AttachmentState,
 } from '../../lib/attachments'
 import { openAttachment } from '../../lib/attachmentOpen'
+import { appLinkScheme } from '../../lib/appLinkGrammar'
 import { useAttachmentBlobs, useTask, useTaskAttachments, type AttachmentBlob } from '../../lib/localData'
 import { embeddedIds } from '../../lib/markdown'
 import { useDemo } from '../../lib/demo'
@@ -234,7 +235,7 @@ function LinkForm({ onAdd, onCancel }: { onAdd: (url: string) => Promise<void>; 
   return (
     <form className="flex min-w-0 flex-1 items-center gap-1" onSubmit={(e) => {
       e.preventDefault()
-      if (!parseLink(value)) { setError(t('Links start with http:// or https://.')); return }
+      if (!parseAttachmentLink(value)) { setError(t('Links start with http:// or https://.')); return }
       void onAdd(value).catch((err: Error) => setError(err.message))
     }}>
       <input autoFocus type="url" inputMode="url" value={value} placeholder={t('https://…')} aria-label={t('Link address')} aria-invalid={!!error}
@@ -330,6 +331,9 @@ function useObjectUrl(blob: Blob | undefined): string | null {
 }
 
 function safeHost(url: string): string {
+  // A link to another app shows its scheme ("obsidian:"), not the URL parser's host (attachment-app-links).
+  const scheme = appLinkScheme(url)
+  if (scheme) return `${scheme}:`
   try {
     return new URL(url).hostname
   } catch {

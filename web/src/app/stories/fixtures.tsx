@@ -15,7 +15,7 @@ import { createProject, createSubtask, createTask, resetDeviceId, updateTask } f
 import { createSection, saveViewMode } from '../../lib/sections'
 import { setCurrentUserId } from '../../lib/sharing'
 import { logTime, startTracking } from '../../lib/timeEntries'
-import type { CalendarEvent, Label, Project, Task, User } from '../../lib/types'
+import type { AppNotification, CalendarEvent, Label, Project, Task, User } from '../../lib/types'
 import { HUES, type HueName } from '../../ui'
 import { resetPanel } from '../panel'
 import { freezeDate } from './clock'
@@ -86,6 +86,8 @@ export const seeded: Record<string, string> = {}
 let queue: Promise<void> = Promise.resolve()
 
 /** Reset the clock, the network, the database and the app singletons, then run the seed. */
+const STORY_NOTICE = { id: 'story-notice', kind: 'assigned', createdAt: 0, readAt: 0,
+  payload: { assigneeId: 'story', actorId: 'u-mara', actorName: 'Mara', taskId: 'story-task', taskTitle: 'Renew passport', projectId: null, projectName: '', at: 0 } } as unknown as AppNotification
 export async function reseed(seed: () => Promise<void>): Promise<void> {
   const run = async () => {
     freezeDate()
@@ -98,6 +100,9 @@ export async function reseed(seed: () => Promise<void>): Promise<void> {
     await db.open()
     resetDeviceId()
     await withSequentialIds(seed)
+    // The story account has had a notification, read long ago, so the sidebar footer shows
+    // its bell as an account in use does (bell-when-needed D1); a seed with its own keeps them.
+    if (await db.notifications.count() === 0) await db.notifications.put(STORY_NOTICE)
   }
   // Seeds never overlap (the side-by-side theme renders a story twice).
   queue = queue.then(run, run)

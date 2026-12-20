@@ -1,6 +1,6 @@
 // List row (OpenSpec change ui-primitives, design D9): a focusable row with an
 // optional leading icon or avatar, label, details, badges and a trailing menu.
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 
 export interface ListRowProps {
   leading?: ReactNode
@@ -11,7 +11,7 @@ export interface ListRowProps {
   menu?: ReactNode
   /** Existing key handlers of the view (Enter to open, Delete to remove…). */
   onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void
-  onClick?: () => void
+  onClick?: (e: MouseEvent<HTMLDivElement>) => void
   /** Accessible name when the label is not plain text. */
   ariaLabel?: string
   className?: string

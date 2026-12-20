@@ -84,7 +84,7 @@ export const SETTINGS_COPY = {
       first: { label: msg('Full Open Loops method'), description: msg('Method hints, plus the Monthly look in the review.') },
     },
     rows: {
-      guide: { label: msg('Start guide'), description: msg('Add a first task, choose how you work, install the app.') },
+      guide: { label: msg('Setup'), description: msg('Welcome, how you work, a start and your features.') },
       // Today's focus style and Bento order (bento-daily-check D4): synced user_prefs, as in the Daily check's menu.
       focus: { label: msg('Daily focus'), description: msg('Three tasks of any size, or a Bento: one Large, one Medium and one Small.') },
       order: { label: msg('Order'), description: msg('Frog does the Large task first; Summit warms up with the Medium one.') },
@@ -106,12 +106,21 @@ export const SETTINGS_COPY = {
       billing: { label: msg('Billing'), description: msg('Mark tasks billable and write the text for the invoice.') },
       snippets: { label: msg('Billing snippets'), description: msg('Lines to reuse in billing texts, one per line.') },
       unlinked: { label: msg('Unlinked mentions'), description: msg('Notes that name a task, note or project without linking it, below Linked references.') },
+      // Workspace features (features-one-list D2): the switch is the workspace's.
+      notes: { label: msg('Notes'), description: msg('Write notes that are not tasks, and turn their lines into tasks.') },
+      calendar: { label: msg('Calendar'), description: msg('A calendar of your dated tasks, with your other calendars beside them.') },
+      routines: { label: msg('Routines'), description: msg('Steps that run on a schedule, such as making the same tasks every Friday.') },
+      reviews: { label: msg('Reviews'), description: msg('The weekly review, the Daily check, Close the day and Statistics.') },
+      focus: { label: msg('Focus'), description: msg('A Pomodoro, Flowtime or Countdown timer for one task at a time.') },
+      tracking: { label: msg('Time tracking'), description: msg('Start and stop a timer on a task, or add past work by hand.') },
+      locations: { label: msg('Locations'), description: msg('Give a task a place, and keep the places you use on a map.') },
       formatting: { label: msg('Formatting button'), description: msg('A button beside notes and comments on a computer that shows bold, lists and links.'), keywords: ['formatting', 'toolbar', 'bold', 'italic', 'lists', 'links', 'editor'] },
     },
   },
-  // Settings → Features, its two groups (settings-features-section D3).
-  'features-planning': { title: msg('Planning'), icon: 'calendar-range' },
-  'features-tasks': { title: msg('Tasks and notes'), icon: 'list-checks' },
+  // Settings → Features, its three groups by purpose (features-one-list D1).
+  'features-plan': { title: msg('Planning'), icon: 'calendar-range' },
+  'features-work': { title: msg('Work'), icon: 'timer' },
+  'features-notes': { title: msg('Notes and habits'), icon: 'notebook-pen' },
   // Settings → Account → Invitations (member-add-consent).
   invitations: {
     title: msg('Invitations'),
@@ -131,6 +140,7 @@ export const SETTINGS_COPY = {
     rows: {
       device: { label: msg('Sign out here'), description: msg('Clears your tasks from this device after uploading unsynced changes.') },
       everywhere: { label: msg('Sign out everywhere'), description: msg('Every device, plus your API tokens and app passwords.') },
+      connect: { label: msg('Connect an app'), description: msg('Apps such as OpenTodoFamily find this server from a code.') },
     },
   },
   password: {
@@ -189,6 +199,14 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/linked-accounts',
     notices: { offline: msg('Offline: linked accounts are managed on the server.') },
   },
+  // The Android app's lock (android-app-lock D1): the shell's switch for this phone.
+  'app-lock': {
+    title: msg('App lock'),
+    icon: 'fingerprint',
+    description: msg('Ask for your fingerprint or screen lock when the app opens.'),
+    learnMore: 'android-app',
+    rows: { phone: { label: msg('On this phone') } },
+  },
   e2ee: {
     title: msg('End-to-end encryption'),
     icon: 'lock',
@@ -227,6 +245,7 @@ export const SETTINGS_COPY = {
       customThemes: { label: msg('Your themes'), description: msg('Make your own theme, or import a theme file.') },
       theme: { label: msg('Accent') },
       textSize: { label: msg('Text size') },
+      backgroundPicture: { label: msg('Background picture'), description: msg('Stays on this device.'), keywords: ['wallpaper', 'photo', 'image'] },
       priorityCircles: { label: msg('Priority circles'), description: msg('Choose how P1 and P2 look in task lists and details.') },
       density: { label: msg('Density'), description: msg('Compact tightens rows, headers and the sidebar; touch targets stay full size.') },
       rows: { label: msg('Task rows'), description: msg('Detailed adds the parent task and a line of dates, priority and labels.') },
@@ -235,7 +254,7 @@ export const SETTINGS_COPY = {
       haptics: { label: msg('Haptic feedback'), description: msg('A short vibration when you complete a task or pick one up with a long press.') },
       completionSound: { label: msg('Task completion sound'), description: msg('Play a short sound when you complete a task.') },
       zoom: { label: msg('Allow pinch zoom'), description: msg('Pinch to zoom the app on this device. Turn it off for a more app-like feel.') },
-      nativeScreens: { label: msg('Native screens (beta)'), description: msg('The app draws the tab bar and page transitions itself, on this device.') },
+      nativeScreens: { label: msg('Native screens'), description: msg('The app draws the tab bar and page transitions itself, on this device.') },
     },
   },
   sidebar: {
@@ -258,7 +277,7 @@ export const SETTINGS_COPY = {
     description: msg('How a task opens from a list, on all your devices.'),
     learnMore: 'settings/appearance',
     rows: {
-      open: { label: msg('Open tasks'), description: msg('The side panel needs a window at least 1024 px wide; phones open the page.') },
+      open: { label: msg('Open tasks'), description: msg('The side panel and the dialog need a window at least 1024 px wide; phones open the page.') },
       // click-default D1: the synced user_prefs.row_click, or the server's default.
       click: { label: msg('Click a task to') },
     },
@@ -314,7 +333,7 @@ export const SETTINGS_COPY = {
     description: msg('How many tasks Today holds, and what you got done. On all your devices.'),
     learnMore: 'settings/today-limit',
     rows: {
-      limit: { label: msg('Today holds'), description: msg('The rest wait for a slot and come in, first come, first served, when you finish one.') },
+      limit: { label: msg('Today holds'), description: msg('The rest wait for a slot and come in by priority when you finish one.') },
       done: { label: msg('Show done today'), description: msg('A folded list of what you completed today, at the end of Today.') },
     },
   },
@@ -499,6 +518,14 @@ export const SETTINGS_COPY = {
       dated: { label: msg('Tasks with no time'), description: msg('Counted from 09:00 on the due date.') },
     },
   },
+  // Reminder notifications' sound (reminder-sound D1): the synced user_prefs.reminder_sound.
+  'reminder-sound': {
+    title: msg('Sound'),
+    icon: 'bell',
+    rows: {
+      sound: { label: msg('Reminder sound'), description: msg('On all your devices. Urgent reminders still ring.') },
+    },
+  },
   // Where new tasks are added (add-position D1): the synced user_prefs.add_position.
   'add-position': {
     title: msg('New tasks'),
@@ -628,6 +655,7 @@ export const SETTINGS_COPY = {
         },
       },
       feed: { label: msg('Feed URL') },
+      habits: { label: msg('Include habits') },
     },
     notices: {
       offline: msg('Changing calendar feeds needs a connection. You are seeing the last loaded state.'),

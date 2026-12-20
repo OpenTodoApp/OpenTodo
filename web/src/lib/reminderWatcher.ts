@@ -73,7 +73,8 @@ export function dueReminders(
   const out: DueReminder[] = []
   for (const stored of reminders) {
     const task = tasks.get(stored.task_id)
-    // A repeating task left open fires again on each later occurrence day (missed-occurrence-reminders).
+    // A repeating task left open fires again on each later occurrence day (missed-occurrence-reminders),
+    // a repeating reminder every interval (repeating-reminders).
     const r = withRepeat(stored, task, now)
     if (!isDue(r, task, now)) continue
     // Away with reminders paused (away-periods D4): dropped, also once the period ends.

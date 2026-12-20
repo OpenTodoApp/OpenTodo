@@ -15,6 +15,8 @@
 //   then ask an open window to sync, or post them to /api/v1/sync directly.
 //   Offline they simply wait in the outbox. A click on the body opens the task;
 //   a notification with `data.url` (the end of a focus session) opens that address.
+// - withdraw (OpenSpec change withdraw-reminder-pushes): the task was completed;
+//   its reminder notifications on this device are closed.
 // - badge (OpenSpec change app-icon-badge): a push that arrives with the app closed
 //   sets the app icon badge to the count of the logical today from the counts the
 //   app stored in meta "badge:today" (src/lib/appBadge.ts). The push carries no count.
@@ -350,7 +352,10 @@
   }
 
   function localToday() {
-    const n = new Date()
+    return localDate(new Date())
+  }
+
+  function localDate(n) {
     return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
   }
 
@@ -358,11 +363,17 @@
    * The notification's title and body: the task's title and its due in a row's words
    * (push-due-date), from the task on this device, else from the opt-in payload.
    */
-  function due(task, fallbackTitle, prefs, fallbackDue) {
+  function due(task, fallbackTitle, prefs, fallbackDue, fireAt) {
     const text = TEXT[languageOf(prefs)]
     const title = (task && task.title) || fallbackTitle || text.reminder
     let body = text.reminder
-    const when = task ? task.due : fallbackDue
+    let when = task ? task.due : fallbackDue
+    // A habit keeps one due time and reminds again at its other times of the day: each
+    // reminder names its own firing's day and time (lib/reminderBody reminderDue, #3002).
+    if (task && task.habit && when && when.time && Number.isFinite(fireAt)) {
+      const at = new Date(fireAt)
+      when = { date: localDate(at), time: `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` }
+    }
     if (when && typeof when.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(when.date)) body = formatDue(when, prefs, localToday())
     // A habit's tiny version names the small step that still counts (habits-home D5).
     const tiny = task && task.habit && typeof task.habit_tiny === 'string' ? task.habit_tiny.trim() : ''
@@ -463,6 +474,18 @@
       } catch {
         data = {}
       }
+      if (data.type === 'withdraw' && data.taskId) {
+        // The task was completed, here or on another device (withdraw-reminder-pushes
+        // D2): close its reminder notifications. A completed occurrence of a repeating
+        // task names its series, which its reminders belong to. Nothing is shown.
+        const ids = [data.taskId, data.seriesId].filter((id) => typeof id === 'string' && id)
+        const open = await self.registration.getNotifications()
+        for (const n of open) {
+          const d = n.data || {}
+          if (d.reminderId && ids.includes(d.taskId)) n.close()
+        }
+        return
+      }
       if (data.type === 'test' && data.testId) {
         // A test push (push-test-delivery D4) always becomes a system notification,
         // even with the app in front, with its own tag so a second test does not
@@ -541,7 +564,7 @@
       // Local state may be fresher than the server's (completed or dismissed offline).
       if (task && (task.completed_at || task.deleted_at)) return
       if (reminder && (reminder.deleted_at || (reminder.dismissed_at != null && reminder.dismissed_at >= data.fireAt))) return
-      const text = due(task, data.title, prefs, data.due)
+      const text = due(task, data.title, prefs, data.due, data.fireAt)
       await self.registration.showNotification(text.title, {
         body: text.body,
         tag: `reminder:${data.reminderId}`,
@@ -549,6 +572,8 @@
         icon: '/pwa-192.png',
         badge: '/pwa-192.png',
         timestamp: data.fireAt,
+        // reminder-sound D2: the account's Reminder sound off shows it silently; an urgent reminder keeps its sound.
+        silent: !!prefs && prefs.reminder_sound === 'off' && !(reminder && reminder.urgent === true),
         data: { reminderId: data.reminderId, taskId: data.taskId, fireAt: data.fireAt },
         actions: reminderActions(TEXT[languageOf(prefs)]),
       })

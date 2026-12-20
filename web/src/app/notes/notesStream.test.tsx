@@ -2,6 +2,7 @@
 // The Stream (notes-stream): the composer saves a note with its project and labels and
 // keeps the field; entries are grouped by day; a phone opens in the Stream.
 import 'fake-indexeddb/auto'
+import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from '../../lib/db'
 import { createNote } from '../../lib/noteOps'
@@ -10,7 +11,7 @@ import { setCurrentUserId } from '../../lib/sharing'
 import { flush, key, minWidthPx, render, type, waitFor } from '../../ui/test-utils'
 import { resetPanel } from '../panel'
 import { navigate, NOTES_VIEW_KEY } from '../router'
-import { NotesPage } from './NotesPage'
+import { NotesPage, showNotesAs } from './NotesPage'
 import { streamGroups, STREAM_DRAFT_KEY } from './NotesStream'
 
 const original = window.matchMedia
@@ -55,6 +56,19 @@ describe('the Stream', () => {
     expect(field(computer.container)).toBeNull()
   })
 
+  it('a phone shown as List stays on the List (#3235)', async () => {
+    width = 390
+    navigate({ view: 'notes' })
+    const phone = await render(<NotesPage />)
+    await flush()
+    await waitFor(() => !!field(phone.container), 'the composer')
+    await act(async () => { showNotesAs('list') })
+    // The page re-renders from the stored choice; on a loaded runner that can take more than one flush.
+    await waitFor(() => !field(phone.container), 'the composer gone')
+    expect(phone.container.querySelector('[data-page="notes"]')?.getAttribute('data-notes-mode')).toBe('list')
+    expect(localStorage.getItem(NOTES_VIEW_KEY)).toBe('list')
+  })
+
   it('Cmd/Ctrl+Enter saves with the project and label, keeps the field, and the entry shows under Today', async () => {
     const home = await createProject({ name: 'Home' })
     await mutate('label', 'l-idea', { name: 'idea', color: 'blue', position: 1 })
@@ -95,5 +109,23 @@ describe('the Stream', () => {
     const e = (id: string, created: number) => ({ key: `note:${id}`, source: 'note' as const, id, title: '', text: id, projectId: null, labels: [], updated: created, created })
     const groups = streamGroups([e('a', now - 2 * day), e('b', now), e('c', now - 2 * day + 1000)])
     expect(groups.map((g) => g.entries.map((x) => x.id))).toEqual([['b'], ['c', 'a']])
+  })
+
+  it('mounts the first entries at once and the rest a batch a frame, up to 50', async () => {
+    for (let i = 0; i < 60; i++) await createNote({ description: `note ${i}` })
+    navigate({ view: 'notes', stream: true })
+    // The number of entries each time it changes, as the DOM changes.
+    const counts: number[] = []
+    const watch = new MutationObserver(() => {
+      const n = document.querySelectorAll('[data-stream-entry]').length
+      if (n !== counts.at(-1)) counts.push(n)
+    })
+    watch.observe(document.body, { childList: true, subtree: true })
+    const { container } = await render(<NotesPage />)
+    await flush()
+    await waitFor(() => entries(container).length === 50, 'all 50 entries')
+    watch.disconnect()
+    expect(counts.filter((n) => n > 0)[0]).toBe(4)
+    expect(container.querySelector('[data-notes-count]')?.textContent).toBe('50 of 60')
   })
 })

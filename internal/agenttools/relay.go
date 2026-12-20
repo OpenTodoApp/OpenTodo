@@ -46,6 +46,15 @@ const markOpen, markClose = "R", ""
 
 var markRe = regexp.MustCompile("R([0-9a-z]*)?")
 
+// markIndex reads a mark's base-36 number as an index into n marked items.
+func markIndex(s string, n int) (int, bool) {
+	i, err := strconv.ParseInt(s, 36, 0)
+	if err != nil || i < 0 || i >= int64(n) {
+		return 0, false
+	}
+	return int(i), true
+}
+
 // mark returns the marker standing for a loaded ciphertext value.
 func (m *marker) mark(entity, id, field, value string) string {
 	if m.index == nil {
@@ -163,12 +172,12 @@ func (r *Registry) relayRead(ctx context.Context, c Caller, name string, rawArgs
 		if !strings.HasSuffix(m[0], markClose) {
 			continue
 		}
-		i, err := strconv.ParseInt(m[1], 36, 64)
-		if err != nil || int(i) >= len(rc.mark.items) || seen[int(i)] {
+		i, ok := markIndex(m[1], len(rc.mark.items))
+		if !ok || seen[i] {
 			continue
 		}
-		seen[int(i)] = true
-		order = append(order, int(i))
+		seen[i] = true
+		order = append(order, i)
 		items = append(items, rc.mark.items[i])
 	}
 	plain := map[int]string{}
@@ -186,8 +195,8 @@ func (r *Registry) relayRead(ctx context.Context, c Caller, name string, rawArgs
 	text = markRe.ReplaceAllStringFunc(text, func(m string) string {
 		v := e2ee.Placeholder
 		if strings.HasSuffix(m, markClose) {
-			if i, err := strconv.ParseInt(markRe.FindStringSubmatch(m)[1], 36, 64); err == nil {
-				if s, ok := plain[int(i)]; ok {
+			if i, ok := markIndex(markRe.FindStringSubmatch(m)[1], len(rc.mark.items)); ok {
+				if s, ok := plain[i]; ok {
 					v = s
 				}
 			}

@@ -12,6 +12,7 @@ import { t } from '../../lib/i18n'
 import { groupKey, setGroupCollapsed, useCollapsedGroups } from '../collapsedGroups'
 import { useShortcutScope } from '../shortcuts'
 import { mapTaskGroups } from '../task-list/taskGroupSeparators'
+import { panBoard } from '../boardPan'
 
 // A folded column's button (board-polish D2), loaded with the first fold.
 const FoldedStrip = lazy(() => import('../FoldedStrip'))
@@ -68,7 +69,7 @@ export function ViewResults({ groups, layout, renderTask, isNested, foldScope, s
   const appearance = (key: string) => ({ icon: projectOf?.(key)?.icon })
   if (layout === 'board') {
     return (
-      <div className="-mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-6 md:mx-0 md:snap-none md:px-0" data-board data-view-board data-scroll-x data-edge-scroll="x">
+      <div ref={panBoard} className="-mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-6 md:mx-0 md:snap-none md:px-0" data-board data-view-board data-scroll-x data-edge-scroll="x">
         {groups.map((g) => {
           const name = g.heading || t('All tasks')
           if (g.folded) return <FoldedGroup key={g.key} group={g} name={name} onUnfold={() => fold(g.key, false)} />

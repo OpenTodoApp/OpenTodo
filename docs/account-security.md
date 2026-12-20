@@ -34,15 +34,7 @@ No Passkeys card? Passkeys need a secure `https://` address on your server; ask 
 
 ## Turn on two-factor authentication
 
-With two-factor authentication, signing in takes your password plus a six-digit code from an authenticator app on your phone. Set it up under **Settings → Account → Security → Two-factor authentication** and save the recovery codes it shows once. Signing in with a passkey skips the code. The steps are in [Two-factor authentication](two-factor.md).
-
-### Remember this browser
-
-When you enter a code, tick **Remember this device for 30 days** and that browser won't ask again for a month. See [Remember this browser](two-factor.md#remember-this-browser).
-
-### Recovery codes
-
-Each recovery code works once, in place of a code from the app, if you lose your phone. See [Recovery codes](two-factor.md#recovery-codes).
+With two-factor authentication, signing in takes your password plus a six-digit code from an authenticator app on your phone. Set it up under **Settings → Account → Security → Two-factor authentication** and save the recovery codes it shows once. Signing in with a passkey skips the code. The steps, [remembering a browser](two-factor.md#remember-this-browser) for 30 days and [recovery codes](two-factor.md#recovery-codes) are in [Two-factor authentication](two-factor.md).
 
 ## Change your password
 
@@ -53,6 +45,10 @@ Forgot it? If your server sends email, choose **Forgot password?** on the sign-i
 ## Check recent sign-ins
 
 **Settings → Account → Security** lists sign-ins and token changes on your account from the last 90 days. If you see one you don't recognise, change your password, choose **Sign out everywhere** and tell your server's owner.
+
+## Connect an app
+
+**Connect an app → Show code**, under **Session**, shows this server's address as a code for an app such as [OpenTodoFamily](self-hosting/README.md#with-opentodofamily) to scan.
 
 ## Confirm it's you
 

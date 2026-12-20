@@ -3,7 +3,7 @@
 // ordered list of parts. The words are the list row's (describeDue, the deadline
 // countdown, formatMinutes), expanded where the panel has room, so the row and the
 // panel tell the same story. Pure: everything the words need comes in `ctx`.
-import { daysBetweenISO, describeDeadline, describeDue, formatDate, formatTime, hhmmOfMinutes, logicalToday, type ResolvedDateTime } from './dates'
+import { daysBetweenISO, describeDeadline, describeDue, formatDate, formatInstant, formatTime, hhmmOfMinutes, logicalToday, type ResolvedDateTime } from './dates'
 import { formatMinutes } from './duration'
 import { t } from './i18n'
 import { ruleWords } from './recurrenceWords'
@@ -13,6 +13,7 @@ import { dayPartOf, dayPartWord } from './dayParts'
 import { energyName, energyOf } from './energy'
 import { formatSpan, spanOf } from './span'
 import { sectorLabel } from './sectorNames'
+import { startClock } from './startClock'
 
 export type FacetId = 'where' | 'when' | 'how' | 'labels' | 'who'
 
@@ -62,6 +63,8 @@ export interface FacetContext {
   assigneeName?: string | null
   /** The task's tracked time in words ("35m tracked"), while time tracking is on and there is time (task-panel-timeline D5). */
   trackedText?: string | null
+  /** The tracked time is over the estimate: its part takes the danger tone (time-tracking "Tracked time over the estimate"). */
+  trackedOver?: boolean
   /** A desk request's status in words and its requester (desk-forms D2), or null. */
   requestStatus?: string | null
   requesterName?: string | null
@@ -130,13 +133,21 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
     when.push({ id: 'deadline', text: deadlineText(task.deadline, ctx, today), tone: tone === 'overdue' ? 'overdue' : tone === 'soon' ? 'warning' : undefined, segment: 'deadline' })
   } else if (revealed.has('deadline')) when.push({ id: 'deadline', text: t('Deadline'), segment: 'deadline', empty: true })
   if (task.start === 'someday') when.push({ id: 'when', text: t('Someday'), segment: 'start' })
-  else if (task.start && !span) when.push({ id: 'when', text: task.start > today ? t('from {date}', { date: date(task.start) }) : t('since {date}', { date: date(task.start) }), segment: 'start' })
+  else if (task.start && !span) {
+    // A start time (start-time D3) follows the date.
+    const time = task.start_time ?? null
+    const at = time ? `${date(task.start)} ${formatTime(time, ctx.dateTime)}` : date(task.start)
+    const ahead = task.start > today || (!!time && task.start === today && `${task.start}T${time}` > startClock())
+    when.push({ id: 'when', text: ahead ? t('from {date}', { date: at }) : t('since {date}', { date: at }), segment: 'start' })
+  }
   else if (revealed.has('when')) when.push({ id: 'when', text: t('Start'), segment: 'start', empty: true })
   if (ctx.reminders > 0) when.push({ id: 'reminders', text: t('{reminders, plural, one {# reminder} other {# reminders}}', { reminders: ctx.reminders }), segment: 'reminders' })
   else if (revealed.has('reminders')) when.push({ id: 'reminders', text: t('Reminder'), segment: 'reminders', empty: true })
   // Nothing set: one part that reads so, and opens Do on.
   if (!due && !when.some((p) => p.id !== 'evening')) when.unshift({ id: 'due', text: t('Not scheduled'), segment: 'due', empty: true })
   else if (!due && !sector) when.unshift({ id: 'due', text: t('No date'), segment: 'due', empty: true })
+  // When a completed task was completed, last; it opens its own editor (completed-at-edit).
+  if (task.completed_at) when.push({ id: 'completed', text: t('completed {when}', { when: formatInstant(task.completed_at, 'long', ctx.dateTime) }) })
 
   // How: priority, estimate, energy (task-energy), tracked time.
   // No priority (level 4, unnamed) is the faint placeholder the other unset parts use (priority-none).
@@ -146,7 +157,7 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
   const energy = energyOf(task)
   if (energy) how.push({ id: 'energy', text: energyName(energy) })
   else if (revealed.has('energy')) how.push({ id: 'energy', text: t('Energy'), empty: true })
-  if (ctx.trackedText) how.push({ id: 'tracked', text: ctx.trackedText })
+  if (ctx.trackedText) how.push({ id: 'tracked', text: ctx.trackedText, ...(ctx.trackedOver ? { tone: 'overdue' as const } : {}) })
   // Labels: their own line, the chips alone (task-panel-timeline D5).
   const labels: FacetPart[] = ctx.labels.length ? [{ id: 'labels', text: ctx.labels.map((l) => l.name).join(', '), labels: ctx.labels }]
     : revealed.has('labels') ? [{ id: 'labels', text: t('Labels'), empty: true }] : []

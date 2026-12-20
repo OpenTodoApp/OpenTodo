@@ -56,12 +56,12 @@ describe('legacy settings address', () => {
     await r.unmount()
   })
 
-  it('opens a card anchor of the old General page in Language and region, focused: /settings/general#date-time-heading', async () => {
+  it('opens a card anchor of the old General page in Account → Language and region, focused: /settings/general#date-time-heading', async () => {
     const { r, replace } = await open('/settings/general#date-time-heading')
-    expect(replace).toHaveBeenCalledWith(null, '', '/settings/language')
+    expect(replace).toHaveBeenCalledWith(null, '', '/settings/account/language')
     await r.unmount()
     // The page that now opens focuses the card the anchor named.
-    const page = await render(<SettingsView user={member} onLogout={() => {}} section="language" page="language" />)
+    const page = await render(<SettingsView user={member} onLogout={() => {}} section="account" page="language" />)
     await waitFor(() => document.activeElement?.id === 'date-time-heading', 'focus on the card the anchor named')
     expect(document.activeElement?.id).toBe('date-time-heading')
     await page.unmount()

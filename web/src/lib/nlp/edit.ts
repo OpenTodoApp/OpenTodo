@@ -29,7 +29,7 @@ export function parseEdit(base: string, draft: string, ctx: ParseContext): Parse
 
 /** What a committed edit writes: the task fields, the label names to add and the reminders. */
 export interface EditPlan {
-  patch: Partial<Pick<Task, 'title' | 'due' | 'deadline' | 'start' | 'evening' | 'day_part' | 'energy' | 'priority' | 'estimate_minutes' | 'recurrence' | 'project_id'>>
+  patch: Partial<Pick<Task, 'title' | 'due' | 'deadline' | 'start' | 'start_time' | 'evening' | 'day_part' | 'energy' | 'priority' | 'estimate_minutes' | 'recurrence' | 'project_id'>>
   /** Label names typed, in order; resolved (and created) by the caller, then added. */
   labels: string[]
   reminders: ParseResult['reminders']
@@ -73,7 +73,9 @@ export function editPlan(task: Pick<Task, 'title' | 'project_id'>, r: ParseResul
   if (r.title !== task.title) patch.title = r.title
   if (r.due) patch.due = r.due
   if (r.deadline) patch.deadline = r.deadline
-  if (r.start) patch.start = r.start
+  // A start phrase writes the pair: its date, and its time or none (quick-add-start).
+  if (r.startDate) Object.assign(patch, { start: r.startDate, start_time: r.startTime })
+  else if (r.start) patch.start = r.start
   // A part phrase writes the pair (day-parts D2).
   if (r.evening) Object.assign(patch, { evening: true, day_part: null })
   else if (r.dayPart) Object.assign(patch, { day_part: r.dayPart, evening: false })

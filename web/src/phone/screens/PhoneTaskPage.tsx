@@ -4,12 +4,13 @@
 // editors are the present ones, which open as bottom sheets on a phone; only the
 // date has a sheet of its own. Nothing here writes: every edit goes through the
 // editor or the hook that the desktop page uses.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, Suspense } from 'react'
 import { t } from '../../lib/i18n'
 import { isSample } from '../../lib/sampleTasks'
 import { roleOf } from '../../lib/sharing'
+import { useTaskBarArrows } from '../../lib/taskBarArrows'
 import type { Task } from '../../lib/types'
-import { Icon, setPageBar } from '../../ui'
+import { Icon, IconButton, setPageBar } from '../../ui'
 import { LabelChip } from '../../app/LabelPicker'
 import { LocationPreview } from '../../app/locations/LocationPreview'
 import { SampleNotice } from '../../app/SampleNotice'
@@ -26,7 +27,7 @@ import { Subtasks } from '../../app/task-detail/Subtasks'
 import { TaskActionsMenu } from '../../app/task-detail/TaskActionsMenu'
 import { ReadOnlyNote, TaskRelations } from '../../app/task-detail/TaskHead'
 import { TaskNotes } from '../../app/task-detail/TaskNotes'
-import { TaskPageDialog } from '../../app/task-detail/TaskPageDialog'
+import { lazy } from '../../lib/lazy'
 import type { TaskPageViewProps } from '../../app/task-detail/taskPageProps'
 import { type TaskDetailModel, useTaskDetail } from '../../app/task-detail/useTaskDetail'
 import { type Fact, useTaskFacts } from '../../app/task-detail/useTaskFacts'
@@ -35,6 +36,9 @@ import { leaveScreen } from '../transition'
 import { FACT_ROW, type FactModel } from '../components/FactRow'
 import { PhoneTaskView } from './PhoneTaskView'
 import { TaskDateSheet } from './TaskDateSheet'
+
+// Publishing a task page is rare: its dialog is not on the first load.
+const TaskPageDialog = lazy(() => import('../../app/task-detail/TaskPageDialog').then((m) => ({ default: m.TaskPageDialog })))
 
 export function PhoneTaskPage({ taskId, userId, readOnly: viewer, projects, labelMap, nav, onOpen }: TaskPageViewProps) {
   const root = useRef<HTMLDivElement>(null)
@@ -79,6 +83,9 @@ export function PhoneTaskPage({ taskId, userId, readOnly: viewer, projects, labe
 }
 
 /** A fact as the phone draws it; while its sheet opens from Add, `value` is the fact's quiet action ("Set a deadline"). */
+/** The facts a phone task page always lists, set or not (calm-mobile D3): the day, the reminder, where it lives. */
+const ALWAYS = new Set(['due', 'reminders', 'project'])
+
 const shown = (f: Fact, fixed: boolean): FactModel => ({
   id: f.id, label: f.label, icon: f.icon, fixed,
   value: f.value ?? f.empty,
@@ -93,12 +100,15 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
 }) {
   const f = useTaskFacts(props)
   const [dating, setDating] = useState(false)
+  const [arrows, setArrows] = useTaskBarArrows()
   // The pinned end of the page: the comment composer renders here while Comments is shown.
   const [footer, setFooter] = useState<HTMLDivElement | null>(null)
 
   const fixed = (x: Fact) => readOnly || (x.id === 'origin' && !!f.parts.get('origin')?.fixed)
   // What the task has, as rows (task-facts-set-only); a fact picked from Add is a row while its sheet is open.
-  const schedule = f.schedule.filter((x) => f.shows(x) || (x.id === 'due' && dating)).map((x) => shown(x, fixed(x)))
+  // Do, Reminder and Project are always rows on a phone (calm-mobile D3); the rest only once set, from Add details.
+  const always = (x: Fact) => !readOnly && ALWAYS.has(x.id)
+  const schedule = f.schedule.filter((x) => f.shows(x) || always(x) || (x.id === 'due' && dating)).map((x) => shown(x, fixed(x)))
   // The desktop column's order: details, labels, then where the task is.
   const details = f.details.filter(f.shows).map((x) => shown(x, fixed(x)))
   const labels = f.m.labels
@@ -106,7 +116,8 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
     details.push({ id: 'labels', label: t('Labels'), icon: 'tag', fixed: readOnly, tone: labels.length ? undefined : 'text-faint',
       value: labels.length ? <span className="flex min-w-0 flex-wrap justify-end gap-1">{labels.map((l) => <LabelChip key={l.id} label={l} />)}</span> : t('Add labels') })
   }
-  details.push(...f.where.filter(f.shows).map((x) => shown(x, fixed(x))))
+  details.push(...f.where.filter((x) => f.shows(x) || always(x)).map((x) => shown(x, fixed(x))))
+  const offers = f.offers.map((g) => ({ ...g, offers: g.offers.filter((o) => !ALWAYS.has(o.id)) }))
 
   const openFact = (id: string) => {
     if (id === 'due' && !readOnly) { setDating(true); return }
@@ -127,8 +138,8 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
         backLabel={nav.backLabel}
         schedule={schedule} details={details} openFact={dating ? 'due' : f.pe.open} factAnchor={f.pe.partRef} factsRef={f.m.section}
         add={!locked && (
-          <AddFactMenu groups={f.offers} attachTo={task.id} onPick={(id) => (id === 'due' ? setDating(true) : f.add(id))}
-            trigger={<><Icon name="plus" size="md" className="text-muted" /><span>{t('Add')}</span></>}
+          <AddFactMenu groups={offers} attachTo={task.id} label={t('Add details')} onPick={(id) => (id === 'due' ? setDating(true) : f.add(id))}
+            trigger={<><Icon name="plus" size="md" className="text-muted" /><span>{t('Add details')}</span></>}
             triggerClassName={`${FACT_ROW} text-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus`} />
         )}
         notice={<>{viewer && <ReadOnlyNote />}{isSample(task) && !readOnly && <SampleNotice />}</>}
@@ -150,13 +161,17 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
           </div>
         )}
         menu={<TaskActionsMenu m={m} page readOnly={locked} onOpen={onOpen}
-          step={position ? { position, hasPrev: nav.hasPrev, hasNext: nav.hasNext, onStep: nav.onStep } : undefined} />}
+          step={position ? { position, hasPrev: nav.hasPrev, hasNext: nav.hasNext, onStep: nav.onStep, arrows, onArrows: setArrows } : undefined} />}
+        steps={position && arrows ? <>
+          <IconButton icon="arrow-up" size="sm" label={t('Previous task')} disabled={!nav.hasPrev} onClick={() => nav.onStep(-1)} className="touch-target" data-task-prev />
+          <IconButton icon="arrow-down" size="sm" label={t('Next task')} disabled={!nav.hasNext} onClick={() => nav.onStep(1)} className="touch-target" data-task-next />
+        </> : undefined}
         onBack={onBack} onToggle={() => m.toggle(task)} onFact={openFact} />
       {!readOnly && f.pe.open && (
         <PartEditor id={f.pe.open} props={props} m={f.m} anchor={f.pe.anchor} segment={f.pe.segment} onSegment={f.pe.setSegment} onClose={f.pe.close} />
       )}
       {dating && <TaskDateSheet task={task} onClose={() => setDating(false)} />}
-      {m.pageDialog && <TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} />}
+      {m.pageDialog && <Suspense fallback={null}><TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} /></Suspense>}
     </>
   )
 }

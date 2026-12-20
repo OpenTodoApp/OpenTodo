@@ -6,6 +6,7 @@
 // 1280×720) and as the phone drawer (512×1036, 390×640).
 // Resolve Playwright locally (npm i / npx -p) or from a global install (npm i -g playwright).
 import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
+import { allFeaturesOn } from './lib/features.mjs'
 const pw = await loadPlaywright()
 
 // A fresh server of its own, or OPENTODO_URL (scripts/lib/harness.mjs).
@@ -25,6 +26,7 @@ const call = async (method, path, body) => {
 
 step('seed: 14 projects, 5 labels, 5 saved views, every destination promoted, favourites pinned')
 await call('POST', '/api/v1/auth/register', { email: 'ada@example.com', name: 'Ada', password: 'correct horse battery staple' })
+await allFeaturesOn(call)
 const projects = []
 for (let i = 1; i <= 14; i++) projects.push((await call('POST', '/api/v1/projects', { name: `Project ${i}` })).id)
 const labels = []

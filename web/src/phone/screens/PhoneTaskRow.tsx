@@ -5,6 +5,7 @@
 // press the screen's own drag and hold read. What a screen does not give its rows
 // (a swipe, a menu, a tick), the phone row does not have there either.
 import { useCallback, useState } from 'react'
+import { useDeadlineDates } from '../../lib/deadlineDates'
 import { usePendingDone } from '../../lib/pendingDone'
 import { useDateTimeFormat } from '../../app/DateTimePrefsProvider'
 import { dragFeedback } from '../../app/listDrop'
@@ -18,11 +19,12 @@ import { rowOf } from '../rowModel'
 import { openTaskFromList } from '../transition'
 import { TaskDateSheet } from './TaskDateSheet'
 
-export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, project, showProject = true, progress, labels, omitLabel, hidden, implied, hasChildren, collapsed, readOnly = false, swipe = false, selectMode = false, ticked = false, dragging = false, held = false,
+export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, project, showProject = true, progress, labels, omitLabel, hidden, workspace, implied, hasChildren, collapsed, readOnly = false, swipe = false, selectMode = false, ticked = false, dragging = false, held = false,
   dropIndicator, dropDepth, dropNote, dropKey, inline, treeItem, motion, logbook = false, onToggle, onTick, onToggleCollapse, onPointerDown, onRowMenu, onContextMenu, onEditTitle }: TaskRowProps) {
   const today = useToday()
   const zone = useViewerZone()
   const dateTime = useDateTimeFormat().resolved
+  const deadlineDates = useDeadlineDates()
   const [dating, setDating] = useState(false)
   const schedule = useCallback(() => setDating(true), [])
   const departing = motion === 'leave'
@@ -31,7 +33,7 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
   // The tick shows with the tap, before the write has come back through the list, as the desktop row's does
   // (a completion draws only its own row; found by the phone profile of the time benchmark).
   const checked = usePendingDone(task) || departing
-  const row = { ...rowOf(task, implied, { today, zone, dateTime, project: showProject ? project : undefined, progress, labels, omitLabel, hidden }), done: checked }
+  const row = { ...rowOf(task, implied, { today, zone, dateTime, project: showProject ? project : undefined, progress, labels, omitLabel, hidden, workspace, deadlineDates }), done: checked }
   const feedback = dragFeedback(prefersReducedMotion())
   const drag = departing ? undefined : onPointerDown
   return (
