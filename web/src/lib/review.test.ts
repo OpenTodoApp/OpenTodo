@@ -203,6 +203,16 @@ describe('rhythms (open-loops-method D5)', () => {
     expect(focusTasks(row, '2026-10-15', tasks)).toEqual([])
   })
 
+  it('Focus: a repeating task or habit done today leaves the focus, its next date notwithstanding (#3192)', async () => {
+    const series = task('h', { recurrence: 'every 3 days', habit: true, due: { date: '2026-10-17' } } as Partial<Task>)
+    const checkIn = task('h1', { series_id: 'h', completed_at: new Date(2026, 9, 14, 9).getTime() })
+    const yesterday = task('h0', { series_id: 'h', completed_at: new Date(2026, 9, 13, 9).getTime() })
+    await mutate('review', 'me', { focus_date: TODAY, focus: 'h,a' })
+    const row = await db.review.get('me')
+    expect(focusTasks(row, TODAY, [series, task('a'), yesterday]).map((x) => x.id)).toEqual(['h', 'a'])
+    expect(focusTasks(row, TODAY, [series, task('a'), yesterday, checkIn]).map((x) => x.id)).toEqual(['a'])
+  })
+
   it('Areas: a top-level project with sub-projects, and those that need attention', () => {
     const projects = [project('home', 'Home'), project('garage', 'Garage', { parent_id: 'home' }), project('garden', 'Garden', { parent_id: 'home' }), project('work', 'Work')]
     const areas = areasOf(inputOf([task('g', { project_id: 'garden', created_at: NOW - DAY })], projects))
