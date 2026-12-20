@@ -15436,9 +15436,6 @@
   "Raised surface": [
     "web/src/app/themes/tokenNames.ts"
   ],
-  "Ramble into tasks": [
-    "web/src/app/palette/registry.ts"
-  ],
   "Range": [
     "web/src/app/CalendarView.tsx",
     "web/src/app/MonthView.tsx",
@@ -19138,6 +19135,9 @@
   ],
   "Takes turns:": [
     "web/src/app/task-detail/RotationLine.tsx"
+  ],
+  "Talk it into tasks": [
+    "web/src/app/palette/registry.ts"
   ],
   "Tap a time to plan {title}": [
     "web/src/app/calendar/tapPlace.tsx"

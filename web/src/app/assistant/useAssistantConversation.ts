@@ -141,7 +141,7 @@ function useComposerState() {
   const [pasted, setPasted] = useState<string | null>(null)
   // Photos of the next message (voice-ramble D3): in memory only, never in the thread.
   const [photos, setPhotos] = useState<PreparedPhoto[]>([])
-  // Each request to start the microphone (the palette's "Ramble into tasks").
+  // Each request to start the microphone (the palette's "Talk it into tasks").
   const [listenRequest, setListenRequest] = useState(0)
   const selectedFor = useRef<string[] | null>(null)
   // The open note a note command is about (notes-assistant D2); goes with the next send only.

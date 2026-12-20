@@ -181,10 +181,25 @@ export function storedFocus(review: Pick<Review, 'focus' | 'focus_date'> | null 
   return review.focus.split(',').map((s) => s.trim()).filter(Boolean)
 }
 
-/** Today's focus as shown: the stored ids that are still live, open tasks, in the stored order. */
-export function focusTasks(review: Pick<Review, 'focus' | 'focus_date'> | null | undefined, today: string, tasks: readonly Task[]): Task[] {
-  const byId = new Map(tasks.map((x) => [x.id, x]))
-  return storedFocus(review, today).map((id) => byId.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at)
+/** The repeating tasks done on `today`: series whose occurrence was completed, checked in or skipped that day (#3192). */
+export function repeatsDoneOn(tasks: Iterable<Task>, today: string, dayStart: number = currentDayStart()): Set<string> {
+  const out = new Set<string>()
+  for (const x of tasks) if (x.series_id && x.completed_at && !x.deleted_at && logicalDay(x.completed_at, dayStart) === today) out.add(x.series_id)
+  return out
+}
+
+/** Whether a focused task still asks for today: live, open, and not a repeating task or habit already done today. */
+export function focusOpen(x: Task | undefined, doneToday: ReadonlySet<string>): x is Task {
+  return !!x && !x.deleted_at && !x.completed_at && !doneToday.has(x.id)
+}
+
+/** Today's focus as shown: the stored ids that still ask for today (`focusOpen`), in the stored order. */
+export function focusTasks(review: Pick<Review, 'focus' | 'focus_date'> | null | undefined, today: string, tasks: readonly Task[], byId?: ReadonlyMap<string, Task>): Task[] {
+  const ids = storedFocus(review, today)
+  if (!ids.length) return []
+  const index = byId ?? new Map(tasks.map((x) => [x.id, x]))
+  const done = repeatsDoneOn(tasks, today)
+  return ids.map((id) => index.get(id)).filter((x): x is Task => focusOpen(x, done))
 }
 
 /** An area of the Monthly look: a top-level project holding sub-projects, and those of them that need attention. */
