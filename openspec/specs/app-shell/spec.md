@@ -389,7 +389,6 @@ Below 768 px the shell SHALL show a bottom tab bar with Inbox, Today and Upcomin
 - **WHEN** a project is open on a phone and the user taps Projects
 - **THEN** the top-level Projects page opens, and after Today the tab returns to that page
 
-
 ### Requirement: Resizable sidebar
 From 1024 px the sidebar SHALL be resizable by dragging its edge between 15 rem and 22.5 rem, remembered per device, and SHALL be collapsible to icons with the sidebar toggle on the sidebar's edge and the shortcut `[`.
 
@@ -1494,3 +1493,14 @@ In the installed app's own window (display mode standalone) from 768 px wide, ou
 #### Scenario: On a phone
 - **WHEN** the installed app runs on a 390 px screen
 - **THEN** no Back and Forward buttons are in the menu drawer, and the bar's Back and the edge swipe work as before
+
+### Requirement: A list keeps to a column on a very wide surface
+A list page that shows rows SHALL keep its content to a 64 rem column, aligned to the surface's left edge, while its surface is at least 100 rem wide; below that it SHALL span the surface as before. A board, a timeline and the Columns layout SHALL keep the whole surface.
+
+#### Scenario: Ultrawide screen
+- **WHEN** the user opens Today on a 2560 px wide window
+- **THEN** the header and rows keep to a 64 rem column from the left edge and the space on the right is empty
+
+#### Scenario: Laptop
+- **WHEN** the user opens Today on a 1280 px wide window
+- **THEN** the page spans the surface as before
