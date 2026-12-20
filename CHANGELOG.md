@@ -51,6 +51,7 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 ### Fixed
 
 - **The Android app's quick add and lists keep their place around the keyboard.** From Android 15, the quick-add sheet grew by the keyboard's height and a list's header slid down after typing or a few taps; both now stay where they belong.
+- **The iPad app no longer freezes after you sign in.** Since 1.24.0 turned Native screens on, a window 600 pt or wider laid itself out again and again while it waited for the sidebar, so the app showed the Inbox and took no touch.
 - **The iPhone app fills an iPhone Duo's inner screen.** It was built with the iOS 26 SDK, so iOS showed it letterboxed at iPhone size; it is now built with Xcode 27 and gets the tablet layout when unfolded.
 - **Search and Statistics stay in the workspace you are in.** Ctrl+K listed tasks from every workspace and Statistics counted them all; now both follow the current workspace, and All workspaces covers every one (#3209).
 - **Outlook calendars with many repeating meetings sync again.** A Microsoft 365 or Outlook.com calendar stopped with "The calendar server sent more than 4 MB at once" when its repeating meetings carried long invitation texts, because every occurrence repeated that text in the listing. Calendar sync now lists events without their text, which it never used, so a page of 250 events stays well under the limit (#3251).
