@@ -8338,5 +8338,7 @@
   "Photon (free)": "Photon（免费）",
   "Photon server": "Photon 服务器",
   "Powered by {name}": "由 {name} 提供",
-  "Remove the key": "移除密钥"
+  "Remove the key": "移除密钥",
+  "Workspaces, projects and labels": "工作区、项目和标签",
+  "Search workspaces, projects and labels": "搜索工作区、项目和标签"
 }

@@ -8338,5 +8338,7 @@
   "Photon (free)": "Photon (مجاني)",
   "Photon server": "خادم Photon",
   "Powered by {name}": "بدعم من {name}",
-  "Remove the key": "إزالة المفتاح"
+  "Remove the key": "إزالة المفتاح",
+  "Workspaces, projects and labels": "مساحات العمل والمشاريع والتسميات",
+  "Search workspaces, projects and labels": "ابحث في مساحات العمل والمشاريع والتسميات"
 }

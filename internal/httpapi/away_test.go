@@ -82,6 +82,33 @@ func TestAwayOnlyChosenProjects(t *testing.T) {
 	}
 }
 
+// away-workspace (#3206): a workspace covers its projects' series and those
+// without a project, and nothing of the other workspace.
+func TestAwayOnlyChosenWorkspace(t *testing.T) {
+	e := ownerEnv(t)
+	resp, ws := e.do("POST", "/api/v1/workspaces", map[string]any{"name": "Work"})
+	e.mustStatus(resp, 201, ws)
+	wsID := ws["id"].(string)
+	sprint := e.newProject(map[string]any{"name": "Sprint", "workspace_id": wsID})
+	report := e.newTask(map[string]any{"title": "Report", "project_id": sprint, "due": map[string]any{"date": "2030-01-12"}, "recurrence": "every day"})
+	standup := e.newTask(map[string]any{"title": "Standup", "workspace_id": wsID, "due": map[string]any{"date": "2030-01-12"}, "recurrence": "every day"})
+	plants := e.newTask(map[string]any{"title": "Water the plants", "due": map[string]any{"date": "2030-01-12"}, "recurrence": "every day"})
+	resp, out := e.do("POST", "/api/v1/away", map[string]any{"from": "2030-01-12", "to": "2030-01-14", "workspaces": []string{wsID}})
+	e.mustStatus(resp, 200, out)
+	for _, id := range []string{report, standup} {
+		if due := e.task(id)["due"].(map[string]any)["date"]; due != "2030-01-15" {
+			t.Fatalf("%s due %v", e.task(id)["title"], due)
+		}
+	}
+	if due := e.task(plants)["due"].(map[string]any)["date"]; due != "2030-01-12" {
+		t.Fatalf("Water the plants moved to %v", due)
+	}
+	resp, out = e.do("POST", "/api/v1/away", map[string]any{"from": "2030-01-12", "to": "2030-01-14", "workspaces": []string{"nope"}})
+	if resp.StatusCode != 404 || errCode(out) != "not_found" {
+		t.Fatalf("unknown workspace: %d %v", resp.StatusCode, out)
+	}
+}
+
 func TestAwayRefusals(t *testing.T) {
 	e := ownerEnv(t)
 	anon := e.bearerClient()

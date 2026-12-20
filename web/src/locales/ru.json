@@ -8338,5 +8338,7 @@
   "Photon (free)": "Photon (бесплатно)",
   "Photon server": "Сервер Photon",
   "Powered by {name}": "На основе {name}",
-  "Remove the key": "Удалить ключ"
+  "Remove the key": "Удалить ключ",
+  "Workspaces, projects and labels": "Рабочие пространства, проекты и метки",
+  "Search workspaces, projects and labels": "Искать рабочие пространства, проекты и метки"
 }
