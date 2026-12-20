@@ -56,7 +56,7 @@ A project, a label, a saved view and a task without a project SHALL each carry a
 - **THEN** the project is listed in the default workspace, no operation is written, and it moves to its workspace once that workspace arrives in a sync response
 
 ### Requirement: The current workspace on a device
-Each device SHALL remember the current workspace (never synced; the default workspace on a device that has not chosen one, or whose chosen workspace is gone). The sidebar's header row SHALL be the workspace control: the current workspace's icon or colour and name, opening a switcher that lists the user's workspaces with their Inbox and Today counts, marks the current one, and offers "New workspace" and "Manage workspaces". Every view, group, count, search and quick add SHALL show and act on the current workspace only: Inbox, Today, Upcoming, Calendar, Loop home, Next, Waiting, Anytime, Someday, Assigned to me, Completed, Updates, Trash, Filter, Review, Statistics, the Favourites, Projects, Labels and Filters groups, the labels overview, the archived projects list and the Plan. Switching SHALL keep the current view when it exists in the target workspace (the Inbox stays the Inbox) and open the Inbox otherwise. The switcher SHALL be reachable by keyboard from the sidebar and through the palette commands "Switch to workspace …" (one entry per workspace) and "New workspace"; no default key SHALL be assigned.
+Each device SHALL remember the current workspace (never synced; the default workspace on a device that has not chosen one, or whose chosen workspace is gone). The sidebar's header row SHALL be the workspace control: the current workspace's icon or colour and name, opening a switcher that lists the user's workspaces with their Inbox and Today counts, marks the current one, and offers "New workspace" and "Manage workspaces". Every view, group, count, search and quick add SHALL show and act on the current workspace only, the command bar's search included (in All workspaces it searches every shown workspace and names each result's workspace): Inbox, Today, Upcoming, Calendar, Loop home, Next, Waiting, Anytime, Someday, Assigned to me, Completed, Updates, Trash, Filter, Review, Statistics, the Favourites, Projects, Labels and Filters groups, the labels overview, the archived projects list and the Plan. Switching SHALL keep the current view when it exists in the target workspace (the Inbox stays the Inbox) and open the Inbox otherwise. The switcher SHALL be reachable by keyboard from the sidebar and through the palette commands "Switch to workspace …" (one entry per workspace) and "New workspace"; no default key SHALL be assigned.
 
 #### Scenario: Switch keeps the view
 - **WHEN** the user is in Today of "Personal" with 4 tasks and switches to "Work"
@@ -80,7 +80,7 @@ Each device SHALL remember the current workspace (never synced; the default work
 
 #### Scenario: Palette crosses workspaces
 - **WHEN** the user is in "Personal", opens the palette and types the title of a task that lives in "Work"
-- **THEN** the task is listed with "Work" as its marker, and picking it switches the device to Work and opens the task
+- **THEN** the task is not listed; only in All workspaces does the same search list it, with "Work" as its marker, and picking it switches the device to Work and opens the task
 
 #### Scenario: Keyboard only
 - **WHEN** the user focuses the workspace control with the keyboard, presses Enter, moves with the arrows and presses Enter on "Work"

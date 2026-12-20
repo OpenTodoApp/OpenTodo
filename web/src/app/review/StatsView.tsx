@@ -5,7 +5,7 @@
 // which reads this device's own activity record and says so (design D5).
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Icon, Menu, MenuItem, PageBody, PageHeader, SegmentedControl } from '../../ui'
-import { NO_TASK_ROWS, useAllLabels, useAllProjects, useAllTaskRows, useMemberships } from '../../lib/localData'
+import { NO_TASK_ROWS, useAllLabels, useAllProjects, useMemberships, useWorkspaceTaskRows } from '../../lib/localData'
 import { currentDayStart, formatDate, formatTime, hhmmOf, monthName, weekdayName } from '../../lib/dates'
 import { useMe } from '../../lib/sharing'
 import { comparisonOf, PERIOD_KINDS, PERIOD_LABELS, periodFor, sharedIds, type DashboardPeriod, type Period } from '../../lib/stats'
@@ -571,7 +571,8 @@ function KeepsSlipping({ slipping, projectOf }: { slipping: readonly Slip[]; pro
 export function StatsView() {
   const today = useToday()
   const weekStart = useDateTimeFormat().resolved.weekStart
-  const tasks = useAllTaskRows()
+  // The current workspace's tasks, every shown workspace's in All workspaces (#3209).
+  const { tasks, outside } = useWorkspaceTaskRows()
   const notes = useNoteRows()
   const notesOn = useFeature('notes')
   // Deleted projects too: their tasks are in the Trash with them and must not count.
@@ -579,7 +580,8 @@ export function StatsView() {
   const labels = useAllLabels()
   const memberships = useMemberships()
   const me = useMe()
-  const entries = useLiveEntries()
+  const liveEntries = useLiveEntries()
+  const entries = useMemo(() => (outside.size ? liveEntries.filter((e) => !outside.has(e.task_id)) : liveEntries), [liveEntries, outside])
   const now = useMinuteNow(entries.some((e) => e.ended_at === null))
   // This device's due-date changes, read once per open (design D5, D8).
   const read = useSlipRows()
