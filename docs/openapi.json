@@ -564,6 +564,10 @@
           "sort_dir": {
             "type": "string"
           },
+          "undated": {
+            "description": "Where tasks without a value go under a date order (GitHub issue #3264): \"first\", or \"\" and anything else for last. An enumeration as a string, like sort_dir.",
+            "type": "string"
+          },
           "workspace_id": {
             "description": "Workspace of the label, null for the default (OpenSpec change workspaces).",
             "type": [
@@ -1410,6 +1414,10 @@
           },
           "subtasks": {
             "description": "Nest subtasks in the List layout (GitHub issue 1108): \"nested\" shows a match under its parent when both match, as Today's option does; \"\" or any other value is the flat list.",
+            "type": "string"
+          },
+          "undated": {
+            "description": "Where tasks without a value go under a date order (GitHub issue #3264): \"first\", or \"\" for last.",
             "type": "string"
           },
           "workspace_id": {
@@ -19306,6 +19314,9 @@
                   "sort_dir": {
                     "type": "string"
                   },
+                  "undated": {
+                    "type": "string"
+                  },
                   "workspace_id": {
                     "type": [
                       "string",
@@ -19497,6 +19508,9 @@
                     "type": "string"
                   },
                   "sort_dir": {
+                    "type": "string"
+                  },
+                  "undated": {
                     "type": "string"
                   },
                   "workspace_id": {
@@ -52444,6 +52458,7 @@
                       "sort_by": "example",
                       "sort_dir": "example",
                       "subtasks": "example",
+                      "undated": "2026-11-20",
                       "workspace_id": "00000000-0000-4000-8000-000000000001"
                     }
                   ]
@@ -52516,6 +52531,7 @@
                 "sort_by": "example",
                 "sort_dir": "example",
                 "subtasks": "example",
+                "undated": "2026-11-20",
                 "workspace_id": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
@@ -52599,6 +52615,9 @@
                   "subtasks": {
                     "type": "string"
                   },
+                  "undated": {
+                    "type": "string"
+                  },
                   "workspace_id": {
                     "type": [
                       "string",
@@ -52645,6 +52664,7 @@
                   "sort_by": "example",
                   "sort_dir": "example",
                   "subtasks": "example",
+                  "undated": "2026-11-20",
                   "workspace_id": "00000000-0000-4000-8000-000000000001"
                 },
                 "schema": {
@@ -52751,6 +52771,7 @@
                   "sort_by": "example",
                   "sort_dir": "example",
                   "subtasks": "example",
+                  "undated": "2026-11-20",
                   "workspace_id": "00000000-0000-4000-8000-000000000001"
                 },
                 "schema": {
@@ -52820,6 +52841,7 @@
                 "sort_by": "example",
                 "sort_dir": "example",
                 "subtasks": "example",
+                "undated": "2026-11-20",
                 "workspace_id": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
@@ -52903,6 +52925,9 @@
                   "subtasks": {
                     "type": "string"
                   },
+                  "undated": {
+                    "type": "string"
+                  },
                   "workspace_id": {
                     "type": [
                       "string",
@@ -52949,6 +52974,7 @@
                   "sort_by": "example",
                   "sort_dir": "example",
                   "subtasks": "example",
+                  "undated": "2026-11-20",
                   "workspace_id": "00000000-0000-4000-8000-000000000001"
                 },
                 "schema": {
