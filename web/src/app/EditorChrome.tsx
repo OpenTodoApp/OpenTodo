@@ -56,7 +56,7 @@ export function useEditorChrome(o: ChromeOptions): EditorChrome {
   const items: Item[] = !open ? []
     // At most eight at a time, so the list never scrolls: typing narrows it.
     : open.s.kind === 'slash' ? filterCommands(commands, open.s.query, open.view, o.env).slice(0, MAX_ITEMS).map((cmd) => ({ kind: 'command' as const, cmd }))
-      : open.s.kind === 'link' ? linkItems(o.env, open.s.query)
+      : open.s.kind === 'link' ? linkItems(o.env, open.s.query, !!open.s.embed)
         : mentionCandidates(o.members, open.s.query, o.me).map((m) => ({ kind: 'member' as const, m }))
   const itemsRef = useRef(items)
   itemsRef.current = items
@@ -145,9 +145,9 @@ export function useEditorChrome(o: ChromeOptions): EditorChrome {
 }
 
 /** The link picker's rows: the matches grouped by kind, then New note "<text>" (note-links D3). */
-function linkItems(env: CommandEnv, query: string): Item[] {
+function linkItems(env: CommandEnv, query: string, embed: boolean): Item[] {
   if (!env.linkTo) return []
-  const rows = env.linkTo.candidates(query)
+  const rows = env.linkTo.candidates(query).filter((c) => !embed || c.kind === 'note')
   const items: Item[] = rows.map((c) => ({ kind: 'link' as const, c }))
   if (offersNewNote(query, rows)) items.push({ kind: 'new', title: query.trim() })
   return items
@@ -161,7 +161,7 @@ function SuggestList({ id, open, items, active, onPick }: { id: string; open: { 
   const list = useRef<HTMLUListElement>(null)
   const caret = useMemo(() => ({ current: { contextElement: open.view.dom, getBoundingClientRect: () => caretRect(open.view, open.s.from) } }), [open.view, open.s.from])
   const pos = useAnchored(caret, caret, list, { placement: 'bottom-start', gap: 4, padding: 8 })
-  const label = open.s.kind === 'slash' ? t('Commands') : open.s.kind === 'link' ? t('Link to') : t('Mention a member')
+  const label = open.s.kind === 'slash' ? t('Commands') : open.s.kind === 'link' ? (open.s.embed ? t('Show a note here') : t('Link to')) : t('Mention a member')
   const link = open.s.kind === 'link'
   return (
     <ul ref={list} id={id} role="listbox" aria-label={label} className={`slash-menu fixed${link ? ' link-menu' : ''}`} style={{ /* physical: viewport coordinates */ left: pos?.left ?? 0, top: pos?.top ?? 0, opacity: pos ? 1 : 0 }} data-suggest={open.s.kind}>

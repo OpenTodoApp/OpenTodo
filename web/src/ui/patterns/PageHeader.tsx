@@ -102,6 +102,8 @@ export interface PageHeaderProps {
   kind?: 'day' | 'tool'
   /** A day page's briefing under the title: one or two sentences at the prose step. */
   briefing?: ReactNode
+  /** The page shows its title itself (a note's title field, notes-foglio D3): on a phone the large title is left for screen readers only, and the bar takes it once scrolled. */
+  titleInBody?: boolean
 }
 
 /** The title of a day page at the display step, of every other page at the header step (precision-shell D1). */

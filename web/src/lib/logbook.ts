@@ -1,8 +1,9 @@
 // The Completed view as a logbook (OpenSpec change `completed-date-filters`,
 // design D4): completions newest first, grouped by the local day they happened,
-// rendered a page at a time; or grouped by project (completed-view-review D2).
+// rendered a page at a time; or grouped by project (completed-view-review D2), by
+// week or month, or not at all, oldest first when asked (completed-view-options).
 // Pure; the view passes the viewer's `today`.
-import { addDaysISO, currentDateTime, currentDayStart, formatDate, logicalDay, type ResolvedDateTime } from './dates'
+import { addDaysISO, currentDateTime, currentDayStart, formatDate, logicalDay, monthName, weekStartOf, type ResolvedDateTime } from './dates'
 import type { Task } from './types'
 import { t } from './i18n'
 
@@ -14,6 +15,8 @@ export interface LogbookGroup {
   date: string
   /** Grouped by project (completed-view-review D2): the project's id, null for the Inbox; absent by day. */
   project?: string | null
+  /** Grouped by week or month (`date` is its first day), or in one group (`none`); absent by day and by project. */
+  period?: 'week' | 'month' | 'none'
   tasks: Task[]
 }
 
@@ -24,17 +27,39 @@ export function logbookHeading(date: string, today: string, p: ResolvedDateTime 
   return formatDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'heading' : 'long', p, today)
 }
 
+/** A week's or a month's heading (completed-view-options D2): "This week", "Last week", "Week of …"; "This month", "Last month", the month. */
+export function periodHeading(by: 'week' | 'month', start: string, today: string, p: ResolvedDateTime = currentDateTime()): string {
+  if (by === 'week') {
+    const now = weekStartOf(today, p)
+    if (start === now) return t('This week')
+    if (start === addDaysISO(now, -7)) return t('Last week')
+    return t('Week of {date}', { date: formatDate(start, start.slice(0, 4) === today.slice(0, 4) ? 'long' : 'compact', p, today) })
+  }
+  const month = today.slice(0, 7)
+  if (start.slice(0, 7) === month) return t('This month')
+  if (start.slice(0, 7) === addMonths(month, -1)) return t('Last month')
+  return monthName(start, 'long', start.slice(0, 4) !== today.slice(0, 4))
+}
+
+/** `YYYY-MM` moved by `n` months. */
+function addMonths(ym: string, n: number): string {
+  const total = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 + n
+  return `${String(Math.floor(total / 12)).padStart(4, '0')}-${String((total % 12) + 1).padStart(2, '0')}`
+}
+
 /**
- * The first `limit` completed tasks, newest first, grouped by local completion day
- * (days newest first). `total` counts every completed, live task given.
+ * The first `limit` completed tasks, newest first (oldest first when asked), grouped
+ * by local completion day, week or month, by project, or in one group (`none`).
+ * `total` counts every completed, live task given.
  */
-export function logbookGroups(tasks: readonly Task[], limit: number, by: 'day' | 'project' = 'day'): { groups: LogbookGroup[]; total: number } {
+export function logbookGroups(tasks: readonly Task[], limit: number, by: 'day' | 'week' | 'month' | 'project' | 'none' = 'day', order: 'newest' | 'oldest' = 'newest', p: ResolvedDateTime = currentDateTime()): { groups: LogbookGroup[]; total: number } {
+  const sign = order === 'oldest' ? -1 : 1
   const done = tasks.filter((task) => task.completed_at !== null && !task.deleted_at)
-    .sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .sort((a, b) => sign * ((b.completed_at ?? 0) - (a.completed_at ?? 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   const groups: LogbookGroup[] = []
   const shown = done.slice(0, Math.max(0, limit))
   if (by === 'project') {
-    // One group per project, in the order of each project's newest completion (D2).
+    // One group per project, in the order of each project's first completion shown (D2).
     const byProject = new Map<string, LogbookGroup>()
     for (const tk of shown) {
       const key = tk.project_id ?? ''
@@ -48,11 +73,14 @@ export function logbookGroups(tasks: readonly Task[], limit: number, by: 'day' |
     }
     return { groups, total: done.length }
   }
+  if (by === 'none') return { groups: shown.length ? [{ date: '', period: 'none', tasks: shown }] : [], total: done.length }
+  // By day, week or month: consecutive completions of the same period form one group.
+  const keyOf = (date: string) => (by === 'week' ? weekStartOf(date, p) : by === 'month' ? `${date.slice(0, 7)}-01` : date)
   for (const tk of shown) {
-    const date = logicalDay(tk.completed_at!, currentDayStart())
+    const date = keyOf(logicalDay(tk.completed_at!, currentDayStart()))
     const last = groups[groups.length - 1]
     if (last && last.date === date) last.tasks.push(tk)
-    else groups.push({ date, tasks: [tk] })
+    else groups.push(by === 'day' ? { date, tasks: [tk] } : { date, period: by, tasks: [tk] })
   }
   return { groups, total: done.length }
 }

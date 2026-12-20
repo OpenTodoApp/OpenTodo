@@ -1,1 +1,0 @@
-- **A background picture of your own.** Settings → Appearance → Background picture puts a picture behind the whole app, blurred under a veil (Veil), or behind the title of Today and Upcoming (Header). It stays on the device you set it on. Thanks to @Aahlad78 for the first version in #3193.

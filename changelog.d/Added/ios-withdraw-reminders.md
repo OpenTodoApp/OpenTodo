@@ -1,1 +1,0 @@
-- **Completed tasks close their reminders on the iPhone too.** When a task is completed on another device or by someone you share it with, its reminder notification goes away in the iPhone app once it has synced, when you open it or at its next background refresh, and an urgent reminder's alarm stops. Nothing new goes through the push relay (#2543).

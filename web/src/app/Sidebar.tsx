@@ -150,7 +150,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
         <SpaceSwitch space={space} collapsed={collapsed} />
         {space === 'notes' ? (
           <nav className="space-y-0.5" aria-label={t('Notes')} data-sidebar-primary>
-            {item({ view: 'notes', graph: false }, t('All notes'), 'notebook-pen')}{prefsRow?.daily_notes === true && item({ view: 'notes', day: logicalToday() }, t('Today\'s note'), 'calendar-days') /* daily-notes D5: under All notes */}
+            {item({ view: 'notes', graph: false }, t('All notes'), 'notebook-pen')}{prefsRow?.daily_notes === true && item({ view: 'notes', day: logicalToday() }, t('Today\'s note'), 'calendar-days') /* daily-notes D5: under All notes */}{prefsRow?.daily_notes === true && item({ view: 'notes', journal: true }, t('Journal'), 'book-open') /* note-journal D1: under Today's note */}
             {item({ view: 'notes', graph: true }, t('Graph'), 'waypoints') /* notes-graph-page D1: the page's Graph mode */}
             {item({ view: 'notes', resurface: true }, t('Resurface'), 'history', undefined, <Suspense fallback={null}><ResurfaceDot /></Suspense>) /* notes-resurface D4: a dot while notes wait, in its own chunk */}
           </nav>

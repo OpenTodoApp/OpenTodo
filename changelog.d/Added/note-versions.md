@@ -1,0 +1,1 @@
+- **Versions of a note.** The Versions button beside an open note lists the times its text changed, shows what changed since each one line by line, and restores an earlier version as a new edit.

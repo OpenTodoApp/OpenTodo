@@ -10,8 +10,10 @@ import { closePanel } from './panel'
 import { useShortcutScope } from './shortcuts'
 import { t } from '../lib/i18n'
 
-export function PanelFrame({ title, children, actions, edge, testId, inline, onEscape, onClose = closePanel }: {
+export function PanelFrame({ title, head, children, actions, edge, testId, inline, onEscape, onClose = closePanel }: {
   title: string
+  /** Drawn in place of the title (the note's tabs, notes-foglio D3); the title still names the panel. */
+  head?: ReactNode
   children: ReactNode
   actions?: ReactNode
   /** On the frame's left edge, positioned against it (a resize handle). */
@@ -39,7 +41,7 @@ export function PanelFrame({ title, children, actions, edge, testId, inline, onE
     <aside data-panel-frame={testId ?? title} data-panel-inline={inline || undefined} aria-label={title} className={frame}>
       {edge}
       <div data-panel-header className={`flex items-center gap-2 border-b border-default px-3 py-2 ${inline ? '' : 'pt-[max(0.5rem,var(--safe-top))]'}`}>
-        <h2 className="min-w-0 flex-1 truncate text-h3 font-semibold text-strong">{title}</h2>
+        {head ?? <h2 className="min-w-0 flex-1 truncate text-h3 font-semibold text-strong">{title}</h2>}
         {actions}
         <IconButton icon="x" label={t('Close')} onClick={onClose} data-overlay-close className="touch-target" />
       </div>

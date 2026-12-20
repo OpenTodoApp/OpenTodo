@@ -1404,15 +1404,16 @@ public struct ShellQuickAddOption: Codable, Equatable, Sendable, ContractValidat
     }
 }
 
-/// Which tool: the date menu, priority, project or label.
+/// Which tool: the date menu, priority, project, label or reminder (contract 2: the web app sends `reminder` only to a shell of contract version 2 or later).
 public enum ShellQuickAddToolId: String, Codable, CaseIterable, Sendable {
     case date
     case priority
     case project
     case label
+    case reminder
 }
 
-/// A tool of the sheet's tool row (date, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options.
+/// A tool of the sheet's tool row (date, reminder, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options.
 public struct ShellQuickAddTool: Codable, Equatable, Sendable, ContractValidating {
     public var id: ShellQuickAddToolId
     public var label: String
@@ -1530,7 +1531,7 @@ public struct ShellQuickAddPreview: Codable, Equatable, Sendable, ContractValida
         for item in dates {
             try item.validate()
         }
-        guard tools.count <= 4 else { throw ContractError.invalid("ShellQuickAddPreview.tools") }
+        guard tools.count <= 8 else { throw ContractError.invalid("ShellQuickAddPreview.tools") }
         for item in tools {
             try item.validate()
         }

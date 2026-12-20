@@ -28,9 +28,11 @@ export interface ProjectPickerFieldProps {
   className?: string
   /** Offer "Create “…”" for a typed name no project has, and report it (move-to-new-project). */
   onCreate?: (name: string) => unknown
+  /** `chip`: a quiet pill under a note's title (notes-foglio D2) instead of a field. */
+  look?: 'field' | 'chip'
 }
 
-export function ProjectPickerField({ label, projects, value, onChange, rankContext, inbox = true, noneLabel = t('None'), repickNone = false, disabled, className = '', onCreate }: ProjectPickerFieldProps) {
+export function ProjectPickerField({ label, projects, value, onChange, rankContext, inbox = true, noneLabel = t('None'), repickNone = false, disabled, className = '', onCreate, look = 'field' }: ProjectPickerFieldProps) {
   const [open, setOpen] = useState(false)
   const anchor = useRef<HTMLButtonElement>(null)
   const items = useMemo<PickerItem[]>(() => {
@@ -44,14 +46,14 @@ export function ProjectPickerField({ label, projects, value, onChange, rankConte
 
   return (
     <>
-      <button ref={anchor} type="button" className={`ui-input flex items-center gap-2 text-start ${className}`} disabled={disabled}
+      <button ref={anchor} type="button" className={`${look === 'chip' ? 'note-chip' : 'ui-input flex items-center gap-2'} text-start ${className}`} disabled={disabled}
         aria-label={`${label}: ${shown}`} aria-haspopup="dialog" aria-expanded={open}
         onClick={() => setOpen(true)}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setOpen(true) } }}>
         {current.project ? <ProjectMark project={current.project} />
           : <Icon name={current.key === INBOX_KEY ? 'inbox' : 'circle'} className="shrink-0 text-faint" />}
         <span className="min-w-0 flex-1 truncate">{shown}</span>
-        <Icon name="chevron-down" className="shrink-0 text-faint" />
+        {look === 'field' && <Icon name="chevron-down" className="shrink-0 text-faint" />}
       </button>
       <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} label={label} align="start" width="sm:w-80" className="p-2">
         <ComboboxPanel<PickerItem>

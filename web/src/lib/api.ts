@@ -374,7 +374,7 @@ export const api = {
   transferProject: (projectId: string, userId: string) =>
     request<Membership>('POST', `/api/v1/projects/${encodeURIComponent(projectId)}/transfer`, { userId }),
   // Trash and history (OpenSpec change `trash-and-history`): history is read live, never cached.
-  history: (entity: 'task' | 'project', id: string, before?: number) =>
+  history: (entity: 'task' | 'project' | 'note', id: string, before?: number) =>
     request<HistoryPage>('GET', `/api/v1/${entity}s/${encodeURIComponent(id)}/history${before ? `?before=${before}` : ''}`),
   purge: (entity: 'task' | 'project' | 'note', id: string) =>
     request<{ purged: PurgeCounts }>('DELETE', `/api/v1/${entity}s/${encodeURIComponent(id)}/purge`),

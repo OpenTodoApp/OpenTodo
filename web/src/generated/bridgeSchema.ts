@@ -1327,7 +1327,8 @@ export const DEFS: Record<string, Node> = {
       "date",
       "priority",
       "project",
-      "label"
+      "label",
+      "reminder"
     ],
     "x-since": 1
   },
@@ -1464,7 +1465,7 @@ export const DEFS: Record<string, Node> = {
         "items": {
           "$ref": "#/$defs/ShellQuickAddTool"
         },
-        "maxItems": 4
+        "maxItems": 8
       },
       "words": {
         "$ref": "#/$defs/ShellQuickAddWords"
