@@ -1,1 +1,1 @@
-- **Statistics count the workspace you are in.** Completed, created, late and tracked time counted every workspace; now they follow the current one, and All workspaces counts them all (#3209).
+- **Search and Statistics stay in the workspace you are in.** Ctrl+K listed tasks from every workspace and Statistics counted them all; now both follow the current workspace, and All workspaces covers every one (#3209).
