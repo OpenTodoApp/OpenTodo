@@ -1,6 +1,6 @@
 ---
 title: Running on Synology
-summary: Run OpenTodo on a Synology NAS with Container Manager (DSM 7.2 and later), the data folder and its owner, https with DSM's reverse proxy and Let's Encrypt or with Tailscale at home, updates and backups.
+summary: Run OpenTodo on a Synology NAS with Container Manager (DSM 7.2 and later), the data folder and its owner, https with DSM's reverse proxy and Let's Encrypt or Tailscale, updates and backups.
 audience: admin
 specs: [self-hosting]
 screens: []
