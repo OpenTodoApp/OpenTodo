@@ -1444,6 +1444,9 @@
   "Add to today’s focus": [
     "web/src/app/focus/focusRequest.tsx"
   ],
+  "Add to today…": [
+    "web/src/app/notes/NotesHome.tsx"
+  ],
   "Add to {app}": [
     "web/src/app/ShareCapture.tsx"
   ],
@@ -1716,7 +1719,8 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "All notes": [
-    "web/src/app/Sidebar.tsx"
+    "web/src/app/Sidebar.tsx",
+    "web/src/app/notes/NotesPage.tsx"
   ],
   "All occurrences": [
     "web/src/app/filter/ConditionEditor.tsx",
@@ -3141,7 +3145,8 @@
     "web/src/app/calendar/CapacityLine.tsx"
   ],
   "Callout": [
-    "web/src/app/editorCommands.ts"
+    "web/src/app/editorCommands.ts",
+    "web/src/app/notes/NotesHome.tsx"
   ],
   "Calls to return": [
     "web/src/lib/review.ts"
@@ -5663,7 +5668,8 @@
   "Diagram": [
     "web/src/app/CodeDrawing.tsx",
     "web/src/app/editorCode.tsx",
-    "web/src/app/editorCommands.ts"
+    "web/src/app/editorCommands.ts",
+    "web/src/app/notes/NotesHome.tsx"
   ],
   "Dictate a note": [
     "web/src/app/notes/NotesStream.tsx"
@@ -7741,7 +7747,8 @@
     "web/src/app/desk/DeskDialog.tsx"
   ],
   "Formula": [
-    "web/src/app/editorCommands.ts"
+    "web/src/app/editorCommands.ts",
+    "web/src/app/notes/NotesHome.tsx"
   ],
   "Forward": [
     "web/src/app/HistoryButtons.tsx"
@@ -7843,6 +7850,9 @@
   ],
   "From this server · Server default": [
     "web/src/app/ThemeRow.tsx"
+  ],
+  "From your notes": [
+    "web/src/app/notes/NotesHome.tsx"
   ],
   "From {date} on: a change here starts a new repeating task from this date; earlier occurrences stay as they are.": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
@@ -9551,8 +9561,7 @@
   "Journal": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/notes/DailyNote.tsx",
-    "web/src/app/notes/Journal.tsx",
-    "web/src/app/notes/NotesSidebar.tsx"
+    "web/src/app/notes/Journal.tsx"
   ],
   "Jump to latest": [
     "web/src/app/assistant/useFollowStream.tsx"
@@ -11046,7 +11055,6 @@
   "More": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/TriageBar.tsx",
-    "web/src/app/editor/InsertBar.tsx",
     "web/src/app/review/charts.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/wordPicker.tsx",
@@ -12719,6 +12727,7 @@
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NotesHome.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/callout.ts",
@@ -13459,7 +13468,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "On this page": [
-    "web/src/app/help/HelpView.tsx"
+    "web/src/app/help/HelpView.tsx",
+    "web/src/app/notes/NoteDetails.tsx"
   ],
   "On this phone": [
     "web/src/lib/settingsCopy.ts"
@@ -14624,7 +14634,7 @@
     "web/src/app/focus/FocusSettings.tsx"
   ],
   "Pinned": [
-    "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/notes/NotesHome.tsx",
     "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/notes/NotesStream.tsx"
   ],
@@ -15164,6 +15174,7 @@
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/calendar/PlanPanel.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
+    "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
@@ -15552,7 +15563,6 @@
   ],
   "Recent": [
     "web/src/app/notes/NotesPage.tsx",
-    "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/ui/Combobox/useCombobox.ts"
   ],
@@ -16258,9 +16268,6 @@
   ],
   "Resize sidebar": [
     "web/src/app/Shell.tsx"
-  ],
-  "Resize the note": [
-    "web/src/app/notes/NoteEditor.tsx"
   ],
   "Resize the planning list": [
     "web/src/app/calendar/PlanPanel.tsx"
@@ -19103,7 +19110,8 @@
   ],
   "Table": [
     "web/src/app/EditorChrome.tsx",
-    "web/src/app/editorCommands.ts"
+    "web/src/app/editorCommands.ts",
+    "web/src/app/notes/NotesHome.tsx"
   ],
   "Take a break": [
     "web/src/app/focus/BreakReminder.tsx",
@@ -21847,6 +21855,7 @@
     "web/src/app/habits/HabitsOverview.tsx",
     "web/src/app/notes/Journal.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/notes/NotesHome.tsx",
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/review/CloseDay.tsx",
@@ -22788,6 +22797,7 @@
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/notes/NoteTabs.tsx",
+    "web/src/app/notes/NotesHome.tsx",
     "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/notes/ResurfaceView.tsx",
@@ -23132,6 +23142,7 @@
     "web/src/lib/rules/catalogue.ts"
   ],
   "Version history": [
+    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx"
   ],
@@ -26961,6 +26972,7 @@
     "web/src/app/assistant/blocks/StatsBlock.tsx",
     "web/src/app/assistant/blocks/TaskBlock.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
+    "web/src/app/notes/NotesHome.tsx",
     "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-detail/Subtasks.tsx",
     "web/src/phone/components/TodayHabitsRow.tsx",
