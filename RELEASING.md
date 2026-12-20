@@ -91,7 +91,7 @@ Only when every gate passes:
 - for a final tag, the `packages` job (`.github/workflows/packages.yml`) publishes `ot` to the package managers as `opentodo-cli`, from the release's own binaries and `SHA256SUMS` (manifests by `scripts/release/packages.mjs`), then installs it from each channel and compares `ot version --json`. The six `.deb`, `.rpm` and `.apk` files are assets of every release (the `linux-packages` job). Each channel warns and is skipped without its secrets, in the `release` environment:
   - `PACKAGES_APP_ID`, `PACKAGES_APP_KEY`: a GitHub App owned by OpenTodoApp, installed only on `OpenTodoApp/homebrew-tap`, `OpenTodoApp/scoop-bucket` and `OpenTodoApp/packages`, with **Contents: read and write**. It pushes the formula, the Scoop manifest and the Linux repository.
   - `PACKAGES_SIGNING_KEY`, `PACKAGES_SIGNING_PASSPHRASE`: the OpenPGP key of the APT and RPM repository (ASCII-armoured private key), used for nothing else. Its public key is published as `https://opentodoapp.github.io/packages/opentodo.asc`.
-  - `AUR_SSH_KEY`: the private SSH key of the AUR account that maintains `opentodo-cli-bin`.
+  - `AUR_SSH_KEY`: the private SSH key of the AUR account that maintains `opentodo-cli-bin`. Paused since 2026-12-20: the AUR takes no new accounts, so the job always skips (`packages.yml` says how to turn it back on). Leave `aur` out of `PACKAGE_CHANNELS` meanwhile.
   - `WINGET_TOKEN`: a classic token (`public_repo`) of the GitHub account that owns the fork `<account>/winget-pkgs`; the job opens the pull request in `microsoft/winget-pkgs` from it.
   - `CHOCOLATEY_API_KEY`: the API key of the Chocolatey account that owns `opentodo-cli`.
 
