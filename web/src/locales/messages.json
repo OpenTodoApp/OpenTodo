@@ -3736,16 +3736,7 @@
     "web/src/lib/method/vocabulary.json"
   ],
   "Clear": [
-    "web/src/app/OlderVersionsDialog.tsx",
-    "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/habits/DayMenu.tsx",
-    "web/src/app/quickadd/LineDatePicker.tsx",
-    "web/src/app/task-detail/FacetEditor.tsx",
-    "web/src/app/task-detail/FieldsGroup.tsx",
-    "web/src/app/views/ViewToolbar.tsx",
-    "web/src/phone/components/PhoneDateSheet.tsx",
-    "web/src/phone/screens/PhoneHabits.tsx",
-    "web/src/phone/screens/TaskDateSheet.tsx"
+    "web/src/app/OlderVersionsDialog.tsx"
   ],
   "Clear a note": [
     "web/src/lib/rules/sentence.ts"
@@ -3800,6 +3791,21 @@
   ],
   "Clears your tasks from this device after uploading unsynced changes.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Clear|filter": [
+    "web/src/app/views/ViewToolbar.tsx"
+  ],
+  "Clear|selection": [
+    "web/src/app/bulk/BulkActions.tsx"
+  ],
+  "Clear|value": [
+    "web/src/app/habits/DayMenu.tsx",
+    "web/src/app/quickadd/LineDatePicker.tsx",
+    "web/src/app/task-detail/FacetEditor.tsx",
+    "web/src/app/task-detail/FieldsGroup.tsx",
+    "web/src/phone/components/PhoneDateSheet.tsx",
+    "web/src/phone/screens/PhoneHabits.tsx",
+    "web/src/phone/screens/TaskDateSheet.tsx"
   ],
   "Click a task to": [
     "web/src/lib/settingsCopy.ts"
