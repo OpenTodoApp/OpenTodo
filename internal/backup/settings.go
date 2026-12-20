@@ -84,11 +84,20 @@ type Schedule struct {
 	Weekday   int    `json:"weekday"`   // 0 = Sunday … 6 = Saturday (weekly)
 }
 
-// Retention decides which archives are deleted after a successful run.
+// Retention decides which archives are deleted after a successful run. An
+// archive is kept when any keep rule keeps it; MaxAgeDays then removes anything
+// older, as before. The Keep* tiers count the newest archive of each of the last
+// N hours, days or ISO weeks (in the server's time zone) that have an archive.
 type Retention struct {
 	KeepLast   int `json:"keepLast"`   // at least 1
 	MaxAgeDays int `json:"maxAgeDays"` // 0 = no age limit
+	KeepHourly int `json:"keepHourly"` // 0 = off
+	KeepDaily  int `json:"keepDaily"`  // 0 = off
+	KeepWeekly int `json:"keepWeekly"` // 0 = off
 }
+
+// MaxKeepTier bounds each Keep* tier.
+const MaxKeepTier = 1000
 
 // DefaultSettings: local destination, no schedule, keep 7, gzip on. Nothing runs
 // until the owner enables a schedule or presses "Back up now".
@@ -183,6 +192,14 @@ func (s *Settings) Validate(sec settings.Secrets) error {
 	}
 	if s.Retention.MaxAgeDays < 0 {
 		return fieldErr("retention.maxAgeDays", "must be 0 (no limit) or more")
+	}
+	for _, tier := range []struct {
+		field string
+		n     int
+	}{{"retention.keepHourly", s.Retention.KeepHourly}, {"retention.keepDaily", s.Retention.KeepDaily}, {"retention.keepWeekly", s.Retention.KeepWeekly}} {
+		if tier.n < 0 || tier.n > MaxKeepTier {
+			return fieldErr(tier.field, fmt.Sprintf("must be 0 (off) to %d", MaxKeepTier))
+		}
 	}
 	return nil
 }
@@ -302,6 +319,15 @@ func (s *Service) ApplyPreset(ctx context.Context, p config.BackupPreset) (bool,
 	}
 	if p.MaxAgeDays != nil {
 		next.Retention.MaxAgeDays = *p.MaxAgeDays
+	}
+	if p.KeepHourly != nil {
+		next.Retention.KeepHourly = *p.KeepHourly
+	}
+	if p.KeepDaily != nil {
+		next.Retention.KeepDaily = *p.KeepDaily
+	}
+	if p.KeepWeekly != nil {
+		next.Retention.KeepWeekly = *p.KeepWeekly
 	}
 	if p.Compress != nil {
 		next.Compress = *p.Compress

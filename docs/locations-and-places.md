@@ -49,6 +49,6 @@ The open-task count opens the location's tasks; a task added there gets that loc
 
 Maps use OpenStreetMap data. Tiles and address searches come from the provider your server uses (OpenFreeMap and Photon by default) through your server, so the provider sees your server, the area shown and what you type into the search, never your account, your tasks or your own address.
 
-To turn maps off on all your devices, switch off **Settings → General → Maps**. Locations keep working with coordinates and **Open in maps**. The server owner can turn maps off for everyone; see [Maps](self-hosting/maps.md).
+To turn maps off on all your devices, switch off **Settings → Features → Maps**. Locations keep working with coordinates and **Open in maps**. The server owner can turn maps off for everyone; see [Maps](self-hosting/maps.md).
 
 With [end-to-end encryption](e2ee.md), locations and saved locations are encrypted like task titles. A device that is locked shows *Encrypted* and no map.

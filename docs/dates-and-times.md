@@ -15,7 +15,7 @@ A due date is just a calendar day, and a time is the time on the clock where you
 
 ## Type or pick a date and time
 
-Click the date on a task's **When** line. Type in the field, which previews what it understood ("→ Fri 23 Oct 15:00"), choose **Today**, **Tomorrow**, **This weekend** or **Next week**, or pick a day in the calendar. Under it, **Any time**, **Evening** or **Time** says when on that day ([more](day-parts.md#when-on-that-day)); **Time** suggests 09:00, 13:00 and 18:00. Formats follow **Settings → Language and region → Date and time**:
+Click the date on a task's **When** line. Type in the field, which previews what it understood ("→ Fri 23 Oct 15:00"), choose **Today**, **Tomorrow**, **This weekend** or **Next week**, or pick a day in the calendar. Under it, **Any time**, **Evening** or **Time** says when on that day ([more](day-parts.md#when-on-that-day)); **Time** suggests 09:00, 13:00 and 18:00. Formats follow **Settings → Account → Language and region → Date and time**:
 
 - **Date:** a date in your format (`14/10` or `10/14`, with or without a year), an ISO date (`2026-10-14`), or a word: `today`, `tomorrow`, a weekday such as `fri`, `next week` or `3 Nov`. A past date without a year means next year. <kbd>Enter</kbd> or leaving the field saves it; an impossible date (`31/02`) is refused.
 - **Date and time:** `tomorrow 3pm` or `fri at 9` sets both; a time alone keeps the day.
@@ -26,7 +26,7 @@ Click the date on a task's **When** line. Type in the field, which previews what
 
 ## When a day ends
 
-For the app, a new day begins at midnight. If you often work past midnight, set **Settings → Language and region → Date and time → My day starts at** to a time up to 06:00. With 04:00, at 01:30 on Thursday it is still Wednesday:
+For the app, a new day begins at midnight. If you often work past midnight, set **Settings → Account → Language and region → Date and time → My day starts at** to a time up to 06:00. With 04:00, at 01:30 on Thursday it is still Wednesday:
 
 - **Today** still lists Wednesday's tasks, nothing moves to **Earlier**, and Thursday's tasks are **Tomorrow** in **Upcoming**.
 - A task you complete now counts for Wednesday in **Completed**, [Statistics](statistics.md), and a habit keeps its streak.

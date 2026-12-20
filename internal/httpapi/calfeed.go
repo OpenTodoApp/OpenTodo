@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -50,6 +51,7 @@ func (s *Server) registerCalendarFeedRoutes(mux *routes) {
 	mux.handle("GET /api/v1/calendar-feeds/events", signedIn.DemoDenied().Workspaces(), s.eventsGate(s.handleCalendarEvents))
 	mux.handle("GET /api/v1/calendar-feeds/feed", signedIn.DemoDenied(), s.feedsGate(s.handleGetFeed))
 	mux.handle("POST /api/v1/calendar-feeds/feed", signedIn.Recent().DemoDenied(), s.feedsGate(s.handleRotateFeed))
+	mux.handle("PATCH /api/v1/calendar-feeds/feed", signedIn.DemoDenied(), s.feedsGate(s.handlePatchFeed))
 	mux.handle("DELETE /api/v1/calendar-feeds/feed", signedIn.DemoDenied(), s.feedsGate(s.handleRevokeFeed))
 	mux.handle("GET /feeds/{secret}/tasks.ics", public("calendar apps authenticate with the secret in the address").DemoDenied(), s.handleTaskFeed)
 }
@@ -380,6 +382,21 @@ type managedSub struct {
 	CalendarURL  string       `json:"calendarUrl"`
 	Caps         calsync.Caps `json:"caps"`
 	EditEvents   bool         `json:"editEvents"`
+	// SyncState is the connection's state while it is failed, reconnect or
+	// stopped, with its name and last success, so the calendar views say so
+	// (calsync-health-in-views).
+	SyncState      string `json:"syncState,omitempty"`
+	ConnectionName string `json:"connectionName"`
+	SyncedAt       *int64 `json:"syncedAt"`
+}
+
+// troubled is a connection's state when it needs the person's attention.
+func troubled(c *calsync.Connection) string {
+	switch st := c.State(); st {
+	case calsync.StateFailed, calsync.StateReconnect, calsync.StateStopped:
+		return st
+	}
+	return ""
 }
 
 // decorateManaged sets rev, access and changedBy on the events of connected
@@ -404,7 +421,8 @@ func (s *Server) decorateManaged(ctx context.Context, uid string, events []calfe
 			if cal := c.Calendar(url); cal != nil {
 				caps = cal.CapsOf()
 			}
-			out[mc.SubscriptionID] = &managedSub{ConnectionID: c.ID, CalendarURL: url, Caps: caps, EditEvents: c.EditEvents}
+			out[mc.SubscriptionID] = &managedSub{ConnectionID: c.ID, CalendarURL: url, Caps: caps, EditEvents: c.EditEvents,
+				SyncState: troubled(c), ConnectionName: c.Name, SyncedAt: c.LastSuccessAt}
 		}
 	}
 	rows := make([]*calfeed.EventRow, len(events))
@@ -442,6 +460,34 @@ func (s *Server) handleRotateFeed(w http.ResponseWriter, r *http.Request) {
 		s.audit.Record(r.Context(), audit.CalendarFeedCreated(uid))
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"feed": f, "url": s.publicOrigin(r) + "/feeds/" + secret + "/tasks.ics"})
+}
+
+// handlePatchFeed changes what the task feed holds: {includeHabits}
+// (feed-without-habits). 404 while there is no feed URL.
+func (s *Server) handlePatchFeed(w http.ResponseWriter, r *http.Request) {
+	uid := userFrom(r.Context()).ID
+	var body struct {
+		IncludeHabits *bool `json:"includeHabits"`
+	}
+	if err := readJSON(r, &body); err != nil || body.IncludeHabits == nil {
+		writeErrorWith(w, http.StatusBadRequest, "invalid_input", "includeHabits must be true or false", map[string]any{"field": "includeHabits"})
+		return
+	}
+	f, err := s.calWorker.Store.Feed(r.Context(), uid)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	if f == nil {
+		writeError(w, http.StatusNotFound, "not_found", "there is no feed URL")
+		return
+	}
+	if err := s.calWorker.Store.SetFeedIncludesHabits(r.Context(), uid, *body.IncludeHabits); err != nil {
+		s.internal(w, err)
+		return
+	}
+	f.IncludeHabits = *body.IncludeHabits
+	writeJSON(w, http.StatusOK, map[string]any{"feed": f})
 }
 
 func (s *Server) handleRevokeFeed(w http.ResponseWriter, r *http.Request) {
@@ -495,9 +541,17 @@ func (s *Server) handleTaskFeed(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	habits, err := s.calWorker.Store.FeedIncludesHabits(ctx, uid)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
 	gen, _ := s.sync.Generation(ctx)
 	now := s.now()
 	etag := fmt.Sprintf(`W/"%s-%d-%s"`, gen, cursor, now.UTC().Format("20060102"))
+	if !habits {
+		etag = strings.TrimSuffix(etag, `"`) + `-nohabits"`
+	}
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Cache-Control", "private, max-age="+strconv.Itoa(feedCacheSeconds))
 	if match := r.Header.Get("If-None-Match"); match != "" && strings.Contains(match, etag) {
@@ -508,6 +562,9 @@ func (s *Server) handleTaskFeed(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		s.internal(w, err)
 		return
+	}
+	if !habits {
+		tasks = slices.DeleteFunc(tasks, func(t calfeed.FeedTask) bool { return t.Habit })
 	}
 	base := ""
 	if s.cfg.BaseURL != nil {

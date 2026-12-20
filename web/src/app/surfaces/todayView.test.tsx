@@ -145,6 +145,16 @@ describe('the today view', () => {
     expect(todayView({ ...input, briefing: null, groups: [{ key: 'today', heading: null, rows: [] }] }).empty).toEqual({ title: 'Nothing due today.' })
   })
 
+  it('counts the kept habits on the Habits card, and leaves it out with none to keep, as the phone row does (calm-mobile)', () => {
+    const input: TodayInput = {
+      title: 'Today', groups: [{ key: 'today', heading: null, rows: [] }], today: TODAY,
+      projectMap: new Map(), labelMap: new Map(), progress: new Map(), collapsedGroups: new Set(), reorderable: () => false,
+      glance: null, formatTime: (x) => x, briefing: null, habits: true, locked: false,
+    }
+    expect(todayView({ ...input, habitsKept: { done: 1, total: 3 } }).cards[0]).toEqual({ kind: 'habits', title: 'Habits', summary: '1 of 3', route: '/habits' })
+    expect(todayView({ ...input, habitsKept: { done: 0, total: 0 } }).cards.map((c) => c.kind)).toEqual(['close-day'])
+  })
+
   it('offers Show calendar events in the menu while the web menu does (today-agenda, #2849)', () => {
     const input: TodayInput = {
       title: 'Today', groups: [{ key: 'today', heading: null, rows: [] }], today: TODAY,

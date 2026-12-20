@@ -271,6 +271,16 @@ describe('words for tasks that are late (page-rhythm D8)', () => {
   })
 })
 
+describe('German words for shelved notes (#3000)', () => {
+  it('a shelved note is archived, as a project is, never "abgelegt"', async () => {
+    const de = (await import('../../locales/de.json')).default as Record<string, string>
+    const shelf = Object.entries(de).filter(([k]) => /shelve/i.test(k))
+    expect(shelf.length).toBeGreaterThan(0)
+    expect(shelf.filter(([, v]) => /ableg|abgelegt/i.test(v))).toEqual([])
+    expect([de.Shelve, de.Shelved, de['Shelved notes']]).toEqual(['Archivieren', 'Archiviert', 'Archivierte Notizen'])
+  })
+})
+
 describe('Arabic numbers (arabic-rtl D6)', () => {
   it('keeps Western digits and the six plural categories', async () => {
     const { westernDigits } = await import('./locale')

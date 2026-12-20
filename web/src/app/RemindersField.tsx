@@ -2,7 +2,7 @@ import { Button, ErrorText, Icon, Menu, NumberInput, Select } from '../ui'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useReminderRows } from '../lib/localData'
-import { addDaysISO, hhmmOf, localDueOf, todayISO } from '../lib/dates'
+import { addDaysISO, localDueOf, todayISO } from '../lib/dates'
 import { addReminder, deleteReminder, dismissReminder, rearmReminder, setReminderUrgent, snoozeReminder, sortReminders, updateReminder, type ReminderInput } from '../lib/reminders'
 import { isLocationKind, radiusOf, reminderPoint, useGeofencesHere, type LocationKind } from '../lib/geofences'
 import { locationLabel, shownLocation, usePlaceRows } from '../lib/locations'
@@ -11,7 +11,7 @@ import { allowUrgentAlarms } from '../lib/shell'
 
 // The radius form loads with its first use (location-reminders: keep the first load small).
 const LocationReminderEditor = lazy(() => import('./LocationReminderEditor').then((m) => ({ default: m.LocationReminderEditor })))
-import { DEADLINE_PRESETS, deadlineOffsetLabel, DEFAULT_REMINDER_TIME, isDelivered, isDismissed, offsetLabel, RELATIVE_PRESETS } from '../lib/reminderTime'
+import { DEADLINE_PRESETS, deadlineOffsetLabel, DEFAULT_REMINDER_TIME, fromLocalParts, isDelivered, isDismissed, offsetLabel, RELATIVE_PRESETS, toLocalParts } from '../lib/reminderTime'
 import type { Reminder, Task } from '../lib/types'
 import { MenuGroup, MenuItem, MenuSeparator } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
@@ -21,20 +21,6 @@ import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
 import { composing } from '../lib/composeKey'
-
-/** A local date and wall-clock time for an instant (the date and time fields edit these). */
-function toLocalParts(ms: number): { date: string; time: string } {
-  const d = new Date(ms)
-  return { date: todayISO(d), time: hhmmOf(d) }
-}
-
-/** The instant of a local date and wall-clock time. */
-export function fromLocalParts(date: string, time: string): number | null {
-  const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
-  const tm = /^(\d{2}):(\d{2})$/.exec(time)
-  if (!dm || !tm) return null
-  return new Date(+dm[1], +dm[2] - 1, +dm[3], +tm[1], +tm[2]).getTime()
-}
 
 /** A sensible default moment for a new absolute reminder: the due time, else tomorrow 09:00. */
 function defaultMoment(task: Task): { date: string; time: string } {

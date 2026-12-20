@@ -146,7 +146,9 @@ func CanWrite(role, entity, field string) bool {
 // with a visitor: where they go after sending, which sites may embed the form,
 // what every request starts with and whether visitors may upload files
 // (desk-forms D4). Like the link itself, only the owner and admins write them.
-var formPublishField = map[string]bool{"redirect_url": true, "origins": true, "presets": true, "attachments": true}
+// The form's look (desk-form-look D1) is theirs too: it is what strangers see under their link.
+var formPublishField = map[string]bool{"redirect_url": true, "origins": true, "presets": true, "attachments": true,
+	"logo": true, "brand": true, "intro": true, "accent": true}
 
 // resolver decides the scope of each incoming op (design D2) inside the batch
 // transaction and caches what it learns.

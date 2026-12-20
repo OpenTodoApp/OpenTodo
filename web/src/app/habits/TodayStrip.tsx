@@ -23,6 +23,9 @@ import { CheckInNoteSlot } from './CheckInNoteSlot'
 import { DayMark } from './DayMark'
 import { useHabitOptions } from './useHabitOptions'
 
+// The phone's one Habits row (calm-mobile) draws the same marks; it may import from this file only (phone-ui-trial D1).
+export { DayMark, habitHue, useHabitOptions }
+
 const AmountHost = lazy(() => import('./AmountDialog').then((m) => ({ default: m.AmountHost })))
 
 const PART_ORDER = (x: Task) => (x.day_part === 'morning' ? 0 : x.day_part === 'afternoon' ? 1 : x.evening ? 2 : 3)

@@ -9,11 +9,11 @@ import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type Re
 import { lazy } from '../../lib/lazy'
 import { facetsOf, type FacetId, type FacetPart, type WhenSegmentId } from '../../lib/facets'
 import { removeLabel } from '../../lib/labels'
-import { priorityAccessibleName, priorityShort } from '../../lib/priority'
+import { isNoPriority, priorityAccessibleName, priorityShort } from '../../lib/priority'
 import { createProject } from '../../lib/ops'
 import { INBOX_KEY, itemKeywords, NONE_KEY, sectionSource, type PickerItem } from '../../lib/pickerSources'
 import { keysOf } from '../../lib/shortcuts'
-import { originOf } from '../../lib/taskOrigin'
+import { originAtFoot, originOf } from '../../lib/taskOrigin'
 import { openOrigin, originLink } from '../../lib/originOpen'
 import { useAppLinkSchemes } from '../../lib/appLinks'
 import { copyText } from '../../lib/clipboard'
@@ -44,7 +44,7 @@ import { EnergyChoice } from './EnergyChoice'
 import { RequestStatusChoice } from '../desk/RequestStatusChoice'
 import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
 import { useTaskTracked } from '../../lib/timeEntries'
-import { trackedText } from '../../lib/time'
+import { trackedOver, trackedText } from '../../lib/time'
 import { showTaskDialog } from './taskDialogs'
 
 export const PRIORITIES: { p: Priority; cls: string }[] = [
@@ -116,12 +116,13 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
     blocks: m.blocks.length,
     assigneeName: task.assignee_id ? m.assigneeName : null,
     trackedText: tracking && tracked !== undefined ? trackedText(tracked, null) : null,
+    trackedOver: tracking && trackedOver(tracked, task.estimate_minutes),
     requestStatus: request ? requestStatusName(request) : null,
     requesterName: request ? requesterOf(task)?.name ?? null : null,
     revealed,
     dateTime: dt.resolved,
   })
-  return { facets, origin, shownLocation }
+  return { facets, origin, shownLocation, tracked: tracking ? tracked : undefined }
 }
 
 /**
@@ -168,7 +169,9 @@ export function Facets(props: PropertiesProps) {
     for (const id of OPTIONAL) if (ed.visible(id as Optional)) ids.add(id)
     return ids
   }, [ed])
-  const { facets, shownLocation } = useFacetParts(props, m, revealed)
+  const { facets, origin, shownLocation } = useFacetParts(props, m, revealed)
+  // An import's origin without a link sits at the panel's foot (import-origin-quiet D1).
+  const where = originAtFoot(origin) ? facets.where.filter((p) => p.id !== 'origin') : facets.where
   const line = (facet: FacetId, icon: IconName, name: string, parts: FacetPart[]) => (
     <FacetLine facet={facet} icon={icon} name={name} parts={parts} readOnly={readOnly} open={pe.open}
       onPart={(part) => pe.activate(part.id)} partRef={pe.partRef} />
@@ -176,7 +179,7 @@ export function Facets(props: PropertiesProps) {
 
   return (
     <section ref={m.section} aria-label={t('Properties')} className="space-y-0.5" data-facets>
-      {line('where', 'folder', t('Where'), facets.where)}
+      {line('where', 'folder', t('Where'), where)}
       {line('when', 'calendar-days', t('When'), facets.when)}
       {line('how', 'flag', t('How'), facets.how)}
       {facets.labels.length > 0 && line('labels', 'tag', t('Labels'), facets.labels)}
@@ -259,7 +262,7 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
               onClick={() => { act(priorityUndoable(task.id, p)); onClose() }}>{priorityShort(p)}</button>
           ))}
         </div>
-      ))
+      ), !isNoPriority(task.priority) ? () => act(priorityUndoable(task.id, 4)) : undefined)
     case 'estimate':
       return frame('clock', t('Estimate'), <EstimateField task={task} />, task.estimate_minutes !== null ? () => act(estimateUndoable(task.id, null)) : undefined)
     case 'completed':

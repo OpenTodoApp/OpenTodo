@@ -1,5 +1,6 @@
 package app.opentodo
 
+import app.opentodo.contract.Contract
 import app.opentodo.contract.ShellChannelErrorCode
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -106,7 +107,7 @@ class ChannelTest {
         val caps = Bridge.capabilityList(play = false, hasScreen = true, background = false, sdkInt = 34, biometric = false, surfaces = true)
         assertTrue("surfaces" in caps)
         assertTrue("surfaces" !in Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false, surfaces = true))
-        assertTrue(Bridge.script("1.0", caps).contains("schema: 1,"))
+        assertTrue(Bridge.script("1.0", caps).contains("schema: ${Contract.VERSION},"))
         assertTrue(!Bridge.script("1.0", caps - "surfaces").contains("schema:"))
     }
 }

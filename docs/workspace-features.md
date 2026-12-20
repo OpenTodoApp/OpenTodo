@@ -17,7 +17,7 @@ A family workspace may not need time tracking, and a team may not want habits. E
 
 OpenTodo is a to-do list first. The Inbox, Today, Upcoming, Anytime, the Calendar, Views, tasks with reminders and repeats, projects, labels, search, sharing, comments, Completed, Trash and sync are always there. The core is what we keep stable: a release never removes or renames something in it, and a bug in it comes before any new feature.
 
-A new account starts with the core only. Turn on the rest in the start guide's **Add more** step, from the blocks button beside the bell at the bottom of the sidebar (its sheet has **Hide this button**), in [Settings → Features](settings-features.md), from **Add features** under **More**, or by searching for the feature's name. [What else it can do](what-else.md) has one example for each. A workspace from before that, or a new shared one, starts with everything on.
+A new account starts with the core only. Turn on the rest in the setup on your first visit, from the blocks button beside the bell at the bottom of the sidebar (its sheet has **Hide this button**), in [Settings → Features](settings-features.md), from **Add features** under **More**, or by searching for the feature's name. [What else it can do](what-else.md) has one example for each. A workspace from before that, or a new shared one, starts with everything on.
 
 ## Switch a feature
 

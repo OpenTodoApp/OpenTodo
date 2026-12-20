@@ -73,7 +73,7 @@ describe('the stylesheet values the derivation uses', () => {
     })
     expect(themes.darkAttr).toMatchObject({
       accent: 'var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)))',
-      'accent-text': 'var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22))',
+      'accent-text': 'var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93))',
       'accent-soft': 'color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface))',
       'accent-soft-text': 'color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0))',
       focus: 'var(--ot-accent-text)',

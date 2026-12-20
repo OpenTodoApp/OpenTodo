@@ -37,6 +37,8 @@ export interface TimeMatch {
   time: string
   /** Set when the phrase also fixes the day ("in 3 hours" past midnight). */
   date?: string
+  /** The length of a time range ("15:00-16:30"), which becomes the estimate (quick-add-time-ranges D1). */
+  minutes?: number
   from: number
   to: number
 }
@@ -321,6 +323,30 @@ export function matchDeadlineAt(tokens: readonly Token[], i: number, ctx: DateCo
       if (!dm || (by && matchTimeAt(tokens, dm.to, ctx))) continue
       if (!best || dm.to > best.to) best = { date: dm.date, from: i, to: dm.to }
     }
+  }
+  return best
+}
+
+/** A start phrase: the day it names and the time after it, if any. */
+export interface StartMatch { date: string; time?: string; from: number; to: number }
+
+/**
+ * A start phrase at `i` (OpenSpec change quick-add-start, D1): a start word ("start",
+ * "Beginn", "inicio") directly followed by a date phrase and an optional time
+ * ("start friday 9am"), or by a time alone, which starts today ("start at 9am").
+ */
+export function matchStartAt(tokens: readonly Token[], i: number, ctx: DateContext): StartMatch | null {
+  if (!tokens[i] || tokens[i].quoted) return null
+  let best: StartMatch | null = null
+  for (const v of ctx.vocabs) {
+    const n = phraseAt(tokens, i, v.startOnWords, `${v.code}:starton`)
+    if (!n) continue
+    const dm = matchDateAt(tokens, i + n, ctx)
+    const tm = matchTimeAt(tokens, dm ? dm.to : i + n, ctx)
+    const m: StartMatch | null = dm
+      ? { date: dm.date, ...(tm ? { time: tm.time } : {}), from: i, to: tm?.to ?? dm.to }
+      : tm ? { date: tm.date ?? ctx.today, time: tm.time, from: i, to: tm.to } : null
+    if (m && (!best || m.to > best.to)) best = m
   }
   return best
 }
@@ -625,8 +651,56 @@ export function matchTimeAt(tokens: readonly Token[], i: number, ctx: DateContex
     if (named) consider({ time: named.value, from: i, to: j + named.n })
     const c = clockAt(tokens, j, v, { afterAt: at > 0, hourSuffix: anyHourSuffix })
     if (c) consider({ time: c.time, from: i, to: j + c.n })
+    const r = rangeAt(tokens, j, at > 0)
+    if (r) consider({ time: r.time, minutes: r.minutes, from: i, to: j + r.n })
   }
   return best
+}
+
+const RANGE_RE = /^(\d{1,2})(?::(\d{2}))?(am|pm|a\.m\.|p\.m\.)?[-–](\d{1,2})(?::(\d{2}))?(am|pm|a\.m\.|p\.m\.)?$/
+const DASH_RE = /^[-–]/
+const MERIDIEM_RE = /^(am|pm|a\.m\.|p\.m\.)$/
+
+/**
+ * A time range at token j (quick-add-time-ranges D1): "15:00-16:30", "15-16",
+ * "3-4pm", "3pm-4:30pm", "9:30–11", with a hyphen or an en dash and spaces or
+ * not. Up to five tokens read as one; a token joins only next to the dash or as
+ * an am/pm word, so "1 3-4pm" is not "13-4pm". Two bare hours are a range only
+ * after an "at" word or when the end is 13 or later ("3-4 tomatoes" stays text).
+ * The range must end after it starts: one past midnight is not a range.
+ */
+function rangeAt(tokens: readonly Token[], j: number, afterAt: boolean): { time: string; minutes: number; n: number } | null {
+  let best: { time: string; minutes: number; n: number } | null = null
+  let joined = ''
+  for (let n = 1; n <= 5 && j + n <= tokens.length; n++) {
+    const t = tokens[j + n - 1]
+    if (t.quoted) break
+    if (n > 1 && !DASH_RE.test(t.norm) && !/[-–]$/.test(joined) && !MERIDIEM_RE.test(t.norm)) break
+    joined += t.norm
+    const r = readRange(joined, afterAt)
+    if (r) best = { ...r, n }
+  }
+  return best
+}
+
+function readRange(s: string, afterAt: boolean): { time: string; minutes: number } | null {
+  const m = RANGE_RE.exec(s)
+  if (!m) return null
+  const [sh, eh] = [Number(m[1]), Number(m[4])]
+  const [sm, em] = [m[2] ? Number(m[2]) : 0, m[5] ? Number(m[5]) : 0]
+  const [sp, ep] = [m[3]?.startsWith('p'), m[6]?.startsWith('p')]
+  if (sm > 59 || em > 59) return null
+  if (!m[2] && !m[3] && !m[5] && !m[6] && !afterAt && eh < 13) return null
+  const hour = (h: number, pm: boolean | undefined) => (pm === undefined ? (h > 23 ? -1 : h) : h < 1 || h > 12 ? -1 : to24(h, pm))
+  const [h0, h1] = [hour(sh, sp), hour(eh, ep)]
+  if (h0 < 0 || h1 < 0) return null
+  let start = h0 * 60 + sm
+  let end = h1 * 60 + em
+  // An am or pm on one end reaches the other when it keeps the start before the end ("3-4pm" is 15:00).
+  if (sp === undefined && ep !== undefined && sh >= 1 && sh <= 12 && to24(sh, ep) * 60 + sm < end) start = to24(sh, ep) * 60 + sm
+  if (ep === undefined && sp !== undefined && eh >= 1 && eh <= 12 && to24(eh, sp) * 60 + em > start) end = to24(eh, sp) * 60 + em
+  if (end <= start) return null
+  return { time: clock(Math.floor(start / 60), start % 60), minutes: end - start }
 }
 
 /** "in N hours" and "in N minutes": that clock time from now, rolling past midnight into the following days. */

@@ -23,12 +23,19 @@ const FEATURE_ICON: Partial<Record<FeatureId, IconName>> = {
   'time-tracking': 'clock',
 }
 
-/** `described`: each tile with its line, in discovery order (start-guide-discovery D1), for the start guide and Settings → Features. */
-export default function WorkspaceFeatures({ ws, online, described = false }: { ws: Workspace; online: boolean; described?: boolean }) {
+/**
+ * `described`: each tile with its line, in discovery order (start-guide-discovery D1), for the setup and the footer sheet.
+ * `chosen` and `onToggle`: the setup's switches (full-page-setup D4), which follow a local choice and write nothing;
+ * the setup writes them in one go when the person moves on. `wide`: four columns from 1024 px.
+ */
+export default function WorkspaceFeatures({ ws, online, described = false, wide = false, chosen, onToggle }: {
+  ws: Workspace; online: boolean; described?: boolean; wide?: boolean; chosen?: readonly FeatureId[]; onToggle?: (id: FeatureId) => void
+}) {
   // The switch follows the press at once; the server's answer replaces it.
   const [pending, setPending] = useState<Partial<Record<FeatureId, boolean>>>({})
   const canManage = manages(ws.role)
   const flip = (id: FeatureId, on: boolean) => {
+    if (onToggle) { onToggle(id); return }
     setPending((p) => ({ ...p, [id]: on }))
     act(workspaceApi.update(ws.id, { features: { [id]: on } })
       .finally(() => setPending((p) => { const next = { ...p }; delete next[id]; return next })))
@@ -37,9 +44,9 @@ export default function WorkspaceFeatures({ ws, online, described = false }: { w
     // No heading of its own: the tab names it (workspace-feature-switches D5).
     <section id="workspace-features" aria-label={t('Features')} data-testid="workspace-features">
       {!canManage && <p className="pb-3 text-meta text-muted" data-features-read-only>{t('Only the owner and admins can change these.')}</p>}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      <div className={`grid grid-cols-2 gap-2.5 sm:grid-cols-3 ${wide ? 'lg:grid-cols-4 lg:gap-3' : ''}`}>
         {(described ? FEATURE_DISCOVERY_ORDER : FEATURES).map((id) => {
-          const checked = pending[id] ?? featureOn(ws, id)
+          const checked = chosen ? chosen.includes(id) : pending[id] ?? featureOn(ws, id)
           return (
             <button key={id} id={`feature-${id}`} type="button" role="switch" aria-checked={checked}
               disabled={!canManage || !online} data-feature-switch={id}

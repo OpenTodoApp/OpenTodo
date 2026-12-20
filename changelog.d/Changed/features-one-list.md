@@ -1,1 +1,0 @@
-- **Settings → Features is one list.** Every feature appears once, as a row with a switch and a line on what it does, grouped into Planning, Work, and Notes and habits. Habits has a single switch, and a feature the workspace owner controls says so on its row.

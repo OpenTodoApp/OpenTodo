@@ -64,13 +64,14 @@ final class WatchLink {
     }
 
     /// The context the views give now (D1): every open or done row of Today's sections, or none while locked.
-    static func context(today: ShellListView?, counts: ShellCounts?, at: Date) -> WatchContext? {
+    /// `times`: each task's time today from the widget publication, by id (widget-ring-dial D5).
+    static func context(today: ShellListView?, counts: ShellCounts?, at: Date, times: [String: String] = [:]) -> WatchContext? {
         let locked = (counts?.locked ?? false) || (today?.locked ?? false)
         let ms = (at.timeIntervalSince1970 * 1000).rounded()
         if locked { return WatchContext(rows: [], count: counts?.today ?? 0, locked: true, at: ms) }
         guard let today else { return nil }
         let rows = today.sections.flatMap(\.rows).filter { ($0.depth ?? 0) == 0 }.map { r in
-            WatchRow(id: r.id, title: r.title, detail: r.facts.first { $0.kind == "due" }?.text, priority: r.priority, done: r.done)
+            WatchRow(id: r.id, title: r.title, detail: r.facts.first { $0.kind == "due" }?.text, priority: r.priority, done: r.done, time: times[r.id])
         }
         return WatchContext(rows: rows, count: counts?.today ?? rows.filter { !$0.done }.count, locked: false, at: ms)
     }
@@ -87,9 +88,17 @@ final class WatchLink {
         }
     }
 
+    /// Today's task times from the last widget publication, by task id (widget-ring-dial D5).
+    static func times(_ publication: WidgetPublication.Publication? = WidgetPublication.load()) -> [String: String] {
+        guard let publication, !publication.locked else { return [:] }
+        var out: [String: String] = [:]
+        for task in publication.tasks where !task.overdue { if let time = task.time, DayDial.minutes(time) != nil { out[task.id] = time } }
+        return out
+    }
+
     /// Sends the context when it differs from the last one sent (the time it was made aside).
     func flush() {
-        guard var c = Self.context(today: today, counts: counts, at: now()) else { return }
+        guard var c = Self.context(today: today, counts: counts, at: now(), times: Self.times()) else { return }
         if let sent {
             c.at = sent.at
             if c == sent { return }

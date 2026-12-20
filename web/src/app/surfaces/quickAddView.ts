@@ -10,16 +10,20 @@ import { labelToken, projectToken, PRIORITY_SUGGESTIONS } from '../../lib/nlp/su
 import { parse, type Chip, type LabelRef, type ParseContext, type Span } from '../../lib/nlp'
 import type { ParseResult } from '../../lib/nlp/parse'
 import { duePhrase, withDue } from '../../lib/nlp/lineDue'
+import { reminderWord, withReminder } from '../../lib/nlp/lineReminder'
 import { priorityName } from '../../lib/priority'
 import { CHIP_HUE, missText } from '../ParseChips'
 import { HUES } from '../../ui'
 import { FIELD_NAME } from '../quickadd/FieldRows'
 import { fieldOf, type QuickAddProject } from '../quickadd/fields'
 import { chipWords } from '../quickadd/SheetBar'
+import { customLabel, reminderChoices } from '../quickadd/reminderChoices'
 
 /** The dates a line without one offers in one tap (SheetBar's DATE_CHIPS). */
 const DATE_CHIPS = new Set(['today', 'tomorrow', 'next-week'])
 const HEX = /^#[0-9a-f]{6}$/i
+/** The contract version whose shells know the `reminder` tool: an older one refuses a tool id it does not know. */
+export const REMINDER_TOOL_SINCE = 2
 
 export interface QuickAddInput {
   line: ShellQuickAddLine
@@ -32,6 +36,8 @@ export interface QuickAddInput {
   locked: boolean
   /** The words of each date choice, kept by the host between keystrokes; worked out each time without it. */
   phrases?: Map<string, string>
+  /** The shell draws the `reminder` tool (contract version REMINDER_TOOL_SINCE or later). */
+  reminder?: boolean
 }
 
 export const quickAddWords = () => ({
@@ -107,8 +113,21 @@ export function quickAddPreview(input: QuickAddInput): ShellQuickAddPreview {
   })
   const projects = input.projects.filter((p) => !p.archived && !p.deleted_at)
   const onLine = new Set(r.labels.map((n) => n.toLowerCase()))
+  // The bell's presets (quick-add-reminder D3): each option carries the line with its words.
+  const end = (next: string): ShellQuickAddOption['caret'] => (text.trim() ? next.length : 0)
+  const reminderTool: ShellQuickAddTool = {
+    id: 'reminder', label: FIELD_NAME.reminder,
+    options: [
+      ...reminderChoices(!!r.due, input.today, input.dateTime).map((c) => {
+        const next = withReminder(text, r.reminders, c.reminder, ctx)
+        return { id: c.id, label: c.label, line: next, caret: end(next) }
+      }),
+      { id: 'custom', label: customLabel(), line: `${text.trimEnd()}${text.trim() ? ' ' : ''}${reminderWord(ctx)} ` },
+    ],
+  }
   const tools = [
     dateTool,
+    ...(input.reminder ? [reminderTool] : []),
     tool('priority', FIELD_NAME.priority, at('priority'), PRIORITY_SUGGESTIONS.map((p) => ({ id: `p${p.level}`, label: priorityName(p.level), token: p.token }))),
     tool('project', FIELD_NAME.project, at('project'), projects.map((p) => ({ id: p.id, label: p.name, token: tokensOf(input.projects).get(p.id)!, color: p.color }))),
     tool('label', FIELD_NAME.label, { start: text.length, end: text.length }, input.labels.filter((l) => !l.deleted_at && !onLine.has(l.name.toLowerCase())).map((l) => ({ id: l.id, label: l.name, token: labelToken(l), color: l.color }))),

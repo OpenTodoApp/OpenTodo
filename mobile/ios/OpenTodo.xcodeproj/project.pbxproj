@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6BC6D67CDDD813036BBA8259 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
+		85ECC400E431A96752877566 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
+		86877DA285D84455F81B7258 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
+		2197838D4394A1E58BE91D17 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
+		7A1C0E5D2B9F4A6E8C3D1F03 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7A1C0E5D2B9F4A6E8C3D1F02 /* Assets.xcassets */; };
 		009994E7F3209F0067BA8876 /* TaskRowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC904D4B6328EAF767449FF /* TaskRowTests.swift */; };
 		019924B697460063BC288DD1 /* ShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AA01546E9D89832E97D0CC8 /* ShellView.swift */; };
 		0245F3EB0995FE2DAA56CEE3 /* Inter.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 39C9DA4EC2D98936BDFF4215 /* Inter.ttf */; };
@@ -89,6 +94,7 @@
 		A5E9C2025673691E5F0D2FE4 /* TodayParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97699F3B760A80AB1C9BAC76 /* TodayParts.swift */; };
 		A689BFF4FD61CAD0FAC02D8B /* Parts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169AD1C2390688141E0F475F /* Parts.swift */; };
 		A73354D3D7917379A7AC44CB /* WalkthroughTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2376CA5F973DEC509EC9CD59 /* WalkthroughTests.swift */; };
+		A8594CE73E0FAEAF72FBA733 /* OpenTodoWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 839E8C719F0068DACF63F900 /* OpenTodoWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A870AC435AE33B874A54C955 /* ContractFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14615632D9057F8B6C113520 /* ContractFocus.swift */; };
 		AB7B3EE9C263DA5E77B7A6E9 /* TaskRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B6019A5780F105DB4724DAE /* TaskRow.swift */; };
 		AD52715AD0B28BC413BB9AC2 /* WatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEC2C41E7C8C07CA6E5F964 /* WatchModel.swift */; };
@@ -141,6 +147,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		43BBFCC2C81292A1A4332EC2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 29511AAFB9964A16788035A3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1198CD3CE8C54144D195F6BE;
+			remoteInfo = OpenTodoWatch;
+		};
 		4CD1FD0BEC0260AB0FB1D6D5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 29511AAFB9964A16788035A3 /* Project object */;
@@ -191,6 +204,17 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		1F295E158C6829463BDC3680 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				A8594CE73E0FAEAF72FBA733 /* OpenTodoWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		50C9720C62FBEA40974B2CAE /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -205,6 +229,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B5A1258CF3FC8287E725D77B /* DayDial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayDial.swift; sourceTree = "<group>"; };
+		7A1C0E5D2B9F4A6E8C3D1F02 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		005EB50417B0A62E30902DB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		00A858E40802A5AA695816AC /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		0284DCAD743970B2CB3CCC0F /* OpenTodoShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenTodoShare.entitlements; sourceTree = "<group>"; };
@@ -406,6 +432,7 @@
 		691AE435E6675C0461E188BA /* OpenTodoWatch */ = {
 			isa = PBXGroup;
 			children = (
+				7A1C0E5D2B9F4A6E8C3D1F02 /* Assets.xcassets */,
 				F4D84ED69955E20CCCF10F45 /* Info.plist */,
 				3EF42E65185459E16560A502 /* OpenTodoWatch.entitlements */,
 				4AD7B10BFBCEEACA429B6C41 /* OpenTodoWatchApp.swift */,
@@ -416,6 +443,7 @@
 		69C11C49D8498F5347417429 /* Watch */ = {
 			isa = PBXGroup;
 			children = (
+				B5A1258CF3FC8287E725D77B /* DayDial.swift */,
 				AAEC2C41E7C8C07CA6E5F964 /* WatchModel.swift */,
 			);
 			path = Watch;
@@ -639,6 +667,7 @@
 				C9A820EFBD5DA11E70EC2DD1 /* Sources */,
 				E3E731A009DE647AB6372C29 /* Resources */,
 				1637260C5AD6CBEF7EB44BDB /* Embed Foundation Extensions */,
+				1F295E158C6829463BDC3680 /* Embed Watch Content */,
 				3E4F22013C817EA596BF7D01 /* App-bound domains */,
 			);
 			buildRules = (
@@ -646,6 +675,7 @@
 			dependencies = (
 				BDAFC342B7348FDC1891C8A1 /* PBXTargetDependency */,
 				A76D666046C36E366F86ACD7 /* PBXTargetDependency */,
+				4F3B331D7635DFD2B3E691B6 /* PBXTargetDependency */,
 			);
 			name = OpenTodo;
 			packageProductDependencies = (
@@ -840,6 +870,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7A1C0E5D2B9F4A6E8C3D1F03 /* Assets.xcassets in Resources */,
 				9F03BA0E2CF7BFB1AC0B9AE6 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -888,6 +919,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				86877DA285D84455F81B7258 /* DayDial.swift in Sources */,
 				F9304913D27047D51F991C6C /* OpenTodoWatchApp.swift in Sources */,
 				7629D3AC16237657A2EE61A4 /* WatchModel.swift in Sources */,
 			);
@@ -918,6 +950,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6BC6D67CDDD813036BBA8259 /* DayDial.swift in Sources */,
 				90227290A98E893447F9F5B9 /* AppBoundDomains.swift in Sources */,
 				9513C75F8A86142FD4F82915 /* AppDelegate.swift in Sources */,
 				EDA352FEE424EB7843F5725E /* AppLink.swift in Sources */,
@@ -994,6 +1027,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				85ECC400E431A96752877566 /* DayDial.swift in Sources */,
 				9FFEB3465FA0C6CB292DF899 /* CompletedWidget.swift in Sources */,
 				F439E80A770EC806EE7FCAAA /* ContractChannel.swift in Sources */,
 				2CCEDFEED8E0B600053306E7 /* ContractFiles.swift in Sources */,
@@ -1045,6 +1079,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2197838D4394A1E58BE91D17 /* DayDial.swift in Sources */,
 				15A9C43AD7650108803AF6B1 /* TodayComplication.swift in Sources */,
 				A596830D9A2FFC97ECC84469 /* WatchModel.swift in Sources */,
 			);
@@ -1053,6 +1088,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		4F3B331D7635DFD2B3E691B6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1198CD3CE8C54144D195F6BE /* OpenTodoWatch */;
+			targetProxy = 43BBFCC2C81292A1A4332EC2 /* PBXContainerItemProxy */;
+		};
 		5E6C89381DD1D81076CF481D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 28FFF891690EF0F8BE77EE6B /* OpenTodo */;

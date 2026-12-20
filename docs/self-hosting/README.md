@@ -49,6 +49,10 @@ One image, `ghcr.io/opentodoapp/opentodo` (linux/amd64 and linux/arm64), or one 
 
 The binary runs anywhere with `OPENTODO_DATA_DIR=/var/lib/opentodo ./opentodo`; see [Single binary](../../README.md#single-binary). Verify the image or the download before you run it: [Verifying the image and downloads](docker.md#verifying-the-image-and-downloads).
 
+### With OpenTodoFamily
+
+[OpenTodoFamily](https://github.com/OpenTodoApp/OpenTodoFamily) is a separate app for the people you live with, kept in a workspace of this server. No OpenTodo yet? Its Compose file starts both, with nothing to set: [Install OpenTodoFamily](https://github.com/OpenTodoApp/OpenTodoFamily/blob/main/docs/install.md). Already running OpenTodo? Start OpenTodoFamily beside it and, in its setup, choose **Scan the code from OpenTodo**: OpenTodo shows the code in **Settings → Account → Security → Connect an app**, with the address to copy where the camera can't read it ([Connect an app](../account-security.md#connect-an-app)).
+
 ### The binary as a service
 
 On a Linux server with systemd, run the binary as its own user, with its data in `/var/lib/opentodo`, listening only on the machine itself behind your reverse proxy:

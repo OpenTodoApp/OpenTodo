@@ -47,12 +47,25 @@ distribution_logs() { # <file with xcodebuild's output>
 # What App Store Connect checks after the upload, checked before it: the app and each extension in
 # the .ipa are signed by an Apple Distribution certificate of the team, chained to Apple's root,
 # with their App Store profile and the App Group. Apple only answers by email, an hour later.
+# Every signed bundle of the app, inside out: the watch app's extensions and the watch app
+# (watch-companion-ios), the app's extensions, then the app.
+bundles() { # <app>
+  local w x
+  for w in "$1"/Watch/*.app; do
+    [ -d "$w" ] || continue
+    for x in "$w"/PlugIns/*.appex; do [ -d "$x" ] && echo "$x"; done
+    echo "$w"
+  done
+  for x in "$1"/PlugIns/*.appex; do [ -d "$x" ] && echo "$x"; done
+  echo "$1"
+}
+
 verify_ipa() { # <ipa> <team>
   local ipa=$1 team=$2 tmp b name info ents p bad=0 problems
   tmp=$(mktemp -d)
   ditto -x -k "$ipa" "$tmp"
   [ -d "$tmp/Payload/OpenTodo.app" ] || { echo "::error::the .ipa holds no Payload/OpenTodo.app"; rm -rf "$tmp"; return 1; }
-  for b in "$tmp/Payload/OpenTodo.app"/PlugIns/*.appex "$tmp/Payload/OpenTodo.app"; do
+  while IFS= read -r b; do
     [ -d "$b" ] || continue
     name=$(basename "$b")
     problems=()
@@ -73,7 +86,7 @@ verify_ipa() { # <ipa> <team>
       bad=1
       for p in "${problems[@]}"; do echo "::error::$name: $p"; done
     fi
-  done
+  done < <(bundles "$tmp/Payload/OpenTodo.app")
   rm -rf "$tmp"
   return $bad
 }
@@ -83,8 +96,13 @@ shift || true
 case "$cmd" in
 xcode)
   # App Store Connect takes builds made with a current SDK only; the runner's default Xcode can be
-  # older than the newest one it has installed.
-  newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -E '/Xcode_[0-9.]+\.app$' | sort -V | tail -1 || true)
+  # older than the newest one it has installed. The SDK decides how much of an iPhone Duo's inner
+  # screen the app may fill (letterboxed before the iOS 27 SDK). A name such as Xcode_27.3.app can be
+  # a link to a beta or a release candidate: only a final release is taken.
+  # (grep, not `case`: macOS's bash 3.2 cannot read a `case` pattern's `)` inside `$( )`.)
+  newest=$(for x in $(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -E '/Xcode_[0-9.]+\.app$'); do
+    readlink -f "$x" | grep -qiE 'beta|release_candidate|_rc' || echo "$x"
+  done | sort -V | tail -1 || true)
   [ -n "$newest" ] || die "no Xcode_<version>.app in /Applications"
   sudo xcode-select -s "$newest/Contents/Developer"
   xcodebuild -version
@@ -108,16 +126,17 @@ archive)
     /usr/libexec/PlistBuddy -c "Add :application-identifier string $team.$id" -c "Add :com.apple.developer.team-identifier string $team" "$e"
     codesign --force --sign - --timestamp=none --generate-entitlement-der --entitlements "$e" "$1"
   }
-  # Inside out: the extensions, then the app that holds them.
-  for appex in "$app"/PlugIns/*.appex; do
-    name=$(basename "$appex" .appex)
-    sign "$appex" "$ios/$name/$name.entitlements"
-  done
-  sign "$app" "$ios/OpenTodo/OpenTodo.entitlements"
+  # Inside out: the extensions, then the app that holds them; each target's entitlements are
+  # mobile/ios/<target>/<target>.entitlements.
+  while IFS= read -r b; do
+    name=$(basename "$b"); name=${name%.*}
+    sign "$b" "$ios/$name/$name.entitlements"
+  done < <(bundles "$app")
   codesign --verify --deep --strict "$app"
-  for b in "$app" "$app"/PlugIns/*.appex; do
+  [ -d "$app/Watch/OpenTodoWatch.app" ] || die "the app holds no Watch/OpenTodoWatch.app"
+  while IFS= read -r b; do
     codesign -d --entitlements - --xml "$b" 2>/dev/null | grep -q 'group.app.open-todo' || die "$(basename "$b") lost the App Group entitlement"
-  done
+  done < <(bundles "$app")
   short=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")
   bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")
   [ "$short" = "$version" ] && [ "$bundle" = "$build" ] || die "the app carries $short ($bundle), expected $version ($build)"

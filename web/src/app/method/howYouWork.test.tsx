@@ -13,9 +13,7 @@ import { act } from 'react'
 import { FeaturesSettings } from '../FeaturesSettings'
 import { HowYouWorkSection } from './HowYouWorkSection'
 import { FirstRunGuide } from '../FirstRun'
-import { parseRoute } from '../router'
 import { closeStartGuide } from '../../lib/startGuide'
-import type { User } from '../../lib/types'
 
 let n = 0
 beforeEach(() => {
@@ -89,20 +87,16 @@ describe('The mode is presentation only (open-loops "How you work preference")',
     expect((await db.tasks.toArray()).map((x) => x.title)).toEqual(['Measure wall'])
   })
 
-  it('Start guide again: it opens over the Inbox at step one, and closing it writes nothing (settings-refresh D3)', async () => {
+  it('Setup again: it opens on Welcome over the current screen, and leaving it writes nothing (full-page-setup D6)', async () => {
     await setMethodMode('companion')
-    const user: User = { id: 'u1', email: 'ada@example.com', name: 'Ada', role: 'owner', createdAt: 1 }
-    const r = await render(<><HowYouWorkSection /><FirstRunGuide user={user} /></>)
+    const r = await render(<><HowYouWorkSection /><FirstRunGuide /></>)
     await waitFor(() => radio('companion')?.getAttribute('aria-checked') === 'true')
     const before = await db.outbox.count()
-    expect(document.querySelector('[data-first-run]')).toBeNull()
+    expect(document.querySelector('[data-setup]')).toBeNull()
     await click(document.querySelector('[data-start-guide-again]')!)
-    await waitFor(() => !!document.querySelector('[data-overlay="dialog"] [data-first-run]'))
-    expect(document.querySelector('[data-first-run]')!.getAttribute('data-first-run-step')).toBe('task')
-    // The guide's first step adds a task to the Inbox, so it opens there.
-    expect(parseRoute(location.pathname).view).toBe('inbox')
-    await click(document.querySelector('[data-overlay="dialog"] [data-overlay-close]')!)
-    await waitFor(() => !document.querySelector('[data-first-run]'))
+    await waitFor(() => document.querySelector('[data-setup]')?.getAttribute('data-setup') === 'welcome')
+    await click(document.querySelector('[data-setup-skip]')!)
+    await waitFor(() => !document.querySelector('[data-setup]'))
     expect(await db.outbox.count()).toBe(before)
     expect(readMethodMode(await db.userPrefs.get('me'))).toBe('companion')
     expect((await db.userPrefs.get('me'))?.first_run ?? '').toBe('')

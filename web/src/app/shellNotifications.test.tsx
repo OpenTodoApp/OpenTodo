@@ -5,7 +5,7 @@ import 'fake-indexeddb/auto'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, getMeta, setMeta } from '../lib/db'
-import { createTask, resetDeviceId } from '../lib/ops'
+import { completeTask, createTask, resetDeviceId } from '../lib/ops'
 import { addReminder } from '../lib/reminders'
 import type { OpenTodoShell } from '../lib/shell'
 import { EXACT_ALARMS_EVENT, META_EXACT_NOTICED, META_SHELL_NOTIFICATIONS, publishReminders, setShellNotifications, shellNotificationsEnabled, shellTitlesEnabled } from '../lib/shellPublish'
@@ -185,5 +185,33 @@ describe('reminders through the apps are on by default', () => {
     expect(ios).toContain('iPhone')
     expect(ios).not.toContain('Android')
     expect(view({}, 'denied')).toContain('Android refused notifications')
+  })
+})
+
+// ios-withdraw-reminders D4: the withdrawals go with every hand-over, to a shell that lists them.
+describe('withdrawn reminders in the iPhone app', () => {
+  const shellWith = (capabilities: string[]) => {
+    const withdrawReminders = vi.fn()
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.24.0', capabilities, scheduleReminders: vi.fn(async () => 'granted'), withdrawReminders } as unknown as OpenTodoShell
+    return withdrawReminders
+  }
+
+  it('a completed task\'s reminder is handed over with the time of the completion', async () => {
+    const withdraw = shellWith(['reminders', 'withdraw-reminders'])
+    const id = await createTask({ title: 'Call the dentist' })
+    const reminder = await addReminder(id, { kind: 'absolute', fire_at: Date.now() - 60 * 1000 })
+    await completeTask(id)
+    const completed = (await db.tasks.get(id))!.completed_at
+    await publishReminders()
+    expect(JSON.parse((withdraw.mock.calls.at(-1) as unknown as [string])[0])).toEqual([{ id: reminder, before: completed }])
+  })
+
+  it('a shell without the capability is handed none', async () => {
+    const withdraw = shellWith(['reminders'])
+    const id = await createTask({ title: 'Call the dentist' })
+    await addReminder(id, { kind: 'absolute', fire_at: Date.now() - 60 * 1000 })
+    await completeTask(id)
+    await publishReminders()
+    expect(withdraw).not.toHaveBeenCalled()
   })
 })

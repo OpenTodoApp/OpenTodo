@@ -9,12 +9,14 @@ import { DURATION_FILTERS, type DurationFilter } from '../../lib/filters'
 import { lazy } from '../../lib/lazy'
 import { t } from '../../lib/i18n'
 import { useUserPrefsRow } from '../../lib/localData'
-import { moveQuickFilter, quickFilterLayout, saveQuickFilters, writeQuickFilters, type QuickFilterEntry } from '../../lib/quickFilters'
+import { moveQuickFilter, quickFilterLayout, quickQueries, saveQuickFilters, saveQuickQueries, writeQuickFilters, type QuickFilterEntry, type QuickQuery } from '../../lib/quickFilters'
+import type { FilterContext } from '../../lib/filter'
 import { ActionMenu, Icon, IconButton, type ActionGroup } from '../../ui'
 import { act } from '../actionError'
 import { FilterQueryChip, type QueryFilter } from '../calendar/queryFilter'
 
 const QueryFilterForm = lazy(() => import('../calendar/QueryFilterForm'))
+const QuickQueryForm = lazy(() => import('./QuickQueryForm'))
 
 const OPEN_EVENT = 'opentodo:list-filter'
 type Start = 'custom' | 'edit'
@@ -47,6 +49,7 @@ export function ListFilter({ duration, onDuration, query, phone = false, inMenu 
   const [start, setStart] = useState<Start | null>(null)
   const anchor = useRef<HTMLElement | null>(null)
   const shown = useShownQuickFilters()
+  const named = quickQueries(useUserPrefsRow()?.quick_queries)
   useEffect(() => {
     if (!inMenu) return
     // Placed at, and gives focus back to, what has focus then: the overflow's button.
@@ -67,12 +70,19 @@ export function ListFilter({ duration, onDuration, query, phone = false, inMenu 
   }
   const active = !!duration || !!query?.query
   const groups: ActionGroup[] = [
-    { items: shown.map((f) => ({ kind: 'check' as const, id: `duration-${f.kind}`, label: f.label, checked: duration === f.kind, onSelect: () => onDuration(duration === f.kind ? null : f.kind) })) },
     { items: [
-      ...(query ? [{ kind: 'step' as const, id: 'custom', label: t('Custom'), icon: 'filter' as const, checked: !!query.query, step: { title: t('Custom'), render: (done: () => void) => (
+      ...shown.map((f) => ({ kind: 'check' as const, id: `duration-${f.kind}`, label: f.label, checked: duration === f.kind, onSelect: () => onDuration(duration === f.kind ? null : f.kind) })),
+      // Named queries (quick-filter-queries): each sets the view's query filter, as Custom… does.
+      ...(query ? named.map((q, i) => ({ kind: 'check' as const, id: `query-${i}`, label: q.name, checked: query.query === q.query, onSelect: () => query.setQuery(query.query === q.query ? '' : q.query) })) : []),
+    ] },
+    { items: [
+      ...(query ? [{ kind: 'step' as const, id: 'custom', label: t('Custom'), icon: 'filter' as const, checked: !!query.query && !named.some((q) => q.query === query.query), step: { title: t('Custom'), render: (done: () => void) => (
         <Suspense fallback={null}><QueryFilterForm compact query={query.query} ctx={query.ctx} onApply={query.setQuery} onDone={done} /></Suspense>
       ) } }] : []),
-      { kind: 'step' as const, id: 'edit', label: t('Edit quick filters'), icon: 'pencil' as const, step: { title: t('Edit quick filters'), render: () => <QuickFiltersEditor /> } },
+      ...(query ? [{ kind: 'step' as const, id: 'add-query', label: t('Add filter'), icon: 'plus' as const, step: { title: t('Add filter'), render: (done: () => void) => (
+        <Suspense fallback={null}><QuickQueryForm ctx={query.ctx} onSave={(q) => { act(saveQuickQueries([...named, q])); query.setQuery(q.query); done() }} /></Suspense>
+      ) } }] : []),
+      { kind: 'step' as const, id: 'edit', label: t('Edit quick filters'), icon: 'pencil' as const, step: { title: t('Edit quick filters'), render: () => <QuickFiltersEditor ctx={query?.ctx ?? null} /> } },
     ] },
     ...(active ? [{ items: [{ kind: 'action' as const, id: 'clear', label: t('Clear filter'), icon: 'x' as const, onSelect: () => { onDuration(null); query?.setQuery('') } }] }] : []),
   ]
@@ -90,8 +100,8 @@ export function ListFilter({ duration, onDuration, query, phone = false, inMenu 
   )
 }
 
-/** Edit quick filters… (quick-filters D6): a checkbox and Move up and Move down per quick filter, each change saved at once. */
-function QuickFiltersEditor() {
+/** Edit quick filters… (quick-filters D6): a checkbox and Move up and Move down per quick filter, each change saved at once; then the named queries, each with Edit and Remove. */
+function QuickFiltersEditor({ ctx }: { ctx: FilterContext | null }) {
   const row = useUserPrefsRow()
   const raw = row?.quick_filters ?? ''
   // Edits build on the last one at once, before the stored row reads back. The values this editor
@@ -127,6 +137,7 @@ function QuickFiltersEditor() {
     move(kind, e.key === 'ArrowUp' ? -1 : 1)
   }
   return (
+    <>
     <ul ref={list} className="px-1 pb-1" data-quick-filters-edit>
       {entries.map((e, i) => (
         <li key={e.kind} className="flex items-center gap-0.5" onKeyDown={keys(e.kind)}>
@@ -139,6 +150,49 @@ function QuickFiltersEditor() {
             onClick={() => move(e.kind, -1)} data-quick-filter-move={e.kind} data-delta="-1" />
           <IconButton icon="arrow-down" size="sm" label={t('Move {name} down', { name: labelOf(e.kind) })} disabled={i === entries.length - 1} aria-keyshortcuts="Alt+ArrowDown"
             onClick={() => move(e.kind, 1)} data-quick-filter-move={e.kind} data-delta="1" />
+        </li>
+      ))}
+    </ul>
+    {ctx && <QuickQueriesEditor ctx={ctx} />}
+    </>
+  )
+}
+
+/** The named queries in Edit quick filters… (quick-filter-queries): Edit swaps a row for the form, Remove deletes it; each change saved at once. */
+function QuickQueriesEditor({ ctx }: { ctx: FilterContext }) {
+  const raw = useUserPrefsRow()?.quick_queries ?? ''
+  // Edits build on the last one at once, as in the quick filters above: the rows follow
+  // this editor's own writes before they read back, and another device's value replaces them.
+  const [list, setList] = useState(() => quickQueries(raw))
+  const current = useRef(list)
+  const written = useRef(new Set<string>())
+  useEffect(() => {
+    if (written.current.has(raw)) return
+    current.current = quickQueries(raw)
+    setList(current.current)
+  }, [raw])
+  const [editing, setEditing] = useState<number | null>(null)
+  if (!list.length) return null
+  const save = (next: QuickQuery[]) => {
+    current.current = next
+    setList(next)
+    written.current.add(next.length ? JSON.stringify(next) : '')
+    act(saveQuickQueries(next))
+  }
+  return (
+    <ul className="border-t border-default px-1 pt-1 pb-1" data-quick-queries-edit>
+      {list.map((q, i) => editing === i ? (
+        <li key={i}>
+          <Suspense fallback={null}>
+            <QuickQueryForm initial={q} ctx={ctx} onCancel={() => setEditing(null)}
+              onSave={(edit) => { save(current.current.map((x, j) => (j === i ? { ...x, ...edit } : x))); setEditing(null) }} />
+          </Suspense>
+        </li>
+      ) : (
+        <li key={i} className="flex min-h-11 items-center gap-0.5 sm:min-h-8" data-quick-query={q.name}>
+          <span className="min-w-0 flex-1 truncate px-1.5 text-body">{q.name}</span>
+          <IconButton icon="pencil" size="sm" label={t('Edit {title}', { title: q.name })} onClick={() => setEditing(i)} data-quick-query-edit={i} />
+          <IconButton icon="trash-2" size="sm" label={t('Remove {name}', { name: q.name })} onClick={() => save(current.current.filter((_, j) => j !== i))} data-quick-query-remove={i} />
         </li>
       ))}
     </ul>

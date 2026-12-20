@@ -43,6 +43,7 @@ A test reads the code and fails when a variable is read but missing here, or lis
 | Variable | Default | Example | Explained in |
 | --- | --- | --- | --- |
 | `OPENTODO_SETUP_TOKEN` | unset | a secret of 16+ characters | [The setup code](docker.md#the-setup-code) |
+| `OPENTODO_SETUP_TOKEN_FILE` | unset | a file holding the setup token, read when the first account is created, so a companion such as OpenTodoFamily can write it after start; not with `OPENTODO_SETUP_TOKEN` | [The setup code](docker.md#the-setup-code) |
 | `OPENTODO_SETUP_CODE` | `off` | `required` | [The setup code](docker.md#the-setup-code) |
 | `OPENTODO_ALLOW_SIGNUP` | `false` | `true` | [Docker](docker.md#the-setup-code) |
 | `OPENTODO_SESSION_DAYS` | `90` | `30` | [Account security](../account-security.md) |
@@ -131,6 +132,9 @@ All are presets, applied once when no backup settings exist yet.
 | `OPENTODO_BACKUP_WEEKDAY` | unset | `sunday` | [Backups](../backups.md#schedule-and-retention) |
 | `OPENTODO_BACKUP_KEEP` | unset | `14` | [Backups](../backups.md#schedule-and-retention) |
 | `OPENTODO_BACKUP_MAX_AGE_DAYS` | unset | `90` | [Backups](../backups.md#schedule-and-retention) |
+| `OPENTODO_BACKUP_KEEP_HOURLY` | unset | `24` | [Backups](../backups.md#schedule-and-retention) |
+| `OPENTODO_BACKUP_KEEP_DAILY` | unset | `14` | [Backups](../backups.md#schedule-and-retention) |
+| `OPENTODO_BACKUP_KEEP_WEEKLY` | unset | `8` | [Backups](../backups.md#schedule-and-retention) |
 | `OPENTODO_BACKUP_COMPRESS` | unset | `true` | [Backups](../backups.md#schedule-and-retention) |
 | `OPENTODO_BACKUP_PASSPHRASE` | unset | a long passphrase | [Backups](../backups.md#encryption-and-secrets) |
 | `OPENTODO_BACKUP_PASSPHRASE_FILE` | unset | `/run/secrets/backup_passphrase` | [Backups](../backups.md#encryption-and-secrets) |

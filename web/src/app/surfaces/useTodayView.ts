@@ -7,6 +7,8 @@ import { useDeadlineDates } from '../../lib/deadlineDates'
 import { useEncryption } from '../../lib/e2ee'
 import { formatInstant } from '../../lib/dates'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
+import { useTaskFeature } from '../../lib/allWorkspaces'
+import { stripHabits } from '../habits/TodayStrip'
 import { dayOrderRows, isTodayProjectGroup, type ListGroup } from '../../lib/listGroups'
 import { useReviewRow } from '../../lib/localData'
 import { dayClosed } from '../../lib/review'
@@ -45,6 +47,7 @@ export function useTodayView(now: number): LiveToday {
   const collapsedGroups = useCollapsedGroups()
   const enc = useEncryption()
   const habits = useHabitsEnabled()
+  const taskOn = useTaskFeature()
   const review = useReviewRow()
   const locked = enc.enabled && !enc.unlocked
   const { groups, today } = m
@@ -52,6 +55,11 @@ export function useTodayView(now: number): LiveToday {
   const listed = useMemo(() => m.ownRows.map((r) => r.task), [m.ownRows])
   const byProject = m.display?.groupBy === 'project'
   const closed = dayClosed(review, today)
+  // The same habits and count as the phone's Habits row (TodayHabitsRow).
+  const habitsKept = useMemo(() => {
+    const kept = stripHabits(m.allTasks, today).filter((h) => taskOn(h.task, 'habits'))
+    return { done: kept.filter((h) => h.kept).length, total: kept.length }
+  }, [m.allTasks, today, taskOn])
   const agenda = useTodayAgenda(true, today, m.zone)
   const events = useMemo((): TodayEvent[] => (!agenda.toggle ? [] : [
     ...agenda.cal.allDay.map((e) => ({ id: e.id, title: e.summary || t('Busy'), when: t('All day') })),
@@ -71,9 +79,10 @@ export function useTodayView(now: number): LiveToday {
     events,
     ...(agenda.toggle !== undefined ? { eventsShown: agenda.toggle } : {}),
     habits: m.todayHabits && habits,
+    habitsKept,
     ...(closed && review ? { closedAt: formatInstant(review.closed_at, 'time') } : {}),
     locked,
-  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, listed, late, now, briefing, habits, closed, review, agenda.toggle, deadlineDates])
+  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, listed, late, now, briefing, habits, habitsKept, closed, review, agenda.toggle, deadlineDates])
   const dayOrder = useMemo(() => dayOrderRows(groups).map((r) => r.task), [groups])
   const { toggleCollapsed } = m
   const fold = useCallback((section: string, open: boolean): boolean => {

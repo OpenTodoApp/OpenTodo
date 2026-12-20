@@ -103,7 +103,7 @@ export function settingPath(setting: string | undefined): string {
     case 'account': return '/settings/account'
     case 'integrations': return '/settings/integrations'
     case 'how_you_work': return '/settings/general'
-    case 'general': return setting === 'general.notes' ? '/settings/general/notes' : '/settings/general'
+    case 'general': return setting === 'general.notes' ? '/settings/features/notes' : '/settings/general'
   }
   return ''
 }

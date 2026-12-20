@@ -439,6 +439,16 @@ export const EveryMetadata: StoryObj = {
   ),
 }
 
+/** Tracked time over the estimate (tracked-over-estimate): only `22m` in the danger tone; at the estimate the usual tone. */
+export const TrackedOverEstimate: StoryObj = {
+  render: () => (
+    <List>
+      <TaskRow {...base} tracked={22} task={task({ id: 't-over', title: 'Draft the launch email', estimate_minutes: 5 })} />
+      <TaskRow {...base} tracked={22} task={task({ id: 't-equal', title: 'Review the pricing page', estimate_minutes: 22 })} />
+    </List>
+  ),
+}
+
 /**
  * The row grid (sidebar-brand-and-row-grid D2 to D4) in a 64 rem list: the slots project,
  * labels, estimate, date and assignee line up down the list, an empty slot keeps its

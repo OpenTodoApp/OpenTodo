@@ -173,9 +173,9 @@ make run
 
 **Managed hosting:**
 
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/apps/opentodo) [![Deploy on InstaPods](https://instapods.com/deploy-button.svg)](https://app.instapods.com/signup?r=opentodo)
+[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/apps/opentodo) [![Deploy on InstaPods](https://instapods.com/deploy-button.svg)](https://app.instapods.com/signup?r=opentodo) [![Make it yours on Werkstatt](https://werkstatt.site/assets/make-it-yours.svg)](https://opentodo.werkstatt.site/?ref=opentodo&utm_source=github&utm_medium=readme)
 
-PikaPods shares part of its revenue with OpenTodo when you host through it, and the InstaPods button is the project's referral link.
+PikaPods and Werkstatt share part of their revenue with OpenTodo when you host through them, and the InstaPods button is the project's referral link. On Werkstatt you can customize your own instance with AI.
 
 ### Configuration
 

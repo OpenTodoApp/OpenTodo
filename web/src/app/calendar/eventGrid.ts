@@ -46,7 +46,7 @@ export function eventKeyTarget(g: GridEvent, key: EventKey, dir: -1 | 1): DropTa
     case 'shift-day': return { type: 'slot', date: addDaysISO(date, dir), start }
     case 'estimate': {
       const estimate = length + dir * SLOT_MINUTES
-      return estimate < SLOT_MINUTES || start + estimate > DAY_MINUTES ? null : { type: 'resize', estimate }
+      return estimate < SLOT_MINUTES || start + estimate > DAY_MINUTES ? null : { type: 'resize', start, estimate }
     }
     case 'estimate-start': {
       const next = start + dir * SLOT_MINUTES

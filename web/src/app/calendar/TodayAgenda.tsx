@@ -188,7 +188,7 @@ export function TodayAgenda({ cal, today, zone, online }: { cal: TodayCalendar; 
   return (
     <section aria-label={t('Calendar events today')} className="mb-3 space-y-1.5" data-today-agenda>
       <AgendaEvents allDay={cal.allDay} timed={cal.timed} subMap={cal.subMap} zone={zone} hide={today} />
-      <div className="empty:hidden"><CalendarStatus status={cal.status} online={online ?? deviceOnline} fetchedAt={cal.fetchedAt} /></div>
+      <div className="empty:hidden"><CalendarStatus status={cal.status} online={online ?? deviceOnline} fetchedAt={cal.fetchedAt} subs={cal.subMap.values()} /></div>
     </section>
   )
 }

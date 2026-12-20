@@ -2,7 +2,7 @@
 // task-list-presentation "Completion feedback", "Single-action undo"): the list,
 // the panel and the calendar call these instead of the plain ops, so every
 // complete, delete, move, date change and park shows the same toast.
-import { assigneeUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveUndoable, parkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
+import { assigneeUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
 import type { Step, TaskTarget } from '../lib/move'
 import type { DoOnChoice } from '../lib/dayParts'
 import type { Task } from '../lib/types'
@@ -57,6 +57,13 @@ export async function moveWithUndo(id: string, projectId: string | null, targetN
   // A repeating task already without a project keeps its date; the toast says so (inbox-drop-unplaces D2).
   else if (r.label) showActionToast(r.label)
   return r.newId
+}
+
+/** Tasks into a new project named as typed (move-to-new-project): one step with Undo, which removes the project too. */
+export async function moveToNewProjectWithUndo(ids: readonly string[], name: string): Promise<string | undefined> {
+  const r = await withListTransition(ids.length, () => moveToNewProjectUndoable(ids, name))
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+  return r.projectId
 }
 
 /** A date the change could not keep (a series onto its own record, #1971): the reason replaces the last offer, with no Undo. */

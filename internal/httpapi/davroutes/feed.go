@@ -86,6 +86,7 @@ func (v *davView) feedTask(t opsync.Entity) (calfeed.FeedTask, bool) {
 	_ = json.Unmarshal(t["priority"], &ft.Priority)
 	ft.Start = spanStart(t, due.Date)
 	ft.Places = v.placesOf(t)
+	ft.Habit = string(t["habit"]) == "true"
 	var rule string
 	if json.Unmarshal(t["recurrence"], &rule) == nil && rule != "" {
 		if parsed, err := recurrence.Parse(rule); err == nil {

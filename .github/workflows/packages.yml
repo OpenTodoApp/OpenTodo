@@ -43,9 +43,12 @@ on:
 permissions:
   contents: read
 
-# One publish at a time: two runs would race for the same commits and pull requests.
+# One publish at a time: two runs would race for the same commits and pull requests. The
+# nightly check publishes nothing and gets its own group: it waits for the `release`
+# approval, and in the shared group a waiting check held the tag's publish back until the
+# next night's check cancelled it (v1.22.2, v1.24.0).
 concurrency:
-  group: packages
+  group: packages-${{ github.event_name == 'schedule' && 'check' || 'publish' }}
   cancel-in-progress: false
 
 jobs:

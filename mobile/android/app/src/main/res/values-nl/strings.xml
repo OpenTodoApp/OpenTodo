@@ -27,6 +27,7 @@
     <string name="error_client_cert">De server vraagt om een clientcertificaat en er is er geen gekozen. Probeer opnieuw om er een te kiezen.</string>
     <string name="channel_reminders">Meldingen</string>
     <string name="channel_urgent">Dringende meldingen</string>
+    <string name="channel_quiet">Stille herinneringen</string>
     <string name="reminder_generic">Herinnering</string>
     <string name="reminder_text">Taakmelding</string>
     <string name="action_snooze">10 min. later</string>
@@ -50,6 +51,7 @@
     <string name="widget_open_app">Open OpenTodo één keer om deze widget te vullen.</string>
     <string name="widget_locked">Vergrendeld. Taken: %1$d, verouderd: %2$d</string>
     <string name="widget_empty">Voor vandaag is er niets meer open.</string>
+    <string name="widget_ring_done">%1$d van %2$d gedaan</string>
     <string name="widget_untitled">Taak</string>
     <string name="widget_more">+ %1$d meer</string>
     <string name="widget_earlier">Eerder</string>
@@ -112,6 +114,8 @@
     <string name="frame_inbox">Inbox</string>
     <string name="frame_upcoming">Binnenkort</string>
     <string name="frame_search">Zoeken</string>
+    <string name="frame_projects">Projecten</string>
+    <string name="frame_open_menu">Menu openen</string>
     <string name="frame_add_task">Taak toevoegen</string>
     <string name="frame_tabs">Hoofdbestemmingen</string>
     <plurals name="frame_tasks">

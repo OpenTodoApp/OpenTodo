@@ -255,12 +255,13 @@ enum class ShellNavStep(val wire: String) {
     }
 }
 
-/** A tab of the phone's tab bar. */
+/** A tab of the phone's tab bar. `projects` only goes to a web app whose `chrome` said `projects`. */
 enum class ShellTab(val wire: String) {
     INBOX("inbox"),
     TODAY("today"),
     UPCOMING("upcoming"),
     SEARCH("search"),
+    PROJECTS("projects"),
     ;
 
     companion object {
@@ -320,12 +321,14 @@ data class ShellChrome(
     val minimised: Boolean,
     val add: Boolean,
     val addTask: Boolean? = null,
+    val projects: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("shown", shown)
         put("minimised", minimised)
         put("add", add)
         addTask?.let { put("addTask", it) }
+        projects?.let { put("projects", it) }
     }
 
     companion object {
@@ -335,6 +338,7 @@ data class ShellChrome(
             minimised = ContractJson.bool(ContractJson.need(o, "minimised", "ShellChrome.minimised"), "ShellChrome.minimised"),
             add = ContractJson.bool(ContractJson.need(o, "add", "ShellChrome.add"), "ShellChrome.add"),
             addTask = o.opt("addTask")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellChrome.addTask") },
+            projects = o.opt("projects")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellChrome.projects") },
         )
 
         fun parse(json: String): ShellChrome = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellChrome"))
@@ -781,6 +785,7 @@ data class ShellListWords(
     val more: String,
     val syncing: String,
     val drawer: String? = null,
+    val nothing: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("undo", undo)
@@ -788,6 +793,7 @@ data class ShellListWords(
         put("more", more)
         put("syncing", syncing)
         drawer?.let { put("drawer", it) }
+        nothing?.let { put("nothing", it) }
     }
 
     companion object {
@@ -798,6 +804,7 @@ data class ShellListWords(
             more = ContractJson.str(ContractJson.need(o, "more", "ShellListWords.more"), "ShellListWords.more", 0, 120),
             syncing = ContractJson.str(ContractJson.need(o, "syncing", "ShellListWords.syncing"), "ShellListWords.syncing", 0, 60),
             drawer = o.opt("drawer")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListWords.drawer", 0, 60) },
+            nothing = o.opt("nothing")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListWords.nothing", 0, 60) },
         )
 
         fun parse(json: String): ShellListWords = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListWords"))
@@ -1299,12 +1306,13 @@ data class ShellQuickAddOption(
     }
 }
 
-/** Which tool: the date menu, priority, project or label. */
+/** Which tool: the date menu, priority, project, label or reminder (contract 2: the web app sends `reminder` only to a shell of contract version 2 or later). */
 enum class ShellQuickAddToolId(val wire: String) {
     DATE("date"),
     PRIORITY("priority"),
     PROJECT("project"),
     LABEL("label"),
+    REMINDER("reminder"),
     ;
 
     companion object {
@@ -1316,7 +1324,7 @@ enum class ShellQuickAddToolId(val wire: String) {
     }
 }
 
-/** A tool of the sheet's tool row (date, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options. */
+/** A tool of the sheet's tool row (date, reminder, priority, project, label): its name, the part of the line an option's `insert` replaces, and its options. */
 data class ShellQuickAddTool(
     val id: ShellQuickAddToolId,
     val label: String,
@@ -1433,7 +1441,7 @@ data class ShellQuickAddPreview(
             chips = ContractJson.list(ContractJson.need(o, "chips", "ShellQuickAddPreview.chips"), "ShellQuickAddPreview.chips", 30) { v, a -> ShellQuickAddChip.fromJson(ContractJson.obj(v, a)) },
             unmatched = ContractJson.list(ContractJson.need(o, "unmatched", "ShellQuickAddPreview.unmatched"), "ShellQuickAddPreview.unmatched", 20) { v, a -> ShellQuickAddMiss.fromJson(ContractJson.obj(v, a)) },
             dates = ContractJson.list(ContractJson.need(o, "dates", "ShellQuickAddPreview.dates"), "ShellQuickAddPreview.dates", 6) { v, a -> ShellQuickAddOption.fromJson(ContractJson.obj(v, a)) },
-            tools = ContractJson.list(ContractJson.need(o, "tools", "ShellQuickAddPreview.tools"), "ShellQuickAddPreview.tools", 4) { v, a -> ShellQuickAddTool.fromJson(ContractJson.obj(v, a)) },
+            tools = ContractJson.list(ContractJson.need(o, "tools", "ShellQuickAddPreview.tools"), "ShellQuickAddPreview.tools", 8) { v, a -> ShellQuickAddTool.fromJson(ContractJson.obj(v, a)) },
             words = ShellQuickAddWords.fromJson(ContractJson.obj(ContractJson.need(o, "words", "ShellQuickAddPreview.words"), "ShellQuickAddPreview.words")),
             placeholders = o.opt("placeholders")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellQuickAddPreview.placeholders", 4) { v, a -> ShellQuickAddPlaceholder.fromJson(ContractJson.obj(v, a)) } },
         )

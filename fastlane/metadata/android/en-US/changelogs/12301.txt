@@ -1,0 +1,7 @@
+Calma, a calmer app:
+• New default themes: Luce in light mode, Notte (night blue) in dark mode.
+• Four icon tabs: Inbox, Today, Upcoming, Projects; Search at the top-left.
+• Projects as cards with progress and the next task.
+• Today shows habits as one row; Upcoming's week stays at the top.
+• A simpler task page: Date, Reminder and Project, the rest under Add details.
+• Tablets: a floating rail, the menu as a drawer and tasks in a floating panel.

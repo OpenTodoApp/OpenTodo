@@ -160,6 +160,9 @@ func archiveFormatOf(entries []archiveEntry) string {
 // DetectedFormat is the format data is read as when no format is chosen, ""
 // when none matches: the preview names it when the chosen format differs.
 func DetectedFormat(data []byte, maxBytes int64) string {
+	if isXLSX(data) {
+		return tickTickHabitsFormat
+	}
 	if isZip(data) {
 		entries, err := readArchive(data, maxBytes)
 		if err == nil {

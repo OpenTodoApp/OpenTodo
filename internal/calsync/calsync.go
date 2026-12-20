@@ -68,11 +68,15 @@ const (
 	ReasonMicrosoftMissing = "microsoft_not_configured"
 	ReasonMicrosoftClient  = "microsoft_client_refused"
 	ReasonCalendarReadOnly = "calendar_read_only"
+	// ReasonWriteRefused: the calendar answered 403 or 405 to writing a task's
+	// event, as with a read-only app password (calsync-write-refused).
+	ReasonWriteRefused = "write_refused"
 )
 
 // stops are the reasons that stop a connection until the user acts.
 var stops = map[string]bool{ReasonUnauthorized: true, ReasonPrivateTarget: true, ReasonCalendarMissing: true,
-	ReasonSecretMissing: true, ReasonGoogleMissing: true, ReasonMicrosoftMissing: true, ReasonMicrosoftClient: true, ReasonCalendarReadOnly: true}
+	ReasonSecretMissing: true, ReasonGoogleMissing: true, ReasonMicrosoftMissing: true, ReasonMicrosoftClient: true, ReasonCalendarReadOnly: true,
+	ReasonWriteRefused: true}
 
 // Stops reports whether a reason stops the connection.
 func Stops(reason string) bool { return stops[reason] }
@@ -214,7 +218,7 @@ func (c *Connection) State() string {
 	switch {
 	case !c.Enabled:
 		return StateOff
-	case c.StoppedReason == ReasonUnauthorized || c.StoppedReason == ReasonSecretMissing:
+	case c.StoppedReason == ReasonUnauthorized || c.StoppedReason == ReasonSecretMissing || c.StoppedReason == ReasonWriteRefused:
 		return StateReconnect
 	case c.StoppedReason != "":
 		return StateStopped

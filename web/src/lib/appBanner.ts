@@ -20,11 +20,14 @@ export function taskPageId(pathname: string): string | null {
 /** The id escaped to unreserved characters only (A-Z a-z 0-9 - . _ ~), as Go's AppBannerArgument escapes it. */
 const escapeId = (id: string) => encodeURIComponent(id).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
 
-/** The page with the banner right after `<head>`, opening the app at `origin`'s task `id`. */
-export function withAppBanner(page: string, origin: string, id: string): string {
+/**
+ * The page with the banner right after `<head>`, opening the app at `origin`'s task `id`;
+ * `complete`, for a page opened with `?complete`, hands that word alone to the app as well.
+ */
+export function withAppBanner(page: string, origin: string, id: string, complete = false): string {
   const i = page.indexOf('<head>')
   if (i < 0) return page
-  const meta = `<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}, app-argument=${origin}/task/${escapeId(id)}">`
+  const meta = `<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}, app-argument=${origin}/task/${escapeId(id)}${complete ? '?complete' : ''}">`
   const at = i + '<head>'.length
   return page.slice(0, at) + meta + page.slice(at)
 }

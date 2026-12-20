@@ -55,6 +55,10 @@ function openGroups(...ids: ('labels' | 'filters')[]) {
 }
 
 
+// The bell shows once a notification has reached the device (bell-when-needed D1).
+const aNotice = () => db.notifications.put({ id: 'n1', kind: 'assigned', createdAt: 1, readAt: 1,
+  payload: { assigneeId: 'u1', actorId: 'bob', actorName: 'Bob', taskId: 't1', taskTitle: 'T', projectId: null, projectName: '', at: 1 } } as never)
+
 describe('one scroller', () => {
   it('everything between the workspace row and the footer scrolls as one, the destinations included (sidebar-small-screens, issue 2193)', async () => {
     for (let i = 0; i < 40; i++) await createProject({ name: `Project ${i}` })
@@ -148,6 +152,18 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     // Anytime in full and by First task per project are one destination.
     await r.rerender(<Sidebar route={{ view: 'anytime', first: true }} user={user} />)
     await waitFor(() => r.container.querySelector('[data-destination="anytime"]')?.getAttribute('aria-current') === 'page', 'Anytime current on its next actions')
+    await r.unmount()
+  })
+
+  it('Review promoted (GitHub issue 3074): among the primary items with its due marker', async () => {
+    await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', completed_at: Date.now() - 9 * 86_400_000, _clock: {} })
+    await setPromoted(null, 'review', true)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => primaryOf(r.container).includes('review'), 'Review primary')
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'anytime', 'day', 'views', 'review'])
+    await waitFor(() => !!r.container.querySelector('nav[data-sidebar-primary] [data-destination="review"] [data-review-due]'), 'the due marker')
+    await click(moreToggle(r.container))
+    expect(moreItems(r.container)).not.toContain('review')
     await r.unmount()
   })
 
@@ -253,8 +269,9 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
   })
 
   it('puts Search beside the name; the footer is one row with the account menu, the bell and collapse', async () => {
+    await aNotice()
     const r = await render(<Sidebar route={{ view: 'help' }} user={user} onSearch={() => {}} onShortcuts={() => {}} />)
-    await waitFor(() => !!r.container.querySelector('[data-palette-button]') && !!r.container.querySelector('[data-sidebar-footer] [data-footer-icons]'), 'the header and footer')
+    await waitFor(() => !!r.container.querySelector('[data-palette-button]') && !!r.container.querySelector('[data-sidebar-footer] [data-footer-icons] [data-notifications]'), 'the header and footer')
     const search = r.container.querySelector('[data-palette-button]')!
     expect(search.getAttribute('aria-label')).toBe('Search and commands')
     expect(search.getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K')
@@ -1097,8 +1114,9 @@ describe('quiet sidebar (quiet-sidebar 1.2-1.4, 2.1)', () => {
   it('Touch keeps its targets: inline More, counts without hover, one footer row of touch-size controls', async () => {
     touchScreen()
     const { site } = await seedAccount()
+    await aNotice()
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} onAssistant={() => {}} />)
-    await waitFor(() => r.container.querySelector(`[data-project-id="${site}"] [data-count]`)?.textContent === '7')
+    await waitFor(() => r.container.querySelector(`[data-project-id="${site}"] [data-count]`)?.textContent === '7' && !!r.container.querySelector('[data-notifications]'))
     expect(r.container.querySelector('[data-testid="sidebar-more"]')).not.toBeNull()
     expect(r.container.querySelector(`[data-project-id="${site}"] [data-count]`)!.classList.contains('ui-reveal')).toBe(false)
     const row = r.container.querySelectorAll('[data-sidebar-footer] [data-footer-icons]')

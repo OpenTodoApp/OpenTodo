@@ -5,7 +5,7 @@
 // everything works offline and converges as ordinary field operations.
 import { addDaysISO, logicalToday } from './dates'
 import { db, tableOf } from './db'
-import { habitGoal, habitRule, habitStep, habitTarget, isGraduated, scheduled } from './habits'
+import { habitDays, habitGoal, habitRule, habitStep, habitTarget, isGraduated, scheduled } from './habits'
 import { planAmount, type AmountChange } from './habitAmounts'
 import { lineageOf } from './lineage'
 import { pieceId } from './ids'
@@ -27,6 +27,17 @@ import type { DayChoice } from './habitLog'
 import { planPastDay, planUncheck } from './habitLog'
 import { nameId } from './ids'
 import { relativeFireAt } from './reminderTime'
+
+/**
+ * Whether a check-in on `today` has nothing left to answer (#3177): today is kept, or
+ * an occurrence after today was already checked in early or skipped. A check-in only
+ * answers today, or the habit's next occurrence early once, never one beyond it.
+ */
+function answeredAhead(series: Task, tasks: Iterable<Task>, today: string): boolean {
+  const due = series.due?.date
+  return habitDays(series, tasks, today, due && due > today ? due : today, today)
+    .some((d) => d.state === 'done' || d.state === 'tiny' || (d.date > today && d.state === 'skipped'))
+}
 
 /** The last date the rule schedules before `today`, within a year; null when none. */
 function lastScheduledBefore(series: Task, today: string): string | null {
@@ -280,6 +291,9 @@ export async function checkIn(seriesId: string, tiny = false, opts: { now?: numb
     const r = changes && await apply(changes, t('Checked in'))
     return r ? { ...r, recordId: changes[0].entityId } : null
   }
+  // A check-in answers today, or the next occurrence early on a day the habit is not
+  // due: never a later one, so repeated taps cannot walk the series ahead (#3177).
+  if (series && !habitTarget(series) && answeredAhead(series, await lineageRows(seriesId), today)) return null
   // An overdue habit's check-in is for today (#2798): today gets the record, and the
   // series moves on as it would from its oldest open day, which stays unkept.
   const rule = series && habitRule(series)

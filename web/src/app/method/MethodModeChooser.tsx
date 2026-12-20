@@ -25,7 +25,7 @@ const MODE_ICON: Record<MethodMode, IconName> = { lists: 'list-checks', companio
 
 type Offer = 'contexts'
 
-export function MethodModeChooser({ value, onChosen, writeOnChoose = true, offerPreselected = false }: {
+export function MethodModeChooser({ value, onChosen, writeOnChoose = true, offerPreselected = false, large = false }: {
   value: MethodMode
   /** Called after a choice (and after it is written, when `writeOnChoose`). */
   onChosen?: (mode: MethodMode) => void
@@ -33,6 +33,8 @@ export function MethodModeChooser({ value, onChosen, writeOnChoose = true, offer
   writeOnChoose?: boolean
   /** Show the offers for the preselected value too (the first-run card preselects Companion). */
   offerPreselected?: boolean
+  /** The setup's large cards (full-page-setup D2): titles on one line where they fit, side by side from 1024 px. */
+  large?: boolean
 }) {
   const labels = useAllLabels()
   const refs = useRef<(HTMLButtonElement | null)[]>([])
@@ -60,18 +62,21 @@ export function MethodModeChooser({ value, onChosen, writeOnChoose = true, offer
     // The cards sit side by side only when the chooser itself is wide enough (a container
     // query, not the viewport): in the start guide's 28rem card they stack (issue 731).
     <div data-method-chooser className="@container/method">
-      <div role="radiogroup" aria-label={t('How you work')} className="grid gap-2 @xl/method:grid-cols-3">
+      <div role="radiogroup" aria-label={t('How you work')} className={large ? 'grid gap-3 lg:grid-cols-3 lg:gap-4' : 'grid gap-2 @xl/method:grid-cols-3'}>
         {METHOD_MODES.map((mode, i) => {
           const on = mode === value
           return (
             <button key={mode} ref={(el) => { refs.current[i] = el }} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1}
               data-method-mode={mode} onClick={() => choose(mode)} onKeyDown={(e) => onKey(e, i)}
-              className={`touch-target rounded-card border p-3 text-start transition duration-(--duration-ui) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${on ? 'border-accent bg-accent-soft' : 'border-default bg-surface hover:bg-sunken'}`}>
-              <span className="flex items-center gap-2 text-body font-semibold text-default hyphens-auto break-words">
-                <Icon name={MODE_ICON[mode]} size="sm" className={on ? 'text-accent' : 'text-muted'} />
+              className={large
+                ? `setup-card flex flex-col items-start gap-3 p-5 text-start lg:min-h-52 ${on ? 'setup-card--on' : ''}`
+                : `touch-target rounded-card border p-3 text-start transition duration-(--duration-ui) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${on ? 'border-accent bg-accent-soft' : 'border-default bg-surface hover:bg-sunken'}`}>
+              {large && <span className="flex size-11 items-center justify-center rounded-control bg-accent-soft text-accent" aria-hidden="true"><Icon name={MODE_ICON[mode]} /></span>}
+              <span className={large ? 'block text-balance text-h2 text-default' : 'flex items-center gap-2 text-body font-semibold text-default hyphens-auto break-words'}>
+                {!large && <Icon name={MODE_ICON[mode]} size="sm" className={on ? 'text-accent' : 'text-muted'} />}
                 <span>{MODE_LABEL[mode]}</span>
               </span>
-              <span className="mt-1 block text-meta text-muted">{MODE_DESCRIPTION[mode]}</span>
+              <span className={large ? 'setup-text block text-muted' : 'mt-1 block text-meta text-muted'}>{MODE_DESCRIPTION[mode]}</span>
             </button>
           )
         })}

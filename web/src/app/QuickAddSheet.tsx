@@ -89,6 +89,8 @@ export function useQuickAddSheet(route: Route) {
 export function withListDefaults({ labels: typed, ...rest }: QuickAddInput, route: Route, userId?: string, context?: QuickAddSheetRequest) {
   const { labels: viewLabels, ...defaults } = taskDefaults(route, logicalToday(), userId)
   if (rest.due || rest.deadline) delete defaults.start
+  // A typed start without a due starts the task then, not on the view's day (quick-add-start D3).
+  if (rest.start && rest.start !== 'someday' && !rest.due) defaults.due = null
   const project_id = rest.project_id ?? context?.projectId ?? defaults.project_id
   return { ...defaults, ...rest, project_id,
     ...(context ? { section_id: project_id === context.projectId ? context.sectionId : null } : {}),

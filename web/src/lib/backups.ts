@@ -20,7 +20,7 @@ export function defaultBackupSettings(): BackupSettings {
     s3: { endpoint: '', region: '', bucket: '', prefix: '', accessKey: '', pathStyle: false },
     webdav: { url: '', username: '', allowHttp: false },
     schedule: { frequency: 'off', time: '03:00', weekday: 0 },
-    retention: { keepLast: 7, maxAgeDays: 0 },
+    retention: { keepLast: 7, maxAgeDays: 0, keepHourly: 0, keepDaily: 0, keepWeekly: 0 },
     compress: true,
   }
 }

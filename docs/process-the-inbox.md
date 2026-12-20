@@ -24,7 +24,7 @@ From 1024 px, click or use <kbd>j</kbd> and <kbd>k</kbd> to select a task and sh
 | <kbd>t</kbd> | Due today |
 | <kbd>s</kbd> | Schedule: pick a day (see below), or type a date (`fri`, `3/11`) and press <kbd>Enter</kbd> |
 | <kbd>y</kbd> | Park it in [Someday](built-in-views.md#park-ideas-in-someday) |
-| <kbd>m</kbd> | Move to a project |
+| <kbd>m</kbd> | Move to a project, or type a new name and choose **Create** |
 | <kbd>l</kbd> | Labels. This one doesn't move on, so you can add a label and then decide |
 | <kbd>a</kbd> | Delegate: move it into a shared project and assign it to someone there, in one step |
 | <kbd>c</kbd> | Complete |
@@ -34,7 +34,7 @@ From 1024 px, click or use <kbd>j</kbd> and <kbd>k</kbd> to select a task and sh
 | <kbd>Enter</kbd> | Open the task's panel to edit anything else; <kbd>Esc</kbd> comes back |
 | <kbd>Tab</kbd> | Edit the title. The decision keys wait; <kbd>Tab</kbd>, <kbd>Enter</kbd> or a click away saves, and <kbd>Esc</kbd> puts the old title back |
 
-Every decision moves on to the next task and shows **Undo**. The buttons do the same, grouped by when, where and done, with Back, Skip and Open last. Delegating needs a project you share; until then, the button says so. A task you date, move or park has a place, so it leaves the Inbox ([where planned tasks go](today-and-upcoming.md#where-planned-tasks-go)).
+Every decision moves on to the next task and shows **Undo**. Delegating needs a project you share; until then, the button says so. A task you date, move or park has a place, so it leaves the Inbox ([where planned tasks go](today-and-upcoming.md#where-planned-tasks-go)).
 
 ## Schedule
 

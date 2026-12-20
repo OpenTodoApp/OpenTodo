@@ -114,6 +114,8 @@ The settings:
 | `indexeddb` Storage the app uses on the device | MB | 80 | — | — | — |
 | `app-memory` Memory of the app's process | MB | — | — | 350 | 350 |
 
+**The desktop and phone time limits are relative to the runner**, as the server's are below. Each run first times a fixed browser reference workload on a blank page of the same browser and CPU throttling: 2,000 rows built, sorted, searched and through JSON, then drawn as a list and laid out (`scripts/perf/reference.mjs`). A limit in ms or s is multiplied by the reference's median over the setting's baseline (`browserReference` in `budgets.json`), and the absolute limit × 1.5 holds on any runner. Memory and storage stay absolute. A setting without a baseline keeps absolute limits. The same code read 216 to 296 ms for a phone completion on different nights ([#2326](https://github.com/OpenTodoApp/OpenTodo/issues/2326)).
+
 ### The server
 
 | Metric | Unit | Server | Raspberry Pi 4 |
@@ -236,10 +238,10 @@ timing it, so a slow runner cannot make them fail:
   task (`internal/agenttools`).
 
 **Every night** the benchmark times every desktop, phone-profile and server
-metric five times and fails when a median is over its limit (a server time
+metric five times and fails when a median is over its limit (a time
 limit scaled to the runner, as above); the nightly alert
-names the metric, the median and the limit ("first sync, desktop, 41 s,
-budget 30 s").
+names the metric, the median, the limit and, for a time, the limit on that
+runner ("first sync, desktop, 41 s, budget 30 s (33 s on this runner)").
 
 **On real devices, after 1.0.** The device budgets are to be measured on the
 reference phones and a Raspberry Pi 4 ([scripts/perf/device.md](../scripts/perf/device.md))

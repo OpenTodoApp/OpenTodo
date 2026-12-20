@@ -11,13 +11,13 @@ order: 10
 
 ## 1. Choose how you work
 
-In **Settings → Account → Profile → How you work** (or in the start guide on your first visit):
+In **Settings → Account → Profile → How you work** (or in the setup on your first visit):
 
 - **Simple lists**: just your tasks and lists, nothing else.
 - **Lists with method hints**: your sidebar stays as it is, and each screen gets a short hint on its purpose in the method, with a link to this guide.
 - **Full Open Loops method**: the hints, plus the Monthly look in the review. The sidebar is the same in every choice: your next actions are in Anytime with **First task per project**, and Waiting is on the Views page.
 
-The start guide says what Open Loops is before you choose, and **What is Open Loops?** opens this guide's overview. The choice syncs to all your devices and changes no task. You can switch any time.
+The setup says what Open Loops is before you choose, and **What is Open Loops?** opens this guide's overview. The choice syncs to all your devices and changes no task. You can switch any time.
 
 ### Energy levels
 

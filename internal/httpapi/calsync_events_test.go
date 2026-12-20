@@ -311,3 +311,24 @@ func TestEventErrorCodesMatchCalsync(t *testing.T) {
 		}
 	}
 }
+
+// A connection that needs attention says so on its calendars' entries, so Day,
+// Week and Today can show it (GitHub issue 3044).
+func TestCalendarEventsCarryConnectionHealth(t *testing.T) {
+	e := newEventEnv(t)
+	_, out := e.event("Standup")
+	sub := out["subscriptions"].([]any)[0].(map[string]any)
+	if sub["syncState"] != nil || sub["connectionName"] == "" || sub["syncedAt"] == nil {
+		t.Fatalf("healthy = %v", sub)
+	}
+	e.cal.Password = "revoked"
+	resp, body := e.do("POST", "/api/v1/calendar-sync/connections/"+e.id+"/sync", nil)
+	if resp.StatusCode != 200 {
+		t.Fatalf("sync = %d %v", resp.StatusCode, body)
+	}
+	_, out = e.event("Standup")
+	sub = out["subscriptions"].([]any)[0].(map[string]any)
+	if sub["syncState"] != "reconnect" || sub["syncedAt"] == nil {
+		t.Fatalf("refused = %v", sub)
+	}
+}
