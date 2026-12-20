@@ -404,7 +404,7 @@ Where OpenTodo is going, what you can count on and what comes in the short, medi
 
 | Change | What | Status |
 | --- | --- | --- |
-| `desk-forms` | Service desks and request forms | Shipped |
+| `desk-forms` | Service desks and request forms | Shipped in 1.24 |
 
 ## Not yet placed
 
