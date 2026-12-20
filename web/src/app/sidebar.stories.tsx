@@ -228,16 +228,17 @@ export const MoreGroup: StoryObj = {
   render: () => <Acting find={moreHeading} act={open}><Column><Sidebar route={{ view: 'someday' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></Column></Acting>,
 }
 
-/** The Notes space (notes-space D1, habits-space D1): the switch on Notes with its name and the other spaces as icons, All notes, two pinned notes in their order and the notes changed last; the lazy groups are awaited. */
+/** The Notes space (notes-space D1, habits-space D1): the switch on Notes with its name and the other spaces as icons, All notes, two pinned notes in their order and the projects holding notes (notes-atlas D3); the lazy groups are awaited. */
 async function seedNotesSpace() {
   await seedInbox()
   const { createNote } = await import('../lib/noteOps')
   const { pin } = await import('../lib/favourites')
   await pin('note', await createNote({ title: 'Wi-Fi' }))
   await pin('note', await createNote({ title: 'Packing list' }))
-  for (const title of ['Meeting with the architect', 'Trip to Lisbon', 'Book notes']) await createNote({ title })
+  const home = await createProject({ name: 'Home', color: 'orange' })
+  for (const title of ['Meeting with the architect', 'Trip to Lisbon', 'Book notes']) await createNote({ title, project_id: home })
 }
-const notesRecent = (root: HTMLElement) => root.querySelector<HTMLElement>('[data-testid="sidebar-notes-recent"]')
+const notesRecent = (root: HTMLElement) => root.querySelector<HTMLElement>('[data-testid="sidebar-notes-collections"]')
 export const NotesSpace: StoryObj = {
   ...withSeed(seedNotesSpace),
   render: () => <Acting find={notesRecent} act={noop}><Column><Sidebar route={{ view: 'notes' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></Column></Acting>,
