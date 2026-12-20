@@ -6,11 +6,13 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
-## [1.25.0] - 2026-12-20
+## [1.25.1] - 2026-12-20
 
 **Notes, redesigned, and a round of fixes for the phone apps.** Notes open on a home with today's note, tasks from your notes and pinned notes; a note is a page of its own with an Insert bar and a margin for its outline, connections and versions, and it can hold callouts, formulas, diagrams and other notes. A journal reads your daily notes one after the other. Quick add reads Simplified Chinese, the Apple Watch gets a clearer Today complication and an Add task one, address search fills a location's coordinates, Desk turns on from Settings and a project can be the start view. On Android 15 and later quick add no longer grows by the keyboard's height, the iPhone app fills an iPhone Duo's inner screen, and the iPad app no longer freezes after you sign in.
 
 **Upgrade notes.** No database migration. Upgrade the server before your devices: new synced fields (who created a task, where tasks without a date go) are refused by an older server. No new settings are required; address search through Geoapify is optional, in Settings → Server → Maps.
+
+1.25.0 was tagged but its run failed before anything was published; its changes are all here.
 
 ### Added
 
@@ -2927,8 +2929,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.0...HEAD
-[1.25.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.24.0...v1.25.0
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.1...HEAD
+[1.25.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.24.0...v1.25.1
 [1.24.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.23.1...v1.24.0
 [1.23.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.2...v1.23.1
 [1.22.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.1...v1.22.2
