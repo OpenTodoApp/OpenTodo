@@ -68,7 +68,7 @@ class BridgeFixtureTest {
                     count = u.getInt("count"),
                     rows = (0 until up.length()).map { i ->
                         val r = up.getJSONObject(i)
-                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), r.getString("date"), nullableString(r, "project"), r.getInt("priority"), false, nullableString(r, "due"), nullableString(r, "deadline"), subtasks(r))
+                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), r.getString("date"), nullableString(r, "project"), r.getInt("priority"), false, nullableString(r, "due"), nullableString(r, "deadline"), subtasks(r), r.getBoolean("projected"))
                     },
                     more = u.getInt("more"),
                 )
@@ -132,6 +132,9 @@ class BridgeFixtureTest {
     @Test fun widget() = checkWidget("widget.json")
 
     @Test fun lockedWidget() = checkWidget("widget-locked.json")
+
+    /** upcoming-widget-options: Start with Today and Show repeating occurrences, projected dates outside the count. */
+    @Test fun upcomingOptionsWidget() = checkWidget("widget-upcoming-options.json")
 
     /** widget-rows-like-app D2: deadlines as dates. */
     @Test fun deadlineDatesWidget() = checkWidget("widget-deadline-dates.json")

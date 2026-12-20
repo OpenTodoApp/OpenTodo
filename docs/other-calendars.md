@@ -27,7 +27,7 @@ Calendars of an account connected through [calendar sync](calendar-sync.md) refr
 
 The server fetches the calendar straight away and then on its own schedule: as often as the calendar asks (between every 30 minutes and once a day), and every hour by default. **Refresh now** in a calendar's menu fetches it at once.
 
-Each calendar's row shows its last refresh, or the error and the last success when fetches fail. A failing calendar is retried less often, up to every six hours. **Disable** stops fetching it and hides its events. **Delete** removes it and its events from every device.
+Each calendar's row shows its last refresh, or the error and the last success when fetches fail. A failing calendar is retried less often, up to every six hours. **Disable** stops fetching it and hides its events. **Delete** removes it everywhere. You can [share it](shared-calendars.md).
 
 ### What you see in Day and Week
 

@@ -89,6 +89,7 @@ final class ShellController: NSObject, ObservableObject {
         super.init()
         let theme = self.theme
         port.channel.on("theme") { theme.receive($0) }
+        WatchSessionHost.shared.link.attach(port.channel)
         if FrameController.available {
             let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             frame = FrameController(webView: web, channel: port.channel, settings: Prefs.shared,

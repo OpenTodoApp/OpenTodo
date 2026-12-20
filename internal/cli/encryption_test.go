@@ -466,3 +466,33 @@ func (b *lockedBuffer) String() string {
 	defer b.mu.Unlock()
 	return b.buf.String()
 }
+
+// TestMCPBridgeDecryptsWithWorkspaceToken (token-workspaces-me): `ot mcp
+// --decrypt` and `ot encryption status` start with an agent token limited to
+// one workspace, and the bridge decrypts that workspace only.
+func TestMCPBridgeDecryptsWithWorkspaceToken(t *testing.T) {
+	h := newHarness(t)
+	h.env["OPENTODO_URL"] = h.srv.URL
+	h.env["OPENTODO_TOKEN"] = h.agentToken()
+	dek := seqBytes(0x40, 32)
+	h.encrypted(1, dek)
+	work := h.apiJSON("POST", "/api/v1/workspaces", map[string]any{"name": "Work"})["id"].(string)
+	s := func(entity, id, field, pt string) string { return h.seal(dek, entity, id, field, pt) }
+	h.put("project", "p1", map[string]any{"name": s("project", "p1", "name", "Launch"), "workspace_id": work, "archived": false})
+	h.put("task", "t1", map[string]any{"title": s("task", "t1", "title", "Ship it"), "project_id": "p1"})
+	h.put("task", "t2", map[string]any{"title": s("task", "t2", "title", "Buy milk")})
+	h.mustRun("encryption", "unlock", "--passphrase-file", h.passphraseFile())
+
+	h.env["OPENTODO_TOKEN"] = h.apiJSON("POST", "/api/v1/tokens", map[string]any{"name": "Work assistant", "scope": "agent", "workspaces": []string{work}})["secret"].(string)
+	if out := h.mustRun("encryption", "status"); !strings.Contains(out, "unlocked") {
+		t.Fatalf("status = %q", out)
+	}
+	code, lines, errb := h.bridge([]string{"--decrypt"}, toolCall("list_tasks", map[string]any{}))
+	if code != 0 || len(lines) != 1 {
+		t.Fatalf("bridge: %d %v %s", code, lines, errb)
+	}
+	all, _ := json.Marshal(lines)
+	if !bytes.Contains(all, []byte("Ship it")) || bytes.Contains(all, []byte("t2")) {
+		t.Fatalf("list_tasks = %s", all)
+	}
+}

@@ -45,12 +45,17 @@ data class WidgetModel(
         val deadline: String? = null,
         /** Its subtasks, done of all; null without any (widget-rows-like-app D1). */
         val subtasks: Subtasks? = null,
+        /** An Upcoming row that is a repeating task's projected date (upcoming-widget-options D2): read-only, outside the count. */
+        val projected: Boolean = false,
     )
 
     /** A row's subtasks: [done] of [total], as the app's row counts them. */
     data class Subtasks(val done: Int, val total: Int)
 
-    /** The Upcoming list (android-upcoming-calendar-widgets D1): rows in day order, each [Row.date] the day it is under. */
+    /**
+     * The Upcoming list (android-upcoming-calendar-widgets D1): rows in day order, each [Row.date] the day it is under,
+     * as the app's Upcoming options lay it out (upcoming-widget-options); [more] the tasks counted but not published.
+     */
     data class Upcoming(val count: Int, val rows: List<Row>, val more: Int)
 
     /** The Inbox (inbox-widget D1): rows with a title and a priority only, in the app's order. */
@@ -102,7 +107,7 @@ data class WidgetModel(
 
     /** The Upcoming header's count once the [pending] completions are hidden. */
     fun upcomingCount(pending: Set<String>): Int =
-        upcoming?.let { u -> (u.count - u.rows.count { hiddenUpcoming(it, pending) }).coerceAtLeast(0) } ?: 0
+        upcoming?.let { u -> (u.count - u.rows.count { !it.projected && hiddenUpcoming(it, pending) }).coerceAtLeast(0) } ?: 0
 
     /** The Upcoming list's lines: a [Item.Day] heading before each day's rows, then the tasks not published. */
     fun upcomingItems(pending: Set<String>): List<Item> {
@@ -220,11 +225,13 @@ data class WidgetModel(
                         due = text(t, "due", 10)?.takeIf { DATE.matches(it) },
                         deadline = deadline(t),
                         subtasks = subtasks(t),
+                        projected = t.optBoolean("projected", false),
                     )
                 }
                 val shown = upRows.filter { it.id.isNotEmpty() }.take(MAX_ROWS)
                 val upCount = u.optInt("count", shown.size).coerceAtLeast(0)
-                Upcoming(upCount, shown, (upCount - shown.size).coerceAtLeast(0))
+                // Projected dates are outside the count (upcoming-widget-options D2).
+                Upcoming(upCount, shown, (upCount - shown.count { !it.projected }).coerceAtLeast(0))
             }
             val inbox = o.optJSONObject("inbox")?.let { i ->
                 val list = i.optJSONArray("tasks")

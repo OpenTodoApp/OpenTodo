@@ -92,6 +92,12 @@ func TestViewsCrud(t *testing.T) {
 	if out["group_by"] != "workspace" {
 		t.Fatalf("group_by = %v", out["group_by"])
 	}
+	// And by assignee (OpenSpec change group-by-assignee).
+	resp, out = e.do("PATCH", "/api/v1/views/"+id, map[string]any{"group_by": "assignee"})
+	e.mustStatus(resp, 200, out)
+	if out["group_by"] != "assignee" {
+		t.Fatalf("group_by = %v", out["group_by"])
+	}
 	resp, out = e.do("PATCH", "/api/v1/views/"+id, map[string]any{"group_by": "due"})
 	e.mustStatus(resp, 200, out)
 
@@ -275,6 +281,8 @@ func TestViewsRejectInvalidOption(t *testing.T) {
 		{list, map[string]any{"group_by": "colour"}, "view.group_by must be one of"},
 		{list, map[string]any{"layout": "grid"}, "view.layout must be one of"},
 		{list, map[string]any{"hidden_props": []string{"estimate", "colour"}}, "view.hidden_props"},
+		{list, map[string]any{"hidden_props": []string{"+colour"}}, "view.hidden_props"},
+		{list, map[string]any{"hidden_props": []string{"workspace"}}, "view.hidden_props"},
 		{list, map[string]any{"kind": "dashboard"}, "cannot be changed"},
 		{list, map[string]any{"name": ""}, "must not be empty"},
 		{list, map[string]any{"query": "p5"}, "Priority must be p1, p2, p3 or p4"},
@@ -338,9 +346,9 @@ func TestViewDisplayOptions(t *testing.T) {
 			t.Errorf("create response carries %s: %v", f, out)
 		}
 	}
-	resp, out = e.do("PATCH", "/api/v1/views/"+id, map[string]any{"layout": "board", "show_completed": true, "hidden_props": []string{"estimate", "project"}})
+	resp, out = e.do("PATCH", "/api/v1/views/"+id, map[string]any{"layout": "board", "show_completed": true, "hidden_props": []string{"estimate", "project", "+workspace"}})
 	e.mustStatus(resp, 200, out)
-	if out["layout"] != "board" || out["show_completed"] != true || fmt.Sprint(out["hidden_props"]) != "[estimate project]" {
+	if out["layout"] != "board" || out["show_completed"] != true || fmt.Sprint(out["hidden_props"]) != "[estimate project +workspace]" {
 		t.Fatalf("patched view = %v", out)
 	}
 	// The Board layout's notes preview (board-polish D4): a boolean, absent until set.

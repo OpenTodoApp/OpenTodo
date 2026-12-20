@@ -41,6 +41,8 @@ export interface Preview {
   start: number
   length: number
   title: string
+  /** A resize: the ghost names the length it would take (GitHub issue 2938). */
+  resize?: boolean
 }
 
 /** Minutes from midnight as shown to the user, in their time format (date-time-preferences D2). */

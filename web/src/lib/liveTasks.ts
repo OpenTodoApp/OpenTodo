@@ -98,6 +98,22 @@ export function openCountsByProject(tasks: readonly Task[]): ReadonlyMap<string,
   return countOpen(openTasksOf(tasks))
 }
 
+/**
+ * Open top-level tasks per project id, as a project's list shows them: a subtask under an open
+ * task of the same project is counted with that task (count-top-level-tasks).
+ */
+export function openTopLevelCountsByProject(tasks: readonly Task[]): ReadonlyMap<string, number> {
+  const index = taskIndexOf(tasks)
+  const counts = new Map<string, number>()
+  for (const task of openTasksOf(tasks)) {
+    if (!task.project_id) continue
+    const parent = task.parent_id ? index.get(task.parent_id) : undefined
+    if (parent && parent.id !== task.id && isOpen(parent) && parent.project_id === task.project_id) continue
+    counts.set(task.project_id, (counts.get(task.project_id) ?? 0) + 1)
+  }
+  return counts
+}
+
 /** Number of open tasks in a project, live; undefined until the first snapshot arrives. */
 export function useOpenTaskCount(projectId: string): number | undefined {
   const all = useLiveTasks()

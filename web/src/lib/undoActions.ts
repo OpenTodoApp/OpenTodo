@@ -4,13 +4,13 @@
 // way bulk actions are (bulk-edit D5). The inverse is stored with the clocks each
 // field got; undo writes ordinary ops, locally first, so it works offline and
 // every device converges by last-writer-wins.
-import { bulkLabel, planComplete, planLabels, planMove, planPriority, planReopen, planTrash, readTicked, repeatingStays, staysScheduled, staysScheduledLabel, toProposed } from './bulk'
+import { bulkLabel, planComplete, planLabels, planMove, planPriority, planReopen, planTrash, readTicked, repeatingStays, staysScheduled, staysScheduledLabel, toProposed, unschedulePatch } from './bulk'
 import { db, type AssistantUndo } from './db'
 import { formatDate, logicalToday } from './dates'
 import { planSkip, seriesRule } from './recurring'
 import { duePatch, refusedSeries, seriesDateRefusal, withNotMoved } from './seriesDates'
 import { lineageRows } from './lineageRows'
-import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planRecurrence, planReminders, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, type Change } from './ops'
+import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planProject, planRecurrence, planReminders, planTask, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
 import type { ReminderPhrase } from './nlp'
 import { assignableIn, currentUserId, memberName, membershipMap } from './sharing'
 import type { FilterContext } from './filter'
@@ -31,7 +31,7 @@ import { isRequest, isRequestStatus, requestStatusName, type RequestStatus } fro
 import { sectorPatch } from './sectorWrites'
 import { planDayDrop } from './dayDrop'
 import { planSortProjects, planTaskMove, planTaskStep, planTasksMove, type Step, type TaskTarget } from './move'
-import { planDeleteSection, planTaskToSection } from './sections'
+import { planDeleteSection, planMoveSection, planTaskToSection } from './sections'
 import { planDeleteLabel, planMergeLabels } from './labels'
 import { replanChanges, type ReplanProposal, type UnfitChoice } from './replan'
 import { keepWorkspaceFor, Partition, readWorkspaceState, workspaceIdFor } from './workspaces'
@@ -184,6 +184,14 @@ export function originRemovedUndoable(id: string): Promise<UndoableResult> {
   return plainEditUndoable(id, { origin: null }, t('Task updated'))
 }
 
+/** Remove the origin of every ticked task that has one (import-origin-quiet D2): one batch, one Undo. */
+export async function originsRemovedUndoable(ids: readonly string[]): Promise<UndoableResult> {
+  const { tasks } = await readTicked(ids)
+  const changes: Change[] = tasks.filter((task) => task.origin).map((task) => ({ entity: 'task', entityId: task.id, patch: { origin: null } }))
+  if (!changes.length) return { entry: null, label: '' }
+  return apply(changes, t('{n, plural, one {# task changed} other {# tasks changed}}', { n: changes.length }))
+}
+
 /**
  * A date move from the keyboard (Month, Plan, Day and Week, a span's ends), in the timeline
  * (keys and drags), the phone's Schedule sheet or the task panel's Start, Multi-day and zone
@@ -209,7 +217,7 @@ export async function calendarEditUndoable(id: string, patch: Partial<Task>): Pr
   if (task.recurrence) return seriesEditUndoable(id, patch, label)
   if (!Object.keys(changed).length) return { entry: null, label: '' }
   if (changed.due && !('start' in patch) && task.start === 'someday') changed.start = null
-  return apply([{ entity: 'task', entityId: id, patch: changed }], label)
+  return apply([{ entity: 'task', entityId: id, patch: withStartTime(task, changed) }], label)
 }
 
 /** Rename one task, as one step of undo history named with both titles (OpenSpec change undo-rename). */
@@ -412,6 +420,20 @@ export async function moveManyUndoable(ids: readonly string[], projectId: string
 }
 
 /**
+ * Move tasks to a new project named as typed in the Move picker (move-to-new-project):
+ * the project, top-level in the current workspace, and the moves in one batch, so one
+ * Undo removes the project and puts the tasks back.
+ */
+export async function moveToNewProjectUndoable(ids: readonly string[], name: string, now = Date.now()): Promise<UndoableResult & { projectId?: string }> {
+  const trimmed = name.trim()
+  const { tasks, all } = await readTicked(ids)
+  if (!trimmed || !tasks.length) return { entry: null, label: '' }
+  const project = await planProject({ name: trimmed })
+  const moves = planMove(tasks, all, { projectId: project.id, inbox: true }, await membershipMap(), await currentUserId(), now, await keepWorkspaceFor())
+  return { ...(await apply([project.change, ...moves], t('Moved to {target}', { target: trimmed }))), projectId: project.id }
+}
+
+/**
  * Add a label to tasks dropped on it (labels "Drop a task on a label"): one batch,
  * the other labels kept; when every task already has it, nothing is written and
  * the label says so.
@@ -431,6 +453,8 @@ export async function dropUndoable(target: string, ids: readonly string[]): Prom
   if (target === 'inbox') return moveManyUndoable(ids, null, t('Inbox'))
   // The sidebar's Today (drop-on-today): planned for today as a drop on today's day group is.
   if (target === 'today') return todayDropUndoable(ids)
+  // The sidebar's Anytime (anytime-drop): the schedule is cleared, the deadline stays.
+  if (target === 'anytime') return anytimeDropUndoable(ids)
   if (target.startsWith('project:')) {
     // `project:<id>#<section>`: a section header of the project on screen (subproject-inline D5; '' = No section).
     const [id, section] = target.slice('project:'.length).split('#')
@@ -491,6 +515,39 @@ export async function deleteSectionUndoable(id: string): Promise<UndoableResult>
   return apply(await planDeleteSection(id), t('Section deleted'))
 }
 
+/**
+ * Archive a section, or bring it back (archive-sections D1): one `archived_at` change with Undo.
+ * Its tasks are not touched. Nothing for an unknown or deleted section, or one already so.
+ */
+export async function archiveSectionUndoable(id: string, archived: boolean, now = Date.now()): Promise<UndoableResult> {
+  const section = await db.sections.get(id)
+  if (!section || section.deleted_at || !!section.archived_at === archived) return { entry: null, label: '' }
+  return apply([{ entity: 'section', entityId: id, patch: { archived_at: archived ? now : null } }], archived ? t('Section archived') : t('Section unarchived'))
+}
+
+/**
+ * Move a section, with its tasks and their subtasks, to another project (move-section-to-project),
+ * as one step with Undo, which puts the section and every task back where they were.
+ */
+export async function sectionToProjectUndoable(id: string, projectId: string, targetName: string): Promise<UndoableResult> {
+  const changes = await planMoveSection(id, projectId)
+  if (!changes.length) return { entry: null, label: '' }
+  return apply(changes, t('Moved to {target}', { target: targetName }))
+}
+
+/**
+ * Turn a section with no open task into a task of the same name where it was, in its
+ * project or the Inbox (section-to-task): the section is deleted and the task created
+ * in one step with Undo. A section with open tasks, or without a name, changes nothing.
+ */
+export async function sectionToTaskUndoable(id: string): Promise<UndoableResult & { taskId?: string }> {
+  const section = await db.sections.get(id)
+  const changes = await planDeleteSection(id)
+  if (!section || !section.name.trim() || changes.length !== 1) return { entry: null, label: '' }
+  const task = await planTask({ title: section.name, project_id: section.project_id || null })
+  return { ...(await apply([...changes, task.change], t('Turned into a task'))), taskId: task.id }
+}
+
 /** Delete a label and take it off every task, as one step with Undo (undo-coverage). */
 export async function deleteLabelUndoable(id: string): Promise<UndoableResult> {
   return apply(await planDeleteLabel(id), t('Label deleted'))
@@ -523,6 +580,25 @@ export async function todayDropUndoable(ids: readonly string[], today = logicalT
   const changes = planDayDrop(tasks, today, today)
   if (!changes.length) return { entry: null, label: '' }
   return applyDates(changes, all, (n) => (n === 1 ? t('Scheduled for today') : t('{n, plural, one {# task scheduled for today} other {# tasks scheduled for today}}', { n })))
+}
+
+/**
+ * Clear the schedule of tasks dropped on the sidebar's Anytime (anytime-drop): the
+ * do-on date, start and time of a move to the Inbox, keeping the project and the
+ * deadline; a repeating task keeps its schedule and the toast says why. One batch with Undo.
+ */
+export async function anytimeDropUndoable(ids: readonly string[]): Promise<UndoableResult> {
+  const { tasks, all } = await readTicked(ids)
+  const repeating = repeatingStays(tasks, all)
+  const changes = tasks.flatMap((task): Change[] => {
+    if (task.completed_at) return []
+    const patch = unschedulePatch(task)
+    return Object.keys(patch).length ? [{ entity: 'task', entityId: task.id, patch }] : []
+  })
+  const note = staysScheduledLabel(repeating)
+  if (!changes.length) return { entry: null, label: note }
+  const label = bulkLabel({ kind: 'due', pick: null }, changes.length)
+  return apply(changes, note ? `${label} · ${note}` : label)
 }
 
 /** Set a project's or a section's flow (project-flow-modes): one op, with Undo. */
@@ -635,7 +711,7 @@ export async function parkUndoable(id: string): Promise<UndoableResult> {
   const patch: Partial<Task> = { start: 'someday' }
   if (task.due) patch.due = null
   if (task.evening) patch.evening = false
-  return apply([{ entity: 'task', entityId: id, patch }], t('Moved to Someday'))
+  return apply([{ entity: 'task', entityId: id, patch: withStartTime(task, patch) }], t('Moved to Someday'))
 }
 
 /** The toast after a part is set: "Moved to Morning", "Moved to Any time". */

@@ -650,3 +650,93 @@ A paragraph whose only content is a link to a task SHALL read as a task line, in
 #### Scenario: Typing beside the link
 - **WHEN** the user types "by Friday" after the link on a task line
 - **THEN** the line shows the link with its icon and no circle
+
+### Requirement: Links open by a click outside writing
+With a mouse or a pen, a plain click (the main button, no modifier key) on a link in the notes editor while the editor does not have focus SHALL open the link as a tap does on a touch screen: a web or mail address in a new tab (in the native apps, the system browser), and a link to a note, task or project in the app. The press SHALL neither focus the editor nor place the caret. While the editor has focus, a plain click SHALL place the caret and Ctrl or Cmd and a click SHALL open the link, as before. Clicks on text that is not a link SHALL still start editing. It reads the page only, so it works offline.
+
+#### Scenario: Click a link in a task's notes
+- **WHEN** the user is not writing in a task's notes and clicks the link "the ferry" (https://example.com/ferry)
+- **THEN** the address opens in a new tab and the notes are not put into editing
+
+#### Scenario: Click while writing
+- **WHEN** the caret is in the task's notes and the user clicks the same link
+- **THEN** the caret moves into the link's text and nothing opens
+
+### Requirement: The formatting row stays in view
+While the formatting row is shown (on a coarse pointer while the editor has focus, or through the Formatting toggle), it SHALL stay in view while a long note scrolls: at the top of the panel's or page's own scroller, just under the page's sticky header, on the scroller's background, with the note's corner buttons beside it, until the note's end scrolls past. It SHALL not become a chrome row of the page nor add a scroll region. A line of the note that wraps SHALL start at the text's edge, in a list item too. Nothing is stored, so offline behaviour and convergence are unchanged.
+
+#### Scenario: Formatting halfway down a long note
+- **WHEN** the user on a phone writes in a note longer than the screen and scrolls to its middle
+- **THEN** the formatting row is under the page's header, and tapping Bold applies bold to the selection
+
+#### Scenario: Past the note's end
+- **WHEN** the user scrolls on to the note's Project and Labels
+- **THEN** the row has left with the note's end and no longer covers anything
+
+#### Scenario: A wrapped bullet
+- **WHEN** a bullet's text wraps onto a second line
+- **THEN** the second line starts exactly under the first line's first letter
+
+### Requirement: Formulas and diagrams are drawn
+
+A fenced code block whose language is `math`, `latex` or `tex` SHALL be drawn as a display formula, and one whose language is `mermaid` SHALL be drawn as a diagram, wherever notes Markdown is rendered (a note, a task's notes, a comment, a public note page). There the drawing SHALL replace the source, and the block's Copy control SHALL copy the source.
+
+#### Scenario: A formula in a note
+- **WHEN** a note contains a fenced block with language `math` and the text `a^2 + b^2 = c^2`
+- **THEN** the note shows the formula drawn, and Copy on the block copies `a^2 + b^2 = c^2`
+
+#### Scenario: A diagram on a public note page
+- **WHEN** a published note contains a `mermaid` block `flowchart LR; Measure --> Fit`
+- **THEN** the page shows two boxes joined by an arrow
+
+### Requirement: Formulas and diagrams while writing
+
+In the editor the source of a formula or diagram block SHALL stay editable and the drawing SHALL be shown under it, redrawn after typing pauses. The slash menu SHALL offer **Formula** and **Diagram**, each inserting such a block with a short example.
+
+#### Scenario: A diagram while writing
+- **WHEN** the user types a `mermaid` block `flowchart LR; Measure --> Order --> Fit` in the editor and pauses
+- **THEN** a diagram with three boxes joined by arrows shows under the source, and the source can still be edited
+
+#### Scenario: Slash command
+- **WHEN** the user picks Diagram from the slash menu
+- **THEN** a `mermaid` block with a short example is inserted and its diagram is drawn
+
+### Requirement: A formula or diagram that cannot be drawn
+
+A source that cannot be drawn SHALL show one line saying the formula or diagram could not be drawn, with the source visible.
+
+#### Scenario: Broken formula
+- **WHEN** a `math` block holds `\frac{1}{`
+- **THEN** the block shows "Could not draw this formula" and its source
+
+### Requirement: Drawing stays on the device
+
+The stored text SHALL be the fenced block as written, so sync, offline editing, convergence, exports and other Markdown readers are unchanged. Drawing SHALL happen on the device, SHALL make no network request, and its code SHALL load only when a block needs it.
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the drawing code is in the app's cache
+- **THEN** formulas and diagrams draw as they do online, and edits to their source sync later like any note text
+
+#### Scenario: First load
+- **WHEN** the app starts on a screen with no formula or diagram
+- **THEN** neither drawing library is loaded
+
+### Requirement: Callouts
+
+A quote whose first line starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` (any letter case) SHALL be drawn as a callout of that kind, with the kind's icon and name and the marker hidden, wherever notes Markdown is rendered. The stored text SHALL stay the Markdown as written.
+
+#### Scenario: A warning in a note
+- **WHEN** a note contains `> [!WARNING]` followed by `> The fitters come on Tuesday.`
+- **THEN** the note shows a Warning callout with that sentence, and the API returns the same two lines
+
+#### Scenario: An ordinary quote
+- **WHEN** a quote does not start with a marker
+- **THEN** it is drawn as a quote
+
+### Requirement: Callouts while writing
+
+In the editor a quote that starts with a marker SHALL be drawn as a callout while the user writes, the marker shown as the kind's name except while the caret is inside it. The slash menu SHALL offer **Callout**, **Tip** and **Warning**, each turning the current line into a callout of that kind.
+
+#### Scenario: Slash command
+- **WHEN** the user picks Tip from the slash menu on the line `Measure twice`
+- **THEN** the line becomes a Tip callout and the note saves `> [!TIP]` and `> Measure twice` on two lines

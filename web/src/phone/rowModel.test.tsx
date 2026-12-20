@@ -1,7 +1,7 @@
 // A task as a phone row (OpenSpec change phone-ui-trial, "Phone task rows"): the one
 // line of facts, in a fixed order, at most four, in the words the app uses elsewhere.
 import { describe, expect, it } from 'vitest'
-import type { Label, Project, Task } from '../lib/types'
+import type { Label, Project, Task, Workspace } from '../lib/types'
 import { MAX_ROW_FACTS } from './components/PhoneRow'
 import { factsOf, rowOf, shownTitle } from './rowModel'
 
@@ -12,6 +12,12 @@ const full = { ...of, project: work, progress: { done: 1, total: 3 } }
 const task = (patch: Partial<Task>) => ({ id: 't', title: 'Send the invoice', priority: 4, ...patch }) as Task
 
 describe('a phone row', () => {
+  it('shows the workspace only when a view turns it on (row-workspace-chip)', () => {
+    const studio = { id: 'w2', name: 'Studio', icon: '', color: '', default: false, role: 'owner', ownerId: 'u' } as Workspace
+    expect(factsOf(task({ project_id: work.id }), undefined, { ...of, project: work }).map((f) => f.id)).toEqual(['project'])
+    expect(factsOf(task({ project_id: work.id }), undefined, { ...of, project: work, workspace: studio }).map((f) => [f.id, f.text])).toEqual([['project', 'Work'], ['workspace', 'Studio']])
+  })
+
   it('a web address in the title reads short, the full title as its description (inbox-row-polish D3)', () => {
     const long = 'Read https://example.com/a/very/long/path/that/does/not/fit/segmentsegmentsegmentsegment?ref=x'
     const row = rowOf(task({ title: long }), undefined, { today: '2026-12-07' })

@@ -38,6 +38,12 @@ export interface Vocabulary {
    * before a time, or a date with a time, they are swallowed with the due date.
    */
   byWords: string[]
+  /**
+   * Words directly before a date or time phrase that make it the task's start, with
+   * its time if one follows (OpenSpec change quick-add-start): "start friday 9am".
+   * Kept apart from `startWords`, which only give a rule its first date.
+   */
+  startOnWords: string[]
   /** Words that park a task when the line has no date (someday-and-evening D6). */
   somedayWords: string[]
   /**

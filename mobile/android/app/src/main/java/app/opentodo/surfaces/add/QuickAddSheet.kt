@@ -288,7 +288,7 @@ private fun Dashed(modifier: Modifier, content: @Composable () -> Unit) {
     ) { content() }
 }
 
-/** The tool row: Date, Priority, Project and Label, More options, and send. */
+/** The tool row: Date, Reminder, Priority, Project and Label, More options, and send. */
 @Composable
 private fun Tools(s: QuickAddSurface) {
     val kit = Kit.current
@@ -338,6 +338,7 @@ private fun ToolButton(t: ShellQuickAddTool, onClick: () -> Unit) {
 
 private fun glyphOf(id: ShellQuickAddToolId): Glyph = when (id) {
     ShellQuickAddToolId.DATE -> Glyph.CALENDAR
+    ShellQuickAddToolId.REMINDER -> Glyph.BELL
     ShellQuickAddToolId.PRIORITY -> Glyph.FLAG
     ShellQuickAddToolId.PROJECT -> Glyph.FOLDER
     ShellQuickAddToolId.LABEL -> Glyph.TAG
@@ -370,7 +371,7 @@ private fun ToolSheet(t: ShellQuickAddTool, onDismiss: () -> Unit, onPick: (Shel
 /** The web sheet's icon for a chip's field (FIELD_ICON), by the chip's kind; a project's colour comes first. */
 private val CHIP_GLYPHS = mapOf(
     "due" to Glyph.CALENDAR, "someday" to Glyph.CALENDAR, "evening" to Glyph.CALENDAR, "daypart" to Glyph.CALENDAR, "sector" to Glyph.CALENDAR,
-    "priority" to Glyph.FLAG, "project" to Glyph.FOLDER, "label" to Glyph.TAG, "recurrence" to Glyph.REPEAT,
+    "priority" to Glyph.FLAG, "project" to Glyph.FOLDER, "label" to Glyph.TAG, "recurrence" to Glyph.REPEAT, "reminder" to Glyph.BELL,
 )
 
 /** Test tags of the sheet's field and send button. */

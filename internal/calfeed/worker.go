@@ -19,7 +19,7 @@ type Worker struct {
 	Fetcher *Fetcher
 	// Enabled reports the owner switch; nothing is fetched while it is off.
 	Enabled func(ctx context.Context) bool
-	// Notify wakes the user's devices when their events changed.
+	// Notify wakes the devices of everyone who reads the subscription when their events changed.
 	Notify func(userID string)
 	poll.Base
 
@@ -85,7 +85,13 @@ func (w *Worker) Refresh(ctx context.Context, sub *Subscription) (*Result, error
 		return nil, err
 	}
 	if res.Replaced && w.Notify != nil {
-		w.Notify(sub.UserID)
+		readers, err := w.Store.Audience(ctx, sub.ID)
+		if err != nil {
+			w.Logger().Error("calendar feeds: readers", "err", err)
+		}
+		for _, id := range readers {
+			w.Notify(id)
+		}
 	}
 	return res, nil
 }

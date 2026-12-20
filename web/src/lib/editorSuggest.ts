@@ -10,6 +10,8 @@ export type SuggestKind = 'slash' | 'mention' | 'link'
 
 export interface Suggest {
   kind: SuggestKind
+  /** `![[`: the picker offers notes and shows the chosen one in place (note-embeds D4). */
+  embed?: boolean
   /** Document range of the trigger and the typed query (`/tab`). */
   from: number
   to: number
@@ -42,8 +44,9 @@ export function findSuggest(state: EditorState, mentions: boolean, links = false
   const start = Math.max(0, $from.parentOffset - 64)
   const before = $from.parent.textBetween(start, $from.parentOffset, undefined, '￼')
   // `[[` starts the text block or follows a space; the query is any text up to a bracket.
-  const l = links ? /(^|\s)\[\[([^[\]\n￼]{0,60})$/u.exec(before) : null
-  if (l) return { kind: 'link', from: $from.pos - 2 - l[2].length, to: $from.pos, query: l[2] }
+  // `![[` is an embed (note-embeds D4): the `!` is part of the trigger.
+  const l = links ? /(^|\s)(!?)\[\[([^[\]\n￼]{0,60})$/u.exec(before) : null
+  if (l) return { kind: 'link', from: $from.pos - 2 - l[2].length - l[3].length, to: $from.pos, query: l[3], ...(l[2] ? { embed: true } : {}) }
   // A slash or `@` starts the text block or follows a space; a command query may
   // hold words ("/add column"), a mention query is one token.
   const m = /(^|\s)(\/)([\p{L}\p{N}._-][\p{L}\p{N} ._-]{0,39})?$/u.exec(before) ?? /(^|\s)(@)([\p{L}\p{N}._-]{0,40})$/u.exec(before)

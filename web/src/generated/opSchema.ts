@@ -2,7 +2,7 @@
 // Declare a field in internal/sync/ops.go, then run
 // UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema
 import type {
-  Attachment, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeEntry, UserPrefs, View,
+  Attachment, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeEntry, UserPrefs, View,
 } from '../lib/types'
 
 /**
@@ -113,6 +113,13 @@ export interface TaskFields {
    */
   start?: string | null
   evening?: boolean
+  /**
+   * The wall time a dated start begins at (OpenSpec change start-time,
+   * design D1): null (the whole start day) or a floating "HH:MM". Read
+   * only while start is a date; clients clear it in the batch that makes
+   * start null or someday. Not content; additive.
+   */
+  start_time?: string | null
   /**
    * Draw the task as a span from its start date to its do-on date
    * (OpenSpec change multi-day-tasks, design D1). Only drawing changes:
@@ -256,11 +263,21 @@ export interface TaskFields {
   habit_step?: number
   habit_unit?: string
   /**
+   * habit-ask-amount D1: the check button asks how much instead of
+   * adding the step, where a field can open. Not content; additive.
+   */
+  habit_ask?: boolean
+  /**
    * An occurrence record logged as the habit's tiny version (habits-home
    * D5): set in the completion batch, never copied from the series; a
    * full completion writes false. Not content; additive.
    */
   tiny?: boolean
+  /**
+   * recurring-checklists D1: a repeating task whose completed subtasks
+   * reopen when it moves to its next occurrence. Not content; additive.
+   */
+  reopen_subtasks?: boolean
   /**
    * Account id of whoever completed the task, or null (OpenSpec change
    * completed-date-filters, design D5); additive. Written beside
@@ -342,6 +359,13 @@ export interface SectionFields {
    * refuses it (invalid_aisle). Sync checks the kind only. Additive.
    */
   aisle?: string | null
+  /**
+   * When the section was archived (OpenSpec change archive-sections, GitHub
+   * issue #2622), Unix ms, or null. An archived section and its tasks leave
+   * the project's list and board for its folded "Archived sections" group;
+   * the tasks are otherwise unchanged. Additive; older clients ignore it.
+   */
+  archived_at?: number | null
 }
 
 /**
@@ -368,6 +392,12 @@ export interface FieldDefFields {
   workspace_id?: string | null
   type?: string
   options?: string
+  /**
+   * field-defaults D1: the value a task created where the field applies
+   * starts with, as JSON ("" none); the device that creates the task
+   * writes it. Content; additive.
+   */
+  default_value?: string
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -407,6 +437,16 @@ export interface FormFields {
    */
   attachments?: boolean
   confirm_email?: boolean
+  /**
+   * The form's look (desk-form-look D1), written by the owner and admins:
+   * the logo's version (the server writes it when a picture is uploaded
+   * and serves the picture by the form's id; 0 is none), the name beside
+   * the logo, the introduction and the colour.
+   */
+  logo?: number
+  brand?: string
+  intro?: string
+  accent?: FormAccent | null
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -593,6 +633,14 @@ export interface ReminderFields {
    * where they can; everywhere else it fires as an ordinary reminder. Not content.
    */
   urgent?: boolean
+  /**
+   * A repeating reminder (OpenSpec change repeating-reminders, design D1):
+   * null, or minutes from MinReminderRepeat to MaxReminderRepeat. Once its
+   * fire_at has passed, a time reminder fires again every that many
+   * minutes while its task is open; the firings are derived, never
+   * written (internal/push interval.go). Not content.
+   */
+  repeat_minutes?: number | null
 }
 
 /**
@@ -917,6 +965,12 @@ export interface ProjectPrefsFields {
    * row, also on a shared project (a viewer chooses too); missing reads as off.
    */
   card_notes?: boolean
+  /**
+   * Include sub-projects (OpenSpec change project-include-subprojects,
+   * GitHub issue #3102): the project's List also shows the open tasks of
+   * every sub-project at any depth. Personal like the row; missing reads as off.
+   */
+  sub_projects?: boolean
 }
 
 /**
@@ -1013,6 +1067,12 @@ export interface UserPrefsFields {
    */
   start_checklist?: string
   /**
+   * One-time suggestions (OpenSpec change start-guide-discovery, design
+   * D4): a comma-separated list of the tip ids already offered ("habit",
+   * "repeat"); clients keep ids they do not know, so new tips stay additive.
+   */
+  tips?: string
+  /**
    * Interface language (OpenSpec change app-localization, design D1):
    * "system" or a code from SHIPPED. Not restricted here; clients read an
    * unknown code as "system" and keep the stored value, so a catalog added
@@ -1051,6 +1111,12 @@ export interface UserPrefsFields {
   haptics?: string
   /** The optional completion sound is enabled only by an explicit "on". */
   completion_sound?: string
+  /**
+   * Reminder notifications' sound on this user's devices (OpenSpec change
+   * reminder-sound, design D1): "off" shows them silently; clients read an
+   * empty or unknown value as "on" and keep the stored value.
+   */
+  reminder_sound?: string
   /**
    * Completing a parent (OpenSpec change keep-open-subtasks, design D1):
    * "keep" completes only the parent and leaves its open subtasks open
@@ -1394,6 +1460,14 @@ export interface UserPrefsFields {
    */
   quick_filters?: string
   /**
+   * Named queries of the Filter menu (OpenSpec change quick-filter-queries,
+   * GitHub issue 3115): a JSON array of {"name", "query"} in the person's
+   * order, "" for none. Malformed reads as none; entries without a name or
+   * a query are ignored and unknown keys kept. Content: names and queries
+   * are the person's own words, like a saved view's.
+   */
+  quick_queries?: string
+  /**
    * Billing (billable-tasks D3, D6): "on" shows the billing controls (empty
    * or unknown reads as off and is kept); the snippets, one per line, are content.
    */
@@ -1581,16 +1655,16 @@ export const OP_DEFAULTS = {
     name: '', color: '#64748b', position: 0, archived: false, parent_id: null, created_at: 0, deleted_at: null, icon: null, description: '', notes_doc: '', workspace_id: null, flow_mode: '', status: '', reusable: false, aisles: false, no_next_action: false, billable: false, desk: false,
   } satisfies Omit<Project, 'id' | '_clock'>,
   task: {
-    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', tiny: false, completed_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
+    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, start_time: null, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', habit_ask: false, tiny: false, reopen_subtasks: false, completed_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
   } satisfies Omit<Task, 'id' | '_clock'>,
   section: {
-    name: '', project_id: '', position: 0, created_at: 0, deleted_at: null, color: null, icon: null, flow_mode: '', aisle: null,
+    name: '', project_id: '', position: 0, created_at: 0, deleted_at: null, color: null, icon: null, flow_mode: '', aisle: null, archived_at: null,
   } satisfies Omit<Section, 'id' | '_clock'>,
   field: {
-    name: '', project_id: '', workspace_id: null, type: 'text', options: '', position: 0, created_at: 0, deleted_at: null,
+    name: '', project_id: '', workspace_id: null, type: 'text', options: '', default_value: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<FieldDef, 'id' | '_clock'>,
   form: {
-    project_id: '', name: '', fields: [], presets: null, confirmation: '', redirect_url: '', origins: [], attachments: false, confirm_email: false, position: 0, created_at: 0, deleted_at: null,
+    project_id: '', name: '', fields: [], presets: null, confirmation: '', redirect_url: '', origins: [], attachments: false, confirm_email: false, logo: 0, brand: '', intro: '', accent: null, position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Form, 'id' | '_clock'>,
   note: {
     title: '', notes_doc: '', description: '', project_id: null, labels: [], position: 0, created_at: 0, deleted_at: null, workspace_id: null, template: false, shelved_at: null, day: '', appends: {},
@@ -1602,7 +1676,7 @@ export const OP_DEFAULTS = {
     name: '', query: '', kind: 'list', group_by: 'project', sort_by: 'due', sort_dir: 'asc', pinned: false, position: 0, color: '#64748b', panels: [], on_drop: null, layout: 'list', show_completed: false, hidden_props: [], row_layout: '', card_notes: false, subtasks: '', created_at: 0, deleted_at: null, workspace_id: null, icon: null, manual_order: [],
   } satisfies Omit<View, 'id' | '_clock'>,
   reminder: {
-    task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false,
+    task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false, repeat_minutes: null,
   } satisfies Omit<Reminder, 'id' | '_clock'>,
   comment: {
     task_id: '', parent_id: null, body: '', author_id: '', mentions: [], created_at: 0, edited_at: null, deleted_at: null, guest_name: null, page_id: null, visibility: '', note_id: null, anchor: null, resolved_at: null, reactions: {},
@@ -1632,10 +1706,10 @@ export const OP_DEFAULTS = {
     name: '', address: '', geo: null, managed_by: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Place, 'id' | '_clock'>,
   project_prefs: {
-    feed_seen_at: 0, reviewed_at: 0, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], review_every: '', card_notes: false,
+    feed_seen_at: 0, reviewed_at: 0, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], review_every: '', card_notes: false, sub_projects: false,
   } satisfies Omit<ProjectPrefs, 'id' | '_clock'>,
   user_prefs: {
-    date_format: 'system', time_format: 'system', week_start: 'system', day_start: '', theme_mode: 'system', theme_accent: 'emerald', theme_accent_custom: '', theme_light: '', theme_dark: '', sidebar_destinations: '', density: '', row_detail: '', favourites: '', first_run: '', welcome: '', method_mode: '', time_sectors: '', start_checklist: '', language: 'system', focus_mode: '', focus_auto_start: '', focus_sound: '', focus_work_minutes: 0, focus_short_break_minutes: 0, focus_long_break_minutes: 0, focus_long_break_every: 0, focus_break_after_minutes: 0, maps: '', haptics: '', completion_sound: '', complete_subtasks: '', briefing: '', task_open: '', row_click: '', row_layout: '', today_events: '', today_assignees: '', upcoming_events: '', add_position: '', reminder_default_timed: '', reminder_default_dated: '', sidebar_counts: '', sidebar_order: '', focus_presets: '', focus_noise: '', focus_alert: '', focus_flow_ratio: 0, focus_run: '', day_parts: '', today_limit: 0, today_done: '', focus_style: '', energy: '', bento_order: '', formatting_toggle: '', routines_seen_at: 0, routines_hide_successes: '', upcoming_today: '', objectives: '', habits: '', goals: '', full_titles: '', priority_circle_style: '', deadline_dates: '', today_group_by: '', today_sort_by: '', today_manual_order: [], today_sort_dir: '', today_row_layout: '', today_hidden_props: [], today_subtasks: '', upcoming_sort_by: '', upcoming_sort_dir: '', upcoming_row_layout: '', upcoming_hidden_props: [], upcoming_subtasks: '', upcoming_later: '', inbox_group_by: '', inbox_sort_by: '', inbox_sort_dir: '', inbox_row_layout: '', inbox_hidden_props: [], priority_name_1: '', priority_name_2: '', priority_name_3: '', priority_name_4: '', notes_per_day: 5, daily_notes: false, daily_notes_project: '', daily_notes_template: '', app_link_schemes: '', calendars_hidden: '', all_workspaces_hidden: '', away: '', quick_filters: '', billing: '', billing_snippets: '', unlinked_mentions: '',
+    date_format: 'system', time_format: 'system', week_start: 'system', day_start: '', theme_mode: 'system', theme_accent: 'emerald', theme_accent_custom: '', theme_light: '', theme_dark: '', sidebar_destinations: '', density: '', row_detail: '', favourites: '', first_run: '', welcome: '', method_mode: '', time_sectors: '', start_checklist: '', tips: '', language: 'system', focus_mode: '', focus_auto_start: '', focus_sound: '', focus_work_minutes: 0, focus_short_break_minutes: 0, focus_long_break_minutes: 0, focus_long_break_every: 0, focus_break_after_minutes: 0, maps: '', haptics: '', completion_sound: '', reminder_sound: '', complete_subtasks: '', briefing: '', task_open: '', row_click: '', row_layout: '', today_events: '', today_assignees: '', upcoming_events: '', add_position: '', reminder_default_timed: '', reminder_default_dated: '', sidebar_counts: '', sidebar_order: '', focus_presets: '', focus_noise: '', focus_alert: '', focus_flow_ratio: 0, focus_run: '', day_parts: '', today_limit: 0, today_done: '', focus_style: '', energy: '', bento_order: '', formatting_toggle: '', routines_seen_at: 0, routines_hide_successes: '', upcoming_today: '', objectives: '', habits: '', goals: '', full_titles: '', priority_circle_style: '', deadline_dates: '', today_group_by: '', today_sort_by: '', today_manual_order: [], today_sort_dir: '', today_row_layout: '', today_hidden_props: [], today_subtasks: '', upcoming_sort_by: '', upcoming_sort_dir: '', upcoming_row_layout: '', upcoming_hidden_props: [], upcoming_subtasks: '', upcoming_later: '', inbox_group_by: '', inbox_sort_by: '', inbox_sort_dir: '', inbox_row_layout: '', inbox_hidden_props: [], priority_name_1: '', priority_name_2: '', priority_name_3: '', priority_name_4: '', notes_per_day: 5, daily_notes: false, daily_notes_project: '', daily_notes_template: '', app_link_schemes: '', calendars_hidden: '', all_workspaces_hidden: '', away: '', quick_filters: '', quick_queries: '', billing: '', billing_snippets: '', unlinked_mentions: '',
   } satisfies Omit<UserPrefs, 'id' | '_clock'>,
   objective: {
     title: '', period: '', position: 0, done_at: 0, created_at: 0, deleted_at: null,
@@ -1665,8 +1739,8 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   project: ['name', 'description', 'notes_doc'],
   task: ['title', 'description', 'ical_extra', 'notes_doc', 'habit_tiny', 'habit_anchor', 'habit_unit', 'origin', 'location', 'billing_text', 'requester'],
   section: ['name'],
-  field: ['name', 'options'],
-  form: ['name', 'fields', 'confirmation'],
+  field: ['name', 'options', 'default_value'],
+  form: ['name', 'fields', 'confirmation', 'brand', 'intro'],
   note: ['title', 'notes_doc', 'description'],
   label: ['name'],
   view: ['name', 'query'],
@@ -1677,7 +1751,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   frame: ['title'],
   slot: ['title'],
   place: ['name', 'address', 'geo'],
-  user_prefs: ['priority_name_1', 'priority_name_2', 'priority_name_3', 'priority_name_4', 'app_link_schemes', 'billing_snippets'],
+  user_prefs: ['priority_name_1', 'priority_name_2', 'priority_name_3', 'priority_name_4', 'app_link_schemes', 'quick_queries', 'billing_snippets'],
   objective: ['title'],
   goal: ['title', 'metric_unit'],
   goal_metric_entry: ['note'],

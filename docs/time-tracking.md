@@ -4,7 +4,7 @@ summary: Track the time you spend on a task with a start and stop, add past work
 audience: user
 section: Reference
 specs: [web-app, statistics, time-tracking]
-screens: []
+screens: [features/time-tracking]
 order: 25
 ---
 # Time tracking
@@ -38,7 +38,7 @@ An end before the start is refused. The **⋯** menu of each of your own entries
 
 ## Tracked against estimated
 
-Once a task has entries, its row shows the tracked time with the estimate, `35m / 1h`, or `35m tracked` without one. It takes the estimate's place in the line under the title, as one item. A running entry counts up to the current minute. Rows, the How line and Time entries show the task's total, everyone's entries included.
+Once a task has entries, its row shows the tracked time with the estimate, `35m / 1h`, or `35m tracked` without one. It takes the estimate's place in the line under the title, as one item. A running entry counts up to the current minute. Rows, the How line and Time entries show the task's total, everyone's entries included. Once the tracked time is over the estimate, the tracked figure turns red, in the row and on the How line; at exactly the estimate it stays in the usual colour. The task page's **Estimate** row reads the same `22m / 5m` and still opens the estimate.
 
 A [repeating task](recurrence.md) is one task that moves on to its next date, so its entries stay on it from one occurrence to the next. Its total against the estimate counts only the current occurrence: the entries that started since it was last completed (or, for a [habit](recurrence.md#habits), skipped). An entry counts whole for the occurrence it started in. Time entries still lists every entry and adds **All occurrences** with their sum under the total. Skipping a repeating task that is not a habit leaves no record of the skipped day, so its time stays with the next occurrence. Statistics, the CSV export, Today's tracked total and the routine step **Tracked time** count every entry by the day it started, as before. The filter term `tracked`, the routine condition on tracked time and `tracked_minutes` for [AI assistants](mcp.md) also keep counting every entry, as in 1.0; `tracked occurrence` and `tracked_minutes_occurrence` give the current occurrence.
 

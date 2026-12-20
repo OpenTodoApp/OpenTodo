@@ -66,6 +66,21 @@ describe('ProjectPickerField', () => {
     await view.unmount()
   })
 
+  // move-to-new-project (#2994): the triage Move picker creates a project from the typed name.
+  it('with onCreate, offers Create for a typed name and reports it', async () => {
+    const made: string[] = []
+    const view = await render(<ProjectPickerField label="Project" projects={[project('work', 'Work')]} value={null} onChange={() => {}}
+      rankContext="triage.move" onCreate={(name) => { made.push(name) }} />)
+    await click(document.querySelector('button[aria-label="Project: No project"]')!)
+    await type(field(), 'Moving house')
+    const create = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((el) => el.textContent?.trim() === 'Create “Moving house”')
+    await waitFor(() => !!create(), 'the Create option')
+    await click(create()!)
+    await waitFor(() => made.length > 0, 'onCreate called')
+    expect(made).toEqual(['Moving house'])
+    await view.unmount()
+  })
+
   it('reports No project picked again only with repickNone (inbox-drop-unplaces)', async () => {
     const picks: (string | null)[] = []
     for (const repickNone of [false, true]) {

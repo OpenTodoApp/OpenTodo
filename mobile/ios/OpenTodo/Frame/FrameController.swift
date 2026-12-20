@@ -32,6 +32,34 @@ final class FrameHostView: UIView {
             setNeedsLayout()
         }
     }
+    /// The tablet's native sidebar (native-tablet-ios D1): a drawer from the rail's menu (calm-mobile).
+    var sidebar: UIView? {
+        didSet {
+            oldValue?.removeFromSuperview()
+            if let sidebar { addSubview(sidebar) }
+            setNeedsLayout()
+        }
+    }
+    /// The tablet's rail (calm-mobile "Tablet bar and panel"), floating on the leading edge.
+    var rail: UIView? {
+        didSet {
+            oldValue?.removeFromSuperview()
+            if let rail { addSubview(rail) }
+            setNeedsLayout()
+        }
+    }
+    /// The tablet layout (calm-mobile): the room the rail keeps, and the width of the panel that
+    /// floats over the list's trailing side while a task shows (nil: no panel). Nil: the phone layout.
+    var tablet: (rail: CGFloat, panel: CGFloat?)? {
+        didSet { setNeedsLayout() }
+    }
+    /// The sidebar is open as a drawer over the page.
+    var drawerOpen = false {
+        didSet { setNeedsLayout() }
+    }
+    /// A tap outside the drawer or the panel; it dims nothing, as on the web.
+    let scrim = UIControl()
+    var onScrim: () -> Void = {}
     /// The native quick-add sheet, over everything while it is open.
     var sheet: UIView? {
         didSet {
@@ -44,6 +72,13 @@ final class FrameHostView: UIView {
     var onTouchDown: () -> Void = {}
     /// The size or the safe area changed: the room the bar takes may be another.
     var onLayout: () -> Void = {}
+    /// A key no native view took: true when the frame passed it on (native-tablet-ios D4).
+    var onPress: (UIPress) -> Bool = { _ in false }
+
+    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        let rest = presses.filter { !onPress($0) }
+        if !rest.isEmpty { super.pressesBegan(rest, with: event) }
+    }
 
     init(page: UIView) {
         self.page = page
@@ -52,8 +87,12 @@ final class FrameHostView: UIView {
         addSubview(under)
         addSubview(page)
         addSubview(over)
+        addSubview(scrim)
         under.isHidden = true
         over.isHidden = true
+        scrim.isHidden = true
+        scrim.isAccessibilityElement = false
+        scrim.addAction(UIAction { [weak self] _ in self?.onScrim() }, for: .touchUpInside)
     }
 
     required init?(coder: NSCoder) { nil }
@@ -64,15 +103,50 @@ final class FrameHostView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         // Bounds and centre, not frames: the layers move by their transforms.
-        for v in [under, page, over] + (list.map { [$0] } ?? []) + (sheet.map { [$0] } ?? []) {
-            v.bounds = CGRect(origin: .zero, size: bounds.size)
-            v.center = CGPoint(x: bounds.midX, y: bounds.midY)
+        let side = tablet?.rail ?? 0
+        let content = CGRect(x: side, y: 0, width: max(bounds.width - side, 0), height: bounds.height)
+        // A task shows in a panel that floats 12 pt in from the trailing side, the top and the bottom.
+        let inset = FrameRail.panelInset
+        let pageRect = tablet?.panel.map { w in
+            let top = max(inset, safeAreaInsets.top), bottom = max(inset, safeAreaInsets.bottom)
+            return CGRect(x: bounds.width - max(inset, safeAreaInsets.right) - w, y: top, width: w, height: max(bounds.height - top - bottom, 0))
+        } ?? content
+        let panel = tablet?.panel != nil
+        func place(_ v: UIView, _ r: CGRect) {
+            v.bounds = CGRect(origin: .zero, size: r.size)
+            v.center = CGPoint(x: r.midX, y: r.midY)
+        }
+        for v in [under, page, over] {
+            place(v, pageRect)
+            v.layer.cornerRadius = panel ? CGFloat(Tokens.Radius.surface) : 0
+            v.layer.cornerCurve = .continuous
+            v.clipsToBounds = panel
+        }
+        if let list { place(list, content) }
+        if let sheet { place(sheet, bounds) }
+        scrim.isHidden = tablet == nil || !(drawerOpen || panel)
+        place(scrim, bounds)
+        if let sidebar {
+            sidebar.isHidden = tablet == nil || !drawerOpen
+            place(sidebar, CGRect(x: 0, y: 0, width: CGFloat(TabletLayout.sidebar) + safeAreaInsets.left, height: bounds.height))
+        }
+        if let rail {
+            rail.isHidden = tablet == nil
+            let size = rail.sizeThatFits(CGSize(width: FrameRail.width, height: bounds.height))
+            place(rail, CGRect(x: max(12, safeAreaInsets.left), y: (bounds.height - size.height) / 2, width: FrameRail.width, height: size.height))
         }
         if let bar {
             let height = room
             bar.frame = CGRect(x: 0, y: bounds.height - height, width: bounds.width, height: height)
-            bringSubviewToFront(bar)
         }
+        // Front to back by the order touches reach them: on a phone the list over the page; on a
+        // tablet the panel over the scrim over the list, then the rail, then the drawer (with the
+        // scrim over the rest while it is open); the bar and the quick-add sheet over everything.
+        let order: [UIView?] = tablet == nil
+            ? [under, page, list, over]
+            : panel && !drawerOpen ? [list, scrim, under, page, over, rail] : drawerOpen ? [under, page, list, over, rail, scrim, sidebar] : [under, page, list, over, rail]
+        for v in order { if let v { bringSubviewToFront(v) } }
+        if let bar { bringSubviewToFront(bar) }
         if let sheet { bringSubviewToFront(sheet) }
         onLayout()
     }
@@ -105,10 +179,12 @@ final class FrameHostView: UIView {
 /// the page says where it is and what the bar shows, the frame sends taps back as intents.
 @MainActor
 final class FrameController: NSObject, UIGestureRecognizerDelegate {
-    /// The frame is offered on an iPhone with iOS 17 or later (D1): an iPad keeps the web chrome.
+    /// The frame is offered with iOS 17 or later (D1): on an iPhone, and on an iPad, where a window
+    /// 600 pt or wider shows the tablet layout and a narrower one the iPhone's (native-tablet-ios D1).
     static var available: Bool {
         guard #available(iOS 17, *) else { return false }
-        return UIDevice.current.userInterfaceIdiom == .phone
+        let idiom = UIDevice.current.userInterfaceIdiom
+        return idiom == .phone || idiom == .pad
     }
 
     static let pictures = 8
@@ -143,6 +219,17 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private var sheetHost: UIHostingController<AnyView>?
     /// The native quick-add sheet (native-quick-add-ios).
     let quickAdd: QuickAddSurface
+    /// The tablet's sidebar (native-tablet-ios D2).
+    let sidebar = SidebarSurface()
+    private let tabletUi = TabletUi()
+    private var sidebarHost: UIHostingController<AnyView>?
+    private var railHost: UIHostingController<AnyView>?
+    /// The frame draws the tablet layout now: sidebar, content and, from 900 pt, the detail pane.
+    private(set) var tablet = false
+    /// The tablet layout has its detail pane (900 pt or wider).
+    private(set) var detail = false
+    /// The last list the page was on at depth 0, natively drawn: the list beside a task in the pane.
+    private var paneList: String?
     /// The native Today (native-today-ios): over the page while the frame shows Today.
     let today: ListSurface
     /// The other native lists by route, least recently used first (native-lists-ios D1).
@@ -197,6 +284,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     /// The native list the layer draws now, shown or not (for the tests).
     var currentList: ListSurface? { layer.current }
 
+    /// A task's route: in the detail pane from 900 pt (D3).
+    static let taskRoute = "/task/"
+
     /// Native lists kept besides Today, with their last views.
     static let keptLists = 4
 
@@ -218,7 +308,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         self.quickAdd = QuickAddSurface()
         super.init()
         view.onTouchDown = { [weak self] in self?.capture(force: false) }
-        view.onLayout = { [weak self] in self?.sendFrame(force: false) }
+        view.onLayout = { [weak self] in self?.laidOut() }
+        view.onPress = { [weak self] in self?.forward($0) ?? false }
         let edge = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(edgePan(_:)))
         edge.edges = .left
         edge.delegate = self
@@ -251,6 +342,28 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         sheet.view.isHidden = true
         sheetHost = sheet
         view.sheet = sheet.view
+        let side = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [sidebar, tabletUi] in
+            TabletSidebar(surface: sidebar, ui: tabletUi, onAdd: { [weak self] in self?.closeDrawer(); self?.add() })
+        }))
+        side.view.backgroundColor = .clear
+        side.view.isHidden = true
+        sidebarHost = side
+        view.sidebar = side.view
+        sidebar.attach(channel)
+        sidebar.changed = { [weak self] in self?.update() }
+        // A pick in the drawer closes it.
+        sidebar.opening = { [weak self] _ in self?.capture(force: true); self?.closeDrawer() }
+        let rail = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [ui] in
+            FrameTabletRail(ui: ui, onMenu: { [weak self] in self?.openDrawer() }, onTap: { [weak self] in self?.tab($0, hold: false) }, onAdd: { [weak self] in self?.add() })
+        }))
+        rail.view.backgroundColor = .clear
+        rail.view.isHidden = true
+        railHost = rail
+        view.rail = rail.view
+        view.onScrim = { [weak self] in
+            guard let self else { return }
+            if self.view.drawerOpen { self.closeDrawer() } else { self.back() }
+        }
         quickAdd.attach(channel)
         quickAdd.changed = { [weak self] in
             guard let self else { return }
@@ -280,6 +393,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         channel.on("chrome") { [weak self] d in
             guard let self, let c = Self.read(d, ShellChrome.self) else { return }
             self.chrome = c
+            // A web app that says nothing of `projects` is from before calm-mobile: its bar ends with Search.
+            self.ui.projects = c.projects == true
             self.showChrome()
         }
         channel.on("navigated") { [weak self] d in
@@ -315,6 +430,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             if s === self.layer.current && s.views % Self.keepEvery == 0 && self.listShown { self.keepToday() }
         }
         s.leaving = { [weak self] in self?.capture(force: true) }
+        // In the detail pane a second task takes the first one's place (native-tablet-ios D3).
+        s.replacing = { [weak self] in
+            guard let self, self.detail, let top = self.stack.top else { return false }
+            return top.depth > 0
+        }
         // A section's "+": the native sheet over this list, adding into the section (D4).
         s.addWanted = { [weak self, weak s] section in
             guard let self, let s, self.channel.connected else { return }
@@ -384,8 +504,14 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     /// The setting or the page changed: work out the frame again, and tell the page.
     func update(force: Bool = false) {
         let now = NavStack<UIImage>.framed(setting: settings.nativeScreens, phone: true, onServerPage: onServerPage)
-        let changed = now != hosted
+        let wide = now && TabletLayout.tablet(setting: settings.nativeScreens, width: Double(view.bounds.width), onServerPage: onServerPage)
+        // The sidebar's view is asked for in a wide window; the tablet layout waits for it (D1).
+        if wide && channel.connected { sidebar.start() } else { sidebar.stop() }
+        let wasTablet = tablet
+        tablet = wide && sidebar.view != nil && !sidebar.unavailable
+        let changed = now != hosted || wasTablet != tablet
         hosted = now
+        layoutTablet()
         if !now {
             settle()
             endColdStart()
@@ -401,10 +527,92 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         sendFrame(force: changed || force)
     }
 
+    /// The window's size changed: across 600 or 900 pt the layout changes (D1); else the room may have.
+    private func laidOut() {
+        let width = Double(view.bounds.width)
+        let wide = hosted && TabletLayout.tablet(setting: settings.nativeScreens, width: width, onServerPage: onServerPage)
+        if wide != tablet || (wide && sidebar.view == nil) || tablet != detail {
+            update()
+        } else {
+            sendFrame(force: false)
+        }
+    }
+
+    /// A key a native view left, on a tablet: the web app's shortcuts get it as a browser's keydown,
+    /// so the registry stays the one list of shortcuts (D4).
+    private func forward(_ press: UIPress) -> Bool {
+        guard tablet, channel.connected, let key = press.key, let name = Self.keyName(key) else { return false }
+        let m = key.modifierFlags
+        let init_: [String: Any] = ["key": name, "bubbles": true, "cancelable": true,
+                                    "ctrlKey": m.contains(.control), "metaKey": m.contains(.command),
+                                    "altKey": m.contains(.alternate), "shiftKey": m.contains(.shift)]
+        guard let json = try? JSONSerialization.data(withJSONObject: init_), let arg = String(data: json, encoding: .utf8) else { return false }
+        webView.evaluateJavaScript("document.dispatchEvent(new KeyboardEvent('keydown', \(arg)))", completionHandler: nil)
+        return true
+    }
+
+    /// The browser's `key` for a hardware key, or nil for one the page has no use for.
+    static func keyName(_ key: UIKey) -> String? {
+        switch key.keyCode {
+        case .keyboardEscape: return "Escape"
+        case .keyboardReturnOrEnter, .keypadEnter: return "Enter"
+        case .keyboardTab: return "Tab"
+        case .keyboardUpArrow: return "ArrowUp"
+        case .keyboardDownArrow: return "ArrowDown"
+        case .keyboardLeftArrow: return "ArrowLeft"
+        case .keyboardRightArrow: return "ArrowRight"
+        case .keyboardDeleteOrBackspace: return "Backspace"
+        case .keyboardDeleteForward: return "Delete"
+        default:
+            let m = key.modifierFlags
+            let text = m.contains(.command) || m.contains(.control) || m.contains(.alternate) ? key.charactersIgnoringModifiers : key.characters
+            return text.isEmpty ? nil : text
+        }
+    }
+
+    /// The tablet's regions for the host view (calm-mobile): the rail, and a task in the panel
+    /// that floats over its list at every tablet width.
+    private func layoutTablet() {
+        guard tablet else {
+            detail = false
+            if view.tablet != nil { view.tablet = nil }
+            view.drawerOpen = false
+            sidebarHost?.view.isHidden = true
+            railHost?.view.isHidden = true
+            return
+        }
+        detail = true
+        tabletUi.rail = false
+        railHost?.view.isHidden = false
+    }
+
+    /// The host view's regions: the panel floats over the list while a task opened from a native
+    /// list shows; a web page (a board, Settings) takes the whole area beside the rail.
+    private func applyTablet(listShown: Bool) {
+        let task = listShown && (stack.top?.depth ?? 0) > 0
+        let panel = task ? CGFloat(FrameRail.panelWidth(Double(view.bounds.width))) : nil
+        let next: (rail: CGFloat, panel: CGFloat?)? = tablet ? (FrameRail.room, panel) : nil
+        if view.tablet?.rail != next?.rail || view.tablet?.panel != next?.panel { view.tablet = next }
+    }
+
+    /// The sidebar as a drawer over the page, from the rail's menu (calm-mobile).
+    private func openDrawer() {
+        guard tablet else { return }
+        sidebarHost?.view.isHidden = false
+        view.drawerOpen = true
+    }
+
+    private func closeDrawer() {
+        guard view.drawerOpen else { return }
+        view.drawerOpen = false
+    }
+
     /// The `frame` event, when it says something new (or `force`): the room is the bar and the home indicator's area.
     private func sendFrame(force: Bool) {
         guard channel.connected else { return }
-        let frame = ShellFrame(setting: settings.nativeScreens, hosted: hosted, insetBottom: hosted ? Int(view.room.rounded(.up)) : 0)
+        // On a tablet there is no tab bar: no room at the bottom, and the page leaves out its own sidebar (D3).
+        let frame = ShellFrame(setting: settings.nativeScreens, hosted: hosted, insetBottom: hosted && !tablet ? Int(view.room.rounded(.up)) : 0,
+                               sidebar: tablet ? true : nil)
         guard force || frame != lastFrame, let data = try? ContractRaw(encoding: frame) else { return }
         lastFrame = frame
         channel.event("frame", data: data)
@@ -431,7 +639,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     }
 
     private func showChrome() {
-        ui.shown = hosted && chrome.shown && !quickAdd.shown
+        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown
         ui.minimised = chrome.minimised
         ui.add = chrome.add
         host?.view.isHidden = !ui.shown
@@ -528,7 +736,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     /// says is a list (native-lists-ios D1), none on a page or under the list's own page.
     private var wantedList: ListSurface? {
         if let coldList { return coldList }
-        guard hosted, onServerPage, let top = stack.top, top.depth == 0, peek != top.route else { return nil }
+        guard hosted, onServerPage, let top = stack.top else { return nil }
+        // A task in the detail pane: its list stays beside it (D3).
+        if top.depth > 0 {
+            guard detail, top.route.hasPrefix(Self.taskRoute), let below = paneList else { return nil }
+            return FrameUi.tabOf(below) == .today ? today : listFor(below)
+        }
+        guard peek != top.route else { return nil }
         if FrameUi.tabOf(top.route) == .today { return today }
         return topList ? listFor(top.route) : nil
     }
@@ -553,7 +767,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             listWaitDue = later(ListSurface.wait) { [weak self] in self?.showToday() }
         }
         view.list?.isHidden = !shown
-        webView.accessibilityElementsHidden = shown
+        applyTablet(listShown: shown)
+        // The pane: a task beside its list; on the list itself, the pane is empty (D3).
+        let paneTask = detail && (stack.top?.depth ?? 0) > 0
+        webView.alpha = detail && shown && !paneTask ? 0 : 1
+        webView.accessibilityElementsHidden = shown && !paneTask
+        let open = paneTask ? stack.top?.route : nil
+        for s in [today] + lists.map(\.surface) where s.openRoute != (s === wanted ? open : nil) { s.openRoute = s === wanted ? open : nil }
     }
 
     /// `memory-low`, a lock, a sign-out: the pictures go, the screens stay.
@@ -608,6 +828,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         ui.current = FrameUi.tabOf(n.route)
         coldList = nil
         topList = n.list == true
+        if depth == 0 { paneList = (topList || FrameUi.tabOf(n.route) == .today) ? n.route : nil }
         if peek != n.route { peek = nil }
         showToday()
         if n.painted == true {
@@ -620,7 +841,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             }
             return
         }
-        if !hosted || dragging || reduceMotion() {
+        // A tablet moves its panes in place, without the phone's slides (D1).
+        if !hosted || tablet || dragging || reduceMotion() {
             if coverDue != nil { settle() }
             return
         }
@@ -692,7 +914,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var canGoBack: Bool { hosted && stack.below != nil }
 
     func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-        hosted && !coldShown && !quickAdd.shown
+        hosted && !tablet && !coldShown && !quickAdd.shown
     }
 
     @objc private func edgePan(_ g: UIScreenEdgePanGestureRecognizer) {
@@ -944,5 +1166,22 @@ struct ListLayerView: View {
         if let s = layer.current {
             ListScreen(surface: s, bottom: bottom).id(ObjectIdentifier(s))
         }
+    }
+}
+
+/// What the sidebar's host reads of the tablet layout (native-tablet-ios D1).
+@MainActor
+final class TabletUi: ObservableObject {
+    @Published var rail = false
+}
+
+/// The sidebar in the frame, a rail when the window is narrow (D1, D2).
+struct TabletSidebar: View {
+    @ObservedObject var surface: SidebarSurface
+    @ObservedObject var ui: TabletUi
+    let onAdd: () -> Void
+
+    var body: some View {
+        SidebarScreen(surface: surface, rail: ui.rail, addLabel: "Add task", onAdd: onAdd)
     }
 }

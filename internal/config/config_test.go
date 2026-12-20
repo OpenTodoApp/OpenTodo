@@ -381,6 +381,19 @@ func TestTrustedProxiesPrivateKeyword(t *testing.T) {
 	}
 }
 
+func TestSetupTokenFile(t *testing.T) {
+	t.Setenv("OPENTODO_SETUP_TOKEN", "")
+	t.Setenv("OPENTODO_SETUP_TOKEN_FILE", "/shared/setup-token")
+	c, err := Load()
+	if err != nil || c.SetupTokenFile != "/shared/setup-token" || c.SetupToken != "" {
+		t.Fatalf("file: %+v, err %v", c.SetupTokenFile, err)
+	}
+	t.Setenv("OPENTODO_SETUP_TOKEN", "0123456789abcdef")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "only one") {
+		t.Fatalf("both set: want an error, got %v", err)
+	}
+}
+
 func TestSetupTokenValidation(t *testing.T) {
 	t.Setenv("OPENTODO_SETUP_TOKEN", "")
 	c, err := Load()

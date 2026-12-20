@@ -318,8 +318,8 @@ const (
 	kindDir       valueKind = "dir"
 )
 
-// flagKind is the value kind of a flag (design D3).
-func flagKind(f flagSpec) valueKind {
+// flagKind is the value kind of a flag of command sp (design D3).
+func flagKind(sp *cmdSpec, f flagSpec) valueKind {
 	switch f.Name {
 	case "profile":
 		return kindProfiles
@@ -329,7 +329,13 @@ func flagKind(f flagSpec) valueKind {
 		return kindProjects
 	case "label":
 		return kindLabels
-	case "task", "blocked-by", "parent":
+	case "parent":
+		// A project's parent is a project (cli-project-parent); a task's, a task.
+		if sp != nil && strings.HasPrefix(sp.Name, "project ") {
+			return kindProjects
+		}
+		return kindTasks
+	case "task", "blocked-by":
 		return kindTasks
 	case "out", "passphrase-file", "body-file", "file":
 		return kindFile
@@ -383,7 +389,7 @@ func (a *App) flagValues(ctx context.Context, st *compState, f flagSpec, cur, pr
 		}
 		res.items = filterPrefix(res.items, cur, true)
 	} else {
-		res = a.kindValues(ctx, st, flagKind(f), cur)
+		res = a.kindValues(ctx, st, flagKind(st.spec, f), cur)
 	}
 	if prefix != "" {
 		for i := range res.items {

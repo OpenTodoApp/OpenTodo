@@ -1,31 +1,34 @@
 ---
-title: "Settings: App"
-summary: The General, Notifications and Capture sections of Settings, the start view, date and time formats, the calendar grid, keyboard options, quick add, voice and email to task.
+title: "Settings: How you work"
+summary: The Tasks, Features, Notifications and Capture sections of Settings, and Language and region, with the start view, date formats, keyboard, quick add, voice and email to task.
 audience: user
 section: Guides
 specs: [date-time-preferences]
-screens: [settings/general#general, settings/preferences#general, settings/date-time#date-and-time, settings/email#capture]
+screens: [settings/general#tasks, settings/preferences#tasks, settings/date-time#date-and-time, settings/email#capture]
 order: 142
 ---
 
-# Settings: App
+# Settings: How you work
 
 <picture><source srcset="images/settings-notifications-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/settings-notifications-light.webp" alt="Settings, Notifications section with the options Enable notifications on this device and Include task titles."></picture>
 
-The **App** group of [Settings](settings.md) is about how the app behaves. Settings marked "this device" belong to the device you're on; the others follow your account.
+The **How you work** group of [Settings](settings.md) is about how the app behaves. Settings marked "this device" belong to the device you're on; the others follow your account.
 
-## General
+## Tasks
 
 - **Start view and briefing**: the view this device opens on, including **Display: Today** and **Display: Upcoming** for a wall panel. See [Views](views.md#choose-where-the-app-opens) and [Display mode](display-mode.md). **Show the briefing**: the sentence under Today's title.
 - **Keyboard** (this device) · **Show shortcut hints**, **Single-key shortcuts** (turn off for voice input) and **Vim keybindings**. See [Keyboard shortcuts](keyboard.md#vim-keybindings). **Show details** still [expands a row](expand-a-row.md).
 - **Click a task to** (Appearance → Task details): **Select, then edit the title**, **Open details** (opens, never edits) or the owner's default.
-- **Focus timer**: the [Focus](focus.md) timer's lengths, breaks, sound, presets and noise (noise volume is per device).
 - **Priorities**: [your names](priorities.md) for each level.
-- **Maps**: maps and address search on your devices, if the owner allows. See [Locations and places](locations-and-places.md).
+- **Completing tasks**: [open subtasks](keep-open-subtasks.md).
+
+## Features
+
+The [feature switches](settings-features.md), then the settings of the [Focus](focus.md) timer, [daily notes](daily-notes.md) and [Resurface](notes-resurface.md), and [Maps](locations-and-places.md).
 
 ## Language and region
 
-All following your account:
+A page of **Account**, all following your account:
 
 - **Language**: the language of the app. See [The app in your language](language.md).
 - **Date and time**: how dates and times look and where weeks start (see below).

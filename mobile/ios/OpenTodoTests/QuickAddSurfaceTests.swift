@@ -85,6 +85,14 @@ final class QuickAddSurfaceTests: XCTestCase {
         XCTAssertEqual(s.caret, text.utf16.count)
         XCTAssertNil(s.tool)
 
+        // The reminder tool (quick-add-reminder): after the date, each preset the whole line with its words.
+        let tools = try XCTUnwrap(s.preview?.tools)
+        XCTAssertEqual(tools.prefix(2).map(\.id), [.date, .reminder])
+        s.openTool(tools[1])
+        s.pick(try XCTUnwrap(tools[1].options.first { $0.id == "offset-60" }))
+        XCTAssertEqual(s.text, "\(text) remind me 1 hour before")
+        XCTAssertEqual(s.caret, s.text.utf16.count)
+
         s.edit(text: "", caret: 0)
         type("Water the plants")
         advance(0.030)

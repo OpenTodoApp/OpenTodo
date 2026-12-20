@@ -14,13 +14,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -48,42 +55,64 @@ internal fun hueColor(hex: String?): Color? =
     hex?.takeIf { it.length == 7 && it.startsWith("#") }?.substring(1)?.toLongOrNull(16)?.let { Color(0xFF000000 or it) }
 
 /**
- * Upcoming's week (WeekStrip): seven pills, each its weekday, its date and up to three dots for its
- * tasks. A day with tasks scrolls the list to it; a day without is drawn but cannot be chosen. A
- * pill is named by the view's words (its weekday and date, then its tasks).
+ * Upcoming's week (WeekStrip, calm-mobile): seven fixed circles, each under its weekday with one dot
+ * when the day holds tasks. A tap marks the day in the accent ([picked]); a day with tasks scrolls
+ * the list to it, a day without reads [nothing] under the strip. Without [nothing] (an older web
+ * app) a day without tasks cannot be chosen. A day is named by the view's words (its weekday and
+ * date, then its tasks). [pinned] draws it on the canvas with a hairline below, kept under the header.
  */
 @Composable
-internal fun WeekStrip(days: List<ShellListStripDay>, modifier: Modifier, onDay: (ShellListStripDay) -> Unit) {
+internal fun WeekStrip(
+    days: List<ShellListStripDay>,
+    modifier: Modifier,
+    picked: String? = null,
+    nothing: String? = null,
+    pinned: Boolean = false,
+    onDay: (ShellListStripDay) -> Unit,
+) {
     val kit = Kit.current
-    val card = cardColor()
-    // Seven pills share the width: their words grow with the font to 130%, past which "Wed" no longer
-    // fits (3.2); each pill's name, the days' headings and the rows grow in full.
+    val line = kit.color("borderSoft")
+    // The words grow with the font to 130%, past which "Wed" no longer fits a seventh (3.2); each
+    // day's name, the days' headings and the rows grow in full.
     val d0 = LocalDensity.current
+    val empty = picked != null && nothing != null && (days.firstOrNull { it.id == picked }?.count ?: 0L) == 0L
     CompositionLocalProvider(LocalDensity provides Density(d0.density, d0.fontScale.coerceAtMost(STRIP_FONT_MAX))) {
-        Row(modifier.fillMaxWidth().padding(bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (d in days) {
-                val on = d.count > 0
-                Column(
-                    Modifier.weight(1f)
-                        .let { if (on) it.shadow(2.dp, CARD_SHAPE).clip(CARD_SHAPE).background(card) else it.clip(CARD_SHAPE) }
-                        .let { if (on) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button) { onDay(d) } else it }
-                        .clearAndSetSemantics {
-                            contentDescription = d.a11y
-                            role = Role.Button
-                            if (on) onClick { onDay(d); true } else disabled()
+        Column(
+            modifier.fillMaxWidth()
+                .let { if (pinned) it.background(kit.color("canvas")).drawBehind { drawLine(line, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) } else it }
+                .padding(bottom = if (pinned) 10.dp else 12.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                for (d in days) {
+                    val has = d.count > 0
+                    val on = d.id == picked
+                    val choosable = has || nothing != null
+                    Column(
+                        Modifier.width(44.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                            .let { if (choosable) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button) { onDay(d) } else it }
+                            .clearAndSetSemantics {
+                                contentDescription = d.a11y
+                                role = Role.Button
+                                selected = on
+                                if (choosable) onClick { onDay(d); true } else disabled()
+                            }
+                            .heightIn(min = Tokens.Size.HIT_TARGET.dp)
+                            .padding(vertical = 2.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        BasicText(d.label.uppercase(), style = kit.text(Tokens.Type.HINT, if (on) "accent" else "muted").copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Clip)
+                        Box(
+                            Modifier.size(36.dp).clip(CircleShape).background(if (on) kit.color("accent") else Color.Transparent),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            BasicText(d.day, style = kit.text(Tokens.Type.TITLE, if (on) "onAccent" else if (has) "textStrong" else "faint").copy(fontFeatureSettings = "tnum"), maxLines = 1)
                         }
-                        .heightIn(min = Tokens.Size.HIT_TARGET.dp)
-                        .padding(vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    BasicText(d.label, style = kit.text(Tokens.Type.HINT, "muted"), maxLines = 1, overflow = TextOverflow.Clip)
-                    BasicText(d.day, style = kit.text(Tokens.Type.TITLE, if (on) "textStrong" else "faint").copy(fontFeatureSettings = "tnum"), maxLines = 1)
-                    Row(Modifier.height(6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-                        repeat(d.count.coerceAtMost(3L).toInt()) { Box(Modifier.size(6.dp).clip(CircleShape).background(kit.color("accent"))) }
+                        Box(Modifier.size(4.dp).clip(CircleShape).background(if (has) kit.color("accent") else Color.Transparent))
                     }
                 }
             }
+            if (empty) BasicText(nothing!!, Modifier.padding(start = 4.dp, top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = kit.text(Tokens.Type.PROSE, "faint"))
         }
     }
 }

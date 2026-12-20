@@ -42,7 +42,7 @@ func (r *Registry) planCreateTasks(ctx context.Context, c Caller, a args, overla
 		p := fmt.Sprintf("items[%d].", i)
 		if err := it.only(p, "title", "description", "project_id", "section_id", "parent_id", "priority", "due", "labels", "estimate_minutes", "recurrence", "fields", "origin_url", "origin", "id",
 			"deadline", "start", "evening", "span", "day_part", "energy", "flow_mode", "sector", "blocked_by", "location", "workspace_id", "new", "assignee", "billable", "billing_text",
-			"habit", "habit_tiny", "habit_anchor", "habit_target", "habit_period", "habit_amount", "habit_unit", "habit_step"); err != nil {
+			"habit", "habit_tiny", "habit_anchor", "habit_target", "habit_period", "habit_amount", "habit_unit", "habit_step", "habit_ask", "reopen_subtasks"); err != nil {
 			return Plan{}, err
 		}
 		title, _, err := it.contentText(c, "title", true, 500)
@@ -188,7 +188,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 		p := fmt.Sprintf("updates[%d].", i)
 		if err := it.only(p, "id", "title", "description", "priority", "labels", "estimate_minutes", "recurrence", "fields", "origin_url", "origin",
 			"deadline", "start", "evening", "span", "day_part", "energy", "flow_mode", "sector", "blocked_by", "location", "rotation", "assignee", "billable", "billing_text",
-			"request_status", "habit", "habit_tiny", "habit_anchor", "habit_target", "habit_period", "habit_amount", "habit_unit", "habit_step"); err != nil {
+			"request_status", "habit", "habit_tiny", "habit_anchor", "habit_target", "habit_period", "habit_amount", "habit_unit", "habit_step", "habit_ask", "reopen_subtasks"); err != nil {
 			return Plan{}, err
 		}
 		id, err := it.str("id")
@@ -245,7 +245,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 		rotation, hasRotation := it["rotation"]
 		assignee, hasAssignee := it["assignee"]
 		hasHabit := it.present("habit") || it.present("habit_tiny") || it.present("habit_anchor") || it.present("habit_target") || it.present("habit_period") ||
-			it.present("habit_amount") || it.present("habit_unit") || it.present("habit_step")
+			it.present("habit_amount") || it.present("habit_unit") || it.present("habit_step") || it.present("habit_ask")
 		if len(patch) == 0 && !it.present("fields") && !hasRotation && !hasAssignee && !hasHabit {
 			return Plan{}, argErr(p + "nothing to change: give at least one field besides id")
 		}
@@ -382,6 +382,17 @@ func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, over
 		item := map[string]any{"id": id, "status": "completed"}
 		if ok {
 			cs = append(cs, Change{Entity: "task", EntityID: recordID, Create: true, Patch: record})
+			// A recurring checklist starts again (recurring-checklists D1).
+			if t.Bool("reopen_subtasks") {
+				byID := map[string]opsync.Entity{}
+				for _, x := range snap.tasks {
+					byID[x.String("id")] = x
+				}
+				for _, sid := range opsync.ReopenedSubtasks(id, snap.tasks) {
+					patch := map[string]json.RawMessage{"completed_at": nullRaw}
+					cs = append(cs, Change{Entity: "task", EntityID: sid, Patch: patch, Base: base(byID[sid], patch)})
+				}
+			}
 			item["status"] = "occurrence_completed"
 			item["occurrence_id"] = recordID
 			var d struct {

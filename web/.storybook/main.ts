@@ -5,7 +5,8 @@ import type { PluginOption } from 'vite'
 // internal/web/dist (guarded by src/ui/workbench.test.ts).
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
-  stories: ['../src/**/*.stories.tsx'],
+  // The Guide (design-guide D1) is MDX that reads its Markdown from ../docs.
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.tsx'],
   addons: ['@storybook/addon-a11y', '@storybook/addon-docs'],
   core: { disableTelemetry: true },
   // Reuse vite.config.ts (React, Tailwind) but drop the PWA plugin, so no service
@@ -15,7 +16,9 @@ const config: StorybookConfig = {
       !!p && typeof p === 'object' && 'name' in p && String(p.name).startsWith('vite-plugin-pwa')
     const strip = (list: PluginOption[]): PluginOption[] =>
       list.filter((p) => !isPwa(p)).map((p) => (Array.isArray(p) ? strip(p) : p))
-    return { ...cfg, plugins: strip(cfg.plugins ?? []) }
+    // The Guide imports docs/*.md (?raw) from outside web/.
+    const allow = [...(cfg.server?.fs?.allow ?? []), '..']
+    return { ...cfg, plugins: strip(cfg.plugins ?? []), server: { ...cfg.server, fs: { ...cfg.server?.fs, allow } } }
   },
 }
 

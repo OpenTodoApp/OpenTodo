@@ -7,7 +7,7 @@ import { dayProgress } from './habitDay'
 import { habitRowsOf, threadDays } from './habits'
 import { occurrenceId } from './ids'
 import { lineageRows } from './lineageRows'
-import { createTask, getDeviceId, resetDeviceId, updateTask } from './ops'
+import { completeTask, createTask, getDeviceId, resetDeviceId, updateTask } from './ops'
 import { undoBatch } from './undo'
 import type { Reminder, Task } from './types'
 
@@ -55,7 +55,7 @@ describe('taking back today (task 1.1)', () => {
   it('moves nothing when a later day was recorded since', async () => {
     const id = await habit('Read', 'every day', TODAY)
     await checkIn(id, false, { now: NOW, today: TODAY })
-    await checkIn(id, false, { now: NOW + 1, today: TODAY }) // tomorrow, early
+    await completeTask(id, { now: NOW + 1, today: TODAY }) // tomorrow, early, as completing the task does
     expect((await row(id)).due?.date).toBe('2026-11-27')
     await uncheckToday(id, NOW + 2, TODAY)
     expect((await row(id)).due?.date).toBe('2026-11-27')

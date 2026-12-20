@@ -39,7 +39,7 @@ var (
 type Subscription struct {
 	ID           string `json:"id"`
 	UserID       string `json:"-"`
-	URL          string `json:"url"`
+	URL          string `json:"url"` // a credential: empty for everyone but its owner
 	Name         string `json:"name"`
 	Color        string `json:"color"`
 	Enabled      bool   `json:"enabled"`
@@ -59,6 +59,10 @@ type Subscription struct {
 	EventCount      int      `json:"eventCount"`
 	CreatedAt       int64    `json:"createdAt"`
 	UpdatedAt       int64    `json:"updatedAt"`
+	// WorkspaceID is the workspace it is shared with (workspace-calendars), and
+	// Mine whether the reader added it; a shared one has no URL otherwise.
+	WorkspaceID *string `json:"workspaceId"`
+	Mine        bool    `json:"mine"`
 }
 
 // Store keeps subscriptions, occurrences and feed tokens in SQLite.
@@ -72,7 +76,8 @@ func NewStore(db *sql.DB) *Store { return &Store{db: db, now: time.Now} }
 
 const subColumns = `id, user_id, url, name, color, enabled, etag, last_modified, refresh_seconds, interval_seconds, next_fetch_at,
 	last_fetch_at, last_success_at, last_error, COALESCE(stopped_reason,''), warnings, event_count, created_at, updated_at,
-	EXISTS(SELECT 1 FROM calendar_feed_browser_agents b WHERE b.subscription_id = calendar_subscriptions.id)`
+	EXISTS(SELECT 1 FROM calendar_feed_browser_agents b WHERE b.subscription_id = cs.id),
+	(SELECT x.workspace_id FROM calendar_subscription_workspaces x WHERE x.subscription_id = cs.id)`
 
 func scanSub(row interface{ Scan(...any) error }) (Subscription, error) {
 	var s Subscription
@@ -80,7 +85,7 @@ func scanSub(row interface{ Scan(...any) error }) (Subscription, error) {
 	var warns string
 	var refresh, lastFetch, lastSuccess sql.NullInt64
 	if err := row.Scan(&s.ID, &s.UserID, &s.URL, &s.Name, &s.Color, &enabled, &s.ETag, &s.LastModified, &refresh, &s.IntervalSeconds, &s.NextFetchAt,
-		&lastFetch, &lastSuccess, &s.LastError, &s.StoppedReason, &warns, &s.EventCount, &s.CreatedAt, &s.UpdatedAt, &s.BrowserAgent); err != nil {
+		&lastFetch, &lastSuccess, &s.LastError, &s.StoppedReason, &warns, &s.EventCount, &s.CreatedAt, &s.UpdatedAt, &s.BrowserAgent, &s.WorkspaceID); err != nil {
 		return Subscription{}, err
 	}
 	s.Enabled = enabled == 1
@@ -100,27 +105,37 @@ func scanSub(row interface{ Scan(...any) error }) (Subscription, error) {
 	return s, nil
 }
 
-// List returns the user's subscriptions in creation order.
-func (s *Store) List(ctx context.Context, userID string) ([]Subscription, error) {
-	return store.AppendRows(ctx, s.db, []Subscription{}, scanSub,
-		`SELECT `+subColumns+` FROM calendar_subscriptions WHERE user_id = ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars) ORDER BY created_at, id`, userID)
+// List returns the subscriptions r reads in creation order, its own first.
+func (s *Store) List(ctx context.Context, r Reader) ([]Subscription, error) {
+	cond, args := r.visible()
+	list, err := store.AppendRows(ctx, s.db, []Subscription{}, scanSub,
+		`SELECT `+subColumns+` FROM calendar_subscriptions cs WHERE `+cond+` AND cs.id NOT IN (SELECT subscription_id FROM calsync_calendars) ORDER BY cs.user_id != ?, created_at, id`, append(args, r.UserID)...)
+	if err != nil {
+		return nil, err
+	}
+	for i := range list {
+		list[i] = r.view(list[i])
+	}
+	return list, nil
 }
 
-// Get returns one of the user's subscriptions (ErrNotFound for anyone else's).
-func (s *Store) Get(ctx context.Context, userID, id string) (*Subscription, error) {
-	sub, err := scanSub(s.db.QueryRowContext(ctx, `SELECT `+subColumns+` FROM calendar_subscriptions WHERE id = ? AND user_id = ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars)`, id, userID))
+// Get returns a subscription r reads (ErrNotFound for any other).
+func (s *Store) Get(ctx context.Context, r Reader, id string) (*Subscription, error) {
+	cond, args := r.visible()
+	sub, err := scanSub(s.db.QueryRowContext(ctx, `SELECT `+subColumns+` FROM calendar_subscriptions cs WHERE `+cond+` AND cs.id NOT IN (SELECT subscription_id FROM calsync_calendars) AND cs.id = ?`, append(args, id)...))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
 	if err != nil {
 		return nil, err
 	}
+	sub = r.view(sub)
 	return &sub, nil
 }
 
 // byID loads a subscription for the worker.
 func (s *Store) byID(ctx context.Context, id string) (*Subscription, error) {
-	sub, err := scanSub(s.db.QueryRowContext(ctx, `SELECT `+subColumns+` FROM calendar_subscriptions WHERE id = ?`, id))
+	sub, err := scanSub(s.db.QueryRowContext(ctx, `SELECT `+subColumns+` FROM calendar_subscriptions cs WHERE id = ?`, id))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -130,8 +145,9 @@ func (s *Store) byID(ctx context.Context, id string) (*Subscription, error) {
 	return &sub, nil
 }
 
-// Create adds a subscription, due at once; ErrLimit beyond MaxSubscriptions.
-func (s *Store) Create(ctx context.Context, userID, url, name, color string) (*Subscription, error) {
+// Create adds a subscription, due at once, shared with a workspace unless
+// workspaceID is ""; ErrLimit beyond MaxSubscriptions.
+func (s *Store) Create(ctx context.Context, userID, url, name, color, workspaceID string) (*Subscription, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err
@@ -150,10 +166,15 @@ func (s *Store) Create(ctx context.Context, userID, url, name, color string) (*S
 		VALUES(?,?,?,?,?,1,?,?,?,?)`, id, userID, url, name, color, int64(DefaultInterval/time.Second), now, now, now); err != nil {
 		return nil, err
 	}
+	if workspaceID != "" {
+		if err := s.share(ctx, tx, userID, id, workspaceID); err != nil {
+			return nil, err
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
-	return s.Get(ctx, userID, id)
+	return s.Get(ctx, Reader{UserID: userID}, id)
 }
 
 // Patch is a partial update of a subscription.
@@ -162,14 +183,21 @@ type Patch struct {
 	Name    *string
 	Color   *string
 	Enabled *bool
+	// WorkspaceID shares it with a workspace, "" with nobody.
+	WorkspaceID *string
 }
 
 // Update applies a patch. A new URL clears the cache validators and makes the
 // subscription due; enabling clears a stop.
-func (s *Store) Update(ctx context.Context, userID, id string, p Patch) (*Subscription, error) {
-	if _, err := s.Get(ctx, userID, id); err != nil {
+func (s *Store) Update(ctx context.Context, r Reader, id string, p Patch) (*Subscription, error) {
+	if _, err := s.Own(ctx, r, id); err != nil {
 		return nil, err
 	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
 	now := s.now().UnixMilli()
 	set := []string{"updated_at = ?"}
 	args := []any{now}
@@ -193,21 +221,32 @@ func (s *Store) Update(ctx context.Context, userID, id string, p Patch) (*Subscr
 			args = append(args, now, int64(DefaultInterval/time.Second))
 		}
 	}
-	args = append(args, id, userID)
-	if _, err := s.db.ExecContext(ctx, `UPDATE calendar_subscriptions SET `+strings.Join(set, ", ")+` WHERE id = ? AND user_id = ?`, args...); err != nil {
+	args = append(args, id, r.UserID)
+	if _, err := tx.ExecContext(ctx, `UPDATE calendar_subscriptions SET `+strings.Join(set, ", ")+` WHERE id = ? AND user_id = ?`, args...); err != nil {
 		return nil, err
 	}
 	if p.URL != nil { // a new address starts over with the OpenTodo User-Agent
-		if _, err := s.db.ExecContext(ctx, `DELETE FROM calendar_feed_browser_agents WHERE subscription_id = ?`, id); err != nil {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM calendar_feed_browser_agents WHERE subscription_id = ?`, id); err != nil {
 			return nil, err
 		}
 	}
-	return s.Get(ctx, userID, id)
+	if p.WorkspaceID != nil {
+		if err := s.share(ctx, tx, r.UserID, id, *p.WorkspaceID); err != nil {
+			return nil, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return s.Get(ctx, r, id)
 }
 
 // Delete removes a subscription and its occurrences.
-func (s *Store) Delete(ctx context.Context, userID, id string) error {
-	res, err := s.db.ExecContext(ctx, `DELETE FROM calendar_subscriptions WHERE id = ? AND user_id = ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars)`, id, userID)
+func (s *Store) Delete(ctx context.Context, r Reader, id string) error {
+	if _, err := s.Own(ctx, r, id); err != nil {
+		return err
+	}
+	res, err := s.db.ExecContext(ctx, `DELETE FROM calendar_subscriptions WHERE id = ? AND user_id = ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars)`, id, r.UserID)
 	if err != nil {
 		return err
 	}
@@ -309,7 +348,7 @@ func (s *Store) Failure(ctx context.Context, id, reason string) error {
 
 // Due lists the subscriptions to fetch now: enabled, not stopped, next_fetch_at passed.
 func (s *Store) Due(ctx context.Context, limit int) ([]Subscription, error) {
-	return store.AppendRows(ctx, s.db, nil, scanSub, `SELECT `+subColumns+` FROM calendar_subscriptions
+	return store.AppendRows(ctx, s.db, nil, scanSub, `SELECT `+subColumns+` FROM calendar_subscriptions cs
 		WHERE enabled = 1 AND stopped_reason IS NULL AND next_fetch_at <= ? AND id NOT IN (SELECT subscription_id FROM calsync_calendars) ORDER BY next_fetch_at LIMIT ?`, s.now().UnixMilli(), limit)
 }
 
@@ -398,16 +437,16 @@ type ManagedRef struct {
 	UndoBy   string
 }
 
-// Events returns the occurrences of the user's enabled subscriptions that
+// Events returns the occurrences of the enabled subscriptions r reads that
 // touch the calendar days [from, to] ("YYYY-MM-DD"). Zoned times are kept when
 // they overlap the days in any zone; floating and all-day ones by their dates.
-func (s *Store) Events(ctx context.Context, userID, from, to string) ([]EventRow, error) {
-	return s.EventsOf(ctx, userID, from, to, true, true)
+func (s *Store) Events(ctx context.Context, r Reader, from, to string) ([]EventRow, error) {
+	return s.EventsOf(ctx, r, from, to, true, true)
 }
 
-// EventsOf is Events limited to the user's own subscriptions (feeds), the
-// calendars of their calendar sync connections (managed), or both.
-func (s *Store) EventsOf(ctx context.Context, userID, from, to string, feeds, managed bool) ([]EventRow, error) {
+// EventsOf is Events limited to subscriptions (feeds), the calendars of the
+// reader's calendar sync connections (managed), or both.
+func (s *Store) EventsOf(ctx context.Context, reader Reader, from, to string, feeds, managed bool) ([]EventRow, error) {
 	f, err := time.Parse("2006-01-02", from)
 	if err != nil {
 		return nil, err
@@ -418,8 +457,9 @@ func (s *Store) EventsOf(ctx context.Context, userID, from, to string, feeds, ma
 	}
 	lo := f.Add(-14 * time.Hour).UnixMilli()
 	hi := t.Add(24*time.Hour + 14*time.Hour).UnixMilli()
+	cond, args := reader.visible()
 	rows, err := s.db.QueryContext(ctx, eventSelect+`
-		WHERE s.user_id = ? AND s.enabled = 1 AND e.start_ms < ? AND e.end_ms >= ?`+kindFilter("s.", feeds, managed)+` ORDER BY e.start_ms, e.uid`, userID, hi, lo)
+		WHERE `+cond+` AND cs.enabled = 1 AND e.start_ms < ? AND e.end_ms >= ?`+kindFilter("cs.", feeds, managed)+` ORDER BY e.start_ms, e.uid`, append(args, hi, lo)...)
 	if err != nil {
 		return nil, err
 	}
@@ -456,7 +496,7 @@ func (s *Store) EventsOf(ctx context.Context, userID, from, to string, feeds, ma
 const eventSelect = `SELECT e.subscription_id, e.uid, e.instance, e.summary, e.location, e.start_date, e.start_time, e.start_tz,
 		e.end_date, e.end_time, e.end_tz, e.all_day, e.free,
 		m.connection_id, m.calendar_url, r.href, r.etag, r.locked, u.etag, u.token_name
-		FROM calendar_events e JOIN calendar_subscriptions s ON s.id = e.subscription_id
+		FROM calendar_events e JOIN calendar_subscriptions cs ON cs.id = e.subscription_id
 		LEFT JOIN calsync_calendars m ON m.subscription_id = e.subscription_id
 		LEFT JOIN calendar_event_remote r ON r.subscription_id = e.subscription_id AND r.uid = e.uid AND r.instance = e.instance
 		LEFT JOIN calendar_event_undo u ON u.connection_id = m.connection_id AND u.event_id = r.event_id`
@@ -503,6 +543,9 @@ func nullPtr(v sql.NullString) *string {
 type Feed struct {
 	CreatedAt  int64  `json:"createdAt"`
 	LastUsedAt *int64 `json:"lastUsedAt"`
+	// IncludeHabits is false when the user keeps habits out of the feed
+	// (feed-without-habits); the choice outlives rotating and revoking.
+	IncludeHabits bool `json:"includeHabits"`
 }
 
 func hashSecret(secret string) string {
@@ -524,7 +567,27 @@ func (s *Store) Feed(ctx context.Context, userID string) (*Feed, error) {
 	if used.Valid {
 		f.LastUsedAt = &used.Int64
 	}
+	if f.IncludeHabits, err = s.FeedIncludesHabits(ctx, userID); err != nil {
+		return nil, err
+	}
 	return &f, nil
+}
+
+// FeedIncludesHabits reports whether the user's task feed carries habits.
+func (s *Store) FeedIncludesHabits(ctx context.Context, userID string) (bool, error) {
+	var n int
+	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM calendar_feed_without_habits WHERE user_id = ?`, userID).Scan(&n)
+	return n == 0, err
+}
+
+// SetFeedIncludesHabits keeps habits in or out of the user's task feed.
+func (s *Store) SetFeedIncludesHabits(ctx context.Context, userID string, include bool) error {
+	q := `INSERT OR IGNORE INTO calendar_feed_without_habits(user_id) VALUES(?)`
+	if include {
+		q = `DELETE FROM calendar_feed_without_habits WHERE user_id = ?`
+	}
+	_, err := s.db.ExecContext(ctx, q, userID)
+	return err
 }
 
 // RotateFeed creates the user's feed secret, replacing any previous one, and
@@ -535,7 +598,11 @@ func (s *Store) RotateFeed(ctx context.Context, userID string) (string, *Feed, e
 	if _, err := s.db.ExecContext(ctx, `INSERT OR REPLACE INTO calendar_feed_tokens(user_id, hash, created_at, last_used_at) VALUES(?,?,?,NULL)`, userID, hashSecret(secret), now); err != nil {
 		return "", nil, err
 	}
-	return secret, &Feed{CreatedAt: now}, nil
+	include, err := s.FeedIncludesHabits(ctx, userID)
+	if err != nil {
+		return "", nil, err
+	}
+	return secret, &Feed{CreatedAt: now, IncludeHabits: include}, nil
 }
 
 // RevokeFeed deletes the user's feed secret; false when there was none.

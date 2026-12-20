@@ -77,6 +77,10 @@ describe('the app banner in the worker', () => {
     expect(res.headers.get('Content-Security-Policy')).toBe(other.headers.get('Content-Security-Policy'))
   })
 
+  it('hands a complete link to the app with complete alone (banner-complete-link D1)', async () => {
+    expect(await (await navigate('/task/abc?complete&x=1')).text()).toContain('app-argument=https://todo.example.com/task/abc?complete"><title>')
+  })
+
   it('is on no other page', async () => {
     for (const p of ['/inbox', '/', '/task/a/b', '/task/abc/', '/task/a%2Fb']) expect(await (await navigate(p)).text()).toBe(PAGE)
   })

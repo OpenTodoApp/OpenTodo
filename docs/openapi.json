@@ -295,6 +295,10 @@
           "created_at": {
             "type": "number"
           },
+          "default_value": {
+            "description": "field-defaults D1: the value a task created where the field applies starts with, as JSON (\"\" none); the device that creates the task writes it. Content; additive.",
+            "type": "string"
+          },
           "deleted_at": {
             "type": [
               "number",
@@ -876,6 +880,15 @@
               "null"
             ]
           },
+          "repeat_minutes": {
+            "description": "A repeating reminder (OpenSpec change repeating-reminders, design D1): null, or minutes from MinReminderRepeat to MaxReminderRepeat. Once its fire_at has passed, a time reminder fires again every that many minutes while its task is open; the firings are derived, never written (internal/push interval.go). Not content.",
+            "maximum": 1440,
+            "minimum": 15,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "task_id": {
             "description": "An id: a UUID, or for some entities a name-based id.",
             "type": "string"
@@ -897,6 +910,13 @@
             "description": "The aisle an aisle section stands for in a reusable list (OpenSpec change reusable-lists, design D1): produce, bakery, dairy, meat, frozen, pantry, drinks, household or personal, or null. A fixed key, not user text, so it survives a rename and reads the same in every language; clients read an unknown key as null, and the REST API refuses it (invalid_aisle). Sync checks the kind only. Additive.",
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "archived_at": {
+            "description": "When the section was archived (OpenSpec change archive-sections, GitHub issue #2622), Unix ms, or null. An archived section and its tasks leave the project's list and board for its folded \"Archived sections\" group; the tasks are otherwise unchanged. Additive; older clients ignore it.",
+            "type": [
+              "number",
               "null"
             ]
           },
@@ -1068,6 +1088,10 @@
           "habit_anchor": {
             "type": "string"
           },
+          "habit_ask": {
+            "description": "habit-ask-amount D1: the check button asks how much instead of adding the step, where a field can open. Not content; additive.",
+            "type": "boolean"
+          },
           "habit_color": {
             "description": "The habit's own colour (OpenSpec change habits-polish, design D5): a palette hex such as \"#22c55e\", or \"\" for automatic (the project's colour, else one picked from the id). Not content, like project colours; additive.",
             "type": "string"
@@ -1194,6 +1218,10 @@
               "null"
             ]
           },
+          "reopen_subtasks": {
+            "description": "recurring-checklists D1: a repeating task whose completed subtasks reopen when it moves to its next occurrence. Not content; additive.",
+            "type": "boolean"
+          },
           "request_status": {
             "description": "A desk request's status (desk-forms D2): \"\", new, open, waiting, resolved or closed. Sync checks the kind; clients read unknown as open; REST checks the set.",
             "type": "string"
@@ -1253,6 +1281,14 @@
           "start": {
             "description": "When the task becomes relevant: a start date that defers it, or \"someday\" (parked); and the This Evening flag (OpenSpec change someday-and-evening); additive.",
             "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_time": {
+            "description": "The wall time a dated start begins at (OpenSpec change start-time, design D1): null (the whole start day) or a floating \"HH:MM\". Read only while start is a date; clients clear it in the batch that makes start null or someday. Not content; additive.",
+            "pattern": "^\\d{2}:\\d{2}$",
             "type": [
               "string",
               "null"
@@ -5147,7 +5183,7 @@
     },
     "/api/v1/auth/status": {
       "get": {
-        "description": "`{setupRequired, setupTokenRequired, setupCodeRequired, setupCodeForHost, signupAllowed, authenticated, user, version, passkeysAvailable, oidc, outgoingEmail, mfa?, encryption?, minClientVersion?, demo?}`; `outgoingEmail` is `{enabled}`, true when [outgoing email](https://open-todo.app/docs/api/#outgoing-email) is configured (never on a demo instance); `mfa`, `encryption` and `minClientVersion` only when signed in; `setupCodeRequired` is true while no account exists and no setup token is configured, when either `OPENTODO_SETUP_CODE=required` and the request does not come over a direct loopback connection without forwarding headers, or no `OPENTODO_BASE_URL` is set and the request is addressed to a domain name (not an IP address, a name without a dot or a local-only name such as `*.local`, `*.lan` or `*.home.arpa`); `setupCodeForHost` is true when the second reason alone asks for the code; `demo` (`{token, sandboxHours: {idle, max}, resetsAt}`: a fresh single-use sandbox-creation token valid for 10 minutes, the sandbox lifetimes in hours and the next nightly reset; no credentials) only on a [demo instance](https://open-todo.app/docs/self-hosting/demo/); `wipeKey` for a signed-in browser session, and `revoked: {proof}` for the cookie of a session ended by sign out everywhere, deactivation or deletion, where `proof` is base64url(HMAC-SHA256(wipe key, `opentodo device revoked v1`)): the web app removes its local copy when it matches the key it stored (see [Two-factor authentication](https://open-todo.app/docs/api/#two-factor-authentication), [Single sign-on](https://open-todo.app/docs/api/#single-sign-on), [End-to-end encryption](https://open-todo.app/docs/api/#end-to-end-encryption))\n\nNo authentication.",
+        "description": "`{setupRequired, setupTokenRequired, setupCodeRequired, setupCodeForHost, signupAllowed, authenticated, user, version, passkeysAvailable, oidc, outgoingEmail, mfa?, encryption?, minClientVersion?, demo?}`; `outgoingEmail` is `{enabled}`, true when [outgoing email](https://open-todo.app/docs/api/#outgoing-email) is configured (never on a demo instance); `version` is empty until signed in; `mfa`, `encryption` and `minClientVersion` only when signed in; `setupCodeRequired` is true while no account exists and no setup token is configured, when either `OPENTODO_SETUP_CODE=required` and the request does not come over a direct loopback connection without forwarding headers, or no `OPENTODO_BASE_URL` is set and the request is addressed to a domain name (not an IP address, a name without a dot or a local-only name such as `*.local`, `*.lan` or `*.home.arpa`); `setupCodeForHost` is true when the second reason alone asks for the code; `demo` (`{token, sandboxHours: {idle, max}, resetsAt}`: a fresh single-use sandbox-creation token valid for 10 minutes, the sandbox lifetimes in hours and the next nightly reset; no credentials) only on a [demo instance](https://open-todo.app/docs/self-hosting/demo/); `wipeKey` for a signed-in browser session, and `revoked: {proof}` for the cookie of a session ended by sign out everywhere, deactivation or deletion, where `proof` is base64url(HMAC-SHA256(wipe key, `opentodo device revoked v1`)): the web app removes its local copy when it matches the key it stored (see [Two-factor authentication](https://open-todo.app/docs/api/#two-factor-authentication), [Single sign-on](https://open-todo.app/docs/api/#single-sign-on), [End-to-end encryption](https://open-todo.app/docs/api/#end-to-end-encryption))\n\nNo authentication.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#health-and-authentication"
         },
@@ -7033,7 +7069,10 @@
                       "dir": "example"
                     },
                     "retention": {
+                      "keepDaily": 1,
+                      "keepHourly": 1,
                       "keepLast": 1,
+                      "keepWeekly": 1,
                       "maxAgeDays": 1
                     },
                     "s3": {
@@ -7099,7 +7138,16 @@
                         },
                         "retention": {
                           "properties": {
+                            "keepDaily": {
+                              "type": "number"
+                            },
+                            "keepHourly": {
+                              "type": "number"
+                            },
                             "keepLast": {
+                              "type": "number"
+                            },
+                            "keepWeekly": {
                               "type": "number"
                             },
                             "maxAgeDays": {
@@ -7107,7 +7155,10 @@
                             }
                           },
                           "required": [
+                            "keepDaily",
+                            "keepHourly",
                             "keepLast",
+                            "keepWeekly",
                             "maxAgeDays"
                           ],
                           "type": "object"
@@ -7243,7 +7294,10 @@
                     "dir": "example"
                   },
                   "retention": {
+                    "keepDaily": 1,
+                    "keepHourly": 1,
                     "keepLast": 1,
+                    "keepWeekly": 1,
                     "maxAgeDays": 1
                   },
                   "s3": {
@@ -7313,7 +7367,16 @@
                       },
                       "retention": {
                         "properties": {
+                          "keepDaily": {
+                            "type": "number"
+                          },
+                          "keepHourly": {
+                            "type": "number"
+                          },
                           "keepLast": {
+                            "type": "number"
+                          },
+                          "keepWeekly": {
                             "type": "number"
                           },
                           "maxAgeDays": {
@@ -7321,7 +7384,10 @@
                           }
                         },
                         "required": [
+                          "keepDaily",
+                          "keepHourly",
                           "keepLast",
+                          "keepWeekly",
                           "maxAgeDays"
                         ],
                         "type": "object"
@@ -7441,7 +7507,10 @@
                       "dir": "example"
                     },
                     "retention": {
+                      "keepDaily": 1,
+                      "keepHourly": 1,
                       "keepLast": 1,
+                      "keepWeekly": 1,
                       "maxAgeDays": 1
                     },
                     "s3": {
@@ -7507,7 +7576,16 @@
                         },
                         "retention": {
                           "properties": {
+                            "keepDaily": {
+                              "type": "number"
+                            },
+                            "keepHourly": {
+                              "type": "number"
+                            },
                             "keepLast": {
+                              "type": "number"
+                            },
+                            "keepWeekly": {
                               "type": "number"
                             },
                             "maxAgeDays": {
@@ -7515,7 +7593,10 @@
                             }
                           },
                           "required": [
+                            "keepDaily",
+                            "keepHourly",
                             "keepLast",
+                            "keepWeekly",
                             "maxAgeDays"
                           ],
                           "type": "object"
@@ -7675,7 +7756,7 @@
     },
     "/api/v1/calendar-feeds/events": {
       "get": {
-        "description": "at most 92 days; `{events: [{id, subscriptionId, uid, summary, location, start, end, allDay, free, rev?, access?, changedBy?}], subscriptions: [{id, name, color, enabled, lastSuccessAt, managed?, connectionId?, calendarUrl?, caps?, editEvents?}]}` (`managed`: a calendar of a [calendar sync](https://open-todo.app/docs/api/#calendar-sync) connection, which also carries `connectionId`, `calendarUrl`, `caps` and `editEvents`; its events carry `rev`, the version to send with a change, `access: {update, delete, reason?}` ([Calendar events](https://open-todo.app/docs/api/#calendar-events)) and, while an assistant's change can be undone, `changedBy: {kind: \"assistant\", name}`); answers while calendar feeds or calendar sync is on; `start` and `end` are shaped like a task's `due` (`{date, time?, tz?}`; no `tz` means floating)",
+        "description": "at most 92 days; `{events: [{id, subscriptionId, uid, summary, location, start, end, allDay, free, rev?, access?, changedBy?}], subscriptions: [{id, name, color, enabled, lastSuccessAt, workspaceId, mine, managed?, connectionId?, calendarUrl?, caps?, editEvents?, syncState?, connectionName?, syncedAt?}]}` (`managed`: a calendar of a [calendar sync](https://open-todo.app/docs/api/#calendar-sync) connection, which also carries `connectionId`, `calendarUrl`, `caps`, `editEvents`, `connectionName`, `syncedAt` (the connection's last success) and, while the connection is `failed`, `reconnect` or `stopped`, `syncState`; its events carry `rev`, the version to send with a change, `access: {update, delete, reason?}` ([Calendar events](https://open-todo.app/docs/api/#calendar-events)) and, while an assistant's change can be undone, `changedBy: {kind: \"assistant\", name}`); answers while calendar feeds or calendar sync is on; `start` and `end` are shaped like a task's `due` (`{date, time?, tz?}`; no `tz` means floating)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -7726,12 +7807,17 @@
                       },
                       "color": "#3b82f6",
                       "connectionId": "00000000-0000-4000-8000-000000000001",
+                      "connectionName": "Ada",
                       "editEvents": false,
                       "enabled": false,
                       "id": "00000000-0000-4000-8000-000000000001",
                       "lastSuccessAt": 1794906000000,
                       "managed": false,
-                      "name": "Ada"
+                      "mine": false,
+                      "name": "Ada",
+                      "syncState": "example",
+                      "syncedAt": 1794906000000,
+                      "workspaceId": "00000000-0000-4000-8000-000000000001"
                     }
                   ]
                 },
@@ -7896,6 +7982,9 @@
                           "connectionId": {
                             "type": "string"
                           },
+                          "connectionName": {
+                            "type": "string"
+                          },
                           "editEvents": {
                             "type": "boolean"
                           },
@@ -7914,8 +8003,26 @@
                           "managed": {
                             "type": "boolean"
                           },
+                          "mine": {
+                            "type": "boolean"
+                          },
                           "name": {
                             "type": "string"
+                          },
+                          "syncState": {
+                            "type": "string"
+                          },
+                          "syncedAt": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "workspaceId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -7923,7 +8030,9 @@
                           "enabled",
                           "id",
                           "lastSuccessAt",
-                          "name"
+                          "mine",
+                          "name",
+                          "workspaceId"
                         ],
                         "type": "object"
                       },
@@ -7979,7 +8088,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "get": {
-        "description": "`{feed: {createdAt, lastUsedAt} | null}`",
+        "description": "`{feed: {createdAt, lastUsedAt, includeHabits} | null}`",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -7991,6 +8100,7 @@
                 "example": {
                   "feed": {
                     "createdAt": 1794906000000,
+                    "includeHabits": false,
                     "lastUsedAt": 1794906000000
                   }
                 },
@@ -8001,6 +8111,9 @@
                         "createdAt": {
                           "type": "number"
                         },
+                        "includeHabits": {
+                          "type": "boolean"
+                        },
                         "lastUsedAt": {
                           "type": [
                             "number",
@@ -8010,6 +8123,7 @@
                       },
                       "required": [
                         "createdAt",
+                        "includeHabits",
                         "lastUsedAt"
                       ],
                       "type": [
@@ -8040,6 +8154,94 @@
         ],
         "x-opentodo-policy": "signed-in"
       },
+      "patch": {
+        "description": "`{includeHabits}`: `false` keeps habits out of the feed (on by default; rotating or revoking keeps the choice); `200 {feed}`, `404` when there is none",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#calendar-feeds"
+        },
+        "operationId": "patchCalendarFeedsFeed",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "includeHabits": false
+              },
+              "schema": {
+                "properties": {
+                  "includeHabits": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "feed": {
+                    "createdAt": 1794906000000,
+                    "includeHabits": false,
+                    "lastUsedAt": 1794906000000
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "feed": {
+                      "properties": {
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "includeHabits": {
+                          "type": "boolean"
+                        },
+                        "lastUsedAt": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "createdAt",
+                        "includeHabits",
+                        "lastUsedAt"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "feed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update calendar feeds feed",
+        "tags": [
+          "Calendar feeds"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
       "post": {
         "description": "create or replace the feed URL: `201 {feed, url}`, the only time the URL is shown; recorded as `calendar_feed.created` or `calendar_feed.rotated`\n\nNeeds a recently confirmed session or second factor.",
         "externalDocs": {
@@ -8053,6 +8255,7 @@
                 "example": {
                   "feed": {
                     "createdAt": 1794906000000,
+                    "includeHabits": false,
                     "lastUsedAt": 1794906000000
                   },
                   "url": "https://todo.example.com/"
@@ -8064,6 +8267,9 @@
                         "createdAt": {
                           "type": "number"
                         },
+                        "includeHabits": {
+                          "type": "boolean"
+                        },
                         "lastUsedAt": {
                           "type": [
                             "number",
@@ -8073,6 +8279,7 @@
                       },
                       "required": [
                         "createdAt",
+                        "includeHabits",
                         "lastUsedAt"
                       ],
                       "type": [
@@ -8110,7 +8317,7 @@
     },
     "/api/v1/calendar-feeds/subscriptions": {
       "get": {
-        "description": "`{subscriptions: [...]}` with status: `name`, `color`, `enabled`, `eventCount`, `lastSuccessAt`, `lastError` (`timeout`, `http_404`, `too_large`, `invalid_calendar`, `private_target`, …), `stoppedReason`, `warnings`",
+        "description": "`{subscriptions: [...]}` with status: `name`, `color`, `enabled`, `eventCount`, `lastSuccessAt`, `lastError` (`timeout`, `http_404`, `too_large`, `invalid_calendar`, `private_target`, …), `stoppedReason`, `warnings`, `workspaceId` (the workspace it is [shared with](https://open-todo.app/docs/api/#calendar-feeds), or `null`) and `mine`; one that someone else shares has `mine: false` and an empty `url`",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -8131,6 +8338,7 @@
                       "lastError": "example",
                       "lastFetchAt": 1794906000000,
                       "lastSuccessAt": 1794906000000,
+                      "mine": false,
                       "name": "Ada",
                       "nextFetchAt": 1794906000000,
                       "refreshSeconds": 1,
@@ -8139,7 +8347,8 @@
                       "url": "https://todo.example.com/",
                       "warnings": [
                         "example"
-                      ]
+                      ],
+                      "workspaceId": "00000000-0000-4000-8000-000000000001"
                     }
                   ]
                 },
@@ -8181,6 +8390,9 @@
                               "null"
                             ]
                           },
+                          "mine": {
+                            "type": "boolean"
+                          },
                           "name": {
                             "type": "string"
                           },
@@ -8207,6 +8419,12 @@
                               "type": "string"
                             },
                             "type": "array"
+                          },
+                          "workspaceId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -8219,13 +8437,15 @@
                           "lastError",
                           "lastFetchAt",
                           "lastSuccessAt",
+                          "mine",
                           "name",
                           "nextFetchAt",
                           "refreshSeconds",
                           "stoppedReason",
                           "updatedAt",
                           "url",
-                          "warnings"
+                          "warnings",
+                          "workspaceId"
                         ],
                         "type": "object"
                       },
@@ -8255,7 +8475,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
-        "description": "`{url, name?, color?}`; `webcal://` is read as `https://`; the address must not be on a private network unless the owner allows private targets for webhooks (`400 private_target`); at most 10 per account (`400 limit_reached`); fetched once before answering `201 {subscription}`",
+        "description": "`{url, name?, color?, workspaceId?}`; `workspaceId` shares it with a workspace you are in (`404 not_found` otherwise); `webcal://` is read as `https://`; the address must not be on a private network unless the owner allows private targets for webhooks (`400 private_target`); at most 10 per account (`400 limit_reached`); fetched once before answering `201 {subscription}`",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -8267,7 +8487,8 @@
                 "color": "#3b82f6",
                 "enabled": false,
                 "name": "Ada",
-                "url": "https://todo.example.com/"
+                "url": "https://todo.example.com/",
+                "workspaceId": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
                 "properties": {
@@ -8290,6 +8511,12 @@
                     ]
                   },
                   "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "workspaceId": {
                     "type": [
                       "string",
                       "null"
@@ -8317,6 +8544,7 @@
                     "lastError": "example",
                     "lastFetchAt": 1794906000000,
                     "lastSuccessAt": 1794906000000,
+                    "mine": false,
                     "name": "Ada",
                     "nextFetchAt": 1794906000000,
                     "refreshSeconds": 1,
@@ -8325,7 +8553,8 @@
                     "url": "https://todo.example.com/",
                     "warnings": [
                       "example"
-                    ]
+                    ],
+                    "workspaceId": "00000000-0000-4000-8000-000000000001"
                   }
                 },
                 "schema": {
@@ -8365,6 +8594,9 @@
                             "null"
                           ]
                         },
+                        "mine": {
+                          "type": "boolean"
+                        },
                         "name": {
                           "type": "string"
                         },
@@ -8391,6 +8623,12 @@
                             "type": "string"
                           },
                           "type": "array"
+                        },
+                        "workspaceId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -8403,13 +8641,15 @@
                         "lastError",
                         "lastFetchAt",
                         "lastSuccessAt",
+                        "mine",
                         "name",
                         "nextFetchAt",
                         "refreshSeconds",
                         "stoppedReason",
                         "updatedAt",
                         "url",
-                        "warnings"
+                        "warnings",
+                        "workspaceId"
                       ],
                       "type": [
                         "object",
@@ -8475,7 +8715,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "patch": {
-        "description": "`{url?, name?, color?, enabled?}`; a new URL is checked and fetched; `enabled: true` restarts a subscription stopped for a private target",
+        "description": "`{url?, name?, color?, enabled?, workspaceId?}`; `workspaceId: null` stops sharing it; a new URL is checked and fetched; `enabled: true` restarts a subscription stopped for a private target",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-feeds"
         },
@@ -8497,7 +8737,8 @@
                 "color": "#3b82f6",
                 "enabled": false,
                 "name": "Ada",
-                "url": "https://todo.example.com/"
+                "url": "https://todo.example.com/",
+                "workspaceId": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
                 "properties": {
@@ -8520,6 +8761,12 @@
                     ]
                   },
                   "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "workspaceId": {
                     "type": [
                       "string",
                       "null"
@@ -8547,6 +8794,7 @@
                     "lastError": "example",
                     "lastFetchAt": 1794906000000,
                     "lastSuccessAt": 1794906000000,
+                    "mine": false,
                     "name": "Ada",
                     "nextFetchAt": 1794906000000,
                     "refreshSeconds": 1,
@@ -8555,7 +8803,8 @@
                     "url": "https://todo.example.com/",
                     "warnings": [
                       "example"
-                    ]
+                    ],
+                    "workspaceId": "00000000-0000-4000-8000-000000000001"
                   }
                 },
                 "schema": {
@@ -8595,6 +8844,9 @@
                             "null"
                           ]
                         },
+                        "mine": {
+                          "type": "boolean"
+                        },
                         "name": {
                           "type": "string"
                         },
@@ -8621,6 +8873,12 @@
                             "type": "string"
                           },
                           "type": "array"
+                        },
+                        "workspaceId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -8633,13 +8891,15 @@
                         "lastError",
                         "lastFetchAt",
                         "lastSuccessAt",
+                        "mine",
                         "name",
                         "nextFetchAt",
                         "refreshSeconds",
                         "stoppedReason",
                         "updatedAt",
                         "url",
-                        "warnings"
+                        "warnings",
+                        "workspaceId"
                       ],
                       "type": [
                         "object",
@@ -8702,6 +8962,7 @@
                     "lastError": "example",
                     "lastFetchAt": 1794906000000,
                     "lastSuccessAt": 1794906000000,
+                    "mine": false,
                     "name": "Ada",
                     "nextFetchAt": 1794906000000,
                     "refreshSeconds": 1,
@@ -8710,7 +8971,8 @@
                     "url": "https://todo.example.com/",
                     "warnings": [
                       "example"
-                    ]
+                    ],
+                    "workspaceId": "00000000-0000-4000-8000-000000000001"
                   }
                 },
                 "schema": {
@@ -8750,6 +9012,9 @@
                             "null"
                           ]
                         },
+                        "mine": {
+                          "type": "boolean"
+                        },
                         "name": {
                           "type": "string"
                         },
@@ -8776,6 +9041,12 @@
                             "type": "string"
                           },
                           "type": "array"
+                        },
+                        "workspaceId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -8788,13 +9059,15 @@
                         "lastError",
                         "lastFetchAt",
                         "lastSuccessAt",
+                        "mine",
                         "name",
                         "nextFetchAt",
                         "refreshSeconds",
                         "stoppedReason",
                         "updatedAt",
                         "url",
-                        "warnings"
+                        "warnings",
+                        "workspaceId"
                       ],
                       "type": [
                         "object",
@@ -12323,6 +12596,7 @@
                   "fields": [
                     {
                       "created_at": 1794906000000,
+                      "default_value": "example",
                       "deleted_at": 1794906000000,
                       "id": "00000000-0000-4000-8000-000000000001",
                       "name": "Ada",
@@ -12376,6 +12650,7 @@
             "application/json": {
               "example": {
                 "created_at": 1794906000000,
+                "default_value": "example",
                 "deleted_at": 1794906000000,
                 "name": "Ada",
                 "options": "example",
@@ -12388,6 +12663,9 @@
                 "properties": {
                   "created_at": {
                     "type": "number"
+                  },
+                  "default_value": {
+                    "type": "string"
                   },
                   "deleted_at": {
                     "type": [
@@ -12430,6 +12708,7 @@
               "application/json": {
                 "example": {
                   "created_at": 1794906000000,
+                  "default_value": "example",
                   "deleted_at": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
                   "name": "Ada",
@@ -12516,6 +12795,7 @@
               "application/json": {
                 "example": {
                   "created_at": 1794906000000,
+                  "default_value": "example",
                   "deleted_at": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
                   "name": "Ada",
@@ -12566,6 +12846,7 @@
             "application/json": {
               "example": {
                 "created_at": 1794906000000,
+                "default_value": "example",
                 "deleted_at": 1794906000000,
                 "name": "Ada",
                 "options": "example",
@@ -12578,6 +12859,9 @@
                 "properties": {
                   "created_at": {
                     "type": "number"
+                  },
+                  "default_value": {
+                    "type": "string"
                   },
                   "deleted_at": {
                     "type": [
@@ -12620,6 +12904,7 @@
               "application/json": {
                 "example": {
                   "created_at": 1794906000000,
+                  "default_value": "example",
                   "deleted_at": 1794906000000,
                   "id": "00000000-0000-4000-8000-000000000001",
                   "name": "Ada",
@@ -12644,6 +12929,41 @@
           }
         },
         "summary": "Update a field",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/form-logos/{id}": {
+      "get": {
+        "description": "the form's logo, `image/png` (for the builder)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getFormLogosById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a form logo",
         "tags": [
           "Tasks, projects and other synced data"
         ],
@@ -12920,6 +13240,123 @@
         "x-opentodo-policy": "signed-in.full-tokens.recent"
       }
     },
+    "/api/v1/forms/{id}/logo": {
+      "delete": {
+        "description": "remove the logo → 204\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "deleteFormsByIdLogo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete form logo",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "get": {
+        "description": "the form's logo, `image/png`, while the link is live\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getFormsByTokenLogo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Get form logo",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "public"
+      },
+      "put": {
+        "description": "a PNG or JPEG of at most 1 MB as the body → `{logo}`, the logo's new version; see [The form's look](https://open-todo.app/docs/api/#service-desks)\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putFormsByIdLogo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "logo": 1
+                },
+                "schema": {
+                  "properties": {
+                    "logo": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "logo"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update form logo",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
     "/api/v1/forms/{token}": {
       "get": {
         "description": "the form as a visitor sees it, with a signed `stamp`\n\nNo authentication.",
@@ -12942,7 +13379,15 @@
             "content": {
               "application/json": {
                 "example": {
+                  "accent": {
+                    "button": "example",
+                    "dark": "example",
+                    "input": "example",
+                    "light": "example",
+                    "on": "example"
+                  },
                   "attachments": false,
+                  "brand": "example",
                   "confirmEmail": false,
                   "fields": [
                     {}
@@ -12955,13 +13400,47 @@
                     ]
                   },
                   "honeypot": "example",
+                  "intro": "example",
+                  "logo": 1,
                   "name": "Ada",
                   "stamp": "example"
                 },
                 "schema": {
                   "properties": {
+                    "accent": {
+                      "properties": {
+                        "button": {
+                          "type": "string"
+                        },
+                        "dark": {
+                          "type": "string"
+                        },
+                        "input": {
+                          "type": "string"
+                        },
+                        "light": {
+                          "type": "string"
+                        },
+                        "on": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "dark",
+                        "input",
+                        "light",
+                        "on"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
                     "attachments": {
                       "type": "boolean"
+                    },
+                    "brand": {
+                      "type": "string"
                     },
                     "confirmEmail": {
                       "type": "boolean"
@@ -12999,6 +13478,12 @@
                     },
                     "honeypot": {
                       "type": "string"
+                    },
+                    "intro": {
+                      "type": "string"
+                    },
+                    "logo": {
+                      "type": "number"
                     },
                     "name": {
                       "type": "string"
@@ -36459,6 +36944,15 @@
                       "null"
                     ]
                   },
+                  "repeat_minutes": {
+                    "description": "Fires again every that many minutes after its time until the task is completed.",
+                    "maximum": 1440,
+                    "minimum": 15,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
                   "task_id": {
                     "description": "An id: a UUID, or for some entities a name-based id.",
                     "type": "string"
@@ -36670,6 +37164,15 @@
                     "description": "A radius in metres.",
                     "type": [
                       "number",
+                      "null"
+                    ]
+                  },
+                  "repeat_minutes": {
+                    "description": "Fires again every that many minutes after its time until the task is completed.",
+                    "maximum": 1440,
+                    "minimum": 15,
+                    "type": [
+                      "integer",
                       "null"
                     ]
                   },
@@ -40678,6 +41181,12 @@
                       "null"
                     ]
                   },
+                  "archived_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
                   "color": {
                     "type": [
                       "string",
@@ -40869,6 +41378,12 @@
                   "aisle": {
                     "type": [
                       "string",
+                      "null"
+                    ]
+                  },
+                  "archived_at": {
+                    "type": [
+                      "number",
                       "null"
                     ]
                   },
@@ -46191,7 +46706,15 @@
                     {
                       "color": "",
                       "default": true,
-                      "features": {},
+                      "features": {
+                        "focus": false,
+                        "habits": false,
+                        "locations": false,
+                        "notes": false,
+                        "reviews": false,
+                        "routines": false,
+                        "time-tracking": false
+                      },
                       "groups": [],
                       "icon": "",
                       "id": "00000000-0000-4000-8000-000000000010",
@@ -46935,6 +47458,9 @@
                   "habit_anchor": {
                     "type": "string"
                   },
+                  "habit_ask": {
+                    "type": "boolean"
+                  },
                   "habit_color": {
                     "type": "string"
                   },
@@ -47050,6 +47576,9 @@
                       "null"
                     ]
                   },
+                  "reopen_subtasks": {
+                    "type": "boolean"
+                  },
                   "request_status": {
                     "type": "string"
                   },
@@ -47104,6 +47633,14 @@
                   "start": {
                     "description": "The date a task starts, YYYY-MM-DD.",
                     "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "start_time": {
+                    "description": "A wall-clock time, HH:MM, or null.",
+                    "pattern": "^\\d{2}:\\d{2}$",
                     "type": [
                       "string",
                       "null"
@@ -47457,6 +47994,9 @@
                   "habit_anchor": {
                     "type": "string"
                   },
+                  "habit_ask": {
+                    "type": "boolean"
+                  },
                   "habit_color": {
                     "type": "string"
                   },
@@ -47572,6 +48112,9 @@
                       "null"
                     ]
                   },
+                  "reopen_subtasks": {
+                    "type": "boolean"
+                  },
                   "request_status": {
                     "type": "string"
                   },
@@ -47626,6 +48169,14 @@
                   "start": {
                     "description": "The date a task starts, YYYY-MM-DD.",
                     "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "start_time": {
+                    "description": "A wall-clock time, HH:MM, or null.",
+                    "pattern": "^\\d{2}:\\d{2}$",
                     "type": [
                       "string",
                       "null"
@@ -56437,7 +56988,8 @@
             "application/json": {
               "example": {
                 "email": "ada@example.com",
-                "role": "member"
+                "role": "member",
+                "userId": "00000000-0000-4000-8000-000000000001"
               },
               "schema": {
                 "properties": {
@@ -56446,11 +56998,15 @@
                   },
                   "role": {
                     "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
                   }
                 },
                 "required": [
                   "email",
-                  "role"
+                  "role",
+                  "userId"
                 ],
                 "type": "object"
               }

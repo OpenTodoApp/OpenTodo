@@ -7,8 +7,8 @@ import { useDropSelect, useRevealSelected } from './task-list/useDropSelect'
 import { Button, EmptyState, ErrorText, PageBody, PageHeader } from '../ui'
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { parse } from '../lib/filter'
-import { SORT_BY_OPTIONS, type View } from '../lib/types'
-import { displayOptions, runView, updateView, viewGroupOptions, viewOptions, type ViewPatch } from '../lib/views'
+import { SORT_BY_OPTIONS, storedHiddenProps, type View } from '../lib/types'
+import { displayOptions, runView, updateView, viewGroupOptions, viewRowProps, otherPeople, viewOptions, type ViewPatch } from '../lib/views'
 import { DashboardView } from './DashboardView'
 import { ViewMark, ViewMenu } from './ViewsView'
 import { useListKeys, type KeyRow } from './useListKeys'
@@ -61,7 +61,7 @@ export function displayPatch(patch: Partial<ViewDisplay>): ViewPatch {
   if (patch.sortBy !== undefined) out.sort_by = patch.sortBy
   if (patch.sortDir !== undefined) out.sort_dir = patch.sortDir
   if (patch.showCompleted !== undefined) out.show_completed = patch.showCompleted
-  if (patch.hidden !== undefined) out.hidden_props = [...patch.hidden]
+  if (patch.hidden !== undefined) out.hidden_props = storedHiddenProps(patch.hidden)
   if (patch.rowLayout !== undefined) out.row_layout = patch.rowLayout
   if (patch.cardNotes !== undefined) out.card_notes = patch.cardNotes
   if (patch.subtasks !== undefined) out.subtasks = patch.subtasks ? 'nested' : ''
@@ -225,7 +225,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
   })
 
   // Group by, Order by and the direction from the keyboard (display-keys): the panel's write.
-  const groupOptions = viewGroupOptions(ctx.workspaces?.length ?? 0, opts.groupBy)
+  const groupOptions = viewGroupOptions(ctx.workspaces?.length ?? 0, opts.groupBy, otherPeople(ctx))
   useDisplayKeys({ value: display, groupOptions, sortOptions: SORT_BY_OPTIONS, sortFields: ctx.fields, set: (patch) => updateView(view.id, displayPatch(patch)) })
 
   useRevealSelected(selected, wasDropped)
@@ -243,7 +243,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
             // Pin and Unpin are items of the view's menu: no button of their own (header-diet).
             menu={<ViewMenu view={view} print={display.layout !== 'board'} />} />
 
-          <ViewToolbar sortFields={ctx.fields} groupOptions={groupOptions} query={view.query} filterOpen={filterOpen} setFilterOpen={setFilterOpen} display={display}
+          <ViewToolbar sortFields={ctx.fields} groupOptions={groupOptions} rowProps={viewRowProps(ctx.workspaces?.length ?? 0, display.hidden)} query={view.query} filterOpen={filterOpen} setFilterOpen={setFilterOpen} display={display}
             onDisplay={(patch) => act(updateView(view.id, displayPatch(patch)))}
             colorBy={display.layout === 'board' ? { mode: boardColor.mode, onChange: boardColor.setMode } : undefined}
             onAdd={() => document.querySelector<HTMLButtonElement>('[data-filter-panel] [data-add-condition]')?.click()} />
@@ -277,7 +277,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
             </div>
           )}
 
-          <QueryResults list={list} facts={facts} groups={groups} display={display} foldScope={`view:${view.id}`} label={t('View results')} listRef={listRef} urgency={urgency}
+          <QueryResults list={list} facts={facts} groups={groups} display={display} foldScope={`view:${view.id}`} label={t('View results')} listRef={listRef} urgency={urgency} workspaceOf={ctx.workspaceOf}
             projectOf={opts.groupBy === 'project' ? (key) => projectMap.get(key) : undefined} isNested={(key) => !!nested.get(key)?.depth}
             rowProps={(tk, key, shape) => {
               const n = nested.get(key)

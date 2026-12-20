@@ -293,7 +293,8 @@ describe('phone task capture', () => {
       expect((await db.outbox.toArray()).some((op) => op.entity === 'task' && op.field === 'section_id' && op.value === p.section)).toBe(true)
       await key(field()!, 'Escape')
       await waitFor(() => !field())
-      expect(document.activeElement).toBe(trigger)
+      // Focus goes back once the sheet has finished closing, which a loaded runner can take a frame longer for.
+      await waitFor(() => document.activeElement === trigger, 'focus back on the section button')
       await click(document.querySelector('[data-add-button]')!)
       await waitFor(() => !!field())
       expect(document.querySelector('[data-quick-add-section]')).toBeNull()
@@ -358,6 +359,24 @@ describe('phone task capture', () => {
     await add('Inbox task', 1)
     expect((await tasks())[0]).toMatchObject({ project_id: null, section_id: null })
     await p.unmount()
+  })
+
+  it('uses the sheet for a timeline section heading\'s + (timeline-add-task, #3126)', async () => {
+    const id = await createProject({ name: 'Work' })
+    const section = await createSection(id, 'Doing')
+    await createTask({ title: 'Existing', project_id: id, section_id: section, due: { date: todayISO() } })
+    await saveViewMode(id, 'timeline')
+    navigate({ view: 'project', id })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const plus = () => document.querySelector<HTMLButtonElement>(`[data-timeline-group="section:${section}"] button[aria-label="Add a task to Doing"]`)
+    await waitFor(() => !!plus(), 'the section\'s +')
+    await click(plus()!)
+    await waitFor(() => !!field(), 'the shared sheet')
+    expect(document.querySelector('[data-quick-add-section]')!.textContent).toContain('Doing')
+    expect(document.querySelector('[data-timeline-adding]')).toBeNull()
+    await add('First', 1)
+    expect((await tasks())[0]).toMatchObject({ project_id: id, section_id: section })
+    await r.unmount()
   })
 
   it('keeps the desktop top input and section inline editor', async () => {

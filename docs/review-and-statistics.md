@@ -4,7 +4,7 @@ summary: Walk a guided weekly review with live data in eight steps - the Inbox, 
 audience: user
 section: Guides
 specs: [weekly-review]
-screens: [review]
+screens: [review, features/reviews]
 order: 24
 ---
 # Weekly review

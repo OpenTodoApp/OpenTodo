@@ -26,7 +26,7 @@ const maxPanels = 6
 
 var (
 	viewKinds   = []string{"list", "dashboard"}
-	viewGroupBy = []string{"project", "due", "deadline", "priority", "label", "workspace", "none"}
+	viewGroupBy = []string{"project", "due", "deadline", "priority", "label", "assignee", "workspace", "none"}
 	viewSortBy  = []string{"due", "priority", "position", "created", "title", "deadline", "urgency"}
 	viewSortDir = []string{"asc", "desc"}
 	viewLayouts = []string{"list", "board"}
@@ -35,8 +35,9 @@ var (
 	// viewSubtasks: Nest subtasks in the List layout, or the flat list (GitHub issue 1108).
 	viewSubtasks = []string{"", "nested"}
 	viewEnumSets = map[string][]string{"kind": viewKinds, "group_by": viewGroupBy, "sort_dir": viewSortDir, "layout": viewLayouts, "row_layout": viewRowLayouts, "subtasks": viewSubtasks}
-	// viewRowProps are the row properties a view can hide (views-and-display D3).
-	viewRowProps = []string{"date", "project", "labels", "estimate", "assignee", "deadline", "start", "origin", "energy", "notes"}
+	// viewRowProps are the row properties a view can hide (views-and-display D3), and
+	// "+workspace", which shows the opt-in Workspace property (row-workspace-chip D1).
+	viewRowProps = []string{"date", "project", "labels", "estimate", "assignee", "deadline", "start", "origin", "energy", "notes", "+workspace"}
 	// viewDefaults are written on create for every field the caller leaves out.
 	viewDefaults = map[string]json.RawMessage{
 		"kind":     json.RawMessage(`"list"`),

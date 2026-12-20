@@ -22,19 +22,51 @@ export function wordsOf(n: Pick<NearbyInput, 'title' | 'description'>): Set<stri
   return new Set(normalizeText(`${n.title} ${stripMarkdown(n.description)}`).match(WORD) ?? [])
 }
 
-export interface NearbyIndex { words: Map<string, Set<string>>; df: Map<string, number>; n: number }
+export interface NearbyIndex {
+  words: Map<string, Set<string>>
+  df: Map<string, number>
+  n: number
+  /** The title and text each note's words came from: a later build reuses the words of a note whose text is the same. */
+  from: Map<string, { title: string; description: string }>
+}
 
-/** The live notes' words and how many notes hold each: built once per snapshot of the notes. */
+/** The live notes' words and how many notes hold each, built at once (tests compare the built one with it). @internal */
 export function nearbyIndex(notes: readonly NearbyInput[]): NearbyIndex {
-  const words = new Map<string, Set<string>>()
-  const df = new Map<string, number>()
-  for (const note of notes) {
-    if (note.deleted_at || note.template || note.shelved_at) continue
-    const w = wordsOf(note)
-    words.set(note.id, w)
-    for (const x of w) df.set(x, (df.get(x) ?? 0) + 1)
+  const b = nearbyBuilder(notes)
+  while (!b.step(() => false));
+  return b.index
+}
+
+/** Notes worked through between two checks of the time left. */
+const CHECK_EVERY = 16
+
+/**
+ * Builds the index a few notes at a time (the open note paints first, then Nearby in idle
+ * moments): `step` works until `stop()` says so and returns true once every note is in.
+ * The words of a note `prev` already holds with the same title and text are reused, so a
+ * new snapshot after an edit only reads the notes that changed.
+ */
+export function nearbyBuilder(notes: readonly NearbyInput[], prev?: NearbyIndex | null): { step: (stop: () => boolean) => boolean; index: NearbyIndex } {
+  const index: NearbyIndex = { words: new Map(), df: new Map(), n: 0, from: new Map() }
+  let at = 0
+  return {
+    index,
+    step(stop) {
+      while (at < notes.length) {
+        const note = notes[at++]
+        if (!note.deleted_at && !note.template && !note.shelved_at) {
+          const was = prev?.from.get(note.id)
+          const w = was && was.title === note.title && was.description === note.description ? prev!.words.get(note.id)! : wordsOf(note)
+          index.words.set(note.id, w)
+          index.from.set(note.id, { title: note.title, description: note.description })
+          for (const x of w) index.df.set(x, (index.df.get(x) ?? 0) + 1)
+        }
+        if (at % CHECK_EVERY === 0 && stop()) break
+      }
+      index.n = index.words.size
+      return at >= notes.length
+    },
   }
-  return { words, df, n: words.size }
 }
 
 /** Up to `max` notes nearest to `id`, best first; each shares at least two distinctive words. */

@@ -55,13 +55,21 @@ func (s *Server) lookupInvitee(ctx context.Context, email string) (*auth.User, e
 }
 
 // addsAtOnce reports whether target may be added without asking: it is the
-// caller, or already shares a project or a created workspace with them (D1).
+// caller or the caller's own agent account, or already shares a project or a
+// created workspace with them (D1).
 func (s *Server) addsAtOnce(ctx context.Context, actorID string, target *auth.User) (bool, error) {
 	if target == nil {
 		return false, nil
 	}
 	if target.ID == actorID {
 		return true, nil
+	}
+	// The caller's own agent account has no sign-in to accept an invitation
+	// with (issue #2993).
+	if owner, err := s.auth.AgentOwnerID(ctx, target.ID); err == nil {
+		return owner == actorID, nil
+	} else if !errors.Is(err, auth.ErrNotFound) {
+		return false, err
 	}
 	return s.sync.Acquainted(ctx, actorID, target.ID)
 }
@@ -362,4 +370,19 @@ func (s *Server) workspacePending(ctx context.Context, ws opsync.Workspace) (any
 		return nil, nil
 	}
 	return s.auth.PendingMembers(ctx, auth.InvitationWorkspace, ws.ID)
+}
+
+// dropInvitations removes targetID's open invitations to a project or
+// workspace they were just added to: there is nothing left to accept
+// (issue #2993). A failure leaves the invitation to expire.
+func (s *Server) dropInvitations(ctx context.Context, kind, targetID, userID string) {
+	invs, err := s.auth.MemberInvitations(ctx, userID)
+	if err != nil {
+		return
+	}
+	for _, inv := range invs {
+		if inv.Kind == kind && inv.TargetID == targetID {
+			_ = s.auth.DeleteMemberInvitation(ctx, inv.ID)
+		}
+	}
 }

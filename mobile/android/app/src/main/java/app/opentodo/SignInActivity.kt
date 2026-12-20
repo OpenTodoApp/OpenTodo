@@ -8,6 +8,7 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.Bundle
 import android.view.View
+import android.webkit.ClientCertRequest
 import android.webkit.CookieManager
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceRequest
@@ -89,7 +90,7 @@ class SignInActivity : AppCompatActivity() {
         CookieManager.getInstance().flush()
         val cookies = CookieManager.getInstance().getCookie("$origin/healthz")
         io.execute {
-            val answer = HealthCheck.check(origin, cookies)
+            val answer = HealthCheck.check(origin, cookies, ClientCerts.keyOf(origin)?.let { ClientCerts.offer(this, it) })
             runOnUiThread {
                 checking = false
                 if (answer.outcome == HealthCheck.Outcome.OK && !isFinishing) { setResult(RESULT_OK); finish() }
@@ -120,6 +121,11 @@ class SignInActivity : AppCompatActivity() {
 
         override fun onPageFinished(view: WebView, url: String?) {
             if (url != null && SignInFlow.originOf(url) == origin) checkThrough()
+        }
+
+        // A login wall behind mutual TLS (android-client-certificates D2): the certificate chosen for the host, or the picker.
+        override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) {
+            ClientCerts.answer(this@SignInActivity, this@SignInActivity, request)
         }
 
         override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {

@@ -56,7 +56,9 @@ export function measureText(stats: HabitStats | null, unit?: string): string | n
 }
 
 /** An amount habit's check button (habit-targets D2): "Add one to Water", "Add 2 glasses to Water"; the unit is the user's word, so it is named only past one. */
-export function addStepName(step: number, unit: string | undefined, title: string): string {
+export function addStepName(step: number, unit: string | undefined, title: string, ask = false): string {
+  // The button asks how much (habit-ask-amount D1).
+  if (ask) return t('Add an amount to {title}', { title })
   return unit
     ? t('{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}', { step, unit, title })
     : t('{step, plural, =1 {Add one to {title}} other {Add # to {title}}}', { step, title })

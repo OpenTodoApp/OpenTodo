@@ -31,6 +31,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.statusBarsPadding
+import app.opentodo.contract.ShellListStripDay
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -125,6 +127,21 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
     val items = remember(view, revision, surface.opened, surface.closed, surface.order, surface.rowFolds) {
         view?.let { ListModel.items(it, surface.opened, surface.closed, surface.order, surface.rowFolds) { id, s -> surface.hides(id, s) } } ?: emptyList()
     }
+    // Upcoming's week (calm-mobile): the chosen day, and the strip kept under the header once its
+    // own place has scrolled away.
+    var picked by remember(surface) { mutableStateOf<String?>(null) }
+    val stripRoom = with(LocalDensity.current) { 80.dp.roundToPx() }
+    val stripAt = items.indexOfFirst { it is ListItem.Strip }.let { if (it < 0) -1 else it + 1 }
+    val pinStrip by remember(stripAt) { derivedStateOf { stripAt >= 0 && list.firstVisibleItemIndex > stripAt } }
+    val pickDay: (ShellListStripDay) -> Unit = { d ->
+        picked = d.id
+        // The day's heading, after the title item; a folded day (a calm later one) opens (3.2).
+        val heading = items.firstOrNull { it is ListItem.Heading && it.section.id == d.id } as ListItem.Heading?
+        if (heading != null && !heading.open) surface.toggle(heading.section.id, folded = heading.section.folded == true, open = false)
+        val at = if (heading != null) items.indexOf<ListItem>(heading) else -1
+        // The heading lands under the strip, which stays at the top (one item's worth above it).
+        if (at >= 0) scope.launch { list.animateScrollToItem(at + 1, scrollOffset = -stripRoom) }
+    }
     Box(modifier.fillMaxSize().background(kit.color("canvas"))) {
         PageGlow(Modifier.fillMaxWidth(), hue = hueColor(view?.hue))
         PullToSync(surface.syncing, surface::sync, view?.words?.syncing ?: "") {
@@ -133,13 +150,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                 items(items, key = { it.key }, contentType = { it::class }) { item ->
                     val m = Modifier.animateItem().padding(horizontal = Tokens.Space.PAGE_GUTTER.dp)
                     when (item) {
-                        is ListItem.Strip -> WeekStrip(item.days, m) { d ->
-                            // The day's heading, after the title item; a folded day (a calm later one) opens (3.2).
-                            val heading = items.firstOrNull { it is ListItem.Heading && it.section.id == d.id } as ListItem.Heading?
-                            if (heading != null && !heading.open) surface.toggle(heading.section.id, folded = heading.section.folded == true, open = false)
-                            val at = if (heading != null) items.indexOf<ListItem>(heading) else -1
-                            if (at >= 0) scope.launch { list.animateScrollToItem(at + 1) }
-                        }
+                        is ListItem.Strip -> WeekStrip(item.days, m, picked, view?.words?.nothing, onDay = pickDay)
                         is ListItem.Events -> DayEvents(item.events, m)
                         is ListItem.Tiles -> Glance(item.tiles, m, onTap = { t -> t.route?.let(surface::open) ?: t.section?.let { s -> surface.toggle(s, folded = true, open = false) } })
                         is ListItem.Card -> if (item.card.kind == ListModel.BRIEFING) {
@@ -181,6 +192,13 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                     }
                 }
             }
+        }
+        if (pinStrip) (items.getOrNull(stripAt - 1) as? ListItem.Strip)?.let { strip ->
+            WeekStrip(
+                strip.days,
+                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 48.dp).padding(horizontal = Tokens.Space.PAGE_GUTTER.dp),
+                picked, view?.words?.nothing, pinned = true, onDay = pickDay,
+            )
         }
         PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), leading = {
             view?.words?.drawer?.let { DrawerButton(it, surface::drawer) }
@@ -369,6 +387,7 @@ private fun SwipeRow(
 private fun CardRow(card: ShellListCard, modifier: Modifier, onTap: () -> Unit) {
     val kit = Kit.current
     if (card.kind == "close-day") return CloseDay(card, modifier, onTap)
+    if (card.kind == "habits") return HabitsRow(card, modifier, onTap)
     val tone = when (card.tone) {
         ShellListTone.DANGER -> "danger"
         ShellListTone.ACCENT -> "accent"
@@ -389,6 +408,27 @@ private fun CardRow(card: ShellListCard, modifier: Modifier, onTap: () -> Unit) 
     ) {
         BasicText(card.title, Modifier.weight(1f), style = kit.text(Tokens.Type.BODY, "text"), maxLines = 2, overflow = TextOverflow.Ellipsis)
         card.summary?.let { BasicText(it, style = kit.text(Tokens.Type.META, tone), maxLines = 1) }
+    }
+}
+
+/** Today's habits as one row (TodayHabitsRow, calm-mobile): "Habits", how many are kept, and a chevron; a tap opens Habits. */
+@Composable
+private fun HabitsRow(card: ShellListCard, modifier: Modifier, onTap: () -> Unit) {
+    val kit = Kit.current
+    Row(
+        modifier.fillMaxWidth().padding(bottom = 12.dp)
+            .clip(CARD_SHAPE)
+            .background(cardColor())
+            .let { if (card.route != null) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onTap) else it }
+            .heightIn(min = 56.dp)
+            .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(card.title, card.summary).joinToString(", ") }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        BasicText(card.title, Modifier.weight(1f), style = kit.text(Tokens.Type.BODY, "textStrong").copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        card.summary?.let { BasicText(it, style = kit.text(Tokens.Type.BODY, "muted").copy(fontFeatureSettings = "tnum"), maxLines = 1) }
+        Chevron(kit.color("faint"), Modifier.size(16.dp))
     }
 }
 

@@ -227,6 +227,10 @@ type world struct {
 	// labelName and sectionName name ids for an AI step's material (routines-ai-step).
 	labelName   map[string]string
 	sectionName map[string]string
+	// labelWs is each label's own workspace_id ("" for the default), and
+	// kin its namesakes, built on first use (fix-every-workspace-routine).
+	labelWs map[string]string
+	kin     map[string][]string
 	// project is set on a shared routine's world: only that project's
 	// tasks and sections (routines-shared D3).
 	project string
@@ -253,7 +257,8 @@ type world struct {
 // load reads one user's rows, zone and preferences.
 func (e *Engine) load(ctx context.Context, uid string) (*world, error) {
 	w := &world{uid: uid, tasks: map[string]opsync.Entity{}, parent: map[string]string{}, labels: map[string]bool{}, sections: map[string]string{},
-		projectRows: map[string]opsync.Entity{}, labelNames: map[string]bool{}, labelName: map[string]string{}, sectionName: map[string]string{}}
+		projectRows: map[string]opsync.Entity{}, labelNames: map[string]bool{}, labelName: map[string]string{}, sectionName: map[string]string{},
+		labelWs: map[string]string{}}
 	if found, err := settings.New(e.db).Get(ctx, "tz_offset:"+uid, &w.offset); err != nil || !found {
 		w.offset = 0
 	}
@@ -295,6 +300,7 @@ func (e *Engine) load(ctx context.Context, uid string) (*world, error) {
 		w.labels[l.String("id")] = true
 		w.labelNames[strings.ToLower(strings.TrimSpace(l.String("name")))] = true
 		w.labelName[l.String("id")] = l.String("name")
+		w.labelWs[l.String("id")] = l.String("workspace_id")
 	}
 	sections, err := e.Sync.List(ctx, uid, "section", false)
 	if err != nil {
@@ -414,7 +420,9 @@ func zonedDate(d *dueValue, offset int) string {
 func (e *Engine) matches(ctx context.Context, w *world, r *rule, t opsync.Entity) bool {
 	c := ruleval.Context{UserID: w.uid, Today: w.today, Parent: w.parent, Open: w.open,
 		Tracked: func(id string) int { return e.trackedMinutes(ctx, w)[id] }, Changed: func(id string) string { return e.changedDates(ctx, w)[id] }}
-	return ruleval.Matches(&r.Condition, w.matchTask(t), c)
+	mt := w.matchTask(t)
+	mt.Labels = w.withNamesakes(mt.Labels)
+	return ruleval.Matches(&r.Condition, mt, c)
 }
 
 func (w *world) planContext(nowMs int64) PlanContext {

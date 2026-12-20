@@ -157,12 +157,16 @@ func validAttachmentEntry(name string) bool {
 // (OpenSpec change settings-refresh, design D10).
 var avatarEntry = regexp.MustCompile(`^avatars/[A-Za-z0-9-]{1,64}\.jpg$`)
 
-// dataDirs are the data-directory folders whose files are archived file by file.
-var dataDirs = []string{"attachments", "avatars"}
+// formLogoEntry matches the archive name of a request form's logo,
+// <data>/form-logos/<form id>.png (OpenSpec change desk-form-look, design D2).
+var formLogoEntry = regexp.MustCompile(`^form-logos/[A-Za-z0-9-]{1,64}\.png$`)
 
-// validDataEntry reports whether name is a well-formed attachment or profile picture entry.
+// dataDirs are the data-directory folders whose files are archived file by file.
+var dataDirs = []string{"attachments", "avatars", "form-logos"}
+
+// validDataEntry reports whether name is a well-formed attachment, profile picture or form logo entry.
 func validDataEntry(name string) bool {
-	return validAttachmentEntry(name) || avatarEntry.MatchString(name)
+	return validAttachmentEntry(name) || avatarEntry.MatchString(name) || formLogoEntry.MatchString(name)
 }
 
 // writeArchive streams tar(manifest.json, opentodo.db) through optional gzip and

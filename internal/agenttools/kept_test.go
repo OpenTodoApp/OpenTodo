@@ -112,3 +112,40 @@ func TestCompleteTasksCascade(t *testing.T) {
 		t.Fatal("keep: only the parent should be completed")
 	}
 }
+
+// TestCompleteTasksRecurringChecklist (recurring-checklists D1): completing a
+// repeating task that reopens its subtasks moves it on and reopens its completed
+// subtasks, but not one with its own rule; without the flag they stay completed.
+// update_tasks sets the flag.
+func TestCompleteTasksRecurringChecklist(t *testing.T) {
+	f := newFixture(t)
+	c := agent("u1")
+	f.task("u1", "review", "Weekly review", map[string]any{"recurrence": "every week", "due": map[string]any{"date": "2026-11-02"}})
+	f.task("u1", "inbox", "Empty the inbox", map[string]any{"parent_id": "review", "completed_at": 5})
+	f.task("u1", "water", "Water plants", map[string]any{"parent_id": "review", "completed_at": 5, "recurrence": "every 3 days", "due": map[string]any{"date": "2026-11-02"}})
+	f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "review", "reopen_subtasks": true}}})
+	f.mustCall(c, "complete_tasks", map[string]any{"ids": []string{"review"}})
+	if f.entity("u1", "task", "inbox").Number("completed_at") != 0 {
+		t.Fatal("the completed subtask was not reopened")
+	}
+	if f.entity("u1", "task", "water").Number("completed_at") != 5 {
+		t.Fatal("a subtask with its own rule was reopened")
+	}
+	f.mustCall(c, "complete_tasks", map[string]any{"ids": []string{"inbox"}})
+	f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "review", "reopen_subtasks": false}}})
+	f.mustCall(c, "complete_tasks", map[string]any{"ids": []string{"review"}})
+	if f.entity("u1", "task", "inbox").Number("completed_at") == 0 {
+		t.Fatal("without the flag the subtask should stay completed")
+	}
+}
+
+// TestHabitAskByTools (habit-ask-amount): create_tasks and update_tasks take habit_ask.
+func TestHabitAskByTools(t *testing.T) {
+	f := newFixture(t)
+	c := agent("u1")
+	f.task("u1", "med", "Meditate", map[string]any{"recurrence": "every day", "due": map[string]any{"date": "2026-11-02"}, "habit": true, "habit_amount": 5})
+	f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "med", "habit_ask": true}}})
+	if !f.entity("u1", "task", "med").Bool("habit_ask") {
+		t.Fatal("habit_ask not set")
+	}
+}

@@ -70,6 +70,14 @@ class QuickAddSurfaceTest {
         assertEquals(text.length, s.value.selection.end)
         assertNull(s.tool)
 
+        // The reminder tool (quick-add-reminder): after the date, each preset the whole line with its words.
+        val tools = s.preview!!.tools
+        assertEquals(listOf(ShellQuickAddToolId.DATE, ShellQuickAddToolId.REMINDER), tools.take(2).map { it.id })
+        s.openTool(tools[1])
+        s.pick(tools[1].options.first { it.id == "offset-60" })
+        assertEquals("$text remind me 1 hour before", s.value.text)
+        assertEquals(s.value.text.length, s.value.selection.end)
+
         s.edit(TextFieldValue(""))
         type("Water the plants")
         advance(30)

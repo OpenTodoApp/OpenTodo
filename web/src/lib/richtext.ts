@@ -346,7 +346,9 @@ function knownMarks(attrs: Record<string, unknown> | undefined): Marks {
     if (v === null || v === undefined || v === false) continue
     if (m === 'link') {
       const href = typeof v === 'object' && typeof (v as { href?: unknown }).href === 'string' ? (v as { href: string }).href : ''
-      if (href) out.link = { href }
+      // `embed` (note-embeds D1): the link shows its note in place; the string is the section ('' for all of it).
+      const embed = typeof v === 'object' ? (v as { embed?: unknown }).embed : undefined
+      if (href) out.link = typeof embed === 'string' ? { href, embed } : { href }
     } else if (m === 'mention') {
       const { id, name } = (typeof v === 'object' ? v : {}) as { id?: unknown; name?: unknown }
       if (typeof id === 'string' && id) out.mention = { id, name: typeof name === 'string' ? name : '' }
@@ -371,7 +373,7 @@ function sameMarks(a: Marks, b: Marks): boolean {
   if (ka.length !== Object.keys(b).length) return false
   for (const k of ka) {
     if (!(k in b)) return false
-    if (k === 'link' && a.link.href !== b.link.href) return false
+    if (k === 'link' && (a.link.href !== b.link.href || a.link.embed !== b.link.embed)) return false
     if (k === 'mention' && (a.mention.id !== b.mention.id || a.mention.name !== b.mention.name)) return false
   }
   return true
@@ -457,7 +459,7 @@ export function toModel(body: Y.XmlFragment | Y.XmlElement): RNode[] {
 function attrsFor(marks: Marks): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const m of KNOWN_MARKS) {
-    out[m] = !marks[m] ? null : m === 'link' ? { href: marks.link.href } : m === 'mention' ? { id: marks.mention.id, name: marks.mention.name } : {}
+    out[m] = !marks[m] ? null : m === 'link' ? (typeof marks.link.embed === 'string' ? { href: marks.link.href, embed: marks.link.embed } : { href: marks.link.href }) : m === 'mention' ? { id: marks.mention.id, name: marks.mention.name } : {}
   }
   return out
 }

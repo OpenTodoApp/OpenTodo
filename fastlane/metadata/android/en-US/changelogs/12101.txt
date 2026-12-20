@@ -1,0 +1,6 @@
+• App lock: ask for your fingerprint, face or screen lock when the app opens.
+• Images and PDFs open in the phone's viewer.
+• Connects to servers that ask for a client certificate.
+• Reminders close once a task is completed elsewhere, and can repeat until it is done.
+• Ticking a task in a widget works without the server again.
+• Add task from the app icon or a widget stays open.

@@ -24,6 +24,10 @@ type Config struct {
 	// registration on a server without accounts (OpenSpec change owner-bootstrap).
 	// It has no effect once an owner exists.
 	SetupToken string
+	// SetupTokenFile (OPENTODO_SETUP_TOKEN_FILE) names a file holding the setup
+	// token, read at each first registration so a companion can write it after
+	// start (OpenSpec change companion-setup). Exclusive with SetupToken.
+	SetupTokenFile string
 	// SetupCodeRequired (OPENTODO_SETUP_CODE=required) makes a first
 	// registration without a setup token carry the one-time code the server
 	// prints in its log, unless it comes over a direct loopback connection
@@ -393,6 +397,12 @@ func (c *Config) loadServerVars() error {
 			return fmt.Errorf("OPENTODO_SETUP_TOKEN must be at least %d characters when set", MinSetupTokenLen)
 		}
 		c.SetupToken = v
+	}
+	if f := strings.TrimSpace(os.Getenv("OPENTODO_SETUP_TOKEN_FILE")); f != "" {
+		if c.SetupToken != "" {
+			return fmt.Errorf("set only one of OPENTODO_SETUP_TOKEN and OPENTODO_SETUP_TOKEN_FILE")
+		}
+		c.SetupTokenFile = f
 	}
 	switch v := strings.ToLower(strings.TrimSpace(os.Getenv("OPENTODO_SETUP_CODE"))); v {
 	case "", "off":

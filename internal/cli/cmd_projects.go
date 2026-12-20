@@ -111,6 +111,7 @@ func projectList(a *App, ctx context.Context, g *globalFlags, args []string) err
 func projectAdd(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	fs := a.flagSet("project add", g)
 	color := fs.String("color", "", "colour as #rrggbb")
+	parent := fs.String("parent", "", "the parent project: name, id or unique id prefix")
 	key := fs.String("idempotency-key", "", "retry-safe create")
 	pos, err := a.parse(g, fs, "project add", args)
 	if err != nil {
@@ -118,7 +119,10 @@ func projectAdd(a *App, ctx context.Context, g *globalFlags, args []string) erro
 	}
 	name := strings.TrimSpace(strings.Join(pos, " "))
 	if name == "" {
-		return usageErr("usage: ot project add <name> [--color <css-colour>]")
+		return usageErr("usage: ot project add <name> [--color <css-colour>] [--parent <project>]")
+	}
+	if visited(fs)["parent"] && (*parent == "" || isNone(*parent)) {
+		return usageErr("--parent takes a project; a new project without it goes at the top level")
 	}
 	if *color == "" {
 		*color = defaultColor(name)
@@ -132,7 +136,18 @@ func projectAdd(a *App, ctx context.Context, g *globalFlags, args []string) erro
 		return err
 	}
 	body := map[string]any{"name": name, "color": *color, "archived": false}
-	if a.workspaceChoice(g, t) != "" {
+	if *parent != "" {
+		// A sub-project follows its parent's workspace and carries none of its own.
+		all, err := c.projects(ctx)
+		if err != nil {
+			return err
+		}
+		p, err := parentProject(all, *parent, "")
+		if err != nil {
+			return err
+		}
+		body["parent_id"] = p.ID
+	} else if a.workspaceChoice(g, t) != "" {
 		s, err := a.scope(ctx, c, g, t)
 		if err != nil {
 			return err
@@ -155,6 +170,12 @@ func projectAdd(a *App, ctx context.Context, g *globalFlags, args []string) erro
 }
 
 func projectPatch(a *App, ctx context.Context, g *globalFlags, ref string, patch map[string]any, verb string) error {
+	return projectPatchWith(a, ctx, g, ref, verb, func([]project, *project) (map[string]any, error) { return patch, nil })
+}
+
+// projectPatchWith is projectPatch with the patch built from every project and
+// the one ref names.
+func projectPatchWith(a *App, ctx context.Context, g *globalFlags, ref, verb string, build func(all []project, p *project) (map[string]any, error)) error {
 	c, _, err := a.connect(g)
 	if err != nil {
 		return err
@@ -168,6 +189,10 @@ func projectPatch(a *App, ctx context.Context, g *globalFlags, ref string, patch
 		return err
 	}
 	a.target(ref, p.ID, p.Name, "")
+	patch, err := build(projects, p)
+	if err != nil {
+		return err
+	}
 	var raw json.RawMessage
 	if err := c.patchJSON(ctx, "/projects/"+p.ID, patch, &raw); err != nil {
 		return err

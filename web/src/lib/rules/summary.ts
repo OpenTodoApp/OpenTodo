@@ -2,10 +2,14 @@
 // D11): "When label waiting is added · in Work → section Waiting of Work". The
 // action half reuses the column rule's wording (describeRule).
 import { weekday } from '../dates'
-import { formatList, t } from '../i18n'
-import type { OnDropRule, Rule, RuleActions, RuleCondition, RuleTrigger } from '../types'
+import { formatList, msg, t, translatedMap } from '../i18n'
+import type { OnDropRule, Rule, RuleActions, RuleCondition, RuleTrigger, TaskChangeField } from '../types'
 import { ruleParts, type RuleNames } from '.'
 import { addDays, listOf } from './match'
+
+const CHANGE_FIELD_WORD = translatedMap<TaskChangeField>({
+  due: msg('date'), deadline: msg('deadline'), start: msg('start date'), project: msg('project'), section: msg('section'), priority: msg('priority'), assignee: msg('assignee'),
+})
 
 // 2026-10-19 is a Monday: weekday n (1 Monday … 7 Sunday) in the date locale.
 const dayName = (n: number): string => weekday(addDays('2026-10-19', n - 1))
@@ -25,6 +29,7 @@ export function triggerText(tr: RuleTrigger | null | undefined, names: RuleNames
     case 'task.moved': return tr.section_id
       ? t('when a task is moved to {section} of {project}', { section: nameOf(names.sections, tr.section_id), project: nameOf(names.projects, tr.project_id) })
       : t('when a task is moved to {project}', { project: nameOf(names.projects, tr.project_id) })
+    case 'task.changed': return t('when a task changes ({fields})', { fields: (tr.fields ?? []).map((f) => CHANGE_FIELD_WORD[f]).join(', ') })
     case 'due.reached': return t('when a task is due')
     case 'overdue': return t('when a task’s date passes')
     case 'manual': return tr.on === 'note' ? t('only when I run it on a note') : t('only when I run it')

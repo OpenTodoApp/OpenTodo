@@ -6,6 +6,7 @@ import { t } from '../../lib/i18n'
 import { priorityName } from '../../lib/priority'
 import type { FieldDef, FormField } from '../../lib/types'
 import { Button, Field, Input, Select, Textarea } from '../../ui'
+import { accentAttrs, FormHeading, type FormLookView } from '../../page/FormLook'
 
 /** How a field is drawn, as the server serves it (forms.go publicKind). */
 function kindOf(f: FormField, defs: ReadonlyMap<string, FieldDef>): { kind: string; options?: string[] } {
@@ -31,11 +32,11 @@ function Control({ f, defs }: { f: FormField; defs: ReadonlyMap<string, FieldDef
   return <Input type={kind === 'date' ? 'date' : kind === 'number' ? 'number' : kind === 'link' ? 'url' : 'text'} {...common} />
 }
 
-export function FormPreview({ name, fields, defs }: { name: string; fields: readonly FormField[]; defs: ReadonlyMap<string, FieldDef> }) {
+export function FormPreview({ name, fields, defs, look = {} }: { name: string; fields: readonly FormField[]; defs: ReadonlyMap<string, FieldDef>; look?: FormLookView }) {
   const label = (f: FormField) => (f.required ? `${f.label || t('Untitled field')} *` : f.label || t('Untitled field'))
   return (
-    <section aria-label={t('Preview')} className="space-y-3 rounded-card border border-default bg-surface p-4" data-form-preview inert>
-      <h3 className="user-text text-h3 font-semibold text-strong">{name || t('Untitled form')}</h3>
+    <section aria-label={t('Preview')} {...accentAttrs(look.accent)} className="space-y-3 rounded-card border border-default bg-surface p-4" data-form-preview inert>
+      <FormHeading name={name} look={look} level={3} />
       {fields.map((f) => (
         <Field key={f.key} label={label(f)} description={f.help || undefined}><Control f={f} defs={defs} /></Field>
       ))}

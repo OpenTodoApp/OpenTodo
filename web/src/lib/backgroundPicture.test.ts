@@ -1,0 +1,75 @@
+// @vitest-environment happy-dom
+// Background picture (background-picture): the mode and the picture stay on the device, only
+// a JPEG data URL is drawn, and the root carries the attribute and the variable the stylesheet uses.
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  BACKGROUND_PICTURE_DATA_KEY, BACKGROUND_PICTURE_MODE_KEY, keepBackgroundPicture, removeBackgroundPicture, setBackgroundPictureMode, applyBackgroundPicture,
+} from './backgroundPicture'
+import { acceptsFile, chooseBackgroundPicture, fitSize, MAX_SIDE } from './backgroundPictureFile'
+
+const root = () => document.documentElement
+const PICTURE = 'data:image/jpeg;base64,AAAA'
+
+beforeEach(() => {
+  localStorage.clear()
+  root().removeAttribute('data-bg-picture')
+  root().style.removeProperty('--bg-picture-url')
+})
+
+describe('the numbers', () => {
+  it('fits a picture inside the longest side and never enlarges one', () => {
+    expect(fitSize(3200, 1600)).toEqual({ w: MAX_SIDE, h: 800 })
+    expect(fitSize(800, 3200)).toEqual({ w: 400, h: MAX_SIDE })
+    expect(fitSize(640, 480)).toEqual({ w: 640, h: 480 })
+  })
+
+  it('takes raster pictures up to 15 MB, never SVG', () => {
+    expect(acceptsFile({ type: 'image/png', size: 1000 })).toBe(true)
+    expect(acceptsFile({ type: 'image/svg+xml', size: 10 })).toBe(false)
+    expect(acceptsFile({ type: 'text/plain', size: 10 })).toBe(false)
+    expect(acceptsFile({ type: 'image/jpeg', size: 16 * 1024 * 1024 })).toBe(false)
+  })
+})
+
+describe('on the root', () => {
+  it('draws nothing until there is a picture and a mode, then follows each change', () => {
+    setBackgroundPictureMode('veil')
+    expect(root().hasAttribute('data-bg-picture')).toBe(false)
+    keepBackgroundPicture(PICTURE)
+    expect(root().getAttribute('data-bg-picture')).toBe('veil')
+    expect(root().style.getPropertyValue('--bg-picture-url')).toBe(`url("${PICTURE}")`)
+    setBackgroundPictureMode('header')
+    expect(root().getAttribute('data-bg-picture')).toBe('header')
+    removeBackgroundPicture()
+    expect(root().hasAttribute('data-bg-picture')).toBe(false)
+    expect(localStorage.getItem(BACKGROUND_PICTURE_DATA_KEY)).toBeNull()
+    expect(localStorage.getItem(BACKGROUND_PICTURE_MODE_KEY)).toBe('off')
+  })
+
+  it('turns Header on with the first picture', () => {
+    keepBackgroundPicture(PICTURE)
+    expect(root().getAttribute('data-bg-picture')).toBe('header')
+  })
+
+  it('never draws a stored address or an unknown mode', () => {
+    localStorage.setItem(BACKGROUND_PICTURE_MODE_KEY, 'veil')
+    localStorage.setItem(BACKGROUND_PICTURE_DATA_KEY, 'https://example.com/x.jpg')
+    applyBackgroundPicture()
+    expect(root().hasAttribute('data-bg-picture')).toBe(false)
+    localStorage.setItem(BACKGROUND_PICTURE_MODE_KEY, 'galaxy')
+    localStorage.setItem(BACKGROUND_PICTURE_DATA_KEY, PICTURE)
+    applyBackgroundPicture()
+    expect(root().hasAttribute('data-bg-picture')).toBe(false)
+  })
+})
+
+describe('choosing a file', () => {
+  it('refuses a file that is not a raster picture or is too large, and keeps nothing', async () => {
+    expect(await chooseBackgroundPicture(new File(['x'], 'a.txt', { type: 'text/plain' }))).toBe('file')
+    expect(await chooseBackgroundPicture(new File(['<svg/>'], 'a.svg', { type: 'image/svg+xml' }))).toBe('file')
+    const big = new File(['x'], 'big.png', { type: 'image/png' })
+    Object.defineProperty(big, 'size', { value: 16 * 1024 * 1024 })
+    expect(await chooseBackgroundPicture(big)).toBe('file')
+    expect(localStorage.getItem(BACKGROUND_PICTURE_DATA_KEY)).toBeNull()
+  })
+})

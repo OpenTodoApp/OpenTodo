@@ -31,6 +31,15 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+describe('Sign-in footer', () => {
+  it('names no version, even one the status carries (hide-version-before-sign-in)', async () => {
+    const r = await render(<AuthScreen status={{ ...anon, version: '9.8.7' }} onAuthenticated={() => {}} />)
+    expect(r.container.textContent).toContain('OpenTodo · AGPL-3.0')
+    expect(r.container.textContent).not.toContain('9.8.7')
+    await r.unmount()
+  })
+})
+
 describe('Forgot password', () => {
   it('links from sign-in only when the server sends email', async () => {
     let r = await render(<AuthScreen status={anon} onAuthenticated={() => {}} />)

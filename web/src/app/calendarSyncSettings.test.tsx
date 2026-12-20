@@ -11,6 +11,8 @@ import { click, render, type, waitFor } from '../ui/test-utils'
 import { CalendarSyncPanel, GOOGLE_HELP, googleResultText, microsoftResultText, syncStateLine } from './CalendarSyncPanel'
 import { validTenant } from './CalendarSyncDialogs'
 import { loadHelp } from '../lib/help'
+import { CalendarsSettings } from './CalendarsSettings'
+import { requestSettingsFocus, takeSettingsFocus } from './settingsIndex'
 
 const NOW = new Date(2026, 9, 26, 12, 0).getTime()
 const base: CalendarConnection = {
@@ -55,6 +57,18 @@ afterEach(() => {
 })
 
 describe('calendar sync panel', () => {
+  it('opens on the Sync part when a link asks for the calendar sync card (issue 3044)', async () => {
+    serve({ 'GET /api/v1/settings/calendar-sync': { enabled: false, google: false, max_connections: 3 } })
+    let r = await render(<CalendarsSettings isOwner={false} email="ada@example.com" />)
+    expect(r.container.querySelector('[data-testid="calendar-sync-panel"]')).toBeNull()
+    await r.unmount()
+    requestSettingsFocus('calendar-sync-heading')
+    r = await render(<CalendarsSettings isOwner={false} email="ada@example.com" />)
+    expect(r.container.querySelector('[data-testid="calendar-sync-panel"]')).not.toBeNull()
+    takeSettingsFocus()
+    await r.unmount()
+  })
+
   it('tells a member the owner has not enabled it, with no actions', async () => {
     serve({ 'GET /api/v1/settings/calendar-sync': { enabled: false, google: false, max_connections: 3 } })
     const r = await render(<CalendarSyncPanel isOwner={false} />)
@@ -347,6 +361,12 @@ describe('Microsoft in calendar sync (outlook-calendar-sync)', () => {
     expect(microsoftResultText('authorization_failed')).toContain('did not complete the sign-in')
     expect(syncStateLine({ ...base, state: 'stopped', stopped_reason: 'microsoft_client_refused' }, NOW)).toContain('client secret')
     expect(syncStateLine({ ...base, state: 'stopped', stopped_reason: 'calendar_read_only' }, NOW)).toContain('can no longer be changed')
+  })
+
+  it('explains a refused write and offers Reconnect (issue 3043)', () => {
+    const c = { ...base, state: 'reconnect' as const, stopped_reason: 'write_refused' }
+    expect(syncStateLine(c, NOW)).toContain('can only read')
+    expect(syncStateLine(c, NOW)).not.toContain('write_refused')
   })
 })
 

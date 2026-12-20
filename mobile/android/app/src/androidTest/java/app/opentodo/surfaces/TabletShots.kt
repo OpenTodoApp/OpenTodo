@@ -5,8 +5,19 @@ import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.shadow
+import app.opentodo.contract.ShellTab
+import app.opentodo.frame.Frame
+import app.opentodo.frame.FrameTabletRail
+import app.opentodo.frame.FrameUi
+import app.opentodo.frame.RAIL_ROOM_DP
+import app.opentodo.kit.Tokens
+import app.opentodo.surfaces.sidebar.FULL_DP
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,17 +35,14 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import app.opentodo.frame.NavStack
 import app.opentodo.kit.Kit
 import app.opentodo.kit.KitTheme
 import app.opentodo.kit.ProvideKit
 import app.opentodo.kit.ThemeStore
 import app.opentodo.surfaces.list.ListScreen
 import app.opentodo.surfaces.list.ListSurface
-import app.opentodo.surfaces.sidebar.RAIL_DP
 import app.opentodo.surfaces.sidebar.SidebarScreen
 import app.opentodo.surfaces.sidebar.SidebarSurface
-import app.opentodo.surfaces.sidebar.sidebarWidthDp
 import org.json.JSONObject
 import org.junit.Rule
 import org.junit.Test
@@ -42,10 +50,10 @@ import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 
 /**
- * The tablet frame's photographs (native-tablet-android 2.2): the native sidebar beside Today on a
- * Pixel Tablet (1280 × 800 dp landscape, 800 × 1280 dp portrait) and an open Pixel Fold
- * (673 × 841 dp), light and dark, from the seeded fixtures. From 900 dp the detail pane (the web
- * view on a device) is drawn empty. The emulator is a phone, so each window is drawn at the
+ * The tablet frame's photographs (native-tablet-android 2.2, calm-mobile 4.2): the rail beside
+ * Today on a Pixel Tablet (1280 × 800 dp landscape, 800 × 1280 dp portrait) and an open Pixel
+ * Fold (673 × 841 dp), light and dark, from the seeded fixtures; in landscape the task's panel
+ * (the web view on a device) is drawn empty, and the sidebar is shown once as the drawer. The emulator is a phone, so each window is drawn at the
  * density that fits it on the screen: the layout is the tablet's, the pixels fewer.
  */
 @RunWith(AndroidJUnit4::class)
@@ -61,27 +69,30 @@ class TabletShots {
     private fun data(name: String) = JSONObject(javaClass.classLoader!!.getResource("fixtures/$name")!!.readText()).getString("data")
 
     @Test
-    fun theSidebarBesideTodayOnATabletAndAFold() {
+    fun theRailBesideTodayOnATabletAndAFold() {
         val today = ListSurface().also { it.received(JSONObject(data("today-seeded.json"))) }
         val sidebar = SidebarSurface().also { it.received(JSONObject(data("sidebar-seeded.json"))) }
         var window by mutableStateOf(WINDOWS.first())
         var dark by mutableStateOf(false)
+        var drawer by mutableStateOf(false)
+        val rail = FrameUi().apply { current = ShellTab.TODAY; inbox = 3 }
         compose.setContent {
             BoxWithConstraints {
                 val (_, w, h) = window
                 val fit = minOf(constraints.maxWidth.toFloat() / w, constraints.maxHeight.toFloat() / h)
                 CompositionLocalProvider(LocalDensity provides Density(fit, 1f)) {
                     ProvideKit(theme, systemDark = dark) {
-                        Row(Modifier.testTag("window").size(w.dp, h.dp)) {
-                            val side = sidebarWidthDp(w)
-                            val content = w - side
-                            SidebarScreen(sidebar, rail = side == RAIL_DP, addLabel = "Add task", onAdd = {}, modifier = Modifier.width(side.dp).fillMaxHeight())
-                            if (content >= NavStack.DETAIL_DP) {
-                                ListScreen(today, 0.dp, Modifier.width(NavStack.listWidthDp(content).dp).fillMaxHeight())
-                                Box(Modifier.weight(1f).fillMaxHeight().background(Kit.current.color("canvas")))
-                            } else {
-                                ListScreen(today, 0.dp, Modifier.weight(1f).fillMaxHeight())
-                            }
+                        // calm-mobile: the rail floats on the leading edge over the list; from the
+                        // landscape window a task shows in the panel that floats over the end (the
+                        // web view on a device, drawn empty here).
+                        Box(Modifier.testTag("window").size(w.dp, h.dp).background(Kit.current.color("canvas"))) {
+                            ListScreen(today, 0.dp, Modifier.padding(start = RAIL_ROOM_DP.dp).fillMaxSize())
+                            FrameTabletRail(rail, onMenu = {}, onTap = {}, onAdd = {}, Modifier.align(Alignment.CenterStart).padding(start = 12.dp))
+                            if (w >= 1000) Box(
+                                Modifier.align(Alignment.CenterEnd).padding(Frame.PANEL_INSET_DP.dp).width(minOf(Frame.PANEL_DP, w - RAIL_ROOM_DP - Frame.PANEL_ROOM_DP).dp).fillMaxHeight()
+                                    .shadow(12.dp, RoundedCornerShape(Tokens.Radius.SURFACE.dp)).background(Kit.current.color("surface"), RoundedCornerShape(Tokens.Radius.SURFACE.dp)),
+                            )
+                            if (drawer) SidebarScreen(sidebar, rail = false, addLabel = "Add task", onAdd = {}, modifier = Modifier.width(FULL_DP.dp).fillMaxHeight().shadow(16.dp))
                         }
                     }
                 }
@@ -93,6 +104,14 @@ class TabletShots {
             dark = dk
             compose.waitForIdle()
             save("tablet-${win.first}-${if (dk) "dark" else "light"}.png", compose.onNodeWithTag("window").captureToImage().asAndroidBitmap())
+        }
+        // The sidebar as a drawer from the rail's menu.
+        window = WINDOWS.first()
+        drawer = true
+        for (dk in listOf(false, true)) {
+            dark = dk
+            compose.waitForIdle()
+            save("tablet-drawer-${if (dk) "dark" else "light"}.png", compose.onNodeWithTag("window").captureToImage().asAndroidBitmap())
         }
     }
 

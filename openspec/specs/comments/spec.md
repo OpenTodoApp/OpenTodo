@@ -252,3 +252,25 @@ A member who can read a task SHALL be able to add and remove reactions on any no
 #### Scenario: Invalid list
 - **WHEN** the body is `{reactions: ["thumbs_up", "fire"]}`
 - **THEN** the response is 400 `invalid_input` naming `fire`
+
+### Requirement: Link to a comment
+A task's address followed by `#comment-<comment id>` SHALL open the task with that comment scrolled into view, focused and highlighted, as choosing the comment in its activity does, once the comment is drawn. Any other fragment SHALL open the task as before. It SHALL work in the browser, the installed web app and the native apps, offline from the device's copy, and SHALL need no server change.
+
+#### Scenario: A link to the second comment
+- **WHEN** someone opens `/task/t1#comment-c2` for a task with the comments c1 and c2
+- **THEN** the task opens with c2 in view and focused
+
+#### Scenario: Another fragment
+- **WHEN** someone opens `/task/t1#comments`
+- **THEN** the task opens at its top, as without a fragment
+
+### Requirement: Internal and public comments on requests
+A comment SHALL carry `visibility`, `""` or `public`, written once when it is created and never changed. On a request (OpenSpec `service-desks`), a comment without `public` SHALL be internal: it SHALL never reach the requester through the request page, an email or any other route a requester can reach, and the server SHALL enforce this. The composer on a request SHALL offer **Internal note**, the default, and **Reply to requester**, and the thread SHALL mark public replies as sent to the requester. Guest replies on a request page SHALL be public. On any other task, `visibility` SHALL have no effect.
+
+#### Scenario: Internal note stays internal
+- **WHEN** an agent writes an internal note "Customer is on the old firmware" and the requester reloads the request page
+- **THEN** the page and every email show nothing of it
+
+#### Scenario: Reply sent
+- **WHEN** an agent writes a reply with Reply to requester
+- **THEN** the request page shows it and the requester gets a `request_reply` email

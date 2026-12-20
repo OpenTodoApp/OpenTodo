@@ -1,1 +1,0 @@
-- **A sync that fails reading the browser's own storage now says so.** When the first reads of a sync failed (IndexedDB unavailable or erroring), nothing showed, and the app only noticed fifteen minutes later with "Not synced since". It now shows "Sync error" at once, like any other failed sync, and tries again on the next sync (#2826).

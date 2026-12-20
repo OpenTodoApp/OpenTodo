@@ -30,6 +30,9 @@ func TestBackupPresetParses(t *testing.T) {
 	t.Setenv("OPENTODO_BACKUP_TIME", "03:30")
 	t.Setenv("OPENTODO_BACKUP_WEEKDAY", "Monday")
 	t.Setenv("OPENTODO_BACKUP_KEEP", "14")
+	t.Setenv("OPENTODO_BACKUP_KEEP_HOURLY", "24")
+	t.Setenv("OPENTODO_BACKUP_KEEP_DAILY", "14")
+	t.Setenv("OPENTODO_BACKUP_KEEP_WEEKLY", "0")
 	t.Setenv("OPENTODO_BACKUP_PASSPHRASE_FILE", pf)
 	c, err := Load()
 	if err != nil {
@@ -38,7 +41,8 @@ func TestBackupPresetParses(t *testing.T) {
 	b := c.Backup
 	if !b.Present || b.Destination != "s3" || b.S3Bucket != "b" || b.S3PathStyle == nil || !*b.S3PathStyle ||
 		b.Schedule != "weekly" || b.Time != "03:30" || b.Weekday == nil || *b.Weekday != 1 ||
-		b.KeepLast == nil || *b.KeepLast != 14 || b.Passphrase != "s3cret" {
+		b.KeepLast == nil || *b.KeepLast != 14 || b.Passphrase != "s3cret" ||
+		b.KeepHourly == nil || *b.KeepHourly != 24 || b.KeepDaily == nil || *b.KeepDaily != 14 || b.KeepWeekly == nil || *b.KeepWeekly != 0 {
 		t.Fatalf("unexpected preset %+v", b)
 	}
 }
@@ -52,6 +56,9 @@ func TestBackupPresetInvalidNamesVariable(t *testing.T) {
 		"OPENTODO_BACKUP_WEEKDAY":         "9",
 		"OPENTODO_BACKUP_KEEP":            "0",
 		"OPENTODO_BACKUP_MAX_AGE_DAYS":    "-1",
+		"OPENTODO_BACKUP_KEEP_HOURLY":     "-1",
+		"OPENTODO_BACKUP_KEEP_DAILY":      "x",
+		"OPENTODO_BACKUP_KEEP_WEEKLY":     "-3",
 		"OPENTODO_BACKUP_S3_PATH_STYLE":   "maybe",
 		"OPENTODO_BACKUP_S3_ENDPOINT":     "s3.example.com",
 		"OPENTODO_BACKUP_WEBDAV_URL":      "ftp://x",

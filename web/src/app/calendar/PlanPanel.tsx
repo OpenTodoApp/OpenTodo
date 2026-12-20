@@ -5,7 +5,7 @@ import { clockOf, frameSourceRequest, frameTarget } from '../../lib/frames'
 import { t } from '../../lib/i18n'
 import { useLabels } from '../../lib/localData'
 import { Button, ComboboxPanel, EmptyState, hueFor, Icon, Kbd, Popover, useMediaQuery, type IconName } from '../../ui'
-import { closePanel, openPanel, panelOccupant, SPLIT_QUERY, usePanelOccupantKey } from '../panel'
+import { closePanel, openPanel, panelOccupant, panelPage, SPLIT_QUERY, usePanelOccupantKey, watchPanelTaskId } from '../panel'
 import { PanelFrame } from '../PanelFrame'
 import { useViewData } from '../useViews'
 import { planSources, planSourceTasks, readTray, resolveSource, saveTray, SECTORS_SOURCE, type PlanSource, type PlanSourceKind } from './planSource'
@@ -101,6 +101,14 @@ export function usePlanPanel(): { planOpen: boolean; togglePlan: () => void } {
   const wide = useMediaQuery(SPLIT_QUERY)
   useEffect(() => {
     if (wide && readPlanOpen() && !panelOccupant()) openPanel(PLAN_PANEL, () => <PlanPanel />)
+  }, [wide])
+  // A task that took the list's place in the slot gives it back when it closes on this page (calendar-side-panel D3).
+  useEffect(() => {
+    if (!wide) return
+    const page = panelPage(location.pathname)
+    return watchPanelTaskId((id, was) => {
+      if (!id && was && !panelOccupant() && readPlanOpen() && panelPage(location.pathname) === page) openPanel(PLAN_PANEL, () => <PlanPanel />)
+    })
   }, [wide])
   const togglePlan = () => {
     if (planOpen) return closePlan()

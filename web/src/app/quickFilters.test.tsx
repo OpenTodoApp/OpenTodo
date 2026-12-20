@@ -8,7 +8,8 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, getMeta } from '../lib/db'
 import { createLabel } from '../lib/labels'
-import { createTask, resetDeviceId } from '../lib/ops'
+import { createTask, mutate, resetDeviceId } from '../lib/ops'
+import { quickQueries } from '../lib/quickFilters'
 import { click, key, mockFetch, noPublicLinks, render, waitFor } from '../ui/test-utils'
 import { TaskListView } from './TaskListView'
 
@@ -39,7 +40,7 @@ describe('the Filter menu', () => {
     await waitFor(() => titles(r.container).includes('Quick one'), 'the Inbox')
     await click(trigger(r.container))
     await waitFor(() => items().length > 0, 'the menu')
-    expect(items()).toEqual(['Quick wins', 'Under 30 min', 'Over 1 h', 'Unestimated', 'Custom…', 'Edit quick filters…'])
+    expect(items()).toEqual(['Quick wins', 'Under 30 min', 'Over 1 h', 'Unestimated', 'Custom…', 'Add filter…', 'Edit quick filters…'])
     // One line: no description under a quick filter.
     expect(document.querySelector('[data-action="duration-quick"] [id$="-d"]')).toBeNull()
     await click(document.querySelector('[data-action="duration-quick"]')!)
@@ -169,6 +170,73 @@ describe('the Filter menu', () => {
     // Once the writes have read back, the rows show the last order.
     const order = () => [...document.querySelectorAll('[data-quick-filter-shown]')].map((el) => el.getAttribute('data-quick-filter-shown')).join(',')
     await waitFor(() => order() === 'unestimated,quick,under30,over60', 'the rows in the last order')
+    await r.unmount()
+  })
+})
+
+// quick-filter-queries (GitHub issue 3115): named queries saved in the Filter menu.
+describe('named queries', () => {
+  const stored = async () => quickQueries((await db.userPrefs.get('me'))?.quick_queries)
+
+  it('reads a malformed value as none, leaves out entries without a name or query, and keeps unknown keys', () => {
+    expect(quickQueries('')).toEqual([])
+    expect(quickQueries('{oops')).toEqual([])
+    expect(quickQueries('{"name":"x"}')).toEqual([])
+    expect(quickQueries('[{"name":"Actionable","query":"no date","pin":1},{"name":"","query":"p1"},{"query":"p2"},7]'))
+      .toEqual([{ name: 'Actionable', query: 'no date', pin: 1 }])
+  })
+
+  it('Add filter… checks the query, saves it as a synced and encrypted preference, applies it, and lists it in the menu', async () => {
+    await createTask({ title: 'Renew passport', priority: 1 })
+    await createTask({ title: 'Water plants' })
+    const r = await render(<TaskListView route={{ view: 'inbox' }} />)
+    await waitFor(() => titles(r.container).includes('Water plants'), 'the Inbox')
+    await click(trigger(r.container))
+    await waitFor(() => !!document.querySelector('[data-action="add-query"]'), 'Add filter…')
+    await click(document.querySelector('[data-action="add-query"]')!)
+    await waitFor(() => !!document.querySelector('[data-quick-query-form]'), 'the form')
+    await typeInto(document.querySelector<HTMLInputElement>('[data-quick-query-name]')!, 'Urgent')
+    await typeInto(document.querySelector<HTMLInputElement>('[data-quick-query-query]')!, 'p1 &')
+    await click(document.querySelector('[data-quick-query-save]')!)
+    await waitFor(() => document.querySelector('[data-quick-query-query]')?.getAttribute('aria-invalid') === 'true', 'the parser error')
+    expect(await stored()).toEqual([])
+    await typeInto(document.querySelector<HTMLInputElement>('[data-quick-query-query]')!, 'p1')
+    await click(document.querySelector('[data-quick-query-save]')!)
+    await waitFor(async () => (await stored()).length === 1, 'saved')
+    expect(await stored()).toEqual([{ name: 'Urgent', query: 'p1' }])
+    expect((await db.outbox.toArray()).some((o) => o.entity === 'user_prefs' && o.field === 'quick_queries')).toBe(true)
+    await waitFor(() => !titles(r.container).includes('Water plants'), 'applied')
+    expect(await getMeta('inbox.filter', '')).toBe('p1')
+    await click(trigger(r.container))
+    await waitFor(() => items().includes('Urgent'), 'in the menu')
+    expect(items().indexOf('Urgent')).toBe(items().indexOf('Unestimated') + 1)
+    expect(document.querySelector('[data-action="query-0"]')!.getAttribute('aria-checked')).toBe('true')
+    expect(document.querySelector('[data-action="custom"]')!.getAttribute('aria-checked')).toBe('false')
+    // Choosing it again turns it off.
+    await click(document.querySelector('[data-action="query-0"]')!)
+    await waitFor(async () => (await getMeta('inbox.filter', '')) === '', 'cleared')
+    await r.unmount()
+  })
+
+  it('Edit quick filters… edits and removes a named query', async () => {
+    await createTask({ title: 'Water plants' })
+    await mutate('user_prefs', 'me', { quick_queries: JSON.stringify([{ name: 'Urgent', query: 'p1' }, { name: 'Unplanned', query: 'no date' }]) })
+    const r = await render(<TaskListView route={{ view: 'inbox' }} />)
+    await waitFor(() => titles(r.container).includes('Water plants'), 'the Inbox')
+    await click(trigger(r.container))
+    await waitFor(() => !!document.querySelector('[data-action="edit"]'), 'Edit quick filters…')
+    await click(document.querySelector('[data-action="edit"]')!)
+    await waitFor(() => !!document.querySelector('[data-quick-query-edit="0"]'), 'the named queries')
+    await click(document.querySelector('[data-quick-query-edit="0"]')!)
+    await waitFor(() => !!document.querySelector('[data-quick-query-form]'), 'the form in place')
+    expect(document.querySelector<HTMLInputElement>('[data-quick-query-query]')!.value).toBe('p1')
+    await typeInto(document.querySelector<HTMLInputElement>('[data-quick-query-name]')!, 'Very urgent')
+    await click(document.querySelector('[data-quick-query-save]')!)
+    await waitFor(async () => (await stored())[0]?.name === 'Very urgent', 'renamed')
+    await waitFor(() => !!document.querySelector('[data-quick-query-remove="1"]'), 'the rows again')
+    await click(document.querySelector('[data-quick-query-remove="1"]')!)
+    await waitFor(async () => (await stored()).length === 1, 'removed')
+    expect(await stored()).toEqual([{ name: 'Very urgent', query: 'p1' }])
     await r.unmount()
   })
 })

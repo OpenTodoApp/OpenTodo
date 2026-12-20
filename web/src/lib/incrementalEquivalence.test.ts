@@ -292,8 +292,8 @@ function run(seed: number, steps: number) {
     const c = counts.get(all, TODAY, 'me')
     const fc = sidebarCounts([...all], TODAY, 'me', look(all))
     expect([[...c.inbox].sort(), c.today, c.assigned, entries(c.own)], at).toEqual([[...fc.inbox].sort(), fc.today, fc.assigned, entries(fc.own)])
-    // The counts are the lists' lengths.
-    expect([c.inbox.size, c.today], at).toEqual([tasksForView({ view: 'inbox' }, all, projects, TODAY, 'me').length, tasksForView({ view: 'today' }, all, projects, TODAY, 'me').length])
+    // The counts are the lists' rows: the Inbox's top-level ones (its subtasks are under them), Today's every one.
+    expect([c.inbox.size, c.today], at).toEqual([buildTaskTree(tasksForView({ view: 'inbox' }, all, projects, TODAY, 'me')).roots.length, tasksForView({ view: 'today' }, all, projects, TODAY, 'me').length])
     expect(entries(labels.get(open, archived)), at).toEqual(entries(labelCounts(open, archived)))
     expect(badge.get(open, TODAY, 3), at).toEqual(badgeCounts(open, TODAY, 3, 'me', 'today', archived))
     expect(badge.get(open, TODAY, 3)[TODAY], at).toBe(c.today)

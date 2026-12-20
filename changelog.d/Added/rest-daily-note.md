@@ -1,1 +1,0 @@
-- **REST: open or create the note of a day.** `PUT /api/v1/daily-notes/YYYY-MM-DD` answers your daily note of that day and creates it from your Daily notes settings when there is none, the same note the apps open, so a client never makes a second note for a day.
