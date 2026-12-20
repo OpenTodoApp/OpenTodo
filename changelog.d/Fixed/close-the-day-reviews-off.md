@@ -1,0 +1,1 @@
+- **Close the day is hidden when Reviews is off.** Today no longer ends with a Close the day link that opens "Reviews is off in this workspace", on the web and on the native Today, and yesterday's line from Close the day is hidden too until Reviews is on again.
