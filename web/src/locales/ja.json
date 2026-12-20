@@ -8326,5 +8326,12 @@
   "The note is the same as this version.": "ノートはこのバージョンと同じです。",
   "Choose a day": "日を選択",
   "Daily note": "デイリーノート",
-  "Journal": "ジャーナル"
+  "Journal": "ジャーナル",
+  "A key is saved. Type a new one to replace it.": "キーは保存済みです。置き換えるには新しいキーを入力してください。",
+  "Geoapify (your API key)": "Geoapify（自分の API キー）",
+  "Get a key at geoapify.com": "geoapify.com でキーを取得",
+  "Photon (free)": "Photon（無料）",
+  "Photon server": "Photon サーバー",
+  "Powered by {name}": "Powered by {name}",
+  "Remove the key": "キーを削除"
 }
