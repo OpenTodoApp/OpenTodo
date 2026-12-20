@@ -7981,6 +7981,7 @@
   "Copy it now: it will not be shown again.": "Copialo ora: non verrà mostrato di nuovo.",
   "Delete form": "Elimina modulo",
   "Desk": "Desk",
+  "Shared projects take requests from clients through a form, without an account.": "I progetti condivisi ricevono richieste dai clienti tramite un modulo, senza account.",
   "Desk…": "Desk…",
   "Do date": "Data da fare",
   "Edit form": "Modifica modulo",
@@ -8326,5 +8327,12 @@
   "The note is the same as this version.": "La nota è uguale a questa versione.",
   "Choose a day": "Scegli un giorno",
   "Daily note": "Nota del giorno",
-  "Journal": "Diario"
+  "Journal": "Diario",
+  "A key is saved. Type a new one to replace it.": "Una chiave è salvata. Scrivine una nuova per sostituirla.",
+  "Geoapify (your API key)": "Geoapify (la tua chiave API)",
+  "Get a key at geoapify.com": "Ottieni una chiave su geoapify.com",
+  "Photon (free)": "Photon (gratuito)",
+  "Photon server": "Server Photon",
+  "Powered by {name}": "Fornito da {name}",
+  "Remove the key": "Rimuovi la chiave"
 }

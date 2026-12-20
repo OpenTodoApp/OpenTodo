@@ -5,16 +5,17 @@
 // and "Open in maps". Every choice is one undoable edit of the task's whole
 // location value.
 import { useCallback, useMemo, useState } from 'react'
-import { isNetworkError, type MapResult } from '../../lib/api'
+import { isNetworkError, type MapAttribution, type MapResult } from '../../lib/api'
 import {
   createPlace, formatCoordinates, locationFromPlace, locationLabel, makeLocation, MAX_NAME, openInMapsHref, parseCoordinates,
-  reverseAddress, searchAddress, setTaskLocation, useLivePlaces, useMapsOn, useShownLocation,
+  reverseAddress, setTaskLocation, useLivePlaces, useMapsOn, useShownLocation,
 } from '../../lib/locations'
 import type { Geo, Place, Task, TaskLocation } from '../../lib/types'
 import { Button, coarsePointer, ComboboxPanel, Icon, Input, type AsyncSource } from '../../ui'
 import { t } from '../../lib/i18n'
 import { act, reportActionError } from '../actionError'
 import { LocationMap } from './LocationMap'
+import { searchAddresses, searchNear } from '../../lib/addressSearch'
 import { messageOf } from '../../lib/errorText'
 
 /** The live places in their order. */
@@ -52,12 +53,18 @@ function currentPosition(): Promise<Geo> {
   })
 }
 
+/** "Powered by Geoapify": the search service's name beside what it found, as its free plan asks. */
+export function SearchCredit({ credit }: { credit: MapAttribution }) {
+  return <a href={credit.url} target="_blank" rel="noreferrer noopener" className="text-faint underline hover:text-default" data-search-credit>{t('Powered by {name}', { name: credit.name })}</a>
+}
+
 export function LocationEditor({ task, onClose }: { task: Task; onClose: () => void }) {
   const mapsOn = useMapsOn()
   const places = usePlaces()
   const shown = useShownLocation(task)
   const [prefix, setPrefix] = useState<Item[]>([])
   const [message, setMessage] = useState('')
+  const [credit, setCredit] = useState<MapAttribution | null>(null)
   const [picking, setPicking] = useState(false)
   const [naming, setNaming] = useState<string | null>(null)
 
@@ -67,8 +74,9 @@ export function LocationEditor({ task, onClose }: { task: Task; onClose: () => v
 
   // A typed name is offered first, so Enter keeps it even when search is slow or
   // finds nothing. Saved places are matched as typed; addresses come from the
-  // geocoder (never text matched) and coordinates replace the name. All of those
-  // go in `prefix`, the name ahead of any address.
+  // geocoder (never text matched), near this device or the first saved location
+  // (address-search-key), and coordinates replace the name. All of those go in
+  // `prefix`, the name ahead of any address.
   const source = useCallback<AsyncSource<Item>>(async (q, signal) => {
     const coords = parseCoordinates(q)
     const head: Item[] = coords
@@ -82,8 +90,9 @@ export function LocationEditor({ task, onClose }: { task: Task; onClose: () => v
         try {
           await new Promise((r) => setTimeout(r, 180))
           if (signal.aborted) return { items: placeItems }
-          const results = await searchAddress(q.trim())
+          const { results, attribution } = await searchAddresses(q.trim(), await searchNear(places))
           if (!signal.aborted) {
+            setCredit(attribution)
             const found: Item[] = results.map((r, i) => ({ kind: 'result', key: `result:${i}:${r.lat},${r.lon}`, label: r.name || r.address, secondary: r.name ? r.address : '', result: r }))
             setPrefix([...head, ...found])
           }
@@ -93,7 +102,7 @@ export function LocationEditor({ task, onClose }: { task: Task; onClose: () => v
       }
     }
     return { items: placeItems }
-  }, [placeItems, mapsOn])
+  }, [placeItems, places, mapsOn])
 
   const write = (loc: TaskLocation | null) => act(setTaskLocation(task.id, loc))
 
@@ -174,7 +183,7 @@ export function LocationEditor({ task, onClose }: { task: Task; onClose: () => v
           renderLeading={(i) => <Icon name={i.kind === 'place' ? 'pin' : i.kind === 'coords' ? 'locate-fixed' : i.kind === 'text' ? 'tag' : 'map-pin'} size="sm" className="text-faint" />}
           emptyText={mapsOn ? t('Type a name, an address, a saved location or coordinates such as 45.4642, 9.19.') : t('Type a name, a saved location or coordinates such as 45.4642, 9.19.')}
           onPick={pick} onClose={onClose} />
-        {mapsOn && <p className="text-meta text-faint" data-privacy-line>{t('What you type here is sent to the map provider through this server.')}</p>}
+        {mapsOn && <p className="text-meta text-faint" data-privacy-line>{t('What you type here is sent to the map provider through this server.')}{credit && <> <SearchCredit credit={credit} /></>}</p>}
         {message && <p role="status" className="text-meta text-danger" data-location-message>{message}</p>}
       </div>
       <div className="flex flex-wrap gap-2">

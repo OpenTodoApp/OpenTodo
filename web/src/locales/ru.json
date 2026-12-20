@@ -7981,6 +7981,7 @@
   "Copy it now: it will not be shown again.": "Скопируйте сейчас: она больше не будет показана.",
   "Delete form": "Удалить форму",
   "Desk": "Деск",
+  "Shared projects take requests from clients through a form, without an account.": "Общие проекты принимают запросы клиентов через форму, без учётной записи.",
   "Desk…": "Деск…",
   "Do date": "Дата выполнения",
   "Edit form": "Изменить форму",
@@ -8326,5 +8327,12 @@
   "The note is the same as this version.": "Заметка совпадает с этой версией.",
   "Choose a day": "Выбрать день",
   "Daily note": "Заметка дня",
-  "Journal": "Дневник"
+  "Journal": "Дневник",
+  "A key is saved. Type a new one to replace it.": "Ключ сохранён. Введите новый, чтобы заменить его.",
+  "Geoapify (your API key)": "Geoapify (ваш ключ API)",
+  "Get a key at geoapify.com": "Получить ключ на geoapify.com",
+  "Photon (free)": "Photon (бесплатно)",
+  "Photon server": "Сервер Photon",
+  "Powered by {name}": "На основе {name}",
+  "Remove the key": "Удалить ключ"
 }
