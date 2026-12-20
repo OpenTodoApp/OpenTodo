@@ -6,9 +6,9 @@ import (
 )
 
 // TestCaldavURLAppLinkOrigin (app-links D5, "CalDAV URL as origin"): a VTODO URL
-// that is a link into another app becomes the origin of a task without one, a
-// later URL updates an origin CalDAV set, and an http(s) URL or a task with an
-// origin of its own keeps today's handling. The URL line stays client data.
+// that is a link into another app or a web address (caldav-web-url) becomes the
+// origin of a task without one, a later URL updates an origin CalDAV set, and a
+// task with an origin of its own keeps it. The URL line stays client data.
 func TestCaldavURLAppLinkOrigin(t *testing.T) {
 	e, c := davSetup(t)
 	link := "obsidian://open?vault=V&file=Note"
@@ -28,10 +28,13 @@ func TestCaldavURLAppLinkOrigin(t *testing.T) {
 		t.Fatalf("a later URL did not update the origin: %v", o)
 	}
 
-	// An http(s) URL keeps today's handling: client data only.
-	c.must("PUT", c.cal("inbox")+"web.ics", vtodoBody("web", "SUMMARY:Page", "URL:https://example.com/x"), 201, "If-None-Match", "*")
-	if o := e.task("web")["origin"]; o != nil {
-		t.Fatalf("http URL became an origin: %v", o)
+	// An http(s) URL becomes the origin too (caldav-web-url, #3306), and is served back as it came.
+	c.must("PUT", c.cal("inbox")+"web.ics", vtodoBody("web", "SUMMARY:Page", "URL:http://www.web.de/test"), 201, "If-None-Match", "*")
+	if o, _ := e.task("web")["origin"].(map[string]any); o["kind"] != "url" || o["url"] != "http://www.web.de/test" || o["provider"] != "caldav" {
+		t.Fatalf("http URL did not become the origin: %v", e.task("web")["origin"])
+	}
+	if _, ics := c.must("GET", c.cal("inbox")+"web.ics", "", 200); !strings.Contains(ics, "URL:http://www.web.de/test") {
+		t.Fatalf("the http URL line is not served back:\n%s", ics)
 	}
 
 	// An origin the task already has from elsewhere is never replaced.
