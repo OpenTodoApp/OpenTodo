@@ -308,6 +308,17 @@ In a [reusable list](reusable-lists.md), `ot add Milk --project Groceries` reope
 
 Projects are referenced by name (case-insensitive), full id or unique id prefix. `ot project list` shows every workspace's projects with a WORKSPACE column and each project's FLOW (`parallel`, `sequential` or `area`, see [Sequential projects and areas](project-flows.md)), and STATUS `archived` or `maintenance` ([Review intervals and maintenance](review-intervals.md)); `--workspace` narrows it to one. `--parent` makes a [sub-project](projects.md#sub-projects): it takes an open project, follows that project's workspace and goes last among its sub-projects; a project can't move under itself or one of its own sub-projects. `--json` output carries `parent_id`.
 
+## Labels
+
+```bash
+ot label list                            # name and colour; --json for scripts
+ot label add reading [--color "#3b82f6"]  # prints the new label's id
+ot label rename reading "to read"
+ot label rm "to read" [--yes]
+```
+
+Labels are referenced by name (case-insensitive, a leading `@` is ignored), full id or unique id prefix. `ot label rm` deletes the label (a soft delete, like the app's labels page); `--dry-run` shows the request first. `--label` on `ot add` and `ot edit` still creates a label that doesn't exist yet.
+
 ## Notes
 
 [Notes](notes.md) from the shell: standalone notes, the notes of tasks and the notes of projects, read and written as Markdown.
@@ -594,7 +605,7 @@ ot schema | jq '.schemas.task'
 
 ### Non-interactive by default
 
-Without a terminal on stdin and stdout, `ot` never prompts and colour is off (also with `NO_COLOR`). The destructive commands `ot rm`, `ot project rm`, `ot token revoke` and `ot auth logout` then need `--yes`, and so do they with `--json` even on a terminal; without it they exit 2 with code `confirmation_required` before sending any request. On a terminal without `--json` they ask. `ot login` reads the password from stdin when stdin is not a terminal.
+Without a terminal on stdin and stdout, `ot` never prompts and colour is off (also with `NO_COLOR`). The destructive commands `ot rm`, `ot project rm`, `ot label rm`, `ot token revoke` and `ot auth logout` then need `--yes`, and so do they with `--json` even on a terminal; without it they exit 2 with code `confirmation_required` before sending any request. On a terminal without `--json` they ask. `ot login` reads the password from stdin when stdin is not a terminal.
 
 ### Dry run
 

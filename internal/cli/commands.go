@@ -163,6 +163,11 @@ var cmdSpecs = []cmdSpec{
 	{Name: "project archive", Summary: "archive a project, or restore it with --undo", Args: []argSpec{{Name: "ref", Required: true}},
 		Flags: []flagSpec{{Name: "undo", Type: "bool", Description: "restore an archived project"}}, Writes: true, DryRun: true, Output: ref("project")},
 	{Name: "project rm", Aliases: []string{"project delete"}, Summary: "delete a project (soft delete)", Args: []argSpec{{Name: "ref", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("project")},
+	{Name: "label list", Aliases: []string{"label ls"}, Summary: "list labels", Output: arrayOf("label")},
+	{Name: "label add", Aliases: []string{"label create"}, Summary: "create a label and print its id", Args: []argSpec{{Name: "name", Required: true, Repeatable: true}},
+		Flags: []flagSpec{{Name: "color", Type: "string", Description: "colour as #rrggbb"}}, Writes: true, DryRun: true, Output: ref("label")},
+	{Name: "label rename", Summary: "rename a label", Args: []argSpec{{Name: "ref", Required: true}, {Name: "new-name", Required: true, Repeatable: true}}, Writes: true, DryRun: true, Output: ref("label")},
+	{Name: "label rm", Aliases: []string{"label delete"}, Summary: "delete a label (soft delete)", Args: []argSpec{{Name: "ref", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("label")},
 	{Name: "notes list", Aliases: []string{"notes ls"}, Summary: "list notes newest first: standalone notes, task notes and project notes (also bare `ot notes`)", Flags: []flagSpec{
 		{Name: "source", Type: "string", Enum: noteSources, Default: "all", Description: "which notes: note (standalone), task, project or all"},
 		{Name: "standalone", Type: "bool", Description: "only standalone notes (same as --source note)"},
