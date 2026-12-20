@@ -833,7 +833,7 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-37.1 build-tools;36.0.0"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: make android
       # The two release builds (play-location-later): the AAB for Google Play is built with
       # -Popentodo.play=true and must not declare background (or any) location until Play
@@ -959,7 +959,7 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-37.1 build-tools;36.0.0"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Signed release APK and AAB
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -1025,7 +1025,7 @@ jobs:
   # on every iOS change. The signed upload is the ios-testflight job below.
   ios:
     name: iOS (build and test)
-    runs-on: macos-15
+    runs-on: xcode-27  # the iOS 27 SDK: the app fills an iPhone Duo's inner screen
     timeout-minutes: 40
     needs: [changes]
     if: needs.changes.outputs.ios == 'true'
@@ -1047,7 +1047,7 @@ jobs:
         timeout-minutes: 15
         run: |
           sim=$(xcrun simctl list devices available | sed -n 's/^[[:space:]]*//; s/ (.*//; /^iPhone/p' | head -1)
-          # The newest runtime, as xcodebuild's name= chose (iOS 26.2 with Xcode 16.4 in recent runs).
+          # The newest runtime, as xcodebuild's name= chose (iOS 27.2 on the xcode-27 image).
           udid=$(xcrun simctl list devices available -j | jq -r --arg n "$sim" '
             [.devices | to_entries[] | select(.key | test("SimRuntime\\.iOS-"))
              | {v: (.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | [(.a|tonumber), (.b|tonumber)]), d: .value[]}
