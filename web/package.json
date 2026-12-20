@@ -40,7 +40,7 @@
     "katex": "0.19.1",
     "lowlight": "3.3.0",
     "maplibre-gl": "6.22.0",
-    "mermaid": "11.17.2",
+    "mermaid": "12.3.0",
     "prosemirror-commands": "1.7.2",
     "prosemirror-dropcursor": "1.8.4",
     "prosemirror-gapcursor": "1.4.1",
