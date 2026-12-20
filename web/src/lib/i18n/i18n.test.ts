@@ -11,10 +11,10 @@ import { DEFAULT_QUICK_ADD_SETTINGS, resolveLanguages } from '../nlp/settings'
 import { recognitionLanguage, recognitionTag } from '../voice/settings'
 import {
   applyLanguagePreference, currentLanguage, currentLocale, errorMessage, formatList,
-  isSimplifiedChineseTag, isTraditionalChineseTag, preferredLanguages, resolveLanguage, t,
+  isSimplifiedChineseTag, preferredLanguages, resolveLanguage, t,
 } from '.'
 import { applyCatalog, fetchCatalog, formatNumber, mirroredPreference } from './catalog'
-import { intlLocale } from './locale'
+import { intlLocale, isTraditionalChineseTag } from './locale'
 import { ERROR_MESSAGES } from './errors'
 import { KEYWORD_NAME } from '../../app/filter/conditionText'
 import serverCodes from './server-error-codes.json'
