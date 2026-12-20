@@ -699,6 +699,8 @@ export const api = {
   pauseRules: (paused: boolean) => request<{ enabled: boolean; paused: boolean }>('PUT', '/api/v1/me/rules/paused', { paused }),
   automationsSwitch: ownerSwitch<AutomationsSetting>('automations'),
   issuesSwitch: ownerSwitch('issues'),
+  // desk-switch-settings: the owner switch desks.enabled (desk-forms D7).
+  desksSwitch: ownerSwitch('desks'),
   listIssueConnections: () => request<{ connections: IssueConnection[] }>('GET', '/api/v1/issues/connections'),
   createIssueConnection: (body: IssueConnectionInput) => request<{ connection: IssueConnection }>('POST', '/api/v1/issues/connections', body),
   patchIssueConnection: (id: string, body: IssueConnectionInput) =>
