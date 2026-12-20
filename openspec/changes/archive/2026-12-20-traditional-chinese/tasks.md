@@ -17,7 +17,3 @@
 ## 4. Review
 
 - [x] 4.1 Name the reviewer in `docs/translating.md` (design D3): machine draft, reviewed by @jwcsdy2001 after listing
-
-## 5. After merge
-
-- [ ] 5.1 Archive the change once it merges (`/opsx:archive traditional-chinese`), then run `openspec validate --all --strict`
