@@ -487,6 +487,25 @@ func (s *Server) RedirectNext(method string) {
 	s.redirect = method
 }
 
+// selected keeps only the properties a $select names, as Graph does; the id,
+// the ETag and expanded properties always stay.
+func selected(out map[string]any, r *http.Request) map[string]any {
+	sel := r.URL.Query().Get("$select")
+	if sel == "" {
+		return out
+	}
+	keep := map[string]bool{"id": true, "@odata.etag": true, "singleValueExtendedProperties": true}
+	for p := range strings.SplitSeq(sel, ",") {
+		keep[strings.TrimSpace(p)] = true
+	}
+	for k := range out {
+		if !keep[k] {
+			delete(out, k)
+		}
+	}
+	return out
+}
+
 func (s *Server) expands(r *http.Request) bool {
 	return strings.Contains(r.URL.Query().Get("$expand"), s.Property)
 }
@@ -532,7 +551,7 @@ func (s *Server) view(w http.ResponseWriter, r *http.Request) {
 	items := []map[string]any{}
 	for _, e := range s.sorted(cal) {
 		if s.inWindow(e, from, to) {
-			items = append(items, s.render(e, r, s.expands(r)))
+			items = append(items, selected(s.render(e, r, s.expands(r)), r))
 		}
 	}
 	s.page(w, r, items, "")

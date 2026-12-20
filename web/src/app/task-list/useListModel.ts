@@ -21,7 +21,7 @@ import type { FieldPlacement } from '../../lib/fieldTree'
 import { orderRank } from '../../lib/viewOrder'
 import { useAccountRowLayout } from '../../lib/rowLayout'
 import { useReviewRow, useUserPrefsRow } from '../../lib/localData'
-import { storedFocus } from '../../lib/review'
+import { focusTasks } from '../../lib/review'
 import { bentoList, readBento, readBentoOrder, readFocusStyle } from '../../lib/bento'
 import { othersTasksShown, upcomingStartsWithToday } from '../../lib/userPrefs'
 import { dayPartsOn } from '../../lib/dayParts'
@@ -433,11 +433,11 @@ export function useListModel(route: ListRoute, userId?: string) {
   const review = useReviewRow()
   const focus = useMemo(() => {
     if (route.view !== 'today') return undefined
-    const open = storedFocus(review, today).map((id) => taskMap.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at)
+    const open = focusTasks(review, today, allTasks, taskMap)
     // In Bento the slot order (bento-daily-check D6): Frog Large first, Summit Medium first.
     const list = readFocusStyle(accountPrefs) === 'bento' ? bentoList(readBento(review, today, open), readBentoOrder(accountPrefs)) : open
     return list.length ? list : undefined
-  }, [route.view, review, today, taskMap, accountPrefs])
+  }, [route.view, review, today, taskMap, allTasks, accountPrefs])
   // A write keeps every group and row it did not change (list-rendering-at-scale D6).
   // The project shows its Sub-projects group: its own tasks take a Tasks group (subprojects-above-tasks); in the list layout its
   // sub-projects open in place, without an arrow under a grouping or the columns layout (subproject-inline D1, D6).

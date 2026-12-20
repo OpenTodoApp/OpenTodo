@@ -235,7 +235,7 @@ export function createSlugger() {
 /** Plain text of inline tokens (as GitHub uses for heading ids). */
 export function inlineText(tokens = []) {
   return tokens.map((t) => {
-    if (t.type === 'codespan') return t.text.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    if (t.type === 'codespan') return decode(t.text)
     if (t.type === 'html') return ''
     if (t.tokens) return inlineText(t.tokens)
     if (t.type === 'escape' || t.type === 'text') return decode(t.text)
@@ -243,7 +243,9 @@ export function inlineText(tokens = []) {
   }).join('')
 }
 
-const decode = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+// One pass, so an escaped entity (`&amp;lt;`) decodes to its text (`&lt;`), not to `<`.
+const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }
+const decode = (s) => s.replace(/&(?:amp|lt|gt|quot|#39);/g, (e) => ENTITIES[e])
 export const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /** Headings of a Markdown body: [{ depth, text, id }] in document order. */
