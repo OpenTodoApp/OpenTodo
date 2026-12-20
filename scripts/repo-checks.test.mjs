@@ -798,6 +798,7 @@ test('the package managers are published for final tags after the release, each 
     assert.match(job, /^ {4}if: needs\.release\.outputs\.publish == 'true'$/m, `${id} publishes only when asked`)
     assert.match(job, /^ {4}environment: release$/m, `${id} runs in the release environment`)
     assert.match(job, /::warning::[^\n]* skipped: /, `${id} warns and succeeds without its secrets`)
+    assert.match(job, /^ {6}configured: \$\{\{ steps\.secrets\.outputs\.configured \}\}$/m, `${id} tells the check whether it had its secrets`)
     const used = [...new Set([...job.matchAll(/secrets\.([A-Z_]+)/g)].map((m) => m[1]))].sort()
     assert.deepEqual(used, [...secrets].sort(), `${id} reads only its own secrets`)
   }
@@ -807,6 +808,9 @@ test('the package managers are published for final tags after the release, each 
   assert.match(jobs.check, /^ {4}if: \$\{\{ !cancelled\(\) && needs\.release\.result == 'success' \}\}$/m, 'a failed publish job does not skip the check')
   assert.doesNotMatch(jobs.check, /secrets\./, 'the check reads no secret')
   assert.doesNotMatch(jobs.check, /environment:/, 'the check runs outside the release environment')
+  // A check that waited for an approval would hold every later run of the workflow in its queue.
+  assert.doesNotMatch(jobs.release, /environment:|secrets\./, 'the release job waits for no approval')
+  assert.match(jobs.check, /vars\.PACKAGE_CHANNELS/, 'without a publish, the check takes the channels from PACKAGE_CHANNELS')
   for (const f of workflowFiles()) {
     if (f.endsWith('packages.yml')) continue
     assert.doesNotMatch(read(f), /secrets\.(PACKAGES_|AUR_SSH_KEY|WINGET_TOKEN|CHOCOLATEY_API_KEY)/, `${f}: only packages.yml reads the package manager secrets`)
