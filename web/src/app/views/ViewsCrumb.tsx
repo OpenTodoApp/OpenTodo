@@ -14,7 +14,7 @@ export function ViewsCrumb({ name }: { name: string }) {
       </a>
       <Icon name="chevron-right" size="xs" className="shrink-0 text-faint" />
       {/* One line in the bar and the header (phone-bar-overflow); a cut name stays reachable (phone-stats-period). */}
-      <TruncatedText text={name} className="min-w-0" />
+      <TruncatedText text={name} className="min-w-0" aria-current="page" />
     </span>
   )
 }

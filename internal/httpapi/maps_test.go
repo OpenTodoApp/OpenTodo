@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -58,8 +59,9 @@ func mapsEnv(t *testing.T, f *fakeMapProvider, env config.MapsConfig, timeout ti
 	t.Helper()
 	env.TilesURL, env.GeocoderURL = f.srv.URL+"/style", f.srv.URL
 	var svc *maps.Service
+	keys := settings.NewSecretsFile(t.TempDir(), "maps")
 	e := newEnvWith(t, true, func(s *Server) {
-		svc = maps.New(settings.New(s.sync.DB()), env, false, &http.Client{Timeout: timeout},
+		svc = maps.New(settings.New(s.sync.DB()), keys, env, false, &http.Client{Timeout: timeout},
 			maps.NewCache(filepath.Join(t.TempDir(), "cache", "maps"), 0), "test")
 		s.maps = svc
 	})
@@ -276,4 +278,56 @@ func toStrings(v any) []string {
 		out = append(out, s)
 	}
 	return out
+}
+
+// address-search-key: the owner stores a Geoapify key in Settings → Server → Maps;
+// the answer says only whether one is stored, a refused key is not kept, and a
+// member cannot set one.
+func TestMapsGeoapifyKeySetting(t *testing.T) {
+	const key = "geoapify-TEST-key-never-shown"
+	g := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("apiKey") != key {
+			http.Error(w, "{}", http.StatusUnauthorized)
+			return
+		}
+		_, _ = w.Write([]byte(`{"results":[{"address_line1":"Via Roma 10","formatted":"Via Roma 10, 10121 Torino, Italia","lat":45.068,"lon":7.682}]}`))
+	}))
+	t.Cleanup(g.Close)
+	old := maps.GeoapifyURL
+	maps.GeoapifyURL = g.URL
+	t.Cleanup(func() { maps.GeoapifyURL = old })
+
+	f := newFakeMapProvider(t)
+	e := mapsEnv(t, f, config.MapsConfig{}, 2*time.Second)
+	e.register("owner@example.com")
+
+	resp, out := e.do("PUT", "/api/v1/settings/maps", map[string]any{"enabled": true, "geocoder": "geoapify", "geocoder_key": "wrong"})
+	e.mustStatus(resp, 400, out)
+	resp, out = e.do("GET", "/api/v1/settings/maps", nil)
+	e.mustStatus(resp, 200, out)
+	if out["geocoder_key_set"] != false || out["geocoder"] != "photon" {
+		t.Fatalf("after a refused key = %v", out)
+	}
+
+	resp, out = e.do("PUT", "/api/v1/settings/maps", map[string]any{"enabled": true, "geocoder": "geoapify", "geocoder_key": key})
+	e.mustStatus(resp, 200, out)
+	if out["geocoder_key_set"] != true || out["geocoder"] != "geoapify" {
+		t.Fatalf("with a key = %v", out)
+	}
+	raw, _ := json.Marshal(out)
+	if strings.Contains(string(raw), key) {
+		t.Fatal("the key came back to the browser")
+	}
+	resp, out = e.do("GET", "/api/v1/maps/search?q=via+roma&near=45.07,7.68", nil)
+	e.mustStatus(resp, 200, out)
+	if res, _ := out["results"].([]any); len(res) != 1 || res[0].(map[string]any)["name"] != "Via Roma 10" {
+		t.Fatalf("search through Geoapify = %v", out)
+	}
+	if a, _ := out["attribution"].(map[string]any); a["name"] != "Geoapify" {
+		t.Fatalf("Geoapify is not credited: %v", out)
+	}
+
+	other, _ := e.joinAs("other@example.com")
+	resp, out = other.do("PUT", "/api/v1/settings/maps", map[string]any{"enabled": true, "geocoder_key": key})
+	other.mustStatus(resp, 403, out)
 }

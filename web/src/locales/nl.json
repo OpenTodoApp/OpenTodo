@@ -7979,6 +7979,7 @@
   "Copy it now: it will not be shown again.": "Kopieer hem nu: hij wordt niet opnieuw getoond.",
   "Delete form": "Formulier verwijderen",
   "Desk": "Desk",
+  "Shared projects take requests from clients through a form, without an account.": "Gedeelde projecten ontvangen verzoeken van klanten via een formulier, zonder account.",
   "Desk…": "Desk…",
   "Do date": "Doedatum",
   "Edit form": "Formulier bewerken",
@@ -8326,5 +8327,12 @@
   "Daily note": "Dagnotitie",
   "Journal": "Dagboek",
   "Add to today…": "Toevoegen aan vandaag…",
-  "From your notes": "Uit je notities"
+  "From your notes": "Uit je notities",
+  "A key is saved. Type a new one to replace it.": "Er is een sleutel opgeslagen. Typ een nieuwe om hem te vervangen.",
+  "Geoapify (your API key)": "Geoapify (je eigen API-sleutel)",
+  "Get a key at geoapify.com": "Haal een sleutel op geoapify.com",
+  "Photon (free)": "Photon (gratis)",
+  "Photon server": "Photon-server",
+  "Powered by {name}": "Mogelijk gemaakt door {name}",
+  "Remove the key": "Sleutel verwijderen"
 }

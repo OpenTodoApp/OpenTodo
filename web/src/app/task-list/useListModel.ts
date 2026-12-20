@@ -346,9 +346,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   const completedDisplay = useCompletedDisplay()
   const [completedQuery, setCompletedQuery] = useState('')
   useResetOnChange([route.view], () => { setLogbookLimit(LOGBOOK_PAGE); setCompletedQuery('') })
-  const logbook = useMemo(() => (route.view === 'completed'
-    ? logbookGroups(filterCompleted(tasks, completedDisplay, completedQuery), logbookLimit, completedDisplay.groupBy) : null),
-  [route.view, tasks, logbookLimit, completedDisplay, completedQuery])
+  const logbook = useMemo(() => (route.view === 'completed' ? logbookGroups(filterCompleted(tasks, completedDisplay, completedQuery), logbookLimit, completedDisplay.groupBy, completedDisplay.order, dt.resolved) : null), [route.view, tasks, logbookLimit, completedDisplay, completedQuery, dt.resolved])
 
   const { collapsed, toggleCollapsed } = useCollapsedRows()
   const { board, sections, liveSections, collapsedSections } = layout
@@ -493,7 +491,7 @@ export function useListModel(route: ListRoute, userId?: string) {
     // The Inbox is the person's own: its sections are always theirs to change (inbox-sections D2).
     sectionHome, sectionsEditable: route.view === 'inbox' || (!!projectId && canEditTasks(roleOf(projectId, memberMap))),
     withSubProjects,
-    allTasks, taskMap, progress, blocked, flow, habits, ...filter, logbook, logbookLimit, setLogbookLimit, completedDisplay, completedQuery, setCompletedQuery,
+    allTasks, taskMap, progress, blocked, flow, habits, ...filter, logbook, logbookLimit, setLogbookLimit, completedDisplay, completedQuery, setCompletedQuery, rowHidden: route.view === 'completed' ? completedDisplay.hidden : display?.hidden, // Show on rows; Completed's own (completed-view-options D1)
     collapsed, toggleCollapsed, ...layout, tree, columns, columnChoices, columnsBy, groups: projectedGroups, rows, ownRows, siblingPos, timeColumn, slotsOff, doneBySection,
     showCompleted, completedTasks, completedTree, completedOpen, display, displayScope, listDisplay, urgency, nested, dayParts, closed, upcomingToday, upcomingThrough,
     queryFilter: queryKey ? queryFilter : null,

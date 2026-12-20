@@ -85,7 +85,7 @@ func newService(t *testing.T, f *fakeProvider, env config.MapsConfig, demo bool,
 	if env.GeocoderURL == "" {
 		env.GeocoderURL = f.srv.URL
 	}
-	return New(settings.New(db), env, demo, &http.Client{Timeout: 2 * time.Second}, NewCache(filepath.Join(t.TempDir(), "cache", "maps"), cacheMax), "test")
+	return New(settings.New(db), settings.NewSecretsFile(t.TempDir(), "maps"), env, demo, &http.Client{Timeout: 2 * time.Second}, NewCache(filepath.Join(t.TempDir(), "cache", "maps"), cacheMax), "test")
 }
 
 func TestStyleIsRewrittenToTheServer(t *testing.T) {
@@ -209,7 +209,7 @@ func TestSwitchesAndOverrides(t *testing.T) {
 		t.Fatalf("style with maps off: %v", err)
 	}
 	hits := f.hits.Load()
-	if _, err := s.Search(ctx, "Duomo", "it", 5); !errors.Is(err, ErrDisabled) || f.hits.Load() != hits {
+	if _, err := s.Search(ctx, "Duomo", "it", 5, nil); !errors.Is(err, ErrDisabled) || f.hits.Load() != hits {
 		t.Fatalf("search with maps off: %v, upstream hits %d", err, f.hits.Load()-hits)
 	}
 	// A demo defaults to off; OPENTODO_MAPS=on turns it on and locks the switch.
@@ -231,14 +231,14 @@ func TestSearchAndReverse(t *testing.T) {
 	f := newFake(t)
 	s := newService(t, f, config.MapsConfig{}, false, 0)
 	ctx := context.Background()
-	res, err := s.Search(ctx, "Piazza del Duomo Milano", "it", 5)
+	res, err := s.Search(ctx, "Piazza del Duomo Milano", "it", 5, nil)
 	if err != nil || len(res) != 1 {
 		t.Fatalf("search = %+v %v", res, err)
 	}
 	if r := res[0]; r.Name != "Piazza del Duomo" || r.Address != "Piazza del Duomo, 20122 Milano, Italia" || r.Lat != 45.4641 || r.Lon != 9.1916 {
 		t.Fatalf("result = %+v", r)
 	}
-	if _, err := s.Search(ctx, "  ", "it", 5); !errors.Is(err, ErrInvalid) {
+	if _, err := s.Search(ctx, "  ", "it", 5, nil); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("empty search: %v", err)
 	}
 	r, err := s.Reverse(ctx, 45.07, 7.68, "pt")
@@ -249,7 +249,7 @@ func TestSearchAndReverse(t *testing.T) {
 		t.Fatalf("reverse out of range: %v", err)
 	}
 	f.down.Store(true)
-	if _, err := s.Search(ctx, "Torino", "en", 5); !errors.Is(err, ErrUnavailable) {
+	if _, err := s.Search(ctx, "Torino", "en", 5, nil); !errors.Is(err, ErrUnavailable) {
 		t.Fatalf("search while down: %v", err)
 	}
 }

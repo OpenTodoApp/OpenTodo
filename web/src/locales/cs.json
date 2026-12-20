@@ -1515,6 +1515,7 @@
   "Description": "Popis",
   "Description changed": "Popis změněn",
   "Desk": "Pult",
+  "Shared projects take requests from clients through a form, without an account.": "Sdílené projekty přijímají požadavky klientů přes formulář, bez účtu.",
   "Desk…": "Pult…",
   "Destination": "Cíl",
   "Destination type": "Typ cíle",
@@ -8326,5 +8327,12 @@
   "Daily note": "Denní poznámka",
   "Journal": "Deník",
   "Add to today…": "Přidat k dnešku…",
-  "From your notes": "Z vašich poznámek"
+  "From your notes": "Z vašich poznámek",
+  "A key is saved. Type a new one to replace it.": "Klíč je uložen. Napište nový, chcete-li ho nahradit.",
+  "Geoapify (your API key)": "Geoapify (váš klíč API)",
+  "Get a key at geoapify.com": "Získejte klíč na geoapify.com",
+  "Photon (free)": "Photon (zdarma)",
+  "Photon server": "Server Photon",
+  "Powered by {name}": "Využívá {name}",
+  "Remove the key": "Odebrat klíč"
 }

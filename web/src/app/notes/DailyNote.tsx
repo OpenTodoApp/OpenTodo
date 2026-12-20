@@ -65,7 +65,7 @@ function useDaily(day: string) {
   const prefs = useUserPrefsRow()
   const notes = useNoteRows()
   const id = me ? dailyNoteId(me, day) : null
-  const note = useNoteRow(id)
+  const note = useNoteRow(id, true) // One note per day for the account, whichever workspace it was written in (#3190).
   const template = dailyTemplateOf(prefs, notes)
   const key = JSON.stringify(template)
   const { data: draft } = useLoaded<DailyDraft | null>(() => dailyDraft(day, template), [day, key], { initial: null }) // eslint-disable-line react-hooks/exhaustive-deps -- the template by its content

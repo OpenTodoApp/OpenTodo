@@ -410,6 +410,9 @@
   "A habit repeats on the calendar. Choose a rule such as every day.": [
     "web/src/app/habits/HabitForm.tsx"
   ],
+  "A key is saved. Type a new one to replace it.": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
   "A key is saved; type to replace it": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
@@ -819,7 +822,8 @@
     "web/src/app/routines/AISettings.tsx"
   ],
   "API key": [
-    "web/src/app/assistant/AssistantSettings.tsx"
+    "web/src/app/assistant/AssistantSettings.tsx",
+    "web/src/app/locations/MapsSettings.tsx"
   ],
   "API key (if the endpoint needs one)": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -1549,7 +1553,7 @@
   "Address": [
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/NotificationChannelEditor.tsx",
-    "web/src/app/locations/PlacesView.tsx"
+    "web/src/app/locations/AddressField.tsx"
   ],
   "Address logging": [
     "web/src/app/auditFormat.ts"
@@ -1558,12 +1562,15 @@
     "web/src/app/locations/MapsSettings.tsx"
   ],
   "Address search is not available right now.": [
+    "web/src/app/locations/AddressField.tsx",
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Address search needs a connection.": [
+    "web/src/app/locations/AddressField.tsx",
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Addresses": [
+    "web/src/app/locations/AddressField.tsx",
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Adjusted for contrast": [
@@ -5584,7 +5591,8 @@
     "web/src/lib/assistant.ts"
   ],
   "Desk": [
-    "web/src/app/desk/DeskDialog.tsx"
+    "web/src/app/desk/DeskDialog.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Desk…": [
     "web/src/app/menus/projectMenu.tsx"
@@ -7886,6 +7894,12 @@
   "Generated on this device; plays only while you work.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Geoapify (your API key)": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
+  "Get a key at geoapify.com": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
   "Get a specific note": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -9874,7 +9888,8 @@
   "Last month": [
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
-    "web/src/app/review/StatsView.tsx"
+    "web/src/app/review/StatsView.tsx",
+    "web/src/lib/logbook.ts"
   ],
   "Last quarter": [
     "web/src/app/review/StatsView.tsx"
@@ -9922,6 +9937,7 @@
   "Last week": [
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/review/StatsView.tsx",
+    "web/src/lib/logbook.ts",
     "web/src/lib/stats.ts"
   ],
   "Last year": [
@@ -11002,6 +11018,7 @@
   ],
   "Month": [
     "web/src/app/CalendarRange.tsx",
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/review/YearOfNotes.tsx",
@@ -11734,6 +11751,7 @@
     "web/src/app/palette/registry.ts"
   ],
   "Newest": [
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/notes/NotesPage.tsx"
   ],
   "News, guides, comparisons and what is new in each release.": [
@@ -12454,6 +12472,7 @@
   "None": [
     "web/src/app/DefaultRemindersSettings.tsx",
     "web/src/app/ProjectPickerField.tsx",
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/goals/GoalForm.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/rules/RuleFields.tsx",
@@ -13295,6 +13314,7 @@
     "web/src/app/OlderVersionsDialog.tsx"
   ],
   "Oldest": [
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/notes/NotesPage.tsx"
   ],
   "Oldest changed": [
@@ -14021,6 +14041,7 @@
     "web/src/lib/colourNames.ts"
   ],
   "Order": [
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -14501,6 +14522,12 @@
   "Photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
+  "Photon (free)": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
+  "Photon server": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
   "Photos": [
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
@@ -14729,6 +14756,9 @@
   ],
   "Powered by OpenTodo · AGPL-3.0 · no tracking, no telemetry": [
     "web/src/app/InstanceBrand.tsx"
+  ],
+  "Powered by {name}": [
+    "web/src/app/locations/LocationEditor.tsx"
   ],
   "Prefer modal editing? Vim keybindings can be enabled in Settings → General → Keyboard.": [
     "web/src/app/ShortcutHelp.tsx"
@@ -15809,6 +15839,9 @@
   ],
   "Remove the date from {tasks}": [
     "web/src/app/palette/registry.ts"
+  ],
+  "Remove the key": [
+    "web/src/app/locations/MapsSettings.tsx"
   ],
   "Remove the passkey “{name}”?": [
     "web/src/app/SecurityPanel.tsx"
@@ -17642,6 +17675,9 @@
   "Shared project": [
     "web/src/app/SidebarProjects.tsx"
   ],
+  "Shared projects take requests from clients through a form, without an account.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Shared with OpenTodo. Notes, labels and names of the people on this project are not shown.": [
     "web/src/app/PublicListScreen.tsx"
   ],
@@ -17840,6 +17876,7 @@
     "web/src/app/task-list/ListMenu.tsx"
   ],
   "Show on rows": [
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Show only the tasks a query matches": [
@@ -21117,6 +21154,7 @@
   "This month": [
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/lib/logbook.ts",
     "web/src/lib/sectorNames.ts",
     "web/src/lib/stats.ts"
   ],
@@ -21486,6 +21524,7 @@
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/review/ReviewHabits.tsx",
     "web/src/app/themes/previewData.ts",
+    "web/src/lib/logbook.ts",
     "web/src/lib/sectorNames.ts",
     "web/src/lib/stats.ts"
   ],
@@ -23321,6 +23360,7 @@
   ],
   "Week": [
     "web/src/app/CalendarRange.tsx",
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/task-detail/SectorChoice.tsx",
     "web/src/app/themes/ThemePreview.tsx",
@@ -23334,7 +23374,8 @@
   ],
   "Week of {date}": [
     "web/src/app/review/StatsView.tsx",
-    "web/src/lib/assistantBlocks.ts"
+    "web/src/lib/assistantBlocks.ts",
+    "web/src/lib/logbook.ts"
   ],
   "Week starts on": [
     "web/src/lib/settingsCopy.ts"
