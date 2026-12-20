@@ -89,6 +89,23 @@ describe('Statistics dashboard', () => {
     await r.unmount()
   })
 
+  // #3209: Statistics count the current workspace only (workspaces "The current workspace on a device").
+  it('counts the current workspace only', async () => {
+    const base = { icon: '', color: 'gray', role: 'owner', ownerId: 'u1' }
+    await db.workspaces.bulkPut([{ id: 'w-home', name: 'Personal', default: true, ...base }, { id: 'w-work', name: 'Work', default: false, ...base }] as never[])
+    await seedWeek()
+    const other = await createTask({ title: 'Elsewhere' })
+    // Placed as a sync from another device would place it (create writes the current workspace).
+    await db.tasks.update(other, { workspace_id: 'w-work', completed_at: at(13), created_at: at(1) })
+    const r = await render(<StatsView />)
+    await waitFor(() => tile(r.container, 'done') === '3')
+    await r.unmount()
+    await db.meta.put({ key: 'currentWorkspace', value: 'w-work' })
+    const w = await render(<StatsView />)
+    await waitFor(() => tile(w.container, 'done') === '1')
+    await w.unmount()
+  })
+
   it('Keyboard: the heading takes focus, the period button is the next stop, and its menu changes the period (header-diet)', async () => {
     await seedWeek()
     const r = await render(<StatsView />)

@@ -32,6 +32,8 @@ export interface ViewDisplay {
   cardNotes?: boolean
   /** Nest subtasks, offered only while the layout is List (GitHub issue 1108). */
   subtasks?: boolean
+  /** Tasks without a date first under a date order or grouping (GitHub issue #3264). */
+  undatedFirst?: boolean
 }
 
 /** What the panel shows: a part without a value (layout, completed tasks, row properties) is left out. */
@@ -52,6 +54,8 @@ export interface PanelValue {
   laterInFull?: boolean
   /** Include sub-projects, offered on the List of a project with sub-projects (project-include-subprojects D1). */
   subProjects?: boolean
+  /** Tasks without a date first (GitHub issue #3264), under More options; absent where not offered. */
+  undatedFirst?: boolean
 }
 
 export const GROUP_LABEL = translatedMap<ListGroupBy>({ project: msg('Project'), due: msg('Due date'), deadline: msg('Deadline'), priority: msg('Priority'), label: msg('Label'), assignee: msg('Assignee'), workspace: msg('Workspace'), none: msg('None'), section: msg('Section'), day: msg('Time of day') })

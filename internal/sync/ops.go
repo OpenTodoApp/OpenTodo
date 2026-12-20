@@ -397,6 +397,9 @@ var Schema = map[string]map[string]Field{
 		// The label page's row layout (row-layouts D1); "" follows the account's.
 		"row_layout":   {Kind: kString, Default: `""`},
 		"hidden_props": {Kind: kStringList, Default: `[]`}, // Show on rows (issue #2263), as a view's
+		// Where tasks without a value go under a date order (GitHub issue #3264): "first",
+		// or "" and anything else for last. An enumeration as a string, like sort_dir.
+		"undated": {Kind: kString, Default: `""`},
 		// The label page's own manual order (OpenSpec change view-manual-order,
 		// design D1, D2): the ids of the tasks placed by hand, in order; tasks
 		// not listed follow by position. One whole-list register like
@@ -425,6 +428,9 @@ var Schema = map[string]map[string]Field{
 		"layout":         {Kind: kString, Default: `"list"`},
 		"show_completed": {Kind: kBool, Default: `false`},
 		"hidden_props":   {Kind: kStringList, Default: `[]`},
+		// Where tasks without a value go under a date order (GitHub issue #3264):
+		// "first", or "" for last.
+		"undated": {Kind: kString, Default: `""`},
 		// The view's row layout (row-layouts D1): "line" or "detailed"; "" follows
 		// the account's choice (user_prefs.row_layout).
 		"row_layout": {Kind: kString, Default: `""`},
@@ -720,6 +726,9 @@ var Schema = map[string]map[string]Field{
 		// The project list's row layout (row-layouts D1); "" follows the account's.
 		"row_layout":   {Kind: kString, Default: `""`},
 		"hidden_props": {Kind: kStringList, Default: `[]`}, // Show on rows (issue #2263), as a view's
+		// Where tasks without a value go under a date order (GitHub issue #3264): "first",
+		// or "" and anything else for last. An enumeration as a string, like sort_dir.
+		"undated": {Kind: kString, Default: `""`},
 		// How often this user reviews the project in the weekly review's walk
 		// (OpenSpec change project-review-cadence, design D2): "week", "2weeks",
 		// "month", "quarter" or "paused"; empty, missing or unknown reads as week.
@@ -1043,6 +1052,8 @@ var Schema = map[string]map[string]Field{
 		"inbox_sort_dir":     {Kind: kString, Default: `""`},
 		"inbox_row_layout":   {Kind: kString, Default: `""`},
 		"inbox_hidden_props": {Kind: kStringList, Default: `[]`},
+		// The Inbox's undated tasks under a date order, as a project's undated.
+		"inbox_undated": {Kind: kString, Default: `""`},
 		// The person's names for the four priority levels (OpenSpec change
 		// priority-names, design D1): one field per level so two devices
 		// renaming different levels offline both keep their edit. "" means the

@@ -149,6 +149,8 @@ export interface DisplayOptions {
   cardNotes: boolean
   /** The List layout nests subtasks under matching parents (GitHub issue 1108). */
   nested: boolean
+  /** Tasks without a date first under a date order or grouping (GitHub issue #3264). */
+  undatedFirst: boolean
 }
 
 function pick<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
@@ -170,7 +172,7 @@ export function viewOptions(v: Pick<View, 'kind' | 'group_by' | 'sort_by' | 'sor
 }
 
 /** The display options of a view; a row written before views-and-display (no fields) shows everything as before. */
-export function displayOptions(v: Partial<Pick<View, 'layout' | 'show_completed' | 'hidden_props' | 'card_notes' | 'subtasks'>>): DisplayOptions {
+export function displayOptions(v: Partial<Pick<View, 'layout' | 'show_completed' | 'hidden_props' | 'card_notes' | 'subtasks' | 'undated'>>): DisplayOptions {
   return {
     layout: pick(v.layout, VIEW_LAYOUTS, 'list'),
     showCompleted: v.show_completed === true,
@@ -178,6 +180,8 @@ export function displayOptions(v: Partial<Pick<View, 'layout' | 'show_completed'
     cardNotes: v.card_notes === true,
     // Nest subtasks (GitHub issue 1108): only the exact value nests.
     nested: v.subtasks === 'nested',
+    // Undated first (#3264): only the exact value; "" and anything else read as last.
+    undatedFirst: v.undated === 'first',
     hidden: readHiddenProps(v.hidden_props),
   }
 }
@@ -255,7 +259,7 @@ export async function createView(input: NewView): Promise<string> {
   return id
 }
 
-export type ViewPatch = Partial<Pick<View, 'name' | 'query' | 'group_by' | 'sort_by' | 'sort_dir' | 'color' | 'position' | 'layout' | 'show_completed' | 'hidden_props' | 'row_layout' | 'icon' | 'card_notes' | 'subtasks'>>
+export type ViewPatch = Partial<Pick<View, 'name' | 'query' | 'group_by' | 'sort_by' | 'sort_dir' | 'color' | 'position' | 'layout' | 'show_completed' | 'hidden_props' | 'row_layout' | 'icon' | 'card_notes' | 'subtasks' | 'undated'>>
 
 /** Edit a view: one op per changed field. The kind is fixed at creation; panels go through setPanels. */
 export async function updateView(id: string, patch: ViewPatch): Promise<void> {
@@ -477,6 +481,8 @@ export interface FieldSortContext {
   fieldPlacement?: FieldPlacement
   /** The urgency order's score of a task (urgency-sort), null without one; without it the order reads as due date. */
   score?: (task: Task) => number | null
+  /** Tasks without a value first under a date order: due date, deadline or a date field (GitHub issue #3264). */
+  undatedFirst?: boolean
 }
 
 interface SortableFieldValue {
@@ -514,6 +520,8 @@ function fieldValueFor(task: Task, selectedName: string, fieldsOf: (projectId: s
  */
 export function compareTasks(sortBy: SortBy, dir: SortDir, context?: FieldSortContext): (a: Task, b: Task) => number {
   const sign = dir === 'desc' ? -1 : 1
+  // Undated last in either direction, or first when the list asks for it (#3264).
+  const blank = context?.undatedFirst ? -1 : 1
   const fallback = (a: Task, b: Task) =>
     compareDue(a.due, b.due) || a.priority - b.priority || a.position - b.position || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
   const selectedId = fieldSortId(sortBy)
@@ -530,7 +538,7 @@ export function compareTasks(sortBy: SortBy, dir: SortDir, context?: FieldSortCo
     return (a, b) => {
       const av = valueOf(a)
       const bv = valueOf(b)
-      if (!av || !bv) return (av ? -1 : bv ? 1 : 0) || fallback(a, b)
+      if (!av || !bv) return (selected.type === 'date' ? blank : 1) * (av ? -1 : bv ? 1 : 0) || fallback(a, b)
       if (av.rank !== bv.rank) return av.rank - bv.rank
       const order = typeof av.value === 'number' && typeof bv.value === 'number'
         ? av.value - bv.value
@@ -541,7 +549,7 @@ export function compareTasks(sortBy: SortBy, dir: SortDir, context?: FieldSortCo
   switch (sortBy) {
     case 'due':
       return (a, b) => {
-        if (!a.due || !b.due) return compareDue(a.due, b.due) || fallback(a, b)
+        if (!a.due || !b.due) return blank * compareDue(a.due, b.due) || fallback(a, b)
         return sign * compareDue(a.due, b.due) || fallback(a, b)
       }
     case 'priority':
@@ -569,7 +577,7 @@ export function compareTasks(sortBy: SortBy, dir: SortDir, context?: FieldSortCo
     case 'deadline':
       // Like the due date: tasks without a deadline come last in either direction.
       return (a, b) => {
-        if (!a.deadline || !b.deadline) return (a.deadline ? -1 : b.deadline ? 1 : 0) || fallback(a, b)
+        if (!a.deadline || !b.deadline) return blank * (a.deadline ? -1 : b.deadline ? 1 : 0) || fallback(a, b)
         return sign * (a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0) || fallback(a, b)
       }
     default:
@@ -602,7 +610,7 @@ export function noProjectHeading(tasks: readonly Task[], parentOf?: InboxParentO
  * Tomorrow, each later date, then the tasks without one. `today` is the logical today.
  * Deadline keys carry a prefix so a folded group never folds its due-date namesake.
  */
-function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: string, prefix: string, none: string): ViewGroup[] {
+function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: string, prefix: string, none: string, noneFirst = false): ViewGroup[] {
   const tomorrow = addDaysISO(today, 1)
   const buckets = new Map<string, Task[]>()
   for (const task of tasks) {
@@ -613,10 +621,12 @@ function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: stri
     else buckets.set(key, [task])
   }
   const dates = [...buckets.keys()].filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort()
+  // The undated group comes last, or first when the list asks for it (GitHub issue #3264).
   const order: [string, string][] = [
+    ...(noneFirst ? [['none', none] as [string, string]] : []),
     ['overdue', t('Earlier')], ['today', t('Today')], ['tomorrow', t('Tomorrow')],
     ...dates.map((d): [string, string] => [d, formatDateHeading(d, today)]),
-    ['none', none],
+    ...(noneFirst ? [] : [['none', none] as [string, string]]),
   ]
   return order.filter(([k]) => buckets.has(k)).map(([key, heading]) => ({ key: prefix + key, heading, tasks: buckets.get(key)! }))
 }
@@ -627,7 +637,7 @@ function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: stri
  * labels is listed once, under the first of them in label order, since a list page
  * selects, drags and opens a task by its id.
  */
-export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterContext, 'today' | 'labels' | 'projects' | 'workspaces' | 'workspaceOf' | 'me' | 'members'>, once = false): ViewGroup[] {
+export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterContext, 'today' | 'labels' | 'projects' | 'workspaces' | 'workspaceOf' | 'me' | 'members'> & { undatedFirst?: boolean }, once = false): ViewGroup[] {
   const buckets = new Map<string, Task[]>()
   const put = (key: string, task: Task) => {
     const list = buckets.get(key)
@@ -644,10 +654,10 @@ export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterCont
       return emit([1, 2, 3, 4].map((p) => [`p${p}`, priorityName(p)]))
     case 'due':
       // A zoned due groups under its date in the viewer's zone (absolute-datetimes).
-      return byDay(tasks, (task) => localDate(task.due), ctx.today, '', t('No date'))
+      return byDay(tasks, (task) => localDate(task.due), ctx.today, '', t('No date'), ctx.undatedFirst)
     case 'deadline':
       // A deadline is a floating date; its passed days are Earlier, as a due date's (group-by-deadline D2).
-      return byDay(tasks, (task) => task.deadline ?? null, ctx.today, 'deadline:', t('No deadline'))
+      return byDay(tasks, (task) => task.deadline ?? null, ctx.today, 'deadline:', t('No deadline'), ctx.undatedFirst)
     case 'label': {
       // A task with several labels appears under each of them.
       const labels = activeLabels([...ctx.labels])
@@ -714,7 +724,7 @@ export function runView(view: View, ctx: ViewContext): ViewResult {
   const c = compileView(view, ctx, displayOptions(view).showCompleted)
   if (!c.ok) return c
   const { groupBy, sortBy, sortDir } = viewOptions(view)
-  const scoped = viewScope(c, ctx)
+  const scoped = { ...viewScope(c, ctx), undatedFirst: displayOptions(view).undatedFirst }
   const tasks = scoped.tasks.filter(c.test).sort(viewComparator(view, sortBy, sortDir, scoped))
   return { ok: true, tasks, groups: groupTasks(tasks, groupBy, scoped), warnings: c.warnings }
 }
@@ -745,7 +755,7 @@ export function evaluateViews(views: View[], ctx: ViewContext, limit = PANEL_TAS
   for (const tk of every.length ? ctx.everyWorkspace!.tasks : []) for (const l of every) if (l.test(tk)) l.matches.push(tk)
   for (const l of live) {
     const { groupBy, sortBy, sortDir } = viewOptions(l.view)
-    const scoped = viewScope(l, ctx)
+    const scoped = { ...viewScope(l, ctx), undatedFirst: displayOptions(l.view).undatedFirst }
     const sorted = l.matches.sort(viewComparator(l.view, sortBy, sortDir, scoped))
     const firstN: Task[] = []
     if (limit > 0) {

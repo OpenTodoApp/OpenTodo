@@ -2524,6 +2524,7 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       },
       "notes": {
@@ -2571,7 +2572,8 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
-        "sub_projects": "bool"
+        "sub_projects": "bool",
+        "undated": "string"
       },
       "projects": {
         "aisles": "bool",
@@ -2791,6 +2793,7 @@
         "inbox_row_layout": "string",
         "inbox_sort_by": "string",
         "inbox_sort_dir": "string",
+        "inbox_undated": "string",
         "language": "string",
         "maps": "string",
         "method_mode": "string",
@@ -2870,6 +2873,7 @@
         "sort_by": "string",
         "sort_dir": "string",
         "subtasks": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -3832,6 +3836,7 @@
       "row_layout": "string",
       "sort_by": "string",
       "sort_dir": "string",
+      "undated": "string",
       "workspace_id": "nullable_string"
     },
     "memory": {
@@ -3901,7 +3906,8 @@
       "row_layout": "string",
       "sort_by": "string",
       "sort_dir": "string",
-      "sub_projects": "bool"
+      "sub_projects": "bool",
+      "undated": "string"
     },
     "reminder": {
       "created_at": "number",
@@ -4096,6 +4102,7 @@
       "inbox_row_layout": "string",
       "inbox_sort_by": "string",
       "inbox_sort_dir": "string",
+      "inbox_undated": "string",
       "language": "string",
       "maps": "string",
       "method_mode": "string",
@@ -4174,6 +4181,7 @@
       "sort_by": "string",
       "sort_dir": "string",
       "subtasks": "string",
+      "undated": "string",
       "workspace_id": "nullable_string"
     }
   },
@@ -5763,6 +5771,7 @@
         "labels[].row_layout": "string",
         "labels[].sort_by": "string",
         "labels[].sort_dir": "string",
+        "labels[].undated": "string",
         "labels[].workspace_id": "nullable_string"
       }
     },
@@ -5781,6 +5790,7 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -8007,6 +8017,7 @@
         "views[].sort_by": "string",
         "views[].sort_dir": "string",
         "views[].subtasks": "string",
+        "views[].undated": "string",
         "views[].workspace_id": "nullable_string"
       }
     },
@@ -8035,6 +8046,7 @@
         "sort_by": "string",
         "sort_dir": "string",
         "subtasks": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -8713,6 +8725,7 @@
         "row_layout": "string?",
         "sort_by": "string?",
         "sort_dir": "string?",
+        "undated": "string?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -8728,6 +8741,7 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -9243,6 +9257,7 @@
         "sort_by": "string?",
         "sort_dir": "string?",
         "subtasks": "string?",
+        "undated": "string?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -9268,6 +9283,7 @@
         "sort_by": "string",
         "sort_dir": "string",
         "subtasks": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -10702,6 +10718,7 @@
         "row_layout": "string?",
         "sort_by": "string?",
         "sort_dir": "string?",
+        "undated": "string?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -10717,6 +10734,7 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -12847,6 +12865,7 @@
         "sort_by": "string?",
         "sort_dir": "string?",
         "subtasks": "string?",
+        "undated": "string?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -12872,6 +12891,7 @@
         "sort_by": "string",
         "sort_dir": "string",
         "subtasks": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
