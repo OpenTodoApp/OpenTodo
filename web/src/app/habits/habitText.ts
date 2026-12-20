@@ -2,7 +2,7 @@
 // shared by the thread, the month grid, the Habits screen and the Today strip.
 import { HUES, hueFor, type HueName } from '../../ui'
 import type { DayState, HabitStats } from '../../lib/habits'
-import { monthName, weekday } from '../../lib/dates'
+import { formatDate } from '../../lib/dates'
 import { msg, t, translatedMap } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 
@@ -10,12 +10,17 @@ export const STATE_TEXT = translatedMap<DayState>({
   done: msg('done'), tiny: msg('tiny version'), partial: msg('part of the amount'), skipped: msg('skipped'), missed: msg('missed'), rest: msg('rest day'), pending: msg('due, not done yet'), upcoming: msg('upcoming'), blank: msg('not scheduled'),
 })
 
-/** "6 October, skipped": a day of the month grid; "…, with a note" when the day has one (habit-notes D3). */
+/** A day's label with ", with a note" when the day has one (habit-notes D3). */
+const withNote = (day: string, note: boolean) => note ? `${day}, ${t('with a note')}` : day
+
+/**
+ * "6 October, skipped": a day of the month grid; "…, with a note" when the day has one (habit-notes D3).
+ * The date is written as the app writes dates ("6. Oktober" in German, "October 6" in US English).
+ */
 export function dayLabel(iso: string, state: DayState, note = false): string {
-  const month = monthName(iso.slice(0, 7), 'long', false)
-  const day = `${Number(iso.slice(8, 10))} ${month}, ${STATE_TEXT[state]}`
-  return note ? `${day}, ${t('with a note')}` : day
+  return withNote(`${formatDate(iso, 'dayMonth')}, ${STATE_TEXT[state]}`, note)
 }
+
 
 /** "5 of 8 glasses": an amount habit's day (habit-targets D3). */
 export function amountText(amount: number, goal: number, unit?: string): string {
@@ -24,7 +29,7 @@ export function amountText(amount: number, goal: number, unit?: string): string 
 
 /** "Wednesday 11 November, skipped": a day of the thread; "…, 5 of 8 glasses" for an amount habit's day with some. */
 export function threadDayLabel(iso: string, state: DayState, note = false, amount?: { amount: number; goal: number; unit?: string }): string {
-  const day = `${weekday(iso)} ${dayLabel(iso, state, note)}`
+  const day = withNote(`${formatDate(iso, 'full')}, ${STATE_TEXT[state]}`, note)
   return amount ? `${day}, ${amountText(amount.amount, amount.goal, amount.unit)}` : day
 }
 

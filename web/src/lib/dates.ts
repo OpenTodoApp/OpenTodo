@@ -419,7 +419,7 @@ export function formatDateHeading(iso: string, today = logicalToday(), p: Resolv
 // preference on `system` the output is what the app showed before the change:
 // dates as the locale writes them and due times as their stored `HH:MM`.
 
-export type DateStyle = 'compact' | 'numeric' | 'long' | 'heading' | 'full'
+export type DateStyle = 'compact' | 'numeric' | 'long' | 'heading' | 'full' | 'dayMonth'
 export type InstantStyle = 'time' | 'date' | 'datetime' | 'long'
 
 export interface ResolvedDateTime {
@@ -557,6 +557,7 @@ export function monthName(iso: string, style: 'long' | 'short' = 'long', withYea
  * - long: `Wed 14 Oct` / `Wed, Oct 14` (the reminder list)
  * - heading: `Wednesday 14 Oct` / `Wednesday, Oct 14` (date group headings)
  * - full: `Wednesday 14 October` / `Wednesday, October 14` (the display's date, display-mode)
+ * - dayMonth: `14 October` / `October 14` (a day named without its weekday: a habit's month grid)
  * With `iso` every style shows `2026-10-14`, after the weekday for long and heading.
  */
 export function formatDate(iso: string, style: DateStyle, p: ResolvedDateTime = current, today = logicalToday()): string {
@@ -572,23 +573,27 @@ export function formatDate(iso: string, style: DateStyle, p: ResolvedDateTime = 
       case 'long': return fmt(otherYear ? { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' }).format(dt)
       case 'heading': return fmt({ weekday: 'long', month: 'short', day: 'numeric' }).format(dt)
       case 'full': return fmt({ weekday: 'long', month: 'long', day: 'numeric' }).format(dt)
+      case 'dayMonth': return fmt({ month: 'long', day: 'numeric' }).format(dt)
     }
   }
   const day = dt.getDate()
   const year = dt.getFullYear()
+  // full and dayMonth name the month in full and leave the year out, as heading does.
+  const longMonth = style === 'full' || style === 'dayMonth'
+  const noYear = style === 'heading' || longMonth
   if (style === 'numeric') {
     return p.date === 'DM' ? `${pad(day)}/${pad(dt.getMonth() + 1)}/${year}` : `${pad(dt.getMonth() + 1)}/${pad(day)}/${year}`
   }
   // The forced order is the locale's own: let Intl write it, with the language's
   // punctuation ("3. Nov." in German, "3 nov." in French).
   if (p.date === systemDateTime().order) {
-    const withYear = otherYear && style !== 'heading' && style !== 'full'
-    const month: Intl.DateTimeFormatOptions['month'] = style === 'full' ? 'long' : 'short'
+    const withYear = otherYear && !noYear
+    const month: Intl.DateTimeFormatOptions['month'] = longMonth ? 'long' : 'short'
     const weekdayOpt: Intl.DateTimeFormatOptions['weekday'] = style === 'long' ? 'short' : style === 'heading' || style === 'full' ? 'long' : undefined
     return fmt({ ...(weekdayOpt ? { weekday: weekdayOpt } : {}), ...(withYear ? { year: 'numeric' } : {}), month, day: 'numeric' }).format(dt)
   }
-  const month = fmt({ month: style === 'full' ? 'long' : 'short' }).format(dt)
-  const withYear = otherYear && style !== 'heading' && style !== 'full'
+  const month = fmt({ month: longMonth ? 'long' : 'short' }).format(dt)
+  const withYear = otherYear && !noYear
   if (p.date === 'DM') return `${wd ? `${wd} ` : ''}${day} ${month}${withYear ? ` ${year}` : ''}`
   return `${wd ? `${wd}, ` : ''}${month} ${day}${withYear ? `, ${year}` : ''}`
 }
