@@ -4040,6 +4040,7 @@
   "Reset {name} to derived": "{name} を導出値に戻す",
   "Resize sidebar": "サイドバーのサイズを変更",
   "Resize the note": "ノートのサイズを変更",
+  "Resize the planning list": "計画リストのサイズを変更",
   "Resize the task panel": "タスクパネルのサイズを変更",
   "Response": "レスポンス",
   "Restart OpenTodo to finish the restore.": "復元を完了するには OpenTodo を再起動してください。",

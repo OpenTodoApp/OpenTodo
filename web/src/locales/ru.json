@@ -4320,6 +4320,7 @@
   "Reset {name} to derived": "Вернуть {name} к производному",
   "Resize sidebar": "Изменить ширину боковой панели",
   "Resize the note": "Изменить размер заметки",
+  "Resize the planning list": "Изменить ширину списка планирования",
   "Resize the task panel": "Изменить ширину панели задачи",
   "Response": "Ответ",
   "Restart OpenTodo to finish the restore.": "Перезапустите OpenTodo, чтобы завершить восстановление.",

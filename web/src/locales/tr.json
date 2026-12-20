@@ -4325,6 +4325,7 @@
   "Reset {name} to derived": "{name} için türetilene sıfırla",
   "Resize sidebar": "Kenar çubuğunu yeniden boyutlandır",
   "Resize the note": "Notu yeniden boyutlandır",
+  "Resize the planning list": "Planlama listesini yeniden boyutlandır",
   "Resize the task panel": "Görev panelini yeniden boyutlandır",
   "Response": "Yanıt",
   "Restart OpenTodo to finish the restore.": "Geri yüklemeyi tamamlamak için OpenTodo’yu yeniden başlatın.",
