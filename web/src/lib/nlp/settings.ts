@@ -1,6 +1,7 @@
 // Per-device quick-add preferences. Stored only in this browser's localStorage and
 // never synced (natural-language-capture: "Per-device parsing toggle").
 import { activeLanguages, VOCABULARIES, type DayMonthOrder } from './vocab'
+import { loadChinese } from './segment'
 import { createStoredValue, jsonCodec, writeJSON } from '../deviceStorage'
 
 export interface QuickAddSettings {
@@ -42,8 +43,10 @@ export const onQuickAddSettingsChange: (fn: () => void) => () => void = stored.s
  * chosen) followed by the browser's languages. English is always active.
  */
 export function resolveLanguages(s: QuickAddSettings, browser: readonly string[], language?: string | null): string[] {
-  if (s.languages !== null) return activeLanguages(s.languages)
-  return activeLanguages(language && language !== 'system' ? [language, ...browser] : browser)
+  const out = activeLanguages(s.languages !== null ? s.languages : language && language !== 'system' ? [language, ...browser] : browser)
+  // Chinese reads through a segmenter loaded only for those who use it (#3288): start it now, before the first keystroke.
+  if (out.includes('zh')) void loadChinese()
+  return out
 }
 
 /** What decided the numeric date order. */
