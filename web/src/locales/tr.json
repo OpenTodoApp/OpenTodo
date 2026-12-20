@@ -7980,6 +7980,7 @@
   "Copy it now: it will not be shown again.": "Şimdi kopyala: bir daha gösterilmeyecek.",
   "Delete form": "Formu sil",
   "Desk": "Desk",
+  "Shared projects take requests from clients through a form, without an account.": "Paylaşılan projeler, müşterilerden hesap gerektirmeden bir form aracılığıyla talep alır.",
   "Desk…": "Desk…",
   "Do date": "Yapılacak tarih",
   "Edit form": "Formu düzenle",
@@ -8326,5 +8327,12 @@
   "The note is the same as this version.": "Not bu sürümle aynı.",
   "Choose a day": "Gün seç",
   "Daily note": "Günlük not",
-  "Journal": "Günlük"
+  "Journal": "Günlük",
+  "A key is saved. Type a new one to replace it.": "Bir anahtar kayıtlı. Değiştirmek için yenisini yazın.",
+  "Geoapify (your API key)": "Geoapify (kendi API anahtarınız)",
+  "Get a key at geoapify.com": "geoapify.com adresinden anahtar alın",
+  "Photon (free)": "Photon (ücretsiz)",
+  "Photon server": "Photon sunucusu",
+  "Powered by {name}": "{name} tarafından sağlanır",
+  "Remove the key": "Anahtarı kaldır"
 }

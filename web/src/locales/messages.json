@@ -410,6 +410,9 @@
   "A habit repeats on the calendar. Choose a rule such as every day.": [
     "web/src/app/habits/HabitForm.tsx"
   ],
+  "A key is saved. Type a new one to replace it.": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
   "A key is saved; type to replace it": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
@@ -819,7 +822,8 @@
     "web/src/app/routines/AISettings.tsx"
   ],
   "API key": [
-    "web/src/app/assistant/AssistantSettings.tsx"
+    "web/src/app/assistant/AssistantSettings.tsx",
+    "web/src/app/locations/MapsSettings.tsx"
   ],
   "API key (if the endpoint needs one)": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -1546,7 +1550,7 @@
   "Address": [
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/NotificationChannelEditor.tsx",
-    "web/src/app/locations/PlacesView.tsx"
+    "web/src/app/locations/AddressField.tsx"
   ],
   "Address logging": [
     "web/src/app/auditFormat.ts"
@@ -1555,12 +1559,15 @@
     "web/src/app/locations/MapsSettings.tsx"
   ],
   "Address search is not available right now.": [
+    "web/src/app/locations/AddressField.tsx",
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Address search needs a connection.": [
+    "web/src/app/locations/AddressField.tsx",
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Addresses": [
+    "web/src/app/locations/AddressField.tsx",
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Adjusted for contrast": [
@@ -5579,7 +5586,8 @@
     "web/src/lib/assistant.ts"
   ],
   "Desk": [
-    "web/src/app/desk/DeskDialog.tsx"
+    "web/src/app/desk/DeskDialog.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Desk…": [
     "web/src/app/menus/projectMenu.tsx"
@@ -7878,6 +7886,12 @@
   ],
   "Generated on this device; plays only while you work.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Geoapify (your API key)": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
+  "Get a key at geoapify.com": [
+    "web/src/app/locations/MapsSettings.tsx"
   ],
   "Get a specific note": [
     "web/src/lib/rules/sentence.ts"
@@ -14501,6 +14515,12 @@
   "Photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
+  "Photon (free)": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
+  "Photon server": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
   "Photos": [
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
@@ -14729,6 +14749,9 @@
   ],
   "Powered by OpenTodo · AGPL-3.0 · no tracking, no telemetry": [
     "web/src/app/InstanceBrand.tsx"
+  ],
+  "Powered by {name}": [
+    "web/src/app/locations/LocationEditor.tsx"
   ],
   "Prefer modal editing? Vim keybindings can be enabled in Settings → General → Keyboard.": [
     "web/src/app/ShortcutHelp.tsx"
@@ -15809,6 +15832,9 @@
   ],
   "Remove the date from {tasks}": [
     "web/src/app/palette/registry.ts"
+  ],
+  "Remove the key": [
+    "web/src/app/locations/MapsSettings.tsx"
   ],
   "Remove the passkey “{name}”?": [
     "web/src/app/SecurityPanel.tsx"
@@ -17644,6 +17670,9 @@
   ],
   "Shared project": [
     "web/src/app/SidebarProjects.tsx"
+  ],
+  "Shared projects take requests from clients through a form, without an account.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Shared with OpenTodo. Notes, labels and names of the people on this project are not shown.": [
     "web/src/app/PublicListScreen.tsx"

@@ -1573,6 +1573,7 @@
   "Description": "Beskrivning",
   "Description changed": "Beskrivningen ändrad",
   "Desk": "Disk",
+  "Shared projects take requests from clients through a form, without an account.": "Delade projekt tar emot förfrågningar från kunder via ett formulär, utan konto.",
   "Desk…": "Disk…",
   "Destination": "Mål",
   "Destination type": "Typ av mål",
@@ -8326,5 +8327,12 @@
   "The note is the same as this version.": "Anteckningen är densamma som denna version.",
   "Choose a day": "Välj en dag",
   "Daily note": "Dagsanteckning",
-  "Journal": "Dagbok"
+  "Journal": "Dagbok",
+  "A key is saved. Type a new one to replace it.": "En nyckel är sparad. Skriv en ny för att ersätta den.",
+  "Geoapify (your API key)": "Geoapify (din API-nyckel)",
+  "Get a key at geoapify.com": "Skaffa en nyckel på geoapify.com",
+  "Photon (free)": "Photon (gratis)",
+  "Photon server": "Photon-server",
+  "Powered by {name}": "Drivs av {name}",
+  "Remove the key": "Ta bort nyckeln"
 }

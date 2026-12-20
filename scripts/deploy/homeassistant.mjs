@@ -9,7 +9,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { checkShared, imageFor, isMap, latestRelease, listFiles, pngSize, readText, ROOT, same } from './common.mjs'
+import { checkShared, escapeRegExp, imageFor, isMap, latestRelease, listFiles, pngSize, readText, ROOT, same } from './common.mjs'
 import { parseYaml, YAML_FULL } from './yaml.mjs'
 
 export const UPSTREAM = 'deploy/homeassistant/upstream'
@@ -50,7 +50,7 @@ export function checkVersion(version, changelog) {
   if (!changelog) return []
   const r = latestRelease(changelog)
   const v = `${r.major}.${r.minor}.${r.patch}`
-  return new RegExp(`^${v.replace(/\./g, '\\.')}(\\.\\d+)?$`).test(version ?? '')
+  return new RegExp(`^${escapeRegExp(v)}(\\.\\d+)?$`).test(version ?? '')
     ? []
     : [`version must be ${v} (or ${v}.<n> for a change to the add-on alone), the latest release in CHANGELOG.md, got: ${version}`]
 }
@@ -113,7 +113,7 @@ export function checkDockerfile(text, ctx) {
   if (!version) errors.push('Dockerfile: needs ARG OPENTODO_VERSION=<release> (scripts/bump.sh changes it)')
   // A release from before the move to OpenTodoApp exists only under the legacy name (scripts/bump.sh picks it the same way).
   const image = version ? imageFor(ctx.facts, version) : ctx.facts.image
-  if (!new RegExp(`^FROM ${image.replace(/[./]/g, '\\$&')}:\\$\\{OPENTODO_VERSION\\} AS opentodo$`, 'm').test(text)) errors.push(`Dockerfile: needs FROM ${image}:\${OPENTODO_VERSION} AS opentodo`)
+  if (!new RegExp(`^FROM ${escapeRegExp(image)}:\\$\\{OPENTODO_VERSION\\} AS opentodo$`, 'm').test(text)) errors.push(`Dockerfile: needs FROM ${image}:\${OPENTODO_VERSION} AS opentodo`)
   if (!/^FROM ghcr\.io\/home-assistant\/base:\d+\.\d+$/m.test(text)) errors.push('Dockerfile: the add-on must be FROM ghcr.io/home-assistant/base:<x.y> (Dependabot follows it)')
   if (!/^COPY --from=opentodo \/opentodo \/usr\/bin\/opentodo$/m.test(text)) errors.push('Dockerfile: must COPY --from=opentodo /opentodo /usr/bin/opentodo')
   if (!/^HEALTHCHECK .*CMD \["\/usr\/bin\/opentodo", "healthcheck"\]$/m.test(text)) errors.push('Dockerfile: the HEALTHCHECK must run ["/usr/bin/opentodo", "healthcheck"]')
@@ -171,7 +171,7 @@ export function check(ctx, root = ROOT) {
   errors.push(...checkRunScript(readText(`${ADDON}/run.sh`, root)))
   if (cfg.version && docker.version && !cfg.version.startsWith(`${docker.version}`)) errors.push(`config.yaml version ${cfg.version} must start with the OpenTodo version in the Dockerfile, ${docker.version}`)
   const changes = readText(`${ADDON}/CHANGELOG.md`, root) ?? ''
-  if (cfg.version && !new RegExp(`^## ${cfg.version.replace(/\./g, '\\.')}$`, 'm').test(changes)) errors.push(`opentodo/CHANGELOG.md needs a "## ${cfg.version}" entry`)
+  if (cfg.version && !new RegExp(`^## ${escapeRegExp(cfg.version)}$`, 'm').test(changes)) errors.push(`opentodo/CHANGELOG.md needs a "## ${cfg.version}" entry`)
   if (cfg.variables) {
     errors.push(...checkShared({ image: docker.version ? `${ctx.facts.image}:${docker.version}` : null, port: cfg.port, dataTarget: docker.dataTarget, variables: cfg.variables, policy: 'release' }, ctx))
   }
