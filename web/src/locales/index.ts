@@ -28,6 +28,8 @@ export const SHIPPED = [
   { code: 'cs', name: 'Čeština', community: true },
   // An AI-assisted draft reviewed line by line by a native Swedish speaker.
   { code: 'sv', name: 'Svenska', community: true },
+  // AI-assisted, reviewed line by line by its native Danish maintainer.
+  { code: 'da', name: 'Dansk', community: true },
 ] as const satisfies readonly ShippedLanguage[]
 
 /** One entry of SHIPPED. */
