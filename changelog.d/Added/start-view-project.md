@@ -1,0 +1,1 @@
+- **A project as the start view.** Settings → Tasks → Start view now lists your projects, so the app can open straight on the one you use most (#3226).

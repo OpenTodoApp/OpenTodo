@@ -24,7 +24,7 @@ import { inboxParents, isInboxTask, type InboxParentOf } from './inbox'
 import { priorityName } from './priority'
 import { uuid } from './ids'
 import { workspaceFields } from './workspaces'
-import { lastList, type LastList } from './lastList'
+import { lastList, openableList, type LastList } from './lastList'
 import { compareManual, orderRank } from './viewOrder'
 import { spanOf } from './span'
 import { startClock, startMoment } from './startClock'
@@ -788,14 +788,15 @@ export const START_VIEW_KEY = 'startView'
 /**
  * Built-in views that can be a start view (`projects` is the All projects page,
  * OpenSpec change start-view-all-projects), plus `last` for the last list used on
- * this device (OpenSpec change start-view-last-used), `view:<id>` for a saved view
+ * this device (OpenSpec change start-view-last-used), `view:<id>` for a saved view,
+ * `project:<id>` for a project (start-view-project, GitHub issue #3226)
  * and `display:<path>` for a display route with its options (OpenSpec `display-mode`).
  */
 export const BUILTIN_START_VIEWS = ['inbox', 'today', 'upcoming', 'anytime', 'projects', 'completed', 'filter', 'waiting'] as const
 /** Start views of places folded into others (fewer-destinations): a device that chose one opens the replacement. */
 const FOLDED_START_VIEWS: Readonly<Record<string, BuiltinStartView>> = { next: 'anytime', loop: 'today' }
 export type BuiltinStartView = (typeof BUILTIN_START_VIEWS)[number]
-export type StartView = BuiltinStartView | 'last' | `view:${string}` | `display:${string}`
+export type StartView = BuiltinStartView | 'last' | `view:${string}` | `project:${string}` | `display:${string}`
 
 /** The display start views offered in Settings; projects and saved views are pinned from the display itself. */
 export const DISPLAY_START_VIEWS = [
@@ -807,9 +808,10 @@ export const DISPLAY_START_VIEWS = [
  * Whether this version knows `v`. A value written by a later version (or a saved view
  * no longer listed) reads as the Inbox, which is what `resolveStartView` opens for it.
  */
-export function isKnownStartView(v: string, viewIds: readonly string[]): boolean {
+export function isKnownStartView(v: string, viewIds: readonly string[], projectIds: readonly string[] = []): boolean {
   if (v === 'last' || v.startsWith('display:')) return true
   if (v.startsWith('view:')) return viewIds.includes(v.slice('view:'.length))
+  if (v.startsWith('project:')) return projectIds.includes(v.slice('project:'.length))
   return (BUILTIN_START_VIEWS as readonly string[]).includes(v) || Object.hasOwn(FOLDED_START_VIEWS, v)
 }
 
@@ -867,6 +869,13 @@ export async function resolveStartView(): Promise<ResolvedStart> {
     const view = await db.views.get(id)
     if (view && !view.deleted_at) return { kind: 'saved', id }
     return removed()
+  }
+  // A project opens as Last used would open it: gone falls back with the notice, another workspace's quietly.
+  if (typeof v === 'string' && v.startsWith('project:')) {
+    const row = await db.projects.get(v.slice('project:'.length))
+    if (!row || row.deleted_at || row.archived) return removed()
+    const list = await openableList({ view: 'project', id: row.id })
+    return list ? { kind: 'last', list } : { kind: 'builtin', view: 'inbox', removed: false }
   }
   if (typeof v === 'string' && v.startsWith('display:')) {
     const path = v.slice('display:'.length)
