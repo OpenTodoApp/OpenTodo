@@ -4,14 +4,14 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { configVariables, latestRelease, loadFacts, readText, ROOT } from './common.mjs'
+import { configVariables, escapeRegExp, latestRelease, loadFacts, readText, ROOT } from './common.mjs'
 import { check, checkAll, parseToml, PATHS } from './dokploy.mjs'
 
 const facts = loadFacts()
 const ctx = { facts, configVars: configVariables(), changelog: readText('CHANGELOG.md') }
 const { major, minor, patch } = latestRelease(ctx.changelog)
 const TAG = `${major}.${minor}.${patch}`
-const esc = (s) => s.replace(/\./g, '\\.')
+const esc = escapeRegExp
 const files = () => ({
   compose: readText(PATHS.compose),
   template: readText(PATHS.template),

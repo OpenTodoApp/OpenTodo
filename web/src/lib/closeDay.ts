@@ -9,7 +9,7 @@ import { db, type AssistantUndo } from './db'
 import { msg, t, translatedMap } from './i18n'
 import type { MethodInput } from './method/rules'
 import { keepsSubtasksNow, type Change } from './ops'
-import { carryOverOf, FOCUS_MAX, REVIEW_ID, storedFocus, TOMORROW_NOTE_MAX, type CarryOverItem, type CarryOverRecord, type FocusBefore } from './review'
+import { carryOverOf, FOCUS_MAX, REVIEW_ID, repeatsDoneOn, storedFocus, TOMORROW_NOTE_MAX, type CarryOverItem, type CarryOverRecord, type FocusBefore } from './review'
 import { canEditTasks, membershipMap, roleOf } from './sharing'
 import { compute, countedTasks, sharedIds } from './stats'
 import type { Membership, Review, Task } from './types'
@@ -63,7 +63,8 @@ export function daySummary(input: MethodInput, review: Pick<Review, 'focus' | 'f
     .sort((a, b) => (a.completed_at ?? 0) - (b.completed_at ?? 0))
   const byId = new Map(input.tasks.filter((x) => !x.deleted_at).map((x) => [x.id, x]))
   const focus = storedFocus(review, today).map((id) => byId.get(id)).filter((x): x is Task => !!x)
-  return { planned: unfinished.length + done, done, completed, focusDone: focus.filter((x) => x.completed_at).length, focusTotal: focus.length, unfinished }
+  const repeats = repeatsDoneOn(input.tasks, today)
+  return { planned: unfinished.length + done, done, completed, focusDone: focus.filter((x) => x.completed_at || repeats.has(x.id)).length, focusTotal: focus.length, unfinished }
 }
 
 /** One carry-over decision: device state until the day is closed (close-the-day-redesign D5). */

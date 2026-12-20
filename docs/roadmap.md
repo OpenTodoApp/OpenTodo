@@ -26,7 +26,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `signed-web-app` | The installed app checks every update against a file list signed at release, so a compromised server cannot serve changed code; report-only first | In progress (28 of 40) |
 | `external-security-review` | A threat model and disclosure policy; an independent security review is optional, depending on funding | In progress (38 of 44) |
 | `caldav-verified` | CalDAV verified on real clients | In progress (6 of 16) |
-| `ot-package-managers` | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts | In progress (18 of 27) |
+| `ot-package-managers` | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts | In progress (19 of 28) |
 | `play-production` | Google Play production, F-Droid and reproducible builds: reproducible builds, the F-Droid metadata and the Play upload are in; the store listings wait for the owner's Play Console and F-Droid steps | In progress (15 of 18) |
 | `ios-shell` | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock | In progress (25 of 34) |
 | `ios-distribution` | The iPhone app in TestFlight and the App Store | In progress (16 of 29) |
@@ -46,6 +46,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `ios-quick-look` | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first | In progress (4 of 5) |
 | `ios-web-location` | "Use my location" in a task's location editor works in the iPhone app | In progress (5 of 6) |
 | `home-assistant-zones` | Home Assistant's zones as saved locations, kept in step by Home Assistant; built, the integration's side follows | In progress (6 of 8) |
+| `address-search-key` | A new location's address is looked up as you type and fills its coordinates; results near you first; address search through Geoapify with the owner's own API key | In progress (7 of 8) |
 | `click-selects-title` | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; the device setting went, and the account's "Click a task to" (`click-default`) keeps Open details | Shipped in 1.18 |
 | `day-manual-order` | Arrange a day by hand in Today (any grouping) and Upcoming, one order for both; a day's tasks by part of the day under Due date | Shipped in 1.8 |
 | `new-project-top-level` | New project in the sidebar starts at the top level, whatever project is on screen | In progress (2 of 3) |

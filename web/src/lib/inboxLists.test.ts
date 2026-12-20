@@ -60,9 +60,9 @@ describe('Deferred tasks (start-dates)', () => {
     expect(groups.map((g) => [g.date, g.tasks.map((x) => x.title)])).toEqual([['2026-10-21', ['Book flights']]])
   })
 
-  it('Deferred with a later due date: Upcoming does not list it, its project view shows it under Later', () => {
+  it('Deferred with a later due date: Upcoming lists it under that date, its project view shows it under Later (#3208)', () => {
     const t = task({ title: 'Quote', project_id: 'p1', due: { date: '2026-10-24' }, start: '2026-10-21' })
-    expect(upcomingList([t], TODAY)).toEqual([])
+    expect(groupUpcoming(upcomingList([t], TODAY), TODAY).map((g) => [g.date, g.tasks.map((x) => x.title)])).toEqual([['2026-10-24', ['Quote']]])
     expect(inLater(t, TODAY)).toBe(true)
   })
 
