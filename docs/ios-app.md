@@ -148,7 +148,7 @@ On an iPad, or any window 600 pt wide or more, the app shows its own sidebar bes
 
 ## Apple Watch
 
-The Apple Watch app shows Today from your iPhone: tap a task to complete it, and the **+** adds one by dictation, scribble or keyboard, as quick add on the phone would read it. Its complication draws your day as a dial: the tasks with a time as dots on the clock face, and the minutes to the next one. The watch never syncs or talks to your server itself: everything goes through the OpenTodo app on your iPhone, which answers even when it is closed. While an encrypted account is locked, the watch shows the count only.
+The Apple Watch app shows Today from your iPhone: tap a task to complete it, and the **+** adds one by dictation, scribble or keyboard, as quick add on the phone would read it. It has two complications. **Today**, in a round slot, shows one number: the minutes to your next task when it is less than an hour away, with a ring that closes as it nears, otherwise how many tasks are left today, in the day's ring, and a tick when nothing is left; in a corner, the line at the top or a wide slot it shows the minutes and the next task. **Add task** is a + that opens a new task: tap the button and say it, with its day and time ("Call Marco tomorrow at 9"). The watch never syncs or talks to your server itself: everything goes through the OpenTodo app on your iPhone, which answers even when it is closed. While an encrypted account is locked, the watch shows the count only.
 
 It comes with the iPhone app: open the **Watch** app on your iPhone, find OpenTodo and tap **Install**.
 

@@ -85,6 +85,8 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
 
 struct TodayView: View {
     @ObservedObject var store: WatchStore
+    /// Open from the Add complication (watch-countdown-add D2): one tap away from dictation.
+    @State private var adding = false
 
     var body: some View {
         NavigationStack {
@@ -128,6 +130,12 @@ struct TodayView: View {
                     .accessibilityLabel(Text("Add task"))
                 }
             }
+            .sheet(isPresented: $adding) {
+                AddView(store: store)
+            }
+        }
+        .onOpenURL { url in
+            if url.host == "add" { adding = true }
         }
     }
 
@@ -141,5 +149,26 @@ struct TodayView: View {
         case 3: return .blue
         default: return .secondary
         }
+    }
+}
+
+/// The new task the Add complication opens (watch-countdown-add D2): one large button that takes the
+/// words by dictation, scribble or keyboard, then closes. watchOS opens text input only on a tap.
+struct AddView: View {
+    @ObservedObject var store: WatchStore
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        TextFieldLink(prompt: Text("Add task")) {
+            Image(systemName: "mic.fill")
+                .font(.system(size: 40, weight: .semibold))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } onSubmit: { text in
+            store.add(text)
+            dismiss()
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(TodayView.accent)
+        .accessibilityLabel(Text("Add task"))
     }
 }
