@@ -9,9 +9,9 @@ import { applyPanelWidth, closePanel, openPanel, panelOccupant, panelPage, PLAN_
 import { PanelFrame } from '../PanelFrame'
 import { PanelResizeHandle } from '../sidePanel'
 import { useViewData } from '../useViews'
-import { planSources, planSourceTasks, readTray, resolveSource, saveTray, SECTORS_SOURCE, type PlanSource, type PlanSourceKind } from './planSource'
+import { planSourceGroups, planSources, planSourceTasks, readTray, resolveSource, saveTray, SECTORS_SOURCE, type PlanSource, type PlanSourceKind } from './planSource'
 import { useTimeSectors } from '../../lib/sectorPrefs'
-import { PlanRow, SectorGroups } from './SectorGroups'
+import { PlanGroups, PlanRow, SectorGroups } from './SectorGroups'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { useTapToPlace } from './tapPlace'
 
@@ -155,6 +155,8 @@ export function PlanPanel() {
   const sources = useMemo(() => planSources({ projects, labels, views }, { sectors }), [projects, labels, views, sectors])
   const chosen = resolveSource(source, sources)
   const list = useMemo(() => planSourceTasks(chosen, { projects, labels, views, tasks, today: ctx.today, ctx }), [chosen, projects, labels, views, tasks, ctx])
+  // A project keeps its sections and order, a saved view its grouping (plan-list-sections D1).
+  const groups = useMemo(() => planSourceGroups(chosen, { projects, labels, views, tasks, today: ctx.today, ctx, sections: ctx.sections }), [chosen, projects, labels, views, tasks, ctx])
   const group: Record<PlanSourceKind, string> = { list: t('Lists'), project: t('Projects'), label: t('Labels'), view: t('Saved views') }
   // Plan from this frame (calendar-frames D4): the frame's source when it exists, the
   // current one otherwise; the frame's occurrence is the placement target while open.
@@ -210,7 +212,9 @@ export function PlanPanel() {
           <Button variant="ghost" size="sm" icon="x" aria-label={t('Stop placing into the frame')} onClick={() => frameTarget.set(null)} />
         </p>
       )}
-      {chosen.key === SECTORS_SOURCE ? <SectorGroups tasks={tasks} projects={projects} sections={ctx.sections ?? []} today={ctx.today} actions={current} /> : (
+      {chosen.key === SECTORS_SOURCE ? <SectorGroups tasks={tasks} projects={projects} sections={ctx.sections ?? []} today={ctx.today} actions={current} /> : groups ? (
+        <PlanGroups groups={groups} actions={current} />
+      ) : (
         <ul className="space-y-0.5" aria-label={t('Tasks to plan')}>
           {/* The empty-state pattern with the sentence the panel needs (ux-audit-three-widths F2, F13). */}
           {list.length === 0 && <li><EmptyState compact title={t('Every task of these days is placed.')} /></li>}

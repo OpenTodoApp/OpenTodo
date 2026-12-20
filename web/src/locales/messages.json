@@ -1454,10 +1454,10 @@
     "web/src/app/WorkspaceGroups.tsx"
   ],
   "Add to {slot} {time}": [
-    "web/src/app/task-list/RowSwipe.tsx"
+    "web/src/app/task-list/slotChoices.ts"
   ],
   "Add to {slot} {time}, {day}": [
-    "web/src/app/task-list/RowSwipe.tsx"
+    "web/src/app/task-list/slotChoices.ts"
   ],
   "Add to {title}": [
     "web/src/app/ShareCapture.tsx"
@@ -18319,6 +18319,9 @@
   ],
   "Slot {title}, {times}, {count}": [
     "web/src/app/calendar/SlotBlock.tsx"
+  ],
+  "Slots": [
+    "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Slowed down": [
     "web/src/app/DataSettings.tsx"

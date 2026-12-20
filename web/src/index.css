@@ -1553,6 +1553,14 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    share the surface's padding. Only a form page keeps its fields at 42 rem from the
    left edge; its header still spans the surface. */
 .page-frame[data-page-body="form"] > :not([data-page-header]) { max-width: 42rem; }
+/* A list of rows on a very wide surface (wide-screen-list D1, GitHub issue #3260): past
+   100 rem of surface the page keeps to 64 rem from the same left edge, so a row's date
+   and project stay near its title; the space on the right stays empty. Below 100 rem,
+   laptops and 1080p screens, nothing changes. Board, timeline and Columns keep the surface. */
+[data-list-room] { container: list-room / inline-size; }
+@container list-room (width >= 100rem) {
+  .page-frame[data-page-read] { max-width: 64rem; }
+}
 /* The selected row (inline-task-editing D5, precision-rows D4): a 2 px leading accent
    bar on the neutral selected-row surface, no ring. Hovering another row gives it the
    lighter hover surface; hovering the selected row adds nothing. */
