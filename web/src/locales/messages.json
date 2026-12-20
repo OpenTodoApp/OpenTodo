@@ -9865,7 +9865,8 @@
   "Last month": [
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
-    "web/src/app/review/StatsView.tsx"
+    "web/src/app/review/StatsView.tsx",
+    "web/src/lib/logbook.ts"
   ],
   "Last quarter": [
     "web/src/app/review/StatsView.tsx"
@@ -9913,6 +9914,7 @@
   "Last week": [
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/review/StatsView.tsx",
+    "web/src/lib/logbook.ts",
     "web/src/lib/stats.ts"
   ],
   "Last year": [
@@ -10993,6 +10995,7 @@
   ],
   "Month": [
     "web/src/app/CalendarRange.tsx",
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/review/YearOfNotes.tsx",
@@ -11585,10 +11588,10 @@
     "web/src/app/WorkspaceGroups.tsx"
   ],
   "New habit": [
+    "web/src/app/TabBar.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
-    "web/src/app/palette/registry.ts",
-    "web/src/phone/screens/PhoneHabits.tsx"
+    "web/src/app/palette/registry.ts"
   ],
   "New invitation": [
     "web/src/app/MembersPanel.tsx"
@@ -11726,6 +11729,7 @@
     "web/src/app/palette/registry.ts"
   ],
   "Newest": [
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/notes/NotesPage.tsx"
   ],
   "News, guides, comparisons and what is new in each release.": [
@@ -12446,6 +12450,7 @@
   "None": [
     "web/src/app/DefaultRemindersSettings.tsx",
     "web/src/app/ProjectPickerField.tsx",
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/goals/GoalForm.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/rules/RuleFields.tsx",
@@ -13286,6 +13291,7 @@
     "web/src/app/OlderVersionsDialog.tsx"
   ],
   "Oldest": [
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/notes/NotesPage.tsx"
   ],
   "Oldest changed": [
@@ -14011,6 +14017,7 @@
     "web/src/lib/colourNames.ts"
   ],
   "Order": [
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -16222,6 +16229,9 @@
   "Resize the note": [
     "web/src/app/notes/NoteEditor.tsx"
   ],
+  "Resize the planning list": [
+    "web/src/app/calendar/PlanPanel.tsx"
+  ],
   "Resize the task panel": [
     "web/src/app/sidePanel.tsx"
   ],
@@ -17833,6 +17843,7 @@
     "web/src/app/task-list/ListMenu.tsx"
   ],
   "Show on rows": [
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Show only the tasks a query matches": [
@@ -21109,6 +21120,7 @@
   "This month": [
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/lib/logbook.ts",
     "web/src/lib/sectorNames.ts",
     "web/src/lib/stats.ts"
   ],
@@ -21478,6 +21490,7 @@
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/review/ReviewHabits.tsx",
     "web/src/app/themes/previewData.ts",
+    "web/src/lib/logbook.ts",
     "web/src/lib/sectorNames.ts",
     "web/src/lib/stats.ts"
   ],
@@ -23310,6 +23323,7 @@
   ],
   "Week": [
     "web/src/app/CalendarRange.tsx",
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/task-detail/SectorChoice.tsx",
     "web/src/app/themes/ThemePreview.tsx",
@@ -23323,7 +23337,8 @@
   ],
   "Week of {date}": [
     "web/src/app/review/StatsView.tsx",
-    "web/src/lib/assistantBlocks.ts"
+    "web/src/lib/assistantBlocks.ts",
+    "web/src/lib/logbook.ts"
   ],
   "Week starts on": [
     "web/src/lib/settingsCopy.ts"

@@ -113,6 +113,8 @@ export interface PanelWidthStore { key: string; cssVar: string }
 export const PANEL_WIDTH_KEY = 'opentodo.taskPanel.width'
 export const TASK_PANEL_WIDTH: PanelWidthStore = { key: PANEL_WIDTH_KEY, cssVar: '--task-panel-w' }
 export const NOTE_PANEL_WIDTH: PanelWidthStore = { key: 'opentodo.notePanel.width', cssVar: '--note-panel-w' }
+/** The calendar's planning list, docked (plan-list-resizable, GitHub issue #3234). */
+export const PLAN_PANEL_WIDTH: PanelWidthStore = { key: 'opentodo.planPanel.width', cssVar: '--plan-panel-w' }
 export function storedPanelWidth(store: PanelWidthStore = TASK_PANEL_WIDTH): number | null {
   const n = Number(readString(store.key))
   return Number.isFinite(n) && n > 0 ? n : null
