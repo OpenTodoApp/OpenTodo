@@ -21,7 +21,6 @@ import { inlineDelta } from '../../lib/direction'
 import { ScheduleSheetDrawContext } from './rowDraw'
 import { useSlotChoices, type ScheduleChoice } from './slotChoices'
 
-export { useSlotChoices, type ScheduleChoice } from './slotChoices'
 
 const EDGE = 'data-swipe-edge'
 
