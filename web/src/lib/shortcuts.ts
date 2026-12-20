@@ -409,7 +409,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'notes.view-mode', keys: ['v'], description: 'On the Notes page: switch between the list, the stream and the graph', section: 'notes', scope: 'view', views: ['notes'] },
   // ---- Habits (habits-home D9): handled by the focused habit row itself.
   { id: 'habits.check', keys: ['Space'], description: 'On the Habits screen: check in the focused habit', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
-  { id: 'habits.tiny', keys: ['Shift+Space'], description: 'On the Habits screen: log the tiny version of the focused habit', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
+  { id: 'habits.tiny', keys: ['Shift+Space'], description: 'On the Habits screen: log the tiny version of the focused habit', section: 'habits', scope: 'view', views: ['habits', 'today'], local: true, when: 'focused habit' },
   { id: 'habits.open', keys: ['Enter'], description: "On the Habits screen: open the focused habit's page", section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
   // The routine editor (routines-editor D13): handled by the editor itself, only while it is open.
   { id: 'routines.move-up', keys: ['Alt+↑'], description: 'In the routine editor: move the focused step up (Alt+↓ moves it down)', section: 'routines', scope: 'view', views: ['rules'], local: true, when: 'focused step' },
