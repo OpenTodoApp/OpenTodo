@@ -1,1 +1,0 @@
-- **Better German wording.** Clear now reads Zurücksetzen, Auswahl aufheben or Entfernen by what it clears; Objectives no longer clash with the sidebar's entries; the completion sound is translated; and a few awkward settings read naturally (#3213).
