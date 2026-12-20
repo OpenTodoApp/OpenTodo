@@ -1,0 +1,1 @@
+- **Statistics count the workspace you are in.** Completed, created, late and tracked time counted every workspace; now they follow the current one, and All workspaces counts them all (#3209).
