@@ -8204,6 +8204,7 @@
   "Agents may forward tasks": "يمكن للوكلاء تسليم المهام",
   "Your server switch “AI may change tasks” is off.": "مفتاح الخادم لديك “يمكن للذكاء الاصطناعي تغيير المهام” متوقف.",
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "كل {n, plural, zero {# شهر} one {شهر} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}} في يوم العمل {ordinal, select, first {الأول} second {الثاني} third {الثالث} fourth {الرابع} other {الأخير}}",
+  "Every {n, plural, one {# month} other {# months}} on the last day": "كل {n, plural, zero {# شهر} one {شهر} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}} في اليوم الأخير",
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "كل {n, plural, zero {# شهر} one {شهر} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}} في {wd, select, mon {الاثنين} tue {الثلاثاء} wed {الأربعاء} thu {الخميس} fri {الجمعة} sat {السبت} other {الأحد}} {ordinal, select, first {الأول} second {الثاني} third {الثالث} fourth {الرابع} other {الأخير}}",
   "Forward": "التالي",
   "Time grid": "شبكة الوقت",

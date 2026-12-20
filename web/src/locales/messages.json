@@ -6906,6 +6906,9 @@
   "Every {n, plural, one {# month} other {# months}}": [
     "web/src/lib/recurrenceWords.ts"
   ],
+  "Every {n, plural, one {# month} other {# months}} on the last day": [
+    "web/src/lib/recurrenceWords.ts"
+  ],
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": [
     "web/src/lib/recurrenceWords.ts"
   ],
