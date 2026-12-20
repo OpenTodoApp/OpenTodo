@@ -7,7 +7,7 @@ import { t } from '../../lib/i18n'
 import { inboxTasks } from '../../lib/inbox'
 import { compareDueThenPriority } from '../../lib/ordering'
 import { archivedIds, listed } from '../../lib/dayLists'
-import type { Label, Project, Task, View } from '../../lib/types'
+import type { Label, Project, Section, Task, View } from '../../lib/types'
 import { isDashboard, runView, type ViewContext } from '../../lib/views'
 import { readString, writeString } from '../../lib/deviceStorage'
 
@@ -85,4 +85,68 @@ export function planSourceTasks(source: PlanSource, d: PlanSourceData & { tasks:
   else if (source.kind === 'label') out = open.filter((task) => task.labels.includes(source.key.slice(6)))
   else out = inboxTasks(open, [...d.tasks])
   return out.sort(compareDueThenPriority).slice(0, PLAN_LIST_LIMIT)
+}
+
+/** One group of a project's or a saved view's planning list (plan-list-sections D1): its heading and its rows. */
+export interface PlanGroup {
+  key: string
+  /** Null for a project's tasks outside any section, listed first without a heading. */
+  heading: string | null
+  rows: { task: Task; depth: number }[]
+}
+
+const byPosition = (a: Task, b: Task) => a.position - b.position || (a.id < b.id ? -1 : 1)
+
+/**
+ * The planning list in groups (plan-list-sections D1, GitHub issue #3169), or null for a flat
+ * list. A project keeps its sections and its own order, a subtask right under its parent one
+ * step in; a saved view keeps its own grouping. At most `PLAN_LIST_LIMIT` rows in all.
+ */
+export function planSourceGroups(source: PlanSource, d: PlanSourceData & { tasks: readonly Task[]; today: string; ctx?: ViewContext; sections?: readonly Section[] }): PlanGroup[] | null {
+  const archived = archivedIds(d.projects)
+  const usable = (task: Task) => !task.completed_at && !task.deleted_at && listed(task, archived)
+  if (source.kind === 'view') {
+    const view = d.views.find((v) => `view:${v.id}` === source.key)
+    const r = view && d.ctx ? runView(view, d.ctx) : null
+    if (!r?.ok || r.groups.length < 2) return null
+    let left = PLAN_LIST_LIMIT
+    return r.groups.map((g) => {
+      const rows = g.tasks.filter(usable).slice(0, Math.max(0, left)).map((task) => ({ task, depth: 0 }))
+      left -= rows.length
+      return { key: g.key, heading: g.heading, rows }
+    }).filter((g) => g.rows.length > 0)
+  }
+  if (source.kind !== 'project') return null
+  const projectId = source.key.slice(8)
+  const own = (d.sections ?? []).filter((x) => x.project_id === projectId && !x.deleted_at)
+  // An archived section's tasks leave the list with it (archive-sections).
+  const shelved = new Set(own.filter((x) => x.archived_at).map((x) => x.id))
+  const open = d.tasks.filter((task) => task.project_id === projectId && usable(task) && !(task.section_id && shelved.has(task.section_id)))
+  const ids = new Set(open.map((task) => task.id))
+  const children = new Map<string, Task[]>()
+  for (const task of open) {
+    if (task.parent_id && ids.has(task.parent_id)) children.set(task.parent_id, [...(children.get(task.parent_id) ?? []), task])
+  }
+  const sections = own.filter((x) => !x.archived_at).sort((a, b) => a.position - b.position)
+  const live = new Set(sections.map((x) => x.id))
+  let left = PLAN_LIST_LIMIT
+  const walk = (roots: Task[]): PlanGroup['rows'] => {
+    const rows: PlanGroup['rows'] = []
+    const visit = (task: Task, depth: number) => {
+      if (left <= 0) return
+      rows.push({ task, depth })
+      left--
+      for (const child of (children.get(task.id) ?? []).sort(byPosition)) visit(child, depth + 1)
+    }
+    for (const root of roots.sort(byPosition)) visit(root, 0)
+    return rows
+  }
+  // A subtask goes with its parent; a top-level task in a deleted section reads as outside any section.
+  const roots = open.filter((task) => !task.parent_id || !ids.has(task.parent_id))
+  const sectionOf = (task: Task) => (task.section_id && live.has(task.section_id) ? task.section_id : null)
+  const groups: PlanGroup[] = [
+    { key: 'none', heading: null, rows: walk(roots.filter((task) => !sectionOf(task))) },
+    ...sections.map((x) => ({ key: x.id, heading: x.name, rows: walk(roots.filter((task) => sectionOf(task) === x.id)) })),
+  ]
+  return groups.filter((g) => g.rows.length > 0)
 }

@@ -1454,10 +1454,10 @@
     "web/src/app/WorkspaceGroups.tsx"
   ],
   "Add to {slot} {time}": [
-    "web/src/app/task-list/RowSwipe.tsx"
+    "web/src/app/task-list/slotChoices.ts"
   ],
   "Add to {slot} {time}, {day}": [
-    "web/src/app/task-list/RowSwipe.tsx"
+    "web/src/app/task-list/slotChoices.ts"
   ],
   "Add to {title}": [
     "web/src/app/ShareCapture.tsx"
@@ -2983,7 +2983,7 @@
     "web/src/app/routines/wordPicker.tsx"
   ],
   "Built-in views": [
-    "web/src/app/ViewsView.tsx"
+    "web/src/app/ViewsPage.tsx"
   ],
   "Bullet list": [
     "web/src/app/EditorChrome.tsx",
@@ -5020,7 +5020,7 @@
     "web/src/app/palette/registry.ts"
   ],
   "Dashboards": [
-    "web/src/app/ViewsView.tsx"
+    "web/src/app/ViewsPage.tsx"
   ],
   "Data": [
     "web/src/app/ImportScreen.tsx",
@@ -9764,7 +9764,7 @@
   "Labels": [
     "web/src/app/ImportScreen.tsx",
     "web/src/app/LabelPicker.tsx",
-    "web/src/app/LabelsView.tsx",
+    "web/src/app/LabelsPage.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/TokenSuggest.tsx",
     "web/src/app/TriageView.tsx",
@@ -9805,7 +9805,7 @@
     "web/src/app/palette/registry.ts"
   ],
   "Labels group tasks across projects. Add one to a selected task with {kbd}, or create one here.": [
-    "web/src/app/LabelsView.tsx"
+    "web/src/app/LabelsPage.tsx"
   ],
   "Labels of the selected task, or of the ticked tasks (type to find, Enter adds or creates); or drag the task onto a label in the sidebar": [
     "web/src/lib/shortcuts.ts"
@@ -10904,6 +10904,7 @@
   ],
   "Menu for view {name}": [
     "web/src/app/FavouritesGroup.tsx",
+    "web/src/app/ViewsPage.tsx",
     "web/src/app/ViewsView.tsx"
   ],
   "Menu for {name}": [
@@ -10922,7 +10923,7 @@
     "web/src/lib/undoActions.ts"
   ],
   "Merge…": [
-    "web/src/app/LabelsView.tsx"
+    "web/src/app/LabelsPage.tsx"
   ],
   "Message to the assistant": [
     "web/src/app/assistant/AssistantComposer.tsx"
@@ -11597,7 +11598,7 @@
   ],
   "New dashboard": [
     "web/src/app/NewBoardDialog.tsx",
-    "web/src/app/ViewsView.tsx",
+    "web/src/app/ViewsPage.tsx",
     "web/src/app/palette/registry.ts"
   ],
   "New email": [
@@ -11633,7 +11634,7 @@
     "web/src/app/menus/ListModeStep.tsx"
   ],
   "New label": [
-    "web/src/app/LabelsView.tsx",
+    "web/src/app/LabelsPage.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/palette/registry.ts"
   ],
@@ -11739,7 +11740,7 @@
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/FilterView.tsx",
     "web/src/app/PreferencesPanels.tsx",
-    "web/src/app/ViewsView.tsx",
+    "web/src/app/ViewsPage.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/sidebarDestinations.tsx",
     "web/src/lib/shortcuts.ts"
@@ -12078,7 +12079,7 @@
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
   "No labels yet": [
-    "web/src/app/LabelsView.tsx"
+    "web/src/app/LabelsPage.tsx"
   ],
   "No labels yet.": [
     "web/src/app/RuleEditor.tsx",
@@ -12501,12 +12502,12 @@
     "web/src/app/assistant/blocks/MapBlock.tsx"
   ],
   "None yet.": [
-    "web/src/app/ViewsView.tsx",
+    "web/src/app/ViewsPage.tsx",
     "web/src/app/assistant/AssistantPanelBody.tsx",
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "None yet. Make one with New view.": [
-    "web/src/app/ViewsView.tsx"
+    "web/src/app/ViewsPage.tsx"
   ],
   "None|priority": [
     "web/src/lib/priority.ts"
@@ -16918,7 +16919,7 @@
   ],
   "Saved views": [
     "web/src/app/PreferencesPanels.tsx",
-    "web/src/app/ViewsView.tsx",
+    "web/src/app/ViewsPage.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/calendar/PlanPanel.tsx",
     "web/src/app/routines/wordPicker.tsx"
@@ -18303,6 +18304,9 @@
   "Slot {title}, {times}, {count}": [
     "web/src/app/calendar/SlotBlock.tsx"
   ],
+  "Slots": [
+    "web/src/app/task-detail/WhenControl.tsx"
+  ],
   "Slowed down": [
     "web/src/app/DataSettings.tsx"
   ],
@@ -19035,10 +19039,10 @@
     "web/src/app/SecurityPanel.tsx"
   ],
   "Swap": [
-    "web/src/app/LabelsView.tsx"
+    "web/src/app/LabelsPage.tsx"
   ],
   "Swap which label is kept": [
-    "web/src/app/LabelsView.tsx"
+    "web/src/app/LabelsPage.tsx"
   ],
   "Swatches": [
     "web/src/ui/ColourField.tsx"
@@ -23206,7 +23210,7 @@
   "Views": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/Sidebar.tsx",
-    "web/src/app/ViewsView.tsx",
+    "web/src/app/ViewsPage.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/sidebarDestinations.tsx",
@@ -25047,7 +25051,7 @@
     "web/src/app/themes/previewData.ts"
   ],
   "error": [
-    "web/src/app/ViewsView.tsx"
+    "web/src/app/ViewsPage.tsx"
   ],
   "estimate": [
     "web/src/app/task-detail/HistoryTab.tsx",
@@ -28460,7 +28464,7 @@
     "web/src/app/review/StatsView.tsx"
   ],
   "{size} labels share a name. Merge “{name}” into “{name2}”?": [
-    "web/src/app/LabelsView.tsx"
+    "web/src/app/LabelsPage.tsx"
   ],
   "{size}, {free} free inside the file": [
     "web/src/app/DatabaseStoragePanel.tsx"

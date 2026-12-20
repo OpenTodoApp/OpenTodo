@@ -15,6 +15,7 @@ import type { Project, Section, Task } from '../../lib/types'
 import { EmptyState, IconButton } from '../../ui'
 import { act } from '../actionError'
 import { setDueWithUndo } from '../undoable'
+import type { PlanGroup } from './planSource'
 
 interface RowActions {
   onPointerDown: (e: React.PointerEvent, id: string) => void
@@ -88,6 +89,43 @@ export function SectorGroups({ tasks, projects, sections, today, actions }: {
                 {waiting ? t('Show the available tasks') : t('{n} waiting', { n: g.waiting.length })}
               </button>
             )}
+          </section>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Indent of a subtask row, one step per level, at most three (plan-list-sections D1). */
+const INDENT = ['', 'ps-5', 'ps-10', 'ps-14']
+
+/**
+ * A project's planning list in its sections and order, or a saved view's in its groups
+ * (plan-list-sections D1, GitHub issue #3169): headings as the Time sectors source draws
+ * them, with the count and the known estimates; a subtask one step in under its parent.
+ */
+export function PlanGroups({ groups, actions }: { groups: readonly PlanGroup[]; actions: () => RowActions | null }) {
+  if (!groups.length) return <EmptyState compact title={t('Every task of these days is placed.')} />
+  return (
+    <div className="space-y-3" data-plan-groups>
+      {groups.map((g) => {
+        const minutes = g.rows.reduce((n, r) => n + (r.task.estimate_minutes ?? 0), 0)
+        const name = g.heading ?? t('Tasks to plan')
+        return (
+          <section key={g.key} aria-label={name} data-plan-group={g.key}>
+            {g.heading !== null && (
+              <h3 className="mb-0.5 flex items-baseline gap-2 px-2 text-meta font-semibold text-muted">
+                <span className="min-w-0 truncate">{g.heading}</span>
+                <span className="shrink-0 font-normal tabular-nums text-faint">{g.rows.length}{minutes ? ` · ${formatMinutes(minutes)}` : ''}</span>
+              </h3>
+            )}
+            <ul className="space-y-0.5" aria-label={name}>
+              {g.rows.map((r) => (
+                <li key={r.task.id} className={`flex min-w-0 ${INDENT[Math.min(r.depth, 3)]}`} data-plan-depth={r.depth}>
+                  <PlanRow task={r.task} actions={actions} />
+                </li>
+              ))}
+            </ul>
           </section>
         )
       })}

@@ -6,13 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
 import { createLabel } from '../../lib/labels'
 import { createProject, createTask, resetDeviceId, setTaskCompleted } from '../../lib/ops'
-import type { Label, Project, Task, View } from '../../lib/types'
+import type { Label, Project, Section, Task, View } from '../../lib/types'
 import { createView } from '../../lib/views'
 import { click, render, type, waitFor } from '../../ui/test-utils'
 import { PanelHost } from '../PanelHost'
 import { openPanel, resetPanel } from '../panel'
 import { PLAN_PANEL, PlanPanel } from './PlanPanel'
-import { planSources, planSourceTasks, resolveSource, TRAY_KEY } from './planSource'
+import { planSourceGroups, planSources, planSourceTasks, resolveSource, TRAY_KEY } from './planSource'
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -103,5 +103,36 @@ describe('the picker in the planning list', () => {
     const again = await render(<PanelHost />)
     await waitFor(() => titles().join() === 'Fix the tap')
     await again.unmount()
+  })
+})
+
+// plan-list-sections (GitHub issue #3169): a project keeps its sections and its own order.
+describe('planSourceGroups', () => {
+  const projects = [{ id: 'p1', name: 'Home', archived: false, deleted_at: null }] as unknown as Project[]
+  const section = (id: string, name: string, position: number, over: Partial<Section> = {}) => ({ id, name, project_id: 'p1', position, deleted_at: null, ...over }) as unknown as Section
+  const sections = [section('s2', 'Backlog', 2), section('s1', 'Next', 1), section('s3', 'Old', 3, { archived_at: 5 } as Partial<Section>)]
+  const tasks = [
+    task({ id: 'loose', title: 'Loose', project_id: 'p1', position: 1 }),
+    task({ id: 'quotes', title: 'Quotes', project_id: 'p1', section_id: 's1', position: 2 }),
+    task({ id: 'call', title: 'Call', project_id: 'p1', section_id: 's1', parent_id: 'quotes', position: 2 }),
+    task({ id: 'compare', title: 'Compare', project_id: 'p1', section_id: 's1', parent_id: 'quotes', position: 1 }),
+    task({ id: 'book', title: 'Book', project_id: 'p1', section_id: 's1', position: 1, due: { date: '2026-10-20' } }),
+    task({ id: 'paint', title: 'Paint', project_id: 'p1', section_id: 's2', position: 1 }),
+    task({ id: 'done', title: 'Done', project_id: 'p1', section_id: 's2', position: 0, completed_at: 1 }),
+    task({ id: 'shelved', title: 'Shelved', project_id: 'p1', section_id: 's3', position: 0 }),
+  ]
+
+  it('lists the loose tasks first, then each live section in order, subtasks under their parent; an archived section stays out', () => {
+    const groups = planSourceGroups({ key: 'project:p1', kind: 'project', label: 'Home' }, { projects, labels: [], views: [], tasks, today: '2026-10-14', sections })!
+    expect(groups.map((g) => [g.heading, g.rows.map((r) => `${r.task.id}:${r.depth}`)])).toEqual([
+      [null, ['loose:0']],
+      ['Next', ['book:0', 'quotes:0', 'compare:1', 'call:1']],
+      ['Backlog', ['paint:0']],
+    ])
+  })
+
+  it('leaves the lists and labels flat', () => {
+    expect(planSourceGroups({ key: 'inbox', kind: 'list', label: 'Inbox' }, { projects, labels: [], views: [], tasks, today: '2026-10-14', sections })).toBeNull()
+    expect(planSourceGroups({ key: 'label:l1', kind: 'label', label: 'week' }, { projects, labels: [], views: [], tasks, today: '2026-10-14', sections })).toBeNull()
   })
 })
