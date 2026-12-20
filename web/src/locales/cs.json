@@ -1515,6 +1515,7 @@
   "Description": "Popis",
   "Description changed": "Popis změněn",
   "Desk": "Pult",
+  "Shared projects take requests from clients through a form, without an account.": "Sdílené projekty přijímají požadavky klientů přes formulář, bez účtu.",
   "Desk…": "Pult…",
   "Destination": "Cíl",
   "Destination type": "Typ cíle",
@@ -4238,7 +4239,7 @@
   "Radius": "Poloměr",
   "Radius presets": "Předvolby poloměru",
   "Raised surface": "Vyvýšený povrch",
-  "Ramble into tasks": "Mluv, ať z toho vzniknou úkoly",
+  "Talk it into tasks": "Mluv, ať z toho vzniknou úkoly",
   "Range": "Rozsah",
   "Re-enable": "Znovu zapnout",
   "Re-enter your passphrase to restore the key record from this device": "Zadej znovu přístupovou frázi, abys obnovil záznam klíče z tohoto zařízení",
@@ -8325,5 +8326,12 @@
   "The note is the same as this version.": "Poznámka je stejná jako tato verze.",
   "Choose a day": "Vybrat den",
   "Daily note": "Denní poznámka",
-  "Journal": "Deník"
+  "Journal": "Deník",
+  "A key is saved. Type a new one to replace it.": "Klíč je uložen. Napište nový, chcete-li ho nahradit.",
+  "Geoapify (your API key)": "Geoapify (váš klíč API)",
+  "Get a key at geoapify.com": "Získejte klíč na geoapify.com",
+  "Photon (free)": "Photon (zdarma)",
+  "Photon server": "Server Photon",
+  "Powered by {name}": "Využívá {name}",
+  "Remove the key": "Odebrat klíč"
 }

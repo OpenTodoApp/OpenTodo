@@ -3858,7 +3858,7 @@
   "Radius": "半径",
   "Radius presets": "半径预设",
   "Raised surface": "凸起表面",
-  "Ramble into tasks": "随口说出并转为任务",
+  "Talk it into tasks": "随口说出并转为任务",
   "Range": "范围",
   "Re-enable": "重新启用",
   "Re-enter your passphrase to restore the key record from this device": "请重新输入你的口令以从此设备恢复密钥记录",
@@ -7980,6 +7980,7 @@
   "Copy it now: it will not be shown again.": "现在就复制：它不会再次显示。",
   "Delete form": "删除表单",
   "Desk": "服务台",
+  "Shared projects take requests from clients through a form, without an account.": "共享项目通过表单接收客户请求，无需账户。",
   "Desk…": "服务台…",
   "Do date": "执行日期",
   "Edit form": "编辑表单",
@@ -8325,5 +8326,12 @@
   "The note is the same as this version.": "笔记与此版本相同。",
   "Choose a day": "选择日期",
   "Daily note": "每日笔记",
-  "Journal": "日志"
+  "Journal": "日志",
+  "A key is saved. Type a new one to replace it.": "已保存密钥。输入新密钥即可替换。",
+  "Geoapify (your API key)": "Geoapify（你的 API 密钥）",
+  "Get a key at geoapify.com": "在 geoapify.com 获取密钥",
+  "Photon (free)": "Photon（免费）",
+  "Photon server": "Photon 服务器",
+  "Powered by {name}": "由 {name} 提供",
+  "Remove the key": "移除密钥"
 }

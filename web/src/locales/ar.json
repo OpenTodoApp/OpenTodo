@@ -4122,7 +4122,7 @@
   "Radius": "نصف القطر",
   "Radius presets": "إعدادات نصف القطر المسبقة",
   "Raised surface": "سطح مرتفع",
-  "Ramble into tasks": "الثرثرة إلى مهام",
+  "Talk it into tasks": "الثرثرة إلى مهام",
   "Range": "النطاق",
   "Re-enable": "إعادة التفعيل",
   "Re-enter your passphrase to restore the key record from this device": "أعد إدخال عبارة مرورك لاستعادة سجل المفتاح من هذا الجهاز",
@@ -7980,6 +7980,7 @@
   "Copy it now: it will not be shown again.": "انسخه الآن: لن يُعرض مرة أخرى.",
   "Delete form": "حذف النموذج",
   "Desk": "مكتب الخدمة",
+  "Shared projects take requests from clients through a form, without an account.": "تستقبل المشاريع المشتركة طلبات العملاء عبر نموذج، دون حساب.",
   "Desk…": "مكتب الخدمة…",
   "Do date": "تاريخ التنفيذ",
   "Edit form": "تعديل النموذج",
@@ -8325,5 +8326,12 @@
   "The note is the same as this version.": "الملاحظة مطابقة لهذه النسخة.",
   "Choose a day": "اختر يومًا",
   "Daily note": "ملاحظة يومية",
-  "Journal": "اليوميات"
+  "Journal": "اليوميات",
+  "A key is saved. Type a new one to replace it.": "تم حفظ مفتاح. اكتب مفتاحًا جديدًا لاستبداله.",
+  "Geoapify (your API key)": "Geoapify (مفتاح API الخاص بك)",
+  "Get a key at geoapify.com": "احصل على مفتاح من geoapify.com",
+  "Photon (free)": "Photon (مجاني)",
+  "Photon server": "خادم Photon",
+  "Powered by {name}": "بدعم من {name}",
+  "Remove the key": "إزالة المفتاح"
 }

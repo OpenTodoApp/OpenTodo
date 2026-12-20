@@ -1,6 +1,6 @@
 ---
 title: Speak or photograph a list
-summary: Ramble a brain dump or add photos of notes and a whiteboard, and the assistant proposes the tasks in one batch for you to review.
+summary: Talk through a brain dump or add photos of notes and a whiteboard, and the assistant proposes the tasks in one batch for you to review.
 audience: user
 section: Guides
 specs: [assistant-skills, voice-capture, in-app-assistant]
@@ -27,7 +27,7 @@ The first time on a device, a note names the provider the photos go to; they are
 
 ## From anywhere
 
-The command palette's **Ramble into tasks** opens the assistant with **Turn this into tasks** chosen and the microphone listening. With voice capture off it opens with the skill chosen. It has no default key.
+The command palette's **Talk it into tasks** opens the assistant with **Turn this into tasks** chosen and the microphone listening. With voice capture off it opens with the skill chosen. It has no default key.
 
 ## Review
 

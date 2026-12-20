@@ -3884,7 +3884,7 @@
   "Radius": "Radius",
   "Radius presets": "Radiusvoorinstellingen",
   "Raised surface": "Verhoogd oppervlak",
-  "Ramble into tasks": "Taken uit spraak",
+  "Talk it into tasks": "Taken uit spraak",
   "Range": "Periode",
   "Re-enable": "Opnieuw inschakelen",
   "Re-enter your passphrase to restore the key record from this device": "Voer je wachtwoordzin opnieuw in om het sleutelrecord vanaf dit apparaat te herstellen",
@@ -7980,6 +7980,7 @@
   "Copy it now: it will not be shown again.": "Kopieer hem nu: hij wordt niet opnieuw getoond.",
   "Delete form": "Formulier verwijderen",
   "Desk": "Desk",
+  "Shared projects take requests from clients through a form, without an account.": "Gedeelde projecten ontvangen verzoeken van klanten via een formulier, zonder account.",
   "Desk…": "Desk…",
   "Do date": "Doedatum",
   "Edit form": "Formulier bewerken",
@@ -8325,5 +8326,12 @@
   "The note is the same as this version.": "De notitie is gelijk aan deze versie.",
   "Choose a day": "Kies een dag",
   "Daily note": "Dagnotitie",
-  "Journal": "Dagboek"
+  "Journal": "Dagboek",
+  "A key is saved. Type a new one to replace it.": "Er is een sleutel opgeslagen. Typ een nieuwe om hem te vervangen.",
+  "Geoapify (your API key)": "Geoapify (je eigen API-sleutel)",
+  "Get a key at geoapify.com": "Haal een sleutel op geoapify.com",
+  "Photon (free)": "Photon (gratis)",
+  "Photon server": "Photon-server",
+  "Powered by {name}": "Mogelijk gemaakt door {name}",
+  "Remove the key": "Sleutel verwijderen"
 }

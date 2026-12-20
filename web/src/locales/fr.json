@@ -3809,7 +3809,7 @@
   "Quote": "Citation",
   "Quote\nOrdered\nDone": "Devis\nCommandé\nTerminé",
   "Raised surface": "Surface surélevée",
-  "Ramble into tasks": "Dicter en vrac et en faire des tâches",
+  "Talk it into tasks": "Dicter en vrac et en faire des tâches",
   "Range": "Plage",
   "Re-enable": "Réactiver",
   "Re-enter your passphrase to restore the key record from this device": "Saisis à nouveau ta phrase secrète pour restaurer l’enregistrement de clé depuis cet appareil",
@@ -7980,6 +7980,7 @@
   "Copy it now: it will not be shown again.": "Copiez-le maintenant : il ne sera plus affiché.",
   "Delete form": "Supprimer le formulaire",
   "Desk": "Desk",
+  "Shared projects take requests from clients through a form, without an account.": "Les projets partagés reçoivent les demandes de clients par un formulaire, sans compte.",
   "Desk…": "Desk…",
   "Do date": "Date à faire",
   "Edit form": "Modifier le formulaire",
@@ -8325,5 +8326,12 @@
   "The note is the same as this version.": "La note est identique à cette version.",
   "Choose a day": "Choisir un jour",
   "Daily note": "Note du jour",
-  "Journal": "Journal"
+  "Journal": "Journal",
+  "A key is saved. Type a new one to replace it.": "Une clé est enregistrée. Saisissez-en une nouvelle pour la remplacer.",
+  "Geoapify (your API key)": "Geoapify (votre clé API)",
+  "Get a key at geoapify.com": "Obtenir une clé sur geoapify.com",
+  "Photon (free)": "Photon (gratuit)",
+  "Photon server": "Serveur Photon",
+  "Powered by {name}": "Fourni par {name}",
+  "Remove the key": "Supprimer la clé"
 }

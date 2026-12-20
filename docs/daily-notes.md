@@ -39,7 +39,7 @@ In a daily note, ‹ and › in its header, or <kbd>[</kbd> and <kbd>]</kbd> whi
 
 ## One note per day
 
-The note's title is the day in your date format. Its id comes from your account and the day, so a laptop and a phone that both start the same day offline make one note when they sync, with the template text once and what you wrote on each. A daily note you move to the Trash comes back when you open that day again.
+The note's title is the day in your date format. Its id comes from your account and the day, so a laptop and a phone that both start the same day offline make one note when they sync, with the template text once and what you wrote on each. A daily note you move to the Trash comes back when you open that day again. With several workspaces there is still one note per day: it lives in the project for daily notes (or the workspace you first wrote it in) and opens from every workspace.
 
 ## In routines
 
