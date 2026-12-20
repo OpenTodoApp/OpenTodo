@@ -218,6 +218,11 @@ var Schema = map[string]map[string]Field{
 		// completed-date-filters, design D5); additive. Written beside
 		// completed_at; ApplyStrict fills it in for server-side completions.
 		"completed_by": {Kind: kNullableString, Default: `null`},
+		// Account id of whoever created the task, or null when unknown (OpenSpec
+		// change task-created-by, design D1); additive. Written in the creating
+		// batch (devices, ApplyStrict's StampCreatedBy) and never changed after
+		// (checkCreatedBy). Records and split pieces copy their series' value.
+		"created_by": {Kind: kNullableString, Default: `null`},
 		// Where the task came from (OpenSpec change task-origin): one whole-value
 		// register like due, so concurrent origins never mix; additive.
 		"origin": {Kind: kOrigin, Default: `null`, Content: true},
