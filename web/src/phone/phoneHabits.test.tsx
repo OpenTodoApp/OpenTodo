@@ -58,8 +58,11 @@ describe('Habits on a phone', () => {
     await habit('Run', 'every mon, wed, fri', '2026-11-11')
     const r = await open()
     await waitFor(() => !!ring(read) && meta() === '0 of 2 today', 'the rows and the progress')
-    // New habit is in the bar; the strip has seven days ending today, today chosen.
-    expect(document.querySelector('[data-phone-header] [data-new-habit]')).not.toBeNull()
+    // New habit is the round add button, not the bar (phone-steady-places D1); the strip has seven days ending today, today chosen.
+    expect(document.querySelector('[data-phone-header] [data-new-habit]')).toBeNull()
+    expect(document.querySelector('[data-add-button="habit"]')?.getAttribute('aria-label')).toBe('New habit')
+    await click(document.querySelector('[data-add-button="habit"]')!)
+    await waitFor(() => !!document.querySelector('[data-habit-form]'), 'the New habit form')
     const days = [...document.querySelectorAll<HTMLElement>('[data-strip-day]')]
     expect(days.map((d) => d.dataset.stripDay)).toEqual(['2026-11-05', '2026-11-06', '2026-11-07', '2026-11-08', '2026-11-09', '2026-11-10', '2026-11-11'])
     expect(days.at(-1)!.getAttribute('aria-pressed')).toBe('true')

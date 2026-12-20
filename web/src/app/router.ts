@@ -123,6 +123,8 @@ export function offersQuickAdd(r: Route): boolean {
   if (r.view === 'review') return r.step === 'monthly'
   // Resurface ends in its own three choices (notes-resurface D4).
   if (r.view === 'notes') return !r.id && !r.day && !r.resurface
+  // On the Habits list the button starts a habit (phone-steady-places D1); a habit's page has none.
+  if (r.view === 'habits') return !r.id
   return VIEW_QUICK_ADD[r.view]
 }
 

@@ -17,7 +17,7 @@
 // gains Unlinked, read from the note-links index (D5); `p` pins the focused note.
 import { canRecord } from '../../lib/voice/support'
 import { openVoiceNote } from './voiceNote'
-import { Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { lazy } from '../../lib/lazy'
 import { encryptionSnapshot, onEncryptionChange } from '../../lib/e2ee'
 import { currentLanguage } from '../../lib/i18n/catalog'
@@ -224,13 +224,24 @@ export function NotesSortItems({ sort, onSort }: { sort: NoteSort; onSort: (by: 
  * The page's mode (notes-stream D1): the address's, else the one last shown on this
  * device, else the Stream on a phone and the List on a computer.
  */
-function modeOf(route: Route, wide: boolean): NotesMode {
+function modeOf(route: Route, wide: boolean, stored: string | null): NotesMode {
   if (route.view !== 'notes') return 'list'
   if (route.graph) return 'graph'
   if (route.stream) return 'stream'
-  const stored = readString(NOTES_VIEW_KEY)
   if (route.graph === false || route.stream === false || stored === 'list') return 'list'
   return wide ? 'list' : 'stream'
+}
+
+const storedModeChanged = new Set<() => void>()
+const subscribeStoredMode = (fn: () => void) => { storedModeChanged.add(fn); return () => { storedModeChanged.delete(fn) } }
+const storedMode = () => readString(NOTES_VIEW_KEY)
+
+/** Show notes as (the header's switch): List has no address of its own (/notes), so it is remembered first, or a phone would open its Stream. */
+export function showNotesAs(m: NotesMode, id?: string) {
+  writeString(NOTES_VIEW_KEY, m)
+  // A phone's Stream and its List share /notes: the address does not change, so the page is told.
+  storedModeChanged.forEach((fn) => fn())
+  navigate({ view: 'notes', ...(id ? { id } : {}), graph: m === 'graph', stream: m === 'stream' })
 }
 
 /** List | Stream | Graph in the header (notes-graph-page D1, notes-stream D1): three buttons on a computer, a menu of the three on a phone. */
@@ -379,7 +390,7 @@ const recordVoiceNote = () => { if (canRecord()) openVoiceNote() }
 export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const route = useRoute()
   const desktopWide = useMediaQuery(DESKTOP_HEADER_QUERY)
-  const mode = modeOf(route, desktopWide)
+  const mode = modeOf(route, desktopWide, useSyncExternalStore(subscribeStoredMode, storedMode, storedMode))
   const graphMode = mode === 'graph'
   const streamMode = mode === 'stream'
   const graph = useRef<GraphHandle>(null)
@@ -461,7 +472,7 @@ export function NotesPage({ id, day }: { id?: string; day?: string }) {
   const graphEntries = useMemo(() => onShelf(entries, tokens, ''), [entries, tokens]) // Graph: chips are the topic, words find (D4, D5); no shelved node
   const matches = useMemo(() => (graphMode && typed ? rows.map((r) => r.entry.key) : null), [graphMode, typed, rows])
   const topic = useMemo(() => (graphMode && tokens.length > 0 && filtered ? new Set(filtered.map((e) => e.key)) : null), [graphMode, tokens.length, filtered])
-  const switchMode = (m: NotesMode) => navigate({ view: 'notes', ...(id ? { id } : {}), graph: m === 'graph', stream: m === 'stream' })
+  const switchMode = (m: NotesMode) => showNotesAs(m, id)
 
   const changeTokens = (next: NoteToken[]) => {
     setTokens(next)

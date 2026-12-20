@@ -178,10 +178,11 @@ export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; o
 }
 
 /** The floating add button above the tab bar; the sheet it opens is anchored to it. */
-/** On the Notes page it starts a note (`note`, notes-home): the one add of that phone screen. */
-export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; open: boolean; note?: boolean }>(function AddButton({ onClick, open, note = false }, ref) {
+/** On Notes it starts a note (`note`, notes-home) and on Habits a habit (`habit`, phone-steady-places D1): the one add of that phone screen. */
+export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; open: boolean; kind?: 'task' | 'note' | 'habit' }>(function AddButton({ onClick, open, kind = 'task' }, ref) {
+  const task = kind === 'task'
   return (
-    <button ref={ref} type="button" onClick={onClick} aria-label={note ? t('New note') : t('Add task')} aria-haspopup={note ? undefined : 'dialog'} aria-expanded={note ? undefined : open} data-add-button data-focus-key="add-button"
+    <button ref={ref} type="button" onClick={onClick} aria-label={kind === 'note' ? t('New note') : kind === 'habit' ? t('New habit') : t('Add task')} aria-haspopup={task ? 'dialog' : undefined} aria-expanded={task ? open : undefined} data-add-button={kind === 'task' ? '' : kind} data-focus-key="add-button"
       className={`fixed inset-e-[calc(0.75rem+var(--safe-end))] z-bar flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent shadow-3 press-accent-hover md:hidden`}
       style={{ bottom: `calc(${TAB_BAR_LIFT_REM}rem + var(--safe-bottom))` }}>
       <Icon name="plus" size="lg" />
