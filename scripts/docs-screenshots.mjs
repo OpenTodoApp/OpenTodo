@@ -496,8 +496,9 @@ const shots = [
     p.outlineNote = await p.evaluate(async (d) => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Trip to Lisbon', description: d }) })).json()).id, body)
     const row = p.locator(`[data-note-key="note:${p.outlineNote}"]`); await row.waitFor(); await row.click()
     await p.locator('[data-note-form] .notes-editor').waitFor(); await settle(p, 600)
-    const opener = p.locator('[data-note-form] [data-outline-open], [data-note-form] [data-note-outline="column"]').first(); await opener.waitFor()
-    if (await p.locator('[data-note-form] [data-outline-open]').count()) await p.locator('[data-note-form] [data-outline-open]').click()
+    // notes-atlas: the outline sits in the note's margin beside the text; a narrow page keeps the menu button.
+    const opener = p.locator('[data-details-place="margin"] section, [data-note-form] [data-outline-open]').first(); await opener.waitFor()
+    if (!(await p.locator('[data-details-place="margin"]').count())) await p.locator('[data-note-form] [data-outline-open]').click()
     await p.mouse.move(600, 700); await settle(p, 500)
   }, async after(p) {
     await p.keyboard.press('Escape'); await p.keyboard.press('Escape')
@@ -582,7 +583,8 @@ const shots = [
     await p.keyboard.press('Control+End'); await p.keyboard.press('Enter'); await p.keyboard.type('Ask for the second quote')
     await p.locator('[data-note-title-field]').first().click()
     await settle(p, 2500)
-    await p.locator('[data-note-versions]').click()
+    // notes-atlas: Version history in the margin, or the Versions button where there is no margin.
+    await p.locator('[data-margin-versions], [data-note-versions]').first().click()
     await p.locator('[data-version]').nth(1).click()
     await p.locator('[data-version-diff] ins').first().waitFor()
     await settle(p, 500)
@@ -778,7 +780,7 @@ const shots = [
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
     // Exact: the sidebar's brand line ("OpenTodo 1.12.0, new notes") also holds the words.
     await p.getByRole('button', { name: 'New note', exact: true }).first().click(); await settle(p, 800)
-    const title = p.locator('input[data-note-title-field]')
+    const title = p.locator('[data-note-title-field]')
     await title.waitFor(); await title.fill('Kitchen meeting'); await title.press('Enter')
     const editor = p.locator('[data-note-form] .notes-editor[contenteditable="true"]'); await editor.waitFor(); await editor.click()
     await p.keyboard.type('Agenda for Thursday. Next: [[quotes', { delay: 15 })
