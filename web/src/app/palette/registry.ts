@@ -512,9 +512,9 @@ export function commands(ctx: PaletteContext): Command[] {
     { id: 'today:limit', label: t('Limit Today…'), icon: 'list-checks', keywords: 'today limit slots closed list wip cap',
       run: () => navigate({ view: 'settings', section: 'general', page: 'start', anchor: 'today-limit' }) },
   )
-  // Ramble into tasks (voice-ramble D1): the assistant with the capture skill and the microphone; no default key.
+  // Talk it into tasks (voice-ramble D1, talk-it-into-tasks): the assistant with the capture skill and the microphone; no default key.
   if (assistantStatus()?.available) {
-    out.push({ id: 'assistant:ramble', label: t('Ramble into tasks'), icon: 'mic', keywords: 'voice speak dictate brain dump photo whiteboard notes capture assistant',
+    out.push({ id: 'assistant:ramble', label: t('Talk it into tasks'), icon: 'mic', keywords: 'voice speak talk ramble dictate brain dump photo whiteboard notes capture assistant',
       run: () => openAssistantWith({ skill: 'capture', listen: true }) })
   }
   // Describe it (routines-describe-it D1): offered when the person can make an assistant turn; otherwise a

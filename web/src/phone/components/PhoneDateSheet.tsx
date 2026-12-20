@@ -108,7 +108,7 @@ export function PhoneDatePanel({ value, today, choices, weekStart, weekdays, mon
 
       {onClear && (
         <button type="button" onClick={onClear} data-date-clear
-          className="min-h-11 rounded-phone-card bg-canvas text-prose text-danger focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">{t('Clear')}</button>
+          className="min-h-11 rounded-phone-card bg-canvas text-prose text-danger focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">{t('Clear', { context: 'value' })}</button>
       )}
     </div>
   )

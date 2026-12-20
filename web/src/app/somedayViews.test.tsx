@@ -73,7 +73,7 @@ describe('Today groups (2.3)', () => {
 })
 
 describe('Later group, Upcoming and counts (2.3, 2.4)', () => {
-  it('deferred and parked tasks sit under Later in their project with chips; Upcoming and the counts leave them out', async () => {
+  it('deferred and parked tasks sit under Later in their project with chips; Upcoming lists only the dated deferred one (#3208), the counts neither', async () => {
     mockFetch(noPublicLinks)
     const home = await createProject({ name: 'Home' })
     await createTask({ title: 'Renew passport', project_id: home, start: '2026-10-21', due: { date: '2026-10-24' } })
@@ -92,7 +92,8 @@ describe('Later group, Upcoming and counts (2.3, 2.4)', () => {
     await createTask({ title: 'Dentist', due: { date: '2026-10-24' } })
     const up = await render(<TaskListView route={{ view: 'upcoming' }} />)
     await waitFor(() => text(up.container).includes('Dentist'), 'Upcoming with its dated task')
-    expect(text(up.container)).not.toContain('Renew passport')
+    expect(text(up.container)).toContain('Renew passport')
+    expect(text(up.container)).not.toContain('Learn Italian')
     await up.unmount()
   })
 

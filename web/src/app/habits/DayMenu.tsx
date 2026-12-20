@@ -24,13 +24,13 @@ export function DayMenu({ cell, label, onPick, onNote, avoid = false, trigger, t
   const items: ActionItem[] = avoid ? [
     item('slipped', t('Slipped'), 'slipped'),
     item('skipped', t('Skipped'), 'skipped'),
-    ...(cell.state === 'slipped' || cell.state === 'skipped' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear'), icon: 'x' as const, onSelect: () => onPick('clear') }] : []),
+    ...(cell.state === 'slipped' || cell.state === 'skipped' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear', { context: 'value' }), icon: 'x' as const, onSelect: () => onPick('clear') }] : []),
     ...(onNote ? [{ kind: 'action' as const, id: 'note', label: t('Note…'), icon: 'pencil' as const, onSelect: onNote }] : []),
   ] : [
     item('done', t('Done'), 'done'),
     item('tiny', t('Tiny version'), 'tiny'),
     item('skipped', t('Skipped'), 'skipped'),
-    ...(cell.state !== 'missed' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear'), icon: 'x' as const, onSelect: () => onPick('clear') }] : []),
+    ...(cell.state !== 'missed' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear', { context: 'value' }), icon: 'x' as const, onSelect: () => onPick('clear') }] : []),
     ...(onNote ? [{ kind: 'action' as const, id: 'note', label: t('Note…'), icon: 'pencil' as const, onSelect: onNote }] : []),
   ]
   return (

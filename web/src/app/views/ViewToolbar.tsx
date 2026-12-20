@@ -71,7 +71,7 @@ export function FilterPanel({ count, onClose, onClear, builder, formula, message
           {count === null ? '' : t('{n, plural, one {# task matches} other {# tasks match}}', { n: count })}
         </p>
         {/* The New view page's draft starts over (filter-queries "New view keeps its draft"). */}
-        {onClear && <Button variant="ghost" size="sm" className="ms-auto" onClick={onClear} data-filter-clear>{t('Clear')}</Button>}
+        {onClear && <Button variant="ghost" size="sm" className="ms-auto" onClick={onClear} data-filter-clear>{t('Clear', { context: 'filter' })}</Button>}
         <IconButton icon="x" size="sm" label={t('Close the filter')} className={onClear ? undefined : 'ms-auto'} onClick={onClose} />
       </header>
       <div className="px-3">{builder}</div>

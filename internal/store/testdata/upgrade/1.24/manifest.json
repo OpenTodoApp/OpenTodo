@@ -1,0 +1,73 @@
+{
+  "version": "1.24.0",
+  "source": {
+    "ref": "HEAD",
+    "commit": "fd8d319bba032b7218b46e2a9047c7b85701835c",
+    "built_with": "go1.27.5",
+    "how": "scripts/release/upgrade-fixture.sh"
+  },
+  "created_at": 1797603912112,
+  "owner": {
+    "email": "owner@example.com",
+    "name": "Owner",
+    "password": "upgrade fixture password one"
+  },
+  "member": {
+    "email": "member@example.com",
+    "name": "Member",
+    "password": "upgrade fixture password two"
+  },
+  "token": "ot_YTSl4U4dUXLA6EqSTt5yBTFzntDaoqN4HUhIL45XGbQ",
+  "ids": {
+    "labels": [
+      "7f0bfca6-3032-40ec-a98b-3ad5042c2a98",
+      "82666f6a-327e-44d9-8270-07807f06e4d1"
+    ],
+    "projects": [
+      "4a005680-fca9-4ca0-adaa-56dec5cfc8b9",
+      "68d02412-d5fd-42d7-b67e-ef9fd8a35f26"
+    ],
+    "sections": [
+      "225a8d14-8e2f-4319-b3b8-ff74fcd6e1c0",
+      "c40b07b8-af6d-4b5e-b380-6232d6eac56e"
+    ],
+    "shared": "68d02412-d5fd-42d7-b67e-ef9fd8a35f26",
+    "tasks": [
+      "f8134a64-1582-4681-bfa0-8dfa85a86966",
+      "3c84efd9-3324-4ffc-957b-408f3f294d01",
+      "cb306fb3-e307-40e9-af81-939ddbdc01dc",
+      "1c32ed7f-8946-4f3d-b6d4-a2c870287b6f",
+      "92b7ac9d-1c57-48ba-9ffe-5cb875821a16",
+      "32702936-449d-4f1e-a17c-399d81846382",
+      "f4ac432d-e7c5-4b3d-815b-8bbfcb38b4ce"
+    ],
+    "attachment": "6061807a-0fdd-46cb-8481-edca1b977497"
+  },
+  "attachment": {
+    "id": "6061807a-0fdd-46cb-8481-edca1b977497",
+    "sha256": "65bd291e71718822959a61fbd34349420e84e0bb586ed2a551bf9142a229e928",
+    "size": 46
+  },
+  "member_encryption": true,
+  "phone_cursor": 78,
+  "counts": {
+    "projects": 2,
+    "sections": 2,
+    "labels": 2,
+    "tasks": 6,
+    "tasks_with_deleted": 7,
+    "reminders": 1,
+    "time_entries": 1,
+    "members": 2,
+    "comments": 2,
+    "attachments": 1
+  },
+  "ops": 115,
+  "ops_after_phone_cursor": 37,
+  "export": {
+    "format": "opentodo-export",
+    "version": 1,
+    "tasks": 7
+  },
+  "skipped": []
+}

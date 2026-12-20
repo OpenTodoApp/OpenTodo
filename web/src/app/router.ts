@@ -89,7 +89,7 @@ export type Route =
   // `graph` (notes-graph-page D1): the Graph mode, ?view=graph; left out, the mode last shown on this device.
   // `stream` (notes-stream D1): the Stream mode, ?view=stream.
   // `resurface` (notes-resurface D4): /notes/resurface, a few older notes one at a time.
-  | { view: 'notes'; id?: string; create?: boolean; graph?: boolean; stream?: boolean; day?: string; resurface?: boolean }
+  | { view: 'notes'; id?: string; create?: boolean; graph?: boolean; stream?: boolean; day?: string; resurface?: boolean; journal?: boolean }
 
 /**
  * Whether a view offers quick add, which decides the floating add button on a
@@ -122,7 +122,9 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
 export function offersQuickAdd(r: Route): boolean {
   if (r.view === 'review') return r.step === 'monthly'
   // Resurface ends in its own three choices (notes-resurface D4).
-  if (r.view === 'notes') return !r.id && !r.day && !r.resurface
+  if (r.view === 'notes') return !r.id && !r.day && !r.resurface && !r.journal
+  // On the Habits list the button starts a habit (phone-steady-places D1); a habit's page has none.
+  if (r.view === 'habits') return !r.id
   return VIEW_QUICK_ADD[r.view]
 }
 
@@ -360,6 +362,8 @@ export function parseRoute(pathname: string): Route {
       // A daily note (daily-notes D5): /notes/day/YYYY-MM-DD.
       if (parts[1] === 'day' && /^\d{4}-\d{2}-\d{2}$/.test(parts[2] ?? '')) return { view: 'notes', day: parts[2], ...graph }
       if (parts[1] === 'resurface' && !parts[2]) return { view: 'notes', resurface: true }
+      // The journal (note-journal D1): the daily notes, newest first, beside the list.
+      if (parts[1] === 'journal' && !parts[2]) return { view: 'notes', journal: true, ...graph }
       return parts[1] ? { view: 'notes', id: safeDecode(parts[1]), ...graph } : { view: 'notes', ...graph }
     }
     default:
@@ -473,6 +477,7 @@ export function routePath(r: Route): string {
       const q = mode ? `view=${mode}` : ''
       if (r.resurface) return '/notes/resurface'
       if (r.day) return `/notes/day/${r.day}${q ? `?${q}` : ''}`
+      if (r.journal) return `/notes/journal${q ? `?${q}` : ''}`
       return r.id ? `/notes/${encodeURIComponent(r.id)}${q ? `?${q}` : ''}` : r.create ? `/notes?new=1${q ? `&${q}` : ''}` : q ? `/notes?${q}` : '/notes'
     }
     case 'help':
@@ -533,9 +538,30 @@ resettable('routeShow', () => { show = swap })
 // The last address outside the Focus screen, where its Esc returns (focus-mode D7).
 let beforeFocus = current.startsWith('/focus') ? '/' : current
 const isFocusPath = (p: string) => p === '/focus' || p.startsWith('/focus/')
+// The last Projects screen shown this visit (projects-tab-restores-screen): the
+// Projects tab returns to it after another tab, instead of the top level.
+let lastProjects: Route | null = null
+function rememberProjects(path: string): void {
+  const r = parseRoute(path)
+  if (r.view === 'project' || r.view === 'projects') lastProjects = r.view === 'project' ? r : { view: 'projects' }
+}
+rememberProjects(current)
+resettable('lastProjects', () => { lastProjects = null; rememberProjects(current) })
 function track(next: string): void {
   if (!isFocusPath(current) && isFocusPath(next)) beforeFocus = current
+  rememberProjects(next)
   current = next
+}
+
+/**
+ * Where the Projects tab goes: the project last shown this visit when another
+ * screen is current, else the top-level Projects page (also from a project,
+ * so the tab still reaches every project).
+ */
+export function projectsTabRoute(): Route {
+  const r = parseRoute(current)
+  if (r.view === 'project' || r.view === 'projects') return { view: 'projects' }
+  return lastProjects ?? { view: 'projects' }
 }
 
 /** The view to go back to from the Focus screen: the last one shown before it, else the Inbox. */

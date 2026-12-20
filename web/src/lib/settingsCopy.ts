@@ -114,6 +114,8 @@ export const SETTINGS_COPY = {
       focus: { label: msg('Focus'), description: msg('A Pomodoro, Flowtime or Countdown timer for one task at a time.') },
       tracking: { label: msg('Time tracking'), description: msg('Start and stop a timer on a task, or add past work by hand.') },
       locations: { label: msg('Locations'), description: msg('Give a task a place, and keep the places you use on a map.') },
+      // desk-switch-settings: the owner switch desks.enabled, for the server owner only.
+      desk: { label: msg('Desk'), description: msg('Shared projects take requests from clients through a form, without an account.'), keywords: ['desk', 'service desk', 'request form', 'requests', 'clients', 'helpdesk', 'support'] },
       formatting: { label: msg('Formatting button'), description: msg('A button beside notes and comments on a computer that shows bold, lists and links.'), keywords: ['formatting', 'toolbar', 'bold', 'italic', 'lists', 'links', 'editor'] },
     },
   },
@@ -254,7 +256,7 @@ export const SETTINGS_COPY = {
       haptics: { label: msg('Haptic feedback'), description: msg('A short vibration when you complete a task or pick one up with a long press.') },
       completionSound: { label: msg('Task completion sound'), description: msg('Play a short sound when you complete a task.') },
       zoom: { label: msg('Allow pinch zoom'), description: msg('Pinch to zoom the app on this device. Turn it off for a more app-like feel.') },
-      nativeScreens: { label: msg('Native screens (beta)'), description: msg('The app draws the tab bar and page transitions itself, on this device.') },
+      nativeScreens: { label: msg('Native screens'), description: msg('The app draws the tab bar and page transitions itself, on this device.') },
     },
   },
   sidebar: {

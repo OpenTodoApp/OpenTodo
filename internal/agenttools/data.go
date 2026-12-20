@@ -500,6 +500,9 @@ type taskOut struct {
 	// (OpenSpec change completed-date-filters).
 	CompletedBy *string `json:"completed_by,omitempty"`
 	CreatedAt   *string `json:"created_at,omitempty"`
+	// CreatedBy is the account id of whoever created the task, when known
+	// (OpenSpec change task-created-by).
+	CreatedBy *string `json:"created_by,omitempty"`
 	// Shared is true for tasks of a shared project: other members may have
 	// written its text (design D9.6).
 	Shared bool `json:"shared,omitempty"`
@@ -580,6 +583,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 		Priority: priority(t), LabelIDs: []string{},
 		Recurrence: strPtr(t, "recurrence"), Habit: string(t["habit"]) == "true", Completed: !isOpen(t), TrackedMinutes: snap.tracked[str(t, "id")],
 		CompletedAt: isoTime(t.Number("completed_at")), CreatedAt: isoTime(t.Number("created_at")),
+		CreatedBy: strPtr(t, "created_by"),
 	}
 	if out.Completed {
 		out.CompletedBy = strPtr(t, "completed_by")

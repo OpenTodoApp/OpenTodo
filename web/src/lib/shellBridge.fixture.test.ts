@@ -33,6 +33,7 @@ import { quickAddNotificationState, setQuickAddNotification } from './shellQuick
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
 import { shellCounts, tabCountsOf } from '../app/tabCounts'
 import type { ShellChannelMessage, ShellCounts, ShellFindQuery, ShellListView, ShellQuickAddLine, ShellQuickAddPreview, ShellRoles, ShellTheme } from '../generated/bridge'
+import { CONTRACT_VERSION } from '../generated/bridge'
 import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
 import { listView, notNative, type ListInput } from '../app/surfaces/listView'
@@ -822,7 +823,7 @@ function quickAddFixtures(): Record<string, unknown> {
   const dateTime = resolveDateTime({ date_format: 'iso', time_format: '24h', week_start: 'mon' })
   const context = (languages: string[]) => ({ today: TODAY, now: '08:00', languages, projects, weekStart: 1 })
   const preview = (description: string, line: ShellQuickAddLine, languages: string[] | null) => {
-    const v: ShellQuickAddPreview = quickAddPreview({ line, context: languages ? context(languages) : null, projects, labels, today: TODAY, dateTime, locked: false })
+    const v: ShellQuickAddPreview = quickAddPreview({ line, context: languages ? context(languages) : null, projects, labels, today: TODAY, dateTime, locked: false, reminder: true })
     return {
       description: `The quick-add view (native-quick-add D1): ${description}`,
       view: 'quick-add',
@@ -853,7 +854,7 @@ function channelFixtures(): Record<string, unknown> {
   return {
     'channel-messages.json': {
       description: 'Version 2 channel messages (bridge-contract D4 to D7). from says who sends it; the receiver validates the envelope, then reads args or data with the definition CHANNEL names for name. Fields a side does not know are ignored; an error code it does not know reads as absent, and the request still failed.',
-      version: 1,
+      version: CONTRACT_VERSION,
       messages: [
         m('shell', { v: 2, id: 'q-1', kind: 'query', name: 'counts' }, 'a one-off read of counts'),
         m('page', { v: 2, id: 'q-1', kind: 'answer', data: counts as unknown as Record<string, unknown> }, 'the answer to q-1: ShellCounts'),

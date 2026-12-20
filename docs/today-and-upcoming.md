@@ -37,7 +37,7 @@ A task you add here with [quick add](quick-add.md) is due tomorrow unless you ty
 
 <picture><source srcset="images/upcoming-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/upcoming-light.webp" alt="The Upcoming view with tasks grouped under Tomorrow and the following weekdays."></picture>
 
-A task with only a deadline is listed under its deadline day, after that day's tasks; one with both dates under its due date, with the deadline countdown on its row. Deferred and parked tasks are left out until they start, except one without a project or due date, listed under its start day.
+A task with only a deadline is listed under its deadline day, after that day's tasks; one with both dates under its due date, with the deadline countdown on its row. Deferred tasks are listed under their due date, or without a project and due date, under their start day; parked ones are left out.
 
 Drag a task under another day to move it there; its time stays. On a touch screen, hold it first.
 

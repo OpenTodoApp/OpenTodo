@@ -63,9 +63,9 @@ class Prefs(context: Context) {
         get() = p.getString("theme", null)
         set(v) = p.edit().apply { if (v == null) remove("theme") else putString("theme", v) }.apply()
 
-    /** Native screens (native-chrome-android D6): this device's switch, never synced; off by default. */
+    /** Native screens (native-default D1): this device's switch, never synced; on unless the person turned it off. */
     var nativeScreens: Boolean
-        get() = p.getBoolean("nativeScreens", false)
+        get() = p.getBoolean("nativeScreens", true)
         set(v) = p.edit().putBoolean("nativeScreens", v).apply()
 
     /** The server the frame's cold-start picture was taken on (native-chrome-android D5). */
