@@ -4439,6 +4439,7 @@
     "web/src/app/InviteLinksSection.tsx",
     "web/src/app/MembersPanel.tsx",
     "web/src/app/NotesEditor.tsx",
+    "web/src/app/SyncDetails.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/UsersPanel.tsx",
@@ -4463,6 +4464,7 @@
     "web/src/app/ConnectApp.tsx",
     "web/src/app/NotificationChannels.tsx",
     "web/src/app/OAuthClients.tsx",
+    "web/src/app/SyncDetails.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/WorkspaceInvites.tsx",
     "web/src/app/desk/FormShareDialog.tsx"
@@ -16392,6 +16394,7 @@
     "web/src/app/App.tsx",
     "web/src/app/EmailScreens.tsx",
     "web/src/app/LinkCard.tsx",
+    "web/src/app/SyncDetails.tsx",
     "web/src/app/calendar/EventEditor.tsx"
   ],
   "Retry now": [
