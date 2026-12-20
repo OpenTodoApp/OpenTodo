@@ -7,11 +7,12 @@ A device without a browser or a keyboard (a smart display, an e-ink panel, a scr
 ## What Changes
 
 - **A device can ask to be signed in.** It gets a secret device code, a short user code and a link, and shows the link as a QR code with the user code beside it. The flow is modelled on the OAuth device authorization grant ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)).
-- **A person approves it on their phone.** The link opens OpenTodo, which runs its own sign-in first when there is no session, so every sign-in method works. A confirmation names the device and the access it asks for, shows the code to compare, and lets the person limit the device to chosen workspaces.
+- **A person approves it on their phone.** The link opens OpenTodo, which runs its own sign-in first when there is no session, so every sign-in method works. A confirmation names the device, says plainly what the access it asks for reaches, shows the code to compare, and lets the person limit the device to chosen workspaces. Approving needs a session confirmed within the last ten minutes, as creating an API token does.
 - **The device receives its own tokens.** A one-hour access token with the scope `read` or `full`, and a refresh token that rotates on every use.
-- **It is listed and can be ended.** The device appears with the signed-in apps in Settings. Signing it out there, Sign out everywhere, a password change or reset and deactivation all end it.
+- **It is listed and can be ended.** The device appears with the signed-in apps in Settings. Signing it out there, Sign out everywhere, a password change or reset and deactivation all end it, also when it was approved but has not collected its tokens yet.
 - **A code can be typed.** `/device` without a code asks for it, for a device that cannot draw a QR code.
-- `GET /healthz` says `"device_sign_in": true`, so a device knows whether to offer it.
+- `GET /healthz` and `GET /api/v1/health` say `"device_sign_in": true` (`false` on a demo instance), so a device knows whether to offer it.
+- The device routes send no CORS headers, like `/api/v1/app/*`: a device calls them from its own program.
 
 Not **BREAKING**: no new environment variable, no op or sync change. Routes and response fields are added only.
 
@@ -35,11 +36,13 @@ None.
 
 ### Modified Capabilities
 
-- `account-access`: device sign-in; devices in the list of signed-in apps.
+- `account-access`: device sign-in; devices in the list of signed-in apps. The modified requirement also says "a password change or reset" where it said "a password change": a reset already ends app grants (`internal/auth/users.go`, `docs/api.md`), so this only catches the spec up.
+- `http-api`: `/api/v1/device/*` joins the paths that never get CORS headers.
 
 ## Impact
 
-- Server: `internal/mcpoauth` (device grants), `internal/httpapi` (routes, limits, pending requests), `internal/auth` (ending device grants with the other sessions), one additive migration.
+- Server: `internal/mcpoauth` (device grants), `internal/httpapi` (routes, limits, pending requests, the CORS path list), `internal/auth` (ending device grants with the other sessions, the ending counter), `internal/audit` (two fields), one additive migration.
 - Web: a lazily loaded confirmation and code page, the sign-in return, the service worker's route list, the rows in Settings → Account.
-- Docs: `docs/api.md`, `docs/build-a-client.md`, `docs/security/threat-model.md`, the sessions help page, `docs/openapi.json` and the recorded v1 surface.
+- Docs: `docs/api.md`, `docs/build-a-client.md`, `docs/security/threat-model.md`, `SECURITY.md`, the self-hosting page for `OPENTODO_BASE_URL`, the sessions help page, `docs/openapi.json` and the recorded v1 surface.
+- Other open changes: `credential-lifecycle` rewrites what a password change and a reset end; whichever lands second says that devices are signed-in apps there too. The per-address limits rest on the client address, which `client-ip-trust` hardens.
 - No new dependency. The device draws the QR code, so the server and the web app need no encoder for this.

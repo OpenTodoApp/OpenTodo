@@ -1,25 +1,35 @@
 ## ADDED Requirements
 
 ### Requirement: Device sign-in
-The server SHALL let a device without a browser or a keyboard be signed in by a person on another device. `POST /api/v1/device/sign-in` SHALL accept the device's name and a scope, `read` or `full` (`read` when none is given), and SHALL answer with a secret device code, a user code of 8 characters, the address of the sign-in page with and without the user code, a lifetime of 10 minutes and a polling interval of 5 seconds. The address SHALL use the configured base URL, and the address the device called when none is configured.
+The server SHALL let a device without a browser or a keyboard be signed in by a person on another device. `POST /api/v1/device/sign-in` SHALL accept the device's name and a scope, `read` or `full` (`read` when none is given), and SHALL answer with a secret device code, a user code of 8 letters, the address of the sign-in page with and without the user code, a lifetime of 10 minutes and a polling interval of 5 seconds. The address SHALL use the configured base URL, and the address the device called when none is configured. A new sign-in SHALL never remove a pending one.
 
-`POST /api/v1/device/token` SHALL answer the device's polls. Once a person has approved, it SHALL return, once, an access token of the approved scope that is valid for one hour, and a refresh token. The same route SHALL exchange a refresh token for a new pair, rotating the refresh token on every use and revoking the grant when a used one is presented again. A device's access token SHALL be accepted and refused exactly like an API token of its scope and workspaces, and SHALL NOT appear among the API tokens of `GET /api/v1/tokens`.
+`POST /api/v1/device/token` SHALL answer the device's polls. Once a person has approved, it SHALL return, once, an access token of the approved scope that is valid for one hour, and a refresh token. The same route SHALL exchange a refresh token for a new pair, rotating the refresh token on every use and revoking the grant when a used one is presented again. A refresh token SHALL stop working 180 days after its last use, so a device that keeps refreshing stays signed in until it is signed out. A device's access token SHALL be accepted and refused exactly like an API token of its scope and workspaces, and SHALL NOT appear among the API tokens of `GET /api/v1/tokens`. Where another requirement speaks of signed-in apps, a signed-in device is one; where one says that API tokens are kept, a device's access tokens are not meant.
 
-The three routes a device calls (`sign-in`, `token` and `sign-out`) SHALL need no session and no API token: what the device holds, its device code or its refresh token, is the credential.
+The three routes a device calls (`sign-in`, `token` and `sign-out`) SHALL need no session and no API token: what the device holds, its device code or its refresh token, is the credential. They SHALL send no CORS headers.
 
-The device code SHALL be stored only as a hash. Starting, polling and refreshing SHALL be rate limited per address, and the number of pending sign-ins SHALL be bounded. Device sign-in SHALL be refused on a demo instance and SHALL NOT depend on the owner's MCP switch. `GET /healthz` SHALL say that the server has it.
+The device code SHALL be stored only as a hash. Per address, counted as the rate limiters count it, starting SHALL be limited to 10 a minute and to 20 pending sign-ins, and polling and refreshing together to 120 a minute; the server SHALL hold at most 500 pending sign-ins. Device sign-in SHALL be refused on a demo instance and SHALL NOT depend on the owner's MCP switch. `GET /healthz` and `GET /api/v1/health` SHALL carry `"device_sign_in": true`, and `false` on a demo instance.
+
+A sign-in SHALL be approved or cancelled only during its lifetime. The grant SHALL be created when the device collects its tokens, and only if the person has not signed out everywhere, changed or reset the password or been deactivated since approving; otherwise the poll SHALL be answered 400 `access_denied`. When one of these happens while a device collects or refreshes, the device SHALL be left without a token that is accepted.
 
 Device sign-in needs the server and touches no synced data: offline, a device cannot be signed in, and nothing has to converge between devices.
+
+Errors of `POST /api/v1/device/sign-in`:
+
+| Error | When |
+|---|---|
+| 400 `invalid_request` | the scope is not `read` or `full`, or the body is malformed |
+| 403 `demo_restricted` | the server is a demo instance |
+| 429 `rate_limited` | too many starts from this address, 20 sign-ins pending from it, or 500 pending on the server |
 
 Errors of `POST /api/v1/device/token`:
 
 | Error | When |
 |---|---|
 | 400 `authorization_pending` | nobody has answered yet |
-| 400 `slow_down` | the device polled before its interval was over; the interval grows by 5 seconds |
-| 400 `access_denied` | the person cancelled |
+| 400 `slow_down` | the device polled before its interval was over; the interval grows by 5 seconds, up to 60 |
+| 400 `access_denied` | the person cancelled, or ended their sessions before the device collected |
 | 400 `expired_token` | the sign-in was not approved in time |
-| 400 `invalid_grant` | the device code is unknown or used, or the refresh token is unknown, expired, revoked or reused |
+| 400 `invalid_grant` | the device code is unknown, used or forgotten (two minutes after its lifetime, once its refusal was answered, or after a restart), or the refresh token is unknown, expired, revoked or reused |
 | 400 `invalid_request` | a required field is missing or malformed |
 | 403 `demo_restricted` | the server is a demo instance |
 | 429 `rate_limited` | too many requests from this address |
@@ -32,6 +42,10 @@ Errors of `POST /api/v1/device/token`:
 #### Scenario: Not signed in on the phone
 - **WHEN** Ari scans the code in a browser without a session and signs in with single sign-on
 - **THEN** the browser returns to the confirmation for the same code
+
+#### Scenario: Started without credentials
+- **WHEN** a device without a session or a token posts its name to `POST /api/v1/device/sign-in`
+- **THEN** the response is 200 with the codes, and nothing but a person's approval turns them into access
 
 #### Scenario: Nobody has answered
 - **WHEN** the device polls before anyone has approved or cancelled
@@ -49,6 +63,10 @@ Errors of `POST /api/v1/device/token`:
 - **WHEN** nobody approves within 10 minutes
 - **THEN** the device's next poll is answered 400 `expired_token`, and the user code is refused as unknown
 
+#### Scenario: Forgotten
+- **WHEN** a device polls with a device code whose `expired_token` or `access_denied` it already received, or after the server restarted
+- **THEN** the response is 400 `invalid_grant`
+
 #### Scenario: Tokens are handed out once
 - **WHEN** the device code is presented again after the tokens were returned
 - **THEN** the response is 400 `invalid_grant` and no further token is issued
@@ -60,6 +78,18 @@ Errors of `POST /api/v1/device/token`:
 #### Scenario: A scope that is not offered
 - **WHEN** a device starts a sign-in with the scope `admin`
 - **THEN** the response is 400 `invalid_request` and no sign-in is pending
+
+#### Scenario: Too many pending
+- **WHEN** 20 sign-ins from one address are pending and that address starts another
+- **THEN** the response is 429 `rate_limited`, and the 20 stay pending
+
+#### Scenario: Signed out before the device collected
+- **WHEN** Ari approves a device, then chooses Sign out everywhere before the device's next poll
+- **THEN** that poll is answered 400 `access_denied`, no grant is created and no device is listed
+
+#### Scenario: Signed out while the device collects
+- **WHEN** Ari changes the password at the moment an approved device collects its tokens
+- **THEN** afterwards no token the device holds is accepted and no device is listed, whichever finished first
 
 #### Scenario: Administration route with a device token
 - **WHEN** a device with the scope `full` calls a route that requires an `admin` token or a recent session
@@ -74,9 +104,9 @@ Errors of `POST /api/v1/device/token`:
 - **THEN** it reads the same encrypted content as an API token of that scope, and the key is not passed to it
 
 ### Requirement: Approving a device
-`GET /device` SHALL require a session, running sign-in first when there is none, and SHALL ask for the user code when the address does not carry one. Before anything is granted, the person SHALL see the name the device gave itself, the access it asks for and the user code to compare with the device, and SHALL be told to continue only for a device they are signing in themselves. Opening the address SHALL NOT approve anything.
+`GET /device` SHALL require a session, running sign-in first when there is none, and SHALL ask for the user code when the address does not carry one. Before anything is granted, the person SHALL see the name the device gave itself, the access it asks for and the user code to compare with the device, and SHALL be told to continue only for a device they are signing in themselves. The name SHALL be shown as plain text and as the device's own claim, without control or format characters and at most 100 bytes; a device that sent none SHALL be shown as an unnamed device. The access SHALL be described as what a token of that scope reaches: everything in the account, to see for `read` and to see and change for `full`, except the sign-in settings. On an end-to-end encrypted account the confirmation SHALL say that the device cannot read the content. Opening the address SHALL NOT approve anything.
 
-Looking up and answering a user code SHALL accept only a browser session, never a token. Case, spaces and hyphens in a user code SHALL NOT matter. Wrong user codes SHALL be rate limited per account and per address. The person SHALL be able to limit the device to some of their own workspaces, and SHALL NOT be able to give it more access than it asked for. An approval, the end of a device's grant and a reused refresh token SHALL be recorded in the audit log without any code or token.
+Looking up, approving (`POST /api/v1/me/device-sign-in`) and cancelling (`POST /api/v1/me/device-sign-in/cancel`) SHALL accept only a browser session, never a token. Approving SHALL also need a session confirmed within the last ten minutes, as creating an API token does. The first answer decides; a later one SHALL change nothing. Case, spaces and hyphens in a user code SHALL NOT matter. A code that names no pending sign-in is a wrong code, whether it never existed, expired or was answered; wrong codes SHALL be limited to 10 in 15 minutes per account and 20 a minute per address, over looking up and answering together. The person SHALL be able to limit the device to 1 to 50 of their own workspaces, and SHALL NOT be able to give it more access than it asked for. An approval, a device signed out in Settings or by itself, and a reused refresh token SHALL be recorded in the audit log with the device's name and without any code or token; a device ended by signing out everywhere, a password change or reset or deactivation is covered by the event of that action.
 
 #### Scenario: The link alone grants nothing
 - **WHEN** a signed-in person opens the address with a valid user code and closes the page without answering
@@ -95,12 +125,33 @@ Looking up and answering a user code SHALL accept only a browser session, never 
 - **THEN** its next attempt is answered 429 `rate_limited`, also for a correct code
 
 #### Scenario: Not authenticated
-- **WHEN** a request without a session looks up or answers a user code
+- **WHEN** a request without a session looks up, approves or cancels a user code
 - **THEN** the response is 401 `unauthorized`
 
 #### Scenario: Answering with a token
 - **WHEN** a request with an API token of any scope tries to approve a device
 - **THEN** the response is 403, `insufficient_scope` for a `read` or `agent` token and `session_required` for any other, and the device stays pending
+
+#### Scenario: Session not confirmed recently
+- **WHEN** Ari, who signed in an hour ago, approves a device
+- **THEN** the response is 403 `reauth_required` and the device stays pending
+- **AND** after Ari confirms with the password, a code or the provider, the same approval succeeds
+
+#### Scenario: Cancelling needs no confirmation
+- **WHEN** Ari, who signed in an hour ago, chooses Cancel
+- **THEN** the response is 204 and the device's next poll is answered 400 `access_denied`
+
+#### Scenario: Two-factor enrolment pending
+- **WHEN** a person whose account must set up a second factor first opens `/device` or approves a device
+- **THEN** the response is 403 `mfa_enrolment_required` and the device stays pending
+
+#### Scenario: A name that tries to mislead
+- **WHEN** a device names itself with a right-to-left override or other invisible characters
+- **THEN** the confirmation shows the name without them, as what the device calls itself
+
+#### Scenario: What full access means
+- **WHEN** Ari is asked to approve a device with the scope `full`
+- **THEN** the confirmation says it can see and change everything in the account except the sign-in settings, not only tasks
 
 #### Scenario: Limited to a workspace
 - **WHEN** Ari approves a device for the workspace Home only
