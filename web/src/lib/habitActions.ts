@@ -5,7 +5,7 @@
 // everything works offline and converges as ordinary field operations.
 import { addDaysISO, logicalToday } from './dates'
 import { db, tableOf } from './db'
-import { habitDays, habitGoal, habitRule, habitStep, habitTarget, isGraduated, scheduled } from './habits'
+import { habitDays, habitGoal, habitRule, habitStep, habitTarget, isAvoidHabit, isGraduated, scheduled, type HabitMode } from './habits'
 import { planAmount, type AmountChange } from './habitAmounts'
 import { lineageOf } from './lineage'
 import { pieceId } from './ids'
@@ -86,6 +86,7 @@ export function planResume(series: Task, tasks: readonly Task[], now: number, to
   Object.assign(fields, {
     due, recurrence: compatibleRule(text, first), series_id: null, split_from: { series: series.id, date: today },
     created_at: now, completed_at: null, deleted_at: null, habit: true, habit_graduated_at: null,
+    ...(series.habit_mode ? { habit_mode: series.habit_mode } : {}),
     ...(series.habit_tiny ? { habit_tiny: series.habit_tiny } : {}),
     ...(series.habit_anchor ? { habit_anchor: series.habit_anchor } : {}),
     ...(series.rotation?.length ? { rotation: series.rotation } : {}),
@@ -105,6 +106,8 @@ export interface HabitInput {
   part: 'morning' | 'afternoon' | 'evening' | null
   /** A palette hex, or "" for automatic (habits-polish D5); left out keeps the stored one. */
   color?: string
+  /** Habit mode (habit-avoidance D1): '' (build) or 'avoid'; left out keeps the stored one. */
+  mode?: HabitMode
   projectId?: string | null
   /** Times per week or month (habit-targets D1), with the rule every day; null for none; left out keeps the stored one. */
   target?: { count: number; period: 'week' | 'month' } | null
@@ -211,15 +214,17 @@ export function habitRuleProblem(rule: string): 'invalid' | 'after-completion' |
 
 /** The habit fields of the form, as a task patch. */
 function habitPatch(input: HabitInput): Record<string, unknown> {
+  const avoid = input.mode === 'avoid'
   return {
-    habit: true, habit_tiny: input.tiny.trim(), habit_anchor: input.anchor.trim(),
+    habit: true, habit_tiny: avoid ? '' : input.tiny.trim(), habit_anchor: input.anchor.trim(),
     evening: input.part === 'evening', day_part: input.part === 'morning' || input.part === 'afternoon' ? input.part : null,
+    ...(input.mode !== undefined ? { habit_mode: input.mode } : {}),
     ...(input.color !== undefined ? { habit_color: input.color } : {}),
-    ...(input.target !== undefined ? { habit_target: input.target ? Math.min(31, Math.max(1, Math.floor(input.target.count))) : 0, habit_period: input.target?.period ?? '' } : {}),
+    ...(input.target !== undefined ? { habit_target: !avoid && input.target ? Math.min(31, Math.max(1, Math.floor(input.target.count))) : 0, habit_period: !avoid ? (input.target?.period ?? '') : '' } : {}),
     ...(input.amount !== undefined ? {
-      habit_amount: input.amount && input.amount.goal > 0 ? input.amount.goal : 0,
-      habit_unit: input.amount?.unit.trim() ?? '', habit_step: input.amount && input.amount.step > 0 ? input.amount.step : 1,
-      habit_ask: !!input.amount?.ask,
+      habit_amount: !avoid && input.amount && input.amount.goal > 0 ? input.amount.goal : 0,
+      habit_unit: !avoid ? (input.amount?.unit.trim() ?? '') : '', habit_step: !avoid && input.amount && input.amount.step > 0 ? input.amount.step : 1,
+      habit_ask: !avoid && !!input.amount?.ask,
     } : {}),
   }
 }
@@ -276,29 +281,31 @@ export async function asksAmount(seriesId: string): Promise<boolean> {
 /**
  * Check in the current occurrence (D5): completes it exactly as completing the task does; `tiny` logs the tiny version.
  * An amount habit adds its step to today instead (habit-targets D2), checking in once the amount is reached.
+ * An avoidance habit never checks in or moves its anchor date (slips are logged via setPastDay).
  */
 export async function checkIn(seriesId: string, tiny = false, opts: { now?: number; today?: string } = {}): Promise<OccurrenceResult | null> {
   const series = await db.tasks.get(seriesId)
+  if (series && isAvoidHabit(series)) return null
   if (series && habitGoal(series)) {
     const r = await changeAmount(seriesId, { add: habitStep(series) }, opts)
     return r ? { ...r, recordId: null } : null
   }
+  const today = opts.today ?? logicalToday()
+  const rows = await lineageRows(seriesId)
   // A target habit's series moves past dates that only hold records, so it can stand on
   // another day than today (#2648): the check-in then records today and leaves the series.
-  const today = opts.today ?? logicalToday()
   if (series && habitTarget(series) && series.due && series.due.date !== today) {
-    const changes = planPastDay(series, await lineageRows(seriesId), today, tiny ? 'tiny' : 'done', opts.now ?? Date.now(), today)
+    const changes = planPastDay(series, rows, today, tiny ? 'tiny' : 'done', opts.now ?? Date.now(), today)
     const r = changes && await apply(changes, t('Checked in'))
     return r ? { ...r, recordId: changes[0].entityId } : null
   }
   // A check-in answers today, or the next occurrence early on a day the habit is not
   // due: never a later one, so repeated taps cannot walk the series ahead (#3177).
-  if (series && !habitTarget(series) && answeredAhead(series, await lineageRows(seriesId), today)) return null
+  if (series && !habitTarget(series) && answeredAhead(series, rows, today)) return null
   // An overdue habit's check-in is for today (#2798): today gets the record, and the
   // series moves on as it would from its oldest open day, which stays unkept.
   const rule = series && habitRule(series)
   if (series && rule && series.due && series.due.date < today && scheduled(rule, series.due.date, today)) {
-    const rows = await lineageRows(seriesId)
     const now = opts.now ?? Date.now()
     const plan = planActOn(series, null, { kind: 'complete', tiny }, rows, now, today)
     const record = planPastDay(series, rows, today, tiny ? 'tiny' : 'done', now, today)
@@ -324,12 +331,18 @@ export async function changeAmount(seriesId: string, how: AmountChange, opts: { 
   return apply(plan.changes, unit ? t('{amount} of {goal} {unit}', { amount: plan.amount, goal: plan.goal, unit }) : t('{amount} of {goal}', { amount: plan.amount, goal: plan.goal }))
 }
 
-/** Set a past day (D6) with an Undo offer. */
+/** Set a past day (D6) or an avoidance habit's day with an Undo offer. */
 export async function setPastDay(seriesId: string, date: string, choice: DayChoice, now = Date.now(), today = logicalToday()) {
   const series = await db.tasks.get(seriesId)
   if (!series) return null
   const changes = planPastDay(series, await lineageRows(seriesId), date, choice, now, today)
-  return changes ? apply(changes, choice === 'clear' ? t('Day cleared') : t('Day changed')) : null
+  const label = choice === 'clear'
+    ? (isAvoidHabit(series) ? t('Slip cleared') : t('Day cleared'))
+    : choice === 'slipped'
+      ? t('Slip logged')
+      : t('Day changed')
+  const r = changes ? await apply(changes, label) : null
+  return r ? { ...r, recordId: choice === 'clear' ? null : changes![0].entityId } : null
 }
 
 /**
@@ -392,7 +405,13 @@ export async function uncheckToday(seriesId: string, now = Date.now(), today = l
   return changes ? apply(changes, t('Check-in taken back')) : null
 }
 
-/** Skip today (habits-complete D5): the current occurrence skipped as a repeating task's Skip does, with an Undo offer. */
+/** Skip today (habits-complete D5): the current occurrence skipped as a repeating task's Skip does, with an Undo offer. For an avoidance habit, writes today's skipped record without moving the series. */
 export async function skipToday(seriesId: string, opts: { now?: number; today?: string } = {}) {
+  const series = await db.tasks.get(seriesId)
+  if (series && isAvoidHabit(series)) {
+    const today = opts.today ?? logicalToday()
+    const changes = planPastDay(series, await lineageRows(seriesId), today, 'skipped', opts.now ?? Date.now(), today)
+    return changes ? apply(changes, t('Day skipped')) : null
+  }
   return actOnOccurrenceUndoable(seriesId, null, { kind: 'skip' }, opts)
 }

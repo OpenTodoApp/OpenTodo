@@ -8338,5 +8338,17 @@
   "Photon (free)": "Photon (gratis)",
   "Photon server": "Servidor Photon",
   "Powered by {name}": "Con la tecnología de {name}",
-  "Remove the key": "Quitar la clave"
+  "Remove the key": "Quitar la clave",
+  "Avoid": "Evitar",
+  "Build": "Construir",
+  "Clear slip": "Quitar tropiezo",
+  "Clear slip for {title}": "Quitar tropiezo de {title}",
+  "Habit type": "Tipo de hábito",
+  "Log slip": "Registrar tropiezo",
+  "Log slip for {title}": "Registrar tropiezo en {title}",
+  "Slip cleared": "Tropiezo quitado",
+  "Slip logged": "Tropiezo registrado",
+  "Slipped today": "Tropiezo hoy",
+  "e.g. No soda": "p. ej. Sin refrescos",
+  "slipped": "con tropiezo"
 }

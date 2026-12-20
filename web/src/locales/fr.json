@@ -8338,5 +8338,17 @@
   "Photon (free)": "Photon (gratuit)",
   "Photon server": "Serveur Photon",
   "Powered by {name}": "Fourni par {name}",
-  "Remove the key": "Supprimer la clé"
+  "Remove the key": "Supprimer la clé",
+  "Avoid": "Éviter",
+  "Build": "Construire",
+  "Clear slip": "Effacer l’écart",
+  "Clear slip for {title}": "Effacer l’écart pour {title}",
+  "Habit type": "Type d’habitude",
+  "Log slip": "Noter un écart",
+  "Log slip for {title}": "Noter un écart pour {title}",
+  "Slip cleared": "Écart effacé",
+  "Slip logged": "Écart noté",
+  "Slipped today": "Écart aujourd’hui",
+  "e.g. No soda": "p. ex. Pas de soda",
+  "slipped": "écart"
 }

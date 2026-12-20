@@ -295,4 +295,16 @@ func TestTargetHabitIsNeverLate(t *testing.T) {
 	if o, d := summary(); len(o) != 0 || len(d) != 0 {
 		t.Fatalf("target met: overdue %v, today %v", o, d)
 	}
+	// An avoidance habit's due date is its first-day anchor: never late and never in today_summary.
+	f.task("u1", "soda", "No soda", map[string]any{"habit": true, "habit_mode": habits.ModeAvoid, "recurrence": "every day",
+		"due": map[string]any{"date": "2026-10-10"}})
+	if o, d := summary(); len(o) != 0 || len(d) != 0 {
+		t.Fatalf("avoid habit: overdue %v, today %v", o, d)
+	}
+	got := f.mustCall(c, "get_task", map[string]any{"id": "soda", "timezone": "UTC"})
+	raw, _ := json.Marshal(got["task"])
+	var taskRes struct{ Overdue bool }
+	if err := json.Unmarshal(raw, &taskRes); err != nil || taskRes.Overdue {
+		t.Fatalf("avoid get_task overdue = %v, err = %v", taskRes.Overdue, err)
+	}
 }

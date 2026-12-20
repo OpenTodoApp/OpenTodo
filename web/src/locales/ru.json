@@ -8338,5 +8338,17 @@
   "Photon (free)": "Photon (бесплатно)",
   "Photon server": "Сервер Photon",
   "Powered by {name}": "На основе {name}",
-  "Remove the key": "Удалить ключ"
+  "Remove the key": "Удалить ключ",
+  "Avoid": "Избегать",
+  "Build": "Выработать",
+  "Clear slip": "Убрать срыв",
+  "Clear slip for {title}": "Убрать срыв для «{title}»",
+  "Habit type": "Тип привычки",
+  "Log slip": "Отметить срыв",
+  "Log slip for {title}": "Отметить срыв для «{title}»",
+  "Slip cleared": "Срыв убран",
+  "Slip logged": "Срыв отмечен",
+  "Slipped today": "Сегодня срыв",
+  "e.g. No soda": "напр. Без газировки",
+  "slipped": "срыв"
 }

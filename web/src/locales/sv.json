@@ -8338,5 +8338,17 @@
   "Photon (free)": "Photon (gratis)",
   "Photon server": "Photon-server",
   "Powered by {name}": "Drivs av {name}",
-  "Remove the key": "Ta bort nyckeln"
+  "Remove the key": "Ta bort nyckeln",
+  "Avoid": "Undvik",
+  "Build": "Bygg upp",
+  "Clear slip": "Ta bort snedsteg",
+  "Clear slip for {title}": "Ta bort snedsteg för {title}",
+  "Habit type": "Vanetyp",
+  "Log slip": "Registrera snedsteg",
+  "Log slip for {title}": "Registrera snedsteg för {title}",
+  "Slip cleared": "Snedsteg borttaget",
+  "Slip logged": "Snedsteg registrerat",
+  "Slipped today": "Snedsteg i dag",
+  "e.g. No soda": "t.ex. ingen läsk",
+  "slipped": "snedsteg"
 }

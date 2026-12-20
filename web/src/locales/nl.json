@@ -8338,5 +8338,17 @@
   "Photon (free)": "Photon (gratis)",
   "Photon server": "Photon-server",
   "Powered by {name}": "Mogelijk gemaakt door {name}",
-  "Remove the key": "Sleutel verwijderen"
+  "Remove the key": "Sleutel verwijderen",
+  "Avoid": "Vermijden",
+  "Build": "Opbouwen",
+  "Clear slip": "Uitglijder wissen",
+  "Clear slip for {title}": "Uitglijder wissen voor {title}",
+  "Habit type": "Type gewoonte",
+  "Log slip": "Uitglijder melden",
+  "Log slip for {title}": "Uitglijder melden voor {title}",
+  "Slip cleared": "Uitglijder gewist",
+  "Slip logged": "Uitglijder gemeld",
+  "Slipped today": "Vandaag uitgegleden",
+  "e.g. No soda": "bijv. Geen frisdrank",
+  "slipped": "uitgegleden"
 }

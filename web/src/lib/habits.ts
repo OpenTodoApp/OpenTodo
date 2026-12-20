@@ -15,7 +15,10 @@ import type { TaskChange } from './taskDelta'
 import { t } from './i18n'
 import { daysInMonth } from './dates'
 
-export type DayState = 'blank' | 'done' | 'tiny' | 'partial' | 'skipped' | 'missed' | 'rest' | 'pending' | 'upcoming'
+export type DayState = 'blank' | 'done' | 'tiny' | 'partial' | 'skipped' | 'slipped' | 'missed' | 'rest' | 'pending' | 'upcoming'
+
+/** Habit mode (habit-avoidance D1): '' (build, default) or 'avoid'. */
+export type HabitMode = '' | 'avoid'
 
 export interface HabitStats {
   /** Consecutive scheduled days with a record, walking back from the day before the current occurrence. */
@@ -95,6 +98,11 @@ export function isOpenHabit(task: Pick<Task, 'habit' | 'completed_at' | 'deleted
 /** Graduated (habits-home D7): in no list, projection, reminder or Today limit until resumed. */
 export function isGraduated(task: Pick<Task, 'habit_graduated_at'>): boolean {
   return task.habit_graduated_at != null
+}
+
+/** An avoidance habit (habit-avoidance D1): unlogged scheduled days count as clean, slips are logged explicitly. */
+export function isAvoidHabit(task: Pick<Task, 'habit_mode'> | null | undefined): boolean {
+  return task?.habit_mode === 'avoid'
 }
 
 // ---- day numbers ----
@@ -198,16 +206,16 @@ export function recordsByDate(seriesId: string, tasks: Iterable<Task>): Map<stri
   const out = new Map<string, RecordMark>()
   for (const task of tasks) {
     if (task.deleted_at || !isRecordOf(seriesId, task)) continue
-    out.set(recordDate(task) as string, task.completed_at ? (task.skipped ? 'skipped' : task.tiny ? 'tiny' : 'done') : 'open')
+    out.set(recordDate(task) as string, task.completed_at ? (task.skipped ? 'skipped' : task.slipped ? 'slipped' : task.tiny ? 'tiny' : 'done') : 'open')
   }
   return out
 }
 
 /**
- * A record's mark: done, done as the tiny version (habits-home D5), skipped, or
- * open; partial is a day of an amount habit with some of its amount (habit-targets D3).
+ * A record's mark: done, done as the tiny version (habits-home D5), skipped, slipped
+ * (habit-avoidance D1), or open; partial is a day of an amount habit with some of its amount (habit-targets D3).
  */
-export type RecordMark = 'done' | 'tiny' | 'partial' | 'skipped' | 'open'
+export type RecordMark = 'done' | 'tiny' | 'partial' | 'skipped' | 'slipped' | 'open'
 
 /** Done, tiny, partial and skipped days; an open record is not (yet) a record of its day. */
 const marks = (r: RecordMark | undefined): r is 'done' | 'tiny' | 'partial' | 'skipped' => r === 'done' || r === 'tiny' || r === 'partial' || r === 'skipped'
@@ -216,15 +224,17 @@ const kept = (r: RecordMark | undefined): boolean => r === 'done' || r === 'tiny
 
 // ---- targets and amounts (habit-targets) ----
 
-/** A target habit's target and period, or null (habit-targets D1). */
-export function habitTarget(task: Pick<Task, 'habit_target' | 'habit_period'>): { target: number; period: TargetPeriod } | null {
+/** A target habit's target and period, or null (habit-targets D1). Avoidance habits never use period targets. */
+export function habitTarget(task: Pick<Task, 'habit_target' | 'habit_period' | 'habit_mode'>): { target: number; period: TargetPeriod } | null {
+  if (isAvoidHabit(task)) return null
   const target = task.habit_target ?? 0
   const period = task.habit_period
   return target > 0 && (period === 'week' || period === 'month') ? { target: Math.min(Math.floor(target), 31), period } : null
 }
 
-/** An amount habit's daily goal, 0 for none (habit-targets D2). */
-export function habitGoal(task: Pick<Task, 'habit_amount'>): number {
+/** An amount habit's daily goal, 0 for none (habit-targets D2). Avoidance habits never use daily amounts. */
+export function habitGoal(task: Pick<Task, 'habit_amount' | 'habit_mode'>): number {
+  if (isAvoidHabit(task)) return 0
   const a = task.habit_amount ?? 0
   return a > 0 ? a : 0
 }
@@ -378,6 +388,7 @@ export function habitStats(series: Task, tasks: Iterable<Task>, today: string, o
   const m = measureOf(series, tasks, opts)
   const dueDate = series.due?.date
   if (!m || !dueDate) return null
+  if (isAvoidHabit(series)) return avoidStats(series, m, dueDate, today)
   const target = habitTarget(series)
   if (target) return targetStats(m, dueDate, today, target.target, target.period, opts?.weekStart ?? 1)
   const { records } = m
@@ -465,14 +476,71 @@ function targetStats(m: Measure, dueDate: string, today: string, target: number,
   }
 }
 
+/**
+ * Numbers of an avoidance habit (habit-avoidance D2): completed scheduled days
+ * before today without a slip or skip count as clean; a slip on today resets
+ * current streak to 0 immediately; never pending or overdue.
+ */
+function avoidStats(series: Task, m: Measure, dueDate: string, today: string): HabitStats {
+  const { records } = m
+  const past: string[] = []
+  for (let z = dayOf(firstDay(dueDate, records)), end = dayOf(today); z < end; z++) {
+    const d = isoOf(z)
+    if (isScheduled(m.sched, records, d)) past.push(d)
+  }
+  const clean = (r: RecordMark | undefined) => r !== 'slipped' && r !== 'skipped'
+  let best = 0, run = 0, current = 0, s = 0, gap = 0
+  for (const d of past) {
+    const r = records.get(d)
+    if (r === 'slipped') run = 0
+    else if (r !== 'skipped') best = Math.max(best, ++run)
+  }
+  const slippedToday = records.get(today) === 'slipped'
+  if (!slippedToday) for (let i = past.length - 1; i >= 0; i--) {
+    const r = records.get(past[i])
+    if (r === 'slipped') break
+    if (r !== 'skipped') current++
+  }
+  best = Math.max(best, current)
+  const last = past.slice(-7)
+  const a = strengthAlpha(frequency(habitRule(series)!, dueDate))
+  for (const d of slippedToday ? [...past, today] : past) {
+    const r = records.get(d)
+    if (r !== 'skipped') s = s * (1 - a) + a * (r === 'slipped' ? 0 : 1)
+  }
+  const n = past.length
+  const slip = (i: number) => i >= 0 && i < n && records.get(past[i]) === 'slipped'
+  for (let i = n - 2; i >= 0 && slip(i); i--) gap++
+  return {
+    current, best, pending: false, overdue: false,
+    kept: last.filter((d) => clean(records.get(d))).length, keptOf: last.length,
+    strength: Math.round(s * 100),
+    atRisk: slippedToday ? slip(n - 1) : slip(n - 1) && slip(n - 2),
+    backOnTrack: !slippedToday && n > 0 && clean(records.get(past[n - 1])) && gap >= 2,
+  }
+}
+
 function addDays(iso: string, n: number): string {
   return isoOf(dayOf(iso) + n)
 }
 
-/** Done and tiny days over the habit's lineage: "Kept for 94 days" (habits-home D7). */
-export function keptDays(series: Task, tasks: Iterable<Task>, opts?: HabitOptions): number {
+/** Done and tiny days over the habit's lineage (or clean completed days up to `today` for an avoidance habit): "Kept for 94 days" (habits-home D7). */
+export function keptDays(series: Task, tasks: Iterable<Task>, opts?: HabitOptions, today?: string): number {
   const m = measureOf(series, tasks, opts)
   if (!m) return 0
+  if (isAvoidHabit(series)) {
+    const due = series.due?.date
+    if (!due || !today) return 0
+    let n = 0
+    for (let z = dayOf(firstDay(due, m.records)), end = dayOf(today); z < end; z++) {
+      const d = isoOf(z)
+      if (isScheduled(m.sched, m.records, d)) {
+        const r = m.records.get(d)
+        if (r !== 'slipped' && r !== 'skipped') n++
+      }
+    }
+    return n
+  }
   let n = 0
   for (const r of m.records.values()) if (kept(r)) n++
   return n
@@ -561,15 +629,28 @@ export function habitDays(series: Task, tasks: Iterable<Task>, from: string, to:
   const dueDate = series.due?.date ?? null
   const records = m?.records ?? recordsByDate(series.id, tasks)
   const first = dueDate ? firstDay(dueDate, records) : null
+  const avoid = isAvoidHabit(series)
   const target = m && habitTarget(series)
   const out: DayCell[] = []
   for (let z = dayOf(from); z <= dayOf(to); z++) {
     const date = isoOf(z)
-    const state = target ? targetDayState(records, first, date, today, target.target, target.period, opts?.weekStart ?? 1) : dayState(m?.sched ?? null, dueDate, first, records, date)
+    const state = avoid
+      ? avoidDayState(m?.sched ?? null, dueDate, first, records, date, today)
+      : target
+        ? targetDayState(records, first, date, today, target.target, target.period, opts?.weekStart ?? 1)
+        : dayState(m?.sched ?? null, dueDate, first, records, date)
     const amount = m?.amounts?.get(date)
     out.push({ date, state, today: date === today, ...(amount ? { amount } : {}) })
   }
   return out
+}
+
+function avoidDayState(sched: Schedule | null, dueDate: string | null, first: string | null, records: Map<string, RecordMark>, date: string, today: string): DayState {
+  const r = records.get(date)
+  if (r === 'slipped' || r === 'skipped') return r
+  if (!sched || !dueDate || !first) return 'blank'
+  if (date < first || !sched(date)) return 'blank'
+  return date > today ? 'upcoming' : 'done'
 }
 
 
@@ -600,7 +681,7 @@ export function threadDays(series: Task, tasks: Iterable<Task>, today: string, o
  * logical today. Later days and days before its first scheduled date cannot.
  */
 export function editableDay(cell: Pick<DayCell, 'date' | 'state'>, today: string): boolean {
-  return cell.date <= today && (cell.state === 'done' || cell.state === 'tiny' || cell.state === 'partial' || cell.state === 'skipped' || cell.state === 'missed' || cell.state === 'rest')
+  return cell.date <= today && (cell.state === 'done' || cell.state === 'tiny' || cell.state === 'partial' || cell.state === 'skipped' || cell.state === 'slipped' || cell.state === 'missed' || cell.state === 'rest')
 }
 
 /** The piece of the habit's lineage a record of `date` belongs to (the series when it was never split). */

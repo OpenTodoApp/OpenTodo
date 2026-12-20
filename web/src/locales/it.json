@@ -8338,5 +8338,17 @@
   "Photon (free)": "Photon (gratuito)",
   "Photon server": "Server Photon",
   "Powered by {name}": "Fornito da {name}",
-  "Remove the key": "Rimuovi la chiave"
+  "Remove the key": "Rimuovi la chiave",
+  "Avoid": "Evitare",
+  "Build": "Costruire",
+  "Clear slip": "Rimuovi passo falso",
+  "Clear slip for {title}": "Rimuovi passo falso per {title}",
+  "Habit type": "Tipo di abitudine",
+  "Log slip": "Segna passo falso",
+  "Log slip for {title}": "Segna passo falso per {title}",
+  "Slip cleared": "Passo falso rimosso",
+  "Slip logged": "Passo falso segnato",
+  "Slipped today": "Passo falso oggi",
+  "e.g. No soda": "es. Niente bibite",
+  "slipped": "passo falso"
 }

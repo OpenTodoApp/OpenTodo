@@ -8338,5 +8338,17 @@
   "Photon (free)": "Photon (bezpłatny)",
   "Photon server": "Serwer Photon",
   "Powered by {name}": "Dostarczane przez {name}",
-  "Remove the key": "Usuń klucz"
+  "Remove the key": "Usuń klucz",
+  "Avoid": "Unikanie",
+  "Build": "Budowanie",
+  "Clear slip": "Usuń wpadkę",
+  "Clear slip for {title}": "Usuń wpadkę dla {title}",
+  "Habit type": "Rodzaj nawyku",
+  "Log slip": "Zapisz wpadkę",
+  "Log slip for {title}": "Zapisz wpadkę dla {title}",
+  "Slip cleared": "Wpadka usunięta",
+  "Slip logged": "Wpadka zapisana",
+  "Slipped today": "Wpadka dzisiaj",
+  "e.g. No soda": "np. Bez napojów gazowanych",
+  "slipped": "wpadka"
 }

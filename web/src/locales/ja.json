@@ -8338,5 +8338,17 @@
   "Photon (free)": "Photon（無料）",
   "Photon server": "Photon サーバー",
   "Powered by {name}": "Powered by {name}",
-  "Remove the key": "キーを削除"
+  "Remove the key": "キーを削除",
+  "Avoid": "控える",
+  "Build": "身につける",
+  "Clear slip": "うっかりを取り消す",
+  "Clear slip for {title}": "{title}のうっかりを取り消す",
+  "Habit type": "習慣の種類",
+  "Log slip": "うっかりを記録",
+  "Log slip for {title}": "{title}のうっかりを記録",
+  "Slip cleared": "うっかりを取り消しました",
+  "Slip logged": "うっかりを記録しました",
+  "Slipped today": "今日うっかり",
+  "e.g. No soda": "例：炭酸飲料を飲まない",
+  "slipped": "うっかり"
 }

@@ -8338,5 +8338,17 @@
   "Photon (free)": "Photon (kostenlos)",
   "Photon server": "Photon-Server",
   "Powered by {name}": "Bereitgestellt von {name}",
-  "Remove the key": "Schlüssel entfernen"
+  "Remove the key": "Schlüssel entfernen",
+  "Avoid": "Vermeiden",
+  "Build": "Aufbauen",
+  "Clear slip": "Ausrutscher entfernen",
+  "Clear slip for {title}": "Ausrutscher für {title} entfernen",
+  "Habit type": "Gewohnheitstyp",
+  "Log slip": "Ausrutscher eintragen",
+  "Log slip for {title}": "Ausrutscher für {title} eintragen",
+  "Slip cleared": "Ausrutscher entfernt",
+  "Slip logged": "Ausrutscher eingetragen",
+  "Slipped today": "Heute ausgerutscht",
+  "e.g. No soda": "z. B. Keine Limonade",
+  "slipped": "ausgerutscht"
 }

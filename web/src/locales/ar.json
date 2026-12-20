@@ -8338,5 +8338,17 @@
   "Photon (free)": "Photon (مجاني)",
   "Photon server": "خادم Photon",
   "Powered by {name}": "بدعم من {name}",
-  "Remove the key": "إزالة المفتاح"
+  "Remove the key": "إزالة المفتاح",
+  "Avoid": "تجنب",
+  "Build": "بناء",
+  "Clear slip": "إزالة الزلة",
+  "Clear slip for {title}": "إزالة الزلة لـ {title}",
+  "Habit type": "نوع العادة",
+  "Log slip": "تسجيل زلة",
+  "Log slip for {title}": "تسجيل زلة لـ {title}",
+  "Slip cleared": "أُزيلت الزلة",
+  "Slip logged": "سُجّلت الزلة",
+  "Slipped today": "زلة اليوم",
+  "e.g. No soda": "مثلاً: بلا مشروبات غازية",
+  "slipped": "زلة"
 }

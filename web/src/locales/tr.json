@@ -8338,5 +8338,17 @@
   "Photon (free)": "Photon (ücretsiz)",
   "Photon server": "Photon sunucusu",
   "Powered by {name}": "{name} tarafından sağlanır",
-  "Remove the key": "Anahtarı kaldır"
+  "Remove the key": "Anahtarı kaldır",
+  "Avoid": "Kaçın",
+  "Build": "Oluştur",
+  "Clear slip": "İhlali kaldır",
+  "Clear slip for {title}": "{title} için ihlali kaldır",
+  "Habit type": "Alışkanlık türü",
+  "Log slip": "İhlal kaydet",
+  "Log slip for {title}": "{title} için ihlal kaydet",
+  "Slip cleared": "İhlal kaldırıldı",
+  "Slip logged": "İhlal kaydedildi",
+  "Slipped today": "Bugün ihlal edildi",
+  "e.g. No soda": "örn. Gazlı içecek yok",
+  "slipped": "ihlal edildi"
 }

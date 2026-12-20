@@ -8338,5 +8338,17 @@
   "Photon (free)": "Photon（免费）",
   "Photon server": "Photon 服务器",
   "Powered by {name}": "由 {name} 提供",
-  "Remove the key": "移除密钥"
+  "Remove the key": "移除密钥",
+  "Avoid": "戒除",
+  "Build": "养成",
+  "Clear slip": "撤销破戒",
+  "Clear slip for {title}": "撤销「{title}」的破戒",
+  "Habit type": "习惯类型",
+  "Log slip": "记录破戒",
+  "Log slip for {title}": "记录「{title}」破戒",
+  "Slip cleared": "已撤销破戒",
+  "Slip logged": "已记录破戒",
+  "Slipped today": "今日已破戒",
+  "e.g. No soda": "例如：不喝汽水",
+  "slipped": "破戒"
 }
