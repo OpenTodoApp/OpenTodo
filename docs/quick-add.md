@@ -160,7 +160,7 @@ When a line has two dates, the first one counts and the second stays in the titl
 
 ## Languages
 
-Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian and Latvian**. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
+Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian and Latvian**, and **Simplified Chinese** is read without spaces between words: its reader is downloaded only when Chinese is among your languages. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
 
 | | Examples |
 | --- | --- |
@@ -172,7 +172,10 @@ Vocabulary is bundled for **English, German, French, Italian, Spanish, Portugues
 | Dutch | `vandaag`, `morgen om 15 uur`, `overmorgen`, `op vrijdag`, `volgende woensdag`, `komende vrijdag`, `over 3 dagen`, `volgende week`, `3 maart`, `ma 1 mrt`, `om 15:30`, `om half 4`, `om 8 uur 's avonds` |
 | Polish | `dziś`, `jutro o 9:30`, `pojutrze`, `w piątek`, `w środę o 15:00`, `w przyszły poniedziałek`, `za 3 dni`, `za 2 tygodnie`, `12 listopada`, `pon. 2 lis`, `o 17:00` |
 | Russian | `сегодня`, `завтра в 15:00`, `послезавтра`, `в пятницу`, `в следующую среду`, `через 3 дня`, `на следующей неделе`, `12 ноября`, `ср. 14 окт`, `в 3 часа дня` |
+| Simplified Chinese | `明天下午3点开会`, `后天`, `周五上午9点半`, `下周五`, `这周六`, `3月5日`, `3天后`, `每天`, `每周一三五`, `每个工作日`, `每两周`, `每月15号`, `周五前`, `截止下周五`, `今晚`, `有空的时候` |
 | Latvian | `šodien`, `rīt plkst. 15:30`, `parīt`, `pirmdien`, `nākamajā pirmdienā`, `pēc 3 dienām`, `12. novembrī`, `katru pirmdienu`, `katru 2. nedēļu pirmdienā`, `ik pēc 3 dienām`, `līdz pirmdienai`, `atgādini man 30 minūtes pirms` |
+
+In Chinese, `下周五` is Friday of next week and `这周一` stays text once it has passed; an hour from 1 to 6 without `上午` or `下午` is the afternoon (`三点开会` is 15:00); `周五前` makes Friday the deadline.
 
 Ordinal weekdays work in every language, with the ordinal words or a number with its suffix (`2nd`, `2.`, `2º`, `2e`): `am zweiten Montag`, `dritten Freitag im November`, `le 2e lundi de novembre`, `secondo lunedì`, `tercer viernes de noviembre`, `segunda segunda-feira`, `última sexta`. In Portuguese, `segunda` and `quarta` count as *second* and *fourth* only right before a weekday; alone they are Monday and Wednesday.
 

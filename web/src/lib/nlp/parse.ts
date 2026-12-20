@@ -11,7 +11,8 @@ import { matchRecurrenceAt, type RecurrenceMatch } from './recurrence'
 import { matchReminderAt, type ReminderMatch, type ReminderPhrase } from './reminders'
 import { findLinks, keptLinks, type LinkHit } from './links'
 import { stripSpans, tokenize, type Span, type Token } from './tokenize'
-import { vocabulariesFor, type DayMonthOrder } from './vocab'
+import { activeLanguages, vocabulariesFor, type DayMonthOrder } from './vocab'
+import { segmenterFor } from './segment'
 
 export type AttributeKind = 'due' | 'deadline' | 'start' | 'someday' | 'sector' | 'evening' | 'daypart' | 'project' | 'label' | 'priority' | 'estimate' | 'spent' | 'recurrence' | 'reminder' | 'energy' | 'link' | 'assignee'
 
@@ -105,6 +106,22 @@ export interface ParseResult {
 
 /** A `#token` that resolved to no project (smart-title-tokens D4), or an `&name` to no member of a shared target (`of: 'member'`, quick-add-assignee D4). */
 export type Unmatched = ({ span: Span; reason: 'none' } | { span: Span; reason: 'ambiguous'; count: number }) & { of?: 'member' }
+
+/** The line's tokens; Chinese is written without spaces, so its segmenter splits the words it knows (#3288). */
+function lineTokens(line: string, ctx: ParseContext): { tokens: Token[]; quoteSpans: Span[]; segmented: boolean } {
+  const split = tokenize(line)
+  const segmenter = segmenterFor(activeLanguages(ctx.languages))
+  return { tokens: segmenter ? segmenter(split.tokens, { today: ctx.today }) : split.tokens, quoteSpans: split.quoteSpans, segmented: !!segmenter }
+}
+
+const CJK_CHAR = /[\u3400-\u9fff\uf900-\ufaff]/
+
+/** The title of a line read with a segmenter: a phrase cut from between two Chinese characters leaves no space ("买明天牛奶" → "买牛奶"). */
+function joinedTitle(line: string, remove: readonly Span[], drop: readonly Span[]): string {
+  const glued = remove.filter((s) => CJK_CHAR.test(line[s.start - 1] ?? '') && CJK_CHAR.test(line[s.end] ?? ''))
+  const spaced = remove.filter((s) => !glued.includes(s))
+  return stripSpans(line, spaced, [...drop, ...glued])
+}
 
 function spanOf(line: string, tokens: readonly Token[], from: number, to: number): Span {
   const start = tokens[from].start
@@ -220,7 +237,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   }
   const bareHourIsTime = vocabs.some((v) => v.hourSuffixH)
   const dismissed = liveDismissals(line, ctx.dismissed)
-  const { tokens, quoteSpans } = tokenize(line)
+  const { tokens, quoteSpans, segmented } = lineTokens(line, ctx)
   const links = ctx.links ? findLinks(line, tokens, dismissed) : new Map<number, LinkHit>()
 
   // A bare month ("September") is replaced by a later complete date phrase (quick-add-month-and-every-other D1).
@@ -432,7 +449,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   chips.sort((a, b) => a.spans[0].start - b.spans[0].start)
 
   return {
-    title: stripSpans(line, chips.flatMap((c) => c.spans), quoteSpans),
+    title: segmented ? joinedTitle(line, chips.flatMap((c) => c.spans), quoteSpans) : stripSpans(line, chips.flatMap((c) => c.spans), quoteSpans),
     due,
     dueTimeOnly: !!due && !date && !!time && !time.date && !recurrence && deadline?.value !== ctx.today,
     deadline: deadline?.value ?? null,

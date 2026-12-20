@@ -192,7 +192,7 @@ describe('vocabularies', () => {
   it('active languages follow the browser list, filtered to bundled ones, with English always on', () => {
     expect(activeLanguages(['de-CH', 'fr', 'en-US'])).toEqual(['de', 'fr', 'en'])
     expect(activeLanguages(['it'])).toEqual(['it', 'en'])
-    expect(activeLanguages(['ja', 'zh-CN'])).toEqual(['en'])
+    expect(activeLanguages(['ja', 'zh-CN'])).toEqual(['zh', 'en'])
     expect(activeLanguages([])).toEqual(['en'])
     expect(activeLanguages(['pt-BR', 'pt-PT'])).toEqual(['pt', 'en'])
   })
