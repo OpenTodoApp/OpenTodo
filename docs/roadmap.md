@@ -131,7 +131,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `completed-view-review` | Completed for reviews: narrow to projects, group by project, search, and done rows without a strikethrough | Shipped in 1.5 |
 | `quick-add-links` | A link typed or pasted into quick add becomes a link attachment, with a chip like a date's | Shipped in 1.7 |
 | `row-link` | A task's first link opens from the end of its row, without opening the task | Shipped in 1.17 |
-| `caldav-web-url` | A web link in a CalDAV task's URL field becomes its origin, shown and opened from the row | Shipped |
+| `caldav-web-url` | A web link in a CalDAV task's URL field becomes its origin, shown and opened from the row | Shipped in 1.25 |
 | `completed-in-place` | A project list can keep its shown completed tasks in place: under their parent, in their section, by position | In progress (5 of 7) |
 | `detailed-row-notes` | Detailed rows show the first two lines of a task's notes; Notes joins Show on rows | In progress (3 of 5) |
 | `quick-add-assignee` | `&name` in quick add assigns the task to a member of its shared project, with suggestions and a chip; `ot add --natural` too | Shipped in 1.16 |

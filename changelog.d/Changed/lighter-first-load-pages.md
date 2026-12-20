@@ -1,1 +1,0 @@
-- **The app starts a little lighter.** The Labels, Views and Ask pages now load when first opened, which takes about 2.5 KB off the first load.

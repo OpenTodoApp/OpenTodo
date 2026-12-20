@@ -1,1 +1,0 @@
-- **More display options in Completed.** Group by Week, Month or None besides Day and Project, list oldest first, and choose what rows show with **Show on rows**, as on every list (#3248).

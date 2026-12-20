@@ -460,6 +460,9 @@ func (itemsProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 	}
 	out := &Parsed{}
 	loc := opts.Location()
+	// Todoist's sync answer (the API-token import, todoist-api-import) carries a
+	// sync_token; its tasks keep Todoist as their origin like the backup route's.
+	_, fromTodoist := top["sync_token"]
 	for i, p := range asList(top["projects"]) {
 		o := asObj(p)
 		row := Row{Line: i + 1, Kind: KindProject}
@@ -545,6 +548,9 @@ func (itemsProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 		}
 		id := o.str("id")
 		row.SourceID = "item:" + id
+		if fromTodoist {
+			row.Origin = importedOrigin("todoist", "todoist:"+id)
+		}
 		row.Title = o.str("content")
 		if row.Title == "" {
 			row.fail("content is required")

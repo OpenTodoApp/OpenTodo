@@ -6,6 +6,74 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.25.0] - 2026-12-20
+
+**Notes, redesigned, and a round of fixes for the phone apps.** Notes open on a home with today's note, tasks from your notes and pinned notes; a note is a page of its own with an Insert bar and a margin for its outline, connections and versions, and it can hold callouts, formulas, diagrams and other notes. A journal reads your daily notes one after the other. Quick add reads Simplified Chinese, the Apple Watch gets a clearer Today complication and an Add task one, address search fills a location's coordinates, Desk turns on from Settings and a project can be the start view. On Android 15 and later quick add no longer grows by the keyboard's height, and the iPhone app fills an iPhone Duo's inner screen.
+
+**Upgrade notes.** No database migration. Upgrade the server before your devices: new synced fields (who created a task, where tasks without a date go) are refused by an older server. No new settings are required; address search through Geoapify is optional, in Settings → Server → Maps.
+
+### Added
+
+- **Journal.** Read your daily notes one after the other, with a month that marks the days you wrote; pick any day from a daily note's calendar button, and link to a day by typing `[[tomorrow` or `[[friday`.
+- **Show a note inside another.** Type `![[` (or `/` and Embed note…) to show another note, or one of its sections, in place. It stays up to date with the original and is stored as a link, `![Title#Heading](?note=…)`.
+- **Callouts, printing and downloading notes.** A quote that starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` is drawn as a coloured box; type `/` and choose Callout, Tip or Warning. An open note's menu prints the note alone or downloads it as Markdown.
+- **Formulas and diagrams in notes.** A code block in `math` (LaTeX) or `mermaid` is drawn as a formula or a diagram, under its source while you write and in its place where the note is read. Type `/` and choose Formula or Diagram. Drawing happens on the device and works offline.
+- **Versions of a note.** The Versions button beside an open note lists the times its text changed, shows what changed since each one line by line, and restores an earlier version as a new edit.
+- **Insert bar and Details.** An open note names what it can hold in an Insert bar (headings, checklists, callouts, formulas, diagrams, tables, other notes, images, recordings), More lists every block, and Details gathers its outline, connections, versions and word count. The journal's month sits in the sidebar's Notes space.
+- Quick add reads Simplified Chinese written without spaces: `明天下午3点开会`, `下周五`, `每周一三五`, `周五前` and more; the reader loads only when Chinese is among your languages (#3288).
+- **Turn on Desk in Settings.** The server owner now turns service desks on and off with the Desk switch in Settings → Features, under Work, instead of through the API.
+- **A project as the start view.** Settings → Tasks → Start view now lists your projects, so the app can open straight on the one you use most (#3226).
+- **Address search that fills the coordinates.** In **Locations → New location** (and when editing one), the Address field now looks the address up as you type; picking a result fills the address, the coordinates and an empty name, so location reminders work. Results near you come first, here and in a task's location editor. The server owner can switch address search to **Geoapify** with their own API key in **Settings → Server → Maps** for better house-number results.
+- **Away for a whole workspace.** Under **Only**, Away now lists your workspaces too: choosing Work covers its projects and its tasks without a project. The API takes `workspaces` and the CLI `--workspace` (#3206).
+- **Add a task to a slot from the task panel.** On a laptop or tablet, **When → Do on** lists today's slots (and those of the task's day) under the calendar, such as *Add to Admin 14:00*, as the phone's Schedule sheet already did.
+- **More display options in Completed.** Group by Week, Month or None besides Day and Project, list oldest first, and choose what rows show with **Show on rows**, as on every list (#3248).
+- **Turn off reminder cards on one device.** Settings → Notifications → Reminders → Reminders in the app hides the card in the corner on that device; push notifications still arrive (#3261).
+- Display options → More options → **No date** puts tasks without a date at the top of a project, label, Inbox or saved view, the *No date* group too (#3264).
+- The Calendar's planning list can be resized from its left edge, like a docked task, and keeps its width on the device (#3234).
+- **Repeat every few months on the last day.** `every 6 months on the last day` keeps a task on the month's last day, in every shipped language and over CalDAV (#3219).
+- **Tasks record who created them.** A new task carries `created_by`, the account that added it, in the API, the export and the assistant tools, so an app on the API can tell who added an item to a shared list. Tasks created before this read null.
+- **`ot label` lists, adds, renames and deletes labels.** Clean up the labels an import created without opening the app; names, ids and id prefixes all work.
+- **Cloudron install guide.** [Running on Cloudron](docs/self-hosting/cloudron.md) links the Cloudron App Store package, its source and documentation, and the Cloudron forum for problems with the package.
+
+### Changed
+
+- **Notes, redesigned.** The Notes page opens on a home with today's note, tasks from your notes and pinned notes as cards; a note opens as its own page with one toolbar (Insert at its end) and a margin with its outline, connections, versions and info; the sidebar lists projects that hold notes; Stream entries are cards.
+- **Notes look like a sheet of paper.** The list shows two lines of each note under its title, an open note has a large title with its project and labels as chips under it, several notes stay open as tabs, and on a phone a note page shows its title once.
+- **Apple Watch: a clearer Today complication and a new Add task one.** In a round slot, Today now shows one number: the minutes to your next task within the hour, or how many tasks are left today, in a ring, instead of a small clock face. The new Add task complication opens a new task to say by voice, with its day and time.
+- **Lists on very wide screens.** On a window wider than about 1600 px, a list's rows keep to a readable column from the left edge, so a task's date and project stay close to its title. Boards, timelines and Columns still use the whole width.
+- **Planning from a project keeps its sections.** **Plan from a list** shows a project's tasks under its section headings, in the project's order, with subtasks indented under their parent; a saved view keeps its groups.
+- **Inspect a sync error from the sidebar.** Tap the status to read the full message, retry sync or copy a diagnostic report that omits server response text. The details close automatically when sync recovers.
+- **A reusable list's card on the phone's Projects tab shows its open tasks.** As an area's card does, it no longer shows "done of total" and a progress bar for a list that is restocked rather than finished.
+- **"Ramble into tasks" is now "Talk it into tasks".** The command palette entry that turns a spoken brain dump into tasks has a name of its own; typing "ramble" still finds it.
+- **The app starts a little lighter.** The Labels, Views and Ask pages now load when first opened, which takes about 2.5 KB off the first load.
+- **No AUR package for now.** Publishing `ot` to the AUR is paused until OpenTodo has an AUR maintainer account (the AUR is not taking new ones). On Arch Linux, install the Linux binary from the release assets.
+
+### Fixed
+
+- **The Android app's quick add and lists keep their place around the keyboard.** From Android 15, the quick-add sheet grew by the keyboard's height and a list's header slid down after typing or a few taps; both now stay where they belong.
+- **The iPhone app fills an iPhone Duo's inner screen.** It was built with the iOS 26 SDK, so iOS showed it letterboxed at iPhone size; it is now built with Xcode 27 and gets the tablet layout when unfolded.
+- **Search and Statistics stay in the workspace you are in.** Ctrl+K listed tasks from every workspace and Statistics counted them all; now both follow the current workspace, and All workspaces covers every one (#3209).
+- **Outlook calendars with many repeating meetings sync again.** A Microsoft 365 or Outlook.com calendar stopped with "The calendar server sent more than 4 MB at once" when its repeating meetings carried long invitation texts, because every occurrence repeated that text in the listing. Calendar sync now lists events without their text, which it never used, so a page of 250 events stays well under the limit (#3251).
+- **Quick add opens with the keyboard on a tablet or an unfolded phone.** From 600 dp the sheet is a dialog, and it asked for the keyboard before its window had the focus, so the + of a widget left it shut (#3217).
+- **The Today widget's ring is whole again on Android.** Its bottom edge was cut off, as on a Galaxy Fold (#3224).
+- **The Android Project widget lists tasks in the project's order.** It followed position only, whatever order the project's Display options chose (#3230).
+- **Habits keeps the + on a phone, and the Projects tiles stay put.** The round add button on Habits starts a new habit, and Notes, Habits and Calendar now sit at the top of Projects, in the same place whatever the number of projects (#3237, #3238).
+- **Show notes as → List works on a phone.** Choosing List from the menu left the Stream on screen.
+- **Today's note opens and takes typing in every workspace.** In a workspace other than the one it was written in, it showed an empty draft that lost the keys typed (#3190).
+- **German activity lines are whole sentences.** The activity log read "Du erstellte die Aufgabe", "Du hat 25 Min. erfasst" or "Du erledigt"; it now reads "Du hast die Aufgabe erstellt" and "Anna hat die Aufgabe erledigt". Each line is one message with the person in it, so every language can conjugate for "you" and for others.
+- **Adding tasks with Add task below keeps a long list where it was.** After each entry it jumped to the bottom of the list, on a computer and on a phone (#3200).
+- **A web link from a calendar app shows on the task** ([#3306](https://github.com/OpenTodoApp/OpenTodo/issues/3306)). A page shared into a reminders app and synced over CalDAV arrives in the task's URL field; OpenTodo kept it hidden. It now becomes the task's origin: the row shows the site at its end and opens it, and so does the task page.
+- **Clear reads by what it clears.** The filter bar, the selection bar and the date and value pickers each have their own key, so German can say Zurücksetzen, Auswahl aufheben or Entfernen (#3213).
+- **A habit or repeating task done today leaves Today's focus.** It used to stay with its next date, and ticking it there rolled it a further cycle ahead (#3192).
+- **German: clearer wording in several places.** The sidebar setting no longer says "Ziele" (the name of Objectives), the completion sound and its description are translated, and a few labels read more naturally, with German quotation marks.
+- **Checklist boxes align with their text.** Each checkbox is centred on the first line of its item, including when the text wraps.
+- **The Projects tab returns to the project you last had open.** Switching to Today and back no longer loses the sub-project you were in; tapping Projects from a project still opens the full list.
+- **A saved view's icon lines up with its name in the sidebar.** In Favourites and Views it sat a little above the text.
+- **Code with `\|` in a table cell keeps the table intact.** A note or comment whose table held code such as `grep a\|b` split that cell in two when it was saved.
+- **Tasks imported with a Todoist API token keep Todoist as their origin.** They show "Imported from Todoist" like tasks from a Todoist backup; before, the token import left the origin empty.
+- **Upcoming lists a task with a start date under its do-on date also when it is in a project.** It used to show only in the project's folded Later group (#3208).
+- **A saved view's browser tab names the view.** The tab read "Viewsupcoming" instead of the view's name (#3247).
+
 ## [1.24.0] - 2026-12-18
 
 **Widgets, native screens by default, and service desks with your own look.** The iPhone's Today widget becomes a ring that closes as you complete tasks, with a dial on the Lock Screen and the Apple Watch, and the Android and iOS apps now draw their main screens natively by default. A desk's request form can carry your logo, name, introduction and colour, and a new guide explains service desks. You can also put a picture of your own behind the app, add a reminder by touch in quick add, snooze until a time you pick, archive sections, move them between projects, see sub-projects' tasks in one list and import habits from TickTick. Settings has fewer sections, and the app downloads less before its first screen.
@@ -2858,7 +2926,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.24.0...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.0...HEAD
+[1.25.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.24.0...v1.25.0
 [1.24.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.23.1...v1.24.0
 [1.23.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.2...v1.23.1
 [1.22.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.1...v1.22.2

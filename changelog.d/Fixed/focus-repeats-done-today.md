@@ -1,1 +1,0 @@
-- **A habit or repeating task done today leaves Today's focus.** It used to stay with its next date, and ticking it there rolled it a further cycle ahead (#3192).

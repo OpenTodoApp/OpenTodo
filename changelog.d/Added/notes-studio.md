@@ -1,1 +1,0 @@
-- **Insert bar and Details.** An open note names what it can hold in an Insert bar (headings, checklists, callouts, formulas, diagrams, tables, other notes, images, recordings), More lists every block, and Details gathers its outline, connections, versions and word count. The journal's month sits in the sidebar's Notes space.

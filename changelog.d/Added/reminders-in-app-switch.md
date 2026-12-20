@@ -1,1 +1,0 @@
-- **Turn off reminder cards on one device.** Settings → Notifications → Reminders → Reminders in the app hides the card in the corner on that device; push notifications still arrive (#3261).

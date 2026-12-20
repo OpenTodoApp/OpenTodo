@@ -1,1 +1,0 @@
-- **Code with `\|` in a table cell keeps the table intact.** A note or comment whose table held code such as `grep a\|b` split that cell in two when it was saved.

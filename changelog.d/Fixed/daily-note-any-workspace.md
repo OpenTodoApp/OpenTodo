@@ -1,1 +1,0 @@
-- **Today's note opens and takes typing in every workspace.** In a workspace other than the one it was written in, it showed an empty draft that lost the keys typed (#3190).

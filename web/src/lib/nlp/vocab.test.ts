@@ -34,9 +34,9 @@ export function exportVocab() {
 }
 
 describe('quick-add vocabulary shared with the Go port', () => {
-  it('has no Chinese vocabulary, so a zh preference still parses with English', () => {
+  it('has no Chinese vocabulary: Chinese reads through the segmenter as English words (#3288), so the Go port reads English', () => {
     expect(VOCABULARIES).not.toHaveProperty('zh')
-    expect(activeLanguages(['zh', 'zh-CN'])).toEqual(['en'])
+    expect(activeLanguages(['zh', 'zh-CN'])).toEqual(['zh', 'en'])
   })
 
   it('every bundled language has a native name, even without an interface catalog', () => {
