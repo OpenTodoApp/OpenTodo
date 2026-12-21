@@ -1,1 +1,0 @@
-- **Add a task to a slot from the task panel.** On a laptop or tablet, **When → Do on** lists today's slots (and those of the task's day) under the calendar, such as *Add to Admin 14:00*, as the phone's Schedule sheet already did.

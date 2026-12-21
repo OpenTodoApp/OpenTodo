@@ -3759,6 +3759,7 @@
   "Priority 3": "优先级 3",
   "Priority 4": "优先级 4",
   "Priority is {name}": "优先级为 {name}",
+  "Priority details": "Priority details",
   "Priority must be p1, p2, p3 or p4 at position {pos}": "位置 {pos} 处的优先级必须为 p1、p2、p3 或 p4",
   "Priority {from} → {to}": "优先级 {from} → {to}",
   "Priority {n}": "优先级 {n}",
@@ -8364,5 +8365,8 @@
   "Powered by {name}": "由 {name} 提供",
   "Remove the key": "移除密钥",
   "Workspaces, projects and labels": "工作区、项目和标签",
-  "Search workspaces, projects and labels": "搜索工作区、项目和标签"
+  "Search workspaces, projects and labels": "搜索工作区、项目和标签",
+  "Make subtask of “{task}”": "设为“{task}”的子任务",
+  "Move out of “{task}”": "移出“{task}”",
+  "Edit frame {title}…": "编辑时间框 {title}…"
 }

@@ -9,6 +9,8 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createTask, resetDeviceId } from '../lib/ops'
+import { createFrame } from '../lib/frames'
+import { FramesHost } from './calendar/framesRequest'
 import { click, key, render, type, waitFor } from '../ui/test-utils'
 import { CalendarView } from './CalendarView'
 import { PX_PER_MIN } from './calendar/grid'
@@ -91,6 +93,22 @@ describe('Day and Week', () => {
     await waitFor(async () => (await db.slots.count()) === 1, 'the slot')
     const slot = (await db.slots.toArray())[0]
     expect([slot.date, slot.start]).toEqual(['2026-11-20', '16:15'])
+    await r.unmount()
+  })
+
+  it('a right-click inside a frame offers to edit it, its title being under a block (#3321)', async () => {
+    await createFrame({ title: 'Deep work', weekdays: '1,2,3,4,5', start: '09:00', end: '11:00', color: '#2563eb', source: '', from_date: null, until_date: null })
+    await createTask({ title: 'Standup', due: { date: '2026-11-18', time: '09:00' }, estimate_minutes: 30 })
+    const r = await render(<><CalendarView mode="week" /><FramesHost /></>)
+    await waitFor(() => !!r.container.querySelector('[data-frame-band]'), 'the frame')
+    await act(async () => { column(r.container, '2026-11-18').dispatchEvent(new MouseEvent('contextmenu', at(10 * 60))) })
+    await waitFor(() => !!menuItem('Edit frame Deep work'), 'the frame in the menu')
+    await click(menuItem('Edit frame Deep work')!)
+    await waitFor(() => document.querySelector<HTMLInputElement>('input[data-frame-title]')?.value === 'Deep work', 'the frame form')
+    // Outside the frame the menu names no frame.
+    await act(async () => { column(r.container, '2026-11-18').dispatchEvent(new MouseEvent('contextmenu', at(14 * 60))) })
+    await waitFor(() => !!menuItem('Add task here'), 'the menu')
+    expect(menuItem('Edit frame')).toBeUndefined()
     await r.unmount()
   })
 

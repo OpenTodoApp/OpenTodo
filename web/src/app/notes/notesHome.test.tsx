@@ -3,7 +3,7 @@
 // out formulas and diagrams" and the Projects group's way into the list.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { dailyNoteId } from '../../lib/dailyNotes'
 import { logicalToday, setDateTime } from '../../lib/dates'
 import { db, useDatabase } from '../../lib/db'
@@ -16,10 +16,15 @@ import { flush, minWidthPx, render, type, waitFor } from '../../ui/test-utils'
 import { navigate } from '../router'
 import { openCollection } from './noteCollections'
 import { noteHolds } from './NotesHome'
+import { loadNoteFormChunks } from './noteEditorChunks'
 import { NotesPage } from './NotesPage'
 
 const original = window.matchMedia
 let run = 0
+
+// The Notes page starts loading the editor's chunks when it opens and does not wait for them:
+// load them first, so no import is still in flight when the test environment is torn down.
+beforeAll(async () => { await loadNoteFormChunks() })
 
 beforeEach(async () => {
   window.matchMedia = ((q: string) => ({

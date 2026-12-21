@@ -1,1 +1,0 @@
-- Display options → More options → **No date** puts tasks without a date at the top of a project, label, Inbox or saved view, the *No date* group too (#3264).

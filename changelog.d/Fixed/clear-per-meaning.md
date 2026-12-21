@@ -1,1 +1,0 @@
-- **Clear reads by what it clears.** The filter bar, the selection bar and the date and value pickers each have their own key, so German can say Zurücksetzen, Auswahl aufheben or Entfernen (#3213).

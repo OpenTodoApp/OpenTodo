@@ -59,8 +59,18 @@ describe('formatDate and formatTime (2.2)', () => {
     ['long', ISO, '2026-11-03', 'Tue 2026-11-03'],
     ['heading', DM, '2026-10-16', 'Friday 16 Oct'],
     ['heading', MD, '2026-10-16', 'Friday, Oct 16'],
+    ['full', DM, '2026-10-16', 'Friday 16 October'],
+    ['dayMonth', DM, '2026-10-16', '16 October'],
+    ['dayMonth', MD, '2026-10-16', 'October 16'],
+    ['dayMonth', ISO, '2026-10-16', '2026-10-16'],
+    ['dayMonth', DM, '2027-02-03', '3 February'],
   ] as const)('%s %o %s → %s', (style, p, iso, want) => {
     expect(formatDate(iso, style, p, TODAY)).toBe(want)
+  })
+  it('dayMonth in German writes the day as German does', () => {
+    setDateLocale('de')
+    expect(formatDate('2026-12-20', 'dayMonth', r({}), TODAY)).toBe('20. Dezember')
+    expect(formatDate('2026-12-20', 'dayMonth', r({ date_format: 'day-month' }, { order: 'DM', hour12: false, weekStart: 1 }), TODAY)).toBe('20. Dezember')
   })
   it('a Simplified Chinese locale writes the year with 年', () => {
     setDateLocale('zh-CN')

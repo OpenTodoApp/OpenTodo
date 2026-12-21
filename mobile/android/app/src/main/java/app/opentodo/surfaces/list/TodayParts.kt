@@ -238,7 +238,7 @@ internal fun DrawerButton(label: String, onClick: () -> Unit) {
  * actions on the right, several of them as one button that opens them (Earlier's "Reschedule ▾").
  */
 @Composable
-internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Modifier, onToggle: () -> Unit, onAction: () -> Unit, onMenu: () -> Unit, onAdd: (() -> Unit)? = null) {
+internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Modifier, onToggle: () -> Unit, onAction: () -> Unit, onMenu: () -> Unit, onAdd: (() -> Unit)? = null, onSectionMenu: (() -> Unit)? = null) {
     val kit = Kit.current
     val actions = section.actions.orEmpty()
     Row(
@@ -280,6 +280,14 @@ internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Mo
                 .semantics { contentDescription = section.add ?: "" },
             contentAlignment = Alignment.Center,
         ) { GlyphIcon(Glyph.PLUS, kit.color("muted"), Modifier.size(18.dp)) }
+        // The section's own menu, the web heading's over the list (native-list-menus D2).
+        val menu = section.menu
+        if (onSectionMenu != null && menu != null) Box(
+            Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(CircleShape)
+                .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onSectionMenu)
+                .semantics { contentDescription = menu.label },
+            contentAlignment = Alignment.Center,
+        ) { GlyphIcon(Glyph.MORE, kit.color("muted"), Modifier.size(18.dp)) }
     }
 }
 

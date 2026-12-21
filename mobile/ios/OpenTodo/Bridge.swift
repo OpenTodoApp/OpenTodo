@@ -157,6 +157,9 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     /// icon badge from the widgets' publication, in either run (ios-app-icon-badge D1).
     /// `surfaces` (bridge-contract D4): the version 2 channel, with `schema` in the page script;
     /// the visible app only. `frame` (native-chrome-ios D1): the native frame, on an iPhone with iOS 17.
+    /// `list-reorder` (native-list-reorder): with the frame, a native list's drag sends the list's route with `reorder`;
+    /// `list-move` (native-list-move): it carries a row into another section the view marks `across`.
+    /// `row-details` (native-row-details): with the frame, the native rows draw Detailed rows, their notes and every fact.
     /// `withdraw-reminders` (ios-withdraw-reminders D6): a completed task's shown reminders go, in either run.
     static func capabilities(biometric: Bool, share: Bool, haptics: Bool = true, surfaces: Bool = true, frame: Bool = false) -> [String] {
         var caps = ["reminders", "widgets", "badge", Reminders.withdrawCapability]
@@ -165,7 +168,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         if !share { caps.append("background") }
         if biometric { caps.append("biometric") }
         if share && surfaces { caps.append("surfaces") }
-        if share && surfaces && frame { caps.append("frame") }
+        if share && surfaces && frame { caps += ["frame", "list-reorder", "list-move", "row-details"] }
         return caps
     }
 

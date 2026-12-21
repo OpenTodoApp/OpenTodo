@@ -4026,6 +4026,7 @@
   "Priority 3": "Öncelik 3",
   "Priority 4": "Öncelik 4",
   "Priority is {name}": "Öncelik {name}",
+  "Priority details": "Priority details",
   "Priority must be p1, p2, p3 or p4 at position {pos}": "{pos} konumunda öncelik p1, p2, p3 veya p4 olmalıdır",
   "Priority {from} → {to}": "Öncelik {from} → {to}",
   "Priority {n}": "Öncelik {n}",
@@ -8364,5 +8365,8 @@
   "Powered by {name}": "{name} tarafından sağlanır",
   "Remove the key": "Anahtarı kaldır",
   "Workspaces, projects and labels": "Çalışma alanları, projeler ve etiketler",
-  "Search workspaces, projects and labels": "Çalışma alanlarında, projelerde ve etiketlerde ara"
+  "Search workspaces, projects and labels": "Çalışma alanlarında, projelerde ve etiketlerde ara",
+  "Make subtask of “{task}”": "“{task}” görevinin alt görevi yap",
+  "Move out of “{task}”": "“{task}” görevinden çıkar",
+  "Edit frame {title}…": "{title} çerçevesini düzenle…"
 }

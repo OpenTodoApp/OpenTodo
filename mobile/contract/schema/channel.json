@@ -294,13 +294,13 @@
       "description": "The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.",
       "type": "object",
       "properties": {
-        "action": { "description": "What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.", "type": "string", "minLength": 1, "maxLength": 40 },
+        "action": { "description": "What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.", "type": "string", "minLength": 1, "maxLength": 40 },
         "ids": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "maxItems": 1000 },
         "date": { "description": "`reschedule`: the day, YYYY-MM-DD.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
         "priority": { "description": "`priority`: 1 (highest) to 4 (none).", "type": "integer" },
-        "section": { "description": "`reorder`: the section the row is dropped in; `fold`: the section folded or opened.", "type": "string", "maxLength": 200 },
+        "section": { "description": "`reorder`: the section the row is dropped in, another `across` section when it moved there (with neither `before` nor `after` in a section it is alone in); `fold`: the section folded or opened.", "type": "string", "maxLength": 200 },
         "open": { "description": "`fold`: true opens the section, false folds it.", "type": "boolean" },
-        "route": { "description": "`fold`: the list's route, as the `list` view's subscribe gave it (absent: Today).", "type": "string", "maxLength": 2000 },
+        "route": { "description": "`fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today).", "type": "string", "maxLength": 2000 },
         "before": { "description": "`reorder`: the row now above it, absent at the top.", "type": "string", "maxLength": 200 },
         "after": { "description": "`reorder`: the row now below it, absent at the end.", "type": "string", "maxLength": 200 },
         "sheet": { "$ref": "#/$defs/ShellSheet" },
@@ -336,7 +336,7 @@
       "x-since": 1
     },
     "ShellRowFact": {
-      "description": "One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour.",
+      "description": "One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels; then start, estimate, energy, assignee and origin for a shell that lists `row-details`): its words, their tone, and a project's colour.",
       "type": "object",
       "properties": {
         "kind": { "type": "string", "maxLength": 20 },
@@ -349,7 +349,7 @@
       "x-since": 1
     },
     "ShellRowView": {
-      "description": "A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`).",
+      "description": "A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). For a shell that lists `row-details` (native-row-details): the facts follow Show on rows (start, estimate, energy, assignee and origin too, more than five of them), `detailed` while the list's rows are Detailed (every fact shown, over two lines), and `notes` the plain-text start of the task's notes in Detailed rows.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 200 },
@@ -359,7 +359,9 @@
         "depth": { "type": "integer" },
         "contextual": { "type": "boolean" },
         "fold": { "$ref": "#/$defs/ShellRowFold" },
-        "facts": { "type": "array", "items": { "$ref": "#/$defs/ShellRowFact" }, "maxItems": 5 },
+        "facts": { "type": "array", "items": { "$ref": "#/$defs/ShellRowFact" }, "maxItems": 12 },
+        "detailed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 300 },
         "actions": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 12 },
         "route": { "type": "string", "maxLength": 2000 },
         "a11y": { "type": "string", "maxLength": 3000 }
@@ -381,7 +383,7 @@
       "x-since": 1
     },
     "ShellListSection": {
-      "description": "A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule) and its tone.",
+      "description": "A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule), its tone, and its menu (`menu`, native-list-menus D2: an ellipsis button at the heading's end named by the action's `label`, whose tap sends the action's `task`).",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 200 },
@@ -392,12 +394,14 @@
         "more": { "type": "integer" },
         "folded": { "type": "boolean" },
         "reorderable": { "type": "boolean" },
+        "across": { "description": "A row of another section that also has `across` may be dragged into this one (native-list-move): another day or part of the day, another project's group, another section. Absent: only its own rows move in it.", "type": "boolean" },
         "actions": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 6 },
         "actionsLabel": { "description": "With several actions, the name of the one button that opens them as a menu (Earlier's \"Reschedule\"); without it each action is its own button.", "type": "string", "maxLength": 60 },
         "tone": { "$ref": "#/$defs/ShellListTone" },
         "hint": { "type": "string", "maxLength": 300 },
         "events": { "description": "Upcoming's day: the calendar's events of that day while they are shown, drawn above its rows.", "type": "array", "items": { "$ref": "#/$defs/ShellListEvent" }, "maxItems": 6 },
-        "add": { "description": "The name of the section's add button (native-lists-polish D4); absent: the section takes no add. Its tap opens the quick-add sheet with the section's id as the line's `section`.", "type": "string", "maxLength": 300 }
+        "add": { "description": "The name of the section's add button (native-lists-polish D4); absent: the section takes no add. Its tap opens the quick-add sheet with the section's id as the line's `section`.", "type": "string", "maxLength": 300 },
+        "menu": { "$ref": "#/$defs/ShellRowAction" }
       },
       "required": ["id", "rows", "reorderable"],
       "additionalProperties": false,

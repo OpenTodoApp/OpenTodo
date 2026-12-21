@@ -4235,6 +4235,7 @@
   "Priority 4": "Prioritet 4",
   "Priority circles": "Prioritetscirklar",
   "Priority is {name}": "Prioriteten är {name}",
+  "Priority details": "Priority details",
   "Priority must be p1, p2, p3 or p4 at position {pos}": "Prioritet måste vara p1, p2, p3 eller p4 vid position {pos}",
   "Priority {from} → {to}": "Prioritet {from} → {to}",
   "Priority {n}": "Prioritet {n}",
@@ -8364,5 +8365,8 @@
   "Powered by {name}": "Drivs av {name}",
   "Remove the key": "Ta bort nyckeln",
   "Workspaces, projects and labels": "Arbetsytor, projekt och etiketter",
-  "Search workspaces, projects and labels": "Sök arbetsytor, projekt och etiketter"
+  "Search workspaces, projects and labels": "Sök arbetsytor, projekt och etiketter",
+  "Make subtask of “{task}”": "Gör till deluppgift till ”{task}”",
+  "Move out of “{task}”": "Flytta ut ur ”{task}”",
+  "Edit frame {title}…": "Redigera tidsramen {title}…"
 }

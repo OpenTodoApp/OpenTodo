@@ -1115,7 +1115,8 @@
     "web/src/app/AssistantsPanel.tsx"
   ],
   "Add a section": [
-    "web/src/app/Sections.tsx"
+    "web/src/app/Sections.tsx",
+    "web/src/app/surfaces/listView.ts"
   ],
   "Add a someday task…": [
     "web/src/app/task-list/ListChrome.tsx"
@@ -2461,6 +2462,7 @@
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/listExtras.tsx",
     "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/rules/proposal.ts"
   ],
   "Assistant": [
@@ -5059,7 +5061,7 @@
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
-    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/fields.ts",
     "web/src/lib/rules/sentence.ts"
   ],
@@ -5188,6 +5190,7 @@
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/WaitingSoon.tsx",
     "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/facets.ts",
     "web/src/lib/rules/proposal.ts",
     "web/src/lib/shortcuts.ts"
@@ -5784,6 +5787,7 @@
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/surfaces/listView.ts",
+    "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/views/DisplayPanel.tsx"
   ],
@@ -6200,6 +6204,9 @@
   "Edit frame": [
     "web/src/app/calendar/FramesDialog.tsx"
   ],
+  "Edit frame {title}…": [
+    "web/src/app/calendar/addHere.tsx"
+  ],
   "Edit goal": [
     "web/src/app/goals/GoalForm.tsx"
   ],
@@ -6542,7 +6549,7 @@
     "web/src/app/task-detail/EnergyChoice.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
-    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/facets.ts",
     "web/src/lib/rules/proposal.ts",
     "web/src/lib/rules/sentence.ts"
@@ -6682,7 +6689,7 @@
     "web/src/app/review/BentoSlots.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
-    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/facets.ts"
   ],
   "Estimate presets": [
@@ -6697,7 +6704,8 @@
     "web/src/lib/assistant.ts"
   ],
   "Estimate {minutes}": [
-    "web/src/app/TaskRow.tsx"
+    "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/listParts.ts"
   ],
   "Estimate {to} min": [
     "web/src/lib/assistant.ts",
@@ -6879,7 +6887,8 @@
     "web/src/app/menus/flowMenu.ts"
   ],
   "Every task of these days is placed.": [
-    "web/src/app/calendar/PlanPanel.tsx"
+    "web/src/app/calendar/PlanPanel.tsx",
+    "web/src/app/calendar/SectorGroups.tsx"
   ],
   "Every task of {project} is billable.": [
     "web/src/app/task-detail/BillingGroup.tsx"
@@ -7746,6 +7755,7 @@
   ],
   "Former member": [
     "web/src/app/AssigneePicker.tsx",
+    "web/src/app/surfaces/useRowDetails.ts",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-list/ListGroups.tsx",
@@ -9216,6 +9226,7 @@
     "web/src/lib/assistantBlockData.ts",
     "web/src/lib/copySubtasks.ts",
     "web/src/lib/dashboard.ts",
+    "web/src/lib/listReorder.ts",
     "web/src/lib/pickerSources.ts",
     "web/src/lib/review.ts",
     "web/src/lib/rules/proposal.ts",
@@ -9796,7 +9807,7 @@
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/RowDetails.tsx",
     "web/src/app/themes/tokenNames.ts",
-    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/facets.ts",
     "web/src/lib/rules/proposal.ts",
     "web/src/lib/rules/sentence.ts",
@@ -10652,6 +10663,9 @@
   "Make subtask": [
     "web/src/app/editorCommands.ts"
   ],
+  "Make subtask of “{task}”": [
+    "web/src/app/bulk/BulkActions.tsx"
+  ],
   "Make task": [
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NotesStream.tsx",
@@ -11094,6 +11108,7 @@
   "More options": [
     "web/src/app/IssueEditor.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
@@ -11150,6 +11165,7 @@
     "web/src/app/menus/objectMenu.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/StepCard.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/ui/MoveHandle.tsx"
   ],
   "Move earlier tasks to today": [
@@ -11172,6 +11188,9 @@
   ],
   "Move or delete the workspace’s projects and remove its other members first.": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "Move out of “{task}”": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Move right": [
     "web/src/app/menus/objectMenu.tsx"
@@ -11294,6 +11313,7 @@
     "web/src/app/menus/objectMenu.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/StepCard.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/ui/MoveHandle.tsx"
   ],
   "Move {nameOf} earlier": [
@@ -11414,6 +11434,7 @@
   "Moved to {target}": [
     "web/src/app/addedWhere.ts",
     "web/src/app/task-list/useListDrag.ts",
+    "web/src/lib/listReorder.ts",
     "web/src/lib/undoActions.ts",
     "web/src/lib/viewOrderMove.ts"
   ],
@@ -12332,6 +12353,7 @@
     "web/src/app/method/chooseNext.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/surfaces/listParts.ts",
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/ListGroups.tsx",
@@ -12809,7 +12831,7 @@
     "web/src/app/settingsSections.ts",
     "web/src/app/task-detail/TaskNotes.tsx",
     "web/src/app/themes/EditorSections.tsx",
-    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/features.ts",
     "web/src/lib/review.ts",
     "web/src/lib/rules/sentence.ts",
@@ -14109,7 +14131,7 @@
   "Origin": [
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
-    "web/src/app/views/DisplayPanel.tsx"
+    "web/src/app/views/rowPropertyLabels.ts"
   ],
   "Origin is {value}": [
     "web/src/app/filter/conditionText.ts"
@@ -14936,6 +14958,9 @@
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Priority details": [
+    "web/src/app/views/rowPropertyLabels.ts"
+  ],
   "Priority is {name}": [
     "web/src/app/filter/conditionText.ts"
   ],
@@ -15036,6 +15061,7 @@
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/dashboard.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/rules/proposal.ts",
@@ -17166,7 +17192,8 @@
     "web/src/app/filter/conditionText.ts"
   ],
   "Section menu for {title}": [
-    "web/src/app/Sections.tsx"
+    "web/src/app/Sections.tsx",
+    "web/src/app/surfaces/listParts.ts"
   ],
   "Section name": [
     "web/src/app/RelayConfirm.tsx",
@@ -18400,7 +18427,6 @@
   "Someday": [
     "web/src/app/ParseChips.tsx",
     "web/src/app/RuleEditor.tsx",
-    "web/src/app/TaskRow.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/UrgencyChip.tsx",
     "web/src/app/addedWhere.ts",
@@ -18418,6 +18444,7 @@
     "web/src/lib/history.ts",
     "web/src/lib/review.ts",
     "web/src/lib/shortcuts.ts",
+    "web/src/lib/startWords.ts",
     "web/src/phone/screens/TaskDateSheet.tsx"
   ],
   "Someday|method": [
@@ -18579,7 +18606,7 @@
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/WhenControl.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
-    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/facets.ts",
     "web/src/lib/rules/proposal.ts",
     "web/src/lib/rules/sentence.ts"
@@ -18712,7 +18739,7 @@
     "web/src/app/review/CarryOver.tsx"
   ],
   "Started {date}": [
-    "web/src/app/TaskRow.tsx"
+    "web/src/lib/startWords.ts"
   ],
   "Starters": [
     "web/src/app/routines/Starters.tsx"
@@ -18729,9 +18756,9 @@
   ],
   "Starts {date}": [
     "web/src/app/ParseChips.tsx",
-    "web/src/app/TaskRow.tsx",
     "web/src/app/method/chooseNext.ts",
-    "web/src/lib/assistant.ts"
+    "web/src/lib/assistant.ts",
+    "web/src/lib/startWords.ts"
   ],
   "Starts {from} → {to}": [
     "web/src/lib/assistant.ts"
@@ -19360,7 +19387,8 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Tasks to plan": [
-    "web/src/app/calendar/PlanPanel.tsx"
+    "web/src/app/calendar/PlanPanel.tsx",
+    "web/src/app/calendar/SectorGroups.tsx"
   ],
   "Tasks waiting for this one": [
     "web/src/app/task-detail/Facets.tsx"
@@ -22711,6 +22739,7 @@
     "web/src/app/assistant/blocks/HabitBlock.tsx",
     "web/src/app/assistant/blocks/SourcesLine.tsx",
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
+    "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/calendar/DayMarks.tsx",
     "web/src/app/calendar/DeadlineMarker.tsx",
@@ -22726,6 +22755,7 @@
     "web/src/app/calendar/SlotDetails.tsx",
     "web/src/app/calendar/SpanBand.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
+    "web/src/app/calendar/addHere.tsx",
     "web/src/app/calendar/projections.tsx",
     "web/src/app/calendar/tapPlace.tsx",
     "web/src/app/display/DisplayColumn.tsx",
@@ -22858,6 +22888,7 @@
     "web/src/app/assistant/blocks/BoardBlock.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-list/useBoardMoves.ts",
     "web/src/app/task-list/useListDrag.ts",
@@ -23743,7 +23774,8 @@
     "web/src/app/away/AwayDialog.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/routines/StepCard.tsx",
-    "web/src/app/views/DisplayPanel.tsx"
+    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/app/views/rowPropertyLabels.ts"
   ],
   "Workspace changed": [
     "web/src/app/auditFormat.ts"
@@ -23923,6 +23955,7 @@
     "web/src/app/assistant/blocks/TaskBlock.tsx",
     "web/src/app/noteCommentsView.tsx",
     "web/src/app/settingsSections.ts",
+    "web/src/app/surfaces/useRowDetails.ts",
     "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/HistoryTab.tsx",
@@ -26636,7 +26669,7 @@
     "web/src/lib/testdata/recurrence-1.0.ts"
   ],
   "until {date}": [
-    "web/src/app/TaskRow.tsx"
+    "web/src/lib/startWords.ts"
   ],
   "until {time}": [
     "web/src/app/calendar/SpanBand.tsx",

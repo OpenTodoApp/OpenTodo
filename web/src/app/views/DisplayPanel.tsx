@@ -70,11 +70,6 @@ export const orderPatch = (sortBy: SortBy): { sortBy: SortBy; sortDir?: SortDir 
   sortBy === 'urgency' ? { sortBy, sortDir: 'asc' } : sortBy === 'priority' ? { sortBy, sortDir: 'desc' } : { sortBy }
 export const LAYOUT_LABEL = translatedMap<ViewLayout>({ list: msg('List'), board: msg('Board') })
 export const ROW_LAYOUT_LABEL = translatedMap<RowLayout>({ line: msg('One line'), detailed: msg('Detailed') })
-export const PROPERTY_LABEL = translatedMap<RowProperty>({
-  date: msg('Date'), project: msg('Project'), labels: msg('Labels'), estimate: msg('Estimate'), assignee: msg('Assignee'),
-  deadline: msg('Deadline'), start: msg('Start'), origin: msg('Origin'), energy: msg('Energy'), notes: msg('Notes'), workspace: msg('Workspace'),
-})
-
 export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
   value: V
   onChange: (patch: Partial<V>) => void

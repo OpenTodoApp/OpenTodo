@@ -131,7 +131,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `completed-view-review` | Completed for reviews: narrow to projects, group by project, search, and done rows without a strikethrough | Shipped in 1.5 |
 | `quick-add-links` | A link typed or pasted into quick add becomes a link attachment, with a chip like a date's | Shipped in 1.7 |
 | `row-link` | A task's first link opens from the end of its row, without opening the task | Shipped in 1.17 |
-| `caldav-web-url` | A web link in a CalDAV task's URL field becomes its origin, shown and opened from the row | Shipped |
+| `caldav-web-url` | A web link in a CalDAV task's URL field becomes its origin, shown and opened from the row | Shipped in 1.25 |
 | `completed-in-place` | A project list can keep its shown completed tasks in place: under their parent, in their section, by position | In progress (5 of 7) |
 | `detailed-row-notes` | Detailed rows show the first two lines of a task's notes; Notes joins Show on rows | In progress (3 of 5) |
 | `quick-add-assignee` | `&name` in quick add assigns the task to a member of its shared project, with suggestions and a chip; `ot add --natural` too | Shipped in 1.16 |
@@ -288,6 +288,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `project-icons-in-ui` | Project icons appear at existing project marks across the app and beside tinted project group names | Shipped in 1.5 |
 | `task-group-separators` | Wide One line and Detailed lists show a faint separator between top-level task groups | Shipped in 1.6 |
 | `p3-completion-outline` | Open P3 tasks use an empty blue completion circle | Shipped in 1.7 |
+| `priority-row-details` | Choose whether One line and Detailed rows show priority details while keeping the priority circle and accessible announcement | Shipped in 1.25 |
 | `settings-calm` | Settings has fewer, calmer pages: Layout, Language and region on one page, Calendars with tabs, Server Defaults, one theme list at a time, one `Invite someone` action, and heavy settings behind a toggle or a `Configure…` dialog | In progress (5 of 22) |
 | `close-the-day-wizard` | Close the day takes the weekly review's stepper and step card, an Undo on every step and after the close, ticks on What got done that reopen, and a compact row menu | Shipped in 1.13 |
 | `date-dialog-calendar` | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | Shipped in 1.13 |
@@ -370,7 +371,12 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-tablet-ios` | The same native set on iPad | In progress (3 of 9) |
 | `watch-companion-ios` | An Apple Watch app with complications | In progress (4 of 7) |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
+| `native-list-reorder` | Drag to reorder in the native Upcoming, Inbox, projects and labels, written as the web list's drop | In progress (5 of 7) |
+| `native-row-menu` | A native row's hold menu: Today, Tomorrow, Move up/down and More actions… with the web row's menu | In progress (4 of 6) |
+| `native-list-move` | Drag a task to another day, part of the day, project group or section in the native lists, written as the web list's drop | In progress (7 of 9) |
+| `native-list-menus` | More options opens the web list's whole menu over a native list; Today's Display options; a section's menu and Add a section | In progress (6 of 8) |
 | `native-default` | Native screens on by default in the Android and iOS apps; the switch stays as the way back | Shipped in 1.24 |
+| `native-row-details` | Native rows follow Show on rows (start, estimate, energy, assignee, origin) and the row layout: Detailed rows show every fact and the start of the notes | In progress (5 of 7) |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (4 of 5) |
 
 <!-- roadmap:end -->

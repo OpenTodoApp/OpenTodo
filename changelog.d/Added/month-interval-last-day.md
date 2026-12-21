@@ -1,1 +1,0 @@
-- **Repeat every few months on the last day.** `every 6 months on the last day` keeps a task on the month's last day, in every shipped language and over CalDAV (#3219).

@@ -1,1 +1,0 @@
-- **German activity lines are whole sentences.** The activity log read "Du erstellte die Aufgabe", "Du hat 25 Min. erfasst" or "Du erledigt"; it now reads "Du hast die Aufgabe erstellt" and "Anna hat die Aufgabe erledigt". Each line is one message with the person in it, so every language can conjugate for "you" and for others.

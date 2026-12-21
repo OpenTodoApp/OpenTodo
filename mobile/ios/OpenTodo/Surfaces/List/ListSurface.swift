@@ -176,12 +176,13 @@ final class ListSurface: ObservableObject {
 
     /// A drag left row `id` at its place in `ids` (its section's rows, in the new order): the
     /// `reorder` intent with the rows now above and below it, as the web list's drop writes it.
-    func reorder(section: String, ids: [String], id: String) {
+    /// `across`: the row came from another section (native-list-move), which may hold nothing else.
+    func reorder(section: String, ids: [String], id: String, across: Bool = false) {
         guard let ch = channel, let i = ids.firstIndex(of: id) else { return }
         let above = i > 0 ? ids[i - 1] : nil
         let below = i + 1 < ids.count ? ids[i + 1] : nil
-        if above == nil && below == nil { return }
-        let task = ShellTaskIntent(action: "reorder", ids: [id], section: section, before: above, after: below)
+        if above == nil && below == nil && !across { return }
+        let task = ShellTaskIntent(action: "reorder", ids: [id], section: section, route: route, before: above, after: below)
         guard let args = try? ContractRaw(encoding: task) else { return }
         order[section] = ids
         orderAnswered = false

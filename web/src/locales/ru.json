@@ -4021,6 +4021,7 @@
   "Priority 3": "Приоритет 3",
   "Priority 4": "Приоритет 4",
   "Priority is {name}": "Приоритет: {name}",
+  "Priority details": "Priority details",
   "Priority must be p1, p2, p3 or p4 at position {pos}": "Приоритет должен быть p1, p2, p3 или p4 в позиции {pos}",
   "Priority {from} → {to}": "Приоритет {from} → {to}",
   "Priority {n}": "Приоритет {n}",
@@ -8364,5 +8365,8 @@
   "Powered by {name}": "На основе {name}",
   "Remove the key": "Удалить ключ",
   "Workspaces, projects and labels": "Рабочие пространства, проекты и метки",
-  "Search workspaces, projects and labels": "Искать рабочие пространства, проекты и метки"
+  "Search workspaces, projects and labels": "Искать рабочие пространства, проекты и метки",
+  "Make subtask of “{task}”": "Сделать подзадачей «{task}»",
+  "Move out of “{task}”": "Вынести из «{task}»",
+  "Edit frame {title}…": "Изменить рамку {title}…"
 }

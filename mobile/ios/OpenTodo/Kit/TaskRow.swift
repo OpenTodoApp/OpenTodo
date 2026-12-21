@@ -31,6 +31,10 @@ struct RowModel: Equatable, Identifiable {
     var actions: [RowAction] = []
     /// The person may not change the task: the check is off.
     var readOnly = false
+    /// The list's rows are Detailed (native-row-details D2): every fact, over more lines.
+    var detailed = false
+    /// The plain-text start of the task's notes, under the title in a Detailed row.
+    var notes: String?
 }
 
 enum RowLook {
@@ -38,6 +42,12 @@ enum RowLook {
     static let maxFacts = 4
 
     static func facts(_ row: RowModel) -> [RowFact] { Array(row.facts.prefix(maxFacts)) }
+
+    /// The facts' lines: one line of at most four, or in a Detailed row every fact, four to a line.
+    static func factLines(_ row: RowModel) -> [[RowFact]] {
+        guard row.detailed else { let f = facts(row); return f.isEmpty ? [] : [f] }
+        return stride(from: 0, to: row.facts.count, by: maxFacts).map { Array(row.facts[$0..<min($0 + maxFacts, row.facts.count)]) }
+    }
 
     /// The title's role: faint and struck through when done, strong otherwise.
     static func titleRole(_ row: RowModel) -> String { row.done ? "faint" : "textStrong" }
@@ -65,7 +75,8 @@ enum RowLook {
 import SwiftUI
 
 /// The phone's task row (`PhoneRow`): the check in a 48 pt target, the title on up to two lines
-/// and one quiet line of at most four facts. A tap opens the task; the press shows the `selected`
+/// and one quiet line of at most four facts; a Detailed row (native-row-details) adds two lines of
+/// its notes and shows every fact, four to a line. A tap opens the task; the press shows the `selected`
 /// fill (inside a scroll view SwiftUI holds it back until the touch is not a scroll). VoiceOver
 /// reads the web app's name and gets its actions.
 struct TaskRow: View {
@@ -85,8 +96,11 @@ struct TaskRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.title).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color(RowLook.titleRole(row)))
                         .strikethrough(row.done).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-                    let facts = RowLook.facts(row)
-                    if !facts.isEmpty {
+                    if let notes = row.notes, row.detailed {
+                        Text(notes).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted"))
+                            .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    ForEach(Array(RowLook.factLines(row).enumerated()), id: \.offset) { _, facts in
                         HStack(spacing: 8) {
                             ForEach(facts, id: \.id) { f in
                                 HStack(spacing: 4) {

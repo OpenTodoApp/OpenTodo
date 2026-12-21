@@ -11,6 +11,16 @@ final class TaskRowTests: XCTestCase {
         XCTAssertEqual(RowLook.facts(r).map(\.id), ["f1", "f2", "f3", "f4"])
     }
 
+    func testADetailedRowShowsEveryFactFourToALine() {
+        var r = row
+        r.facts = (1...6).map { RowFact(id: "f\($0)", text: "fact \($0)") }
+        XCTAssertEqual(RowLook.factLines(r).map { $0.map(\.id) }, [["f1", "f2", "f3", "f4"]])
+        r.detailed = true
+        XCTAssertEqual(RowLook.factLines(r).map { $0.map(\.id) }, [["f1", "f2", "f3", "f4"], ["f5", "f6"]])
+        r.facts = []
+        XCTAssertEqual(RowLook.factLines(r).count, 0)
+    }
+
     func testADoneTitleIsFaintAndTonesColourTheirFacts() {
         var done = row
         done.done = true

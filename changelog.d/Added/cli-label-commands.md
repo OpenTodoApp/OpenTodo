@@ -1,1 +1,0 @@
-- **`ot label` lists, adds, renames and deletes labels.** Clean up the labels an import created without opening the app; names, ids and id prefixes all work.

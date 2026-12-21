@@ -141,6 +141,18 @@ export interface DaySlot {
 const SLOT_NONE: DaySlot = {}
 const PART_SLOTS: Record<DayPart | 'none', DaySlot> = { none: { part: null }, morning: { part: 'morning' }, afternoon: { part: 'afternoon' }, evening: { part: 'evening' } }
 const dateSlots = new Map<string, DaySlot>()
+/** A group of Upcoming's Today (upcoming-today-manual-order): its rows take a line that writes today and, in a part's group, that part. */
+const todaySlots = new Map<string, DaySlot>()
+function todaySlot(date: string, part?: DayPart | null): DaySlot {
+  const key = `${date}|${part === undefined ? '' : part ?? 'none'}`
+  let slot = todaySlots.get(key)
+  if (!slot) {
+    if (todaySlots.size > 50) todaySlots.clear()
+    slot = part === undefined ? { date } : { date, part }
+    todaySlots.set(key, slot)
+  }
+  return slot
+}
 function dateSlot(date: string, byPart: boolean): DaySlot {
   const key = byPart ? `${date}|part` : date
   let slot = dateSlots.get(key)
@@ -1047,15 +1059,18 @@ function todayGroups(p: GroupInput, row: (task: Task) => ListRow, inUpcoming = f
   // the order applies within Earlier, the day's groups and Blocked.
   const d = inUpcoming ? p.todayDisplay : p.display
   // Manual order is the day order (day-manual-order D1) in the day's own groups; Earlier and Blocked keep Today's default.
-  const order = dayOrder(p, d, p.manualOrder ?? new Map())
-  const outer = d?.sortBy === 'position' ? dayOrder(p, undefined) : order
+  // In Upcoming ordered by Manual order, Today's own groups are listed in the day order too (upcoming-today-manual-order D1).
+  const manualHere = inUpcoming && p.display?.sortBy === 'position' && d?.groupBy !== 'project'
+  const order = dayOrder(p, manualHere ? { ...(d ?? p.display!), sortBy: 'position', sortDir: p.display!.sortDir } : d, p.manualOrder ?? new Map())
+  const outer = d?.sortBy === 'position' ? dayOrder(p, undefined) : manualHere ? dayOrder(p, d) : order
   const rows = (list: Task[]) => dayRows(p, list, outer, !!d?.subtasks, row)
   const context = !inUpcoming && d?.subtasks ? todayContextChildren(p) : undefined
   const dayTree = (list: Task[]) => dayRows(p, list, order, !!d?.subtasks, row, context)
   const g: ListGroup[] = []
-  // In Upcoming the part headings take no drops: a drop there would change the part and leave the date (D3).
+  // In Upcoming the part headings take no drops: a drop there would change the part and leave the date (D3);
+  // a line in a group writes today and that group's part (upcoming-today-manual-order D2).
   // In Today a line in a part writes that part (day-manual-order D2).
-  const drop = (part: DayPart | 'none') => (inUpcoming ? {} : {
+  const drop = (part: DayPart | 'none') => (inUpcoming ? { daySlot: todaySlot(p.today, part === 'none' ? null : part) } : {
     ...(parts ? { dropPart: part } : {}), daySlot: PART_SLOTS[part],
   })
   if (focus.length) g.push({ key: 'focus', heading: t('Today’s focus'), rows: focus.map(row) })
@@ -1100,11 +1115,11 @@ function chosenTodayGroups(p: GroupInput, tasks: Task[], groupBy: ListDisplay['g
       ...(named(x.key) ? { named: true as const } : {}),
       ...(groupBy === 'project' && named(x.key) ? { project: x.key } : {}),
       // A line stays within a deadline, priority or label group (day-manual-order D2, group-by-deadline D3); projects take project drops.
-      ...(groupBy !== 'project' && !inUpcoming ? { daySlot: SLOT_NONE } : {}),
+      ...(groupBy !== 'project' ? { daySlot: inUpcoming ? todaySlot(p.today) : SLOT_NONE } : {}),
     }))
   }
   if (inUpcoming ? !tasks.length : !tasks.length && afterEarlier) return []
-  return [{ key: 'day:all', heading: afterEarlier || inUpcoming ? t('Today') : null, rows: withImplied(rows(tasks), implied), ...(inUpcoming ? {} : { daySlot: SLOT_NONE }) }]
+  return [{ key: 'day:all', heading: afterEarlier || inUpcoming ? t('Today') : null, rows: withImplied(rows(tasks), implied), daySlot: inUpcoming ? todaySlot(p.today) : SLOT_NONE }]
 }
 
 /** Today's Waiting for a slot and Done today groups (today-closed-list D1, D6): folded unless opened on this device. */

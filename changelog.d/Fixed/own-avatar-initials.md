@@ -1,0 +1,1 @@
+- **Your avatar shows your initials next to "You".** In a task's activity and comments, the time log, the history and the assignee and rotation pickers, your own avatar showed the first letter of "You" ("D" for "Du" in German) instead of your initials, as the sidebar shows them.

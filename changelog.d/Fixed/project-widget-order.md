@@ -1,1 +1,0 @@
-- **The Android Project widget lists tasks in the project's order.** It followed position only, whatever order the project's Display options chose (#3230).

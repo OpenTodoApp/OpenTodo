@@ -10,7 +10,7 @@ import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { compareByPosition } from '../lib/ordering'
 import type { Task, User } from '../lib/types'
 import { key, render, type, waitFor } from '../ui/test-utils'
-import { addItems, type ListReorder } from './bulk/BulkActions'
+import { addItems, nestItems, type ListReorder } from './bulk/BulkActions'
 import { resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
@@ -195,6 +195,21 @@ describe('the items', () => {
     expect(addItems('a', r, null)).toEqual([])
     expect(addItems('a', { ...r, add: undefined }, edges)).toEqual([])
     expect(addItems(undefined, r, edges)).toEqual([])
+  })
+
+  it('offer Make subtask and Move out where Tab and Shift+Tab would act (native-list-move, #3373)', () => {
+    const into = vi.fn(), out = vi.fn()
+    const nest = { of: (id: string) => ({ under: id === 'b' ? { id: 'a', title: 'Plan the trip' } : null, parent: id === 'c' ? { id: 'b', title: 'Book' } : null }), into, out }
+    const r: ListReorder = { move: vi.fn(), edges: async () => edges, nest }
+    const items = nestItems('b', r, edges)
+    expect(items.map((i) => i.id)).toEqual(['indent'])
+    expect(items[0].kind === 'action' && items[0].label).toBe('Make subtask of “Plan the trip”')
+    if (items[0].kind === 'action') void items[0].onSelect?.()
+    expect(into).toHaveBeenCalledWith('b', 'a')
+    expect(nestItems('c', r, edges).map((i) => i.id)).toEqual(['outdent'])
+    // A task that cannot move, or a list that is no tree: nothing.
+    expect(nestItems('b', r, null)).toEqual([])
+    expect(nestItems('b', { ...r, nest: undefined }, edges)).toEqual([])
   })
 
   it('the line sits after the last added task and its subtasks', () => {

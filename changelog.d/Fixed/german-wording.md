@@ -1,1 +1,0 @@
-- **German: clearer wording in several places.** The sidebar setting no longer says "Ziele" (the name of Objectives), the completion sound and its description are translated, and a few labels read more naturally, with German quotation marks.

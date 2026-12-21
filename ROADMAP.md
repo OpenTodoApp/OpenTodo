@@ -329,6 +329,7 @@ These changes come from the owner's November review of the screens used every da
 | [`project-icons-in-ui`](openspec/changes/archive/2026-11-15-project-icons-in-ui/) | Project icons appear at existing project marks across the app and beside tinted project group names | [#1089](https://github.com/OpenTodoApp/OpenTodo/issues/1089), [#1210](https://github.com/OpenTodoApp/OpenTodo/issues/1210) |
 | [`task-group-separators`](openspec/changes/archive/2026-11-21-task-group-separators/) | Wide One line and Detailed lists show a faint separator between top-level task groups | [#1089](https://github.com/OpenTodoApp/OpenTodo/issues/1089) |
 | [`p3-completion-outline`](openspec/changes/archive/2026-11-22-p3-completion-outline/) | Open P3 tasks use an empty blue completion circle | [#1752](https://github.com/OpenTodoApp/OpenTodo/issues/1752) |
+| [`priority-row-details`](openspec/changes/archive/2026-12-20-priority-row-details/) | **Shipped.** Choose whether One line and Detailed rows show priority details while keeping the priority circle and accessible announcement | [#3182](https://github.com/OpenTodoApp/OpenTodo/issues/3182) |
 | [`settings-calm`](openspec/changes/settings-calm/) | Settings has fewer, calmer pages: Layout, Language and region on one page, Calendars with tabs, Server Defaults, one theme list at a time, one `Invite someone` action, and heavy settings behind a toggle or a `Configure…` dialog | |
 | [`close-the-day-wizard`](openspec/changes/archive/2026-12-01-close-the-day-wizard/) | Close the day takes the weekly review's stepper and step card, an Undo on every step and after the close, ticks on What got done that reopen, and a compact row menu | [#2403](https://github.com/OpenTodoApp/OpenTodo/issues/2403) |
 | [`date-dialog-calendar`](openspec/changes/archive/2026-12-01-date-dialog-calendar/) | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | [#2256](https://github.com/OpenTodoApp/OpenTodo/issues/2256) |
@@ -421,7 +422,12 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | `native-tablet-ios` | The same native set on iPad | |
 | `watch-companion-ios` | An Apple Watch app with complications | |
 | [`focus-live-activity`](openspec/changes/focus-live-activity/) | Focus on the lock screen and the Dynamic Island | |
+| [`native-list-reorder`](openspec/changes/native-list-reorder/) | Drag to reorder in the native Upcoming, Inbox, projects and labels, written as the web list's drop | [#3356](https://github.com/OpenTodoApp/opentodo/issues/3356) |
+| [`native-row-menu`](openspec/changes/native-row-menu/) | A native row's hold menu: Today, Tomorrow, Move up/down and More actions… with the web row's menu | [#3366](https://github.com/OpenTodoApp/opentodo/issues/3366) |
+| [`native-list-move`](openspec/changes/native-list-move/) | Drag a task to another day, part of the day, project group or section in the native lists, written as the web list's drop | [#3363](https://github.com/OpenTodoApp/opentodo/issues/3363) |
+| [`native-list-menus`](openspec/changes/native-list-menus/) | More options opens the web list's whole menu over a native list; Today's Display options; a section's menu and Add a section | [#3364](https://github.com/OpenTodoApp/opentodo/issues/3364), [#3365](https://github.com/OpenTodoApp/opentodo/issues/3365), [#3368](https://github.com/OpenTodoApp/opentodo/issues/3368) |
 | [`native-default`](openspec/changes/archive/2026-12-18-native-default/) | **Shipped.** Native screens on by default in the Android and iOS apps; the switch stays as the way back | |
+| [`native-row-details`](openspec/changes/native-row-details/) | Native rows follow Show on rows (start, estimate, energy, assignee, origin) and the row layout: Detailed rows show every fact and the start of the notes | #3344, #3367 |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | |
 
 ## Future ideas

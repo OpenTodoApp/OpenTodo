@@ -10,7 +10,7 @@ name: Package managers
 #   homebrew     OpenTodoApp/homebrew-tap   (GitHub App token)
 #   scoop        OpenTodoApp/scoop-bucket   (GitHub App token)
 #   linux-repo   OpenTodoApp/packages, the signed APT and RPM repository on GitHub Pages (D5)
-#   aur          aur.archlinux.org/opentodo-cli-bin (SSH key, host key pinned)
+#   aur          aur.archlinux.org/opentodo-cli-bin (SSH key, host key pinned; paused, no account yet)
 #   winget       a pull request to microsoft/winget-pkgs from the fork of WINGET_TOKEN's account
 #   chocolatey   community.chocolatey.org (API key)
 # The secrets live in the `release` environment: PACKAGES_APP_ID and PACKAGES_APP_KEY (an App
@@ -235,12 +235,15 @@ jobs:
       - name: Its secrets
         id: secrets
         # Only whether they are set leaves this step, never a value.
+        # Paused (2026-12-20): the AUR is not taking new accounts, so OpenTodo has no maintainer
+        # account for opentodo-cli-bin yet. Put back `configured=$SET` when there is one, and the
+        # aur leg of the check below.
         env:
           SET: ${{ secrets.AUR_SSH_KEY != '' }}
-        run: echo "configured=$SET" >> "$GITHUB_OUTPUT"
+        run: echo "configured=false" >> "$GITHUB_OUTPUT"
       - if: steps.secrets.outputs.configured != 'true'
         run: |
-          echo "::warning::AUR skipped: AUR_SSH_KEY is not set in the release environment"
+          echo "::warning::AUR skipped: paused until OpenTodo has an AUR maintainer account"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.secrets.outputs.configured == 'true'
       - name: PKGBUILD to aur.archlinux.org/opentodo-cli-bin
@@ -357,7 +360,7 @@ jobs:
           - { channel: chocolatey, credential: chocolatey, os: windows-2025 }
           - { channel: apt, credential: linux-repo, os: ubuntu-latest }
           - { channel: dnf, credential: linux-repo, os: ubuntu-latest }
-          - { channel: aur, credential: aur, os: ubuntu-latest }
+          # Paused with the AUR job above: - { channel: aur, credential: aur, os: ubuntu-latest }
     defaults:
       run:
         shell: bash

@@ -106,8 +106,8 @@ describe('while reporting (refusal off)', () => {
     expect(await answer('/robots.txt')!.then((r) => r.text())).toBe('from the server')
   })
 
-  it('leaves task pages, note pages and stop pages to the server, never the app', async () => {
-    for (const p of ['/t/abc', '/n/abc', '/routine-emails/abc']) {
+  it('leaves task pages, note pages, stop pages and request forms to the server, never the app (#3425)', async () => {
+    for (const p of ['/t/abc', '/n/abc', '/routine-emails/abc', '/f/otf_abc', '/f/confirm']) {
       network.mockClear()
       expect(await navigate(p)!.then((r) => r.text()), p).toBe('from the server')
       expect(fromServer(), p).toBe(true)
@@ -156,7 +156,7 @@ describe('with refusal on', () => {
   })
 
   it('serves a task page from the verified t.html with the server headers and the build policy', async () => {
-    for (const p of ['/t/abc', '/n/abc', '/routine-emails/abc']) {
+    for (const p of ['/t/abc', '/n/abc', '/routine-emails/abc', '/f/otf_abc']) {
       const r = await navigate(p)!
       expect(await r.text(), p).toBe('<title>task page</title>')
       expect(r.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
@@ -165,6 +165,10 @@ describe('with refusal on', () => {
       expect(r.headers.get('Content-Security-Policy')).toContain("script-src 'self'")
     }
     expect(fromServer()).toBe(false)
+  })
+
+  it("leaves a framed request form to the browser, so the server's frame-ancestors apply (#3425)", async () => {
+    expect(navigate('/f/otf_abc?embed=1')).toBeNull()
   })
 
   it('answers 404 for a task page whose t.html does not match the list', async () => {

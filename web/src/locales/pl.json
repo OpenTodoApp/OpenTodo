@@ -4022,6 +4022,7 @@
   "Priority 3": "Priorytet 3",
   "Priority 4": "Priorytet 4",
   "Priority is {name}": "Priorytet to {name}",
+  "Priority details": "Priority details",
   "Priority must be p1, p2, p3 or p4 at position {pos}": "Priorytet musi mieć wartość p1, p2, p3 albo p4, w pozycji {pos}",
   "Priority {from} → {to}": "Priorytet {from} → {to}",
   "Priority {n}": "Priorytet {n}",
@@ -8364,5 +8365,8 @@
   "Powered by {name}": "Dostarczane przez {name}",
   "Remove the key": "Usuń klucz",
   "Workspaces, projects and labels": "Obszary robocze, projekty i etykiety",
-  "Search workspaces, projects and labels": "Szukaj obszarów roboczych, projektów i etykiet"
+  "Search workspaces, projects and labels": "Szukaj obszarów roboczych, projektów i etykiet",
+  "Make subtask of “{task}”": "Ustaw jako podzadanie „{task}”",
+  "Move out of “{task}”": "Wyjmij z „{task}”",
+  "Edit frame {title}…": "Edytuj ramkę {title}…"
 }

@@ -1,1 +1,0 @@
-- **Checklist boxes align with their text.** Each checkbox is centred on the first line of its item, including when the text wraps.
