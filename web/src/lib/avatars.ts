@@ -47,6 +47,24 @@ export function avatarVersionOf(id: string, memberships: readonly { members: rea
 }
 
 /** The picture address for an account, or undefined when it has none. */
+/**
+ * The signed-in account's name, set by the shell: a list that calls this person "You"
+ * ("Du") still draws their initials, as the sidebar does, not the first letter of "You".
+ */
+const ownName = createStore<{ id: string; name: string } | null>('ownName', null)
+
+/** Records the signed-in account's name (the shell, on sign-in and when the profile changes). */
+export function setOwnName(id: string, name: string): void {
+  const now = ownName.get()
+  if (now?.id !== id || now.name !== name) ownName.set({ id, name })
+}
+
+/** The name an avatar takes its initials from: the signed-in account's own name for its id, else `name`. */
+export function useAvatarName(id: string, name: string): string {
+  const self = ownName.use()
+  return self && self.id === id && self.name ? self.name : name
+}
+
 export function useAvatarSrc(id: string): string | undefined {
   const self = own.use()
   const memberships = useMemberships()

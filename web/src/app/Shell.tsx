@@ -68,6 +68,7 @@ import { BreakReminder } from './focus/BreakReminder'
 import { SkipLink, usePageFocus } from './pageFocus'
 import { useDuplicateCollapse } from '../lib/duplicateCollapse'
 import { inlineDelta, inlineKey } from '../lib/direction'
+import { setOwnName } from '../lib/avatars'
 
 // A page of a feature the workspace has off (workspace-feature-switches D4), loaded when one is opened.
 const FeatureOff = lazy(() => import('./FeatureOff'))
@@ -369,8 +370,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     return () => window.removeEventListener('online', onOnline)
   }, [])
 
-  // Assignment rules (task-assignment) need the account id offline too.
-  useEffect(() => { void setCurrentUserId(user.id) }, [user.id])
+  // Assignment rules (task-assignment) need the account id offline too; avatars its name, so "You" keeps the initials.
+  useEffect(() => { void setCurrentUserId(user.id); setOwnName(user.id, user.name || user.email) }, [user.id, user.name, user.email])
 
   const palette = useCommandBar()
   const [showHelp, setShowHelp] = useState(false)
