@@ -8,7 +8,8 @@
 // (#2682); a narrow one stacks the mark over the title on one row of an even grid,
 // what does not fit folded into a "+N" link that opens Habits, N the folded habits
 // still to do (today-habits-left), none once they are all kept. No heading, count or
-// fold. On the first load: no thread, no menu, no form.
+// fold. On the first load: no thread, no menu, no form. Once every habit is kept the strip
+// moves from above the groups to the end of the list, under Done today (habits-kept-below, #3422).
 import { useTaskFeature } from '../../lib/allWorkspaces'
 import { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
@@ -48,6 +49,14 @@ export function stripHabits(tasks: readonly Task[], today: string): StripHabit[]
   return out.sort((a, b) => PART_ORDER(a.task) - PART_ORDER(b.task) || (a.task.due?.time ?? '99').localeCompare(b.task.due?.time ?? '99') || a.task.title.localeCompare(b.task.title))
 }
 
+/** Where Today shows its habits (habits-kept-below): at the top while one is still to do, at the end of the list once all are kept. */
+export type HabitsPlace = 'top' | 'end'
+
+/** The place the habits belong in: the end once there are habits and every one is kept. */
+export function habitsPlace(habits: readonly StripHabit[]): HabitsPlace {
+  return habits.length > 0 && habits.every((h) => h.kept) ? 'end' : 'top'
+}
+
 /** The stacked grid (today-habits-cards D2, D3): a card's least width in rem, the gap, the "+N" cell's width, and the list width below which cards stack. */
 const STACKED_REM = 4.5
 const GAP_REM = 0.5
@@ -75,7 +84,7 @@ function remPx(): number {
   return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
 }
 
-export function TodayStrip({ tasks, projects, today }: { tasks: readonly Task[]; projects: readonly Project[]; today: string }) {
+export function TodayStrip({ tasks, projects, today, place = 'top' }: { tasks: readonly Task[]; projects: readonly Project[]; today: string; place?: HabitsPlace }) {
   // In All workspaces a habit of a workspace with Habits off stays out (all-workspaces D5).
   const taskOn = useTaskFeature()
   const habits = useMemo(() => stripHabits(tasks, today).filter((h) => taskOn(h.task, 'habits')), [tasks, today, taskOn])
@@ -84,7 +93,8 @@ export function TodayStrip({ tasks, projects, today }: { tasks: readonly Task[];
   const colours = useMemo(() => new Map(projects.map((p) => [p.id, p.color])), [projects])
   const box = useRef<HTMLUListElement>(null)
   const [size, setSize] = useState<{ width: number; rem: number }>({ width: 0, rem: 16 })
-  const any = habits.length > 0
+  // Drawn by the slot its habits belong in, so all kept moves it under Done today.
+  const any = habits.length > 0 && habitsPlace(habits) === place
   useLayoutEffect(() => {
     const el = box.current
     if (!el) return

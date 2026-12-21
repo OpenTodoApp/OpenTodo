@@ -163,6 +163,19 @@ describe('the today view', () => {
     expect(todayView({ ...input, habitsKept: { done: 0, total: 0 } }).cards.map((c) => c.kind)).toEqual(['close-day'])
   })
 
+  it('moves the Habits card to the end, above Close the day, once every habit is kept (habits-kept-below, #3422)', () => {
+    const input: TodayInput = {
+      title: 'Today', groups: [{ key: 'today', heading: null, rows: [] }], today: TODAY,
+      projectMap: new Map(), labelMap: new Map(), progress: new Map(), collapsedGroups: new Set(), reorderable: () => false,
+      glance: null, formatTime: (x) => x, briefing: null, habits: true, locked: false,
+    }
+    expect(todayView({ ...input, habitsKept: { done: 2, total: 2 } }).cards).toEqual([
+      { kind: 'habits', title: 'Habits', summary: '2 of 2', end: true, route: '/habits' },
+      { kind: 'close-day', title: 'Close the day', end: true, route: '/review/close' },
+    ])
+    expect(todayView({ ...input, habitsKept: { done: 1, total: 2 } }).cards[0].end).toBeUndefined()
+  })
+
   it('offers Show calendar events in the menu while the web menu does (today-agenda, #2849)', () => {
     const input: TodayInput = {
       title: 'Today', groups: [{ key: 'today', heading: null, rows: [] }], today: TODAY,

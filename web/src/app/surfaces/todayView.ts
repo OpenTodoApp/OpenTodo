@@ -74,13 +74,15 @@ function tilesOf(g: Glance, input: TodayInput): ShellListTile[] {
   return tiles
 }
 
-/** The parts that stay web (design D4), in the phone's order (the briefing, the events, the habits, then Close the day after the list), each left out exactly when the phone leaves it out. */
+/** The parts that stay web (design D4), in the phone's order (the briefing, the events, the habits, then Close the day after the list, the habits too once all are kept), each left out exactly when the phone leaves it out. */
 function cardsOf(input: TodayInput): ShellListCard[] {
   const cards: ShellListCard[] = []
   if (input.briefing) cards.push({ kind: 'briefing', title: briefingHead(input.briefing) })
   for (const e of (input.events ?? []).slice(0, EVENT_CARDS)) cards.push({ kind: 'event', title: e.title, summary: e.when })
   const kept = input.habitsKept
-  if (input.habits && (!kept || kept.total > 0)) cards.push({ kind: 'habits', title: t('Habits'), ...(kept ? { summary: t('{done} of {total}', kept) } : {}), route: routePath({ view: 'habits' }) })
+  // Every habit kept: the card waits at the end, under Done today and above Close the day (habits-kept-below, #3422).
+  const allKept = !!kept && kept.total > 0 && kept.done >= kept.total
+  if (input.habits && (!kept || kept.total > 0)) cards.push({ kind: 'habits', title: t('Habits'), ...(kept ? { summary: t('{done} of {total}', kept) } : {}), ...(allKept ? { end: true } : {}), route: routePath({ view: 'habits' }) })
   if (input.closeDay === false) return cards
   const close = routePath({ view: 'review', step: 'close' })
   cards.push(input.closedAt
