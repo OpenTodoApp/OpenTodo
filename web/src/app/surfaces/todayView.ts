@@ -51,6 +51,8 @@ export interface TodayInput extends RowInput {
   habitsKept?: { done: number; total: number }
   /** The day was closed, at this time in the person's format (CloseDayRow). */
   closedAt?: string
+  /** Whether the workspace has Reviews on; off, no Close the day card (CloseDayRow). Absent reads as on. */
+  closeDay?: boolean
   locked: boolean
 }
 
@@ -79,6 +81,7 @@ function cardsOf(input: TodayInput): ShellListCard[] {
   for (const e of (input.events ?? []).slice(0, EVENT_CARDS)) cards.push({ kind: 'event', title: e.title, summary: e.when })
   const kept = input.habitsKept
   if (input.habits && (!kept || kept.total > 0)) cards.push({ kind: 'habits', title: t('Habits'), ...(kept ? { summary: t('{done} of {total}', kept) } : {}), route: routePath({ view: 'habits' }) })
+  if (input.closeDay === false) return cards
   const close = routePath({ view: 'review', step: 'close' })
   cards.push(input.closedAt
     ? { kind: 'close-day', title: t('Close again'), summary: t('Day closed, {time}', { time: input.closedAt }), end: true, route: close }

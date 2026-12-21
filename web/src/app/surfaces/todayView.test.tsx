@@ -134,6 +134,8 @@ describe('the today view', () => {
     }
     const v = todayView(input)
     expect(v.cards.map((c) => c.kind)).toEqual(['briefing', ...Array(EVENT_CARDS).fill('event'), 'habits', 'close-day'])
+    // Close the day belongs to Reviews: off in the workspace, no card (workspaces "A feature that is off is hidden").
+    expect(todayView({ ...input, closeDay: false }).cards.map((c) => c.kind)).toEqual(['briefing', ...Array(EVENT_CARDS).fill('event'), 'habits'])
     expect(v.cards[1]).toEqual({ kind: 'event', title: 'Event 0', summary: 'All day' })
     expect(v.sections.find((x) => x.id === 'done')!.actions).toEqual([{ id: 'win', label: 'Log a win', icon: 'plus', task: { action: 'sheet', ids: [], sheet: 'win' } }])
     expect(v.sections.find((x) => x.id === 'done')!.rows[0].actions.map((a) => a.id)).toEqual(['complete', 'delete'])
