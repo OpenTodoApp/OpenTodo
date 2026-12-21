@@ -362,7 +362,7 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
     public var date: String?
     /// `priority`: 1 (highest) to 4 (none).
     public var priority: Int?
-    /// `reorder`: the section the row is dropped in; `fold`: the section folded or opened.
+    /// `reorder`: the section the row is dropped in, another `across` section when it moved there (with neither `before` nor `after` in a section it is alone in); `fold`: the section folded or opened.
     public var section: String?
     /// `fold`: true opens the section, false folds it.
     public var open: Bool?
@@ -625,6 +625,8 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     public var more: Int?
     public var folded: Bool?
     public var reorderable: Bool
+    /// A row of another section that also has `across` may be dragged into this one (native-list-move): another day or part of the day, another project's group, another section. Absent: only its own rows move in it.
+    public var across: Bool?
     public var actions: [ShellRowAction]?
     /// With several actions, the name of the one button that opens them as a menu (Earlier's "Reschedule"); without it each action is its own button.
     public var actionsLabel: String?
@@ -635,7 +637,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     /// The name of the section's add button (native-lists-polish D4); absent: the section takes no add. Its tap opens the quick-add sheet with the section's id as the line's `section`.
     public var add: String?
 
-    public init(id: String, title: String? = nil, count: Int? = nil, a11y: String? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil, add: String? = nil) {
+    public init(id: String, title: String? = nil, count: Int? = nil, a11y: String? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, across: Bool? = nil, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil, add: String? = nil) {
         self.id = id
         self.title = title
         self.count = count
@@ -644,6 +646,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         self.more = more
         self.folded = folded
         self.reorderable = reorderable
+        self.across = across
         self.actions = actions
         self.actionsLabel = actionsLabel
         self.tone = tone
@@ -661,6 +664,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         case more
         case folded
         case reorderable
+        case across
         case actions
         case actionsLabel
         case tone
@@ -679,6 +683,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         more = try values.decodeIfPresent(Int.self, forKey: .more)
         folded = try values.decodeIfPresent(Bool.self, forKey: .folded)
         reorderable = try values.decode(Bool.self, forKey: .reorderable)
+        across = try values.decodeIfPresent(Bool.self, forKey: .across)
         actions = try values.decodeIfPresent([ShellRowAction].self, forKey: .actions)
         actionsLabel = try values.decodeIfPresent(String.self, forKey: .actionsLabel)
         tone = try values.decodeIfPresent(String.self, forKey: .tone).flatMap(ShellListTone.init(rawValue:))

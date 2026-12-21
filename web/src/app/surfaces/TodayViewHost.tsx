@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import type { ShellListView } from '../../generated/bridge'
 import type { Task } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
-import { useTodayView } from './useTodayView'
+import { useTodayView, type LiveToday } from './useTodayView'
 
 export interface TodayFeed {
   emits: Set<(view: ShellListView) => void>
@@ -15,6 +15,8 @@ export interface TodayFeed {
   dayOrder: readonly Task[]
   /** Today's fold, for the `fold` intent (native-lists-android D3). */
   fold: (section: string, open: boolean) => boolean
+  /** A drag's drop in another group of Today (native-list-move); undefined when it stayed in its own group. */
+  move: LiveToday['move']
   /** A row's Move up or Move down (native-row-menu). */
   step: (id: string, step: -1 | 1) => Promise<UndoableResult | null>
 }
@@ -30,8 +32,8 @@ function useMinute(): number {
 }
 
 export default function TodayViewHost({ feed }: { feed: TodayFeed }): null {
-  const { view, dayOrder, fold, step } = useTodayView(useMinute())
-  useEffect(() => { feed.dayOrder = dayOrder; feed.fold = fold; feed.step = step }, [feed, dayOrder, fold, step])
+  const { view, dayOrder, fold, step, move } = useTodayView(useMinute())
+  useEffect(() => { feed.dayOrder = dayOrder; feed.fold = fold; feed.step = step; feed.move = move }, [feed, dayOrder, fold, step, move])
   useEffect(() => {
     if (!view) return
     feed.last = view

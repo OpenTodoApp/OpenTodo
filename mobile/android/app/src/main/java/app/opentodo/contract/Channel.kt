@@ -620,6 +620,7 @@ data class ShellListSection(
     val more: Long? = null,
     val folded: Boolean? = null,
     val reorderable: Boolean,
+    val across: Boolean? = null,
     val actions: List<ShellRowAction>? = null,
     val actionsLabel: String? = null,
     val tone: ShellListTone? = null,
@@ -636,6 +637,7 @@ data class ShellListSection(
         more?.let { put("more", it) }
         folded?.let { put("folded", it) }
         put("reorderable", reorderable)
+        across?.let { put("across", it) }
         actions?.let { put("actions", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         actionsLabel?.let { put("actionsLabel", it) }
         tone?.let { put("tone", it.wire) }
@@ -655,6 +657,7 @@ data class ShellListSection(
             more = o.opt("more")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellListSection.more") },
             folded = o.opt("folded")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListSection.folded") },
             reorderable = ContractJson.bool(ContractJson.need(o, "reorderable", "ShellListSection.reorderable"), "ShellListSection.reorderable"),
+            across = o.opt("across")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListSection.across") },
             actions = o.opt("actions")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListSection.actions", 6) { v, a -> ShellRowAction.fromJson(ContractJson.obj(v, a)) } },
             actionsLabel = o.opt("actionsLabel")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.actionsLabel", 0, 60) },
             tone = o.opt("tone")?.takeIf { it != JSONObject.NULL }?.let { ShellListTone.fromWire(ContractJson.str(it, "ShellListSection.tone")) },

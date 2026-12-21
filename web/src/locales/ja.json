@@ -8364,5 +8364,7 @@
   "Powered by {name}": "Powered by {name}",
   "Remove the key": "キーを削除",
   "Workspaces, projects and labels": "ワークスペース、プロジェクト、ラベル",
-  "Search workspaces, projects and labels": "ワークスペース、プロジェクト、ラベルを検索"
+  "Search workspaces, projects and labels": "ワークスペース、プロジェクト、ラベルを検索",
+  "Make subtask of “{task}”": "「{task}」のサブタスクにする",
+  "Move out of “{task}”": "「{task}」から出す"
 }

@@ -95,6 +95,8 @@ export interface SectionInput extends RowInput {
   /** The list's folds (groupFold), without the writes: the view reads them, the fold intent writes. */
   fold: Omit<FoldContext, 'onToggleSection' | 'toggleCollapsed'>
   reorderable: (group: ListGroup) => boolean
+  /** The sections a row of another such section is dragged into (native-list-move); absent: none. */
+  across?: (group: ListGroup) => boolean
   /** Earlier's Reschedule (Today, and Upcoming when it starts with Today). */
   earlierActions: boolean
   /** Done today's Log a win (Today). */
@@ -222,6 +224,7 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
   const title = g.heading ?? (g.section !== undefined && input.fold.sectioned ? t('No section') : undefined)
   return {
     id: g.key, rows, reorderable,
+    ...(!input.readOnly && input.across?.(g) ? { across: true } : {}),
     ...(title ? { title, count, a11y: headingA11y(title, count) } : {}),
     ...(g.rows.length > SECTION_PAGE ? { more: g.rows.length - SECTION_PAGE } : {}),
     ...(fold.collapsed ? { folded: true } : {}),
