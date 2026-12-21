@@ -1,0 +1,1 @@
+- **Completed rows show the task's section and the assignee's full name.** In the Completed logbook a row now names its section after the project (`Project › Section`), and the assignee's name is shown next to the avatar instead of avatar initials only; list rows in general show the assignee's name on wide screens.

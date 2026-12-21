@@ -14,7 +14,7 @@ import { INBOX_FILTER_KEY, projectFilterKey, TODAY_FILTER_KEY } from '../../lib/
 import { habitStatsMap, patchHabitStats, type HabitStats } from '../../lib/habits'
 import { assigneeColumns, boardColumns, boardPeople, orderColumns, requestColumns, type SectionBucket, completedBySection, completedRows, completedInOrder, completedNewestFirst, withCompletedInPlace, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts } from '../../lib/listGroups'
 import { buildProjectTree, type ProjectNode } from '../../lib/projects'
-import { useAllLabels, useCollapsedSections, useListColumnsPref, useLiveProjects, useMemberships, useProjectPrefsRow, useProjectSectionRows, useProjectViewMode, useShowCompletedPref, useCompletedInPlacePref } from '../../lib/liveData'
+import { useAllLabels, useAllSectionRows, useCollapsedSections, useListColumnsPref, useLiveProjects, useMemberships, useProjectPrefsRow, useProjectSectionRows, useProjectViewMode, useShowCompletedPref, useCompletedInPlacePref } from '../../lib/liveData'
 import { listDisplayOf, type DisplayScope, type ListDisplay } from '../../lib/listDisplay'
 import { useListDisplay } from './useListDisplay'
 import type { FieldPlacement } from '../../lib/fieldTree'
@@ -268,6 +268,9 @@ export function useListModel(route: ListRoute, userId?: string) {
   const memberMap = useMemo(() => new Map(memberships.map((m) => [m.projectId, m])), [memberships])
   const isReadOnly = useCallback((tk: Task | undefined) => !!tk && roleOf(tk.project_id, memberMap) === 'viewer', [memberMap])
   const labelMap = useMemo(() => new Map(labels.map((l) => [l.id, l])), [labels])
+  // The completed logbook shows each finished task's section (group); other views group by section themselves.
+  const allSections = useAllSectionRows(route.view === 'completed')
+  const sectionNames = useMemo(() => new Map(allSections.filter((s) => !s.deleted_at).map((s) => [s.id, s.name])), [allSections])
   const projectId = route.view === 'project' ? route.id : null
   // Where the list's sections live: the project, '' for the Inbox (inbox-sections D2), none elsewhere.
   const sectionHome = projectId ?? (route.view === 'inbox' ? INBOX_HOME : null)
@@ -482,7 +485,7 @@ export function useListModel(route: ListRoute, userId?: string) {
     // Not before the list's stored filter is read: until then it lets no task through, and the
     // list would show its empty state for a frame ("Inbox zero" under "5 to sort").
     loaded: liveTasks !== undefined && !(queryKey && queryFilter.loading),
-    dt, today, zone, projects, projectMap, labels, labelMap, memberMap, isReadOnly, treeView, projectId,
+    dt, today, zone, projects, projectMap, labels, labelMap, sectionNames, memberMap, isReadOnly, treeView, projectId,
     currentProject: route.view === 'project' ? projectMap.get(route.id) : undefined,
     currentLabel: route.view === 'label' ? labelMap.get(route.id) : undefined,
     currentPlace,

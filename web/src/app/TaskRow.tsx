@@ -82,12 +82,18 @@ const CardNotes = lazy(() => import('./CardNotes'))
 const OneLineLabels = lazy(() => import('./OneLineLabels'))
 
 /** The project's name; in All workspaces after its workspace's mark, read out as "Family: House" (all-workspaces D8). */
-function ProjectCell({ name, workspace, named }: { name: string; workspace: Workspace | undefined; named: boolean }) {
+function ProjectCell({ name, workspace, named, section }: { name: string; workspace: Workspace | undefined; named: boolean; section?: string }) {
   return (
     <span data-project="" data-workspace={workspace?.id} className="inline-flex max-w-48 min-w-0 items-center gap-1 text-meta text-muted">
       {workspace && <WorkspaceMark workspace={workspace} size={16} />}
       {workspace && named && <span className="sr-only">{workspaceLabel(workspace.name, workspace.default)}: </span>}
       <TruncatedText text={name} />
+      {section && (
+        <>
+          <span aria-hidden="true" className="shrink-0 text-faint">›</span>
+          <TruncatedText text={section} className="text-faint" data-project-section="" />
+        </>
+      )}
     </span>
   )
 }
@@ -476,6 +482,8 @@ export interface TaskRowProps {
   project?: Project
   /** Already resolved: unknown and deleted label ids are not in this list. */
   labels?: Label[]
+  /** Resolved name of the task's section (the completed logbook shows it after the project). */
+  section?: string
   /** Display name of the assignee, given only for tasks in shared projects (task-assignment). */
   assignee?: string | null
   assignedToMe?: boolean
@@ -790,7 +798,7 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
-function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
+function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, section, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
   const accountLayout = useAccountRowLayout()
@@ -871,7 +879,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   }
   if (hides('labels') || !labels.some((l) => l.id !== omitLabel)) m.labels = null
   // The project: a cell of a list row's column (precision-rows D1), the end of a card's line.
-  if (projectName) m.project = <ProjectCell name={projectName} workspace={workspace} named={!!project} />
+  if (projectName) m.project = <ProjectCell name={projectName} workspace={workspace} named={!!project} section={section} />
+  else if (section && showProject && !hides('project')) m.project = <span data-project="" className="inline-flex max-w-48 min-w-0 items-center gap-1 text-meta text-muted"><TruncatedText text={section} className="text-faint" data-project-section="" /></span>
   // The subtask progress stays in the counts beside the title (sidebar-brand-and-row-grid D2); a card leads its property row with it.
   const progressCount = counts.find((c) => c.key === 'progress')
   if (card) {

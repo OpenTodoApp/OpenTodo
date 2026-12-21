@@ -31,6 +31,11 @@ export function useProjectSectionRows(projectId: string | null): Section[] {
   )
 }
 
+/** Every section row of every project, only when enabled (the completed logbook resolves each finished task's section name). */
+export function useAllSectionRows(enabled: boolean): Section[] {
+  return useLiveQuery(() => (enabled ? db.sections.toArray() : Promise.resolve(NO_SECTIONS)), [enabled], NO_SECTIONS)
+}
+
 /** The live sections of a project, by position. */
 export function useProjectLiveSections(projectId: string | null): Section[] {
   return useLiveQuery(

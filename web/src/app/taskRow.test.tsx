@@ -346,6 +346,20 @@ describe('one row language (rows-v2)', () => {
     await only.unmount()
   })
 
+  it('Completed logbook rows show the section after the project and the assignee by full name', async () => {
+    const project = { id: 'p', name: 'Home', color: '#f00' } as unknown as Project
+    const r = await row({ project_id: 'p', section_id: 'sec', assignee_id: 'u2' },
+      { showProject: true, project, section: 'Garden', assignee: 'Mei Lin', logbook: true })
+    const cell = r.container.querySelector('[data-row-cell="project"]')!
+    expect(cell.textContent).toBe('Home›Garden')
+    expect(cell.querySelector('[data-project-section]')!.textContent).toBe('Garden')
+    const a = r.container.querySelector('[data-row-cell="assignee"] [data-assignee]')!
+    expect(a.textContent).toBe('Mei Lin')
+    const css = (await import('../index.css?raw')).default
+    expect(css).toContain('--slot-assignee: 6.5rem')
+    await r.unmount()
+  })
+
   it('Inbox rows: a task without a project shows no "Inbox" word', async () => {
     const r = await row({}, { showProject: true })
     expect(r.container.textContent).not.toContain('Inbox')

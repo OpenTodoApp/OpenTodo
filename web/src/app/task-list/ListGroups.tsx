@@ -50,6 +50,8 @@ export interface RowContext {
   userId?: string
   projectMap: Map<string, Project>
   labelMap: Map<string, Label>
+  /** Completed view: section names by section id (each finished task's group); absent in other views. */
+  sectionNames?: ReadonlyMap<string, string>
   memberMap: Map<string, Membership>
   selectedId: string | null
   progress: Map<string, Progress>
@@ -190,8 +192,12 @@ export function rowRenderer(c: RowContext): RenderRow {
           project={r.task.project_id ? c.projectMap.get(r.task.project_id) : undefined}
           labelMap={c.labelMap}
           assignee={r.task.assignee_id && r.task.project_id && c.memberMap.has(r.task.project_id)
-            ? (r.task.assignee_id === c.userId ? t('You') : memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')) : null}
-          assignedToMe={!!c.userId && r.task.assignee_id === c.userId}
+            ? (c.view === 'completed'
+              // The completed logbook shows the assignee's full name, not "You".
+              ? memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')
+              : r.task.assignee_id === c.userId ? t('You') : memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')) : null}
+          assignedToMe={c.view !== 'completed' && !!c.userId && r.task.assignee_id === c.userId}
+          section={r.task.section_id ? c.sectionNames?.get(r.task.section_id) : undefined}
           showProject={(c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project)
             || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf)}
           logbook={c.view === 'completed'}
