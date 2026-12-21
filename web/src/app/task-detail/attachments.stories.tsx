@@ -34,7 +34,7 @@ function List({ selected = 1 }: { selected?: number }) {
         {ITEMS.map((it, i) => (
           <AttachmentItem key={it.row.id} a={it.row} blob={it.blob} selected={i === selected} missing={!!it.missing} note={it.note}
             renaming={false} canRename={it.mine !== false} canRemove={it.mine !== false}
-            onSelect={noop} onOpen={noop} onRename={noop} onRenamed={done} onRemove={noop} onMissing={noop} />
+            onSelect={noop} onOpen={noop} onPreview={noop} onRename={noop} onRenamed={done} onRemove={noop} onMissing={noop} />
         ))}
       </ul>
     </section>
@@ -47,7 +47,7 @@ export const Renaming: StoryObj = {
   render: () => (
     <ul aria-label="Attachments" className="max-w-md">
       <AttachmentItem a={a('pdf', 'Q3 report.pdf')} blob={undefined} selected missing={false} renaming canRename canRemove
-        onSelect={noop} onOpen={noop} onRename={noop} onRenamed={done} onRemove={noop} onMissing={noop} />
+        onSelect={noop} onOpen={noop} onPreview={noop} onRename={noop} onRenamed={done} onRemove={noop} onMissing={noop} />
     </ul>
   ),
 }

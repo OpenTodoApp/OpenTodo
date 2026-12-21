@@ -14,6 +14,7 @@ import { embeddedIds } from '../../lib/markdown'
 import { useDemo } from '../../lib/demo'
 import type { Attachment, ProjectRole } from '../../lib/types'
 import { Button, ConfirmDialog, Icon, IconButton, MenuItem, Menu, ErrorText } from '../../ui'
+import { Dialog } from '../../ui/overlay/Dialog'
 import { Tooltip } from '../../ui'
 import { showBulkToast } from '../bulk/toastStore'
 import { onAttachRequest } from './attachRequest'
@@ -59,6 +60,8 @@ export function AttachmentsRow({ taskId, userId, role, dropTarget, note }: {
   const [active, setActive] = useState(0)
   const [renaming, setRenaming] = useState<string | null>(null)
   const [removing, setRemoving] = useState<Attachment | null>(null)
+  // An image's eye button shows it in a dialog here instead of a new tab.
+  const [preview, setPreview] = useState<Attachment | null>(null)
   const [linking, setLinking] = useState(false)
   const [notes, setNotes] = useState<Record<string, string>>({})
   const [missing, setMissing] = useState<Set<string>>(new Set())
@@ -188,7 +191,7 @@ export function AttachmentsRow({ taskId, userId, role, dropTarget, note }: {
           {rows.map((a, i) => (
             <AttachmentItem key={a.id} a={a} blob={blobs.get(a.id)} selected={i === active} missing={missing.has(a.id)} note={notes[a.id]}
               renaming={renaming === a.id} canRename={canRename(a)} canRemove={canRemove(a)}
-              onSelect={() => setActive(i)} onOpen={(download) => void open(a, download)} onRename={() => setRenaming(a.id)}
+              onSelect={() => setActive(i)} onOpen={(download) => void open(a, download)} onPreview={() => setPreview(a)} onRename={() => setRenaming(a.id)}
               onRenamed={async (name) => { setRenaming(null); if (name && name !== a.name) await renameAttachment(a.id, name); focusItem(i) }}
               onRemove={() => setRemoving(a)} onMissing={() => setMissing((m) => new Set(m).add(a.id))} />
           ))}
@@ -225,7 +228,102 @@ export function AttachmentsRow({ taskId, userId, role, dropTarget, note }: {
             : t('“{name}” is removed from this task. You can undo right after.', { name: removing.name })}
           confirmLabel={t('Remove')} onConfirm={() => remove(removing)} onCancel={() => setRemoving(null)} />
       )}
+      {preview && <ImagePreview a={preview} blob={blobs.get(preview.id)} onClose={() => setPreview(null)} />}
     </section>
+  )
+}
+
+/** An image attachment shown in a dialog, with wheel/pinch zoom and drag. */
+function ImagePreview({ a, blob, onClose }: { a: Attachment; blob: AttachmentBlob | undefined; onClose: () => void }) {
+  const local = useObjectUrl(blob?.blob)
+  const src = local ?? contentUrl(a.id)
+  const wrap = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
+  const [pos, setPos] = useState({ x: 0, y: 0 })
+  const scaleRef = useRef(1)
+  scaleRef.current = scale
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const drag = useRef<{ dx: number; dy: number } | null>(null)
+  const pinch = useRef<{ dist: number; scale: number } | null>(null)
+
+  const clamp = (v: number) => Math.min(8, Math.max(1, v))
+  // Zoom about a point of the image (0,0 is its centre), keeping that point still.
+  function zoomTo(next: number, cx = 0, cy = 0) {
+    const from = scaleRef.current
+    const to = clamp(next)
+    setPos((p) => ({ x: p.x + (1 - to / from) * (cx - p.x), y: p.y + (1 - to / from) * (cy - p.y) }))
+    setScale(to)
+  }
+  const reset = () => { setScale(1); setPos({ x: 0, y: 0 }) }
+
+  useEffect(() => {
+    const el = wrap.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      const r = el.getBoundingClientRect()
+      zoomTo(scaleRef.current * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2)
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+    // zoomTo reads the live scale through scaleRef.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return (
+    <Dialog title={a.name} onClose={onClose} size="xl"
+      actions={
+        <div className="flex items-center gap-0.5">
+          <IconButton icon="minus" label={t('Zoom out')} size="sm" onClick={() => zoomTo(scale / 1.4)} />
+          <span className="min-w-[3.5rem] text-center text-meta text-faint">{Math.round(scale * 100)}%</span>
+          <IconButton icon="plus" label={t('Zoom in')} size="sm" onClick={() => zoomTo(scale * 1.4)} />
+          <IconButton icon="rotate-ccw" label={t('Reset')} size="sm" onClick={reset} />
+        </div>
+      }>
+      <div ref={wrap} data-image-preview className="relative flex h-[70vh] w-full items-center justify-center overflow-hidden rounded-control bg-sunken"
+        style={{ touchAction: 'none', cursor: scale > 1 ? 'grab' : 'zoom-in' }}
+        onDoubleClick={(e) => {
+          const r = wrap.current?.getBoundingClientRect()
+          if (!r) return
+          if (scale > 1) reset()
+          else zoomTo(2.5, e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2)
+        }}
+        onPointerDown={(e) => {
+          (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+          pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+          if (pointers.current.size === 1 && scale > 1) drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y }
+          if (pointers.current.size === 2) {
+            const [p1, p2] = [...pointers.current.values()]
+            pinch.current = { dist: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1, scale }
+            drag.current = null
+          }
+        }}
+        onPointerMove={(e) => {
+          if (!pointers.current.has(e.pointerId)) return
+          pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+          const pts = [...pointers.current.values()]
+          if (pts.length >= 2 && pinch.current) {
+            const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
+            zoomTo(pinch.current.scale * dist / pinch.current.dist)
+          } else if (drag.current) {
+            setPos({ x: e.clientX - drag.current.dx, y: e.clientY - drag.current.dy })
+          }
+        }}
+        onPointerUp={(e) => {
+          pointers.current.delete(e.pointerId)
+          if (pointers.current.size < 2) pinch.current = null
+          if (pointers.current.size === 0) drag.current = null
+        }}
+        onPointerCancel={(e) => {
+          pointers.current.delete(e.pointerId)
+          pinch.current = null
+          drag.current = null
+        }}>
+        <img src={src} alt={a.name} draggable={false}
+          className="max-h-full max-w-full select-none object-contain"
+          style={{ transform: `translate(${pos.x}px, ${pos.y}px) scale(${scale})`, transformOrigin: 'center', imageRendering: scale >= 2 ? 'pixelated' : 'auto' }} />
+      </div>
+    </Dialog>
   )
 }
 
@@ -249,7 +347,7 @@ function LinkForm({ onAdd, onCancel }: { onAdd: (url: string) => Promise<void>; 
   )
 }
 
-export function AttachmentItem({ a, blob, selected, missing, note, renaming, canRename, canRemove, onSelect, onOpen, onRename, onRenamed, onRemove, onMissing }: {
+export function AttachmentItem({ a, blob, selected, missing, note, renaming, canRename, canRemove, onSelect, onOpen, onPreview, onRename, onRenamed, onRemove, onMissing }: {
   a: Attachment
   blob: AttachmentBlob | undefined
   selected: boolean
@@ -260,6 +358,7 @@ export function AttachmentItem({ a, blob, selected, missing, note, renaming, can
   canRemove: boolean
   onSelect: () => void
   onOpen: (download: boolean) => void
+  onPreview: () => void
   onRename: () => void
   onRenamed: (name: string | null) => Promise<void>
   onRemove: () => void
@@ -293,7 +392,9 @@ export function AttachmentItem({ a, blob, selected, missing, note, renaming, can
         {note && <p role="status" className="text-meta text-muted">{note}</p>}
       </div>
       <div className="flex shrink-0 items-center">
-        <IconButton icon={a.url ? 'external-link' : 'eye'} label={a.url ? t('Open link {name}', { name: a.name }) : t('Open {name}', { name: a.name })} size="sm" tabIndex={selected ? 0 : -1} onClick={() => onOpen(false)} />
+        {isImage(a.mime) && !a.url && !a.encrypted
+          ? <IconButton icon="eye" label={`${t('Preview')} ${a.name}`} size="sm" tabIndex={selected ? 0 : -1} onClick={onPreview} />
+          : <IconButton icon={a.url ? 'external-link' : 'eye'} label={a.url ? t('Open link {name}', { name: a.name }) : t('Open {name}', { name: a.name })} size="sm" tabIndex={selected ? 0 : -1} onClick={() => onOpen(false)} />}
         {!a.url && <IconButton icon="download" label={t('Download {name}', { name: a.name })} size="sm" tabIndex={selected ? 0 : -1} onClick={() => onOpen(true)} />}
         {canRename && <IconButton icon="pencil" label={t('Rename {name}', { name: a.name })} size="sm" tabIndex={selected ? 0 : -1} onClick={onRename} />}
         {canRemove && <IconButton icon="trash-2" label={t('Remove {name}', { name: a.name })} size="sm" tabIndex={selected ? 0 : -1} onClick={onRemove} />}

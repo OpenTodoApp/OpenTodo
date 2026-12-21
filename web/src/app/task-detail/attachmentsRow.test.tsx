@@ -236,6 +236,24 @@ describe('AttachmentsRow', () => {
     expect(spokenText(r.container.querySelector('[data-attachments]')!)).toBe('2 attachments')
   })
 
+  it('previews an image attachment in a dialog instead of opening a tab', async () => {
+    await remoteFile('a-shot', 'shot.png', 'image/png')
+    await mount()
+    await waitFor(() => names().includes('shot.png'))
+    const open = vi.fn()
+    vi.stubGlobal('open', open)
+    const eye = item('shot.png').closest('li')!.querySelector<HTMLButtonElement>('button[aria-label^="Preview"]')
+    expect(eye).toBeTruthy()
+    await click(eye!)
+    await waitFor(() => !!document.querySelector('[role="dialog"]'))
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
+    expect(dialog.textContent).toContain('shot.png')
+    expect(dialog.querySelector('img')!.getAttribute('src')).toBe('/api/v1/attachments/a-shot/content')
+    expect(open).not.toHaveBeenCalled()
+    await click(dialog.querySelector<HTMLButtonElement>('[data-overlay-close]')!)
+    await waitFor(() => !document.querySelector('[role="dialog"]'))
+  })
+
   it('names pasted images and types', () => {
     expect(pastedName(new Date(2026, 9, 15, 9, 5, 3))).toBe('Pasted image 2026-10-15 09.05.03.png')
     expect(typeLabel({ mime: 'application/pdf', name: 'a', url: null })).toBe('PDF')

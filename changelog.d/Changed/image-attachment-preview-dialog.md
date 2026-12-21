@@ -1,0 +1,1 @@
+- **Image attachments preview in a zoomable dialog.** Clicking an image attachment's eye button now opens it in a dialog inside the app instead of a new browser tab, with wheel or pinch zoom (up to 8×), drag to pan, double-click to toggle 2.5× and a reset button. Links, non-image files and encrypted attachments behave as before.
