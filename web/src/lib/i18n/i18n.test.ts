@@ -192,6 +192,16 @@ describe('locale resolution (D4)', () => {
     expect(t('Inbox')).toBe('Gelen Kutusu')
     expect(t('{n, plural, one {# task} other {# tasks}}', { n: 2 })).toBe('2 görev')
   })
+
+  it('resolves Danish from a da-DK browser and loads its catalog offline', async () => {
+    expect(resolveLanguage('system', ['da-DK', 'en'])).toBe('da')
+    expect(intlLocale('da', ['en-US', 'da-DK'])).toBe('da-DK')
+    await applyLanguagePreference('da', ['en-US'])
+    expect(currentLanguage()).toBe('da')
+    expect(document.documentElement.lang).toBe('da')
+    expect(t('Inbox')).toBe('Indbakke')
+    expect(t('{n, plural, one {# task} other {# tasks}}', { n: 2 })).toBe('2 opgaver')
+  })
 })
 
 describe('quick add and voice follow the interface language (D5)', () => {
