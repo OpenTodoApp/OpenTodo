@@ -140,6 +140,9 @@ final class FrameBarTests: XCTestCase {
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("frame"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true, surfaces: false, frame: true).contains("frame"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: false, frame: true).contains("frame"))
+        // native-list-reorder: lists that send their route with `reorder` come with the frame.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("list-reorder"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("list-reorder"))
     }
 }
 

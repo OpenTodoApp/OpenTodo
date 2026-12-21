@@ -366,7 +366,7 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
     public var section: String?
     /// `fold`: true opens the section, false folds it.
     public var open: Bool?
-    /// `fold`: the list's route, as the `list` view's subscribe gave it (absent: Today).
+    /// `fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today).
     public var route: String?
     /// `reorder`: the row now above it, absent at the top.
     public var before: String?

@@ -211,7 +211,7 @@ class ListSurface(
         order = order + (section to ids)
         orderAnswered = false
         revision++
-        val task = ShellTaskIntent(action = "reorder", ids = listOf(id), section = section, before = above, after = below)
+        val task = ShellTaskIntent(action = "reorder", ids = listOf(id), section = section, route = route, before = above, after = below)
         ch.intent(TASK, task.toJson()) { a ->
             if (a is SurfaceChannel.Answer.Failed) {
                 order = order - section

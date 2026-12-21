@@ -421,6 +421,7 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | `native-tablet-ios` | The same native set on iPad | |
 | `watch-companion-ios` | An Apple Watch app with complications | |
 | [`focus-live-activity`](openspec/changes/focus-live-activity/) | Focus on the lock screen and the Dynamic Island | |
+| [`native-list-reorder`](openspec/changes/native-list-reorder/) | Drag to reorder in the native Upcoming, Inbox, projects and labels, written as the web list's drop | [#3356](https://github.com/OpenTodoApp/opentodo/issues/3356) |
 | [`native-default`](openspec/changes/archive/2026-12-18-native-default/) | **Shipped.** Native screens on by default in the Android and iOS apps; the switch stays as the way back | |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | |
 
