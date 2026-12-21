@@ -17,7 +17,7 @@ import type { Task } from '../lib/types'
 import type { ProjectViewMode } from '../lib/sections'
 import { toggleCollapsed } from './task-list/collapsedRows'
 import { useProjectLayoutRead } from '../lib/liveData'
-import { requestRowPicker, requestSelect, useSelecting } from '../lib/surfaceRequests'
+import { requestRowMenu, requestRowPicker, requestSelect, useSelecting } from '../lib/surfaceRequests'
 import type { TodayFeed } from './surfaces/TodayViewHost'
 import type { ListFeed } from './surfaces/ListViewHost'
 import type { SidebarFeed } from './surfaces/SidebarViewHost'
@@ -150,7 +150,7 @@ export default function ShellChannelHost() {
   const latest = useRef<{ value: ShellCounts | null; emits: Set<(d: Record<string, unknown>) => void> }>({ value: null, emits: new Set() })
 
   // The `today` view's feed: its subscribers, the last view and the day order (TodayViewHost).
-  const [today] = useState<TodayFeed>(() => ({ emits: new Set(), last: null, dayOrder: NO_TASKS, fold: () => false }))
+  const [today] = useState<TodayFeed>(() => ({ emits: new Set(), last: null, dayOrder: NO_TASKS, fold: () => false, step: async () => null }))
   const [todayWanted, setTodayWanted] = useState(false)
   // The `list` view's feeds, one per route (native-lists-android D1): a ListViewHost per route while it has subscribers.
   const [lists] = useState(() => new Map<string, ListFeed>())
@@ -185,7 +185,7 @@ export default function ShellChannelHost() {
       const route = typeof args?.route === 'string' ? args.route : ''
       const send = emit as unknown as (view: ShellListView) => void
       let feed = lists.get(route)
-      if (!feed) { feed = { emits: new Set(), last: null, fold: () => false, reorder: async () => null }; lists.set(route, feed) }
+      if (!feed) { feed = { emits: new Set(), last: null, fold: () => false, reorder: async () => null, step: async () => null }; lists.set(route, feed) }
       const f = feed
       f.emits.add(send)
       if (f.last) send(f.last)
@@ -229,7 +229,8 @@ export default function ShellChannelHost() {
     })
     const fold = (route: string | undefined, section: string, open: boolean) => (route === undefined ? today : route === 'sidebar' ? sidebar : lists.get(route))?.fold(section, open) ?? false
     const reorder = (route: string, id: string, above?: string, below?: string) => lists.get(route)?.reorder(id, above, below) ?? Promise.resolve(null)
-    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
+    const step = (route: string | undefined, id: string, by: -1 | 1) => (route === undefined ? today : lists.get(route))?.step(id, by) ?? Promise.resolve(null)
+    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, step, rowMenu: (id: string) => requestRowMenu(id), openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
     // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.
