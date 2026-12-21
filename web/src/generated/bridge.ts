@@ -158,7 +158,7 @@ export interface ShellRowAction {
   task: ShellTaskIntent
 }
 
-/** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour. */
+/** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels; then start, estimate, energy, assignee and origin for a shell that lists `row-details`): its words, their tone, and a project's colour. */
 export interface ShellRowFact {
   kind: string
   text: string
@@ -166,7 +166,7 @@ export interface ShellRowFact {
   color?: string
 }
 
-/** A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). */
+/** A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). For a shell that lists `row-details` (native-row-details): the facts follow Show on rows (start, estimate, energy, assignee and origin too, more than five of them), `detailed` while the list's rows are Detailed (every fact shown, over two lines), and `notes` the plain-text start of the task's notes in Detailed rows. */
 export interface ShellRowView {
   id: string
   title: string
@@ -176,6 +176,8 @@ export interface ShellRowView {
   contextual?: boolean
   fold?: ShellRowFold
   facts: ShellRowFact[]
+  detailed?: boolean
+  notes?: string
   actions: ShellRowAction[]
   route: string
   a11y: string
@@ -604,7 +606,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "row-details"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"

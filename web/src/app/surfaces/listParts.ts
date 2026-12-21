@@ -10,6 +10,14 @@ import type { ListGroup, ListRow } from '../../lib/listGroups'
 import { priorityName } from '../../lib/priority'
 import type { Progress } from '../../lib/subtasks'
 import type { Label, Project, RowProperty, Task } from '../../lib/types'
+import { formatMinutes } from '../../lib/duration'
+import { energyChipLabel, energyName, energyOf } from '../../lib/energy'
+import { notesPreview } from '../../lib/notesPreview'
+import { originText } from '../../lib/originText'
+import type { RowLayout } from '../../lib/rowLayout'
+import { spanOf } from '../../lib/span'
+import { startWords } from '../../lib/startWords'
+import { originOf, rowOrigin } from '../../lib/taskOrigin'
 import { HUES, hueFor } from '../../ui'
 import { factsOf, shownTitle } from '../../phone/rowModel'
 import { groupFold, type FoldContext } from '../task-list/groupFold'
@@ -44,6 +52,42 @@ export interface RowInput {
   folds?: boolean
   /** The `list` view's route, which a row's Move up and Move down name (absent: Today). */
   route?: string
+  /** The shell lists `row-details` (native-row-details): the rest of Show on rows, the layout and the notes. */
+  details?: RowDetails
+}
+
+/** What a shell that lists `row-details` gets beyond the phone row's facts (native-row-details D1). */
+export interface RowDetails {
+  /** The list's row layout: Detailed shows every fact and the notes. */
+  layout: RowLayout
+  /** The assignee's name as the web row says it ("You", a member's name), or null when the row shows none. */
+  assignee: (task: Task) => string | null
+}
+
+/** The facts the web row shows and the phone row does not (native-row-details D1), each under Show on rows, in the web row's order. */
+export function detailFacts(task: Task, input: RowInput, assignee: string | null): (ShellRowFact & { label?: string })[] {
+  const hides = (p: RowProperty) => !!input.hidden?.includes(p)
+  const done = !!task.completed_at
+  const out: (ShellRowFact & { label?: string })[] = []
+  const start = task.start ?? null
+  const startText = done || !start || hides('start') || !input.dateTime ? null : startWords(start, task.start_time ?? null, spanOf(task), input.dateTime)
+  if (startText) out.push({ kind: 'start', text: startText })
+  if (task.estimate_minutes && !hides('estimate')) {
+    const minutes = formatMinutes(task.estimate_minutes)
+    out.push({ kind: 'estimate', text: minutes, label: t('Estimate {minutes}', { minutes }) })
+  }
+  const energy = hides('energy') ? null : energyOf(task)
+  if (energy) out.push({ kind: 'energy', text: energyName(energy), label: energyChipLabel(energy) })
+  if (assignee && !hides('assignee')) out.push({ kind: 'assignee', text: assignee })
+  const origin = hides('origin') ? null : rowOrigin(originOf(task))
+  if (origin) out.push({ kind: 'origin', text: originText(origin) })
+  return out
+}
+
+/** The plain-text start of a Detailed row's notes (detailed-row-notes D1); none for notes this device cannot decrypt. */
+export function rowNotes(task: Task, hidden: readonly RowProperty[] | undefined): string | undefined {
+  if (hidden?.includes('notes') || task._e2ee?.raw?.description) return undefined
+  return notesPreview(task.description) || undefined
 }
 
 /** What a section is drawn from: rows, folds, and which groups take a reorder. */
@@ -132,18 +176,24 @@ export function rowView(r: ListRow, input: RowInput, reorderable = false): Shell
   const labels = (task.labels ?? []).map((id) => input.labelMap.get(id)).filter((l): l is Label => !!l)
   const color = hueHex(project?.color)
   const facts = factsOf(task, r.implied, {
-    today: input.today, zone: input.zone, dateTime: input.dateTime, project: input.showProject === false && !(input.subProjectsOf && task.project_id !== input.subProjectsOf) ? undefined : project, progress: input.progress.get(task.id), labels, omitLabel: input.omitLabel, hidden: input.hidden, deadlineDates: input.deadlineDates,
+    today: input.today, zone: input.zone, dateTime: input.dateTime, project: input.showProject === false && !(input.subProjectsOf && task.project_id !== input.subProjectsOf) ? undefined : project, progress: input.progress.get(task.id), labels, omitLabel: input.omitLabel, hidden: input.hidden, deadlineDates: input.deadlineDates, all: input.details?.layout === 'detailed',
   })
   const shellFacts: ShellRowFact[] = facts.map((f) => ({
     kind: f.id, text: f.text,
     ...(f.tone === 'danger' || f.tone === 'accent' ? { tone: f.tone } : {}),
     ...(f.id === 'project' && color ? { color } : {}),
   }))
+  // A shell that lists `row-details` gets the rest of Show on rows after the phone row's facts, and the layout (native-row-details D1, D2).
+  const details = input.details
+  const extra = details ? detailFacts(task, input, details.assignee(task)) : []
+  const detailed = details?.layout === 'detailed'
+  const notes = detailed ? rowNotes(task, input.hidden) : undefined
   const priority = task.priority >= 1 && task.priority <= 4 ? task.priority : 4
   const title = shownTitle(task)
-  const a11y = [title, ...facts.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? t('Completed') : ''].filter(Boolean).join(', ')
+  const a11y = [title, ...facts.map((f) => f.label ?? f.text), ...extra.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? t('Completed') : ''].filter(Boolean).join(', ')
   return {
-    id: task.id, title, done: !!task.completed_at, priority, facts: shellFacts, actions: input.readOnly ? [] : rowActions(task, { today: input.today, reorderable: reorderable && !r.contextual, ...(input.route !== undefined ? { route: input.route } : {}) }),
+    id: task.id, title, done: !!task.completed_at, priority, facts: [...shellFacts, ...extra.map(({ kind, text }) => ({ kind, text }))], actions: input.readOnly ? [] : rowActions(task, { today: input.today, reorderable: reorderable && !r.contextual, ...(input.route !== undefined ? { route: input.route } : {}) }),
+    ...(detailed ? { detailed: true } : {}), ...(notes ? { notes } : {}),
     route: routePath({ view: 'task', id: task.id }), a11y,
     ...(r.depth ? { depth: r.depth } : {}), ...(r.contextual ? { contextual: true } : {}),
     ...(input.folds && r.hasChildren ? { fold: { open: !r.collapsed, collapse: t('Collapse subtasks'), expand: t('Expand subtasks') } } : {}),

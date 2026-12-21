@@ -500,7 +500,7 @@ public struct ShellRowAction: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
-/// One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour.
+/// One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels; then start, estimate, energy, assignee and origin for a shell that lists `row-details`): its words, their tone, and a project's colour.
 public struct ShellRowFact: Codable, Equatable, Sendable, ContractValidating {
     public var kind: String
     public var text: String
@@ -539,7 +539,7 @@ public struct ShellRowFact: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
-/// A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`).
+/// A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). For a shell that lists `row-details` (native-row-details): the facts follow Show on rows (start, estimate, energy, assignee and origin too, more than five of them), `detailed` while the list's rows are Detailed (every fact shown, over two lines), and `notes` the plain-text start of the task's notes in Detailed rows.
 public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     public var id: String
     public var title: String
@@ -549,11 +549,13 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     public var contextual: Bool?
     public var fold: ShellRowFold?
     public var facts: [ShellRowFact]
+    public var detailed: Bool?
+    public var notes: String?
     public var actions: [ShellRowAction]
     public var route: String
     public var a11y: String
 
-    public init(id: String, title: String, done: Bool, priority: Int, depth: Int? = nil, contextual: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], actions: [ShellRowAction], route: String, a11y: String) {
+    public init(id: String, title: String, done: Bool, priority: Int, depth: Int? = nil, contextual: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], detailed: Bool? = nil, notes: String? = nil, actions: [ShellRowAction], route: String, a11y: String) {
         self.id = id
         self.title = title
         self.done = done
@@ -562,6 +564,8 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
         self.contextual = contextual
         self.fold = fold
         self.facts = facts
+        self.detailed = detailed
+        self.notes = notes
         self.actions = actions
         self.route = route
         self.a11y = a11y
@@ -575,9 +579,12 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
         if let v = fold {
             try v.validate()
         }
-        guard facts.count <= 5 else { throw ContractError.invalid("ShellRowView.facts") }
+        guard facts.count <= 12 else { throw ContractError.invalid("ShellRowView.facts") }
         for item in facts {
             try item.validate()
+        }
+        if let v = notes {
+            guard v.utf16.count <= 300 else { throw ContractError.invalid("ShellRowView.notes") }
         }
         guard actions.count <= 12 else { throw ContractError.invalid("ShellRowView.actions") }
         for item in actions {

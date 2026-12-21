@@ -264,6 +264,8 @@ internal fun rowModel(row: ShellRowView): RowModel = RowModel(
     checkLabel = row.actions.firstOrNull { it.id == "complete" }?.label ?: "",
     actions = row.actions.map { RowAction(it.id, it.label) },
     readOnly = row.contextual == true,
+    detailed = row.detailed == true,
+    notes = row.notes,
 )
 
 /**

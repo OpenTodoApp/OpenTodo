@@ -495,7 +495,14 @@ export const DEFS: Record<string, Node> = {
         "items": {
           "$ref": "#/$defs/ShellRowFact"
         },
-        "maxItems": 5
+        "maxItems": 12
+      },
+      "detailed": {
+        "type": "boolean"
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 300
       },
       "actions": {
         "type": "array",
@@ -1913,7 +1920,8 @@ export const DEFS: Record<string, Node> = {
       "app-lock",
       "withdraw-reminders",
       "list-reorder",
-      "list-move"
+      "list-move",
+      "row-details"
     ],
     "x-since": 0
   },

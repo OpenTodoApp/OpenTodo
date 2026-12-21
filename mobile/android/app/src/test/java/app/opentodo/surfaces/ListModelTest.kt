@@ -6,6 +6,8 @@ import app.opentodo.surfaces.list.ListSurface
 import app.opentodo.surfaces.list.Overlay
 import app.opentodo.surfaces.list.ListItem
 import app.opentodo.surfaces.list.ListModel
+import app.opentodo.surfaces.list.rowModel
+import app.opentodo.kit.RowLook
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,7 +33,7 @@ class ListModelTest {
 
     @Test
     fun everyFixtureReadsAndWritesBackUnchanged() {
-        for (name in listOf("today-seeded.json", "today-empty.json", "today-locked.json", "today-paged.json", "list-upcoming.json", "list-project.json", "list-inbox.json", "list-board.json")) {
+        for (name in listOf("today-seeded.json", "today-empty.json", "today-locked.json", "today-paged.json", "list-upcoming.json", "list-project.json", "list-inbox.json", "list-detailed.json", "list-board.json")) {
             val f = fixture(name)
             val v = ShellListView.parse(f.getString("data"))
             assertEquals(name, canon(JSONObject(f.getString("data"))), canon(v.toJson()))
@@ -149,6 +151,20 @@ class ListModelTest {
         // The parent carries its fold; its subtask none.
         val rows = ListModel.items(v).filterIsInstance<ListItem.Row>()
         assertEquals(listOf(true, null), rows.map { it.open })
+    }
+
+    @Test
+    fun aDetailedRowCarriesItsNotesAndEveryFact() {
+        val v = view("list-detailed.json")
+        val want = fixture("list-detailed.json").getJSONObject("expect").getJSONArray("detailed")
+        val rows = ListModel.items(v).filterIsInstance<ListItem.Row>().map { rowModel(it.row) }.filter { it.detailed }
+        assertEquals(want.length(), rows.size)
+        rows.forEachIndexed { i, r ->
+            val w = want.getJSONObject(i)
+            assertEquals(w.getString("id"), r.id)
+            assertEquals(if (w.isNull("notes")) null else w.getString("notes"), r.notes)
+            assertEquals(w.getInt("facts"), RowLook.factLines(r).sumOf { it.size })
+        }
     }
 
     @Test
