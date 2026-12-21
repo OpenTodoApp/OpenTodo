@@ -58002,7 +58002,7 @@
       "name": "App sign-in"
     },
     {
-      "description": "Attachments (OpenSpec `attachments`) are files or links on a task or one of its comments. Their metadata is an entity in the operation log (`attachment`, fields in [docs/sync.md](https://open-todo.app/docs/sync/#attachments)); the bytes are files moved with these routes. Every route answers `404 not_found` for an attachment or task you cannot read. Uploads need a session or a full token (`read` tokens get `403`) and are limited to 120 per hour per account (`429 rate_limited`).",
+      "description": "Attachments (OpenSpec `attachments`) are files or links on a task or one of its comments. Their metadata is an entity in the operation log (`attachment`, fields in [docs/sync.md](https://open-todo.app/docs/sync/#attachments)); the bytes are files moved with these routes. Every route answers `404 not_found` for an attachment or task you cannot read. Uploads need a session or a full token (`read` tokens get `403`) and are limited to 120 per hour per account by default (`OPENTODO_ATTACHMENT_UPLOADS_PER_HOUR`; `429 rate_limited`).",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#attachments"
       },

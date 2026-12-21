@@ -379,7 +379,7 @@ func (s *Server) wireServices() {
 		Allow: s.limit("maps.search", maproutes.SearchesPerMinute, time.Minute).allow}
 	s.presenceLimiter = s.limit("presence", 600, time.Minute)
 	if s.attachmentLimiter == nil {
-		s.attachmentLimiter = s.limit("attachment.upload", 120, time.Hour)
+		s.attachmentLimiter = s.limit("attachment.upload", envPositiveInt("OPENTODO_ATTACHMENT_UPLOADS_PER_HOUR", 120), time.Hour)
 	}
 	// The request emails of the team's replies and resolutions (desk-forms D8).
 	s.set.SetRequestObserver(s.observeRequests)

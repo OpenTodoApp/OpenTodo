@@ -67,6 +67,11 @@ A test reads the code and fails when a variable is read but missing here, or lis
 | `OPENTODO_AUTOMATIONS` | unset, on (locks) | `off` | [Automations](../automations.md) |
 | `OPENTODO_WEBHOOKS_ALLOW_PRIVATE` | unset, off (preset) | `true` | [Webhooks](../webhooks.md#private-network-protection) |
 | `OPENTODO_IMPORT_MAX_MB` | `20` | `100` (1–200) | [Import formats](../import.md) |
+| `OPENTODO_WRITE_PER_MINUTE` | `30` | `300` | Agent write calls a minute per token ([AI assistants](../mcp.md#limits)) |
+| `OPENTODO_WRITE_ACCOUNT_PER_MINUTE` | twice `OPENTODO_WRITE_PER_MINUTE` | `600` | Agent write calls a minute per account ([AI assistants](../mcp.md#limits)) |
+| `OPENTODO_WRITE_PER_DAY` | `1000` | `50000` | Entities an agent token may change a UTC day ([AI assistants](../mcp.md#limits)) |
+| `OPENTODO_WRITE_ACCOUNT_PER_DAY` | twice `OPENTODO_WRITE_PER_DAY` | `100000` | Entities an account's agent tokens may change a UTC day ([AI assistants](../mcp.md#limits)) |
+| `OPENTODO_ATTACHMENT_UPLOADS_PER_HOUR` | `120` | `1000` | Attachment uploads per account an hour ([Attachments](docker.md#attachments)) |
 | `OPENTODO_ATTACHMENTS_MAX_FILE_MB` | `25` (preset) | `100` (1–2048) | [Attachments](docker.md#attachments) |
 | `OPENTODO_ATTACHMENTS_QUOTA_MB` | `1024` (preset) | `0` (unlimited) | [Attachments](docker.md#attachments) |
 | `OPENTODO_TRASH_RETENTION_DAYS` | `30` | `0` (never purge) | [Trash retention](docker.md#trash-retention) |

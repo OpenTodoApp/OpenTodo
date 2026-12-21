@@ -682,7 +682,7 @@ An `agent` token may write through REST on this fixed list of routes only, and o
 | `POST /api/v1/habits/{id}/log` | `state`, `date`, `note`, `amount`, `set_amount`, `timezone`, as `log_habit` |
 | `PATCH /api/v1/time-entries/{id}` | `startedAt`, `endedAt`, `note`, only for entries the same token created (403 `not_permitted` otherwise) |
 
-These requests never reach the regular handlers: they are translated into calls of the same tool registry as the [MCP write tools](mcp.md#letting-an-assistant-make-changes) (one request is one write call) and applied in one batch through the operation log with device `agent:<token-id>`, so they show in history as "AI assistant (*token name*)", are recorded as `agent.write` in the audit log, share the token's limits with MCP (30 write calls a minute, 1,000 changed items a day; beyond that 429 `rate_limited` with `Retry-After`), and follow the same rules for end-to-end encrypted accounts. Responses have the usual REST shapes.
+These requests never reach the regular handlers: they are translated into calls of the same tool registry as the [MCP write tools](mcp.md#letting-an-assistant-make-changes) (one request is one write call) and applied in one batch through the operation log with device `agent:<token-id>`, so they show in history as "AI assistant (*token name*)", are recorded as `agent.write` in the audit log, share the token's limits with MCP (30 write calls a minute, 1,000 changed items a day by default, configurable with the `OPENTODO_WRITE_*` variables; beyond that 429 `rate_limited` with `Retry-After`), and follow the same rules for end-to-end encrypted accounts. Responses have the usual REST shapes.
 
 Refusals:
 
@@ -1780,7 +1780,7 @@ Purging a project also purges every task that references it; purging a task also
 
 ### Attachments
 
-Attachments (OpenSpec `attachments`) are files or links on a task or one of its comments. Their metadata is an entity in the operation log (`attachment`, fields in [docs/sync.md](sync.md#attachments)); the bytes are files moved with these routes. Every route answers `404 not_found` for an attachment or task you cannot read. Uploads need a session or a full token (`read` tokens get `403`) and are limited to 120 per hour per account (`429 rate_limited`).
+Attachments (OpenSpec `attachments`) are files or links on a task or one of its comments. Their metadata is an entity in the operation log (`attachment`, fields in [docs/sync.md](sync.md#attachments)); the bytes are files moved with these routes. Every route answers `404 not_found` for an attachment or task you cannot read. Uploads need a session or a full token (`read` tokens get `403`) and are limited to 120 per hour per account by default (`OPENTODO_ATTACHMENT_UPLOADS_PER_HOUR`; `429 rate_limited`).
 
 | Route | Does |
 | --- | --- |

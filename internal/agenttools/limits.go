@@ -2,21 +2,38 @@ package agenttools
 
 import (
 	"math"
+	"os"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ratelimit"
 )
 
-// Write limits (design D5). Fixed constants in v1, documented in docs/mcp.md;
-// the owner cannot tune them (owner decision recorded in design.md).
-const (
-	// PerCall is the most entities one write call may change.
-	PerCall = 50
-	// PerMinute is the most write calls one token may make in a rolling minute.
-	PerMinute = 30
-	// PerDay is the most entities one token may change in a UTC day.
-	PerDay = 1000
+// Write limits (design D5), documented in docs/mcp.md. PerCall is fixed; the
+// minute and day budgets are the defaults below unless the operator sets the
+// OPENTODO_WRITE_* environment variables (an operator decision for self-hosting;
+// the owner cannot tune them in Settings).
+const PerCall = 50
+
+// envLimit is the positive integer in the named environment variable, or def.
+func envLimit(name string, def int) int {
+	if raw := strings.TrimSpace(os.Getenv(name)); raw != "" {
+		if n, err := strconv.Atoi(raw); err == nil && n > 0 {
+			return n
+		}
+	}
+	return def
+}
+
+var (
+	// PerMinute is the most write calls one token may make in a rolling minute
+	// (OPENTODO_WRITE_PER_MINUTE, default 30).
+	PerMinute = envLimit("OPENTODO_WRITE_PER_MINUTE", 30)
+	// PerDay is the most entities one token may change in a UTC day
+	// (OPENTODO_WRITE_PER_DAY, default 1000).
+	PerDay = envLimit("OPENTODO_WRITE_PER_DAY", 1000)
 )
 
 // Limiter keeps the write counters of each token and each account in memory:
@@ -75,16 +92,17 @@ func (l *Limiter) get(token string, now time.Time) *usage {
 
 // Account limits (OpenSpec change agent-limits-per-account). The token limits
 // above stop one runaway token; these stop several agent tokens or OAuth
-// clients of one person from multiplying them. They are twice a token's, so
-// two assistants working at once rarely meet them, and as fixed as the token
-// limits.
-const (
+// clients of one person from multiplying them. By default they are twice a
+// token's, so two assistants working at once rarely meet them; operators can
+// set them separately with OPENTODO_WRITE_ACCOUNT_PER_MINUTE and
+// OPENTODO_WRITE_ACCOUNT_PER_DAY.
+var (
 	// AccountPerMinute is the most write calls the agent tokens of one account
 	// may make together in a rolling minute.
-	AccountPerMinute = 2 * PerMinute
+	AccountPerMinute = envLimit("OPENTODO_WRITE_ACCOUNT_PER_MINUTE", 2*PerMinute)
 	// AccountPerDay is the most entities the agent tokens of one account may
 	// change together in a UTC day.
-	AccountPerDay = 2 * PerDay
+	AccountPerDay = envLimit("OPENTODO_WRITE_ACCOUNT_PER_DAY", 2*PerDay)
 )
 
 // accountKey keeps an account's counters apart from token counters in the one

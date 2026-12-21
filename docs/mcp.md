@@ -297,12 +297,12 @@ Each call becomes one batch of operations in the op log, written as your account
 
 ### Limits
 
-Fixed in this version, the same for every token:
+The defaults below apply to every token. The four minute and day budgets can be raised or lowered by the operator with environment variables ([Configuration reference](self-hosting/configuration.md#features)); an invalid value keeps the default:
 
-- at most **50** items per call,
-- at most **30** write calls per minute per token,
-- at most **1,000** changed items per UTC day per token,
-- at most **60** write calls per minute and **2,000** changed items per UTC day for all of one person's agent tokens together, so more tokens or more connected apps do not raise the budget.
+- at most **50** items per call (fixed),
+- at most **30** write calls per minute per token (`OPENTODO_WRITE_PER_MINUTE`),
+- at most **1,000** changed items per UTC day per token (`OPENTODO_WRITE_PER_DAY`),
+- at most **60** write calls per minute and **2,000** changed items per UTC day for all of one person's agent tokens together, so more tokens or more connected apps do not raise the budget (`OPENTODO_WRITE_ACCOUNT_PER_MINUTE`, `OPENTODO_WRITE_ACCOUNT_PER_DAY`; by default twice the token budgets).
 
 The REST routes of an `agent` token share these counters: one REST write is one write call. `run_routine` is one write call too. The 50 items per call do not apply to it, because a routine has its own limit of 500 items a run, but its writes count toward the token's 1,000 and the account's 2,000 a day, and it runs only within what is left of them.
 
