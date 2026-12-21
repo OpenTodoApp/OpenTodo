@@ -148,8 +148,13 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
     ...(g.hint ? { hint: g.hint } : {}),
     ...(events?.length ? { events: events.map((e) => ({ title: e.title, when: e.when })) } : {}),
     ...(input.sectionAdd && !input.readOnly && g.section !== undefined && title ? { add: t('Add a task to {title}', { title }) } : {}),
+    // A section's own menu, the web heading's, over the list (native-list-menus D2).
+    ...(input.sectionAdd && !input.readOnly && g.section && title ? { menu: { id: 'section-menu', label: t('Section menu for {title}', { title }), icon: 'ellipsis', task: intent('section-menu', [], { section: g.section.id }) } } : {}),
   }
 }
+
+/** The last item of a native list's menu (native-list-menus D1): the web list's own menu over the native screen, so none of its items is out of reach. */
+export const moreItem = (): ShellRowAction => ({ id: 'more', label: t('More options'), icon: 'ellipsis', task: intent('menu', []) })
 
 /** The words a native list draws that no part carries (ShellListWords). */
 export const listWords = (): ShellListWords => ({ undo: t('Undo'), menu: t('More actions'), more: t('{n} more', { n: '{count}' }), syncing: t('Syncing…'), drawer: t('Open menu'), nothing: t('Nothing planned') })

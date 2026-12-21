@@ -43,3 +43,39 @@ export const useRowPickerRequest = pickerAsked.use
 export function takeRowPickerRequest(): void {
   pickerAsked.set(null)
 }
+
+const pageMenuAsked = createStore<number | null>('surfacePageMenu', null)
+
+/**
+ * Asks the page on screen to open its header's menu (native-list-menus D1): a native list's
+ * More options, so every item of the web list's menu stays one tap away.
+ */
+export function requestPageMenu(): void {
+  pageMenuAsked.set(Date.now())
+}
+
+/** The pending page-menu request, read by the page header's actions. */
+export const usePageMenuRequest = pageMenuAsked.use
+
+/** The header took the request. */
+export function takePageMenuRequest(): void {
+  pageMenuAsked.set(null)
+}
+
+const sectionAsked = createStore<{ section: string; what: 'menu' | 'add'; n: number } | null>('surfaceSection', null)
+
+/**
+ * Asks the web list on screen for a section's menu (`menu`, the section's id) or for a new
+ * section's name field (`add`, the project's id) (native-list-menus D2).
+ */
+export function requestSection(section: string, what: 'menu' | 'add'): void {
+  sectionAsked.set({ section, what, n: Date.now() })
+}
+
+/** The pending section request, read by the section heading or Add section. */
+export const useSectionRequest = sectionAsked.use
+
+/** The heading or Add section took the request. */
+export function takeSectionRequest(): void {
+  sectionAsked.set(null)
+}

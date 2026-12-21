@@ -163,8 +163,10 @@ describe('the today view', () => {
       projectMap: new Map(), labelMap: new Map(), progress: new Map(), collapsedGroups: new Set(), reorderable: () => false,
       glance: { done: 0, total: 0, next: null, late: 0, open: 0 }, formatTime: (x) => x, briefing: null, habits: false, locked: false,
     }
-    expect(todayView(input).menu.map((a) => a.id)).toEqual(['select'])
-    expect(todayView({ ...input, eventsShown: false }).menu[1]).toEqual({ id: 'events', label: 'Show calendar events', icon: 'calendar-range', task: { action: 'events', ids: [], view: 'today', open: true } })
-    expect(todayView({ ...input, eventsShown: true }).menu[1]).toMatchObject({ label: 'Hide calendar events', task: { open: false } })
+    // Display options and the web Today's whole menu last (native-list-menus D1).
+    expect(todayView(input).menu.map((a) => a.id)).toEqual(['select', 'display', 'more'])
+    expect(todayView(input).menu[1].task).toEqual({ action: 'sheet', ids: [], sheet: 'display', view: 'today' })
+    expect(todayView({ ...input, eventsShown: false }).menu[2]).toEqual({ id: 'events', label: 'Show calendar events', icon: 'calendar-range', task: { action: 'events', ids: [], view: 'today', open: true } })
+    expect(todayView({ ...input, eventsShown: true }).menu[2]).toMatchObject({ label: 'Hide calendar events', task: { open: false } })
   })
 })

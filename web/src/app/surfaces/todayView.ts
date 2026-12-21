@@ -13,7 +13,7 @@ import { briefingHead } from '../Briefing'
 import { routePath } from '../router'
 import { formatMinutes } from '../../lib/duration'
 import { minutesUntil } from '../../phone/components/TodayGlance'
-import { eventsItem, intent, listWords, sectionOf, type RowInput } from './listParts'
+import { eventsItem, intent, listWords, moreItem, sectionOf, type RowInput } from './listParts'
 
 
 /** One event of the Today agenda, its time already in the person's format ("All day", "09:00–10:00"). */
@@ -99,7 +99,13 @@ export function todayView(input: TodayInput): ShellListView {
   return {
     ...base,
     // Selection is web (design D5): the web Today in selection mode, over which the frame shows the page.
-    menu: [{ id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: 'today' }) }, ...eventsItem('today', input.eventsShown)],
+    // Display options as the other lists offer them, then the web Today's whole menu (native-list-menus D1).
+    menu: [
+      { id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: 'today' }) },
+      { id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: 'today' }) },
+      ...eventsItem('today', input.eventsShown),
+      moreItem(),
+    ],
     tiles: input.glance ? tilesOf(input.glance, input) : [],
     cards: cardsOf(input),
     sections,

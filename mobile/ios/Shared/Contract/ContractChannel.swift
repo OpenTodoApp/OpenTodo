@@ -355,7 +355,7 @@ public enum ShellSheet: String, Codable, CaseIterable, Sendable {
 
 /// The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.
 public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating {
-    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
+    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
     public var action: String
     public var ids: [String]
     /// `reschedule`: the day, YYYY-MM-DD.
@@ -607,7 +607,7 @@ public struct ShellRowFold: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
-/// A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule) and its tone.
+/// A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule), its tone, and its menu (`menu`, native-list-menus D2: an ellipsis button at the heading's end named by the action's `label`, whose tap sends the action's `task`).
 public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating {
     public var id: String
     public var title: String?
@@ -627,8 +627,9 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     public var events: [ShellListEvent]?
     /// The name of the section's add button (native-lists-polish D4); absent: the section takes no add. Its tap opens the quick-add sheet with the section's id as the line's `section`.
     public var add: String?
+    public var menu: ShellRowAction?
 
-    public init(id: String, title: String? = nil, count: Int? = nil, a11y: String? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil, add: String? = nil) {
+    public init(id: String, title: String? = nil, count: Int? = nil, a11y: String? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil, add: String? = nil, menu: ShellRowAction? = nil) {
         self.id = id
         self.title = title
         self.count = count
@@ -643,6 +644,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         self.hint = hint
         self.events = events
         self.add = add
+        self.menu = menu
     }
 
     enum CodingKeys: String, CodingKey {
@@ -660,6 +662,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         case hint
         case events
         case add
+        case menu
     }
 
     public init(from decoder: Decoder) throws {
@@ -678,6 +681,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         hint = try values.decodeIfPresent(String.self, forKey: .hint)
         events = try values.decodeIfPresent([ShellListEvent].self, forKey: .events)
         add = try values.decodeIfPresent(String.self, forKey: .add)
+        menu = try values.decodeIfPresent(ShellRowAction.self, forKey: .menu)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -714,6 +718,9 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         }
         if let v = add {
             guard v.utf16.count <= 300 else { throw ContractError.invalid("ShellListSection.add") }
+        }
+        if let v = menu {
+            try v.validate()
         }
     }
 }

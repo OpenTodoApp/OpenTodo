@@ -108,7 +108,7 @@ export function useListView(path: string): LiveList {
       sectionAdd: m.sectionsEditable,
       // Process, as the phone's bar offers it while the Inbox holds tasks (native-lists-polish D1).
       ...(list === 'inbox' && m.ownRows.length > 0 ? { primary: { label: t('Process'), icon: 'inbox', route: routePath({ view: 'triage' }) } } : {}),
-      ...(list === 'project' && project ? { mark: project.color, layouts: true } : {}),
+      ...(list === 'project' && project ? { mark: project.color, layouts: true, ...(m.sectionsEditable ? { addSection: project.id } : {}) } : {}),
       displayOptions: true,
       // As the phone list's rows (ListGroups): a list of one project, a label's or the Inbox leaves the project out.
       showProject: list === 'upcoming',

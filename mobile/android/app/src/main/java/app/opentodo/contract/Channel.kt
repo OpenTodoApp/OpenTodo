@@ -604,7 +604,7 @@ data class ShellRowFold(
     }
 }
 
-/** A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule) and its tone. */
+/** A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule), its tone, and its menu (`menu`, native-list-menus D2: an ellipsis button at the heading's end named by the action's `label`, whose tap sends the action's `task`). */
 data class ShellListSection(
     val id: String,
     val title: String? = null,
@@ -620,6 +620,7 @@ data class ShellListSection(
     val hint: String? = null,
     val events: List<ShellListEvent>? = null,
     val add: String? = null,
+    val menu: ShellRowAction? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -636,6 +637,7 @@ data class ShellListSection(
         hint?.let { put("hint", it) }
         events?.let { put("events", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         add?.let { put("add", it) }
+        menu?.let { put("menu", it.toJson()) }
     }
 
     companion object {
@@ -655,6 +657,7 @@ data class ShellListSection(
             hint = o.opt("hint")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.hint", 0, 300) },
             events = o.opt("events")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListSection.events", 6) { v, a -> ShellListEvent.fromJson(ContractJson.obj(v, a)) } },
             add = o.opt("add")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.add", 0, 300) },
+            menu = o.opt("menu")?.takeIf { it != JSONObject.NULL }?.let { ShellRowAction.fromJson(ContractJson.obj(it, "ShellListSection.menu")) },
         )
 
         fun parse(json: String): ShellListSection = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListSection"))

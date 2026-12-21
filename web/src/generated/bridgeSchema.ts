@@ -612,6 +612,9 @@ export const DEFS: Record<string, Node> = {
       "add": {
         "type": "string",
         "maxLength": 300
+      },
+      "menu": {
+        "$ref": "#/$defs/ShellRowAction"
       }
     },
     "required": [
