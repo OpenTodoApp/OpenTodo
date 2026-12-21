@@ -6879,7 +6879,8 @@
     "web/src/app/menus/flowMenu.ts"
   ],
   "Every task of these days is placed.": [
-    "web/src/app/calendar/PlanPanel.tsx"
+    "web/src/app/calendar/PlanPanel.tsx",
+    "web/src/app/calendar/SectorGroups.tsx"
   ],
   "Every task of {project} is billable.": [
     "web/src/app/task-detail/BillingGroup.tsx"
@@ -9216,6 +9217,7 @@
     "web/src/lib/assistantBlockData.ts",
     "web/src/lib/copySubtasks.ts",
     "web/src/lib/dashboard.ts",
+    "web/src/lib/listReorder.ts",
     "web/src/lib/pickerSources.ts",
     "web/src/lib/review.ts",
     "web/src/lib/rules/proposal.ts",
@@ -10652,6 +10654,9 @@
   "Make subtask": [
     "web/src/app/editorCommands.ts"
   ],
+  "Make subtask of “{task}”": [
+    "web/src/app/bulk/BulkActions.tsx"
+  ],
   "Make task": [
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NotesStream.tsx",
@@ -11150,6 +11155,7 @@
     "web/src/app/menus/objectMenu.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/StepCard.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/ui/MoveHandle.tsx"
   ],
   "Move earlier tasks to today": [
@@ -11172,6 +11178,9 @@
   ],
   "Move or delete the workspace’s projects and remove its other members first.": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "Move out of “{task}”": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Move right": [
     "web/src/app/menus/objectMenu.tsx"
@@ -11294,6 +11303,7 @@
     "web/src/app/menus/objectMenu.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/StepCard.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/ui/MoveHandle.tsx"
   ],
   "Move {nameOf} earlier": [
@@ -11414,6 +11424,7 @@
   "Moved to {target}": [
     "web/src/app/addedWhere.ts",
     "web/src/app/task-list/useListDrag.ts",
+    "web/src/lib/listReorder.ts",
     "web/src/lib/undoActions.ts",
     "web/src/lib/viewOrderMove.ts"
   ],
@@ -12332,6 +12343,7 @@
     "web/src/app/method/chooseNext.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/surfaces/listParts.ts",
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/task-list/ListGroups.tsx",
@@ -19360,7 +19372,8 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Tasks to plan": [
-    "web/src/app/calendar/PlanPanel.tsx"
+    "web/src/app/calendar/PlanPanel.tsx",
+    "web/src/app/calendar/SectorGroups.tsx"
   ],
   "Tasks waiting for this one": [
     "web/src/app/task-detail/Facets.tsx"
@@ -22711,6 +22724,7 @@
     "web/src/app/assistant/blocks/HabitBlock.tsx",
     "web/src/app/assistant/blocks/SourcesLine.tsx",
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
+    "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/calendar/DayMarks.tsx",
     "web/src/app/calendar/DeadlineMarker.tsx",
@@ -22858,6 +22872,7 @@
     "web/src/app/assistant/blocks/BoardBlock.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-list/useBoardMoves.ts",
     "web/src/app/task-list/useListDrag.ts",

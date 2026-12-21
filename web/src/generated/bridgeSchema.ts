@@ -584,6 +584,9 @@ export const DEFS: Record<string, Node> = {
       "reorderable": {
         "type": "boolean"
       },
+      "across": {
+        "type": "boolean"
+      },
       "actions": {
         "type": "array",
         "items": {
@@ -1909,7 +1912,8 @@ export const DEFS: Record<string, Node> = {
       "root-back",
       "app-lock",
       "withdraw-reminders",
-      "list-reorder"
+      "list-reorder",
+      "list-move"
     ],
     "x-since": 0
   },

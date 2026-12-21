@@ -6,7 +6,10 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
 import { createTask, resetDeviceId } from './ops'
 import { createLabel } from './labels'
-import { reorderInList } from './listReorder'
+import { dropInDayGroup, dropInSection, reorderInList } from './listReorder'
+import { createProject } from './ops'
+import { createSection } from './sections'
+import { flatRow, type ListGroup } from './listGroups'
 import type { Task } from './types'
 import { USER_PREFS_ID } from './userPrefs'
 
@@ -69,5 +72,54 @@ describe('a native list drag', () => {
     const tasks = [await task(a), await task(b)]
     expect(await reorderInList({ kind: 'label', id: label, tasks }, a, b)).toBeTruthy()
     expect((await db.labels.get(label))?.manual_order?.slice(0, 2)).toEqual([b, a])
+  })
+
+  it('moves a task into another section beside its new neighbour, or last in an empty one (native-list-move)', async () => {
+    const project = await createProject({ name: 'Home' })
+    const later = await createSection(project, 'Later')
+    const empty = await createSection(project, 'Someday')
+    const a = await createTask({ title: 'A', project_id: project })
+    const parent = await createTask({ title: 'Parent', project_id: project, section_id: later })
+    const sub = await createTask({ title: 'Sub', project_id: project, parent_id: a })
+    let map = await byId()
+    const get = (x: string) => map.get(x)
+    // A, from No section, dropped above Parent in Later.
+    expect(await dropInSection(get, { id: later, name: 'Later' }, { id: a, section: later, below: parent })).toBeTruthy()
+    let moved = await task(a)
+    expect(moved.section_id).toBe(later)
+    expect(moved.position).toBeLessThan((await task(parent)).position)
+    // Its own section: the plain reorder applies.
+    map = await byId()
+    expect(await dropInSection(get, { id: later, name: 'Later' }, { id: a, section: later, above: parent })).toBeUndefined()
+    // A subtask dropped in an empty section leaves its parent and goes there.
+    expect(await dropInSection(get, { id: empty, name: 'Someday' }, { id: sub, section: empty })).toBeTruthy()
+    moved = await task(sub)
+    expect(moved.parent_id ?? null).toBeNull()
+    expect(moved.section_id).toBe(empty)
+  })
+
+  it('moves a task to another day of Upcoming at the line, or refuses a group that writes nothing (native-list-move)', async () => {
+    const a = await createTask({ title: 'A', due: { date: '2026-12-22' } })
+    const b = await createTask({ title: 'B', due: { date: '2026-12-23' } })
+    const c = await createTask({ title: 'C', due: { date: '2026-12-23' } })
+    const [ta, tb, tc] = [await task(a), await task(b), await task(c)]
+    const groups: ListGroup[] = [
+      { key: '2026-12-22', heading: 'Tue', rows: [flatRow(ta)], daySlot: { date: '2026-12-22' } },
+      { key: '2026-12-23', heading: 'Wed', rows: [flatRow(tb), flatRow(tc)], daySlot: { date: '2026-12-23' } },
+      { key: 'later', heading: 'Later', rows: [] },
+    ]
+    const host = { entity: 'user_prefs' as const, id: USER_PREFS_ID, page: 'upcoming' as const }
+    const order = [ta, tb, tc]
+    // Its own day: the plain reorder.
+    expect(await dropInDayGroup(host, order, groups, false, { id: b, section: '2026-12-23', below: c })).toBeUndefined()
+    // Between B and C on Wednesday.
+    expect(await dropInDayGroup(host, order, groups, false, { id: a, section: '2026-12-23', above: b, below: c })).toBeTruthy()
+    expect((await task(a)).due?.date).toBe('2026-12-23')
+    const prefs = await db.userPrefs.get(USER_PREFS_ID)
+    const seq = prefs?.today_manual_order ?? []
+    // The order names the tasks placed up to the line; C, after it, keeps its place by date.
+    expect(seq.slice(0, 2)).toEqual([b, a])
+    // A group without a day: nothing.
+    expect(await dropInDayGroup(host, order, groups, false, { id: b, section: 'later' })).toBeNull()
   })
 })

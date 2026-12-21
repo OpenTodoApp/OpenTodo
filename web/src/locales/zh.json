@@ -8364,5 +8364,7 @@
   "Powered by {name}": "由 {name} 提供",
   "Remove the key": "移除密钥",
   "Workspaces, projects and labels": "工作区、项目和标签",
-  "Search workspaces, projects and labels": "搜索工作区、项目和标签"
+  "Search workspaces, projects and labels": "搜索工作区、项目和标签",
+  "Make subtask of “{task}”": "设为“{task}”的子任务",
+  "Move out of “{task}”": "移出“{task}”"
 }
