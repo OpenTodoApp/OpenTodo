@@ -8364,5 +8364,7 @@
   "Powered by {name}": "Mogelijk gemaakt door {name}",
   "Remove the key": "Sleutel verwijderen",
   "Workspaces, projects and labels": "Werkruimtes, projecten en labels",
-  "Search workspaces, projects and labels": "Werkruimtes, projecten en labels zoeken"
+  "Search workspaces, projects and labels": "Werkruimtes, projecten en labels zoeken",
+  "Make subtask of “{task}”": "Subtaak maken van “{task}”",
+  "Move out of “{task}”": "Uit “{task}” halen"
 }

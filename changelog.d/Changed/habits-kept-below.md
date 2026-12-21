@@ -1,0 +1,1 @@
+- **Habits move under Done today once they are all kept.** When every habit of the day is checked in, Today shows Habits at the end of the list, above Close the day, instead of at the top; taking a check-in back brings it up again. On the web, on phones and in the iOS and Android apps.

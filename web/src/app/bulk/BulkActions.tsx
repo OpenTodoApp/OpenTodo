@@ -227,6 +227,15 @@ export interface ListReorder {
   edges: (id: string) => Promise<{ first: boolean; last: boolean } | null>
   /** A tree list (a project, the Inbox): open an inline add line after the task or under it (add-below). */
   add?: { below: (id: string) => void; under: (id: string) => void }
+  /**
+   * A tree list (native-list-move, #3373): the task above it the task would become a subtask of (Tab), and the parent it
+   * would leave (Shift+Tab), with their titles; `into` and `out` write them with Undo.
+   */
+  nest?: {
+    of: (id: string) => { under: { id: string; title: string } | null; parent: { id: string; title: string } | null }
+    into: (id: string, parent: string) => void
+    out: (id: string) => void
+  }
   contextActions?: (task: Task) => ActionItem[]
 }
 export const ListReorderContext = createContext<ListReorder | null>(null)
@@ -260,6 +269,21 @@ export function addItems(id: string | undefined, r: ListReorder | null | undefin
   return [
     { kind: 'action', id: 'add-below', label: t('Add task below'), icon: 'plus', onSelect: () => add.below(id) },
     { kind: 'action', id: 'add-subtask', label: t('Add subtask'), icon: 'corner-down-right', shortcut: keysOf('list.add-subtask'), onSelect: () => add.under(id) },
+  ]
+}
+
+/**
+ * "Make subtask of …" and "Move out of …" for one task of a tree list (native-list-move, #3373): Tab and
+ * Shift+Tab from a menu, for a touch screen with no sideways drag; nothing where neither applies.
+ */
+export function nestItems(id: string | undefined, r: ListReorder | null | undefined, edges: { first: boolean; last: boolean } | null | undefined): ActionItem[] {
+  const nest = r?.nest
+  if (!id || !nest || !edges) return []
+  const { under, parent } = nest.of(id)
+  const clip = (s: string) => (s.length > 40 ? s.slice(0, 39) + '…' : s) || t('Untitled')
+  return [
+    ...(under ? [{ kind: 'action' as const, id: 'indent', label: t('Make subtask of “{task}”', { task: clip(under.title) }), icon: 'corner-down-right' as const, onSelect: () => nest.into(id, under.id) }] : []),
+    ...(parent ? [{ kind: 'action' as const, id: 'outdent', label: t('Move out of “{task}”', { task: clip(parent.title) }), icon: 'arrow-left' as const, onSelect: () => nest.out(id) }] : []),
   ]
 }
 
@@ -356,7 +380,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
       } },
     ] },
     { items: [
-      ...(n === 1 ? [...addItems(ids[0], a.reorder, d.edges), ...reorderItem(ids[0], a.reorder, d.edges), ...(a.reorder?.contextActions?.(d.tasks[0]) ?? [])] : []),
+      ...(n === 1 ? [...addItems(ids[0], a.reorder, d.edges), ...reorderItem(ids[0], a.reorder, d.edges), ...nestItems(ids[0], a.reorder, d.edges), ...(a.reorder?.contextActions?.(d.tasks[0]) ?? [])] : []),
       { kind: 'picker', id: 'move', label: t('Move to project'), icon: 'folder-input', picker: {
         title: t('Move to project'), placeholder: t('Find a project…'),
         // Every workspace's projects, grouped, the current one first, as in the task's project picker (move-menu-every-workspace).

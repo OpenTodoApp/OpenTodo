@@ -8364,5 +8364,7 @@
   "Powered by {name}": "Fornito da {name}",
   "Remove the key": "Rimuovi la chiave",
   "Workspaces, projects and labels": "Spazi di lavoro, progetti ed etichette",
-  "Search workspaces, projects and labels": "Cerca spazi di lavoro, progetti ed etichette"
+  "Search workspaces, projects and labels": "Cerca spazi di lavoro, progetti ed etichette",
+  "Make subtask of “{task}”": "Rendi sottoattività di «{task}»",
+  "Move out of “{task}”": "Togli da «{task}»"
 }

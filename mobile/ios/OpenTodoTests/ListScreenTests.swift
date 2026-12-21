@@ -100,6 +100,7 @@ final class ListScreenTests: XCTestCase {
             ("list-inbox", "list-inbox.json", []),
             ("list-upcoming", "list-upcoming.json", []),
             ("list-project", "list-project.json", []),
+            ("list-detailed", "list-detailed.json", []),
         ]
         var written = 0
         for (name, fixture, opened) in states {

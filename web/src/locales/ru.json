@@ -8364,5 +8364,7 @@
   "Powered by {name}": "На основе {name}",
   "Remove the key": "Удалить ключ",
   "Workspaces, projects and labels": "Рабочие пространства, проекты и метки",
-  "Search workspaces, projects and labels": "Искать рабочие пространства, проекты и метки"
+  "Search workspaces, projects and labels": "Искать рабочие пространства, проекты и метки",
+  "Make subtask of “{task}”": "Сделать подзадачей «{task}»",
+  "Move out of “{task}”": "Вынести из «{task}»"
 }

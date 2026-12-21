@@ -209,6 +209,23 @@ describe('rows and views', () => {
     await r.unmount()
   })
 
+  it('Today moves the strip after the list, above Close the day, once every habit is kept (habits-kept-below, #3422)', async () => {
+    const id = await createTask({ title: 'Meditate', due: { date: '2026-10-14' }, recurrence: 'every day' })
+    await updateTask(id, { habit: true })
+    const plain = await createTask({ title: 'Call Ana', due: { date: '2026-10-14' } })
+    const r = await render(<TaskListView route={{ view: 'today' }} />)
+    const after = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING)
+    await waitFor(() => !!r.container.querySelector(`[data-strip-chip="${id}"]`) && !!r.container.querySelector(`[data-task-id="${plain}"]`), 'the strip')
+    const strip = () => r.container.querySelector('[data-today-habits]')!
+    expect(after(r.container.querySelector(`[data-task-id="${plain}"]`)!, strip())).toBe(true)
+    await click(r.container.querySelector<HTMLElement>('[data-strip-check]')!)
+    await waitFor(() => !!r.container.querySelector('[data-kept-card]'), 'the habit kept')
+    expect(r.container.querySelectorAll('[data-today-habits]')).toHaveLength(1)
+    expect(after(strip(), r.container.querySelector(`[data-task-id="${plain}"]`)!)).toBe(true)
+    expect(after(r.container.querySelector('[data-close-day]')!, strip())).toBe(true)
+    await r.unmount()
+  })
+
   it('Completed lists a done record and not a skipped one', async () => {
     const id = await createTask({ title: 'Journal', due: { date: '2026-10-13' }, recurrence: 'every day' })
     await updateTask(id, { habit: true })

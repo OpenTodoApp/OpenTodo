@@ -123,7 +123,8 @@ struct TodayView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     TextFieldLink(prompt: Text("Add task")) {
-                        Image(systemName: "plus")
+                        // The toolbar fills the button with the tint: the glyph needs its own colour.
+                        Image(systemName: "plus").foregroundStyle(.black)
                     } onSubmit: { text in
                         store.add(text)
                     }

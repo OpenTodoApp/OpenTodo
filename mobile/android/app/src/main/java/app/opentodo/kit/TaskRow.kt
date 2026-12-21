@@ -59,6 +59,10 @@ data class RowModel(
     val actions: List<RowAction> = emptyList(),
     /** The person may not change the task: the check is off. */
     val readOnly: Boolean = false,
+    /** The list's rows are Detailed (native-row-details D2): every fact, over more lines. */
+    val detailed: Boolean = false,
+    /** The plain-text start of the task's notes, under the title in a Detailed row. */
+    val notes: String? = null,
 )
 
 object RowLook {
@@ -73,6 +77,10 @@ object RowLook {
     }
 
     fun facts(row: RowModel): List<RowFact> = row.facts.take(MAX_FACTS)
+
+    /** The facts' lines: one line of at most four, or in a Detailed row every fact, four to a line. */
+    fun factLines(row: RowModel): List<List<RowFact>> =
+        if (row.detailed) row.facts.chunked(MAX_FACTS) else facts(row).let { if (it.isEmpty()) emptyList() else listOf(it) }
 
     /** The title's role: faint and struck through when done, strong otherwise. */
     fun titleRole(row: RowModel): String = if (row.done) "faint" else "textStrong"
@@ -96,7 +104,8 @@ object RowLook {
 
 /**
  * The phone's task row (`PhoneRow`): the check in a 48 dp target, the title on up to two lines
- * and one quiet line of at most four facts. A tap opens the task; the press shows the `selected`
+ * and one quiet line of at most four facts; a Detailed row (native-row-details) adds two lines of its
+ * notes and shows every fact, four to a line. A tap opens the task; the press shows the `selected`
  * fill once the tap is not a scroll; a hold calls [onHold] (Compose waits the platform's tap timeout inside a scrolling
  * list). Screen readers read the web app's name and get its actions.
  */
@@ -116,7 +125,7 @@ fun TaskRow(
     val kit = Kit.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val facts = RowLook.facts(row)
+    val lines = RowLook.factLines(row)
     // No intrinsic measurement (native-lists-android D7): it measured every row twice while a
     // list scrolled. The check's target and the text keep the row's minimum height themselves.
     val minHeight = RowLook.minHeight(kit.density).dp
@@ -144,7 +153,10 @@ fun TaskRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (facts.isNotEmpty()) {
+            if (row.detailed) row.notes?.let {
+                BasicText(it, Modifier.padding(top = 2.dp), style = kit.text(Tokens.Type.META, "muted"), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            for (facts in lines) {
                 Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     facts.forEachIndexed { i, f ->
                         val shrinks = f.id == "project" || f.id == "labels" || facts.size == 1
