@@ -44,7 +44,7 @@ A note with a project SHALL live in that project's sharing scope and a note with
 - **THEN** there is none; the note's project decides who sees and edits it, and "Publish note page…" offers only a read-only link
 
 ### Requirement: Writing a standalone note
-The user SHALL create a note from the Notes page (New note) and edit it in the docked panel on a computer and as a page on a phone, with a title field, the rich-text note editor, a project chosen with the project picker and labels chosen with the label picker. The editor SHALL offer every formatting command of notes except mentions and making a subtask; images SHALL be offered and embed attachments of the same note (`attachments` "Attachments on standalone notes"). An empty title SHALL read "Untitled note". The note's address SHALL be `/notes/<id>`. Edits SHALL save on the device and sync as notes do, offline included.
+The user SHALL create a note from the Notes page (New note) and edit it on its page at every width (`notes-page` "Note page"), with a title field, the rich-text note editor, a project chosen with the project picker and labels chosen with the label picker. The editor SHALL offer every formatting command of notes except mentions and making a subtask; images SHALL be offered and embed attachments of the same note (`attachments` "Attachments on standalone notes"). An empty title SHALL read "Untitled note". The note's address SHALL be `/notes/<id>`. Edits SHALL save on the device and sync as notes do, offline included.
 
 #### Scenario: New note from the page
 - **WHEN** the user presses `q` on the Notes page, types "Meeting with the architect", presses Tab and writes a bullet list
@@ -307,3 +307,27 @@ A standalone note SHALL have a synced `shelved_at`: the instant it was shelved, 
 #### Scenario: Viewer
 - **WHEN** a viewer opens a note of a shared project
 - **THEN** neither the menu nor `e` offers Shelve
+
+### Requirement: Printing and downloading a note
+
+The open note's menu SHALL offer **Print…**, which prints only the note's title and body as drawn (formulas, diagrams and callouts included), and **Download as Markdown**, which saves `<title>.md` holding the title as a heading and then the note's text. Print SHALL be left out where the window cannot print (the native shells).
+
+#### Scenario: Printing a note
+- **WHEN** the user picks Print… in an open note's menu in a browser
+- **THEN** the print shows the note's title and body and nothing of the app around it
+
+#### Scenario: Downloading a note
+- **WHEN** the user picks Download as Markdown on the note "Kitchen"
+- **THEN** a file `Kitchen.md` is saved starting with `# Kitchen`
+
+### Requirement: Versions of a note
+
+An open note SHALL offer **Versions**, listing from the server's history the versions that changed its text, newest first, with when, who and which device. Choosing one SHALL show its changes against the current text line by line, and **Restore this version** SHALL write that text back as a new edit. Offline the list SHALL say it needs a connection. A viewer SHALL see versions without Restore.
+
+#### Scenario: Put back last week's budget
+- **WHEN** the user opens Versions on "Kitchen budget", picks last Monday's version and chooses Restore this version
+- **THEN** the note's text is Monday's again, the change syncs, and the newest version is the restore
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the user opens Versions
+- **THEN** the dialog says history needs a connection to the server

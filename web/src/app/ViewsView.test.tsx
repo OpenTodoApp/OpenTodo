@@ -9,7 +9,7 @@ import { createTask, resetDeviceId } from '../lib/ops'
 import { USER_PREFS_ID } from '../lib/userPrefs'
 import { click, render, type, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
-import { ViewsView } from './ViewsView'
+import { ViewsView } from './ViewsPage'
 
 beforeEach(async () => {
   await db.delete()

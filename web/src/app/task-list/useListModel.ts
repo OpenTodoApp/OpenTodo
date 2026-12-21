@@ -21,7 +21,7 @@ import type { FieldPlacement } from '../../lib/fieldTree'
 import { orderRank } from '../../lib/viewOrder'
 import { useAccountRowLayout } from '../../lib/rowLayout'
 import { useReviewRow, useUserPrefsRow } from '../../lib/localData'
-import { storedFocus } from '../../lib/review'
+import { focusTasks } from '../../lib/review'
 import { bentoList, readBento, readBentoOrder, readFocusStyle } from '../../lib/bento'
 import { othersTasksShown, upcomingStartsWithToday } from '../../lib/userPrefs'
 import { dayPartsOn } from '../../lib/dayParts'
@@ -195,14 +195,14 @@ function withoutSubProjects(d: ListDisplay | undefined): ListDisplay | undefined
 
 /** The same display object while its options are the same, so the groups are not worked out again. */
 function useStableDisplay(d: ListDisplay | undefined): ListDisplay | undefined {
-  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, hidden, subProjects } = d ?? {}
+  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, hidden, subProjects, undatedFirst } = d ?? {}
   // Show on rows (#2263) compared by value: a new array with the same properties keeps the object.
   const hiddenKey = hidden?.join() ?? null
   return useMemo(() => (groupBy && sortBy && sortDir && rowLayout
     ? { groupBy, sortBy, sortDir, rowLayout, ...(subtasks !== undefined ? { subtasks } : {}), ...(laterInFull !== undefined ? { laterInFull } : {}), ...(showCompleted !== undefined ? { showCompleted } : {}),
-      ...(subProjects !== undefined ? { subProjects } : {}),
+      ...(subProjects !== undefined ? { subProjects } : {}), ...(undatedFirst !== undefined ? { undatedFirst } : {}),
       ...(hiddenKey !== null ? { hidden: hiddenKey ? (hiddenKey.split(',') as RowProperty[]) : [] } : {}) }
-    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, subProjects, hiddenKey])
+    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, subProjects, undatedFirst, hiddenKey])
 }
 
 const NO_HABITS: Map<string, HabitStats> = new Map()
@@ -346,9 +346,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   const completedDisplay = useCompletedDisplay()
   const [completedQuery, setCompletedQuery] = useState('')
   useResetOnChange([route.view], () => { setLogbookLimit(LOGBOOK_PAGE); setCompletedQuery('') })
-  const logbook = useMemo(() => (route.view === 'completed'
-    ? logbookGroups(filterCompleted(tasks, completedDisplay, completedQuery), logbookLimit, completedDisplay.groupBy) : null),
-  [route.view, tasks, logbookLimit, completedDisplay, completedQuery])
+  const logbook = useMemo(() => (route.view === 'completed' ? logbookGroups(filterCompleted(tasks, completedDisplay, completedQuery), logbookLimit, completedDisplay.groupBy, completedDisplay.order, dt.resolved) : null), [route.view, tasks, logbookLimit, completedDisplay, completedQuery, dt.resolved])
 
   const { collapsed, toggleCollapsed } = useCollapsedRows()
   const { board, sections, liveSections, collapsedSections } = layout
@@ -435,11 +433,11 @@ export function useListModel(route: ListRoute, userId?: string) {
   const review = useReviewRow()
   const focus = useMemo(() => {
     if (route.view !== 'today') return undefined
-    const open = storedFocus(review, today).map((id) => taskMap.get(id)).filter((x): x is Task => !!x && !x.deleted_at && !x.completed_at)
+    const open = focusTasks(review, today, allTasks, taskMap)
     // In Bento the slot order (bento-daily-check D6): Frog Large first, Summit Medium first.
     const list = readFocusStyle(accountPrefs) === 'bento' ? bentoList(readBento(review, today, open), readBentoOrder(accountPrefs)) : open
     return list.length ? list : undefined
-  }, [route.view, review, today, taskMap, accountPrefs])
+  }, [route.view, review, today, taskMap, allTasks, accountPrefs])
   // A write keeps every group and row it did not change (list-rendering-at-scale D6).
   // The project shows its Sub-projects group: its own tasks take a Tasks group (subprojects-above-tasks); in the list layout its
   // sub-projects open in place, without an arrow under a grouping or the columns layout (subproject-inline D1, D6).
@@ -493,7 +491,7 @@ export function useListModel(route: ListRoute, userId?: string) {
     // The Inbox is the person's own: its sections are always theirs to change (inbox-sections D2).
     sectionHome, sectionsEditable: route.view === 'inbox' || (!!projectId && canEditTasks(roleOf(projectId, memberMap))),
     withSubProjects,
-    allTasks, taskMap, progress, blocked, flow, habits, ...filter, logbook, logbookLimit, setLogbookLimit, completedDisplay, completedQuery, setCompletedQuery,
+    allTasks, taskMap, progress, blocked, flow, habits, ...filter, logbook, logbookLimit, setLogbookLimit, completedDisplay, completedQuery, setCompletedQuery, rowHidden: route.view === 'completed' ? completedDisplay.hidden : display?.hidden, // Show on rows; Completed's own (completed-view-options D1)
     collapsed, toggleCollapsed, ...layout, tree, columns, columnChoices, columnsBy, groups: projectedGroups, rows, ownRows, siblingPos, timeColumn, slotsOff, doneBySection,
     showCompleted, completedTasks, completedTree, completedOpen, display, displayScope, listDisplay, urgency, nested, dayParts, closed, upcomingToday, upcomingThrough,
     queryFilter: queryKey ? queryFilter : null,

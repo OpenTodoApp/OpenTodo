@@ -6,6 +6,8 @@ import app.opentodo.surfaces.list.ListSurface
 import app.opentodo.surfaces.list.Overlay
 import app.opentodo.surfaces.list.ListItem
 import app.opentodo.surfaces.list.ListModel
+import app.opentodo.surfaces.list.rowModel
+import app.opentodo.kit.RowLook
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,7 +33,7 @@ class ListModelTest {
 
     @Test
     fun everyFixtureReadsAndWritesBackUnchanged() {
-        for (name in listOf("today-seeded.json", "today-empty.json", "today-locked.json", "today-paged.json", "list-upcoming.json", "list-project.json", "list-inbox.json", "list-board.json")) {
+        for (name in listOf("today-seeded.json", "today-empty.json", "today-locked.json", "today-paged.json", "list-upcoming.json", "list-project.json", "list-inbox.json", "list-detailed.json", "list-board.json")) {
             val f = fixture(name)
             val v = ShellListView.parse(f.getString("data"))
             assertEquals(name, canon(JSONObject(f.getString("data"))), canon(v.toJson()))
@@ -143,12 +145,29 @@ class ListModelTest {
         val want = fixture("list-project.json").getJSONObject("expect")
         assertEquals(want.getString("mark"), v.mark)
         assertEquals("50% done", v.subtitle)
-        assertEquals(listOf("select", "display", "layout:board", "layout:timeline", "layout:calendar"), v.menu.map { it.id })
-        assertEquals("layout", v.menu.last().task.action)
+        assertEquals(listOf("select", "display", "layout:board", "layout:timeline", "layout:calendar", "more"), v.menu.map { it.id })
+        assertEquals("layout", v.menu[v.menu.size - 2].task.action)
+        // More options opens the web project's menu; an editable section has its own (native-list-menus).
+        assertEquals("menu", v.menu.last().task.action)
+        assertEquals("section-menu", v.sections.first { it.id == "section:s-later" }.menu?.task?.action)
         assertEquals(listOf("Add a task to No section", "Add a task to Later", null), v.sections.map { it.add })
         // The parent carries its fold; its subtask none.
         val rows = ListModel.items(v).filterIsInstance<ListItem.Row>()
         assertEquals(listOf(true, null), rows.map { it.open })
+    }
+
+    @Test
+    fun aDetailedRowCarriesItsNotesAndEveryFact() {
+        val v = view("list-detailed.json")
+        val want = fixture("list-detailed.json").getJSONObject("expect").getJSONArray("detailed")
+        val rows = ListModel.items(v).filterIsInstance<ListItem.Row>().map { rowModel(it.row) }.filter { it.detailed }
+        assertEquals(want.length(), rows.size)
+        rows.forEachIndexed { i, r ->
+            val w = want.getJSONObject(i)
+            assertEquals(w.getString("id"), r.id)
+            assertEquals(if (w.isNull("notes")) null else w.getString("notes"), r.notes)
+            assertEquals(w.getInt("facts"), RowLook.factLines(r).sumOf { it.size })
+        }
     }
 
     @Test
@@ -187,6 +206,46 @@ class ListModelTest {
         }
         s.received(agreed)
         assertEquals(emptyMap<String, Boolean>(), s.rowFolds)
+    }
+
+    /** A project whose sections take each other's rows (native-list-move). */
+    private fun across(): JSONObject = JSONObject(fixture("list-project.json").getString("data")).also { j ->
+        val sections = j.getJSONArray("sections")
+        for (i in 0 until sections.length()) sections.getJSONObject(i).takeIf { it.getString("id").startsWith("section:") }?.apply { put("reorderable", true); put("across", true) }
+    }
+
+    @Test
+    fun aRowMovesAcrossSectionsAndLandsUnderTheHeadingAboveIt() {
+        val items = ListModel.items(ShellListView.fromJson(across()))
+        val across = setOf("section:", "section:s-later")
+        val call = items.indexOfFirst { it.key == "row:call" }
+        // Two places down, past its subtask and under Later's heading: alone in Later.
+        assertEquals("section:s-later" to listOf("call"), ListModel.landed(items, call, 2, across))
+        // One place down: below its subtask in its own section.
+        assertEquals("section:" to listOf("late", "call"), ListModel.landed(items, call, 1, across))
+        // Above its section's heading: nowhere; a section that does not say `across`: the plain reorder.
+        assertEquals(null, ListModel.landed(items, call, -1, across))
+        assertEquals(null, ListModel.landed(items, call, 2, emptySet()))
+    }
+
+    @Test
+    fun aRowDroppedInAnotherSectionShowsThereAndTheDropNamesIt() {
+        val sent = ArrayList<JSONObject>()
+        val ch = SurfaceChannel().apply { connect { sent += JSONObject(it) } }
+        val s = ListSurface("/project/home")
+        s.attach(ch)
+        s.start()
+        s.received(across())
+        s.reorder("section:s-later", listOf("call"), "call", across = true)
+        assertEquals(mapOf("section:s-later" to listOf("call")), s.order)
+        val shown = ListModel.items(s.view!!, opened = setOf("section:s-later"), order = s.order).filterIsInstance<ListItem.Row>()
+        assertEquals("call", shown.first { it.section == "section:s-later" }.row.id)
+        assertFalse(shown.any { it.section == "section:" && it.row.id == "call" })
+        val args = sent.last().getJSONObject("args")
+        assertEquals("reorder", args.getString("action"))
+        assertEquals("section:s-later", args.getString("section"))
+        assertFalse(args.has("before"))
+        assertFalse(args.has("after"))
     }
 
     @Test

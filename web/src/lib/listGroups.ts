@@ -13,7 +13,7 @@ import { appendTo, groupBy } from './collections'
 import type { FieldPlacement } from './fieldTree'
 import type { FilterContext } from './filter/evaluate'
 import { t } from './i18n'
-import { logbookHeading, type LogbookGroup } from './logbook'
+import { logbookHeading, periodHeading, type LogbookGroup } from './logbook'
 import { compareByPosition, compareDueThenPriority } from './ordering'
 import { effectiveSection, groupBySection } from './sections'
 import { breadcrumbOf, buildTaskTree } from './subtasks'
@@ -611,7 +611,7 @@ function displayOrder(d: ListDisplay | undefined, rank?: ReadonlyMap<string, num
     const asc = compareManual(rank)
     return d.sortDir === 'desc' ? (a, b) => asc(b, a) : asc
   }
-  return d && !(d.sortBy === 'position' && d.sortDir === 'asc') ? compareTasks(d.sortBy, d.sortDir, { projects, fields, score, fieldPlacement }) : null
+  return d && !(d.sortBy === 'position' && d.sortDir === 'asc') ? compareTasks(d.sortBy, d.sortDir, { projects, fields, score, fieldPlacement, undatedFirst: d.undatedFirst }) : null
 }
 
 /** Top-level nodes in the display's order; subtasks keep their manual order under their parent. */
@@ -783,7 +783,7 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
     // Grouped by a property of the top-level tasks (list-display-options D3); each brings its subtasks.
     const roots = sortedRoots(unarchivedRoots(p, p.tree.roots), order)
     const byId = new Map(roots.map((n) => [n.id, n]))
-    const groups = groupTasks(roots.map((n) => n.item), groupByKey, { today: p.today, labels: p.labels ?? [], projects: p.projects }, true)
+    const groups = groupTasks(roots.map((n) => n.item), groupByKey, { today: p.today, labels: p.labels ?? [], projects: p.projects, undatedFirst: p.display?.undatedFirst }, true)
     return [...groups.map((g): ListGroup => ({
       key: g.key, heading: g.heading, count: g.tasks.filter((task) => !task.completed_at).length, rows: flattenTree(g.tasks.map((task) => byId.get(task.id)!), isCollapsed).map(toRow),
       ...(groupByKey === 'label' && g.key !== 'none' ? { named: true as const } : {}),
@@ -980,6 +980,8 @@ function flatGroups(p: GroupInput): ListGroup[] {
     // Grouped by project (completed-view-review D2): the project's name, "No project" for none (inbox-drop-unplaces D3).
     // Each group counts in the pill every list uses (rows-one-system D5).
     return p.logbook.groups.map((g): ListGroup => {
+      if (g.period === 'none') return { key: 'completed', heading: null, rows: g.tasks.map(row) }
+      if (g.period) return { key: `${g.period}:${g.date}`, heading: periodHeading(g.period, g.date, p.today, p.resolved), rows: g.tasks.map(row) }
       if (g.project === undefined) return { key: g.date, heading: logbookHeading(g.date, p.today, p.resolved), rows: g.tasks.map(row) }
       const id = g.project
       return {
@@ -1006,7 +1008,7 @@ function flatGroups(p: GroupInput): ListGroup[] {
     const order = displayOrder(p.display, p.manualOrder, p.projects, p.fields, p.score, p.fieldPlacement)
     const tasks = order ? [...p.tasks].sort(order) : p.tasks
     if (p.display.groupBy === 'none' || p.display.groupBy === 'section' || p.display.groupBy === 'day') return [{ key: 'all', heading: null, rows: tasks.map(row) }]
-    return groupTasks(tasks, p.display.groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects }, true)
+    return groupTasks(tasks, p.display.groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects, undatedFirst: p.display.undatedFirst }, true)
       .map((g) => ({ key: g.key, heading: g.heading, rows: g.tasks.map(row) }))
   }
   if (p.view === 'label' || p.view === 'assigned' || p.view === 'someday' || p.view === 'anytime') {

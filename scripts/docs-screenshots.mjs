@@ -362,6 +362,8 @@ async function deskScene(ctx, p, remove = false) {
     return [...new Uint8Array(await b.arrayBuffer())]
   })
   await api('PUT', `/api/v1/forms/${id}/logo`, undefined, Buffer.from(png))
+  // Publishing a link needs a recent sign-in (step-up); a long run's session is older.
+  await api('POST', '/api/v1/auth/reauth', { password: PASSWORD })
   const link = await api('POST', `/api/v1/forms/${id}/link`, {})
   deskForm = { project: project.id, link: link.link }
   return deskForm
@@ -465,7 +467,7 @@ const shots = [
     for (const id of p.notesHome) {
       const row = p.locator(`[data-note-key="note:${id}"]`); await row.waitFor()
       await row.locator('[data-note-menu]').click(); await p.locator('[data-note-pin="pin"]').click()
-      await p.locator(`[data-notes-group="pinned"]`).waitFor()
+      await p.locator(`[data-note-card="note:${id}"]`).waitFor()
     }
     await p.mouse.move(900, 700); await settle(p, 500)
   }, async after(p) {
@@ -494,8 +496,9 @@ const shots = [
     p.outlineNote = await p.evaluate(async (d) => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Trip to Lisbon', description: d }) })).json()).id, body)
     const row = p.locator(`[data-note-key="note:${p.outlineNote}"]`); await row.waitFor(); await row.click()
     await p.locator('[data-note-form] .notes-editor').waitFor(); await settle(p, 600)
-    const opener = p.locator('[data-note-form] [data-outline-open], [data-note-form] [data-note-outline="column"]').first(); await opener.waitFor()
-    if (await p.locator('[data-note-form] [data-outline-open]').count()) await p.locator('[data-note-form] [data-outline-open]').click()
+    // notes-atlas: the outline sits in the note's margin beside the text; a narrow page keeps the menu button.
+    const opener = p.locator('[data-details-place="margin"] section, [data-note-form] [data-outline-open]').first(); await opener.waitFor()
+    if (!(await p.locator('[data-details-place="margin"]').count())) await p.locator('[data-note-form] [data-outline-open]').click()
     await p.mouse.move(600, 700); await settle(p, 500)
   }, async after(p) {
     await p.keyboard.press('Escape'); await p.keyboard.press('Escape')
@@ -528,6 +531,113 @@ const shots = [
     await p.locator('[data-project-note] [data-code-block]').first().hover(); await settle(p, 400)
   }, async after(p) {
     await p.evaluate(async () => { const j = await (await fetch('/api/v1/projects')).json(); const home = j.projects.find((x) => x.name === 'Home renovation'); await fetch(`/api/v1/projects/${home.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description: '' }) }) }).catch(() => {})
+  } },
+  // Formulas and diagrams (note-math-diagrams): a project note with a formula and a
+  // diagram, as a reader sees it (the rendered Markdown draws them in place of the source).
+  { name: 'formulas-diagrams', server: D, async run(p) {
+    const note = '## Budget\n\n```math\n\\text{total} = 4 \\times 1250 + 600\n```\n\n## Order of work\n\n```mermaid\nflowchart LR\n  A[Measure] --> B[Order] --> C[Fit] --> D[Paint]\n```'
+    await go(p, demoBase, '/inbox', () => p.getByRole('combobox', { name: 'Add a task' }).waitFor())
+    await p.evaluate(async (d) => { const j = await (await fetch('/api/v1/projects')).json(); const home = j.projects.find((x) => x.name === 'Home renovation'); await fetch(`/api/v1/projects/${home.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description: d }) }) }, note)
+    await p.reload()
+    await go(p, demoBase, '/inbox', () => p.getByRole('combobox', { name: 'Add a task' }).waitFor())
+    await openProject(p, 'Home renovation')
+    await p.locator('[data-project-note] [data-drawing="diagram"] svg').first().waitFor()
+    await p.locator('[data-project-note] [data-drawing="math"] .katex').first().waitFor()
+    await settle(p, 600)
+  }, async after(p) {
+    await p.evaluate(async () => { const j = await (await fetch('/api/v1/projects')).json(); const home = j.projects.find((x) => x.name === 'Home renovation'); await fetch(`/api/v1/projects/${home.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description: '' }) }) }).catch(() => {})
+  } },
+  // Callouts (note-callouts): a project note with two callouts, as a reader sees it.
+  { name: 'callouts', server: D, async run(p) {
+    const note = 'Before the kitchen is fitted:\n\n> [!WARNING]\n> The fitters come on Tuesday. Clear the counters the night before.\n\n> [!TIP]\n> Measure the alcove twice: walls are never square.'
+    await go(p, demoBase, '/inbox', () => p.getByRole('combobox', { name: 'Add a task' }).waitFor())
+    await p.evaluate(async (d) => { const j = await (await fetch('/api/v1/projects')).json(); const home = j.projects.find((x) => x.name === 'Home renovation'); await fetch(`/api/v1/projects/${home.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description: d }) }) }, note)
+    await p.reload()
+    await go(p, demoBase, '/inbox', () => p.getByRole('combobox', { name: 'Add a task' }).waitFor())
+    await openProject(p, 'Home renovation')
+    await p.locator('[data-project-note] [data-callout="tip"]').first().waitFor()
+    await settle(p, 600)
+  }, async after(p) {
+    await p.evaluate(async () => { const j = await (await fetch('/api/v1/projects')).json(); const home = j.projects.find((x) => x.name === 'Home renovation'); await fetch(`/api/v1/projects/${home.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description: '' }) }) }).catch(() => {})
+  } },
+  // A note shown in place (note-embeds): a weekly review showing the Budget section of a kitchen note; removed after.
+  { name: 'note-embeds', server: D, async run(p) {
+    await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    const add = (title, description) => p.evaluate(async ([t, d]) => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: t, description: d }) })).json()).id, [title, description])
+    const kitchen = await add('Kitchen plan', '## Budget\n\nCabinets 4 × 1250, worktop 600, fitting 900.\n\n## Order of work\n\n1. Measure\n2. Order\n3. Fit')
+    const review = await add('Weekly review', `Where the kitchen stands:\n\n![Kitchen plan#Budget](?note=${kitchen})\n\nNext week: book the fitters.`)
+    p.embedNotes = [kitchen, review]
+    const row = p.locator(`[data-note-key="note:${review}"] [data-note-open]`); await row.waitFor(); await row.click()
+    await p.locator('[data-note-embed] [data-embed-section]').first().waitFor()
+    await settle(p, 600)
+  }, async after(p) {
+    for (const id of p.embedNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
+  } },
+  // A note's versions (note-versions): a note written through the API, then edited in the app, its versions open; removed after.
+  { name: 'note-versions', server: D, async run(p) {
+    await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    const id = await p.evaluate(async () => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Kitchen budget', description: 'Cabinets 4 × 1 100 €\nWorktop 600 €\nPainting 900 €' }) })).json()).id)
+    p.versionNote = id
+    const row = p.locator(`[data-note-key="note:${id}"] [data-note-open]`); await row.waitFor(); await row.click()
+    const editor = p.locator('.notes-editor[contenteditable="true"]').last(); await editor.waitFor(); await editor.click()
+    await p.keyboard.press('Control+End'); await p.keyboard.press('Enter'); await p.keyboard.type('Ask for the second quote')
+    await p.locator('[data-note-title-field]').first().click()
+    await settle(p, 2500)
+    // notes-atlas: Version history in the margin, or the Versions button where there is no margin.
+    await p.locator('[data-margin-versions], [data-note-versions]').first().click()
+    await p.locator('[data-version]').nth(1).click()
+    await p.locator('[data-version-diff] ins').first().waitFor()
+    await settle(p, 500)
+  }, async after(p) {
+    await p.keyboard.press('Escape')
+    if (p.versionNote) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.versionNote).catch(() => {})
+  } },
+  // The journal (note-journal): Daily notes switched on, three days written, the journal beside the list; all undone after.
+  { name: 'journal', server: D, async run(p) {
+    await go(p, demoBase, '/settings/features/notes', () => p.getByRole('switch', { name: /daily notes/i }).first().waitFor())
+    const sw = p.getByRole('switch', { name: /daily notes/i }).first()
+    p.journalWasOn = (await sw.getAttribute('aria-checked')) === 'true'
+    if (!p.journalWasOn) { await sw.click(); await settle(p, 800) }
+    const texts = [[0, '## Plan\n- Finish the kitchen budget\n- Call the fitters'], [1, 'Slept badly. **Long walk** in the evening.\n\n> [!TIP]\n> Try the new café on Via Roma'], [3, 'Ran 5 km. Read two chapters.']]
+    p.journalNotes = await p.evaluate(async (list) => {
+      const ids = []
+      for (const [back, text] of list) {
+        const d = new Date(); d.setDate(d.getDate() - back)
+        const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        const { id } = await (await fetch(`/api/v1/daily-notes/${day}`, { method: 'PUT' })).json()
+        await fetch(`/api/v1/notes/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description: text }) })
+        ids.push(id)
+      }
+      return ids
+    }, texts)
+    await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    await settle(p, 1500)
+    await go(p, demoBase, '/notes/journal', () => p.locator('[data-journal-day]').nth(2).waitFor())
+    await settle(p, 500)
+  }, async after(p) {
+    for (const id of p.journalNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
+    if (p.journalWasOn === false) {
+      await go(p, demoBase, '/settings/features/notes', () => p.getByRole('switch', { name: /daily notes/i }).first().waitFor())
+      await p.getByRole('switch', { name: /daily notes/i }).first().click(); await settle(p, 500)
+    }
+  } },
+  // The note page (notes-atlas): a note with headings, a callout and a link, its margin beside it; removed after.
+  { name: 'note-insert-and-details', server: D, async run(p) {
+    await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    p.studioNotes = await p.evaluate(async () => {
+      const post = async (title, description) => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, description }) })).json()).id
+      const budget = await post('Budget 2027', 'Kitchen 5 600 €, painting 900 €.')
+      const call = await post('Kitchen planning call', `> [!NOTE]\n> The fitters come on Tuesday at 8:00.\n\n## Agenda\n\n- [ ] Pick the worktop\n- [ ] Measure the window wall\n\n## Budget\n\n\`\`\`math\n\\text{total} = 4 \\times 1250 + 600\n\`\`\`\n\n## Next steps\n\nSee [Budget 2027](?note=${budget}).`)
+      return [budget, call]
+    })
+    await go(p, demoBase, '/notes', () => p.locator(`[data-note-key="note:${p.studioNotes[1]}"]`).waitFor())
+    await settle(p, 1500)
+    await p.locator(`[data-note-key="note:${p.studioNotes[1]}"] [data-note-open]`).click()
+    await p.locator('[data-notes-insert]').waitFor()
+    await p.locator('[data-details-place="margin"], [data-note-details]').first().waitFor().catch(() => {})
+    await settle(p, 800)
+  }, async after(p) {
+    for (const id of p.studioNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
   } },
   // Several notes at once (notes-bulk-actions): three new notes ticked, the Actions menu open; removed after.
   { name: 'notes-bulk', server: D, async run(p) {
@@ -670,7 +780,7 @@ const shots = [
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
     // Exact: the sidebar's brand line ("OpenTodo 1.12.0, new notes") also holds the words.
     await p.getByRole('button', { name: 'New note', exact: true }).first().click(); await settle(p, 800)
-    const title = p.locator('input[data-note-title-field]')
+    const title = p.locator('[data-note-title-field]')
     await title.waitFor(); await title.fill('Kitchen meeting'); await title.press('Enter')
     const editor = p.locator('[data-note-form] .notes-editor[contenteditable="true"]'); await editor.waitFor(); await editor.click()
     await p.keyboard.type('Agenda for Thursday. Next: [[quotes', { delay: 15 })

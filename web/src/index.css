@@ -1005,9 +1005,10 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor ul:has(> li.task-item):not(:has(> li:not(.task-item))) { @apply ps-0; }
 .notes-editor li.task-item { @apply relative list-none ps-6; }
 .notes-editor li.task-item::before {
-  @apply absolute inset-s-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-chip border border-input text-hint leading-none text-on-accent;
+  @apply absolute inset-s-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-chip border border-input text-hint text-on-accent;
   content: "";
-  /* Centred on the first line at any body size. */
+  /* Use the list item's line height, including when its text wraps. */
+  line-height: inherit;
   top: calc(0.5lh - 0.4375rem);
 }
 .notes-editor li.task-item[data-checked="true"]::before {
@@ -1036,6 +1037,32 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor .ProseMirror-hideselection *::selection { background: transparent; }
 /* editor-everywhere: quotes, code blocks, tables (scrolling in their own box), images, mentions. */
 .notes-editor blockquote { @apply space-y-2 border-s-[3px] border-strong ps-4; }
+/* A callout (note-callouts): a quote led by [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] or
+   [!CAUTION] is a soft box in its kind's colour, its name in bold first. The editor keeps
+   the marker in the text and draws it as the name (data-label) unless the caret is on it. */
+.md-callout { @apply space-y-1 rounded-control border-0 px-3 py-2 text-default; background: var(--callout-bg); }
+.md-callout[data-callout="note"] { --callout-bg: var(--ot-info-soft); --callout-text: var(--ot-info-soft-text); }
+.md-callout[data-callout="tip"] { --callout-bg: var(--ot-success-soft); --callout-text: var(--ot-success-soft-text); }
+.md-callout[data-callout="important"] { --callout-bg: var(--ot-accent-soft); --callout-text: var(--ot-accent-soft-text); }
+.md-callout[data-callout="warning"] { --callout-bg: var(--ot-warning-soft); --callout-text: var(--ot-warning-soft-text); }
+.md-callout[data-callout="caution"] { --callout-bg: var(--ot-danger-soft); --callout-text: var(--ot-danger-soft-text); }
+.md-callout__title { @apply m-0 flex items-center gap-1.5 font-semibold; color: var(--callout-text); }
+.notes-editor blockquote.md-callout { @apply border-s-0 ps-3; }
+/* A note's project and labels under its title (notes-foglio D2): quiet pills. */
+.note-chip { @apply inline-flex max-w-full min-h-7 items-center gap-1.5 rounded-full border border-soft px-2.5 py-0.5 text-meta text-default; }
+button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
+.note-chip--add { @apply border-transparent text-muted; }
+/* Another note shown in place (note-embeds): a quiet card with the note's link on top. */
+/* In the editor the link node holds it: the host is a block of its own. */
+.note-embed-host { display: block; }
+/* Alone on its line, it needs no caret line before or after it. */
+.notes-editor p:has(> .note-embed-host) > :is(.ProseMirror-separator, .ProseMirror-trailingBreak) { display: none !important; }
+.note-embed { @apply my-2 block rounded-control border border-soft px-3 py-2; }
+.note-embed__head { @apply mb-1 flex min-w-0 items-center gap-1.5 text-meta; }
+.note-embed__body { @apply space-y-2; }
+.note-embed--gone { @apply flex items-center gap-1.5 text-faint; }
+.md-callout__marker { font-size: 0; }
+.md-callout__marker::before { content: attr(data-label); font-size: var(--text-body); font-weight: 600; color: var(--callout-text); }
 .notes-editor pre { @apply overflow-x-auto rounded-control bg-sunken p-2 font-mono text-meta dark:bg-raised; white-space: pre; }
 /* notes-writing D5, D7: a code block reads as a page of code: 13/20, 12 px in, the Copy
    button over its top corner (on hover where there is one) instead of a row of its own,
@@ -1187,6 +1214,17 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-graph__empty { @apply pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center; }
 .notes-graph__zoom { @apply absolute inset-e-3 bottom-3 flex flex-col gap-0.5 rounded-control border border-default bg-surface p-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
 .notes-graph__centre { @apply absolute bottom-3 inset-s-3 flex max-w-[calc(100%-5rem)] items-center gap-2 rounded-control border border-default bg-surface py-0.5 ps-2.5 pe-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
+/* A note's Insert bar (notes-studio D2): the blocks by name over the text, clear of the
+   corner's buttons at its end; one line that never scrolls (what does not fit waits in More). */
+.notes-insert { @apply relative ms-auto inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-control border border-soft px-2.5 max-sm:px-0 text-meta font-medium text-default hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
+/* A phone's note page keeps its one toolbar within the width (reflow, M18). */
+[data-note-page] .editor-toolbar { @apply max-sm:gap-0; }
+.notes-insert__tile { @apply flex min-h-11 w-full items-center gap-2 rounded-card border border-soft px-3 text-start text-body text-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
+/* A docked note's Details beside its text (notes-studio D3): sticky in the panel's scroller. */
+.note-details { @apply sticky top-0 max-h-[calc(100dvh-8rem)] w-72 shrink-0 overflow-y-auto border-s border-soft px-3 pt-3 pb-6; }
+/* On a narrow panel, over the note's end (the room is the note's height; the card sticks). */
+.note-details-over { @apply absolute inset-y-0 end-0 z-raised; }
+.note-details-over > .note-details { @apply w-80 rounded-s-card bg-surface shadow-2; }
 .editor-toolbar { @apply -mx-2 mb-1 flex items-center gap-1 overflow-x-auto px-2 py-1; }
 /* A note's formatting row stays in view while a long note scrolls (#2014, #3001): it sticks
    at the top of the panel's or page's scroller, just under the page's own sticky header
@@ -1225,6 +1263,18 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
    the bar and the code, so it takes the rendered block's look and keeps the editor's
    own code typography. */
 .notes-editor .md-code > pre { @apply m-0; }
+/* A formula or diagram (note-math-diagrams D2): drawn under its source in the
+   editor, in place of the source in rendered Markdown. It scrolls sideways when it is
+   wider than the note, and follows the text colour. */
+.md-drawing { @apply overflow-x-auto px-3 py-2 text-center text-default; }
+.md-drawing:empty { @apply hidden; }
+.md-drawing[aria-busy] { @apply min-h-10; }
+.md-drawing svg { @apply mx-auto h-auto max-w-full; }
+.md-drawing .katex-display { @apply m-0; }
+.md-code[data-drawn] { @apply bg-transparent dark:bg-transparent; }
+.md-code[data-drawn] > .md-code__bar { @apply absolute inset-e-0 top-0; }
+.notes-editor .md-drawing { @apply border-t border-soft; }
+.md-drawing__failed { @apply m-0 text-start; }
 /* A note's outline (note-outline D2): the Outline button beside the Formatting toggle,
    or a column in the start margin, sticky inside the note's scroller and never a
    scroller of its own; the room around the note makes space for it. */
@@ -1239,6 +1289,33 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-outline__item[aria-current="location"] { box-shadow: inset 2px 0 0 var(--ot-accent); }
 .note-outline__item[aria-current="location"]:dir(rtl) { box-shadow: inset -2px 0 0 var(--ot-accent); }
 .note-column { @apply mx-auto w-full max-w-[40rem]; }
+/* notes-atlas D1, D3: the note as a page; the text in a reading column, the margin beside it on a wide screen. */
+.note-page { @apply flex items-start gap-10; }
+.note-page__text { @apply mx-auto w-full min-w-0 max-w-[42rem] flex-1 pb-16; }
+.note-page__text:has(.notes-frame[data-outline="column"]) { max-width: 55.5rem; padding-inline-start: 13.5rem; }
+.note-margin { @apply sticky top-4 w-60 shrink-0 space-y-6 pt-2 text-body; max-height: calc(100dvh - 6rem); overflow-y: auto; }
+.note-margin__head { @apply text-meta font-semibold text-faint; }
+.note-margin__outline { @apply border-s-2 border-soft ps-3 text-muted; }
+/* Stream (notes-atlas D5): each note a card with room around it; a day's heading sits apart.
+   A drawn formula or code block is cut with the card, never scrolled inside it. */
+.stream-list { @apply flex flex-col gap-2.5; }
+.stream-list > [data-stream-day] { @apply pt-3 first:pt-0; }
+.stream-entry { @apply rounded-card border border-soft bg-surface px-4 py-3 transition-colors hover:border-default; }
+.stream-entry [data-stream-text] :is(pre, .katex-display, .md-drawing) { overflow: hidden; }
+.stream-entry [data-stream-text] svg { max-width: 100%; height: auto; }
+/* Notes home (notes-atlas D2): Today and From your notes side by side, pinned notes as cards. */
+.notes-home { @apply mb-8 space-y-8; }
+.notes-home__now { @apply grid gap-4; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.notes-home__now:empty { display: none; }
+.notes-home__title { @apply text-meta font-semibold text-faint; }
+.notes-home__today { @apply flex flex-col gap-3 rounded-card border border-soft bg-surface p-4; }
+.notes-home__tasks { @apply flex flex-col gap-2 rounded-card border border-soft bg-surface p-4; }
+.notes-home__add { @apply w-full rounded-control border border-default bg-canvas px-3 py-2 text-body text-default placeholder:text-faint; }
+.notes-home__add:focus-visible { @apply outline-none ring-2 ring-accent; }
+.notes-home__cards { @apply grid gap-4; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.notes-card { @apply flex h-full min-h-[9.5rem] w-full flex-col gap-2 rounded-card border border-soft bg-surface p-4 text-start transition-colors hover:border-default hover:bg-hover; }
+.notes-card:focus-visible { @apply outline-none ring-2 ring-accent; }
+.notes-card__chip { @apply inline-flex items-center gap-1 rounded-chip bg-sunken px-2 py-0.5 text-meta text-muted; }
 .note-column:has(.notes-frame[data-outline="column"]) { max-width: 53.5rem; padding-inline-start: 13.5rem; }
 [data-task-notes-block]:has(.notes-frame[data-outline="column"]) { padding-inline-start: 13.5rem; }
 }
@@ -1476,6 +1553,14 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    share the surface's padding. Only a form page keeps its fields at 42 rem from the
    left edge; its header still spans the surface. */
 .page-frame[data-page-body="form"] > :not([data-page-header]) { max-width: 42rem; }
+/* A list of rows on a very wide surface (wide-screen-list D1, GitHub issue #3260): past
+   100 rem of surface the page keeps to 64 rem from the same left edge, so a row's date
+   and project stay near its title; the space on the right stays empty. Below 100 rem,
+   laptops and 1080p screens, nothing changes. Board, timeline and Columns keep the surface. */
+[data-list-room] { container: list-room / inline-size; }
+@container list-room (width >= 100rem) {
+  .page-frame[data-page-read] { max-width: 64rem; }
+}
 /* The selected row (inline-task-editing D5, precision-rows D4): a 2 px leading accent
    bar on the neutral selected-row surface, no ring. Hovering another row gives it the
    lighter hover surface; hovering the selected row adds nothing. */
@@ -2350,11 +2435,14 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
 :root[data-task-split] {
   --panel-w: clamp(22rem, var(--task-panel-w, clamp(26rem, 42vw, 44rem)), max(22rem, min(64rem, 100vw - 38rem)));
 }
-/* The Notes page's docked note (note-pane-width D1, D2): room to write, about half of the
-   content by default, or the width chosen with its own handle (`--note-panel-w`, this
-   device only), within the docked task's bounds. */
-:root[data-note-split] {
-  --panel-w: clamp(22rem, var(--note-panel-w, clamp(30rem, 46vw, 48rem)), max(22rem, min(64rem, 100vw - 38rem)));
+/* The calendar's planning list (plan-list-resizable, GitHub issue #3234): the docked panel's
+   width, or the width chosen with its own handle (`--plan-panel-w`, this device only), within
+   the docked task's bounds. */
+:root[data-plan-docked] {
+  --panel-w: clamp(22rem, var(--plan-panel-w, 26rem), max(22rem, min(64rem, 100vw - 38rem)));
+}
+@media (min-width: 90rem) {
+  :root[data-plan-docked] { --panel-w: clamp(22rem, var(--plan-panel-w, 30rem), max(22rem, min(64rem, 100vw - 38rem))); }
 }
 /* The panel's resize handle: a hairline that takes the accent on hover, focus and drag. */
 .panel-resize::after {
@@ -2434,7 +2522,16 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
   [data-row-title] { -webkit-line-clamp: none !important; line-clamp: none !important; }
   [data-task-id] { break-inside: avoid; }
   [data-group-header] { break-after: avoid; }
+  /* A note printed from its menu (note-callouts D3): only its copy under <body> (noteExport.ts), as drawn on screen.
+     In this layer: an !important in a layer beats an unlayered one. */
+  :root[data-print-note] #root { display: none !important; }
+  :root[data-print-note] #print-note { display: block !important; max-width: 48rem; margin-inline: auto; }
+  #print-note > h1 { @apply mb-4 text-h2 font-semibold; }
+  #print-note > .notes-editor { padding-inline: 0 !important; }
+  #print-note .md-callout, #print-note pre, #print-note .md-drawing, #print-note table, #print-note img { break-inside: avoid; }
+  #print-note .md-callout { border: 1px solid var(--ot-border); }
 }
+#print-note { display: none; }
 }
 
 /* Outside every layer, so a rotate utility on a mirrored chevron loses to it. */

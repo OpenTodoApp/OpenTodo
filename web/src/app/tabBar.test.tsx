@@ -290,7 +290,7 @@ describe('the tab bar while the list scrolls', () => {
     await waitFor(() => add()?.getAttribute('aria-label') === 'New note')
     await click(add())
     await waitFor(() => !!document.querySelector('.notes-editor[contenteditable="true"]'))
-    expect(document.activeElement).toBe(document.querySelector('input[data-note-title-field]'))
+    expect(document.activeElement).toBe(document.querySelector('textarea[data-note-title-field]'))
     const id = location.pathname.split('/').at(-1)!
     expect(add()).toBeNull()
     expect(bar()).toBeTruthy()
@@ -303,7 +303,7 @@ describe('the tab bar while the list scrolls', () => {
       await type(document.querySelector<HTMLTextAreaElement>('textarea[data-notes-source]')!, 'The final sentence')
     }
     // Leave before the 400 ms save timers: unmount must retain both fields.
-    const title = document.querySelector<HTMLInputElement>('[data-note-title-field]')!
+    const title = document.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!
     await act(async () => { title.focus() })
     await type(title, 'Test note')
     await act(async () => {
@@ -321,14 +321,14 @@ describe('the tab bar while the list scrolls', () => {
     // Reopening uses that same note, with its pending edits retained offline.
     await act(async () => { navigate({ view: 'notes', id }) })
     await waitFor(() => document.querySelector('.notes-editor[contenteditable="true"]')?.textContent === 'The final sentence')
-    expect(document.querySelector<HTMLInputElement>('[data-note-title-field]')!.value).toBe('Test note')
+    expect(document.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!.value).toBe('Test note')
     expect(add()).toBeNull()
     await click(document.querySelector('[data-page-back]')!)
     expect(location.pathname).toBe('/notes')
     expect(await db.notes.count()).toBe(1)
     await click(add())
     await waitFor(() => location.pathname.startsWith('/notes/') && location.pathname !== `/notes/${id}`)
-    await waitFor(() => document.activeElement === document.querySelector('input[data-note-title-field]'))
+    await waitFor(() => document.activeElement === document.querySelector('textarea[data-note-title-field]'))
     expect(await db.notes.count()).toBe(2)
     await r.unmount()
   })
@@ -340,7 +340,7 @@ describe('the tab bar while the list scrolls', () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await act(async () => { navigate({ view: 'notes', id }) })
     await waitFor(() => !!document.querySelector(`[data-note-page="${id}"] [data-note-title-field]`))
-    expect(document.querySelector('input[data-note-title-field]')).toBeNull()
+    expect(document.querySelector('textarea[data-note-title-field]')).toBeNull()
     expect(document.querySelector('.notes-editor[contenteditable="true"]')).toBeNull()
     expect(document.querySelector('[data-add-button]')).toBeNull()
     await click(document.querySelector('[data-page-back]')!)

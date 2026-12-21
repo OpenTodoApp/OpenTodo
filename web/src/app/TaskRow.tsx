@@ -69,11 +69,11 @@ import { dayPartName, dayPartOf, dayPartWord, type DayPart } from '../lib/dayPar
 import { energyChipLabel, energyName, energyOf, type Energy } from '../lib/energy'
 import { requestStatusName, requestStatusOf, type RequestStatus } from '../lib/requests'
 import { sectorLabel } from '../lib/sectorNames'
-import { formatSpan, spanOf, type Span } from '../lib/span'
+import { formatSpan, spanOf } from '../lib/span'
 import { usePendingDone } from '../lib/pendingDone'
 import { DOUBLE_CLICK_MS, type RowClickIntent } from './rowClick'
 import { shortAddresses } from '../lib/shortAddress'
-import { startClock } from '../lib/startClock'
+import { startWords } from '../lib/startWords'
 
 /** The details of an expanded row (row-expand D3), loaded on the first expand. */
 const RowDetails = lazy(() => import('./task-list/RowDetails'))
@@ -704,20 +704,6 @@ function CompactRow({ task, date, time, today, selected, readOnly = false, proje
       {readOnly && <span className="sr-only">{`, ${t('read-only')}`}</span>}
     </button>
   )
-}
-
-/**
- * The start chip's words: Someday, "Starts 3 Nov" or "Started 3 Nov"; a span
- * (multi-day-tasks D5) shows its range in the date's place, so the chip reads
- * "until 5 Nov" once it has begun and nothing before.
- */
-function startWords(start: string, time: string | null, span: Span | null, p: ResolvedDateTime): string | null {
-  if (span) return start > logicalToday() ? null : t('until {date}', { date: formatDate(span.last, 'compact', p) })
-  if (start === 'someday') return t('Someday')
-  // A start time (start-time D3) follows the date, and keeps the task waiting until then.
-  const date = time ? `${formatDate(start, 'compact', p)} ${formatTime(time, p)}` : formatDate(start, 'compact', p)
-  const ahead = start > logicalToday() || (!!time && `${start}T${time}` > startClock())
-  return ahead ? t('Starts {date}', { date }) : t('Started {date}', { date })
 }
 
 /**

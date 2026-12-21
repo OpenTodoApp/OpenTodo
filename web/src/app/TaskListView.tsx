@@ -50,7 +50,8 @@ import { isReusable } from '../lib/reusable'
  */
 function useListFrame(layoutPage: boolean, full: boolean, fieldColumns: boolean) {
   const width = full ? 'full' as const : fieldColumns || layoutPage ? 'wide' as const : 'list' as const
-  return { width, kind: frameKind(width, layoutPage ? 'layout' : 'standalone') }
+  // A list of rows reads in a 64 rem column on a very wide surface (wide-screen-list D1); a board, a timeline and Columns keep the surface.
+  return { width, kind: frameKind(width, layoutPage ? 'layout' : 'standalone'), read: !full && !fieldColumns }
 }
 
 /** Today's Earlier group header actions (page-rhythm D6). */
@@ -83,7 +84,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
     view: route.view, labelId: route.view === 'label' ? route.id : undefined, withSubProjectsOf: m.withSubProjects ? projectId ?? undefined : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
     habits: m.habits, isReadOnly, board, manual, ownOrder: !!ownOrder, dayOrderIds, treeView: m.treeView || m.nested, dropAt: drag.dropAt, draggingId: drag.draggingId, ticked: selection.ticked,
     showCheckbox: selectMode || (fine && selection.ticked.size > 0), selectMode, fieldColumns: m.fieldColumns, projectFieldDefs: m.projectFieldDefs, siblingPos: m.siblingPos,
-    timeColumn: m.timeColumn, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, hidden: m.display?.hidden, actions: rowActions, ...useAddLines(rows, ui), edgeOf, cardNotes,
+    timeColumn: m.timeColumn, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, hidden: m.rowHidden, actions: rowActions, ...useAddLines(rows, ui), edgeOf, cardNotes,
     inlineId: inline?.id ?? null, renderInline, expandedId, swipe: useListSwipe(listRoot, !fine && selection.ticked.size === 0 && !selectMode && !board, rows.length),
     swipeEditTitle: !timeline,
     editInPlace: !board && !timeline,
@@ -105,8 +106,9 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   if (headerProject && projectCalendar) return <ProjectCalendarLayout project={headerProject} userId={userId} onCycle={toggleViewMode} onChoose={chooseViewMode} />
 
   return (
-    <ListReorderContext.Provider value={s.listReorder}><UrgencyContext.Provider value={m.urgency}><div ref={room} className="min-w-0 px-page-gutter pb-6">
+    <ListReorderContext.Provider value={s.listReorder}><UrgencyContext.Provider value={m.urgency}><div ref={room} className="min-w-0 px-page-gutter pb-6" data-list-room>
         <div className={PAGE_FRAME} data-page-body={frame.width} data-page-frame={frame.kind} data-page-gutter="outside" data-list-page
+          data-page-read={frame.read ? '' : undefined}
           data-page-project={route.view === 'project' ? '' : undefined}>
           {headerProject ? (
             <ProjectHeader project={headerProject} userId={userId} actions={pageActions} subtitle={board ? currentColumn : undefined} extraGroups={boardGroups} print={!board && !timeline}

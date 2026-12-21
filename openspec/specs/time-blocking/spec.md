@@ -590,3 +590,25 @@ While a task, a slot or an event is dragged, resized or placed on the Day or Wee
 #### Scenario: Move a block
 - **WHEN** the user drags a one-hour block to 14:00
 - **THEN** the ghost reads "14:00–15:00" and the title, without a length
+
+### Requirement: Planning list width
+From 1024 px the planning list's left edge SHALL be a resize handle that works as the docked task's ("Panel width and expansion" in `app-shell`): dragging changes the width, ← and → change it by 16 px (64 px with Shift), and Home or a double click restore the default. The handle SHALL be a focusable separator named "Resize the planning list". The width SHALL be kept on the device apart from the task panel's width and SHALL never be synced. It SHALL stay between 22 rem and the window's width less 38 rem (at most 64 rem). Below 1024 px the list keeps its sheet and has no handle.
+
+#### Scenario: Widen the planning list
+- **WHEN** the user drags the planning list's left edge 100 px to the left on a 1600 px wide screen, then reloads the Calendar
+- **THEN** the list is 100 px wider, and after the reload it keeps that width while a docked task keeps its own
+
+#### Scenario: No handle on a narrow window
+- **WHEN** the user opens the planning list on a 900 px wide window
+- **THEN** the list opens as a sheet without a resize handle
+
+### Requirement: Planning list keeps a project's shape
+When the planning list's source is a project, it SHALL show the project's unplaced tasks under the project's live section headings in section order, tasks without a section first and without a heading, each heading with its count and total estimate. A subtask SHALL be indented under its parent in the project's order. Tasks of an archived section SHALL be left out, a task of a deleted section SHALL count as without a section, and a section with no task to plan SHALL not show. When the source is a saved view that groups into two or more groups, the list SHALL keep the view's groups. Lists and labels SHALL stay one flat list.
+
+#### Scenario: Sections and subtasks
+- **WHEN** the user plans from "Home renovation", which has the sections "Planning" and "Waiting" and a task "Kitchen cabinets" with the subtask "Order the hinges"
+- **THEN** "Kitchen cabinets" shows first with "Order the hinges" indented under it, then "Planning" and "Waiting" with their tasks and counts
+
+#### Scenario: Archived section
+- **WHEN** the project's "Someday" section is archived
+- **THEN** none of its tasks show in the planning list

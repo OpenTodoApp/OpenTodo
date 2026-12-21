@@ -329,11 +329,12 @@ const PROJECT_ROWS = 20
 /**
  * The Project widget's projects (android-project-widget D1): the ones the sidebar shows (neither
  * archived nor trashed), of every workspace, in its order, at most 50; each with its count of
- * open tasks and its first 20, ordered by position as the project's task tree, each subtask after
- * its parent. `tasks` are the widget's tasks (widgetTasks). Names and rows only while readable;
- * locked, the counts alone.
+ * open tasks and its first 20, in the order the project's Display options choose (`displays`, by
+ * project id; Position by default, the task tree's own order; GitHub issue #3230), each subtask
+ * after its parent. `tasks` are the widget's tasks (widgetTasks). Names and rows only while
+ * readable; locked, the counts alone.
  */
-export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'>[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS): NonNullable<ShellWidgetData['projects']> {
+export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'>[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, displays: ReadonlyMap<string, Pick<ListDisplay, 'sortBy' | 'sortDir'>> = new Map()): NonNullable<ShellWidgetData['projects']> {
   const shown = flattenTree(buildTree(projects.filter((p) => !p.archived && !p.deleted_at)).roots).slice(0, PROJECT_MAX).map((n) => n.item)
   const byProject = new Map<string, Task[]>()
   for (const task of tasks) {
@@ -343,7 +344,11 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
     else byProject.set(task.project_id, [task])
   }
   return shown.map((p) => {
-    const list = flattenTree(buildTaskTree(byProject.get(p.id) ?? []).roots).map((n) => n.item)
+    const roots = buildTaskTree(byProject.get(p.id) ?? []).roots
+    const display = displays.get(p.id)
+    // Position, ascending, is the tree's own order (listGroups displayOrder); Urgency has no scorer here and reads as due date.
+    const order = display && !(display.sortBy === 'position' && display.sortDir === 'asc') ? compareTasks(display.sortBy, display.sortDir) : null
+    const list = flattenTree(order ? [...roots].sort((a, b) => order(a.item, b.item)) : roots).map((n) => n.item)
     if (locked) return { id: p.id, count: list.length, tasks: [] }
     return {
       id: p.id,
@@ -541,7 +546,7 @@ function upcomingOptions(tasks: readonly Task[], open: readonly Task[], projects
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 async function publishToday(now = Date.now()): Promise<void> {
   const enc = encryptionSnapshot()
-  const [tasks, memberships, me, projects, workspaces, prefs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me')])
+  const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray()])
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
@@ -565,7 +570,8 @@ async function publishToday(now = Date.now()): Promise<void> {
       scoreOf: (pool) => inboxUrgency(pool, today, viewerZone(), currentDayStart()),
     }),
     // The Project widget's projects (android-project-widget D1), of every workspace.
-    projects: shellProjects(open, projects, locked, progress),
+    // Each in its project's own order (Display options, project_prefs sort_by and sort_dir).
+    projects: shellProjects(open, projects, locked, progress, new Map(projectPrefs.map((row) => [row.id, listDisplayOf('project', row)]))),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks
     // (the current workspace's visible open tasks), only to a shell that sets it.
     ...(has('badge') ? { badge: shellBadge(deriveSets(byIdOrder(tasks), projects, workspaces).here.filter((task) => !task.completed_at), today, me, badgeMode()) } : {}),

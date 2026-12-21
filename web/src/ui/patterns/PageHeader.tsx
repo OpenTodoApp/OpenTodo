@@ -14,8 +14,9 @@
 // Every page shares one rhythm (page-rhythm-tokens): the `page-gutter` at the sides,
 // `page-top` above the header row and `page-gap` between the header and the content,
 // spacing tokens in index.css that PageBody and this header apply, so no view sets its own.
-import { createContext, use, useEffect, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+import { createContext, use, useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { openHelp } from '../../lib/helpRequest'
+import { takePageMenuRequest, usePageMenuRequest } from '../../lib/surfaceRequests'
 import { Menu } from '../overlay/Menu'
 import { MenuItem, MenuTailContext, type MenuTail } from '../Menu'
 import { IconButton, LinkButton } from '../Button'
@@ -102,6 +103,8 @@ export interface PageHeaderProps {
   kind?: 'day' | 'tool'
   /** A day page's briefing under the title: one or two sentences at the prose step. */
   briefing?: ReactNode
+  /** The page shows its title itself (a note's title field, notes-foglio D3): on a phone the large title is left for screen readers only, and the bar takes it once scrolled. */
+  titleInBody?: boolean
 }
 
 /** The title of a day page at the display step, of every other page at the header step (precision-shell D1). */
@@ -229,6 +232,9 @@ export function PageBarTitle({ children }: { children: ReactNode }) {
   return <h1 className="flex min-w-0 flex-1 items-center text-h3 font-semibold text-strong" data-phone-title>{children}</h1>
 }
 
+/** How long a native list's request for the page's menu waits for a header to take it. */
+const PAGE_MENU_ASK_MS = 2000
+
 /**
  * The right side of a page header or of the phone bar: actions, the overflow menu, Help.
  * `helpInMenu` (the phone bar, phone-header-room; a narrow header, tablet-header-room): Help is the last item of the page's
@@ -240,16 +246,28 @@ export function PageActions({ actions, overflow, menu, help, helpInMenu = false 
     render: (trigger) => <MenuItem label={t('Help')} icon="circle-help" data-help-screen={help} onSelect={() => openHelp(help, trigger)} />,
     claim: () => { setHeld((n) => n + 1); return () => setHeld((n) => n - 1) },
   } : null), [help, helpInMenu])
+  // A native list's More options (native-list-menus D1) opens this page's menu: the page's own, else the overflow.
+  const menus = useRef<HTMLSpanElement>(null)
+  const asked = usePageMenuRequest()
+  useEffect(() => {
+    if (asked === null) return
+    const trigger = menus.current?.querySelector<HTMLButtonElement>('button[aria-haspopup]')
+    if (!trigger) return
+    takePageMenuRequest()
+    if (Date.now() - asked < PAGE_MENU_ASK_MS) trigger.click()
+  }, [asked, menu, overflow])
   return (
     <>
       {actions}
       <MenuTailContext.Provider value={tail}>
-        {menu}
-        {overflow && (
-          <Menu kind="menu" label={t('More actions')} trigger={<Icon name="ellipsis" size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" width="sm:w-60">
-            {overflow}
-          </Menu>
-        )}
+        <span ref={menus} className="contents" data-page-menus>
+          {menu}
+          {overflow && (
+            <Menu kind="menu" label={t('More actions')} trigger={<Icon name="ellipsis" size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" width="sm:w-60">
+              {overflow}
+            </Menu>
+          )}
+        </span>
       </MenuTailContext.Provider>
       {help && !(tail && held > 0) && <IconButton icon="circle-help" label={t('Help')} size="sm" data-help-screen={help} aria-haspopup="dialog" onClick={(e) => openHelp(help, e.currentTarget)} />}
     </>

@@ -11,7 +11,7 @@
         "writeOnly",
         "notDetermined"
       ],
-      "x-since": 2
+      "x-since": 3
     },
     "ShellDeviceCalendarsRequest": {
       "description": "The argument of `readDeviceCalendars`: the days to read (inclusive, `YYYY-MM-DD`) and the calendars whose occurrences to return. The shell asks the system for access only when `requestAccess` is true and nothing was decided yet.",
@@ -44,7 +44,7 @@
         "calendarIds"
       ],
       "additionalProperties": false,
-      "x-since": 2
+      "x-since": 3
     },
     "ShellDeviceCalendar": {
       "description": "One calendar the device can read: the device's id for it, its title, its colour as #rrggbb and the account it belongs to (iCloud, Google, Exchange…).",
@@ -75,7 +75,7 @@
         "account"
       ],
       "additionalProperties": false,
-      "x-since": 2
+      "x-since": 3
     },
     "ShellDeviceWhen": {
       "description": "One end of an occurrence, shaped like a task's due: a date, and for a timed event a wall clock and the event's IANA zone, no zone for a floating one.",
@@ -98,7 +98,7 @@
         "date"
       ],
       "additionalProperties": false,
-      "x-since": 2
+      "x-since": 3
     },
     "ShellDeviceOccurrence": {
       "description": "One occurrence of an asked calendar, with recurrences expanded by the system. `instance` tells occurrences of one event apart. The shell hands over what the system gives; the page drops the details of a busy-only calendar.",
@@ -149,7 +149,7 @@
         "free"
       ],
       "additionalProperties": false,
-      "x-since": 2
+      "x-since": 3
     },
     "ShellDeviceCalendars": {
       "description": "The answer of `readDeviceCalendars`: the access status, the id of the device's calendar store (stable across sign-outs, so the page names this device by it), every calendar the device can read, and the occurrences of the asked ones in the asked days. Without full access both lists are empty.",
@@ -184,7 +184,7 @@
         "occurrences"
       ],
       "additionalProperties": false,
-      "x-since": 2
+      "x-since": 3
     }
   },
   "x-methods": {

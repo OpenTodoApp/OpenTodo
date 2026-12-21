@@ -20,6 +20,16 @@ enum ListItem: Identifiable, Equatable {
     case hint(section: String, String)
     case empty(ShellListEmpty)
 
+    /// The section the item belongs to (nil: none, a part of the whole list).
+    var section: String? {
+        switch self {
+        case .events(let s, _), .more(let s, _), .hint(let s, _): return s
+        case .heading(let s, _): return s.id
+        case .row(_, let s, _, _, _, _): return s
+        default: return nil
+        }
+    }
+
     var id: String {
         switch self {
         case .tiles: return "tiles"
@@ -40,26 +50,44 @@ enum ListItem: Identifiable, Equatable {
 enum ListBlock: Identifiable, Equatable {
     case item(ListItem)
     case rows(section: String, reorderable: Bool, [ListItem])
+    /// Sections one after the other whose rows a drag carries from one to another (native-list-move):
+    /// their headings, events and rows in one run, where only the rows move.
+    case span([ListItem])
 
     var id: String {
         switch self {
         case .item(let i): return i.id
         case .rows(let s, _, _): return "rows:\(s)"
+        case .span(let items): return "span:\(items.first?.id ?? "")"
         }
     }
 
     /// The row ids of a run, in order.
     var rowIds: [String] {
-        guard case .rows(_, _, let items) = self else { return [] }
+        let items: [ListItem]
+        switch self {
+        case .rows(_, _, let i), .span(let i): items = i
+        case .item: return []
+        }
         return items.compactMap { if case .row(let r, _, _, _, _, _) = $0 { return r.id } else { return nil } }
     }
 }
 
 enum ListModel {
     /// The blocks of `items`: the rows of a section together, everything else on its own.
-    static func blocks(_ items: [ListItem]) -> [ListBlock] {
+    static func blocks(_ items: [ListItem], across: Set<String> = []) -> [ListBlock] {
         var out: [ListBlock] = []
         for item in items {
+            // The sections a row moves across (native-list-move): one run from the first heading to the last row.
+            if let s = item.section, across.contains(s) {
+                if case .span(var run)? = out.last {
+                    run.append(item)
+                    out[out.count - 1] = .span(run)
+                } else {
+                    out.append(.span([item]))
+                }
+                continue
+            }
             guard case .row(_, let section, let reorderable, _, _, _) = item else {
                 out.append(.item(item))
                 continue
@@ -97,8 +125,16 @@ enum ListModel {
         if !view.tiles.isEmpty { out.append(.tiles(view.tiles)) }
         if let strip = view.strip, !strip.isEmpty { out.append(.strip(strip)) }
         before.filter { $0.kind != briefing }.forEach { out.append(.card($0)) }
+        // Rows a drag carried into another section (native-list-move) show there until the view agrees.
+        var pool: [String: ShellRowView] = [:]
+        var home: [String: String] = [:]
+        for s in view.sections { for r in s.rows where pool[r.id] == nil { pool[r.id] = r; home[r.id] = s.id } }
+        var carried: [String: String] = [:]
+        for (s, ids) in order { for id in ids where home[id] != nil && home[id] != s { carried[id] = s } }
         for s in view.sections {
-            let rows = unfolded(reordered(s.rows.filter { !hidden($0.id, s.id) }, order[s.id]), rowFolds)
+            let own = s.rows.filter { carried[$0.id] == nil || carried[$0.id] == s.id }
+            let brought = (order[s.id] ?? []).filter { carried[$0] == s.id }.compactMap { pool[$0] }
+            let rows = unfolded(reordered((own + brought).filter { !hidden($0.id, s.id) }, order[s.id]), rowFolds)
             let open = s.folded == true ? opened.contains(s.id) : !closed.contains(s.id)
             if s.title != nil { out.append(.heading(s, open: open)) }
             if !open { continue }
@@ -138,6 +174,23 @@ enum ListModel {
             let x = at[a.element.id] ?? Int.max, y = at[b.element.id] ?? Int.max
             return x != y ? x < y : a.offset < b.offset
         }.map(\.element)
+    }
+
+    /// Where a drag left a row of a run of sections (native-list-move): `items` the run, the row at
+    /// `from` now at `to` (its index once moved). The section it landed in (the one of the nearest
+    /// part above it) and that section's rows in their new order; nil above the first heading.
+    static func landed(_ items: [ListItem], from: Int, to: Int) -> (section: String, ids: [String])? {
+        guard items.indices.contains(from), case .row(let moved, _, _, _, _, _) = items[from] else { return nil }
+        var next = items
+        let item = next.remove(at: from)
+        let at = min(max(to, 0), next.count)
+        next.insert(item, at: at)
+        guard at > 0, let section = next[..<at].last(where: { $0.section != nil })?.section else { return nil }
+        let ids = next.enumerated().compactMap { (i, x) -> String? in
+            guard case .row(let r, let s, _, _, _, _) = x else { return nil }
+            return i == at || (s == section && r.id != moved.id) ? r.id : nil
+        }
+        return (section, ids)
     }
 
     /// The order of `ids` after the row `id` moved `steps` places (down when positive), clamped to

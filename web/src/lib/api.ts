@@ -64,10 +64,20 @@ export interface MapResult {
 }
 
 /** The owner's map switch and providers; `locked` names fields set by an OPENTODO_MAPS* variable. */
+/** The search service to credit beside its results (Geoapify's free plan asks for it). */
+export interface MapAttribution {
+  name: string
+  url: string
+}
+
 export interface MapsSetting {
   enabled: boolean
   tiles_url: string
   geocoder_url: string
+  /** The address search in use: Geoapify only while its key is stored (address-search-key). */
+  geocoder: 'photon' | 'geoapify'
+  /** Whether a Geoapify key is stored; the key itself never reaches the browser. */
+  geocoder_key_set: boolean
   locked: string[]
   defaults: { tiles_url: string; geocoder_url: string }
 }
@@ -374,7 +384,7 @@ export const api = {
   transferProject: (projectId: string, userId: string) =>
     request<Membership>('POST', `/api/v1/projects/${encodeURIComponent(projectId)}/transfer`, { userId }),
   // Trash and history (OpenSpec change `trash-and-history`): history is read live, never cached.
-  history: (entity: 'task' | 'project', id: string, before?: number) =>
+  history: (entity: 'task' | 'project' | 'note', id: string, before?: number) =>
     request<HistoryPage>('GET', `/api/v1/${entity}s/${encodeURIComponent(id)}/history${before ? `?before=${before}` : ''}`),
   purge: (entity: 'task' | 'project' | 'note', id: string) =>
     request<{ purged: PurgeCounts }>('DELETE', `/api/v1/${entity}s/${encodeURIComponent(id)}/purge`),
@@ -653,12 +663,12 @@ export const api = {
     request<{ url: string }>('POST', '/api/v1/calendar-sync/microsoft/start', connectionId ? { connection_id: connectionId } : {}),
   // Issue import (OpenSpec issue-connections): connections are server data, never ops.
   /** Maps (task-locations): address search and reverse search through the server's map proxy. */
-  mapSearch: (q: string, lang: string) =>
-    request<{ results: MapResult[] }>('GET', `/api/v1/maps/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=5`),
+  mapSearch: (q: string, lang: string, near?: { lat: number; lon: number }) =>
+    request<{ results: MapResult[]; attribution?: MapAttribution }>('GET', `/api/v1/maps/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=5${near ? `&near=${near.lat.toFixed(2)},${near.lon.toFixed(2)}` : ''}`),
   mapReverse: (lat: number, lon: number, lang: string) =>
     request<{ result: MapResult | null }>('GET', `/api/v1/maps/reverse?lat=${lat}&lon=${lon}&lang=${encodeURIComponent(lang)}`),
   getMapsSetting: () => request<MapsSetting>('GET', '/api/v1/settings/maps'),
-  putMapsSetting: (s: { enabled: boolean; tiles_url?: string; geocoder_url?: string }) => request<MapsSetting>('PUT', '/api/v1/settings/maps', s),
+  putMapsSetting: (s: { enabled: boolean; tiles_url?: string; geocoder_url?: string; geocoder?: 'photon' | 'geoapify'; geocoder_key?: string }) => request<MapsSetting>('PUT', '/api/v1/settings/maps', s),
   /** Automation rules (automation-rules): the server's state, run log and switches; the rules themselves sync. */
   myRules: () => request<RulesStatus>('GET', '/api/v1/me/rules'),
   ruleRuns: (id: string) => request<{ runs: RuleRun[] }>('GET', `/api/v1/rules/${encodeURIComponent(id)}/runs`),
@@ -701,6 +711,8 @@ export const api = {
   pauseRules: (paused: boolean) => request<{ enabled: boolean; paused: boolean }>('PUT', '/api/v1/me/rules/paused', { paused }),
   automationsSwitch: ownerSwitch<AutomationsSetting>('automations'),
   issuesSwitch: ownerSwitch('issues'),
+  // desk-switch-settings: the owner switch desks.enabled (desk-forms D7).
+  desksSwitch: ownerSwitch('desks'),
   listIssueConnections: () => request<{ connections: IssueConnection[] }>('GET', '/api/v1/issues/connections'),
   createIssueConnection: (body: IssueConnectionInput) => request<{ connection: IssueConnection }>('POST', '/api/v1/issues/connections', body),
   patchIssueConnection: (id: string, body: IssueConnectionInput) =>

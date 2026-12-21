@@ -3,6 +3,7 @@
 // Inbox's routines, handed to listView(). Mounted by the channel host only while a surface
 // subscribes to the route. `fold` applies a fold where the web list stores it (D3).
 import { useCallback, useMemo } from 'react'
+import { useRowDetails } from './useRowDetails'
 import type { ShellListView } from '../../generated/bridge'
 import { act } from '../actionError'
 import { briefingHead } from '../Briefing'
@@ -13,7 +14,11 @@ import { percentOf, projectProgressOf, shareOf, showsProgress } from '../../lib/
 import { inMaintenance } from '../../lib/reviewCadence'
 import { projectLine } from '../projectLine'
 import { t } from '../../lib/i18n'
-import { completedOpenKey, subProjectLead } from '../../lib/listGroups'
+import { completedOpenKey, dayOrderRows, dayOrderSiblings, subProjectLead, type ListGroup } from '../../lib/listGroups'
+import type { UndoableResult } from '../../lib/undoActions'
+import type { ReorderList } from '../../lib/listReorder'
+import { has } from '../../lib/shell'
+import { USER_PREFS_ID } from '../../lib/userPrefs'
 import { cachedInbox, inboxLines, useRoutinesSeen } from '../../lib/rules/inbox'
 import { useHasRoutines } from '../../lib/rules/hasRoutines'
 import { useRules } from '../../lib/rules/store'
@@ -36,6 +41,13 @@ export interface LiveList {
   view: ShellListView | null
   /** Opens (true) or folds (false) a section of the list, where the web list stores the fold. */
   fold: (section: string, open: boolean) => boolean
+  /**
+   * A drag's drop between `above` and `below` (native-list-reorder), written where the web list's drop writes it; in
+   * `section` when it is another section of the list (native-list-move). Null when it writes nothing.
+   */
+  reorder: (id: string, above?: string, below?: string, section?: string) => Promise<UndoableResult | null>
+  /** Move up (-1) or Move down (1) in the row's section (native-row-menu); null at the edge. */
+  step: (id: string, step: -1 | 1) => Promise<UndoableResult | null>
 }
 
 const NATIVE: readonly string[] = ['inbox', 'upcoming', 'project', 'label'] satisfies NativeList[]
@@ -54,6 +66,7 @@ export function useListView(path: string): LiveList {
   const list = route.view as NativeList
   const deadlineDates = useDeadlineDates()
   const m = useListModel(route, userId)
+  const details = useRowDetails(m.display?.rowLayout, m.memberMap, userId)
   const enc = useEncryption()
   const locked = enc.enabled && !enc.unlocked
   const collapsedGroups = useCollapsedGroups()
@@ -75,6 +88,19 @@ export function useListView(path: string): LiveList {
     const members = m.memberMap.get(project.id)?.members.length
     return projectLine({ percent: share === null ? null : percentOf(share), members, viewer: m.projectReadOnly, maintenance: inMaintenance(project) })
   }, [list, project, m.allTasks, m.memberMap, m.projectReadOnly])
+  // The sections a drag reorders, as the web list's (native-list-reorder): Upcoming's days of the day order, a
+  // label's groups, a project's or the Inbox's own sections; only in a shell whose lists send their route.
+  const reorderable = useCallback((g: ListGroup): boolean => {
+    if (!has('list-reorder')) return false
+    if (list === 'upcoming') return !!g.daySlot
+    if (list === 'label') return true
+    if (list === 'project' && !m.projectEditable) return false
+    return !g.subProject && g.laterOf === undefined && g.key !== COMPLETED_SECTION
+  }, [list, m.projectEditable])
+  // The sections a row is dragged into from another (native-list-move), as the web list's drop: Upcoming's days and
+  // parts of a day, the Inbox's and a project's own sections; a label's groups keep their rows.
+  const across = useCallback((g: ListGroup): boolean => has('list-move') && list !== 'label' && reorderable(g)
+    && (list === 'upcoming' || g.section !== undefined), [list, reorderable])
   const foldCtx = useMemo(() => ({ view: route.view, collapsedGroups, summarised, sectioned }), [route.view, collapsedGroups, summarised, sectioned])
 
   const eventsFor = useMemo(() => {
@@ -102,21 +128,21 @@ export function useListView(path: string): LiveList {
     return listView({
       list, route: path, title,
       subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : projectMeta || (briefing ? briefingHead(briefing) : undefined),
-      groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates,
+      groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates, details,
       readOnly: m.projectReadOnly,
       folds: m.treeView,
       sectionAdd: m.sectionsEditable,
       // Process, as the phone's bar offers it while the Inbox holds tasks (native-lists-polish D1).
       ...(list === 'inbox' && m.ownRows.length > 0 ? { primary: { label: t('Process'), icon: 'inbox', route: routePath({ view: 'triage' }) } } : {}),
-      ...(list === 'project' && project ? { mark: project.color, layouts: true } : {}),
+      ...(list === 'project' && project ? { mark: project.color, layouts: true, ...(m.sectionsEditable ? { addSection: project.id } : {}) } : {}),
       displayOptions: true,
       // As the phone list's rows (ListGroups): a list of one project, a label's or the Inbox leaves the project out.
       showProject: list === 'upcoming',
       ...(m.withSubProjects && project ? { subProjectsOf: project.id } : {}),
       ...(list === 'label' && m.currentLabel ? { omitLabel: m.currentLabel.id } : {}),
       fold: foldCtx,
-      // Reordering in these lists stays in the web list for now (the `reorder` intent moves Today's day order).
-      reorderable: () => false,
+      reorderable,
+      across,
       earlierActions: !!m.upcomingToday,
       eventsFor,
       ...(upcoming && cal.toggle !== undefined ? { eventsShown: cal.toggle } : {}),
@@ -127,7 +153,7 @@ export function useListView(path: string): LiveList {
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates])
+  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, reorderable, across, details])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.projectId) {
@@ -147,7 +173,40 @@ export function useListView(path: string): LiveList {
     return true
   }, [m, groups, foldCtx])
 
-  return { view, fold }
+  // The list's own order, as a drag or a step writes it (native-list-reorder, native-row-menu).
+  const orderList = useCallback((): ReorderList | null => {
+    if (list === 'upcoming') return { kind: 'upcoming', order: dayOrderRows(groups).map((r) => r.task), siblings: (id) => dayOrderSiblings(groups, id) }
+    if (list === 'label') {
+      if (!m.currentLabel) return null
+      const siblings = (id: string) => groups.find((g) => g.rows.some((r) => r.task.id === id))?.rows.map((r) => r.task) ?? []
+      return { kind: 'label', id: m.currentLabel.id, tasks: m.rows.map((r) => r.task), siblings }
+    }
+    if (list === 'project' && !m.projectEditable) return null
+    return { kind: 'positions', task: (x) => m.taskMap.get(x), manual: m.listDisplay.onReorder }
+  }, [list, groups, m])
+  const reorder = useCallback(async (id: string, above?: string, below?: string, section?: string) => {
+    const { reorderInList, dropInDayGroup, dropInSection } = await import('../../lib/listReorder')
+    // Into another section (native-list-move): another day of Upcoming, another section of the Inbox or a project.
+    const into = section !== undefined && has('list-move') ? groups.find((g) => g.key === section) : undefined
+    if (into && list === 'upcoming') {
+      const host = { entity: 'user_prefs' as const, id: USER_PREFS_ID, page: 'upcoming' as const }
+      const r = await dropInDayGroup(host, dayOrderRows(groups).map((r) => r.task), groups, m.dayParts, { id, section: into.key, above, below })
+      if (r !== undefined) return r
+    } else if (into && into.section !== undefined && list !== 'label' && (list !== 'project' || m.projectEditable)) {
+      const name = into.section ? into.section.name || t('Untitled section') : t('No section')
+      const r = await dropInSection((x) => m.taskMap.get(x), { id: into.section?.id ?? null, name }, { id, section: into.key, above, below }, m.listDisplay.onReorder)
+      if (r !== undefined) return r
+    }
+    if (!above && !below) return null
+    const at = orderList()
+    return at ? reorderInList(at, id, above, below) : null
+  }, [orderList, groups, list, m])
+  const step = useCallback(async (id: string, by: -1 | 1) => {
+    const at = orderList()
+    return at ? (await import('../../lib/listReorder')).stepInList(at, id, by) : null
+  }, [orderList])
+
+  return { view, fold, reorder, step }
 }
 
 /** The Inbox's routines since the last visit, as its slot shows them from the kept answer. */

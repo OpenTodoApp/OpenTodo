@@ -20,7 +20,7 @@ import { logicalToday } from '../lib/dates'
 import { requestQuickAddSheet } from './QuickAddSheet'
 import { nextTimedToday, useTabCounts } from './tabCounts'
 import { openTaskPage } from './taskTrail'
-import { navigate, type Route } from './router'
+import { navigate, projectsTabRoute, type Route } from './router'
 import { TAB_FRAME, TAB_HEIGHT, tabBarFrame } from './phoneFrame'
 import { type FrameChrome, reportChrome, setFrameActions } from './nativeFrame'
 
@@ -99,7 +99,7 @@ function useTabHold() {
 export function useTabActions(onSearch: () => void): { tap: (id: string) => void; holds: Record<string, (() => void) | undefined> } {
   const open = useOpenTasks()
   return {
-    tap: (id) => { const route = TAB_BY_ID[id]?.route; if (route) navigate(route); else onSearch() },
+    tap: (id) => { if (id === 'projects') navigate(projectsTabRoute()); else { const route = TAB_BY_ID[id]?.route; if (route) navigate(route); else onSearch() } },
     holds: {
       today: () => { const next = nextTimedToday(open, logicalToday(), new Date()); if (next) openTaskPage(next.id, { from: '/today', label: t('Today') }); else navigate({ view: 'today' }) },
       inbox: () => { navigate({ view: 'inbox' }); setTimeout(() => requestQuickAddSheet(), 0) },
@@ -164,7 +164,7 @@ export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; o
         const active = !!item.route && (route.view === item.route.view || (item.id === 'projects' && route.view === 'project'))
         const count = active ? 0 : item.id === 'inbox' ? counts.inbox : item.id === 'today' ? counts.today : 0
         return (
-          <button key={item.id} type="button" onClick={() => item.route && navigate(item.route)} data-rail-tab={item.id} aria-current={active ? 'page' : undefined}
+          <button key={item.id} type="button" onClick={() => item.route && navigate(item.id === 'projects' ? projectsTabRoute() : item.route)} data-rail-tab={item.id} aria-current={active ? 'page' : undefined}
             className={`${button} relative ${active ? 'bg-raised text-accent shadow-2 dark:bg-surface' : 'text-muted'}`}>
             <Icon name={item.icon} size="md" />
             {count > 0 && <span aria-hidden data-dot className="absolute top-2.5 end-2.5 h-1.5 w-1.5 rounded-full bg-accent" />}
@@ -178,10 +178,11 @@ export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; o
 }
 
 /** The floating add button above the tab bar; the sheet it opens is anchored to it. */
-/** On the Notes page it starts a note (`note`, notes-home): the one add of that phone screen. */
-export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; open: boolean; note?: boolean }>(function AddButton({ onClick, open, note = false }, ref) {
+/** On Notes it starts a note (`note`, notes-home) and on Habits a habit (`habit`, phone-steady-places D1): the one add of that phone screen. */
+export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; open: boolean; kind?: 'task' | 'note' | 'habit' }>(function AddButton({ onClick, open, kind = 'task' }, ref) {
+  const task = kind === 'task'
   return (
-    <button ref={ref} type="button" onClick={onClick} aria-label={note ? t('New note') : t('Add task')} aria-haspopup={note ? undefined : 'dialog'} aria-expanded={note ? undefined : open} data-add-button data-focus-key="add-button"
+    <button ref={ref} type="button" onClick={onClick} aria-label={kind === 'note' ? t('New note') : kind === 'habit' ? t('New habit') : t('Add task')} aria-haspopup={task ? 'dialog' : undefined} aria-expanded={task ? open : undefined} data-add-button={kind === 'task' ? '' : kind} data-focus-key="add-button"
       className={`fixed inset-e-[calc(0.75rem+var(--safe-end))] z-bar flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent shadow-3 press-accent-hover md:hidden`}
       style={{ bottom: `calc(${TAB_BAR_LIFT_REM}rem + var(--safe-bottom))` }}>
       <Icon name="plus" size="lg" />

@@ -728,6 +728,8 @@ function listFixtures(): Record<string, unknown> {
       // native-lists-polish: the header's button, the project's dot, the menu and the rows' folds.
       primary: v.primary?.label ?? null, mark: v.mark ?? null, menu: v.menu.map((a) => a.id),
       folds: v.sections.flatMap((s) => s.rows.filter((r) => r.fold).map((r) => ({ id: r.id, open: r.fold!.open }))),
+      // native-row-details: the Detailed rows, their notes and how many facts they show.
+      detailed: v.sections.flatMap((s) => s.rows.filter((r) => r.detailed).map((r) => ({ id: r.id, notes: r.notes ?? null, facts: r.facts.length }))),
     },
   })
   const section = (id: string, name: string) => ({ id, name, project_id: 'home' }) as unknown as NonNullable<ListGroup['section']>
@@ -746,6 +748,13 @@ function listFixtures(): Record<string, unknown> {
     'list-inbox.json': view('the Inbox with a task and a folded parent: Process in the header.', listView(base('inbox', '/inbox', 'Inbox', [
       { key: 'all', heading: null, rows: [{ ...row(byId('plain')), hasChildren: true, collapsed: true }] },
     ], { folds: true, displayOptions: true, primary: { label: 'Process', icon: 'inbox', route: '/triage' } }))),
+    // native-row-details: a shell that lists `row-details`, the Inbox in Detailed: the notes' start under the title, every fact.
+    'list-detailed.json': view('the Inbox in Detailed rows: a task with notes, a start, an estimate, its energy, an assignee and an origin; a plain one.', listView(base('inbox', '/inbox', 'Inbox', [
+      { key: 'all', heading: null, rows: [row(task('report', {
+        title: 'Write the quarterly report', due: { date: TODAY }, deadline: '2026-10-30', start: '2026-10-20', estimate_minutes: 90, energy: 'deep', assignee_id: 'u1',
+        origin: { kind: 'email', title: 'Q4 numbers' }, description: '## Outline\n- numbers from **finance**\n- notes from the offsite in Lisbon',
+      } as Partial<Task>)), row(byId('plain'))] },
+    ], { details: { layout: 'detailed', assignee: (t) => (t.assignee_id === 'u1' ? 'You' : null) }, dateTime: { order: 'DM', hour12: false, weekStart: 1 } as unknown as ListInput['dateTime'] }))),
     'list-board.json': view('a project shown as a board: the title alone, not native; the page shows.', notNative('Zuhause')),
   }
 }

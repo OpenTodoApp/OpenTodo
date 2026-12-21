@@ -1,1 +1,0 @@
-- **A reminder by touch in quick add.** A bell after the date tool, on a phone, beside a list's quick add line and in the Android and iOS sheets, offers At due time, 15 min, 1 hour or 1 day before and Tomorrow 09:00 in one tap, or Custom… to type your own. The pick is written into the line in its language, as "remind me 1 hour before" (#3059).

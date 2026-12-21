@@ -98,6 +98,12 @@ describe('the today view', () => {
     // The swipes' actions lead; a done task reopens.
     expect(row(ids.call).actions.slice(0, 2).map((a) => a.id)).toEqual(['complete', 'schedule'])
     expect(row(ids.call).actions[0].task).toEqual({ action: 'complete', ids: [ids.call] })
+    // The web row menu's quick dates, Reorder where the group takes it, Duplicate and More actions (native-row-menu).
+    const menu = row(ids.call).actions.map((a) => a.id)
+    expect(menu).toEqual(expect.arrayContaining(['tomorrow', 'move-up', 'move-down', 'move', 'more', 'delete']))
+    expect(menu.length).toBeLessThanOrEqual(12)
+    expect(menu).not.toContain('today')
+    expect(row(ids.call).actions.find((a) => a.id === 'more')!.task).toEqual({ action: 'row-menu', ids: [ids.call] })
     // A task done today leaves the list, as on the web, and counts in Done today, as the phone's glance counts it.
     expect(view.sections.flatMap((s) => s.rows).some((r) => r.id === ids.done)).toBe(false)
     expect(view.tiles.find((t) => t.kind === 'done')).toMatchObject({ done: 2, section: 'done' }) // the run and the subtask
@@ -134,9 +140,11 @@ describe('the today view', () => {
     }
     const v = todayView(input)
     expect(v.cards.map((c) => c.kind)).toEqual(['briefing', ...Array(EVENT_CARDS).fill('event'), 'habits', 'close-day'])
+    // Close the day belongs to Reviews: off in the workspace, no card (workspaces "A feature that is off is hidden").
+    expect(todayView({ ...input, closeDay: false }).cards.map((c) => c.kind)).toEqual(['briefing', ...Array(EVENT_CARDS).fill('event'), 'habits'])
     expect(v.cards[1]).toEqual({ kind: 'event', title: 'Event 0', summary: 'All day' })
     expect(v.sections.find((x) => x.id === 'done')!.actions).toEqual([{ id: 'win', label: 'Log a win', icon: 'plus', task: { action: 'sheet', ids: [], sheet: 'win' } }])
-    expect(v.sections.find((x) => x.id === 'done')!.rows[0].actions.map((a) => a.id)).toEqual(['complete', 'delete'])
+    expect(v.sections.find((x) => x.id === 'done')!.rows[0].actions.map((a) => a.id)).toEqual(['complete', 'more', 'delete'])
     // The briefing says the day is done: no empty line, and no Up next with nothing open.
     expect(v.empty).toBeUndefined()
     expect(v.tiles.map((x) => x.kind)).toEqual(['done'])
@@ -161,8 +169,10 @@ describe('the today view', () => {
       projectMap: new Map(), labelMap: new Map(), progress: new Map(), collapsedGroups: new Set(), reorderable: () => false,
       glance: { done: 0, total: 0, next: null, late: 0, open: 0 }, formatTime: (x) => x, briefing: null, habits: false, locked: false,
     }
-    expect(todayView(input).menu.map((a) => a.id)).toEqual(['select'])
-    expect(todayView({ ...input, eventsShown: false }).menu[1]).toEqual({ id: 'events', label: 'Show calendar events', icon: 'calendar-range', task: { action: 'events', ids: [], view: 'today', open: true } })
-    expect(todayView({ ...input, eventsShown: true }).menu[1]).toMatchObject({ label: 'Hide calendar events', task: { open: false } })
+    // Display options and the web Today's whole menu last (native-list-menus D1).
+    expect(todayView(input).menu.map((a) => a.id)).toEqual(['select', 'display', 'more'])
+    expect(todayView(input).menu[1].task).toEqual({ action: 'sheet', ids: [], sheet: 'display', view: 'today' })
+    expect(todayView({ ...input, eventsShown: false }).menu[2]).toEqual({ id: 'events', label: 'Show calendar events', icon: 'calendar-range', task: { action: 'events', ids: [], view: 'today', open: true } })
+    expect(todayView({ ...input, eventsShown: true }).menu[2]).toMatchObject({ label: 'Hide calendar events', task: { open: false } })
   })
 })

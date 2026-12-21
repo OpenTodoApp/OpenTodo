@@ -42,7 +42,7 @@
 - For an encrypted account, busy only starts on and the dialog says a calendar's titles would be stored unencrypted on the server, as URL subscriptions already are.
 
 **D5. The bridge: one read method with an answer, one shell event.**
-- `mobile/contract/schema/calendars.json`, `x-since: 2`, `VERSION` 1 → 2:
+- `mobile/contract/schema/calendars.json`, `x-since: 3`, `VERSION` 2 → 3 (version 2, the quick-add reminder, shipped in 1.24.0):
   - **Capability `device-calendars`.** The web app offers the feature only when the shell lists it.
   - **Method `readDeviceCalendars {requestAccess: boolean, from, to, calendarIds[]}`.**
     - The shell asks iOS for access only when `requestAccess` is true and the status is not determined. The web app sets it only from the "Add calendars from this iPhone" action.
@@ -160,7 +160,7 @@ One device writes each device calendar; everyone else only reads it. There is no
 
 - The migration only creates a table, so existing subscriptions are unchanged and no backfill is needed. It is idempotent.
 - Rollback: an older server ignores the new table. Its worker would try to fetch device rows with an empty URL and mark them failed, which is harmless and visible. The next upgrade clears it.
-- The bridge goes up to version 2. Shells of version 1 keep working without the feature.
+- The bridge goes up to version 3. Shells of an earlier version keep working without the feature.
 
 ## Open Questions
 

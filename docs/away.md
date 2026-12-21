@@ -18,7 +18,7 @@ Tell OpenTodo you are away and your repeating tasks skip those days, as if you h
 Open Today's menu (**⋯**) and choose **Away…**, or type *away* in the command palette.
 
 - **From** and **To**: the first and last day, both included, at most 90 days. The days can be in the past: set Away after a few ill days and the overdue occurrences of those days are skipped.
-- **Everything** covers every repeating task of your own. **Only** covers the ones in the projects, or with the labels, you choose. Your time away never moves someone else's work: a task assigned to someone else is never covered, and one in a shared project only when you choose that project under **Only**.
+- **Everything** covers every repeating task of your own. **Only** covers the ones in the projects, labels or workspaces you choose; a workspace includes its tasks without a project. Your time away never moves someone else's work: a task assigned to someone else is never covered, and one in a shared project only when you choose that project under **Only**.
 - **Pause reminders** (on by default) holds every reminder and the email digest while the period lasts.
 
 Before anything changes, the dialog says what it will do, for example *Skips 23 occurrences of 6 repeating tasks*. **Show details** lists each of those repeating tasks, with how many of its occurrences are skipped and when it is due afterwards, so you can check anything you would rather keep before you choose. Choose **Set away**. **Undo** in the message that follows puts every occurrence back.
@@ -45,4 +45,4 @@ To come back early, choose **End now** in Today's menu. The period ends on every
 
 ## From a script
 
-`ot away 2026-11-24 2026-11-30` sets a period, with `--project` and `--label` to narrow it and `--keep-reminders` to leave reminders on. `ot away --end` ends it. Scripts use `POST` and `DELETE /api/v1/away` ([API](api.md#away)). A period set this way has no Undo; `ot away --end` keeps the skips.
+`ot away 2026-11-24 2026-11-30` sets a period, with `--project`, `--label` or `--workspace` to narrow it and `--keep-reminders` to leave reminders on. `ot away --end` ends it. Scripts use `POST` and `DELETE /api/v1/away` ([API](api.md#away)). A period set this way has no Undo; `ot away --end` keeps the skips.

@@ -134,6 +134,7 @@
       "row_layout",
       "sort_by",
       "sort_dir",
+      "undated",
       "workspace_id"
     ],
     "memory": [
@@ -203,7 +204,8 @@
       "row_layout",
       "sort_by",
       "sort_dir",
-      "sub_projects"
+      "sub_projects",
+      "undated"
     ],
     "reminder": [
       "created_at",
@@ -282,6 +284,7 @@
       "completed_at",
       "completed_by",
       "created_at",
+      "created_by",
       "day_part",
       "deadline",
       "deleted_at",
@@ -397,6 +400,7 @@
       "inbox_row_layout",
       "inbox_sort_by",
       "inbox_sort_dir",
+      "inbox_undated",
       "language",
       "maps",
       "method_mode",
@@ -475,6 +479,7 @@
       "sort_by",
       "sort_dir",
       "subtasks",
+      "undated",
       "workspace_id"
     ]
   },

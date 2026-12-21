@@ -13,7 +13,7 @@ export const DEFS: Record<string, Node> = {
       "writeOnly",
       "notDetermined"
     ],
-    "x-since": 2
+    "x-since": 3
   },
   "ShellDeviceCalendarsRequest": {
     "type": "object",
@@ -45,7 +45,7 @@ export const DEFS: Record<string, Node> = {
       "calendarIds"
     ],
     "additionalProperties": false,
-    "x-since": 2
+    "x-since": 3
   },
   "ShellDeviceCalendar": {
     "type": "object",
@@ -75,7 +75,7 @@ export const DEFS: Record<string, Node> = {
       "account"
     ],
     "additionalProperties": false,
-    "x-since": 2
+    "x-since": 3
   },
   "ShellDeviceWhen": {
     "type": "object",
@@ -97,7 +97,7 @@ export const DEFS: Record<string, Node> = {
       "date"
     ],
     "additionalProperties": false,
-    "x-since": 2
+    "x-since": 3
   },
   "ShellDeviceOccurrence": {
     "type": "object",
@@ -147,7 +147,7 @@ export const DEFS: Record<string, Node> = {
       "free"
     ],
     "additionalProperties": false,
-    "x-since": 2
+    "x-since": 3
   },
   "ShellDeviceCalendars": {
     "type": "object",
@@ -181,7 +181,7 @@ export const DEFS: Record<string, Node> = {
       "occurrences"
     ],
     "additionalProperties": false,
-    "x-since": 2
+    "x-since": 3
   },
   "ShellChannelKind": {
     "type": "string",
@@ -674,7 +674,14 @@ export const DEFS: Record<string, Node> = {
         "items": {
           "$ref": "#/$defs/ShellRowFact"
         },
-        "maxItems": 5
+        "maxItems": 12
+      },
+      "detailed": {
+        "type": "boolean"
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 300
       },
       "actions": {
         "type": "array",
@@ -763,6 +770,9 @@ export const DEFS: Record<string, Node> = {
       "reorderable": {
         "type": "boolean"
       },
+      "across": {
+        "type": "boolean"
+      },
       "actions": {
         "type": "array",
         "items": {
@@ -791,6 +801,9 @@ export const DEFS: Record<string, Node> = {
       "add": {
         "type": "string",
         "maxLength": 300
+      },
+      "menu": {
+        "$ref": "#/$defs/ShellRowAction"
       }
     },
     "required": [
@@ -2088,6 +2101,9 @@ export const DEFS: Record<string, Node> = {
       "root-back",
       "app-lock",
       "withdraw-reminders",
+      "list-reorder",
+      "list-move",
+      "row-details",
       "device-calendars"
     ],
     "x-since": 0
@@ -2808,7 +2824,7 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "data": "ShellFrame"
     },
     "device-calendars-changed": {
-      "since": 2,
+      "since": 3,
       "from": "shell"
     },
     "theme": {

@@ -17,7 +17,7 @@ import type { Task } from '../lib/types'
 import type { ProjectViewMode } from '../lib/sections'
 import { toggleCollapsed } from './task-list/collapsedRows'
 import { useProjectLayoutRead } from '../lib/liveData'
-import { requestRowPicker, requestSelect, useSelecting } from '../lib/surfaceRequests'
+import { requestRowMenu, requestRowPicker, requestSelect, useSelecting } from '../lib/surfaceRequests'
 import type { TodayFeed } from './surfaces/TodayViewHost'
 import type { ListFeed } from './surfaces/ListViewHost'
 import type { SidebarFeed } from './surfaces/SidebarViewHost'
@@ -130,14 +130,46 @@ function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly s
 function CoveredReport({ channel }: { channel: ShellChannel }) {
   const depth = useOverlayDepth()
   const selecting = useSelecting()
-  const covered = depth > 0 || selecting !== null
+  const typing = useTypingInList()
+  const covered = depth > 0 || selecting !== null || typing
   const sent = useRef(false)
   useEffect(() => {
     if (covered === sent.current) return
-    sent.current = covered
-    channel.event('covered', { covered })
+    // Uncovered a moment later: a menu that closes into a field (Rename, Add a section) keeps the page shown (native-list-menus D3).
+    const send = () => { sent.current = covered; channel.event('covered', { covered }) }
+    if (covered) return send()
+    const id = setTimeout(send, UNCOVER_MS)
+    return () => clearTimeout(id)
   }, [channel, covered])
   return null
+}
+
+/** How long the page waits before it says it is uncovered. */
+const UNCOVER_MS = 150
+
+/** A field of the list page (not of an overlay) that the person types in: a project's or a section's name, a new section, a project's note. */
+function isListField(el: Element | null): boolean {
+  if (!(el instanceof HTMLElement) || !el.closest('[data-phone-screen="list"], [data-page-body]')) return false
+  if (el instanceof HTMLTextAreaElement || el.isContentEditable) return true
+  return el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file'].includes(el.type)
+}
+
+/**
+ * Whether the person is typing in a field of the list page (native-list-menus D3): a menu's
+ * Rename or Add a section opens a field in the web list, which a native list must step aside for.
+ */
+function useTypingInList(): boolean {
+  const [typing, setTyping] = useState(false)
+  useEffect(() => {
+    const read = () => setTyping(isListField(document.activeElement))
+    // Focus moves after focusout: read once it has landed.
+    const later = () => setTimeout(read, 0)
+    document.addEventListener('focusin', read)
+    document.addEventListener('focusout', later)
+    read()
+    return () => { document.removeEventListener('focusin', read); document.removeEventListener('focusout', later) }
+  }, [])
+  return typing
 }
 
 export default function ShellChannelHost() {
@@ -150,7 +182,7 @@ export default function ShellChannelHost() {
   const latest = useRef<{ value: ShellCounts | null; emits: Set<(d: Record<string, unknown>) => void> }>({ value: null, emits: new Set() })
 
   // The `today` view's feed: its subscribers, the last view and the day order (TodayViewHost).
-  const [today] = useState<TodayFeed>(() => ({ emits: new Set(), last: null, dayOrder: NO_TASKS, fold: () => false }))
+  const [today] = useState<TodayFeed>(() => ({ emits: new Set(), last: null, dayOrder: NO_TASKS, fold: () => false, step: async () => null, move: async () => undefined }))
   const [todayWanted, setTodayWanted] = useState(false)
   // The `list` view's feeds, one per route (native-lists-android D1): a ListViewHost per route while it has subscribers.
   const [lists] = useState(() => new Map<string, ListFeed>())
@@ -185,7 +217,7 @@ export default function ShellChannelHost() {
       const route = typeof args?.route === 'string' ? args.route : ''
       const send = emit as unknown as (view: ShellListView) => void
       let feed = lists.get(route)
-      if (!feed) { feed = { emits: new Set(), last: null, fold: () => false }; lists.set(route, feed) }
+      if (!feed) { feed = { emits: new Set(), last: null, fold: () => false, reorder: async () => null, step: async () => null }; lists.set(route, feed) }
       const f = feed
       f.emits.add(send)
       if (f.last) send(f.last)
@@ -228,7 +260,9 @@ export default function ShellChannelHost() {
       return quickAdd.engine!.add(args as unknown as ShellQuickAdd)
     })
     const fold = (route: string | undefined, section: string, open: boolean) => (route === undefined ? today : route === 'sidebar' ? sidebar : lists.get(route))?.fold(section, open) ?? false
-    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
+    const reorder = (route: string, id: string, above?: string, below?: string, section?: string) => lists.get(route)?.reorder(id, above, below, section) ?? Promise.resolve(null)
+    const step = (route: string | undefined, id: string, by: -1 | 1) => (route === undefined ? today : lists.get(route))?.step(id, by) ?? Promise.resolve(null)
+    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, step, todayMove: (...a: Parameters<TodayFeed['move']>) => today.move(...a), rowMenu: (id: string) => requestRowMenu(id), openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
     // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.

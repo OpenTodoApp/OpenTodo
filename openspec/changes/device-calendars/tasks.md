@@ -16,7 +16,7 @@
 
 ## 3. Bridge contract
 
-- [x] 3.1 `mobile/contract/schema/calendars.json` (`x-since: 2`): the capability `device-calendars`, the method `readDeviceCalendars`, its arguments and its answer (access, store id, calendars, occurrences, with `maxItems` 200 and 10,000), and the channel event `device-calendars-changed`. `VERSION` goes to 2. Verify `make bridge-contract` and `make repo-check` (the additive rule).
+- [x] 3.1 `mobile/contract/schema/calendars.json` (`x-since: 3`): the capability `device-calendars`, the method `readDeviceCalendars`, its arguments and its answer (access, store id, calendars, occurrences, with `maxItems` 200 and 10,000), and the channel event `device-calendars-changed`. `VERSION` goes to 3 (2 shipped in 1.24.0). Verify `make bridge-contract` and `make repo-check` (the additive rule).
 - [x] 3.2 Fixtures in `web/src/lib/shellBridge.fixture.test.ts` for a read with full access, one with `writeOnly`, and an unknown access value read as not full. Verify `npm test` in `web/` and the iOS `OpenTodoTests` decoding the fixtures.
 
 ## 4. iOS shell

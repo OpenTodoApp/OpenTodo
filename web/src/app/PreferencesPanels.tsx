@@ -1,5 +1,7 @@
 // Settings → General panels (OpenSpec settings-navigation, settings-redesign D3).
-import { useUserPrefsRow } from '../lib/localData'
+import { useProjects, useUserPrefsRow } from '../lib/localData'
+import { buildProjectTree } from '../lib/projects'
+import { flattenTree } from '../lib/tree'
 import { dayPartsOn, setDayParts } from '../lib/dayParts'
 import { briefingHidden, readLanguage, setBriefingShown, setUserPref } from '../lib/userPrefs'
 import type { LanguagePref } from '../lib/types'
@@ -10,7 +12,7 @@ import { Select } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { Switch } from '../ui'
 import { DISPLAY_START_VIEWS, isKnownStartView, setStartView, type StartView } from '../lib/views'
-import type { View } from '../lib/types'
+import type { Project, View } from '../lib/types'
 import { useStartView, useViews } from './useViews'
 import { setVimEnabled, useVimEnabled } from './vim/prefs'
 import { setShortcutHints, useShortcutHints } from '../lib/shortcutHints'
@@ -63,14 +65,17 @@ export function LanguageView({ value, system, status = 'ready', onChange, langua
 
 export function StartViewSection() {
   const views = useViews()
+  const projects = useProjects()
   const startView = useStartView()
-  return <StartViewView views={views} startView={startView} onChange={(v) => act(setStartView(v))} />
+  return <StartViewView views={views} projects={projects} startView={startView} onChange={(v) => act(setStartView(v))} />
 }
 
 /** Presentational part of the start view setting, rendered without effects for tests and stories. */
-export function StartViewView({ views, startView, onChange }: { views: View[]; startView: StartView; onChange: (v: StartView) => void }) {
-  // A deleted saved view, or a value a later version wrote, shows as the Inbox it opens (start-view-all-projects D2).
-  const startIsKnown = isKnownStartView(startView, views.map((v) => v.id))
+export function StartViewView({ views, projects = [], startView, onChange }: { views: View[]; projects?: Project[]; startView: StartView; onChange: (v: StartView) => void }) {
+  // The workspace's open projects as the sidebar nests them (start-view-project, GitHub issue #3226).
+  const projectNodes = flattenTree(buildProjectTree(projects).roots)
+  // A deleted saved view or project, or a value a later version wrote, shows as the Inbox it opens (start-view-all-projects D2).
+  const startIsKnown = isKnownStartView(startView, views.map((v) => v.id), projectNodes.map((n) => n.id))
   // A display pinned from the display itself (a project, a saved view, other options) is listed while it is the start view.
   const pinnedDisplay = startView.startsWith('display:') && !DISPLAY_START_VIEWS.some((d) => d.value === startView) ? startView : null
   return (
@@ -93,6 +98,12 @@ export function StartViewView({ views, startView, onChange }: { views: View[]; s
           {views.length > 0 && (
             <optgroup label={t('Saved views')}>
               {views.map((v) => <option key={v.id} value={`view:${v.id}`}>{v.name}</option>)}
+            </optgroup>
+          )}
+          {projectNodes.length > 0 && (
+            <optgroup label={t('Projects')}>
+              {/* A sub-project is indented under its parent, as in the sidebar. */}
+              {projectNodes.map((n) => <option key={n.id} value={`project:${n.id}`}>{'\u00a0\u00a0'.repeat(n.depth) + n.item.name}</option>)}
             </optgroup>
           )}
           {/* Display mode (display-mode D6): opens full screen in large type. */}

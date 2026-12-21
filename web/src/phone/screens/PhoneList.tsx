@@ -6,7 +6,7 @@
 // phone row, the selection bar and the prompts. No add line: the add button adds.
 import { useEffect, useMemo } from 'react'
 import { setCompletedDisplay } from '../../lib/completedDisplay'
-import { takeRowPickerRequest, takeSelectRequest, reportSelecting, useRowPickerRequest, useSelectRequest } from '../../lib/surfaceRequests'
+import { takeRowMenuRequest, takeRowPickerRequest, takeSelectRequest, reportSelecting, useRowMenuRequest, useRowPickerRequest, useSelectRequest } from '../../lib/surfaceRequests'
 import { withoutLate } from '../../lib/briefing'
 import { completedOpenKey, DONE_OPEN_KEY, subProjectLead } from '../../lib/listGroups'
 import { LOGBOOK_PAGE } from '../../lib/logbook'
@@ -62,13 +62,26 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
     setSelectedId(pickerAsk.id)
     listUi.openActions(pickerAsk.picker)
   }, [pickerAsk, setSelectedId, listUi])
+  // A native row's More actions (native-row-menu): this list's row menu, as a hold on the row opens it.
+  const menuAsk = useRowMenuRequest()
+  const { rowMenu: menuOfRows, listRoot: menuRoot } = s
+  const taskOf = m.taskMap
+  useEffect(() => {
+    if (!menuAsk) return
+    takeRowMenuRequest()
+    const task = taskOf.get(menuAsk.id)
+    if (!task) return
+    const row = menuRoot.current?.querySelector<HTMLElement>(`[data-task-id="${CSS.escape(task.id)}"]`) ?? null
+    const box = row?.getBoundingClientRect()
+    menuOfRows.open(task, box ? box.left + box.width / 2 : window.innerWidth / 2, box ? box.top + box.height / 2 : window.innerHeight / 2, row)
+  }, [menuAsk, taskOf, menuRoot, menuOfRows])
   // A native list over this one steps aside while it selects (native-today-android D5).
   useEffect(() => { reportSelecting(selectMode ? route.view : null); return () => reportSelecting(null) }, [selectMode, route.view])
   const renderRow = useRowRenderer({
     view: route.view, labelId: route.view === 'label' ? route.id : undefined, withSubProjectsOf: m.withSubProjects ? m.projectId ?? undefined : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
     habits: m.habits, isReadOnly, board: false, manual, ownOrder: !!ownOrder, dayOrderIds: s.dayOrderIds, treeView: m.treeView || m.nested, dropAt: drag.dropAt, draggingId: drag.draggingId, ticked: selection.ticked,
     showCheckbox: selectMode, selectMode, fieldColumns: false, projectFieldDefs: m.projectFieldDefs, siblingPos: m.siblingPos,
-    timeColumn: false, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, hidden: m.display?.hidden, actions: s.rowActions, ...useAddLines(rows, ui), edgeOf: s.edgeOf, cardNotes: s.cardNotes,
+    timeColumn: false, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, hidden: m.rowHidden, actions: s.rowActions, ...useAddLines(rows, ui), edgeOf: s.edgeOf, cardNotes: s.cardNotes,
     inlineId: inline?.id ?? null, renderInline: s.renderInline, expandedId: null, swipe: useListSwipe(s.listRoot, coarse && selection.ticked.size === 0 && !selectMode, rows.length),
     swipeEditTitle: true,
   })

@@ -10,7 +10,7 @@ name: Package managers
 #   homebrew     OpenTodoApp/homebrew-tap   (GitHub App token)
 #   scoop        OpenTodoApp/scoop-bucket   (GitHub App token)
 #   linux-repo   OpenTodoApp/packages, the signed APT and RPM repository on GitHub Pages (D5)
-#   aur          aur.archlinux.org/opentodo-cli-bin (SSH key, host key pinned)
+#   aur          aur.archlinux.org/opentodo-cli-bin (SSH key, host key pinned; paused, no account yet)
 #   winget       a pull request to microsoft/winget-pkgs from the fork of WINGET_TOKEN's account
 #   chocolatey   community.chocolatey.org (API key)
 # The secrets live in the `release` environment: PACKAGES_APP_ID and PACKAGES_APP_KEY (an App
@@ -43,28 +43,24 @@ on:
 permissions:
   contents: read
 
-# One publish at a time: two runs would race for the same commits and pull requests.
+# One publish at a time: two runs would race for the same commits and pull requests. The
+# nightly check publishes nothing and gets its own group: it waits for the `release`
+# approval, and in the shared group a waiting check held the tag's publish back until the
+# next night's check cancelled it (v1.22.2, v1.24.0).
 concurrency:
-  group: packages
+  group: packages-${{ github.event_name == 'schedule' && 'check' || 'publish' }}
   cancel-in-progress: false
 
 jobs:
   release:
-    name: Release and channels
+    name: Release
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    environment: release
     outputs:
       tag: ${{ steps.release.outputs.tag }}
       version: ${{ steps.release.outputs.version }}
       published_at: ${{ steps.release.outputs.published_at }}
       publish: ${{ steps.release.outputs.publish }}
-      homebrew: ${{ steps.channels.outputs.homebrew }}
-      scoop: ${{ steps.channels.outputs.scoop }}
-      linux-repo: ${{ steps.channels.outputs.linux-repo }}
-      aur: ${{ steps.channels.outputs.aur }}
-      winget: ${{ steps.channels.outputs.winget }}
-      chocolatey: ${{ steps.channels.outputs.chocolatey }}
     steps:
       - name: The release
         id: release
@@ -96,26 +92,6 @@ jobs:
             echo "publish=$publish"
           } >> "$GITHUB_OUTPUT"
           echo "$tag, published $published, publish: $publish"
-      - name: Channels with their secrets
-        id: channels
-        # Only whether each secret is set leaves this step, never a value.
-        env:
-          APP: ${{ secrets.PACKAGES_APP_ID != '' && secrets.PACKAGES_APP_KEY != '' }}
-          SIGNING: ${{ secrets.PACKAGES_SIGNING_KEY != '' }}
-          AUR: ${{ secrets.AUR_SSH_KEY != '' }}
-          WINGET: ${{ secrets.WINGET_TOKEN != '' }}
-          CHOCOLATEY: ${{ secrets.CHOCOLATEY_API_KEY != '' }}
-        run: |
-          linux=false
-          [ "$APP" = true ] && [ "$SIGNING" = true ] && linux=true
-          {
-            echo "homebrew=$APP"
-            echo "scoop=$APP"
-            echo "linux-repo=$linux"
-            echo "aur=$AUR"
-            echo "winget=$WINGET"
-            echo "chocolatey=$CHOCOLATEY"
-          } | tee -a "$GITHUB_OUTPUT"
 
   homebrew:
     name: Publish (Homebrew)
@@ -124,22 +100,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release
+    outputs:
+      # For the check: whether this channel has its secrets.
+      configured: ${{ steps.secrets.outputs.configured }}
     steps:
-      - if: needs.release.outputs.homebrew != 'true'
+      - name: Its secrets
+        id: secrets
+        # Only whether they are set leaves this step, never a value.
+        env:
+          SET: ${{ secrets.PACKAGES_APP_ID != '' && secrets.PACKAGES_APP_KEY != '' }}
+        run: echo "configured=$SET" >> "$GITHUB_OUTPUT"
+      - if: steps.secrets.outputs.configured != 'true'
         run: |
           echo "::warning::Homebrew skipped: PACKAGES_APP_ID or PACKAGES_APP_KEY is not set in the release environment"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.release.outputs.homebrew == 'true'
+        if: steps.secrets.outputs.configured == 'true'
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: token
-        if: needs.release.outputs.homebrew == 'true'
+        if: steps.secrets.outputs.configured == 'true'
         with:
           app-id: ${{ secrets.PACKAGES_APP_ID }}
           private-key: ${{ secrets.PACKAGES_APP_KEY }}
           owner: OpenTodoApp
           repositories: homebrew-tap
       - name: Formula to OpenTodoApp/homebrew-tap
-        if: needs.release.outputs.homebrew == 'true'
+        if: steps.secrets.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLISH_TOKEN: ${{ steps.token.outputs.token }}
@@ -156,22 +141,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release
+    outputs:
+      # For the check: whether this channel has its secrets.
+      configured: ${{ steps.secrets.outputs.configured }}
     steps:
-      - if: needs.release.outputs.scoop != 'true'
+      - name: Its secrets
+        id: secrets
+        # Only whether they are set leaves this step, never a value.
+        env:
+          SET: ${{ secrets.PACKAGES_APP_ID != '' && secrets.PACKAGES_APP_KEY != '' }}
+        run: echo "configured=$SET" >> "$GITHUB_OUTPUT"
+      - if: steps.secrets.outputs.configured != 'true'
         run: |
           echo "::warning::Scoop skipped: PACKAGES_APP_ID or PACKAGES_APP_KEY is not set in the release environment"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.release.outputs.scoop == 'true'
+        if: steps.secrets.outputs.configured == 'true'
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: token
-        if: needs.release.outputs.scoop == 'true'
+        if: steps.secrets.outputs.configured == 'true'
         with:
           app-id: ${{ secrets.PACKAGES_APP_ID }}
           private-key: ${{ secrets.PACKAGES_APP_KEY }}
           owner: OpenTodoApp
           repositories: scoop-bucket
       - name: Manifest to OpenTodoApp/scoop-bucket
-        if: needs.release.outputs.scoop == 'true'
+        if: steps.secrets.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLISH_TOKEN: ${{ steps.token.outputs.token }}
@@ -188,22 +182,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: release
+    outputs:
+      # For the check: whether this channel has its secrets.
+      configured: ${{ steps.secrets.outputs.configured }}
     steps:
-      - if: needs.release.outputs.linux-repo != 'true'
+      - name: Its secrets
+        id: secrets
+        # Only whether they are set leaves this step, never a value.
+        env:
+          SET: ${{ secrets.PACKAGES_APP_ID != '' && secrets.PACKAGES_APP_KEY != '' && secrets.PACKAGES_SIGNING_KEY != '' }}
+        run: echo "configured=$SET" >> "$GITHUB_OUTPUT"
+      - if: steps.secrets.outputs.configured != 'true'
         run: |
           echo "::warning::APT and RPM repository skipped: PACKAGES_APP_ID, PACKAGES_APP_KEY or PACKAGES_SIGNING_KEY is not set in the release environment"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.release.outputs.linux-repo == 'true'
+        if: steps.secrets.outputs.configured == 'true'
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: token
-        if: needs.release.outputs.linux-repo == 'true'
+        if: steps.secrets.outputs.configured == 'true'
         with:
           app-id: ${{ secrets.PACKAGES_APP_ID }}
           private-key: ${{ secrets.PACKAGES_APP_KEY }}
           owner: OpenTodoApp
           repositories: packages
       - name: Packages to OpenTodoApp/packages, signed
-        if: needs.release.outputs.linux-repo == 'true'
+        if: steps.secrets.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLISH_TOKEN: ${{ steps.token.outputs.token }}
@@ -225,14 +228,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release
+    outputs:
+      # For the check: whether this channel has its secrets.
+      configured: ${{ steps.secrets.outputs.configured }}
     steps:
-      - if: needs.release.outputs.aur != 'true'
+      - name: Its secrets
+        id: secrets
+        # Only whether they are set leaves this step, never a value.
+        # Paused (2026-12-20): the AUR is not taking new accounts, so OpenTodo has no maintainer
+        # account for opentodo-cli-bin yet. Put back `configured=$SET` when there is one, and the
+        # aur leg of the check below.
+        env:
+          SET: ${{ secrets.AUR_SSH_KEY != '' }}
+        run: echo "configured=false" >> "$GITHUB_OUTPUT"
+      - if: steps.secrets.outputs.configured != 'true'
         run: |
-          echo "::warning::AUR skipped: AUR_SSH_KEY is not set in the release environment"
+          echo "::warning::AUR skipped: paused until OpenTodo has an AUR maintainer account"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.release.outputs.aur == 'true'
+        if: steps.secrets.outputs.configured == 'true'
       - name: PKGBUILD to aur.archlinux.org/opentodo-cli-bin
-        if: needs.release.outputs.aur == 'true'
+        if: steps.secrets.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
@@ -264,14 +279,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release
+    outputs:
+      # For the check: whether this channel has its secrets.
+      configured: ${{ steps.secrets.outputs.configured }}
     steps:
-      - if: needs.release.outputs.winget != 'true'
+      - name: Its secrets
+        id: secrets
+        # Only whether they are set leaves this step, never a value.
+        env:
+          SET: ${{ secrets.WINGET_TOKEN != '' }}
+        run: echo "configured=$SET" >> "$GITHUB_OUTPUT"
+      - if: steps.secrets.outputs.configured != 'true'
         run: |
           echo "::warning::winget skipped: WINGET_TOKEN is not set in the release environment"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.release.outputs.winget == 'true'
+        if: steps.secrets.outputs.configured == 'true'
       - name: Pull request to microsoft/winget-pkgs
-        if: needs.release.outputs.winget == 'true'
+        if: steps.secrets.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
@@ -288,17 +312,26 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 15
     environment: release
+    outputs:
+      # For the check: whether this channel has its secrets.
+      configured: ${{ steps.secrets.outputs.configured }}
     defaults:
       run:
         shell: bash
     steps:
-      - if: needs.release.outputs.chocolatey != 'true'
+      - name: Its secrets
+        id: secrets
+        # Only whether they are set leaves this step, never a value.
+        env:
+          SET: ${{ secrets.CHOCOLATEY_API_KEY != '' }}
+        run: echo "configured=$SET" >> "$GITHUB_OUTPUT"
+      - if: steps.secrets.outputs.configured != 'true'
         run: |
           echo "::warning::Chocolatey skipped: CHOCOLATEY_API_KEY is not set in the release environment"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.release.outputs.chocolatey == 'true'
+        if: steps.secrets.outputs.configured == 'true'
       - name: Package to community.chocolatey.org
-        if: needs.release.outputs.chocolatey == 'true'
+        if: steps.secrets.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
@@ -327,13 +360,16 @@ jobs:
           - { channel: chocolatey, credential: chocolatey, os: windows-2025 }
           - { channel: apt, credential: linux-repo, os: ubuntu-latest }
           - { channel: dnf, credential: linux-repo, os: ubuntu-latest }
-          - { channel: aur, credential: aur, os: ubuntu-latest }
+          # Paused with the AUR job above: - { channel: aur, credential: aur, os: ubuntu-latest }
     defaults:
       run:
         shell: bash
     env:
       CHANNEL: ${{ matrix.channel }}
-      CONFIGURED: ${{ needs.release.outputs[matrix.credential] }}
+      # After a publish, what its job found; without one (the nightly, or a check by hand), the
+      # repository variable PACKAGE_CHANNELS, which names the channels set up, such as
+      # "homebrew scoop linux-repo". So the check never needs the release environment's approval.
+      CONFIGURED: ${{ needs.release.outputs.publish == 'true' && needs[matrix.credential].outputs.configured || contains(format(' {0} ', vars.PACKAGE_CHANNELS), format(' {0} ', matrix.credential)) }}
       VERSION: ${{ needs.release.outputs.version }}
       RELEASED_AT: ${{ needs.release.outputs.published_at }}
       REPO_URL: https://opentodoapp.github.io/packages
@@ -348,6 +384,14 @@ jobs:
         # whatever happens, and the verdict comes from the next step.
         run: |
           set +e
+          if [ "$CHANNEL" = apt ] || [ "$CHANNEL" = dnf ]; then
+            # GitHub Pages serves a push a minute or more after it: wait up to ten minutes for
+            # this version in the index, which Pages publishes together with the RPM repodata.
+            for _ in $(seq 60); do
+              curl -fsSL "$REPO_URL/deb/dists/stable/main/binary-amd64/Packages" | grep -q "^Version: $VERSION-" && break
+              sleep 10
+            done
+          fi
           case "$CHANNEL" in
             homebrew)
               brew install opentodoapp/tap/opentodo-cli

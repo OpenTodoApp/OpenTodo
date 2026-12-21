@@ -145,7 +145,7 @@ export function scheduled(rule: Rule, dueDate: string | null, date: string): boo
   const [y, m, d] = civil(z)
   if (rule.until && date > rule.until) return false
   // `every 6 months on the last weekday` takes its months from the due date, like an interval.
-  if ((rule.kind === 'workday' || rule.kind === 'nthWeekday') && (rule.interval ?? 0) > 1 && !(dueDate && monthlyInPhase(rule, dayOf(dueDate), z))) return false
+  if ((rule.kind === 'lastDay' || rule.kind === 'workday' || rule.kind === 'nthWeekday') && (rule.interval ?? 0) > 1 && !(dueDate && monthlyInPhase(rule, dayOf(dueDate), z))) return false
   switch (rule.kind) {
     case 'weekday':
       return (rule.days & (1 << isoWeekday(z))) !== 0

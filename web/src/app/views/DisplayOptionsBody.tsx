@@ -136,6 +136,14 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
                 <option value="desc">{value.sortBy === 'priority' ? t('Descending (p1 first)') : value.sortBy === 'urgency' ? t('Least urgent first') : t('Descending')}</option>
               </select>
             </OptionRow>
+            {/* Where tasks without a date go under a date order or grouping (GitHub issue #3264). */}
+            {value.undatedFirst !== undefined && <OptionRow label={t('No date')}>
+              <select className="ui-input w-full py-1 text-meta" aria-label={t('No date')} value={value.undatedFirst ? 'first' : 'last'} data-display-undated
+                onChange={(e) => onChange({ undatedFirst: e.target.value === 'first' })}>
+                <option value="last">{t('At the bottom')}</option>
+                <option value="first">{t('At the top')}</option>
+              </select>
+            </OptionRow>}
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { createTask, updateTask } from '../lib/ops'
-import { LabelsView } from '../app/LabelsView'
+import { LabelsView } from '../app/LabelsPage'
 import { NextActions as AnytimeNextActions } from '../app/method/MethodListView'
 import { navigate } from '../app/router'
 import { seedInbox, seeded, withSeed } from '../app/stories/fixtures'

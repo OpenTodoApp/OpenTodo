@@ -11,7 +11,7 @@ import { act } from '../../app/actionError'
 import { useDateTimeFormat } from '../../app/DateTimePrefsProvider'
 import { TimeOfDay } from '../../app/task-detail/WhenControl'
 import { calendarEditWithUndo, parkWithUndo, setDueWithUndo } from '../../app/undoable'
-import { useSlotChoices } from '../../app/task-list/RowSwipe'
+import { useSlotChoices } from '../../app/task-list/slotChoices'
 import { useToday, useViewerZone } from '../../app/useViews'
 import { PhoneDatePanel, type DateChoice } from '../components/PhoneDateSheet'
 
@@ -51,7 +51,7 @@ export function TaskDateSheet({ task, schedule = false, readOnly = false, onClos
 
   return (
     <Dialog title={t('Do on')} placement="bottom" onClose={onClose} testId="phone-date-sheet"
-      actions={clear && !readOnly ? <Button variant="danger" size="sm" onClick={clear} data-date-clear>{t('Clear')}</Button> : undefined}>
+      actions={clear && !readOnly ? <Button variant="danger" size="sm" onClick={clear} data-date-clear>{t('Clear', { context: 'value' })}</Button> : undefined}>
       {/* Marked as a task's property editor, which it is: the checks find every editor by this. */}
       <div data-facet-editor>
         <PhoneDatePanel value={view?.date ?? null} today={today} choices={choices} weekStart={dt.weekStart}
