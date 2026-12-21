@@ -167,6 +167,8 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
 
           {upcomingCal.hasEvents && <UpcomingEventsNote status={upcomingCal.status} fetchedAt={upcomingCal.fetchedAt} />}
           {own.length > 0 && hiddenDone > 0 && showCompleted && <HiddenNote count={hiddenDone} onShow={showCompleted} />}
+          {/* Every habit kept: the row waits under Done today, above Close the day (habits-kept-below). */}
+          {m.todayHabits && <TodayHabitsRow tasks={m.allTasks} projects={m.projects} today={today} place="end" />}
           {route.view === 'today' && <CloseDayRow />}{route.view === 'inbox' && <RoutinesInboxSlot />}
           {m.logbook && <LogbookMore total={m.logbook.total} limit={m.logbookLimit} onMore={() => m.setLogbookLimit((n) => n + LOGBOOK_PAGE)} />}
           {route.view === 'project' && m.projectEditable && <div className="mb-4"><AddSection projectId={route.id} layout="list" /></div>}
