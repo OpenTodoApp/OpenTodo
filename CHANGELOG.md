@@ -6,6 +6,26 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.25.2] - 2026-12-21
+
+**The phone apps' lists work as they did before the native screens.** With the native screens, which became the default in 1.24, the iPhone and Android lists lost a few things the web lists had: they are back. Drag a task to reorder it in Upcoming, the Inbox, projects and labels, or to another day, part of the day or section; hold a task for every action; see a row's details and Detailed rows; open a list's and a section's menus. Close the day hides itself when Reviews is off, the Apple Watch's add button shows its plus again, and Traditional Chinese (Taiwan) joins the languages as a community translation.
+
+**Upgrade notes.** No database migration, no new settings. The apps' fixes need both the new app and a 1.25.2 server; either one alone keeps working as before.
+
+### Added
+
+- **Traditional Chinese (Taiwan) joins the interface languages as a community translation.** Settings → Language and region → Language lists 繁體中文（台灣）; a browser set to `zh-TW`, `zh-HK`, `zh-MO` or `zh-Hant` is offered it automatically. The web catalog is complete and reviewed by a native speaker after listing; emails, channel messages, the extension and the native apps stay English for now.
+
+### Fixed
+
+- **Drag to reorder works again in the apps' Upcoming, Inbox, projects and labels.** Since the native screens became the default, only Today took a drag (#3356).
+- **In the apps a task can be dragged to another day, part of the day, project group or section again.** Since the native screens became the default, a drag only reordered a task within its own group (#3363, #3369, #3370, #3371, #3410). A task's menu in a project or the Inbox now has **Make subtask of** and **Move out of**, for a touch screen with no sideways drag (#3373).
+- **Holding a task in the apps' lists shows every action again.** Today, Tomorrow, Move up and Move down are in the menu, and **More actions…** opens the full menu (Edit, Add subtask, Deadline, Labels, Assign, Duplicate and the rest), as before the native screens (#3366, #3362).
+- **Native rows show their details again.** With Native screens on, task rows on iPhone and Android show the start, the estimate, the energy, the assignee and where the task came from, as Show on rows sets them, and Detailed rows show the first two lines of the notes and every detail, as on the web.
+- **The apps' lists have their menus back.** More options in the header's menu opens the list's whole menu (a project's, a label's, the Inbox's, Today's and Upcoming's), sections have their menu again and a project offers Add a section. Since the native screens became the default, these were only in the web lists (#3364, #3365, #3368).
+- **Close the day is hidden when Reviews is off.** Today no longer ends with a Close the day link that opens "Reviews is off in this workspace", on the web and on the native Today, and yesterday's line from Close the day is hidden too until Reviews is on again.
+- **The add button on Apple Watch shows its plus again.** On watchOS 26 it was an empty green circle.
+
 ## [1.25.1] - 2026-12-20
 
 **Notes, redesigned, and a round of fixes for the phone apps.** Notes open on a home with today's note, tasks from your notes and pinned notes; a note is a page of its own with an Insert bar and a margin for its outline, connections and versions, and it can hold callouts, formulas, diagrams and other notes. A journal reads your daily notes one after the other. Quick add reads Simplified Chinese, the Apple Watch gets a clearer Today complication and an Add task one, address search fills a location's coordinates, Desk turns on from Settings and a project can be the start view. On Android 15 and later quick add no longer grows by the keyboard's height, the iPhone app fills an iPhone Duo's inner screen, and the iPad app no longer freezes after you sign in.
@@ -2929,7 +2949,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.1...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.2...HEAD
+[1.25.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.1...v1.25.2
 [1.25.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.24.0...v1.25.1
 [1.24.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.23.1...v1.24.0
 [1.23.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.2...v1.23.1

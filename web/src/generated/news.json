@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.25.2",
+   "date": "2026-12-21",
+   "body": "The iPhone and Android lists get back what they lost with the native screens. Drag a task to reorder it in Upcoming, the Inbox, projects and labels, or to another day or section, hold a task for every action, and see a row's details and Detailed rows. Lists and sections have their menus again. Close the day hides itself when Reviews is off, and Traditional Chinese (Taiwan) joins the languages."
+  },
+  {
    "version": "1.25.1",
    "date": "2026-12-20",
    "body": "Notes, redesigned: a home with today's note, a page for each note with an Insert bar and a margin for its outline and versions, and callouts, formulas, diagrams and a journal. Quick add reads Simplified Chinese, and the Apple Watch gets a clearer Today complication and an Add task one. Address search fills a location's coordinates, and Desk turns on from Settings. On Android 15 quick add keeps its size with the keyboard, the iPhone app fills an iPhone Duo's inner screen, and the iPad app no longer freezes after sign-in."
