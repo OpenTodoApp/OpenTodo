@@ -13,7 +13,9 @@ Since 1.24.0 the iOS and Android apps open the native screens by default (`nativ
 
 Not **BREAKING**: no op field, entity, route, setting, env var or dependency. The bridge contract gains one capability value, one optional section field and a wider description of `section` on `reorder`, all additive.
 
-Out of scope: dragging several selected tasks together (#3372; the native lists have no selection, the web list's Select does it) and the sideways gesture that makes a task a subtask (#3373; the iPhone's list has no sideways drag, and the row menu is where a native "Make subtask" belongs).
+- **Make subtask and Move out from the row's menu** (#3373). A touch list has no sideways drag, so the row menu of a tree list (the Inbox, a project) offers "Make subtask of “…”" (the task above it at the same level, as Tab) and "Move out of “…”" (its parent, as Shift+Tab), one step with Undo. The native row reaches them through More actions… (`native-row-menu`), and the web row has them too.
+
+Out of scope: dragging several selected tasks together (#3372). The native lists' menu already has Select, which opens the web list's selection, where the ticked tasks are dragged together or moved, scheduled and changed at once; a native selection mode is a larger change of its own.
 
 Roadmap: a row under "One engine, native screens" ([ROADMAP.md](../../../ROADMAP.md)).
 
@@ -22,10 +24,12 @@ Roadmap: a row under "One engine, native screens" ([ROADMAP.md](../../../ROADMAP
 ### Modified Capabilities
 
 - `native-surfaces`: a new requirement "Native lists move a row into another section by a drag" for Android and iPhone.
+- `task-list-presentation`: a new requirement "A row's menu nests and un-nests the task".
 
 ## Impact
 
 - Contract: `mobile/contract/schema/shell.json` (`list-move`), `channel.json` (`across` on `ShellListSection`, `section` on `reorder`), generated files.
 - Web: `web/src/lib/listReorder.ts` (`dropInDayGroup`, `dropInProjectGroup`, `dropInSection`), `web/src/app/surfaces/useListView.ts`, `useTodayView.ts`, `TodayViewHost.tsx`, `listParts.ts`, `todayView.ts`, `web/src/app/ShellChannelHost.tsx`, `web/src/lib/intents/tasks.ts`.
 - iOS: `Bridge.swift`, `Surfaces/List/ListModel.swift` (`ListBlock.span`, `landed`, rows carried until the view agrees), `ListScreen.swift`, `ListSurface.swift`. Android: `Bridge.kt`, `surfaces/list/ListModel.kt` (`landed`, carried rows), `ListScreen.kt`, `ListSurface.kt`.
+- Web row menu: `web/src/app/bulk/BulkActions.tsx` (`nestItems`), `web/src/app/task-list/useListScreen.tsx` (`useListNest`), two strings in every locale.
 - No server, sync or schema change.

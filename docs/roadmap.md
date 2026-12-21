@@ -371,7 +371,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `watch-companion-ios` | An Apple Watch app with complications | In progress (4 of 7) |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
 | `native-list-reorder` | Drag to reorder in the native Upcoming, Inbox, projects and labels, written as the web list's drop | In progress (5 of 7) |
-| `native-list-move` | Drag a task to another day, part of the day, project group or section in the native lists, written as the web list's drop | In progress (6 of 8) |
+| `native-list-move` | Drag a task to another day, part of the day, project group or section in the native lists, written as the web list's drop | In progress (7 of 9) |
 | `native-default` | Native screens on by default in the Android and iOS apps; the switch stays as the way back | Shipped in 1.24 |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (4 of 5) |
 

@@ -9,8 +9,12 @@
 - [x] 2.1 iOS: consecutive `across` sections are one run (`ListBlock.span`), `ListModel.landed`, rows carried until the view agrees, `list-move` with the frame (`ListSurfaceTests`, `FrameTests`)
 - [x] 2.2 Android: the hold-and-move steps through the run (`ListModel.landed`), rows carried until the view agrees, `list-move` (`ListModelTest`, `BridgeFixtureTest`)
 
-## 3. Docs and checks
+## 3. Row menu
 
-- [x] 3.1 ROADMAP row, changelog fragment `changelog.d/Fixed/native-list-move.md`, `make docs`
-- [ ] 3.2 Web tests, typecheck and lint, `make openspec-validate`, Android and iOS unit tests in CI
-- [ ] 3.3 Device check through TestFlight: Upcoming to another day, Today Morning to Evening, a project's task into another section, Today grouped by Project into another project
+- [x] 3.1 `nestItems` in the row menu of a tree list: Make subtask of “…” and Move out of “…”, as Tab and Shift+Tab (`useListNest`; vitest `src/app/addBelow.test.tsx`), strings in every locale
+
+## 4. Docs and checks
+
+- [x] 4.1 ROADMAP row, changelog fragment `changelog.d/Fixed/native-list-move.md`, `make docs`
+- [ ] 4.2 Web tests, typecheck and lint, `make openspec-validate`, Android and iOS unit tests in CI
+- [ ] 4.3 Device check through TestFlight: Upcoming to another day, Today Morning to Evening, a project's task into another section, Today grouped by Project into another project
