@@ -120,7 +120,7 @@ export type ShellSheet = "date" | "move" | "display" | "select" | "win"
 
 /** The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are. */
 export interface ShellTaskIntent {
-  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
+  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
   action: string
   ids: string[]
   /** `reschedule`: the day, YYYY-MM-DD. */
@@ -190,7 +190,7 @@ export interface ShellRowFold {
   expand: string
 }
 
-/** A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule) and its tone. */
+/** A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule), its tone, and its menu (`menu`, native-list-menus D2: an ellipsis button at the heading's end named by the action's `label`, whose tap sends the action's `task`). */
 export interface ShellListSection {
   id: string
   title?: string
@@ -212,6 +212,7 @@ export interface ShellListSection {
   events?: ShellListEvent[]
   /** The name of the section's add button (native-lists-polish D4); absent: the section takes no add. Its tap opens the quick-add sheet with the section's id as the line's `section`. */
   add?: string
+  menu?: ShellRowAction
 }
 
 /** A tile under the list's title (Today at a glance): its kind (`next`, `done`, `late`), label, figure and words; `done` of `total` draws the ring; it opens a route or scrolls to a section. */

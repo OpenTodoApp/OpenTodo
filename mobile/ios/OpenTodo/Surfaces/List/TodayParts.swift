@@ -351,6 +351,10 @@ struct GroupHeading: View {
             if let onAdd, let add = section.add {
                 HeaderButton(icon: "plus", label: add, action: onAdd)
             }
+            // The section's own menu, the web heading's over the list (native-list-menus D2).
+            if let menu = section.menu {
+                HeaderButton(icon: "ellipsis", label: menu.label) { onAction(menu) }
+            }
         }
         .padding(.top, 16).padding(.bottom, 2)
     }

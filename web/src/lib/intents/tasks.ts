@@ -11,6 +11,7 @@ import type { Priority, Task } from '../types'
 import { completeUndoable, trashUndoable, type UndoableResult } from '../undoActions'
 import { undoBatch } from '../undo'
 import { setTodayEventsShown, setUpcomingEventsShown, USER_PREFS_ID } from '../userPrefs'
+import { requestPageMenu, requestSection } from '../surfaceRequests'
 
 type Answer = ShellIntentResult | { error: ShellChannelErrorCode; message?: string }
 
@@ -63,6 +64,13 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
     if (args.open === undefined || (args.view !== 'today' && args.view !== 'upcoming')) return { error: 'invalid', message: 'events needs a view (today, upcoming) and open' }
     await (args.view === 'today' ? setTodayEventsShown(args.open) : setUpcomingEventsShown(args.open))
     return { status: status() }
+  }
+  // The web list's menus over the native screen (native-list-menus): the page's menu, a section's, a new section's name.
+  if (args.action === 'menu') { requestPageMenu(); return { status: 'applied' } }
+  if (args.action === 'section-menu' || args.action === 'add-section') {
+    if (!args.section) return { error: 'invalid', message: `${args.action} needs a section` }
+    requestSection(args.section, args.action === 'add-section' ? 'add' : 'menu')
+    return { status: 'applied' }
   }
   if (ids.length === 0 && args.action !== 'sheet') return { error: 'not-found' }
   switch (args.action) {

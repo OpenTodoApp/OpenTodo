@@ -89,7 +89,7 @@ describe('the list view', () => {
     expect(row.actions.find((a) => a.id === 'move')!.task).toEqual({ action: 'sheet', ids: [row.id], sheet: 'move' })
     // Process, as the phone's bar offers it while the Inbox holds tasks (native-lists-polish D1).
     expect(view.primary).toEqual({ label: 'Process', icon: 'inbox', route: '/triage' })
-    expect(view.menu.map((a) => a.id)).toEqual(['select', 'display'])
+    expect(view.menu.map((a) => a.id)).toEqual(['select', 'display', 'more'])
   })
 
   it('folds a parent’s subtasks where the web list folds them (native-lists-polish D2)', async () => {
@@ -186,8 +186,13 @@ describe('the list view', () => {
     expect(view.mark).toBe(view.hue)
     expect(view.subtitle).toBe('0% done')
     expect(view.sections.find((s) => s.title === 'Later')!.add).toBe('Add a task to Later')
-    expect(view.menu.map((a) => a.id)).toEqual(['select', 'display', 'layout:board', 'layout:timeline', 'layout:calendar'])
+    expect(view.menu.map((a) => a.id)).toEqual(['select', 'display', 'layout:board', 'layout:timeline', 'layout:calendar', 'add-section', 'more'])
     expect(view.menu.find((a) => a.id === 'layout:board')!.task).toEqual({ action: 'layout', ids: [], layout: 'board', route: `/project/${work}` })
+    // The web project's menu, a new section and each section's menu over the list (native-list-menus D1, D2).
+    expect(view.menu.find((a) => a.id === 'add-section')!.task).toEqual({ action: 'add-section', ids: [], section: work })
+    expect(view.menu.at(-1)).toEqual({ id: 'more', label: 'More options', icon: 'ellipsis', task: { action: 'menu', ids: [] } })
+    const later = view.sections.find((s) => s.title === 'Later')!
+    expect(later.menu).toEqual({ id: 'section-menu', label: 'Section menu for Later', icon: 'ellipsis', task: { action: 'section-menu', ids: [], section: later.id.replace('section:', '') } })
   })
 
   it('sends no empty state for a project led by its sub-projects (#3180)', async () => {

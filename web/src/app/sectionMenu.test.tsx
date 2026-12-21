@@ -7,7 +7,9 @@ import { db } from '../lib/db'
 import { createSection, setSectionStyle } from '../lib/sections'
 import { loadCatalogue } from '../ui'
 import { click, key, render, type, waitFor } from '../ui/test-utils'
-import { SectionHeader, sectionMenuGroups } from './Sections'
+import { AddSection, SectionHeader, sectionMenuGroups } from './Sections'
+import { requestSection } from '../lib/surfaceRequests'
+import { act } from 'react'
 
 beforeEach(async () => { await db.delete(); await db.open() })
 
@@ -191,5 +193,30 @@ describe('Move to project', () => {
     const labels = (targets: { id: string; name: string; path: string[] }[]) => sectionMenuGroups('Outside', { first: true, last: true, layout: 'list', count: 2 }, { ...noop, section, moveTo: { targets, pick: () => {} } }).flatMap((g) => g.items).map((i) => `${i.kind}:${i.label}`)
     expect(labels([{ id: 'p2', name: 'Garden', path: [] }])).toEqual(['action:Rename', 'step:Appearance', 'picker:Move to project', 'confirm:Delete section'])
     expect(labels([])).not.toContain('picker:Move to project')
+  })
+})
+
+// native-list-menus D2: a native list's section menu and Add a section open the web ones.
+describe('asked by a native list', () => {
+  it('opens the section\'s menu, and only that section\'s', async () => {
+    const a = await createSection('p1', 'Doing')
+    const b = await createSection('p1', 'Done')
+    const r = await render(<>
+      <SectionHeader section={(await db.sections.get(a))!} count={0} layout="list" editable first last={false} />
+      <SectionHeader section={(await db.sections.get(b))!} count={0} layout="list" editable first={false} last />
+    </>)
+    await act(async () => { requestSection(b, 'menu') })
+    await waitFor(() => r.container.querySelector('button[aria-label="Section menu for Done"]')?.getAttribute('aria-expanded') === 'true', 'the menu of Done')
+    expect(r.container.querySelector('button[aria-label="Section menu for Doing"]')!.getAttribute('aria-expanded')).toBe('false')
+    await r.unmount()
+  })
+
+  it('opens the new section\'s name field of that project', async () => {
+    const r = await render(<AddSection projectId="p1" layout="list" />)
+    await act(async () => { requestSection('p2', 'add') })
+    expect(r.container.querySelector('input')).toBeNull()
+    await act(async () => { requestSection('p1', 'add') })
+    await waitFor(() => !!r.container.querySelector('input[aria-label="New section name"]'), 'the name field')
+    await r.unmount()
   })
 })

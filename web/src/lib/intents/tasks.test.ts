@@ -11,6 +11,9 @@ import type { Task } from '../types'
 import { USER_PREFS_ID } from '../userPrefs'
 import { runTaskIntent, runUndo, type IntentContext } from './tasks'
 
+const asked = vi.hoisted(() => ({ page: vi.fn(), section: vi.fn() }))
+vi.mock('../surfaceRequests', () => ({ requestPageMenu: asked.page, requestSection: asked.section }))
+
 const TODAY = '2026-10-30'
 let n = 0
 const sheets: unknown[][] = []
@@ -200,5 +203,14 @@ describe('the task intent', () => {
     expect(prefs).toMatchObject({ today_events: 'shown', upcoming_events: 'hidden' })
     expect(await runTaskIntent({ action: 'events', ids: [], view: 'inbox', open: true }, ctx())).toMatchObject({ error: 'invalid' })
     expect(await runTaskIntent({ action: 'events', ids: [], view: 'today' }, ctx())).toMatchObject({ error: 'invalid' })
+  })
+
+  it('asks the web list for its menu, a section\'s menu or a new section (native-list-menus)', async () => {
+    expect(await runTaskIntent({ action: 'menu', ids: [] }, ctx())).toEqual({ status: 'applied' })
+    expect(asked.page).toHaveBeenCalledTimes(1)
+    expect(await runTaskIntent({ action: 'section-menu', ids: [], section: 's1' }, ctx())).toEqual({ status: 'applied' })
+    expect(await runTaskIntent({ action: 'add-section', ids: [], section: 'p1' }, ctx())).toEqual({ status: 'applied' })
+    expect(asked.section.mock.calls).toEqual([['s1', 'menu'], ['p1', 'add']])
+    expect(await runTaskIntent({ action: 'section-menu', ids: [] }, ctx())).toMatchObject({ error: 'invalid' })
   })
 })

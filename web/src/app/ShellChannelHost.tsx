@@ -130,14 +130,46 @@ function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly s
 function CoveredReport({ channel }: { channel: ShellChannel }) {
   const depth = useOverlayDepth()
   const selecting = useSelecting()
-  const covered = depth > 0 || selecting !== null
+  const typing = useTypingInList()
+  const covered = depth > 0 || selecting !== null || typing
   const sent = useRef(false)
   useEffect(() => {
     if (covered === sent.current) return
-    sent.current = covered
-    channel.event('covered', { covered })
+    // Uncovered a moment later: a menu that closes into a field (Rename, Add a section) keeps the page shown (native-list-menus D3).
+    const send = () => { sent.current = covered; channel.event('covered', { covered }) }
+    if (covered) return send()
+    const id = setTimeout(send, UNCOVER_MS)
+    return () => clearTimeout(id)
   }, [channel, covered])
   return null
+}
+
+/** How long the page waits before it says it is uncovered. */
+const UNCOVER_MS = 150
+
+/** A field of the list page (not of an overlay) that the person types in: a project's or a section's name, a new section, a project's note. */
+function isListField(el: Element | null): boolean {
+  if (!(el instanceof HTMLElement) || !el.closest('[data-phone-screen="list"], [data-page-body]')) return false
+  if (el instanceof HTMLTextAreaElement || el.isContentEditable) return true
+  return el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file'].includes(el.type)
+}
+
+/**
+ * Whether the person is typing in a field of the list page (native-list-menus D3): a menu's
+ * Rename or Add a section opens a field in the web list, which a native list must step aside for.
+ */
+function useTypingInList(): boolean {
+  const [typing, setTyping] = useState(false)
+  useEffect(() => {
+    const read = () => setTyping(isListField(document.activeElement))
+    // Focus moves after focusout: read once it has landed.
+    const later = () => setTimeout(read, 0)
+    document.addEventListener('focusin', read)
+    document.addEventListener('focusout', later)
+    read()
+    return () => { document.removeEventListener('focusin', read); document.removeEventListener('focusout', later) }
+  }, [])
+  return typing
 }
 
 export default function ShellChannelHost() {

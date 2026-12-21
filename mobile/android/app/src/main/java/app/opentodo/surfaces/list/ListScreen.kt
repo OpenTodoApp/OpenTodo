@@ -165,6 +165,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                             onAction = { item.section.actions?.firstOrNull()?.let { surface.act(it) } },
                             onMenu = { surface.openMenu(ListMenu.Section(item.section)) },
                             onAdd = item.section.add?.let { { surface.addWanted(item.section.id) } },
+                            onSectionMenu = item.section.menu?.let { a -> { surface.act(a) } },
                         )
                         is ListItem.Hint -> BasicText(item.text, m.padding(vertical = 4.dp), style = kit.text(Tokens.Type.META, "muted"))
                         is ListItem.Row -> SwipeRow(

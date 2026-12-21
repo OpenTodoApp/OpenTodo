@@ -7,7 +7,7 @@ import { addDaysISO, formatDateParts } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { flatRow, type ListGroup } from '../../lib/listGroups'
 import type { Task } from '../../lib/types'
-import { eventsItem, hueHex, intent, listWords, SECTIONS_MAX, sectionOf, type SectionInput, headingA11y } from './listParts'
+import { eventsItem, hueHex, intent, listWords, moreItem, SECTIONS_MAX, sectionOf, type SectionInput, headingA11y } from './listParts'
 
 /** The lists the `list` view draws (design D5). */
 export type NativeList = 'inbox' | 'upcoming' | 'project' | 'label'
@@ -37,6 +37,8 @@ export interface ListInput extends SectionInput {
   displayOptions?: boolean
   /** A project's menu offers its other layouts (D5). */
   layouts?: boolean
+  /** The project a new section goes in, while the person can add one (native-list-menus D2). */
+  addSection?: string
   /** Upcoming: whether the option shows the events, while the menu offers it (absent: not offered). */
   eventsShown?: boolean
   /** The words of the empty list, when the phone shows them. */
@@ -94,6 +96,8 @@ export function listView(input: ListInput): ShellListView {
   if (input.list === 'upcoming') menu.push(...eventsItem('upcoming', input.eventsShown))
   // The layouts the native list does not draw: choosing one shows the page in it (D5).
   if (input.layouts) for (const layout of OTHER_LAYOUTS) menu.push({ id: `layout:${layout.id}`, label: layout.label(), icon: layout.icon, task: intent('layout', [], { layout: layout.id, route: input.route }) })
+  if (input.addSection && !input.readOnly) menu.push({ id: 'add-section', label: t('Add a section'), icon: 'plus', task: intent('add-section', [], { section: input.addSection }) })
+  menu.push(moreItem())
   return {
     ...base,
     ...(input.primary ? { primary: input.primary } : {}),
