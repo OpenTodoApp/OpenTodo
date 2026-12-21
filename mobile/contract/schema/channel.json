@@ -300,7 +300,7 @@
         "priority": { "description": "`priority`: 1 (highest) to 4 (none).", "type": "integer" },
         "section": { "description": "`reorder`: the section the row is dropped in; `fold`: the section folded or opened.", "type": "string", "maxLength": 200 },
         "open": { "description": "`fold`: true opens the section, false folds it.", "type": "boolean" },
-        "route": { "description": "`fold`: the list's route, as the `list` view's subscribe gave it (absent: Today).", "type": "string", "maxLength": 2000 },
+        "route": { "description": "`fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today).", "type": "string", "maxLength": 2000 },
         "before": { "description": "`reorder`: the row now above it, absent at the top.", "type": "string", "maxLength": 200 },
         "after": { "description": "`reorder`: the row now below it, absent at the end.", "type": "string", "maxLength": 200 },
         "sheet": { "$ref": "#/$defs/ShellSheet" },
