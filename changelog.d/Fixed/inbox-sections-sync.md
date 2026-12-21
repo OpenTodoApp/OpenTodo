@@ -1,0 +1,1 @@
+- **Sections in the Inbox are kept.** Adding one showed "changes were not accepted" and the section went away: the server refused a section without a project.

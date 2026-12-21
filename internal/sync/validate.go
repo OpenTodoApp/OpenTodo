@@ -87,7 +87,7 @@ func Validate(op Op) error {
 	if !json.Valid(op.Value) {
 		return fmt.Errorf("%w: value for %s.%s is not valid JSON", ErrInvalidOp, op.Entity, op.Field)
 	}
-	if err := checkKind(k, op.Value); err != nil {
+	if err := checkKind(k, op.Value); err != nil && !inboxSectionHome(op) {
 		return fmt.Errorf("%w: %s.%s %v", ErrInvalidOp, op.Entity, op.Field, err)
 	}
 	if err := checkIDListOp(op, k); err != nil {
@@ -110,4 +110,11 @@ func Validate(op Op) error {
 // Ties on timestamp are broken by device id so every replica picks the same winner.
 func Wins(ts int64, device string, ets int64, edevice string) bool {
 	return ts > ets || (ts == ets && device > edevice)
+}
+
+// inboxSectionHome reports an Inbox section's home: a section's project_id is an
+// id, or the empty string for a section of the Inbox (OpenSpec change
+// inbox-sections, design D1; GitHub issue #3415). The one id field that may be empty.
+func inboxSectionHome(op Op) bool {
+	return op.Entity == "section" && op.Field == "project_id" && string(op.Value) == `""`
 }
