@@ -5,7 +5,7 @@
 // everything works offline and converges as ordinary field operations.
 import { addDaysISO, logicalToday } from './dates'
 import { db, tableOf } from './db'
-import { habitDays, habitGoal, habitRule, habitStep, habitTarget, isGraduated, scheduled } from './habits'
+import { habitDays, habitGoal, habitRule, habitStep, habitTarget, isGraduated, pieceFor, scheduled } from './habits'
 import { planAmount, type AmountChange } from './habitAmounts'
 import { lineageOf } from './lineage'
 import { pieceId } from './ids'
@@ -14,7 +14,7 @@ import { nextFree } from './occurrences'
 import { actOnOccurrenceUndoable, type OccurrenceResult } from './occurrenceActions'
 import { getDeviceId, planTask, type Change } from './ops'
 import { canonicalOf, compatibleRule, firstOccurrence, parseRule } from './recurrence'
-import { recordFields, seriesBudget } from './recurring'
+import { moveDates, recordFields, seriesBudget } from './recurring'
 import { copyReminders, planActOn } from './seriesPlan'
 import { endedRule } from './seriesSplit'
 import type { Due, Reminder, Task } from './types'
@@ -324,11 +324,15 @@ export async function changeAmount(seriesId: string, how: AmountChange, opts: { 
   return apply(plan.changes, unit ? t('{amount} of {goal} {unit}', { amount: plan.amount, goal: plan.goal, unit }) : t('{amount} of {goal}', { amount: plan.amount, goal: plan.goal }))
 }
 
-/** Set a past day (D6) with an Undo offer. */
+/** Set a past day (D6) with an Undo offer. Clearing a completed future occurrence on the current piece rolls the series back to it (habit-early-rollback D2). */
 export async function setPastDay(seriesId: string, date: string, choice: DayChoice, now = Date.now(), today = logicalToday()) {
   const series = await db.tasks.get(seriesId)
   if (!series) return null
-  const changes = planPastDay(series, await lineageRows(seriesId), date, choice, now, today)
+  const rows = await lineageRows(seriesId)
+  let changes = planPastDay(series, rows, date, choice, now, today)
+  if (choice === 'clear' && date > today && series.due?.date && series.due.date > date && pieceFor(series, rows, date).id === seriesId && changes) {
+    changes = [...changes, { entity: 'task' as const, entityId: seriesId, patch: moveDates(series, date, today) }]
+  }
   return changes ? apply(changes, choice === 'clear' ? t('Day cleared') : t('Day changed')) : null
 }
 

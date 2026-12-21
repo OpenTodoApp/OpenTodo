@@ -713,3 +713,47 @@ An amount habit SHALL have the additive field `habit_ask` (a boolean, false by d
 #### Scenario: Two devices offline
 - **WHEN** the phone adds 10 minutes and the laptop 5 minutes to Meditate while both are offline, and both sync
 - **THEN** both read 15 minutes for the day
+
+### Requirement: Today glance counts task completions only
+The phone Today glance (`doneToday`/`glanceOf` in `TodayGlance.tsx`) SHALL exclude habit occurrence records (rows whose `series_id` references a habit series) from `doneToday`, while still counting plain and non-habit repeating task completions on the logical today with `skipped: false`. Habits keep their separate Habits count.
+
+#### Scenario: A habit check-in does not move the ring
+- **WHEN** a user checks in a habit today
+- **THEN** the Today glance numerator and total are unchanged and the habit appears in the Habits count
+
+#### Scenario: Plain and repeating task completions still move the ring
+- **WHEN** a user completes a plain task or a non-habit repeating task due today
+- **THEN** the Today glance numerator increases by one and the total is unchanged
+
+### Requirement: Close the Day excludes habit series
+Close the Day SHALL exclude habit series (`habit: true`) from its unfinished (carry-over) list and from its planned count. Overdue habits SHALL NOT appear as overdue tasks in Close the Day. Plain overdue tasks SHALL still appear.
+
+#### Scenario: Overdue habits are not carry-over rows
+- **WHEN** Close the Day runs with an overdue habit and a plain overdue task
+- **THEN** only the plain task is an unfinished row and `planned` counts it plus today's completions
+
+#### Scenario: A plain overdue task is still carried over
+- **WHEN** Close the Day runs with a plain overdue task
+- **THEN** it is an unfinished row with its usual carry-over decisions
+
+### Requirement: Weekly review task lists exclude habit series
+The weekly review's Inbox, Look back (overdue), Look ahead, and Someday task lists SHALL exclude habit series (`habit: true`). Overdue habits SHALL NOT appear as overdue tasks in the weekly review. Plain overdue tasks SHALL still appear, and habits remain in the review's Habits section.
+
+#### Scenario: Overdue habits are not review rows
+- **WHEN** the weekly review runs with an overdue habit and a plain overdue task
+- **THEN** Look back lists only the plain task
+
+#### Scenario: A plain overdue task still appears
+- **WHEN** the weekly review runs with a plain overdue task
+- **THEN** it is a Look back row as before
+
+### Requirement: Rollback to the completed occurrence's date
+Uncheck (and day-menu Clear) of a completed future current occurrence SHALL delete that record and move the series back to the occurrence's own date. Early completion of a future occurrence remains available until rolled back.
+
+#### Scenario: Early check-in can be undone
+- **WHEN** a weekly habit due Friday was checked in early on Wednesday (series now due the following Monday)
+- **THEN** unchecking deletes Friday's record and moves the series back to Friday
+
+#### Scenario: The current-occurrence day can be cleared from the day menu
+- **WHEN** the user clears the habit's current-occurrence day, which is in the future
+- **THEN** its record is removed and the series moves back to that date

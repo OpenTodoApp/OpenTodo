@@ -1,0 +1,3 @@
+- Phone Today glance ring now excludes habit occurrence records while keeping plain and repeating task completions (`habit-glance-tasks`).
+- Close the Day and Weekly Review task lists now exclude habit series; habits stay in Habits destinations and the weekly review's Habits section (`habit-review-exclusion`, `habit-weekly-review`).
+- Early habit check-ins can now be rolled back via uncheck or day-menu Clear (`habit-early-rollback`).

@@ -600,7 +600,9 @@ export function threadDays(series: Task, tasks: Iterable<Task>, today: string, o
  * logical today. Later days and days before its first scheduled date cannot.
  */
 export function editableDay(cell: Pick<DayCell, 'date' | 'state'>, today: string): boolean {
-  return cell.date <= today && (cell.state === 'done' || cell.state === 'tiny' || cell.state === 'partial' || cell.state === 'skipped' || cell.state === 'missed' || cell.state === 'rest')
+  if (cell.date <= today) return cell.state === 'done' || cell.state === 'tiny' || cell.state === 'partial' || cell.state === 'skipped' || cell.state === 'missed' || cell.state === 'rest'
+  // A future day with a record (an early check-in) can be cleared even when it is still ahead (habit-early-rollback D2).
+  return cell.state === 'done' || cell.state === 'tiny' || cell.state === 'skipped'
 }
 
 /** The piece of the habit's lineage a record of `date` belongs to (the series when it was never split). */
