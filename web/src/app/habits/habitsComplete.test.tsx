@@ -3,6 +3,7 @@
 // check-in back from the row, the page and Today's strip, Skip this day, the year
 // and Remind me in the form.
 import 'fake-indexeddb/auto'
+import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
 import { setDateTime } from '../../lib/dates'
@@ -144,6 +145,54 @@ describe('the habit page', () => {
 })
 
 describe('Today\'s strip', () => {
+  it('opens the board menu from a card, with the actions available for its habit', async () => {
+    const read = await habit('Read', 'every day', '2026-11-11')
+    const gym = await habit('Gym', 'every day', '2026-11-11', { habit_target: 3, habit_period: 'week' })
+    const water = await habit('Water', 'every day', '2026-11-11', { habit_amount: 8, habit_unit: 'glasses' })
+    const r = await render(<TaskListView route={{ view: 'today' }} />)
+    const card = (id: string) => document.querySelector<HTMLElement>(`[data-strip-chip="${id}"]`)
+    const menuItems = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    const labels = () => menuItems().map((item) => item.dataset.menuLabel)
+    const open = async (id: string, selector: string) => {
+      const target = card(id)!.querySelector(selector)!
+      const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 100 })
+      await act(async () => { target.dispatchEvent(e) })
+      expect(e.defaultPrevented).toBe(true)
+      await waitFor(() => menuItems().length > 0, 'card menu')
+    }
+    const close = async () => {
+      await key(document, 'Escape')
+      await waitFor(() => menuItems().length === 0, 'closed menu')
+    }
+    await waitFor(() => !!card(read) && !!card(gym) && !!card(water), 'habit cards')
+    await open(read, '[data-strip-open]')
+    expect(labels()).toEqual(['Check in', 'Log the tiny version', 'Skip this day', 'Open', 'Edit…'])
+    expect(await record(read)).toBeUndefined()
+    await click(menuItems()[1])
+    await waitFor(async () => (await record(read))?.tiny === true, 'tiny check-in')
+    await waitFor(() => card(read)?.hasAttribute('data-kept-card') === true, 'kept card')
+    await open(read, '[data-strip-check]')
+    expect(labels()).toEqual(['Open', 'Edit…'])
+    await close()
+    const gymTitle = card(gym)!.querySelector<HTMLElement>('[data-strip-open]')!
+    gymTitle.focus()
+    await key(gymTitle, 'F10', { shiftKey: true })
+    await waitFor(() => menuItems().length > 0, 'keyboard menu')
+    expect(labels()).toEqual(['Check in', 'Log the tiny version', 'Open', 'Edit…'])
+    await close()
+    expect(document.activeElement).toBe(gymTitle)
+    const gymRing = card(gym)!.querySelector<HTMLElement>('[data-strip-check]')!
+    gymRing.focus()
+    await key(gymRing, ' ', { shiftKey: true })
+    await waitFor(async () => (await record(gym))?.tiny === true, 'tiny keyboard check-in')
+    await open(water, '[data-strip-check]')
+    expect(labels()).toEqual(['Add 1', 'Subtract 1', 'Set amount…', 'Open', 'Edit…'])
+    await click(menuItems()[2])
+    await waitFor(() => !!document.querySelector('[data-habit-set-amount]'), 'set amount dialog')
+    await key(document, 'Escape')
+    await r.unmount()
+  })
+
   it('a kept ring takes the check-in back', async () => {
     const read = await habit('Read', 'every day', '2026-11-11')
     await completeTask(read, { today: '2026-11-11' })

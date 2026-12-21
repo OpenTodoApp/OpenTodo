@@ -14,8 +14,7 @@ import { act } from '../actionError'
 import { openSetAmount } from './amountStore'
 import { CheckInNote } from './CheckInNote'
 import { DayMark } from './DayMark'
-import { openHabitForm } from './habitFormStore'
-import { checkInItems, checkStateOf, onCheck, openHabit, type CheckState } from './HabitRow'
+import { habitActionItems, checkStateOf, onCheck, openHabit, type CheckState } from './HabitRow'
 import { measureText, threadDayLabel } from './habitText'
 import { checkInWithUndo, pickDay } from './habitUndo'
 import { GROUP_TITLE, type HabitGroup } from './useHabitsModel'
@@ -75,11 +74,7 @@ function BoardRow({ series, rows, today, opts, hue }: { series: Task; rows: read
   const goal = habitGoal(series)
   const facts = [series.habit_anchor, measureText(stats, series.habit_unit)].filter(Boolean).join(' · ')
   const streak = stats?.current ?? 0
-  const items = [
-    ...checkInItems(series, check, today),
-    { kind: 'action' as const, id: 'open', label: t('Open'), icon: 'panel-right' as const, onSelect: () => openHabit(series.id) },
-    { kind: 'action' as const, id: 'edit', label: t('Edit…'), icon: 'pencil' as const, onSelect: () => openHabitForm({ taskId: series.id }) },
-  ]
+  const items = habitActionItems(series, check, today)
   // Space checks in (Shift for the tiny version) and Enter opens the habit, as on the rows (habits-home D9).
   const onKey = (e: KeyboardEvent<HTMLLIElement>) => {
     if (e.target !== e.currentTarget) return

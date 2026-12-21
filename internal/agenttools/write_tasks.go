@@ -161,7 +161,21 @@ func (r *Registry) planCreateTasks(ctx context.Context, c Caller, a args, overla
 	if err := r.claimIDs(ctx, c, cs, chosen); err != nil {
 		return Plan{}, err
 	}
-	return Plan{Result: result("create_tasks", out, len(cs)), Changes: cs, Count: len(cs)}, nil
+	res := result("create_tasks", out, len(cs))
+	res["ids"] = createdIDs(out)
+	return Plan{Result: res, Changes: cs, Count: len(cs)}, nil
+}
+
+// createdIDs lists the ids of the created tasks in order, for a caller that
+// adds subtasks or links next.
+func createdIDs(out []map[string]any) []string {
+	ids := make([]string, 0, len(out))
+	for _, it := range out {
+		if id, ok := it["id"].(string); ok && id != "" {
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }
 
 // ---- update_tasks ----

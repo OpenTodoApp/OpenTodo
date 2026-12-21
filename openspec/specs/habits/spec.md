@@ -714,6 +714,22 @@ An amount habit SHALL have the additive field `habit_ask` (a boolean, false by d
 - **WHEN** the phone adds 10 minutes and the laptop 5 minutes to Meditate while both are offline, and both sync
 - **THEN** both read 15 minutes for the day
 
+### Requirement: Today habit card context menu
+
+A habit card in Today SHALL open the same actions menu as its Habits board row on right-click anywhere on the card or when the focused card control invokes the keyboard context menu. A pointer-opened menu SHALL be placed at the pointer. Actions SHALL use the same availability rules, Undo, offline writes and convergence as the Habits board. Opening the menu SHALL neither check in nor navigate away. The menu SHALL load on demand. The check-in ring SHALL accept the menu’s Space and Shift+Space shortcuts where offered.
+
+#### Scenario: Right-click a due habit
+- **WHEN** a person right-clicks a due habit card in Today
+- **THEN** the menu offers Check in, Log the tiny version, Skip this day, Open and Edit, where each action is available on the Habits board
+
+#### Scenario: Target and amount habits
+- **WHEN** a person opens a target or amount habit card's menu
+- **THEN** its actions match the board, including no Skip for a target and the amount controls for an amount habit
+
+#### Scenario: Keyboard context menu
+- **WHEN** a person invokes the context menu from a focused card control
+- **THEN** the menu opens and can be operated and dismissed with the keyboard
+
 ### Requirement: Kept habits at the end of Today
 While Habits is on and Today shows habits, once every habit Today shows is kept today, Today SHALL show them at the end of the list instead of above the first task group: after the Done today group when it is shown, and before Close the day. This holds for the cards of a wide list, the phone's Habits row and the native Today's Habits card alike; they keep everything else they do. While any habit Today shows is still to do, Today SHALL show them above the first task group as before. Presentation only: it follows the device's own rows and check-ins, offline too, and converges as they do.
 
