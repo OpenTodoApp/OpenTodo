@@ -684,14 +684,20 @@ An `agent` token may write through REST on this fixed list of routes only, and o
 
 These requests never reach the regular handlers: they are translated into calls of the same tool registry as the [MCP write tools](mcp.md#letting-an-assistant-make-changes) (one request is one write call) and applied in one batch through the operation log with device `agent:<token-id>`, so they show in history as "AI assistant (*token name*)", are recorded as `agent.write` in the audit log, share the token's limits with MCP (30 write calls a minute, 1,000 changed items a day; beyond that 429 `rate_limited` with `Retry-After`), and follow the same rules for end-to-end encrypted accounts. Responses have the usual REST shapes.
 
+Four further routes are open to an `agent` token under the same switches and `agent.write` audit, but they run the regular handlers instead of the tool registry (task attachments are not MCP tools, and the registry has no delete tool for projects or sections):
+
+- **Attachments**: a `POST` to `/api/v1/tasks/{id}/attachments` with a multipart `file` (optional `comment_id`) or JSON `{"url": "https://…", "name"?: "…"}` creates the attachment; the attachment limits and quota apply as for a session. An `attachment` is removed by `DELETE` on `/api/v1/attachments/{id}` when the token may remove it (its author, or an owner/admin of the project).
+- **Empty structures**: a `DELETE` on `/api/v1/projects/{id}` works only on a project without sections and tasks, and a `DELETE` on `/api/v1/sections/{id}` only on a section without tasks; otherwise 409 `not_empty` with the counts. (A session's delete still trashes a project with its content or moves a section's tasks to "No section"; an agent token does not.)
+
 Refusals:
 
 | Status | Code | When |
 | --- | --- | --- |
 | 403 | `writes_disabled_by_owner`, `writes_disabled_by_user` | a switch is off (recorded as a failed `agent.write`) |
-| 403 | `insufficient_scope` | any other write route, or a field outside the list above (`assignee_id`, a task's `position`, restoring with `deleted_at: null`, deleting a section, label, project or time entry, …) |
+| 403 | `insufficient_scope` | any other write route, or a field outside the list above (`assignee_id`, a task's `position`, restoring with `deleted_at: null`, deleting a label or time entry, …) |
 | 403 | `forbidden`, `not_permitted` | the user's role in a shared project does not allow it (a viewer tracking time or writing a project's note, an editor archiving); trashing a task or changing a time entry the token did not create |
 | 404 | `not_found` | unknown, deleted or invisible ids (another member's reminder included), and anything in a project [kept away from assistants](#keeping-a-project-away-from-assistants), its reminders and time entries too (indistinguishable) |
+| 409 | `not_empty` | an agent-token `DELETE` of a project that has sections or tasks, or of a section that has tasks |
 | 409 | `encryption_enabled` | readable text (title, description, name, comment, location, a time entry's note) for an end-to-end encrypted account |
 | 409 | `timer_running` | starting a timer while another of yours runs, without `stopRunning: true`; `task_id` names its task when you can read it |
 | 409 | `stale_ciphertext` | an [`enc:v2:` value](e2ee.md#how-it-works) whose stamp would not win over the field's current value: the change is stored at the stamp, so seal it again with a stamp after `currentTs` (in the error, or the item of a tool error) |

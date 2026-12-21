@@ -171,7 +171,6 @@ func TestAgentTokenRefusedOnRestWrites(t *testing.T) {
 		// TestAgentRestAllowList; refused fields on them stay refused.
 		{"PATCH", "/api/v1/tasks/" + taskID, map[string]any{"assignee_id": nil}},
 		{"PATCH", "/api/v1/projects/" + projectID, map[string]any{"deleted_at": 1}},
-		{"DELETE", "/api/v1/projects/" + projectID, nil},
 		{"POST", "/api/v1/sync", map[string]any{"device": "d", "cursor": 0, "ops": []any{}}},
 		{"GET", "/api/v1/sync", nil},
 		{"POST", "/api/v1/tokens", map[string]any{"name": "escalate", "scope": "full"}},

@@ -83,6 +83,10 @@ var agentAllowed = map[string]bool{
 	"POST /api/v1/time-entries": true, "POST /api/v1/time-entries/stop": true, "PATCH /api/v1/time-entries/{id}": true,
 	// OpenSpec change habits-assistant (design D3).
 	"POST /api/v1/habits/{id}/log": true,
+	// Task attachments are not MCP tools, but the REST handlers are open to an
+	// agent token; project and section deletion only when empty.
+	"POST /api/v1/tasks/{id}/attachments": true, "DELETE /api/v1/attachments/{id}": true,
+	"DELETE /api/v1/projects/{id}": true, "DELETE /api/v1/sections/{id}": true,
 }
 
 // anonymousByDesign are sign-in routes that never look at a bearer token.

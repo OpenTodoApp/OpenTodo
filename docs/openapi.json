@@ -200,6 +200,7 @@
                   "not_acceptable",
                   "not_an_occurrence",
                   "not_deleted",
+                  "not_empty",
                   "not_encrypted",
                   "not_found",
                   "not_in_workspace",

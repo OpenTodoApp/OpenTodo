@@ -54,6 +54,40 @@ func (s *Server) requireAuth(next http.HandlerFunc) http.Handler {
 		// runs through the agent tool registry, with its switches, limits and
 		// audit (agent_rest.go).
 		if !auth.FullAccess(scope) && isWriteRequest(r) {
+			// An agent token may create a task attachment (a file or a link), remove
+			// one, and delete an empty project or section. These routes are not MCP
+			// tools, so they run the regular handlers instead of the tool registry,
+			// after the same two write switches and an audit event.
+			if scope == auth.ScopeAgent && (agentAttachmentRoute(r) != "" || agentDeleteRoute(r) != "") {
+				if tok.Workspaces != nil {
+					ctx = opsync.WithReach(ctx, tok.Workspaces)
+				}
+				caller, err := s.agentCaller(ctx, u, tok)
+				if err != nil {
+					s.internal(w, err)
+					return
+				}
+				if d := caller.WriteDenial(); d != "" {
+					writeError(w, http.StatusForbidden, d, agentDenialMessage(d))
+					return
+				}
+				route := agentAttachmentRoute(r)
+				if route == "" {
+					route = agentDeleteRoute(r)
+				}
+				if route == "delete_project" || route == "delete_section" {
+					if caller.IsAgentAccount {
+						writeError(w, http.StatusForbidden, "forbidden", "agent accounts can only write tasks and comments")
+						return
+					}
+					if !s.agentDeleteGuard(w, r, u) {
+						return
+					}
+				}
+				s.audit.Record(ctx, audit.AgentWrite(u.ID, route, tok.ID, tok.Name, 1))
+				next(w, r.WithContext(ctx))
+				return
+			}
 			if scope == auth.ScopeAgent && agentRoute(r) != "" {
 				// The route policy's withTokenReach never runs on this path: a token
 				// limited to workspaces carries its limit into the registry here

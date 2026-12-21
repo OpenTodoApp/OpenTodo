@@ -99,6 +99,94 @@ func agentRoute(r *http.Request) string {
 	return ""
 }
 
+// agentAttachmentRoute names the attachment route an agent token may call, or "".
+//
+// Task attachments are not MCP tools (docs/mcp.md: no tool adds an attachment),
+// so they are not part of the agent tool registry. These two routes run the
+// regular handlers after the same write switches, and leave the MCP tool list
+// unchanged.
+func agentAttachmentRoute(r *http.Request) string {
+	switch r.Pattern {
+	case "POST /api/v1/tasks/{id}/attachments":
+		return "upload_attachment"
+	case "DELETE /api/v1/attachments/{id}":
+		return "delete_attachment"
+	case "DELETE /api/v1/{collection}/{id}":
+		if r.PathValue("collection") == "attachments" {
+			return "delete_attachment"
+		}
+	}
+	return ""
+}
+
+// agentDeleteRoute names a project or section deletion an agent token may call.
+// The registry has no delete_project/delete_section tool; the request runs the
+// regular handler after a guard that refuses to orphan children (a project with
+// sections or tasks, a section with tasks).
+func agentDeleteRoute(r *http.Request) string {
+	if r.Pattern != "DELETE /api/v1/{collection}/{id}" {
+		return ""
+	}
+	switch r.PathValue("collection") {
+	case "projects":
+		return "delete_project"
+	case "sections":
+		return "delete_section"
+	}
+	return ""
+}
+
+// agentDeleteGuard refuses a deletion whose children would be orphaned, and
+// answers 409 not_empty itself. It runs before the regular handler, so a
+// missing object still reaches it and answers 404.
+func (s *Server) agentDeleteGuard(w http.ResponseWriter, r *http.Request, u *auth.User) bool {
+	ctx := r.Context()
+	id := r.PathValue("id")
+	count := func(entity, field string) (int, error) {
+		rows, err := s.sync.ListWhere(ctx, u.ID, entity, false, &opsync.Match{Field: field, Value: json.RawMessage(opsync.QuoteJSON(id))})
+		return len(rows), err
+	}
+	switch r.PathValue("collection") {
+	case "projects":
+		sections, err := count("section", "project_id")
+		if err != nil {
+			s.internal(w, err)
+			return false
+		}
+		tasks, err := count("task", "project_id")
+		if err != nil {
+			s.internal(w, err)
+			return false
+		}
+		if sections > 0 || tasks > 0 {
+			writeError(w, http.StatusConflict, "not_empty", fmt.Sprintf("this project has %d sections and %d tasks; empty it first", sections, tasks))
+			return false
+		}
+	case "sections":
+		tasks, err := count("task", "section_id")
+		if err != nil {
+			s.internal(w, err)
+			return false
+		}
+		if tasks > 0 {
+			writeError(w, http.StatusConflict, "not_empty", fmt.Sprintf("this section has %d tasks; move them first", tasks))
+			return false
+		}
+	}
+	return true
+}
+
+// agentDenialMessage is the text of a refused agent write.
+func agentDenialMessage(code string) string {
+	switch code {
+	case "writes_disabled_by_owner":
+		return "the server owner has not allowed AI apps and agents to change tasks (Settings → AI → AI apps)"
+	case "writes_disabled_by_user":
+		return "the user has not switched on \"Let AI apps and agents change my tasks\" (Settings → AI → AI apps)"
+	}
+	return "write tools need an API token created for an assistant that can make changes (scope agent); this token can only read"
+}
+
 // agentKeyedRoutes are the create routes that honour an Idempotency-Key, with
 // the entity each creates.
 var agentKeyedRoutes = map[string]string{agentCreateTask: "task", agentCreateProject: "project", agentCreateLabel: "label",

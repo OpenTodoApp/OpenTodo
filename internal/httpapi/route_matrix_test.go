@@ -155,7 +155,7 @@ func (r matrixRoute) agentContent() bool {
 			req.SetPathValue(strings.Trim(seg, "{}."), real[i])
 		}
 	}
-	return agentRoute(req) != ""
+	return agentRoute(req) != "" || agentAttachmentRoute(req) != "" || agentDeleteRoute(req) != ""
 }
 
 type matrixRoute struct {

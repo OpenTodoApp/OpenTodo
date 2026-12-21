@@ -122,11 +122,12 @@ func TestAgentRestProjectsSectionsLabels(t *testing.T) {
 	if st != 403 || errCode(out) != "insufficient_scope" {
 		t.Fatalf("label field: %d %v", st, out)
 	}
-	for _, path := range []string{"/api/v1/labels/" + lid, "/api/v1/sections/" + sec} {
-		if st, out := agentDo(t, c, secret, "DELETE", path, nil); st != 403 || errCode(out) != "insufficient_scope" {
-			t.Fatalf("DELETE %s: %d %v", path, st, out)
-		}
+	// Deleting a label stays refused; empty sections are covered by
+	// TestAgentRestEmptyDeleteRoutes.
+	if st, out := agentDo(t, c, secret, "DELETE", "/api/v1/labels/"+lid, nil); st != 403 || errCode(out) != "insufficient_scope" {
+		t.Fatalf("DELETE label: %d %v", st, out)
 	}
+	_ = sec
 }
 
 func TestAgentRestReminders(t *testing.T) {

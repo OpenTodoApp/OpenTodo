@@ -146,6 +146,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   not_a_member: msg('You are not a member of this project.'),
   not_acceptable: msg('The server cannot answer in the requested format.'),
   not_deleted: msg('Only items in the Trash can be deleted permanently. Delete it first.'),
+  not_empty: msg('The project or section still has items. Empty it first.'),
   not_found: msg('Not found. It may have been deleted.'),
   oidc_disabled: msg('Single sign-on is not configured on this server.'),
   oidc_email_unverified: msg('The sign-in provider did not confirm a verified email address.'),
