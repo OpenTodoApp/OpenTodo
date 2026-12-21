@@ -1,0 +1,1 @@
+- **Today's tasks at the top of Upcoming can be rearranged by hand.** With Start with Today on and Upcoming in Manual order, you can drag (or move with Alt+Up and Alt+Down) the tasks under Today, Morning, Afternoon and This Evening, as on Tomorrow and later days; a task dragged in from another day becomes due today. On the web and in the iOS and Android apps.

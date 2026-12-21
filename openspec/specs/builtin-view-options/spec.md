@@ -250,7 +250,7 @@ A drop at a line between the rows of another group SHALL write that group's valu
 - in Today grouped by Time of day, in another part, the part (`day_part` and `evening`), keeping any due time;
 - in Today grouped by Project, as OpenSpec manual-ordering "Project-group drops in Today".
 
-Under Deadline, Priority, Label or None, a drop SHALL stay within the task's group, so a drop never changes a deadline. A task with a due time SHALL not be dropped into the group of tasks with no part, since its time places it. Earlier, Blocked, Waiting for a slot, Done today and, with Start with Today on, Upcoming's Today groups SHALL take no drop line. A date or part changed any other way SHALL keep the task's place in the list. A move SHALL drop completed and deleted ids from the list. Each move SHALL be applied locally first, work offline and converge by last-writer-wins on the whole list, as a saved view's manual order does; a date or part in the same batch converges per field. Reset of Today's display options SHALL clear the list. Viewers of a shared project SHALL be able to order their own day, because the list is theirs, and SHALL not change a date or part by a drop.
+Under Deadline, Priority, Label or None, a drop SHALL stay within the task's group, so a drop never changes a deadline. A task with a due time SHALL not be dropped into the group of tasks with no part, since its time places it. Earlier, Blocked, Waiting for a slot and Done today SHALL take no drop line. With Start with Today on, Upcoming's Today groups (Today, Morning, Afternoon, This Evening, and the groups of another grouping chosen for Today except Project) SHALL be part of the day order: under Upcoming's Manual order they SHALL list their tasks in the day order, and a line there SHALL write today's date for a task from another day and, in Today, Morning, Afternoon or This Evening, that group's part (GitHub issue #3429). A date or part changed any other way SHALL keep the task's place in the list. A move SHALL drop completed and deleted ids from the list. Each move SHALL be applied locally first, work offline and converge by last-writer-wins on the whole list, as a saved view's manual order does; a date or part in the same batch converges per field. Reset of Today's display options SHALL clear the list. Viewers of a shared project SHALL be able to order their own day, because the list is theirs, and SHALL not change a date or part by a drop.
 
 #### Scenario: Rearranging tomorrow
 - **WHEN** Upcoming is ordered by Manual order and the user drags "Call the bank" above "Gym" on Thursday
@@ -279,6 +279,14 @@ Under Deadline, Priority, Label or None, a drop SHALL stay within the task's gro
 #### Scenario: An older client
 - **WHEN** Upcoming is ordered by Manual order and a client from before this change opens Upcoming
 - **THEN** it shows Upcoming in Due date order and writes nothing
+
+#### Scenario: Rearranging today in Upcoming
+- **WHEN** Start with Today is on, Upcoming is ordered by Manual order and the user drags "Gym" above "Call the bank" in Upcoming's Today group
+- **THEN** a drop line shows, Upcoming's Today lists "Gym" first, its date is unchanged, and Today under Manual order lists them in that order too
+
+#### Scenario: From tomorrow into today in Upcoming
+- **WHEN** Start with Today is on and the user drags "Call Ada" from Tomorrow to the line between two tasks of Upcoming's This Evening
+- **THEN** "Call Ada" is due today in the evening and listed between them, and one Undo puts back its date, its part and its place
 
 ### Requirement: Completed tasks on Today
 Today's Completed tasks SHALL be the Done today preference of OpenSpec `today-closed-list`: Show SHALL end Today with the Done today group, Hide SHALL remove it, and the panel SHALL read Show or Hide as that preference reads, the mode's default included. Choosing SHALL write the preference as one synced operation, locally first, offline included; concurrent choices SHALL converge per field (last writer wins). The group SHALL list every task the user can see that was completed during the logical today, whatever its date, newest first, without deleted tasks and skipped occurrences; a recurring task SHALL be listed by its completed occurrence, never by the series' next occurrence. Completed tasks SHALL never count in Today's sidebar count, the icon badge, the Today limit, Select all or Close the day's carry-over.

@@ -119,6 +119,7 @@ export async function dropInDayGroup(host: OrderHost, order: readonly Task[], gr
   if (part !== undefined && part !== own) day.part = part
   if (day.part === null && parts && task.due?.time) return null
   if (origin === group && day.part === undefined) return undefined
+  if (origin !== group && day.date === undefined && day.part === undefined) return null
   return dropInDay(host, order, task.id, day)
 }
 
