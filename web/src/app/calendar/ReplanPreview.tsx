@@ -87,7 +87,7 @@ function ReplanSheet({ proposal, taskMap, today, choice, onChoice, calendarsUnav
           <ul className="divide-y divide-soft">
             {proposal.unfit.map((u) => (
               <li key={u.id} data-replan-unfit={u.id} className="flex min-h-12 items-center gap-3">
-                <span className="shrink-0 tabular-nums text-muted">{formatTime(u.start)}</span>
+                <span className="shrink-0 tabular-nums text-muted">{fmtReplanTime(u.start)}</span>
                 <span className="min-w-0 flex-1 truncate text-default">{title(u.id)}</span>
                 {choice === 'tomorrow' && afterDeadline(taskMap.get(u.id), today) && (
                   <ToneText tone="warning" icon="circle-alert" data-replan-late="">{t('After its deadline')}</ToneText>

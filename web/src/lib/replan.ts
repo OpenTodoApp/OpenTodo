@@ -22,6 +22,8 @@ export interface ReplanTasksInput {
   me: string | null
   /** The task of the user's running time entry, never moved. */
   runningTaskId: string | null
+  /** Minutes after midnight where the logical day starts (user_prefs.day_start); defaults to 0. */
+  axisStart?: number
 }
 
 export interface ReplanInput extends ReplanTasksInput {
@@ -56,11 +58,23 @@ export interface ReplanProposal {
 
 const lengthOf = (task: Pick<Task, 'estimate_minutes'>): number => (task.estimate_minutes && task.estimate_minutes > 0 ? task.estimate_minutes : DEFAULT_BLOCK_MINUTES)
 
-/** Open, live tasks due today with a time, outside archived projects: the blocks the grid draws today. */
-function todayBlocks(input: Pick<ReplanTasksInput, 'tasks' | 'projects' | 'today'>): Task[] {
+/** Open, live timed tasks belonging to the logical day `[today >= axisStart]` + `[tomorrow < axisStart]`. */
+function logicalBlocks(input: Pick<ReplanTasksInput, 'tasks' | 'projects' | 'today' | 'axisStart'>): { task: Task; start: number }[] {
   const archived = new Set(input.projects.filter((p) => p.archived).map((p) => p.id))
-  return input.tasks.filter((tk) => !tk.deleted_at && !tk.completed_at && tk.due?.date === input.today && !!tk.due.time
-    && !(tk.project_id && archived.has(tk.project_id)) && blockFor(tk) !== null)
+  const axisStart = input.axisStart ?? 0
+  const tomorrow = axisStart > 0 ? addDaysISO(input.today, 1) : null
+  const out: { task: Task; start: number }[] = []
+  for (const tk of input.tasks) {
+    if (tk.deleted_at || tk.completed_at || !tk.due?.time || (tk.project_id && archived.has(tk.project_id))) continue
+    const b = blockFor(tk)
+    if (!b) continue
+    if (tk.due.date === input.today) {
+      if (axisStart === 0 || b.start >= axisStart) out.push({ task: tk, start: b.start })
+    } else if (tomorrow && tk.due.date === tomorrow && b.start < axisStart) {
+      out.push({ task: tk, start: DAY_MINUTES + b.start })
+    }
+  }
+  return out
 }
 
 /** Whether a block may be moved by this person (design D1): editable, not someone else's, not being worked on. */
@@ -82,11 +96,10 @@ function byPlan(a: MissedBlock, b: MissedBlock): number {
  */
 export function missedBlocks(input: ReplanTasksInput): MissedBlock[] {
   const out: MissedBlock[] = []
-  for (const tk of todayBlocks(input)) {
-    const b = blockFor(tk)!
+  for (const { task: tk, start } of logicalBlocks(input)) {
     const length = lengthOf(tk)
-    if (b.start + length > input.now || !movable(tk, input)) continue
-    out.push({ id: tk.id, start: b.start, length, priority: tk.priority })
+    if (start + length > input.now || !movable(tk, input)) continue
+    out.push({ id: tk.id, start, length, priority: tk.priority })
   }
   return out.sort(byPlan)
 }
@@ -105,10 +118,11 @@ export function replan(input: ReplanInput): ReplanProposal {
   const start = Math.ceil(input.now / SLOT_MINUTES) * SLOT_MINUTES
   const end = input.endHour * 60
   const busy: Interval[] = []
-  for (const tk of todayBlocks(input)) {
+  const seenTasks = new Set<string>()
+  for (const { task: tk, start: blockStart } of logicalBlocks(input)) {
+    seenTasks.add(tk.id)
     if (missedIds.has(tk.id)) continue
-    const b = blockFor(tk)!
-    busy.push({ start: b.start, end: b.start + lengthOf(tk) })
+    busy.push({ start: blockStart, end: blockStart + lengthOf(tk) })
   }
   // Free and all-day events are not obstacles; zero-length events take no time.
   const timed = input.events.filter((ev) => !ev.free && !ev.allDay && !(ev.start.date === ev.end.date && ev.start.time === ev.end.time && ev.start.tz === ev.end.tz))
@@ -117,9 +131,9 @@ export function replan(input: ReplanInput): ReplanProposal {
   // tomorrow's early-morning tasks and busy events as obstacles shifted past 24:00.
   if (end > DAY_MINUTES) {
     const tomorrow = addDaysISO(input.today, 1)
-    for (const tk of todayBlocks({ ...input, today: tomorrow })) {
-      const b = blockFor(tk)!
-      busy.push({ start: DAY_MINUTES + b.start, end: DAY_MINUTES + b.start + lengthOf(tk) })
+    for (const { task: tk, start: blockStart } of logicalBlocks({ ...input, today: tomorrow, axisStart: 0 })) {
+      if (seenTasks.has(tk.id)) continue
+      busy.push({ start: DAY_MINUTES + blockStart, end: DAY_MINUTES + blockStart + lengthOf(tk) })
     }
     for (const ev of eventBlocks(timed, tomorrow, input.zone)) {
       busy.push({ start: DAY_MINUTES + ev.start, end: DAY_MINUTES + ev.end })

@@ -65,8 +65,9 @@ export function useReplanPreview(c: {
   const showsToday = c.dates.includes(c.today)
   const [open, setOpen] = useState(false)
   const [choice, setChoice] = useState<UnfitChoice>('leave')
-  const base = useMemo(() => ({ today: c.today, now: c.nowMinutes, tasks: c.tasks, projects: c.projects, memberships, me, runningTaskId }),
-    [c.today, c.nowMinutes, c.tasks, c.projects, memberships, me, runningTaskId])
+  const axisStart = c.axisStart ?? 0
+  const base = useMemo(() => ({ today: c.today, now: c.nowMinutes, tasks: c.tasks, projects: c.projects, memberships, me, runningTaskId, axisStart }),
+    [c.today, c.nowMinutes, c.tasks, c.projects, memberships, me, runningTaskId, axisStart])
   const missed = useMemo(() => (showsToday ? missedBlocks(base).length : 0), [showsToday, base])
   const proposal = useMemo(() => (open && showsToday ? replan({ ...base, endHour: c.prefs.endHour, events: c.events, obstacles: c.obstacles, zone: c.zone }) : null),
     [open, showsToday, base, c.prefs.endHour, c.events, c.obstacles, c.zone])
@@ -104,7 +105,6 @@ export function useReplanPreview(c: {
 
   const { hueOf } = c
   const taskById = useMemo(() => new Map(c.tasks.map((tk) => [tk.id, tk])), [c.tasks])
-  const axisStart = c.axisStart ?? 0
   const tomorrow = addDaysISO(c.today, 1)
   const ghostsByDate = useMemo(() => {
     if (!proposal) return null
