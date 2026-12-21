@@ -248,6 +248,18 @@ describe('the row\'s menu in the phone list', () => {
     await r.unmount()
   })
 
+  it('opens the same row menu when a native row asks for More actions (native-row-menu)', async () => {
+    const s = await seed()
+    await createTask({ title: 'File the receipts', project_id: s.work })
+    navigate({ view: 'project', id: s.work })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(s.late), 'the project list')
+    const { requestRowMenu } = await import('../lib/surfaceRequests')
+    requestRowMenu(s.late)
+    await waitFor(() => !!editItem() && !!item('Add subtask') && !!item('Reorder'), 'the row menu')
+    await r.unmount()
+  })
+
   it('Edit opens the field in the row', async () => {
     const s = await seed()
     navigate({ view: 'project', id: s.work })

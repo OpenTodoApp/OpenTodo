@@ -22,6 +22,10 @@ export interface IntentContext {
   dayOrder: () => readonly Task[]
   /** A drag's drop in the `list` view of `route` (native-list-reorder): written as that list's drop; null when it writes nothing. */
   reorder: (route: string, id: string, above?: string, below?: string) => Promise<UndoableResult | null>
+  /** Move up (-1) or Move down (1) in the row's section of the list `route` names (absent: Today), as the web row menu's Reorder (native-row-menu); null at the edge. */
+  step: (route: string | undefined, id: string, step: -1 | 1) => Promise<UndoableResult | null>
+  /** Opens the web row menu of task `id` over the native screen (native-row-menu). */
+  rowMenu: (id: string) => void
   /** Opens a web sheet over the native screen: the date sheet, the move picker, the display options or selection. */
   openSheet: (sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) => void
   /** Folds or opens a list's section where that list stores the fold (native-lists-android D3): false when the list or the section is unknown. */
@@ -103,6 +107,16 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
       const r = await moveInViewOrder({ entity: 'user_prefs', id: USER_PREFS_ID, page: 'today' }, order, ids[0], at)
       return answer(r?.label ?? '', r?.entry?.id)
     }
+    case 'move-up':
+    case 'move-down': {
+      if (ids.length !== 1) return { error: 'invalid', message: `${args.action} needs one task` }
+      const r = await ctx.step(args.route, ids[0], args.action === 'move-up' ? -1 : 1)
+      return r ? answer(r.label, r.entry?.id) : { error: 'invalid', message: 'the task is at the edge of its section' }
+    }
+    case 'row-menu':
+      if (ids.length !== 1) return { error: 'invalid', message: 'row-menu needs one task' }
+      ctx.rowMenu(ids[0])
+      return { status: 'applied' }
     case 'fold-row':
       if (args.open === undefined || ids.length !== 1) return { error: 'invalid', message: 'fold-row needs one task and open' }
       ctx.foldRow(ids[0], args.open)

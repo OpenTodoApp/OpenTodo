@@ -50,6 +50,8 @@ export interface RowInput {
   omitLabel?: string
   /** The list nests subtasks foldably (the list model's tree): a parent row carries its fold (native-lists-polish D2). */
   folds?: boolean
+  /** The `list` view's route, which a row's Move up and Move down name (absent: Today). */
+  route?: string
   /** The shell lists `row-details` (native-row-details): the rest of Show on rows, the layout and the notes. */
   details?: RowDetails
 }
@@ -118,26 +120,55 @@ export const hueHex = (color: string | null | undefined): string | undefined => 
   return HUES.find((h) => h.name === name)?.hex
 }
 
-/** The hold menu's and the swipes' actions (native-today-android D3): `complete` swipes right, `schedule` left. */
-export function rowActions(task: Task): ShellRowAction[] {
+/** Where a row stands, for the actions that depend on it (native-row-menu). */
+export interface RowPlace {
+  /** The day, for the quick dates. */
+  today?: string
+  /** Its section takes a reorder: Move up and Move down. */
+  reorderable?: boolean
+  /** The `list` view's route those name (absent: Today). */
+  route?: string
+}
+
+/**
+ * The hold menu's and the swipes' actions (native-today-android D3): `complete` swipes right,
+ * `schedule` left. Today and Tomorrow, Move up and Move down where the section reorders, and
+ * More actions, which opens the web row menu itself for everything else (native-row-menu).
+ * At most 12, the contract's bound: Next week and No date are in Schedule…, Duplicate in More.
+ */
+export function rowActions(task: Task, place: RowPlace = {}): ShellRowAction[] {
   const id = task.id, done = !!task.completed_at
   const actions: ShellRowAction[] = [
     done
       ? { id: 'complete', label: t('Reopen'), icon: 'rotate-ccw', task: intent('reopen', [id]) }
       : { id: 'complete', label: t('Complete'), icon: 'check', task: intent('complete', [id]) },
   ]
-  if (done) return [...actions, { id: 'delete', label: t('Move to Trash'), icon: 'trash', destructive: true, task: intent('delete', [id]) }]
+  const more: ShellRowAction = { id: 'more', label: t('More actions'), icon: 'more-horizontal', task: intent('row-menu', [id]) }
+  if (done) return [...actions, more, { id: 'delete', label: t('Move to Trash'), icon: 'trash', destructive: true, task: intent('delete', [id]) }]
+  const due = task.due?.date
   actions.push({ id: 'schedule', label: t('Schedule…'), icon: 'calendar-days', task: intent('sheet', [id], { sheet: 'date' }) })
+  if (place.today) {
+    const day = (pick: 'today' | 'tomorrow') => dateOfPick(pick, place.today!)
+    if (due !== day('today')) actions.push({ id: 'today', label: t('Today'), icon: 'calendar-check', task: intent('reschedule', [id], { date: day('today') }) })
+    if (due !== day('tomorrow')) actions.push({ id: 'tomorrow', label: t('Tomorrow'), icon: 'sunrise', task: intent('reschedule', [id], { date: day('tomorrow') }) })
+  }
   for (const p of [1, 2, 3, 4] as const) {
     if (p !== task.priority) actions.push({ id: `priority:${p}`, label: priorityName(p), icon: 'flag', task: intent('priority', [id], { priority: p }) })
   }
+  // The web row menu's Reorder (accessibility-aa D3): a step in the section, for whoever does not drag.
+  if (place.reorderable) {
+    const route = place.route !== undefined ? { route: place.route } : {}
+    actions.push({ id: 'move-up', label: t('Move up'), icon: 'arrow-up', task: intent('move-up', [id], route) })
+    actions.push({ id: 'move-down', label: t('Move down'), icon: 'arrow-down', task: intent('move-down', [id], route) })
+  }
   // The row menu's project picker, over the list (native-lists-android D4).
   actions.push({ id: 'move', label: t('Move to project'), icon: 'folder-input', task: intent('sheet', [id], { sheet: 'move' }) })
+  actions.push(more)
   actions.push({ id: 'delete', label: t('Move to Trash'), icon: 'trash', destructive: true, task: intent('delete', [id]) })
   return actions
 }
 
-export function rowView(r: ListRow, input: RowInput): ShellRowView {
+export function rowView(r: ListRow, input: RowInput, reorderable = false): ShellRowView {
   const task = r.task
   const project = task.project_id ? input.projectMap.get(task.project_id) : undefined
   const labels = (task.labels ?? []).map((id) => input.labelMap.get(id)).filter((l): l is Label => !!l)
@@ -159,7 +190,7 @@ export function rowView(r: ListRow, input: RowInput): ShellRowView {
   const title = shownTitle(task)
   const a11y = [title, ...facts.map((f) => f.label ?? f.text), ...extra.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? t('Completed') : ''].filter(Boolean).join(', ')
   return {
-    id: task.id, title, done: !!task.completed_at, priority, facts: [...shellFacts, ...extra.map(({ kind, text }) => ({ kind, text }))], actions: input.readOnly ? [] : rowActions(task),
+    id: task.id, title, done: !!task.completed_at, priority, facts: [...shellFacts, ...extra.map(({ kind, text }) => ({ kind, text }))], actions: input.readOnly ? [] : rowActions(task, { today: input.today, reorderable: reorderable && !r.contextual, ...(input.route !== undefined ? { route: input.route } : {}) }),
     ...(detailed ? { detailed: true } : {}), ...(notes ? { notes } : {}),
     route: routePath({ view: 'task', id: task.id }), a11y,
     ...(r.depth ? { depth: r.depth } : {}), ...(r.contextual ? { contextual: true } : {}),
@@ -182,14 +213,15 @@ const noFoldWrites = { onToggleSection: () => {}, toggleCollapsed: () => {} }
 export const headingA11y = (title: string, count: number, counted = t('{n, plural, one {# open task} other {# open tasks}}', { n: count })): string => `${title}, ${counted}`
 
 export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
-  const rows = g.rows.slice(0, SECTION_PAGE).map((r) => rowView(r, input))
+  const reorderable = !input.readOnly && input.reorderable(g)
+  const rows = g.rows.slice(0, SECTION_PAGE).map((r) => rowView(r, input, reorderable))
   const count = g.count ?? g.rows.filter((r) => !r.task.completed_at && !r.contextual).length
   const earlier = g.key === 'earlier' && input.earlierActions
   const fold = groupFold(g, { ...input.fold, ...noFoldWrites })
   const events = input.eventsFor?.(g.key)?.slice(0, 6)
   const title = g.heading ?? (g.section !== undefined && input.fold.sectioned ? t('No section') : undefined)
   return {
-    id: g.key, rows, reorderable: !input.readOnly && input.reorderable(g),
+    id: g.key, rows, reorderable,
     ...(title ? { title, count, a11y: headingA11y(title, count) } : {}),
     ...(g.rows.length > SECTION_PAGE ? { more: g.rows.length - SECTION_PAGE } : {}),
     ...(fold.collapsed ? { folded: true } : {}),
