@@ -19,7 +19,8 @@ function read(): SpeechService {
 
 /** Records the server's answer (also used by tests and stories). */
 export function setSpeechService(s: SpeechService): void {
-  const next = s.connected ? { connected: true, host: s.host } : NONE
+  const own = s.own === 'openai' || s.own === 'gemini' ? { own: s.own } : {}
+  const next: SpeechService = s.connected ? { connected: true, host: s.host, ...own } : { ...NONE, ...own }
   writeJSON(KEY, next) // storage refused: memory only
   store.set(next)
 }
@@ -31,6 +32,9 @@ export function refreshSpeechService(): Promise<void> {
   inflight ??= api.me().then((me) => setSpeechService(me.speech ?? NONE)).catch(() => undefined)
   return inflight
 }
+
+/** The speech service as last known, outside React (the editor's node views). */
+export const speechServiceNow = (): SpeechService => store.get()
 
 /** The speech service as this device knows it; asks the server once when `refresh` (the default). */
 export function useSpeechService(refresh = true): SpeechService {

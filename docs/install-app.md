@@ -34,7 +34,7 @@ In **Chrome** or **Edge**:
 2. Click the install icon at the right end of the address bar (a small screen with a down arrow), or open the browser menu and choose **Install OpenTodo** (in Edge: **Apps → Install this site as an app**).
 3. Confirm with **Install**.
 
-OpenTodo opens in its own window and gets an entry in your Start menu, Dock or app launcher. You can pin it to the taskbar like any other app.
+OpenTodo opens in its own window and gets an entry in your Start menu, Dock or app launcher. **Back** and **Forward** sit at the top of its sidebar.
 
 In **Safari on macOS** (Sonoma or later), choose **File → Add to Dock**.
 

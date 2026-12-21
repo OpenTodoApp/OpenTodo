@@ -41,7 +41,7 @@ The notes and the full subtask checklist SHALL be behind one "Notes and subtasks
 - **THEN** the disclosure is open
 
 ### Requirement: Task selection
-Without a task id in the address the Focus screen SHALL take the first open task of today's focus from the Daily check (`weekly-review`); when that list is empty it SHALL offer to choose a task with the smart picker over the user's open tasks. After a task is completed, or when the user picks "Next task", the screen SHALL move to the next open task of today's focus after the current one; when none is left it SHALL say the focus is done and offer the picker. Choosing a task writes nothing.
+Without a task id in the address the Focus screen SHALL take the first open task of today's focus from the Daily check (`weekly-review`); when that list is empty it SHALL offer to choose a task with the smart picker over the user's open tasks. Before anything is typed the picker SHALL list only the tasks of Today, each subtask under its parent, or every open task when Today has none; typing SHALL search all of the user's open tasks, showing a subtask's parent beside it. After a task is completed, or when the user picks "Next task", the screen SHALL move to the next open task of today's focus after the current one; when none is left it SHALL say the focus is done and offer the picker. Choosing a task writes nothing.
 
 #### Scenario: From the focus list
 - **WHEN** today's focus holds the tasks A, B and C and the user presses `g` then `Shift+F`
@@ -54,6 +54,10 @@ Without a task id in the address the Focus screen SHALL take the first open task
 #### Scenario: No focus chosen
 - **WHEN** no focus was chosen today and the user opens `/focus`
 - **THEN** the screen offers the task picker, and in the Open Loops modes a link to the Daily check
+
+#### Scenario: The picker starts from Today
+- **WHEN** Today holds "Prepare report" with its subtask "Draft outline", another task is due next week, and the user opens the picker
+- **THEN** only "Prepare report" and, indented under it, "Draft outline" are listed, and typing "next" finds the task due next week
 
 #### Scenario: Task from the address
 - **WHEN** the user opens `/focus/<id>` of an open task that is not in today's focus
@@ -87,14 +91,14 @@ The Focus screen SHALL run the timer in one of three modes: Pomodoro (a work len
 - **THEN** the mode items of the menu are disabled with the reason that a session is running
 
 ### Requirement: Session controls
-Space SHALL start or pause the session, Enter SHALL complete the task (ending the session), Esc SHALL leave the screen for the previous view (the session keeps running), `b` SHALL take a break now or end the current break, and `n` SHALL move to the next task. Every one of these SHALL also be a visible button. The same keys SHALL be listed in the cheat sheet and the keyboard guide from the registry.
+Space SHALL start or pause the session, Enter SHALL complete the task (ending the session, except that a Flowtime session goes on with the next task as "Flowtime session across tasks" says), Esc SHALL leave the screen for the previous view (the session keeps running), `b` SHALL take a break now or end the current break, and `n` SHALL move to the next task. Every one of these SHALL also be a visible button. The same keys SHALL be listed in the cheat sheet and the keyboard guide from the registry.
 
 #### Scenario: Start and pause
 - **WHEN** the user presses Space twice with two seconds between
 - **THEN** the timer runs for two seconds and stops, shows "Paused", and the button reads "Resume"
 
 #### Scenario: Complete the task
-- **WHEN** a session runs and the user presses Enter
+- **WHEN** a Pomodoro or Countdown session runs and the user presses Enter
 - **THEN** the task is completed through the usual completion (with its "complete parent too?" and recurrence behaviour), the session ends, and the done state shows the time worked
 
 #### Scenario: Leave and come back
@@ -568,3 +572,22 @@ In Flowtime, a break SHALL last one minute for every N minutes of the work just 
 #### Scenario: Default
 - **WHEN** a user who never changed the setting takes a break after 90 minutes of Flowtime work
 - **THEN** the break runs 18 minutes
+
+### Requirement: Flowtime session across tasks
+In Flowtime, while a work session runs or is paused, moving to another task (Next task, Change task, Start focus on another task, or completing the task with Enter while a next open task of today's focus follows it) SHALL move the session to that task instead of ending it: the count SHALL go on from the session's start, and the break ratio, the break reminder and the done state SHALL count the whole session's work. The time entry of the task left SHALL end at the switch and, while the clock runs, an entry on the new task SHALL start at the same moment; a paused session SHALL move paused and start its entry when resumed. The session record SHALL sync as any change of the session. Completing a task with no next task, Done, a break, a completion that arrives from another device, and Pomodoro and Countdown sessions SHALL behave as before. Undo of Start focus SHALL bring the session back to the task it left.
+
+#### Scenario: Next task keeps the count
+- **WHEN** a Flowtime session has run 20 minutes on "Write the report" and the user presses `n`, moving to "Email Anna"
+- **THEN** the timer shows 20:00 and keeps counting on "Email Anna", "Write the report" has one 20-minute entry, and a running entry on "Email Anna" starts at the switch
+
+#### Scenario: The break counts the whole session
+- **WHEN** the Flowtime break is 1:5 and the user takes a break after 20 minutes on one task and 30 on the next in one session
+- **THEN** the break runs 10 minutes
+
+#### Scenario: Completing a task in Flowtime
+- **WHEN** a Flowtime session runs on A, today's focus continues with B, and the user presses Enter
+- **THEN** A is completed and the session goes on with B without a done state; completing the last task of today's focus still shows the done state with the time worked
+
+#### Scenario: Pomodoro starts over
+- **WHEN** a Pomodoro session runs and the user moves to the next task
+- **THEN** the session ends as before and the next task waits for Start

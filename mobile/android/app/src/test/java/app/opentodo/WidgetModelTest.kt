@@ -280,6 +280,33 @@ class WidgetModelTest {
         assertEquals("Tomorrow", TodayWidget.dayHeading("2026-10-23", today, "Tomorrow", "EEE, MMM d", Locale.US))
         assertEquals("Sat, Oct 24", TodayWidget.dayHeading("2026-10-24", today, "Tomorrow", "EEE, MMM d", Locale.US))
         assertEquals("nonsense", TodayWidget.dayHeading("nonsense", today, "Tomorrow", "EEE, MMM d", Locale.US))
+        // Start with Today (upcoming-widget-options D1): today's own heading.
+        assertEquals("Today", TodayWidget.dayHeading("2026-10-22", today, "Tomorrow", "EEE, MMM d", Locale.US, todayText = "Today"))
+        assertEquals("Thu, Oct 22", TodayWidget.dayHeading("2026-10-22", today, "Tomorrow", "EEE, MMM d", Locale.US))
+    }
+
+    /** upcoming-widget-options D2: a projected date is listed under its day, read-only and outside the count and "+ n more". */
+    @Test fun projectedDatesAreOutsideTheCount() {
+        val m = WidgetModel.parse(withUpcoming(
+            upRow("a", "2026-10-23"),
+            upRow("w", "2026-10-25", ""","due":"2026-10-25","projected":true"""),
+            count = 3,
+        ))!!
+        val u = m.upcoming!!
+        assertTrue(u.rows[1].projected)
+        assertFalse(u.rows[0].projected)
+        assertEquals(2, u.more)
+        assertEquals(3, m.upcomingCount(emptySet()))
+        // A tick is never queued for it: the row is read-only.
+        assertEquals(3, m.upcomingCount(setOf(WidgetPending.key("w", "2026-10-25"))))
+        assertEquals(listOf("day:2026-10-23", "a", "day:2026-10-25", "w", "more:2"), m.upcomingItems(emptySet()).map {
+            when (it) {
+                is WidgetModel.Item.Day -> "day:${it.date}"
+                is WidgetModel.Item.Task -> it.row.id
+                is WidgetModel.Item.More -> "more:${it.count}"
+                else -> "?"
+            }
+        })
     }
 
     private fun withInbox(vararg rows: String, count: Int = rows.size, locked: Boolean = false, today: String = "") =

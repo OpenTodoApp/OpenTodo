@@ -201,17 +201,18 @@ class ListSurface(
     /**
      * A drag left row [id] at its place in [ids] (its section's rows, in the new order): the
      * `reorder` intent with the rows now above and below it, as the web list's drop writes it.
+     * [across]: the row came from another section (native-list-move), which may hold nothing else.
      */
-    fun reorder(section: String, ids: List<String>, id: String) {
+    fun reorder(section: String, ids: List<String>, id: String, across: Boolean = false) {
         val ch = channel ?: return
         val i = ids.indexOf(id)
         val above = ids.getOrNull(i - 1)
         val below = ids.getOrNull(i + 1)
-        if (i < 0 || (above == null && below == null)) return
+        if (i < 0 || (above == null && below == null && !across)) return
         order = order + (section to ids)
         orderAnswered = false
         revision++
-        val task = ShellTaskIntent(action = "reorder", ids = listOf(id), section = section, before = above, after = below)
+        val task = ShellTaskIntent(action = "reorder", ids = listOf(id), section = section, route = route, before = above, after = below)
         ch.intent(TASK, task.toJson()) { a ->
             if (a is SurfaceChannel.Answer.Failed) {
                 order = order - section
@@ -234,11 +235,18 @@ class ListSurface(
     /** The list's own page is wanted over this screen (its note, its completed tasks in full): the frame shows the page. */
     var pageWanted: () -> Unit = {}
 
+    /** The route the tablet's detail pane shows beside this list, whose row is marked (native-tablet-android D3). */
+    var openRoute by mutableStateOf<String?>(null)
+    /** Whether a route opened now takes the place of the one in the detail pane (no new history entry). */
+    var replacing: () -> Boolean = { false }
+
     /** Opens a route in the web app (a row, a tile, a card): the frame pushes its page; this list's own route shows its page. */
     fun open(route: String) {
         if (route == this.route) return pageWanted()
-        leaving()
-        channel?.intent(NAVIGATE, ShellNavigate(route = route).toJson()) {}
+        if (route == openRoute) return
+        val replace = replacing()
+        if (!replace) leaving()
+        channel?.intent(NAVIGATE, ShellNavigate(route = route, replace = if (replace) true else null).toJson()) {}
     }
 
     /** The header's ☰: the web app opens its menu of places, as the frame's edge swipe does. */

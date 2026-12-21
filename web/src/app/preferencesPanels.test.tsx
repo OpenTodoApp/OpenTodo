@@ -26,6 +26,22 @@ describe('Preferences rows', () => {
     await unmount()
   })
 
+  it('start view: a project, sub-projects indented under it (start-view-project, #3226)', async () => {
+    const onChange = vi.fn()
+    const projects = [
+      { id: 'p1', name: 'Home', parent_id: null, position: 1 },
+      { id: 'p2', name: 'Garden', parent_id: 'p1', position: 1 },
+      { id: 'p3', name: 'Old', parent_id: null, position: 2, archived: true },
+    ] as never[]
+    const { container, unmount } = await render(<StartViewView views={[]} projects={projects} startView="project:p2" onChange={onChange} />)
+    const select = container.querySelector('select[aria-label="Start view on this device"]') as HTMLSelectElement
+    expect(select.value).toBe('project:p2')
+    expect([...select.querySelectorAll('option[value^="project:"]')].map((o) => o.textContent)).toEqual(['Home', '\u00a0\u00a0Garden'])
+    await choose(select, 'project:p1')
+    expect(onChange).toHaveBeenCalledWith('project:p1')
+    await unmount()
+  })
+
   it('start view: Last used is the first choice, above the groups (start-view-last-used)', async () => {
     const onChange = vi.fn()
     const { container, unmount } = await render(<StartViewView views={[]} startView="last" onChange={onChange} />)
@@ -85,7 +101,7 @@ describe('Preferences rows', () => {
 
   it('calendar: start, end and day length write grid preferences, end follows start', async () => {
     const onSave = vi.fn()
-    const { container, unmount } = await render(<CalendarSettingsView prefs={{ startHour: 6, endHour: 8, dayLength: 480, planDays: 14, countEvents: false }} onSave={onSave} />)
+    const { container, unmount } = await render(<CalendarSettingsView prefs={{ startHour: 6, endHour: 8, dayLength: 480, planDays: 14, countEvents: false, hourHeight: 48 }} onSave={onSave} />)
     await choose(container.querySelector('select[aria-label="Grid start hour"]') as HTMLSelectElement, '9')
     expect(onSave).toHaveBeenLastCalledWith({ startHour: 9, endHour: 10 })
     await choose(container.querySelector('select[aria-label="Day length"]') as HTMLSelectElement, '360')

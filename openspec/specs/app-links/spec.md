@@ -24,7 +24,7 @@ A person SHALL be able to keep a list of URL schemes whose links open in other a
 - **THEN** it stays text
 
 ### Requirement: Links open for the viewer's list only
-A note or comment link and a `url` origin whose URL is an app link SHALL be stored as written, and SHALL be clickable for a viewer only when the viewer's own list allows its scheme. The first time a scheme opens on a device, a confirmation SHALL show the full link with **Open** and "Don't ask again for `<scheme>:`". An app link SHALL carry no address the browser can follow: a click, a middle click, Enter, a tap, and a plain click in a read-only note SHALL each open it only through that confirmation. The assistant tools SHALL never write an app link as an origin, and an import SHALL never restore the list of schemes.
+A note or comment link, a `url` origin and a link attachment whose URL is an app link SHALL be stored as written, and SHALL be clickable for a viewer only when the viewer's own list allows its scheme. The first time a scheme opens on a device, a confirmation SHALL show the full link with **Open** and "Don't ask again for `<scheme>:`". An app link SHALL carry no address the browser can follow: a click, a middle click, Enter, a tap, and a plain click in a read-only note SHALL each open it only through that confirmation. The assistant tools SHALL never write an app link as an origin, and an import SHALL never restore the list of schemes.
 
 #### Scenario: Shared project
 - **WHEN** Ana, who allowed `zotero`, and Ben, who did not, view the same task whose origin is `zotero://select/items/ABC`
@@ -34,12 +34,24 @@ A note or comment link and a `url` origin whose URL is an app link SHALL be stor
 - **WHEN** Ben, who allowed `shortcuts`, views a read-only note of Ana's with a `shortcuts://run-shortcut?name=X` link and clicks it, or middle-clicks it
 - **THEN** the confirmation shows the full link first, and nothing opens until he chooses Open
 
+#### Scenario: A link attachment
+- **WHEN** Ben, who did not allow `obsidian`, opens a link attachment `obsidian://open?vault=V&file=Note` that Ana added to a shared task
+- **THEN** nothing opens and he is told which Settings page lists the apps, while for Ana it opens after the first confirmation on her device
+
 ### Requirement: CalDAV URL as origin
-A VTODO `URL` that is an app link SHALL become the task's origin when the task has none, and a later `URL` SHALL update an origin CalDAV set; an `http(s)` `URL` SHALL keep its current handling.
+A VTODO `URL` that is an app link or an `http(s)` address SHALL become the task's origin when the task has none, and a later `URL` SHALL update an origin CalDAV set; an origin from anywhere else SHALL never be replaced, a `URL` with any other scheme SHALL be ignored, and the `URL` line SHALL be served back unchanged. The origin is written with the rest of the VTODO in one batch, so every device receives it at its next sync, offline devices included, and converges on it as on any field.
 
 #### Scenario: Tasks CalDAV Sync backlink
 - **WHEN** a client sends a VTODO with `URL:obsidian://open?vault=V&file=Note` for a task without an origin
 - **THEN** the task's origin becomes that link
+
+#### Scenario: A page shared into a reminders app
+- **WHEN** a client sends a VTODO with `URL:http://www.web.de/test` for a task without an origin
+- **THEN** the task's origin becomes that address, its row shows "web.de" and opens the page, and a later GET serves the same `URL` line
+
+#### Scenario: Not every URL
+- **WHEN** a client sends a VTODO with `URL:javascript:alert(1)`, or a `URL` for a task whose origin came from elsewhere
+- **THEN** the task's origin does not change
 
 ### Requirement: Shells open only allowed app links
 The Android and iOS shells SHALL offer capability `app-links` and SHALL hand a link to the system only when its scheme is on the list the page passes and not on the shell's own deny list.

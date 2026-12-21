@@ -30,6 +30,7 @@ The panels:
 - **How good are my estimates?** How many times their estimate tasks take, and the projects or labels furthest from it.
 - **What keeps slipping?** Open tasks whose due date was moved later or removed three times or more in 90 days, from this device's history.
 - **A year of done tasks**: the last 53 weeks, shaded by how much you completed.
+- **A year of notes**: the same weeks, shaded by the notes you wrote outside shared projects.
 
 Every chart has **Show as table**, and the arrow keys move through its values. An empty panel collapses to one line.
 
@@ -39,7 +40,7 @@ Select a day, bar or hour (click, tap, or <kbd>Enter</kbd>) to list its tasks un
 
 **Export time entries** in the menu beside the period downloads a CSV of its entries, made on this device, with the columns of the [server's CSV](time-tracking.md#export).
 
-In a shared project a completed task counts for whoever completed it; older tasks for their assignee, or for you when unassigned. The Trash and the start guide's samples are left out.
+In a shared project a completed task counts for whoever completed it; older tasks for their assignee, or for you when unassigned. The Trash and the setup's sample tasks are left out.
 
 Statistics are computed on this device: nothing is sent or stored, they work offline, and synced devices agree.
 

@@ -15,5 +15,7 @@ export function originText(origin: Origin): string {
     const app = importApp(origin.provider)
     return app ? t('Imported from {app}', { app }) : t('Imported')
   }
+  // A note without a stored title reads as "Note" in the person's language (note-tasks D2).
+  if (origin.kind === 'note') return origin.title || t('Note')
   return originLabel(origin) || t('Email')
 }

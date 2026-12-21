@@ -65,7 +65,7 @@ export default defineConfig({
         // The dark canvas (DARK_BAR in src/ui/tokens/accents.ts): a manifest has one splash
         // colour, and a bright flash on a phone in dark mode is worse than a dark splash
         // before a light app. appearance.test.ts pins it to DARK_BAR.
-        background_color: '#0d0e10',
+        background_color: '#080d1d',
         display: 'standalone',
         start_url: '/',
         scope: '/',
@@ -81,6 +81,8 @@ export default defineConfig({
             files: [{ name: 'files', accept: ['image/*', 'application/pdf', 'text/*', 'audio/*', 'video/*', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.zip'] }],
           },
         },
+        // voice-notes-capture D4: a long press on the installed app's icon offers New voice note.
+        shortcuts: [{ name: 'New voice note', short_name: 'Voice note', url: '/notes?record=1', icons: [{ src: '/pwa-192.png', sizes: '192x192', type: 'image/png' }] }],
         // Rendered from web/src/ui/icons/brand.svg by scripts/brand-icons.mjs (sidebar-v2
         // D3). The paths stay, so installed apps pick up a new mark by content; the
         // maskable icon fills its square, the mark inside the safe zone.

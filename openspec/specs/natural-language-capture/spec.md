@@ -917,6 +917,17 @@ Shift+Enter in the field SHALL open a notes field under it and move the caret th
 - **WHEN** the user presses Shift+Enter in the command bar's Add mode
 - **THEN** the task is added and opened, and no notes field opens
 
+### Requirement: Quick add keeps its draft
+Quick add in a list, the phone's quick-add sheet and the command bar's Add mode SHALL each keep its unsent line, its notes and the words kept as text in this browser's storage, so leaving the field, closing the sheet or the bar, moving to a view without quick add, or reloading the page SHALL bring the same draft back the next time that quick add opens. The draft SHALL be removed when the task is added and when both the line and the notes are emptied. Text the quick add is opened with (a share, a widget, a notification) SHALL take the place of the draft. Signing out SHALL remove every draft, so the next person on the device never sees it. The draft is kept on the device only and is never synced.
+
+#### Scenario: The draft comes back
+- **WHEN** the user types `Call the bank about` in the phone's quick-add sheet, closes the sheet and opens it again
+- **THEN** the field holds `Call the bank about`, and adding the task leaves the next opening empty
+
+#### Scenario: Sign-out removes the draft
+- **WHEN** a draft is kept and the user signs out
+- **THEN** after signing in again every quick add opens empty
+
 ### Requirement: Composition is not a commit
 In quick add, and while a task title is being edited, Enter SHALL NOT create the task, save the title or apply parsed attributes while an input method is composing. Enter after composition has ended SHALL commit as that field already specifies. This SHALL hold in every interface language. It SHALL hold offline, and it SHALL store nothing of its own.
 
@@ -1176,3 +1187,114 @@ The parser SHALL read `in N hours` and `in N minutes`, with the hour and minute 
 #### Scenario: Another language
 - **WHEN** it is 16:05 on 2026-10-09, German is active, and the user enters `Tee in 10 Minuten`
 - **THEN** the title is `Tee` and the task is due `{date: "2026-10-09", time: "16:15"}`
+
+### Requirement: Start phrases
+The parser SHALL recognise a start word (English `start` or `starts`, or its bundled equivalent in each active language) directly before a date phrase, and SHALL set the task's start to that date instead of its due date; a time directly after the date SHALL set the task's start time. A start word directly before a time alone SHALL set the start to today at that time. The start SHALL get its own chip, and dismissing it SHALL keep the words as text. A start word with no date or time after it SHALL stay in the title. A dated start SHALL keep the line from being parked in Someday. The words that give a repeating rule its first date (`every monday starting november 2`) SHALL keep that meaning. Only the first start phrase in a line SHALL count. A line that sets a start and no due date SHALL take no due date from the view it is typed in. The task's start is written through the op log like any other field, so it works offline and converges by the per-field rule. The web parser and the CLI's parser SHALL give the same result for every shared vector.
+
+#### Scenario: Start date and time
+- **WHEN** today is Wednesday 2026-10-14 and the user enters `Write report start friday 9am`
+- **THEN** the task is titled `Write report`, has no due date, starts `2026-10-16` at 09:00, and a start chip is shown
+
+#### Scenario: Time alone
+- **WHEN** the user enters `Write report start at 9am` on 2026-10-14
+- **THEN** the task starts `2026-10-14` at 09:00 with no due date
+
+#### Scenario: With a due date and a deadline
+- **WHEN** the user enters `Essay start monday due friday deadline 20 october` on 2026-10-14
+- **THEN** the task starts `2026-10-19`, is due `2026-10-16` and has the deadline `2026-10-20`
+
+#### Scenario: A start word without a date
+- **WHEN** the user enters `Start the essay tomorrow`
+- **THEN** the task is titled `Start the essay`, due tomorrow, with no start
+
+#### Scenario: Dismissed chip
+- **WHEN** the user dismisses the start chip of `Write report start friday`
+- **THEN** the title is `Write report start friday` and the task has no start and no due date
+
+#### Scenario: Other languages
+- **WHEN** German is active and the user enters `Bericht Beginn Freitag 9 Uhr` on 2026-10-14
+- **THEN** the task is titled `Bericht` and starts `2026-10-16` at 09:00
+
+#### Scenario: Rules are unchanged
+- **WHEN** the user enters `Water plants every monday starting november 2`
+- **THEN** the rule is `every monday`, the first date is `2026-11-02` and the task has no start
+
+#### Scenario: Typed in Today
+- **WHEN** the user enters `Essay start monday` in Today
+- **THEN** the task starts Monday and has no due date
+
+### Requirement: Add and open from quick add
+In a list's quick add (the list's line and a section's add row) Ctrl+Enter, or ⌘+Enter on a Mac, SHALL add the task exactly as Enter does (the view's defaults, the add position, an `o` anchor) and then open it: in the side panel on a page that keeps one, otherwise as its page. No note about where the task went SHALL follow. The key SHALL work from the quick-add notes field too, and in the command bar's Add mode, which keeps Shift+Enter as well. Enter SHALL keep adding and leave the box ready for the next task. The task is written with the same create op as Enter, offline included.
+
+#### Scenario: Add and open from a project
+- **WHEN** the user is in the project House with the side panel, types `Paint the fence tomorrow` in its quick add and presses Ctrl+Enter
+- **THEN** the task `Paint the fence` is created in House, due tomorrow, and opens in the side panel, and the quick add is empty
+
+#### Scenario: From the notes
+- **WHEN** the user types `Book the hotel`, presses Shift+Enter, writes `near the station` in the notes and presses ⌘+Enter
+- **THEN** the task is created with those notes and opens
+
+#### Scenario: Enter still stays
+- **WHEN** the user types `Call Ana` in a list's quick add and presses Enter
+- **THEN** the task is created and the box is ready for the next task, with no task opened
+
+### Requirement: Time ranges
+A quick-add line SHALL read a dashed time range, `H[:MM][am|pm]` then a hyphen or an en dash then `H[:MM][am|pm]`, with or without spaces around the dash or before `am`/`pm` (`15:00-16:30`, `15-16`, `3-4pm`, `3pm-4:30pm`, `9:30–11`, `6:25 pm - 9 PM`), the same in every language. The start SHALL set the due time as a single time does, and the length SHALL set the estimate, unless the line also has an estimate token, which SHALL win. `am`/`pm` on one end SHALL apply to the other end when it has none and that keeps the start before the end. A range whose end is not after its start (past midnight) SHALL NOT be a range and SHALL stay in the title. Two bare hours SHALL be a range only after an "at" word or when the end hour is 13 or later; a dashed pair that the line's date order reads as a date SHALL stay a date. The due chip and the estimate chip SHALL cover the range's words, and dismissing either SHALL keep the whole range as text. Parsing stays pure and offline, and the task is written as one create op like any quick-add line.
+
+#### Scenario: A range with spaces and pm words
+- **WHEN** today is 2026-10-09 at 10:00 and the user enters `Exam 6:25 pm - 9 PM`
+- **THEN** the title is `Exam`, the task is due `{date: "2026-10-09", time: "18:25"}` and its estimate is 155 minutes
+
+#### Scenario: pm on the end
+- **WHEN** today is 2026-10-09 at 10:00 and the user enters `Call 3-4pm`, then `Meet 11-1pm`
+- **THEN** the first is due at 15:00 with a 60-minute estimate, and the second at 11:00 with a 120-minute estimate
+
+#### Scenario: An estimate token wins
+- **WHEN** the user enters `Call 15:00 - 16:00 +2h`
+- **THEN** the task is due at 15:00 with a 120-minute estimate
+
+#### Scenario: Not a range
+- **WHEN** the user enters `Shift 22:00-02:00`, then `Buy 3-4 tomatoes`
+- **THEN** both titles are the lines as typed, with no due date and no estimate
+
+### Requirement: A reminder from quick add's tools
+Every quick add with a tool row (the phone's sheet, a list's quick add line and the native sheets) SHALL offer a reminder by touch: a Reminder tool after the date tool that opens one row of presets (at the due time, 15 minutes, one hour and one day before, and tomorrow at 09:00) and Custom…, which writes the reminder word at the end of the line. A reminder picked there SHALL be written into the line as reminder words the parser reads back ("remind me 1 hour before"), so the reminder chip and the saved reminder come from parsing exactly as typed words do. A pick SHALL keep the reminders already on the line, and SHALL offer a reminder relative to the due only while the line has a due.
+
+#### Scenario: Pick a reminder
+- **WHEN** the line reads `Call the plumber tomorrow 17:00` and the user picks one hour before
+- **THEN** the line reads `Call the plumber tomorrow 17:00 remind me 1 hour before`, a reminder chip reads `1 hour before`, the field keeps focus, and sending adds the task with a reminder at 16:00 tomorrow
+
+#### Scenario: Words in the line's language
+- **WHEN** the line's language is German, the line has a due and the user picks one hour before
+- **THEN** the line ends with `erinnere mich 1 Stunde vorher`, and in every bundled language the words written parse back as the picked reminder
+
+#### Scenario: A native shell that does not know the tool
+- **WHEN** the native sheet of a shell generated from contract version 1 asks for a line's preview
+- **THEN** the preview has no Reminder tool, and its other tools are as before
+
+#### Scenario: No offset without a due
+- **WHEN** the line reads `Call the plumber` and the user opens the reminder choices
+- **THEN** only Tomorrow 09:00 and Custom… are offered
+
+### Requirement: Simplified Chinese without spaces
+Quick add SHALL read Simplified Chinese when `zh` is among the active languages, without spaces between words: relative days (今天, 明天, 后天, 大后天), weekdays with 下/这/本, month-day dates with an optional year, times with 上午/下午/晚上/中午 and 点/半/分, "N units later" (N天后), next week and next month, repeats (每天, 每周X, 每个工作日, 每N周, 每月N号, 每年), a date followed by 前 as the deadline, 截止 before a date, 今晚 as this evening, 有空的时候 as someday, with Chinese numerals and full-width digits. The recognised words SHALL leave the title without leaving a space between Chinese characters. A bare hour from 1 to 6 without a part of the day SHALL be in the afternoon; 一点 alone, past-week phrases (上周X), 昨天 and a passed 这周X SHALL stay text. The reader SHALL be downloaded only when `zh` is active and SHALL add nothing to the first load. Server-side quick add (API, email, CLI) MAY keep reading English for `zh`.
+
+#### Scenario: Meeting tomorrow afternoon
+- **WHEN** Chinese is active and the user types `明天下午3点开会`
+- **THEN** the task is titled 开会 and is due tomorrow at 15:00, with one due chip over 明天下午3点
+
+#### Scenario: Repeating run
+- **WHEN** the user types `每周一三五跑步`
+- **THEN** the task 跑步 repeats every Monday, Wednesday and Friday
+
+#### Scenario: Deadline
+- **WHEN** the user types `周五前交方案`
+- **THEN** the task 交方案 has Friday as its deadline and no due date
+
+#### Scenario: Ordinary words
+- **WHEN** the user types `早一点出门`
+- **THEN** nothing is recognised and the title stays 早一点出门
+
+#### Scenario: Not for others
+- **WHEN** Chinese is not among the active languages
+- **THEN** the reader is never downloaded and `明天买牛奶` stays text

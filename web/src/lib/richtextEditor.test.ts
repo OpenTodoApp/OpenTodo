@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { TextSelection, type EditorState, type Transaction } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import * as Y from 'yjs'
-import { activeBody, DEFAULT_BODY, encodeDoc, insertModel, MAX_DOC_CHARS, newDoc, renderMarkdown, toModel, type RNode, type Run } from './richtext'
+import { activeBody, DEFAULT_BODY, encodeDoc, insertModel, MAX_DOC_CHARS, newDoc, parseMarkdown, renderMarkdown, toModel, type RNode, type Run } from './richtext'
 import { applyBody, createState, formattingAt, linkCommand, markdownSlice, modelToPm, pmToModel, schema, toggleCheck, wrapInBulletList, wrapInCheckList, writeBody, type EditorHooks } from './richtextEditor'
 
 const p = (text: string): RNode => ({ type: 'paragraph', attrs: {}, runs: [{ text, marks: {} }] })
@@ -207,5 +207,27 @@ describe('link command (ui-correctness)', () => {
     const linked: string[] = []
     state.doc.descendants((n) => { if (n.isText && n.marks.some((m) => m.type.name === 'link')) linked.push(n.text ?? '') })
     expect(linked).toEqual(['guide'])
+  })
+})
+
+// Inline code inside bold, italic or a link (GitHub issue 2765): written by the API or
+// MCP as `**`0.6.5`**`, it opens in the editor with every mark and writes back the same
+// Markdown, instead of failing the schema check and leaving the note as plain text.
+describe('inline code inside other marks', () => {
+  const md = [
+    'Check if updated past `0.6.1` to **`0.6.5`**',
+    '**What `0.6.5` fixes** and _`x`_ and ~~`y`~~',
+    'See [`docs`](https://example.com/docs)',
+  ].join('\n\n')
+  it('opens in the editor and writes back the same Markdown', () => {
+    const doc = modelToPm(parseMarkdown(md))
+    expect(() => doc.check()).not.toThrow()
+    expect(renderMarkdown(pmToModel(doc))).toBe(md)
+  })
+
+  it('drops a mark the schema cannot hold rather than failing', () => {
+    const runs = [{ text: 'Ada', marks: { mention: { id: 'u1', name: 'Ada' }, strong: {} } }] as unknown as Run[]
+    const doc = modelToPm([{ type: 'paragraph', attrs: {}, runs } as unknown as RNode])
+    expect(() => doc.check()).not.toThrow()
   })
 })

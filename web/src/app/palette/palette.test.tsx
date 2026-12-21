@@ -19,6 +19,7 @@ import CommandPalette from './CommandPalette'
 import { filterEntries, hasFilterTerm } from './filterEntries'
 import { buildEntries, makeTaskEntry } from './index'
 import { commands, type PaletteContext } from './registry'
+import { noteComposerOpen } from '../notes/noteComposer'
 import { parse } from '../../lib/filter'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
@@ -79,6 +80,20 @@ describe('opening (1.1)', () => {
 describe('index (2.1)', () => {
   const entries = (tasks: Task[]) => buildEntries({ tasks, projects: [], labels: [], views: [], user: null })
   const finds = (q: string, label: string, secondary = '') => matchPrepared(prepareQuery(q), prepare(label, secondary), label.length).tier > 0
+  // GitHub issue 2848: "Inbox" only for a task the Inbox lists.
+  it('says Inbox only for an Inbox task, No project for one placed by a date, Someday or its parent', () => {
+    const list = entries([
+      task({ id: 'i', title: 'Loose' }),
+      task({ id: 'd', title: 'Dated', due: { date: '2026-10-20' } } as Partial<Task>),
+      task({ id: 's', title: 'Parked', start: 'someday' } as Partial<Task>),
+      task({ id: 'p', title: 'Parent', due: { date: '2026-10-20' } } as Partial<Task>),
+      task({ id: 'c', title: 'Child', parent_id: 'p' }),
+      task({ id: 'x', title: 'Done', completed_at: 1 }),
+    ])
+    const where = (id: string) => list.find((e) => e.key === `task:${id}`)!.secondary!.split(' · ')[0]
+    expect(where('i')).toBe('Inbox')
+    for (const id of ['d', 's', 'c', 'x']) expect(where(id)).toBe('No project')
+  })
   it('finds a task by its notes, "cafe" finds "Café", completed after open, deleted never', () => {
     const list = entries([
       task({ id: 'a', title: 'Call the dentist', description: 'Book an appointment for March' }),
@@ -211,6 +226,26 @@ describe('the box (2.2, 2.3, 5.2)', () => {
     expect(res.violations.map((v) => v.id)).toEqual([])
     off()
     await r.unmount()
+  })
+
+  // workspace-search-scope (#3209): the bar searches the current workspace; All workspaces searches them all.
+  it('searches the current workspace only, and every workspace in All workspaces', async () => {
+    const base = { icon: '', color: 'gray', role: 'owner', ownerId: 'u1' }
+    await db.workspaces.bulkPut([{ id: 'w-home', name: 'Personal', default: true, ...base }, { id: 'w-work', name: 'Work', default: false, ...base }] as never[])
+    await createTask({ title: 'Renew passport' })
+    const away = await createTask({ title: 'Passport scan for HR' })
+    await db.tasks.update(away, { workspace_id: 'w-work' })
+    navigate({ view: 'inbox' })
+    const r = await render(<CommandPalette user={user} onClose={() => {}} showShortcuts={() => {}} />)
+    await type(field(), 'passport')
+    await waitFor(() => options().some((o) => o.includes('Renew passport')), 'the Personal task')
+    expect(options().some((o) => o.includes('Passport scan for HR'))).toBe(false)
+    await r.unmount()
+    await db.meta.put({ key: 'currentWorkspace', value: '*' })
+    const all = await render(<CommandPalette user={user} onClose={() => {}} showShortcuts={() => {}} />)
+    await type(field(), 'passport')
+    await waitFor(() => options().some((o) => o.includes('Passport scan for HR') && o.includes('Work')), 'the Work task with its marker')
+    await all.unmount()
   })
 
   it('a completed task comes after open ones even when it matches better (#2426)', async () => {
@@ -428,7 +463,7 @@ describe('Notes in search (notes-overview 4.7)', () => {
     await r.unmount()
   })
 
-  it('"Go to Notes" is listed with g e and opens the page; "New note" opens /notes?new=1', async () => {
+  it('"Go to Notes" is listed with g e and opens the page; "New note" opens the composer over the screen', async () => {
     navigate({ view: 'inbox' })
     const r = await render(<CommandPalette user={user} onClose={() => {}} showShortcuts={() => {}} />)
     await waitFor(() => !!field(), 'the search field')
@@ -440,8 +475,10 @@ describe('Notes in search (notes-overview 4.7)', () => {
     await r.unmount()
     const base: PaletteContext = { route: { view: 'inbox' }, user, today: '2026-10-31', list: null, filterQuery: null, query: '', vimEnabled: false, showShortcuts: () => {}, focusQuickAdd: () => false }
     expect(commands(base).find((c) => c.label === 'Go to Notes')?.shortcut).toBe('g e')
+    navigate({ view: 'inbox' })
     await commands(base).find((c) => c.label === 'New note')!.run()
-    expect(`${location.pathname}${location.search}`).toBe('/notes?new=1')
+    expect(location.pathname).toBe('/')
+    expect(noteComposerOpen()).toBe(true)
   })
 })
 

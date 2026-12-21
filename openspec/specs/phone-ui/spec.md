@@ -6,7 +6,7 @@ Defines the screens a phone shows below 768 px: screens designed for a phone, dr
 ## Requirements
 
 ### Requirement: Today at a glance
-Below 768 px, Today in the phone UI SHALL show up to three tiles under its title and above its list: Done today, a ring of the tasks completed today out of those and the day's open tasks; Up next, the first open task of today at a time still ahead, or when none is, the day's first open task without a time; and Late, the number of tasks from earlier days. Tapping Up next SHALL open that task's page; tapping Late SHALL scroll the list to the Earlier group. A tile with nothing to show SHALL be left out, and on a day with no task and nothing late there SHALL be no tiles. The tiles SHALL count only what Today lists and the tasks completed today, so they agree with the list, also while Done today is hidden. Presentation only: no tile writes anything.
+Below 768 px, Today in the phone UI SHALL show up to three tiles under its title and above its list: Done today, a ring of the tasks completed today out of those and the day's open tasks; Up next, the first open task of today at a time still ahead, or when none is, the day's first open task without a time; and Late, the number of tasks from earlier days. Tapping Up next SHALL open that task's page; tapping Late SHALL scroll the list to the Earlier group. A tile with nothing to show SHALL be left out, and on a day with no task and nothing late there SHALL be no tiles. The tiles SHALL count only what Today lists and the tasks completed today, so they agree with the list, also while Done today is hidden. Presentation only: no tile writes anything. The person SHALL be able to hide the tiles on the device with **Cards**, Show or Hide, in Today's Display options below 768 px; Show is the default. While they are hidden, Today SHALL show no tile and the bar SHALL show no ring for them, the Android app's native Today SHALL show no tile, and the rest of Today SHALL be as before. The choice SHALL be stored on the device only, never synced, and SHALL work offline; Reset of the display options SHALL leave it as it is.
 
 #### Scenario: A day in progress
 - **WHEN** Today lists three tasks at 11:00, 14:00 and 18:00 and one from yesterday, one task was completed this morning, and it is 12:30
@@ -24,12 +24,24 @@ Below 768 px, Today in the phone UI SHALL show up to three tiles under its title
 - **WHEN** Today has no task and nothing is late
 - **THEN** no tile is shown
 
+#### Scenario: Cards hidden
+- **WHEN** the person sets Cards to Hide in Today's Display options on a phone
+- **THEN** Today shows no Up next, Done today or Late tile and no ring in the bar, its list starts under the title and the briefing, and another device of the person still shows the tiles
+
 ### Requirement: Upcoming's week
-Below 768 px, Upcoming in the phone UI SHALL show the next seven days, from tomorrow, as a row of day pills under its title, each with its short weekday, its date and one dot per task up to three. A day with tasks SHALL scroll the list to that day's group when tapped; a day without SHALL be shown without a card and SHALL NOT be offered. Each day's name for assistive technology SHALL start with its visible weekday and date and end with its number of tasks. The counts SHALL be the day groups Upcoming lists.
+Below 768 px, Upcoming in the phone UI SHALL show the next seven days, from tomorrow, as a strip of fixed circles under its title, each under its short weekday with one dot when the day has tasks, and the strip SHALL stay at the top, under the bar, while the list scrolls. Tapping a day SHALL mark it in the accent; a day with tasks SHALL scroll the list until that day's group is just under the strip, and a day without SHALL read "Nothing planned" under the strip. Each day's name for assistive technology SHALL start with its visible weekday and date and end with its number of tasks. The counts SHALL be the day groups Upcoming lists. Presentation only; it works offline.
 
 #### Scenario: A busy tomorrow
 - **WHEN** Upcoming lists five tasks tomorrow and one on the third day
-- **THEN** tomorrow's pill shows three dots, the third day's one, the other five days none and they cannot be chosen, and tapping tomorrow scrolls to Tomorrow
+- **THEN** tomorrow and the third day show a dot, the other five days none, and tapping tomorrow marks it and scrolls to Tomorrow
+
+#### Scenario: Tap a day
+- **WHEN** the person scrolls Upcoming and taps Monday in the strip
+- **THEN** the strip is still at the top and the list scrolls until Monday's group is just under it
+
+#### Scenario: Nothing planned
+- **WHEN** the person taps a day without tasks
+- **THEN** the day is marked, "Nothing planned" shows under the strip and the list does not move
 
 ### Requirement: The look of the phone lists
 Below 768 px every phone list SHALL draw a soft light of the accent behind its title that fades before the first rows, and its bar at the top SHALL be clear until the title has scrolled away and then frosted with its hairline. A card of phone rows, a tile and the task page's cards and the date sheet's groups SHALL have the phone card radius (16 px). The light SHALL NOT print. Presentation only.
@@ -96,37 +108,45 @@ On a phone the date sheet and the quick add's date chips SHALL leave out a quick
 - **THEN** the device ticks once, and once more only if the finger goes back under that distance and past it again
 
 ### Requirement: What a task could have, in one Add row
-On a phone the task page SHALL show as rows only the facts the task has, the date included only when it has one, in the desktop column's order and words (see `web-app` "Task facts: what is set, and Add"); the parent task is its row, and the menu's Open parent task opens it, with no line under the title. While the person may change the task, the last card SHALL end with one Add row, 48 px tall like the facts, that opens a sheet offering every fact the task has no value for, grouped as on the desktop task page (see `web-app` "Task facts: what is set, and Add"), then the attach choices (files, a link); there SHALL be no chips and no paperclip under the note. Picking Do SHALL open the date sheet; picking another fact SHALL show its row with its sheet open, and the row SHALL leave again when the sheet closes without a value. A fact that gets a value SHALL stay a row. A reader SHALL see no Add row.
+On a phone the task page SHALL show as rows the facts the task has, and always Do, Reminder and Project while the person may change the task, each in a quiet tone with its action ("Set a date", "Add a reminder", "Choose a project") while unset, in the desktop column's order and words (see `web-app` "Task facts: what is set, and Add"); the parent task is its row, and the menu's Open parent task opens it, with no line under the title. While the person may change the task, the last card SHALL end with one Add details row, 48 px tall like the facts, that opens a sheet offering every other fact the task has no value for, grouped as on the desktop task page (see `web-app` "Task facts: what is set, and Add"), then the attach choices (files, a link); there SHALL be no chips and no paperclip under the note. Picking a fact SHALL show its row with its sheet open, and the row SHALL leave again when the sheet closes without a value. A fact that gets a value SHALL stay a row. Tapping a fact SHALL open its sheet, and a fact that can be unset, Priority included, SHALL have Clear there, which clears it through an op like any edit; the row then leaves and Add details offers it again. A reader SHALL see no Add details row and only the facts the task has.
 
 #### Scenario: A task with only a date
 - **WHEN** the person opens a repeating task that has only a date and a project on a 390 px phone
-- **THEN** the cards read Do, Repeat and Project, the last card ends with Add, and nothing else stands between the cards and the subtasks
+- **THEN** the cards read Do, Reminder (Add a reminder), Repeat and Project, the last card ends with Add details, and nothing else stands between the cards and the subtasks
 
 #### Scenario: Add a deadline
-- **WHEN** the person taps Add, picks Deadline and then Friday
-- **THEN** Deadline shows as a row in the cards with Friday, and Add no longer offers it
+- **WHEN** the person taps Add details, picks Deadline and then Friday
+- **THEN** Deadline shows as a row in the cards with Friday, and Add details no longer offers it
 
 #### Scenario: A task without a date
-- **WHEN** the person opens a task without a date, taps Add and picks Do
+- **WHEN** the person opens a task without a date and taps the Do row, which reads Set a date
 - **THEN** the date sheet opens, and once a day is picked the Do row shows it
 
+#### Scenario: Clear a priority
+- **WHEN** the person taps Priority on a task, then Clear
+- **THEN** the task has no priority, the Priority row leaves and Add details offers Priority again
+
 #### Scenario: Attach
-- **WHEN** the person taps Add on a task they may change
+- **WHEN** the person taps Add details on a task they may change
 - **THEN** the sheet ends with Choose files… and Add a link…
 
 ### Requirement: The task page's bar, Back and the menu
-On a phone the task page's bar SHALL hold Back, named by the list the task was opened from, and the task's menu, and no other control. When the task was opened from a list, the menu SHALL start with Next task, carrying the task's place in the list ("4 of 10"), and Previous task, each disabled at the list's end; `j` and `k` SHALL step as before. The menu SHALL NOT offer Attach or Add a link, which the Add row holds.
+On a phone the task page's bar SHALL hold Back, named by the list the task was opened from, and the task's menu, and no other control unless the person keeps the arrows there. When the task was opened from a list, the menu SHALL start with Next task, carrying the task's place in the list ("4 of 10"), and Previous task, each disabled at the list's end, followed by **Arrows in the bar**, a check item that is off by default; `j` and `k` SHALL step as before. While Arrows in the bar is on, the bar SHALL hold Previous task and Next task between Back and the menu, each one tap and disabled at the list's end, and the menu SHALL leave out its Next task and Previous task and carry the place in the list on Arrows in the bar. The choice SHALL be stored on the device only, never synced, and SHALL work offline. The menu SHALL NOT offer Attach or Add a link, which the Add row holds.
 
 #### Scenario: Step from the menu
 - **WHEN** the person opens the fourth of ten tasks of Today on a phone, opens the menu and chooses Next task
 - **THEN** the fifth task's page shows in place, and its menu says "5 of 10" once, under Next task
+
+#### Scenario: Arrows kept in the bar
+- **WHEN** the person turns on Arrows in the bar in the menu of the fourth of ten tasks of Today, then taps the bar's Next task
+- **THEN** the fifth task's page shows with Previous task and Next task in its bar, its menu offers no Next task or Previous task and says "5 of 10" on Arrows in the bar, and another device of the person still shows Back and the menu alone
 
 #### Scenario: Attach from the Add row only
 - **WHEN** the person opens the menu of a task they may change on a phone
 - **THEN** the menu offers neither Attach nor Add a link, and the Add row at the end of the cards offers both
 
 ### Requirement: Labels and Show on rows on phone rows
-Below 768 px a task row of a list SHALL end its line of facts with the task's labels as one fact: their names in the task's order, separated by commas, after a tag icon, ending with an ellipsis when they do not fit, leaving out deleted labels and the label whose page is open. The row SHALL keep at most four facts, in this order: when, subtasks, repeat, project, labels. The row SHALL follow the list's Show on rows (OpenSpec `list-display-options` "Display options on project and label pages", `builtin-view-options` "Display options on Today, Upcoming and the Inbox"): with Labels off it SHALL show no labels, with Date off no date, with Project off no project; every property is shown until the person turns it off. The task page SHALL still show every label. Presentation only: nothing is written, so it is the same offline and on every device that has synced the list's choice.
+Below 768 px a task row of a list SHALL end its line of facts with the task's labels as one fact: their names in the task's order, separated by commas, after a tag icon, ending with an ellipsis when they do not fit, leaving out deleted labels and the label whose page is open. The row SHALL show the task's deadline as a fact right after the date, in the words of the desktop row: an hourglass and the countdown (`3d`, `Today`, `2d over`), or the date when the account shows deadlines as dates, in the danger colour once the deadline has come, has passed or falls before the task's date and muted otherwise, with the accessible name "Deadline <date>, <countdown>"; a completed task SHALL NOT show it. The row SHALL keep at most four facts, in this order: when, deadline, subtasks, repeat, project, labels. The row SHALL follow the list's Show on rows (OpenSpec `list-display-options` "Display options on project and label pages", `builtin-view-options` "Display options on Today, Upcoming and the Inbox"): with Labels off it SHALL show no labels, with Deadline off no deadline, with Date off no date, with Project off no project; every property is shown until the person turns it off. The task page SHALL still show every label. Presentation only: nothing is written, so it is the same offline and on every device that has synced the list's choice.
 
 #### Scenario: Labels on a phone row
 - **WHEN** the Inbox is open on a 390 px screen and a task in it has the labels "store" and "errand"
@@ -143,3 +163,70 @@ Below 768 px a task row of a list SHALL end its line of facts with the task's la
 #### Scenario: Four facts at most
 - **WHEN** a repeating task with a date, subtasks, a project and a label is listed on a phone
 - **THEN** its row shows the date, the subtasks, the repeat and the project, and the labels are on its task page
+
+#### Scenario: A deadline on a phone row
+- **WHEN** Today is open on a 390 px screen and a task planned for today has its deadline in three days
+- **THEN** its row shows the date, then an hourglass and "3d", and a screen reader hears "Deadline" with the date and "3d"
+
+#### Scenario: A passed deadline
+- **WHEN** a task's deadline was two days ago and it is listed on a phone
+- **THEN** its row shows "2d over" in the danger colour, and once it is completed the row shows no deadline
+
+### Requirement: Four tabs in a floating pill
+On a phone the app SHALL show Today, Upcoming, Inbox and Projects as four icon tabs, each with its accessible name, in one pill that floats over the bottom of the screen, with a round New task button beside it. Root screens SHALL show Search at the top-left and no notifications bell: the bell stays in the menu. The tabs SHALL work offline, as every screen they open does.
+
+#### Scenario: Switch tabs
+- **WHEN** the person taps the folder icon on a 390 px phone
+- **THEN** the Projects tab opens and its icon carries the accent
+
+#### Scenario: The bell in the menu
+- **WHEN** the person opens Today on a phone
+- **THEN** no bell shows in its bar, and the menu shows the bell
+
+### Requirement: The Projects tab as cards
+On a phone the Projects tab SHALL show each project as a card with its colour, its name, how many of its tasks are done out of all ("2 of 7"), a progress bar in segments and its next open task. The card of a project whose flow is Area (OpenSpec `project-flow` "Areas") or of a reusable list (OpenSpec `reusable-lists` "Reusable list mode"), which is restocked rather than finished, SHALL instead show how many of its tasks are open ("8 open tasks"), counted as the sidebar counts them with its sub-projects included, and no progress bar; with no open task it SHALL show no count. Notes, Habits and Calendar SHALL show as tiles before the projects, each only while its feature is on, so they keep the same place whatever the number of projects; New project SHALL follow the projects. The counts SHALL be the device's own, so they hold offline and converge as the tasks sync.
+
+#### Scenario: A feature off
+- **WHEN** the person turns Notes off in Settings → Features and opens Projects
+- **THEN** no Notes tile shows
+
+#### Scenario: An area
+- **WHEN** "Home" is an area with 92 completed tasks and 8 open ones, two of them in its sub-project "Garden"
+- **THEN** its card reads "8 open tasks" with no progress bar, and the sidebar counts 8 for "Home" folded
+
+#### Scenario: A reusable list
+- **WHEN** "Groceries" is a reusable list with 30 completed tasks and 1 open one
+- **THEN** its card reads "1 open task" with no progress bar
+
+#### Scenario: Tiles in one place
+- **WHEN** the person has two projects on one account and twelve on another and opens Projects on a phone
+- **THEN** the Notes, Habits and Calendar tiles are the first row on both, above the first project card
+
+### Requirement: Habits as one row on Today
+On a phone Today SHALL show the habits as one row, "Habits" with how many are done today ("0 of 3"), that opens the Habits page, where each habit shows its full name and its reminder.
+
+#### Scenario: Open habits
+- **WHEN** the person taps Habits on Today
+- **THEN** the Habits page opens with every habit's name in full
+
+### Requirement: Tablet bar and panel
+On a touch screen from 768 px to below 1280 px wide and at least 640 px tall the app SHALL show, instead of the sidebar column, a rail that floats on the leading edge with the menu, Search, the four tabs of the phone's tab bar in the same order with the current one in the accent, and Add; the menu SHALL open the sidebar as a drawer over the page, closed by a tap outside it. Unless the person chose how tasks open in Settings, opening a task SHALL show it in a panel that floats over the trailing side with the list visible beside it, closed by its Close button, by a tap outside it or by Escape. With a mouse or a trackpad the sidebar column and the chosen way of opening tasks SHALL stay at every width, and so SHALL they on a phone held sideways, where the rail would not fit between the bars. Presentation only; it works offline.
+
+#### Scenario: Open a task on a tablet
+- **WHEN** the person taps a task on an 1180 px touch tablet
+- **THEN** the task opens in the floating panel and the list stays visible beside it, and a tap on the list closes the panel
+
+#### Scenario: Everything else from the menu
+- **WHEN** the person taps the menu at the top of the rail
+- **THEN** the sidebar opens as a drawer with the projects, labels and views
+
+#### Scenario: A laptop keeps its sidebar
+- **WHEN** the window is 1180 px wide with a mouse
+- **THEN** the sidebar column shows and there is no rail
+
+### Requirement: The add button on Habits
+On a phone the Habits page SHALL keep the round add button beside the tab bar, and it SHALL open the New habit form, as the button starts a note on Notes; the page's header SHALL then have no add of its own. A habit's own page SHALL show no add button. Presentation only: the form writes the habit through the usual local operations, offline as well.
+
+#### Scenario: Add from Habits
+- **WHEN** the person opens Habits on a phone and taps the round add button
+- **THEN** the New habit form opens, and the page header shows no **+**

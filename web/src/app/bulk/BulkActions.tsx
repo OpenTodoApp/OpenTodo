@@ -11,16 +11,17 @@ import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMem
 import { lazy } from '../../lib/lazy'
 import type { Step } from '../../lib/move'
 import { allCompleted, applyBulk, commonSharedProject, readTicked, reviewAssign, reviewMove, staysScheduledLabel, type BulkAction, type ReviewPlan, useTickedTasks } from '../../lib/bulk'
-import { useAllLabels, useLabelsLoaded, useLiveSections, useProjects, useMembershipMapOrLoading, useReviewRow, useUserPrefsRow } from '../../lib/localData'
+import { useAllLabels, useLabelsLoaded, useLiveSections, useProjects, useProjectsOfEveryWorkspace, useWorkspaceState, useMembershipMapOrLoading, useReviewRow, useUserPrefsRow } from '../../lib/localData'
 import { DAY_PARTS, dayPartName, dayPartOf, dayPartsOn, type DayPart } from '../../lib/dayParts'
-import { dayPartUndoable, energyUndoable } from '../../lib/undoActions'
+import { dayPartUndoable, energyUndoable, moveManyUndoable, originsRemovedUndoable } from '../../lib/undoActions'
 import { ENERGY_LEVELS, energyLevelsOn, energyName, energyOf, type Energy } from '../../lib/energy'
-import { itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
+import { INBOX_KEY, itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
+import { projectsByWorkspace } from '../task-detail/projectsByWorkspace'
+import type { WorkspaceState } from '../../lib/workspaces'
 import { canEditTask, roleOf } from '../../lib/sharing'
 import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
 import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
-import { duplicateTask } from '../../lib/templates'
 import { prepareCompletionSound } from '../completionSound'
 import type { Label, Membership, Priority, Project, Section, Task } from '../../lib/types'
 import { Button, DESKTOP_HEADER_QUERY, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
@@ -29,9 +30,11 @@ import { DateForTasksDialog } from './DateForTasksDialog'
 import { openRowSchedule } from '../task-list/RowSwipe'
 import { RowPreviewContext } from '../task-list/rowDraw'
 import { showBulkToast, showUndoToast } from './toastStore'
+import { moveToNewProjectWithUndo } from '../undoable'
 import { navigate } from '../router'
 import { createStore } from '../../lib/store'
 import { startFocusOn } from '../focus/startFocus'
+import { blockedByFocus, deadlineFocus } from '../signals'
 
 import { t } from '../../lib/i18n'
 import { priorityName } from '../../lib/priority'
@@ -41,6 +44,7 @@ import { focusMenuLabel, focusMenuState, runFocusPress, type FocusMenuState } fr
 import { useToday } from '../useViews'
 import { UrgencyContext } from '../useUrgency'
 import type { Urgency } from '../../lib/urgency'
+import { duplicateTask } from '../../lib/duplicate'
 
 // The review of a move or an assignment (bulk-edit D6) renders the assistant's change
 // review; it only opens after such an action, so it loads then (bundle-budget).
@@ -105,6 +109,7 @@ const tasksWord = (n: number) => t('{n, plural, one {# task} other {# tasks}}', 
 const itemKey = (i: PickerItem) => i.key
 const itemLabel = (i: PickerItem) => i.label
 const itemPath = (i: PickerItem) => i.path
+const itemGroup = (i: PickerItem) => i.group
 
 interface Data { tasks: Task[]; labels: Label[]; projects: Project[]; sections: Section[]; memberships: Map<string, Membership>; runningTask?: string | null; dayParts?: boolean
   /** Energy levels on (task-energy D3): the Energy submenu. */
@@ -119,6 +124,11 @@ interface Data { tasks: Task[]; labels: Label[]; projects: Project[]; sections: 
   edges?: { first: boolean; last: boolean } | null
   /** Habits is on (habits-home D9): Make it a habit for one task. */
   habits?: boolean
+  /** Some ticked task has open subtasks (copy-subtasks): Copy subtasks to project. */
+  subtasks?: boolean
+  /** The device's workspaces and every workspace's projects: Move to project lists them all (move-menu-every-workspace). */
+  workspaces?: WorkspaceState
+  everyProject?: Project[]
   /** The current workspace has Time tracking and Focus off (workspace-feature-switches D4): no Start tracking or Start focus. */
   trackingOff?: boolean
   focusOff?: boolean }
@@ -217,6 +227,15 @@ export interface ListReorder {
   edges: (id: string) => Promise<{ first: boolean; last: boolean } | null>
   /** A tree list (a project, the Inbox): open an inline add line after the task or under it (add-below). */
   add?: { below: (id: string) => void; under: (id: string) => void }
+  /**
+   * A tree list (native-list-move, #3373): the task above it the task would become a subtask of (Tab), and the parent it
+   * would leave (Shift+Tab), with their titles; `into` and `out` write them with Undo.
+   */
+  nest?: {
+    of: (id: string) => { under: { id: string; title: string } | null; parent: { id: string; title: string } | null }
+    into: (id: string, parent: string) => void
+    out: (id: string) => void
+  }
   contextActions?: (task: Task) => ActionItem[]
 }
 export const ListReorderContext = createContext<ListReorder | null>(null)
@@ -253,8 +272,32 @@ export function addItems(id: string | undefined, r: ListReorder | null | undefin
   ]
 }
 
+/**
+ * "Make subtask of …" and "Move out of …" for one task of a tree list (native-list-move, #3373): Tab and
+ * Shift+Tab from a menu, for a touch screen with no sideways drag; nothing where neither applies.
+ */
+export function nestItems(id: string | undefined, r: ListReorder | null | undefined, edges: { first: boolean; last: boolean } | null | undefined): ActionItem[] {
+  const nest = r?.nest
+  if (!id || !nest || !edges) return []
+  const { under, parent } = nest.of(id)
+  const clip = (s: string) => (s.length > 40 ? s.slice(0, 39) + '…' : s) || t('Untitled')
+  return [
+    ...(under ? [{ kind: 'action' as const, id: 'indent', label: t('Make subtask of “{task}”', { task: clip(under.title) }), icon: 'corner-down-right' as const, onSelect: () => nest.into(id, under.id) }] : []),
+    ...(parent ? [{ kind: 'action' as const, id: 'outdent', label: t('Move out of “{task}”', { task: clip(parent.title) }), icon: 'arrow-left' as const, onSelect: () => nest.out(id) }] : []),
+  ]
+}
+
 /** The menu's groups for the given tasks (exported for the palette and tests). */
 const Breakdown = lazy(() => import('../UrgencyChip').then((m) => ({ default: m.UrgencyBreakdown })))
+
+/** Remove origin for several ticked tasks (import-origin-quiet D2), while one of them has an origin and all may be changed; one task's is in its panel. */
+export function removeOriginItem(ids: readonly string[], d: Pick<Data, 'tasks' | 'memberships'>): ActionItem[] {
+  if (d.tasks.length < 2 || !d.tasks.some((task) => task.origin) || d.tasks.some((task) => roleOf(task.project_id, d.memberships) === 'viewer')) return []
+  return [{ kind: 'action', id: 'remove-origin', label: t('Remove origin'), icon: 'x', onSelect: async () => {
+    const r = await originsRemovedUndoable(ids)
+    if (r.entry) showUndoToast(r.label, r.entry.id)
+  } }]
+}
 
 /** "Why here?" under the urgency order (urgency-sort D4): the task's score, component by component. */
 function whyItem(why: Urgency | null | undefined): ActionItem[] {
@@ -299,6 +342,12 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
     // Duplicate (row-duplicate, GitHub issue #2490): the task page's action and Shift+D, with its open subtasks.
     ...(editTitle ? [{ kind: 'action' as const, id: 'duplicate', label: t('Duplicate'), icon: 'copy' as const, shortcut: keysOf('list.duplicate'), onSelect: () => { act(duplicateTask(ids[0])) } }] : []),
   ]
+  // Deadline… and Blocked by… (row-menu-deadline-blocker, issue #3105): open the task with that field's picker, as d and b do.
+  const pickIn = (focus: { request(id: string): void }) => () => { focus.request(ids[0]); openDetails?.(ids[0]) }
+  const fieldItems: ActionItem[] = editTitle && openDetails ? [
+    { kind: 'action', id: 'deadline', label: t('Deadline…'), icon: 'hourglass', shortcut: keysOf('list.deadline'), closeBeforeSelect: true, onSelect: pickIn(deadlineFocus) },
+    { kind: 'action', id: 'blocked-by', label: t('Blocked by…'), icon: 'lock', shortcut: keysOf('list.blocked-by'), closeBeforeSelect: true, onSelect: pickIn(blockedByFocus) },
+  ] : []
   return [
     ...(swipeTwins ? [{ items: [complete, { kind: 'action', id: 'schedule', label: t('Schedule…'), icon: 'calendar-days', onSelect: a.schedule } as ActionItem] }] : []),
     ...(n === 1 ? [{ items: [...whyItem(a.why), ...slotItem(d.tasks[0], d.slot), ...todayFocusItem(d.tasks[0], d.focus), ...(d.trackingOff ? [] : trackingItem(d.tasks[0], d.runningTask, d.memberships)), ...(d.focusOff ? [] : focusItem(d.tasks[0], d.memberships)), ...makeHabitItem(d.tasks[0], d)] }] : []),
@@ -318,6 +367,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
           { kind: 'action', id: 'pick-date', label: t('Pick a date…'), icon: 'calendar-days', onSelect: a.pickDate },
         ] },
       ] as ActionItem[]),
+      ...fieldItems,
       ...energyItem(ids, d),
       ...dayPartItem(ids, d),
       { kind: 'picker', id: 'labels', label: t('Labels'), icon: 'tag', shortcut: keysOf('list.labels'), disabled: live.length === 0, reason: t('There are no labels yet'), picker: {
@@ -330,12 +380,21 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
       } },
     ] },
     { items: [
-      ...(n === 1 ? [...addItems(ids[0], a.reorder, d.edges), ...reorderItem(ids[0], a.reorder, d.edges), ...(a.reorder?.contextActions?.(d.tasks[0]) ?? [])] : []),
+      ...(n === 1 ? [...addItems(ids[0], a.reorder, d.edges), ...reorderItem(ids[0], a.reorder, d.edges), ...nestItems(ids[0], a.reorder, d.edges), ...(a.reorder?.contextActions?.(d.tasks[0]) ?? [])] : []),
       { kind: 'picker', id: 'move', label: t('Move to project'), icon: 'folder-input', picker: {
-        title: t('Move to project'), placeholder: t('Find a project…'), source: projectSource(d.projects, { memberships: d.memberships }),
-        getKey: itemKey, getLabel: itemLabel, getPath: itemPath, getKeywords: itemKeywords, rankContext: 'project',
-        onPick: (i: PickerItem) => { a.review(i.value ? t('Move {tasks} to {target}', { tasks: tasksWord(n), target: i.label }) : t('Move {tasks} to the Inbox', { tasks: tasksWord(n) }), reviewMove(ids, { projectId: i.value, inbox: true })) },
+        title: t('Move to project'), placeholder: t('Find a project…'),
+        // Every workspace's projects, grouped, the current one first, as in the task's project picker (move-menu-every-workspace).
+        source: d.workspaces ? projectsByWorkspace(d.workspaces, d.everyProject ?? d.projects, { memberships: d.memberships }) : projectSource(d.projects, { memberships: d.memberships }),
+        getKey: itemKey, getLabel: itemLabel, getPath: itemPath, getKeywords: itemKeywords, getGroup: itemGroup, rankContext: 'project',
+        onPick: (i: PickerItem) => {
+          // Another workspace's "No project": only the workspace changes, at once with Undo, as from the task's picker.
+          if (i.value === null && i.workspace && i.key !== INBOX_KEY) { void moveToWorkspace(ids, i.workspace, i.group ?? i.label); return }
+          a.review(i.value ? t('Move {tasks} to {target}', { tasks: tasksWord(n), target: i.label }) : t('Move {tasks} to the Inbox', { tasks: tasksWord(n) }), reviewMove(ids, { projectId: i.value, inbox: true })) },
+        // "Create “…”": a new project named as typed, with the tasks in it (move-to-new-project).
+        onCreate: (name: string) => moveToNewProjectWithUndo(ids, name),
       } },
+      ...(d.subtasks ? [copySubtasksItem(ids, d)] : []),
+      ...removeOriginItem(ids, d),
       { kind: 'picker', id: 'section', label: t('Move to section'), icon: 'kanban', disabled: !oneProject || !projectId, reason: t('The tasks must be in one project'), picker: {
         title: t('Move to section'), placeholder: t('Find a section…'), source: sectionSource(d.sections, projectId),
         getKey: itemKey, getLabel: itemLabel,
@@ -351,6 +410,30 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
   ]
 }
 
+/**
+ * Copy subtasks to project (copy-subtasks, #2738): the open subtasks of the ticked
+ * tasks become tasks of a project, a new one typed in the picker, or the Inbox, one
+ * per title. The code loads when a target is picked.
+ */
+function copySubtasksItem(ids: readonly string[], d: Data): ActionItem {
+  const copy = (target: { projectId: string | null; name: string } | { newProject: string }) => act(import('../../lib/copySubtasks').then(async (m) => {
+    const r = await m.copySubtasks(ids, target)
+    if (r.entry) showUndoToast(r.label, r.entry.id)
+  }))
+  return { kind: 'picker', id: 'copy-subtasks', label: t('Copy subtasks to project'), icon: 'list-checks', picker: {
+    title: t('Copy subtasks to project'), placeholder: t('Find a project…'), source: projectSource(d.projects, { memberships: d.memberships }),
+    getKey: itemKey, getLabel: itemLabel, getPath: itemPath, getKeywords: itemKeywords, rankContext: 'project',
+    onPick: (i: PickerItem) => { copy({ projectId: i.value, name: i.label }) },
+    onCreate: (name: string) => { copy({ newProject: name }) },
+  } }
+}
+
+/** The ticked tasks to another workspace's Inbox, with the rows that stay sliding into place. */
+async function moveToWorkspace(ids: readonly string[], workspace: string, name: string) {
+  const r = await withListTransition(ids.length, () => moveManyUndoable(ids, null, name, Date.now(), undefined, workspace))
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
 /** Removes the label when every ticked task has it, otherwise adds it to the ones lacking it. */
 async function labelToggle(ids: readonly string[], labelId: string) {
   const { tasks } = await readTicked(ids)
@@ -358,10 +441,15 @@ async function labelToggle(ids: readonly string[], labelId: string) {
   await runBulk(ids, { kind: 'label', labelId, add: !all })
 }
 
-/** A task's edges in its list while the menu is open, for the Reorder items; null outside a manual order. */
+/**
+ * A task's edges in its list while the menu is open, for the Reorder and Add below items; null
+ * outside a manual order. `loaded` is false until they are read, so the panel waits for them
+ * like for its other reads and never grows under the pointer (issue 840).
+ */
 function useReorderEdges(id: string, reorder: ListReorder | null) {
   const { data: edges } = useLoaded(async () => (reorder ? { id, at: await reorder.edges(id) } : null), [id, reorder], { initial: null, when: !!id && !!reorder })
-  return edges?.id === id && reorder ? edges.at : null
+  const loaded = !id || !reorder || edges?.id === id
+  return { at: edges?.id === id && reorder ? edges.at : null, loaded }
 }
 
 /** Live data the menu needs, read while it is mounted. */
@@ -371,9 +459,12 @@ function useBulkData(ids: readonly string[]): Data {
   // the menu has no tasks (and marks no common label) rather than an earlier selection's.
   const read = useTickedTasks(ids, key)
   const tasks = useMemo(() => (read?.key === key ? read.tasks : []), [read, key])
+  const subtasks = read?.key === key && read.subtasks
   const labels = useAllLabels()
   const labelsLoaded = useLabelsLoaded()
   const projects = useProjects()
+  const everyProject = useProjectsOfEveryWorkspace()
+  const workspaces = useWorkspaceState()
   const sections = useLiveSections()
   const memberMap = useMembershipMapOrLoading()
   const memberships = memberMap ?? NO_MEMBER_MAP
@@ -392,7 +483,7 @@ function useBulkData(ids: readonly string[]): Data {
   // The one task's items (focus, tracking, slot, Energy, Day part) and the Labels item's
   // reason come from these reads: a menu shown before them grows under the pointer.
   const ready = read?.key === key && labelsLoaded && memberMap !== undefined && prefs !== undefined && review !== undefined
-  return { tasks, labels, projects, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
+  return { tasks, subtasks, labels, projects, everyProject, workspaces, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
 }
 
 /**
@@ -412,9 +503,9 @@ export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClass
   anchor?: RefObject<HTMLElement | null>
 }) {
   const reorder = useContext(ListReorderContext)
-  const edges = useReorderEdges(ids.length === 1 ? ids[0] : '', reorder)
+  const { at: edges, loaded: edgesLoaded } = useReorderEdges(ids.length === 1 ? ids[0] : '', reorder)
   const bulk = useBulkData(ids)
-  const data = useMemo(() => ({ ...bulk, edges }), [bulk, edges])
+  const data = useMemo(() => ({ ...bulk, edges, ready: bulk.ready && edgesLoaded }), [bulk, edges, edgesLoaded])
   // Held back only until the first full read: a later selection's read must not close an open menu.
   const [settled, setSettled] = useState(false)
   if (data.ready && !settled) setSettled(true)
@@ -542,7 +633,7 @@ export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPi
             trigger={<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" />)}
         {ids.length > 0 && (
           <Tooltip label={t('Clear the selection')} shortcut="Esc">
-            <Button variant="ghost" size="sm" icon="x" className="px-2 py-1 text-body" onClick={onClear}>{t('Clear')}</Button>
+            <Button variant="ghost" size="sm" icon="x" className="px-2 py-1 text-body" onClick={onClear}>{t('Clear', { context: 'selection' })}</Button>
           </Tooltip>
         )}
         {onDone && <Button variant="ghost" size="sm" className="touch-target px-2 py-1 text-body font-medium" onClick={onDone} data-select-done>{t('Close')}</Button>}

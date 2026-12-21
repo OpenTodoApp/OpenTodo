@@ -565,3 +565,97 @@ The Views page SHALL list, before the saved views, the built-in views Waiting, S
 #### Scenario: Assigned to me only when shared
 - **WHEN** a user who shares no project opens the Views page
 - **THEN** it lists Waiting and Someday, and no Assigned to me
+
+### Requirement: A view's tasks over the API
+The API SHALL expose `GET /api/v1/views/{id}/tasks`, answering the tasks a list view matches at the time of the request as `{tasks, warnings}`: each task in the shape of `GET /api/v1/tasks`, ordered by the view's `sort_by` and `sort_dir` with the app's ties (due, priority, position, id) and the view's manual order for `position`, and `warnings` naming unknown labels, projects, fields and workspaces. The server SHALL evaluate the query with the same rules as a device: open tasks only unless the query names a state or the view shows completed matches, tasks of the view's workspace (the default workspace when the view has none), and never tasks of archived projects or graduated habits; "today" is the user's logical today in the time zone their devices last reported. The route SHALL be read-only, writing no operation; a device's change is reflected once it has synced. It SHALL require authentication, SHALL answer 404 `not_found` for an unknown or deleted view, 400 `invalid_input` for a dashboard or a query that no longer parses, 409 `encryption_enabled` for an end-to-end encrypted account, and 403 `token_restricted` for a token limited to workspaces.
+
+#### Scenario: A companion app shows a view
+- **WHEN** a client with a bearer token asks for the tasks of a view `@errands` sorted by due date ascending
+- **THEN** the response is 200 with the open errands of the view's workspace, dated ones first by date and undated ones last, none from an archived project
+
+#### Scenario: Completed matches shown
+- **WHEN** the view has `show_completed` on and its query names no state
+- **THEN** completed matches are listed too, in the view's sort
+
+#### Scenario: Unauthenticated request
+- **WHEN** a request without credentials asks for a view's tasks
+- **THEN** the response is 401 `unauthorized`
+
+#### Scenario: A dashboard
+- **WHEN** a client asks for the tasks of a dashboard
+- **THEN** the response is 400 `invalid_input` and the client asks each of its panels instead
+
+#### Scenario: Encrypted account
+- **WHEN** an end-to-end encrypted account's client asks for a view's tasks
+- **THEN** the response is 409 `encryption_enabled`, since the server cannot read the query
+
+### Requirement: Group by workspace
+A list view and the New view page SHALL offer **Workspace** under Group by when the account has more than one workspace, or when the view is already grouped by it. Grouped by workspace, each task SHALL be listed under the workspace it belongs to by the workspace rules (its project's workspace, else its parent task's, else its own), one group per workspace that holds a result, headed with the workspace's name and in the order the workspaces are listed; on the Board layout each group SHALL be a column. A drag between workspace groups SHALL change only the task's place in the view's own order, never its workspace. The grouping SHALL be stored as the view's `group_by` `workspace`, written as an operation that works offline and converges per field by last-writer-wins; a client that does not know it SHALL show the view grouped by project without rewriting it. `/api/v1/views` SHALL accept `"group_by":"workspace"` on create and patch with the same authentication and error rules as every other option.
+
+#### Scenario: A view across two workspaces
+- **WHEN** the user groups the view `(workspace: Home | workspace: Work) & no project & open` by Workspace
+- **THEN** the results show a "Home" group and a "Work" group, each holding that workspace's tasks without a project
+
+#### Scenario: One workspace
+- **WHEN** the account has one workspace and the user opens a view's display panel
+- **THEN** Group by does not offer Workspace
+
+#### Scenario: Through the API
+- **WHEN** a client patches a view with `"group_by":"workspace"` with a valid session
+- **THEN** the response is 200 with `group_by` `workspace`, and an unknown value such as `"colour"` is still refused with 400 `invalid_input`
+
+### Requirement: Group by assignee
+A list view and the New view page SHALL offer **Assignee** under Group by when at least one other person shares a project with the user, or when the view is already grouped by it. Grouped by assignee, each task SHALL be listed once: the user's own tasks first under "You", then one group per other person, headed with their name (else their email) in alphabetical order, then "Other" for tasks assigned to someone the membership cache no longer knows, then "Unassigned"; only groups that hold a result SHALL show. On the Board layout each group SHALL be a column. A drag between assignee groups SHALL change only the task's place in the view's own order, never its assignee. The grouping SHALL be stored as the view's `group_by` `assignee`, written as an operation that works offline and converges per field by last-writer-wins; a client that does not know it SHALL show the view grouped by project without rewriting it. `/api/v1/views` SHALL accept `"group_by":"assignee"` on create and patch with the same authentication and error rules as every other option.
+
+#### Scenario: A shared view by assignee
+- **WHEN** the user, who shares a project with Zoe, groups the view `open` by Assignee
+- **THEN** the results show "You", "Zoe" and "Unassigned" groups in that order, each with its tasks
+
+#### Scenario: Nobody to share with
+- **WHEN** no project of the user is shared and the view is not grouped by Assignee
+- **THEN** Group by does not offer Assignee
+
+#### Scenario: Through the API
+- **WHEN** a client patches a view with `"group_by":"assignee"` with a valid session
+- **THEN** the response is 200 with `group_by` `assignee`, and an unknown value such as `"colour"` is still refused with 400 `invalid_input`
+
+### Requirement: Workspace on rows
+When the user has more than one workspace, or while the view shows it, the "Show on rows" of a list view's display panel and of the New view page SHALL offer a Workspace toggle, off by default for every view, existing and new. Turned on, each row and card of the view SHALL show the name of the task's workspace with its mark, and the project cell SHALL then leave out the workspace mark it carries in All workspaces. The choice SHALL be stored on the view as the value `+workspace` in `hidden_props`, which otherwise names the hidden properties; the API SHALL accept it there. A build that does not know the value SHALL ignore it. The change SHALL be written as an operation that works offline and converges like every other display option.
+
+#### Scenario: Off by default
+- **WHEN** a user with the workspaces "Work" and "Home" opens an existing view
+- **THEN** no row shows a workspace, and "Show on rows" offers Workspace turned off
+
+#### Scenario: Turn it on
+- **WHEN** the user turns on Workspace under "Show on rows" of a view matching tasks of both workspaces
+- **THEN** each row shows "Work" or "Home", the view stores `+workspace` in `hidden_props`, and other devices show it after sync
+
+#### Scenario: One workspace
+- **WHEN** the user has one workspace
+- **THEN** "Show on rows" does not offer Workspace
+
+#### Scenario: API
+- **WHEN** a script PATCHes `{"hidden_props":["+workspace"]}` on a list view with a bearer token
+- **THEN** the view is updated, and `{"hidden_props":["+colour"]}` is rejected with 400
+
+### Requirement: Project start view
+The start view choices in Settings SHALL include a Projects group listing the current workspace's projects that are neither deleted nor archived, in the sidebar's order with each sub-project indented under its parent. A project start view SHALL open that project when the app opens at its root, as every start view does; a deep link, a notification tap and a reload of another page SHALL keep their page. It SHALL be kept in local device state, never synced and never written as an operation. When the project is deleted or archived, the Inbox SHALL open with the notice that the start view was removed and the choice SHALL return to the Inbox. When the project belongs to another workspace than the current one, the Inbox SHALL open without a notice and the choice SHALL stay.
+
+#### Scenario: Open on a project
+- **WHEN** the user chooses the "Home" project as the start view on their laptop and opens the app again
+- **THEN** "Home" opens first on the laptop, while the phone still opens on its own start view
+
+#### Scenario: A deleted project falls back
+- **WHEN** the start view project is deleted on another device and this device syncs and opens again
+- **THEN** the Inbox opens with the notice, and Settings shows the Inbox as the start view
+
+#### Scenario: Another workspace
+- **WHEN** the start view is the "Sprint" project in Work and the app opens while Home is the current workspace
+- **THEN** the Inbox opens with no notice, and the start view is still "Sprint"
+
+### Requirement: Tasks without a date first or last in a view
+A saved view's Display options SHALL offer, under More options, **No date** with "At the bottom", the default, and "At the top", stored on the view as `undated` ("first" or empty; the views API also accepts "last") and applied like on a project page (`list-display-options` "Tasks without a date first or last") to the view's order by due date, deadline or a date field and to its grouping by due date or deadline.
+
+#### Scenario: A view with undated tasks first
+- **WHEN** the view "Errands" is grouped by due date and the user picks No date → At the top
+- **THEN** its "No date" group comes first, and the view's API record reads `"undated": "first"`

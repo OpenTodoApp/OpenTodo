@@ -33,18 +33,34 @@ func (r Rule) RRULE() string {
 		}
 		parts = append(parts, "BYDAY="+dayList(r.days))
 	case kMonthDay:
-		parts = append(parts, "FREQ=MONTHLY", "BYMONTHDAY="+strconv.Itoa(r.monthDay))
+		days := []string{}
+		for _, d := range monthDayList(r.monthDays) {
+			days = append(days, strconv.Itoa(d))
+		}
+		parts = append(parts, "FREQ=MONTHLY", "BYMONTHDAY="+strings.Join(days, ","))
 	case kLastDay:
-		parts = append(parts, "FREQ=MONTHLY", "BYMONTHDAY=-1")
+		parts = append(parts, "FREQ=MONTHLY")
+		if r.interval > 1 {
+			parts = append(parts, "INTERVAL="+strconv.Itoa(r.interval))
+		}
+		parts = append(parts, "BYMONTHDAY=-1")
 	case kWorkday:
-		parts = append(parts, "FREQ=MONTHLY", "BYDAY=MO,TU,WE,TH,FR", "BYSETPOS="+strconv.Itoa(r.ordinal))
+		parts = append(parts, "FREQ=MONTHLY")
+		if r.interval > 1 {
+			parts = append(parts, "INTERVAL="+strconv.Itoa(r.interval))
+		}
+		parts = append(parts, "BYDAY=MO,TU,WE,TH,FR", "BYSETPOS="+strconv.Itoa(r.ordinal))
 	case kNthWeekday:
 		if r.month > 0 {
 			// every last sunday of march (yearly-weekday-of-month D2).
 			parts = append(parts, "FREQ=YEARLY", "BYMONTH="+strconv.Itoa(r.month), "BYDAY="+strconv.Itoa(r.ordinal)+rruleDays[r.weekday])
 			break
 		}
-		parts = append(parts, "FREQ=MONTHLY", "BYDAY="+strconv.Itoa(r.ordinal)+rruleDays[r.weekday])
+		parts = append(parts, "FREQ=MONTHLY")
+		if r.interval > 1 {
+			parts = append(parts, "INTERVAL="+strconv.Itoa(r.interval))
+		}
+		parts = append(parts, "BYDAY="+strconv.Itoa(r.ordinal)+rruleDays[r.weekday])
 	}
 	if r.until != "" {
 		parts = append(parts, "UNTIL="+strings.ReplaceAll(r.until, "-", ""))
@@ -232,10 +248,7 @@ func FromRRULE(value, due string) (rule Rule, ok bool) {
 			return plain(uWeek)
 		}
 		mask, ok := parseDayMask(byday)
-		if !ok {
-			return Rule{}, false
-		}
-		if mask == 0 {
+		if !ok || mask == 0 {
 			return Rule{}, false
 		}
 		if interval > 1 {
@@ -257,6 +270,8 @@ func FromRRULE(value, due string) (rule Rule, ok bool) {
 		switch {
 		case !hasDay && !hasMonthDay && !hasSetpos:
 			return plain(uMonth)
+		case hasMonthDay && !hasDay && !hasSetpos && strings.Contains(monthday, ","):
+			return r.withMonthDays(monthday, interval)
 		case hasMonthDay && !hasDay && !hasSetpos:
 			n, err := strconv.Atoi(monthday)
 			if err != nil {
@@ -266,37 +281,23 @@ func FromRRULE(value, due string) (rule Rule, ok bool) {
 				if hasAnchor && n == ad {
 					return plain(uMonth)
 				}
+				if n == -1 {
+					r.kind, r.interval = kLastDay, interval
+					return r, true
+				}
 				return Rule{}, false
 			}
 			switch {
 			case n == -1:
 				r.kind = kLastDay
 			case n >= 1 && n <= 31:
-				r.kind, r.monthDay = kMonthDay, n
+				r.kind, r.monthDays = kMonthDay, 1<<n
 			default:
 				return Rule{}, false
 			}
 			return r, true
-		case hasDay && !hasMonthDay && interval == 1:
-			if hasSetpos {
-				pos, err := strconv.Atoi(strings.TrimPrefix(setpos, "+"))
-				if err != nil || !(pos == -1 || pos >= 1 && pos <= 4) || byday != "FR,MO,TH,TU,WE" {
-					return Rule{}, false
-				}
-				r.kind, r.ordinal = kWorkday, pos
-				return r, true
-			}
-			if strings.Contains(byday, ",") {
-				return Rule{}, false
-			}
-			ordText, day := byday[:max(0, len(byday)-2)], byday[max(0, len(byday)-2):]
-			wd := dayIndex(day)
-			ord, err := strconv.Atoi(strings.TrimPrefix(ordText, "+"))
-			if wd == 0 || err != nil || !(ord == -1 || ord >= 1 && ord <= 4) {
-				return Rule{}, false
-			}
-			r.kind, r.ordinal, r.weekday = kNthWeekday, ord, wd
-			return r, true
+		case hasDay && !hasMonthDay:
+			return r.monthlyWeekday(byday, setpos, hasSetpos, interval)
 		}
 		return Rule{}, false
 	case "YEARLY":
@@ -316,6 +317,51 @@ func FromRRULE(value, due string) (rule Rule, ok bool) {
 		return plain(uYear)
 	}
 	return Rule{}, false
+}
+
+// monthlyWeekday reads a MONTHLY BYDAY (with BYSETPOS for the nth weekday)
+// into r: the <ordinal> weekday or <ordinal> <weekday>, every interval months.
+func (r Rule) monthlyWeekday(byday, setpos string, hasSetpos bool, interval int) (Rule, bool) {
+	if interval > 1 {
+		r.interval = interval // every N months on the … (month-interval-weekdays D3)
+	}
+	if hasSetpos {
+		pos, err := strconv.Atoi(strings.TrimPrefix(setpos, "+"))
+		if err != nil || !(pos == -1 || pos >= 1 && pos <= 4) || byday != "FR,MO,TH,TU,WE" {
+			return Rule{}, false
+		}
+		r.kind, r.ordinal = kWorkday, pos
+		return r, true
+	}
+	if strings.Contains(byday, ",") {
+		return Rule{}, false
+	}
+	ordText, day := byday[:max(0, len(byday)-2)], byday[max(0, len(byday)-2):]
+	wd := dayIndex(day)
+	ord, err := strconv.Atoi(strings.TrimPrefix(ordText, "+"))
+	if wd == 0 || err != nil || !(ord == -1 || ord >= 1 && ord <= 4) {
+		return Rule{}, false
+	}
+	r.kind, r.ordinal, r.weekday = kNthWeekday, ord, wd
+	return r, true
+}
+
+// withMonthDays reads a BYMONTHDAY list of several days (month-days-list D3),
+// each 1 to 31, every month.
+func (r Rule) withMonthDays(list string, interval int) (Rule, bool) {
+	if interval > 1 {
+		return Rule{}, false
+	}
+	var mask uint32
+	for v := range strings.SplitSeq(list, ",") {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 1 || n > 31 {
+			return Rule{}, false
+		}
+		mask |= 1 << n
+	}
+	r.kind, r.monthDays = kMonthDay, mask
+	return r, true
 }
 
 func dayIndex(s string) int {

@@ -21,6 +21,8 @@ function escapeText(s: string, inLink: boolean, pipe = false): string {
     const next = s[i + 1] ?? ' '
     // A footnote reference `[^1]` (outside the subset) is kept as typed.
     const footnote = c === '[' && !inLink && /^\[\^[^\]\s[]+\](?!\()/.test(s.slice(i))
+    // So is a callout's type `[!NOTE]` (note-callouts): GitHub and Obsidian read it unescaped.
+      || (c === '[' && !inLink && /^\[![A-Za-z]+\](?![(\[])/.test(s.slice(i)))
     if (c === '\\' || c === '`' || c === '*' || (c === '[' && !footnote) || (inLink && c === ']') || (pipe && c === '|')) out += `\\${c}`
     else if (c === '~' && (next === '~' || prev === '~' || i === 0 || i === s.length - 1)) out += '\\~'
     else if (c === '_' && (!/[\p{L}\p{N}]/u.test(prev) || !/[\p{L}\p{N}]/u.test(next))) out += '\\_'
@@ -115,7 +117,7 @@ export function renderInline(runs: Run[], indent = '', pipe = false): string {
         atLineStart = true
       }
       if (!line) return
-      if (r.marks.code) out += codeSpan(pipe ? line.replace(/\|/g, '\\|') : line)
+      if (r.marks.code) out += codeSpan(pipe ? line.split('|').join('\\|') : line)
       else {
         const esc = escapeText(line, inLink, pipe)
         out += atLineStart ? escapeLineStart(esc) : esc
@@ -202,8 +204,15 @@ function renderBlock(n: RNode, indent: string): string | undefined {
       return renderTable(n, indent)
     case 'image':
       return `![${escapeText(String(n.attrs.alt ?? ''), true)}](attachment:${String(n.attrs.id ?? '')})`
-    default:
-      return renderInline(n.runs ?? [], indent)
+    default: {
+      // A paragraph that is only an embed is `![Title](?note=<id>)` (note-embeds D1).
+      const runs = n.runs ?? []
+      const link = runs[0]?.marks.link
+      if (n.type === 'paragraph' && link && typeof link.embed === 'string' && runs.every((r) => r.marks.link?.href === link.href)) {
+        return `![${escapeText(runs.map((r) => r.text).join('').replace(/\n/g, ' '), true)}](${String(link.href)})`
+      }
+      return renderInline(runs, indent)
+    }
   }
 }
 
@@ -245,6 +254,9 @@ const TASK = /^\[( |x|X)\](?:[ \t]+(.*))?$/
 const FENCE = /^( {0,3})(`{3,})([^`]*)$/
 const QUOTE = /^ {0,3}> ?(.*)$/
 const IMAGE = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(attachment:([A-Za-z0-9_-]+)\)[ \t]*$/
+const EMBED = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\((\?note=[A-Za-z0-9_-]+)\)[ \t]*$/
+/** An embed's section in its label: after the last `#` when no space follows it, as `Kitchen#Budget` (note-embeds D1). */
+const SECTION = /#([^#\s][^#]*)$/
 const RULE_CELL = /^:?-+:?$/
 
 const blank = (l: string) => l.trim() === ''
@@ -260,15 +272,19 @@ export function parseMarkdown(src: string, opts: ParseOptions = {}): RNode[] {
   return parseBlocks(src.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n'), 0, opts)
 }
 
-/** The cells of a table line, split on unescaped `|`, outer pipes dropped. */
+/**
+ * The cells of a table line, split on `|`, outer pipes dropped. A `|` right after
+ * a backslash is part of the cell: the renderer writes every `|` in a cell as `\|`,
+ * also in code, where the backslash before it stays (code `a\|b` is `a\\|b`).
+ */
 function splitRow(line: string): string[] {
   let s = line.trim()
   if (s.startsWith('|')) s = s.slice(1)
   const cells: string[] = []
   let cur = ''
   for (let i = 0; i < s.length; i++) {
-    if (s[i] === '\\' && i + 1 < s.length) {
-      cur += s[i] + s[i + 1]
+    if (s[i] === '\\' && s[i + 1] === '|') {
+      cur += '\\|'
       i++
     } else if (s[i] === '|') {
       cells.push(cur)
@@ -418,6 +434,13 @@ function parseBlocks(lines: string[], depth: number, opts: ParseOptions): RNode[
     const img = IMAGE.exec(line)
     if (img) {
       out.push({ type: 'image', attrs: { id: img[2], alt: parseInline(img[1]).map((r) => r.text).join('') } })
+      i++
+      continue
+    }
+    const embed = EMBED.exec(line)
+    if (embed) {
+      const label = embed[1].replace(/\\(.)/g, '$1')
+      out.push({ type: 'paragraph', attrs: {}, runs: [{ text: label, marks: { link: { href: embed[2], embed: SECTION.exec(label)?.[1].trim() ?? '' } } }] })
       i++
       continue
     }

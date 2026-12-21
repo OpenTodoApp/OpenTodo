@@ -2,6 +2,7 @@
 // chunk carries, the status that decides whether the launcher and the Shift+I
 // shortcut are offered, and the open/close signal. Everything else (panel,
 // stream client, review, apply, undo) is in the lazy assistant chunk.
+import type { PreparedPhoto } from './assistantImages'
 import { useSyncExternalStore } from 'react'
 import { api, ApiError } from './api'
 import { getMeta, setMeta } from './db'
@@ -160,7 +161,11 @@ export interface AssistantPrefill {
   send?: boolean
   /** Task ids the turn is about (Break this down from a task's menu). */
   selected?: string[]
-  /** Start the microphone when voice capture is on (the palette's "Ramble into tasks", voice-ramble D1). */
+  /** The open standalone note the turn is about (notes-assistant D2). */
+  note?: string
+  /** Photos that go with the message (scan-to-note D2); in memory only. */
+  photos?: PreparedPhoto[]
+  /** Start the microphone when voice capture is on (the palette's "Talk it into tasks", voice-ramble D1). */
   listen?: boolean
   /**
    * Always show the change set for review, even when this device applies small changes without review: for a turn the

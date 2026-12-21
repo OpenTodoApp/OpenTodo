@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 )
 
 // Reusable lists (OpenSpec reusable-lists, design D6): `ot add` asks the server
@@ -41,9 +42,10 @@ func (a *App) reportReused(raw json.RawMessage) {
 	}
 }
 
-// projectEdit changes a project's reusable-list mode.
+// projectEdit changes a project's parent (cli-project-parent) and its reusable-list mode.
 func projectEdit(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	fs := a.flagSet("project edit", g)
+	parent := fs.String("parent", "", "the parent project: name, id or unique id prefix; none for the top level")
 	on := fs.Bool("reusable", false, "make it a reusable list")
 	off := fs.Bool("no-reusable", false, "make it an ordinary project again")
 	aisles := fs.Bool("aisles", false, "sort new items into aisle sections")
@@ -52,7 +54,7 @@ func projectEdit(a *App, ctx context.Context, g *globalFlags, args []string) err
 	if err != nil {
 		return a.helpOr("project", err)
 	}
-	const usage = "usage: ot project edit <ref> [--reusable|--no-reusable] [--aisles|--no-aisles]"
+	const usage = "usage: ot project edit <ref> [--parent <project>|none] [--reusable|--no-reusable] [--aisles|--no-aisles]"
 	if len(pos) != 1 {
 		return usageErr(usage)
 	}
@@ -66,8 +68,42 @@ func projectEdit(a *App, ctx context.Context, g *globalFlags, args []string) err
 	if *aisles || *noAisles {
 		patch["aisles"] = *aisles
 	}
-	if len(patch) == 0 {
+	moving := visited(fs)["parent"]
+	if moving && strings.TrimSpace(*parent) == "" {
+		return usageErr("--parent takes a project, or none for the top level")
+	}
+	if len(patch) == 0 && !moving {
 		return usageErr(usage)
 	}
-	return projectPatch(a, ctx, g, pos[0], patch, "edited")
+	if !moving {
+		return projectPatch(a, ctx, g, pos[0], patch, "edited")
+	}
+	return projectPatchWith(a, ctx, g, pos[0], "edited", func(all []project, p *project) (map[string]any, error) {
+		to := ""
+		if !isNone(*parent) {
+			np, err := parentProject(all, *parent, p.ID)
+			if err != nil {
+				return nil, err
+			}
+			to = np.ID
+		}
+		from := ""
+		if p.ParentID != nil {
+			from = *p.ParentID
+		}
+		if to == from {
+			// Already there: the same value, so the write changes nothing.
+			patch["parent_id"] = p.ParentID
+			return patch, nil
+		}
+		// Last among its new siblings, as the web app's Move to puts it; the server keeps
+		// its workspace when it becomes a top-level project (issue 544).
+		if to == "" {
+			patch["parent_id"] = nil
+		} else {
+			patch["parent_id"] = to
+		}
+		patch["position"] = lastAmongSiblings(all, p.ID, to, float64(a.Now().UnixMilli()))
+		return patch, nil
+	})
 }

@@ -362,4 +362,33 @@ describe('firstLinkOf', () => {
     ])
     expect([...m]).toEqual([['t', { url: 'https://first.example/', name: 'First' }]])
   })
+
+  it('counts a link to another app, which the row\'s chip opens for the viewer\'s list only (attachment-app-links)', () => {
+    const m = firstLinkOf([link({ id: 'app', url: 'obsidian://open?vault=V&file=Note', name: 'Obsidian' })])
+    expect(m.get('t')).toEqual({ url: 'obsidian://open?vault=V&file=Note', name: 'Obsidian' })
+  })
+})
+
+describe('parseAttachmentLink (attachment-app-links)', () => {
+  it('takes http(s) by its host and a link to another app as written, named after its scheme', async () => {
+    const { parseAttachmentLink } = await import('./attachments')
+    expect(parseAttachmentLink(' https://example.org/a ')).toEqual({ href: 'https://example.org/a', name: 'example.org' })
+    expect(parseAttachmentLink('obsidian://open?vault=V&file=My%20Note')).toEqual({ href: 'obsidian://open?vault=V&file=My%20Note', name: 'Obsidian' })
+    expect(parseAttachmentLink('Zotero://select/items/ABC')).toEqual({ href: 'Zotero://select/items/ABC', name: 'Zotero' })
+    for (const no of ['javascript:alert(1)', 'data:text/html,x', 'file:///etc/passwd', 'example.org', 'zotero://select/\u202eA', 'https://']) {
+      expect(parseAttachmentLink(no), no).toBeNull()
+    }
+  })
+})
+
+describe('isInlineType', () => {
+  it('shows one plain media type and never a list a browser reads as HTML', async () => {
+    const { isInlineType } = await import('./attachments')
+    for (const ok of ['video/mp4', 'audio/mpeg', 'video/x-matroska', 'image/png', 'application/pdf', 'text/plain']) {
+      expect(isInlineType(ok), ok).toBe(true)
+    }
+    for (const no of ['video/x,text/html', 'audio/mpeg,text/html', 'video/x text/html', 'text/html', 'image/svg+xml', 'video/']) {
+      expect(isInlineType(no), no).toBe(false)
+    }
+  })
 })

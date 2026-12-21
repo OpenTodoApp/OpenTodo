@@ -40,7 +40,7 @@ const TARGET = 'flex min-h-12! min-w-0 flex-1 flex-col items-center justify-cent
  * While the bar is pinned, a toast shows above it: the lift the selection bar uses,
  * less the add button's room, which this screen does not need (phone-triage D3).
  */
-function useToastAbove(bar: { current: HTMLElement | null }, on: boolean): void {
+export function useToastAbove(bar: { current: HTMLElement | null }, on: boolean): void {
   useLayoutEffect(() => {
     const el = bar.current
     if (!on || !el) return

@@ -100,19 +100,27 @@ Every API write SHALL be recorded as operations stamped with server time, with d
 - **THEN** `workspaces` lists the three with the user's role, Personal marked `default`, Work with its members' ids, roles and groups, Family with the user's role only, and each project carries its `workspace_id`
 
 ### Requirement: Health endpoint
-`GET /healthz` SHALL require no authentication and SHALL return 200 with the version when the database is reachable, otherwise 503. `GET /api/v1/health` SHALL give the same answer, for clients behind reverse proxies and platforms that answer `/healthz` themselves; both SHALL reveal nothing but the status and the version, whoever asks.
+`GET /healthz` SHALL require no authentication and SHALL return 200 when the database is reachable, otherwise 503. `GET /api/v1/health` SHALL give the same answer, for clients behind reverse proxies and platforms that answer `/healthz` themselves; both SHALL reveal nothing but the status, the sign-in capabilities and the version, whoever asks. The version SHALL be the server's version only for a request with a valid session or API token; for any other request the `version` field SHALL be present and empty, so a visitor does not learn which release the server runs and clients that require the field keep working.
 
 #### Scenario: Healthy server
-- **WHEN** a monitor requests `/healthz`
-- **THEN** the response is 200 with `{"status":"ok","version":"<version>"}`
+- **WHEN** a monitor requests `/healthz` without credentials
+- **THEN** the response is 200 with `"status":"ok"` and `"version":""`
 
 #### Scenario: Behind a proxy that reserves /healthz
 - **WHEN** a client behind Pomerium or Google Cloud Run requests `/api/v1/health` without credentials
-- **THEN** the request reaches the server and the response is 200 with `{"status":"ok","version":"<version>"}`, the same as `/healthz` answers
+- **THEN** the request reaches the server and the response is 200 with `"status":"ok"` and `"version":""`, the same as `/healthz` answers
 
 #### Scenario: Signed in or with a token
 - **WHEN** a signed-in browser or a `read` API token requests `/api/v1/health`
-- **THEN** the response is the same 200 answer, with no account data
+- **THEN** the response is the same 200 answer with the server's version, and no account data
+
+#### Scenario: An unknown token
+- **WHEN** a request to `/healthz` carries a revoked or unknown API token
+- **THEN** the response is 200 with `"version":""`, as without credentials
+
+#### Scenario: Sign-in status before sign-in
+- **WHEN** the sign-in page reads `GET /api/v1/auth/status` without a session
+- **THEN** the answer carries `"version":""`, and once signed in it carries the server's version
 
 #### Scenario: Database unreachable
 - **WHEN** the database cannot be read and a monitor requests `/healthz` or `/api/v1/health`
@@ -346,3 +354,29 @@ The server SHALL accept an optional `OPENTODO_CORS_ORIGINS`: exact origins (`htt
 #### Scenario: Invalid entry
 - **WHEN** `OPENTODO_CORS_ORIGINS=https://dash.example.com/app` or `*` is set
 - **THEN** the process exits non-zero with a message naming `OPENTODO_CORS_ORIGINS`
+
+### Requirement: Retry-After on the sign-in and quick-add limits
+When `POST /api/v1/auth/login` is refused because the client address used up its window of failed sign-ins, and when `POST /api/v1/quick-add/parse` is refused because the account sent more than 60 requests in a minute, the 429 `rate_limited` answer SHALL carry `Retry-After` with the whole seconds until that window ends, at least 1. Nothing else about the limits changes: no op is written, and limits stay server state that is never synced.
+
+#### Scenario: Sign-in limit
+- **WHEN** an address sends its 11th failed sign-in within a minute
+- **THEN** the answer is 429 `rate_limited` with a `Retry-After` between 1 and 60 seconds
+
+#### Scenario: Quick-add parse limit
+- **WHEN** an account sends its 61st parse request within a minute
+- **THEN** the answer is 429 `rate_limited` with a `Retry-After` between 1 and 60 seconds, and a request after that many seconds is parsed
+
+### Requirement: Task creator in the REST API
+Task JSON (lists, single reads, write responses) SHALL carry `created_by`, the account id of whoever created the task, null or absent when unknown. A task created through `POST /api/v1/tasks` SHALL record the caller. A create SHALL accept in `created_by` only null or the caller's own id, and a PATCH only the stored value, both ignored; any other value SHALL be refused with 400 `invalid_input` and nothing written. The occurrence and split routes SHALL refuse it in their changes.
+
+#### Scenario: Created through the API
+- **WHEN** a script POSTs `{"title": "Bread", "project_id": "<shared project>"}` with Ben's token
+- **THEN** the response and every member's `GET /api/v1/tasks?project_id=<shared project>` carry `created_by` Ben's id
+
+#### Scenario: Claiming another creator
+- **WHEN** a script POSTs a task with `"created_by": "<another account>"`, or PATCHes an existing task's `created_by`
+- **THEN** the response is 400 `invalid_input` and nothing is stored
+
+#### Scenario: Anonymous request
+- **WHEN** the same request is sent without credentials
+- **THEN** the response is 401 `unauthorized`

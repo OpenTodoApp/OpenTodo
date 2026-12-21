@@ -29,9 +29,12 @@ Install `ot` on the machine you type on with your package manager. The package i
 | Windows (Chocolatey) | `choco install opentodo-cli` |
 | Debian, Ubuntu | the APT repository below, then `sudo apt install opentodo-cli` |
 | Fedora, RHEL, openSUSE | the RPM repository below, then `sudo dnf install opentodo-cli` (or `zypper install`) |
-| Arch Linux | `opentodo-cli-bin` from the AUR, for example `yay -S opentodo-cli-bin` |
+| Arch Linux | `ot-linux-amd64` or `ot-linux-arm64` from the release assets below |
 
-Homebrew, the Linux packages and the AUR package also install the bash, zsh and fish completion, so [Tab works](#shell-completion) at once. A release reaches every channel the day it is published, except winget and Chocolatey, which review each version first (usually within a few days). If a command says it cannot find `opentodo-cli`, your release hasn't reached that channel yet: use a release asset below.
+Homebrew and the Linux packages also install the bash, zsh and fish completion, so [Tab works](#shell-completion) at once. A release reaches every channel the day it is published, except winget and Chocolatey, which review each version first (usually within a few days). If a command says it cannot find `opentodo-cli`, your release hasn't reached that channel yet: use a release asset below.
+
+Both repositories are signed with the same key, whose fingerprint is `7DE3 6EE2 D829 C661 4390 EB9F 2E3D 0FAD 3372 4E87`.
+To check the key you downloaded: `curl -fsSL https://opentodoapp.github.io/packages/opentodo.asc | gpg --show-keys`.
 
 **APT (Debian, Ubuntu).** Add the repository's signing key and the repository once:
 
@@ -51,7 +54,7 @@ sudo dnf install opentodo-cli
 
 On openSUSE, `sudo zypper addrepo https://opentodoapp.github.io/packages/opentodo.repo`, then `sudo zypper install opentodo-cli`. On Alpine, download `opentodo-cli_<version>-r1_<arch>.apk` from the release and install it with `apk add --allow-untrusted`.
 
-**Release assets.** Every release also has the bare binaries for linux, macOS and Windows on amd64 and arm64 (`ot-<os>-<arch>`), the `.deb`, `.rpm` and `.apk` packages, and `SHA256SUMS`: download one, check it, make it executable and put it on your `PATH`.
+**Release assets.** Every release also has the bare binaries for linux, macOS and Windows on amd64 and arm64 (`ot-<os>-<arch>`), the `.deb`, `.rpm` and `.apk` packages, and `SHA256SUMS`: download one, check it, make it executable and put it on your `PATH`. On macOS, a binary downloaded with a browser is stopped on launch (`Killed: 9`) until you clear its quarantine flag: `xattr -d com.apple.quarantine ./ot-darwin-arm64`.
 
 **From source** (Go 1.27+, no other dependency):
 
@@ -168,7 +171,7 @@ ID        P   DUE                 PROJECT  TITLE
 3f1d7a22  P1  2026-10-10 09:00             Call the plumber
 ```
 
-With a [Today limit](today-limit.md) on, `ot today` prints the tasks in the slots, then a **Waiting for a slot** heading and the waiting tasks in fill order (the first comes in next), with the app's rule: today's focus, the tasks you let in, Earlier oldest first, then the rest by when they were created. `--all` prints every task in one table, and `--json` adds `waiting_for_slot` to each task while the limit is on. When waiting tasks are due today with a time or have a deadline today, the heading names the next one (`Waiting for a slot · 4 — next: Send the form, 16:00`) and lists them first, soonest first, with their time (`deadline` for a deadline without one), before the waiting tasks in fill order. A time that has passed is marked `(time passed)` and never named next; when every time has passed the heading says so (`— time passed: Call the school, 09:00`, or `— 2 past their time`). `--json` marks them with `time_sensitive: true` (`false` on the other waiting tasks) and `time_passed`.
+With a [Today limit](today-limit.md) on, `ot today` prints the tasks in the slots, then a **Waiting for a slot** heading and the waiting tasks in fill order (the first comes in next), with the app's rule: today's focus, the tasks you let in, then the rest by priority, and within a priority Earlier oldest first, then by when they were created. `--all` prints every task in one table, and `--json` adds `waiting_for_slot` to each task while the limit is on. When waiting tasks are due today with a time or have a deadline today, the heading names the next one (`Waiting for a slot · 4 — next: Send the form, 16:00`) and lists them first, soonest first, with their time (`deadline` for a deadline without one), before the waiting tasks in fill order. A time that has passed is marked `(time passed)` and never named next; when every time has passed the heading says so (`— time passed: Call the school, 09:00`, or `— 2 past their time`). `--json` marks them with `time_sensitive: true` (`false` on the other waiting tasks) and `time_passed`.
 
 ### Add and edit
 
@@ -292,8 +295,9 @@ ot task split 8c2a --from 2026-10-14 --time 19:00       # 19:00 from Wednesday o
 
 ```bash
 ot project list [--all]                 # --all includes archived projects
-ot project add "Garden" [--color "#22c55e"] [--idempotency-key <key>]
+ot project add "Garden" [--color "#22c55e"] [--parent Home] [--idempotency-key <key>]
 ot project rename Garden "Back garden"
+ot project edit Garden --parent Outdoors  # move it under another project; --parent none to the top level
 ot project edit Groceries --reusable --aisles  # a reusable list; --no-reusable, --no-aisles turn it off
 ot project move Garden --workspace Family  # only the project's owner
 ot project archive Garden [--undo]
@@ -302,7 +306,18 @@ ot project rm Garden [--yes]
 
 In a [reusable list](reusable-lists.md), `ot add Milk --project Groceries` reopens a ticked-off Milk instead of adding a second one, or finds it already open; it prints the item's id and says "reopened" or "already on the list" on stderr. `--new` always adds a new task.
 
-Projects are referenced by name (case-insensitive), full id or unique id prefix. `ot project list` shows every workspace's projects with a WORKSPACE column and each project's FLOW (`parallel`, `sequential` or `area`, see [Sequential projects and areas](project-flows.md)), and STATUS `archived` or `maintenance` ([Review intervals and maintenance](review-intervals.md)); `--workspace` narrows it to one.
+Projects are referenced by name (case-insensitive), full id or unique id prefix. `ot project list` shows every workspace's projects with a WORKSPACE column and each project's FLOW (`parallel`, `sequential` or `area`, see [Sequential projects and areas](project-flows.md)), and STATUS `archived` or `maintenance` ([Review intervals and maintenance](review-intervals.md)); `--workspace` narrows it to one. `--parent` makes a [sub-project](projects.md#sub-projects): it takes an open project, follows that project's workspace and goes last among its sub-projects; a project can't move under itself or one of its own sub-projects. `--json` output carries `parent_id`.
+
+## Labels
+
+```bash
+ot label list                            # name and colour; --json for scripts
+ot label add reading [--color "#3b82f6"]  # prints the new label's id
+ot label rename reading "to read"
+ot label rm "to read" [--yes]
+```
+
+Labels are referenced by name (case-insensitive, a leading `@` is ignored), full id or unique id prefix. `ot label rm` deletes the label (a soft delete, like the app's labels page); `--dry-run` shows the request first. `--label` on `ot add` and `ot edit` still creates a label that doesn't exist yet.
 
 ## Notes
 
@@ -476,7 +491,7 @@ It exits 1 with `audit_chain_broken` and names the first broken event when an ev
 
 ## Tokens and export
 
-`--limit-to <workspace>` (a name or id, repeatable) limits the token to those workspaces ([token-workspaces](api.md#token-scopes)): it reads and changes only them, and routes over the whole account refuse it. `--scope` is `full` (the default), `read` or `agent`; anything else exits with code 2 before a request is sent. Creating a token is a [credential route](api.md#token-scopes): `ot token create` needs an `admin` token in the profile (the token `ot login` stores is `full`, so run `ot login` again to mint a new one, or create it in Settings → Integrations → API tokens). An `admin` token can only be created in the web app, from a recently confirmed session; with it, scripts can also manage second factors, other tokens, app passwords, accounts and server secrets. A `full` token gets exit 5 (`insufficient_scope`) on those routes. An `agent` token is for an [AI assistant](mcp.md#letting-an-assistant-make-changes): it reads everything and can create and edit tasks, projects, sections, labels, comments, reminders and time entries (through the MCP write tools or `ot`, see [Using ot from an agent](#using-ot-from-an-agent)), and only while both assistant switches are on (the owner's and yours, in Settings → Integrations → AI assistants).
+`--limit-to <workspace>` (a name or id, repeatable) limits the token to those workspaces ([token-workspaces](api.md#token-scopes)): it reads and changes only them, and routes over the whole account refuse it. `--scope` is `full` (the default), `read` or `agent`; anything else exits with code 2 before a request is sent. Creating a token is a [credential route](api.md#token-scopes): `ot token create` needs an `admin` token in the profile (the token `ot login` stores is `full`, so run `ot login` again to mint a new one, or create it in Settings → Integrations → API tokens). An `admin` token can only be created in the web app, from a recently confirmed session; with it, scripts can also manage second factors, other tokens, app passwords, accounts and server secrets. A `full` token gets exit 5 (`insufficient_scope`) on those routes. An `agent` token is for an [AI assistant](mcp.md#letting-an-assistant-make-changes): it reads everything and can create and edit tasks, projects, sections, labels, comments, reminders and time entries (through the MCP write tools or `ot`, see [Using ot from an agent](#using-ot-from-an-agent)), and only while both assistant switches are on (the owner's and yours, in Settings → AI → AI apps).
 
 ```bash
 ot token list                           # with each token's scope
@@ -590,7 +605,7 @@ ot schema | jq '.schemas.task'
 
 ### Non-interactive by default
 
-Without a terminal on stdin and stdout, `ot` never prompts and colour is off (also with `NO_COLOR`). The destructive commands `ot rm`, `ot project rm`, `ot token revoke` and `ot auth logout` then need `--yes`, and so do they with `--json` even on a terminal; without it they exit 2 with code `confirmation_required` before sending any request. On a terminal without `--json` they ask. `ot login` reads the password from stdin when stdin is not a terminal.
+Without a terminal on stdin and stdout, `ot` never prompts and colour is off (also with `NO_COLOR`). The destructive commands `ot rm`, `ot project rm`, `ot label rm`, `ot token revoke` and `ot auth logout` then need `--yes`, and so do they with `--json` even on a terminal; without it they exit 2 with code `confirmation_required` before sending any request. On a terminal without `--json` they ask. `ot login` reads the password from stdin when stdin is not a terminal.
 
 ### Dry run
 
@@ -643,7 +658,7 @@ Or add a reminder task every Monday morning:
 
 `ot` is a dependable tool for coding agents and automation harnesses. The short version, which the skill file below spells out for the agent itself:
 
-1. **Give the agent an `agent` token**, not a full one: create it in Settings → Integrations → API tokens (or `ot token create "my assistant" --scope agent` with an admin token in your profile), then on the agent's machine `ot auth set-token <token> --server <url>`. Turn on **Assistants may make changes** (owner) and **Changes to my tasks** (you) in Settings → Integrations → AI assistants. With that token `ot` can list everything and create and edit tasks, projects, labels and comments, archive projects (`ot project archive`), track time (`ot time start`, `stop`, `log`; `ot time start` exits 1 with `timer_running` while another of your timers runs, so it never takes over a Focus session), complete and reopen tasks, and move to the Trash only tasks the same token created. Writes carry the device `agent:<token-id>`, show in history as "AI assistant (*token name*)", are audited as `agent.write` and share the token's [limits](mcp.md#limits) with MCP. Tokens, settings, sharing, members, encryption, imports and backups stay out of reach (exit 5). `ot auth status` shows the scope and whether writes are allowed right now. A `full` token works too, with everything that implies; a `read` token for an agent that only looks.
+1. **Give the agent an `agent` token**, not a full one: create it in Settings → Integrations → API tokens (or `ot token create "my assistant" --scope agent` with an admin token in your profile), then on the agent's machine `ot auth set-token <token> --server <url>`. Turn on **AI may change tasks** (owner) and **Let AI apps and agents change my tasks** (you) in Settings → AI → AI apps. With that token `ot` can list everything and create and edit tasks, projects, labels and comments, archive projects (`ot project archive`), track time (`ot time start`, `stop`, `log`; `ot time start` exits 1 with `timer_running` while another of your timers runs, so it never takes over a Focus session), complete and reopen tasks, and move to the Trash only tasks the same token created. Writes carry the device `agent:<token-id>`, show in history as "AI assistant (*token name*)", are audited as `agent.write` and share the token's [limits](mcp.md#limits) with MCP. Tokens, settings, sharing, members, encryption, imports and backups stay out of reach (exit 5). `ot auth status` shows the scope and whether writes are allowed right now. A `full` token works too, with everything that implies; a `read` token for an agent that only looks.
 2. **Use `--json`** everywhere, and `ot schema` to discover commands and output shapes.
 3. **Use `--dry-run`** before a write that touches more than one task, and **`--idempotency-key`** on creates.
 4. **Handle exit codes:** stop and ask on 3, do not retry 5, retry 4 later.

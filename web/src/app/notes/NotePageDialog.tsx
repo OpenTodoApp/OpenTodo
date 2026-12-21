@@ -8,7 +8,7 @@ import { formatInstant } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { notePageEncrypted, publishNotePage, revokeNotePage } from '../../lib/notePages'
 import type { Note, NotePageCreated, NotePageStatus } from '../../lib/types'
-import { Button, Dialog, DialogFooter, Field, Input, Notice, Select, useCopy } from '../../ui'
+import { Button, Dialog, DialogFooter, Field, Input, Notice, Select, Switch, useCopy } from '../../ui'
 import { act } from '../actionError'
 import { labelFromTitle } from '../../lib/taskPages'
 
@@ -16,6 +16,7 @@ export default function NotePageDialog({ note, status, onClose }: { note: Note; 
   const [encrypted, setEncrypted] = useState<boolean | null>(null)
   const [label, setLabel] = useState(status?.label ?? '')
   const [days, setDays] = useState('0')
+  const [comments, setComments] = useState(status?.includeComments ?? false)
   const [created, setCreated] = useState<NotePageCreated | null>(null)
   // Only whether the copy worked: the link, which can carry the key after #, stays in `created`.
   const { copy, copied } = useCopy()
@@ -32,7 +33,7 @@ export default function NotePageDialog({ note, status, onClose }: { note: Note; 
   const publish = async () => {
     setError('')
     try {
-      setCreated(await publishNotePage(note, { label: label.trim() || undefined, expiresInDays: Number(days) || undefined }))
+      setCreated(await publishNotePage(note, { label: label.trim() || undefined, expiresInDays: Number(days) || undefined, includeComments: comments }))
     } catch (err) {
       setError(err instanceof Error && err.message === 'locked' ? t('Unlock encryption on this device to publish this note.') : t('Publishing failed. Try again.'))
     }
@@ -78,6 +79,7 @@ export default function NotePageDialog({ note, status, onClose }: { note: Note; 
             <option value="90">{t('In 90 days')}</option>
           </Select>
         </Field>
+        {encrypted === false && <Switch checked={comments} onChange={setComments} label={t('Show comments')} description={t('Readers see the open comments on passages, with names.')} />}
         <Notice>{t('Anyone with the link can read the note, without an account. It is read-only.')}</Notice>
         {error && <Notice tone="danger">{error}</Notice>}
         <DialogFooter>

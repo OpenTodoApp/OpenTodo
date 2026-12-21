@@ -11,6 +11,8 @@ func playHaptic(_ kind: String) {
 /// The light at the top of a phone list (phone-modern-look D3): two soft washes behind the
 /// title, the accent from the top start and info from the top end, fading out before the rows.
 struct PageGlow: View {
+    /// A list's own colour (a project's, a label's) for the first wash; the accent when nil.
+    var hue: Color?
     @Environment(\.kit) private var kit
 
     var body: some View {
@@ -26,7 +28,7 @@ struct PageGlow: View {
                 c.fill(Path(ellipseIn: CGRect(x: -radius, y: -radius, width: radius * 2, height: radius * 2)),
                        with: .radialGradient(gradient, center: .zero, startRadius: 0, endRadius: radius))
             }
-            wash(kit.color("accent"), Gestures.Header.glowAccent, 0.12, 0, 0.7, 0.6)
+            wash(hue ?? kit.color("accent"), Gestures.Header.glowAccent, 0.12, 0, 0.7, 0.6)
             wash(kit.color("info"), Gestures.Header.glowInfo, 0.95, 0.08, 0.6, 0.5)
         }
         .frame(height: Gestures.Header.glowHeight)
@@ -40,12 +42,17 @@ struct PageGlow: View {
 struct PageTitle: View {
     let title: String
     var lead: String?
+    /// A project's colour, as a dot before the title.
+    var mark: Color?
     @Environment(\.kit) private var kit
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).kitFont(Tokens.TypeScale.display, relativeTo: .largeTitle).foregroundColor(kit.color("textStrong"))
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 10) {
+                if let mark { Circle().fill(mark).frame(width: 12, height: 12).accessibilityHidden(true) }
+                Text(title).kitFont(Tokens.TypeScale.display, relativeTo: .largeTitle).foregroundColor(kit.color("textStrong"))
+                    .accessibilityAddTraits(.isHeader)
+            }
             if let lead { Text(lead).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("muted")) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -97,10 +104,13 @@ extension PageHeader where Leading == EmptyView, Trailing == EmptyView {
 /// handle, and the content above the keyboard. Dragged down from the handle or the header it
 /// follows the finger and closes past 80 pt or on a flick, else springs back; under Reduce Motion
 /// it does not follow and closes on the same release. A sheet that is not `dismissible` has no
-/// handle and does not move. `onDismiss` is the same close as a tap on the scrim.
+/// handle and does not move. `onDismiss` is the same close as a tap on the scrim. With
+/// `dialogWidth` (an iPad, native-tablet-ios D5) it is a centred dialog that wide instead, rounded
+/// on all corners, near the top of the window: no handle and no drag.
 struct Sheet<Header: View, Content: View>: View {
     let onDismiss: () -> Void
     var dismissible = true
+    var dialogWidth: Double? = nil
     @ViewBuilder var header: () -> Header
     @ViewBuilder var content: () -> Content
     @Environment(\.kit) private var kit
@@ -109,6 +119,32 @@ struct Sheet<Header: View, Content: View>: View {
     @State private var lastMove = Date()
 
     var body: some View {
+        if let dialogWidth { dialog(dialogWidth) } else { sheet }
+    }
+
+    /// The dialog's top, as a share of the window's height: its body is in the top third.
+    static var dialogTop: Double { 0.15 }
+
+    private func dialog(_ width: Double) -> some View {
+        GeometryReader { g in
+            ZStack(alignment: .top) {
+                kit.color("scrim").ignoresSafeArea()
+                    .onTapGesture { if dismissible { onDismiss() } }
+                    .accessibilityAddTraits(.isButton)
+                VStack(spacing: 0) {
+                    header().padding(.horizontal, 16)
+                    content()
+                }
+                .padding(.top, 8)
+                .frame(maxWidth: width)
+                .background(RoundedRectangle(cornerRadius: Tokens.Radius.popover).fill(kit.color("surface")))
+                .padding(.horizontal, 16)
+                .padding(.top, g.size.height * Self.dialogTop)
+            }
+        }
+    }
+
+    private var sheet: some View {
         ZStack(alignment: .bottom) {
             kit.color("scrim").ignoresSafeArea()
                 .onTapGesture { if dismissible { onDismiss() } }

@@ -49,6 +49,8 @@ type foreignPlan struct {
 	reminderChanges [][]change
 	// fieldChanges are custom field definitions this import creates (more-importers D3).
 	fieldChanges []*change
+	// noteChanges are the notes of a notes import (notes-import D1).
+	noteChanges []*change
 }
 
 func (pl *planner) planForeign(rows []Row) []change {
@@ -58,6 +60,7 @@ func (pl *planner) planForeign(rows []Row) []change {
 	fp.projectParents()
 	fp.sections()
 	fp.tasks()
+	fp.notes()
 	fp.customFields()
 	pl.dependencies(rows, fp.taskIdx, fp.plans, fp.taskChanges)
 	return fp.changes()
@@ -234,7 +237,7 @@ func (fp *foreignPlan) tasks() {
 	for i, row := range rows {
 		if row.Kind == KindTask {
 			fp.resolve(i)
-		} else if row.Kind != KindProject && row.Kind != KindSection {
+		} else if row.Kind != KindProject && row.Kind != KindSection && row.Kind != KindNote {
 			fp.pl.results[i].Outcome, fp.pl.results[i].Reason = OutcomeError, "unsupported row kind"
 		}
 	}
@@ -279,11 +282,14 @@ func (fp *foreignPlan) resolve(i int) {
 		res.Warnings = append(res.Warnings, "possible duplicate of an existing task")
 	}
 	labelNames, sectionName := fp.taskLabels(row, projectID, res)
-	due := fp.taskDue(row)
+	due := habitDue(row, fp.taskDue(row))
 	id := pl.newID()
 	comments := pl.taskComments(id, row.Comments)
 	row.Description = foldComments(row.Description, comments.folded)
 	fields := fp.taskFields(row, projectID, parentID, due)
+	if row.Habit != nil {
+		fields = append(fields, pl.habitFields(row.Habit)...)
+	}
 	// Label ids are only known once implicit labels are allotted; validate names
 	// as a list first so a bad row does not create labels.
 	if err := validateFields(KindTask, id, append(fields, field{"labels", raw(nonNil(labelNames))})); err != nil {
@@ -309,6 +315,9 @@ func (fp *foreignPlan) resolve(i int) {
 	fp.reminderChanges[i] = append(fp.reminderChanges[i], pl.fileAttachments(id, row.Files, res)...)
 	pl.commitComments(comments)
 	fp.reminderChanges[i] = append(fp.reminderChanges[i], comments.changes...)
+	if row.Habit != nil {
+		fp.reminderChanges[i] = append(fp.reminderChanges[i], pl.habitRecords(id, fields, row.Habit, res)...)
+	}
 }
 
 // taskPlace resolves the project and the parent task of task row i (a subtask
@@ -497,6 +506,9 @@ func (fp *foreignPlan) changes() []change {
 		if c != nil {
 			out = append(out, *c)
 		}
+	}
+	for _, c := range fp.noteChanges {
+		out = append(out, *c)
 	}
 	for _, list := range fp.reminderChanges {
 		out = append(out, list...)

@@ -20,6 +20,8 @@ export interface SharePayload {
   text: string
   /** An http(s) URL, or null when none was shared or it had another scheme. */
   url: string | null
+  /** `kind=note`: clipped as a note (clip-to-note D3), e.g. from the extension's Clip to note. */
+  kind?: 'note'
 }
 
 /** The URL itself when its scheme is http or https, otherwise null. */
@@ -81,7 +83,7 @@ export function parseShare(search: string | URLSearchParams): SharePayload {
   const title = cut(rawTitle.replace(/\s+/g, ' ').trim(), TITLE_MAX)
   let text = rawText.replace(/\r\n?/g, '\n').trim()
   if (text.length > TEXT_MAX) text = `${cut(text, TEXT_MAX)}\n${TRUNCATED_NOTE}`
-  return { title, text, url }
+  return { title, text, url, ...(q.get('kind') === 'note' ? { kind: 'note' as const } : {}) }
 }
 
 /** True when the payload carries nothing worth capturing. */

@@ -11,12 +11,14 @@ import { applyOps, createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
 import { click, key, render, minWidthPx, type, waitFor } from '../ui/test-utils'
 import { createNote } from '../lib/noteOps'
+import { applyCatalog } from '../lib/i18n/catalog'
+import { t } from '../lib/i18n'
+import fr from '../locales/fr.json'
 import { noteViewOf } from './NotesEditor'
 import { openTaskPanel, resetPanel } from './panel'
 import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
-import { navigate } from './router'
+import { navigate, NOTES_VIEW_KEY } from './router'
 import { Shell } from './Shell'
-import { RESTORE_AFTER_MS } from './useScrollDirection'
 
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
@@ -41,13 +43,16 @@ const bar = () => document.querySelector('[data-tab-bar]')
 const tab = (id: string) => document.querySelector<HTMLButtonElement>(`[data-tab="${id}"]`)!
 
 describe('the tab bar', () => {
-  it('offers Inbox, Today, Upcoming and Search, marks the current view in the strong tone and is at least 44 px tall', async () => {
+  it('offers Inbox, Today, Upcoming and Projects as icons, marks the current view in the accent on a pill and is at least 44 px tall', async () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => document.querySelectorAll('[data-tab]').length === 4, 'the tab bar')
-    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Inbox', 'Today', 'Upcoming', 'Search'])
+    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Inbox', 'Today', 'Upcoming', 'Projects'])
+    // The names are for assistive technology only (calm-mobile D2).
+    for (const l of document.querySelectorAll('[data-tab-label]')) expect(l.className).toContain('sr-only')
     expect(tab('inbox').getAttribute('aria-current')).toBe('page')
-    expect(tab('inbox').className).toContain('text-strong')
-    expect(tab('inbox').className).not.toContain('text-accent')
+    expect(tab('inbox').className).toContain('text-accent')
+    expect(tab('inbox').className).toContain('bg-raised')
+    expect(tab('today').className).not.toContain('text-accent')
     expect(tab('today').getAttribute('aria-current')).toBeNull()
     // 56 px, important: the touch rule that makes a button at least 44 px would replace it.
     for (const t of document.querySelectorAll('[data-tab]')) expect(t.className).toContain('min-h-14!')
@@ -62,15 +67,28 @@ describe('the tab bar', () => {
     await r.unmount()
   })
 
-  it('follows the sidebar destination order, with Search last', async () => {
+  it('follows the sidebar destination order, with Projects last', async () => {
     await applyOps([{ id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'upcoming,today,inbox,calendar', ts: Date.now(), device: 'laptop' }] as never)
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => [...document.querySelectorAll('[data-tab]')].map((t) => t.getAttribute('data-tab')).join() === 'upcoming,today,inbox,search', 'the reordered tabs')
-    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Upcoming', 'Today', 'Inbox', 'Search'])
+    await waitFor(() => [...document.querySelectorAll('[data-tab]')].map((t) => t.getAttribute('data-tab')).join() === 'upcoming,today,inbox,projects', 'the reordered tabs')
+    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Upcoming', 'Today', 'Inbox', 'Projects'])
     await r.unmount()
   })
 
-  it('Today opens Today without the drawer; the bar\'s menu button opens the sidebar as a drawer; Search opens the palette', async () => {
+  it('gives a long name its short tab word and keeps the full name elsewhere (#2267)', async () => {
+    applyCatalog('fr', 'fr', fr as Record<string, string>)
+    try {
+      const r = await render(<Shell user={user} onLogout={() => {}} />)
+      await waitFor(() => document.querySelectorAll('[data-tab]').length === 4, 'the tab bar')
+      expect([...document.querySelectorAll('[data-tab-label]')].map((t) => t.textContent)).toEqual(['Réception', 'Aujourd’hui', 'À venir', 'Projets'])
+      expect(t('Inbox')).toBe('Boîte de réception')
+      await r.unmount()
+    } finally {
+      applyCatalog('en', 'en', {})
+    }
+  })
+
+  it('Today opens Today without the drawer; the bar\'s menu button opens the sidebar as a drawer; Search on the page\'s bar opens the palette', async () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!bar(), 'the tab bar')
     await click(tab('today'))
@@ -87,7 +105,13 @@ describe('the tab bar', () => {
     expect(document.querySelector('aside[data-sidebar]')!.className).toContain('translate-x-0')
     await click(document.querySelector<HTMLElement>('.bg-scrim')!)
     await waitFor(() => document.querySelector('aside[data-sidebar]')!.className.includes('-translate-x-full'), 'the drawer closed')
-    await click(tab('search'))
+    expect(tab('search')).toBeNull()
+    await click(tab('projects'))
+    await waitFor(() => location.pathname === '/projects' && tab('projects').getAttribute('aria-current') === 'page', 'Projects open')
+    await click(tab('today'))
+    const search = () => document.querySelector<HTMLButtonElement>('[data-phone-header] [data-bar-search]')
+    await waitFor(() => !!search(), 'Search on the page\'s bar')
+    await click(search()!)
     await waitFor(() => !!document.querySelector('[data-testid="command-palette"]'))
     // A sheet is open: the bar and the add button are gone.
     expect(bar()).toBeNull()
@@ -152,7 +176,7 @@ describe('the tab bar', () => {
   })
 })
 
-// Minimising while scrolling down (phone-v2 D6).
+// The bar and the add button while the list scrolls (calm-steady-bar).
 describe('the tab bar while the list scrolls', () => {
   let reduce = false
   beforeEach(() => {
@@ -164,11 +188,8 @@ describe('the tab bar while the list scrolls', () => {
   })
   afterEach(() => { vi.restoreAllMocks() })
   const content = () => document.querySelector<HTMLElement>('#content')!
-  // The bar comes back on a 600 ms timer (RESTORE_AFTER_MS). On real timers it raced
-  // every assertion after a scroll: a loaded worker that took 600 ms from the scroll
-  // to the assertion saw the bar restored already. So once the shell is up, setTimeout
-  // is faked and the test moves the clock itself (the teardown puts real timers back;
-  // IndexedDB settles on setImmediate, which stays real).
+  // Once the shell is up, setTimeout is faked so the test moves the clock itself (the
+  // teardown puts real timers back; IndexedDB settles on setImmediate, which stays real).
   async function renderScrolling() {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!bar() && !!document.querySelector('#content'), 'the tab bar')
@@ -187,43 +208,20 @@ describe('the tab bar while the list scrolls', () => {
   }
   const add = () => document.querySelector('[data-add-button]')!
 
-  it('scrolling down more than 24 px drops the labels and slides the add button out; scrolling up restores both', async () => {
+  it('keeps the bar and the add button in place while the list scrolls (calm-steady-bar)', async () => {
     const r = await renderScrolling()
-    await scrollTo(10)
-    expect(bar()!.hasAttribute('data-minimised')).toBe(false)
     await scrollTo(60)
-    expect(bar()!.getAttribute('data-minimised')).toBe('true')
-    expect(tab('today').className).toContain('min-h-10')
-    expect(tab('today').querySelector('[data-tab-label]')!.className).toContain('sr-only')
-    expect(tab('today').textContent).toBe('Today')
-    expect(add().getAttribute('data-away')).toBe('true')
-    expect(add().getAttribute('tabindex')).toBe('-1')
-    await scrollTo(40)
+    await scrollTo(300)
+    await elapse(1000)
     expect(bar()!.hasAttribute('data-minimised')).toBe(false)
     expect(tab('today').className).toContain('min-h-14')
     expect(add().hasAttribute('data-away')).toBe(false)
+    expect(add().className).not.toContain('translate-y')
     await r.unmount()
   })
 
-  it('comes back 600 ms after the scroll stops, and at the end of the list', async () => {
-    const r = await renderScrolling()
-    await scrollTo(100)
-    expect(bar()!.getAttribute('data-minimised')).toBe('true')
-    // Restored by the quiet timer (600 ms), with no further scroll; not a moment before.
-    expect(RESTORE_AFTER_MS).toBe(600)
-    await elapse(RESTORE_AFTER_MS - 1)
-    expect(bar()!.getAttribute('data-minimised')).toBe('true')
-    await elapse(1)
-    expect(bar()!.hasAttribute('data-minimised')).toBe(false)
-    await scrollTo(200)
-    expect(bar()!.getAttribute('data-minimised')).toBe('true')
-    await scrollTo(2400)
-    expect(bar()!.hasAttribute('data-minimised')).toBe(false)
-    await r.unmount()
-  })
-
-  it('the room under the content follows the bar as it minimises and returns (#1908)', async () => {
-    // The bar's box as the browser lays it out: 56 px tabs, 44 px minimised on a touch screen, 34 px of safe area.
+  it('the room under the content follows the bar (#1908)', async () => {
+    // The bar's box as the browser lays it out: 56 px tabs on a touch screen, 34 px of safe area.
     // Only the observers watching the bar are called back, as a browser would.
     const observers: { cb: () => void; targets: Element[] }[] = []
     vi.stubGlobal('ResizeObserver', class {
@@ -235,7 +233,7 @@ describe('the tab bar while the list scrolls', () => {
     })
     // Restored by the describe's afterEach, also when an assertion fails half-way.
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      const h = this.hasAttribute('data-tab-bar') ? (this.hasAttribute('data-minimised') ? 44 : 56) + 1 + 34 : 0
+      const h = this.hasAttribute('data-tab-bar') ? 56 + 1 + 34 : 0
       // The bar floats: the room is measured from its top to the bottom of the screen.
       const top = h ? innerHeight - h : 0
       return { height: h, width: 0, top, left: 0, right: 0, bottom: top + h, x: 0, y: 0, toJSON() {} } as DOMRect
@@ -246,9 +244,6 @@ describe('the tab bar while the list scrolls', () => {
     expect(document.querySelector<HTMLElement>('#content')!.style.paddingBottom).toContain('var(--tab-bar-h')
     expect(room()).toBe('91px')
     await scrollTo(60)
-    await resized()
-    expect(room()).toBe('79px')
-    await scrollTo(40)
     await resized()
     expect(room()).toBe('91px')
     await r.unmount()
@@ -261,16 +256,6 @@ describe('the tab bar while the list scrolls', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({ height: 0, width: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} }) as DOMRect)
     const r = await renderScrolling()
     expect(document.documentElement.style.getPropertyValue('--tab-bar-h')).toBe('0px')
-    await r.unmount()
-  })
-
-  it('never minimises under reduced motion', async () => {
-    reduce = true
-    const r = await renderScrolling()
-    await scrollTo(100)
-    await scrollTo(300)
-    expect(bar()!.hasAttribute('data-minimised')).toBe(false)
-    expect(add().hasAttribute('data-away')).toBe(false)
     await r.unmount()
   })
 
@@ -297,13 +282,15 @@ describe('the tab bar while the list scrolls', () => {
 
   it.each([false, true])('hides add while editing and keeps the note on Back offline (source: %s)', async (source) => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    // The List's add opens a new note; on a phone the Stream's add writes in its composer instead (notes-stream D2).
+    localStorage.setItem(NOTES_VIEW_KEY, 'list')
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await act(async () => { navigate({ view: 'notes' }) })
     const add = () => document.querySelector<HTMLButtonElement>('[data-add-button]')!
     await waitFor(() => add()?.getAttribute('aria-label') === 'New note')
     await click(add())
     await waitFor(() => !!document.querySelector('.notes-editor[contenteditable="true"]'))
-    expect(document.activeElement).toBe(document.querySelector('input[data-note-title-field]'))
+    expect(document.activeElement).toBe(document.querySelector('textarea[data-note-title-field]'))
     const id = location.pathname.split('/').at(-1)!
     expect(add()).toBeNull()
     expect(bar()).toBeTruthy()
@@ -316,7 +303,7 @@ describe('the tab bar while the list scrolls', () => {
       await type(document.querySelector<HTMLTextAreaElement>('textarea[data-notes-source]')!, 'The final sentence')
     }
     // Leave before the 400 ms save timers: unmount must retain both fields.
-    const title = document.querySelector<HTMLInputElement>('[data-note-title-field]')!
+    const title = document.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!
     await act(async () => { title.focus() })
     await type(title, 'Test note')
     await act(async () => {
@@ -334,14 +321,14 @@ describe('the tab bar while the list scrolls', () => {
     // Reopening uses that same note, with its pending edits retained offline.
     await act(async () => { navigate({ view: 'notes', id }) })
     await waitFor(() => document.querySelector('.notes-editor[contenteditable="true"]')?.textContent === 'The final sentence')
-    expect(document.querySelector<HTMLInputElement>('[data-note-title-field]')!.value).toBe('Test note')
+    expect(document.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!.value).toBe('Test note')
     expect(add()).toBeNull()
     await click(document.querySelector('[data-page-back]')!)
     expect(location.pathname).toBe('/notes')
     expect(await db.notes.count()).toBe(1)
     await click(add())
     await waitFor(() => location.pathname.startsWith('/notes/') && location.pathname !== `/notes/${id}`)
-    await waitFor(() => document.activeElement === document.querySelector('input[data-note-title-field]'))
+    await waitFor(() => document.activeElement === document.querySelector('textarea[data-note-title-field]'))
     expect(await db.notes.count()).toBe(2)
     await r.unmount()
   })
@@ -353,7 +340,7 @@ describe('the tab bar while the list scrolls', () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await act(async () => { navigate({ view: 'notes', id }) })
     await waitFor(() => !!document.querySelector(`[data-note-page="${id}"] [data-note-title-field]`))
-    expect(document.querySelector('input[data-note-title-field]')).toBeNull()
+    expect(document.querySelector('textarea[data-note-title-field]')).toBeNull()
     expect(document.querySelector('.notes-editor[contenteditable="true"]')).toBeNull()
     expect(document.querySelector('[data-add-button]')).toBeNull()
     await click(document.querySelector('[data-page-back]')!)
@@ -407,7 +394,7 @@ describe('hosted in the native frame', () => {
   })
 
   it('leaves out its tab bar and add button, keeps the room the native bar takes, and answers its taps', async () => {
-    const chrome: { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean }[] = []
+    const chrome: { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean; projects?: boolean }[] = []
     const offOut = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
     setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
@@ -417,17 +404,20 @@ describe('hosted in the native frame', () => {
     expect(document.documentElement.style.getPropertyValue('--tab-bar-h')).toBe('64px')
 
 
-    // The page's scroll still decides when the bar minimises; the frame is told.
+    // The page's scroll leaves the frame's bar and add button in place (calm-steady-bar).
     const el = document.querySelector<HTMLElement>('#content')!
     Object.defineProperty(el, 'scrollHeight', { value: 3000, configurable: true })
     Object.defineProperty(el, 'clientHeight', { value: 600, configurable: true })
     el.scrollTop = 80
     await act(async () => { el.dispatchEvent(new Event('scroll')) })
-    // On a list the add button adds a task, so the frame may open its own sheet (native-quick-add D4).
-    expect(chrome[0]).toEqual({ shown: true, minimised: false, add: true, addTask: true })
-    expect(chrome.at(-1)).toEqual({ shown: true, minimised: true, add: true, addTask: true })
+    // On a list the add button adds a task, so the frame may open its own sheet (native-quick-add D4);
+    // Search is in the page's header, so the frame's bar ends with Projects (calm-mobile D2).
+    expect(chrome[0]).toEqual({ shown: true, minimised: false, add: true, addTask: true, projects: true })
+    expect(chrome.at(-1)).toEqual({ shown: true, minimised: false, add: true, addTask: true, projects: true })
     await act(async () => { frameActions()!.tab('today', false) })
     await waitFor(() => location.pathname === '/today', 'Today open')
+    await act(async () => { frameActions()!.tab('projects', false) })
+    await waitFor(() => location.pathname === '/projects', 'Projects open')
     await act(async () => { frameActions()!.openQuickAdd() })
     await waitFor(() => !!document.querySelector('[role="dialog"]'), 'quick add open')
     await key(document.querySelector('[role="dialog"]')!, 'Escape')
@@ -438,6 +428,18 @@ describe('hosted in the native frame', () => {
     await waitFor(() => !!bar(), 'the web tab bar back')
     expect(frameActions()).toBeNull()
     offOut()
+    await r.unmount()
+  })
+
+  it('leaves out its own sidebar beside the native tablet frame\'s, and keeps the page usable (native-tablet-android D1)', async () => {
+    width = 1024
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0, sidebar: true })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-app-frame]'), 'the page')
+    expect(document.querySelector('#sidebar')).toBeNull()
+    expect(document.querySelector('[data-app-frame]')!.hasAttribute('inert')).toBe(false)
+    await act(async () => { setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0 }) })
+    await waitFor(() => !!document.querySelector('#sidebar'), 'the web sidebar back')
     await r.unmount()
   })
 })

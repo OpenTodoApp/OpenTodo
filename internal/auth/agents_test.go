@@ -148,3 +148,39 @@ func TestAgentAccountLifecycleAndAuth(t *testing.T) {
 		t.Fatalf("beforeDelete order = %v, want [%s %s]", deletedIDs, otherAgent.ID, other.ID)
 	}
 }
+
+// Deactivating a person stops what they handed out: their agent accounts are
+// disabled and the agents' tokens no longer resolve.
+func TestDeactivateOwnerDisablesTheirAgents(t *testing.T) {
+	svc := newTestAuthService(t)
+	ctx := context.Background()
+	admin, err := svc.Register(ctx, "admin@example.com", "Admin", "password-1234", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	member, err := svc.Register(ctx, "member@example.com", "Member", "password-1234", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ag, err := svc.CreateAgent(ctx, member.ID, "Chore manager")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, secret, err := svc.CreateAgentToken(ctx, member.ID, ag.ID, "runner", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := svc.UserByTokenInfo(ctx, secret); err != nil {
+		t.Fatalf("token before deactivation: %v", err)
+	}
+	if _, err := svc.Deactivate(ctx, admin.ID, member.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := svc.UserByTokenInfo(ctx, secret); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("agent token after its owner was deactivated: err = %v, want ErrNotFound", err)
+	}
+	agents, err := svc.ListAgents(ctx, member.ID)
+	if err != nil || len(agents) != 1 || agents[0].DisabledAt == nil {
+		t.Fatalf("agents after deactivation = %+v, %v; want one disabled", agents, err)
+	}
+}

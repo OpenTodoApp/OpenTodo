@@ -12,6 +12,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/filter"
 	"github.com/OpenTodoApp/opentodo/internal/iconset"
+	"github.com/OpenTodoApp/opentodo/internal/rules"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -25,7 +26,7 @@ const maxPanels = 6
 
 var (
 	viewKinds   = []string{"list", "dashboard"}
-	viewGroupBy = []string{"project", "due", "deadline", "priority", "label", "none"}
+	viewGroupBy = []string{"project", "due", "deadline", "priority", "label", "assignee", "workspace", "none"}
 	viewSortBy  = []string{"due", "priority", "position", "created", "title", "deadline", "urgency"}
 	viewSortDir = []string{"asc", "desc"}
 	viewLayouts = []string{"list", "board"}
@@ -33,9 +34,12 @@ var (
 	viewRowLayouts = []string{"", "line", "detailed"}
 	// viewSubtasks: Nest subtasks in the List layout, or the flat list (GitHub issue 1108).
 	viewSubtasks = []string{"", "nested"}
-	viewEnumSets = map[string][]string{"kind": viewKinds, "group_by": viewGroupBy, "sort_dir": viewSortDir, "layout": viewLayouts, "row_layout": viewRowLayouts, "subtasks": viewSubtasks}
-	// viewRowProps are the row properties a view can hide (views-and-display D3).
-	viewRowProps = []string{"date", "project", "labels", "estimate", "assignee", "deadline", "start", "origin", "energy", "notes"}
+	// viewUndated: tasks without a value first or last under a date order (GitHub issue 3264).
+	viewUndated  = []string{"", "first", "last"}
+	viewEnumSets = map[string][]string{"kind": viewKinds, "group_by": viewGroupBy, "sort_dir": viewSortDir, "layout": viewLayouts, "row_layout": viewRowLayouts, "subtasks": viewSubtasks, "undated": viewUndated}
+	// viewRowProps are the row properties a view can hide (views-and-display D3), and
+	// "+workspace", which shows the opt-in Workspace property (row-workspace-chip D1).
+	viewRowProps = []string{"date", "project", "labels", "estimate", "assignee", "deadline", "start", "origin", "energy", "notes", "+workspace"}
 	// viewDefaults are written on create for every field the caller leaves out.
 	viewDefaults = map[string]json.RawMessage{
 		"kind":     json.RawMessage(`"list"`),
@@ -256,4 +260,50 @@ func (s *Server) viewError(w http.ResponseWriter, err error) {
 		return
 	}
 	s.internal(w, err)
+}
+
+// handleViewTasks answers the tasks a saved list view matches now, in its sort
+// (OpenSpec change rest-view-tasks): the same task shape as GET /api/v1/tasks,
+// plus the evaluator's warnings. The query is evaluated by internal/filter
+// over the view's workspace, so a client needs no parser of its own.
+func (s *Server) handleViewTasks(w http.ResponseWriter, r *http.Request) {
+	uid := userFrom(r.Context()).ID
+	view, err := s.sync.Get(r.Context(), uid, "view", r.PathValue("id"))
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	if view == nil || view.Deleted() {
+		writeError(w, http.StatusNotFound, "not_found", "not found")
+		return
+	}
+	if kindOf(nil, view) != "list" {
+		writeError(w, http.StatusBadRequest, "invalid_input", "a dashboard has no tasks of its own; ask each of its panels")
+		return
+	}
+	res, err := rules.ViewTasks(r.Context(), s.sync.DB(), s.sync, s.now(), uid, view)
+	var syntax *filter.SyntaxError
+	switch {
+	case errors.Is(err, rules.ErrViewEncrypted):
+		writeError(w, http.StatusConflict, "encryption_enabled", "the server cannot read the query of a view on an end-to-end encrypted account")
+		return
+	case errors.Is(err, rules.ErrViewNoQuery):
+		writeError(w, http.StatusBadRequest, "invalid_input", "view.query is empty")
+		return
+	case errors.As(err, &syntax):
+		writeError(w, http.StatusBadRequest, "invalid_input", "view.query: "+syntax.Error())
+		return
+	case err != nil:
+		s.internal(w, err)
+		return
+	}
+	tasks := res.Tasks
+	if tasks == nil {
+		tasks = []opsync.Entity{}
+	}
+	if err := s.annotateProjects(r.Context(), "task", tasks...); err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"tasks": tasks, "warnings": res.Warnings})
 }

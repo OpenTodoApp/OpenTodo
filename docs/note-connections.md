@@ -3,7 +3,7 @@ title: See an item's connections
 summary: Show what a note, task or project links with, two steps out, as a small graph or as two lists, and walk from item to item.
 audience: user
 section: Guides
-specs: [notes-graph, rich-text-editing, standalone-notes]
+specs: [notes-graph, rich-text-editing, standalone-notes, notes-page]
 screens: []
 order: 16
 ---
@@ -49,3 +49,8 @@ These keys work only inside the dialog.
 ## Private and offline
 
 Connections are worked out on your device from your own copy, so they work offline and with [end-to-end encryption](e2ee.md), and nothing is sent to the server. Only items you can open are shown: a note in the Trash, or another member's personal note, is left out. A task's project, its subtasks and its dependencies are not drawn; only the links people wrote.
+
+## Nearby and the assistant
+
+Under an open note, **Nearby** lists up to three notes that share its less common words, even when nothing links them; it is worked out on your device. Where the assistant is on, the command palette offers **Propose labels** for the open note, and with text selected **Shorten selection**, **Rephrase selection** and **Extend selection**. Each shows the change for review first, so nothing changes before you apply it.
+

@@ -15,6 +15,10 @@
    { "file": "web/src/app/task-list/todayGroupDrop.ts", "item": "today-reparent-context" },
    { "file": "web/src/app/task-list/todayGroupDrop.ts", "item": "today-promote-context" }
   ] },
+  { "id": "voice-wave", "what": "A recording's waveform in a note (voice-notes D3): drag along it to seek.", "alternatives": [
+   { "file": "web/src/app/VoicePlayer.tsx", "contains": "onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); atPointer(e) }}" },
+   { "file": "web/src/app/VoicePlayer.tsx", "contains": "onKeyDown={onKey}" }
+  ] },
   { "id": "compact-row", "what": "A task in the Plan, the month and the calendar's lanes: drag to another day or time.", "alternatives": [
    { "file": "web/src/app/task-detail/WhenControl.tsx", "contains": "data-when-segment={id}" },
    { "file": "web/src/app/bulk/BulkActions.tsx", "item": "pick-date" }
@@ -28,6 +32,9 @@
    { "file": "web/src/app/TriageBar.tsx", "contains": "data-decision={d.key}" },
    { "file": "web/src/app/TriageView.tsx", "contains": "{ key: 'complete', group: 'done', hint: 'c'" },
    { "file": "web/src/app/TriageView.tsx", "contains": "{ key: 'schedule', group: 'when', hint: 's'" }
+  ] },
+  { "id": "resurface-card", "what": "The note in Resurface on a phone (notes-resurface D4): swipe right to keep it, swipe left to shelve it.", "alternatives": [
+   { "file": "web/src/app/notes/ResurfaceView.tsx", "contains": "data-decision={d.id}" }
   ] },
   { "id": "calendar-block", "what": "A timed block in Day and Week: move it, or resize its start or end.", "alternatives": [
    { "file": "web/src/app/task-detail/WhenControl.tsx", "contains": "data-when-segment={id}" },

@@ -12,7 +12,7 @@ import { Icon, type IconName } from '../ui'
 import { Checkbox } from '../ui'
 import { ListRow } from '../ui'
 import { Notice } from '../ui'
-import { SettingRow, SettingsSection } from '../ui'
+import { Dialog, SettingRow, SettingsSection } from '../ui'
 import type { HueName } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t, msg, translatedMap } from '../lib/i18n'
@@ -86,6 +86,9 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
     draft.retention.maxAgeDays > 0
       ? t('Keep the last {keep}, delete after {days, plural, one {# day} other {# days}}', { keep: draft.retention.keepLast, days: draft.retention.maxAgeDays })
       : t('Keep the last {keep}', { keep: draft.retention.keepLast }),
+    draft.retention.keepHourly > 0 ? t('{count} hourly', { count: draft.retention.keepHourly }) : '',
+    draft.retention.keepDaily > 0 ? t('{count} daily', { count: draft.retention.keepDaily }) : '',
+    draft.retention.keepWeekly > 0 ? t('{count} weekly', { count: draft.retention.keepWeekly }) : '',
     draft.compress ? t('compressed') : '',
   ].filter(Boolean).join(' · ')
 
@@ -139,7 +142,7 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
       {!editing && (
         <>
           <SettingRow {...rowCopy('backups', 'destination')} status={<><span className="font-medium">{DESTINATION_LABEL[draft.destination]}</span> <span className="user-text text-muted">· {destinationSummary(draft)}</span></>}
-            control={<Button variant="secondary" icon="pencil" disabled={offline} onClick={() => setEditing(true)}>{t('Change settings')}</Button>} />
+            control={<Button variant="secondary" icon="pencil" disabled={offline} onClick={() => setEditing(true)}>{t('Configure…')}</Button>} />
           <SettingRow {...rowCopy('backups', 'schedule')} status={schedule} />
           <SettingRow {...rowCopy('backups', 'retention')} status={retention} />
           <SettingRow {...rowCopy('backups', 'encryption')} status={flags.hasPassphrase ? <StatusIndicator tone="ok"><Icon name="lock" size="xs" /> {t('Encrypted with your passphrase')}</StatusIndicator> : t('Not encrypted')} />
@@ -147,6 +150,7 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
       )}
 
       {editing && (
+        <Dialog title={t('Configure…')} onClose={() => setEditing(false)} size="md" dismissable={!busy}>
         <form onSubmit={submit} className="space-y-5 py-3" aria-label={t('Backup settings')}>
           <fieldset className="space-y-3" disabled={disabled}>
             <legend className="text-body font-medium text-default">{t('Destination')}</legend>
@@ -216,6 +220,12 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
             <legend className="mb-1 text-body font-medium text-default">{t('Retention')}</legend>
             <NumberInput label={t('Keep the last')} min={1} max={1000} value={draft.retention.keepLast} disabled={disabled}
               onChange={(v) => set({ retention: { ...draft.retention, keepLast: v ?? 1 } })} />
+            <NumberInput label={t('Hourly')} min={0} max={1000} value={draft.retention.keepHourly} disabled={disabled}
+              onChange={(v) => set({ retention: { ...draft.retention, keepHourly: v ?? 0 } })} />
+            <NumberInput label={t('Daily')} min={0} max={1000} value={draft.retention.keepDaily} disabled={disabled}
+              onChange={(v) => set({ retention: { ...draft.retention, keepDaily: v ?? 0 } })} />
+            <NumberInput label={t('Weekly')} min={0} max={1000} value={draft.retention.keepWeekly} disabled={disabled}
+              onChange={(v) => set({ retention: { ...draft.retention, keepWeekly: v ?? 0 } })} />
             <NumberInput label={t('Delete older than')} unit={t('days')} min={1} max={3650} noLimit={t('Never')} disabled={disabled}
               value={draft.retention.maxAgeDays === 0 ? null : draft.retention.maxAgeDays}
               onChange={(v) => set({ retention: { ...draft.retention, maxAgeDays: v ?? 0 } })} />
@@ -247,6 +257,7 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
             <Button type="submit" variant="primary" disabled={disabled || needsAck} busy={busy === 'saving'}>{busy === 'saving' ? t('Saving…') : t('Save backup settings')}</Button>
           </div>
         </form>
+        </Dialog>
       )}
 
       {p.restore}
@@ -254,7 +265,7 @@ export function BackupsPanelView(p: BackupsPanelViewProps) {
       {status && status.history.length > 0 && (
         <div className="py-3 last:pb-0">
           <h3 className="mb-1 text-body font-medium text-default">{t('Recent runs')}</h3>
-          <ul className="-mx-3" aria-label={t('Backup history')} data-testid="backups-history">
+          <ul className="-mx-3 max-h-80 overflow-y-auto" aria-label={t('Backup history')} data-testid="backups-history">
             {status.history.map((r) => (
               <li key={r.id}>
                 <ListRow

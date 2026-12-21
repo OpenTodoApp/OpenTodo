@@ -1,16 +1,24 @@
  # Design: tablet-shells
 
+ ## Audit (1.1)
+
+ Read from the code and WebKit's behaviour; the device check (3.2) confirms each on an iPad.
+
+ - **Keys.** The web view is the scene's first responder whenever the page has focus, so hardware keys reach the page's single `keydown` listener (`web/src/app/shortcuts/dispatch.ts`) as in Safari. Nothing in the shell intercepts them. The app had no `UIKeyCommand` and no `.commands`, so holding Cmd showed nothing.
+ - **Pointer.** WKWebView on iPadOS reports `(pointer: fine)` and `(hover: hover)` while a trackpad or mouse is connected and delivers hover as mouse events, as Safari does; the web app's `pointer-fine:` rules and hover looks apply without a bridge. So no fallback is added (D2).
+ - **Windows.** The iPad app declares no `UIRequiresFullScreen`, supports every orientation and has one scene; SwiftUI resizes the web view with the window, and the web app lays out by its width (`tablet-layouts`). Android: the activity is resizable by default from API 24 when targeting it, but the manifest did not say so, and `MainActivity` restarted on `keyboard`, `navigation` and `density` changes: attaching a keyboard to a tablet or some folds reloaded the page.
+
  ## D1. Keyboard
 
- WKWebView already delivers key events to a focused page on iPad. The shell adds `UIKeyCommand`s with `discoverabilityTitle` for the shortcut overlay (new task, search, go to Today, Inbox, Upcoming), each posting the page's own shortcut id over the bridge (`opentodo:shortcut`), so the shortcut registry stays the one source; keys the page handles itself are not duplicated.
+ Keys reach the page as they are. For the shortcut overlay the app scene gets `.commands` with a "Go" menu: New Task (⌘N), Search (⌘K), Today (⌘1), Inbox (⌘2), Upcoming (⌘3). Each sends the version 2 channel's `shortcut` intent with the page's registry id (`list.quick-add`, `global.palette`, `go.today`, `go.inbox`, `go.upcoming`); the web app runs it with `runShortcut(id)`, the dispatcher's own resolution without a key (the innermost active frame with a handler, the same dialog rules), and answers `not-found` when nothing ran. So the registry stays the one source of what a shortcut does. The closure that sends reaches the scene's commands as a `focusedSceneValue` of the shell view, so the menu is disabled on the setup and sign-in screens. A key the menu claims (⌘K) runs the same action as the page's own binding.
 
  ## D2. Pointer
 
- iPadOS reports `(pointer: fine)` and `(hover: hover)` inside WKWebView when a trackpad is attached; the audit task confirms it, and if it does not, the shell sets `data-pointer="fine"` through the bridge on `UIPointerInteraction` hover.
+ Nothing to add: WebKit gives the page a fine, hover-capable pointer with a trackpad (audit). The device check confirms it.
 
  ## D3. Windows
 
- Android: `resizeableActivity="true"` and the existing `configChanges` keep the activity alive across resizes and fold changes; WindowManager's `WindowInfoTracker` reports a hinge so a later change could avoid it (not now).
+ Android: `resizeableActivity="true"` on the application, and `MainActivity`'s `configChanges` gain `keyboard`, `navigation` and `density`, so a resize, a fold, a hardware keyboard or a density change reach the running activity; the web view relays out from its new size. WindowManager's hinge reporting stays for a later change.
 
  ## D4. Tests
 

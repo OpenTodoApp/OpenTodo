@@ -29,6 +29,8 @@ export interface NoteEntry {
   marker?: 'completed' | 'archived'
   /** A standalone note marked as a template (note-templates). */
   template?: boolean
+  /** A standalone note on the shelf (notes-shelve). */
+  shelved?: boolean
 }
 
 /** How many rows a page shows, and how many Show more adds. */
@@ -48,10 +50,26 @@ export function updatedOf(clock: Clock | undefined, fields: readonly string[]): 
   return best
 }
 
-/** A note's text as plain-text readers show it: the projection, then pending appends. */
+/** `s` without the line breaks at its end. */
+function dropTrailingNewlines(s: string): string {
+  let end = s.length
+  while (end > 0 && s.charCodeAt(end - 1) === 10) end--
+  return end === s.length ? s : s.slice(0, end)
+}
+
+/**
+ * A note's text as plain-text readers show it: the projection, then pending appends.
+ * The link index reads it for every task, project and note on the device (note-references,
+ * issue #2326): a row without appends, nearly every one, allocates nothing and reads its
+ * text from the end and to its first character that is not a space, not as a whole.
+ */
 export function noteText(row: { description?: string; appends?: Record<string, string>; _clock?: Clock }): string {
-  const parts = [(row.description ?? '').replace(/\n+$/, '')].filter((s) => s.trim() !== '')
-  for (const a of pendingAppends(row)) parts.push(a.text.replace(/\n+$/, ''))
+  const description = dropTrailingNewlines(row.description ?? '')
+  const text = /\S/.test(description) ? description : ''
+  const pending = pendingAppends(row)
+  if (pending.length === 0) return text
+  const parts = text ? [text] : []
+  for (const a of pending) parts.push(dropTrailingNewlines(a.text))
   return parts.join('\n\n')
 }
 
@@ -79,7 +97,7 @@ export function noteEntries(tasks: readonly Task[], projects: readonly Project[]
   for (const n of notes) {
     if (n.deleted_at) continue
     out.push({ key: `note:${n.id}`, source: 'note', id: n.id, title: n.title ?? '', text: noteText(n), projectId: n.project_id ?? null,
-      labels: n.labels ?? [], updated: updatedOf(n._clock, STANDALONE_FIELDS) || n.created_at || 0, created: n.created_at, ...(n.template ? { template: true } : {}) })
+      labels: n.labels ?? [], updated: updatedOf(n._clock, STANDALONE_FIELDS) || n.created_at || 0, created: n.created_at, ...(n.template ? { template: true } : {}), ...(n.shelved_at ? { shelved: true } : {}) })
   }
   return out.sort(byRecency)
 }
@@ -95,7 +113,7 @@ export function sameEntries(a: readonly NoteEntry[], b: readonly NoteEntry[]): b
   for (let i = 0; i < a.length; i++) {
     const x = a[i]
     const y = b[i]
-    if (x.key !== y.key || x.title !== y.title || x.text !== y.text || x.updated !== y.updated || x.created !== y.created || x.marker !== y.marker || x.template !== y.template
+    if (x.key !== y.key || x.title !== y.title || x.text !== y.text || x.updated !== y.updated || x.created !== y.created || x.marker !== y.marker || x.template !== y.template || x.shelved !== y.shelved
       || x.projectId !== y.projectId || x.labels.length !== y.labels.length || x.labels.some((l, j) => l !== y.labels[j])) return false
   }
   return true

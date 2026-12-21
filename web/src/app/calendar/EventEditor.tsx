@@ -97,7 +97,7 @@ export default function EventEditor({ ev, zone, onDone }: { ev: CalendarEvent; z
       ) : (
         <p className="text-meta text-faint" data-event-locked={access?.reason}>
           {eventAccessText(access?.reason)}
-          {access?.reason === 'edits_off' && <> <a className="text-accent underline" href="/settings/integrations/calendar-sync" onClick={(e) => { e.preventDefault(); navigate({ view: 'settings', section: 'integrations', page: 'calendar-sync' }) }}>{t('Settings')}</a></>}
+          {access?.reason === 'edits_off' && <> <a className="text-accent underline" href="/settings/integrations/calendars" onClick={(e) => { e.preventDefault(); navigate({ view: 'settings', section: 'integrations', page: 'calendars' }) }}>{t('Settings')}</a></>}
         </p>
       )}
     </div>

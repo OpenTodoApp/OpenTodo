@@ -498,9 +498,9 @@ func (r *Registry) execute(ctx context.Context, c Caller, p Plan, count *int) (m
 func denialMessage(code string) string {
 	switch code {
 	case DeniedByOwner:
-		return "the server owner has not allowed AI assistants to make changes (Settings → Integrations → AI assistants)"
+		return "the server owner has not allowed AI apps and agents to change tasks (Settings → AI → AI apps)"
 	case DeniedByUser:
-		return "the user has not switched on \"Allow AI assistants to make changes\" (Settings → Integrations → AI assistants)"
+		return "the user has not switched on \"Let AI apps and agents change my tasks\" (Settings → AI → AI apps)"
 	}
 	return "write tools need an API token created for an assistant that can make changes (scope agent); this token can only read"
 }

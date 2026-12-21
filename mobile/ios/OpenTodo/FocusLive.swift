@@ -31,8 +31,10 @@ final class FocusLive {
 
     private func apply(_ p: FocusPublication) async {
         await scheduleEnd(p)
+        // A new token for each session; done, none, sign-out and "Change server" drop it.
+        if !p.shown { FocusLink.token = nil } else if FocusLink.token == nil { FocusLink.token = FocusLink.newToken() }
         let activities = Activity<FocusAttributes>.activities
-        let state = FocusAttributes.content(p)
+        let state = FocusAttributes.content(p, token: FocusLink.token)
         if p.state == .done {
             let content = ActivityContent(state: state, staleDate: nil)
             for a in activities where Self.reusable(a.activityState) { await a.end(content, dismissalPolicy: .after(Date().addingTimeInterval(Self.doneLinger))) }

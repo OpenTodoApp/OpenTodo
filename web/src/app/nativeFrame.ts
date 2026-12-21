@@ -5,6 +5,7 @@
 // nothing ever sets it, so nothing changes there.
 import { useSyncExternalStore } from 'react'
 import { resettable } from '../lib/moduleState'
+import type { ShellTab } from '../generated/bridge'
 
 export interface FrameState {
   /** The app offers the frame (it lists `frame`), so Settings shows its switch. */
@@ -15,6 +16,8 @@ export interface FrameState {
   hosted: boolean
   /** The room the native bar takes at the bottom of the page, in CSS pixels. */
   insetBottom: number
+  /** The frame draws the sidebar beside the page (native-tablet-android D1): the page leaves out its own. */
+  sidebar?: boolean
 }
 
 const OFF: FrameState = { available: false, setting: false, hosted: false, insetBottom: 0 }
@@ -23,7 +26,7 @@ const listeners = new Set<() => void>()
 
 /** What the hosted chrome needs from the shell: set by the Shell while it is mounted. */
 export interface FrameActions {
-  tab(id: 'inbox' | 'today' | 'upcoming' | 'search', hold: boolean): void
+  tab(id: ShellTab, hold: boolean): void
   openDrawer(): void
   openQuickAdd(): void
 }
@@ -44,7 +47,7 @@ export function isFramed(): boolean {
 }
 
 export function setFrameState(next: FrameState): void {
-  if (next.available === state.available && next.setting === state.setting && next.hosted === state.hosted && next.insetBottom === state.insetBottom) return
+  if (next.available === state.available && next.setting === state.setting && next.hosted === state.hosted && next.insetBottom === state.insetBottom && !!next.sidebar === !!state.sidebar) return
   state = next
   for (const fn of listeners) fn()
 }
@@ -69,7 +72,8 @@ export function setFrameOut(o: typeof out): () => void {
 
 /** What the frame's tab bar shows, by the web app's rules: the bar, minimised, the add button. */
 /** `addTask`: the add button adds a task here, not a note (native-quick-add D4). */
-export interface FrameChrome { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean }
+/** `projects`: the bar ends with Projects and Search is in the page's header (calm-mobile D2). */
+export interface FrameChrome { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean; projects?: boolean }
 
 /** Tells the frame what its bar shows now (sent while hosted only). */
 export function reportChrome(c: FrameChrome): void {

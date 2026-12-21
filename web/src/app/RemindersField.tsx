@@ -2,7 +2,7 @@ import { Button, ErrorText, Icon, Menu, NumberInput, Select } from '../ui'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useReminderRows } from '../lib/localData'
-import { addDaysISO, hhmmOf, localDueOf, todayISO } from '../lib/dates'
+import { addDaysISO, localDueOf, todayISO } from '../lib/dates'
 import { addReminder, deleteReminder, dismissReminder, rearmReminder, setReminderUrgent, snoozeReminder, sortReminders, updateReminder, type ReminderInput } from '../lib/reminders'
 import { isLocationKind, radiusOf, reminderPoint, useGeofencesHere, type LocationKind } from '../lib/geofences'
 import { locationLabel, shownLocation, usePlaceRows } from '../lib/locations'
@@ -11,7 +11,7 @@ import { allowUrgentAlarms } from '../lib/shell'
 
 // The radius form loads with its first use (location-reminders: keep the first load small).
 const LocationReminderEditor = lazy(() => import('./LocationReminderEditor').then((m) => ({ default: m.LocationReminderEditor })))
-import { DEADLINE_PRESETS, deadlineOffsetLabel, DEFAULT_REMINDER_TIME, isDelivered, isDismissed, offsetLabel, RELATIVE_PRESETS } from '../lib/reminderTime'
+import { DEADLINE_PRESETS, deadlineOffsetLabel, DEFAULT_REMINDER_TIME, fromLocalParts, isDelivered, isDismissed, offsetLabel, RELATIVE_PRESETS, toLocalParts } from '../lib/reminderTime'
 import type { Reminder, Task } from '../lib/types'
 import { MenuGroup, MenuItem, MenuSeparator } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
@@ -21,20 +21,6 @@ import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
 import { composing } from '../lib/composeKey'
-
-/** A local date and wall-clock time for an instant (the date and time fields edit these). */
-function toLocalParts(ms: number): { date: string; time: string } {
-  const d = new Date(ms)
-  return { date: todayISO(d), time: hhmmOf(d) }
-}
-
-/** The instant of a local date and wall-clock time. */
-export function fromLocalParts(date: string, time: string): number | null {
-  const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
-  const tm = /^(\d{2}):(\d{2})$/.exec(time)
-  if (!dm || !tm) return null
-  return new Date(+dm[1], +dm[2] - 1, +dm[3], +tm[1], +tm[2]).getTime()
-}
 
 /** A sensible default moment for a new absolute reminder: the due time, else tomorrow 09:00. */
 function defaultMoment(task: Task): { date: string; time: string } {
@@ -133,6 +119,7 @@ export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocat
                 {r.kind !== 'absolute' ? <>{name} <span className="text-meta text-muted" data-testid="reminder-time">{when}</span></> : <span data-testid="reminder-time">{when}</span>}
                 {state && <span className="text-meta text-muted"> · {state}</span>}
               </span>
+              {r.repeat_minutes != null && <Icon name="repeat" label={repeatLabel(r.repeat_minutes)} className="text-faint" />}
               <Menu kind="menu" label={t('Actions for reminder {name}', { name })} trigger={<Icon name="ellipsis" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm rounded-full px-1.5 py-1" width="sm:w-56">
                 <MenuItem label={t('Edit')} icon="pencil" onSelect={() => setEditing(r.id)} />
                 {fired && !isDismissed(r) && <MenuItem label={t('Snooze 10 minutes')} icon="clock" onSelect={() => void run(() => snoozeReminder(r.id, '10m'))} />}
@@ -206,6 +193,15 @@ export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocat
 /** The kinds the time editor sets. */
 type TimeKind = 'relative' | 'absolute' | 'deadline'
 
+/** The intervals the editor offers (repeating-reminders D3); another stored value is kept as its own choice. */
+const REPEAT_CHOICES = [15, 30, 60, 120, 240]
+
+/** "Every 15 minutes", "Every hour", "Every 2 hours". */
+function repeatLabel(minutes: number): string {
+  if (minutes === 60) return t('Every hour')
+  return minutes % 60 === 0 ? t('Every {h} hours', { h: minutes / 60 }) : t('Every {m} minutes', { m: minutes })
+}
+
 function ReminderEditor({ task, initial, mode, onSave, onCancel }: {
   task: Task
   initial: Reminder | null
@@ -220,6 +216,8 @@ function ReminderEditor({ task, initial, mode, onSave, onCancel }: {
   const [unit, setUnit] = useState<'1' | '60' | '1440'>(Math.abs(startOffset) % 1440 === 0 && startOffset !== 0 ? '1440' : Math.abs(startOffset) % 60 === 0 && startOffset !== 0 ? '60' : '1')
   const [direction, setDirection] = useState<'before' | 'after'>(startOffset > 0 ? 'after' : 'before')
   const [moment, setMoment] = useState(initial?.fire_at ? toLocalParts(initial.fire_at) : defaultMoment(task))
+  const [repeat, setRepeat] = useState(initial?.repeat_minutes ?? 0)
+  const repeatChoices = repeat && !REPEAT_CHOICES.includes(repeat) ? [...REPEAT_CHOICES, repeat].sort((a, b) => a - b) : REPEAT_CHOICES
   const [error, setError] = useState<string | null>(null)
   const form = useRef<HTMLFormElement>(null)
   // The amount takes focus when the offset fields appear.
@@ -230,11 +228,11 @@ function ReminderEditor({ task, initial, mode, onSave, onCancel }: {
     if (kind !== 'absolute') {
       if (!valid || amount === null) return setError(t('Enter a whole number.'))
       const minutes = amount * Number(unit)
-      onSave({ kind, offset_minutes: direction === 'before' ? -minutes : minutes })
+      onSave({ kind, offset_minutes: direction === 'before' ? -minutes : minutes, repeat_minutes: repeat || null })
     } else {
       const at = fromLocalParts(moment.date, moment.time)
       if (at === null) return setError(t('Pick a date and time.'))
-      onSave({ kind: 'absolute', fire_at: at })
+      onSave({ kind: 'absolute', fire_at: at, repeat_minutes: repeat || null })
     }
   }
 
@@ -273,6 +271,11 @@ function ReminderEditor({ task, initial, mode, onSave, onCancel }: {
           <TimeField label={t('Reminder time')} hideLabel value={moment.time} onChange={(time) => time && setMoment((m) => ({ ...m, time }))} />
         </>
       )}
+      {/* repeating-reminders D3: fires again at this interval until the task is completed. */}
+      <Select className="w-auto py-1" aria-label={t('Repeat')} value={String(repeat)} onChange={(e) => setRepeat(Number(e.target.value))}>
+        <option value="0">{t('Doesn’t repeat')}</option>
+        {repeatChoices.map((m) => <option key={m} value={String(m)}>{repeatLabel(m)}</option>)}
+      </Select>
       <Button variant="primary" size="sm" type="submit" className="px-2 py-1 text-meta">{t('Save')}</Button>
       <Button variant="ghost" size="sm" className="px-2 py-1 text-meta" onClick={onCancel}>{t('Cancel')}</Button>
       {error && <ErrorText className="w-full">{error}</ErrorText>}

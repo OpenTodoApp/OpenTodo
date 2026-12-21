@@ -5,3 +5,8 @@
 "Open quick add in ${applicationName}" = "Öffne die Schnelleingabe in ${applicationName}";
 "What do I have today in ${applicationName}" = "Was habe ich heute in ${applicationName}";
 "What's on today in ${applicationName}" = "Was steht heute in ${applicationName} an";
+"New note in ${applicationName}" = "Neue Notiz in ${applicationName}";
+"Record a voice note in ${applicationName}" = "Sprachnotiz in ${applicationName} aufnehmen";
+"Complete a task in ${applicationName}" = "Erledige eine Aufgabe in ${applicationName}";
+"Reschedule a task in ${applicationName}" = "Verschiebe eine Aufgabe in ${applicationName}";
+"Find tasks in ${applicationName}" = "Finde Aufgaben in ${applicationName}";

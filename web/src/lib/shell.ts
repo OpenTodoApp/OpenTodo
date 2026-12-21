@@ -6,10 +6,10 @@
 // capabilities both sides know. The bridge comes from the platform port.
 import { resettable } from './moduleState'
 import { platform } from './platform'
-import type { ShellCapability, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
+import type { ShellCapability, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
 
 // The payload types come from the bridge contract (mobile/contract/schema, bridge-contract D2).
-export type { ShellCapability, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
+export type { ShellCapability, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
 
 /** What a widget row may carry besides its own fields: its deadline and subtask progress. */
 export type ShellWidgetDetails = Pick<import('../generated/bridge').ShellWidgetTodayRow, 'deadline' | 'subtasks'>
@@ -43,6 +43,8 @@ export interface OpenTodoShell {
   textScaleApplied?(): void
   scheduleReminders?(json: string): Promise<ShellPermission> | ShellPermission | void
   testNotification?(): Promise<boolean> | boolean | void
+  /** ios-withdraw-reminders D1: a JSON `ShellReminderWithdrawals`; the shell removes those reminders' notifications shown before `before`. */
+  withdrawReminders?(json: string): void
   publishWidget?(json: string): void
   biometricStore?(keyB64: string): Promise<boolean> | boolean
   biometricRead?(): Promise<string | null> | string | null
@@ -110,6 +112,20 @@ export interface OpenTodoShell {
    * after it, `on`, `off` or `denied` (turned on, but Android shows no notification).
    */
   quickAddNotification?(json: string): Promise<string> | string
+  /**
+   * android-app-lock D1: `on` turns this phone's app lock on (the shell asks for a
+   * fingerprint or the screen lock first), `off` turns it off, nothing reads it.
+   * Answers the state after it, `on` or `off`.
+   */
+  appLock?(state?: 'on' | 'off'): Promise<string> | string
+}
+
+/** The app lock on this phone (`app-lock`); null outside a shell that lists it. */
+export async function appLock(state?: 'on' | 'off'): Promise<'on' | 'off' | null> {
+  const s = shell()
+  if (!s || !has('app-lock') || !s.appLock) return null
+  const out = await (state ? s.appLock(state) : s.appLock())
+  return out === 'on' ? 'on' : 'off'
 }
 
 /** Calls `quickAddNotification` in a shell that lists it; null elsewhere. */
@@ -172,6 +188,17 @@ export async function scheduleReminders(list: ShellReminder[]): Promise<ShellPer
   if (!s || !has('reminders') || !s.scheduleReminders) return null
   const out = await s.scheduleReminders(JSON.stringify(list))
   return out === 'denied' || out === 'exact-denied' ? out : 'granted'
+}
+
+/**
+ * Hands the shell the reminders of recently completed tasks (ios-withdraw-reminders D1);
+ * false when the shell does not list `withdraw-reminders`.
+ */
+export function withdrawReminders(list: ShellReminderWithdrawal[]): boolean {
+  const s = shell()
+  if (!s || !has('withdraw-reminders') || !s.withdrawReminders) return false
+  s.withdrawReminders(JSON.stringify(list))
+  return true
 }
 
 /** The payload that clears every region (sign-out, lock, the switch turned off). */

@@ -153,6 +153,10 @@
   "byWords": [
    "by"
   ],
+  "startOnWords": [
+   "start",
+   "starts"
+  ],
   "somedayWords": [
    "someday",
    "some day"
@@ -533,6 +537,11 @@
   ],
   "byWords": [
    "bis"
+  ],
+  "startOnWords": [
+   "start",
+   "beginn",
+   "beginnt"
   ],
   "somedayWords": [
    "irgendwann"
@@ -916,6 +925,10 @@
    "deadline"
   ],
   "byWords": [],
+  "startOnWords": [
+   "debut",
+   "commence"
+  ],
   "somedayWords": [
    "un jour"
   ],
@@ -1287,6 +1300,10 @@
   ],
   "byWords": [
    "entro"
+  ],
+  "startOnWords": [
+   "inizio",
+   "inizia"
   ],
   "somedayWords": [
    "prima o poi"
@@ -1660,6 +1677,11 @@
    "plazo"
   ],
   "byWords": [],
+  "startOnWords": [
+   "inicio",
+   "empieza",
+   "comienza"
+  ],
   "somedayWords": [
    "algun dia"
   ],
@@ -2032,6 +2054,10 @@
   ],
   "byWords": [
    "ate"
+  ],
+  "startOnWords": [
+   "inicio",
+   "comeca"
   ],
   "somedayWords": [
    "algum dia"
@@ -2422,6 +2448,10 @@
   ],
   "byWords": [
    "uiterlijk"
+  ],
+  "startOnWords": [
+   "start",
+   "begint"
   ],
   "somedayWords": [
    "ooit"
@@ -2817,6 +2847,9 @@
    "son tarih"
   ],
   "byWords": [],
+  "startOnWords": [
+   "baslangıc tarihi"
+  ],
   "somedayWords": [
    "bir gun",
    "birgun"
@@ -3189,6 +3222,10 @@
   ],
   "byWords": [
    "do"
+  ],
+  "startOnWords": [
+   "start",
+   "poczatek"
   ],
   "somedayWords": [
    "kiedys"
@@ -3662,6 +3699,10 @@
   "byWords": [
    "до",
    "к"
+  ],
+  "startOnWords": [
+   "начало",
+   "старт"
   ],
   "somedayWords": [
    "когда-нибудь",
@@ -4152,6 +4193,10 @@
   ],
   "byWords": [
    "lidz"
+  ],
+  "startOnWords": [
+   "sakums",
+   "sakas"
   ],
   "somedayWords": [
    "kadreiz",

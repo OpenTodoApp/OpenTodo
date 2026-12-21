@@ -13,7 +13,7 @@ import type { ActivityEvent, ActivityKind } from '../../lib/types'
 import { click, render, waitFor } from '../../ui/test-utils'
 import { RunItem, type RunProps } from './ActivityTab'
 import type { ActivityRun } from '../../lib/activityRuns'
-import { TaskTimeline } from './TaskTimeline'
+import { commentInHash, TaskTimeline } from './TaskTimeline'
 
 const MIN = 60_000
 const NOW = new Date(2026, 9, 14, 12).getTime()
@@ -108,6 +108,24 @@ describe('the timeline from local storage', () => {
     await waitFor(() => items(done.container).some((li) => /complete/i.test(li.textContent ?? '')), 'the completion')
     expect(items(done.container).at(-1)!.textContent).toContain('completed')
     await done.unmount()
+  })
+
+  it('opens at the comment a link names with #comment-<id> (#2928)', async () => {
+    const id = await createTask({ title: 'Milk' })
+    await createComment({ taskId: id, body: 'first' })
+    const commentId = await createComment({ taskId: id, body: 'second' })
+    window.location.hash = `#comment-${commentId}`
+    const task = (await db.tasks.get(id))!
+    const v = await render(<TaskTimeline task={task} userId="me" readOnly={false} />)
+    await waitFor(() => document.activeElement?.id === `comment-${commentId}`, 'focus on the linked comment')
+    window.location.hash = ''
+    await v.unmount()
+  })
+
+  it('reads only #comment-<id> as a comment link', () => {
+    expect(commentInHash('#comment-c1')).toBe('c1')
+    expect(commentInHash('#comments')).toBeNull()
+    expect(commentInHash('')).toBeNull()
   })
 
   it('renders offline from the device, with unsent changes pending and no server paging', async () => {

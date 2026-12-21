@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { currentDateTime } from './dates'
 import { isDeferred } from './views'
 import { buildProjectTree } from './projects'
-import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, tasksForView, type GroupInput, type ListGroup } from './listGroups'
+import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, latestOccurrences, patchCompletedBySection, withCompletedInPlace, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, tasksForView, type GroupInput, type ListGroup } from './listGroups'
 import { defaultListDisplay, type ListDisplay } from './listDisplay'
 import { setPriorityNames } from './priority'
 import { buildTaskTree } from './subtasks'
@@ -345,10 +345,11 @@ describe('listGroups', () => {
     const buckets = sectionBuckets('p', tree, [s1, s2])
     const base = input({ view: 'project', projectId: 'p', tasks: split.active, laterTasks: split.later, tree, buckets, sectionCount: 2 })
     // Folded by default: each Later shows its count and no rows; "No section" is listed for its Later alone.
+    // A task counts once with its subtasks (count-top-level-tasks): s1's Later is Deferred with Sub.
     const folded = listGroups(base)
     expect(folded.map((g) => [g.key, g.count, g.folded ?? null, titles(g)])).toEqual([
       ['section:', 0, null, []], ['later:', 2, true, []],
-      ['section:s1', 1, null, ['Active']], ['later:s1', 2, true, []],
+      ['section:s1', 1, null, ['Active']], ['later:s1', 1, true, []],
       ['section:s2', 0, null, []], ['later:s2', 1, true, []],
     ])
     expect(folded[3]).toMatchObject({ heading: 'Later', laterOf: 's1', openKey: laterOpenKey('p', 's1') })
@@ -526,6 +527,23 @@ describe('row positions and section counts', () => {
     expect(m.get('s1')).toEqual([done])
     expect(completedBySection([done], null, new Map()).size).toBe(0)
   })
+
+  it('a repeating task keeps only its latest completed occurrence in the list (repeating-completed-latest)', () => {
+    const s1 = section('s1', 'p', 1)
+    const series = task({ id: 'water', project_id: 'p', recurrence: 'every day' })
+    const old = task({ id: 'water-1', project_id: 'p', section_id: 's1', series_id: 'water', completed_at: 10 })
+    const latest = task({ id: 'water-2', project_id: 'p', series_id: 'water', completed_at: 30 })
+    const middle = task({ id: 'water-3', project_id: 'p', section_id: 's1', series_id: 'water', completed_at: 20 })
+    const oneOff = task({ id: 'call', project_id: 'p', section_id: 's1', completed_at: 5 })
+    const m = completedBySection([series, old, latest, middle, oneOff], 'p', new Map([[s1.id, s1]]))
+    expect(m.get('s1')).toEqual([oneOff])
+    expect(m.get('')).toEqual([latest])
+    expect(latestOccurrences([old, oneOff, middle, latest]).map((t) => t.id)).toEqual(['call', 'water-2'])
+    expect(withCompletedInPlace([series], [series, old, latest, middle, oneOff], 'p', null).map((t) => t.id)).toEqual(['water', 'water-2', 'call'])
+    // Ticking today's occurrence hides the one before it, so the incremental patch works it out in full.
+    const today = task({ id: 'water-4', project_id: 'p', series_id: 'water', completed_at: 40 })
+    expect(patchCompletedBySection(m, [{ id: today.id, before: undefined, after: today }], [], 'p', new Map([[s1.id, s1]]))).toBeNull()
+  })
 })
 
 // Today's Earlier group starts folded above five tasks on a device that never
@@ -652,6 +670,57 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(listGroups({ ...inbox, display: d('inbox') })).toEqual(listGroups(inbox))
   })
 
+  // Issue 2608 (slot-list-order): a slotted task sorts at its slot's start, the time its row shows.
+  describe('calendar slots in the Due date order (slot-list-order)', () => {
+    const TOMORROW = '2026-10-15'
+    const wedding1 = task({ title: 'Wedding 1', due: { date: TOMORROW } })
+    const wedding2 = task({ title: 'Wedding 2', due: { date: TOMORROW } })
+    const shower = task({ title: 'Shower', due: { date: TOMORROW } })
+    const dog = task({ title: 'Dog', due: { date: TOMORROW } })
+    const breakfast = task({ title: 'Breakfast', due: { date: TOMORROW, time: '10:45' } })
+    const loose = task({ title: 'Loose', due: { date: TOMORROW } })
+    const starts = new Map([[wedding1.id, '13:30'], [wedding2.id, '13:30'], [shower.id, '08:00'], [dog.id, '08:00']])
+    const slotStart = (x: Task) => starts.get(x.id) ?? null
+    const tasks = [wedding1, wedding2, shower, dog, breakfast, loose]
+    const upcoming = (over: Partial<GroupInput> = {}) => listGroups(input({ view: 'upcoming', tasks, taskMap: new Map(tasks.map((x) => [x.id, x])), slotStart, ...over }))
+    const day = (groups: ListGroup[]) => titles(groups.find((g) => g.key === TOMORROW)!)
+
+    it('Upcoming lists a slot\'s tasks at its start, by default and ascending', () => {
+      const ordered = ['Shower', 'Dog', 'Breakfast', 'Wedding 1', 'Wedding 2', 'Loose']
+      expect(day(upcoming())).toEqual(ordered)
+      expect(day(upcoming({ display: d('upcoming', { sortBy: 'due', sortDir: 'asc' }) }))).toEqual(ordered)
+    })
+
+    it('descending reverses the times; a task without a time or a slot stays first, as before', () => {
+      expect(day(upcoming({ display: d('upcoming', { sortBy: 'due', sortDir: 'desc' }) }))).toEqual(['Loose', 'Wedding 1', 'Wedding 2', 'Breakfast', 'Shower', 'Dog'])
+    })
+
+    it('with day parts on, a slotted task keeps its own part and sorts by the slot\'s start within it', () => {
+      const morningRun = task({ title: 'Run', due: { date: TOMORROW }, day_part: 'morning' })
+      const all = [...tasks, morningRun]
+      // No part of their own: the slots' tasks rank with the untimed ones, before Morning, in slot order.
+      expect(day(upcoming({ tasks: all, dayParts: true }))).toEqual(['Shower', 'Dog', 'Wedding 1', 'Wedding 2', 'Loose', 'Breakfast', 'Run'])
+    })
+
+    it('Manual order keeps placed tasks and orders the others by the slot\'s start', () => {
+      const manualOrder = new Map([[loose.id, 0]])
+      expect(day(upcoming({ display: d('upcoming', { sortBy: 'position' }), manualOrder }))).toEqual(['Loose', 'Shower', 'Dog', 'Breakfast', 'Wedding 1', 'Wedding 2'])
+    })
+
+    it('Today orders its day the same way', () => {
+      const todays = tasks.map((x) => ({ ...x, due: x.due && { ...x.due, date: TODAY } }))
+      const g = listGroups(today(todays, { slotStart: (x) => starts.get(x.id) ?? null }))
+      expect(titles(g.find((x) => x.key === 'today')!)).toEqual(['Shower', 'Dog', 'Breakfast', 'Wedding 1', 'Wedding 2', 'Loose'])
+    })
+
+    it('without slots nothing changes', () => {
+      // The list arrives in the Due date order, as upcomingList sorts it.
+      const sorted = [breakfast, wedding1, wedding2, shower, dog, loose]
+      expect(upcoming({ tasks: sorted, slotStart: undefined })).toEqual(upcoming({ tasks: sorted, slotStart: () => null }))
+      expect(upcoming({ slotStart: undefined, display: d('upcoming', { sortBy: 'due', sortDir: 'desc' }) })).toEqual(upcoming({ slotStart: () => null, display: d('upcoming', { sortBy: 'due', sortDir: 'desc' }) }))
+    })
+  })
+
   it('Today by project: Earlier first with its late task, then the projects, then Blocked folded (D3)', () => {
     const late = task({ title: 'Late', due: { date: '2026-10-13' }, project_id: 'home' })
     const w1 = task({ title: 'W1', due: { date: TODAY }, project_id: 'work' })
@@ -701,6 +770,16 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(byLabel[1].rows[0].implied).toEqual({ date: TODAY })
     expect(shape(listGroups(today([a, b], { display: d('today', { groupBy: 'none' }) })))).toEqual([['day:all', null, ['A', 'B']]])
     expect(shape(listGroups(today([late, a, b], { display: d('today', { groupBy: 'none' }) })))).toEqual([['earlier', 'Earlier', ['Late']], ['day:all', 'Today', ['A', 'B']]])
+  })
+
+  it('Today by assignee: you first, Unassigned last, Earlier in place (group-by-assignee)', () => {
+    const late = task({ title: 'Late', due: { date: '2026-10-13' }, assignee_id: 'u-me' })
+    const mine = task({ title: 'Mine', due: { date: TODAY }, assignee_id: 'u-me' })
+    const free = task({ title: 'Free', due: { date: TODAY } })
+    const people = { me: 'u-me', members: [{ userId: 'u-me', name: 'Me', email: 'me@x' }, { userId: 'u-jo', name: 'Jo', email: 'jo@x' }] }
+    const g = listGroups(today([late, mine, free], { people, display: d('today', { groupBy: 'assignee' }) }))
+    expect(shape(g)).toEqual([['earlier', 'Earlier', ['Late']], ['day:person:u-me', 'You', ['Mine']], ['day:person:', 'Unassigned', ['Free']]])
+    expect(g[1].daySlot && !g[1].named).toBe(true)
   })
 
   it('Today by deadline: the day\'s own tasks under their deadline, Earlier and Blocked in place (group-by-deadline)', () => {

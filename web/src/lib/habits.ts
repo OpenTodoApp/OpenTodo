@@ -7,7 +7,7 @@
 // Dates are floating YYYY-MM-DD strings and all arithmetic runs on day numbers
 // (Date.UTC), never on local `Date` values, so time zones and daylight saving
 // changes cannot shift a day.
-import { parseRule, weeklyInPhase, type Rule } from './recurrence'
+import { monthlyInPhase, parseRule, weeklyInPhase, type Rule } from './recurrence'
 import { lineageOf, pieceEnd } from './lineage'
 import { isRecordOf, recordDate } from './recurring'
 import type { HabitTally, Task, UserPrefs } from './types'
@@ -144,6 +144,8 @@ export function scheduled(rule: Rule, dueDate: string | null, date: string): boo
   const z = dayOf(date)
   const [y, m, d] = civil(z)
   if (rule.until && date > rule.until) return false
+  // `every 6 months on the last weekday` takes its months from the due date, like an interval.
+  if ((rule.kind === 'lastDay' || rule.kind === 'workday' || rule.kind === 'nthWeekday') && (rule.interval ?? 0) > 1 && !(dueDate && monthlyInPhase(rule, dayOf(dueDate), z))) return false
   switch (rule.kind) {
     case 'weekday':
       return (rule.days & (1 << isoWeekday(z))) !== 0
@@ -152,7 +154,7 @@ export function scheduled(rule: Rule, dueDate: string | null, date: string): boo
       if (rule.interval > 1 && !dueDate) return false
       return weeklyInPhase(rule, dueDate ? dayOf(dueDate) : z, z)
     case 'monthDay':
-      return d === Math.min(rule.monthDay, daysInMonth(y, m))
+      return rule.monthDays.some((day) => d === Math.min(day, daysInMonth(y, m)))
     case 'lastDay':
       return d === daysInMonth(y, m)
     case 'workday': {

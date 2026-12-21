@@ -89,6 +89,7 @@ final class ShellController: NSObject, ObservableObject {
         super.init()
         let theme = self.theme
         port.channel.on("theme") { theme.receive($0) }
+        WatchSessionHost.shared.link.attach(port.channel)
         if FrameController.available {
             let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             frame = FrameController(webView: web, channel: port.channel, settings: Prefs.shared,
@@ -154,6 +155,9 @@ final class ShellController: NSObject, ObservableObject {
             center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.channelEvent("visible") }
             },
+            center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.checkPage() }
+            },
             center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.channelEvent("hidden") }
             },
@@ -217,6 +221,7 @@ final class ShellController: NSObject, ObservableObject {
 
     @objc private func pulledToRefresh() {
         webView.reload()
+        watchForAnswerWhileShowing()
     }
 
     /// The refresh control is on the web view only while the shell answers the pull.
@@ -232,6 +237,8 @@ final class ShellController: NSObject, ObservableObject {
     /// The first page: the server's start page, or `path` of it when one was waiting (a quick
     /// action or a notification that launched the app, before this view appeared).
     func load(path: String? = nil) {
+        // The page that showed, if any, is being replaced: a failure of this load is the app's.
+        loaded = false
         flow.started(origin)
         triedCache = false
         cacheLoad = false
@@ -248,7 +255,9 @@ final class ShellController: NSObject, ObservableObject {
     /// empty web view once the launch screen's cap has passed. After `AnswerWatch.deadline`
     /// without an answer the load counts as offline, as a refused connection does: the app
     /// opens from the cache, or the offline screen shows (#2297). Only when the cache holds a
-    /// copy: without one the load waits for the system, so a slow server still opens.
+    /// copy: without one the load waits for the system, so a slow server still opens. With a
+    /// page of the server showing (a pull to refresh, a path opened in it), the load just stops
+    /// and that page stays (#2377).
     private func watchForAnswer() {
         guard Self.hasCopy(loadedOrigin: Prefs.shared.loadedOrigin, origin: origin) else { return }
         let ticket = answers.start()
@@ -256,10 +265,20 @@ final class ShellController: NSObject, ObservableObject {
             try? await Task.sleep(nanoseconds: UInt64(AnswerWatch.deadline * 1_000_000_000))
             guard let self, self.answers.isUnanswered(ticket) else { return }
             self.answers.answered()
+            let showing = self.loaded
             self.webView.stopLoading()
+            self.refresher.endRefreshing()
+            if showing { return }
             self.loaded = false
             self.record(NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut))
         }
+    }
+
+    /// The deadline for a load the shell starts over a page of the server that shows (a pull to
+    /// refresh, a path from a widget or a reminder); a sign-in page waits for its own site (#2377).
+    private func watchForAnswerWhileShowing() {
+        guard loaded, foreignHost == nil else { return }
+        watchForAnswer()
     }
 
     /// Opens the app from the web view's own cache, without the network. The portable build
@@ -289,10 +308,21 @@ final class ShellController: NSObject, ObservableObject {
         kind == .offline && !triedCache && !loaded
     }
 
+    /// Whether a navigation that failed before it committed leaves the page that shows in place:
+    /// a reload or a path opened while the server cannot be reached, or one a newer load
+    /// cancelled. WebKit keeps that page alive, and the web app says it is offline itself, so
+    /// the offline screen must not cover it (#2377). Pinned by OfflineStartTests.testAFailedReloadKeepsThePage.
+    static func keepsPage(after error: NSError, cacheLoad: Bool, loaded: Bool) -> Bool {
+        guard loaded else { return false }
+        let kind = failureKind(of: error, cacheLoad: cacheLoad)
+        return kind == .offline || kind == .cancelled
+    }
+
     /// Opens a path of the web app in the same web view, e.g. `/?task=…` from a widget or a reminder.
     func open(path: String) {
         guard let url = URL(string: path, relativeTo: origin)?.absoluteURL else { return }
         webView.load(URLRequest(url: url))
+        watchForAnswerWhileShowing()
     }
 
     /// The domain is one the build declares, so the app-bound rules allow navigation only
@@ -609,6 +639,8 @@ extension ShellController: WKNavigationDelegate {
         // issue #1188 the provider's redirect ended here, as "The app could not be loaded".
         let nsError = error as NSError
         if nsError.domain == "WebKitErrorDomain" && nsError.code == 102 { return }
+        // A reload or a path opened over a working page, with the server unreachable: the page stays (#2377).
+        if Self.keepsPage(after: nsError, cacheLoad: cacheLoad, loaded: loaded && foreignHost == nil) { return }
         loaded = false
         record(error)
     }
@@ -624,12 +656,52 @@ extension ShellController: WKNavigationDelegate {
     /// the server opens again the way a launch does, with the deadline and the cache behind
     /// it, not with a reload that waits on a server that is gone (#2297); a sign-in page reloads.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        reopenPage()
+    }
+}
+
+extension ShellController {
+    /// Opens the page again after its process ended. The pull to refresh is the shell's again,
+    /// since a page that is gone cannot answer it (#2641).
+    func reopenPage() {
+        pull.pageLoaded()
+        applyPull()
         if foreignHost != nil {
             webView.reload()
             return
         }
         loaded = false
         load(path: webView.url.flatMap { Origin.same($0, origin) ? $0.absoluteString : nil })
+    }
+
+    /// What the probe asks the page when the app comes back: how much the web app has drawn.
+    /// -1 when the page has no app root (another page of the server), so it is left alone.
+    static let pageProbe = "(function(){var r=document.getElementById('root');return r?r.childElementCount:-1})()"
+
+    /// iOS can end the page's process while the app is suspended without the web view telling
+    /// the shell, or with the shell's reload lost in the background: the app then comes back
+    /// to an empty page that nothing can refresh (#2641). On the way back to the foreground the
+    /// shell asks the page; a process that is gone, or an app root with nothing in it, opens
+    /// the page again. Pinned by ShellTests.testAPageThatIsGoneOpensAgain.
+    nonisolated static func pageGone(probe result: Any?, error: Error?) -> Bool {
+        if let error = error as NSError? {
+            return error.domain == WKError.errorDomain
+                && (error.code == WKError.Code.webContentProcessTerminated.rawValue
+                    || error.code == WKError.Code.webViewInvalidated.rawValue)
+        }
+        return (result as? Int) == 0
+    }
+
+    /// Asks the page whether it is still there, once the app is in the foreground again.
+    func checkPage() {
+        guard loaded, failure == nil, foreignHost == nil else { return }
+        webView.evaluateJavaScript(Self.pageProbe) { [weak self] result, error in
+            let gone = ShellController.pageGone(probe: result, error: error)
+            MainActor.assumeIsolated {
+                guard gone, let self, self.loaded else { return }
+                self.reopenPage()
+            }
+        }
     }
 }
 
@@ -728,6 +800,8 @@ struct ShellView: View {
             shell.open(path: path)
             model.pendingPath = nil
         }
+        // The key commands of the iPad's shortcut overlay reach the page (tablet-shells D1).
+        .focusedSceneValue(\.shortcutSender, { [channel = shell.channelPort.channel] id in KeyCommands.send(channel, id: id) })
     }
 }
 

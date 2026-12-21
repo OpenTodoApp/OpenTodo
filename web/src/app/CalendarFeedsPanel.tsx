@@ -3,7 +3,7 @@ import { Button, ConfirmDialog, Field, HUES, hueFor, Icon, Input, ListRow, MenuI
 import { api, isNetworkError, isUnreachable } from '../lib/api'
 import { refreshAfterChange } from '../lib/calendarFeeds'
 import { ago } from '../lib/dates'
-import { cachedCalendarSubscriptions } from '../lib/localData'
+import { cachedCalendarSubscriptions, useWorkspaceMembers, useWorkspaceState } from '../lib/localData'
 import { useEncryption } from '../lib/e2ee'
 import { useOnline } from '../lib/online'
 import { errorText } from '../lib/errorText'
@@ -14,6 +14,7 @@ import { SecretReveal } from './TokensSection'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { useSettingsPending } from './settingsPending'
+import { workspaceLabel } from '../lib/workspaces'
 
 // Settings → Integrations → Calendar feeds (OpenSpec change calendar-feeds, design
 // D9): the owner's switch, the user's subscribed calendars, and the private task
@@ -26,6 +27,8 @@ export interface SubscriptionDraft {
   url: string
   name: string
   color: string
+  /** The workspace it is shared with, '' for nobody. */
+  workspaceId: string
 }
 
 export interface CalendarFeedsViewProps {
@@ -35,6 +38,8 @@ export interface CalendarFeedsViewProps {
   connected: boolean
   encrypted: boolean
   subscriptions: CalendarSubscription[] | null
+  /** The workspaces with someone else in them, by name (workspace-calendars). */
+  workspaces: readonly { id: string; name: string }[]
   feed: CalendarFeed | null | undefined
   busy: boolean
   error: string | null
@@ -51,6 +56,7 @@ export interface CalendarFeedsViewProps {
   onCreateFeed: () => void
   onRotateFeed: () => Promise<void> | void
   onRevokeFeed: () => Promise<void> | void
+  onSetFeedHabits: (on: boolean) => void
   onDismissUrl: () => void
 }
 
@@ -68,7 +74,7 @@ export function subscriptionStatus(s: CalendarSubscription, now = Date.now()): s
   return s.lastSuccessAt ? t('Refreshed {ago}', { ago: ago(s.lastSuccessAt, now) }) : t('Waiting for the first refresh')
 }
 
-const emptyDraft = (): SubscriptionDraft => ({ url: '', name: '', color: HUES[7].hex })
+const emptyDraft = (): SubscriptionDraft => ({ url: '', name: '', color: HUES[7].hex, workspaceId: '' })
 const hueLabel = (n: string) => n[0].toUpperCase() + n.slice(1)
 
 export function CalendarFeedsView(p: CalendarFeedsViewProps) {
@@ -78,6 +84,7 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
   const now = p.now ?? Date.now()
   const on = p.enabled === true
   const subs = p.subscriptions ?? []
+  const sharedWith = (s: CalendarSubscription) => p.workspaces.find((w) => w.id === s.workspaceId)?.name
   return (
     <SettingsSection {...cardCopy('calendar-feeds')} testId="calendar-feeds-panel">
       {!p.connected && <Notice>{noticeCopy('calendar-feeds', 'offline')}</Notice>}
@@ -106,16 +113,16 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
                 <ListRow key={s.id}
                   leading={<span className="mx-1 block h-3 w-3 rounded-full bg-hue-solid" data-hue={hueFor(s.color)} aria-hidden />}
                   label={s.name}
-                  meta={(
+                  meta={s.mine === false ? sharedWith(s) : (
                     <span data-subscription-status={s.id}>
-                      {subscriptionStatus(s, now)}
+                      {[subscriptionStatus(s, now), sharedWith(s)].filter(Boolean).join(' · ')}
                       {s.warnings?.length ? <span className="block text-faint">{s.warnings.join(' · ')}</span> : null}
                     </span>
                   )}
-                  badges={s.lastError && s.enabled ? <StatusIndicator tone="danger">{t('Failing')}</StatusIndicator> : !s.enabled ? <StatusIndicator tone="off">{t('Off')}</StatusIndicator> : undefined}
-                  menu={(
+                  badges={s.mine === false ? undefined : s.lastError && s.enabled ? <StatusIndicator tone="danger">{t('Failing')}</StatusIndicator> : !s.enabled ? <StatusIndicator tone="off">{t('Off')}</StatusIndicator> : undefined}
+                  menu={s.mine === false ? undefined : (
                     <Menu label={t('Actions for {name}', { name: s.name })} trigger={<Icon name="ellipsis" />} kind="menu" triggerClassName="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon">
-                      <MenuItem label={t('Edit')} icon="pencil" disabled={disabled} onSelect={() => p.onDraftChange({ id: s.id, url: s.url ?? '', name: s.name, color: s.color })} />
+                      <MenuItem label={t('Edit')} icon="pencil" disabled={disabled} onSelect={() => p.onDraftChange({ id: s.id, url: s.url ?? '', name: s.name, color: s.color, workspaceId: s.workspaceId ?? '' })} />
                       <MenuItem label={t('Refresh now')} icon="rotate-ccw" disabled={disabled || !s.enabled} onSelect={() => p.onRefresh(s)} />
                       <MenuItem label={s.enabled ? t('Disable') : t('Enable')} icon={s.enabled ? 'eye-off' : 'eye'} disabled={disabled} onSelect={() => p.onSetEnabled(s, !s.enabled)} />
                       <MenuItem label={t('Delete')} icon="trash-2" danger disabled={disabled} onSelect={() => setDeleting(s)} />
@@ -131,14 +138,16 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
             {p.encrypted && <Notice>{noticeCopy('calendar-feeds', 'titlesEncrypted')}</Notice>}
             {p.feed === undefined ? null : p.feed === null ? (
               <Button size="sm" icon="link" disabled={disabled} onClick={p.onCreateFeed}>{t('Create feed URL')}</Button>
-            ) : (
+            ) : (<div className="divide-y divide-soft">
               <SettingRow {...rowCopy('calendar-feeds', 'feed')}
                 status={<span className="text-muted">{p.feed.lastUsedAt ? t('Created {ago} · last used {used}', { ago: ago(p.feed.createdAt, now), used: ago(p.feed.lastUsedAt, now) }) : t('Created {ago} · never used', { ago: ago(p.feed.createdAt, now) })}</span>}
                 control={<>
                   <Button size="sm" variant="ghost" disabled={disabled} onClick={() => setConfirmFeed('rotate')}>{t('Rotate')}</Button>
                   <Button size="sm" variant="ghost" disabled={disabled} onClick={() => setConfirmFeed('revoke')}>{t('Revoke')}</Button>
                 </>} />
-            )}
+              <SettingRow {...rowCopy('calendar-feeds', 'habits')}
+                control={<Switch checked={p.feed.includeHabits !== false} disabled={disabled} onChange={p.onSetFeedHabits} label={rowCopy('calendar-feeds', 'habits').label} hideLabel />} />
+            </div>)}
           </div>
         </>
       )}
@@ -159,6 +168,14 @@ export function CalendarFeedsView(p: CalendarFeedsViewProps) {
                 {HUES.map((h) => <option key={h.name} value={h.name}>{hueLabel(h.name)}</option>)}
               </Select>
             </Field>
+            {p.workspaces.length > 0 && (
+              <Field label={t('Share with')}>
+                <Select aria-label={t('Share with')} value={p.draft.workspaceId} onChange={(e) => p.onDraftChange({ ...p.draft!, workspaceId: e.target.value })}>
+                  <option value="">{t('Nobody')}</option>
+                  {p.workspaces.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+                </Select>
+              </Field>
+            )}
             {p.error && <Notice tone="danger">{p.error}</Notice>}
             <DialogFooter>
               <Button variant="ghost" onClick={() => p.onDraftChange(null)}>{t('Cancel')}</Button>
@@ -229,6 +246,11 @@ export function CalendarFeedsPanel({ isOwner }: { isOwner: boolean }) {
   const subscriptions = data.subscriptions ?? (cached.length ? cached : null)
   useSettingsPending(enabled === null || subscriptions === null)
   const connected = online && !isUnreachable(loaded.error)
+  // Sharing is offered where someone would see it: workspaces with more than one person.
+  const members = useWorkspaceMembers()
+  const state = useWorkspaceState()
+  const workspaces = (state?.list ?? []).filter((w) => members.filter((m) => m.workspaceId === w.id).length > 1)
+    .map((w) => ({ id: w.id, name: workspaceLabel(w.name, w.default) }))
 
   const setSubscriptions = (next: (list: CalendarSubscription[]) => CalendarSubscription[]) => setData((d) => ({ ...d, subscriptions: next(d.subscriptions ?? subscriptions ?? []) }))
   const setFeed = (feed: CalendarFeed | null) => setData((d) => ({ ...d, feed }))
@@ -238,7 +260,7 @@ export function CalendarFeedsPanel({ isOwner }: { isOwner: boolean }) {
 
   return (
     <CalendarFeedsView isOwner={isOwner} enabled={enabled} connected={connected} encrypted={encrypted}
-      subscriptions={subscriptions} feed={data.feed} busy={busy} error={error} draft={draft} feedUrl={feedUrl}
+      subscriptions={subscriptions} workspaces={workspaces} feed={data.feed} busy={busy} error={error} draft={draft} feedUrl={feedUrl}
       onToggle={(on) => void run(async () => {
         await api.calendarFeedsSwitch.put(on)
         setData((d) => ({ ...d, enabled: on }))
@@ -247,7 +269,7 @@ export function CalendarFeedsPanel({ isOwner }: { isOwner: boolean }) {
       onDraftChange={(d) => { setDraft(d); setError(null) }}
       onSave={() => void run(async () => {
         if (!draft) return
-        const body = { url: draft.url.trim(), name: draft.name.trim() || undefined, color: draft.color }
+        const body = { url: draft.url.trim(), name: draft.name.trim() || undefined, color: draft.color, ...(workspaces.length > 0 && { workspaceId: draft.workspaceId || null }) }
         const res = draft.id ? await api.updateCalendarSubscription(draft.id, body) : await api.createCalendarSubscription(body)
         upsert(res.subscription)
         setDraft(null)
@@ -263,6 +285,7 @@ export function CalendarFeedsPanel({ isOwner }: { isOwner: boolean }) {
       onCreateFeed={() => void run(async () => { const r = await api.rotateCalendarFeed(); setFeed(r.feed); setFeedUrl(r.url) })}
       onRotateFeed={() => act(async () => { const r = await api.rotateCalendarFeed(); setFeed(r.feed); setFeedUrl(r.url) })}
       onRevokeFeed={() => act(async () => { await api.revokeCalendarFeed(); setFeed(null) })}
+      onSetFeedHabits={(on) => void run(async () => setFeed((await api.setCalendarFeedHabits(on)).feed))}
       onDismissUrl={() => setFeedUrl(null)} />
   )
 }

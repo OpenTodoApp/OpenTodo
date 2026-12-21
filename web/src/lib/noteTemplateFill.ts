@@ -26,12 +26,20 @@ const WEEKDAYS: Record<string, string[]> = {
   zh: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
   ja: ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'],
   ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+  cs: ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'],
+  pl: ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'],
+  ru: ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'],
+  tr: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
 }
 
-export function formatPlaceholderDate(day: string, order: FillContext['order']): string {
+/** A day-month date's separator in the language, as its numeric dates are written (15.11.2026 in German, GitHub issue #3021). */
+const DM_SEPARATOR: Record<string, string> = { de: '.', cs: '.', pl: '.', ru: '.', tr: '.', nl: '-' }
+
+export function formatPlaceholderDate(day: string, order: FillContext['order'], lang = 'en'): string {
   if (day.length !== 10) return day
   const [y, m, d] = [day.slice(0, 4), day.slice(5, 7), day.slice(8, 10)]
-  return order === 'DM' ? `${d}/${m}/${y}` : order === 'MD' ? `${m}/${d}/${y}` : day
+  const sep = DM_SEPARATOR[lang] ?? '/'
+  return order === 'DM' ? `${d}${sep}${m}${sep}${y}` : order === 'MD' ? `${m}/${d}/${y}` : day
 }
 
 export function formatPlaceholderTime(hhmm: string, hour12: boolean): string {
@@ -49,7 +57,7 @@ function weekdayOf(day: string, lang: string): string {
 
 /** Fills a template's title and text; in the title {{title}} reads as nothing, in the text it is the filled title. */
 export function fillTemplate(title: string, text: string, c: FillContext): { title: string; text: string } {
-  const vals: Record<string, string> = { date: formatPlaceholderDate(c.date, c.order), weekday: weekdayOf(c.date, c.lang), time: formatPlaceholderTime(c.time, c.hour12), title: '' }
+  const vals: Record<string, string> = { date: formatPlaceholderDate(c.date, c.order, c.lang), weekday: weekdayOf(c.date, c.lang), time: formatPlaceholderTime(c.time, c.hour12), title: '' }
   const repl = (s: string) => s.replace(PLACEHOLDER, (_m, name: string) => vals[name])
   const t = repl(title).split(/\s+/).filter(Boolean).join(' ')
   vals.title = t

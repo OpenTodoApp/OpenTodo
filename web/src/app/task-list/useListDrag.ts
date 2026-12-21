@@ -4,7 +4,7 @@
 // list; placing it among other rows needs a manually ordered list.
 import { useCallback, useRef, useState } from 'react'
 import { beginDrag } from '../../lib/dnd'
-import { COMPLETED_COLUMN, type ListGroup, type ListRow } from '../../lib/listGroups'
+import { COMPLETED_COLUMN, isFieldColumn, type ListGroup, type ListRow } from '../../lib/listGroups'
 import type { TaskTarget } from '../../lib/move'
 import { moveRowWithUndo } from '../undoable'
 import { moveTasksUndoable } from '../../lib/undoActions'
@@ -123,9 +123,13 @@ export function useListDrag({ manual, source, moveToSection, onDropped, onReorde
     const contextual = st.rows.some((r) => r.task.id === task.id && r.contextual)
     // A project's list with open sub-projects: a task reorders among its own project's rows only (subproject-inline D5).
     const blocks = !st.reorder && !!st.groups?.some((g) => g.subProject && g.rows.length)
+    // Include sub-projects (project-include-subprojects D4): a sub-project's task outside an open block takes no
+    // place among the rows, so it keeps its own project, section and order; a section header still moves it in.
+    const foreign = !st.reorder && !!st.project && !!task.project_id && task.project_id !== st.project
+      && !st.groups?.some((g) => g.subProject && g.rows.some((r) => r.task.id === task.id))
     const projectOfRow = (id: string) => st.rows.find((r) => r.task.id === id)?.task.project_id
     // Ticked tasks of several projects take no place among rows: each project keeps its own order.
-    const mixed = !!group && blocks && group.some((id) => projectOfRow(id) !== task.project_id)
+    const mixed = !!group && (blocks || !!st.project) && group.some((id) => projectOfRow(id) !== task.project_id)
     const step = indentStep(row)
     const height = host?.offsetHeight ?? 0
     let column: string | null = null
@@ -173,6 +177,8 @@ export function useListDrag({ manual, source, moveToSection, onDropped, onReorde
           else id = null
         }
         if (id && blocks && projectOfRow(id) !== task.project_id) id = null
+        // Nor does a row take a sub-project's task, or the project's own task beside one (D4).
+        if (id && (foreign || (!!dragState.current.project && !blocks && projectOfRow(id) !== task.project_id))) id = null
         // The Completed column has no order of its own: a card over it, or a completed card anywhere, goes to the column (board-completed-column D3).
         const doneColumn = now.board && id ? completedMove(now.sectionOfRow, task.id, id) : null
         if (doneColumn !== null) id = null
@@ -234,7 +240,8 @@ export function useListDrag({ manual, source, moveToSection, onDropped, onReorde
           // A top-level drop takes the section of the row it lands beside.
           const at = entry.at
           const beside = typeof at === 'object' ? ('before' in at ? at.before : at.after) : r.task.id
-          const section = entry.parent_id === null ? secs.get(beside) : undefined
+          // A status or assignee column is no section: a card dropped beside one keeps its own (board-by-assignee).
+          const section = entry.parent_id === null && !isFieldColumn(secs.get(beside)) ? secs.get(beside) : undefined
           onReorder?.()
           if (group) {
             const where: TaskTarget = { ...entry, ...(section !== undefined ? { section_id: section } : {}) }
@@ -286,6 +293,8 @@ export function useListDrag({ manual, source, moveToSection, onDropped, onReorde
  */
 function completedMove(sectionOf: Map<string, string>, dragId: string, overId: string): string | null {
   const from = sectionOf.get(dragId), to = sectionOf.get(overId)
-  if (to === undefined || (from !== COMPLETED_COLUMN && to !== COMPLETED_COLUMN)) return null
-  return to
+  if (to === undefined) return null
+  if (from === COMPLETED_COLUMN || to === COMPLETED_COLUMN) return to
+  // A card over another status or assignee column goes to that column, as a drop on it does (board-by-assignee).
+  return isFieldColumn(to) && to !== from ? to : null
 }

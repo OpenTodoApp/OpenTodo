@@ -21,6 +21,7 @@ import { useSettingsPending } from './settingsPending'
 import { resumable, useResume } from './reauthResume'
 import { messageOf } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
+import { AiAccessLine } from './AiAccessLine'
 
 /**
  * A secret shown once, with a copy action (API tokens, app passwords). The parent
@@ -46,7 +47,7 @@ const day = (ms: number) => formatInstant(ms, 'date')
 /** The scope badge of a token row (account-access "API tokens in Settings"). */
 export function scopeBadge(scope: TokenScope | undefined): string {
   if (scope === 'read') return t('Read only')
-  if (scope === 'agent') return t('Assistant')
+  if (scope === 'agent') return t('AI app')
   if (scope === 'admin') return t('Admin')
   return t('Full access')
 }
@@ -71,7 +72,7 @@ export function tokenMeta(token: ApiToken, now = Date.now()): string {
 const SCOPES: { scope: TokenScope; label: () => string; line: () => string }[] = [
   { scope: 'full', label: () => t('Full access'), line: () => t('Everything you can do, except sign-in credentials and administration.') },
   { scope: 'read', label: () => t('Read only'), line: () => t('Reads everything you can; every change is refused.') },
-  { scope: 'agent', label: () => t('Assistant'), line: () => t('An AI assistant changes tasks only through its tools, while you and the owner allow it.') },
+  { scope: 'agent', label: () => t('AI app'), line: () => t('An AI app or agent changes tasks only through its tools, while you and the server owner allow it.') },
   { scope: 'admin', label: () => t('Admin'), line: () => t('Full access plus credentials and administration. Keep it like a password.') },
 ]
 
@@ -98,6 +99,8 @@ export interface TokensViewProps {
   /** No connection: the last loaded list stays, actions are disabled. */
   offline?: boolean
   now?: number
+  /** Owns the server: the AI app scope's access line offers the owner's switches (ai-settings-clarity D3). */
+  isOwner?: boolean
 }
 
 /** The names of a token's workspaces, "Only Work, Side" (token-workspaces). */
@@ -115,7 +118,7 @@ export function TokensView(p: TokensViewProps) {
       {p.error && <Notice tone="danger">{p.error}</Notice>}
       {p.tokens && p.tokens.length === 0 && (
         <EmptyState icon="key-round" title={t('No API tokens yet')}
-          body={t('A token lets a script, the ot command or an AI assistant use your tasks without your password. You can revoke it any time.')}
+          body={t('A token lets a script, the ot command or an AI app use your tasks without your password. You can revoke it any time.')}
           control={newButton} />
       )}
       {p.tokens && p.tokens.length > 0 && (
@@ -145,6 +148,7 @@ export function TokensView(p: TokensViewProps) {
               </Field>
               <RadioGroup label={t('Access')} variant="cards" name="token-scope" dataKey="token-scope" value={p.scope} onChange={p.onScopeChange}
                 options={SCOPES.map((o) => ({ value: o.scope, label: o.label(), description: o.line() }))} />
+              {p.scope === 'agent' && <AiAccessLine isOwner={!!p.isOwner} />}
               {p.scope === 'admin' && (
                 <Notice tone="warning">
                   {t('An admin token can turn off two-factor authentication, create more tokens and app passwords, manage accounts and change single sign-on and other secret settings, without your password or a code. Create one only for a script that needs it, keep it like a password and revoke it when you are done.')}
@@ -166,7 +170,7 @@ export function TokensView(p: TokensViewProps) {
 }
 
 /** Settings → API tokens. `reloadKey` changes when another section created a token. */
-export function TokensSection({ reloadKey = 0 }: { reloadKey?: number }) {
+export function TokensSection({ reloadKey = 0, isOwner = false }: { reloadKey?: number; isOwner?: boolean }) {
   const [tokens, setTokens] = useState<ApiToken[] | null>(null)
   useSettingsPending(tokens === null)
   const [name, setName] = useState('')
@@ -214,7 +218,7 @@ export function TokensSection({ reloadKey = 0 }: { reloadKey?: number }) {
 
   return (
     <>
-      <TokensView
+      <TokensView isOwner={isOwner}
         tokens={tokens} name={name} scope={scope} secret={secret} error={error} creating={creating} busy={busy} offline={!online}
         onNameChange={setName} onScopeChange={setScope} workspaces={workspaces} only={only} onOnlyChange={setOnly}
         onNew={() => { setError(null); setSecret(null); setCreating(true) }}

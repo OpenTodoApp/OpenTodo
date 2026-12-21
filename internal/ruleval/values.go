@@ -38,9 +38,12 @@ const (
 	LabelRemoved  = "label.removed"
 	AssignedToMe  = "assigned.to_me"
 	TaskMoved     = "task.moved"
-	DueReached    = "due.reached"
-	Overdue       = "overdue"
-	Schedule      = "schedule"
+	// TaskChanged fires when one of the trigger's fields of an existing task
+	// changes (task-changed-trigger D1).
+	TaskChanged = "task.changed"
+	DueReached  = "due.reached"
+	Overdue     = "overdue"
+	Schedule    = "schedule"
 	// Manual fires only when the routine is run by hand (routines-engine D7).
 	Manual = "manual"
 	// Note triggers (notes-in-routines D2).
@@ -51,7 +54,24 @@ const (
 
 // TriggerKinds is the closed set of trigger kinds.
 var TriggerKinds = []string{TaskCreated, TaskCompleted, TaskReopened, LabelAdded, LabelRemoved, AssignedToMe, TaskMoved, DueReached, Overdue, Schedule, Manual,
-	NoteCreated, NoteEdited, NoteLabelAdded}
+	NoteCreated, NoteEdited, NoteLabelAdded, TaskChanged}
+
+// ChangedFieldOrder lists the keys of ChangedFields in the order events name them.
+var ChangedFieldOrder = []string{"due", "deadline", "start", "project", "section", "priority", "assignee"}
+
+// ChangedFields maps the fields a task.changed trigger can name to the task
+// fields they cover (task-changed-trigger D2). Every one is plaintext for
+// every account, end-to-end encrypted ones included; title and notes are not
+// offered.
+var ChangedFields = map[string][]string{
+	"due":      {"due"},
+	"deadline": {"deadline"},
+	"start":    {"start", "start_time"},
+	"project":  {"project_id"},
+	"section":  {"section_id"},
+	"priority": {"priority"},
+	"assignee": {"assignee_id"},
+}
 
 // NoteConditionKeys are the predicates a note trigger's condition takes
 // (notes-in-routines D3): read from the note's project and labels.
@@ -85,6 +105,8 @@ type Trigger struct {
 	// On is what a manual routine runs on: "task" (also when absent) or
 	// "note" (notes-in-routines D2).
 	On string `json:"on,omitempty"`
+	// Fields are a task.changed trigger's fields, keys of ChangedFields.
+	Fields []string `json:"fields,omitempty"`
 }
 
 // MonthDay is a day of the month, 1 to 31, or LastDay ("last" in JSON).
@@ -202,6 +224,7 @@ func ParseTrigger(raw json.RawMessage) (Trigger, error) {
 		NoteLabelAdded: {"kind", "label_id"},
 		Manual:         {"kind", "on"},
 		TaskMoved:      {"kind", "project_id", "section_id"},
+		TaskChanged:    {"kind", "fields"},
 		Schedule:       {"kind", "at", "weekdays", "month_days"},
 	}[kind]
 	if allowed == nil {
@@ -230,6 +253,17 @@ func ParseTrigger(raw json.RawMessage) (Trigger, error) {
 			if err := checkID(*t.SectionID, "trigger.section_id"); err != nil {
 				return t, err
 			}
+		}
+	case TaskChanged:
+		if len(t.Fields) == 0 || len(t.Fields) > len(ChangedFields) {
+			return t, fmt.Errorf("trigger.fields must list 1 to %d fields", len(ChangedFields))
+		}
+		seen := map[string]bool{}
+		for _, f := range t.Fields {
+			if _, ok := ChangedFields[f]; !ok || seen[f] {
+				return t, errors.New("trigger.fields must be distinct fields of due, deadline, start, project, section, priority and assignee")
+			}
+			seen[f] = true
 		}
 	case Schedule:
 		if !hhmm.MatchString(t.At) {

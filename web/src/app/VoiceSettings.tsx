@@ -4,7 +4,7 @@ import { Button, Dialog, DialogFooter, Kbd } from '../ui'
 import { Select } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { Switch } from '../ui'
-import { BUNDLED_LANGUAGES, loadQuickAddSettings, resolveLanguages } from '../lib/nlp'
+import { VOCABULARY_LANGUAGES, loadQuickAddSettings, resolveLanguages } from '../lib/nlp'
 import { useEncryption } from '../lib/e2ee'
 import { loadVoiceSettings, onVoiceSettingsChange, type Recognizer, saveVoiceSettings, type VoiceSettings } from '../lib/voice/settings'
 import { canRecord, useSpeechService } from '../lib/voice/speechService'
@@ -110,7 +110,7 @@ export function VoiceSettingsSection() {
         <SettingRow {...rowCopy('voice-settings', 'lang')} htmlFor="voice-lang" control={
           <Select id="voice-lang" className="sm:w-56" value={s.lang ?? ''} onChange={(e) => update({ ...s, lang: e.target.value || null })}>
             <option value="">{t('Follow quick add ({language})', { language: languageName(followed) })}</option>
-            {BUNDLED_LANGUAGES.map((code) => <option key={code} value={code}>{languageName(code)}</option>)}
+            {VOCABULARY_LANGUAGES.map((code) => <option key={code} value={code}>{languageName(code)}</option>)}
           </Select>
         } />
       )}

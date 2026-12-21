@@ -9,7 +9,9 @@ import android.webkit.CookieManager
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import java.io.File
+import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
@@ -20,6 +22,10 @@ import java.util.concurrent.RejectedExecutionException
  * cache in every outcome. A copy that breaks removes the document again, so nothing partial
  * stays. No permission is needed. Created with the activity (it registers for a result);
  * its one background thread keeps the chunks of a file in order.
+ *
+ * An image or a PDF is shown instead (android-view-attachments): the phone's viewer gets a
+ * read-only `content:` address of a copy in the app's cache, which goes when the app is back
+ * in front, at the next file shown and at app start. Nothing is written to Downloads.
  */
 class FileSaver(private val activity: AppCompatActivity) {
     private class Pending(val file: File, val done: (String) -> Unit)
@@ -32,10 +38,23 @@ class FileSaver(private val activity: AppCompatActivity) {
         chosen(if (r.resultCode == Activity.RESULT_OK) r.data?.data else null)
     }
 
-    /** At app start: nothing of an earlier save is kept. */
+    /** A file is shown in another app, and its copy waits for the app to come back. */
+    private var viewing = false
+
+    /** At app start: nothing of an earlier save, view or photo is kept. */
     fun clearStale() {
         val d = dir(activity)
-        background { FileSave.clear(d) }
+        val v = viewDir(activity)
+        val c = cameraDir(activity)
+        background { FileSave.clear(d); v.deleteRecursively(); c.deleteRecursively() }
+    }
+
+    /** The app is in front again (onStart): the copy a viewer was given goes. */
+    fun returned() {
+        if (!viewing) return
+        viewing = false
+        val v = viewDir(activity)
+        background { v.deleteRecursively() }
     }
 
     /** With the activity: no thread stays, and an unfinished file goes. */
@@ -63,6 +82,8 @@ class FileSaver(private val activity: AppCompatActivity) {
     /** Main thread. Opens the save dialog for [file]; [done] gets `saved`, `cancelled` or `failed`. */
     fun save(file: File, name: String, type: String, done: (String) -> Unit) {
         if (pending != null || activity.isFinishing || activity.isDestroyed) { file.delete(); done(FileSave.FAILED); return }
+        // Shown, not saved: the page hears `saved`, as for a file the user kept (no contract change).
+        if (FileSave.views(type) && view(file, name, type)) { done(FileSave.SAVED); return }
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType(type)
@@ -90,7 +111,7 @@ class FileSaver(private val activity: AppCompatActivity) {
                 val server = origin ?: return
                 val d = dir(activity)
                 background {
-                    val fetched = Download.fetch(url, server, userAgent, d, disposition, mimeType) { CookieManager.getInstance().getCookie(it) }
+                    val fetched = Download.fetch(url, server, userAgent, d, disposition, mimeType, secure = { ClientCerts.secure(activity, it) }) { CookieManager.getInstance().getCookie(it) }
                     // The page cannot know how a download it only linked to ended, so the shell says it.
                     activity.runOnUiThread {
                         if (fetched == null) failed()
@@ -98,6 +119,29 @@ class FileSaver(private val activity: AppCompatActivity) {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Main thread. Hands [file] to the app that views [type], as `name` in a folder of its own,
+     * readable by that app only. False when no app views it: the file stays for the save dialog.
+     */
+    private fun view(file: File, name: String, type: String): Boolean {
+        val root = viewDir(activity)
+        root.deleteRecursively()
+        val shown = File(File(root, UUID.randomUUID().toString()), FileSave.name(name))
+        if (shown.parentFile?.mkdirs() != true || !file.renameTo(shown)) return false
+        return try {
+            val uri = FileProvider.getUriForFile(activity, activity.packageName + ".files", shown)
+            activity.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            viewing = true
+            true
+        } catch (e: ActivityNotFoundException) {
+            shown.renameTo(file)
+            false
+        } catch (e: IllegalArgumentException) {
+            shown.renameTo(file)
+            false
         }
     }
 
@@ -140,5 +184,9 @@ class FileSaver(private val activity: AppCompatActivity) {
 
     companion object {
         fun dir(context: android.content.Context): File = File(context.cacheDir, "save")
+        /** The copies a viewer reads (res/xml/file_paths.xml names it). */
+        fun viewDir(context: android.content.Context): File = File(context.cacheDir, "view")
+        /** Photos taken from the file picker (android-camera-photo), kept until the next start. */
+        fun cameraDir(context: android.content.Context): File = File(context.cacheDir, "camera")
     }
 }

@@ -120,7 +120,7 @@ Deleting a project SHALL soft-delete it. Its tasks SHALL keep their project refe
 - **THEN** the project and its three open tasks are visible again exactly as before deletion
 
 ### Requirement: Open task counts
-The sidebar SHALL show the number of Inbox tasks (OpenSpec `project-organization`, "Inbox is the default container") and of open tasks for Today at all times, and for each project while its row is hovered or focused; on a coarse pointer, where there is no hover, a project's count SHALL be visible at all times. A project row's accessible name SHALL always carry its count ("Website launch, 5 open tasks"), so the number is read whether or not it is visible, and revealing it SHALL not change the row's height or move its label. For a collapsed project the count SHALL include the open tasks of all its non-archived, non-deleted descendants; for an expanded project it SHALL count only the project's own tasks. Counts SHALL be computed from local data so they are correct offline, and SHALL follow changes from other devices after sync; nothing is written for them.
+The sidebar SHALL show the number of Inbox tasks (OpenSpec `project-organization`, "Inbox is the default container") and of open tasks for Today at all times, and for each project while its row is hovered or focused; on a coarse pointer, where there is no hover, a project's count SHALL be visible at all times. A project row's accessible name SHALL always carry its count ("Website launch, 5 open tasks"), so the number is read whether or not it is visible, and revealing it SHALL not change the row's height or move its label. For a collapsed project the count SHALL include the open tasks of all its non-archived, non-deleted descendants; for an expanded project it SHALL count only the project's own tasks. A count SHALL count the rows at the top of its list: the Inbox and a project list each subtask under its task, so there a task with its open subtasks SHALL count once, and a subtask SHALL count only when its parent is not in the same list (its parent is done, in another project or, for the Inbox, placed); Today, Assigned to me, labels and saved views list every task on its own row, so every task SHALL count there. The Inbox's header, the phone tab bar and the counts the native apps' tab bars show SHALL use the same Inbox number, and a project list's group counts (Tasks, sections, Later) and its Sub-projects rows SHALL count top-level tasks too. Counts SHALL be computed from local data so they are correct offline, and SHALL follow changes from other devices after sync; nothing is written for them.
 
 #### Scenario: Counts update live
 - **WHEN** a task in a project is completed
@@ -141,6 +141,18 @@ The sidebar SHALL show the number of Inbox tasks (OpenSpec `project-organization
 #### Scenario: Inbox count follows scheduling
 - **WHEN** the Inbox count reads 5 and the user schedules one of its tasks for tomorrow
 - **THEN** the count reads 4 at once, offline too, and the tab bar on a phone shows the same number
+
+#### Scenario: A task with nested subtasks
+- **WHEN** the Inbox holds one task with two subtasks, which have three and one subtasks of their own, all open
+- **THEN** the Inbox's sidebar count, its header and the phone tab bar read 1
+
+#### Scenario: Completing the parent
+- **WHEN** the user completes that task and leaves its two subtasks open
+- **THEN** the Inbox count reads 2, offline too, as the two subtasks are now the Inbox's top rows
+
+#### Scenario: Today lists every task
+- **WHEN** a task and its two subtasks are all due today
+- **THEN** Today's count reads 3, as Today lists each of them on its own row
 
 ### Requirement: Project tree in the sidebar
 The sidebar SHALL render non-archived projects as a tree ordered by position within each level, indenting each level 16 px beneath its parent, inside the sidebar's single scroller. Project rows SHALL be separated by at least 2 px; the open children of a project SHALL be joined to it by a thin vertical guide line in the border colour, running from below the parent's icon down the side of its last visible descendant, and an expanded top-level project's subtree SHALL be followed by 6 px of space before the next top-level project. The guide line is decoration: it is not read by assistive technology, which keeps the tree's levels. Each project SHALL show its icon in its colour, or a coloured dot when it has no icon. The tree SHALL be rendered from local data and SHALL reflect remote moves after sync without a reload.
@@ -228,7 +240,7 @@ The system SHALL never present a project as its own ancestor. The client SHALL r
 ### Requirement: Sub-projects inside a project view
 A project's view SHALL show a collapsible "Sub-projects" group at the top of its list, using the shared group header, naming each direct non-archived sub-project with its rolled-up open count, each opening that sub-project; the group SHALL be hidden when the project has no sub-projects. A sub-project row SHALL keep the columns of a task row: its project mark in the column of a task's checkbox and its name where a top-level task's title starts, so the project's own top-level tasks line up with the sub-projects and only subtasks are indented. The project's own open tasks follow the group. In the list layout without sections or a grouping, they SHALL follow under a "Tasks" group header with their open count, which folds per project on this device like the Sub-projects group, so they do not read as part of the Sub-projects group; where sections or a grouping are on, the first section or group header follows the group and no "Tasks" header is added. A project without sub-projects SHALL show no "Tasks" header. The board layout SHALL show no Sub-projects group, since its columns are the project's sections; the timeline layout SHALL show the group above its bars. Quick add in a project view SHALL add to that project only, not to its sub-projects. The group and the header SHALL be derived from local data, so they are correct offline and follow projects and tasks created, moved or archived on other devices after sync.
 
-In the list layout, a sub-project row with open tasks or sub-projects SHALL offer an arrow in its fold slot that opens the sub-project in place, while clicking its name still opens the sub-project. An open sub-project SHALL show its own open tasks, with their subtasks, in its section order without section headers (in the view's sort when one is chosen), then its own sub-projects as the same rows one step further in, so the rows add up to its count. Open or folded SHALL be a per-device preference, folded by default, never synced. Its tasks SHALL be rows of the list: the cursor keys, completion, Enter, the actions menu and inline editing SHALL work on them with Undo, and completing or editing one SHALL follow the person's role in the task's own project, so a viewer of that project sees read-only rows. A task SHALL be reordered only among the tasks of its own project; dropping a task on a sub-project row SHALL move it to that sub-project, and dropping it on the "Tasks" header or on one of the parent's section headers SHALL move it to the parent (at that section), each with Undo; the "Tasks" header SHALL stay while a sub-project is open, also when the parent has no open tasks. Ticked tasks of several projects SHALL not be placed among rows, and the app SHALL say why, and neither when the person may not edit tasks there. The view's sort, query filter and duration filter SHALL apply inside each open sub-project. With a grouping or the columns layout on, and in the timeline layout, no arrow SHALL be offered. Opened tasks SHALL be derived from local data, so they work offline and follow writes from other devices after sync.
+In the list layout, a sub-project row with open tasks or sub-projects SHALL offer an arrow in its fold slot that opens the sub-project in place, while clicking its name still opens the sub-project. An open sub-project SHALL show its own open tasks, with their subtasks, in its section order without section headers (in the view's sort when one is chosen), then its own sub-projects as the same rows one step further in, so its top-level rows add up to its count. Open or folded SHALL be a per-device preference, folded by default, never synced. Its tasks SHALL be rows of the list: the cursor keys, completion, Enter, the actions menu and inline editing SHALL work on them with Undo, and completing or editing one SHALL follow the person's role in the task's own project, so a viewer of that project sees read-only rows. A task SHALL be reordered only among the tasks of its own project; dropping a task on a sub-project row SHALL move it to that sub-project, and dropping it on the "Tasks" header or on one of the parent's section headers SHALL move it to the parent (at that section), each with Undo; the "Tasks" header SHALL stay while a sub-project is open, also when the parent has no open tasks. Ticked tasks of several projects SHALL not be placed among rows, and the app SHALL say why, and neither when the person may not edit tasks there. The view's sort, query filter and duration filter SHALL apply inside each open sub-project. With a grouping or the columns layout on, and in the timeline layout, no arrow SHALL be offered. Opened tasks SHALL be derived from local data, so they work offline and follow writes from other devices after sync.
 
 #### Scenario: Sub-project list
 - **WHEN** the user opens "Home", which has sub-projects "Garden" (3 open tasks, with a sub-project holding 1) and "Kitchen" (0)
@@ -359,7 +371,7 @@ Every project menu (the sidebar row, the project header, the All projects page) 
 - **THEN** Bob's sidebar is unchanged and no project operation is written
 
 ### Requirement: All projects page
-The app SHALL offer an All projects page at `/projects`, reachable with `g Shift+P`, from the palette and from an "All" action on the Projects header, using the page template: Active and Archived tabs with their counts while a project is archived (without one, the active list alone), a find field that narrows the tree keeping ancestors, New project and From a template as actions (below 768 px New project as the bar's one add and From a template in the page's menu), and the projects as a table. The table SHALL keep the project tree (sub-projects indented under their parent, fold and unfold, Collapse all and Expand all in the page menu) and SHALL show for each project its name with icon and colour, its health (statistics "Project health") with its detail, its progress as a ring and a percentage, its open task count, its next due date in the danger colour when it is before today, the members of a shared project as avatars (up to three, then "+n"), when it last changed, and its menu; a click anywhere on a row SHALL open the project. A row's figures SHALL follow the sidebar's rule: a folded row includes its live, unarchived sub-projects, an expanded row only its own tasks. A note under the table SHALL say that health is worked out on the device. Every column but People SHALL sort by its header among siblings, so the tree stays a tree: the first activation in the column's natural direction (health from the most urgent, last change from the newest, the others ascending), the second reversed, the third back to the user's own order, with missing values last in both directions and the sorted column marked for assistive technology; the sort lasts while the page is open. The rows SHALL be reachable by keyboard: Up and Down (and `j`, `k`), Home and End move between rows, Left folds a row or moves to its parent, Right unfolds it, Enter opens the project, and Down from the find field enters the table. The table SHALL drop columns from its end as it narrows (Updated under 68 rem, People under 60 rem, Progress under 52 rem, Next due under 44 rem, Open, Health and the health detail under 36 rem), so a phone shows the name without scrolling sideways; under 36 rem the health word SHALL move under the project name, the Health column and the visible header row SHALL be hidden, so the name keeps the row's width. Where the health detail is dropped, the health word SHALL still say why: it SHALL show the detail in a tooltip on hover and keyboard focus and in place under the word on a tap, without opening the project, and assistive technology SHALL read the detail at every width. The page SHALL render from local data, work offline, and update live after sync.
+The app SHALL offer an All projects page at `/projects`; below 768 px its active projects are the Projects tab's cards instead (phone-ui "The Projects tab as cards"), with From a template and Archived projects in its menu, and the rest of this requirement applies from 768 px and to the archived projects, reachable with `g Shift+P`, from the palette and from an "All" action on the Projects header, using the page template: Active and Archived tabs with their counts while a project is archived (without one, the active list alone), a find field that narrows the tree keeping ancestors, New project and From a template as actions (below 768 px New project as the bar's one add and From a template in the page's menu), and the projects as a table. The table SHALL keep the project tree (sub-projects indented under their parent, fold and unfold, Collapse all and Expand all in the page menu) and SHALL show for each project its name with icon and colour, its health (statistics "Project health") with its detail, its progress as a ring and a percentage, its open task count, its next due date in the danger colour when it is before today, the members of a shared project as avatars (up to three, then "+n"), when it last changed, and its menu; a click anywhere on a row SHALL open the project. A row's figures SHALL follow the sidebar's rule: a folded row includes its live, unarchived sub-projects, an expanded row only its own tasks. A note under the table SHALL say that health is worked out on the device. Every column but People SHALL sort by its header among siblings, so the tree stays a tree: the first activation in the column's natural direction (health from the most urgent, last change from the newest, the others ascending), the second reversed, the third back to the user's own order, with missing values last in both directions and the sorted column marked for assistive technology; the sort lasts while the page is open. The rows SHALL be reachable by keyboard: Up and Down (and `j`, `k`), Home and End move between rows, Left folds a row or moves to its parent, Right unfolds it, Enter opens the project, and Down from the find field enters the table. The table SHALL drop columns from its end as it narrows (Updated under 68 rem, People under 60 rem, Progress under 52 rem, Next due under 44 rem, Open, Health and the health detail under 36 rem), so a phone shows the name without scrolling sideways; under 36 rem the health word SHALL move under the project name, the Health column and the visible header row SHALL be hidden, so the name keeps the row's width. Where the health detail is dropped, the health word SHALL still say why: it SHALL show the detail in a tooltip on hover and keyboard focus and in place under the word on a tap, without opening the project, and assistive technology SHALL read the detail at every width. The page SHALL render from local data, work offline, and update live after sync.
 
 #### Scenario: Find a project
 - **WHEN** the user presses `g Shift+P` and types "des"
@@ -408,6 +420,10 @@ The app SHALL offer an All projects page at `/projects`, reachable with `g Shift
 #### Scenario: Large text on a phone
 - **WHEN** the page is opened at 360 px wide with the browser's text size at 20 px
 - **THEN** each row shows the project's full width name with its health word on the line under it, and there is no Health column
+
+#### Scenario: Cards on a phone
+- **WHEN** the person opens `/projects` on a 390 px phone
+- **THEN** the projects show as cards, not as a table, and the page's menu offers From a template and Archived projects
 
 ### Requirement: Drop a task on a project
 A task dragged from a list or a board SHALL be droppable on a project row in the sidebar, on the Inbox entry and on a pinned project in Favourites. While the pointer is over a target the target SHALL show the drop ring and the list SHALL not show a drop line. Dropping on a project SHALL move the task to that project exactly as the Move action does, with its sub-tasks, through the operation log, and a toast SHALL name the project with Undo. Dropping on the Inbox SHALL move the task to the Inbox as "Move to the Inbox" defines. When the dragged task is part of the bulk selection, every selected task SHALL move as one batch. Dropping on the project the task is already in, on a project the user may not add tasks to, or pressing Escape SHALL change nothing. The move SHALL apply locally at once, work offline through the outbox and converge per field like any move; on touch the drag starts after the same long press as reordering. `m` remains the keyboard way to move.
@@ -551,6 +567,25 @@ A task dragged from a list or a board SHALL be droppable on the Today entry of t
 #### Scenario: Offline
 - **WHEN** the phone is offline and the user drops a task on Today, and the laptop renames the same task meanwhile
 - **THEN** the task shows under Today at once, and after both sync every device shows the renamed task planned for today
+
+### Requirement: Drop a task on Anytime
+A task dragged from a list or a board SHALL be droppable on the Anytime entry of the sidebar. While the pointer is over it, Anytime SHALL show the drop ring and the list SHALL not show a drop line. Dropping SHALL clear the task's schedule (do-on date, start, time sector, evening and part of the day) as "Move to the Inbox" clears it, keeping its project, priority and deadline, through the operation log, and a toast SHALL read "Date removed from 1 task" with Undo. A repeating task SHALL keep its schedule, since clearing its date would end the series, and the toast SHALL say that it stays scheduled because it repeats. When the dragged task is part of the bulk selection, every selected task SHALL be cleared as one batch, and tasks without a schedule SHALL write nothing. Dropping a task the user may not edit, or pressing Escape, SHALL change nothing. The change SHALL apply locally at once, work offline through the outbox and converge per field like any date edit.
+
+#### Scenario: Drop on Anytime
+- **WHEN** the user drags "Report" of "Work", due today at 09:30 with a deadline on the 30th, from Today onto Anytime in the sidebar
+- **THEN** "Report" has no do-on date, stays in "Work" with its deadline, and the toast reads "Date removed from 1 task" with Undo
+
+#### Scenario: Several selected tasks
+- **WHEN** two selected dated tasks and one daily "Water plants" are dropped on Anytime
+- **THEN** the two lose their dates in one batch, "Water plants" keeps its date, the toast reads "Date removed from 2 tasks · “Water plants” repeats, so it stays scheduled", and one Undo restores both dates
+
+#### Scenario: Viewer of a shared project
+- **WHEN** the user drags a task of a project where they are a viewer onto Anytime
+- **THEN** nothing changes
+
+#### Scenario: Offline
+- **WHEN** the phone is offline and the user drops a dated task on Anytime, and the laptop renames the same task meanwhile
+- **THEN** the task has no date at once, and after both sync every device shows the renamed task without a date
 
 ### Requirement: Project marks across the signed-in app
 
@@ -718,3 +753,51 @@ Through the API:
 #### Scenario: Through the agent tools
 - **WHEN** an assistant calls `update_project` with `no_next_action: true` for "Family"
 - **THEN** the field is written as one operation and `list_projects` returns `no_next_action: true` for it
+
+### Requirement: Move several projects to the Trash
+While projects are ticked on the Projects page's Active tab or its Archived tab, and every ticked project is the user's own and not shared, the selection bar SHALL offer **Move to Trash**. It SHALL ask first, naming how many projects were ticked and how many open tasks go with them, and SHALL then move the ticked projects and their sub-projects, archived or not, to the Trash in one batch with one Undo toast. A shared sub-project SHALL stay, with everything under it, and SHALL move up to its nearest ancestor that stays; every project that goes keeps its tasks, as deleting one project does, and stays in the Trash for 30 days. While a shared project is ticked, the bar SHALL NOT offer Move to Trash. The batch SHALL apply locally at once, work offline and converge per field.
+
+#### Scenario: Clear the archive after an import
+- **WHEN** the user opens the Archived tab, chooses **Select all** in the page's menu and **Move to Trash** in the bar, and confirms "Move 200 projects to the Trash?"
+- **THEN** the archived projects and their sub-projects are in the Trash, the Archived tab is empty, and the toast's Undo brings them all back
+
+#### Scenario: A shared project in the selection
+- **WHEN** the user ticks "Home" and a shared project "Team"
+- **THEN** the bar offers Archive but not Move to Trash
+
+### Requirement: Select several archived projects
+The Archived tab SHALL tick projects as the Active tab does (Ctrl or ⌘+click, Shift+click, Space or x, Ctrl+A, Escape, and **Select projects** in the page's menu), only projects the user may restore being tickable. Its selection bar SHALL show the count, **Restore**, Move to Trash (see "Move several projects to the Trash") and Clear. Restore SHALL bring every ticked project back in one batch with one Undo toast, each one alone as restoring one does, and each SHALL join this device's list that automatic archiving skips. On both tabs, **Select all** in the page's menu SHALL show the boxes and tick every listed project the user may tick. Each tab keeps its own selection, cleared when the tab changes; the selection is device state, never synced.
+
+#### Scenario: Restore three at once
+- **WHEN** the user Ctrl+clicks three archived projects and chooses Restore in the bar
+- **THEN** the three are back in the sidebar in one batch, and Undo archives them again
+
+### Requirement: Reorder projects over the API
+`PATCH /api/v1/projects/{id}` SHALL accept `position`, a number, like the project's other fields, written through the operation log so devices converge on it by last-writer-wins and show the new order after their next sync. Projects SHALL be ordered by position among the projects with the same parent; a client moves a project by writing the midpoint between its new neighbours' positions, as the app does. A value that is not a number SHALL be refused with 400 and nothing written. Who may write it is as for the project's other fields (an admin or the owner of a shared project).
+
+#### Scenario: A client reorders a project
+- **WHEN** a client PATCHes `{"position": 1500.5}` on a project with a bearer token
+- **THEN** the response is 200 with the project carrying that position, and the sidebar on every device shows it in its new place after sync
+
+#### Scenario: Not a number
+- **WHEN** the body sets `position` to `"first"`
+- **THEN** the response is 400 and the project is unchanged
+
+### Requirement: Include sub-projects in a project's list
+A project's display panel SHALL offer "Include sub-projects", a switch, off by default, while the project is shown as a List and has at least one sub-project that is not archived. The choice SHALL be personal and per project, written as the `project_prefs.sub_projects` boolean through an operation that applies at once, works offline and converges per field; a missing or non-boolean value SHALL read as off. While on, the List SHALL hold the project's own open tasks and the open tasks of every sub-project at any depth that is not archived and not under an archived project, under the page's grouping, order, query filter and duration filter; a task of a sub-project SHALL show its project on its row, and a sub-project's task whose section belongs to its own project SHALL be listed under "No section". The Sub-projects group SHALL stay above the tasks without offering to open a sub-project in place. A sub-project's task SHALL keep its project, section and order: dragging it SHALL take no place among the rows, a project's own task SHALL take no place beside it, and a drop on a section header SHALL move it into the project with Undo. Quick add SHALL add to the project itself. Completed tasks, the Board, the Timeline and the Calendar SHALL be unchanged, and with the switch off the List SHALL be exactly as without it.
+
+#### Scenario: See everything under Work
+- **WHEN** "Work" has one task, its sub-project "Servers" one open and one completed task, and "Machines" under "Desktop" under "Work" one task, and the user turns on Include sub-projects in the display panel of "Work"
+- **THEN** the List of "Work" shows three tasks, "Servers" and "Machines" named on their rows, and the choice reaches the user's other devices after sync
+
+#### Scenario: Archived sub-project
+- **WHEN** Include sub-projects is on for "Work" and "Desktop" is archived
+- **THEN** the tasks of "Desktop" and "Machines" leave the List of "Work"
+
+#### Scenario: Not offered
+- **WHEN** the user opens the display panel of a project without sub-projects, or of "Work" on its Board
+- **THEN** the panel offers no Include sub-projects, and the Board shows only the tasks of "Work"
+
+#### Scenario: Drag keeps projects apart
+- **WHEN** Include sub-projects is on and the user drags a task of "Servers" between two rows
+- **THEN** no drop line shows and the task keeps its project, section and place

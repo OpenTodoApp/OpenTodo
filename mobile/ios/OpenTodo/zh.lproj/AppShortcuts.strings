@@ -5,3 +5,8 @@
 "Open quick add in ${applicationName}" = "在${applicationName}中打开快速添加";
 "What do I have today in ${applicationName}" = "我今天在${applicationName}里有什么";
 "What's on today in ${applicationName}" = "${applicationName}今天有什么";
+"New note in ${applicationName}" = "在${applicationName}中新建笔记";
+"Record a voice note in ${applicationName}" = "在${applicationName}中录制语音笔记";
+"Complete a task in ${applicationName}" = "在${applicationName}中完成任务";
+"Reschedule a task in ${applicationName}" = "在${applicationName}中重新安排任务";
+"Find tasks in ${applicationName}" = "在${applicationName}中查找任务";

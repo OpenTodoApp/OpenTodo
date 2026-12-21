@@ -126,8 +126,8 @@ describe('Settings → Workspaces', () => {
     await switchTo('w-fam')
     const r = await render(<WorkspacesSettings user={user} />)
     await openTab(r.container, 'Features')
-    await waitFor(() => !!r.container.querySelector('[data-feature-switch="habits"] [role="switch"]'))
-    const sw = (id: string) => r.container.querySelector<HTMLButtonElement>(`[data-feature-switch="${id}"] [role="switch"]`)!
+    await waitFor(() => !!r.container.querySelector('[data-feature-switch="habits"][role="switch"]'))
+    const sw = (id: string) => r.container.querySelector<HTMLButtonElement>(`[data-feature-switch="${id}"][role="switch"]`)!
     expect(r.container.querySelectorAll('[data-feature-switch]')).toHaveLength(8)
     expect(sw('focus').getAttribute('aria-checked')).toBe('false')
     expect(sw('habits').getAttribute('aria-checked')).toBe('true')
@@ -144,7 +144,7 @@ describe('Settings → Workspaces', () => {
     const r = await render(<WorkspacesSettings user={user} />)
     await openTab(r.container, 'Features')
     await waitFor(() => !!r.container.querySelector('[data-features-read-only]'))
-    const switches = [...r.container.querySelectorAll<HTMLButtonElement>('[data-feature-switch] [role="switch"]')]
+    const switches = [...r.container.querySelectorAll<HTMLButtonElement>('[data-feature-switch][role="switch"]')]
     expect(switches).toHaveLength(8)
     expect(switches.every((b) => b.disabled)).toBe(true)
     await r.unmount()

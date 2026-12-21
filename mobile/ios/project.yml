@@ -3,6 +3,7 @@ options:
   bundleIdPrefix: app.open-todo.ios
   deploymentTarget:
     iOS: "16.4"
+    watchOS: "10.0"
   createIntermediateGroups: true
   groupSortPosition: top
 
@@ -68,6 +69,9 @@ targets:
           - UIApplicationShortcutItemType: today
             UIApplicationShortcutItemTitle: Today
             UIApplicationShortcutItemIconSymbolName: calendar
+          - UIApplicationShortcutItemType: voice-note
+            UIApplicationShortcutItemTitle: Voice note
+            UIApplicationShortcutItemIconSymbolName: mic
           - UIApplicationShortcutItemType: change-server
             UIApplicationShortcutItemTitle: Change server
             UIApplicationShortcutItemIconSymbolName: server.rack
@@ -119,6 +123,7 @@ targets:
     dependencies:
       - target: OpenTodoWidget
       - target: OpenTodoShare
+      - target: OpenTodoWatch
     scheme:
       testTargets:
         - OpenTodoTests
@@ -133,6 +138,7 @@ targets:
       - path: Shared/Localizable.xcstrings
       - path: Shared/Contract
       - path: OpenTodo/WidgetPublication.swift
+      - path: Shared/Watch/DayDial.swift
       - path: OpenTodo/FocusActivity.swift
       - path: OpenTodo/Store.swift
       - path: OpenTodo/JSON.swift
@@ -190,6 +196,63 @@ targets:
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
 
+  # The Apple Watch companion (watch-companion-ios), embedded in the iPhone app (Watch/).
+  OpenTodoWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: OpenTodoWatch
+      - path: Shared/Watch
+      - path: Shared/Localizable.xcstrings
+    info:
+      path: OpenTodoWatch/Info.plist
+      properties:
+        CFBundleDisplayName: OpenTodo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # The Add complication opens the app on a new task (watch-countdown-add D2).
+        CFBundleURLTypes:
+          - CFBundleURLName: app.opentodo.watch
+            CFBundleURLSchemes: [opentodo]
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: app.open-todo.ios
+    entitlements:
+      path: OpenTodoWatch/OpenTodoWatch.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.open-todo]
+    dependencies:
+      - target: OpenTodoWatchWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.open-todo.ios.watchkitapp
+        INFOPLIST_FILE: OpenTodoWatch/Info.plist
+
+  OpenTodoWatchWidget:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: OpenTodoWatchWidget
+      - path: Shared/Watch
+      - path: Shared/Localizable.xcstrings
+    info:
+      path: OpenTodoWatchWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Today
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: OpenTodoWatchWidget/OpenTodoWatchWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.open-todo]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.open-todo.ios.watchkitapp.widget
+        INFOPLIST_FILE: OpenTodoWatchWidget/Info.plist
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+
   OpenTodoTests:
     type: bundle.unit-test
     platform: iOS
@@ -229,3 +292,7 @@ schemes:
     test:
       config: Debug
       targets: [OpenTodoTests, OpenTodoUITests]
+  OpenTodoWatch:
+    build:
+      targets:
+        OpenTodoWatch: all

@@ -546,3 +546,197 @@ On a touch screen, a tap on a link in the notes editor SHALL open the link inste
 #### Scenario: A mouse click
 - **WHEN** the user clicks a link in the notes with a mouse, without Ctrl or Cmd
 - **THEN** the caret is placed in the link and nothing opens
+
+### Requirement: Markdown markers around the caret
+While the editor has focus and the caret (or the start of the selection) is inside text with bold, italic, strikethrough, inline code or a link, the editor SHALL show that span's Markdown markers around it in a muted tone: `**` for bold, `_` for italic, `~~` for strikethrough, `` ` `` for inline code, and `[` before and `](address)` after a link. On a heading line holding the caret, the editor SHALL show its `#` markers in the margin at the line's start. The markers SHALL disappear when the caret leaves the span or the editor loses focus. They SHALL be drawn only: they SHALL NOT be part of the note's text, its plain-text projection, the clipboard or its sync, and the caret SHALL NOT stop inside them. A read-only note SHALL NOT show them.
+
+#### Scenario: Caret enters bold text
+- **WHEN** a note reads "take the **morning ferry**" and the user moves the caret into "morning"
+- **THEN** a muted `**` shows before "morning" and after "ferry", and the text is still bold
+
+#### Scenario: Caret leaves
+- **WHEN** the caret moves from "morning" to the next word, outside the bold span
+- **THEN** the markers are gone and the line reads "take the morning ferry" with "morning ferry" in bold
+
+#### Scenario: Markers are not text
+- **WHEN** the caret is inside a bold span and the user copies the paragraph, or another device syncs the note
+- **THEN** the copied text and the synced note hold the paragraph as before, with no marker characters added
+
+#### Scenario: Heading level
+- **WHEN** the caret is on a level-two heading
+- **THEN** `##` shows in the margin at the start of that line, and no other heading shows its markers
+
+### Requirement: Backspace undoes an input rule
+Right after an input rule changed the text (a Markdown shortcut such as `- `, `## ` or `**bold**`, or a smart typography replacement), pressing Backspace SHALL undo that rule and leave the characters exactly as they were typed, with the caret after them. Any other key, or moving the caret, SHALL end this, and Backspace SHALL then delete as usual.
+
+#### Scenario: A dash that was not a list
+- **WHEN** the user types `- ` at the start of a line, the line becomes a bullet item, and the user presses Backspace
+- **THEN** the line is a paragraph again holding `- ` with the caret after the space
+
+#### Scenario: Bold that was meant as stars
+- **WHEN** the user types `**note**`, it becomes bold "note", and the user presses Backspace
+- **THEN** the line holds `**note**` as typed, without bold
+
+### Requirement: Smart typography while typing
+While typing outside code, the editor SHALL replace a straight double or single quote with the opening or closing curly quote of the app's language, an apostrophe inside a word with a typographic apostrophe, three dots with an ellipsis, and two hyphens between spaces with an em dash between spaces. No replacement SHALL happen inside a code block or inline code, in pasted text, or in text written by another device. Each replacement is an ordinary edit of the note: it is saved offline at once and converges like any other edit.
+
+#### Scenario: Quotes in English
+- **WHEN** the app's language is English and the user types `"Hello," she said`
+- **THEN** the text reads “Hello,” she said
+
+#### Scenario: Quotes in German
+- **WHEN** the app's language is German and the user types `"Hallo"`
+- **THEN** the text reads „Hallo“
+
+#### Scenario: Not in code
+- **WHEN** the user types `"x" -- ...` inside inline code or a code block
+- **THEN** the characters stay exactly as typed
+
+#### Scenario: Flags stay flags
+- **WHEN** the user types `run --force` in a paragraph
+- **THEN** the text keeps both hyphens, because they are not between spaces
+
+### Requirement: Plain paste
+Pressing Cmd+Shift+V (Ctrl+Shift+V on other systems) in the editor SHALL paste the clipboard's plain text without reading it as Markdown or keeping its formatting: each line of the text becomes a line of the note, and Markdown characters stay as characters. An ordinary paste SHALL keep reading plain text as Markdown as it does today.
+
+#### Scenario: Paste Markdown as text
+- **WHEN** the clipboard holds `# Title` and `- item` on two lines and the user presses Cmd/Ctrl+Shift+V in a paragraph
+- **THEN** the note holds the two lines as typed, `# Title` and `- item`, with no heading and no list
+
+### Requirement: Highlighted code blocks
+A code block whose language is one the app knows SHALL colour its text by kind (keywords, strings, comments, and numbers, names and types) from four theme tokens that hold their contrast in light, dark and high-contrast themes. A block with no language or an unknown one SHALL stay one colour. The grammar for a language SHALL load from the app's own server only when a note shows a block in that language, and typing in a block SHALL never wait for it. The colours SHALL be drawn only: the block's text, its copy and its sync are unchanged.
+
+#### Scenario: A shell command
+- **WHEN** a note holds a code block with the language `bash` containing `echo "hi" # greet`
+- **THEN** `echo`, the string and the comment show in three different token colours
+
+#### Scenario: Unknown language
+- **WHEN** a code block has the language `klingon`
+- **THEN** its text shows in one colour and can be edited and copied as usual
+
+### Requirement: Dropping and placing the caret between blocks
+While an image, a block or text is dragged over the editor, a line in the accent colour SHALL show where it will be dropped. With the keyboard or a click, the caret SHALL be able to rest before or after a table, an image or a code block where there is no text line, shown as a short horizontal caret, and typing there SHALL start a new paragraph in that place.
+
+#### Scenario: Caret above a table
+- **WHEN** a note starts with a table and the user presses the up arrow from its first cell
+- **THEN** a horizontal caret shows above the table, and typing a letter starts a paragraph above it
+
+### Requirement: Readable note typography
+Text in the editor SHALL follow one set of typographic rules wherever the editor appears: headings with more space above than below and balanced line breaks, list bullets and numbers in the muted tone, quotes with a rule at the start edge in the default text tone, inline code on the sunken fill at a smaller size, links in the accent colour with an underline set below the letters, an accent caret and selections on the accent's soft fill. On a note's own page the body SHALL be larger than in the task panel, with lines kept to a reading width of about 70 characters, and long words SHALL break with hyphens in the app's language. The rules SHALL hold in light, dark and high-contrast themes and in right-to-left languages.
+
+#### Scenario: A long note on its page
+- **WHEN** the user opens a standalone note on its own page on a computer
+- **THEN** its body text is larger than the same note's text in the task panel, and no line is wider than the reading width
+
+#### Scenario: Right to left
+- **WHEN** the app's language is Arabic and a note holds a quote
+- **THEN** the quote's rule is on the right, the start edge of the line
+
+### Requirement: Task lines
+A paragraph whose only content is a link to a task SHALL read as a task line, in the editor and in rendered Markdown: the task's circle at the line's start in place of the link's icon, then the task's current title. Activating the circle SHALL complete the task, or reopen it when done, with the same feedback and Undo as ticking the task's row, and SHALL not move the caret. The line SHALL read the task's done state live, so completing the task anywhere ticks the line. The circle SHALL be a button named "Complete {title}" or "Reopen {title}" with its pressed state, a 44 px target on touch. Any other content in the paragraph SHALL make it an ordinary line with a link. A link to a habit SHALL keep its own mark and no circle.
+
+#### Scenario: Tick from the note
+- **WHEN** the user clicks the circle of the line "Send agenda" in a meeting note
+- **THEN** the task "Send agenda" is completed, the line reads done, and Undo reopens it
+
+#### Scenario: Tick from the Stream
+- **WHEN** the user clicks the circle of a task line in a Stream entry
+- **THEN** the task is completed and the note does not open
+
+#### Scenario: Completed elsewhere
+- **WHEN** "Send agenda" is completed from Today on another device and this one syncs
+- **THEN** the line in the note reads done without a write to the note
+
+#### Scenario: Typing beside the link
+- **WHEN** the user types "by Friday" after the link on a task line
+- **THEN** the line shows the link with its icon and no circle
+
+### Requirement: Links open by a click outside writing
+With a mouse or a pen, a plain click (the main button, no modifier key) on a link in the notes editor while the editor does not have focus SHALL open the link as a tap does on a touch screen: a web or mail address in a new tab (in the native apps, the system browser), and a link to a note, task or project in the app. The press SHALL neither focus the editor nor place the caret. While the editor has focus, a plain click SHALL place the caret and Ctrl or Cmd and a click SHALL open the link, as before. Clicks on text that is not a link SHALL still start editing. It reads the page only, so it works offline.
+
+#### Scenario: Click a link in a task's notes
+- **WHEN** the user is not writing in a task's notes and clicks the link "the ferry" (https://example.com/ferry)
+- **THEN** the address opens in a new tab and the notes are not put into editing
+
+#### Scenario: Click while writing
+- **WHEN** the caret is in the task's notes and the user clicks the same link
+- **THEN** the caret moves into the link's text and nothing opens
+
+### Requirement: The formatting row stays in view
+While the formatting row is shown (on a coarse pointer while the editor has focus, or through the Formatting toggle), it SHALL stay in view while a long note scrolls: at the top of the panel's or page's own scroller, just under the page's sticky header, on the scroller's background, with the note's corner buttons beside it, until the note's end scrolls past. It SHALL not become a chrome row of the page nor add a scroll region. A line of the note that wraps SHALL start at the text's edge, in a list item too. Nothing is stored, so offline behaviour and convergence are unchanged.
+
+#### Scenario: Formatting halfway down a long note
+- **WHEN** the user on a phone writes in a note longer than the screen and scrolls to its middle
+- **THEN** the formatting row is under the page's header, and tapping Bold applies bold to the selection
+
+#### Scenario: Past the note's end
+- **WHEN** the user scrolls on to the note's Project and Labels
+- **THEN** the row has left with the note's end and no longer covers anything
+
+#### Scenario: A wrapped bullet
+- **WHEN** a bullet's text wraps onto a second line
+- **THEN** the second line starts exactly under the first line's first letter
+
+### Requirement: Formulas and diagrams are drawn
+
+A fenced code block whose language is `math`, `latex` or `tex` SHALL be drawn as a display formula, and one whose language is `mermaid` SHALL be drawn as a diagram, wherever notes Markdown is rendered (a note, a task's notes, a comment, a public note page). There the drawing SHALL replace the source, and the block's Copy control SHALL copy the source.
+
+#### Scenario: A formula in a note
+- **WHEN** a note contains a fenced block with language `math` and the text `a^2 + b^2 = c^2`
+- **THEN** the note shows the formula drawn, and Copy on the block copies `a^2 + b^2 = c^2`
+
+#### Scenario: A diagram on a public note page
+- **WHEN** a published note contains a `mermaid` block `flowchart LR; Measure --> Fit`
+- **THEN** the page shows two boxes joined by an arrow
+
+### Requirement: Formulas and diagrams while writing
+
+In the editor the source of a formula or diagram block SHALL stay editable and the drawing SHALL be shown under it, redrawn after typing pauses. The slash menu SHALL offer **Formula** and **Diagram**, each inserting such a block with a short example.
+
+#### Scenario: A diagram while writing
+- **WHEN** the user types a `mermaid` block `flowchart LR; Measure --> Order --> Fit` in the editor and pauses
+- **THEN** a diagram with three boxes joined by arrows shows under the source, and the source can still be edited
+
+#### Scenario: Slash command
+- **WHEN** the user picks Diagram from the slash menu
+- **THEN** a `mermaid` block with a short example is inserted and its diagram is drawn
+
+### Requirement: A formula or diagram that cannot be drawn
+
+A source that cannot be drawn SHALL show one line saying the formula or diagram could not be drawn, with the source visible.
+
+#### Scenario: Broken formula
+- **WHEN** a `math` block holds `\frac{1}{`
+- **THEN** the block shows "Could not draw this formula" and its source
+
+### Requirement: Drawing stays on the device
+
+The stored text SHALL be the fenced block as written, so sync, offline editing, convergence, exports and other Markdown readers are unchanged. Drawing SHALL happen on the device, SHALL make no network request, and its code SHALL load only when a block needs it.
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the drawing code is in the app's cache
+- **THEN** formulas and diagrams draw as they do online, and edits to their source sync later like any note text
+
+#### Scenario: First load
+- **WHEN** the app starts on a screen with no formula or diagram
+- **THEN** neither drawing library is loaded
+
+### Requirement: Callouts
+
+A quote whose first line starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` (any letter case) SHALL be drawn as a callout of that kind, with the kind's icon and name and the marker hidden, wherever notes Markdown is rendered. The stored text SHALL stay the Markdown as written.
+
+#### Scenario: A warning in a note
+- **WHEN** a note contains `> [!WARNING]` followed by `> The fitters come on Tuesday.`
+- **THEN** the note shows a Warning callout with that sentence, and the API returns the same two lines
+
+#### Scenario: An ordinary quote
+- **WHEN** a quote does not start with a marker
+- **THEN** it is drawn as a quote
+
+### Requirement: Callouts while writing
+
+In the editor a quote that starts with a marker SHALL be drawn as a callout while the user writes, the marker shown as the kind's name except while the caret is inside it. The slash menu SHALL offer **Callout**, **Tip** and **Warning**, each turning the current line into a callout of that kind.
+
+#### Scenario: Slash command
+- **WHEN** the user picks Tip from the slash menu on the line `Measure twice`
+- **THEN** the line becomes a Tip callout and the note saves `> [!TIP]` and `> Measure twice` on two lines

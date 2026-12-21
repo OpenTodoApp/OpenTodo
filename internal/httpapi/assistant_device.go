@@ -16,7 +16,7 @@ import (
 
 // cspBase is the page policy with connect-src last, so allowed provider
 // origins are appended to it (design D3).
-const cspBase = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'"
+const cspBase = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'"
 
 // cspTTL bounds how long a process serves a policy after another process
 // (rolling update) changed the settings; a save in this process refreshes at once.

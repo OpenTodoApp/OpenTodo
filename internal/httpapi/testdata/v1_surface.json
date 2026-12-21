@@ -298,6 +298,42 @@
           "(type)": "array"
         }
       },
+      "label add": {
+        "args": {
+          "name": "required"
+        },
+        "flags": {
+          "color": "string"
+        },
+        "output": {
+          "(type)": "ref:label"
+        }
+      },
+      "label list": {
+        "output": {
+          "(type)": "array"
+        }
+      },
+      "label rename": {
+        "args": {
+          "new-name": "required",
+          "ref": "required"
+        },
+        "output": {
+          "(type)": "ref:label"
+        }
+      },
+      "label rm": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "yes": "bool"
+        },
+        "output": {
+          "(type)": "ref:label"
+        }
+      },
       "list": {
         "flags": {
           "all": "bool",
@@ -513,7 +549,8 @@
         },
         "flags": {
           "color": "string",
-          "idempotency-key": "string"
+          "idempotency-key": "string",
+          "parent": "string"
         },
         "output": {
           "(type)": "ref:project"
@@ -538,6 +575,7 @@
           "aisles": "bool",
           "no-aisles": "bool",
           "no-reusable": "bool",
+          "parent": "string",
           "reusable": "bool"
         },
         "output": {
@@ -1514,6 +1552,7 @@
         "completed_at": "number|null",
         "completed_by": "string|null",
         "created_at": "number",
+        "created_by": "string|null",
         "day_part": "string|null",
         "deadline": "string|null",
         "deleted_at": "number|null",
@@ -2179,6 +2218,10 @@
       "409",
       "listed"
     ],
+    "own_key_missing": [
+      "409",
+      "listed"
+    ],
     "owner_must_transfer": [
       "409",
       "listed"
@@ -2420,6 +2463,7 @@
         "url": "nullable_text"
       },
       "comments": {
+        "anchor": "nullable_text",
         "author_id": "id",
         "body": "string",
         "created_at": "number",
@@ -2428,13 +2472,16 @@
         "guest_name": "nullable_text",
         "id": "string",
         "mentions": "string_list",
+        "note_id": "nullable_string",
         "page_id": "nullable_string",
         "parent_id": "nullable_string",
+        "resolved_at": "nullable_number",
         "task_id": "id",
         "visibility": "string"
       },
       "fields": {
         "created_at": "number",
+        "default_value": "string",
         "deleted_at": "nullable_number",
         "id": "string",
         "name": "string",
@@ -2497,7 +2544,8 @@
         "position": "number",
         "start_date": "date",
         "target_date": "date",
-        "title": "objective_title"
+        "title": "objective_title",
+        "weight": "number"
       },
       "labels": {
         "color": "string",
@@ -2512,6 +2560,7 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       },
       "notes": {
@@ -2524,6 +2573,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -2557,7 +2607,9 @@
         "reviewed_at": "number",
         "row_layout": "string",
         "sort_by": "string",
-        "sort_dir": "string"
+        "sort_dir": "string",
+        "sub_projects": "bool",
+        "undated": "string"
       },
       "projects": {
         "aisles": "bool",
@@ -2590,6 +2642,7 @@
         "kind": "reminder_kind",
         "offset_minutes": "offset_minutes",
         "radius_m": "radius",
+        "repeat_minutes": "repeat_minutes",
         "task_id": "id",
         "urgent": "bool"
       },
@@ -2626,6 +2679,7 @@
       },
       "sections": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -2655,6 +2709,7 @@
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
         "created_at": "number",
+        "created_by": "nullable_string",
         "day_part": "day_part",
         "deadline": "date",
         "deleted_at": "nullable_number",
@@ -2667,6 +2722,7 @@
         "habit": "bool",
         "habit_amount": "number",
         "habit_anchor": "string",
+        "habit_ask": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_period": "string",
@@ -2687,6 +2743,7 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "reopen_subtasks": "bool",
         "request_status": "string",
         "requester": "requester",
         "rotation": "id_list",
@@ -2698,6 +2755,7 @@
         "span": "bool",
         "split_from": "split",
         "start": "start",
+        "start_time": "nullable_clock",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -2771,9 +2829,11 @@
         "inbox_row_layout": "string",
         "inbox_sort_by": "string",
         "inbox_sort_dir": "string",
+        "inbox_undated": "string",
         "language": "string",
         "maps": "string",
         "method_mode": "string",
+        "notes_per_day": "number",
         "objectives": "string",
         "priority_circle_style": "string",
         "priority_name_1": "string",
@@ -2781,8 +2841,10 @@
         "priority_name_3": "string",
         "priority_name_4": "string",
         "quick_filters": "string",
+        "quick_queries": "string",
         "reminder_default_dated": "string",
         "reminder_default_timed": "string",
+        "reminder_sound": "string",
         "routines_hide_successes": "string",
         "routines_seen_at": "number",
         "row_click": "string",
@@ -2800,6 +2862,7 @@
         "theme_mode": "string",
         "time_format": "string",
         "time_sectors": "string",
+        "tips": "string",
         "today_assignees": "string",
         "today_done": "string",
         "today_events": "string",
@@ -2846,6 +2909,7 @@
         "sort_by": "string",
         "sort_dir": "string",
         "subtasks": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -2871,6 +2935,7 @@
       "project_prefs": "array",
       "projects": "array",
       "reminders": "array",
+      "resurface": "array",
       "review": "array",
       "rules": "array",
       "sections": "array",
@@ -3020,6 +3085,7 @@
         "items[].habit": "boolean?",
         "items[].habit_amount": "number?",
         "items[].habit_anchor": "string?",
+        "items[].habit_ask": "boolean?",
         "items[].habit_period": "string?",
         "items[].habit_step": "number?",
         "items[].habit_target": "integer?",
@@ -3039,6 +3105,7 @@
         "items[].priority": "integer?",
         "items[].project_id": "string?",
         "items[].recurrence": "string?",
+        "items[].reopen_subtasks": "boolean?",
         "items[].section_id": "string?",
         "items[].sector": "string|null?",
         "items[].span": "boolean?",
@@ -3279,6 +3346,7 @@
         "tasks[].blocked_by": "array",
         "tasks[].completed": "boolean",
         "tasks[].created_at": "string",
+        "tasks[].created_by": "string",
         "tasks[].due": "object",
         "tasks[].evening": "boolean",
         "tasks[].fields": "object",
@@ -3477,6 +3545,7 @@
         "due_today[].blocked_by": "array",
         "due_today[].completed": "boolean",
         "due_today[].created_at": "string",
+        "due_today[].created_by": "string",
         "due_today[].due": "object",
         "due_today[].evening": "boolean",
         "due_today[].fields": "object",
@@ -3632,6 +3701,7 @@
         "updates[].habit": "boolean?",
         "updates[].habit_amount": "number?",
         "updates[].habit_anchor": "string?",
+        "updates[].habit_ask": "boolean?",
         "updates[].habit_period": "string?",
         "updates[].habit_step": "number?",
         "updates[].habit_target": "integer?",
@@ -3648,6 +3718,7 @@
         "updates[].origin_url": "string|null?",
         "updates[].priority": "integer?",
         "updates[].recurrence": "string|null?",
+        "updates[].reopen_subtasks": "boolean?",
         "updates[].rotation": "array|null?",
         "updates[].sector": "string|null?",
         "updates[].span": "boolean?",
@@ -3685,6 +3756,7 @@
       "url": "nullable_text"
     },
     "comment": {
+      "anchor": "nullable_text",
       "author_id": "id",
       "body": "string",
       "created_at": "number",
@@ -3692,13 +3764,16 @@
       "edited_at": "nullable_number",
       "guest_name": "nullable_text",
       "mentions": "string_list",
+      "note_id": "nullable_string",
       "page_id": "nullable_string",
       "parent_id": "nullable_string",
+      "resolved_at": "nullable_number",
       "task_id": "id",
       "visibility": "string"
     },
     "field": {
       "created_at": "number",
+      "default_value": "string",
       "deleted_at": "nullable_number",
       "name": "string",
       "options": "string",
@@ -3708,12 +3783,16 @@
       "workspace_id": "nullable_string"
     },
     "form": {
+      "accent": "form_accent",
       "attachments": "bool",
+      "brand": "form_brand",
       "confirm_email": "bool",
       "confirmation": "string",
       "created_at": "number",
       "deleted_at": "nullable_number",
       "fields": "form_fields",
+      "intro": "form_intro",
+      "logo": "number",
       "name": "string",
       "origins": "string_list",
       "position": "number",
@@ -3752,7 +3831,8 @@
       "position": "number",
       "start_date": "date",
       "target_date": "date",
-      "title": "objective_title"
+      "title": "objective_title",
+      "weight": "number"
     },
     "goal_link": {
       "created_at": "number",
@@ -3792,6 +3872,7 @@
       "row_layout": "string",
       "sort_by": "string",
       "sort_dir": "string",
+      "undated": "string",
       "workspace_id": "nullable_string"
     },
     "memory": {
@@ -3809,6 +3890,7 @@
       "notes_doc": "doc",
       "position": "number",
       "project_id": "nullable_string",
+      "shelved_at": "nullable_number",
       "template": "bool",
       "title": "string",
       "workspace_id": "nullable_string"
@@ -3859,7 +3941,9 @@
       "reviewed_at": "number",
       "row_layout": "string",
       "sort_by": "string",
-      "sort_dir": "string"
+      "sort_dir": "string",
+      "sub_projects": "bool",
+      "undated": "string"
     },
     "reminder": {
       "created_at": "number",
@@ -3870,8 +3954,14 @@
       "kind": "reminder_kind",
       "offset_minutes": "offset_minutes",
       "radius_m": "radius",
+      "repeat_minutes": "repeat_minutes",
       "task_id": "id",
       "urgent": "bool"
+    },
+    "resurface": {
+      "next_day": "string",
+      "seen_day": "string",
+      "step": "number"
     },
     "review": {
       "carry_over": "string",
@@ -3904,6 +3994,7 @@
     },
     "section": {
       "aisle": "nullable_string",
+      "archived_at": "nullable_number",
       "color": "nullable_string",
       "created_at": "number",
       "deleted_at": "nullable_number",
@@ -3931,6 +4022,7 @@
       "completed_at": "nullable_number",
       "completed_by": "nullable_string",
       "created_at": "number",
+      "created_by": "nullable_string",
       "day_part": "day_part",
       "deadline": "date",
       "deleted_at": "nullable_number",
@@ -3943,6 +4035,7 @@
       "habit": "bool",
       "habit_amount": "number",
       "habit_anchor": "string",
+      "habit_ask": "bool",
       "habit_color": "string",
       "habit_graduated_at": "nullable_number",
       "habit_period": "string",
@@ -3962,6 +4055,7 @@
       "priority": "priority",
       "project_id": "nullable_string",
       "recurrence": "recurrence",
+      "reopen_subtasks": "bool",
       "request_status": "string",
       "requester": "requester",
       "rotation": "id_list",
@@ -3973,6 +4067,7 @@
       "span": "bool",
       "split_from": "split",
       "start": "start",
+      "start_time": "nullable_clock",
       "tiny": "bool",
       "title": "string",
       "workspace_id": "nullable_string"
@@ -4043,9 +4138,11 @@
       "inbox_row_layout": "string",
       "inbox_sort_by": "string",
       "inbox_sort_dir": "string",
+      "inbox_undated": "string",
       "language": "string",
       "maps": "string",
       "method_mode": "string",
+      "notes_per_day": "number",
       "objectives": "string",
       "priority_circle_style": "string",
       "priority_name_1": "string",
@@ -4053,8 +4150,10 @@
       "priority_name_3": "string",
       "priority_name_4": "string",
       "quick_filters": "string",
+      "quick_queries": "string",
       "reminder_default_dated": "string",
       "reminder_default_timed": "string",
+      "reminder_sound": "string",
       "routines_hide_successes": "string",
       "routines_seen_at": "number",
       "row_click": "string",
@@ -4072,6 +4171,7 @@
       "theme_mode": "string",
       "time_format": "string",
       "time_sectors": "string",
+      "tips": "string",
       "today_assignees": "string",
       "today_done": "string",
       "today_events": "string",
@@ -4117,6 +4217,7 @@
       "sort_by": "string",
       "sort_dir": "string",
       "subtasks": "string",
+      "undated": "string",
       "workspace_id": "nullable_string"
     }
   },
@@ -4176,6 +4277,9 @@
       "policy": "signed-in"
     },
     "DELETE /api/v1/forms/{id}/link": {
+      "policy": "signed-in.full-tokens"
+    },
+    "DELETE /api/v1/forms/{id}/logo": {
       "policy": "signed-in.full-tokens"
     },
     "DELETE /api/v1/frames/{id}": {
@@ -4270,6 +4374,19 @@
     },
     "DELETE /api/v1/notes/{id}/page": {
       "policy": "signed-in.full-tokens"
+    },
+    "DELETE /api/v1/notes/{id}/presence": {
+      "policy": "signed-in",
+      "response": {
+        "clients": "array",
+        "clients[].client": "string",
+        "clients[].name": "string",
+        "clients[].state": "object",
+        "clients[].user_id": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "DELETE /api/v1/notes/{id}/purge": {
       "policy": "signed-in",
@@ -4687,6 +4804,17 @@
         "200"
       ]
     },
+    "GET /api/v1/agents/{id}/projects": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "projects": "array",
+        "projects[].id": "string",
+        "projects[].role": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/agents/{id}/tokens": {
       "policy": "signed-in.full-tokens",
       "response": {
@@ -4985,7 +5113,10 @@
         "settings.local": "object",
         "settings.local.dir": "string",
         "settings.retention": "object",
+        "settings.retention.keepDaily": "number",
+        "settings.retention.keepHourly": "number",
         "settings.retention.keepLast": "number",
+        "settings.retention.keepWeekly": "number",
         "settings.retention.maxAgeDays": "number",
         "settings.s3": "object",
         "settings.s3.accessKey": "string",
@@ -5043,12 +5174,17 @@
         "subscriptions[].caps.update": "boolean",
         "subscriptions[].color": "string",
         "subscriptions[].connectionId": "string",
+        "subscriptions[].connectionName": "string",
         "subscriptions[].editEvents": "boolean",
         "subscriptions[].enabled": "boolean",
         "subscriptions[].id": "string",
         "subscriptions[].lastSuccessAt": "number|null",
         "subscriptions[].managed": "boolean",
-        "subscriptions[].name": "string"
+        "subscriptions[].mine": "boolean",
+        "subscriptions[].name": "string",
+        "subscriptions[].syncState": "string",
+        "subscriptions[].syncedAt": "number|null",
+        "subscriptions[].workspaceId": "string|null"
       },
       "statuses": [
         "200"
@@ -5059,6 +5195,7 @@
       "response": {
         "feed": "object|null",
         "feed.createdAt": "number",
+        "feed.includeHabits": "boolean",
         "feed.lastUsedAt": "number|null"
       },
       "statuses": [
@@ -5078,13 +5215,15 @@
         "subscriptions[].lastError": "string",
         "subscriptions[].lastFetchAt": "number|null",
         "subscriptions[].lastSuccessAt": "number|null",
+        "subscriptions[].mine": "boolean",
         "subscriptions[].name": "string",
         "subscriptions[].nextFetchAt": "number",
         "subscriptions[].refreshSeconds": "number|null",
         "subscriptions[].stoppedReason": "string",
         "subscriptions[].updatedAt": "number",
         "subscriptions[].url": "string",
-        "subscriptions[].warnings": "array"
+        "subscriptions[].warnings": "array",
+        "subscriptions[].workspaceId": "string|null"
       },
       "statuses": [
         "200"
@@ -5204,6 +5343,7 @@
         "memory": "array",
         "places": "array",
         "project_prefs": "array",
+        "resurface": "array",
         "review": "array",
         "themes": "array",
         "time_entries": "array",
@@ -5224,6 +5364,7 @@
       "response": {
         "fields": "array",
         "fields[].created_at": "number",
+        "fields[].default_value": "string",
         "fields[].deleted_at": "nullable_number",
         "fields[].id": "string",
         "fields[].name": "string",
@@ -5238,6 +5379,7 @@
       "policy": "signed-in",
       "response": {
         "created_at": "number",
+        "default_value": "string",
         "deleted_at": "nullable_number",
         "id": "string",
         "name": "string",
@@ -5247,6 +5389,9 @@
         "type": "string",
         "workspace_id": "nullable_string"
       }
+    },
+    "GET /api/v1/form-logos/{id}": {
+      "policy": "signed-in"
     },
     "GET /api/v1/forms/{id}/link": {
       "policy": "signed-in.full-tokens",
@@ -5265,7 +5410,14 @@
     "GET /api/v1/forms/{token}": {
       "policy": "public",
       "response": {
+        "accent": "object|null",
+        "accent.button": "string",
+        "accent.dark": "string",
+        "accent.input": "string",
+        "accent.light": "string",
+        "accent.on": "string",
         "attachments": "boolean",
+        "brand": "string",
         "confirmEmail": "boolean",
         "fields": "array",
         "files": "object",
@@ -5273,12 +5425,17 @@
         "files.maxFiles": "number",
         "files.types": "array",
         "honeypot": "string",
+        "intro": "string",
+        "logo": "number",
         "name": "string",
         "stamp": "string"
       },
       "statuses": [
         "200"
       ]
+    },
+    "GET /api/v1/forms/{token}/logo": {
+      "policy": "public"
     },
     "GET /api/v1/frames": {
       "policy": "signed-in",
@@ -5375,7 +5532,8 @@
         "goals[].position": "number",
         "goals[].start_date": "date",
         "goals[].target_date": "date",
-        "goals[].title": "objective_title"
+        "goals[].title": "objective_title",
+        "goals[].weight": "number"
       }
     },
     "GET /api/v1/goals/{id}": {
@@ -5399,7 +5557,8 @@
         "position": "number",
         "start_date": "date",
         "target_date": "date",
-        "title": "objective_title"
+        "title": "objective_title",
+        "weight": "number"
       }
     },
     "GET /api/v1/habits": {
@@ -5648,6 +5807,7 @@
         "labels[].row_layout": "string",
         "labels[].sort_by": "string",
         "labels[].sort_dir": "string",
+        "labels[].undated": "string",
         "labels[].workspace_id": "nullable_string"
       }
     },
@@ -5666,6 +5826,7 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -5688,6 +5849,9 @@
     "GET /api/v1/maps/search": {
       "policy": "signed-in.full-tokens",
       "response": {
+        "attribution": "object",
+        "attribution.name": "string",
+        "attribution.url": "string",
         "results": "array",
         "results[].address": "string",
         "results[].lat": "number",
@@ -6246,6 +6410,7 @@
         "notes[].notes_doc": "doc",
         "notes[].position": "number",
         "notes[].project_id": "nullable_string",
+        "notes[].shelved_at": "nullable_number",
         "notes[].template": "bool",
         "notes[].title": "string",
         "notes[].workspace_id": "nullable_string"
@@ -6265,6 +6430,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -6309,6 +6475,7 @@
         "encrypted": "boolean",
         "expiresAt": "number|null",
         "id": "string",
+        "includeComments": "boolean",
         "label": "string|null",
         "lastOpenedAt": "number|null",
         "noteId": "string",
@@ -6795,6 +6962,7 @@
         "reminders[].kind": "reminder_kind",
         "reminders[].offset_minutes": "offset_minutes",
         "reminders[].radius_m": "radius",
+        "reminders[].repeat_minutes": "repeat_minutes",
         "reminders[].task_id": "id",
         "reminders[].urgent": "bool"
       }
@@ -6811,6 +6979,7 @@
         "kind": "reminder_kind",
         "offset_minutes": "offset_minutes",
         "radius_m": "radius",
+        "repeat_minutes": "repeat_minutes",
         "task_id": "id",
         "urgent": "bool"
       }
@@ -7067,6 +7236,7 @@
       "response": {
         "sections": "array",
         "sections[].aisle": "nullable_string",
+        "sections[].archived_at": "nullable_number",
         "sections[].color": "nullable_string",
         "sections[].created_at": "number",
         "sections[].deleted_at": "nullable_number",
@@ -7082,6 +7252,7 @@
       "policy": "signed-in",
       "response": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -7253,6 +7424,8 @@
         "defaults.geocoder_url": "string",
         "defaults.tiles_url": "string",
         "enabled": "boolean",
+        "geocoder": "string",
+        "geocoder_key_set": "boolean",
         "geocoder_url": "string",
         "locked": "array",
         "tiles_url": "string"
@@ -7452,6 +7625,7 @@
         "pages[].encrypted": "boolean",
         "pages[].expiresAt": "number|null",
         "pages[].id": "string",
+        "pages[].includeComments": "boolean",
         "pages[].includeMap": "boolean",
         "pages[].kind": "string",
         "pages[].label": "string|null",
@@ -7484,6 +7658,7 @@
         "tasks[].completed_at": "nullable_number",
         "tasks[].completed_by": "nullable_string",
         "tasks[].created_at": "number",
+        "tasks[].created_by": "nullable_string",
         "tasks[].day_part": "day_part",
         "tasks[].deadline": "date",
         "tasks[].deleted_at": "nullable_number",
@@ -7497,6 +7672,7 @@
         "tasks[].habit": "bool",
         "tasks[].habit_amount": "number",
         "tasks[].habit_anchor": "string",
+        "tasks[].habit_ask": "bool",
         "tasks[].habit_color": "string",
         "tasks[].habit_graduated_at": "nullable_number",
         "tasks[].habit_period": "string",
@@ -7517,6 +7693,7 @@
         "tasks[].priority": "priority",
         "tasks[].project_id": "nullable_string",
         "tasks[].recurrence": "recurrence",
+        "tasks[].reopen_subtasks": "bool",
         "tasks[].request_status": "string",
         "tasks[].requester": "requester",
         "tasks[].rotation": "id_list",
@@ -7528,6 +7705,7 @@
         "tasks[].span": "bool",
         "tasks[].split_from": "split",
         "tasks[].start": "start",
+        "tasks[].start_time": "nullable_clock",
         "tasks[].tiny": "bool",
         "tasks[].title": "string",
         "tasks[].workspace_id": "nullable_string"
@@ -7545,6 +7723,7 @@
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
         "created_at": "number",
+        "created_by": "nullable_string",
         "day_part": "day_part",
         "deadline": "date",
         "deleted_at": "nullable_number",
@@ -7558,6 +7737,7 @@
         "habit": "bool",
         "habit_amount": "number",
         "habit_anchor": "string",
+        "habit_ask": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_period": "string",
@@ -7578,6 +7758,7 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "reopen_subtasks": "bool",
         "request_status": "string",
         "requester": "requester",
         "rotation": "id_list",
@@ -7589,6 +7770,7 @@
         "span": "bool",
         "split_from": "split",
         "start": "start",
+        "start_time": "nullable_clock",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -7871,6 +8053,7 @@
         "views[].sort_by": "string",
         "views[].sort_dir": "string",
         "views[].subtasks": "string",
+        "views[].undated": "string",
         "views[].workspace_id": "nullable_string"
       }
     },
@@ -7899,8 +8082,19 @@
         "sort_by": "string",
         "sort_dir": "string",
         "subtasks": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
+    },
+    "GET /api/v1/views/{id}/tasks": {
+      "policy": "signed-in",
+      "response": {
+        "tasks": "array",
+        "warnings": "array"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/webhooks": {
       "policy": "signed-in",
@@ -8169,13 +8363,29 @@
         "200"
       ]
     },
+    "PATCH /api/v1/calendar-feeds/feed": {
+      "policy": "signed-in",
+      "request": {
+        "includeHabits": "boolean|null?"
+      },
+      "response": {
+        "feed": "object|null",
+        "feed.createdAt": "number",
+        "feed.includeHabits": "boolean",
+        "feed.lastUsedAt": "number|null"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "PATCH /api/v1/calendar-feeds/subscriptions/{id}": {
       "policy": "signed-in",
       "request": {
         "color": "string|null?",
         "enabled": "boolean|null?",
         "name": "string|null?",
-        "url": "string|null?"
+        "url": "string|null?",
+        "workspaceId": "any"
       },
       "response": {
         "subscription": "object|null",
@@ -8188,13 +8398,15 @@
         "subscription.lastError": "string",
         "subscription.lastFetchAt": "number|null",
         "subscription.lastSuccessAt": "number|null",
+        "subscription.mine": "boolean",
         "subscription.name": "string",
         "subscription.nextFetchAt": "number",
         "subscription.refreshSeconds": "number|null",
         "subscription.stoppedReason": "string",
         "subscription.updatedAt": "number",
         "subscription.url": "string",
-        "subscription.warnings": "array"
+        "subscription.warnings": "array",
+        "subscription.workspaceId": "string|null"
       },
       "statuses": [
         "200"
@@ -8347,6 +8559,7 @@
       "policy": "signed-in",
       "request": {
         "created_at": "number?",
+        "default_value": "string?",
         "deleted_at": "nullable_number?",
         "name": "string?",
         "options": "string?",
@@ -8357,6 +8570,7 @@
       },
       "response": {
         "created_at": "number",
+        "default_value": "string",
         "deleted_at": "nullable_number",
         "id": "string",
         "name": "string",
@@ -8452,7 +8666,8 @@
         "position": "number?",
         "start_date": "date?",
         "target_date": "date?",
-        "title": "objective_title?"
+        "title": "objective_title?",
+        "weight": "number?"
       },
       "response": {
         "color": "string",
@@ -8473,7 +8688,8 @@
         "position": "number",
         "start_date": "date",
         "target_date": "date",
-        "title": "objective_title"
+        "title": "objective_title",
+        "weight": "number"
       }
     },
     "PATCH /api/v1/issues/connections/{id}": {
@@ -8545,6 +8761,7 @@
         "row_layout": "string?",
         "sort_by": "string?",
         "sort_dir": "string?",
+        "undated": "string?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -8560,6 +8777,7 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -8596,6 +8814,7 @@
         "notes_doc": "doc?",
         "position": "number?",
         "project_id": "nullable_string?",
+        "shelved_at": "nullable_number?",
         "template": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -8612,6 +8831,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -8819,6 +9039,7 @@
         "kind": "reminder_kind?",
         "offset_minutes": "offset_minutes?",
         "radius_m": "radius?",
+        "repeat_minutes": "repeat_minutes?",
         "task_id": "id?",
         "urgent": "bool?"
       },
@@ -8832,6 +9053,7 @@
         "kind": "reminder_kind",
         "offset_minutes": "offset_minutes",
         "radius_m": "radius",
+        "repeat_minutes": "repeat_minutes",
         "task_id": "id",
         "urgent": "bool"
       }
@@ -8846,6 +9068,7 @@
       "policy": "signed-in",
       "request": {
         "aisle": "nullable_string?",
+        "archived_at": "nullable_number?",
         "color": "nullable_string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
@@ -8857,6 +9080,7 @@
       },
       "response": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -8897,6 +9121,7 @@
         "completed_at": "nullable_number?",
         "completed_by": "nullable_string?",
         "created_at": "number?",
+        "created_by": "nullable_string?",
         "day_part": "day_part?",
         "deadline": "date?",
         "deleted_at": "nullable_number?",
@@ -8909,6 +9134,7 @@
         "habit": "bool?",
         "habit_amount": "number?",
         "habit_anchor": "string?",
+        "habit_ask": "bool?",
         "habit_color": "string?",
         "habit_graduated_at": "nullable_number?",
         "habit_period": "string?",
@@ -8928,6 +9154,7 @@
         "priority": "priority?",
         "project_id": "nullable_string?",
         "recurrence": "recurrence?",
+        "reopen_subtasks": "bool?",
         "request_status": "string?",
         "requester": "requester?",
         "rotation": "id_list?",
@@ -8939,6 +9166,7 @@
         "span": "bool?",
         "split_from": "split?",
         "start": "start?",
+        "start_time": "nullable_clock?",
         "tiny": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -8953,6 +9181,7 @@
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
         "created_at": "number",
+        "created_by": "nullable_string",
         "day_part": "day_part",
         "deadline": "date",
         "deleted_at": "nullable_number",
@@ -8966,6 +9195,7 @@
         "habit": "bool",
         "habit_amount": "number",
         "habit_anchor": "string",
+        "habit_ask": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_period": "string",
@@ -8986,6 +9216,7 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "reopen_subtasks": "bool",
         "request_status": "string",
         "requester": "requester",
         "rotation": "id_list",
@@ -8997,6 +9228,7 @@
         "span": "bool",
         "split_from": "split",
         "start": "start",
+        "start_time": "nullable_clock",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -9061,6 +9293,7 @@
         "sort_by": "string?",
         "sort_dir": "string?",
         "subtasks": "string?",
+        "undated": "string?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -9086,6 +9319,7 @@
         "sort_by": "string",
         "sort_dir": "string",
         "subtasks": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -9539,7 +9773,8 @@
         "labels": "array?",
         "pauseReminders": "boolean|null?",
         "projects": "array?",
-        "to": "string"
+        "to": "string",
+        "workspaces": "array?"
       },
       "response": {
         "away": "string",
@@ -9660,6 +9895,7 @@
       "response": {
         "feed": "object|null",
         "feed.createdAt": "number",
+        "feed.includeHabits": "boolean",
         "feed.lastUsedAt": "number|null",
         "url": "string"
       },
@@ -9673,7 +9909,8 @@
         "color": "string|null?",
         "enabled": "boolean|null?",
         "name": "string|null?",
-        "url": "string|null?"
+        "url": "string|null?",
+        "workspaceId": "any"
       },
       "response": {
         "subscription": "object|null",
@@ -9686,13 +9923,15 @@
         "subscription.lastError": "string",
         "subscription.lastFetchAt": "number|null",
         "subscription.lastSuccessAt": "number|null",
+        "subscription.mine": "boolean",
         "subscription.name": "string",
         "subscription.nextFetchAt": "number",
         "subscription.refreshSeconds": "number|null",
         "subscription.stoppedReason": "string",
         "subscription.updatedAt": "number",
         "subscription.url": "string",
-        "subscription.warnings": "array"
+        "subscription.warnings": "array",
+        "subscription.workspaceId": "string|null"
       },
       "statuses": [
         "201"
@@ -9711,13 +9950,15 @@
         "subscription.lastError": "string",
         "subscription.lastFetchAt": "number|null",
         "subscription.lastSuccessAt": "number|null",
+        "subscription.mine": "boolean",
         "subscription.name": "string",
         "subscription.nextFetchAt": "number",
         "subscription.refreshSeconds": "number|null",
         "subscription.stoppedReason": "string",
         "subscription.updatedAt": "number",
         "subscription.url": "string",
-        "subscription.warnings": "array"
+        "subscription.warnings": "array",
+        "subscription.workspaceId": "string|null"
       },
       "statuses": [
         "200"
@@ -9944,6 +10185,7 @@
       "policy": "signed-in",
       "request": {
         "created_at": "number?",
+        "default_value": "string?",
         "deleted_at": "nullable_number?",
         "name": "string?",
         "options": "string?",
@@ -9954,6 +10196,7 @@
       },
       "response": {
         "created_at": "number",
+        "default_value": "string",
         "deleted_at": "nullable_number",
         "id": "string",
         "name": "string",
@@ -10092,7 +10335,8 @@
         "position": "number?",
         "start_date": "date?",
         "target_date": "date?",
-        "title": "objective_title?"
+        "title": "objective_title?",
+        "weight": "number?"
       },
       "response": {
         "color": "string",
@@ -10113,7 +10357,8 @@
         "position": "number",
         "start_date": "date",
         "target_date": "date",
-        "title": "objective_title"
+        "title": "objective_title",
+        "weight": "number"
       }
     },
     "POST /api/v1/habits/{id}/log": {
@@ -10509,6 +10754,7 @@
         "row_layout": "string?",
         "sort_by": "string?",
         "sort_dir": "string?",
+        "undated": "string?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -10524,6 +10770,7 @@
         "row_layout": "string",
         "sort_by": "string",
         "sort_dir": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -11033,6 +11280,7 @@
         "notes_doc": "doc?",
         "position": "number?",
         "project_id": "nullable_string?",
+        "shelved_at": "nullable_number?",
         "template": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -11049,6 +11297,7 @@
         "notes_doc": "doc",
         "position": "number",
         "project_id": "nullable_string",
+        "shelved_at": "nullable_number",
         "template": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -11089,6 +11338,7 @@
       "policy": "signed-in.full-tokens.recent",
       "request": {
         "expiresInDays": "number|null?",
+        "includeComments": "boolean|null?",
         "label": "string|null?",
         "snapshot": "string",
         "wrappedKey": "string"
@@ -11097,6 +11347,7 @@
         "encrypted": "boolean",
         "expiresAt": "number|null",
         "id": "string",
+        "includeComments": "boolean",
         "label": "string|null",
         "link": "string",
         "noteId": "string",
@@ -11639,6 +11890,7 @@
         "kind": "reminder_kind?",
         "offset_minutes": "offset_minutes?",
         "radius_m": "radius?",
+        "repeat_minutes": "repeat_minutes?",
         "task_id": "id",
         "urgent": "bool?"
       },
@@ -11652,6 +11904,7 @@
         "kind": "reminder_kind",
         "offset_minutes": "offset_minutes",
         "radius_m": "radius",
+        "repeat_minutes": "repeat_minutes",
         "task_id": "id",
         "urgent": "bool"
       }
@@ -12037,6 +12290,7 @@
       "policy": "signed-in",
       "request": {
         "aisle": "nullable_string?",
+        "archived_at": "nullable_number?",
         "color": "nullable_string?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
@@ -12048,6 +12302,7 @@
       },
       "response": {
         "aisle": "nullable_string",
+        "archived_at": "nullable_number",
         "color": "nullable_string",
         "created_at": "number",
         "deleted_at": "nullable_number",
@@ -12265,6 +12520,7 @@
         "completed_at": "nullable_number?",
         "completed_by": "nullable_string?",
         "created_at": "number?",
+        "created_by": "nullable_string?",
         "day_part": "day_part?",
         "deadline": "date?",
         "deleted_at": "nullable_number?",
@@ -12277,6 +12533,7 @@
         "habit": "bool?",
         "habit_amount": "number?",
         "habit_anchor": "string?",
+        "habit_ask": "bool?",
         "habit_color": "string?",
         "habit_graduated_at": "nullable_number?",
         "habit_period": "string?",
@@ -12296,6 +12553,7 @@
         "priority": "priority?",
         "project_id": "nullable_string?",
         "recurrence": "recurrence?",
+        "reopen_subtasks": "bool?",
         "request_status": "string?",
         "requester": "requester?",
         "rotation": "id_list?",
@@ -12307,6 +12565,7 @@
         "span": "bool?",
         "split_from": "split?",
         "start": "start?",
+        "start_time": "nullable_clock?",
         "tiny": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -12321,6 +12580,7 @@
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
         "created_at": "number",
+        "created_by": "nullable_string",
         "day_part": "day_part",
         "deadline": "date",
         "deleted_at": "nullable_number",
@@ -12334,6 +12594,7 @@
         "habit": "bool",
         "habit_amount": "number",
         "habit_anchor": "string",
+        "habit_ask": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_period": "string",
@@ -12354,6 +12615,7 @@
         "priority": "priority",
         "project_id": "nullable_string",
         "recurrence": "recurrence",
+        "reopen_subtasks": "bool",
         "request_status": "string",
         "requester": "requester",
         "rotation": "id_list",
@@ -12365,6 +12627,7 @@
         "span": "bool",
         "split_from": "split",
         "start": "start",
+        "start_time": "nullable_clock",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -12638,6 +12901,7 @@
         "sort_by": "string?",
         "sort_dir": "string?",
         "subtasks": "string?",
+        "undated": "string?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -12663,6 +12927,7 @@
         "sort_by": "string",
         "sort_dir": "string",
         "subtasks": "string",
+        "undated": "string",
         "workspace_id": "nullable_string"
       }
     },
@@ -12845,7 +13110,8 @@
       "policy": "signed-in.full-tokens",
       "request": {
         "email": "string",
-        "role": "string"
+        "role": "string",
+        "userId": "string"
       },
       "response": {
         "color": "string",
@@ -12944,7 +13210,10 @@
         "settings.local": "object",
         "settings.local.dir": "string",
         "settings.retention": "object",
+        "settings.retention.keepDaily": "number",
+        "settings.retention.keepHourly": "number",
         "settings.retention.keepLast": "number",
+        "settings.retention.keepWeekly": "number",
         "settings.retention.maxAgeDays": "number",
         "settings.s3": "object",
         "settings.s3.accessKey": "string",
@@ -12974,7 +13243,10 @@
         "settings.local": "object",
         "settings.local.dir": "string",
         "settings.retention": "object",
+        "settings.retention.keepDaily": "number",
+        "settings.retention.keepHourly": "number",
         "settings.retention.keepLast": "number",
+        "settings.retention.keepWeekly": "number",
         "settings.retention.maxAgeDays": "number",
         "settings.s3": "object",
         "settings.s3.accessKey": "string",
@@ -12999,6 +13271,12 @@
     },
     "PUT /api/v1/comments/{id}/reactions": {
       "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/daily-notes/{day}": {
+      "policy": "signed-in",
       "statuses": [
         "200"
       ]
@@ -13028,6 +13306,15 @@
         "keys.wrappedByPassphrase": "string",
         "keys.wrappedByRecovery": "string"
       }
+    },
+    "PUT /api/v1/forms/{id}/logo": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "logo": "number"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/me/agent-access": {
       "policy": "signed-in.full-tokens",
@@ -13121,6 +13408,24 @@
       },
       "response": {
         "ok": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/notes/{id}/presence": {
+      "policy": "signed-in",
+      "request": {
+        "client": "string",
+        "device": "string",
+        "state": "object"
+      },
+      "response": {
+        "clients": "array",
+        "clients[].client": "string",
+        "clients[].name": "string",
+        "clients[].state": "object",
+        "clients[].user_id": "string"
       },
       "statuses": [
         "200"
@@ -13391,6 +13696,8 @@
       "policy": "owner-only.credential",
       "request": {
         "enabled": "boolean|null?",
+        "geocoder": "string|null?",
+        "geocoder_key": "string|null?",
         "geocoder_url": "string|null?",
         "tiles_url": "string|null?"
       },
@@ -13399,6 +13706,8 @@
         "defaults.geocoder_url": "string",
         "defaults.tiles_url": "string",
         "enabled": "boolean",
+        "geocoder": "string",
+        "geocoder_key_set": "boolean",
         "geocoder_url": "string",
         "locked": "array",
         "tiles_url": "string"

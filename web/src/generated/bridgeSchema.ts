@@ -220,7 +220,8 @@ export const DEFS: Record<string, Node> = {
       "inbox",
       "today",
       "upcoming",
-      "search"
+      "search",
+      "projects"
     ],
     "x-since": 1
   },
@@ -247,6 +248,9 @@ export const DEFS: Record<string, Node> = {
         "type": "string",
         "minLength": 1,
         "maxLength": 2000
+      },
+      "replace": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -269,6 +273,9 @@ export const DEFS: Record<string, Node> = {
       },
       "addTask": {
         "type": "boolean"
+      },
+      "projects": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -290,6 +297,9 @@ export const DEFS: Record<string, Node> = {
       },
       "insetBottom": {
         "type": "integer"
+      },
+      "sidebar": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -485,7 +495,14 @@ export const DEFS: Record<string, Node> = {
         "items": {
           "$ref": "#/$defs/ShellRowFact"
         },
-        "maxItems": 5
+        "maxItems": 12
+      },
+      "detailed": {
+        "type": "boolean"
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 300
       },
       "actions": {
         "type": "array",
@@ -574,6 +591,9 @@ export const DEFS: Record<string, Node> = {
       "reorderable": {
         "type": "boolean"
       },
+      "across": {
+        "type": "boolean"
+      },
       "actions": {
         "type": "array",
         "items": {
@@ -602,6 +622,9 @@ export const DEFS: Record<string, Node> = {
       "add": {
         "type": "string",
         "maxLength": 300
+      },
+      "menu": {
+        "$ref": "#/$defs/ShellRowAction"
       }
     },
     "required": [
@@ -747,6 +770,10 @@ export const DEFS: Record<string, Node> = {
         "maxLength": 60
       },
       "drawer": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "nothing": {
         "type": "string",
         "maxLength": 60
       }
@@ -920,6 +947,193 @@ export const DEFS: Record<string, Node> = {
     "required": [
       "title",
       "when"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellSidebarEntry": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "route": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "icon": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "hue": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "count": {
+        "type": "integer"
+      },
+      "depth": {
+        "type": "integer"
+      },
+      "folded": {
+        "type": "boolean"
+      },
+      "a11y": {
+        "type": "string",
+        "maxLength": 600
+      }
+    },
+    "required": [
+      "id",
+      "route",
+      "title",
+      "a11y"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellSidebarGroup": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "folded": {
+        "type": "boolean"
+      },
+      "entries": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellSidebarEntry"
+        },
+        "maxItems": 2000
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "entries"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellSidebarView": {
+    "type": "object",
+    "properties": {
+      "destinations": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellSidebarEntry"
+        },
+        "maxItems": 20
+      },
+      "groups": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellSidebarGroup"
+        },
+        "maxItems": 8
+      },
+      "selected": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "menu": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellSidebarEntry"
+        },
+        "maxItems": 8
+      },
+      "locked": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "destinations",
+      "groups",
+      "menu"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellFindQuery": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "project": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "due": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      }
+    },
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellFoundTask": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "project": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "due": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      }
+    },
+    "required": [
+      "id",
+      "title"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellFound": {
+    "type": "object",
+    "properties": {
+      "tasks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellFoundTask"
+        },
+        "maxItems": 20
+      },
+      "locked": {
+        "type": "boolean",
+        "const": true
+      }
+    },
+    "required": [
+      "tasks"
     ],
     "additionalProperties": false,
     "x-since": 1
@@ -1126,7 +1340,8 @@ export const DEFS: Record<string, Node> = {
       "date",
       "priority",
       "project",
-      "label"
+      "label",
+      "reminder"
     ],
     "x-since": 1
   },
@@ -1263,7 +1478,7 @@ export const DEFS: Record<string, Node> = {
         "items": {
           "$ref": "#/$defs/ShellQuickAddTool"
         },
-        "maxItems": 4
+        "maxItems": 8
       },
       "words": {
         "$ref": "#/$defs/ShellQuickAddWords"
@@ -1309,6 +1524,21 @@ export const DEFS: Record<string, Node> = {
     },
     "required": [
       "line"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellShortcut": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z]+\\.[a-z-]+$",
+        "maxLength": 64
+      }
+    },
+    "required": [
+      "id"
     ],
     "additionalProperties": false,
     "x-since": 1
@@ -1614,6 +1844,9 @@ export const DEFS: Record<string, Node> = {
       },
       "urgent": {
         "const": true
+      },
+      "silent": {
+        "const": true
       }
     },
     "required": [
@@ -1631,6 +1864,32 @@ export const DEFS: Record<string, Node> = {
     },
     "maxItems": 10000,
     "x-since": 0
+  },
+  "ShellReminderWithdrawal": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "before": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "before"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
+  "ShellReminderWithdrawals": {
+    "type": "array",
+    "items": {
+      "$ref": "#/$defs/ShellReminderWithdrawal"
+    },
+    "maxItems": 500,
+    "x-since": 1
   },
   "ShellCapability": {
     "type": "string",
@@ -1660,7 +1919,12 @@ export const DEFS: Record<string, Node> = {
       "badge",
       "surfaces",
       "frame",
-      "root-back"
+      "root-back",
+      "app-lock",
+      "withdraw-reminders",
+      "list-reorder",
+      "list-move",
+      "row-details"
     ],
     "x-since": 0
   },
@@ -1927,6 +2191,9 @@ export const DEFS: Record<string, Node> = {
       },
       "subtasks": {
         "$ref": "#/$defs/ShellWidgetSubtasks"
+      },
+      "projected": {
+        "const": true
       }
     },
     "required": [
@@ -2232,6 +2499,7 @@ export const METHODS: Record<string, string> = {
   "publishFocus": "ShellFocus",
   "scheduleGeofences": "ShellGeofencePayload",
   "scheduleReminders": "ShellReminderSchedule",
+  "withdrawReminders": "ShellReminderWithdrawals",
   "setSystemBars": "ShellSystemBars",
   "quickAddNotification": "ShellQuickAddRequest",
   "publishWidget": "ShellWidgetData"
@@ -2253,10 +2521,19 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "args": "ShellListRef",
       "data": "ShellListView"
     },
+    "sidebar": {
+      "since": 1,
+      "data": "ShellSidebarView"
+    },
     "quick-add": {
       "since": 1,
       "args": "ShellQuickAddLine",
       "data": "ShellQuickAddPreview"
+    },
+    "find": {
+      "since": 1,
+      "args": "ShellFindQuery",
+      "data": "ShellFound"
     }
   },
   "intents": {
@@ -2299,6 +2576,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
     "quick-add": {
       "since": 1,
       "args": "ShellQuickAdd",
+      "data": "ShellIntentResult"
+    },
+    "shortcut": {
+      "since": 1,
+      "args": "ShellShortcut",
       "data": "ShellIntentResult"
     }
   },

@@ -1,9 +1,9 @@
 ---
 title: Workspace features
-summary: Turn Notes, Calendar, Habits, Time tracking, Focus, Routines, Reviews and Locations on or off for everyone in a workspace, without losing any data.
+summary: The core OpenTodo always has, and Notes, Habits, Time tracking, Focus, Routines, Reviews and Locations on or off for everyone in a workspace, without losing any data.
 audience: user
 section: Guides
-specs: [workspaces]
+specs: [workspaces, first-run]
 screens: []
 order: 72
 ---
@@ -12,6 +12,12 @@ order: 72
 <picture><source srcset="images/workspace-features-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/workspace-features-light.webp" alt="Settings, Workspaces, Family, the Features tab: Notes, Calendar, Habits, Focus, Routines, Reviews and Locations switched on, Time tracking off."></picture>
 
 A family workspace may not need time tracking, and a team may not want habits. Each workspace, your default one too, can show only the features its people use.
+
+## The core
+
+OpenTodo is a to-do list first. The Inbox, Today, Upcoming, Anytime, the Calendar, Views, tasks with reminders and repeats, projects, labels, search, sharing, comments, Completed, Trash and sync are always there. The core is what we keep stable: a release never removes or renames something in it, and a bug in it comes before any new feature.
+
+A new account starts with the core only. Turn on the rest in the setup on your first visit, from the blocks button beside the bell at the bottom of the sidebar (its sheet has **Hide this button**), in [Settings → Features](settings-features.md), from **Add features** under **More**, or by searching for the feature's name. [What else it can do](what-else.md) has one example for each. A workspace from before that, or a new shared one, starts with everything on.
 
 ## Switch a feature
 
@@ -26,9 +32,7 @@ Open **Settings → Workspaces**, pick the workspace and choose the **Features**
 - **Reviews**: Close the day, the weekly review, Statistics and Objectives
 - **Locations**, with maps
 
-Everything starts on. The owner and admins change the switches for everyone in the workspace, and it needs a connection to your server. Other members see the switches but cannot change them; their devices follow at the next sync.
-
-Tasks, projects, labels, the Inbox, Today, Upcoming, search, views, sharing, comments, reminders, repeating tasks, Completed and Trash are always there.
+The owner and admins change the switches for everyone in the workspace, and it needs a connection to your server. Other members see the switches but cannot change them; their devices follow at the next sync.
 
 ## What off means
 

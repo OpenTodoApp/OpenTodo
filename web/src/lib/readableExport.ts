@@ -16,6 +16,7 @@ import { isContentField, UNDECRYPTABLE } from './e2ee'
 import { readField } from './ops'
 import { saveFile, type SaveResult } from './saveFile'
 import type { Entity } from './types'
+import { Partition, type ProjectLike, type TaskLike } from './workspaces'
 
 /** The export's collections by key, each with its entity kind. */
 export const COLLECTIONS: Readonly<Record<string, Entity>> = {
@@ -222,8 +223,8 @@ export function labelList(list: readonly string[]): string {
 const labelNames = (ids: unknown, labels: Map<string, string>): string =>
   labelList((Array.isArray(ids) ? ids : []).map((id) => labels.get(String(id)) ?? ''))
 
-/** The columns of the tasks file: the CSV importer's names (internal/importer/profile_csv.go). */
-export const TASK_COLUMNS = ['id', 'title', 'description', 'project', 'section', 'parent', 'priority', 'due_date', 'due_time', 'labels', 'completed_at', 'created_at', 'recurrence', 'reminder', 'deadline', 'start'] as const
+/** The columns of the tasks file: the CSV importer's names (internal/importer/profile_csv.go), then the task's workspace, which an import does not read. */
+export const TASK_COLUMNS = ['id', 'title', 'description', 'project', 'section', 'parent', 'priority', 'due_date', 'due_time', 'labels', 'completed_at', 'created_at', 'recurrence', 'reminder', 'deadline', 'start', 'workspace', 'workspace_id'] as const
 export const NOTE_COLUMNS = ['id', 'title', 'project', 'labels', 'created_at', 'description'] as const
 
 /** A task's pending reminders as the importer reads them: minutes before due (signed), or an instant; deadline and place reminders are left out. */
@@ -239,10 +240,24 @@ function reminderCells(doc: ExportDoc): Map<string, string> {
   return new Map([...by].map(([id, list]) => [id, list.join('; ')]))
 }
 
+/**
+ * Each task's workspace, as the app places it: a task in a project follows the
+ * project (a sub-project its root), a subtask its parent, else its own value, and
+ * none or an unknown one is the default workspace.
+ */
+function workspaceOfTask(doc: ExportDoc): (task: Row) => string {
+  const rows = (key: string) => (Array.isArray(doc[key]) ? (doc[key] as Row[]) : []).filter(Boolean)
+  const workspaces = rows('workspaces')
+  const p = new Partition(String(workspaces.find((w) => w.default === true)?.id ?? ''), workspaces.map((w) => String(w.id)),
+    rows('projects') as unknown as ProjectLike[], rows('tasks') as unknown as TaskLike[])
+  return (task) => p.taskRow(task as unknown as TaskLike)
+}
+
 /** The tasks of a (readable) export document as CSV. The Trash is left out, and so is a task without a title (counted). */
 export function tasksCsv(doc: ExportDoc): { text: string; untitled: number } {
-  const projects = names(doc, 'projects'), sections = names(doc, 'sections'), labels = names(doc, 'labels')
+  const projects = names(doc, 'projects'), sections = names(doc, 'sections'), labels = names(doc, 'labels'), workspaces = names(doc, 'workspaces')
   const reminders = reminderCells(doc)
+  const workspaceOf = workspaceOfTask(doc)
   let untitled = 0
   const rows: unknown[][] = []
   for (const t of live(doc.tasks)) {
@@ -251,12 +266,14 @@ export function tasksCsv(doc: ExportDoc): { text: string; untitled: number } {
       continue
     }
     const due = (t.due && typeof t.due === 'object' ? t.due : {}) as { date?: string; time?: string }
+    const ws = workspaceOf(t)
     rows.push([
       t.id, text(t.title), text(t.description),
       projects.get(String(t.project_id)) ?? '', sections.get(String(t.section_id)) ?? '', t.parent_id ?? '',
       typeof t.priority === 'number' ? t.priority : '', due.date ?? '', due.time ?? '',
       labelNames(t.labels, labels), iso(t.completed_at), iso(t.created_at),
       text(t.recurrence), reminders.get(String(t.id)) ?? '', text(t.deadline), text(t.start),
+      workspaces.get(ws) ?? '', ws,
     ])
   }
   return { text: toCsv([TASK_COLUMNS, ...rows]), untitled }

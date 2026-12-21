@@ -1,6 +1,9 @@
 import { Button, Icon, Menu, MenuItem, ToastRegion, useMediaQuery } from '../ui'
-import { useEffect, useRef, useState } from 'react'
-import { getTask, touchReminders } from '../lib/localData'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { lazy } from '../lib/lazy'
+import { currentUserPrefsRow, getTask, touchReminders } from '../lib/localData'
+import { reminderSoundOn } from '../lib/reminderSoundPref'
+import { useReminderCardsShown } from '../lib/reminderCardsPref'
 import { hlcSeed } from '../lib/hlc'
 import { pushEnabledHere, swRegistration } from '../lib/push'
 import { dismissReminder, snoozeReminder } from '../lib/reminders'
@@ -12,6 +15,9 @@ import { openTaskInList } from './signals'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
 import { reminderBody, tinyText } from '../lib/reminderBody'
+
+// Snooze until… (issue #3123) loads with its first use.
+const SnoozeUntil = lazy(() => import('./SnoozeUntil'))
 
 /**
  * In-app reminder notifications (OpenSpec change `reminders`). Mounted once by
@@ -36,6 +42,10 @@ export function ReminderToasts() {
   /** An answer was given from a card: the focus it held goes to the next card, or back. */
   const answered = useRef(false)
   const compact = useMediaQuery(COMPACT_REMINDER_QUERY)
+  /** The reminder whose Snooze until… fields are open. */
+  const [until, setUntil] = useState<string | null>(null)
+  // Reminders in the app (reminders-in-app-switch D1): off on this device, no card shows; push and system notifications still arrive.
+  const cardsShown = useReminderCardsShown()
 
   useEffect(() => {
     const w = startReminderWatcher((list) => {
@@ -75,10 +85,11 @@ export function ReminderToasts() {
     seenCount.current = due.length
   }, [due])
 
-  if (due.length === 0) return null
+  if (due.length === 0 || !cardsShown) return null
 
-  const act = async (d: DueReminder, what: SnoozeChoice | 'dismiss' | 'done') => {
+  const act = async (d: DueReminder, what: SnoozeChoice | number | 'dismiss' | 'done') => {
     answered.current = true
+    setUntil(null)
     // Done (GitHub issue #2467): the app's own completion, as on a system notification
     // (reminder-done-action D1), so a repeating task moves to its next occurrence.
     if (what === 'done') await applyReminderAction(d.reminder.id, 'done')
@@ -113,13 +124,18 @@ export function ReminderToasts() {
               <p className={`text-meta text-muted ${compact ? 'truncate' : ''}`}>{tinyText(d.task) ?? t('Reminder · {instant}', { instant: dt.formatInstant(d.reminder.fire_at as number, 'datetime') })}</p>
             </button>
           </div>
-          {compact ? (
+          {until === d.reminder.id ? (
+            <Suspense fallback={null}>
+              <SnoozeUntil onSnooze={(at) => void act(d, at)} onCancel={() => setUntil(null)} />
+            </Suspense>
+          ) : compact ? (
             <div className="mt-2 flex items-center gap-2">
               <p className="min-w-0 flex-1 truncate text-meta text-muted">{more > 0 && moreText}</p>
               {/* Done first, as on a system notification; a new reminder's focus stays on harmless Snooze. */}
               <Button size="sm" icon="check" data-reminder-done onClick={() => void act(d, 'done')}>{t('Done')}</Button>
               <Menu kind="menu" label={t('Snooze')} namedByContent trigger={t('Snooze')} triggerClassName="ui-btn ui-btn--secondary ui-btn--sm" triggerProps={{ 'data-reminder-first': '' }}>
                 {choices.map(([choice, label]) => <MenuItem key={choice} label={label} onSelect={() => void act(d, choice)} />)}
+                <MenuItem label={t('Until…')} data-snooze-until-open onSelect={() => setUntil(d.reminder.id)} />
               </Menu>
               <Button variant="primary" size="sm" onClick={() => void act(d, 'dismiss')}>{t('Dismiss')}</Button>
             </div>
@@ -129,6 +145,7 @@ export function ReminderToasts() {
               {choices.map(([choice, label], c) => (
                 <Button key={choice} size="sm" className="px-2 py-0.5 text-meta" data-reminder-first={i + c === 0 ? '' : undefined} onClick={() => void act(d, choice)}>{label}</Button>
               ))}
+              <Button size="sm" className="px-2 py-0.5 text-meta" data-snooze-until-open onClick={() => setUntil(d.reminder.id)}>{t('Until…')}</Button>
               <div className="flex-1" />
               <Button variant="primary" size="sm" className="px-2 py-0.5 text-meta" onClick={() => void act(d, 'dismiss')}>{t('Dismiss')}</Button>
             </div>
@@ -146,13 +163,16 @@ async function notifyIfHidden(list: DueReminder[], notified: Set<string>): Promi
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
   if (await pushEnabledHere()) return // the push path covers this device
   const reg = await swRegistration(1000)
+  const sound = reminderSoundOn(currentUserPrefsRow())
   for (const d of list) {
     const key = `${d.reminder.id}@${d.reminder.fire_at}`
     if (notified.has(key)) continue
     notified.add(key)
     const options: NotificationOptions = {
-      // Shown now, so the due's words are as of now (push-due-date D1).
-      body: reminderBody(d.task, Date.now()) ?? t('Reminder'), tag: `reminder:${d.reminder.id}`, icon: '/pwa-192.png',
+      // Shown as it fires, so the due's words are as of its firing (push-due-date D1); a habit names that firing's time.
+      body: reminderBody(d.task, d.reminder.fire_at ?? Date.now()) ?? t('Reminder'), tag: `reminder:${d.reminder.id}`, icon: '/pwa-192.png',
+      // reminder-sound D2: silent when the account turned Reminder sound off; an urgent reminder keeps its sound.
+      silent: !sound && d.reminder.urgent !== true,
       data: { reminderId: d.reminder.id, taskId: d.task.id, fireAt: d.reminder.fire_at },
     }
     try {

@@ -188,6 +188,11 @@ func (s *Server) resolvePublic(w http.ResponseWriter, r *http.Request, perLink *
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many requests, try again in a minute")
 		return nil, opsync.PublicProject{}, errPublicAnswered
 	}
+	// An address that used up its guesses learns nothing, not even from a right one.
+	if s.publicLinkLimiter.blocked(ip) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many attempts, try again later")
+		return nil, opsync.PublicProject{}, errPublicAnswered
+	}
 	invalid := func() (*auth.ResolvedPublicLink, opsync.PublicProject, error) {
 		writeError(w, http.StatusNotFound, "link_invalid", auth.ErrPublicLinkInvalid.Error())
 		return nil, opsync.PublicProject{}, errPublicAnswered
@@ -318,6 +323,15 @@ func (s *Server) handlePublicTick(w http.ResponseWriter, r *http.Request) {
 		}
 		if ok {
 			ops = append(ops, deviceOps("task", recordID, record, ts, device)...)
+			// A recurring checklist starts again (recurring-checklists D1).
+			reopen, err := s.sync.SubtasksToReopen(ctx, l.CreatedBy, in.TaskID, task)
+			if err != nil {
+				s.internal(w, err)
+				return
+			}
+			for _, kid := range reopen {
+				ops = append(ops, deviceOps("task", kid, map[string]json.RawMessage{"completed_at": json.RawMessage("null")}, ts, device)...)
+			}
 		} else {
 			// Its open subtasks complete with it unless the owner keeps them (keep-open-subtasks D4).
 			kids, err := s.sync.CompletionCascade(ctx, l.CreatedBy, in.TaskID, body, task)

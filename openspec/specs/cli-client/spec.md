@@ -181,11 +181,15 @@ The client SHALL read a configuration file from the platform's user configuratio
 - **THEN** nothing is deleted, the envelope says `--yes` is required, and the exit code is 2
 
 ### Requirement: Project and token commands
-`ot project list|add|rename|archive|rm` SHALL manage projects and `ot token list|create|revoke` SHALL manage API tokens of the signed-in account, with the same output conventions as task commands. `ot token create <name> [--scope full|read|agent]` SHALL default to `full`, print the secret exactly once, and `ot token list` SHALL show each scope. `ot export` SHALL write the server's JSON export to stdout or `--out <file>`.
+`ot project list|add|rename|archive|rm` SHALL manage projects, `ot label list|add|rename|rm` SHALL manage labels (a label named by its name ignoring case and a leading `@`, its id or a unique id prefix; `rm` confirming like `ot project rm`) and `ot token list|create|revoke` SHALL manage API tokens of the signed-in account, with the same output conventions as task commands. `ot token create <name> [--scope full|read|agent]` SHALL default to `full`, print the secret exactly once, and `ot token list` SHALL show each scope. `ot export` SHALL write the server's JSON export to stdout or `--out <file>`.
 
 #### Scenario: Create a project
 - **WHEN** the user runs `ot project add "Garden"`
 - **THEN** the project exists on the server and appears in the web app's sidebar after its next sync
+
+#### Scenario: Clean up imported labels
+- **WHEN** the user runs `ot label rename Errands chores` and then `ot label rm imported --yes`
+- **THEN** the label "errands" is called "chores" on every device after sync, "imported" no longer appears in `ot label list`, and no other label changes
 
 #### Scenario: Token secret shown once
 - **WHEN** the user runs `ot token create backup-script`
@@ -652,3 +656,18 @@ In `ot list --project` and `ot list --inbox`, the table SHALL print each subtask
 #### Scenario: Nobody to assign
 - **WHEN** the user runs `ot add --natural "Bins &vanessa"` (Inbox), with `#home` (not shared), or `ot add --natural "Bins &nobody #flat"`
 - **THEN** the task keeps the `&` word in its title and has no assignee
+
+### Requirement: Sub-projects in the CLI
+`ot project add <name> --parent <project>` SHALL create the project under an open project named by name, id or unique id prefix, and the new project SHALL follow its parent's workspace. `ot project edit <ref> --parent <project>` SHALL move a project under another open project, placed after its new siblings, and `--parent none` SHALL move it to the top level, keeping its workspace. The CLI SHALL refuse an archived parent, the project itself and one of its own sub-projects with exit code 2 before any write, and the server SHALL check the tree again. The write SHALL be the same `parent_id` change the web app makes, so offline devices converge on it at their next sync like any project change.
+
+#### Scenario: Create a sub-project
+- **WHEN** the user runs `ot project add "Website redesign" --parent Work`
+- **THEN** the new project's `parent_id` is Work's id and the web app shows it under Work after its next sync
+
+#### Scenario: Move a project
+- **WHEN** the user runs `ot project edit "Website redesign" --parent Marketing`, then `ot project edit "Website redesign" --parent none`
+- **THEN** the project is first under Marketing, last among its sub-projects, then at the top level in the same workspace
+
+#### Scenario: Under its own sub-project
+- **WHEN** the user runs `ot project edit Marketing --parent "Website redesign"` while Website redesign is under Marketing
+- **THEN** the command exits with code 2, names the reason and changes nothing

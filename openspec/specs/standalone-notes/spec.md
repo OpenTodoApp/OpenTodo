@@ -44,7 +44,7 @@ A note with a project SHALL live in that project's sharing scope and a note with
 - **THEN** there is none; the note's project decides who sees and edits it, and "Publish note page…" offers only a read-only link
 
 ### Requirement: Writing a standalone note
-The user SHALL create a note from the Notes page (New note) and edit it in the docked panel on a computer and as a page on a phone, with a title field, the rich-text note editor, a project chosen with the project picker and labels chosen with the label picker. The editor SHALL offer every formatting command of notes except mentions and making a subtask; images SHALL be offered and embed attachments of the same note (`attachments` "Attachments on standalone notes"). An empty title SHALL read "Untitled note". The note's address SHALL be `/notes/<id>`. Edits SHALL save on the device and sync as notes do, offline included.
+The user SHALL create a note from the Notes page (New note) and edit it on its page at every width (`notes-page` "Note page"), with a title field, the rich-text note editor, a project chosen with the project picker and labels chosen with the label picker. The editor SHALL offer every formatting command of notes except mentions and making a subtask; images SHALL be offered and embed attachments of the same note (`attachments` "Attachments on standalone notes"). An empty title SHALL read "Untitled note". The note's address SHALL be `/notes/<id>`. Edits SHALL save on the device and sync as notes do, offline included.
 
 #### Scenario: New note from the page
 - **WHEN** the user presses `q` on the Notes page, types "Meeting with the architect", presses Tab and writes a bullet list
@@ -262,3 +262,72 @@ A note's `notes_doc` SHALL be a mergeable document field, so the server's compac
 #### Scenario: Text in any script
 - **WHEN** a note holds the halfwidth `ｶﾞｲﾄﾞ` and an assistant calls `search_notes` with `query: "カイト"`
 - **THEN** the note is returned with the same match and highlight the Notes page shows on the device
+
+### Requirement: Making a task from a note
+The user SHALL make a task from a standalone note and keep the note: Make task creates one task with the note's title (an untitled note's first line, else "Untitled note"), project and labels, an empty description, and the origin `{kind: "note", id: <the note's id>, title: <that title>}`, in one batch with one Undo. The note SHALL be unchanged. Make task SHALL be offered in the note's menu wherever it shows (List rows, Stream entries, the open note), in the Stream's row actions, and on `t` for the focused note, and SHALL be offered to no viewer. It SHALL work offline as a local batch. Turn into task SHALL keep its behaviour.
+
+#### Scenario: Task made, note kept
+- **WHEN** the user chooses Make task on the note "Kitchen plan" in "Home" with the label "errand"
+- **THEN** a task "Kitchen plan" is in "Home" with the label "errand" and a chip reading "Kitchen plan", the note is unchanged, and Undo removes the task
+
+#### Scenario: Untitled note
+- **WHEN** the user presses `t` on the focused Stream entry of an untitled note starting "Call the plumber about the boiler"
+- **THEN** a task "Call the plumber about the boiler" is made and the note stays in the Stream
+
+#### Scenario: Viewer
+- **WHEN** a viewer of a shared project opens that project's note
+- **THEN** neither the menu nor the row actions offer Make task, and `t` does nothing
+
+### Requirement: Tasks from this note
+An open standalone note SHALL list, under its text and links, the tasks whose origin is that note, under the heading "Tasks from this note" (without a count): open tasks first in their usual order, then done ones, as compact task rows that can be ticked and opened. With no such task the group SHALL not be drawn. The list SHALL be computed on the device and update live.
+
+#### Scenario: Two tasks made
+- **WHEN** the user made two tasks from the note "Kitchen plan" and ticked one of them
+- **THEN** the open note shows "Tasks from this note" with the open task first and the done one after it
+
+#### Scenario: None
+- **WHEN** no task was made from the open note
+- **THEN** no "Tasks from this note" heading is drawn
+
+### Requirement: Shelving a note
+A standalone note SHALL have a synced `shelved_at`: the instant it was shelved, null when it is not. Shelve SHALL set it to now and Unshelve SHALL set it to null, each in one batch with one Undo, offline too. Both SHALL be offered in the note's menu (List rows, Stream entries, the open note), in the bulk Actions for ticked notes (Unshelve when every ticked note is shelved), and on `e` for the focused note or the ticked notes, and SHALL be offered to no viewer. The open note of a shelved note SHALL say "Shelved" beside its title. Shelving SHALL change nothing else about the note.
+
+#### Scenario: Shelve and Undo
+- **WHEN** the user presses `e` on the focused note "Trip to Lyon"
+- **THEN** the note's `shelved_at` is set, it leaves the list, and Undo brings it back
+
+#### Scenario: Unshelve
+- **WHEN** the user chooses Unshelve in the menu of a shelved note found by search
+- **THEN** its `shelved_at` is null and it is back in the List and the Stream
+
+#### Scenario: Several at once
+- **WHEN** the user ticks three notes and presses `e`
+- **THEN** all three are shelved in one batch, and one Undo brings all three back
+
+#### Scenario: Viewer
+- **WHEN** a viewer opens a note of a shared project
+- **THEN** neither the menu nor `e` offers Shelve
+
+### Requirement: Printing and downloading a note
+
+The open note's menu SHALL offer **Print…**, which prints only the note's title and body as drawn (formulas, diagrams and callouts included), and **Download as Markdown**, which saves `<title>.md` holding the title as a heading and then the note's text. Print SHALL be left out where the window cannot print (the native shells).
+
+#### Scenario: Printing a note
+- **WHEN** the user picks Print… in an open note's menu in a browser
+- **THEN** the print shows the note's title and body and nothing of the app around it
+
+#### Scenario: Downloading a note
+- **WHEN** the user picks Download as Markdown on the note "Kitchen"
+- **THEN** a file `Kitchen.md` is saved starting with `# Kitchen`
+
+### Requirement: Versions of a note
+
+An open note SHALL offer **Versions**, listing from the server's history the versions that changed its text, newest first, with when, who and which device. Choosing one SHALL show its changes against the current text line by line, and **Restore this version** SHALL write that text back as a new edit. Offline the list SHALL say it needs a connection. A viewer SHALL see versions without Restore.
+
+#### Scenario: Put back last week's budget
+- **WHEN** the user opens Versions on "Kitchen budget", picks last Monday's version and chooses Restore this version
+- **THEN** the note's text is Monday's again, the change syncs, and the newest version is the restore
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the user opens Versions
+- **THEN** the dialog says history needs a connection to the server

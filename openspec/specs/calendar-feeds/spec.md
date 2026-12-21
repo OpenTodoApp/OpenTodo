@@ -25,7 +25,7 @@ Calendar feeds SHALL be disabled until the owner enables them in Settings or thr
 - **THEN** the feature stays disabled
 
 ### Requirement: Subscription management
-A signed-in user SHALL create, list, update, enable or disable and delete their own calendar subscriptions through Settings and `GET`/`POST /api/v1/calendar-feeds/subscriptions`, `PATCH`/`DELETE /api/v1/calendar-feeds/subscriptions/{id}`. A user SHALL have at most 10 subscriptions, and SHALL never see or touch another account's. Subscriptions are server data: never operations, never synced, never exported, so managing them needs a connection.
+A signed-in user SHALL create, list, update, enable or disable and delete their own calendar subscriptions through Settings and `GET`/`POST /api/v1/calendar-feeds/subscriptions`, `PATCH`/`DELETE /api/v1/calendar-feeds/subscriptions/{id}`. A user SHALL have at most 10 subscriptions. They SHALL see another account's only while it is shared with a workspace of theirs, and SHALL never touch it. Subscriptions are server data: never operations, never synced, never exported, so managing them needs a connection.
 
 #### Scenario: Create a subscription
 - **WHEN** a user POSTs `{"url": "webcal://calendar.example.com/team.ics", "name": "Team"}`
@@ -166,11 +166,11 @@ Each stored occurrence SHALL carry the summary, location, start and end, whether
 - **THEN** it is not stored and disappears from devices after their next refresh
 
 ### Requirement: Events served to devices
-`GET /api/v1/calendar-feeds/events?from=YYYY-MM-DD&to=YYYY-MM-DD` SHALL return the caller's occurrences that overlap the range, at most 92 days wide, with start and end as `{date, time?, tz?}` values like a due, the subscription id and when the subscription was last refreshed. For an event of a connected calendar it SHALL also return `rev`, an opaque string that changes whenever the event's remote version does, and `access`, `{update, delete, reason?}`, which says whether OpenTodo may change or delete the event and, when it may not, why, and `changedBy` with the token name when an assistant changed it and the change can still be undone; the subscription of such an event SHALL carry `connectionId`, `calendarUrl`, `caps` and `editEvents`. Events of subscribed (ICS) calendars SHALL carry neither `rev` nor `access`. The route SHALL answer 400 `invalid_input` for a malformed or wider range.
+`GET /api/v1/calendar-feeds/events?from=YYYY-MM-DD&to=YYYY-MM-DD` SHALL return the occurrences of the caller's subscriptions, and of those shared with a workspace the caller is in, that overlap the range, at most 92 days wide, with start and end as `{date, time?, tz?}` values like a due, the subscription id and when the subscription was last refreshed. For an event of a connected calendar it SHALL also return `rev`, an opaque string that changes whenever the event's remote version does, and `access`, `{update, delete, reason?}`, which says whether OpenTodo may change or delete the event and, when it may not, why, and `changedBy` with the token name when an assistant changed it and the change can still be undone; the subscription of such an event SHALL carry `connectionId`, `calendarUrl`, `caps` and `editEvents`. Events of subscribed (ICS) calendars SHALL carry neither `rev` nor `access`. The route SHALL answer 400 `invalid_input` for a malformed or wider range.
 
 #### Scenario: Week of events
 - **WHEN** a device requests `from=2026-10-12&to=2026-10-18`
-- **THEN** the response lists every occurrence of the user's enabled subscriptions that overlaps those days, including all-day and multi-day ones, and nothing from disabled subscriptions or other users
+- **THEN** the response lists every occurrence of the user's enabled subscriptions that overlaps those days, including all-day and multi-day ones, and nothing from disabled subscriptions or from other users' that are not shared with a workspace of theirs
 
 #### Scenario: Range too wide
 - **WHEN** a device requests a range of 100 days
@@ -514,3 +514,72 @@ The "Calendars" menu SHALL list, after the device switch, one checkable row per 
 #### Scenario: Free time unaffected
 - **WHEN** Work is hidden in the current workspace and the assistant looks for free time
 - **THEN** Work's busy events still block that time
+
+### Requirement: Sharing a subscription with a workspace
+A user SHALL be able to share a subscription of theirs with one workspace they are a member of, with `workspaceId` in `POST /api/v1/calendar-feeds/subscriptions` and in `PATCH …/{id}`, where `null` takes it back, and with "Share with" at the subscription in Settings. Every member of that workspace SHALL then get its events, name and colour like those of their own subscriptions. Only the user who added it SHALL see its URL, change it, refresh it or delete it, and it SHALL count toward their limit alone. It SHALL stop being shared, and stay theirs, when they leave the workspace or the workspace is deleted. Sharing is server data like the subscription: never an operation, never synced, never exported, so it needs a connection, and the last change wins. Events that a device has cached SHALL stay readable offline and SHALL go with its next refresh once they are no longer shared. Calendars of a calendar sync connection SHALL NOT be shareable.
+
+#### Scenario: The school calendar
+- **WHEN** Alice shares her subscription "School" with the workspace Family, of which Bob is a member
+- **THEN** Bob's Day and Week show School's events after their next refresh, and nobody outside Family gets them
+
+#### Scenario: The address stays secret
+- **WHEN** Bob lists the subscriptions
+- **THEN** School is there with its name, its colour, the workspace and `"mine": false`, and its `url` is empty
+
+#### Scenario: Bob cannot change it
+- **WHEN** Bob changes, refreshes or deletes School
+- **THEN** the response is a 403 `forbidden` error and nothing changes
+
+#### Scenario: A workspace that is not yours
+- **WHEN** a user shares a subscription with a workspace they are not a member of, or that does not exist
+- **THEN** the response is a 404 `not_found` error and nothing changes
+
+#### Scenario: Leaving
+- **WHEN** Alice leaves Family or is removed from it
+- **THEN** Bob no longer gets School's events, and Alice still does
+
+#### Scenario: Unauthenticated
+- **WHEN** a subscription is shared without credentials
+- **THEN** the response is a 401 `unauthorized` error
+
+### Requirement: Shared calendars and tokens limited to workspaces
+A token limited to workspaces SHALL be allowed on the subscription routes and on the events route, and SHALL only reach subscriptions that are shared with a workspace in its reach: the list and the events hold no others, also not the account's own, and no calendar of a calendar sync connection. A full token SHALL create a subscription only with a `workspaceId` in its reach, and SHALL change or delete only its account's subscriptions shared there, without moving them out of its reach. The task feed routes and the switch SHALL stay closed to it.
+
+#### Scenario: A household app
+- **WHEN** an app with Bob's token for Family reads the events of today
+- **THEN** it gets School's events and none of Bob's private calendars
+
+#### Scenario: A private subscription
+- **WHEN** that token posts a subscription without `workspaceId`, or with a workspace outside its reach
+- **THEN** the response is a 403 `token_restricted` error and nothing is stored
+
+#### Scenario: Outside reads as missing
+- **WHEN** that token names a subscription that is not shared with Family
+- **THEN** the response is a 404 `not_found` error
+
+### Requirement: Habits in the task feed
+A user with a feed URL SHALL be able to keep habits out of the task feed through Settings ("Include habits", on by default) and `PATCH /api/v1/calendar-feeds/feed` with `{includeHabits: false}`; `GET`, `POST` and `PATCH` SHALL answer the choice as `feed.includeHabits`. While it is off, `GET /feeds/{secret}/tasks.ics` SHALL leave out every habit and keep every other task, and its `ETag` SHALL differ from the one served while it was on. The choice is server data beside the feed token, never an op: rotating or revoking the URL SHALL keep it. The switch needs a connection like the rest of the feed settings and is read again on the next load.
+
+#### Scenario: Habits left out
+- **WHEN** a user with a daily habit and a dated task turns "Include habits" off
+- **THEN** the next fetch of the feed holds the task and no event for the habit
+
+#### Scenario: Default
+- **WHEN** a user creates a feed URL without touching the switch
+- **THEN** the feed holds habits and `feed.includeHabits` is true
+
+#### Scenario: Rotate keeps the choice
+- **WHEN** a user who left habits out rotates the feed URL
+- **THEN** the new URL's feed leaves habits out too
+
+#### Scenario: No feed
+- **WHEN** `PATCH /api/v1/calendar-feeds/feed` is sent while the user has no feed URL
+- **THEN** the response is a 404 `not_found` error and nothing is stored
+
+#### Scenario: Invalid body
+- **WHEN** the body's `includeHabits` is missing or not a boolean
+- **THEN** the response is a 400 `invalid_input` error naming `includeHabits`
+
+#### Scenario: Unauthenticated
+- **WHEN** `PATCH /api/v1/calendar-feeds/feed` is sent without credentials
+- **THEN** the response is a 401 `unauthorized` error

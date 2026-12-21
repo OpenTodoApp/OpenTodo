@@ -151,7 +151,7 @@ func (e *Engine) noteChanged(ctx context.Context, w *world) map[string]string {
 func (e *Engine) matchNote(ctx context.Context, w *world, c *ruleval.Condition, n opsync.Entity) bool {
 	mc := ruleval.Context{UserID: w.uid, Today: w.today, Parent: w.parent, Open: func(string) bool { return true },
 		Changed: func(id string) string { return e.noteChanged(ctx, w)[id] }}
-	return ruleval.Matches(c, ruleval.Task{ID: n.String("id"), ProjectID: n.String("project_id"), Labels: listOf(n["labels"])}, mc)
+	return ruleval.Matches(c, ruleval.Task{ID: n.String("id"), ProjectID: n.String("project_id"), Labels: w.withNamesakes(listOf(n["labels"]))}, mc)
 }
 
 // processNote runs one note event against a rule it triggers.
@@ -163,7 +163,7 @@ func (e *Engine) processNote(ctx context.Context, w *world, r *rule, ev Event) {
 	if !ok || !opsync.IsNull(n["deleted_at"]) {
 		return
 	}
-	if ev.Kind == ruleval.NoteLabelAdded && !slices.Contains(listOf(n["labels"]), r.Trigger.LabelID) {
+	if ev.Kind == ruleval.NoteLabelAdded && !slices.ContainsFunc(listOf(n["labels"]), func(id string) bool { return w.sameLabel(r.Trigger.LabelID, id) }) {
 		return
 	}
 	if r.HasCondition && !e.matchNote(ctx, w, &r.Condition, n) {
@@ -619,27 +619,8 @@ func (st *runState) dailyNote(s *ruleval.Step, in map[string]ruleval.Value) (rul
 			pid = ""
 		}
 	}
-	lang := st.lang()
-	var tplTitle, body string
-	labels := []string{}
-	// "" the built-in Daily, "none" no template, else a template note; an unknown
-	// or trashed id reads as the built-in Daily.
-	if ref := prefs.String("daily_notes_template"); ref != "none" {
-		if n, ok := st.liveNote(ref); ref != "" && ok && isTrue(n, "template") {
-			tplTitle, body, labels = n.String("title"), n.String("description"), listOf(n["labels"])
-		} else if b, found := templatelib.FindNote("daily"); found {
-			tplTitle, body = b.Title.Pick(lang), b.Body.Pick(lang)
-		}
-	}
 	clock := st.e.now().Add(time.Duration(st.w.offset) * time.Minute).UTC().Format("15:04")
-	c := templatelib.FillContext{Date: day, Time: clock, Order: templatelib.Order(prefs.String("date_format"), lang),
-		Hour12: templatelib.Hour12(prefs.String("time_format"), lang), Lang: lang}
-	_, body = templatelib.Fill(tplTitle, body, c)
-	// The title is the day itself, as every device writes it (web/src/lib/dailyNotes.ts dailyTitle).
-	title, _ := templatelib.Fill(DailyTitle, "", c)
-	if labels == nil {
-		labels = []string{}
-	}
+	title, body, labels := DailyDraft(prefs, st.liveNote, day, clock)
 	args := map[string]any{"title": title, "description": body, "id": id, "label_ids": labels}
 	if pid != "" {
 		args["project_id"] = pid
@@ -657,6 +638,34 @@ func (st *runState) dailyNote(s *ruleval.Step, in map[string]ruleval.Value) (rul
 	}
 	st.lay(agenttools.Change{Entity: "note", EntityID: id, Patch: patch})
 	return ruleval.Value{Type: ruleval.TNote, ID: id}, "", nil
+}
+
+// DailyDraft is the title, filled template text and labels of the daily note
+// of day (daily-notes D2), written at clock (HH:MM, the person's own time) by
+// the routine step and by PUT /api/v1/daily-notes/{day}: the template the
+// preferences name ("" the built-in Daily, "none" no template, else a live
+// template note found through liveNote; an unknown or trashed id reads as the
+// built-in Daily), filled for that day in the account's language.
+func DailyDraft(prefs opsync.Entity, liveNote func(string) (opsync.Entity, bool), day, clock string) (title, body string, labels []string) {
+	lang := PrefsLang(prefs)
+	var tplTitle string
+	labels = []string{}
+	if ref := prefs.String("daily_notes_template"); ref != "none" {
+		if n, ok := liveNote(ref); ref != "" && ok && isTrue(n, "template") {
+			tplTitle, body, labels = n.String("title"), n.String("description"), listOf(n["labels"])
+		} else if b, found := templatelib.FindNote("daily"); found {
+			tplTitle, body = b.Title.Pick(lang), b.Body.Pick(lang)
+		}
+	}
+	c := templatelib.FillContext{Date: day, Time: clock, Order: templatelib.Order(prefs.String("date_format"), lang),
+		Hour12: templatelib.Hour12(prefs.String("time_format"), lang), Lang: lang}
+	_, body = templatelib.Fill(tplTitle, body, c)
+	// The title is the day itself, as every device writes it (web/src/lib/dailyNotes.ts dailyTitle).
+	title, _ = templatelib.Fill(DailyTitle, "", c)
+	if labels == nil {
+		labels = []string{}
+	}
+	return title, body, labels
 }
 
 // DailyTitle is a daily note's title: its weekday and date, filled from the

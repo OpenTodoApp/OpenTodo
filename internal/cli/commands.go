@@ -149,11 +149,12 @@ var cmdSpecs = []cmdSpec{
 		{Name: "subtasks", Type: "bool", Description: "also delete each task's subtasks at every depth, before the task (one request each)"}}, Writes: true, Destructive: true, DryRun: true, Output: oneOrMany("task_result")},
 	{Name: "project list", Aliases: []string{"project ls"}, Summary: "list projects", Flags: []flagSpec{{Name: "all", Type: "bool", Description: "include archived projects"}}, Output: arrayOf("project")},
 	{Name: "project add", Aliases: []string{"project create"}, Summary: "create a project and print its id", Args: []argSpec{{Name: "name", Required: true, Repeatable: true}},
-		Flags: []flagSpec{{Name: "color", Type: "string", Description: "colour as #rrggbb (default: derived from the name)"}, idemFlag}, Writes: true, DryRun: true, IdempotencyKey: true, Output: ref("project")},
+		Flags: []flagSpec{{Name: "color", Type: "string", Description: "colour as #rrggbb (default: derived from the name)"}, projectParentFlag(false), idemFlag}, Writes: true, DryRun: true, IdempotencyKey: true, Output: ref("project")},
 	{Name: "project move", Summary: "move a project to the workspace named by --workspace (only its owner)", Args: []argSpec{{Name: "ref", Required: true}}, Writes: true, DryRun: true, Output: ref("project")},
 	{Name: "project rename", Summary: "rename a project", Args: []argSpec{{Name: "ref", Required: true}, {Name: "new-name", Required: true, Repeatable: true}}, Writes: true, DryRun: true, Output: ref("project")},
-	{Name: "project edit", Summary: "change a project's reusable-list mode", Args: []argSpec{{Name: "ref", Required: true}},
+	{Name: "project edit", Summary: "change a project's parent or its reusable-list mode", Args: []argSpec{{Name: "ref", Required: true}},
 		Flags: []flagSpec{
+			projectParentFlag(true),
 			{Name: "reusable", Type: "bool", Description: "make it a reusable list: adding an item already there reopens it"},
 			{Name: "no-reusable", Type: "bool", Description: "make it an ordinary project again"},
 			{Name: "aisles", Type: "bool", Description: "sort new items of the reusable list into aisle sections"},
@@ -162,6 +163,11 @@ var cmdSpecs = []cmdSpec{
 	{Name: "project archive", Summary: "archive a project, or restore it with --undo", Args: []argSpec{{Name: "ref", Required: true}},
 		Flags: []flagSpec{{Name: "undo", Type: "bool", Description: "restore an archived project"}}, Writes: true, DryRun: true, Output: ref("project")},
 	{Name: "project rm", Aliases: []string{"project delete"}, Summary: "delete a project (soft delete)", Args: []argSpec{{Name: "ref", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("project")},
+	{Name: "label list", Aliases: []string{"label ls"}, Summary: "list labels", Output: arrayOf("label")},
+	{Name: "label add", Aliases: []string{"label create"}, Summary: "create a label and print its id", Args: []argSpec{{Name: "name", Required: true, Repeatable: true}},
+		Flags: []flagSpec{{Name: "color", Type: "string", Description: "colour as #rrggbb"}}, Writes: true, DryRun: true, Output: ref("label")},
+	{Name: "label rename", Summary: "rename a label", Args: []argSpec{{Name: "ref", Required: true}, {Name: "new-name", Required: true, Repeatable: true}}, Writes: true, DryRun: true, Output: ref("label")},
+	{Name: "label rm", Aliases: []string{"label delete"}, Summary: "delete a label (soft delete)", Args: []argSpec{{Name: "ref", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("label")},
 	{Name: "notes list", Aliases: []string{"notes ls"}, Summary: "list notes newest first: standalone notes, task notes and project notes (also bare `ot notes`)", Flags: []flagSpec{
 		{Name: "source", Type: "string", Enum: noteSources, Default: "all", Description: "which notes: note (standalone), task, project or all"},
 		{Name: "standalone", Type: "bool", Description: "only standalone notes (same as --source note)"},
@@ -473,4 +479,14 @@ var errorCodes = []map[string]any{
 	{"code": "rate_limited", "exit": ExitServer, "meaning": "too many requests; retry after a while", "retry": true},
 	{"code": "internal", "exit": ExitServer, "meaning": "server error; retry later", "retry": true},
 	{"code": "http_<status>", "exit": ExitServer, "meaning": "a non-OpenTodo error response (proxy, wrong URL)"},
+}
+
+// projectParentFlag is --parent of project add and project edit (cli-project-parent):
+// the project to nest under; edit takes none for the top level.
+func projectParentFlag(edit bool) flagSpec {
+	d := "the parent project, an open one: name, id or unique id prefix"
+	if edit {
+		d += " (none moves it to the top level)"
+	}
+	return flagSpec{Name: "parent", Type: "string", Description: d}
 }

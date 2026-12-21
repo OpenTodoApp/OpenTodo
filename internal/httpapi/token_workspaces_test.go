@@ -161,3 +161,53 @@ func TestAgentTokenLimitedToAWorkspaceOverREST(t *testing.T) {
 	resp, out = c.do("PATCH", "/api/v1/tasks/"+ship, map[string]any{"title": "Ship it today"}, bearer(secret)...)
 	e.mustStatus(resp, 200, out)
 }
+
+// GET /api/v1/me answers a token limited to chosen workspaces with only the
+// user, the credential, the encryption state and the person's preferences
+// (token-workspaces-me), so `ot mcp --decrypt` can start with it.
+func TestMeForWorkspaceLimitedToken(t *testing.T) {
+	e := ownerEnv(t)
+	resp, out := e.do("POST", "/api/v1/workspaces", map[string]any{"name": "Work"})
+	e.mustStatus(resp, 201, out)
+	work := out["id"].(string)
+	tokenFor := func(body map[string]any) string {
+		resp, out := e.do("POST", "/api/v1/tokens", body)
+		e.mustStatus(resp, 201, out)
+		return out["secret"].(string)
+	}
+	limited := tokenFor(map[string]any{"name": "Work assistant", "scope": "agent", "workspaces": []string{work}})
+	c := e.bearerClient()
+	resp, out = c.do("GET", "/api/v1/me", nil, bearer(limited)...)
+	e.mustStatus(resp, 200, out)
+	if u, _ := out["user"].(map[string]any); u == nil || u["id"] == "" {
+		t.Fatalf("me = %v", out)
+	}
+	if a, _ := out["auth"].(map[string]any); a == nil || a["scope"] != "agent" {
+		t.Fatalf("auth = %v", out["auth"])
+	}
+	if enc, _ := out["encryption"].(map[string]any); enc == nil || enc["enabled"] != false {
+		t.Fatalf("encryption = %v", out["encryption"])
+	}
+	if out["time_format"] != "system" {
+		t.Fatalf("time_format = %v", out["time_format"])
+	}
+	for k := range out {
+		if !limitedTokenMeFields[k] {
+			t.Errorf("a limited token sees %q in /me", k)
+		}
+	}
+	// A token over every workspace still gets the whole answer.
+	all := tokenFor(map[string]any{"name": "Everything", "scope": "agent"})
+	resp, out = c.do("GET", "/api/v1/me", nil, bearer(all)...)
+	e.mustStatus(resp, 200, out)
+	for _, k := range []string{"agent_excluded_projects", "closed_list", "mfa"} {
+		if _, ok := out[k]; !ok {
+			t.Errorf("an unlimited token misses %q in /me", k)
+		}
+	}
+	// Other account routes still refuse the limited token.
+	resp, out = c.do("GET", "/api/v1/me/activity", nil, bearer(limited)...)
+	if resp.StatusCode != 403 || errCode(out) != "token_restricted" {
+		t.Fatalf("/me/activity = %d %v", resp.StatusCode, out)
+	}
+}

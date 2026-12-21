@@ -25,8 +25,11 @@ func (st *runState) prefs() opsync.Entity {
 }
 
 // lang is the account's interface language for library text ("en" by default).
-func (st *runState) lang() string {
-	l := st.prefs().String("language")
+func (st *runState) lang() string { return PrefsLang(st.prefs()) }
+
+// PrefsLang is the interface language a preferences row names ("en" by default).
+func PrefsLang(prefs opsync.Entity) string {
+	l := prefs.String("language")
 	if l == "" || l == "system" {
 		return "en"
 	}
@@ -34,7 +37,7 @@ func (st *runState) lang() string {
 }
 
 // quickAddLine reads a line with quick-add syntax (internal/quickadd): its
-// title, date, priority, labels that exist, project, deadline, start,
+// title, date, priority, labels that exist, project, deadline, start (someday or a date),
 // evening, part of the day, energy, estimate and repeat rule.
 func (st *runState) quickAddLine(line string, item map[string]any) {
 	prefs := st.prefs()
@@ -83,6 +86,10 @@ func (st *runState) quickAddLine(line string, item map[string]any) {
 	if res.Someday {
 		item["start"] = "someday"
 		delete(item, "due")
+	}
+	if res.StartDate != "" {
+		// create_tasks takes the start date; a start time is not one of its fields (quick-add-start D5).
+		item["start"] = res.StartDate
 	}
 	if res.Evening {
 		item["evening"] = true

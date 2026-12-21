@@ -123,16 +123,6 @@ function FormGroup({ title, children }: { title: string; children: ReactNode }) 
   )
 }
 
-/** A titled group of the card's rows ("For everyone on this server", "For you"). */
-function CardGroup({ title, id, children }: { title: string; id: string; children: ReactNode }) {
-  return (
-    <section className="pt-3" aria-labelledby={id} data-assistant-card-group={id}>
-      <h3 id={id} className="text-meta font-medium uppercase text-muted">{title}</h3>
-      {children}
-    </section>
-  )
-}
-
 /** The card's status line (in-app-assistant "Assistant card structure"). */
 export function assistantStatusLine(s: AssistantStatus | null): string | null {
   if (!s) return null
@@ -473,30 +463,57 @@ function LegacyOwnKey(p: UserViewProps & { status: AssistantStatus }) {
 }
 
 /** Settings → Integrations → Assistant for everyone: consent, which assistant you use, usage, auto-apply, conversations. */
-export function UserAssistantSettings(p: UserViewProps) {
+/** The page of Settings → AI that shows a part: the assistant's provider and consent, its routines and memory, or this device. */
+export type AssistantPart = 'assistant' | 'routines' | 'device'
+
+export function UserAssistantSettings({ part = 'assistant', ...p }: UserViewProps & { part?: AssistantPart }) {
   useDateTimeFormat()
   const s = p.status
   if (!s) return null
+  // This device's rows close the Assistant page (ai-settings-clarity D2): the part above already says why it is unavailable.
+  if (part === 'device' && (s.reason === 'encryption_enabled' || !s.enabled)) return null
   if (s.reason === 'encryption_enabled') return <div className="py-3"><Notice>{noticeCopy('assistant-settings', 'encrypted')}{' '}<EncryptionOffHint /></Notice></div>
   if (!s.enabled) return <div className="py-3"><Notice>{noticeCopy('assistant-settings', 'ownerOff')}</Notice></div>
-  const commonRows = (
-    <>
-      <SettingRow {...rowCopy('assistant-settings', 'auto')}
-        control={<Switch checked={p.autoApply} onChange={p.onAutoApply} label={t('Apply small changes without review (this device)')} hideLabel />} />
-      <SettingRow {...rowCopy('assistant-settings', 'suggest')}
-        control={<Switch checked={p.suggestAfterAdd} onChange={p.onSuggestAfterAdd} label={t('Suggest after adding (this device)')} hideLabel />} />
-      <SettingRow {...rowCopy('assistant-settings', 'conversations')}
-        status={p.cleared ? <span role="status" className="text-muted">{t('Cleared.')}</span> : undefined}
-        control={<Button size="sm" variant="danger" onClick={p.onClear}>{t('Clear conversations on this device')}</Button>} />
-      {p.error && <div className="py-3"><Notice tone="danger">{p.error}</Notice></div>}
-    </>
-  )
+  if (part === 'device') {
+    return (
+      <div className="divide-y divide-(--ot-border)" data-assistant-device-settings>
+        <SettingRow {...rowCopy('assistant-settings', 'auto')}
+          control={<Switch checked={p.autoApply} onChange={p.onAutoApply} label={t('Apply small changes without review (this device)')} hideLabel />} />
+        <SettingRow {...rowCopy('assistant-settings', 'suggest')}
+          control={<Switch checked={p.suggestAfterAdd} onChange={p.onSuggestAfterAdd} label={t('Suggest after adding (this device)')} hideLabel />} />
+        <SettingRow {...rowCopy('assistant-settings', 'conversations')}
+          status={p.cleared ? <span role="status" className="text-muted">{t('Cleared.')}</span> : undefined}
+          control={<Button size="sm" variant="danger" onClick={p.onClear}>{t('Clear conversations on this device')}</Button>} />
+        {p.error && <div className="py-3"><Notice tone="danger">{p.error}</Notice></div>}
+      </div>
+    )
+  }
+  if (part === 'routines') {
+    return (
+      <div className="divide-y divide-soft" data-assistant-routines>
+        <SettingRow
+          {...rowCopy('assistant-routines', 'consent')}
+          status={
+            <StatusIndicator tone={toneForHue(s.routines_consented ? 'green' : 'slate')}>
+              {s.routines_consented ? t('Accepted') : t('Not accepted yet')}
+            </StatusIndicator>
+          }
+          control={s.consented && s.routines_consented === false && p.onAcceptRoutines
+            ? <Button size="sm" variant="primary" disabled={!p.connected} onClick={p.onAcceptRoutines} data-assistant-accept-routines>{t('Accept for routines')}</Button>
+            : undefined}
+        />
+        <div className="py-3.5 text-meta leading-relaxed">
+          <RoutinesDisclosure />
+        </div>
+      </div>
+    )
+  }
   // An encrypted account runs the assistant on its own device (assistant-on-device).
   if (s.mode === 'device') {
     return (
       <div className="divide-y divide-(--ot-border)" data-assistant-user data-assistant-device>
         <DeviceUserRows status={s} connected={p.connected} onWithdraw={p.onWithdraw} />
-        {commonRows}
+        {p.error && <div className="py-3"><Notice tone="danger">{p.error}</Notice></div>}
       </div>
     )
   }
@@ -515,13 +532,6 @@ export function UserAssistantSettings(p: UserViewProps) {
           </span>
         )}
         control={s.consented ? <Button size="sm" disabled={!p.connected} onClick={p.onWithdraw}>{t('Withdraw consent')}</Button> : undefined} />
-      {s.consented && s.routines_consented === false && p.onAcceptRoutines && (
-        <div className="space-y-2 py-3" data-assistant-routines-consent>
-          <p className="text-body font-medium text-default">{t('Routines with AI steps')}</p>
-          <RoutinesDisclosure />
-          <Button size="sm" disabled={!p.connected} onClick={p.onAcceptRoutines} data-assistant-accept-routines>{t('Accept for routines')}</Button>
-        </div>
-      )}
       {p.usage && <SettingRow {...rowCopy('assistant-settings', 'usage')} status={<UsageMeter u={p.usage} />} />}
       {s.allow_member_keys && (ownSupported ? <OwnProviderForm key={`${s.own_provider?.provider ?? ''}:${s.own_provider?.model ?? ''}`} {...p} status={s} /> : <LegacyOwnKey {...p} status={s} />)}
       {keptChoice && (
@@ -531,7 +541,7 @@ export function UserAssistantSettings(p: UserViewProps) {
           </Notice>
         </div>
       )}
-      {commonRows}
+      {p.error && <div className="py-3"><Notice tone="danger">{p.error}</Notice></div>}
     </div>
   )
 }
@@ -541,7 +551,7 @@ function message(err: unknown): string {
 }
 
 /** Settings → Assistant (lazy chunk). */
-export default function AssistantSettingsSection({ isOwner }: { isOwner: boolean }) {
+export default function AssistantSettingsSection({ isOwner, part = 'assistant' }: { isOwner: boolean; part?: AssistantPart }) {
   const connected = useOnline()
   const [settings, setSettings] = useState<AssistantOwnerSettings | AssistantMemberSettings | null>(null)
   const [draft, setDraft] = useState<OwnerDraft | null>(null)
@@ -639,36 +649,63 @@ export default function AssistantSettingsSection({ isOwner }: { isOwner: boolean
     setConfiguring(true)
   }
 
-  return (
-    <SettingsSection {...cardCopy('assistant-settings')} testId="assistant-settings">
+  const userRows = (part: AssistantPart) => (
+    <UserAssistantSettings part={part} status={status} usage={usage} autoApply={autoApply} suggestAfterAdd={suggest} connected={connected} busy={ownBusy} error={userError} cleared={cleared}
+      onWithdraw={() => void updateMine({ consent: false })} onOwnKey={(k) => void updateMine({ own_key: k })}
+      onAcceptRoutines={() => void updateMine({ consent: true, routines: true }).then(refreshCapabilities)}
+      onSaveOwn={saveOwn} onTestOwn={(v) => void testOwn(v)} ownTest={ownTest} ownMessage={ownMessage}
+      onAutoApply={(on) => { setAuto(on); void setAutoApply(on) }} onSuggestAfterAdd={(on) => { setSuggest(on); void setSuggestAfterAdd(on) }} onClear={() => setClearing(true)} />
+  )
+  if (part === 'routines') {
+    return (
+      <>
+        <SettingsSection {...cardCopy('assistant-routines')} testId="assistant-routines-section">
+          {!connected && <div className="py-3"><Notice>{noticeCopy('assistant-settings', 'offline')}</Notice></div>}
+          {error && <div className="py-3"><Notice tone="danger">{error}</Notice></div>}
+          {userRows('routines')}
+        </SettingsSection>
+        <SettingsSection {...cardCopy('assistant-memory')} testId="assistant-memory-section">
+          <MemorySettings available={!!status?.available} bare />
+        </SettingsSection>
+      </>
+    )
+  }
+  // This device's switches (ai-settings-clarity D2): only while the assistant is there to switch.
+  const deviceSection = status?.enabled && status.reason !== 'encryption_enabled' && (
+    <div id="assistant-device" tabIndex={-1} className="outline-none" data-settings-anchor="assistant-device"><SettingsSection title={t('This device')} testId="assistant-device-section">
       {!connected && <div className="pb-3"><Notice>{noticeCopy('assistant-settings', 'offline')}</Notice></div>}
-      {error && !configuring && <div className="py-3"><Notice tone="danger">{error}</Notice></div>}
-      {msg && !configuring && <div className="py-3"><Notice tone="success">{msg}</Notice></div>}
-      {assistantStatusLine(status) && <p className="pb-1 text-body font-medium text-default" data-assistant-status-line>{assistantStatusLine(status)}</p>}
-      {isOwner && settings && isOwnerSettings(settings) && (
-        <CardGroup title={t('For everyone on this server')} id="assistant-everyone">
-          <OwnerAssistantSummary saved={settings} connected={connected} onConfigure={configure} />
-        </CardGroup>
-      )}
-      <CardGroup title={t('For you')} id="assistant-you">
-        <UserAssistantSettings status={status} usage={usage} autoApply={autoApply} suggestAfterAdd={suggest} connected={connected} busy={ownBusy} error={userError} cleared={cleared}
-          onWithdraw={() => void updateMine({ consent: false })} onOwnKey={(k) => void updateMine({ own_key: k })}
-          onAcceptRoutines={() => void updateMine({ consent: true, routines: true }).then(refreshCapabilities)}
-          onSaveOwn={saveOwn} onTestOwn={(v) => void testOwn(v)} ownTest={ownTest} ownMessage={ownMessage}
-          onAutoApply={(on) => { setAuto(on); void setAutoApply(on) }} onSuggestAfterAdd={(on) => { setSuggest(on); void setSuggestAfterAdd(on) }} onClear={() => setClearing(true)} />
-      </CardGroup>
-      <MemorySettings available={!!status?.available} />
-      {configuring && isOwner && settings && isOwnerSettings(settings) && draft && (
-        <Dialog title={t('Configure the assistant')} onClose={() => setConfiguring(false)} size="lg" dismissable={false} testId="assistant-configure">
-          <OwnerAssistantSettings saved={settings} draft={draft} connected={connected} busy={busy} error={error} message={null} tests={tests} testedWith={testedWith}
-            onChange={setDraft} onSave={() => void save()} onTest={(p) => void test(p)} onCancel={() => setConfiguring(false)} />
-        </Dialog>
-      )}
+      {userRows('device')}
       {clearing && (
         <ConfirmDialog title={t('Clear conversations on this device?')} confirmLabel={t('Clear conversations')}
           consequence={t('Every assistant conversation stored in this browser is deleted. Your tasks and changes already applied stay as they are.')}
           onConfirm={() => clearThreads().then(() => setCleared(true))} onCancel={() => setClearing(false)} />
       )}
-    </SettingsSection>
+    </SettingsSection></div>
   )
+  if (part === 'assistant') {
+    return (
+      <>
+        {isOwner && settings && isOwnerSettings(settings) && (
+          <SettingsSection title={t('For everyone on this server')} testId="assistant-server-section">
+            <OwnerAssistantSummary saved={settings} connected={connected} onConfigure={configure} />
+          </SettingsSection>
+        )}
+        <SettingsSection title={t('For you')} testId="assistant-you-section">
+          {!connected && <div className="py-3"><Notice>{noticeCopy('assistant-settings', 'offline')}</Notice></div>}
+          {error && !configuring && <div className="py-3"><Notice tone="danger">{error}</Notice></div>}
+          {msg && !configuring && <div className="py-3"><Notice tone="success">{msg}</Notice></div>}
+          {!isOwner && assistantStatusLine(status) && <p className="py-3 text-body font-medium text-default" data-assistant-status-line>{assistantStatusLine(status)}</p>}
+          {userRows('assistant')}
+        </SettingsSection>
+        {deviceSection}
+        {configuring && isOwner && settings && isOwnerSettings(settings) && draft && (
+          <Dialog title={t('Configure the assistant')} onClose={() => setConfiguring(false)} size="lg" dismissable={false} testId="assistant-configure">
+            <OwnerAssistantSettings saved={settings} draft={draft} connected={connected} busy={busy} error={error} message={null} tests={tests} testedWith={testedWith}
+              onChange={setDraft} onSave={() => void save()} onTest={(p) => void test(p)} onCancel={() => setConfiguring(false)} />
+          </Dialog>
+        )}
+      </>
+    )
+  }
+  return deviceSection
 }

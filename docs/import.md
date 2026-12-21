@@ -3,7 +3,7 @@ title: Import formats
 summary: "Every import format in detail: your own export, CSV and other apps' JSON exports, mapping rules, duplicates and undo."
 audience: user
 section: Reference
-specs: [data-import]
+specs: [data-import, notes-import]
 screens: []
 order: 60
 ---
@@ -41,11 +41,14 @@ The format is detected from the content, in this order; the preview shows what w
 | `todoist-csv` | a header starting with `TYPE` and containing `CONTENT`, `PRIORITY`, `INDENT` | one project exported from Todoist, see [Todoist](#todoist-todoist-csv-todoist-backup) |
 | `todoist-backup` | a ZIP of `todoist-csv` files | Todoist's backup of every project |
 | `ticktick-csv` | a preamble starting with `Date:`, then a `Folder Name, List Name, Title, Kind` header | TickTick's CSV backup, see [TickTick](#ticktick-ticktick-csv) |
+| `ticktick-habits` | an Excel workbook (`.xlsx`) | TickTick's habit export, see [TickTick habits](#ticktick-habits-ticktick-habits) |
 | `linear-csv` | a header with `ID`, `Team`, `Title`, `Status`, `Priority` and `UUID` | Linear's workspace export, see [Linear](#linear-linear-csv) |
 | `notion-csv` | a ZIP whose CSV files are named `<database> <32 hex>.csv` (or `…_all.csv`); never a bare CSV, which can still be imported by choosing the format | Notion's Markdown & CSV export, see [Notion](#notion-notion-csv) |
 | `omnifocus-csv` | a header starting `Task ID`, `Type`, `Name`, `Status`, `Project` with a `Context` or `Tags` column (UTF-8 or UTF-16) | OmniFocus's CSV export, see [OmniFocus](#omnifocus-omnifocus-csv) |
 | `asana-csv` | a header with `Task ID`, `Created At`, `Completed At`, `Last Modified`, `Name`, `Section/Column`, `Assignee`, `Due Date` and `Parent task` | one Asana project, see [Asana](#asana-asana-csv) |
 | `csv` | a header row with a `title` column | the documented columns below |
+| `enex` | `<en-export` near the start | an Evernote export, as notes, see [Notes from other apps](#notes-from-other-apps-markdown-notes-enex) |
+| `markdown-notes` | a ZIP of `.md` files, or one file named `.md` or `.markdown` (never by content alone) | Obsidian, Bear, Apple Notes through an exporter, any folder of Markdown files, as notes, see [Notes from other apps](#notes-from-other-apps-markdown-notes-enex) |
 
 **ZIP files.** A ZIP whose files are all of one format is imported as one job, one preview and one undo; each preview row shows the file it came from. Folders, `__MACOSX/` and hidden files are skipped. An archive with more than 1,000 files, mixed formats, an unsafe file name, or more than ten times the upload limit when unpacked is refused with `400 invalid_file` before anything is written. A zipped `Things Database.thingsdatabase` folder is read as a [Things database](#things-database-things-db). A Vikunja export ZIP is read as one [Vikunja export](#vikunja-vikunja-export), with its attachment files. A ZIP holding a Tududi database is read as a [Tududi database](#tududi-tududi-db). A ZIP with Notion's database CSVs is read as a [Notion export](#notion-notion-csv).
 
@@ -116,6 +119,28 @@ TickTick's backup is one CSV, created from its settings (Backup). It starts with
 | `Repeat` (RRULE) | a recurrence rule, when the grammar can express it |
 | `Status` 2 / -1 | completed / completed with the label `canceled` (abandoned) |
 | `taskId` | the task's origin, `{kind: "import", provider: "ticktick", id: <taskId>}` (`origin: ticktick`); a checklist item's id is its task's id with `:item:<n>` |
+
+### TickTick habits (`ticktick-habits`)
+
+TickTick exports habits separately, as an Excel workbook with one sheet per habit. Each sheet starts with the habit's details (`Habit Name`, `Habit Status`, `Goal`, `Frequency`, …), then a log with the columns `Date`, `Time`, `Status`, `Total check-ins`, `Mood` and `Habit Log`. The workbook is read on the server with no outside program; it is unpacked under the ZIP limits above. Every sheet becomes a [habit](habits.md) in your Inbox or the target project, with its log:
+
+| TickTick | Becomes |
+| --- | --- |
+| `Habit Name` | the habit's name; a habit already imported from TickTick is skipped |
+| `Quote` | the description |
+| `Frequency` `every day`, or a rule OpenTodo can express | the habit's schedule |
+| `Frequency` with a number of days per week or month | a target, for example 3 a week |
+| another `Frequency` | every day, with a warning |
+| `Goal` above 1 a day, for example `8 Glass/day` | an amount habit (8 glass); `Count` is no unit |
+| `Habit Status` `ARCHIVED` | a graduated habit, with its history |
+| `Reminder` | not imported; the preview says so |
+| `Section` | not imported |
+| a log row `Completed` | a done day, at the logged time |
+| a log row not completed | a skipped day; for an amount habit with check-ins, a partial day |
+| `Total check-ins` | the day's amount of an amount habit |
+| `Mood`, `Habit Log` | the day's note |
+
+The habit's next date is today, or the next scheduled day when today is already logged. Days after today are left out. Undo removes the habits with their log.
 
 ### Linear (`linear-csv`)
 
@@ -507,6 +532,15 @@ Items and projects marked `is_deleted` are skipped.
 
 `{"lists": [{"id", "title", "tasks": [...]}]}`; each list becomes a project with its title. Tasks read `title`, `notes` (description), `due` (RFC 3339; converted to the chosen time zone), `status: "completed"` and `completed` (completion time), `parent` (a task id) or nested `subtasks`, and `starred` / `important` (priority 1). `recurrence` (string, RRULE array or `{pattern: {type, interval, daysOfWeek}}`) becomes a rule and `reminderDateTime` (or the other reminder keys of `json-generic`) a reminder. `links` are dropped with a warning; tasks marked `deleted` are skipped.
 
+### Notes from other apps (`markdown-notes`, `enex`)
+
+These two formats bring [notes](notes.md), not tasks. Each file or Evernote note becomes a standalone note, personal unless you choose a target project.
+
+- **Markdown** (`markdown-notes`): upload a ZIP of the folder, or one `.md` file. The title comes from the front matter's `title`, else a first line `# Heading`, else the file name (a Bear TextBundle's folder name). Front matter `tags` and inline `#tags` (`#home`, `#home/kitchen`; not `#12`, not inside code) become labels, at most 10 a note; `created` or `date` becomes the creation time. Wiki links `[[Note]]`, `[[Note#Heading]]` and `[[Note|text]]` to another note of the same upload become links to it; a link to a note that is not in the upload keeps its text. Images and other files are counted in the preview, not imported; settings folders such as `.obsidian/` are skipped.
+- **Evernote** (`enex`): export a notebook as `.enex`. Headings, paragraphs, bold, italic, strikethrough, links, lists, checklists, quotes, code blocks, rules and simple tables become Markdown; tags become labels; the source URL of a clipped page becomes a link at the end. Attached files are counted, not imported; encrypted text is left out with a warning on its row.
+
+Apple Notes has no export of its own: export with an app that writes Markdown (or `.enex`) and import that. A note already imported from the same file is skipped the next time, and undo removes the notes.
+
 ## Mapping rules
 
 - **Projects** are matched by name, ignoring case, against existing non-deleted projects; otherwise created. Tasks without a project go to the target project (option) or the Inbox.
@@ -556,7 +590,7 @@ A relative reminder fires at the due time plus its offset, with a date-only due 
 
 ### Origins
 
-Tasks from Todoist, TickTick, Things, Linear, Google Tasks, Trello, Asana, Microsoft To Do, Apple Reminders, Any.do and iCalendar files keep where they came from as their [origin](capture.md#where-a-task-came-from), written in the import's operations like every other field. The task panel, its history and the command palette read it as **Imported from Todoist** (or the app it came from, **Imported from iCalendar** for an `.ics` file), and `ot list` as `Todoist`; the source id is the importer's key for duplicates and is never shown. A row shows no origin for an import, except a Trello card's link as its icon. Tasks from a generic CSV or JSON file get none, and the preview has no origin column. Duplicate detection still uses the importer's own memory (below), not the origin.
+Tasks from Todoist, TickTick, Things, Linear, Google Tasks, Trello, Asana, Microsoft To Do, Apple Reminders, Any.do and iCalendar files keep where they came from as their [origin](capture.md#where-a-task-came-from), written in the import's operations like every other field. The task panel, its history and the command palette read it as **Imported from Todoist** (or the app it came from, **Imported from iCalendar** for an `.ics` file), and `ot list` as `Todoist`; the source id is the importer's key for duplicates and is never shown. In the task panel it is a quiet line at the bottom, not beside the project. A row shows no origin for an import, except a Trello card's link as its icon. To drop it from many tasks, tick them and choose **Remove origin**. Tasks from a generic CSV or JSON file get none, and the preview has no origin column. Duplicate detection still uses the importer's own memory (below), not the origin.
 
 ## Duplicates
 

@@ -297,6 +297,10 @@ func TestTaskPageLimits(t *testing.T) {
 	if resp, _ := guesser.do("POST", "/api/v1/auth/login", map[string]string{"email": "alice@example.com", "password": "wrong password!"}); resp.StatusCode != 429 {
 		t.Fatalf("login after guessing = %d", resp.StatusCode)
 	}
+	// Once blocked, not even a right guess is looked up.
+	if resp, out := guesser.do("GET", "/api/v1/pages/"+secret, nil); resp.StatusCode != 429 || errCode(out) != "rate_limited" {
+		t.Fatalf("valid page after guessing = %d %v", resp.StatusCode, out)
+	}
 	// 100 active pages per account.
 	for range 100 {
 		if _, err := se.alice.db.Exec(`INSERT INTO task_pages(id,task_id,user_id,secret_hash,rights,published_at) VALUES(?,?,?,?,?,?)`,

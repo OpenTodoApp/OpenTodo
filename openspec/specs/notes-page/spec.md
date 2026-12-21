@@ -91,7 +91,7 @@ On a phone the page SHALL show the search field with its chips at the top, the t
 - **THEN** the page title, the empty sentence and New note are in Italian
 
 ### Requirement: Writing from the search field
-While the search field holds words, the list SHALL show as its first row **New note "<words>"**. The list cursor SHALL start on the first matching note when there is one and on the New note row otherwise; Up from the first result SHALL reach the New note row, and Enter SHALL open what the cursor is on. Choosing the New note row SHALL create a standalone note titled with the trimmed words, in the project of the first `in:` chip when there is one the user may write in and otherwise without a project, with the labels of the label chips, clear the words (the chips stay), and open the note with the caret in its body: docked beside the list on a computer, as a page on a phone, where the row is at least 48 px tall. Creating SHALL work offline as a local write that syncs later, and Undo SHALL remove the note.
+While the search field holds words, the list SHALL show as its first row **New note "<words>"**. The list cursor SHALL start on the first matching note when there is one and on the New note row otherwise; Up from the first result SHALL reach the New note row, and Enter SHALL open what the cursor is on. Choosing the New note row SHALL create a standalone note titled with the trimmed words, in the project of the first `in:` chip when there is one the user may write in and otherwise without a project, with the labels of the label chips, clear the words (the chips stay), and open the note with the caret in its body: as its page, where on a phone the row is at least 48 px tall. Creating SHALL work offline as a local write that syncs later, and Undo SHALL remove the note.
 
 #### Scenario: Write right away
 - **WHEN** the user presses `/` on the Notes page, types `Packing for Lisbon`, which matches no note, and presses Enter
@@ -127,48 +127,6 @@ The user SHALL pin and unpin a standalone note from its row menu, from the note'
 #### Scenario: Trash and restore
 - **WHEN** a pinned note is moved to the Trash and later restored
 - **THEN** it leaves Pinned while in the Trash and is under Pinned again after the restore
-
-### Requirement: The docked note's width
-On a screen of at least 1024 px, the standalone note open beside the Notes list SHALL have a resize handle on its left edge, as the docked task has: dragging it SHALL set the pane's width, a click without dragging SHALL switch between the widest width and the default, and with focus on it ← SHALL widen and → SHALL narrow the pane (Shift for larger steps), and Home SHALL restore the default. The width SHALL stay between 22 rem and what leaves 38 rem for the sidebar and the list. The width SHALL be kept on the device only, never synced, apart from the docked task's width, and SHALL be applied when a note opens again on that device; storage being unavailable SHALL keep the width for the visit. The note's title, text, Project and Labels SHALL stand in one column at most 40 rem wide, centred when the pane is wider, with padding on both sides. Below 1024 px the note SHALL open as its page, unchanged. Offline it works the same, since nothing is sent; there is nothing to converge.
-
-#### Scenario: Drag the edge
-- **WHEN** the user on a 1600 px screen opens a note on the Notes page and drags the pane's left edge 120 px to the left
-- **THEN** the pane is 120 px wider, and the next note opened on this device opens at that width
-
-#### Scenario: Keyboard
-- **WHEN** the user focuses the pane's edge and presses ← twice, then Home
-- **THEN** the pane widens by two steps, then returns to its default width
-
-#### Scenario: Click for the widest
-- **WHEN** the user clicks the pane's edge without dragging, then clicks it again
-- **THEN** the pane takes the widest width, then its default width again
-
-#### Scenario: Apart from the task panel
-- **WHEN** the user has widened the task side panel and opens a note on the Notes page
-- **THEN** the note opens at its own width, and resizing it leaves the task panel's width as it was
-
-#### Scenario: A readable column
-- **WHEN** the note pane is 60 rem wide
-- **THEN** the note's text stands in a centred column at most 40 rem wide
-
-#### Scenario: Phone
-- **WHEN** the user on a 390 px phone opens a note on the Notes page
-- **THEN** the note opens as its page, without a resize handle
-
-### Requirement: List or Graph
-The Notes page header SHALL offer a List | Graph switch (on a phone, one control in the page bar), the Notes space of the sidebar SHALL list Graph under All notes, and the key `v` on the page SHALL switch between them. Graph mode SHALL be at `/notes?view=graph`, and a standalone note open beside it at `/notes/<id>?view=graph`, so the address can be shared, and Back and reload keep the mode. The last mode shown SHALL be kept on the device, never synced, and every way into Notes that names no mode (`g e`, the palette, the Tasks | Notes switch) SHALL open it, while the sidebar's All notes and Graph name theirs; storage being unavailable SHALL open the List. Both modes SHALL share the page's title, count and search field with its chips. Offline it works the same, since nothing is sent; there is nothing to converge.
-
-#### Scenario: Switch to the graph
-- **WHEN** the user on the Notes list chooses Graph
-- **THEN** the address becomes `/notes?view=graph`, the graph replaces the list under the same header, and Back returns to the list
-
-#### Scenario: Remembered
-- **WHEN** the user leaves Notes in Graph mode and later opens Notes from the sidebar on the same device
-- **THEN** Notes opens in Graph mode
-
-#### Scenario: Reload
-- **WHEN** the user reloads `/notes?view=graph`
-- **THEN** the graph is shown
 
 ### Requirement: Search tokens
 The search field SHALL accept filter tokens beside words, each shown as a chip with a remove button once complete: `in:<project>` or `#<project>` (the note lives in that project or a sub-project of it: a standalone note's own project, a task note's task's project, a project note's project), `@<label>` or `label:<label>` (the standalone note or the task carries that label), `kind:note`, `kind:task` or `kind:project`, `linked:<note>` (the items linked with that standalone note in either direction, as Linked references and the note's links read them, `note-links`), `orphan` (standalone notes nothing the user can read links to), `pinned` (pinned standalone notes), and `changed:` followed by `<` or `>` and a number of days, weeks or months (`<7d`, `>2w`, `>3m`), by `today` or `yesterday`, or by a date `YYYY-MM-DD` with an optional `<` or `>` (on, before or after that day in the viewer's day). Names SHALL match ignoring case and accents and MAY be quoted. Tokens of different keys SHALL all apply; tokens of the same key SHALL keep a note that matches any of them. A token SHALL become a chip when it is complete and followed by a space, when it is picked from the suggestions or when it is pasted; Backspace in an empty field SHALL remove the last chip. While a token's value is typed, the matching values SHALL be suggested under the field (projects with their path, labels with their colour, standalone notes by title, the kinds, date forms), moved through with the arrows and picked with Enter, Tab or a click; while a word of two letters or more starts a key, the key SHALL be suggested and Tab SHALL complete it, without changing what Enter does. A chip SHALL keep naming its project, label or note after a rename, and SHALL match nothing once it is deleted. The chips, not the words, SHALL be remembered on the device; filters stored by an earlier version SHALL be converted once into chips. Tokens SHALL be matched on the device over local data and decrypted text, offline included, and SHALL send nothing to the server; there is nothing to converge beyond the notes, labels and projects themselves.
@@ -407,3 +365,193 @@ Below 768 px, while a standalone or daily note is open, the floating add action 
 #### Scenario: Start the next note
 - **WHEN** a person returns to Notes and activates its plus
 - **THEN** one new blank note opens with title focus and no floating add action
+
+### Requirement: The Stream
+The Stream SHALL show the standalone notes the page lists (the search field's chips apply) as entries grouped under a bar for the day each note was written, Today, Yesterday and then the date, with the day's number of notes, newest day and newest note first. Each entry SHALL show the note's title in semibold when it has one, then its text rendered as in a read-only note, cut after 8 lines with **Show more** (and **Show less** once expanded), then one line with the time it was written, its project, its labels as chips, a pin mark when pinned, and, revealed on hover or focus and always shown on touch, Pin and the note's menu. Activating an entry SHALL open the note as a row of the List does, as its own page, and `j`/`k`, the arrows, Enter and `p` SHALL work on entries as on rows. While the search field holds words, the matches SHALL be shown in their ranking without day bars. The Stream SHALL show 50 entries, then Show more with the number shown and the total. It reads local data only, so it works offline and follows notes written on other devices after sync.
+
+#### Scenario: Today and yesterday
+- **WHEN** the user wrote two notes today and one yesterday and opens the Stream
+- **THEN** a Today bar with 2 is followed by today's notes, newest first, then a Yesterday bar with 1 and yesterday's note
+
+#### Scenario: A long note
+- **WHEN** a note's text runs to 30 lines
+- **THEN** its entry shows 8 lines and Show more, which shows the whole text in place
+
+#### Scenario: Searching
+- **WHEN** the user types `ferry` in the search field in the Stream
+- **THEN** the notes that match are shown as entries in their ranking, without day bars
+
+### Requirement: Writing in the Stream
+The Stream SHALL start with a composer: one field with the placeholder "New note" that grows with its text, in the place a task list keeps its quick add, which takes the place of the header's New note in this mode; `q` SHALL focus it. While the field has focus or holds text, a row under it SHALL show the project and labels it read and a **Save** button. The field SHALL read `#name` as the note's project and `@name` as a label, matched as quick add matches them, only when the name is an existing project the user may write in or an existing label; the first project wins, each chip can be dismissed to keep its token as text, and tokens inside inline code or a code block are never read. Cmd/Ctrl+Enter or Save SHALL create a standalone note, without a title, whose text is the field's text without the read tokens, in the read project (else the project of the search field's first `in:` chip the user may write in, else none) and with the read labels (else the labels of the search field's label chips), as one undoable step with an Undo toast; the field SHALL then be emptied and keep focus. Esc SHALL leave the field and keep its text as a draft on the device, never synced, shown again the next time the Stream opens. Nothing is sent but the new note's operations, so it works offline and converges like any new note.
+
+#### Scenario: A quick thought with a project and a label
+- **WHEN** the user types `Paint the hall #home @idea` in the composer and presses Cmd/Ctrl+Enter
+- **THEN** a note with the text "Paint the hall", in the project Home and with the label idea, appears under Today, and the field is empty with the caret in it
+
+#### Scenario: A name that is not a project
+- **WHEN** the user types `Ask @bob about #nowhere` and there is no label bob and no project nowhere
+- **THEN** no chip is shown and the note is saved with exactly that text
+
+#### Scenario: The draft is kept
+- **WHEN** the user types half a sentence, presses Esc and later opens the Stream again on the same device
+- **THEN** the field holds the half sentence
+
+### Requirement: Untitled notes go by their first line
+Wherever the Notes page's List, the Notes space of the sidebar and the command palette name a standalone note whose title is empty, they SHALL show the note's first line of words instead, without the Markdown that starts a line (heading, list, check box or quote markers) or marks words, shortened with an ellipsis when long, and "Untitled note" only when the note has no words. Nothing is written: the title stays empty.
+
+#### Scenario: A note written in the Stream
+- **WHEN** the user saved "Paint the hall" from the Stream's composer and looks at the List
+- **THEN** the row reads "Paint the hall"
+
+### Requirement: Task count on Stream entries
+A Stream entry SHALL show, in its meta line, how many open tasks were made from the note ("1 task", "2 tasks"), and nothing when there are none. Done and deleted tasks SHALL not be counted.
+
+#### Scenario: Count
+- **WHEN** two tasks were made from a note and one of them is done
+- **THEN** the note's Stream entry reads "1 task" in its meta line
+
+#### Scenario: All done
+- **WHEN** every task made from a note is done
+- **THEN** the entry shows no task count
+
+### Requirement: Shelved notes leave the lists
+A shelved note SHALL not be shown in the List (Pinned and Recent), the Stream, the Graph or the sidebar's Notes space (pinned or recent), while the search field holds no words and no `shelved` chip. Words typed in the search field, and the command palette, SHALL find shelved notes, and their rows SHALL say "Shelved". The search word `shelved` SHALL make a chip that lists only shelved notes, combined with other chips as usual; the page menu's "Shelved notes" adds or removes the same chip. On the shelf the header counts the shelved notes, the Stream shows no composer, and rows do not repeat the word "Shelved".
+
+#### Scenario: Out of the List and the Stream
+- **WHEN** the note "Trip to Lyon" is shelved
+- **THEN** it is in neither the List nor the Stream nor the sidebar's recent notes
+
+#### Scenario: Found by search
+- **WHEN** the user types "Lyon" in the search field
+- **THEN** "Trip to Lyon" is listed with the word "Shelved" on its row
+
+#### Scenario: The shelf
+- **WHEN** the user types `shelved` and it becomes a chip
+- **THEN** only shelved notes are listed
+
+### Requirement: New note from anywhere
+The command palette's New note SHALL open the Stream's composer in a dialog over the current screen, with the same field, the same reading of `#project` and `@label` and the same draft. Saving SHALL create the note as the Stream does, with its Undo, and close the dialog; Esc SHALL close it and keep the draft. On the Notes page in Stream mode, New note SHALL focus the page's composer instead.
+
+#### Scenario: A thought while planning
+- **WHEN** the user is on Upcoming, opens the palette, picks New note, types `Ask about the tiles #home` and presses Cmd/Ctrl+Enter
+- **THEN** a note "Ask about the tiles" in Home exists, the dialog closes and Upcoming is as it was
+
+### Requirement: Dictation in the composer
+Where quick add offers dictation, the Stream's composer SHALL show the same microphone in its tool row while the field has focus or text. Dictated words SHALL go in at the caret, keeping line breaks.
+
+#### Scenario: Dictate a note
+- **WHEN** the user selects the microphone in the composer and says a sentence
+- **THEN** the sentence appears in the field at the caret, ready to save
+
+### Requirement: The assistant on the open note
+Where the assistant is available on the server and the person consented, the command palette SHALL offer, while a standalone note is open, **Propose labels**, and, while text is selected in that note, **Shorten**, **Rephrase** and **Extend**. Each SHALL send the assistant a fixed instruction about the open note, naming the note by id and carrying the selected text as untrusted material, and SHALL show the proposal for review even where small changes apply without review. Nothing SHALL be offered where the assistant runs on the device.
+
+#### Scenario: Shorten a passage
+- **WHEN** the user selects a long paragraph in an open note, opens the palette and picks Shorten
+- **THEN** the assistant opens with the request sent and proposes a change to that note that the user can review, apply or discard
+
+#### Scenario: No selection
+- **WHEN** a note is open with nothing selected
+- **THEN** the palette offers Propose labels but not Shorten, Rephrase or Extend
+
+### Requirement: Nearby notes
+Under an open standalone note, the page SHALL show "Nearby": up to three other live standalone notes that share at least two distinctive words with it (words of four or more letters found in at most a fifth of the notes), the best first, computed on the device without the assistant. Templates, shelved notes and notes in the Trash SHALL not be offered. Nothing SHALL be drawn when no note qualifies.
+
+#### Scenario: Related notes
+- **WHEN** the open note mentions "terracotta tiles grout" and another note mentions "grout for the terracotta floor"
+- **THEN** that note is listed under Nearby and opens when picked
+
+### Requirement: Notes list with snippets
+
+Each row of the notes list SHALL show the note's title, when it last changed, up to two lines of its text as plain text and its project, on a computer and on a phone.
+
+#### Scenario: A note's row
+- **WHEN** the note "Budget 2027" in the project Home starts with "Kitchen 5 600 €"
+- **THEN** its row shows the title, the time, "Kitchen 5 600 €…" on at most two lines and Home
+
+### Requirement: Open notes as tabs
+
+From 768 px the note page SHALL show the notes left open on this device as tabs above the note once two or more are open, at most five, the open note always among them, each named by its current title. Choosing a tab SHALL open its note; closing the open note's tab SHALL open the next tab, or return to the list when none is left.
+
+#### Scenario: Back to an earlier note
+- **WHEN** the user opens "Budget 2027", then "Books for the winter", then chooses the tab "Budget 2027"
+- **THEN** "Budget 2027" opens and both tabs stay
+
+### Requirement: Note details
+
+A standalone note open beside a task screen SHALL offer Details: on a computer a panel beside the note, on a phone a sheet (on the note page they are its margin, "Note page"). Details SHALL have the tabs Outline (the note's headings; choosing one scrolls to it), Links (the items the note links to and the items that link to it), Versions (the versions of the note's text; choosing one opens it in the versions dialog) and Info (words, tasks made from the note, when it was created and last changed). The device SHALL remember whether the panel is shown.
+
+#### Scenario: Who links here
+- **WHEN** the note "Thursday 18 December" links to "Kitchen planning call" and the user opens Links in the details of "Kitchen planning call"
+- **THEN** "Thursday 18 December" is listed
+
+### Requirement: Notes home
+
+With no words and no chips in the search field, the top of the Notes list SHALL be the notes home, above a heading **All notes** with the number of notes: **Today** (only while daily notes are on) with the date, the first words of today's daily note and a field **Add to today…** that adds its words as a new line at the end of today's daily note, creating the note when the day has none; **From your notes**, the five newest open tasks made from standalone notes, each with the title of its note, opening the task; and **Pinned**, the pinned notes in the favourites order as cards showing the note's project, when it last changed, its title, its first words, the progress of its checklist ("2 of 5") when it has one, and a chip for each kind of block it holds among Formula, Diagram, Table, Callout and Note. A group with nothing to show SHALL NOT be drawn. Pinned notes SHALL NOT be listed a second time as a group of the list. The home reads local data only, and Add to today works offline as a local write that syncs later.
+
+#### Scenario: A line for today
+- **WHEN** daily notes are on and the user types "Call the fitters" in Add to today and presses Enter
+- **THEN** "Call the fitters" is the last line of today's daily note and the field is empty
+
+#### Scenario: What a pinned note holds
+- **WHEN** the pinned note "Packing for Lisbon" has five checklist items, two of them ticked
+- **THEN** its card shows "2 of 5" with a bar two fifths full
+
+#### Scenario: Searching hides the home
+- **WHEN** the user types "budget" in the search field
+- **THEN** the home is not shown and the list shows the matches
+
+### Requirement: Note page
+
+A standalone note opened from the Notes page SHALL open as its own page at every width, with Back to Notes, its text in a reading column at most 42 rem wide, and, on a screen of at least 1100 px while the details are shown, a margin beside the text with **On this page** (the note's headings; choosing one scrolls to it), **Connections** (Links and Linked from), **Version history** (opening the versions dialog; nothing is asked of the server before) and **Info**. The margin SHALL be shown by default; the note's menu SHALL hide and show it, and the device SHALL remember the choice. Below 1100 px the same details SHALL open as a sheet from the note's menu. The note SHALL draw its own outline only on a wide screen with the margin hidden; elsewhere the margin or the Details sheet lists the headings.
+
+#### Scenario: The margin
+- **WHEN** the user opens "Kitchen planning call", which has the headings Agenda and Budget, on a 1280 px screen
+- **THEN** the note fills the page and the margin lists Agenda and Budget under On this page
+
+### Requirement: One toolbar on a note page
+
+An editable note on its page SHALL show one toolbar above its text, always: Bold, Italic, Link, Bullet list, Checklist and More formatting, then **Insert** at the end, which SHALL open every block available at the caret as a grid of named tiles (a sheet on a phone). Below 640 px Insert SHALL show only its icon, named for assistive technology, and Bullet list SHALL move into More formatting so the row fits without scrolling sideways. The toolbar SHALL NOT show in a read-only note or in Markdown mode. Typing "/" SHALL still work.
+
+#### Scenario: A formula from Insert
+- **WHEN** the user chooses Insert and then Formula
+- **THEN** a formula block is inserted at the caret, as the "/" command Formula does
+
+### Requirement: Previews leave out formulas and diagrams
+
+The words a note shows in a list row, a pinned card or the Today card SHALL leave out the source of its formulas (math code blocks and display math) and diagrams (Mermaid code blocks); search SHALL still find their words.
+
+#### Scenario: A budget formula
+- **WHEN** a note holds the formula block `\text{total} = 4 \times 1250`
+- **THEN** its row's words do not show `\text{total}`
+
+### Requirement: Stream entries as cards
+
+Each Stream entry SHALL be drawn as a card with space between entries and before each day's heading. A drawn formula, diagram or code block in an entry SHALL be cut with the entry, never scrolled inside it.
+
+#### Scenario: A long formula
+- **WHEN** a Stream entry holds a formula wider than the entry
+- **THEN** no scroll bar shows inside the entry
+
+### Requirement: Notes open in the mode kept, else the List
+The Notes page header SHALL offer a List | Stream | Graph switch (on a phone, one control in the page bar that opens a menu of the three), the Notes space of the sidebar SHALL list Graph under All notes, and the key `v` on the page SHALL move to the next mode in that order. Graph mode SHALL be at `/notes?view=graph` and Stream mode at `/notes?view=stream`, and a standalone note opened from either at `/notes/<id>?view=graph` or `/notes/<id>?view=stream`, so the address can be shared, and Back and reload keep the mode. The last mode shown SHALL be kept on the device, never synced, and every way into Notes that names no mode (`g e`, the palette, the Tasks | Notes switch) SHALL open it, while the sidebar's All notes and Graph name theirs. With no mode kept, every width SHALL open the List, whose top is the notes home; storage being unavailable SHALL open the same. Every mode SHALL share the page's title, count and search field with its chips. Offline it works the same, since nothing is sent; there is nothing to converge.
+
+#### Scenario: Switch to the graph
+- **WHEN** the user on the Notes list chooses Graph
+- **THEN** the address becomes `/notes?view=graph`, the graph replaces the list under the same header, and Back returns to the list
+
+#### Scenario: Remembered
+- **WHEN** the user leaves Notes in Graph mode and later opens Notes from the sidebar on the same device
+- **THEN** Notes opens in Graph mode
+
+#### Scenario: Reload
+- **WHEN** the user reloads `/notes?view=graph`
+- **THEN** the graph is shown
+
+#### Scenario: A phone starts in the List
+- **WHEN** the user opens Notes for the first time on a phone
+- **THEN** the List with the notes home is shown, and choosing Stream from the page bar's menu keeps the Stream for later visits on that phone
+
+#### Scenario: The key cycles
+- **WHEN** the user on the Notes list presses `v` twice
+- **THEN** the Stream is shown after the first press and the graph after the second

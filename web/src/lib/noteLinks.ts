@@ -47,6 +47,8 @@ export interface Target {
   done: boolean
   /** A task tracked as a habit (habit-notes D4): the link shows the habit mark while Habits is on. */
   habit?: boolean
+  /** A task's priority, for a task line's ring (live-task-lines D2). */
+  priority?: number
 }
 
 /** The title a note reads as (an empty one as "Untitled note"). */
@@ -140,7 +142,7 @@ export function resolve(kind: LinkKind, id: string): Target | null {
 export function resolveIn(w: World, kind: LinkKind, id: string): Target | null {
   if (kind === 'task') {
     const task = w.taskById.get(id)
-    return task ? { kind, id, title: task.title, projectId: task.project_id, done: !!task.completed_at, habit: !!task.habit } : null
+    return task ? { kind, id, title: task.title, projectId: task.project_id, done: !!task.completed_at, habit: !!task.habit, priority: task.priority } : null
   }
   if (kind === 'project') {
     const p = w.projectById.get(id)
@@ -148,6 +150,12 @@ export function resolveIn(w: World, kind: LinkKind, id: string): Target | null {
   }
   const n = w.noteById.get(id)
   return n && !n.deleted_at && !projectGone(w, n.project_id) ? { kind, id, title: noteTitle(n.title), projectId: n.project_id, done: false } : null
+}
+
+/** A note the device can read, for showing it in place (note-embeds), or null as for a link. */
+export function readableNote(id: string): Note | null {
+  const w = read()
+  return w && resolveIn(w, 'note', id) ? w.noteById.get(id) ?? null : null
 }
 
 /** The current title of an internal address, or null (not internal, or unreachable). */

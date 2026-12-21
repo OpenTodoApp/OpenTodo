@@ -21,7 +21,7 @@ Follow the eight steps in order. Each one is short and links to the page with th
 
 ## 1. Install
 
-One image, `ghcr.io/opentodoapp/opentodo` (linux/amd64 and linux/arm64), or one static binary from the [releases](https://github.com/OpenTodoApp/OpenTodo/releases). Pick your platform:
+One image, `ghcr.io/opentodoapp/opentodo` (linux/amd64 and linux/arm64), or one static binary from the [releases](https://github.com/OpenTodoApp/OpenTodo/releases) (Linux, macOS and Windows on amd64 and arm64, FreeBSD on amd64). Pick your platform:
 
 | Platform | Page |
 | --- | --- |
@@ -45,9 +45,14 @@ One image, `ghcr.io/opentodoapp/opentodo` (linux/amd64 and linux/arm64), or one 
 | Render | [Running on Render](render.md) |
 | Railway | [Running on Railway](railway.md) |
 | Caliber Node | [Running on Caliber Node](caliber-node.md) |
+| Cloudron | [Running on Cloudron](cloudron.md) |
 | PikaPods (managed hosting) | [Running on PikaPods](pikapods.md) |
 
 The binary runs anywhere with `OPENTODO_DATA_DIR=/var/lib/opentodo ./opentodo`; see [Single binary](../../README.md#single-binary). Verify the image or the download before you run it: [Verifying the image and downloads](docker.md#verifying-the-image-and-downloads).
+
+### With OpenTodoFamily
+
+[OpenTodoFamily](https://github.com/OpenTodoApp/OpenTodoFamily) is a separate app for the people you live with, kept in a workspace of this server. No OpenTodo yet? Its Compose file starts both, with nothing to set: [Install OpenTodoFamily](https://github.com/OpenTodoApp/OpenTodoFamily/blob/main/docs/install.md). Already running OpenTodo? Start OpenTodoFamily beside it and, in its setup, choose **Scan the code from OpenTodo**: OpenTodo shows the code in **Settings → Account → Security → Connect an app**, with the address to copy where the camera can't read it ([Connect an app](../account-security.md#connect-an-app)).
 
 ### The binary as a service
 
@@ -210,7 +215,7 @@ Migrations run at start, and a backup is taken before they do. There are no down
 | Disk | the data directory: `opentodo.db`, `attachments/`, `backups/` (local destination), `cache/maps`; **Settings → Server → Backups → Database storage** shows the database and its compaction |
 | Security events | **Settings → Server → Audit log**, exportable as NDJSON ([Audit log](docker.md#audit-log)) |
 
-Point your uptime monitor at `/healthz`. It needs no credentials and reveals only the version and whether app sign-in is available. Behind a proxy that answers `/healthz` itself (Pomerium, Google Cloud Run), use `/api/v1/health`, which gives the same answer ([details](docker.md#proxies-that-answer-healthz-themselves-pomerium-cloud-run)).
+Point your uptime monitor at `/healthz`. It needs no credentials and reveals only whether the server is up and app sign-in is available; the version is in the answer only for a request with an API token or session. Behind a proxy that answers `/healthz` itself (Pomerium, Google Cloud Run), use `/api/v1/health`, which gives the same answer ([details](docker.md#proxies-that-answer-healthz-themselves-pomerium-cloud-run)).
 
 ## 7. Hardening
 

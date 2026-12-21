@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -16,6 +17,44 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
+
+        <!-- widget-ring-dial D1: the day as a ring, done of done plus open, the open count inside.
+             No top margin: the row centres it, and a margin on one side pushed its bottom out of a
+             row only as tall as the ring (#3224, Galaxy Fold). -->
+        <FrameLayout
+            android:id="@+id/ring_box"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="10dp"
+            android:visibility="gone">
+
+            <!-- White bitmaps tinted here, so the launcher resolves the colours for light and dark;
+                 a RemoteViews has no app:tint. -->
+            <ImageView
+                android:id="@+id/ring_track"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:tint="@color/widget_track"
+                tools:ignore="UseAppTint" />
+
+            <ImageView
+                android:id="@+id/ring"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:tint="@color/widget_accent"
+                tools:ignore="UseAppTint" />
+
+            <TextView
+                android:id="@+id/ring_count"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:textColor="@color/widget_text"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </FrameLayout>
 
         <LinearLayout
             android:id="@+id/header"

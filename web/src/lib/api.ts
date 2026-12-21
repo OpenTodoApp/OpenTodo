@@ -64,10 +64,20 @@ export interface MapResult {
 }
 
 /** The owner's map switch and providers; `locked` names fields set by an OPENTODO_MAPS* variable. */
+/** The search service to credit beside its results (Geoapify's free plan asks for it). */
+export interface MapAttribution {
+  name: string
+  url: string
+}
+
 export interface MapsSetting {
   enabled: boolean
   tiles_url: string
   geocoder_url: string
+  /** The address search in use: Geoapify only while its key is stored (address-search-key). */
+  geocoder: 'photon' | 'geoapify'
+  /** Whether a Geoapify key is stored; the key itself never reaches the browser. */
+  geocoder_key_set: boolean
   locked: string[]
   defaults: { tiles_url: string; geocoder_url: string }
 }
@@ -374,7 +384,7 @@ export const api = {
   transferProject: (projectId: string, userId: string) =>
     request<Membership>('POST', `/api/v1/projects/${encodeURIComponent(projectId)}/transfer`, { userId }),
   // Trash and history (OpenSpec change `trash-and-history`): history is read live, never cached.
-  history: (entity: 'task' | 'project', id: string, before?: number) =>
+  history: (entity: 'task' | 'project' | 'note', id: string, before?: number) =>
     request<HistoryPage>('GET', `/api/v1/${entity}s/${encodeURIComponent(id)}/history${before ? `?before=${before}` : ''}`),
   purge: (entity: 'task' | 'project' | 'note', id: string) =>
     request<{ purged: PurgeCounts }>('DELETE', `/api/v1/${entity}s/${encodeURIComponent(id)}/purge`),
@@ -437,6 +447,11 @@ export const api = {
   disableAgent: (id: string) => request<import('./types').AgentAccount>('POST', `/api/v1/agents/${encodeURIComponent(id)}/disable`),
   reactivateAgent: (id: string) => request<import('./types').AgentAccount>('POST', `/api/v1/agents/${encodeURIComponent(id)}/reactivate`),
   deleteAgent: (id: string) => request<void>('DELETE', `/api/v1/agents/${encodeURIComponent(id)}`),
+  /** The projects one of your agent accounts works in, with its role there (agent-accounts). */
+  listAgentProjects: (id: string) => request<{ projects: { id: string; role: ProjectRole }[] }>('GET', `/api/v1/agents/${encodeURIComponent(id)}/projects`),
+  /** Adds one of your agent accounts, or a member of the workspace's directory, by id. */
+  addMemberById: (projectId: string, userId: string, role: ProjectRole) =>
+    request<Membership>('POST', `/api/v1/projects/${encodeURIComponent(projectId)}/members`, { userId, role }),
   listAgentTokens: (id: string) => request<{ tokens: ApiToken[] }>('GET', `/api/v1/agents/${encodeURIComponent(id)}/tokens`),
   createAgentToken: (id: string, name: string, workspaces?: string[]) =>
     request<{ token: ApiToken; secret: string }>('POST', `/api/v1/agents/${encodeURIComponent(id)}/tokens`, workspaces ? { name, scope: 'agent', workspaces } : { name, scope: 'agent' }),
@@ -605,9 +620,9 @@ export const api = {
   // Calendar feeds (OpenSpec calendar-feeds).
   calendarFeedsSwitch: ownerSwitch('calendar-feeds'),
   calendarSubscriptions: () => request<{ subscriptions: CalendarSubscription[] }>('GET', '/api/v1/calendar-feeds/subscriptions'),
-  createCalendarSubscription: (body: { url: string; name?: string; color?: string }) =>
+  createCalendarSubscription: (body: { url: string; name?: string; color?: string; workspaceId?: string | null }) =>
     request<{ subscription: CalendarSubscription }>('POST', '/api/v1/calendar-feeds/subscriptions', body),
-  updateCalendarSubscription: (id: string, body: { url?: string; name?: string; color?: string; enabled?: boolean }) =>
+  updateCalendarSubscription: (id: string, body: { url?: string; name?: string; color?: string; enabled?: boolean; workspaceId?: string | null }) =>
     request<{ subscription: CalendarSubscription }>('PATCH', `/api/v1/calendar-feeds/subscriptions/${encodeURIComponent(id)}`, body),
   deleteCalendarSubscription: (id: string) => request<void>('DELETE', `/api/v1/calendar-feeds/subscriptions/${encodeURIComponent(id)}`),
   refreshCalendarSubscription: (id: string) =>
@@ -623,6 +638,7 @@ export const api = {
     request<{ event: CalendarEvent; replaces: string }>('POST', `${eventPath(connectionId, eventId)}/undo`),
   calendarFeed: () => request<{ feed: CalendarFeed | null }>('GET', '/api/v1/calendar-feeds/feed'),
   rotateCalendarFeed: () => request<{ feed: CalendarFeed; url: string }>('POST', '/api/v1/calendar-feeds/feed'),
+  setCalendarFeedHabits: (includeHabits: boolean) => request<{ feed: CalendarFeed }>('PATCH', '/api/v1/calendar-feeds/feed', { includeHabits }),
   revokeCalendarFeed: () => request<void>('DELETE', '/api/v1/calendar-feeds/feed'),
   // Calendar sync (OpenSpec change calendar-two-way): connections are server data, never ops.
   calendarSyncSwitch: ownerSwitch<{ enabled: boolean; google: boolean; microsoft?: boolean; max_connections: number }, { enabled: boolean }>('calendar-sync'),
@@ -645,12 +661,12 @@ export const api = {
     request<{ url: string }>('POST', '/api/v1/calendar-sync/microsoft/start', connectionId ? { connection_id: connectionId } : {}),
   // Issue import (OpenSpec issue-connections): connections are server data, never ops.
   /** Maps (task-locations): address search and reverse search through the server's map proxy. */
-  mapSearch: (q: string, lang: string) =>
-    request<{ results: MapResult[] }>('GET', `/api/v1/maps/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=5`),
+  mapSearch: (q: string, lang: string, near?: { lat: number; lon: number }) =>
+    request<{ results: MapResult[]; attribution?: MapAttribution }>('GET', `/api/v1/maps/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=5${near ? `&near=${near.lat.toFixed(2)},${near.lon.toFixed(2)}` : ''}`),
   mapReverse: (lat: number, lon: number, lang: string) =>
     request<{ result: MapResult | null }>('GET', `/api/v1/maps/reverse?lat=${lat}&lon=${lon}&lang=${encodeURIComponent(lang)}`),
   getMapsSetting: () => request<MapsSetting>('GET', '/api/v1/settings/maps'),
-  putMapsSetting: (s: { enabled: boolean; tiles_url?: string; geocoder_url?: string }) => request<MapsSetting>('PUT', '/api/v1/settings/maps', s),
+  putMapsSetting: (s: { enabled: boolean; tiles_url?: string; geocoder_url?: string; geocoder?: 'photon' | 'geoapify'; geocoder_key?: string }) => request<MapsSetting>('PUT', '/api/v1/settings/maps', s),
   /** Automation rules (automation-rules): the server's state, run log and switches; the rules themselves sync. */
   myRules: () => request<RulesStatus>('GET', '/api/v1/me/rules'),
   ruleRuns: (id: string) => request<{ runs: RuleRun[] }>('GET', `/api/v1/rules/${encodeURIComponent(id)}/runs`),
@@ -693,6 +709,8 @@ export const api = {
   pauseRules: (paused: boolean) => request<{ enabled: boolean; paused: boolean }>('PUT', '/api/v1/me/rules/paused', { paused }),
   automationsSwitch: ownerSwitch<AutomationsSetting>('automations'),
   issuesSwitch: ownerSwitch('issues'),
+  // desk-switch-settings: the owner switch desks.enabled (desk-forms D7).
+  desksSwitch: ownerSwitch('desks'),
   listIssueConnections: () => request<{ connections: IssueConnection[] }>('GET', '/api/v1/issues/connections'),
   createIssueConnection: (body: IssueConnectionInput) => request<{ connection: IssueConnection }>('POST', '/api/v1/issues/connections', body),
   patchIssueConnection: (id: string, body: IssueConnectionInput) =>
@@ -721,12 +739,15 @@ export const api = {
   confirmEmail: (token: string) => request<Profile>('POST', '/api/v1/me/email/confirm', { token }),
   putAvatar: (picture: Blob) => sendRaw<Profile>('PUT', '/api/v1/me/avatar', picture),
   deleteAvatar: () => request<Profile>('DELETE', '/api/v1/me/avatar'),
+  // A request form's logo (desk-form-look D2): the picture as the body; the answer is its version.
+  putFormLogo: (formId: string, picture: Blob) => sendRaw<{ logo: number }>('PUT', `/api/v1/forms/${encodeURIComponent(formId)}/logo`, picture),
+  deleteFormLogo: (formId: string) => request<void>('DELETE', `/api/v1/forms/${encodeURIComponent(formId)}/logo`),
   // Speech to text (settings-refresh D7): the owner's service, and one phrase through it.
   speechSettings: () => request<SpeechSettings>('GET', '/api/v1/settings/stt'),
   updateSpeechSettings: (input: SpeechSettingsInput) => request<SpeechSettings>('PUT', '/api/v1/settings/stt', input),
   testSpeechSettings: (draft: SpeechSettingsInput) => request<{ ok: boolean; text?: string; error?: string }>('POST', '/api/v1/settings/stt/test', draft),
-  transcribe: (phrase: Blob, language: string, seconds: number) =>
-    sendRaw<{ text: string }>('POST', `/api/v1/voice/transcribe?language=${encodeURIComponent(language)}&seconds=${Math.ceil(seconds)}`, phrase, 40_000),
+  transcribe: (phrase: Blob, language: string, seconds: number, via: 'server' | 'own' = 'server') =>
+    sendRaw<{ text: string }>('POST', `/api/v1/voice/transcribe?language=${encodeURIComponent(language)}&seconds=${Math.ceil(seconds)}${via === 'own' ? '&via=own' : ''}`, phrase, via === 'own' ? 90_000 : 40_000),
 
   // Import runs on the server (docs/import.md): preview is a dry run, start returns a running job.
   previewImport: (file: Blob, filename: string, options: ImportOptions) =>

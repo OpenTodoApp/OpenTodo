@@ -313,6 +313,33 @@ final class ReminderTests: XCTestCase {
             XCTAssertEqual(Reminders.select(Reminders.parse(payload), now: Date(timeIntervalSince1970: nowMs / 1000)), want, name)
         }
     }
+
+    /// ios-withdraw-reminders D2: the web app's withdrawals of the shared fixture remove a listed
+    /// reminder's notification shown at or before the completion, and nothing else.
+    func testWithdrawalsRemoveWhatTheFixtureSays() throws {
+        let file = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contract/fixtures/reminders-withdraw.json")
+        let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        XCTAssertEqual(fixture["method"] as? String, "withdrawReminders")
+        let withdrawals = Contract.decodeEach(ShellReminderWithdrawal.self, from: try XCTUnwrap(fixture["payload"] as? String))
+        XCTAssertFalse(withdrawals.isEmpty)
+        let shown = try XCTUnwrap((fixture["expect"] as? [String: Any])?["delivered"] as? [[String: Any]])
+        let delivered = shown.map { (identifier: $0["identifier"] as? String ?? "?", date: Date(timeIntervalSince1970: ($0["at"] as? Double ?? 0) / 1000)) }
+        let want = shown.filter { $0["removed"] as? Bool == true }.map { $0["identifier"] as? String ?? "?" }
+        XCTAssertEqual(Reminders.withdrawn(withdrawals, delivered: delivered), want)
+        XCTAssertEqual(Reminders.withdrawn([], delivered: delivered), [])
+    }
+
+    /// Shown exactly at the completion still goes; the same reminder listed twice keeps the later completion.
+    func testAWithdrawalIncludesItsOwnMoment() {
+        let at = Date(timeIntervalSince1970: 1_792_666_800)
+        let listed = [ShellReminderWithdrawal(id: "a", before: 1_792_666_800_000)]
+        XCTAssertEqual(Reminders.withdrawn(listed, delivered: [("opentodo.reminder.a", at)]), ["opentodo.reminder.a"])
+        XCTAssertEqual(Reminders.withdrawn(listed, delivered: [("opentodo.reminder.a", at.addingTimeInterval(1))]), [])
+        let twice = listed + [ShellReminderWithdrawal(id: "a", before: 1_792_666_900_000)]
+        XCTAssertEqual(Reminders.withdrawn(twice, delivered: [("opentodo.reminder.a", at.addingTimeInterval(60))]), ["opentodo.reminder.a"])
+    }
 }
 
 /// Urgent reminders as alarms (ios-urgent-alarms): the rules outside AlarmKit, so they run on
@@ -354,6 +381,12 @@ final class AlarmTests: XCTestCase {
     func testParseReadsUrgent() {
         let json = #"[{"id":"a","taskId":"t","fireAt":1,"urgent":true},{"id":"b","taskId":"t","fireAt":2},{"id":"c","taskId":"t","fireAt":3,"urgent":"yes"}]"#
         XCTAssertEqual(Reminders.parse(json).map(\.urgent), [true, false, false])
+    }
+
+    /// reminder-sound D3: the hand-over's `silent`, only a JSON true counts.
+    func testParseReadsSilent() {
+        let json = #"[{"id":"a","taskId":"t","fireAt":1,"silent":true},{"id":"b","taskId":"t","fireAt":2},{"id":"c","taskId":"t","fireAt":3,"silent":"yes"}]"#
+        XCTAssertEqual(Reminders.parse(json).map(\.silent), [true, false, false])
     }
 
     /// Design D5: a reminder keeps its alarm id; two reminders never share one.
@@ -419,6 +452,20 @@ final class AlarmTests: XCTestCase {
         let rearm = Alarms.changes(current: stopped, wanted: [handed("rang", at: 700_000)], now: now)
         XCTAssertTrue(rearm.cancel.contains(Alarms.alarmID("rang")))
         XCTAssertEqual(rearm.schedule.map(\.id), ["rang"])
+    }
+
+    /// ios-withdraw-reminders D5: a ringing alarm of a withdrawn reminder stops when it was armed
+    /// at or before the completion; a later one, an unknown one and an unlisted one ring on.
+    func testAWithdrawalStopsOnlyTheRingingAlarmItMadeOutOfDate() {
+        let ringing: [UUID: String] = [
+            Alarms.alarmID("done"): Alarms.signature(handed("done", at: 1_000)),
+            Alarms.alarmID("next"): Alarms.signature(handed("next", at: 5_000)),
+            Alarms.alarmID("open"): Alarms.signature(handed("open", at: 1_000)),
+        ]
+        let withdrawals = [ShellReminderWithdrawal(id: "done", before: 2_000), ShellReminderWithdrawal(id: "next", before: 2_000),
+                           ShellReminderWithdrawal(id: "unknown", before: 2_000), ShellReminderWithdrawal(id: "done", before: 3_000)]
+        XCTAssertEqual(Alarms.stops(ringing: ringing, withdrawals: withdrawals), [Alarms.alarmID("done")])
+        XCTAssertEqual(Alarms.stops(ringing: [:], withdrawals: withdrawals), [])
     }
 
     func testArmedAtReadsTheSignature() {
@@ -930,7 +977,7 @@ final class BridgeTests: XCTestCase {
 
     func testCapabilitiesFollowTheDevice() {
         XCTAssertEqual(Bridge.capabilities(biometric: false, share: true),
-                       ["reminders", "widgets", "badge", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics", "surfaces"])
+                       ["reminders", "widgets", "badge", "withdraw-reminders", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics", "surfaces"])
         XCTAssertTrue(Bridge.capabilities(biometric: true, share: true).contains("biometric"))
     }
 
@@ -939,7 +986,7 @@ final class BridgeTests: XCTestCase {
     func testHapticsNeedAScreenAndFilesAreNeverListed() {
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, haptics: true).contains("haptics"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true, haptics: false).contains("haptics"))
-        XCTAssertEqual(Bridge.capabilities(biometric: false, share: false), ["reminders", "widgets", "badge", "background"])
+        XCTAssertEqual(Bridge.capabilities(biometric: false, share: false), ["reminders", "widgets", "badge", "withdraw-reminders", "background"])
         XCTAssertFalse(Bridge.capabilities(biometric: true, share: false, haptics: true).contains("haptics"))
         for share in [true, false] {
             XCTAssertFalse(Bridge.capabilities(biometric: true, share: share).contains("files"))
@@ -972,6 +1019,7 @@ final class BridgeTests: XCTestCase {
         XCTAssertTrue(background.isDisjoint(with: visibleOnly), "\(background)")
         XCTAssertFalse(background.contains("biometric"))
         XCTAssertTrue(background.contains("badge"))
+        XCTAssertTrue(background.contains("withdraw-reminders"))
 
         for biometric in [true, false] {
             for haptics in [true, false] {
@@ -979,7 +1027,7 @@ final class BridgeTests: XCTestCase {
                 XCTAssertTrue(visible.isSuperset(of: both), "\(visible)")
                 XCTAssertTrue(visible.isDisjoint(with: backgroundOnly), "\(visible)")
                 // `badge` is the iPhone app's own (ios-app-icon-badge D1), listed in either run.
-                XCTAssertTrue(visible.isSubset(of: visibleOnly.union(both).union(["biometric", "pull-refresh", FirstPaint.capability, ScrollTop.capability, "badge"])), "\(visible)")
+                XCTAssertTrue(visible.isSubset(of: visibleOnly.union(both).union(["biometric", "pull-refresh", FirstPaint.capability, ScrollTop.capability, "badge", "withdraw-reminders"])), "\(visible)")
                 XCTAssertTrue(visible.contains("badge"))
                 XCTAssertTrue(visible.contains(ScrollTop.capability))
                 XCTAssertTrue(visible.contains("links"))
@@ -1337,6 +1385,19 @@ final class AppModelTests: XCTestCase {
         XCTAssertNil(id("https://todo.example.com/today"))
         XCTAssertNil(AppModel.taskID(webLink: URL(string: "https://todo.example.com/task/abc")!, server: nil), "no server yet")
         XCTAssertEqual(AppModel.taskID(webLink: URL(string: "http://192.168.1.5:8080/task/abc")!, server: URL(string: "http://192.168.1.5:8080")), "abc")
+    }
+
+    /// banner-complete-link D2: a complete link's page handed over by the banner opens the web
+    /// app's question, the id escaped; any other task address opens the task.
+    func testABannerCompleteLinkAsksInTheWebApp() {
+        let asks = { (link: String) in AppModel.asksComplete(webLink: URL(string: link)!) }
+        XCTAssertTrue(asks("https://todo.example.com/task/abc?complete"))
+        XCTAssertTrue(asks("https://todo.example.com/task/abc?complete=1"))
+        XCTAssertFalse(asks("https://todo.example.com/task/abc"))
+        XCTAssertFalse(asks("https://todo.example.com/task/abc?completed"))
+        let model = AppModel()
+        model.show(completeLink: "a b&c")
+        XCTAssertEqual(model.pendingPath, "/task/a%20b%26c?complete")
     }
 
     /// ios-app-banner D5: the scheme is the configured server's; the app's own links keep their own route.
@@ -1749,7 +1810,7 @@ final class FocusActivityTests: XCTestCase {
 
     func testARunningPomodoroCountsDownToItsStaleDate() throws {
         let p = try check("focus-running.json")
-        let content = FocusAttributes.content(p)
+        let content = FocusAttributes.content(p, token: "t1")
         XCTAssertEqual(content.phase, .work)
         XCTAssertEqual(content.cycle, 2)
         XCTAssertEqual(content.cycleLength, 4)
@@ -1762,7 +1823,7 @@ final class FocusActivityTests: XCTestCase {
 
     func testPausedIsFrozenWithoutTitleOrNotification() throws {
         let p = try check("focus-paused.json")
-        let content = FocusAttributes.content(p)
+        let content = FocusAttributes.content(p, token: "t1")
         XCTAssertNil(content.title)
         XCTAssertNil(content.end)
         XCTAssertEqual(content.frozenSeconds, 15 * 60)
@@ -1813,7 +1874,7 @@ final class FocusActivityTests: XCTestCase {
         let paths = try XCTUnwrap(actions["focusActions"] as? [[String: Any]]).compactMap { $0["path"] as? String }
         XCTAssertEqual([FocusLink.path(action: "pause"), FocusLink.path(action: "resume")], paths)
         XCTAssertEqual(FocusLink.path(action: "stop"), open)
-        XCTAssertEqual(FocusLink.url(.pause).absoluteString, "opentodo://focus?action=pause")
+        XCTAssertEqual(FocusLink.url(.pause, token: "t1").absoluteString, "opentodo://focus?action=pause&token=t1")
         XCTAssertEqual(Notifications.route(reminder: nil, task: nil, action: UNNotificationDefaultActionIdentifier, focus: true), .focus)
     }
 
@@ -1821,10 +1882,32 @@ final class FocusActivityTests: XCTestCase {
     func testTheAppOpensTheFocusAddresses() {
         let model = AppModel.shared
         let before = model.pendingPath
-        model.handle(url: FocusLink.url(.pause))
+        let saved = FocusLink.token
+        FocusLink.token = "t1"
+        model.handle(url: FocusLink.url(.pause, token: "t1"))
         XCTAssertEqual(model.pendingPath, "/focus?action=pause")
         model.handle(url: FocusLink.open)
         XCTAssertEqual(model.pendingPath, "/focus")
+        FocusLink.token = saved
+        model.pendingPath = before
+    }
+
+    /// Any app may open opentodo://focus?action=pause: without the session's token it only opens Focus.
+    @MainActor
+    func testAFocusActionNeedsTheSessionsToken() throws {
+        let model = AppModel.shared
+        let before = model.pendingPath
+        let saved = FocusLink.token
+        FocusLink.token = "t1"
+        for link in ["opentodo://focus?action=pause", "opentodo://focus?action=resume&token=", "opentodo://focus?action=pause&token=t2"] {
+            model.handle(url: try XCTUnwrap(URL(string: link)))
+            XCTAssertEqual(model.pendingPath, "/focus", link)
+        }
+        FocusLink.token = nil
+        model.handle(url: FocusLink.url(.pause, token: "t1"))
+        XCTAssertEqual(model.pendingPath, "/focus")
+        XCTAssertNil(FocusAttributes.content(try check("focus-running.json")).action)
+        FocusLink.token = saved
         model.pendingPath = before
     }
 

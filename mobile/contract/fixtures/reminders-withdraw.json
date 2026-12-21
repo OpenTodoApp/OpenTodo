@@ -1,0 +1,35 @@
+{
+  "description": "Withdrawals (ios-withdraw-reminders): the reminders of tasks completed in the last 7 days, each with the time of the completion, newest first; for an occurrence of a repeating task, its series' reminders. A shell removes a delivered reminder notification of a listed reminder only when it showed at or before `before`: delivered lists what a phone shows and whether it goes. The next occurrence's notification, shown after the completion, stays.",
+  "method": "withdrawReminders",
+  "payload": "[{\"id\":\"r-done\",\"before\":1792666800000},{\"id\":\"r-water\",\"before\":1792659600000},{\"id\":\"r-water-early\",\"before\":1792659600000}]",
+  "now": 1792670400000,
+  "expect": {
+    "delivered": [
+      {
+        "identifier": "opentodo.reminder.r-done",
+        "at": 1792663200000,
+        "removed": true
+      },
+      {
+        "identifier": "opentodo.reminder.r-water-early",
+        "at": 1792656000000,
+        "removed": true
+      },
+      {
+        "identifier": "opentodo.reminder.r-water",
+        "at": 1792663200000,
+        "removed": false
+      },
+      {
+        "identifier": "opentodo.reminder.r-soon",
+        "at": 1792670340000,
+        "removed": false
+      },
+      {
+        "identifier": "opentodo.reminder.test",
+        "at": 1792663200000,
+        "removed": false
+      }
+    ]
+  }
+}

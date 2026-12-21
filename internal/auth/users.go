@@ -263,7 +263,8 @@ func (s *Service) SetRole(ctx context.Context, actorID, targetID, role string) (
 }
 
 // Deactivate blocks an account's sign-in and, in the same transaction, deletes
-// all its sessions and API tokens and revokes its pending invitations and
+// all its sessions and API tokens, disables its agent accounts and deletes
+// their tokens, and revokes its pending invitations and
 // unused reset links (design D3). Its data is kept. The caller closes the
 // account's open event streams after it returns.
 func (s *Service) Deactivate(ctx context.Context, actorID, targetID string) (*AdminUser, error) {
@@ -280,8 +281,15 @@ func (s *Service) Deactivate(ctx context.Context, actorID, targetID string) (*Ad
 			{`INSERT INTO user_status(user_id, deactivated_at) VALUES(?, ?)
 				ON CONFLICT(user_id) DO UPDATE SET deactivated_at = excluded.deactivated_at`, []any{target.ID, now}},
 			{"DELETE FROM api_tokens WHERE user_id = ?", []any{target.ID}},
+			// Its agent accounts stop with it: disabled, their tokens gone,
+			// so nothing it handed out keeps working (agent-accounts).
+			{`INSERT INTO user_status(user_id, deactivated_at) SELECT user_id, ? FROM agent_accounts WHERE owner_id = ?
+				ON CONFLICT(user_id) DO UPDATE SET deactivated_at = COALESCE(user_status.deactivated_at, excluded.deactivated_at)`, []any{now, target.ID}},
+			{"DELETE FROM api_tokens WHERE user_id IN (SELECT user_id FROM agent_accounts WHERE owner_id = ?)", []any{target.ID}},
 			// Signed-in apps too (app-sign-in); their access tokens went above.
 			{"DELETE FROM app_sign_in_grant WHERE user_id = ?", []any{target.ID}},
+			// And connected assistants (mcp-oauth), so a reactivation brings none back.
+			{"UPDATE mcp_oauth_grant SET revoked_at = ?, token_id = '' WHERE user_id = ? AND revoked_at = 0", []any{now, target.ID}},
 			// CalDAV app passwords are revoked too (OpenSpec `caldav`).
 			{"UPDATE app_passwords SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL", []any{now, target.ID}},
 			// Their calendar apps' push subscriptions go with them (caldav-push).

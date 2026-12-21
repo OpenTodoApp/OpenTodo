@@ -325,7 +325,7 @@ func (d *davRequest) fields(v *davView, in *caldav.Inbound, current opsync.Entit
 	if in.Sector != nil && idOf(current["sector"]) != *in.Sector {
 		f["sector"] = mustJSON(*in.Sector)
 	}
-	extra := in.Extra
+	extra := caldav.KeptExtra(in, idOf(current["deadline"]))
 	alarms, err := d.alarmWrites(v, in, current, id, f, ts)
 	if err != nil {
 		return davFields{}, err
@@ -612,6 +612,14 @@ func (d *davRequest) update(v *davView, cur opsync.Entity, in *caldav.Inbound) (
 	if ok {
 		for field, val := range record {
 			extra = append(extra, d.op("task", recordID, field, val, ts))
+		}
+		// A recurring checklist starts again (recurring-checklists D1).
+		reopen, err := d.s.sync.SubtasksToReopen(d.ctx(), d.user.ID, id, cur)
+		if err != nil {
+			return "", err
+		}
+		for _, kid := range reopen {
+			extra = append(extra, d.op("task", kid, "completed_at", json.RawMessage("null"), ts))
 		}
 	}
 	rops, err := d.s.reminderOpsForTaskAs(d.ctx(), d.user.ID, id, body, ts, d.device)

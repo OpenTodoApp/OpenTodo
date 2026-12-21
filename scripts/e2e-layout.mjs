@@ -692,7 +692,7 @@ async function touchInput(p, base) {
     const cs = getComputedStyle(el)
     return cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 ? `outline on ${el.tagName.toLowerCase()}` : cs.boxShadow !== 'none' && el.matches('.ui-input') ? `ring on ${el.tagName.toLowerCase()}` : ''
   })
-  for (const [name, path, selector, twice] of [['field', '/settings/general/focus', 'input.ui-input:visible', false], ['switch', '/settings/general/focus', '[role="switch"]:visible', true]]) {
+  for (const [name, path, selector, twice] of [['field', '/settings/features/focus', 'input.ui-input:visible', false], ['switch', '/settings/features/focus', '[role="switch"]:visible', true]]) {
     await p.goto(base + path)
     const target = p.locator(selector).first()
     await target.waitFor({ timeout: 10000 }).catch(() => {})
@@ -700,7 +700,8 @@ async function touchInput(p, base) {
     await target.tap()
     await p.waitForTimeout(100)
     const after = await ring()
-    if (after) out.push(`a tapped ${name} shows a focus ring (${after})`)
+    // "nothing focused" is the expected state after a tap (WebKit does not focus a tapped button); only a drawn ring fails.
+    if (after && !after.startsWith('nothing')) out.push(`a tapped ${name} shows a focus ring (${after})`)
     if (twice) await target.tap()
     await p.keyboard.press('Tab')
     await p.waitForTimeout(100)

@@ -1,6 +1,7 @@
 // What the assistant's blocks read from the device (OpenSpec change
 // assistant-generative-ui D4): live, so a block shows edits made since the answer,
 // and imported only by the lazily loaded block renderers.
+import { firstLineOf } from './noteCapture'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { resettable } from './moduleState'
 import { useEffect, useState } from 'react'
@@ -11,6 +12,7 @@ import type { Review } from './assistant'
 import { DEFAULT_GRID_PREFS, GRID_PREFS_META_KEY, normalizeGridPrefs } from './calendar'
 import { ensureEventsFor } from './calendarFeeds'
 import { db, getMeta } from './db'
+import { readWorkspaceState, tasksIn } from './workspaces'
 import { addDaysISO, currentDayStart, daysBetweenISO, formatDate, instantToLocalDue, localDueOf, logicalDay, viewerZone } from './dates'
 import { freeTime, type FreeDay } from './freeTime'
 import { t } from './i18n'
@@ -40,6 +42,7 @@ export function useSourceRows(source: AssistantSource): ({ id: string; name: str
   const key = source.of + ':' + source.ids.join()
   return useLiveQuery(async () => {
     if (source.of === 'projects') return (await db.projects.bulkGet([...source.ids])).map((p) => (p && !p.deleted_at ? { id: p.id, name: p.name } : null))
+    if (source.of === 'notes') return (await db.notes.bulkGet([...source.ids])).map((n) => (n && !n.deleted_at ? { id: n.id, name: n.title.trim() || firstLineOf(n.description) } : null))
     return (await db.tasks.bulkGet([...source.ids])).map((r) => (r && !r.deleted_at ? { id: r.id, name: r.title } : null))
   }, [key])
 }
@@ -343,7 +346,9 @@ export interface BlockStats { completed: number; overdue: number; inbox: number;
 
 export function useBlockStats(block: Extract<AssistantBlock, { kind: 'stats' }>, today: string): BlockStats | undefined {
   return useLiveQuery(async () => {
-    const [tasks, projects, memberships, me, prefs] = await Promise.all([db.tasks.toArray(), db.projects.toArray(), membershipMap(), currentUserId(), db.userPrefs.get('me')])
+    const [every, projects, memberships, me, prefs, state] = await Promise.all([db.tasks.toArray(), db.projects.toArray(), membershipMap(), currentUserId(), db.userPrefs.get('me'), readWorkspaceState()])
+    // The current workspace's, as Statistics counts them (#3209).
+    const tasks = tasksIn(state, projects, every)
     // Counted as Statistics counts them: the user's live rows, each completion on its logical day.
     const counted = countedTasks({ tasks, projects, shared: new Set(memberships.keys()), me })
     const dayStart = currentDayStart()

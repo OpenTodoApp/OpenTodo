@@ -154,9 +154,13 @@ const SERVER_PAGES = [/^\/app\/sign-in$/]
 const TASK_PAGES = [/^\/t\//, /^\/n\//, /^\/routine-emails\//]
 // A public list page (public-links D7) is the app, with the server's headers.
 const PUBLIC_LIST = /^\/public\//
+// A login wall's own addresses on the app's host (Cloudflare Access's
+// /cdn-cgi/access/authorized callback, oauth2-proxy's /oauth2/callback): answered
+// with the app shell, the wall never set its cookie and the app stayed offline.
+const WALL_PATHS = [/^\/cdn-cgi\//, /^\/oauth2\//]
 // The server's own addresses: never a script, a worker or a stylesheet, and a page from one is the server's document (design D7).
 // The signed list is one: the page reads the server's own (lib/workerChange.ts).
-const DATA_PATHS = [/^\/api\//, /^\/healthz/, /^\/dav\//, /^\/feeds\//, /^\/oauth\//, /^\/\.well-known\//, /^\/mcp(\/|$)/, /^\/branding\//, /^\/manifest\.webmanifest$/, /^\/app-manifest\.json$/, PUBLIC_LIST]
+const DATA_PATHS = [/^\/api\//, /^\/healthz/, /^\/dav\//, /^\/feeds\//, /^\/oauth\//, /^\/\.well-known\//, /^\/mcp(\/|$)/, /^\/branding\//, /^\/manifest\.webmanifest$/, /^\/app-manifest\.json$/, PUBLIC_LIST, ...WALL_PATHS]
 const CODE_DESTINATIONS = new Set(['script', 'worker', 'sharedworker', 'style', 'serviceworker'])
 
 
@@ -205,10 +209,11 @@ async function page(event: FetchEvent, t: TrustState, file: string, extra: Recor
   for (const [k, v] of Object.entries(extra)) headers.set(k, v)
   // A task's page offers the iPhone app in Safari, as the server's copy does (ios-app-banner):
   // only on the page checked here, so the network's answer passes through untouched.
-  const task = file === 'index.html' && doc.ok ? taskPageId(new URL(event.request.url).pathname) : null
+  const url = new URL(event.request.url)
+  const task = file === 'index.html' && doc.ok ? taskPageId(url.pathname) : null
   if (task !== null) {
     headers.delete('Content-Length')
-    return new Response(withAppBanner(await doc.text(), self.location.origin, task), { status: 200, headers })
+    return new Response(withAppBanner(await doc.text(), self.location.origin, task, url.searchParams.has('complete')), { status: 200, headers })
   }
   return new Response(await doc.blob(), { status: 200, headers })
 }

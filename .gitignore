@@ -30,6 +30,7 @@ __pycache__/
 coverage.out
 /perf-report/
 gosec.sarif
+govulncheck.sarif
 *.log
 .DS_Store
 /web/.vite/

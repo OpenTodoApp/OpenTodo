@@ -4,8 +4,14 @@
 // rich-text editor's code_block node view (editorCode), so the two cannot drift.
 // The copied text is the block's text as it is shown, so a command pastes into a
 // terminal without selecting it by hand.
+import { Suspense, useState } from 'react'
+import { drawKind } from '../lib/drawKind'
 import { t } from '../lib/i18n'
+import { lazy } from '../lib/lazy'
 import { IconButton, useCopy } from '../ui'
+
+// Formulas and diagrams (note-math-diagrams D2): their drawing is a chunk of its own.
+const CodeDrawing = lazy(() => import('./CodeDrawing'))
 
 /** How long the button says it copied before going back to its name. */
 const CONFIRM_MS = 2000
@@ -40,12 +46,18 @@ export function CopyCode({ text }: { text: string }) {
  * covers the first line, and the code keeps its own scroller.
  */
 export function CodeBlock({ text, lang }: { text: string; lang?: string }) {
+  const kind = drawKind(lang)
+  // A formula or diagram shows its drawing in place of the source; the source comes
+  // back only when it cannot be drawn (note-math-diagrams D4). Copy copies the source.
+  const [failed, setFailed] = useState(false)
   return (
-    <div className="md-code" data-code-block data-lang={lang}>
+    <div className="md-code" data-code-block data-lang={lang} data-drawn={kind && !failed ? '' : undefined}>
       <div className="md-code__bar">
         <CopyCode text={text} />
       </div>
-      <pre className="overflow-x-auto rounded-control bg-sunken dark:bg-raised p-2 font-mono text-meta" data-scroll-x><code>{text}</code></pre>
+      {kind && <Suspense fallback={<div className="md-drawing" aria-busy="true" />}><CodeDrawing kind={kind} source={text} onDrawn={(ok) => setFailed(!ok)} /></Suspense>}
+      {/* Focusable so a keyboard can scroll a long line (axe scrollable-region-focusable). */}
+      {(!kind || failed) && <pre tabIndex={0} aria-label={t('Code')} className="overflow-x-auto rounded-control bg-sunken dark:bg-raised p-2 font-mono text-meta focus-visible:outline-2 focus-visible:outline-focus" data-scroll-x><code>{text}</code></pre>}
     </div>
   )
 }

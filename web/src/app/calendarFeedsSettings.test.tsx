@@ -3,6 +3,7 @@
 // 7.1): the member state without the switch, a failing row, the feed URL shown
 // once, and Delete confirming before the API call.
 import 'fake-indexeddb/auto'
+import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import type { CalendarSubscription } from '../lib/types'
@@ -94,6 +95,23 @@ describe('calendar feeds panel', () => {
     await r.unmount()
   })
 
+  it('keeps habits out of the feed with its switch (feed-without-habits)', async () => {
+    serve({
+      'GET /api/v1/settings/calendar-feeds': { enabled: true },
+      'GET /api/v1/calendar-feeds/subscriptions': { subscriptions: [] },
+      'GET /api/v1/calendar-feeds/feed': { feed: { createdAt: NOW, lastUsedAt: null, includeHabits: true } },
+      'PATCH /api/v1/calendar-feeds/feed': { feed: { createdAt: NOW, lastUsedAt: null, includeHabits: false } },
+    })
+    const r = await render(<CalendarFeedsPanel isOwner />)
+    const habits = () => r.container.querySelector<HTMLElement>('[data-testid="calendar-task-feed"] [role="switch"]')
+    await waitFor(() => habits()?.getAttribute('aria-checked') === 'true')
+    expect(habits()!.closest('label')!.textContent).toBe('Include habits')
+    await click(habits()!)
+    await waitFor(() => habits()?.getAttribute('aria-checked') === 'false')
+    expect(calls).toContain('PATCH /api/v1/calendar-feeds/feed')
+    await r.unmount()
+  })
+
   it('keeps the last loaded list offline with actions disabled', async () => {
     await db.calendarSubscriptions.put({ ...failing, lastError: undefined })
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
@@ -103,6 +121,42 @@ describe('calendar feeds panel', () => {
     expect(r.container.textContent).toContain('Work')
     expect([...r.container.querySelectorAll('button')].find((b) => b.textContent === 'Add calendar')!.hasAttribute('disabled')).toBe(true)
     vi.restoreAllMocks()
+    await r.unmount()
+  })
+
+  it('shares a calendar with a workspace, and offers no actions on someone else’s (workspace-calendars)', async () => {
+    const person = (workspaceId: string, userId: string) => ({ id: `${workspaceId}\u0000${userId}`, workspaceId, userId, name: userId, role: 'member' as const })
+    const ws = (id: string, name: string) => ({ id, name, icon: '', color: '', default: id === 'me', role: 'owner' as const, ownerId: 'ada' })
+    await db.workspaces.bulkPut([ws('me', 'Personal'), ws('fam', 'Family')])
+    await db.workspaceMembers.bulkPut([person('me', 'ada'), person('fam', 'ada'), person('fam', 'bob')])
+    const bodies: string[] = []
+    serve({
+      'GET /api/v1/settings/calendar-feeds': { enabled: true },
+      'GET /api/v1/calendar-feeds/subscriptions': { subscriptions: [{ ...failing, mine: true, workspaceId: null }, { ...failing, id: 's2', url: '', name: 'School', mine: false, workspaceId: 'fam' }] },
+      'GET /api/v1/calendar-feeds/feed': { feed: null },
+      'PATCH /api/v1/calendar-feeds/subscriptions/s1': { subscription: { ...failing, lastError: '', mine: true, workspaceId: 'fam' } },
+    })
+    const answer = globalThis.fetch
+    vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => { if (init?.method === 'PATCH') bodies.push(String(init.body)); return answer(url, init) }))
+    const r = await render(<CalendarFeedsPanel isOwner />)
+    await waitFor(() => r.container.textContent!.includes('Family'), 'the shared calendar with its workspace')
+    expect(r.container.querySelector('button[aria-label="Actions for School"]')).toBeNull()
+    expect(r.container.querySelector('[data-subscription-status="s2"]')).toBeNull()
+
+    await click(r.container.querySelector('button[aria-label="Actions for Work"]')!)
+    await waitFor(() => document.querySelector('[role="menuitem"]') !== null)
+    await click([...document.querySelectorAll('[role="menuitem"]')].find((e) => e.textContent?.includes('Edit'))!)
+    await waitFor(() => document.querySelector('select[aria-label="Share with"]') !== null)
+    const select = document.querySelector<HTMLSelectElement>('select[aria-label="Share with"]')!
+    expect([...select.options].map((o) => o.text)).toEqual(['Nobody', 'Family'])
+    await act(async () => {
+      select.value = 'fam'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await click([...document.querySelectorAll('[role="dialog"] button')].find((b) => b.textContent === 'Save')!)
+    await waitFor(() => bodies.length === 1)
+    expect(JSON.parse(bodies[0])).toMatchObject({ workspaceId: 'fam' })
+    await waitFor(() => r.container.querySelector('[data-subscription-status="s1"]')!.textContent === 'Refreshed 2 h ago · Family')
     await r.unmount()
   })
 

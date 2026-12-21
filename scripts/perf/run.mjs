@@ -2,7 +2,9 @@
 // change performance-10k, design D3): a scripted session on the 10,000-task
 // fixture in Chromium, on desktop and in the phone profile (4x CPU throttling,
 // 412x915), five runs each; the median of each metric is compared with
-// scripts/perf/budgets.json and any excess fails.
+// scripts/perf/budgets.json and any excess fails. Each run also times the browser
+// reference workload (reference.mjs) before the app loads, and the time limits are
+// scaled by it (OpenSpec change perf-relative-browser-budgets).
 //
 //   node scripts/perf/run.mjs          (make perf runs it after the fixture and the server)
 //
@@ -18,7 +20,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { launch, loadPlaywright, startServer as startOwnServer } from '../lib/harness.mjs'
 import { dirname, join } from 'node:path'
-import { evaluate, loadBudgets, median } from './budgets.mjs'
+import { BROWSER_REFERENCE_ID, evaluate, loadBudgets, median } from './budgets.mjs'
+import { browserReference } from './reference.mjs'
 
 const BIN = process.env.PERF_BIN ?? 'bin/opentodo'
 // PERF_NOTES=1: the notes fixture's session (the compacted copy TestNotesBudgets leaves) instead of the 10k one.
@@ -129,6 +132,14 @@ async function interaction(page, trigger, wait) {
   }), [t0, frame])
 }
 
+/**
+ * The browser reference workload (perf-relative-browser-budgets D1) on the session's
+ * page before the app loads: the same browser, CPU throttling and runner state as the
+ * metrics after it, never while they are measured. Answers the median of 15 rounds, in ms.
+ */
+const referenceRounds = 15
+const timeReference = (page) => page.evaluate(browserReference, referenceRounds)
+
 /** SPA navigation, as a link click does it; returns the page time it started. */
 async function go(page, path) {
   return page.evaluate((p) => { const t0 = performance.now(); history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); return t0 }, path)
@@ -158,6 +169,7 @@ async function session(browser, profileName) {
     page.on('console', (m) => debug(`console ${m.type()}: ${m.text()}`))
     const cdp = await ctx.newCDPSession(page)
     if (prof.throttle > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: prof.throttle })
+    out[BROWSER_REFERENCE_ID] = await timeReference(page)
 
     debug('First sync of a new device')
     // First sync of a new device: from the navigation to everything pulled, on the
@@ -323,6 +335,7 @@ async function notesSession(browser, profileName) {
     current = page
     const cdp = await ctx.newCDPSession(page)
     if (prof.throttle > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: prof.throttle })
+    out[BROWSER_REFERENCE_ID] = await timeReference(page)
     await page.goto(`${server.base}/today`)
     out['notes-first-sync'] = (await markAfter(page, 'ot:sync-idle', 0, 600_000)) / 1000
     const notes = await page.evaluate(() => new Promise((ok) => {
@@ -334,7 +347,9 @@ async function notesSession(browser, profileName) {
     await page.waitForTimeout(1000)
     const t0 = await go(page, '/notes')
     out['notes-page'] = (await markAfter(page, 'ot:list-ready', t0)) - t0
+    // A phone opens Notes in the Stream (notes-stream D1), whose search sits behind its button.
     const field = page.locator('[data-note-search]')
+    if (!(await field.count())) await page.locator('[data-notes-search-open]').click()
     await field.click()
     const keys = []
     for (const ch of 'kitchen') {
@@ -382,6 +397,8 @@ async function notesSession(browser, profileName) {
 
 // Measured and reported beside the budgets, never held to a limit.
 const REPORTED = {
+  // The browser reference workload's time on this runner (reference.mjs): what the time limits are scaled by.
+  [BROWSER_REFERENCE_ID]: { name: 'browser reference workload, median of 15 rounds', unit: 'ms' },
   // The completion's timer before it was measured as an interaction (2026-11-06): from the
   // input to the frame after the row changed, then a task, so it also counts the browser's
   // work after that paint. Kept for a release or two so the two can be compared.
@@ -406,9 +423,10 @@ try {
     if (NOTES) rep.setting = `${name} (notes)`
     rep.reported = reported(samples)
     reports.push(rep)
+    if (rep.scale) console.log(`info ${name.padEnd(8)} time limits scaled by ${rep.scale} (the browser reference over its baseline)`)
     for (const m of rep.reported) console.log(`info ${name.padEnd(8)} ${m.id.padEnd(22)} median ${String(m.median).padStart(8)} ${m.unit.padEnd(2)} reported, no budget`)
     for (const m of rep.metrics) {
-      console.log(`${m.ok ? 'ok  ' : 'FAIL'} ${name.padEnd(8)} ${m.id.padEnd(22)} median ${String(m.median).padStart(8)} ${m.unit.padEnd(2)} budget ${m.limit}`)
+      console.log(`${m.ok ? 'ok  ' : 'FAIL'} ${name.padEnd(8)} ${m.id.padEnd(22)} median ${String(m.median).padStart(8)} ${m.unit.padEnd(2)} budget ${m.limit}${m.scaled ? ` (${m.scaled} on this runner)` : ''}`)
       if (!m.ok) failed = true
     }
   }

@@ -169,11 +169,11 @@ describe('the Today strip', () => {
     expect(location.pathname).toBe('/habits')
     await r.unmount()
   })
-  it('Cards on one row: wide cards beside each other, stacked ones on a phone, the rest in "+N" (today-habits-cards D2, D3)', () => {
-    // A laptop's 950 px list: six wide cards, or all three of three; seven habits leave room for "+1".
-    expect(stripGrid(950, 16, 3)).toEqual({ cols: 6, shown: 3, stacked: false })
-    expect(stripGrid(950, 16, 7)).toEqual({ cols: 6, shown: 6, stacked: false })
-    expect(stripGrid(500, 16, 4)).toEqual({ cols: 3, shown: 3, stacked: false })
+  it('Wide cards fit their content and wrap, so every habit shows; stacked ones share a phone row, the rest in "+N" (#2682, today-habits-cards D3)', () => {
+    // A laptop's 950 px list and a 500 px one: every habit shows, no "+N".
+    expect(stripGrid(950, 16, 3)).toEqual({ cols: 0, shown: 3, stacked: false })
+    expect(stripGrid(950, 16, 12)).toEqual({ cols: 0, shown: 12, stacked: false })
+    expect(stripGrid(500, 16, 4)).toEqual({ cols: 0, shown: 4, stacked: false })
     // A 358 px and a 328 px phone list: three stacked cards and "+N"; 200% text: one and "+N".
     expect(stripGrid(358, 16, 7)).toEqual({ cols: 3, shown: 3, stacked: true })
     expect(stripGrid(328, 16, 9)).toEqual({ cols: 3, shown: 3, stacked: true })
@@ -181,6 +181,27 @@ describe('the Today strip', () => {
     // Never only "+N": one column still shows a habit beside it.
     expect(stripGrid(120, 16, 3).shown).toBe(1)
     expect(stripGrid(358, 16, 4)).toEqual({ cols: 4, shown: 4, stacked: true })
+  })
+
+  it('"+N" counts the folded habits still to do, and goes once they are all kept (today-habits-left)', async () => {
+    const ids: string[] = []
+    for (const title of ['A', 'B', 'C', 'D', 'E']) ids.push(await habit(title, 'every day', '2026-11-11'))
+    // A 358 px phone list: three stacked cards, D and E folded.
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(358)
+    try {
+      const r = await render(<TaskListView route={{ view: 'today' }} />)
+      const more = () => document.querySelector<HTMLElement>('[data-strip-more]')
+      await waitFor(() => more()?.textContent === '+2', '+2')
+      await completeTask(ids[3], { today: '2026-11-11' })
+      await waitFor(() => more()?.textContent === '+1', '+1')
+      expect(more()!.getAttribute('aria-label')).toBe('1 more habit')
+      await completeTask(ids[4], { today: '2026-11-11' })
+      await waitFor(() => more() === null, 'no "+N"')
+      expect(document.querySelectorAll('[data-strip-chip]')).toHaveLength(3)
+      await r.unmount()
+    } finally {
+      width.mockRestore()
+    }
   })
 
   it('A card shows the measure and keeps the mark of the day: tinted when kept, an amount filled by its share (today-habits-cards D1)', async () => {
@@ -193,6 +214,10 @@ describe('the Today strip', () => {
     expect(card(read).hasAttribute('data-kept-card')).toBe(true)
     expect(card(read).querySelector('[data-ring="done"]')).not.toBeNull()
     expect(card(read).querySelector('[data-strip-measure]')!.textContent).toBe('4 of last 4')
+    // The measure is never cut, and a long title wraps to two lines before it is (#2682).
+    expect(card(read).querySelector('[data-strip-measure]')!.className).toContain('whitespace-nowrap')
+    expect(card(read).querySelector('[data-strip-measure]')!.className).not.toContain('truncate')
+    expect(card(read).querySelector('[data-strip-open] > span')!.className).toContain('line-clamp-2')
     expect(card(read).querySelector('[data-strip-check]')!.getAttribute('aria-pressed')).toBe('true')
     // An amount habit's mark adds a step and is no toggle.
     const add = card(water).querySelector<HTMLElement>('[data-strip-check]')!
@@ -201,7 +226,7 @@ describe('the Today strip', () => {
     expect(card(water).hasAttribute('data-kept-card')).toBe(false)
     await click(add)
     await waitFor(() => card(water).querySelector('[data-strip-measure]')?.textContent === '1 of 8 glasses', 'one glass of eight')
-    expect(card(water).querySelector<HTMLElement>('[data-ring="partial"]')!.style.backgroundImage).toContain('45deg')
+    expect(card(water).querySelector<HTMLElement>('[data-ring="partial"]')!.style.getPropertyValue('--share')).toBe('45deg')
     await r.unmount()
   })
 })

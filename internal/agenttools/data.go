@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"github.com/OpenTodoApp/opentodo/internal/habits"
 	"math"
 	"slices"
 	"sort"
@@ -499,6 +500,9 @@ type taskOut struct {
 	// (OpenSpec change completed-date-filters).
 	CompletedBy *string `json:"completed_by,omitempty"`
 	CreatedAt   *string `json:"created_at,omitempty"`
+	// CreatedBy is the account id of whoever created the task, when known
+	// (OpenSpec change task-created-by).
+	CreatedBy *string `json:"created_by,omitempty"`
 	// Shared is true for tasks of a shared project: other members may have
 	// written its text (design D9.6).
 	Shared bool `json:"shared,omitempty"`
@@ -579,6 +583,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 		Priority: priority(t), LabelIDs: []string{},
 		Recurrence: strPtr(t, "recurrence"), Habit: string(t["habit"]) == "true", Completed: !isOpen(t), TrackedMinutes: snap.tracked[str(t, "id")],
 		CompletedAt: isoTime(t.Number("completed_at")), CreatedAt: isoTime(t.Number("created_at")),
+		CreatedBy: strPtr(t, "created_by"),
 	}
 	if out.Completed {
 		out.CompletedBy = strPtr(t, "completed_by")
@@ -668,7 +673,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 			o.LocalDate, o.LocalTime = date, clock
 		}
 		out.Due = o
-		out.Overdue = isOpen(t) && date < today
+		out.Overdue = isOpen(t) && date < today && !isTargetHabit(t)
 		out.NextOccurrences = snap.nextOccurrences(t, d.Date, today)
 	}
 	return out
@@ -1068,4 +1073,14 @@ func (a args) date(name string) (string, error) {
 		return "", argErr(name + ": must be a date in YYYY-MM-DD form")
 	}
 	return v, nil
+}
+
+// isTargetHabit reports a habit measured over periods ("2 times a week"): its
+// series stands on a past day between check-ins and is never late (#2948).
+func isTargetHabit(t opsync.Entity) bool {
+	if !habits.IsHabit(t) {
+		return false
+	}
+	_, _, ok := habits.Target(t)
+	return ok
 }

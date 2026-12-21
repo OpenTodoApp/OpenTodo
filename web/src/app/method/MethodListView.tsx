@@ -15,6 +15,7 @@ import { canEditProject, roleOf } from '../../lib/sharing'
 import type { Membership, Project } from '../../lib/types'
 import { AddNext, PlaceRow } from './placeRows'
 import { QuickAdd } from '../QuickAdd'
+import { QUICK_ADD_DRAFT_KEYS } from '../quickadd/draft'
 import { ViewsCrumb } from '../views/ViewsCrumb'
 import { nextGroups, waitingGroups, type MethodGroup } from '../../lib/method/groups'
 import { MethodRules } from '../../lib/method/rules'
@@ -103,7 +104,7 @@ export function NextActions() {
   ) : null
   const quickAdd = (
     <div className="mb-2">
-      <QuickAdd hideHint placeholder={t('Add a task…')} label={t('Add a task')} projects={projects.filter((x) => !x.deleted_at && !x.archived)} labels={labels}
+      <QuickAdd hideHint draftKey={QUICK_ADD_DRAFT_KEYS.list} placeholder={t('Add a task…')} label={t('Add a task')} projects={projects.filter((x) => !x.deleted_at && !x.archived)} labels={labels}
         onAdd={async (task) => { await createTask({ ...task, project_id: task.project_id ?? null, labels: task.labels ?? [] }) }} />
     </div>
   )

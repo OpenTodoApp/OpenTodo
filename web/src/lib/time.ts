@@ -180,6 +180,11 @@ export function trackedText(tracked: number, estimate: number | null): string {
   return estimate ? `${formatMinutes(tracked)} / ${formatMinutes(estimate)}` : t('{tracked} tracked', { tracked: formatMinutes(tracked) })
 }
 
+/** Tracked time past the estimate (time-tracking "Tracked time over the estimate"); equal is not over, and without an estimate nothing is. */
+export function trackedOver(tracked: number | undefined, estimate: number | null | undefined): boolean {
+  return tracked !== undefined && !!estimate && tracked > estimate
+}
+
 /** Its accessible name: "35 minutes tracked of 1 hour estimated". */
 export function trackedLabel(tracked: number, estimate: number | null): string {
   return estimate

@@ -238,14 +238,27 @@ test('Dependabot waits a cooldown before proposing a release', () => {
   }
 })
 
-test('CodeQL (Go and TypeScript) and a pinned gosec run on every pull request', () => {
+test('CodeQL (Go and TypeScript) and a pinned gosec run on every pull request and in the merge queue', () => {
   const sec = read('.github/workflows/security.yml')
   assert.match(sec, /^ {2}pull_request:/m)
+  assert.match(sec, /^ {2}merge_group:/m, 'the code scanning rule on main needs results for merge queue commits')
   assert.match(sec, /language: go\n/)
   assert.match(sec, /language: javascript-typescript\n/)
   assert.match(sec, /run: make gosec-sarif/)
   assert.match(read('Makefile'), /^GOSEC_VERSION := v\d+\.\d+\.\d+$/m, 'gosec runs at one exact version')
   assert.match(read('web/.npmrc'), /^min-release-age=\d+$/m, 'npm installs only releases older than a few days')
+})
+
+test('every npm lockfile resolves from the public registry, and every npm package pins it', () => {
+  // A lockfile written behind a private proxy (a work .npmrc) names that host: CI cannot
+  // fetch from it, and it leaks the host into a public repository.
+  const locks = execFileSync('git', ['ls-files', '*package-lock.json'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean)
+  assert.ok(locks.length > 0)
+  for (const lock of locks) {
+    const others = [...read(lock).matchAll(/"resolved": "(https?:\/\/[^/"]+)\//g)].map((m) => m[1]).filter((h) => h !== 'https://registry.npmjs.org')
+    assert.deepEqual([...new Set(others)], [], `${lock} resolves packages from another registry`)
+    assert.match(read(path.join(path.dirname(lock), '.npmrc')), /^registry=https:\/\/registry\.npmjs\.org\/$/m, `${path.dirname(lock)}/.npmrc pins the public registry`)
+  }
 })
 
 test('every workflow has a concurrency group and every job a timeout', () => {
@@ -399,7 +412,9 @@ test('published artefacts are signed and attested, with OIDC only where needed',
     const top = text.slice(0, text.indexOf('\njobs:'))
     assert.doesNotMatch(top, /id-token|attestations/, `${f}: OIDC and attestation permissions belong on the jobs that need them`)
     for (const [id, block] of Object.entries(jobsOf(text))) {
-      if (/id-token: write/.test(block)) assert.ok(f.endsWith('ci.yml') && ['docker', 'release'].includes(id), `${f}: ${id} must not ask for id-token`)
+      // actions/deploy-pages proves the run to Pages with OIDC (design-guide D5).
+      const allowed = (f.endsWith('ci.yml') && ['docker', 'release'].includes(id)) || (f.endsWith('storybook-pages.yml') && id === 'deploy')
+      if (/id-token: write/.test(block)) assert.ok(allowed, `${f}: ${id} must not ask for id-token`)
     }
   }
 })
@@ -783,6 +798,7 @@ test('the package managers are published for final tags after the release, each 
     assert.match(job, /^ {4}if: needs\.release\.outputs\.publish == 'true'$/m, `${id} publishes only when asked`)
     assert.match(job, /^ {4}environment: release$/m, `${id} runs in the release environment`)
     assert.match(job, /::warning::[^\n]* skipped: /, `${id} warns and succeeds without its secrets`)
+    assert.match(job, /^ {6}configured: \$\{\{ steps\.secrets\.outputs\.configured \}\}$/m, `${id} tells the check whether it had its secrets`)
     const used = [...new Set([...job.matchAll(/secrets\.([A-Z_]+)/g)].map((m) => m[1]))].sort()
     assert.deepEqual(used, [...secrets].sort(), `${id} reads only its own secrets`)
   }
@@ -792,6 +808,9 @@ test('the package managers are published for final tags after the release, each 
   assert.match(jobs.check, /^ {4}if: \$\{\{ !cancelled\(\) && needs\.release\.result == 'success' \}\}$/m, 'a failed publish job does not skip the check')
   assert.doesNotMatch(jobs.check, /secrets\./, 'the check reads no secret')
   assert.doesNotMatch(jobs.check, /environment:/, 'the check runs outside the release environment')
+  // A check that waited for an approval would hold every later run of the workflow in its queue.
+  assert.doesNotMatch(jobs.release, /environment:|secrets\./, 'the release job waits for no approval')
+  assert.match(jobs.check, /vars\.PACKAGE_CHANNELS/, 'without a publish, the check takes the channels from PACKAGE_CHANNELS')
   for (const f of workflowFiles()) {
     if (f.endsWith('packages.yml')) continue
     assert.doesNotMatch(read(f), /secrets\.(PACKAGES_|AUR_SSH_KEY|WINGET_TOKEN|CHOCOLATEY_API_KEY)/, `${f}: only packages.yml reads the package manager secrets`)
@@ -1173,10 +1192,10 @@ test('the iOS app carries its Face ID usage text', () => {
   assert.ok(catalog.strings?.NSFaceIDUsageDescription, 'InfoPlist.xcstrings translates NSFaceIDUsageDescription')
 })
 
-// icon-quick-actions (#2041): neither shell is compiled here, so the declarations are checked.
+// icon-quick-actions (#2041), Voice note from notes-on-the-go: neither shell is compiled here, so the declarations are checked.
 // Android: the order, each action's address (MainActivity opens `opentodo-open:<path>`), the
 // trampoline that hands it to the running app, and a label in every language. iOS: the Info.plist against project.yml, and every title translated.
-test('both shells offer Add task, Today and Change server on the app icon', () => {
+test('both shells offer Add task, Today, Voice note and Change server on the app icon', () => {
   const xml = read('mobile/android/app/src/main/res/xml/shortcuts.xml')
   const android = [...xml.matchAll(/<shortcut\b([\s\S]*?)<\/shortcut>/g)].map(([, s]) => ({
     id: /android:shortcutId="([^"]+)"/.exec(s)?.[1],
@@ -1186,9 +1205,9 @@ test('both shells offer Add task, Today and Change server on the app icon', () =
     target: /android:targetClass="([^"]+)"/.exec(s)?.[1],
     long: /android:shortcutLongLabel="@string\/([^"]+)"/.exec(s)?.[1],
   }))
-  assert.deepEqual(android.map((s) => s.id), ['add_task', 'today', 'change_server'])
-  assert.deepEqual(android.map((s) => s.data), ['opentodo-open:/?add=', 'opentodo-open:/today', undefined])
-  assert.deepEqual(android.map((s) => s.action), ['android.intent.action.VIEW', 'android.intent.action.VIEW', 'app.opentodo.CHANGE_SERVER'])
+  assert.deepEqual(android.map((s) => s.id), ['add_task', 'today', 'voice_note', 'change_server'])
+  assert.deepEqual(android.map((s) => s.data), ['opentodo-open:/?add=', 'opentodo-open:/today', 'opentodo-open:/notes?record=1', undefined])
+  assert.deepEqual(android.map((s) => s.action), ['android.intent.action.VIEW', 'android.intent.action.VIEW', 'android.intent.action.VIEW', 'app.opentodo.CHANGE_SERVER'])
   for (const s of android) {
     assert.equal(s.target, 'app.opentodo.ShortcutActivity', `${s.id} starts the trampoline, not a cleared MainActivity`)
     assert.ok(s.long, `${s.id} has a long label`)
@@ -1200,7 +1219,7 @@ test('both shells offer Add task, Today and Change server on the app icon', () =
     for (const label of new Set(android.flatMap((s) => [s.label, s.long]))) assert.match(strings, new RegExp(`<string name="${label}">[^<]+</string>`), `${dir} labels ${label}`)
   }
 
-  const want = [['add-task', 'Add task'], ['today', 'Today'], ['change-server', 'Change server']]
+  const want = [['add-task', 'Add task'], ['today', 'Today'], ['voice-note', 'Voice note'], ['change-server', 'Change server']]
   const plist = read('mobile/ios/OpenTodo/Info.plist')
   const block = /<key>UIApplicationShortcutItems<\/key>\s*<array>([\s\S]*?)<\/array>/.exec(plist)?.[1] ?? ''
   const items = [...block.matchAll(/<dict>([\s\S]*?)<\/dict>/g)].map(([, d]) => [

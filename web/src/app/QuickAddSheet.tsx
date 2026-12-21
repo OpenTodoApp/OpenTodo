@@ -15,11 +15,13 @@ import { taskDefaults } from './listActions'
 import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
 import { QuickAdd, type QuickAddInput } from './QuickAdd'
+import { QUICK_ADD_DRAFT_KEYS } from './quickadd/draft'
 import type { Route } from './router'
 import { t } from '../lib/i18n'
 import { handleShellUrl, takeQuickAddDraft } from '../lib/shellActions'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { addManyToList, addToList } from './reuseAdd'
+import { openedByLaunch } from './startView'
 import { isReusable } from '../lib/reusable'
 
 // An empty view's "Add a task" on a touch device opens this sheet (lean-chrome D7,
@@ -32,35 +34,51 @@ export interface QuickAddSheetRequest {
   trigger?: HTMLElement
 }
 
-let opener: ((request?: QuickAddSheetRequest) => void) | null = null
+let opener: ((request?: QuickAddSheetRequest, outside?: boolean) => void) | null = null
 
 /** The Shell's way to open the sheet; returns the unregister function. */
-export function onQuickAddSheetRequest(fn: (request?: QuickAddSheetRequest) => void): () => void {
+export function onQuickAddSheetRequest(fn: (request?: QuickAddSheetRequest, outside?: boolean) => void): () => void {
   opener = fn
   return () => { if (opener === fn) opener = null }
 }
 
-/** Opens the quick-add sheet; false when no Shell is mounted to open it. */
-export function requestQuickAddSheet(request?: QuickAddSheetRequest): boolean {
+/**
+ * Opens the quick-add sheet; false when no Shell is mounted to open it. `outside`:
+ * opened from outside the app (a widget, the app icon's Add task), so a task lands
+ * in the Inbox with no date rather than in the page the app opened on (#2636).
+ */
+export function requestQuickAddSheet(request?: QuickAddSheetRequest, outside = false): boolean {
   if (!opener) return false
-  opener(request)
+  opener(request, outside)
   return true
 }
+
+const INBOX: Route = { view: 'inbox' }
 
 /** One capture session in the shell; context belongs to an opening, never to a later page. */
 export function useQuickAddSheet(route: Route) {
   const [open, setOpen] = useState(false)
   const [context, setContext] = useState<QuickAddSheetRequest>()
+  const [outside, setOutside] = useState(false)
   const openedAt = useRef('')
+  const fromOutside = useRef(false)
   const close = () => { setOpen(false); setContext(undefined) }
   // Navigation and an opening may share a render (holding Inbox opens capture there).
-  useEffect(() => { if (openedAt.current !== location.href) { setOpen(false); setContext(undefined) } }, [route])
   useEffect(() => {
-    const off = onQuickAddSheetRequest((request) => { openedAt.current = location.href; setContext(request); setOpen(true) })
-    void handleShellUrl(requestQuickAddSheet)
+    if (openedAt.current === location.href) return
+    // An opening from outside the app comes at the root, before the launch opens the start view
+    // over it: that move is not the user's and keeps the sheet (#2808).
+    if (fromOutside.current && openedByLaunch()) { fromOutside.current = false; openedAt.current = location.href; return }
+    fromOutside.current = false
+    setOpen(false); setContext(undefined)
+  }, [route])
+  useEffect(() => {
+    const off = onQuickAddSheetRequest((request, from) => { openedAt.current = location.href; fromOutside.current = from === true; setContext(request); setOutside(from === true); setOpen(true) })
+    void handleShellUrl(() => requestQuickAddSheet(undefined, true))
     return off
   }, [])
-  return { open, context, close }
+  // The route whose defaults a new task takes: the Inbox's for an opening from outside the app.
+  return { open, context, close, defaultsRoute: outside ? INBOX : route }
 }
 
 /**
@@ -71,6 +89,8 @@ export function useQuickAddSheet(route: Route) {
 export function withListDefaults({ labels: typed, ...rest }: QuickAddInput, route: Route, userId?: string, context?: QuickAddSheetRequest) {
   const { labels: viewLabels, ...defaults } = taskDefaults(route, logicalToday(), userId)
   if (rest.due || rest.deadline) delete defaults.start
+  // A typed start without a due starts the task then, not on the view's day (quick-add-start D3).
+  if (rest.start && rest.start !== 'someday' && !rest.due) defaults.due = null
   const project_id = rest.project_id ?? context?.projectId ?? defaults.project_id
   return { ...defaults, ...rest, project_id,
     ...(context ? { section_id: project_id === context.projectId ? context.sectionId : null } : {}),
@@ -126,7 +146,7 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId, context }:
       <div data-quick-add-sheet>
         {context && <p className="user-text px-3 pb-2 text-meta text-muted" data-quick-add-section>{t('Add a task to {sectionName}', { sectionName: context.sectionName })}</p>}
         <span className="sr-only" role="status" aria-live="polite" data-sheet-added>{added > 0 && <span key={added}>{t('Added')}</span>}</span>
-        <QuickAdd layout="sheet" autoFocus hideHint initialValue={prefill?.text} initialDismissed={prefill?.dismissed} placeholder={t('Add a task…')} label={t('Add a task')} reuseProjectId={reuseProjectId} projectId={listId} projects={projects} labels={labels} onAdd={onAdd} onAddMany={onAddMany} />
+        <QuickAdd layout="sheet" autoFocus hideHint initialValue={prefill?.text} initialDismissed={prefill?.dismissed} draftKey={QUICK_ADD_DRAFT_KEYS.sheet} placeholder={t('Add a task…')} label={t('Add a task')} reuseProjectId={reuseProjectId} projectId={listId} projects={projects} labels={labels} onAdd={onAdd} onAddMany={onAddMany} />
       </div>
     </Popover>
   )

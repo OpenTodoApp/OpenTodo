@@ -125,7 +125,7 @@ func (s *Service) CompleteSignup(ctx context.Context, secret string) (*User, err
 		return nil, err
 	}
 	u := &User{ID: ids.New(), Email: email, Name: name, Role: "member", CreatedAt: s.clock().UnixMilli()}
-	if err := insertUser(ctx, tx, u, hash); err != nil {
+	if err := insertUser(ctx, tx, u, hash, true); err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
 			return nil, ErrEmailTaken
 		}

@@ -110,7 +110,7 @@ test('register adds what is missing, keeps what exists, and says what to do by h
       caps[b.id] = []
       return [201, { data: b }]
     },
-    ...Object.fromEntries(['B1', 'B2', 'B3'].map((id) => [`GET /v1/bundleIds/${id}/bundleIdCapabilities`, () => [200, { data: (caps[id] ?? []).map((t) => ({ attributes: { capabilityType: t } })) }]])),
+    ...Object.fromEntries(['B1', 'B2', 'B3', 'B4', 'B5'].map((id) => [`GET /v1/bundleIds/${id}/bundleIdCapabilities`, () => [200, { data: (caps[id] ?? []).map((t) => ({ attributes: { capabilityType: t } })) }]])),
     'POST /v1/bundleIdCapabilities': (_, body) => {
       caps[body.data.relationships.bundleId.data.id].push(body.data.attributes.capabilityType)
       return [201, { data: {} }]
@@ -124,6 +124,8 @@ test('register adds what is missing, keeps what exists, and says what to do by h
       ['app.open-todo.ios', 'already registered'],
       ['app.open-todo.ios.widget', 'registered, APP_GROUPS turned on'],
       ['app.open-todo.ios.share', 'registered, APP_GROUPS turned on'],
+      ['app.open-todo.ios.watchkitapp', 'registered, APP_GROUPS turned on'],
+      ['app.open-todo.ios.watchkitapp.widget', 'registered, APP_GROUPS turned on'],
     ],
   )
   assert.equal(first.app, null)
@@ -179,6 +181,8 @@ function signingAsc({ withGroup = true } = {}) {
     'DELETE /v1/profiles/P1': () => (deleted.push('P1'), [204, null]),
     'DELETE /v1/profiles/P2': () => (deleted.push('P2'), [204, null]),
     'DELETE /v1/profiles/P3': () => [404, { errors: [{ code: 'NOT_FOUND', detail: 'gone already' }] }],
+    'DELETE /v1/profiles/P4': () => (deleted.push('P4'), [204, null]),
+    'DELETE /v1/profiles/P5': () => (deleted.push('P5'), [204, null]),
     'DELETE /v1/certificates/C1': () => (deleted.push('C1'), [204, null]),
   })
   return { ...fake, deleted }
@@ -191,11 +195,11 @@ function signingDir() {
   return dir
 }
 
-test('sign makes a certificate and three profiles, and cleanup removes exactly those', async () => {
+test('sign makes a certificate and a profile per bundle ID, and cleanup removes exactly those', async () => {
   const dir = signingDir()
   const { call, deleted } = signingAsc()
   const res = await prepareSigning(call, { dir, team: 'TEAM123456', stamp: '42.1', log: () => {} })
-  assert.deepEqual(res.profiles, { 'app.open-todo.ios': 'uuid-app.open-todo.ios', 'app.open-todo.ios.widget': 'uuid-app.open-todo.ios.widget', 'app.open-todo.ios.share': 'uuid-app.open-todo.ios.share' })
+  assert.deepEqual(res.profiles, { 'app.open-todo.ios': 'uuid-app.open-todo.ios', 'app.open-todo.ios.widget': 'uuid-app.open-todo.ios.widget', 'app.open-todo.ios.share': 'uuid-app.open-todo.ios.share', 'app.open-todo.ios.watchkitapp': 'uuid-app.open-todo.ios.watchkitapp', 'app.open-todo.ios.watchkitapp.widget': 'uuid-app.open-todo.ios.watchkitapp.widget' })
   assert.equal(readFileSync(join(dir, 'distribution.cer'), 'utf8'), 'DER')
   assert.ok(existsSync(join(dir, 'profiles', 'uuid-app.open-todo.ios.share.mobileprovision')))
   const options = readFileSync(join(dir, 'ExportOptions.plist'), 'utf8')
@@ -204,10 +208,10 @@ test('sign makes a certificate and three profiles, and cleanup removes exactly t
   assert.match(options, /<key>teamID<\/key>\n\t<string>TEAM123456<\/string>/)
   assert.match(options, /<key>app\.open-todo\.ios\.widget<\/key>\n\t\t<string>uuid-app\.open-todo\.ios\.widget<\/string>/)
   assert.match(options, /<key>manageAppVersionAndBuildNumber<\/key>\n\t<false\/>/, 'the build number is ours, not Xcode\'s')
-  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')), { certificateId: 'C1', profileIds: ['P1', 'P2', 'P3'] })
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')), { certificateId: 'C1', profileIds: ['P1', 'P2', 'P3', 'P4', 'P5'] })
 
   await cleanup(call, { dir, log: () => {} })
-  assert.deepEqual(deleted, ['P1', 'P2', 'C1'], 'profiles first, then the certificate; one already gone is fine')
+  assert.deepEqual(deleted, ['P1', 'P2', 'P4', 'P5', 'C1'], 'profiles first, then the certificate; one already gone is fine')
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')), { certificateId: null, profileIds: [] })
   await cleanup(call, { dir, log: () => {} }) // nothing left: no call, no error
 })
@@ -217,7 +221,7 @@ test('a profile without the App Group stops the run with the steps, and cleanup 
   const { call, deleted } = signingAsc({ withGroup: false })
   await assert.rejects(prepareSigning(call, { dir, team: 'TEAM123456', log: () => {} }), /do not carry the App Group group\.app\.open-todo\. The API cannot assign one: at developer\.apple\.com → Identifiers → App Groups/)
   await cleanup(call, { dir, log: () => {} })
-  assert.deepEqual(deleted, ['P1', 'P2', 'C1'])
+  assert.deepEqual(deleted, ['P1', 'P2', 'P4', 'P5', 'C1'])
 })
 
 test('a key that may not make certificates is told to use the Admin role', async () => {
@@ -365,6 +369,20 @@ test('after retiring a certificate, sign asks again while Apple still counts it 
   assert.deepEqual(waits, [20000, 40000], 'a growing pause between the tries after retiring')
 })
 
+test('when Apple still counts the retired certificate after every retry, sign says to run again later', async () => {
+  const dir = signingDir()
+  const waits = []
+  const profile = { type: 'profiles', id: 'Pold', attributes: { name: 'OpenTodo CI app.open-todo.ios 3.1', createdDate: '2026-11-01T10:00:00Z' }, relationships: { certificates: { data: [{ type: 'certificates', id: 'Cold' }] } } }
+  const { call } = fakeAsc({
+    'POST /v1/certificates': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'You already have a current Distribution certificate or a pending certificate request.' }] }],
+    'GET /v1/profiles': () => [200, { data: [profile] }],
+    'DELETE /v1/certificates/Cold': () => [204, null],
+    'DELETE /v1/profiles/Pold': () => [204, null],
+  })
+  await assert.rejects(prepareSigning(call, { dir, team: 'TEAM123456', log: () => {}, wait: async (ms) => { waits.push(ms) } }), /revoked Cold, made by an earlier run, but Apple still counted it after every retry: run the workflow again in a few minutes/)
+  assert.deepEqual(waits, [20000, 40000, 60000, 80000, 100000], 'about five minutes in all')
+})
+
 test('at the certificate limit with no certificate of an earlier run, sign stops and says what to do', async () => {
   const dir = signingDir()
   const { call, calls } = fakeAsc({
@@ -501,6 +519,13 @@ test("What's New is the version's changelog section as plain text, at most 4000 
   const long = `## [1.6.0]\n\n${'- word '.repeat(2000)}\n`
   assert.ok([...whatsNew(long, '1.6.0')].length <= WHATS_NEW_LIMIT)
   assert.throws(() => whatsNew(changelog, '9.9.9'), /no section for 9\.9\.9/)
+})
+
+test("What's New has no angle brackets, which Apple refuses as markup (1.18.0)", () => {
+  const changelog = '## [1.18.0]\n\n- A form opens at `/f/<token>`, and `a < b > c` stays readable.\n'
+  const notes = whatsNew(changelog, '1.18.0')
+  assert.equal(notes, '• A form opens at /f/‹token›, and a ‹ b › c stays readable.')
+  assert.doesNotMatch(whatsNew(readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8'), '1.18.0'), /[<>]/)
 })
 
 test('submit: a later editable version is never moved back by an older tag run again', async () => {

@@ -5,3 +5,8 @@
 "Open quick add in ${applicationName}" = "Open quick add in ${applicationName}";
 "What do I have today in ${applicationName}" = "What do I have today in ${applicationName}";
 "What's on today in ${applicationName}" = "What's on today in ${applicationName}";
+"New note in ${applicationName}" = "New note in ${applicationName}";
+"Record a voice note in ${applicationName}" = "Record a voice note in ${applicationName}";
+"Complete a task in ${applicationName}" = "Complete a task in ${applicationName}";
+"Reschedule a task in ${applicationName}" = "Reschedule a task in ${applicationName}";
+"Find tasks in ${applicationName}" = "Find tasks in ${applicationName}";

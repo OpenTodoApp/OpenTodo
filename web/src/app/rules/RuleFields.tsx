@@ -2,7 +2,7 @@
 // the trigger, the condition and the actions. Each part edits one whole value;
 // the dialog saves them through createRule/updateRule.
 import { useState, type ReactNode } from 'react'
-import { RULE_DUE, RULE_START, RULE_STATE, type Label, type Priority, type Project, type RuleActions, type RuleCondition, type RuleTrigger, type RuleTriggerKind, type Section, type Webhook } from '../../lib/types'
+import { RULE_DUE, RULE_START, RULE_STATE, TASK_CHANGE_FIELDS, type TaskChangeField, type Label, type Priority, type Project, type RuleActions, type RuleCondition, type RuleTrigger, type RuleTriggerKind, type Section, type Webhook } from '../../lib/types'
 import { t, msg, translatedMap } from '../../lib/i18n'
 import { customPriorityName, priorityName } from '../../lib/priority'
 import { listOf } from '../../lib/rules/match'
@@ -18,6 +18,7 @@ export const TRIGGER_LABEL = translatedMap<RuleTriggerKind>({
   'label.removed': msg('A label is removed'),
   'assigned.to_me': msg('A task is assigned to me'),
   'task.moved': msg('A task is moved'),
+  'task.changed': msg('A task is changed'),
   'due.reached': msg('A task is due'),
   overdue: msg('A task’s date passes'),
   schedule: msg('On a schedule'),
@@ -31,6 +32,9 @@ export const MANUAL_NOTE_LABEL = msg('Only when I run it on a note')
 const DUE_LABEL = translatedMap({ today: msg('Today'), tomorrow: msg('Tomorrow'), 'next-week': msg('Next week'), clear: msg('No date') })
 const START_LABEL = translatedMap({ someday: msg('Someday'), clear: msg('Clear the start') })
 const STATE_LABEL = translatedMap({ complete: msg('Complete'), reopen: msg('Reopen') })
+const CHANGE_FIELD_LABEL = translatedMap<TaskChangeField>({
+  due: msg('Date'), deadline: msg('Deadline'), start: msg('Start'), project: msg('Project'), section: msg('Section'), priority: msg('Priority'), assignee: msg('Assignee'),
+})
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
 const MONTH_DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 const WEEKDAY_SHORT = translatedMap<string>({ 1: msg('Mon'), 2: msg('Tue'), 3: msg('Wed'), 4: msg('Thu'), 5: msg('Fri'), 6: msg('Sat'), 7: msg('Sun') })
@@ -52,6 +56,28 @@ function SectionSelect({ projectId, value, sections, onChange }: { projectId: st
   )
 }
 
+/** A section of any project, before a project is chosen: picking one moves the task to that project and section. */
+function AnySectionSelect({ projects, sections, onChange }: { projects: readonly Project[]; sections: readonly Section[]; onChange: (s: { project_id: string; section_id: string }) => void }) {
+  const groups = projects.filter((p) => !p.deleted_at && !p.archived)
+    .map((p) => ({ p, own: sections.filter((s) => s.project_id === p.id && !s.deleted_at).sort((a, b) => a.position - b.position) }))
+    .filter((g) => g.own.length > 0)
+  const byId = new Map(sections.map((s) => [s.id, s]))
+  return (
+    <label className={row}>
+      <span>{t('Section')}</span>
+      <select className="ui-input w-44" value="" disabled={!groups.length} data-rule-any-section
+        onChange={(e) => { const s = byId.get(e.target.value); if (s) onChange({ project_id: s.project_id, section_id: s.id }) }}>
+        <option value="">{t('Keep')}</option>
+        {groups.map(({ p, own }) => (
+          <optgroup key={p.id} label={p.name}>
+            {own.map((s) => <option key={s.id} value={s.id}>{s.name || t('Untitled section')}</option>)}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 function LabelSelect({ value, labels, onChange }: { value: string | undefined; labels: readonly Label[]; onChange: (id: string) => void }) {
   return (
     <label className={row}>
@@ -65,11 +91,12 @@ function LabelSelect({ value, labels, onChange }: { value: string | undefined; l
 }
 
 /** A trigger of this kind, as it starts when chosen (a schedule: Sundays at 18:00). */
-export const triggerOf = (kind: RuleTriggerKind): RuleTrigger => (kind === 'schedule' ? { kind, at: '18:00', weekdays: [7] } : { kind })
+export const triggerOf = (kind: RuleTriggerKind): RuleTrigger =>
+  kind === 'schedule' ? { kind, at: '18:00', weekdays: [7] } : kind === 'task.changed' ? { kind, fields: ['due'] } : { kind }
 
 /** Whether a trigger kind takes members beyond its kind (a time and days, a label, a project). */
 export const triggerHasDetails = (kind: RuleTriggerKind): boolean =>
-  kind === 'schedule' || kind === 'label.added' || kind === 'label.removed' || kind === 'task.moved' || kind === 'note.label.added'
+  kind === 'schedule' || kind === 'label.added' || kind === 'label.removed' || kind === 'task.moved' || kind === 'task.changed' || kind === 'note.label.added'
 
 /** The members a trigger's kind takes: a schedule's time and days, a label, a project and section. */
 export function TriggerDetails({ value, onChange, names, sharedProjects }: { value: RuleTrigger; onChange: (v: RuleTrigger) => void; names: Names; sharedProjects: Set<string> }) {
@@ -91,6 +118,20 @@ export function TriggerDetails({ value, onChange, names, sharedProjects }: { val
           {value.project_id && <SectionSelect projectId={value.project_id} value={value.section_id ?? null} sections={names.sections}
             onChange={(id) => onChange({ kind: 'task.moved', project_id: value.project_id, ...(id ? { section_id: id } : {}) })} />}
         </>
+      )}
+      {value.kind === 'task.changed' && (
+        // At least one field stays chosen (task-changed-trigger D2).
+        <div className="flex flex-wrap gap-1" role="group" aria-label={t('Fields')} data-change-fields>
+          {TASK_CHANGE_FIELDS.map((f) => {
+            const fields = value.fields ?? []
+            const on = fields.includes(f)
+            const next = on ? fields.filter((x) => x !== f) : TASK_CHANGE_FIELDS.filter((x) => x === f || fields.includes(x))
+            return (
+              <Button key={f} variant={on ? 'primary' : 'ghost'} size="sm" aria-pressed={on}
+                onClick={() => next.length && onChange({ kind: 'task.changed', fields: next })}>{CHANGE_FIELD_LABEL[f]}</Button>
+            )
+          })}
+        </div>
       )}
       {value.kind === 'schedule' && (
         <>
@@ -349,8 +390,10 @@ export function ActionFields({ value, onChange, names, encrypted, webhooks, shar
         <ProjectPickerField label={t('Project')} projects={names.projects.filter((p) => !sharedProjects.has(p.id))} value={projectId} inbox={false} noneLabel={t('Keep')}
           rankContext="rule.project" className="w-44" onChange={(id) => set('section', id ? { project_id: id, section_id: null } : undefined)} />
       </div>
-      {projectId && <SectionSelect projectId={projectId} value={value.section?.section_id ?? null} sections={names.sections}
-        onChange={(id) => set('section', { project_id: projectId, section_id: id })} />}
+      {projectId ? <SectionSelect projectId={projectId} value={value.section?.section_id ?? null} sections={names.sections}
+        onChange={(id) => set('section', { project_id: projectId, section_id: id })} />
+        : <AnySectionSelect projects={names.projects.filter((p) => !sharedProjects.has(p.id))} sections={names.sections}
+          onChange={(s) => set('section', s)} />}
       <Choice label={t('Status')} value={value.state} options={RULE_STATE} names={STATE_LABEL} onChange={(v) => set('state', v)} />
       <Field label={t('Comment')} description={encrypted ? t('Not available with end-to-end encryption: the server cannot encrypt a comment.') : t('Optional')}>
         <textarea className="ui-input min-h-16 w-full" maxLength={2000} disabled={encrypted} value={value.comment?.text ?? ''}

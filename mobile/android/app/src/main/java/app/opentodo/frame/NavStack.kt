@@ -86,5 +86,17 @@ class NavStack<P : Any>(private val pictures: Int = 8, private val drop: (P) -> 
 
         /** The frame draws the chrome with the setting on, in a window under 600 dp, on the server's own pages (D7). */
         fun framed(setting: Boolean, widthDp: Int, onServerPage: Boolean): Boolean = setting && widthDp in 1 until 600 && onServerPage
+
+        /**
+         * The tablet frame (native-tablet-android D1): from 600 dp with the setting on, on the server's
+         * own pages. From [DETAIL_DP] a task opened from a native list shows beside it.
+         */
+        fun tablet(setting: Boolean, widthDp: Int, onServerPage: Boolean): Boolean = setting && widthDp >= 600 && onServerPage
+
+        /** The list beside the detail pane: two fifths of the room right of the sidebar, at least 400 dp. */
+        fun listWidthDp(contentDp: Int): Int = maxOf(LIST_MIN_DP, contentDp * 2 / 5)
+
+        const val DETAIL_DP = 900
+        const val LIST_MIN_DP = 400
     }
 }

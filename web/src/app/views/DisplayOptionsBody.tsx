@@ -3,21 +3,21 @@
 // in stories and tests.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon, Switch, type IconName } from '../../ui'
-import { GROUP_BY_OPTIONS, ROW_PROPERTIES, SORT_BY_OPTIONS, VIEW_LAYOUTS, type RowProperty, type SortDir, type SortBy, type ViewLayout } from '../../lib/types'
+import { GROUP_BY_OPTIONS, ROW_PROPERTIES, SORT_BY_OPTIONS, VIEW_LAYOUTS, VIEW_ROW_PROPERTIES, type RowProperty, type SortDir, type SortBy, type ViewLayout } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import type { ListGroupBy } from '../../lib/listDisplay'
 import { ROW_LAYOUTS, type RowLayout } from '../../lib/rowLayout'
 import { COLOR_BY_MODES, type ColorByMode } from '../../lib/colorBy'
 import { COLOR_BY_LABEL } from '../calendar/colorByControls'
 import { fieldSortOptions } from '../../lib/fieldSortOptions'
-import { GROUP_LABEL, LAYOUT_LABEL, PROPERTY_LABEL, ROW_LAYOUT_LABEL, SORT_LABEL, type DisplayPanelProps, type PanelValue, type ViewDisplay } from './DisplayPanel'
+import { GROUP_LABEL, LAYOUT_LABEL, orderPatch, PROPERTY_LABEL, ROW_LAYOUT_LABEL, SORT_LABEL, type DisplayPanelProps, type PanelValue, type ViewDisplay } from './DisplayPanel'
 import { DisplayChoice } from './DisplayChoice'
 
 const LAYOUT_ICON: Record<ViewLayout, IconName> = { list: 'list', board: 'kanban' }
 const ROW_LAYOUT_ICON: Record<RowLayout, IconName> = { line: 'rows-3', detailed: 'rows-2' }
 
 /** The panel's content; also rendered on its own in stories and tests. */
-export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, onChange: change, groupOptions = GROUP_BY_OPTIONS as readonly V['groupBy'][], sortOptions = SORT_BY_OPTIONS, sortFields = [], colorBy, onReset }: DisplayPanelProps<V>) {
+export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, onChange: change, groupOptions = GROUP_BY_OPTIONS as readonly V['groupBy'][], sortOptions = SORT_BY_OPTIONS, rowProps = ROW_PROPERTIES, sortFields = [], colorBy, tiles, onReset }: DisplayPanelProps<V>) {
   const [more, setMore] = useState(false)
   // After Reset its button goes: focus moves to the panel's first control (D7).
   const body = useRef<HTMLDivElement>(null)
@@ -33,7 +33,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
   const toggle = (p: RowProperty) => {
     if (!hiddenNow) return
     const hidden = hiddenNow.includes(p) ? hiddenNow.filter((x) => x !== p) : [...hiddenNow, p]
-    onChange({ hidden: ROW_PROPERTIES.filter((x) => hidden.includes(x)) })
+    onChange({ hidden: VIEW_ROW_PROPERTIES.filter((x) => hidden.includes(x)) })
   }
   const layout = value.layout
   return (
@@ -61,7 +61,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
         <OptionRow label={t('Order by')}>
           <select className="ui-input w-full py-1 text-meta" aria-label={t('Order by')} value={value.sortBy}
             // Urgency starts most urgent first, its ascending (urgency-sort D1); the direction stays under More options.
-            onChange={(e) => onChange(e.target.value === 'urgency' ? { sortBy: 'urgency', sortDir: 'asc' } : { sortBy: e.target.value as SortBy })}>
+            onChange={(e) => onChange(orderPatch(e.target.value as SortBy))}>
             {sortOptions.map((s) => <option key={s} value={s}>{SORT_LABEL[s]}</option>)}
             {fieldOptions.length > 0 && <optgroup label={t('Custom fields')}>
               {fieldOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -83,6 +83,18 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
             <option value="show">{t('Show')}</option>
           </select>
         </OptionRow>}
+        {tiles && <OptionRow label={t('Cards')}>
+          <select className="ui-input w-full py-1 text-meta" aria-label={t('Cards')} value={tiles.shown ? 'show' : 'hide'} data-display-tiles
+            onChange={(e) => tiles.onChange(e.target.value === 'show')}>
+            <option value="show">{t('Show')}</option>
+            <option value="hide">{t('Hide')}</option>
+          </select>
+        </OptionRow>}
+        {value.subProjects !== undefined && (
+          <div className="pt-1" data-display-sub-projects>
+            <Switch checked={value.subProjects} onChange={(on) => onChange({ subProjects: on })} label={t('Include sub-projects')} />
+          </div>
+        )}
         {value.subtasks !== undefined && (
           <div className="pt-1" data-display-subtasks>
             <Switch checked={value.subtasks} onChange={(on) => onChange({ subtasks: on })} label={t('Nest subtasks')} />
@@ -92,7 +104,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
       {hiddenNow && <div className="border-t border-soft p-3">
         <p id="display-props-label" className="mb-2 text-muted">{t('Show on rows')}</p>
         <div role="group" aria-labelledby="display-props-label" className="flex flex-wrap gap-1.5" data-display-props>
-          {ROW_PROPERTIES.map((p) => {
+          {rowProps.map((p) => {
             const shown = !hiddenNow.includes(p)
             return (
               <button key={p} type="button" aria-pressed={shown} data-prop={p} onClick={() => toggle(p)}
@@ -124,6 +136,14 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
                 <option value="desc">{value.sortBy === 'priority' ? t('Descending (p1 first)') : value.sortBy === 'urgency' ? t('Least urgent first') : t('Descending')}</option>
               </select>
             </OptionRow>
+            {/* Where tasks without a date go under a date order or grouping (GitHub issue #3264). */}
+            {value.undatedFirst !== undefined && <OptionRow label={t('No date')}>
+              <select className="ui-input w-full py-1 text-meta" aria-label={t('No date')} value={value.undatedFirst ? 'first' : 'last'} data-display-undated
+                onChange={(e) => onChange({ undatedFirst: e.target.value === 'first' })}>
+                <option value="last">{t('At the bottom')}</option>
+                <option value="first">{t('At the top')}</option>
+              </select>
+            </OptionRow>}
           </div>
         )}
       </div>

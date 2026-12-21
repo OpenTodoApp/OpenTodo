@@ -3,7 +3,7 @@
 // /focus/<id> parse and print back, and Esc on the Focus screen returns to the
 // last view shown before it.
 import { describe, expect, it } from 'vitest'
-import { addressOf, navigate, NOTES_VIEW_KEY, parseRoute, routeBeforeFocus, routePath, setLeaveGuard, STATS_PERIODS } from './router'
+import { addressOf, navigate, NOTES_VIEW_KEY, parseRoute, projectsTabRoute, routeBeforeFocus, routePath, setLeaveGuard, STATS_PERIODS } from './router'
 import { PERIOD_KINDS } from '../lib/stats'
 
 describe('focus routes', () => {
@@ -164,5 +164,34 @@ describe('Statistics on a period (statistics-time-entries D7)', () => {
 
   it('accepts exactly the periods Statistics offers', () => {
     expect(STATS_PERIODS).toEqual(PERIOD_KINDS)
+  })
+})
+
+// OpenSpec change ai-settings-clarity, ai-settings "AI pages": the old addresses open the new pages.
+describe('AI pages', () => {
+  it('opens the four AI pages and API tokens under Integrations from the old addresses', () => {
+    expect(parseRoute('/settings/ai/mcp')).toEqual({ view: 'settings', section: 'ai', page: 'apps' })
+    expect(parseRoute('/settings/integrations/mcp')).toEqual({ view: 'settings', section: 'ai', page: 'apps' })
+    expect(parseRoute('/settings/ai/device')).toEqual({ view: 'settings', section: 'ai', page: 'assistant', anchor: 'assistant-device' })
+    expect(parseRoute('/settings/ai/tokens')).toEqual({ view: 'settings', section: 'integrations', page: 'tokens' })
+    expect(parseRoute('/settings/ai')).toEqual({ view: 'settings', section: 'ai' })
+  })
+})
+
+// The Projects tab's screen (OpenSpec change projects-tab-restores-screen, issue #3244).
+describe('projects tab route', () => {
+  it('returns to the project last shown after another tab', () => {
+    navigate({ view: 'projects' })
+    expect(projectsTabRoute()).toEqual({ view: 'projects' })
+    navigate({ view: 'project', id: 'sub' })
+    navigate({ view: 'today' })
+    expect(projectsTabRoute()).toEqual({ view: 'project', id: 'sub' })
+    navigate(projectsTabRoute())
+    expect(location.pathname).toBe('/project/sub')
+    // From the project itself the tab still reaches every project.
+    expect(projectsTabRoute()).toEqual({ view: 'projects' })
+    navigate({ view: 'projects' })
+    navigate({ view: 'today' })
+    expect(projectsTabRoute()).toEqual({ view: 'projects' })
   })
 })

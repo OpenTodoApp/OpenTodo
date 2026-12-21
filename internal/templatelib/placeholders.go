@@ -88,17 +88,30 @@ var weekdays = map[string][7]string{
 	"zh": {"星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"},
 	"ja": {"日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"},
 	"ar": {"الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"},
+	"cs": {"neděle", "pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota"},
+	"pl": {"niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"},
+	"ru": {"воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"},
+	"tr": {"Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"},
 }
 
-// FormatDate writes a day in the order: 12/11/2026, 11/12/2026 or 2026-11-12.
-func FormatDate(day, order string) string {
+// dmSeparator is a day-month date's separator in the language, as its numeric
+// dates are written: 15.11.2026 in German (GitHub issue #3021).
+var dmSeparator = map[string]string{"de": ".", "cs": ".", "pl": ".", "ru": ".", "tr": ".", "nl": "-"}
+
+// FormatDate writes a day in the order: 12/11/2026 (12.11.2026 in German),
+// 11/12/2026 or 2026-11-12.
+func FormatDate(day, order, lang string) string {
 	if len(day) != 10 {
 		return day
 	}
 	y, m, d := day[:4], day[5:7], day[8:10]
 	switch order {
 	case "DM":
-		return d + "/" + m + "/" + y
+		sep, ok := dmSeparator[lang]
+		if !ok {
+			sep = "/"
+		}
+		return d + sep + m + sep + y
 	case "MD":
 		return m + "/" + d + "/" + y
 	}
@@ -140,7 +153,7 @@ func Weekday(day, lang string) string {
 // Fill fills a template's title and text. In the title, {{title}} reads as
 // nothing; in the text it is the filled title.
 func Fill(title, text string, c FillContext) (string, string) {
-	vals := map[string]string{"date": FormatDate(c.Date, c.Order), "weekday": Weekday(c.Date, c.Lang), "time": FormatTime(c.Time, c.Hour12)}
+	vals := map[string]string{"date": FormatDate(c.Date, c.Order, c.Lang), "weekday": Weekday(c.Date, c.Lang), "time": FormatTime(c.Time, c.Hour12)}
 	repl := func(s string) string {
 		return placeholderRe.ReplaceAllStringFunc(s, func(m string) string { return vals[m[2:len(m)-2]] })
 	}

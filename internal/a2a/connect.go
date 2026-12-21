@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
+	"strings"
 )
 
 // ErrAgentCard wraps a failure to read or accept an agent's Agent Card: the
@@ -28,6 +30,15 @@ func (w *Worker) Connect(ctx context.Context, agentID, cardURL string, token *st
 		return Connection{}, fmt.Errorf("%w: %w", ErrAgentCard, err)
 	}
 	endpoint, _ := card.Endpoint()
+	prev, err := w.Store.Connection(ctx, agentID)
+	if err != nil {
+		return Connection{}, err
+	}
+	// The stored credential goes only to the endpoint it was entered for: a card
+	// that moves the connection to another origin comes with its own token.
+	if token == nil && prev != nil && !sameOrigin(prev.EndpointURL, endpoint) {
+		return Connection{}, ErrCredentialRequired
+	}
 	if token != nil {
 		if *token == "" {
 			err = w.Tokens.Delete(agentID)
@@ -50,9 +61,7 @@ func (w *Worker) Connect(ctx context.Context, agentID, cardURL string, token *st
 	now := w.Store.Now()
 	c := Connection{AgentUserID: agentID, CardURL: cardURL, EndpointURL: endpoint, CredentialSet: stored != "",
 		Enabled: true, LastOKAt: now.UnixMilli(), CreatedAt: now.UnixMilli()}
-	if prev, err := w.Store.Connection(ctx, agentID); err != nil {
-		return Connection{}, err
-	} else if prev != nil {
+	if prev != nil {
 		// A changed card or token keeps the owner's choice to pause the connection.
 		c.CreatedAt, c.Enabled = prev.CreatedAt, prev.Enabled
 	}
@@ -73,4 +82,12 @@ func (w *Worker) Disconnect(ctx context.Context, agentID string) error {
 		return err
 	}
 	return w.Tokens.Delete(agentID)
+}
+
+// sameOrigin reports whether two endpoint addresses share scheme and host.
+func sameOrigin(a, b string) bool {
+	ua, errA := url.Parse(a)
+	ub, errB := url.Parse(b)
+	return errA == nil && errB == nil && ua.Host != "" &&
+		strings.EqualFold(ua.Scheme, ub.Scheme) && strings.EqualFold(ua.Host, ub.Host)
 }

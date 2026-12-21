@@ -19,6 +19,9 @@
     "message": "Dodaj zrzut ekranu do OpenTodo",
     "description": "Context-menu entry that captures a screenshot."
   },
+  "menuClip": {
+    "message": "Wytnij do notatki w OpenTodo"
+  },
   "optionsTitle": {
     "message": "Ustawienia OpenTodo Capture",
     "description": "Options page title."

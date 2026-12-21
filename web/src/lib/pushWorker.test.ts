@@ -9,6 +9,7 @@ import { addReminder } from './reminders'
 import { checkReminders, SHOWN_KEY, type ShownSet } from './reminderWatcher'
 import { describeDue, logicalDay, resolveDateTime, todayISO } from './dates'
 import { setUserPref, type DateTimePrefs } from './userPrefs'
+import { setReminderSound } from './reminderSoundPref'
 import { applyReminderAction, handleShellUrl } from './shellActions'
 import { occurrenceId } from './ids'
 import source from '../push-sw.js?raw'
@@ -18,7 +19,7 @@ const HOUR = 3_600_000
 
 interface Scope {
   listeners: Record<string, (ev: unknown) => void>
-  shown: { title: string; options: Record<string, unknown> }[]
+  shown: { title: string; options: Record<string, unknown>; closed?: boolean }[]
   messages: unknown[]
   fetches: { url: string; body: unknown }[]
   opened: string[]
@@ -38,7 +39,10 @@ function loadWorker(opts: { windows?: { focused: boolean }[]; maxActions?: numbe
     navigator: badge ? { setAppBadge: async (n: number) => { badge.push(n) }, clearAppBadge: async () => { badge.push('clear') } } : {},
     addEventListener: (type: string, fn: (ev: unknown) => void) => (scope.listeners[type] = fn),
     clients: { matchAll: async () => windows, openWindow: vi.fn(async (url: string) => scope.opened.push(url)) },
-    registration: { showNotification: async (title: string, options: Record<string, unknown>) => scope.shown.push({ title, options }) },
+    registration: {
+      showNotification: async (title: string, options: Record<string, unknown>) => scope.shown.push({ title, options }),
+      getNotifications: async () => scope.shown.filter((s) => !s.closed).map((s) => ({ data: s.options.data, close: () => (s.closed = true) })),
+    },
   }
   const fetchStub = async (url: string, init: { body: string }) => {
     const body = JSON.parse(init.body)
@@ -94,6 +98,19 @@ describe('service worker reminder handlers', () => {
     expect(await checkReminders(now)).toEqual([])
   })
 
+  it('reminder-sound: with Reminder sound off the notification is silent', async () => {
+    const { taskId, reminderId, now } = await setup()
+    const loud = loadWorker()
+    await dispatch(loud, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: now - 1000 }))
+    expect(loud.shown[0].options.silent).toBe(false)
+    await setReminderSound(false)
+    db.close()
+    await db.open()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: now - 500 }))
+    expect(sw.shown[0].options.silent).toBe(true)
+  })
+
   it('a habit with a tiny version names it in the body (habits-home "Reminder text")', async () => {
     const now = Date.now()
     const taskId = await createTask({ title: 'Read', due: { date: '2026-10-11', time: '21:00' }, recurrence: 'every day' })
@@ -105,6 +122,22 @@ describe('service worker reminder handlers', () => {
     await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: now - 1000 }))
     expect(sw.shown[0].title).toBe('Read')
     expect(sw.shown[0].options.body).toBe('One page is enough')
+  })
+
+  // #3002: a habit reminds at 14:00, 17:00 and 21:00 with one due time (14:00); each reminder names its own time.
+  it('a habit\'s later reminder names its own time, not the habit\'s due time', async () => {
+    const today = todayISO()
+    const taskId = await createTask({ title: 'Push-ups', due: { date: today, time: '14:00' }, recurrence: 'every day' })
+    await db.tasks.update(taskId, { habit: true })
+    const [y, m, d] = today.split('-').map(Number)
+    const fireAt = new Date(y, m - 1, d, 17, 0).getTime()
+    const reminderId = await addReminder(taskId, { kind: 'relative', offset_minutes: 180 })
+    db.close()
+    await db.open()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt }))
+    expect(sw.shown[0].options.body).toBe(describeDue({ date: today, time: '17:00' }, todayISO())!.label)
+    expect(sw.shown[0].options.body).toContain('17:00')
   })
 
   it('push while the app is focused goes to the app only', async () => {
@@ -189,6 +222,32 @@ describe('service worker reminder handlers', () => {
     expect(sw.fetches).toEqual([])
     expect(sw.messages).toMatchObject([{ type: 'reminders:changed', reminderIds: [reminderId] }])
     expect(await db.outbox.count()).toBe(1)
+  })
+})
+
+describe('withdrawn reminder notifications (withdraw-reminder-pushes)', () => {
+  it('a withdrawal closes the completed task’s reminder notifications and shows nothing', async () => {
+    const { taskId, reminderId, now } = await setup()
+    const other = await createTask({ title: 'Water the plants' })
+    const otherReminder = await addReminder(other, { kind: 'absolute', fire_at: now - 1000 })
+    db.close()
+    await db.open()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: now - 1000 }))
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId: otherReminder, taskId: other, fireAt: now - 1000 }))
+    await dispatch(sw, 'push', pushEvent({ type: 'assigned', taskId, actorName: 'Ben' }))
+    expect(sw.shown).toHaveLength(3)
+    await dispatch(sw, 'push', pushEvent({ type: 'withdraw', taskId }))
+    expect(sw.shown).toHaveLength(3)
+    expect(sw.shown.map((s) => !!s.closed)).toEqual([true, false, false])
+  })
+
+  it('a completed occurrence closes the notifications of its series’ reminders', async () => {
+    const { taskId, reminderId, now } = await setup()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: now - 1000 }))
+    await dispatch(sw, 'push', pushEvent({ type: 'withdraw', taskId: 'occurrence-1', seriesId: taskId }))
+    expect(sw.shown[0].closed).toBe(true)
   })
 })
 
@@ -523,6 +582,19 @@ describe('service worker texts in the stored language (app-localization D9)', ()
     await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: Date.now() - 1000 }))
     expect(sw.shown[0].options.body).toBe('Heute 15:00')
     expect((sw.shown[0].options.actions as { title: string }[]).map((a) => a.title)).toEqual(['Erledigt', '10 Min. später', 'Verwerfen'])
+  })
+
+  it('a pushed reminder is Traditional Chinese when the synced language is zh-TW', async () => {
+    const taskId = await createTask({ title: '繳房租', due: { date: todayISO(), time: '15:00' } })
+    const reminderId = await addReminder(taskId, { kind: 'absolute', fire_at: Date.now() - 1000 })
+    await setUserPref('language', 'zh-TW')
+    await setUserPref('time_format', '24h')
+    db.close()
+    await db.open()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: Date.now() - 1000 }))
+    expect(sw.shown[0].options.body).toBe('今天 15:00')
+    expect((sw.shown[0].options.actions as { title: string }[]).map((a) => a.title)).toEqual(['完成', '稍後提醒 10 分鐘', '關閉'])
   })
 
   it('without a preferences row the texts stay English', async () => {

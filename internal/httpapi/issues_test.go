@@ -316,6 +316,7 @@ func TestIssueConnectionCredentials(t *testing.T) {
 			}
 		}
 	}
+	full := e.token("full")
 	// A stale session cannot create a connection or replace a token, but may rename.
 	e.staleSessions()
 	resp, out = e.do("POST", "/api/v1/issues/connections", map[string]any{"provider": "github", "host": gh.srv.URL, "token": "ghp_valid"})
@@ -328,6 +329,16 @@ func TestIssueConnectionCredentials(t *testing.T) {
 	}
 	resp, out = e.do("PATCH", "/api/v1/issues/connections/"+id, map[string]any{"name": "Renamed"})
 	e.mustStatus(resp, 200, out)
+	// The stored token goes only to its host: a new host needs a new token (and
+	// so a recent sign-in), from a session or from a full token alike.
+	other := newFakeGitHub(t)
+	resp, out = e.do("PATCH", "/api/v1/issues/connections/"+id, map[string]any{"host": other.srv.URL})
+	if resp.StatusCode != 400 || errCode(out) != "invalid_input" || other.hits.Load() != 0 {
+		t.Fatalf("stale host change = %d %v, the other host got %d requests", resp.StatusCode, out, other.hits.Load())
+	}
+	if resp, out := c.do("PATCH", "/api/v1/issues/connections/"+id, map[string]any{"host": other.srv.URL}, bearer(full)...); resp.StatusCode != 400 || other.hits.Load() != 0 {
+		t.Fatalf("full token host change = %d %v, the other host got %d requests", resp.StatusCode, out, other.hits.Load())
+	}
 	// Twelve checks and syncs an hour, then 429 without a request.
 	for i := range 11 { // the create's check used one
 		resp, out := e.do("POST", "/api/v1/issues/connections/"+id+"/test", nil)

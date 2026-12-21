@@ -30,10 +30,11 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +55,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -96,19 +98,17 @@ fun QuickAddSheet(s: QuickAddSurface) {
     // part, so a keystroke redraws the field alone (native-lists-polish D8).
     val words by remember(s) { derivedStateOf { s.preview?.words } }
     val focus = remember { FocusRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
     // The sheet shows with the keyboard, not two frames before it (OnePlus 6: it sat at the bottom,
     // then jumped); without a keyboard (a hardware one) it shows after [KEYBOARD_WAIT_MS].
-    val imeUp = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val imeUp = keyboardUp()
     var waited by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        focus.requestFocus()
-        keyboard?.show()
         kotlinx.coroutines.delay(KEYBOARD_WAIT_MS)
         waited = true
     }
     val shows = imeUp || waited
-    Sheet(onDismiss = { s.close() }, Modifier.graphicsLayer { alpha = if (shows) 1f else 0f }) {
+    val dialog = dialogWidth()
+    Sheet(onDismiss = { s.close() }, Modifier.graphicsLayer { alpha = if (shows) 1f else 0f }, dialogWidth = dialog) {
         Column(Modifier.fillMaxWidth()) {
             s.toast?.let { t ->
                 // Each add's toast has its own time: the same "Added" twice is two toasts.
@@ -127,6 +127,31 @@ fun QuickAddSheet(s: QuickAddSurface) {
     s.tool?.let { t -> ToolSheet(t, onDismiss = s::closeTool, onPick = s::pick) }
 }
 
+/**
+ * Whether the keyboard is up, from the window's own insets: the frame's layers never see the
+ * keyboard's insets (the activity's root keeps them as its padding), and the root's padding
+ * changing lays the window out again, which reads them anew.
+ */
+@Composable
+private fun keyboardUp(): Boolean {
+    val view = LocalView.current
+    var up by remember(view) { mutableStateOf(imeVisible(view)) }
+    DisposableEffect(view) {
+        val listener = android.view.ViewTreeObserver.OnGlobalLayoutListener { up = imeVisible(view) }
+        view.viewTreeObserver.addOnGlobalLayoutListener(listener)
+        onDispose { view.viewTreeObserver.removeOnGlobalLayoutListener(listener) }
+    }
+    return up
+}
+
+private fun imeVisible(view: android.view.View): Boolean =
+    ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+
+/** From 600 dp the sheet is a centred dialog 560 dp wide (native-tablet-android D6); below, a sheet. */
+@Composable
+private fun dialogWidth(): Int? =
+    if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= app.opentodo.kit.DIALOG_FROM_DP) app.opentodo.kit.DIALOG_DP else null
+
 /** The line, its recognised words tinted; the one part a keystroke redraws. */
 @Composable
 private fun Field(s: QuickAddSurface, placeholder: String?, focus: FocusRequester) {
@@ -141,6 +166,17 @@ private fun Field(s: QuickAddSurface, placeholder: String?, focus: FocusRequeste
     val options = remember { KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send) }
     val actions = remember(s) { KeyboardActions(onSend = { s.send() }) }
     val empty = value.text.isEmpty()
+    // The field takes the focus and the keyboard once its own window has the focus: from 600 dp the
+    // sheet is a dialog, a window of its own that gets the focus after the activity's, and asking
+    // before that left the keyboard shut when the + of a widget opened it on a Fold (GitHub issue #3217).
+    val keyboard = LocalSoftwareKeyboardController.current
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(windowFocused) {
+        if (windowFocused) {
+            focus.requestFocus()
+            keyboard?.show()
+        }
+    }
     Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) {
         if (empty) BasicText(placeholder ?: "", style = kit.text(Tokens.Type.PROSE, "faint"))
         BasicTextField(
@@ -282,7 +318,7 @@ private fun Dashed(modifier: Modifier, content: @Composable () -> Unit) {
     ) { content() }
 }
 
-/** The tool row: Date, Priority, Project and Label, More options, and send. */
+/** The tool row: Date, Reminder, Priority, Project and Label, More options, and send. */
 @Composable
 private fun Tools(s: QuickAddSurface) {
     val kit = Kit.current
@@ -332,6 +368,7 @@ private fun ToolButton(t: ShellQuickAddTool, onClick: () -> Unit) {
 
 private fun glyphOf(id: ShellQuickAddToolId): Glyph = when (id) {
     ShellQuickAddToolId.DATE -> Glyph.CALENDAR
+    ShellQuickAddToolId.REMINDER -> Glyph.BELL
     ShellQuickAddToolId.PRIORITY -> Glyph.FLAG
     ShellQuickAddToolId.PROJECT -> Glyph.FOLDER
     ShellQuickAddToolId.LABEL -> Glyph.TAG
@@ -341,7 +378,7 @@ private fun glyphOf(id: ShellQuickAddToolId): Glyph = when (id) {
 @Composable
 private fun ToolSheet(t: ShellQuickAddTool, onDismiss: () -> Unit, onPick: (ShellQuickAddOption) -> Unit) {
     val kit = Kit.current
-    Sheet(onDismiss, header = {
+    Sheet(onDismiss, dialogWidth = dialogWidth(), header = {
         BasicText(t.label, Modifier.padding(horizontal = 4.dp, vertical = 8.dp).semantics { heading() }, style = kit.text(Tokens.Type.TITLE, "textStrong"))
     }) {
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp).padding(bottom = 12.dp)) {
@@ -364,7 +401,7 @@ private fun ToolSheet(t: ShellQuickAddTool, onDismiss: () -> Unit, onPick: (Shel
 /** The web sheet's icon for a chip's field (FIELD_ICON), by the chip's kind; a project's colour comes first. */
 private val CHIP_GLYPHS = mapOf(
     "due" to Glyph.CALENDAR, "someday" to Glyph.CALENDAR, "evening" to Glyph.CALENDAR, "daypart" to Glyph.CALENDAR, "sector" to Glyph.CALENDAR,
-    "priority" to Glyph.FLAG, "project" to Glyph.FOLDER, "label" to Glyph.TAG, "recurrence" to Glyph.REPEAT,
+    "priority" to Glyph.FLAG, "project" to Glyph.FOLDER, "label" to Glyph.TAG, "recurrence" to Glyph.REPEAT, "reminder" to Glyph.BELL,
 )
 
 /** Test tags of the sheet's field and send button. */

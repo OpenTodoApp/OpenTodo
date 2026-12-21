@@ -4,7 +4,7 @@ summary: Give a task a location by address, coordinates, a point on the map or y
 audience: user
 section: Guides
 specs: [task-management, task-locations]
-screens: [locations]
+screens: [locations, features/locations]
 order: 44
 ---
 # Locations
@@ -18,7 +18,7 @@ A task can say where it happens: the post office, a client's address, the parcel
 Open a task and choose its location on the **Where** line, or **Add → Location**. In the field you can:
 
 - type any name, such as *Garage* or *Mum's*, and choose **Use “Garage”** (Enter does this). It is kept even when it is not an address and the map search finds nothing, with no pin;
-- type an address and pick a result (when maps are on);
+- type an address and pick a result, nearest first (when maps are on);
 - type coordinates such as `45.4642, 9.19` and choose **Use 45.4642, 9.19**;
 - pick one of your saved locations.
 
@@ -32,7 +32,7 @@ A task with a point on the map can also remind you when you arrive there or leav
 
 **Save for reuse** keeps a task's location under a name such as *Office*. A task linked to a saved location follows it: rename the location or move its pin, and every linked task shows the change. Delete it, and the tasks keep the address they had.
 
-**Locations**, in the sidebar's **More** group, lists your saved locations. A location's menu edits its name, address and coordinates, reorders or deletes it. Saved locations are yours alone; they are never shared.
+**Locations**, in the sidebar's **More** group, lists your saved locations. In **New location**, pick a result under **Address** to fill in its coordinates too. A location's menu edits its name, address and coordinates, reorders or deletes it. Saved locations are yours alone; they are never shared.
 
 Your [Home Assistant zones](home-assistant.md#zones) can be saved locations too. Home Assistant keeps them: they follow its changes, and their menu only reorders them.
 
@@ -47,8 +47,8 @@ The open-task count opens the location's tasks; a task added there gets that loc
 
 ## Maps and privacy
 
-Maps use OpenStreetMap data. Tiles and address searches come from the provider your server uses (OpenFreeMap and Photon by default) through your server, so the provider sees your server, the area shown and what you type into the search, never your account, your tasks or your own address.
+Maps use OpenStreetMap data. Tiles and address searches come from the provider your server uses (OpenFreeMap and Photon by default, or Geoapify) through your server, so the provider sees your server, the area shown and what you type into the search, never your account, your tasks or your own address.
 
-To turn maps off on all your devices, switch off **Settings → General → Maps**. Locations keep working with coordinates and **Open in maps**. The server owner can turn maps off for everyone; see [Maps](self-hosting/maps.md).
+To turn maps off on all your devices, switch off **Settings → Features → Maps**. Locations keep working with coordinates and **Open in maps**. The server owner can turn maps off for everyone; see [Maps](self-hosting/maps.md).
 
 With [end-to-end encryption](e2ee.md), locations and saved locations are encrypted like task titles. A device that is locked shows *Encrypted* and no map.

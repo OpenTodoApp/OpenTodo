@@ -1,12 +1,12 @@
 // Shared data types. Field names mirror the server op schema exactly
 // (internal/sync/ops.go); never rename a field without a migration plan.
 
-import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
+import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ResurfaceFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
 import type { LanguageCode } from '../locales'
 import type { ThemeDocument } from './theme/format'
 
-export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry'
-export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry']
+export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry' | 'resurface'
+export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry', 'resurface']
 
 export interface Op {
   id: string
@@ -97,6 +97,11 @@ export interface Task extends TaskFields {
   /** This Evening: grouped below the day's tasks in Today. Read with `?? false`. */
   evening?: boolean
   /**
+   * The wall time "HH:MM" a dated start begins at (OpenSpec change `start-time`), or
+   * null for the whole start day. Read only while `start` is a date.
+   */
+  start_time?: string | null
+  /**
    * Draw the task as a span from `start` to `due.date` (OpenSpec change
    * `multi-day-tasks`). Only drawing changes; read with `spanOf` in `lib/span.ts`,
    * which ignores the flag without a valid range. Read with `?? false`.
@@ -173,6 +178,13 @@ export interface Task extends TaskFields {
    * rows stored before the field; read it with `?? null`.
    */
   completed_by?: string | null
+  /**
+   * Account id of whoever created the task, or null when unknown (OpenSpec change
+   * `task-created-by`): written in the creating batch, never changed after; an
+   * occurrence record or a split piece carries its series' value. Optional on rows
+   * stored before the field; read it with `?? null`.
+   */
+  created_by?: string | null
   /**
    * Custom field values keyed by definition id (OpenSpec `custom-fields`, design D2).
    * Each entry is its own op `fields.<id>` on the wire, so entries converge one by one;
@@ -370,6 +382,7 @@ export interface Goal extends GoalFields {
   target_date: string | null
   parent_id: string | null
   counts_towards_parent: boolean
+  weight: number
   pinned_to_today: boolean
   color: string
   icon: string | null
@@ -430,7 +443,7 @@ export interface MemoryItem extends MemoryItemFields {
 }
 
 /** A task's origin kind; the list is closed (the server refuses any other). */
-export type OriginKind = 'url' | 'email' | 'issue' | 'import' | 'obsidian' | 'form'
+export type OriginKind = 'url' | 'email' | 'issue' | 'import' | 'obsidian' | 'form' | 'note'
 
 /**
  * A task's origin (task-origin D1): `url` needs `url`, the other kinds need
@@ -497,6 +510,15 @@ export interface FormPresets {
   billable?: boolean
 }
 
+/** A form's colour, derived as a custom accent (desk-form-look D1). */
+export interface FormAccent {
+  input: string
+  light: string
+  dark: string
+  on: string
+  button?: string
+}
+
 /**
  * A desk's request form (OpenSpec `desk-forms`): it lives in its project's
  * sharing scope like a section; its public link is server data.
@@ -553,13 +575,13 @@ export interface Label extends LabelFields {
 }
 
 export type ViewKind = 'list' | 'dashboard'
-export type GroupBy = 'project' | 'due' | 'deadline' | 'priority' | 'label' | 'none'
+export type GroupBy = 'project' | 'due' | 'deadline' | 'priority' | 'label' | 'assignee' | 'workspace' | 'none'
 export type FieldSortBy = `field:${string}`
 export type SortBy = 'due' | 'priority' | 'position' | 'created' | 'title' | 'deadline' | 'urgency' | FieldSortBy
 export type SortDir = 'asc' | 'desc'
 
 export const VIEW_KINDS: readonly ViewKind[] = ['list', 'dashboard']
-export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'deadline', 'priority', 'label', 'none']
+export const GROUP_BY_OPTIONS: readonly GroupBy[] = ['project', 'due', 'deadline', 'priority', 'label', 'assignee', 'workspace', 'none']
 export const SORT_BY_OPTIONS: readonly SortBy[] = ['due', 'priority', 'position', 'created', 'deadline', 'title', 'urgency']
 
 const FIELD_SORT_PREFIX = 'field:'
@@ -591,8 +613,27 @@ export const SORT_DIR_OPTIONS: readonly SortDir[] = ['asc', 'desc']
 export type ViewLayout = 'list' | 'board'
 export const VIEW_LAYOUTS: readonly ViewLayout[] = ['list', 'board']
 /** What a row can show beside its title (views-and-display D3), in the display panel's order. */
-export type RowProperty = 'date' | 'project' | 'labels' | 'estimate' | 'assignee' | 'deadline' | 'start' | 'origin' | 'energy' | 'notes'
+export type RowProperty = 'date' | 'project' | 'labels' | 'estimate' | 'assignee' | 'deadline' | 'start' | 'origin' | 'energy' | 'notes' | 'workspace'
+/** The properties every page's Show on rows offers, shown until hidden. */
 export const ROW_PROPERTIES: readonly RowProperty[] = ['date', 'project', 'labels', 'estimate', 'assignee', 'deadline', 'start', 'origin', 'energy', 'notes']
+/**
+ * A view's opt-in properties (row-workspace-chip D1): hidden until shown, stored in
+ * hidden_props as `+name` while shown. Only views offer them.
+ */
+export const OPT_IN_ROW_PROPERTIES: readonly RowProperty[] = ['workspace']
+/** A view's Show on rows, in the panel's order. */
+export const VIEW_ROW_PROPERTIES: readonly RowProperty[] = [...ROW_PROPERTIES, ...OPT_IN_ROW_PROPERTIES]
+
+/** A view's hidden properties from its stored hidden_props: the named ones, and each opt-in one not stored as `+name`. */
+export function readHiddenProps(stored: unknown): RowProperty[] {
+  const list: unknown[] = Array.isArray(stored) ? stored : []
+  return VIEW_ROW_PROPERTIES.filter((p) => OPT_IN_ROW_PROPERTIES.includes(p) ? !list.includes(`+${p}`) : list.includes(p))
+}
+
+/** The stored hidden_props of a view's hidden properties: the inverse of readHiddenProps. */
+export function storedHiddenProps(hidden: readonly RowProperty[]): string[] {
+  return VIEW_ROW_PROPERTIES.flatMap((p) => OPT_IN_ROW_PROPERTIES.includes(p) ? (hidden.includes(p) ? [] : [`+${p}`]) : hidden.includes(p) ? [p] : [])
+}
 
 /**
  * A saved view (OpenSpec `custom-views`): a filter query plus presentation options.
@@ -618,12 +659,14 @@ export interface View extends ViewFields {
   layout?: string
   /** List views only: completed matches are listed too, when the query does not name a state itself. */
   show_completed?: boolean
-  /** List views only: the row properties the view hides (ROW_PROPERTIES); empty shows them all. */
+  /** List views only: the row properties the view hides (ROW_PROPERTIES), and `+workspace` while it shows the opt-in Workspace (readHiddenProps). */
   hidden_props?: string[]
   /** The view's row layout (row-layouts D1): 'line' or 'detailed'; '' or absent follows the account's. */
   row_layout?: string
   /** List layout only: 'nested' shows a match under its matching parent (GitHub issue 1108); else the flat list. */
   subtasks?: string
+  /** 'first' puts tasks without a date first under a date order or grouping (GitHub issue #3264); else last. */
+  undated?: string
   created_at: number
   deleted_at: number | null
   /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `Partition` from lib/workspaces.ts. */
@@ -653,8 +696,11 @@ export interface OnDropRule {
 }
 
 /** Trigger kinds of an automation rule (automation-rules "Rule validation"). */
-export const RULE_TRIGGERS = ['task.created', 'task.completed', 'task.reopened', 'label.added', 'label.removed', 'assigned.to_me', 'task.moved', 'due.reached', 'overdue', 'schedule', 'manual',
+export const RULE_TRIGGERS = ['task.created', 'task.completed', 'task.reopened', 'label.added', 'label.removed', 'assigned.to_me', 'task.moved', 'task.changed', 'due.reached', 'overdue', 'schedule', 'manual',
   'note.created', 'note.edited', 'note.label.added'] as const
+/** The fields a `task.changed` trigger can watch (task-changed-trigger D2), in display order. */
+export const TASK_CHANGE_FIELDS = ['due', 'deadline', 'start', 'project', 'section', 'priority', 'assignee'] as const
+export type TaskChangeField = (typeof TASK_CHANGE_FIELDS)[number]
 export type RuleTriggerKind = (typeof RULE_TRIGGERS)[number]
 
 /** An automation rule's trigger: one kind with the members it takes. */
@@ -670,6 +716,8 @@ export interface RuleTrigger {
   month_days?: (number | 'last')[]
   /** `manual`: what it runs on, a task (also when absent) or a note (notes-in-routines D2). */
   on?: 'task' | 'note'
+  /** `task.changed`: fires when one of these fields of an existing task changes. */
+  fields?: TaskChangeField[]
 }
 
 /** A date predicate (`due`, `deadline`). */
@@ -942,6 +990,8 @@ export interface Reminder extends ReminderFields {
   radius_m?: number | null
   /** Rings as an alarm in the iPhone app (ios-urgent-alarms); absent on rows from older clients. */
   urgent?: boolean
+  /** Fires again every that many minutes, 15–1,440, until the task is completed (repeating-reminders); absent on rows from older clients. */
+  repeat_minutes?: number | null
   _clock: Clock
 }
 
@@ -972,6 +1022,12 @@ export interface Comment extends CommentFields {
    * `reactions.<account>` op so concurrent reactions never overwrite each other.
    */
   reactions?: Record<string, string[]>
+  /** The standalone note a passage comment is on, instead of a task (note-passage-comments D1); task_id is then "". */
+  note_id?: string | null
+  /** The commented passage, JSON {quote, before, after}, on a thread's first comment (D2). */
+  anchor?: string | null
+  /** When the thread was resolved; null while it is open (D3). */
+  resolved_at?: number | null
   _clock: Clock
 }
 
@@ -1103,6 +1159,8 @@ export interface UserPrefs extends UserPrefsFields {
   method_mode: string
   /** The first-day checklist (moments-and-onboarding D5): "hidden" once hidden on any device; anything else reads as shown. */
   start_checklist: string
+  /** One-time suggestions (start-guide-discovery D4): comma-separated tip ids already offered; unknown ids are kept. */
+  tips: string
   /**
    * Focus timer preferences (focus-mode D5): mode pomodoro | flowtime | countdown,
    * auto-start none | breaks | work | both, sound off | on; lengths in minutes
@@ -1161,6 +1219,21 @@ export type ThemeModePref = 'system' | 'light' | 'dark'
  * design D4): the synced personal `review` entity, one row with id "me". Not
  * content: never encrypted, and it derives no activity event.
  */
+/**
+ * When a note comes back in Resurface (OpenSpec change notes-resurface, D1): one
+ * personal row per note the user has decided on, keyed by the note's id.
+ */
+export interface Resurface extends ResurfaceFields {
+  id: string
+  /** The logical day it is due again (YYYY-MM-DD). */
+  next_day: string
+  /** Its place in the intervals 3, 7, 30, 90 days (0 to 3). */
+  step: number
+  /** The logical day of the latest decision; counts it in that day's few. */
+  seen_day: string
+  _clock: Clock
+}
+
 export interface Review extends ReviewFields {
   id: string
   /** Unix ms of the latest finish; 0 = never. */
@@ -1296,7 +1369,8 @@ export interface User {
  * account data, never an op. `avatarVersion` is 0 without a picture.
  */
 /** Whether the owner connected a speech service, and its host (settings-refresh D7). */
-export interface SpeechService { connected: boolean; host?: string }
+/** `own`: the provider of the user's own key that writes down saved recordings (voice-notes-transcribe). */
+export interface SpeechService { connected: boolean; host?: string; own?: 'openai' | 'gemini' }
 
 /** The owner's view of the speech service: never the key. */
 export interface SpeechSettings {
@@ -1523,10 +1597,19 @@ export interface CalendarSubscription {
   eventCount?: number
   /** A calendar of a calendar sync connection (calendar-two-way), not one of the user's subscriptions. */
   managed?: boolean
+  /** The workspace it is shared with (workspace-calendars); null or absent: nobody. */
+  workspaceId?: string | null
+  /** False for a calendar someone else shares: no address, and read-only. Absent from an older server: yours. */
+  mine?: boolean
   connectionId?: string
   calendarUrl?: string
   caps?: CalendarCaps
   editEvents?: boolean
+  /** Its connection needs attention (calsync-health-in-views): absent while it syncs. */
+  syncState?: 'failed' | 'reconnect' | 'stopped'
+  connectionName?: string
+  /** The connection's last successful sync (Unix ms). */
+  syncedAt?: number | null
 }
 
 /** One calendar of a calendar sync account, as discovery found it. */
@@ -1709,6 +1792,8 @@ export interface IssueActionResult {
 export interface CalendarFeed {
   createdAt: number
   lastUsedAt: number | null
+  /** False keeps habits out of the feed (feed-without-habits); absent from an older server means true. */
+  includeHabits?: boolean
 }
 
 /** The owner's attachment settings (Settings → People → Attachments). */
@@ -2035,7 +2120,8 @@ export interface BackupSettings {
   s3: { endpoint: string; region: string; bucket: string; prefix: string; accessKey: string; pathStyle: boolean }
   webdav: { url: string; username: string; allowHttp: boolean }
   schedule: { frequency: BackupFrequency; time: string; weekday: number }
-  retention: { keepLast: number; maxAgeDays: number }
+  /** keepHourly/keepDaily/keepWeekly: also keep the newest archive of each of the last N hours, days or ISO weeks; 0 = off. */
+  retention: { keepLast: number; maxAgeDays: number; keepHourly: number; keepDaily: number; keepWeekly: number }
   compress: boolean
   scheduleSince?: number
 }
@@ -2225,7 +2311,7 @@ export interface AuditSettings {
 
 export type ImportFormat =
   | 'opentodo' | 'things-db' | 'json-items' | 'json-lists' | 'json-generic'
-  | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'linear-csv' | 'csv'
+  | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'linear-csv' | 'csv'
   | 'google-tasks-json' | 'trello-json' | 'asana-csv' | 'microsoft-todo-json' | 'apple-reminders-json' | 'anydo-json'
   | 'notion-csv'
   | 'omnifocus-csv'
@@ -2233,8 +2319,9 @@ export type ImportFormat =
   | 'tududi-db'
   | 'vikunja-export'
   | 'ics'
+  | 'markdown-notes' | 'enex'
 export const IMPORT_FORMATS: readonly ImportFormat[] = [
-  'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'linear-csv',
+  'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'ticktick-habits', 'linear-csv',
   'google-tasks-json', 'trello-json', 'asana-csv', 'microsoft-todo-json', 'apple-reminders-json', 'anydo-json',
   'vikunja-export',
   'tududi-db',
@@ -2242,6 +2329,7 @@ export const IMPORT_FORMATS: readonly ImportFormat[] = [
   'omnifocus-csv',
   'notion-csv',
   'ics',
+  'markdown-notes', 'enex',
   'json-items', 'json-lists', 'json-generic', 'csv',
 ]
 
@@ -2306,6 +2394,8 @@ export interface ImportTotals {
   fields?: number
   /** Created live comments (import-own-comments); absent on older jobs. */
   comments?: number
+  /** Created notes (an own export, notes-import); absent on older jobs. */
+  notes?: number
   entities: number
   written: number
   ops: number
@@ -2805,6 +2895,8 @@ export interface NotePageStatus {
   lastOpenedAt: number | null
   encrypted: boolean
   snapshotAt: number | null
+  /** The page shows the note's open passage comments (note-pages-comments D1). */
+  includeComments?: boolean
 }
 
 /** What a note page shows (live from the server, or decrypted from a snapshot). */
@@ -2815,10 +2907,15 @@ export interface NotePageContent {
   /** When the text last changed (Unix ms). */
   changedAt: number
   links: { id: string; name: string; url: string }[]
-  /** Files of a live page; `image` ones are shown in place. */
-  files: { id: string; name: string; size: number | null; image: boolean }[]
+  /** Files of a live page; `image` ones are shown in place, `audio` ones play in place (note-pages-media D1). */
+  files: { id: string; name: string; size: number | null; image: boolean; audio?: boolean }[]
   /** An encrypted page: the note had images or files the page leaves out. */
   omitted?: boolean
+  /**
+   * Open passage threads, when the publisher chose to show them (note-pages-comments D1):
+   * each thread's first comment carries its passage in `quote`, replies follow it.
+   */
+  comments?: { id: string; thread: string; quote?: string; name: string; body: string; createdAt: number }[]
 }
 
 /** A note page as the guest's browser receives it. */

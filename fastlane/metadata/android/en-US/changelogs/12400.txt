@@ -1,0 +1,6 @@
+• Native screens on by default: tab bar, Today, lists and quick add drawn by Android.
+• Quick add: a bell for reminders in one tap (due time, 15 min, 1 hour, 1 day before).
+• Snooze a reminder until a time you pick; reminders without sound.
+• A background picture of your own.
+• Archive sections, move them to another project, see sub-projects' tasks in one list.
+• Request forms with your logo, introduction and colour.

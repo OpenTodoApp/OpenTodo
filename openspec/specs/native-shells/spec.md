@@ -754,13 +754,21 @@ The web app SHALL mark each urgent reminder it hands the shell (`urgent: true`, 
 - **THEN** the alarm is cancelled and nothing rings
 
 ### Requirement: A task's page offers the iPhone app
-The page served for a task's address, `/task/<id>`, SHALL carry Safari's Smart App Banner tag naming the OpenTodo app for iPhone and iPad. Its argument SHALL be that task's address, with the id escaped to unreserved characters only. The server SHALL add it to the page it sends, naming the configured base URL's origin, and with no base URL configured its tag SHALL carry no argument. The service worker SHALL add the tag to the page it serves from its cache for that address, naming the page's own origin. A trailing slash, an id holding a `/` or a deeper path SHALL get no banner. No other page SHALL carry it, and the page's Content-Security-Policy SHALL be the same as on every other page of the app. The server SHALL make no request for it.
+The page served for a task's address, `/task/<id>`, SHALL carry Safari's Smart App Banner tag naming the OpenTodo app for iPhone and iPad. Its argument SHALL be that task's address, with the id escaped to unreserved characters only; when the page's address has `complete` in its query, with any value or none, the argument SHALL end in `?complete`, and no other part of the query SHALL be handed over. The server SHALL add it to the page it sends, naming the configured base URL's origin, and with no base URL configured its tag SHALL carry no argument. The service worker SHALL add the tag to the page it serves from its cache for that address, naming the page's own origin. A trailing slash, an id holding a `/` or a deeper path SHALL get no banner. No other page SHALL carry it, and the page's Content-Security-Policy SHALL be the same as on every other page of the app. The server SHALL make no request for it.
 
-The iOS shell SHALL open the task when it is handed such an address whose scheme, host and port are the configured server's. It SHALL ignore one on any other host or with any other path. The banner changes no data. Offline, a page from the service worker still carries it, and the app opens the task from what it holds, converging when it syncs.
+The iOS shell SHALL open the task when it is handed such an address whose scheme, host and port are the configured server's. Handed one that ends in `?complete`, it SHALL open the task's address with `complete` in the web app, which asks whether to complete the task; the shell itself SHALL complete nothing. It SHALL ignore one on any other host or with any other path. The banner changes no data. Offline, a page from the service worker still carries it, and the app opens the task from what it holds, converging when it syncs.
 
 #### Scenario: A calendar link on an iPhone with the app
 - **WHEN** a person taps a task's link in a calendar event, and Safari opens `https://todo.example.com/task/abc`
 - **THEN** the page shows the banner with Open, and Open brings up the OpenTodo app at task `abc`
+
+#### Scenario: A complete link through the banner
+- **WHEN** an NFC tag opens `https://todo.example.com/task/abc?complete` in Safari and the person taps Open on the banner
+- **THEN** the banner's argument is `https://todo.example.com/task/abc?complete`, and the app opens task `abc` asking Complete task; nothing is completed until the person answers
+
+#### Scenario: Other query words stay behind
+- **WHEN** Safari opens `/task/abc?complete=1&x=y` or `/task/abc?x=y`
+- **THEN** the argument is `…/task/abc?complete` or `…/task/abc`
 
 #### Scenario: A link to another server
 - **WHEN** the app connected to `https://todo.example.com` is handed `https://other.example.com/task/abc`
@@ -1019,3 +1027,238 @@ A line MAY carry a section. When it does, the `quick-add` intent SHALL add the t
 #### Scenario: Another project wins
 - **WHEN** the same line is "Buy stamps #Work"
 - **THEN** the task is in "Work", with no section
+
+### Requirement: Sidebar view over the bridge
+Over bridge version 2 the web app SHALL provide a `sidebar` view that lists exactly what the web sidebar lists at the same moment: the primary destinations in the person's order with their counts (also in words, for a screen reader), the favourites, the projects with their folders, colours and progress, the labels and the filters, which entry is selected, and each group's fold. A fold made through the `task` intent's `fold` action SHALL be stored where the web sidebar stores it. The view's menu SHALL open the web pages where projects and labels are made and arranged, and Settings. For an end-to-end encrypted account that is locked, the view SHALL carry the destinations and their counts only. The view reads local data only, so it works offline and follows every change that sync brings in.
+
+#### Scenario: Same content
+- **WHEN** an account has two favourites, a folder of three projects and four labels, and the `sidebar` view is computed while the web sidebar shows
+- **THEN** both list the same entries in the same order, with the same counts, colours and folds
+
+#### Scenario: A locked account
+- **WHEN** an encrypted account is locked on the device
+- **THEN** the `sidebar` view carries the destinations and their counts, and no project, label or filter name
+
+#### Scenario: A project added elsewhere
+- **WHEN** a project is created on the laptop and the tablet syncs
+- **THEN** the `sidebar` view lists it in its place without the app being reopened
+
+### Requirement: A task in the detail pane
+When the shell says that it draws the sidebar, the web app SHALL leave out its own sidebar, drawer and rail at every width, and SHALL bring them back when the shell stops drawing it. When the shell asks to open a route in place of the current one, the web app SHALL replace the current history entry instead of adding one. A task shown in a detail pane beside a native list is the web task page at the pane's width. Moving the task from the pane to the stack, or back, SHALL keep the page's state, because the page is not reloaded.
+
+#### Scenario: Open, then another
+- **WHEN** the person opens task A in the detail pane, then task B from the same list, then presses Back
+- **THEN** B replaces A in the pane, and Back closes the pane and leaves the list where it was
+
+#### Scenario: One sidebar
+- **WHEN** a project shown as a board fills the room beside the native sidebar on a 1280 dp tablet
+- **THEN** the board shows without the web sidebar or its rail
+
+#### Scenario: Narrower window
+- **WHEN** a task is open in the detail pane with its notes being edited, and the window narrows below 900 dp
+- **THEN** the task is pushed over the list with the notes still open and unsaved text kept
+
+### Requirement: Notes from the app icon and Siri
+The Android and iOS apps SHALL offer "Voice note" among the app icon's quick actions, before "Change server", opening the notes page with the recording sheet up (`/notes?record=1`). The iOS app SHALL offer the App Shortcuts "New note", which opens a new note ready for writing (`/notes?new=1`), and "New voice note", which opens the recording sheet, each with a phrase that names the app and translations in every language the shell ships. These actions SHALL open the web app's addresses as the other quick actions do, reaching only the configured server's web app; the note is created by the web app, offline as usual, and recording starts only when the person taps record.
+
+#### Scenario: Voice note from the icon
+- **WHEN** a signed-in user long-presses the app icon and chooses "Voice note"
+- **THEN** the app opens on the notes page with the recording sheet up, also when the app was not running
+
+#### Scenario: New note through Siri
+- **WHEN** the user says "New note in OpenTodo"
+- **THEN** the app opens a new, empty note with the caret in it
+
+#### Scenario: Before the first start
+- **WHEN** the user chooses "Voice note" before any server is set
+- **THEN** the first-run screen opens, and the notes page opens once the server is connected
+
+### Requirement: App lock on Android
+The Android shell SHALL offer an app lock, a setting of the phone that is off by default, stored only in the app's private storage, and never synced. The shell SHALL list the bridge capability `app-lock` only in the visible app on a phone that has a PIN, pattern or password. The web app SHALL then show an **App lock** switch in Settings → Account → Security. Turning it on SHALL first ask the system prompt and SHALL leave it off when the prompt fails or is cancelled. With the lock on, the shell SHALL cover the app's screen and show the system prompt (a fingerprint or face, or the phone's PIN, pattern or password) when the app process starts and when the app returns after one minute or more away, before any of the page is drawn. A cancelled prompt SHALL leave the cover with one button that asks again, and Back SHALL leave the app. If the phone no longer has a screen lock, the shell SHALL not lock. On Android 13 and later the shell SHALL keep the app's picture out of recent apps while the lock is on. Reminders, notifications and their actions, widgets and background runs SHALL work as before, and the lock SHALL encrypt nothing.
+
+#### Scenario: Turned on
+- **WHEN** the user turns on App lock and confirms with a fingerprint
+- **THEN** the next time the app opens, it shows the fingerprint prompt before any task, and the PIN works as well
+
+#### Scenario: A glance away
+- **WHEN** the lock is on and the user switches to another app for twenty seconds and back
+- **THEN** the app shows as it was, without a prompt
+
+#### Scenario: Prompt cancelled
+- **WHEN** the prompt is cancelled
+- **THEN** the cover stays with **Unlock OpenTodo**, and nothing of the page shows until a prompt succeeds
+
+#### Scenario: No screen lock
+- **WHEN** the phone has no PIN, pattern or password
+- **THEN** Settings shows no App lock switch, and a lock turned on before the screen lock was removed no longer locks
+
+#### Scenario: Reminders while locked
+- **WHEN** the lock is on and a reminder fires
+- **THEN** the notification and its Done work as before, and opening the task asks for the fingerprint first
+
+### Requirement: Withdrawn reminders close on Android
+When the Android shell receives a withdrawal through UnifiedPush (OpenSpec `reminders`, a completed task withdraws its reminder notifications), it SHALL close every reminder notification it shows for the task or series the withdrawal names, time and location reminders alike, including an urgent reminder's alarm and its alarm screen, and SHALL show nothing. Other notifications SHALL stay. When it closed one, the shell SHALL refresh in the background so its schedule and widgets follow the completion.
+
+#### Scenario: Completed on the computer
+- **WHEN** a reminder for "Call the dentist" shows on the phone and the user completes the task on a computer
+- **THEN** the phone's notification closes without a sound, and its Done can no longer complete the task again
+
+#### Scenario: Urgent alarm ringing
+- **WHEN** an urgent reminder rings on the phone and another member completes the shared task
+- **THEN** the alarm stops and its alarm screen closes
+
+#### Scenario: Nothing showing
+- **WHEN** the phone that completed the task receives the withdrawal and shows no notification for it
+- **THEN** nothing happens and no background run starts
+
+### Requirement: Viewing images and PDFs on Android
+In the Android shell, a file the web app saves whose type is an image other than SVG, or a PDF, SHALL open in the app on the phone that views that type instead of the save dialog. That app SHALL get read access to a copy of that one file in the app's cache and to nothing else, and nothing SHALL be written to Downloads or another shared folder. The shell SHALL delete the copy when the app is in front again, before it shows another file, and at app start. When no app on the phone views the type, the save dialog SHALL open as before. A file the server sends as `application/octet-stream`, and a file the user chose to Download, SHALL get the save dialog. For a file the web app holds on the device, it SHALL hand Download to a shell as `application/octet-stream`.
+
+#### Scenario: A scanned PDF
+- **WHEN** the user taps a PDF attached to a task in the Android app
+- **THEN** the phone's PDF viewer shows it, and after the user comes back to OpenTodo no copy of it is left on the phone
+
+#### Scenario: Keeping a photo
+- **WHEN** the user taps the download button next to an attached photo
+- **THEN** the save dialog opens and the photo is saved where the user chooses
+
+#### Scenario: No viewer
+- **WHEN** the phone has no app that views the attached image's type
+- **THEN** the save dialog opens, as before
+
+#### Scenario: An encrypted attachment
+- **WHEN** the user opens an image attached to a task in an encrypted account
+- **THEN** the app decrypts it on the phone and the viewer shows it, with the same clean-up
+
+### Requirement: The Upcoming widget follows Upcoming's options
+The Android Upcoming widget SHALL list what the app's Upcoming lists under the options the person chose for it in the app, computed by the web app and published with the widget's data, never decided by the shell:
+
+- With **Start with Today** on, Today's tasks SHALL lead under a "Today" heading, overdue tasks first and blocked tasks last, in Today's chosen order, and SHALL be counted; with it off the widget SHALL start with Tomorrow.
+- Each day from Tomorrow on SHALL be in the order chosen in Upcoming's Display options; Manual order SHALL be the day order Today and Upcoming share.
+- Tasks assigned to someone else SHALL be listed when the account lists them in the personal lists, and left out otherwise.
+- With **Show repeating occurrences** on, on that phone, the next dates of repeating tasks within 14 days SHALL follow each day's tasks, outside the count and without a completion circle; a tap on one SHALL open the repeating task.
+
+The account's options are synced preferences, so the widget SHALL follow a change made on any device, once the phone has synced, and SHALL keep the last published list while offline. Show repeating occurrences is kept on the phone and SHALL apply to that phone's widget only. A change SHALL reach the widget with the next publication, without reopening the widget.
+
+A shell that does not know projected dates SHALL complete nothing when one of them is ticked.
+
+#### Scenario: Start with Today
+- **WHEN** the person has turned on Start with Today in Upcoming, and has one task due today, one overdue and one due tomorrow
+- **THEN** the Upcoming widget lists the overdue task and today's task under "Today", then tomorrow's task under "Tomorrow", and its count is three
+
+#### Scenario: Show repeating occurrences
+- **WHEN** Show repeating occurrences is on in Upcoming on this phone and "Water the plants" repeats every two days from tomorrow
+- **THEN** the widget lists it under tomorrow with a completion circle, and under the following dates within 14 days without one, and the count includes it once
+
+#### Scenario: A projected date is read-only
+- **WHEN** the person taps a projected date of "Water the plants" in the widget
+- **THEN** the app opens "Water the plants", and nothing is completed
+
+#### Scenario: Display options order
+- **WHEN** the person orders Upcoming by title in Display options on the laptop
+- **THEN** after the phone syncs, each day in the widget lists its tasks by title
+
+#### Scenario: Tasks of others
+- **WHEN** the account lists tasks assigned to others in the personal lists and Ana's task is due tomorrow
+- **THEN** the widget lists Ana's task under Tomorrow
+
+#### Scenario: An older app
+- **WHEN** an Android app that does not know projected dates draws the publication and the person ticks a projected date
+- **THEN** no task is completed, and the row shows again once the tick expires
+
+### Requirement: The Android app offers a client certificate installed on the phone
+When the server, or a proxy in front of it, asks the Android app for a client certificate during the TLS handshake (mutual TLS), the app SHALL offer the certificate chosen for that host and port on this phone. With none chosen, a screen of the app SHALL open Android's certificate picker, which lists the certificates installed in Android's credential store, and SHALL remember the one chosen, keeping only its name; the key SHALL stay in Android's store and SHALL never be sent anywhere by the app. A background run SHALL never open the picker and SHALL offer the chosen certificate only.
+
+The certificate SHALL be offered to every request of the app to that server: its pages, the offline copy, downloads, the sign-in question and the background runs. A certificate removed in Android's settings SHALL no longer be offered, and the next request SHALL ask again.
+
+When no certificate is chosen or the server refuses the one offered, the first-run screen SHALL say that the server asks for a client certificate, or that it did not accept the one offered (which is then forgotten), and SHALL offer to choose one; the app's error screen SHALL say the server asks for a client certificate instead of "offline", and trying again SHALL open the picker again.
+
+**Change server** SHALL forget every chosen certificate, and its dialog SHALL offer **Forget certificate** while one is chosen for the current server. Signing out SHALL keep the choice. A server that asks for a certificate but lets the connection through without one SHALL work as before. Nothing here touches task data, so it has no offline or convergence behaviour of its own.
+
+#### Scenario: First connection to a server behind mutual TLS
+- **WHEN** the user enters the address of a server behind a proxy that requires a client certificate, and has installed theirs in Android's settings
+- **THEN** Android's certificate picker opens, and after choosing the certificate the app connects
+
+#### Scenario: The choice is remembered
+- **WHEN** the app is opened again later, or a widget's tick runs in the background
+- **THEN** the chosen certificate is offered without asking
+
+#### Scenario: The picker is cancelled
+- **WHEN** the user cancels the picker on the first-run screen
+- **THEN** the screen says the server asks for a client certificate and offers Choose certificate
+
+#### Scenario: The server refuses the certificate
+- **WHEN** the certificate offered is not accepted by the server during the first-run check
+- **THEN** the screen says the server did not accept it, the choice is forgotten, and Choose certificate opens the picker
+
+#### Scenario: Forget certificate
+- **WHEN** the user chooses Change server, then Forget certificate
+- **THEN** the server's data stays, and the next request of the server opens the picker again
+
+#### Scenario: A server that only asks
+- **WHEN** the proxy asks for a client certificate but accepts a connection without one, and none is chosen
+- **THEN** the app connects as before
+
+### Requirement: A photo from the camera on Android
+When the page opens a file input that names no types, or names an image type or an image file extension, the Android shell SHALL open a chooser that offers the phone's camera app beside the apps that pick files, and SHALL hand the page the photo the camera app took as the picked file. The shell SHALL NOT declare or ask for the camera permission: the camera app SHALL write the photo to a file in the app's cache that it is given access to for that one photo. The shell SHALL delete that file when no photo was taken, and every such file at the next app start. A file input that names only other types SHALL open the file picker alone, as before. On a phone without a camera app the chooser SHALL offer the file pickers alone. The photo touches no task data until the page adds it, so it has no offline or convergence behaviour of its own.
+
+#### Scenario: A photo attached to a task
+- **WHEN** the user chooses **Attach → Choose files…** on a task in the Android app, picks the camera and takes a photo
+- **THEN** the photo is added to the task as if it had been picked, and Android asked for no camera permission
+
+#### Scenario: The camera closed without a photo
+- **WHEN** the user picks the camera and backs out of it without taking a photo
+- **THEN** nothing is added and no file is left in the app's cache
+
+#### Scenario: An import
+- **WHEN** the user chooses a file to import
+- **THEN** Android's file picker opens without the camera, as before
+
+### Requirement: Withdrawn reminders close on the iPhone
+The web app SHALL hand a shell that lists `withdraw-reminders` the reminders of tasks completed in the last 7 days, each with the time of its task's completion (for a repeating task, the completion of its occurrence), with every hand-over of the schedule, in the visible app and in a background refresh. The iPhone shell SHALL remove each delivered reminder notification of those reminders that was shown at or before that completion, and SHALL stop an urgent reminder's alarm that rings for one. A notification shown after the completion and every other notification SHALL stay. Nothing SHALL be sent through the push relay, which stays content-free. Offline, the withdrawal follows the completion once the iPhone's web app has synced it; handing the same withdrawals again removes nothing more.
+
+#### Scenario: Completed on the computer
+- **WHEN** a reminder for "Call the dentist" shows on the iPhone and the user completes the task on a computer
+- **THEN** the iPhone's notification is gone once the app has synced, in front or at its next background refresh, and its Done can no longer complete the task again
+
+#### Scenario: A repeating task
+- **WHEN** the user completes today's occurrence of a daily task on a computer and tomorrow's reminder later shows on the iPhone
+- **THEN** today's notification is removed and tomorrow's stays
+
+#### Scenario: Urgent alarm ringing
+- **WHEN** an urgent reminder rings as an alarm on the iPhone and another member completes the shared task
+- **THEN** the alarm stops once the app has synced the completion
+
+#### Scenario: A shell without the capability
+- **WHEN** the web app runs in the Android app or a browser
+- **THEN** it hands over no withdrawals
+
+### Requirement: The Today widget's ring
+The iPhone's Today widget SHALL come in small, medium and large sizes, and the Android Today widget SHALL show the same ring. The ring SHALL show the tasks done today out of those done today and those still open today, from the counts the web app published. The small size SHALL show the ring with the number of open tasks and the next task under it; the medium size SHALL show the ring with done of all, the next task with its time and the minutes left to it, and a Done button; the large size SHALL show the ring with the share done, today's rows with their completion circles, and Add task, which opens quick add. The next task SHALL be the first open task of today with a time not yet past, or else the first open task. Done SHALL complete the next task exactly as the row's circle does, and SHALL not be drawn where the publication does not allow completing. On Android the Today widget's header SHALL show the ring with the open count inside and "n of m done" under the title, above its list. Without the done count from the web app, the widget SHALL show the open count without a ring. While the account is locked the widget SHALL show the counts and the ring only, without titles or Done. Offline, a Done tap is stored as an operation like any completion and converges through the op log.
+
+#### Scenario: The medium widget
+- **WHEN** one of seven tasks for today is done and "Send the invoice" is due at 11:00 while it is 10:41
+- **THEN** the medium widget shows the ring at 1/7, "Send the invoice", "11:00", "in 19 min" and a Done button
+
+#### Scenario: Done from the widget
+- **WHEN** the person taps Done on the medium widget
+- **THEN** the task disappears from the widget at once, the ring grows, and the web app completes it in a background run
+
+#### Scenario: An older web app
+- **WHEN** the publication has no done count
+- **THEN** the widget shows the open count without a ring
+
+#### Scenario: Locked
+- **WHEN** the encrypted account is locked
+- **THEN** the widget shows the ring and the counts, and no title and no Done
+
+### Requirement: Lock Screen widgets on the iPhone
+The iPhone app SHALL offer Lock Screen widgets that draw today as a dial: a circular one with a 12-hour face, a dot for each of today's open tasks with a time (larger and filled for the next one, filled and muted once ticked on the widget) and the hands at the current time; a rectangular one with the minutes to the next task, its title and a line of the day with the same dots and a mark at the current time; and an inline one with the minutes and the next task's title. The minutes SHALL keep counting between publications. They SHALL read only the web app's publication and make no request. While the account is locked they SHALL show today's count without any title.
+
+#### Scenario: The dial on the Lock Screen
+- **WHEN** today has open tasks at 09:30, 11:00 and 15:00 and it is 10:41
+- **THEN** the circular widget shows three dots, the 11:00 one larger and filled, and the hands at 10:41
+
+#### Scenario: No task with a time
+- **WHEN** no open task of today has a time
+- **THEN** the dial shows only the hands, and the rectangular widget names the first open task without minutes

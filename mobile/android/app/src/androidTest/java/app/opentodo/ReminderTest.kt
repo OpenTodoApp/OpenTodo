@@ -114,6 +114,19 @@ class ReminderTest {
         assertEquals(context.getString(R.string.reminder_generic), waitForNotification("r8").notification.extras.getString(Notification.EXTRA_TITLE))
     }
 
+    /** reminder-sound D3: a silent reminder goes on the quiet channel, which has no sound; the others stay on Reminders. */
+    @Test fun aSilentReminderUsesTheQuietChannel() {
+        val quiet = JSONObject().put("id", "r10").put("taskId", "task-r10").put("fireAt", System.currentTimeMillis() + 60 * 60_000).put("silent", true)
+        Scheduler.replace(context, JSONArray().put(quiet).toString())
+        assertTrue(Notifier.reminder(context, Scheduler.find(context, "r10")!!))
+        assertEquals(Notifier.QUIET_CHANNEL, waitForNotification("r10").notification.channelId)
+        val channel = context.getSystemService(NotificationManager::class.java).getNotificationChannel(Notifier.QUIET_CHANNEL)
+        assertEquals(null, channel.sound)
+        Scheduler.replace(context, schedule("r11", 60 * 60_000))
+        assertTrue(Notifier.reminder(context, Scheduler.find(context, "r11")!!))
+        assertEquals(Notifier.CHANNEL, waitForNotification("r11").notification.channelId)
+    }
+
     @Test fun doneAppliesInTheBackgroundAtTheActionAddress() {
         Scheduler.replace(context, schedule("r9", 60 * 60_000))
         val r = Scheduler.find(context, "r9")!!

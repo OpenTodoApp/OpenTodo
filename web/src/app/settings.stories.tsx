@@ -29,7 +29,7 @@ function fixedClock(at: number) {
 }
 export const SectionPage: StoryObj = {
   beforeEach: () => fixedClock(new Date(2026, 9, 14, 12).getTime()),
-  render: () => <SettingsView user={member} onLogout={() => {}} section="language" page="date-time" />,
+  render: () => <SettingsView user={member} onLogout={() => {}} section="account" page="language" />,
 }
 /** A section's overview (settings-subpages): one row per page; the states need the server, so none show here. */
 export const AppearancePage: StoryObj = { render: () => <SettingsView user={member} onLogout={() => {}} section="appearance" /> }
@@ -38,7 +38,7 @@ export const AppearancePage: StoryObj = { render: () => <SettingsView user={memb
  * The theme lists load as their own chunks after the first paint: the capture waits for them.
  */
 export const SubPage: StoryObj = {
-  render: () => <><SettingsView user={member} onLogout={() => {}} section="appearance" page="theme" /><PendingUntil selector="[data-your-themes]" /></>,
+  render: () => <><SettingsView user={member} onLogout={() => {}} section="appearance" page="theme" /><PendingUntil selector="[data-customize-themes]" /></>,
 }
 
 /** Appearance → Task details (task-side-panel D1): Open tasks, as a page or in a side panel. */

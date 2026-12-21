@@ -12,6 +12,20 @@ final class AppShortcutsTests: XCTestCase {
         XCTAssertEqual(model.pendingPath, "/?add=")
     }
 
+    /// notes-on-the-go: New note and New voice note open the notes page's own launch addresses.
+    func testNoteIntentsOpenTheNotesPage() {
+        let model = AppModel()
+        ShortcutRoute.newNote(model)
+        XCTAssertEqual(model.pendingPath, "/notes?new=1")
+        ShortcutRoute.voiceNote(model)
+        XCTAssertEqual(model.pendingPath, "/notes?record=1")
+        model.pendingPath = nil
+        XCTAssertTrue(model.perform(shortcut: "voice-note"))
+        XCTAssertEqual(model.pendingPath, "/notes?record=1")
+        XCTAssertTrue(NewNoteIntent.openAppWhenRun)
+        XCTAssertTrue(NewVoiceNoteIntent.openAppWhenRun)
+    }
+
     func testTheOpeningIntentsOpenTheAppAndTheAnswerDoesNot() {
         XCTAssertTrue(OpenTodayIntent.openAppWhenRun)
         XCTAssertTrue(OpenQuickAddIntent.openAppWhenRun)

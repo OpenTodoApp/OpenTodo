@@ -10,7 +10,7 @@ order: 63
 
 <picture><source srcset="images/slots-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/slots-light.webp" alt="The Day calendar with an Admin slot in the afternoon: one block with a stack icon, a count and a checklist of small tasks inside it."></picture>
 
-Ten five-minute tasks on the [calendar](calendar-views.md) make ten slivers. A **slot** is one block, such as *Admin · 16:00–16:45*, holding a checklist of small tasks you do in one go.
+A **slot** is one [calendar](calendar-views.md) block, such as *Admin · 16:00–16:45*, holding a checklist of small tasks you do in one go.
 
 ## Make a slot
 
@@ -24,7 +24,7 @@ The title opens for editing; without one it reads *Slot*.
 
 - **Drag** a task onto the slot from a list, the [planning list](time-blocking.md#place-a-task-on-the-calendar), the **Unscheduled** lane or a block.
 - **Keyboard**: press **s** on a task, move over the slot with the arrows and press **Shift+Enter**. **Enter** still places the task as its own block.
-- **Phone**: the task's **Schedule** sheet offers the day's slots, such as *Add to Admin 16:00*.
+- **Choose**: the phone's **Schedule** sheet and **When → Do on** offer the day's slots, such as *Add to Admin 16:00*.
 
 Adding a task sets its date to the slot's day without a time, so it shows in Today and Upcoming, and takes it out of that day's other slots. One **Undo** reverts it all. A slot holds up to 20 tasks, and a task you may only view is added only when it is already on that day.
 
@@ -48,7 +48,7 @@ The block shows a stack icon, the title, a count such as *2 of 5 done* and as ma
 
 A slot counts once toward the [day's capacity](place-tasks-on-the-calendar.md): its length, or its tasks' estimates when they add up to more, shown as *50m in 45m* in the warning colour. Month and Plan list its tasks as usual and count the slot the same way.
 
-In Today and other lists, a task in a slot shows the slot's start with the stack icon; its tooltip names the slot. [Re-plan the rest of the day](replan-the-day.md) treats slots as busy time and never moves them. On a phone, the Week shows a slot as one row that expands to its tasks.
+In Today and other lists, a task in a slot shows the slot's start with the stack icon; its tooltip names the slot. **Due date** order lists it at that time. [Re-plan the rest of the day](replan-the-day.md) treats slots as busy time and never moves them. On a phone, the Week shows a slot as one row that expands to its tasks.
 
 ## Sync and other tools
 

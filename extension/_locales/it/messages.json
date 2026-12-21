@@ -15,6 +15,9 @@
   "menuScreenshot": {
     "message": "Aggiungi screenshot a OpenTodo"
   },
+  "menuClip": {
+    "message": "Ritaglia in una nota di OpenTodo"
+  },
   "optionsTitle": {
     "message": "Impostazioni di OpenTodo Capture"
   },

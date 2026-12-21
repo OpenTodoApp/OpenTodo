@@ -99,6 +99,11 @@ var Schema = map[string]map[string]Field{
 		// someday-and-evening); additive.
 		"start":   {Kind: kStart, Default: `null`},
 		"evening": {Kind: kBool, Default: `false`},
+		// The wall time a dated start begins at (OpenSpec change start-time,
+		// design D1): null (the whole start day) or a floating "HH:MM". Read
+		// only while start is a date; clients clear it in the batch that makes
+		// start null or someday. Not content; additive.
+		"start_time": {Kind: kNullableClock, Default: `null`},
 		// Draw the task as a span from its start date to its do-on date
 		// (OpenSpec change multi-day-tasks, design D1). Only drawing changes:
 		// start keeps deferring and due stays the do-on date, and a flag
@@ -199,14 +204,25 @@ var Schema = map[string]map[string]Field{
 		"habit_amount": {Kind: kNumber, Default: `0`},
 		"habit_step":   {Kind: kNumber, Default: `1`},
 		"habit_unit":   {Kind: kString, Default: `""`, Content: true},
+		// habit-ask-amount D1: the check button asks how much instead of
+		// adding the step, where a field can open. Not content; additive.
+		"habit_ask": {Kind: kBool, Default: `false`},
 		// An occurrence record logged as the habit's tiny version (habits-home
 		// D5): set in the completion batch, never copied from the series; a
 		// full completion writes false. Not content; additive.
 		"tiny": {Kind: kBool, Default: `false`},
+		// recurring-checklists D1: a repeating task whose completed subtasks
+		// reopen when it moves to its next occurrence. Not content; additive.
+		"reopen_subtasks": {Kind: kBool, Default: `false`},
 		// Account id of whoever completed the task, or null (OpenSpec change
 		// completed-date-filters, design D5); additive. Written beside
 		// completed_at; ApplyStrict fills it in for server-side completions.
 		"completed_by": {Kind: kNullableString, Default: `null`},
+		// Account id of whoever created the task, or null when unknown (OpenSpec
+		// change task-created-by, design D1); additive. Written in the creating
+		// batch (devices, ApplyStrict's StampCreatedBy) and never changed after
+		// (checkCreatedBy). Records and split pieces copy their series' value.
+		"created_by": {Kind: kNullableString, Default: `null`},
 		// Where the task came from (OpenSpec change task-origin): one whole-value
 		// register like due, so concurrent origins never mix; additive.
 		"origin": {Kind: kOrigin, Default: `null`, Content: true},
@@ -258,6 +274,11 @@ var Schema = map[string]map[string]Field{
 		// language; clients read an unknown key as null, and the REST API
 		// refuses it (invalid_aisle). Sync checks the kind only. Additive.
 		"aisle": {Kind: kNullableString, Default: `null`},
+		// When the section was archived (OpenSpec change archive-sections, GitHub
+		// issue #2622), Unix ms, or null. An archived section and its tasks leave
+		// the project's list and board for its folded "Archived sections" group;
+		// the tasks are otherwise unchanged. Additive; older clients ignore it.
+		"archived_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	// field: a custom field definition of one project (OpenSpec change
 	// custom-fields, design D1). Like a section it lives in its project's sharing
@@ -278,9 +299,13 @@ var Schema = map[string]map[string]Field{
 		"workspace_id": {Kind: kNullableString, Default: `null`},
 		"type":         {Kind: kString, Default: `"text"`},
 		"options":      {Kind: kString, Default: `""`, Content: true},
-		"position":     {Kind: kNumber, Default: `0`},
-		"created_at":   {Kind: kNumber, Default: `0`},
-		"deleted_at":   {Kind: kNullableNumber, Default: `null`},
+		// field-defaults D1: the value a task created where the field applies
+		// starts with, as JSON ("" none); the device that creates the task
+		// writes it. Content; additive.
+		"default_value": {Kind: kString, Default: `""`, Content: true},
+		"position":      {Kind: kNumber, Default: `0`},
+		"created_at":    {Kind: kNumber, Default: `0`},
+		"deleted_at":    {Kind: kNullableNumber, Default: `null`},
 	},
 	// form: a desk's request form (desk-forms D3), in its project's sharing scope like a
 	// section; project_id is fixed. Its public link is server data (form_links), never an
@@ -305,9 +330,17 @@ var Schema = map[string]map[string]Field{
 		// its requester confirms their email address.
 		"attachments":   {Kind: kBool, Default: `false`},
 		"confirm_email": {Kind: kBool, Default: `false`},
-		"position":      {Kind: kNumber, Default: `0`},
-		"created_at":    {Kind: kNumber, Default: `0`},
-		"deleted_at":    {Kind: kNullableNumber, Default: `null`},
+		// The form's look (desk-form-look D1), written by the owner and admins:
+		// the logo's version (the server writes it when a picture is uploaded
+		// and serves the picture by the form's id; 0 is none), the name beside
+		// the logo, the introduction and the colour.
+		"logo":       {Kind: kNumber, Default: `0`},
+		"brand":      {Kind: kFormBrand, Default: `""`, Content: true},
+		"intro":      {Kind: kFormIntro, Default: `""`, Content: true},
+		"accent":     {Kind: kFormAccent, Default: `null`},
+		"position":   {Kind: kNumber, Default: `0`},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	// note: a standalone note (OpenSpec change notes-overview, design D1), not a
 	// task: it never shows in task lists, counts, calendars, filters or
@@ -336,6 +369,9 @@ var Schema = map[string]map[string]Field{
 		// A template (note-templates D1): the note is offered under From
 		// template… and New note copies it; otherwise a note like any other.
 		"template": {Kind: kBool, Default: `false`},
+		// When the note was shelved (notes-shelve D1), null while it is on the
+		// page: a shelved note leaves the lists and stays in search.
+		"shelved_at": {Kind: kNullableNumber, Default: `null`},
 		// A daily note's day, YYYY-MM-DD (daily-notes D1); "" for any other
 		// note. Set once at creation, only on the note whose id is the
 		// name-based id of its author and that day (NameID("daily-note",
@@ -361,6 +397,9 @@ var Schema = map[string]map[string]Field{
 		// The label page's row layout (row-layouts D1); "" follows the account's.
 		"row_layout":   {Kind: kString, Default: `""`},
 		"hidden_props": {Kind: kStringList, Default: `[]`}, // Show on rows (issue #2263), as a view's
+		// Where tasks without a value go under a date order (GitHub issue #3264): "first",
+		// or "" and anything else for last. An enumeration as a string, like sort_dir.
+		"undated": {Kind: kString, Default: `""`},
 		// The label page's own manual order (OpenSpec change view-manual-order,
 		// design D1, D2): the ids of the tasks placed by hand, in order; tasks
 		// not listed follow by position. One whole-list register like
@@ -389,6 +428,9 @@ var Schema = map[string]map[string]Field{
 		"layout":         {Kind: kString, Default: `"list"`},
 		"show_completed": {Kind: kBool, Default: `false`},
 		"hidden_props":   {Kind: kStringList, Default: `[]`},
+		// Where tasks without a value go under a date order (GitHub issue #3264):
+		// "first", or "" for last.
+		"undated": {Kind: kString, Default: `""`},
 		// The view's row layout (row-layouts D1): "line" or "detailed"; "" follows
 		// the account's choice (user_prefs.row_layout).
 		"row_layout": {Kind: kString, Default: `""`},
@@ -440,6 +482,12 @@ var Schema = map[string]map[string]Field{
 		// android-urgent-alarms): the iPhone and Android apps ring it as an alarm
 		// where they can; everywhere else it fires as an ordinary reminder. Not content.
 		"urgent": {Kind: kBool, Default: `false`},
+		// A repeating reminder (OpenSpec change repeating-reminders, design D1):
+		// null, or minutes from MinReminderRepeat to MaxReminderRepeat. Once its
+		// fire_at has passed, a time reminder fires again every that many
+		// minutes while its task is open; the firings are derived, never
+		// written (internal/push interval.go). Not content.
+		"repeat_minutes": {Kind: kRepeatMinutes, Default: `null`},
 	},
 	// comment: a threaded markdown comment on a task (OpenSpec change
 	// `comments-and-activity`, design D1). It lives in its task's scope; Apply
@@ -464,6 +512,15 @@ var Schema = map[string]map[string]Field{
 		// sees). Written once when the comment is created and never changed; on
 		// any other task it has no effect. Not content; additive.
 		"visibility": {Kind: kString, Default: `""`},
+		// A comment on a passage of a standalone note (OpenSpec change
+		// note-passage-comments, D1): the note, instead of task_id, written once
+		// at creation; anchor is the commented passage as JSON {quote, before,
+		// after} (content), on the thread's first comment only;
+		// resolved_at marks that thread resolved, null while it is open, and
+		// may be written by anyone who can see the comment. Additive.
+		"note_id":     {Kind: kNullableString, Default: `null`},
+		"anchor":      {Kind: kNullableText, Default: `null`, Content: true},
+		"resolved_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	// attachment: a file or link on a task or one of its comments (OpenSpec change
 	// attachments, design D1). Metadata only: the bytes live under
@@ -669,6 +726,9 @@ var Schema = map[string]map[string]Field{
 		// The project list's row layout (row-layouts D1); "" follows the account's.
 		"row_layout":   {Kind: kString, Default: `""`},
 		"hidden_props": {Kind: kStringList, Default: `[]`}, // Show on rows (issue #2263), as a view's
+		// Where tasks without a value go under a date order (GitHub issue #3264): "first",
+		// or "" and anything else for last. An enumeration as a string, like sort_dir.
+		"undated": {Kind: kString, Default: `""`},
 		// How often this user reviews the project in the weekly review's walk
 		// (OpenSpec change project-review-cadence, design D2): "week", "2weeks",
 		// "month", "quarter" or "paused"; empty, missing or unknown reads as week.
@@ -678,6 +738,10 @@ var Schema = map[string]map[string]Field{
 		// D4): "Show notes on cards" in the board's page menu. Personal like the
 		// row, also on a shared project (a viewer chooses too); missing reads as off.
 		"card_notes": {Kind: kBool, Default: `false`},
+		// Include sub-projects (OpenSpec change project-include-subprojects,
+		// GitHub issue #3102): the project's List also shows the open tasks of
+		// every sub-project at any depth. Personal like the row; missing reads as off.
+		"sub_projects": {Kind: kBool, Default: `false`},
 	},
 	// user_prefs: one user's date and time preferences (OpenSpec change
 	// `date-time-preferences`, design D1). Clients write a single row with the
@@ -744,6 +808,10 @@ var Schema = map[string]map[string]Field{
 		// D5): "hidden" once its sidebar entry was hidden on any device; clients
 		// read an empty or unknown value as shown.
 		"start_checklist": {Kind: kString, Default: `""`},
+		// One-time suggestions (OpenSpec change start-guide-discovery, design
+		// D4): a comma-separated list of the tip ids already offered ("habit",
+		// "repeat"); clients keep ids they do not know, so new tips stay additive.
+		"tips": {Kind: kString, Default: `""`},
 		// Interface language (OpenSpec change app-localization, design D1):
 		// "system" or a code from SHIPPED. Not restricted here; clients read an
 		// unknown code as "system" and keep the stored value, so a catalog added
@@ -775,6 +843,10 @@ var Schema = map[string]map[string]Field{
 		"haptics": {Kind: kString, Default: `""`},
 		// The optional completion sound is enabled only by an explicit "on".
 		"completion_sound": {Kind: kString, Default: `""`},
+		// Reminder notifications' sound on this user's devices (OpenSpec change
+		// reminder-sound, design D1): "off" shows them silently; clients read an
+		// empty or unknown value as "on" and keep the stored value.
+		"reminder_sound": {Kind: kString, Default: `""`},
 		// Completing a parent (OpenSpec change keep-open-subtasks, design D1):
 		// "keep" completes only the parent and leaves its open subtasks open
 		// (kept); empty or any other value completes them too.
@@ -980,6 +1052,8 @@ var Schema = map[string]map[string]Field{
 		"inbox_sort_dir":     {Kind: kString, Default: `""`},
 		"inbox_row_layout":   {Kind: kString, Default: `""`},
 		"inbox_hidden_props": {Kind: kStringList, Default: `[]`},
+		// The Inbox's undated tasks under a date order, as a project's undated.
+		"inbox_undated": {Kind: kString, Default: `""`},
 		// The person's names for the four priority levels (OpenSpec change
 		// priority-names, design D1): one field per level so two devices
 		// renaming different levels offline both keep their edit. "" means the
@@ -996,6 +1070,9 @@ var Schema = map[string]map[string]Field{
 		// to ("" for none) and their template: "" the built-in Daily, "none" no
 		// template, otherwise a template note's id (an unknown id reads as the
 		// built-in Daily and is kept).
+		// Resurface's notes per day (notes-resurface D6): 0 = off; clients read
+		// a non-integer or a value outside 0-20 as 5 and keep the stored value.
+		"notes_per_day":       {Kind: kNumber, Default: `5`},
 		"daily_notes":         {Kind: kBool, Default: `false`},
 		"daily_notes_project": {Kind: kString, Default: `""`}, "daily_notes_template": {Kind: kString, Default: `""`},
 		"app_link_schemes": {Kind: kString, Default: `""`, Content: true}, // app-links D1: schemes that open in other apps, a JSON array, read only on the person's devices
@@ -1021,6 +1098,12 @@ var Schema = map[string]map[string]Field{
 		// every quick filter in the default order; ids missing from it follow
 		// in that order, shown; unknown ids are ignored and kept. Not content.
 		"quick_filters": {Kind: kString, Default: `""`},
+		// Named queries of the Filter menu (OpenSpec change quick-filter-queries,
+		// GitHub issue 3115): a JSON array of {"name", "query"} in the person's
+		// order, "" for none. Malformed reads as none; entries without a name or
+		// a query are ignored and unknown keys kept. Content: names and queries
+		// are the person's own words, like a saved view's.
+		"quick_queries": {Kind: kString, Default: `""`, Content: true},
 		// Billing (billable-tasks D3, D6): "on" shows the billing controls (empty
 		// or unknown reads as off and is kept); the snippets, one per line, are content.
 		"billing":          {Kind: kString, Default: `""`},
@@ -1055,6 +1138,7 @@ var Schema = map[string]map[string]Field{
 		"target_date":           {Kind: kDate, Default: `null`},
 		"parent_id":             {Kind: kNullableString, Default: `null`},
 		"counts_towards_parent": {Kind: kBool, Default: `false`},
+		"weight":                {Kind: kNumber, Default: `1`}, // its share of the parent's progress, like a link's
 		"pinned_to_today":       {Kind: kBool, Default: `false`},
 		"color":                 {Kind: kString, Default: `""`},
 		"icon":                  {Kind: kNullableString, Default: `null`},
@@ -1102,6 +1186,19 @@ var Schema = map[string]map[string]Field{
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
+	// resurface: when a note comes back in Resurface (OpenSpec change
+	// notes-resurface, design D1). One row per note the user has decided on,
+	// entityId = the note's id. Like review and project_prefs it resolves to the
+	// author's personal scope (the scope resolver's default branch), so it syncs
+	// to the user's own devices only, also for a note of a shared project.
+	// next_day is the logical day (YYYY-MM-DD) it is due again, step its place
+	// in the intervals 3, 7, 30, 90 days (0 to 3), seen_day the logical day of
+	// the latest decision. Dates and a count, never user-written content.
+	"resurface": {
+		"next_day": {Kind: kString, Default: `""`},
+		"step":     {Kind: kNumber, Default: `0`},
+		"seen_day": {Kind: kString, Default: `""`},
 	},
 	// review: when the user last finished a weekly review (OpenSpec change
 	// `stats-and-review`, design D4). One row with the entityId "me"; like

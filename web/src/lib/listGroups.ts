@@ -11,13 +11,14 @@ import { inboxTasks, isInboxTask, isPlaced, type InboxParentOf } from './inbox'
 import { archivedIds, assignedToSomeoneElse, compareDueWithParts, groupToday, partRank, groupUpcoming, listed, projectOpenList, todayList, upcomingList, upcomingWithToday, withoutArchived } from './dayLists'
 import { appendTo, groupBy } from './collections'
 import type { FieldPlacement } from './fieldTree'
+import type { FilterContext } from './filter/evaluate'
 import { t } from './i18n'
-import { logbookHeading, type LogbookGroup } from './logbook'
+import { logbookHeading, periodHeading, type LogbookGroup } from './logbook'
 import { compareByPosition, compareDueThenPriority } from './ordering'
 import { effectiveSection, groupBySection } from './sections'
 import { breadcrumbOf, buildTaskTree } from './subtasks'
 import { effectiveParents, flattenTree, type Tree, type TreeNode } from './tree'
-import { fieldSortId, type FieldDef, type Label, type Project, type Section, type Task } from './types'
+import { fieldSortId, type FieldDef, type Label, type Membership, type Project, type Section, type Task } from './types'
 import { compareTasks, groupTasks, inAnytime, inLater, inToday, inUpcoming, isSomeday, noProjectHeading } from './views'
 import { compareManual } from './viewOrder'
 import type { ListDisplay } from './listDisplay'
@@ -29,7 +30,13 @@ import { locateById, noteChanges, patchOrdered, patchSorted, type TaskChange } f
 /** The list views TaskListView renders, as the router names them. */
 export type ListScope =
   | { view: 'inbox' | 'today' | 'upcoming' | 'someday' | 'anytime' | 'completed' | 'assigned' }
-  | { view: 'project' | 'label' | 'place'; id: string }
+  | { view: 'label' | 'place'; id: string }
+  /** `subProjects`: Include sub-projects (project-include-subprojects D1), the ids of every sub-project at any depth. */
+  | { view: 'project'; id: string; subProjects?: readonly string[] }
+
+/** The projects whose open tasks a project's list holds: the project, with Include sub-projects its whole subtree. */
+const projectIdsOf = (scope: { id: string; subProjects?: readonly string[] }): ReadonlySet<string> | null =>
+  scope.subProjects?.length ? new Set([scope.id, ...scope.subProjects]) : null
 
 /** One rendered line: a task with its place in the (possibly flat) tree. */
 export interface ListRow {
@@ -184,6 +191,14 @@ export interface ListColumn {
   completed?: boolean
   /** A desk board's column of one request status (desk-forms D2); '' holds the tasks that are not requests. */
   status?: RequestStatus | ''
+  /** A shared board's column of one member (board-by-assignee); id '' holds the unassigned tasks. */
+  assignee?: BoardPerson
+}
+
+/** A member of a shared project as a board column names them. */
+export interface BoardPerson {
+  id: string
+  name: string
 }
 
 /**
@@ -191,6 +206,9 @@ export interface ListColumn {
  * per-device section fold state it marks the column as unfolded: folded by default.
  */
 export const COMPLETED_COLUMN = '@completed'
+
+/** A board column of a request status or an assignee rather than a section (desk-forms D2, board-by-assignee): its key is a drop target of lib/undoActions. */
+export const isFieldColumn = (key: string | null | undefined): key is string => !!key && (key.startsWith('request:') || key.startsWith('assignee:'))
 
 /** Top-level tasks of a sectioned project with their tree nodes. */
 export interface SectionBucket {
@@ -254,8 +272,10 @@ export function tasksForView(scope: ListScope, allTasks: readonly Task[], projec
       // The logbook pages through every completion (completed-date-filters D4);
       // a habit's skipped occurrence record is not a completion (habits D6).
       return all.filter((task) => task.completed_at && !task.skipped).sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0))
-    case 'project':
-      return projectOpenList(all, scope.id)
+    case 'project': {
+      const ids = projectIdsOf(scope)
+      return ids ? all.filter((task) => !task.completed_at && ids.has(task.project_id ?? '')) : projectOpenList(all, scope.id)
+    }
     case 'label':
       return all.filter((task) => !task.completed_at && task.labels.includes(scope.id)).sort(compareByPosition)
     // A place's open tasks (task-locations "Places page"): those whose location links to it.
@@ -307,8 +327,10 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
       return patchOrdered(prev, changes, (task) => shown(task) && inAnytime(task, today) && !assignedToSomeoneElse(task, me), compareByPosition)
     case 'completed':
       return patchOrdered(prev, changes, (task) => shown(task) && !!task.completed_at && !task.skipped, byDone)
-    case 'project':
-      return linked(prev, patchSorted(prev, changes, (task) => shown(task) && !task.completed_at && task.project_id === scope.id))
+    case 'project': {
+      const ids = projectIdsOf(scope)
+      return linked(prev, patchSorted(prev, changes, (task) => shown(task) && !task.completed_at && (ids ? ids.has(task.project_id ?? '') : task.project_id === scope.id)))
+    }
     case 'label':
       return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && task.labels.includes(scope.id), compareByPosition)
     case 'place':
@@ -437,11 +459,22 @@ export function sectionBuckets(projectId: string | null, tree: Tree<Task> | null
 /** Board columns; "No section" is a column only while it has open tasks (sections-and-boards). */
 export function boardColumns(buckets: SectionBucket[] | null, collapsed: readonly string[] = [], completed?: readonly Task[] | null): ListColumn[] {
   const folded = new Set(collapsed)
-  const cols: ListColumn[] = (buckets ?? []).filter((g) => g.key !== '' || g.tasks.length > 0)
+  // An archived section is no column (archive-sections D3).
+  const cols: ListColumn[] = (buckets ?? []).filter((g) => !g.section?.archived_at && (g.key !== '' || g.tasks.length > 0))
     .map((g) => ({ key: g.key, section: g.section, cards: g.tasks, ...(folded.has(g.key) ? { folded: true } : {}) }))
   // With "Show completed tasks" on, the Completed column ends the board, folded unless opened (board-completed-column D2).
   if (completed) cols.push({ key: COMPLETED_COLUMN, section: null, cards: [...completed], completed: true, ...(folded.has(COMPLETED_COLUMN) ? {} : { folded: true }) })
   return cols
+}
+
+/**
+ * A project board's cards in the page's Order by (board-order-by D1): each column's cards
+ * sorted as the list's rows are, the Completed column still most recent first; under
+ * manual order (ascending) the columns as they are, by position.
+ */
+export function orderColumns(columns: ListColumn[], d: ListDisplay | undefined, ctx: { projects?: readonly Project[]; fields?: readonly FieldDef[]; score?: (task: Task) => number | null; fieldPlacement?: FieldPlacement } = {}): ListColumn[] {
+  const order = displayOrder(d, undefined, ctx.projects, ctx.fields, ctx.score, ctx.fieldPlacement)
+  return order ? columns.map((c) => (c.completed ? c : { ...c, cards: [...c.cards].sort(order) })) : columns
 }
 
 /**
@@ -450,10 +483,30 @@ export function boardColumns(buckets: SectionBucket[] | null, collapsed: readonl
  * cards keep the sections' order. Keys are `request:<status>`, never a section id.
  */
 export function requestColumns(buckets: SectionBucket[] | null, collapsed: readonly string[] = [], completed?: readonly Task[] | null): ListColumn[] {
-  const cards = (buckets ?? []).flatMap((g) => g.tasks)
+  const cards = (buckets ?? []).flatMap((g) => (g.section?.archived_at ? [] : g.tasks))
   const other = cards.filter((tk) => requestStatusOf(tk) === null)
   const cols: ListColumn[] = other.length ? [{ key: 'request:', section: null, cards: other, status: '' }] : []
   for (const s of REQUEST_STATUSES) cols.push({ key: `request:${s}`, section: null, cards: cards.filter((tk) => requestStatusOf(tk) === s), status: s })
+  if (completed) cols.push({ key: COMPLETED_COLUMN, section: null, cards: [...completed], completed: true, ...(collapsed.includes(COMPLETED_COLUMN) ? {} : { folded: true }) })
+  return cols
+}
+
+/** The people of a shared project's board (board-by-assignee): its members in the membership's order; none for a project that is not shared. */
+export function boardPeople(projectId: string, memberships: Map<string, Membership>): BoardPerson[] {
+  return (memberships.get(projectId)?.members ?? []).map((m) => ({ id: m.userId, name: m.name || m.email }))
+}
+
+/**
+ * A shared board by assignee (board-by-assignee): Unassigned first, then one column
+ * per member, each with the cards the sections would show in the sections' order.
+ * A task assigned to someone who is no longer a member is unassigned for the board.
+ * Keys are `assignee:<user id>` (`assignee:` for Unassigned), a drop's target too.
+ */
+export function assigneeColumns(buckets: SectionBucket[] | null, people: readonly BoardPerson[], completed?: readonly Task[] | null, collapsed: readonly string[] = []): ListColumn[] {
+  const cards = (buckets ?? []).flatMap((g) => (g.section?.archived_at ? [] : g.tasks))
+  const known = new Set(people.map((p) => p.id))
+  const of = (tk: Task) => (tk.assignee_id && known.has(tk.assignee_id) ? tk.assignee_id : '')
+  const cols: ListColumn[] = [{ id: '', name: '' }, ...people].map((p) => ({ key: `assignee:${p.id}`, section: null, cards: cards.filter((tk) => of(tk) === p.id), assignee: p }))
   if (completed) cols.push({ key: COMPLETED_COLUMN, section: null, cards: [...completed], completed: true, ...(collapsed.includes(COMPLETED_COLUMN) ? {} : { folded: true }) })
   return cols
 }
@@ -504,6 +557,8 @@ export interface GroupInput {
   todayDisplay?: ListDisplay
   /** Labels, for grouping by label. */
   labels?: readonly Label[]
+  /** The viewer and the people of their shared projects, for Today grouped by assignee (group-by-assignee). */
+  people?: Pick<FilterContext, 'me' | 'members'>
   /** A label page's own manual order (view-manual-order), or Today's and Upcoming's day order (day-manual-order): the rank of each placed task. */
   manualOrder?: ReadonlyMap<string, number>
   /** Today: the account groups it by part of the day (day-parts D3); Today and Upcoming order a day by part (day-manual-order D4). */
@@ -522,6 +577,11 @@ export interface GroupInput {
   todayContextFilter?: { me: string | null; matches: (task: Task) => boolean }
   /** A project's list layout with sub-projects (subproject-inline): the Sub-projects group and the tasks of the open ones. */
   subProjectList?: SubProjectList
+  /**
+   * The start (`HH:MM`) of the calendar slot that shows a task without a due time, else null
+   * (calendar-slots D8). Today's and Upcoming's Due date order sorts the task at it (slot-list-order D1).
+   */
+  slotStart?: (task: Task) => string | null
 }
 
 /** A project's sub-projects as its list shows them (subproject-inline D1). */
@@ -551,7 +611,7 @@ function displayOrder(d: ListDisplay | undefined, rank?: ReadonlyMap<string, num
     const asc = compareManual(rank)
     return d.sortDir === 'desc' ? (a, b) => asc(b, a) : asc
   }
-  return d && !(d.sortBy === 'position' && d.sortDir === 'asc') ? compareTasks(d.sortBy, d.sortDir, { projects, fields, score, fieldPlacement }) : null
+  return d && !(d.sortBy === 'position' && d.sortDir === 'asc') ? compareTasks(d.sortBy, d.sortDir, { projects, fields, score, fieldPlacement, undatedFirst: d.undatedFirst }) : null
 }
 
 /** Top-level nodes in the display's order; subtasks keep their manual order under their parent. */
@@ -571,22 +631,62 @@ function nodeRow(p: GroupInput): (n: TreeNode<Task>) => ListRow {
   })
 }
 
+/** What a day's order reads besides the display: day parts, slots, projects and fields. */
+export type DayOrderInput = Pick<GroupInput, 'dayParts' | 'slotStart' | 'projects' | 'fields' | 'score' | 'fieldPlacement'>
+
 /**
  * Today's and Upcoming's chosen order (builtin-view-options D2), or null for their own: due, then
  * priority. While day parts are on, Due date ranks a day's tasks by part (day-manual-order D4).
  * Manual order is the shared day order, the rest by Due date (D1); `rank` absent, Today's default.
+ * A task in a calendar slot sorts at the slot's start under Due date (slot-list-order D1, D2).
  */
-function dayOrder(p: GroupInput, d: ListDisplay | undefined, rank?: ReadonlyMap<string, number>): ((a: Task, b: Task) => number) | null {
+export function dayOrder(p: DayOrderInput, d: ListDisplay | undefined, rank?: ReadonlyMap<string, number>): ((a: Task, b: Task) => number) | null {
   const parts = !!p.dayParts
+  const slotTimed = slotTimedOf(p.slotStart)
+  const byDue = parts ? compareDueWithParts(false, p.slotStart) : slotTimed ? viaSlot(slotTimed, compareDueThenPriority) : compareDueThenPriority
   if (d?.sortBy === 'position' && rank) {
-    const asc = compareManual(rank, parts ? compareDueWithParts() : compareDueThenPriority)
+    const asc = compareManual(rank, byDue)
     return d.sortDir === 'desc' ? (a, b) => asc(b, a) : asc
   }
   if (d && d.sortBy !== 'due' && d.sortBy !== 'position') return displayOrder(d, undefined, p.projects, p.fields, p.score, p.fieldPlacement)
   const desc = d?.sortBy === 'due' && d.sortDir === 'desc'
-  if (parts) return compareDueWithParts(desc)
-  return desc ? displayOrder(d, undefined) : null
+  if (parts) return compareDueWithParts(desc, p.slotStart)
+  if (desc) {
+    const order = displayOrder(d, undefined)
+    return order && slotTimed ? viaSlot(slotTimed, order) : order
+  }
+  return slotTimed ? byDue : null
 }
+
+/**
+ * The order of one of Upcoming's days from Tomorrow on (builtin-view-options D4): Upcoming's
+ * chosen order, its Manual order the shared day order (day-manual-order D1), by part of the
+ * day first while day parts are on (D4); null for its own. Shared with the Upcoming widget.
+ */
+export function upcomingDayOrder(p: DayOrderInput, d: ListDisplay | undefined, rank: ReadonlyMap<string, number> = new Map()): ((a: Task, b: Task) => number) | null {
+  const chosen = dayOrder(p, d, rank)
+  return chosen && p.dayParts && d?.sortBy === 'position' ? (a: Task, b: Task) => partRank(a) - partRank(b) || chosen(a, b) : chosen
+}
+
+/**
+ * A task as the Due date order reads it (slot-list-order D1): with its slot's start as its due
+ * time when it has none of its own. Nothing is written; the copy only feeds the comparator.
+ */
+function slotTimedOf(slotStart: GroupInput['slotStart']): ((task: Task) => Task) | null {
+  if (!slotStart) return null
+  const timed = new WeakMap<Task, Task>()
+  return (task) => {
+    let out = timed.get(task)
+    if (!out) {
+      const start = task.due && !task.due.time ? slotStart(task) : null
+      out = start ? { ...task, due: { ...task.due!, time: start } } : task
+      timed.set(task, out)
+    }
+    return out
+  }
+}
+
+const viaSlot = (timed: (task: Task) => Task, order: (a: Task, b: Task) => number) => (a: Task, b: Task) => order(timed(a), timed(b))
 
 /**
  * A group's rows in Today or Upcoming (builtin-view-options D3, D5): in the chosen order;
@@ -667,22 +767,27 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
   const toRow = nodeRow(p)
   const isCollapsed = (id: string) => p.collapsed.has(id)
   // Later keeps each subtree together under its top-level task (subtasks-follow-later).
-  const later = (): ListGroup[] => (p.laterTasks.length
-    ? [{ key: 'later', heading: t('Later'), rows: flattenTree(buildTaskTree(p.laterTasks).roots, isCollapsed).map(toRow) }]
-    : [])
+  // A task counts once with its subtasks, as in the sidebar (count-top-level-tasks).
+  const later = (): ListGroup[] => {
+    const archived = archivedSectionIds(p)
+    const tasks = archived ? p.laterTasks.filter((task) => !task.section_id || !archived.has(task.section_id)) : p.laterTasks
+    if (!tasks.length) return []
+    const roots = buildTaskTree(tasks).roots
+    return [{ key: 'later', heading: t('Later'), count: roots.length, rows: flattenTree(roots, isCollapsed).map(toRow) }]
+  }
   // Board: cards are top-level tasks, column by column (keyboard order); a folded column has none on screen (board-polish D1).
   if (p.board) return p.columns.map((c) => ({ key: c.key, heading: null, rows: c.folded ? [] : c.cards.map((task) => flatRow(task)) }))
   const order = displayOrder(p.display, p.manualOrder, p.projects, p.fields, p.score, p.fieldPlacement)
   const groupByKey = p.display?.groupBy
   if (p.tree && (p.view === 'project' || p.view === 'inbox') && groupByKey && groupByKey !== 'section' && groupByKey !== 'none' && groupByKey !== 'project' && groupByKey !== 'day') {
     // Grouped by a property of the top-level tasks (list-display-options D3); each brings its subtasks.
-    const roots = sortedRoots(p.tree.roots, order)
+    const roots = sortedRoots(unarchivedRoots(p, p.tree.roots), order)
     const byId = new Map(roots.map((n) => [n.id, n]))
-    const groups = groupTasks(roots.map((n) => n.item), groupByKey, { today: p.today, labels: p.labels ?? [], projects: p.projects }, true)
+    const groups = groupTasks(roots.map((n) => n.item), groupByKey, { today: p.today, labels: p.labels ?? [], projects: p.projects, undatedFirst: p.display?.undatedFirst }, true)
     return [...groups.map((g): ListGroup => ({
-      key: g.key, heading: g.heading, rows: flattenTree(g.tasks.map((task) => byId.get(task.id)!), isCollapsed).map(toRow),
+      key: g.key, heading: g.heading, count: g.tasks.filter((task) => !task.completed_at).length, rows: flattenTree(g.tasks.map((task) => byId.get(task.id)!), isCollapsed).map(toRow),
       ...(groupByKey === 'label' && g.key !== 'none' ? { named: true as const } : {}),
-    })), ...later()]
+    })), ...later(), ...archivedSections(p, order)]
   }
   if (p.buckets && p.sectionCount > 0 && groupByKey !== 'none') {
     // Project list with sections: "No section" first, then each section by position.
@@ -692,6 +797,7 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
     const laterOf = p.timeline ? null : laterBySection(p.laterTasks, p.buckets)
     const out: ListGroup[] = []
     for (const g of p.buckets) {
+      if (g.section?.archived_at) continue
       const laterRoots = laterOf?.get(g.key)
       if (!g.section && !g.roots.length && !laterRoots) continue
       out.push({
@@ -699,7 +805,8 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
         heading: g.section ? g.section.name : t('No section'),
         section: g.section,
         sectionCollapsed: folded.has(g.key),
-        count: flattenTree(g.roots).length,
+        // Top-level tasks: a task counts once with its subtasks (count-top-level-tasks).
+        count: g.roots.length,
         rows: folded.has(g.key) ? [] : flattenTree(sortedRoots(g.roots, order), isCollapsed).map(toRow),
       })
       // A collapsed section hides its Later too; open, the Later starts folded until opened on this device (D2).
@@ -707,11 +814,11 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
       const openKey = laterOpenKey(p.projectId ?? '', g.key)
       const closed = !p.collapsed.has(openKey)
       out.push({
-        key: `later:${g.key}`, heading: t('Later'), laterOf: g.key, count: flattenTree(laterRoots).length, folded: closed, openKey,
+        key: `later:${g.key}`, heading: t('Later'), laterOf: g.key, count: laterRoots.length, folded: closed, openKey,
         rows: closed ? [] : flattenTree(sortedRoots(laterRoots, order), isCollapsed).map(toRow),
       })
     }
-    return laterOf ? out : [...out, ...later()]
+    return [...out, ...(laterOf ? [] : later()), ...archivedSections(p, order, laterOf)]
   }
   // Project and Inbox: one depth-first pass over the built tree (linear in task count).
   // With a sub-project open the bar stays, also over no tasks: a task dropped on it comes back to the project (subproject-inline D5).
@@ -719,13 +826,59 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
     // Folded, its rows leave the list, so the cursor and the keys never reach a hidden task.
     const openKey = tasksFoldedKey(p.projectId)
     const folded = p.collapsed.has(openKey)
+    const roots = unarchivedRoots(p, p.tree.roots)
     return [{
-      key: 'all', heading: t('Tasks'), count: flattenTree(p.tree.roots).length, folded, openKey, dropProject: p.projectId,
-      rows: folded ? [] : flattenTree(sortedRoots(p.tree.roots, order), isCollapsed).map(toRow),
-    }, ...later()]
+      key: 'all', heading: t('Tasks'), count: roots.length, folded, openKey, dropProject: p.projectId,
+      rows: folded ? [] : flattenTree(sortedRoots(roots, order), isCollapsed).map(toRow),
+    }, ...later(), ...archivedSections(p, order)]
   }
-  if (p.tree) return [{ key: 'all', heading: null, rows: flattenTree(sortedRoots(p.tree.roots, order), isCollapsed).map(toRow) }, ...later()]
+  if (p.tree) return [{ key: 'all', heading: null, rows: flattenTree(sortedRoots(unarchivedRoots(p, p.tree.roots), order), isCollapsed).map(toRow) }, ...later(), ...archivedSections(p, order)]
   return flatGroups(p)
+}
+
+/** In the per-device collapse set while a project's "Archived sections" group is open; folded by default (archive-sections D2). */
+export const archivedSectionsOpenKey = (projectId: string) => `project:${projectId}:archived-sections:open`
+/** The key of a project's "Archived sections" group. */
+export const ARCHIVED_SECTIONS = 'archived-sections'
+
+/** The project's archived sections (archive-sections D2), or null without any. */
+function archivedSectionIds(p: Pick<GroupInput, 'buckets'>): ReadonlySet<string> | null {
+  const ids = p.buckets?.flatMap((b) => (b.section?.archived_at ? [b.key] : []))
+  return ids?.length ? new Set(ids) : null
+}
+
+/** Top-level tasks outside the archived sections: those leave the project's list for their own group (archive-sections D2). */
+function unarchivedRoots(p: Pick<GroupInput, 'buckets'>, roots: TreeNode<Task>[]): TreeNode<Task>[] {
+  const archived = archivedSectionIds(p)
+  if (!archived) return roots
+  const out = roots.filter((n) => !n.item.section_id || !archived.has(n.item.section_id))
+  return out.length === roots.length ? roots : out
+}
+
+/**
+ * The folded "Archived sections" group at the end of a project's list (archive-sections D2): its
+ * count is the archived sections; open on this device, each follows as its own section with its
+ * tasks and its Later, under any grouping. Nothing without an archived section.
+ */
+function archivedSections(p: GroupInput, order: ((a: Task, b: Task) => number) | null, laterOf?: Map<string, TreeNode<Task>[]> | null): ListGroup[] {
+  const archived = (p.buckets ?? []).filter((b) => b.section?.archived_at)
+  if (!archived.length || !p.projectId) return []
+  const openKey = archivedSectionsOpenKey(p.projectId)
+  const folded = !p.collapsed.has(openKey)
+  const out: ListGroup[] = [{ key: ARCHIVED_SECTIONS, heading: t('Archived sections'), count: archived.length, folded, openKey, rows: [] }]
+  if (folded) return out
+  const toRow = nodeRow(p)
+  const isCollapsed = (id: string) => p.collapsed.has(id)
+  const closed = new Set(p.collapsedSections)
+  const later = laterOf ?? laterBySection(p.laterTasks, p.buckets ?? [])
+  for (const g of archived) {
+    const roots = [...g.roots, ...(later?.get(g.key) ?? [])]
+    out.push({
+      key: `section:${g.key}`, heading: g.section!.name, section: g.section, sectionCollapsed: closed.has(g.key), count: roots.length,
+      rows: closed.has(g.key) ? [] : flattenTree(sortedRoots(roots, order), isCollapsed).map(toRow),
+    })
+  }
+  return out
 }
 
 /** In the per-device collapse set while a project's Tasks group is folded (subprojects-above-tasks). */
@@ -735,6 +888,9 @@ export const tasksFoldedKey = (projectId: string) => `project:${projectId}:tasks
 export const SUB_PROJECTS = 'sub-projects'
 /** In the per-device collapse set while a project's Sub-projects group is folded. */
 export const subProjectsFoldedKey = (projectId: string) => `project:${projectId}:sub-projects:folded`
+/** The Sub-projects bar and the sub-project groups that lead a project's groups (subproject-inline D1), or null. */
+export const subProjectLead = (groups: readonly ListGroup[]): ListGroup[] | null =>
+  groups[0]?.key === SUB_PROJECTS ? groups.filter((g) => g.key === SUB_PROJECTS || g.subProject) : null
 /** In the same set while a sub-project is open in its parent's list; folded by default (subproject-inline D2). */
 export const inlineOpenKey = (projectId: string) => `project:${projectId}:inline:open`
 
@@ -824,6 +980,8 @@ function flatGroups(p: GroupInput): ListGroup[] {
     // Grouped by project (completed-view-review D2): the project's name, "No project" for none (inbox-drop-unplaces D3).
     // Each group counts in the pill every list uses (rows-one-system D5).
     return p.logbook.groups.map((g): ListGroup => {
+      if (g.period === 'none') return { key: 'completed', heading: null, rows: g.tasks.map(row) }
+      if (g.period) return { key: `${g.period}:${g.date}`, heading: periodHeading(g.period, g.date, p.today, p.resolved), rows: g.tasks.map(row) }
       if (g.project === undefined) return { key: g.date, heading: logbookHeading(g.date, p.today, p.resolved), rows: g.tasks.map(row) }
       const id = g.project
       return {
@@ -838,8 +996,7 @@ function flatGroups(p: GroupInput): ListGroup[] {
     const ahead = lead.length ? p.tasks.filter((x) => !inToday(x, p.today)) : p.tasks
     // Upcoming's own order and nesting apply from Tomorrow on (builtin-view-options D4);
     // with day parts on, Manual order keeps a day in part order too (day-manual-order D4).
-    const chosen = dayOrder(p, p.display, p.manualOrder ?? new Map())
-    const order = chosen && p.dayParts && p.display?.sortBy === 'position' ? (a: Task, b: Task) => partRank(a) - partRank(b) || chosen(a, b) : chosen
+    const order = upcomingDayOrder(p, p.display, p.manualOrder)
     const days = groupUpcoming(ahead, p.today).map(({ date, tasks: list }): ListGroup => ({ key: date, heading: formatDateHeading(date, p.today, p.resolved), rows: withImplied(dayRows(p, list, order, !!p.display?.subtasks, row), { date }), dropDay: date, daySlot: dateSlot(date, !!p.dayParts) }))
     // Today's day groups take a drop for today (upcoming-drag); Earlier, Blocked and Waiting do not.
     const onToday = new Set(['today', 'morning', 'afternoon', 'evening'])
@@ -851,7 +1008,7 @@ function flatGroups(p: GroupInput): ListGroup[] {
     const order = displayOrder(p.display, p.manualOrder, p.projects, p.fields, p.score, p.fieldPlacement)
     const tasks = order ? [...p.tasks].sort(order) : p.tasks
     if (p.display.groupBy === 'none' || p.display.groupBy === 'section' || p.display.groupBy === 'day') return [{ key: 'all', heading: null, rows: tasks.map(row) }]
-    return groupTasks(tasks, p.display.groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects }, true)
+    return groupTasks(tasks, p.display.groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects, undatedFirst: p.display.undatedFirst }, true)
       .map((g) => ({ key: g.key, heading: g.heading, rows: g.tasks.map(row) }))
   }
   if (p.view === 'label' || p.view === 'assigned' || p.view === 'someday' || p.view === 'anytime') {
@@ -934,10 +1091,10 @@ function todayGroups(p: GroupInput, row: (task: Task) => ListRow, inUpcoming = f
 function chosenTodayGroups(p: GroupInput, tasks: Task[], groupBy: ListDisplay['groupBy'], afterEarlier: boolean, inUpcoming: boolean, rows: (list: Task[]) => ListRow[]): ListGroup[] {
   const implied: RowImplied = { date: p.today }
   // Upcoming's Today portion is not grouped by deadline: its Tomorrow and later days would sit above Upcoming's own (group-by-deadline D1).
-  const chosen = groupBy === 'project' || groupBy === 'priority' || groupBy === 'label' || (groupBy === 'deadline' && !inUpcoming)
+  const chosen = groupBy === 'project' || groupBy === 'priority' || groupBy === 'label' || groupBy === 'assignee' || (groupBy === 'deadline' && !inUpcoming)
   if (chosen) {
     const named = (key: string) => (groupBy === 'project' ? key !== 'inbox' && key !== 'unknown' : groupBy === 'label' && key !== 'none')
-    return groupTasks(tasks, groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects }, true).map((x) => ({
+    return groupTasks(tasks, groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects, ...p.people }, true).map((x) => ({
       // On Today the passed deadlines are "Deadline passed", since Earlier is already Today's first group (group-by-deadline D2).
       key: `day:${x.key}`, heading: x.key === 'deadline:overdue' ? t('Deadline passed') : x.heading, rows: withImplied(rows(x.tasks), groupBy === 'project' ? { ...implied, project: true } : implied),
       ...(named(x.key) ? { named: true as const } : {}),
@@ -1070,15 +1227,70 @@ export function completedNewestFirst(bySection: Map<string, Task[]>): Task[] {
 }
 
 /**
+ * A project's Completed group in the list's Order by (completed-follows-order): newest first
+ * under manual order, else the comparator the open tasks use.
+ */
+export function completedInOrder(bySection: Map<string, Task[]>, d: ListDisplay | undefined, ctx: { projects?: readonly Project[]; fields?: readonly FieldDef[]; score?: (task: Task) => number | null; fieldPlacement?: FieldPlacement } = {}): Task[] {
+  const done = completedNewestFirst(bySection)
+  const order = displayOrder(d, undefined, ctx.projects, ctx.fields, ctx.score, ctx.fieldPlacement)
+  return order ? done.sort(order) : done
+}
+
+/**
+ * The rows of a project's Completed group (completed-subtasks-nested): a completed
+ * subtask whose parent is also in the group is listed under it, indented and folding
+ * with it as in the open list, in the order of the subtasks; the group's top level
+ * keeps `done`'s order (newest first). A completed subtask whose parent is open stays
+ * a row of its own that names its parent.
+ */
+export function completedRows(done: readonly Task[], taskMap: ReadonlyMap<string, Task>, collapsed: ReadonlySet<string>): ListRow[] {
+  const inGroup = new Set(done.map((task) => task.id))
+  const children = new Map<string, Task[]>()
+  const roots: Task[] = []
+  for (const task of done) {
+    if (task.parent_id && task.parent_id !== task.id && inGroup.has(task.parent_id)) appendTo(children, task.parent_id, task)
+    else roots.push(task)
+  }
+  const out: ListRow[] = []
+  const seen = new Set<string>()
+  const walk = (task: Task, depth: number, parent: string | null) => {
+    if (seen.has(task.id)) return
+    seen.add(task.id)
+    const kids = [...(children.get(task.id) ?? [])].sort(compareByPosition)
+    const folded = kids.length > 0 && collapsed.has(task.id)
+    const up = depth === 0 && task.parent_id ? taskMap.get(task.parent_id) : undefined
+    out.push({ task, depth, parent, hasChildren: kids.length > 0, collapsed: folded, breadcrumb: up ? up.title || t('Untitled') : null })
+    if (!folded) for (const kid of kids) walk(kid, depth + 1, task.id)
+  }
+  for (const task of roots) walk(task, 0, null)
+  return out
+}
+
+/**
  * A project's open tasks with its completed ones added, for a list that keeps them in
  * place (completed-in-place D1): the tree then puts each under its parent and in its
  * section by position, as if it were open. `keep` is the view's query and duration
  * filters. The open list itself when the project has no completed task to add.
  */
 export function withCompletedInPlace(open: readonly Task[], allTasks: readonly Task[], projectId: string, keep: ((task: Task) => boolean) | null): readonly Task[] {
-  const done = allTasks.filter((task) => task.project_id === projectId && !!task.completed_at && !task.skipped && !task.deleted_at
-    && task.habit_graduated_at == null && (!keep || keep(task)))
+  const done = latestOccurrences(allTasks.filter((task) => task.project_id === projectId && !!task.completed_at && !task.skipped && !task.deleted_at
+    && task.habit_graduated_at == null && (!keep || keep(task))))
   return done.length ? [...open, ...done] : open
+}
+
+/**
+ * Completed tasks with only the latest completed occurrence of each repeating task
+ * (repeating-completed-latest D1): of the occurrence records of one series, the one
+ * completed last stays, the older ones are left out of the list. Order is kept.
+ */
+export function latestOccurrences(done: readonly Task[]): Task[] {
+  const latest = new Map<string, Task>()
+  for (const task of done) {
+    if (!task.series_id) continue
+    const best = latest.get(task.series_id)
+    if (!best || (task.completed_at ?? 0) > (best.completed_at ?? 0) || ((task.completed_at ?? 0) === (best.completed_at ?? 0) && task.id > best.id)) latest.set(task.series_id, task)
+  }
+  return latest.size ? done.filter((task) => !task.series_id || latest.get(task.series_id) === task) : [...done]
 }
 
 /**
@@ -1089,6 +1301,8 @@ export function withCompletedInPlace(open: readonly Task[], allTasks: readonly T
 export function patchCompletedBySection(prev: Map<string, Task[]>, changes: readonly TaskChange[], _tasks: readonly Task[], projectId: string | null, sectionMap: Map<string, Section>): Map<string, Task[]> | null {
   if (!projectId) return prev
   const counts = (task: Task | undefined): task is Task => !!task && task.project_id === projectId && !!task.completed_at && !task.skipped
+  // A completed occurrence can hide or show another of its series: worked out in full.
+  if (changes.some((c) => (counts(c.before) && !!c.before.series_id) || (counts(c.after) && !!c.after.series_id))) return null
   let next: Map<string, Task[]> | null = null
   for (const c of changes) {
     const was = counts(c.before) ? effectiveSection(c.before, sectionMap) ?? '' : null
@@ -1109,9 +1323,19 @@ export function patchCompletedBySection(prev: Map<string, Task[]>, changes: read
 export function completedBySection(allTasks: readonly Task[], projectId: string | null, sectionMap: Map<string, Section>): Map<string, Task[]> {
   const m = new Map<string, Task[]>()
   if (!projectId) return m
+  let series = false
   for (const task of allTasks) {
     if (task.project_id !== projectId || !task.completed_at || task.skipped) continue
     appendTo(m, effectiveSection(task, sectionMap) ?? '', task)
+    series ||= !!task.series_id
+  }
+  if (!series) return m
+  // One completed occurrence per repeating task across the project (repeating-completed-latest D1).
+  const keep = new Set(latestOccurrences([...m.values()].flat()))
+  for (const [key, list] of m) {
+    const kept = list.filter((task) => keep.has(task))
+    if (kept.length) m.set(key, kept)
+    else m.delete(key)
   }
   return m
 }

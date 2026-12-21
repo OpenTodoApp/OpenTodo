@@ -4,7 +4,7 @@
 import { type CSSProperties, Fragment, isValidElement, Suspense, type ReactElement, type ReactNode, use, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
 import { t, useLanguageVersion } from '../../lib/i18n'
-import { BLOCKED_OPEN_KEY, flatRow, SUB_PROJECTS, type ListGroup, type ListRow as Row } from '../../lib/listGroups'
+import { BLOCKED_OPEN_KEY, flatRow, SUB_PROJECTS, subProjectLead, type ListGroup, type ListRow as Row } from '../../lib/listGroups'
 import type { DropAt } from '../listDrop'
 import { memberName } from '../../lib/sharing'
 import type { Progress } from '../../lib/subtasks'
@@ -16,13 +16,13 @@ import { Button, DESKTOP_HEADER_QUERY, GroupBarContext, ListGroupHeader, useMedi
 // Upcoming's projected rows load with their switch (series-occurrences D4).
 const ProjectedGroupRows = lazy(() => import('./ProjectedGroupRows'))
 import { logWinRequest } from '../signals'
-import { sectionTarget, type BoardColumn } from '../BoardView'
+import { sectionTarget, type BoardColumn } from '../boardShared'
 import { requestQuickAddSheet } from '../QuickAddSheet'
 import { groupKey } from '../collapsedGroups'
 import { groupFold, summaryOpenKey } from './groupFold'
 import { FieldColumnsRow, FieldColumnsTable } from '../FieldColumns'
 import { SectionHeader, SectionQuickAdd } from '../Sections'
-import { SubProjectsGroup, subProjectLead } from '../SubProjects'
+import { SubProjectsGroup } from '../SubProjects'
 import { taskDrop } from '../taskDrop'
 import { departures$, ghostMemory, isGhost, listCommitted, markGhost, registerList, withGhosts } from '../motion'
 import type { FlowView } from '../../lib/useFlow'
@@ -45,6 +45,8 @@ export interface RowContext {
   view: ListRoute['view']
   /** The open label's id in a label's view: its own chip is left out of Calm rows (calm-rows D3). */
   labelId?: string
+  /** A project's List with Include sub-projects on (project-include-subprojects D2): rows of its sub-projects show their project. */
+  withSubProjectsOf?: string
   userId?: string
   projectMap: Map<string, Project>
   labelMap: Map<string, Label>
@@ -190,7 +192,8 @@ export function rowRenderer(c: RowContext): RenderRow {
           assignee={r.task.assignee_id && r.task.project_id && c.memberMap.has(r.task.project_id)
             ? (r.task.assignee_id === c.userId ? t('You') : memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')) : null}
           assignedToMe={!!c.userId && r.task.assignee_id === c.userId}
-          showProject={c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project}
+          showProject={(c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project)
+            || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf)}
           logbook={c.view === 'completed'}
           implied={r.implied}
           omitLabel={c.view === 'label' ? c.labelId : undefined}
@@ -419,7 +422,8 @@ export interface GroupedListProps {
   projects: Project[]
   labels: Label[]
   /** The project's Completed group at the end of the list (project-completed-section). */
-  completed?: { tasks: Task[]; open: boolean; onToggle: () => void }
+  /** A project's Completed group: its tasks (the count) and its rows, completed subtasks under their completed parent (completed-subtasks-nested). */
+  completed?: { tasks: Task[]; rows?: readonly Row[]; open: boolean; onToggle: () => void }
   /** The always-visible actions of Today's Earlier group, for its task ids (page-rhythm D6). */
   earlierActions?: (ids: readonly string[]) => ReactNode
   /** Upcoming's calendar events for a day, drawn above its tasks and outside the count. */
@@ -842,7 +846,7 @@ function CompletedGroup({ c, rowList, renderRow, fieldColumns }: { c: NonNullabl
   return (
     <section role={fieldColumns ? 'rowgroup' : undefined} className="mb-3" data-completed-group>
       <ListGroupHeader title={t('Completed')} count={c.tasks.length} countLabel={completedCount} collapsed={!c.open} onToggle={c.onToggle} />
-      {c.open && rowList(renderListRows(c.tasks.map((task) => flatRow(task)), renderRow))}
+      {c.open && rowList(renderListRows(c.rows ?? c.tasks.map((task) => flatRow(task)), renderRow))}
     </section>
   )
 }

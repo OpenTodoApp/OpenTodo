@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/config"
 )
@@ -20,6 +21,14 @@ func feedsOn(t *testing.T, e *env) {
 	t.Helper()
 	resp, out := e.do("PUT", "/api/v1/settings/calendar-feeds", map[string]any{"enabled": true})
 	e.mustStatus(resp, 200, out)
+}
+
+// calendarDay pins the calendar fetcher's clock to the day before icsBody's
+// week, so the fixtures (October 2026) stay inside the kept window
+// (calfeed.StoreWindow: two months back) whatever day the tests run.
+func calendarDay(e *env) {
+	day := time.Date(2026, 10, 18, 12, 0, 0, 0, time.UTC)
+	e.server.calWorker.Fetcher.SetClock(func() time.Time { return day })
 }
 
 func TestCalendarFeedsSwitch(t *testing.T) {
@@ -53,6 +62,7 @@ func TestCalendarFeedsSwitch(t *testing.T) {
 func TestCalendarFeedsSubscriptionsAndEvents(t *testing.T) {
 	e := ownerEnv(t)
 	feedsOn(t, e)
+	calendarDay(e)
 	src := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, icsBody) }))
 	defer src.Close()
 	// A local address is a private target until the owner allows them.
@@ -230,5 +240,71 @@ func TestCalendarFeedURL(t *testing.T) {
 	}
 	if resp, _ := bad.raw("GET", "/feeds/otfeed_nope/tasks.ics", nil); resp.StatusCode != 429 {
 		t.Fatalf("11th unknown = %d", resp.StatusCode)
+	}
+}
+
+// TestCalendarFeedWithoutHabits: the feed's "Include habits" switch
+// (OpenSpec change feed-without-habits) keeps habits out of the feed, changes
+// its ETag, and outlives a rotation.
+func TestCalendarFeedWithoutHabits(t *testing.T) {
+	e := ownerEnv(t)
+	feedsOn(t, e)
+	due := e.now.Now().UTC().AddDate(0, 0, 2).Format("2006-01-02")
+	e.newTask(map[string]any{"title": "Dentist", "due": map[string]any{"date": due}})
+	e.newTask(map[string]any{"title": "Stretch", "due": map[string]any{"date": due}, "recurrence": "every day", "habit": true})
+	resp, out := e.do("PATCH", "/api/v1/calendar-feeds/feed", map[string]any{"includeHabits": false})
+	if resp.StatusCode != 404 {
+		t.Fatalf("patch without a feed = %d %v", resp.StatusCode, out)
+	}
+	resp, out = e.do("POST", "/api/v1/calendar-feeds/feed", nil)
+	e.mustStatus(resp, 201, out)
+	if out["feed"].(map[string]any)["includeHabits"] != true {
+		t.Fatalf("default = %v", out)
+	}
+	url := out["url"].(string)
+	anon := newClientAt(e, "10.9.9.21")
+	fetch := func(path string) (string, string) {
+		t.Helper()
+		resp, body := anon.raw("GET", path, nil)
+		if resp.StatusCode != 200 {
+			t.Fatalf("feed = %d %s", resp.StatusCode, body)
+		}
+		return string(body), resp.Header.Get("ETag")
+	}
+	path := url[strings.Index(url, "/feeds/"):]
+	body, etag := fetch(path)
+	if !strings.Contains(body, "SUMMARY:Stretch") || !strings.Contains(body, "SUMMARY:Dentist") {
+		t.Fatalf("habits included by default:\n%s", body)
+	}
+	resp, out = e.do("PATCH", "/api/v1/calendar-feeds/feed", map[string]any{"includeHabits": "no"})
+	if resp.StatusCode != 400 || errCode(out) != "invalid_input" {
+		t.Fatalf("bad body = %d %v", resp.StatusCode, out)
+	}
+	resp, out = e.do("PATCH", "/api/v1/calendar-feeds/feed", map[string]any{"includeHabits": false})
+	e.mustStatus(resp, 200, out)
+	if out["feed"].(map[string]any)["includeHabits"] != false {
+		t.Fatalf("patch = %v", out)
+	}
+	if resp, _ := anon.raw("GET", path, nil, "If-None-Match", etag); resp.StatusCode != 200 {
+		t.Fatalf("old etag after the switch = %d", resp.StatusCode)
+	}
+	body, _ = fetch(path)
+	if strings.Contains(body, "SUMMARY:Stretch") || !strings.Contains(body, "SUMMARY:Dentist") {
+		t.Fatalf("habits left out:\n%s", body)
+	}
+	// Rotating keeps the choice.
+	resp, out = e.do("POST", "/api/v1/calendar-feeds/feed", nil)
+	e.mustStatus(resp, 201, out)
+	if out["feed"].(map[string]any)["includeHabits"] != false {
+		t.Fatalf("rotate = %v", out)
+	}
+	url = out["url"].(string)
+	if body, _ = fetch(url[strings.Index(url, "/feeds/"):]); strings.Contains(body, "SUMMARY:Stretch") {
+		t.Fatalf("after rotation:\n%s", body)
+	}
+	resp, out = e.do("GET", "/api/v1/calendar-feeds/feed", nil)
+	e.mustStatus(resp, 200, out)
+	if out["feed"].(map[string]any)["includeHabits"] != false {
+		t.Fatalf("get = %v", out)
 	}
 }

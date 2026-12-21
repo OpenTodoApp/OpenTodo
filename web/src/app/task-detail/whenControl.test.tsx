@@ -13,6 +13,8 @@ import { createTask, mutate } from '../../lib/ops'
 import { applyLanguagePreference } from '../../lib/i18n'
 import { ruleWords } from '../../lib/recurrenceWords'
 import { USER_PREFS_ID } from '../../lib/userPrefs'
+import { createSlot } from '../../lib/slots'
+import { logicalToday } from '../../lib/dates'
 import { click, key, render, type, waitFor } from '../../ui/test-utils'
 import { setupTaskDetailTests } from './taskDetail.testkit'
 import { WhenControl } from './WhenControl'
@@ -52,6 +54,20 @@ describe('WhenControl', () => {
     expect(seg('deadline').contains(document.activeElement)).toBe(true)
     await click(container.querySelector<HTMLButtonElement>('[data-when-close]')!)
     expect(onDone).toHaveBeenCalled()
+    await unmount()
+  })
+
+  // schedule-slots-desktop (GitHub issue #3171): the day's slots under the calendar, as on the phone.
+  it('Do on offers today\'s slots under the calendar and adds the task to one', async () => {
+    const id = await createTask({ title: 'Plan' })
+    const { id: slot } = await createSlot({ date: logicalToday(), start: '16:00', minutes: 120, title: 'Admin' })
+    const { container, unmount } = await mount(id)
+    const choice = () => container.querySelector<HTMLElement>(`[data-when-slots] [data-slot-choice="slot:${slot}"]`)
+    await waitFor(() => !!choice(), 'the slot choice')
+    expect(choice()!.textContent).toBe('Add to Admin 16:00')
+    await click(choice()!)
+    await waitFor(async () => !!(await db.slots.get(slot))?.task_ids?.includes(id), 'the task in the slot')
+    await waitFor(() => !choice(), 'the slot no longer offered once it holds the task')
     await unmount()
   })
 
@@ -96,6 +112,21 @@ describe('WhenControl', () => {
     await unmount()
   })
 
+  it('Start time (start-time D3): only beside a start date, writes start_time only', async () => {
+    const id = await createTask({ title: 'Call' })
+    const { seg, container, unmount } = await mount(id, 'start')
+    expect(seg('start').querySelector('[data-start-time]')).toBeNull()
+    await mutate('task', id, { start: '2026-10-16' })
+    await waitFor(() => !!container.querySelector('[data-start-time] input'), 'the time field')
+    const from = await mark()
+    const time = container.querySelector<HTMLInputElement>('[data-start-time] input')!
+    await type(time, '9')
+    await key(time, 'Enter')
+    await queued(id, from)
+    expect(await queuedFields(id, from)).toEqual({ start_time: '09:00' })
+    await unmount()
+  })
+
   it('Deadline writes deadline only, typed or from a quick choice', async () => {
     const id = await createTask({ title: 'Plan', due: { date: '2026-10-15' } })
     const { seg, unmount } = await mount(id, 'deadline')
@@ -136,6 +167,24 @@ describe('WhenControl', () => {
     expect(Object.keys(fields)).toEqual(['recurrence'])
     expect((await db.tasks.get(id))!.recurrence).toBeTruthy()
     await unmount()
+  })
+
+  it('a preset rule offers Reopen subtasks when it repeats, as Custom does (#3114)', async () => {
+    const id = await createTask({ title: 'Plan', due: { date: '2026-10-15' } })
+    const { seg, unmount } = await mount(id, 'repeat')
+    expect(seg('repeat').querySelector('[data-reopen-subtasks]')).toBeNull()
+    await click(seg('repeat').querySelector('[data-preset="daily"]')!)
+    await waitFor(() => !!seg('repeat').querySelector('[data-reopen-subtasks]'), 'the option under the preset')
+    const from = await mark()
+    await click(seg('repeat').querySelector<HTMLInputElement>('input[data-reopen-subtasks]')!)
+    await queued(id, from)
+    expect((await db.tasks.get(id))!.reopen_subtasks).toBe(true)
+    await unmount()
+    // Opened on Repeat, focus goes to the first preset, not to the option under them.
+    const daily = await createTask({ title: 'Water', due: { date: '2026-10-15' }, recurrence: 'every day' })
+    const again = await mount(daily, 'repeat')
+    expect(document.activeElement).toBe(again.seg('repeat').querySelector('[data-preset="daily"]'))
+    await again.unmount()
   })
 
   it('the rule field reads the interface language as quick add does, and stores the English rule (repeat-field-language)', async () => {

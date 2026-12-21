@@ -1,6 +1,6 @@
 {
   "description": "Version 2 channel messages (bridge-contract D4 to D7). from says who sends it; the receiver validates the envelope, then reads args or data with the definition CHANNEL names for name. Fields a side does not know are ignored; an error code it does not know reads as absent, and the request still failed.",
-  "version": 1,
+  "version": 2,
   "messages": [
     {
       "from": "shell",

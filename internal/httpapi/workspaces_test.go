@@ -362,3 +362,26 @@ func TestWorkspacesInTheExport(t *testing.T) {
 		t.Fatalf("project = %v", p)
 	}
 }
+
+// Removing someone from a workspace ends their grants on its sub-projects too,
+// including one with no workspace_id of its own (in the workspace through its
+// parent, as the web app creates them).
+func TestWorkspaceRemovalEndsSubprojectGrant(t *testing.T) {
+	se := newShareEnv(t)
+	ws := createWorkspace(se.alice, "Family")
+	addByEmail(se.alice, se.bob, "/api/v1/workspaces/"+ws+"/members", "bob@example.com", "")
+	se.alice.expect("PATCH", "/api/v1/projects/"+se.project, map[string]any{"workspace_id": ws}, http.StatusOK, "")
+	sub := se.alice.expect("POST", "/api/v1/projects", map[string]any{"name": "Garden", "parent_id": se.project}, http.StatusCreated, "")["id"].(string)
+	se.alice.expect("POST", "/api/v1/projects/"+sub+"/members", map[string]any{"userId": se.ids["bob"], "role": "editor"}, http.StatusCreated, "")
+	se.bob.expect("POST", "/api/v1/tasks", map[string]any{"title": "Before", "project_id": sub}, http.StatusCreated, "")
+
+	resp, out := se.alice.do("DELETE", "/api/v1/workspaces/"+ws+"/members/"+se.ids["bob"], nil)
+	se.alice.mustStatus(resp, http.StatusNoContent, out)
+
+	if resp, out := se.bob.do("GET", "/api/v1/projects/"+sub+"/members", nil); resp.StatusCode < 400 {
+		t.Fatalf("removed member reads the sub-project's members: %d %v", resp.StatusCode, out)
+	}
+	if resp, out := se.bob.do("POST", "/api/v1/tasks", map[string]any{"title": "After", "project_id": sub}); resp.StatusCode < 400 {
+		t.Fatalf("removed member writes into the sub-project: %d %v", resp.StatusCode, out)
+	}
+}

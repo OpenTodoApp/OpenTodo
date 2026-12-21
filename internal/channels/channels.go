@@ -314,14 +314,35 @@ func normalizeEvents(in []string) ([]string, error) {
 var Languages = slices.Clone(mail.Languages)
 
 func normalizeLang(v string) string {
-	v = strings.ToLower(strings.TrimSpace(v))
+	original := strings.ToLower(strings.TrimSpace(v))
+	v = original
 	if i := strings.IndexAny(v, "-_"); i > 0 {
 		v = v[:i]
+	}
+	if v == "zh" && traditionalChineseTag(original) {
+		// zh-TW users would otherwise get Simplified messages. English is the
+		// community-language fallback (more-languages D6): the wrong script is
+		// worse than no translation.
+		return "en"
 	}
 	if slices.Contains(Languages, v) {
 		return v
 	}
 	return "en"
+}
+
+// traditionalChineseTag is the inverse of the mail package's
+// simplifiedChineseTag for the tags the web app resolves to zh-TW
+// (simplified-chinese D2): zh-Hant anywhere, or zh-TW/HK/MO.
+func traditionalChineseTag(tag string) bool {
+	parts := strings.FieldsFunc(tag, func(r rune) bool { return r == '-' || r == '_' })
+	if len(parts) == 0 || parts[0] != "zh" {
+		return false
+	}
+	if slices.Contains(parts, "hant") {
+		return true
+	}
+	return len(parts) > 1 && (parts[1] == "tw" || parts[1] == "hk" || parts[1] == "mo")
 }
 
 // normalizeOrigin keeps scheme and host of an http(s) address, "" otherwise.
@@ -556,6 +577,11 @@ func (s *Service) Update(ctx context.Context, userID, id string, in Input) (*Cha
 	d := &draft{Channel: *cur}
 	if err := d.apply(in, false); err != nil {
 		return nil, "", nil, err
+	}
+	// A stored token goes only to the address it was entered for: a new ntfy or
+	// Gotify address comes with its own token (or clears it with "").
+	if d.URL != cur.URL && cur.TokenSet && d.token == nil && (d.Kind == KindNtfy || d.Kind == KindGotify) {
+		return nil, "", nil, invalid("token", "a new address needs the token for that address")
 	}
 	if d.URL != cur.URL {
 		if err := s.checkTarget(ctx, d.Kind, d.URL); err != nil {

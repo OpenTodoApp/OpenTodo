@@ -3,8 +3,10 @@
 // Today's list when the account turned it on (D1, D5). Read-only: every event opens the
 // calendar's details popover (D6). The per-device "Calendars" toggle of the grid does
 // not apply here; disabled subscriptions and calendars hidden in the workspace never show
-// (D4, calendars-per-workspace).
-import { useEffect, useMemo, type ReactNode } from 'react'
+// (D4, calendars-per-workspace). One event, or its series, can be hidden from Today on
+// this device from its popover (today-hide-event).
+import { Suspense, useEffect, useMemo, type ReactNode } from 'react'
+import { lazy } from '../../lib/lazy'
 import { allDayEvents, eventBlocks, formatTime as toHHMM, type EventBlock } from '../../lib/calendar'
 import { cachedWindow, covers, eventsStatus, refreshEvents, STALE_MS, type DayRange } from '../../lib/calendarFeeds'
 import { formatTime as formatWallTime } from '../../lib/dates'
@@ -14,6 +16,7 @@ import { useUserPrefsRow } from '../../lib/localData'
 import { useOnline } from '../../lib/online'
 import type { CalendarEvent, CalendarSubscription } from '../../lib/types'
 import { todayEventsShown } from '../../lib/userPrefs'
+import { hiddenCount, isHidden, useHiddenEvents } from '../../lib/hiddenEvents'
 import { hueFor } from '../../ui'
 import { useEventDetails } from '../CalendarEvents'
 import { CalendarStatus } from './CalendarStatus'
@@ -47,6 +50,9 @@ export interface TodayCalendar {
   fetchedAt?: number
 }
 
+/** Hide this one, or the series, in Today's event popover (today-hide-event), loaded when the popover opens. */
+const HideEventActions = lazy(() => import('./HideEventActions'))
+
 /**
  * Today's events of enabled subscriptions. While `active` (Today is open) it asks for a fresh
  * copy when the option is on or the device knows a subscription (D3), so a server without
@@ -75,13 +81,20 @@ export function useTodayCalendar(active: boolean, shown: boolean, today: string,
  */
 export function useTodayAgenda(active: boolean, today: string, zone?: string): { cal: TodayCalendar; toggle: boolean | undefined } {
   const shown = todayEventsShown(useUserPrefsRow())
-  const cal = useTodayCalendar(active, shown, today, zone)
+  const all = useTodayCalendar(active, shown, today, zone)
+  // The events this device hid from Today (today-hide-event D1).
+  const hidden = useHiddenEvents()
+  const cal = useMemo(() => (hiddenCount(hidden) === 0 ? all : {
+    ...all, allDay: all.allDay.filter((ev) => !isHidden(hidden, ev)), timed: all.timed.filter((b) => !isHidden(hidden, b.event)),
+  }), [all, hidden])
   return { cal, toggle: active && cal.available ? shown : undefined }
 }
 
 /** One event as a button that toggles the calendar's details popover. */
-export function AgendaEvent({ ev, sub, zone, className, data, children, extra }: {
+export function AgendaEvent({ ev, sub, zone, className, data, children, extra, hide }: {
   ev: CalendarEvent
+  /** Today's agenda: the popover offers to hide the event on this day (today-hide-event). */
+  hide?: string
   sub?: CalendarSubscription
   zone?: string
   className: string
@@ -90,7 +103,7 @@ export function AgendaEvent({ ev, sub, zone, className, data, children, extra }:
   /** Hidden text after the visible content (WCAG 2.5.3 Label in Name). */
   extra: (string | false | undefined)[]
 }) {
-  const details = useEventDetails(ev, sub, zone)
+  const details = useEventDetails(ev, sub, zone, hide ? ((close) => <Suspense fallback={null}><HideEventActions ev={ev} today={hide} onDone={close} /></Suspense>) : undefined)
   const rest = extra.filter(Boolean).join(', ')
   return (
     <>
@@ -112,11 +125,13 @@ function shape(free: boolean, past: boolean): string {
 }
 
 /** All-day chips, then timed rows in start order (today-agenda). Shared by Today and Upcoming. */
-export function AgendaEvents({ allDay, timed, subMap, zone }: {
+export function AgendaEvents({ allDay, timed, subMap, zone, hide }: {
   allDay: CalendarEvent[]
   timed: EventBlock[]
   subMap: Map<string, CalendarSubscription>
   zone?: string
+  /** Today's agenda: each event's popover offers to hide it from this day on this device (today-hide-event). */
+  hide?: string
 }) {
   const now = useNowMinutes()
   return (
@@ -127,7 +142,7 @@ export function AgendaEvents({ allDay, timed, subMap, zone }: {
             const sub = subMap.get(ev.subscriptionId)
             return (
               <li key={ev.id} className="min-w-0 max-w-full">
-                <AgendaEvent ev={ev} sub={sub} zone={zone} data={{ 'data-agenda-event': ev.id, 'data-free': ev.free || undefined }}
+                <AgendaEvent ev={ev} sub={sub} zone={zone} hide={hide} data={{ 'data-agenda-event': ev.id, 'data-free': ev.free || undefined }}
                   className={`flex max-w-full items-center gap-1 px-2 py-0.5 text-meta ${shape(ev.free, false)}`}
                   extra={[t('All day'), sub?.name, ev.free && t('Shown as free')]}>
                   {!ev.free && <span aria-hidden className="ui-block-dot" />}
@@ -146,7 +161,7 @@ export function AgendaEvents({ allDay, timed, subMap, zone }: {
             const past = b.end <= now
             return (
               <li key={b.id}>
-                <AgendaEvent ev={ev} sub={sub} zone={zone} data={{ 'data-agenda-event': ev.id, 'data-free': ev.free || undefined, 'data-past': past || undefined }}
+                <AgendaEvent ev={ev} sub={sub} zone={zone} hide={hide} data={{ 'data-agenda-event': ev.id, 'data-free': ev.free || undefined, 'data-past': past || undefined }}
                   className={`flex w-full items-center gap-2 px-2 py-1 text-meta ${shape(ev.free, past)}`}
                   extra={[sub?.name, ev.free && t('Shown as free'), past && t('Ended')]}>
                   {!ev.free && <span aria-hidden className="ui-block-dot" />}
@@ -167,13 +182,13 @@ export function AgendaEvents({ allDay, timed, subMap, zone }: {
  * The agenda block (D6): all-day chips, then timed rows in start order, then the
  * freshness line (D7). Nothing at all on a day without events.
  */
-export function TodayAgenda({ cal, zone, online }: { cal: TodayCalendar; zone?: string; online?: boolean }) {
+export function TodayAgenda({ cal, today, zone, online }: { cal: TodayCalendar; today?: string; zone?: string; online?: boolean }) {
   const deviceOnline = useOnline()
   if (cal.allDay.length === 0 && cal.timed.length === 0) return null
   return (
     <section aria-label={t('Calendar events today')} className="mb-3 space-y-1.5" data-today-agenda>
-      <AgendaEvents allDay={cal.allDay} timed={cal.timed} subMap={cal.subMap} zone={zone} />
-      <div className="empty:hidden"><CalendarStatus status={cal.status} online={online ?? deviceOnline} fetchedAt={cal.fetchedAt} /></div>
+      <AgendaEvents allDay={cal.allDay} timed={cal.timed} subMap={cal.subMap} zone={zone} hide={today} />
+      <div className="empty:hidden"><CalendarStatus status={cal.status} online={online ?? deviceOnline} fetchedAt={cal.fetchedAt} subs={cal.subMap.values()} /></div>
     </section>
   )
 }

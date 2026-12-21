@@ -15,6 +15,8 @@
 //   then ask an open window to sync, or post them to /api/v1/sync directly.
 //   Offline they simply wait in the outbox. A click on the body opens the task;
 //   a notification with `data.url` (the end of a focus session) opens that address.
+// - withdraw (OpenSpec change withdraw-reminder-pushes): the task was completed;
+//   its reminder notifications on this device are closed.
 // - badge (OpenSpec change app-icon-badge): a push that arrives with the app closed
 //   sets the app icon badge to the count of the logical today from the counts the
 //   app stored in meta "badge:today" (src/lib/appBadge.ts). The push carries no count.
@@ -43,6 +45,7 @@
     it: { reminder: 'Promemoria', today: 'Oggi', tomorrow: 'Domani', tiny: 'Basta {tiny}', generic: 'Hai un promemoria', done: 'Fatto', snooze: 'Posticipa di 10 min', dismiss: 'Ignora', test: 'Notifica di prova: le notifiche push funzionano su questo dispositivo.', assigned: '{name} ti ha assegnato un’attività', completed: '{name} ha completato un’attività', reopened: '{name} ha riaperto un’attività', someone: 'Qualcuno', mentioned: 'Menzioni', unblocked: 'Può iniziare', page: 'Risposte sulle pagine dell’attività', routine: 'Avvisi delle routine' },
     pt: { reminder: 'Lembrete', today: 'Hoje', tomorrow: 'Amanhã', tiny: '{tiny} já basta', generic: 'Você tem um lembrete', done: 'Concluído', snooze: 'Adiar 10 min', dismiss: 'Dispensar', test: 'Notificação de teste: as notificações push funcionam neste dispositivo.', assigned: '{name} atribuiu uma tarefa a você', completed: '{name} concluiu uma tarefa', reopened: '{name} reabriu uma tarefa', someone: 'Alguém', mentioned: 'Menções', unblocked: 'Pronta para começar', page: 'Respostas em páginas de tarefa', routine: 'Avisos de rotinas' },
     zh: { reminder: '提醒', today: '今天', tomorrow: '明天', tiny: '{tiny}就够了', generic: '你有一条提醒', done: '完成', snooze: '延后 10 分钟', dismiss: '忽略', test: '测试通知：推送在此设备上正常工作。', assigned: '{name} 给你分配了一项任务', completed: '{name} 完成了一项任务', reopened: '{name} 重新打开了一项任务', someone: '某人', mentioned: '提及', unblocked: '可随时开始', page: '任务页面回复', routine: '例行流程通知' },
+    'zh-TW': { reminder: '提醒', today: '今天', tomorrow: '明天', tiny: '{tiny} 就夠了', generic: '你有一則提醒', done: '完成', snooze: '稍後提醒 10 分鐘', dismiss: '關閉', test: '測試通知：此裝置的推播功能正常。', assigned: '{name} 指派了一個任務給你', completed: '{name} 完成了一個任務', reopened: '{name} 重新開啟了一個任務', someone: '某人', mentioned: '提及', unblocked: '準備開始', page: '任務頁面回覆', routine: '例行程序通知' },
     nl: { reminder: 'Herinnering', today: 'Vandaag', tomorrow: 'Morgen', tiny: '{tiny} is genoeg', generic: 'Je hebt een herinnering', done: 'Voltooid', snooze: '10 min. later', dismiss: 'Sluiten', test: 'Testmelding: push werkt op dit apparaat.', assigned: '{name} heeft je een taak toegewezen', completed: '{name} heeft een taak voltooid', reopened: '{name} heeft een taak opnieuw geopend', someone: 'Iemand', mentioned: 'Vermeldingen', unblocked: 'Klaar om te beginnen', page: 'Reacties op taakpagina’s', routine: 'Routinemeldingen' },
     tr: { reminder: 'Hatırlatıcı', today: 'Bugün', tomorrow: 'Yarın', tiny: '{tiny} yeterli', generic: 'Bir hatırlatıcınız var', done: 'Tamamlandı', snooze: '10 dk ertele', dismiss: 'Kapat', test: 'Test bildirimi: bu cihazda anlık bildirimler çalışıyor.', assigned: '{name} sana bir görev atadı', completed: '{name} bir görevi tamamladı', reopened: '{name} bir görevi yeniden açtı', someone: 'Biri', mentioned: 'Bahsetmeler', unblocked: 'Başlamaya hazır', page: 'Görev sayfası yanıtları', routine: 'Rutin bildirimleri' },
     pl: { reminder: 'Przypomnienie', today: 'Dziś', tomorrow: 'Jutro', tiny: '{tiny} wystarczy', generic: 'Masz przypomnienie', done: 'Zrobione', snooze: 'Odłóż o 10 min', dismiss: 'Zamknij', test: 'Powiadomienie testowe: powiadomienia push działają na tym urządzeniu.', assigned: '{name} przypisał(a) ci zadanie', completed: '{name} ukończył(a) zadanie', reopened: '{name} ponownie otworzył(a) zadanie', someone: 'Ktoś', mentioned: 'Wzmianki', unblocked: 'Gotowe do rozpoczęcia', page: 'Odpowiedzi na stronach zadań', routine: 'Komunikaty rutyn' },
@@ -80,9 +83,13 @@
         const c = Intl.getCanonicalLocales(tag)[0]
         if (!c) continue
         const parts = c.toLowerCase().split('-')
-        // Chinese only from a Simplified tag, like isSimplifiedChineseTag.
+        // Chinese only from a tag of its script, like the app's locale.ts; an explicit
+        // Hans tag is Simplified even in Taiwan, Hong Kong or Macau.
         const simplified = !parts.includes('hant') && (parts.includes('hans') || parts.length === 1 || parts[1] === 'cn' || parts[1] === 'sg')
-        if (parts[0] === l && (l !== 'zh' || simplified)) return c
+        const region = parts[1] && parts[1].length === 4 ? parts[2] : parts[1]
+        const traditional = !parts.includes('hans') && (parts.includes('hant') || region === 'tw' || region === 'hk' || region === 'mo')
+        if (parts[0] === 'zh' && ((l === 'zh' && simplified) || (l === 'zh-TW' && traditional))) return c
+        if (parts[0] === l && l !== 'zh' && l !== 'zh-TW') return c
       } catch {
         // An invalid tag is skipped.
       }
@@ -350,7 +357,10 @@
   }
 
   function localToday() {
-    const n = new Date()
+    return localDate(new Date())
+  }
+
+  function localDate(n) {
     return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
   }
 
@@ -358,11 +368,17 @@
    * The notification's title and body: the task's title and its due in a row's words
    * (push-due-date), from the task on this device, else from the opt-in payload.
    */
-  function due(task, fallbackTitle, prefs, fallbackDue) {
+  function due(task, fallbackTitle, prefs, fallbackDue, fireAt) {
     const text = TEXT[languageOf(prefs)]
     const title = (task && task.title) || fallbackTitle || text.reminder
     let body = text.reminder
-    const when = task ? task.due : fallbackDue
+    let when = task ? task.due : fallbackDue
+    // A habit keeps one due time and reminds again at its other times of the day: each
+    // reminder names its own firing's day and time (lib/reminderBody reminderDue, #3002).
+    if (task && task.habit && when && when.time && Number.isFinite(fireAt)) {
+      const at = new Date(fireAt)
+      when = { date: localDate(at), time: `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` }
+    }
     if (when && typeof when.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(when.date)) body = formatDue(when, prefs, localToday())
     // A habit's tiny version names the small step that still counts (habits-home D5).
     const tiny = task && task.habit && typeof task.habit_tiny === 'string' ? task.habit_tiny.trim() : ''
@@ -463,6 +479,18 @@
       } catch {
         data = {}
       }
+      if (data.type === 'withdraw' && data.taskId) {
+        // The task was completed, here or on another device (withdraw-reminder-pushes
+        // D2): close its reminder notifications. A completed occurrence of a repeating
+        // task names its series, which its reminders belong to. Nothing is shown.
+        const ids = [data.taskId, data.seriesId].filter((id) => typeof id === 'string' && id)
+        const open = await self.registration.getNotifications()
+        for (const n of open) {
+          const d = n.data || {}
+          if (d.reminderId && ids.includes(d.taskId)) n.close()
+        }
+        return
+      }
       if (data.type === 'test' && data.testId) {
         // A test push (push-test-delivery D4) always becomes a system notification,
         // even with the app in front, with its own tag so a second test does not
@@ -541,7 +569,7 @@
       // Local state may be fresher than the server's (completed or dismissed offline).
       if (task && (task.completed_at || task.deleted_at)) return
       if (reminder && (reminder.deleted_at || (reminder.dismissed_at != null && reminder.dismissed_at >= data.fireAt))) return
-      const text = due(task, data.title, prefs, data.due)
+      const text = due(task, data.title, prefs, data.due, data.fireAt)
       await self.registration.showNotification(text.title, {
         body: text.body,
         tag: `reminder:${data.reminderId}`,
@@ -549,6 +577,8 @@
         icon: '/pwa-192.png',
         badge: '/pwa-192.png',
         timestamp: data.fireAt,
+        // reminder-sound D2: the account's Reminder sound off shows it silently; an urgent reminder keeps its sound.
+        silent: !!prefs && prefs.reminder_sound === 'off' && !(reminder && reminder.urgent === true),
         data: { reminderId: data.reminderId, taskId: data.taskId, fireAt: data.fireAt },
         actions: reminderActions(TEXT[languageOf(prefs)]),
       })

@@ -89,6 +89,23 @@ describe('Statistics dashboard', () => {
     await r.unmount()
   })
 
+  // #3209: Statistics count the current workspace only (workspaces "The current workspace on a device").
+  it('counts the current workspace only', async () => {
+    const base = { icon: '', color: 'gray', role: 'owner', ownerId: 'u1' }
+    await db.workspaces.bulkPut([{ id: 'w-home', name: 'Personal', default: true, ...base }, { id: 'w-work', name: 'Work', default: false, ...base }] as never[])
+    await seedWeek()
+    const other = await createTask({ title: 'Elsewhere' })
+    // Placed as a sync from another device would place it (create writes the current workspace).
+    await db.tasks.update(other, { workspace_id: 'w-work', completed_at: at(13), created_at: at(1) })
+    const r = await render(<StatsView />)
+    await waitFor(() => tile(r.container, 'done') === '3')
+    await r.unmount()
+    await db.meta.put({ key: 'currentWorkspace', value: 'w-work' })
+    const w = await render(<StatsView />)
+    await waitFor(() => tile(w.container, 'done') === '1')
+    await w.unmount()
+  })
+
   it('Keyboard: the heading takes focus, the period button is the next stop, and its menu changes the period (header-diet)', async () => {
     await seedWeek()
     const r = await render(<StatsView />)
@@ -322,5 +339,27 @@ describe('keeps slipping', () => {
     expect(openedTask()).toBe(id)
     expect(fetchSpy).not.toHaveBeenCalled()
     await r.unmount()
+  })
+})
+
+describe('A year of notes (notes-statistics)', () => {
+  const note = (d: number, o: Record<string, unknown> = {}) => ({ title: '', description: 'a thought', project_id: null, created_at: at(d), deleted_at: null, ...o })
+  it('shows notes written per day under the tasks heatmap, with no streak', async () => {
+    const r = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" notes={[note(13), note(13), note(14)]} />)
+    const fig = r.container.querySelector('[data-panel="notes-heatmap"]')!
+    expect(fig).not.toBeNull()
+    expect(fig.textContent).toContain('A year of notes')
+    expect(fig.outerHTML).toContain('3 notes written in the last 53 weeks; busiest day')
+    expect(fig.outerHTML).not.toMatch(/streak/i)
+    await r.unmount()
+  })
+
+  it('is absent without notes written, or where Notes is off', async () => {
+    const none = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" notes={[note(13, { template: true })]} />)
+    expect(none.container.querySelector('[data-panel="notes-heatmap"]')).toBeNull()
+    await none.unmount()
+    const off = await render(<StatsContent tasks={[]} projects={[]} memberships={[]} me="u1" today="2026-10-14" weekStart={1} period="this-week" />)
+    expect(off.container.querySelector('[data-panel="notes-heatmap"]')).toBeNull()
+    await off.unmount()
   })
 })

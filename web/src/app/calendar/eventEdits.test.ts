@@ -40,7 +40,7 @@ describe('drops and keys (calendar-event-edits 5.1, 5.2, 5.4)', () => {
     })
   })
   it('resizing the lower edge keeps the start; the upper edge keeps the end', () => {
-    expect(eventChangeFor(ev(), { type: 'resize', estimate: 120 }, place, 'Europe/Berlin')!.end).toEqual({ date: '2026-11-12', time: '11:00', tz: 'Europe/Berlin' })
+    expect(eventChangeFor(ev(), { type: 'resize', start: 9 * 60, estimate: 120 }, place, 'Europe/Berlin')!.end).toEqual({ date: '2026-11-12', time: '11:00', tz: 'Europe/Berlin' })
     const up = eventChangeFor(ev(), { type: 'resize-start', date: '2026-11-12', start: 8 * 60, estimate: 90 }, place, 'Europe/Berlin')!
     expect([up.start!.time, up.end!.time]).toEqual(['08:00', '09:30'])
   })
@@ -64,8 +64,8 @@ describe('drops and keys (calendar-event-edits 5.1, 5.2, 5.4)', () => {
     const twice = eventKeyTarget({ ev: g.ev, place: { ...place, start: 555, end: 585 } }, 'nudge', 1)
     expect(twice).toEqual({ type: 'slot', date: '2026-11-12', start: 570 })
     expect(eventKeyTarget(g, 'shift-day', -1)).toEqual({ type: 'slot', date: '2026-11-11', start: 540 })
-    expect(eventKeyTarget(g, 'estimate', 1)).toEqual({ type: 'resize', estimate: 45 })
-    expect(eventKeyTarget(g, 'estimate', -1)).toEqual({ type: 'resize', estimate: 15 })
+    expect(eventKeyTarget(g, 'estimate', 1)).toEqual({ type: 'resize', start: 9 * 60, estimate: 45 })
+    expect(eventKeyTarget(g, 'estimate', -1)).toEqual({ type: 'resize', start: 9 * 60, estimate: 15 })
     expect(eventKeyTarget(g, 'estimate-start', -1)).toEqual({ type: 'resize-start', date: '2026-11-12', start: 525, estimate: 45 })
   })
   it('only changeable events join the order, after the other items', () => {
@@ -91,7 +91,7 @@ describe('events the grid clips (review fixes)', () => {
   })
   it('a clipped block is not resized, and an event without length is not stretched to a slot', () => {
     const night = grid(floating('22:00', '2026-11-13', '02:00'), 22 * 60, 24 * 60)
-    expect(eventChangeFor(night.ev, { type: 'resize', estimate: 60 }, night.place, 'Europe/Berlin')).toBeNull()
+    expect(eventChangeFor(night.ev, { type: 'resize', start: 0, estimate: 60 }, night.place, 'Europe/Berlin')).toBeNull()
     expect(eventChangeFor(night.ev, { type: 'resize-start', date: '2026-11-12', start: 21 * 60, estimate: 180 }, night.place, 'Europe/Berlin')).toBeNull()
     const zero = grid(floating('10:00', '2026-11-12', '10:00'), 600, 615)
     expect(zero.place.length).toBe(0)

@@ -6,7 +6,6 @@ import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { keysOf } from '../../lib/shortcuts'
 import { openHelp } from '../../lib/helpRequest'
-import { duplicateTask } from '../../lib/templates'
 import { originRemovedUndoable } from '../../lib/undoActions'
 import { t } from '../../lib/i18n'
 import { Icon, Menu, MenuGroup, MenuItem, MenuSeparator } from '../../ui'
@@ -20,9 +19,13 @@ import { showTaskDialog } from './taskDialogs'
 import { useFeature } from '../../lib/features'
 import { openConnections, useConnected } from '../signals'
 import type { TaskDetailModel } from './useTaskDetail'
+import { duplicateTask } from '../../lib/duplicate'
 
-/** The phone page's stepping, which its bar no longer holds (phone-calm D2): the place in the list and the two steps. */
-export interface TaskMenuStep { position: string; hasPrev: boolean; hasNext: boolean; onStep: (step: 1 | -1) => void }
+/**
+ * The phone page's stepping (phone-calm D2): the place in the list and the two steps, and whether this
+ * device puts the arrows in the bar instead (phone-task-bar-arrows D1); then the menu keeps only the switch.
+ */
+export interface TaskMenuStep { position: string; hasPrev: boolean; hasNext: boolean; onStep: (step: 1 | -1) => void; arrows: boolean; onArrows: (on: boolean) => void }
 
 export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDetailModel; page: boolean; readOnly: boolean; onOpen?: (id: string) => void; step?: TaskMenuStep }) {
   const { task, parent, series } = m
@@ -33,10 +36,11 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDe
   const done = !!task.completed_at
   return (
     <Menu kind="menu" label={t('Task actions')} trigger={<Icon name="ellipsis" size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" width="sm:w-60">
-      {step && <>
+      {step && !step.arrows && <>
         <MenuItem label={t('Next task')} icon="arrow-down" description={step.position} disabled={!step.hasNext} onSelect={() => step.onStep(1)} data-task-next />
         <MenuItem label={t('Previous task')} icon="arrow-up" disabled={!step.hasPrev} onSelect={() => step.onStep(-1)} data-task-prev />
       </>}
+      {step && <MenuItem label={t('Arrows in the bar')} checked={step.arrows} description={step.arrows ? step.position : undefined} onSelect={() => step.onArrows(!step.arrows)} data-task-bar-arrows />}
       <MenuItem label={t('Copy link')} icon="link" onSelect={m.copyLink} />
       <MenuItem label={t('Help')} icon="circle-help" description={t('The guide to the task page')} onSelect={() => openHelp('task-panel')} />
       {!page && <MenuItem label={t('Expand')} icon="external-link" description={t('Open the task as a page')} onSelect={() => navigate({ view: 'task', id: task.id })} />}

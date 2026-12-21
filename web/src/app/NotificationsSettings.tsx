@@ -224,7 +224,7 @@ export function PushDelivery(props: {
   return (
     <div className="space-y-2" data-testid="push-delivery">
       <h3 className="text-body font-medium text-default">{t('Delivery check')}</h3>
-      <ul className="divide-y divide-(--ot-border) overflow-hidden rounded-control border border-default">
+      <ul className="divide-y divide-(--ot-border)">
         {steps.map((step) => {
           const m = STATUS_MARK[step.status]
           return (

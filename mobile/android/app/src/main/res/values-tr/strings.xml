@@ -15,13 +15,19 @@
     <string name="setup_no_network">Bağlantı yok. İlk başlangıç ağ gerektirir; bağlantı geri geldiğinde bu ekran yeniden dener.</string>
     <string name="setup_not_opentodo">Bu adres bir OpenTodo sunucusu gibi yanıt vermiyor. Adresi kontrol edin.</string>
     <string name="setup_untrusted">Bu telefon sunucunun sertifikasına güvenmiyor. Sunucuyu yöneten kişiye danışın veya sertifika yetkilisini Android ayarlarından yükleyin.</string>
+    <string name="setup_client_cert">Bu sunucu bir istemci sertifikası istiyor. Bu telefonda yüklü olanı seçin ya da önce Android ayarlarında Şifreleme ve kimlik bilgileri altında yükleyin.</string>
+    <string name="setup_client_cert_refused">Sunucu bu sertifikayı kabul etmedi. Başka bir tane seçin.</string>
+    <string name="client_cert_choose">Sertifika seç</string>
+    <string name="client_cert_forget">Sertifikayı unut</string>
     <string name="retry">Tekrar dene</string>
     <string name="change_server">Sunucuyu değiştir</string>
     <string name="change_server_confirm">Bu işlem mevcut sunucunun verilerini bu telefondan kaldırır: çevrimdışı kopya, zamanlanmış hatırlatıcılar, widget verileri ve parmak izi kilidi. Henüz eşitlenmemiş değişiklikler kaybolur.</string>
     <string name="error_offline">Sunucuya ulaşılamıyor ve OpenTodo bu telefonda daha önce açılmamış.</string>
     <string name="error_untrusted">Bu telefon sunucunun sertifikasına güvenmiyor.</string>
+    <string name="error_client_cert">Sunucu bir istemci sertifikası istiyor ve hiçbiri seçilmedi. Birini seçmek için yeniden deneyin.</string>
     <string name="channel_reminders">Hatırlatıcılar</string>
     <string name="channel_urgent">Acil hatırlatıcılar</string>
+    <string name="channel_quiet">Sessiz hatırlatıcılar</string>
     <string name="reminder_generic">Hatırlatıcı</string>
     <string name="reminder_text">Görev hatırlatıcısı</string>
     <string name="action_snooze">10 dk ertele</string>
@@ -38,11 +44,14 @@
     <string name="widget_today_description">Bugünkü görevleriniz</string>
     <string name="widget_quick_add">Hızlı ekle</string>
     <string name="widget_quick_add_label">Görev ekle</string>
+    <string name="shortcut_voice_note">Sesli not</string>
+    <string name="shortcut_voice_note_long">Yeni sesli not</string>
     <string name="widget_quick_add_description">Görev eklemek için OpenTodo’yu açar</string>
     <string name="widget_updated">Güncellendi: %1$s</string>
     <string name="widget_open_app">Bu widget’ı doldurmak için OpenTodo’yu bir kez açın.</string>
     <string name="widget_locked">Kilitli. Görevler: %1$d, geciken: %2$d</string>
     <string name="widget_empty">Bugün için başka görev kalmadı.</string>
+    <string name="widget_ring_done">%1$d/%2$d bitti</string>
     <string name="widget_untitled">Görev</string>
     <string name="widget_more">+ %1$d daha</string>
     <string name="widget_earlier">Daha önce</string>
@@ -102,7 +111,11 @@
     <string name="focus_done">Oturum bitti</string>
     <string name="focus_break_over">Mola bitti</string>
     <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_inbox">Gelenler</string>
+    <string name="frame_upcoming">Yaklaşan</string>
     <string name="frame_search">Ara</string>
+    <string name="frame_projects">Projeler</string>
+    <string name="frame_open_menu">Menüyü aç</string>
     <string name="frame_add_task">Görev ekle</string>
     <string name="frame_tabs">Birincil hedefler</string>
     <plurals name="frame_tasks">

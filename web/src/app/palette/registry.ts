@@ -45,7 +45,7 @@ import { hueName } from '../../lib/colourNames'
 import { t, msg, translatedList } from '../../lib/i18n'
 import { customPriorityName, isNoPriority } from '../../lib/priority'
 import { DAY_PARTS, dayPartName, dayPartOf } from '../../lib/dayParts'
-import { dayPartUndoable, deleteSectionUndoable, eveningUndoable, priorityUndoable, sectorUndoable, skipOccurrence } from '../../lib/undoActions'
+import { dayPartUndoable, archiveSectionUndoable, deleteSectionUndoable, eveningUndoable, priorityUndoable, sectionToTaskUndoable, sectorUndoable, skipOccurrence } from '../../lib/undoActions'
 import { sectorChoices } from '../../lib/sectorNames'
 import { runGiveBackSlot, runTakeSlot, type SlotState } from '../task-list/slotActions'
 import { runFocusPress, type FocusMenuState } from '../focus/focusRequest'
@@ -58,7 +58,11 @@ import type { History } from '../../lib/undoHistory'
 import { assistantStatus, openAssistantWith } from '../../lib/assistantStatus'
 import { connectedNow } from '../../lib/noteLinks'
 import { openConnections } from '../signals'
-import type { FeatureId } from '../../lib/features'
+import { openNoteComposer } from '../notes/noteComposer'
+import { openVoiceNote } from '../notes/voiceNote'
+import { canRecord } from '../../lib/voice/support'
+import { noteAssistantCommands } from '../notes/noteAssistant'
+import { FEATURES, featureName, type FeatureId } from '../../lib/features'
 import { ROUTE_FEATURES } from '../screens'
 
 /** What the registry needs to know about the screen the palette was opened on. */
@@ -153,9 +157,9 @@ const ROUTES: RouteCommand[] = translatedList<RouteCommand, 'label'>([
   { label: msg('Close the day'), route: { view: 'review', step: 'close' }, icon: 'moon', shortcut: keysOf('go.close'), keywords: 'end of day evening tomorrow carry over' },
   { label: msg('Go to Waiting'), route: { view: 'waiting' }, icon: 'hourglass', shortcut: keysOf('go.waiting'), keywords: 'waiting for delegated blocked open loops' },
   { label: msg('Go to Focus'), route: { view: 'focus' }, icon: 'clock', shortcut: keysOf('go.focus'), keywords: 'focus timer pomodoro flowtime countdown session' },
-  // Notes (notes-overview D5): the page, and a new note started there (/notes?new=1).
+  // Notes (notes-overview D5); New note is a command (capture-to-note D2).
   { label: msg('Go to Notes'), route: { view: 'notes' }, icon: 'notebook-pen', shortcut: keysOf('go.notes'), keywords: 'notes notebook memo standalone' },
-  { label: msg('New note'), route: { view: 'notes', create: true }, icon: 'notebook-pen', keywords: 'note create add write memo' },
+  { label: msg('Resurface'), route: { view: 'notes', resurface: true }, icon: 'history', shortcut: keysOf('go.resurface'), keywords: 'resurface notes review older remember bring back' },
   { label: msg('Go to Statistics'), route: { view: 'stats' }, icon: 'chart-column', shortcut: keysOf('go.stats'), keywords: 'stats productivity completed' },
   { label: msg('Import data'), route: { view: 'import' }, icon: 'upload', shortcut: keysOf('go.import') },
   { label: msg('Go to Settings'), route: { view: 'settings' }, icon: 'settings', shortcut: keysOf('go.settings') },
@@ -167,12 +171,23 @@ const ROUTES: RouteCommand[] = translatedList<RouteCommand, 'label'>([
  * here and not on a gated route is always offered.
  */
 export const COMMAND_FEATURES: Readonly<Record<string, FeatureId>> = {
-  'go:daily-note': 'notes',
+  'go:daily-note': 'notes', 'new:note': 'notes', 'new:voice-note': 'notes',
   'new:frame': 'calendar', 'new:slot': 'calendar', 'replan:day': 'calendar',
   'go:habits': 'habits', 'habit:new': 'habits',
   'task:focus': 'focus',
   'routine:run': 'routines', 'routine:describe': 'routines', 'routine:describe-setup': 'routines', 'note:run-routine': 'routines',
   'task:location': 'locations',
+}
+
+/** New note from anywhere (capture-to-note D2), and today's daily note where daily notes are on. */
+function noteCommands(ctx: PaletteContext): Command[] {
+  return [
+    { id: 'new:note', label: t('New note'), icon: 'notebook-pen', keywords: 'note create add write memo', run: () => openNoteComposer() },
+    ...(canRecord() ? [{ id: 'new:voice-note', label: t('New voice note'), icon: 'mic' as const, keywords: 'voice record audio memo speak', run: () => openVoiceNote() }] : []),
+    ...(ctx.dailyNotes ? [
+      { id: 'go:daily-note', label: t('Open today\'s note'), icon: 'notebook-pen' as const, shortcut: keysOf('go.dailyNote'), keywords: 'daily note journal today diary', run: () => navigate({ view: 'notes', day: logicalToday() }) },
+    ] : []),
+  ]
 }
 
 const prompt = (title: string, label: string, initial: string, onSubmit: (v: string) => unknown): Step => ({ kind: 'prompt', title, label, initial, onSubmit })
@@ -419,6 +434,7 @@ export function commands(ctx: PaletteContext): Command[] {
     // Run routine… on the open note (notes-in-routines): the manual routines that take a note.
     out.push({ id: 'note:run-routine', label: t('Run routine on this note…'), icon: 'zap', keywords: 'routine rule automation run now note',
       run: async () => (await import('./routineCommand')).runRoutineOnNoteStep(n.id) })
+    out.push(...noteAssistantCommands(n.id)) // the assistant on the open note (notes-assistant D3)
   }
   if (ctx.section) {
     const s = ctx.section
@@ -426,7 +442,7 @@ export function commands(ctx: PaletteContext): Command[] {
       section: s.row,
       rename: () => prompt(t('Rename section'), t('Section name'), s.row.name, (n) => renameSection(s.row.id, n)),
       move: (d) => reorderSection(s.row.id, d),
-      remove: () => withUndoToast(deleteSectionUndoable(s.row.id)),
+      remove: () => withUndoToast(deleteSectionUndoable(s.row.id)), toTask: () => withUndoToast(sectionToTaskUndoable(s.row.id)), archive: s.row.project_id ? (on) => withUndoToast(archiveSectionUndoable(s.row.id, on)) : undefined,
     }), 'section'))
   }
 
@@ -484,9 +500,7 @@ export function commands(ctx: PaletteContext): Command[] {
     { id: 'app:shortcuts', label: t('Keyboard shortcuts'), icon: 'list', shortcut: keysOf('global.help'), run: () => ctx.showShortcuts() },
     { id: 'app:sidebar-find', label: t('Find in the sidebar'), icon: 'search', shortcut: keysOf('go.find'), keywords: t('project label view'), run: () => sidebarFind.request('open') },
     { id: 'app:vim', label: ctx.vimEnabled ? t('Turn off Vim keybindings') : t('Turn on Vim keybindings'), icon: 'settings', run: () => setVimEnabled(!ctx.vimEnabled) },
-    ...(ctx.dailyNotes ? [
-      { id: 'go:daily-note', label: t('Open today\'s note'), icon: 'notebook-pen' as const, shortcut: keysOf('go.dailyNote'), keywords: 'daily note journal today diary', run: () => navigate({ view: 'notes', day: logicalToday() }) },
-    ] : []),
+    ...noteCommands(ctx),
     ...(ctx.habits ? [
       { id: 'go:habits', label: t('Go to Habits'), icon: 'leaf' as const, shortcut: keysOf('go.habits'), keywords: 'habits streak routine daily tracker', run: () => navigate({ view: 'habits' }) },
       { id: 'habit:new', label: t('New habit'), icon: 'leaf' as const, keywords: 'habit create start tracker daily', run: () => openHabitForm() },
@@ -498,9 +512,9 @@ export function commands(ctx: PaletteContext): Command[] {
     { id: 'today:limit', label: t('Limit Today…'), icon: 'list-checks', keywords: 'today limit slots closed list wip cap',
       run: () => navigate({ view: 'settings', section: 'general', page: 'start', anchor: 'today-limit' }) },
   )
-  // Ramble into tasks (voice-ramble D1): the assistant with the capture skill and the microphone; no default key.
+  // Talk it into tasks (voice-ramble D1, talk-it-into-tasks): the assistant with the capture skill and the microphone; no default key.
   if (assistantStatus()?.available) {
-    out.push({ id: 'assistant:ramble', label: t('Ramble into tasks'), icon: 'mic', keywords: 'voice speak dictate brain dump photo whiteboard notes capture assistant',
+    out.push({ id: 'assistant:ramble', label: t('Talk it into tasks'), icon: 'mic', keywords: 'voice speak talk ramble dictate brain dump photo whiteboard notes capture assistant',
       run: () => openAssistantWith({ skill: 'capture', listen: true }) })
   }
   // Describe it (routines-describe-it D1): offered when the person can make an assistant turn; otherwise a
@@ -512,13 +526,22 @@ export function commands(ctx: PaletteContext): Command[] {
       run: () => navigate({ view: 'rules', describe: true }) })
   } else if (st && st.reason !== 'demo' && /describ/i.test(ctx.query)) {
     out.push({ id: 'routine:describe-setup', label: t('Set up the assistant to describe a routine'), icon: 'settings', keywords: 'routine describe draft ai assistant',
-      run: () => navigate({ view: 'settings', section: 'integrations', page: 'assistant' }) })
+      run: () => navigate({ view: 'settings', section: 'ai', page: 'assistant' }) })
   }
   if (ctx.query.trim()) {
     const q = ctx.query.trim()
     out.push({ id: 'app:help-search', label: t('Search Help for “{query}”', { query: q }), icon: 'search', run: () => navigate({ view: 'help', q }) })
   }
+  out.push(...turnOnCommands(on))
   return out.filter((c) => on(COMMAND_FEATURES[c.id]))
+}
+
+/** A feature the workspace has off is still found by name (simple-core, #2746): Turn on opens its switch. */
+function turnOnCommands(on: (id: FeatureId) => boolean): Command[] {
+  return FEATURES.filter((id) => !on(id)).map((id) => ({
+    id: `feature:on:${id}`, label: t('Turn on {feature}', { feature: featureName(id) }), icon: 'sliders-horizontal' as const,
+    keywords: `${id} ${featureName(id)} feature enable add`, run: () => navigate({ view: 'settings', section: 'features', page: 'all' }),
+  }))
 }
 
 /** Commands as palette entries. */

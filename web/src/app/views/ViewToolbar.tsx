@@ -23,9 +23,13 @@ export interface ViewToolbarProps {
   /** Order by choices; a saved view's by default (the New view page has no Manual order, view-manual-order D7). */
   sortOptions?: DisplayPanelProps['sortOptions']
   sortFields?: DisplayPanelProps['sortFields']
+  /** Group by choices; every one by default (Workspace only with several workspaces, group-by-workspace). */
+  groupOptions?: DisplayPanelProps['groupOptions']
+  /** Show on rows choices (viewRowProps). */
+  rowProps?: DisplayPanelProps['rowProps']
 }
 
-export function ViewToolbar({ query, filterOpen, setFilterOpen, onAdd, display, onDisplay, colorBy, sortOptions, sortFields }: ViewToolbarProps) {
+export function ViewToolbar({ query, filterOpen, setFilterOpen, onAdd, display, onDisplay, colorBy, sortOptions, sortFields, groupOptions, rowProps }: ViewToolbarProps) {
   return (
     <div className="mb-2 flex items-start gap-2" data-view-toolbar>
       <div className="min-w-0 flex-1">
@@ -37,7 +41,7 @@ export function ViewToolbar({ query, filterOpen, setFilterOpen, onAdd, display, 
       <div className="flex shrink-0 items-center gap-1">
         <IconButton icon="filter" size="sm" label={filterOpen ? t('Hide the filter') : t('Show the filter')} aria-pressed={filterOpen} data-filter-toggle
           className={filterOpen ? 'bg-selected text-default' : ''} onClick={() => setFilterOpen(!filterOpen)} />
-        <DisplayPanel value={display} onChange={onDisplay} colorBy={colorBy} sortOptions={sortOptions} sortFields={sortFields} />
+        <DisplayPanel value={display} onChange={onDisplay} colorBy={colorBy} sortOptions={sortOptions} sortFields={sortFields} groupOptions={groupOptions} rowProps={rowProps} />
       </div>
     </div>
   )
@@ -67,7 +71,7 @@ export function FilterPanel({ count, onClose, onClear, builder, formula, message
           {count === null ? '' : t('{n, plural, one {# task matches} other {# tasks match}}', { n: count })}
         </p>
         {/* The New view page's draft starts over (filter-queries "New view keeps its draft"). */}
-        {onClear && <Button variant="ghost" size="sm" className="ms-auto" onClick={onClear} data-filter-clear>{t('Clear')}</Button>}
+        {onClear && <Button variant="ghost" size="sm" className="ms-auto" onClick={onClear} data-filter-clear>{t('Clear', { context: 'filter' })}</Button>}
         <IconButton icon="x" size="sm" label={t('Close the filter')} className={onClear ? undefined : 'ms-auto'} onClick={onClose} />
       </header>
       <div className="px-3">{builder}</div>

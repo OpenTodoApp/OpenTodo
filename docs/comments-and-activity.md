@@ -15,12 +15,13 @@ Each task in a shared project has a comment thread, and the Updates feed shows w
 
 ## Comment on a task
 
-Open a task: under its details is **Activity**, one list of its comments and its changes, oldest first, with the comment box at the end. Choose **Comments** above the list to see the comments alone; this device remembers the choice. Press <kbd>Shift</kbd>+<kbd>C</kbd> with the task open to jump to the comment box. Write your comment and post it with **Comment** or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Enter</kbd> on a Mac). If you close the task before sending, your draft is still there when you open it again on this device.
+Open a task: under its details is **Activity**, one list of its comments and its changes, oldest first, with the comment box at the end. Choose **Comments** above the list to see the comments alone; this device remembers the choice. Press <kbd>Shift</kbd>+<kbd>C</kbd> with the task open to jump to the comment box. Write your comment and post it with **Comment** or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Enter</kbd> on a Mac). A draft you close without sending stays on this device.
 
 - **Mention** someone by typing `@` and picking their name. They get a notification. In a [workspace](workspaces.md#mention-a-group) with groups, the list also offers the groups after the people: mentioning **@Adults** notifies everyone in the group who can see the task, once each.
 - **Reply** to a comment to keep a conversation together. The comment box shows who you're replying to, with a button to cancel and post a new comment instead. Replies are nested under the comment.
 - **Edit** or **Delete** your own comments; deleting asks you to confirm. Edited comments are marked as edited. Project admins and the owner can delete any comment. On a computer these actions appear when you point at a comment or move to it with the keyboard; on a phone they're always shown.
-- Hover over or focus a comment's time ("2 h ago") to see the full date and time in your format.
+- **Link to a comment** by adding `#comment-<comment id>` to the task's address.
+- Point at or focus a comment's time ("2 h ago") to see its full date and time.
 - The comment box is the same editor as the notes: lists, quotes, code, tables, images and the `/` menu (see [Format notes and comments](formatting.md)). Its **@** button starts a mention, and on a computer the **Formatting** button shows [the formatting row](formatting-row.md), remembered on that computer. Comments are stored as Markdown, so opening one to edit and saving it unchanged changes nothing.
 - **React** to a comment with one of six reactions (thumbs up, heart, check, eyes, party popper, question): pick one from the smile button that appears when you point at or move to a comment (on a phone, from **⋯**). Click a reaction to add or take back yours; point at it to see who reacted.
 

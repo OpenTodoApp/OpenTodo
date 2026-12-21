@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ROUTE_SCREENS, SCREEN_IDS, SETTINGS_SCREENS } from './screens'
 import { SETTINGS_SECTIONS } from './settingsSections'
+import { SETTINGS_COPY } from '../lib/settingsCopy'
 
 /** The `view` names of the Route union, read from the router's source. */
 function routeViews(): string[] {
@@ -29,7 +30,9 @@ describe('screens', () => {
     }
     const missing = [...want].filter((id) => !SETTINGS_SCREENS.includes(id)).sort()
     expect(missing, `Settings screens missing from SETTINGS_SCREENS (web/src/app/screens.ts): ${missing.join(', ')}`).toEqual([])
-    expect(SETTINGS_SCREENS.filter((id) => !want.has(id))).toEqual([])
+    // A Learn more link can name a screen no page declares (settings-calm D2 merged the pages it came from); the docs check still needs it.
+    const learnMore = new Set(JSON.stringify(SETTINGS_COPY).match(/settings\/[a-z-]+/g) ?? [])
+    expect(SETTINGS_SCREENS.filter((id) => !want.has(id) && !learnMore.has(id))).toEqual([])
   })
 
   it('lists each id once, sorted', () => {

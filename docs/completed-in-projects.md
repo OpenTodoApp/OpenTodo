@@ -20,7 +20,8 @@ Open the **Project** menu at the top right of the project and choose **Show comp
 The project's completed tasks now stay at the end of the list in a **Completed** group:
 
 - The group starts closed and its heading shows how many tasks it holds. Click the heading to open or close it; the app remembers which on this device.
-- The most recently completed task comes first.
+- It follows the project's **Order by**, like the open tasks: ordered by name, the ticked items are by name too. In manual order, the most recently completed task comes first.
+- A completed subtask is listed under its completed parent, as in the open list; one whose parent is still open names its parent.
 - Complete a task and it moves into the group. Untick a task in the group and it goes back among the open tasks, in its section.
 
 A section whose tasks are all done no longer offers its own "n completed" while the Completed group is on, because the group already holds those tasks.
@@ -39,6 +40,7 @@ The board's **Project** menu has the same choice. The board then ends with a fol
 
 - A [reusable list](reusable-lists.md) always keeps its ticked items, in its **Completed** group on every device, so it has no **Show completed tasks** choice.
 
+- A [repeating task](recurrence.md) shows only its most recently completed occurrence, in place or in the group; the older ones stay in **Completed** in the sidebar.
 - The settings are per project and per device, and are not synced.
 - The timeline keeps showing open tasks only.
 - Every completed task, from every project, is still in **Completed** in the sidebar. See [Built-in views](built-in-views.md).

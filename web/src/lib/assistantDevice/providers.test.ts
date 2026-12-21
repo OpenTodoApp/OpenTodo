@@ -133,6 +133,28 @@ describe('Chat Completions from the browser', () => {
     expect(JSON.parse(String(calls[0].init.body))).toMatchObject({ max_tokens: 100, tool_choice: 'auto', stream_options: { include_usage: true } })
   })
 
+  it('sends a Gemini thought signature back unchanged on its tool call (#2921)', async () => {
+    const setup = { provider: 'gemini' as const, model: 'gemini-x', key: 'g', savedAt: 1 }
+    const signature = { google: { thought_signature: 'c2lnLUE=' } }
+    const round1 = sse([
+      { choices: [{ delta: { role: 'assistant', tool_calls: [
+        { index: 0, id: 'function-call-1', type: 'function', function: { name: 'complete_tasks', arguments: '{"ids":["a"]}' }, extra_content: signature },
+        { index: 1, id: 'function-call-2', type: 'function', function: { name: 'complete_tasks', arguments: '{"ids":["b"]}' } },
+      ] } }] },
+      { choices: [{ delta: {}, finish_reason: 'tool_calls' }] },
+      '[DONE]',
+    ], false)
+    const done = sse([{ choices: [{ delta: { content: 'ok' }, finish_reason: 'stop' }] }, '[DONE]'], false)
+    const { f, calls } = fakeFetch([round1, done])
+    const conv = chatProvider(setup, f).start({ system: 'S', messages: [{ role: 'user', text: 'Q' }], tools: [tool], maxTokens: 100 })
+    await conv.next(() => {})
+    conv.addToolResults([{ id: 'function-call-1', content: '{}', isError: false }, { id: 'function-call-2', content: '{}', isError: false }])
+    await conv.next(() => {})
+    const asst = JSON.parse(String(calls[1].init.body)).messages.find((m: { tool_calls?: unknown }) => m.tool_calls)
+    expect(asst.tool_calls[0].extra_content).toEqual(signature)
+    expect(asst.tool_calls[1]).not.toHaveProperty('extra_content')
+  })
+
   it('offers the tools set for the next call (assistant-lean-tools)', async () => {
     const done = sse([{ choices: [{ index: 0, delta: { content: 'ok' }, finish_reason: 'stop' }] }, '[DONE]'], false)
     const { f, calls } = fakeFetch([done, done])

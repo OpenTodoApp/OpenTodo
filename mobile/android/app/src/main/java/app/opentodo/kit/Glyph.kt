@@ -16,11 +16,11 @@ import androidx.compose.ui.graphics.drawscope.scale
 /**
  * The few line icons the native screens draw beside the web app's words, on the web icons'
  * 24-unit grid with their 2-unit stroke: repeat, list-checks (subtasks), sun and moon, and the
- * quick-add sheet's calendar, folder, tag, flag, arrow-up, x and more (three dots), and the lists' plus
+ * quick-add sheet's calendar, bell, folder, tag, flag, arrow-up, x and more (three dots), and the lists' plus
  * (a section's add) and inbox (Process). Decorative: the words beside
  * them, or the button's own label, carry the meaning.
  */
-enum class Glyph { REPEAT, SUBTASKS, SUN, MOON, CALENDAR, FOLDER, TAG, FLAG, ARROW_UP, X, MORE, PLUS, INBOX }
+enum class Glyph { REPEAT, SUBTASKS, SUN, MOON, CALENDAR, BELL, FOLDER, TAG, FLAG, ARROW_UP, X, MORE, PLUS, INBOX }
 
 @Composable
 fun GlyphIcon(glyph: Glyph, color: Color, modifier: Modifier) {
@@ -65,6 +65,12 @@ private fun path(glyph: Glyph): Path = when (glyph) {
         moveTo(16f, 2f); lineTo(16f, 6f)
         moveTo(8f, 2f); lineTo(8f, 6f)
         moveTo(3f, 10f); lineTo(21f, 10f)
+    }
+    Glyph.BELL -> Path().apply {
+        moveTo(6f, 8f); arcTo(Rect(6f, 2f, 18f, 14f), 180f, 180f, false)
+        cubicTo(18f, 12.5f, 19.41f, 13.96f, 20.74f, 15.33f); quadraticTo(21.3f, 17f, 20f, 17f); lineTo(4f, 17f)
+        quadraticTo(2.7f, 17f, 3.26f, 15.33f); cubicTo(4.59f, 13.96f, 6f, 12.5f, 6f, 8f); close()
+        moveTo(10.27f, 21f); quadraticTo(12f, 22.5f, 13.73f, 21f)
     }
     Glyph.FOLDER -> Path().apply {
         moveTo(4f, 20f); lineTo(20f, 20f); quadraticTo(22f, 20f, 22f, 18f); lineTo(22f, 8f); quadraticTo(22f, 6f, 20f, 6f)

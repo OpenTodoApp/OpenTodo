@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import messages from '../../locales/messages.json'
-import { isShipped, SHIPPED, type LanguageCode } from '../../locales'
+import { SHIPPED, type LanguageCode } from '../../locales'
 import { formatDate, formatTime, setDateLocale, setDateTime } from '../dates'
 import { DEFAULT_QUICK_ADD_SETTINGS, resolveLanguages } from '../nlp/settings'
 import { recognitionLanguage, recognitionTag } from '../voice/settings'
@@ -14,7 +14,7 @@ import {
   isSimplifiedChineseTag, preferredLanguages, resolveLanguage, t,
 } from '.'
 import { applyCatalog, fetchCatalog, formatNumber, mirroredPreference } from './catalog'
-import { intlLocale } from './locale'
+import { intlLocale, isTraditionalChineseTag } from './locale'
 import { ERROR_MESSAGES } from './errors'
 import { KEYWORD_NAME } from '../../app/filter/conditionText'
 import serverCodes from './server-error-codes.json'
@@ -47,8 +47,8 @@ describe('messages', () => {
 
   it('context keys, rich text, select and fallback to the English source', async () => {
     await applyLanguagePreference('fr', ['en-US'])
-    expect(t('on', { context: 'comment' })).toBe('sur')
-    expect(t('on')).toBe('activé')
+    expect(t('Open', { context: 'state' })).toBe('Ouvertes')
+    expect(t('Open')).toBe('Ouvrir')
     const html = renderToStaticMarkup(createElement('p', null, t.rich('Signed in as <b>{name}</b>.', { name: 'Ana', b: (s) => createElement('b', null, s) })))
     expect(html).toBe('<p>Connecté en tant que <b>Ana</b>.</p>')
     expect(t('{entity, select, task {a task} project {a project} label {a label} section {a section} comment {a comment} view {a view} field {a field} reminder {a reminder} other {an item}}', { entity: 'label' })).toBe('une étiquette')
@@ -103,18 +103,38 @@ describe('locale resolution (D4)', () => {
     expect(resolveLanguage('xx', ['qaa'])).toBe('en')
   })
 
-  it('classifies simplified Chinese and leaves traditional Chinese on English', () => {
-    for (const tag of ['zh', 'zh-Hans', 'zh-CN', 'zh-SG', 'zh-Hans-CN']) expect(isSimplifiedChineseTag(tag), tag).toBe(true)
+  it('classifies Chinese scripts and resolves Simplified and Traditional Chinese', () => {
+    for (const tag of ['zh', 'zh-Hans', 'zh-CN', 'zh-SG', 'zh-Hans-CN', 'zh-Hans-TW', 'zh-Hans-HK', 'zh-Hans-MO', 'zh-CN-x-tw']) expect(isSimplifiedChineseTag(tag), tag).toBe(true)
     for (const tag of ['zh-Hant', 'zh-TW', 'zh-HK', 'zh-MO', 'zh-Hant-TW', 'zh-MY', 'ja']) expect(isSimplifiedChineseTag(tag), tag).toBe(false)
-    const simplified = isShipped('zh') ? 'zh' : 'en'
-    expect(resolveLanguage('system', ['zh-CN'])).toBe(simplified)
-    expect(resolveLanguage('system', ['zh-TW'])).toBe('en')
-    expect(resolveLanguage('system', ['zh-TW', 'zh-CN'])).toBe(simplified)
-    expect(resolveLanguage('xx', ['zh-CN'])).toBe(simplified)
-    if (isShipped('zh')) {
-      expect(intlLocale('zh', ['zh-CN', 'en-US'])).toBe('zh-CN')
-      expect(intlLocale('zh', ['en-US'])).toBe('zh')
-    }
+    for (const tag of ['zh-Hant', 'zh-TW', 'zh-HK', 'zh-MO', 'zh-Hant-TW']) expect(isTraditionalChineseTag(tag), tag).toBe(true)
+    for (const tag of ['zh', 'zh-Hans', 'zh-CN', 'zh-SG', 'zh-Hans-CN', 'zh-Hans-TW', 'zh-Hans-HK', 'zh-Hans-MO', 'zh-CN-x-tw', 'zh-MY', 'ja']) expect(isTraditionalChineseTag(tag), tag).toBe(false)
+    expect(resolveLanguage('system', ['zh-CN'])).toBe('zh')
+    expect(resolveLanguage('system', ['zh-TW'])).toBe('zh-TW')
+    expect(resolveLanguage('system', ['zh-Hant'])).toBe('zh-TW')
+    expect(resolveLanguage('system', ['zh-HK'])).toBe('zh-TW')
+    expect(resolveLanguage('system', ['zh-MO'])).toBe('zh-TW')
+    expect(resolveLanguage('system', ['zh-Hans-TW'])).toBe('zh')
+    expect(resolveLanguage('system', ['zh-Hans-HK'])).toBe('zh')
+    expect(resolveLanguage('system', ['zh-Hans-MO'])).toBe('zh')
+    expect(resolveLanguage('system', ['zh-MY'])).toBe('en')
+    expect(resolveLanguage('system', ['zh-TW', 'zh-CN'])).toBe('zh-TW')
+    expect(resolveLanguage('xx', ['zh-CN'])).toBe('zh')
+    expect(intlLocale('zh', ['zh-CN', 'en-US'])).toBe('zh-CN')
+    expect(intlLocale('zh', ['en-US'])).toBe('zh')
+    expect(intlLocale('zh-TW', ['zh-Hant-TW', 'en-US'])).toBe('zh-Hant-TW')
+    expect(intlLocale('zh-TW', ['zh-CN', 'en-US'])).toBe('zh-TW')
+    expect(intlLocale('zh-TW', ['en-US'])).toBe('zh-TW')
+  })
+
+  it('Traditional Chinese loads its catalog and keeps its region', async () => {
+    await applyLanguagePreference('zh-TW', ['zh-Hant-TW'])
+    expect(currentLanguage()).toBe('zh-TW')
+    expect(currentLocale()).toBe('zh-Hant-TW')
+    expect(document.documentElement.lang).toBe('zh-TW')
+    expect(document.documentElement.dir).toBe('ltr')
+    expect(t('Inbox')).toBe('收件匣')
+    expect(t('{n, plural, one {# task} other {# tasks}}', { n: 2 })).toBe('2 個任務')
+    expect(mirroredPreference()).toBe('zh-TW')
   })
 
   it('simplified Chinese sets lang to zh and keeps the direction left to right', () => {
@@ -268,6 +288,16 @@ describe('words for tasks that are late (page-rhythm D8)', () => {
       expect(late, lang).toEqual([])
       expect(catalog.Earlier, `${lang} translates Earlier`).toBeTruthy()
     }
+  })
+})
+
+describe('German words for shelved notes (#3000)', () => {
+  it('a shelved note is archived, as a project is, never "abgelegt"', async () => {
+    const de = (await import('../../locales/de.json')).default as Record<string, string>
+    const shelf = Object.entries(de).filter(([k]) => /shelve/i.test(k))
+    expect(shelf.length).toBeGreaterThan(0)
+    expect(shelf.filter(([, v]) => /ableg|abgelegt/i.test(v))).toEqual([])
+    expect([de.Shelve, de.Shelved, de['Shelved notes']]).toEqual(['Archivieren', 'Archiviert', 'Archivierte Notizen'])
   })
 })
 

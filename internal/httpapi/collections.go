@@ -158,7 +158,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if !valuesOK(w, entity, body) || (entity == "objective" && !s.objectiveWriteOK(r.Context(), w, uid, id, body, nil)) || (entity == "goal" && !goalWriteOK(w, body, nil)) || !s.deskOK(r.Context(), w, uid, entity, body) {
+	if !valuesOK(w, entity, body) || !createdByOK(w, entity, uid, body, nil) || (entity == "objective" && !s.objectiveWriteOK(r.Context(), w, uid, id, body, nil)) || (entity == "goal" && !goalWriteOK(w, body, nil)) || !s.deskOK(r.Context(), w, uid, entity, body) {
 		return
 	}
 	if entity == "task" {
@@ -464,7 +464,7 @@ func (s *Server) handlePatch(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "not found")
 		return
 	}
-	if !valuesOK(w, entity, body) || (entity == "task" && !s.rotationOK(r.Context(), w, body, existing)) || !s.deskOK(r.Context(), w, userFrom(r.Context()).ID, entity, body) {
+	if !valuesOK(w, entity, body) || !createdByOK(w, entity, userFrom(r.Context()).ID, body, existing) || (entity == "task" && !s.rotationOK(r.Context(), w, body, existing)) || !s.deskOK(r.Context(), w, userFrom(r.Context()).ID, entity, body) {
 		return
 	}
 	if entity == "objective" && !s.objectiveWriteOK(r.Context(), w, userFrom(r.Context()).ID, r.PathValue("id"), body, existing) {
@@ -556,6 +556,15 @@ func (s *Server) handlePatch(w http.ResponseWriter, r *http.Request) {
 		}
 		if ok {
 			extra = fieldOps("task", recordID, record, ts)
+			// A recurring checklist starts again (recurring-checklists D1).
+			reopen, err := s.sync.SubtasksToReopen(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), existing)
+			if err != nil {
+				s.internal(w, err)
+				return
+			}
+			for _, kid := range reopen {
+				extra = append(extra, fieldOps("task", kid, map[string]json.RawMessage{"completed_at": json.RawMessage("null")}, ts)...)
+			}
 		}
 		rops, err := s.patchReminderOps(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), existing, body, ts, withDefault)
 		if err != nil {
@@ -627,6 +636,8 @@ var collectionRefusals = refusals{
 		"task.occurrence_date: only an occurrence record (a task with series_id) has one, and it never changes once set"),
 	opsync.ReasonInvalidSplit: refuse(http.StatusBadRequest, "invalid_input",
 		"task.split_from: only a recurring task names the series it continues, in the same project sharing, and it never changes once set"),
+	opsync.ReasonCreatedBySet: refuse(http.StatusBadRequest, "invalid_input",
+		"task.created_by is set by the server when the task is created and never changes"),
 	opsync.ReasonNotAMember: notAMember,
 	otherRefusal: func(w http.ResponseWriter, rej *opsync.RejectedError) {
 		writeError(w, http.StatusForbidden, "forbidden", "your role on this project does not allow changing "+rej.Op.Entity+"."+rej.Op.Field)

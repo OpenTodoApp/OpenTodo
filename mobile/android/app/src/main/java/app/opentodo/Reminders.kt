@@ -15,6 +15,7 @@ import android.media.AudioManager
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -98,6 +99,8 @@ object Notifier {
     const val CHANNEL = "reminders"
     /** android-urgent-alarms D1: a channel of its own, because Android fixes a channel's sound when it is created. */
     const val URGENT_CHANNEL = "urgent"
+    /** reminder-sound D3: the reminders without a sound, a channel of their own for the same reason. */
+    const val QUIET_CHANNEL = "reminders_quiet"
 
     private fun channel(context: Context) = ensureChannel(context)
 
@@ -105,6 +108,15 @@ object Notifier {
     internal fun ensureChannel(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.channel_reminders), NotificationManager.IMPORTANCE_HIGH))
+    }
+
+    /** Reminders while the account's Reminder sound is off: no sound, no vibration, still a heads-up. */
+    internal fun ensureQuietChannel(context: Context) {
+        val channel = NotificationChannel(QUIET_CHANNEL, context.getString(R.string.channel_quiet), NotificationManager.IMPORTANCE_HIGH).apply {
+            setSound(null, null)
+            enableVibration(false)
+        }
+        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
     /** Opens the app at [path] (MainActivity reads `opentodo-open:`). */
@@ -165,7 +177,7 @@ object Notifier {
     fun notificationId(id: String): Int = id.hashCode()
 
     /** A reminder of the phone's schedule, when its alarm fires. */
-    fun reminder(context: Context, r: ShellReminder): Boolean = show(context, r.id, r.taskId, r.title, r.fireAt, r.due, r.urgent)
+    fun reminder(context: Context, r: ShellReminder): Boolean = show(context, r.id, r.taskId, r.title, r.fireAt, r.due, r.urgent, r.silent)
 
     /**
      * The one notification of a reminder, for its alarm and for a push alike (shell-push D4):
@@ -173,16 +185,18 @@ object Notifier {
      * without another sound. A firing already shown is not shown again (a notification the
      * user dismissed stays away). [due] is the body ("Today 14:00", push-due-date), else "Reminder".
      * False when notifications are not allowed. An [urgent] reminder rings as an alarm
-     * (android-urgent-alarms D1); a push reads the flag from the schedule.
+     * (android-urgent-alarms D1); a push reads the flag from the schedule. A [silent] one goes
+     * on the quiet channel (reminder-sound D3), its flag read from the schedule the same way.
      */
     fun show(
         context: Context, reminderId: String, taskId: String, title: String?, fireAt: Long, due: String? = null,
         urgent: Boolean = Scheduler.find(context, reminderId)?.urgent == true,
+        silent: Boolean = Scheduler.find(context, reminderId)?.silent == true,
     ): Boolean {
         if (!Scheduler.notificationsAllowed(context)) return false
         val prefs = Prefs(context)
         if (ReminderSchedule.wasShown(prefs.remindersShown, reminderId, fireAt)) return true
-        val n = if (urgent) alarmNotification(context, reminderId, title, fireAt, due) else reminderNotification(context, reminderId, taskId, title, fireAt, due)
+        val n = if (urgent) alarmNotification(context, reminderId, taskId, title, fireAt, due) else reminderNotification(context, reminderId, taskId, title, fireAt, due, silent)
         return try {
             NotificationManagerCompat.from(context).notify(notificationId(reminderId), n)
             prefs.remindersShown = ReminderSchedule.markShown(prefs.remindersShown, reminderId, fireAt, System.currentTimeMillis())
@@ -192,9 +206,9 @@ object Notifier {
         }
     }
 
-    private fun reminderNotification(context: Context, reminderId: String, taskId: String, title: String?, fireAt: Long, due: String?): Notification {
-        channel(context)
-        return NotificationCompat.Builder(context, CHANNEL)
+    private fun reminderNotification(context: Context, reminderId: String, taskId: String, title: String?, fireAt: Long, due: String?, silent: Boolean = false): Notification {
+        if (silent) ensureQuietChannel(context) else channel(context)
+        return NotificationCompat.Builder(context, if (silent) QUIET_CHANNEL else CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title ?: context.getString(R.string.reminder_generic))
             .setContentText(due ?: context.getString(R.string.reminder_text))
@@ -205,6 +219,7 @@ object Notifier {
             .setOnlyAlertOnce(true)
             .setContentIntent(open(context, ReminderSchedule.taskPath(taskId), notificationId(reminderId)))
             .actions(context, reminderId, ReminderSchedule.REMINDER_ACTIONS, fireAt)
+            .addExtras(names(reminderId, taskId))
             .build()
     }
 
@@ -216,7 +231,7 @@ object Notifier {
      * notification (no auto-cancel), so the screen stays until it is answered. On a lock screen
      * that hides private content it reads "Reminder".
      */
-    private fun alarmNotification(context: Context, reminderId: String, title: String?, fireAt: Long, due: String?): Notification {
+    private fun alarmNotification(context: Context, reminderId: String, taskId: String, title: String?, fireAt: Long, due: String?): Notification {
         ensureUrgentChannel(context)
         val screen = alarmScreen(context, reminderId, title, fireAt)
         @Suppress("DEPRECATION") // the stream is read only before channels; the channel's alarm audio applies from Android 8.
@@ -233,6 +248,7 @@ object Notifier {
             .setPublicVersion(NotificationCompat.Builder(context, URGENT_CHANNEL).setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.reminder_generic)).setWhen(fireAt).setShowWhen(true).build())
             .actions(context, reminderId, ReminderSchedule.REMINDER_ACTIONS, fireAt)
+            .addExtras(names(reminderId, taskId))
             .build()
         n.flags = n.flags or Notification.FLAG_INSISTENT
         return n
@@ -253,8 +269,40 @@ object Notifier {
             .setAutoCancel(true)
             .setContentIntent(open(context, ReminderSchedule.taskPath(r.taskId), notificationId(r.id)))
             .actions(context, r.id, ReminderSchedule.LOCATION_ACTIONS, crossed)
+            .addExtras(names(r.id, r.taskId))
             .build()
         return try { NotificationManagerCompat.from(context).notify(notificationId(r.id), n); true } catch (e: SecurityException) { false }
+    }
+
+    private const val EXTRA_REMINDER = "app.opentodo.reminderId"
+    private const val EXTRA_TASK = "app.opentodo.taskId"
+
+    /** The reminder and the task a notification is about, so a withdrawal can find it. */
+    private fun names(reminderId: String, taskId: String) = Bundle().apply {
+        putString(EXTRA_REMINDER, reminderId)
+        putString(EXTRA_TASK, taskId)
+    }
+
+    /**
+     * withdraw-reminder-pushes: the reminder notifications shown for one of [taskIds] (the
+     * completed task, and the series of a completed occurrence) close, the alarm of an urgent
+     * one goes with it, and an alarm screen showing one closes. Other notifications stay.
+     * True when one was showing.
+     */
+    fun withdraw(context: Context, taskIds: Set<String>): Boolean {
+        val nm = context.getSystemService(NotificationManager::class.java)
+        val shown = try { nm.activeNotifications } catch (e: RuntimeException) { return false }
+        var closed = false
+        for (sbn in shown) {
+            val extras = sbn.notification.extras ?: continue
+            val reminderId = extras.getString(EXTRA_REMINDER) ?: continue
+            val taskId = extras.getString(EXTRA_TASK) ?: continue
+            if (taskId !in taskIds) continue
+            nm.cancel(sbn.tag, sbn.id)
+            AlarmActivity.answered(reminderId)
+            closed = true
+        }
+        return closed
     }
 
     fun test(context: Context): Boolean {

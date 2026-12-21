@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { repeatFireAt } from './repeatReminder'
+import { nextRepeatFireAt, repeatFireAt } from './repeatReminder'
+import { shellReminders } from './shellPublish'
 import { dueReminders } from './reminderWatcher'
 import type { Reminder, Task } from './types'
 
@@ -47,5 +48,26 @@ describe('repeatFireAt', () => {
     expect(due.map((d) => d.reminder.fire_at)).toEqual([at('2026-12-03', '09:00')])
     expect(dueReminders([reminder({ dismissed_at: at('2026-12-03', '09:05') })], tasks, now)).toEqual([])
     expect(dueReminders([reminder({ dismissed_at: at('2026-12-02', '09:05') })], tasks, now)).toHaveLength(1)
+  })
+})
+
+// Issue #2844: the phone shells arm notifications ahead, so a missed day's reminder
+// must be handed over at the next occurrence day's firing, not at its stored time.
+describe('nextRepeatFireAt', () => {
+  it('the next occurrence day after now, also later today', () => {
+    expect(nextRepeatFireAt(reminder(), task(), at('2026-12-02', '08:00'))).toBe(at('2026-12-02', '09:00'))
+    expect(nextRepeatFireAt(reminder(), task(), at('2026-12-02', '10:00'))).toBe(at('2026-12-03', '09:00'))
+  })
+  it('a weekly rule waits for its next day; none past until, after completion or for a future stored firing', () => {
+    expect(nextRepeatFireAt(reminder(), task({ recurrence: 'every week' }), at('2026-12-02', '10:00'))).toBe(at('2026-12-08', '09:00'))
+    expect(nextRepeatFireAt(reminder(), task({ recurrence: 'every day until 2026-12-02' }), at('2026-12-02', '08:00'))).toBe(at('2026-12-02', '09:00'))
+    expect(nextRepeatFireAt(reminder(), task({ recurrence: 'every day until 2026-12-02' }), at('2026-12-02', '10:00'))).toBeNull()
+    expect(nextRepeatFireAt(reminder(), task({ completed_at: 1 }), at('2026-12-02', '08:00'))).toBeNull()
+    expect(nextRepeatFireAt(reminder({ fire_at: at('2026-12-02', '09:00') }), task(), at('2026-12-02', '08:00'))).toBeNull()
+  })
+  it('the shell schedule hands over the next repeat of a task left open', () => {
+    const list = shellReminders([reminder()], [task()], at('2026-12-02', '08:00'), { titles: false, encrypted: false })
+    expect(list).toEqual([{ id: 'r1', taskId: 't1', fireAt: at('2026-12-02', '09:00') }])
+    expect(shellReminders([reminder()], [task({ completed_at: 1 })], at('2026-12-02', '08:00'), { titles: false, encrypted: false })).toEqual([])
   })
 })

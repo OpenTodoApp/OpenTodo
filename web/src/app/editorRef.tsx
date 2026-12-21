@@ -3,12 +3,17 @@
 // device's rows (lib/noteLinks), or as its stored text in the muted tone when the
 // target is missing, in the Trash or out of reach. Ctrl or Cmd and a click opens
 // it in place; in a read-only note a plain click does. Never writes. Lazy chunk only.
+import { Suspense } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { lazy } from '../lib/lazy'
 import type { Node as PMNode } from 'prosemirror-model'
 import { TextSelection } from 'prosemirror-state'
 import type { EditorView, NodeView } from 'prosemirror-view'
 import { refOf, resolve, watchLinks } from '../lib/noteLinks'
 import { openRef, RefChip } from './RefChip'
+
+// A note shown in place (note-embeds D1): its own chunk, the label until it loads.
+const NoteEmbed = lazy(() => import('./NoteEmbed'))
 
 class RefView implements NodeView {
   dom: HTMLElement
@@ -24,18 +29,38 @@ class RefView implements NodeView {
     this.render()
   }
 
+  /** An embed alone on its line shows the note; with other text on the line it reads as a link. */
+  private embedded(): boolean {
+    if (this.node.attrs.embed === null) return false
+    const pos = this.getPos()
+    return pos !== undefined && this.view.state.doc.resolve(pos).parent.childCount === 1
+  }
+
+  private setSection(section: string) {
+    const pos = this.getPos()
+    if (pos === undefined || !this.view.editable) return
+    this.view.dispatch(this.view.state.tr.setNodeMarkup(pos, undefined, { ...this.node.attrs, embed: section }))
+  }
+
   private render() {
     const href = this.node.attrs.href as string
     const label = (this.node.attrs.label as string) || href
     const ref = refOf(href)
     this.dom.dataset.refHref = href
+    const embed = ref?.kind === 'note' && this.embedded()
+    this.dom.classList.toggle('note-embed-host', embed)
+    if (ref && embed) {
+      const fallback = <span className="note-embed" data-note-embed={ref.id}>{label}</span>
+      this.root.render(<Suspense fallback={fallback}><NoteEmbed id={ref.id} label={label} section={this.node.attrs.embed as string} onSection={this.view.editable ? (s) => this.setSection(s) : undefined} /></Suspense>)
+      return
+    }
     if (!ref) {
       this.root.render(<span className="note-ref" data-ref-state="muted">{label}</span>)
       return
     }
     const target = resolve(ref.kind, ref.id)
     this.root.render(
-      <RefChip kind={ref.kind} id={ref.id} title={target?.title ?? null} label={label} done={target?.done} habit={target?.habit} tabIndex={this.view.editable ? -1 : undefined}
+      <RefChip kind={ref.kind} id={ref.id} title={target?.title ?? null} label={label} done={target?.done} habit={target?.habit} priority={target?.priority} tabIndex={this.view.editable ? -1 : undefined}
         onOpen={(e) => {
           e.preventDefault()
           // Keep the editor's own Ctrl-click (a web link in a new tab) away from it.
@@ -67,7 +92,9 @@ class RefView implements NodeView {
   }
 
   stopEvent(e: Event): boolean {
-    return e.type === 'click'
+    // The task line's circle takes its own press (live-task-lines D2); an embed keeps its own clicks, keys and selection.
+    if (this.dom.classList.contains('note-embed-host')) return true
+    return e.type === 'click' || (e.target instanceof Element && !!e.target.closest('.note-ref-check'))
   }
 
   destroy(): void {

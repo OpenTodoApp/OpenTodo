@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { describeEvent, guestActorLabel, isPending, mergeOlder, usePendingOpIds } from '../lib/activity'
+import { activityLine, describeCommentOn, describeEvent, guestActorLabel, isOwnEvent, isPending, mergeOlder, usePendingOpIds } from '../lib/activity'
 import { isNetworkError } from '../lib/api'
 import { useAllProjects, useProjectsLoaded, useTasksByIdRead, useMembershipMap } from '../lib/localData'
 import { countsAsUnread, dayOf, FEED_KINDS, fetchFeed, filterFeed, groupByDay, markEventsSeen, seenTimes, type FeedKind, useSharedProjectIds, useFeedEvents } from '../lib/feed'
@@ -168,21 +168,21 @@ export function FeedView() {
                 const title = e.taskId ? titles.get(e.taskId) || e.taskTitle || t('a task') : null
                 const p = e.projectId ? projectById.get(e.projectId) : undefined
                 const fresh = isNew(e)
+                // A link, not a button: it stays inline and wraps with its sentence on a phone (header-diet).
+                const link = title && e.entity !== 'project' ? (
+                  <a href={e.taskId ? routePath({ view: 'task', id: e.taskId }) : '#'} className="text-default underline decoration-dotted"
+                    onClick={(ev) => { if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return; ev.preventDefault(); open(e) }}>{title}</a>
+                ) : null
                 return (
                   <li key={e.id} data-feed-id={e.id} data-event={e.kind} data-actor={e.actor} data-unread={fresh || undefined}
                     onClick={(ev) => { setSelected(e.id); if (coarse && !(ev.target as Element).closest('a, button, [data-tip]')) open(e) }} onDoubleClick={() => open(e)}
                     className={`flex items-baseline gap-2 px-2 py-1.5 text-body ${e.id === selected ? 'bg-selected-row' : ''}`}>
                     <span className={`h-2 w-2 shrink-0 self-center rounded-full ${fresh ? 'bg-accent' : 'bg-transparent'}`}>{fresh && <span className="sr-only">{t('New')}</span>}</span>
                     <span className="min-w-0 flex-1">
-                      <strong className="font-medium text-default">{guestActorLabel(e) ?? name(e.actor)}</strong>{' '}
-                      <span className="text-muted">{describeEvent(e, name, (id) => projectName(id))}</span>
-                      {title && e.entity !== 'project' && (
-                        <> {e.entity === 'comment' ? t('on', { context: 'comment' }) : '·'}{' '}
-                          {/* A link, not a button: it stays inline and wraps with its sentence on a phone (header-diet). */}
-                          <a href={e.taskId ? routePath({ view: 'task', id: e.taskId }) : '#'} className="text-default underline decoration-dotted"
-                            onClick={(ev) => { if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return; ev.preventDefault(); open(e) }}>{title}</a>
-                        </>
-                      )}
+                      <span className="text-muted">{activityLine(isOwnEvent(e.actor, e, me), guestActorLabel(e) ?? name(e.actor),
+                        link && e.entity === 'comment' ? describeCommentOn(e, link) : describeEvent(e, name, (id) => projectName(id), undefined, undefined, (id) => id === me),
+                        (s) => <strong className="font-medium text-default">{s}</strong>)}</span>
+                      {link && e.entity !== 'comment' && <> · {link}</>}
                       {isPending(e, pending) && <Tooltip label={t('Not yet synced')}><span className="ms-1 rounded-chip text-meta italic text-warning" tabIndex={0}>{t('(pending)')}</span></Tooltip>}
                       {!sameProject && <span className="mt-0.5 flex items-center gap-1 text-meta text-faint" data-feed-project-line>
                         {p ? <ProjectMark project={p} size="xs" />

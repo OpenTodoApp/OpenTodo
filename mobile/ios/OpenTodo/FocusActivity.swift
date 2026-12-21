@@ -81,17 +81,43 @@ struct FocusPublication: Equatable {
 
 /// The links the activity and the session-end notification open; the app maps them to the
 /// web app's `/focus` and `/focus?action=pause|resume` (bridge fixture actions.json).
+/// Any app may open `opentodo://`, so Pause and Resume carry the running session's token, as
+/// on Android; without it a link only opens Focus.
 enum FocusLink {
     enum Action: String { case pause, resume }
 
     static let open = URL(string: "opentodo://focus")!
 
-    static func url(_ action: Action) -> URL { URL(string: "opentodo://focus?action=\(action.rawValue)")! }
+    static func url(_ action: Action, token: String) -> URL {
+        var c = URLComponents(string: "opentodo://focus")!
+        c.queryItems = [URLQueryItem(name: "action", value: action.rawValue), URLQueryItem(name: "token", value: token)]
+        return c.url!
+    }
 
     /// The web app's address for a link's action; an unknown action only opens Focus.
     static func path(action: String?) -> String {
         guard let action = action.flatMap(Action.init(rawValue:)) else { return "/focus" }
         return "/focus?action=\(action.rawValue)"
+    }
+
+    /// The address a link may open: its action only with the running session's token.
+    static func path(action: String?, token: String?, expected: String?) -> String {
+        guard let token, let expected, !expected.isEmpty, token == expected else { return path(action: nil) }
+        return path(action: action)
+    }
+
+    private static let key = "focusToken"
+
+    /// The running session's token, kept in the app's own defaults: the activity's content
+    /// carries it to the widget extension, and nothing else can read it.
+    static var token: String? {
+        get { UserDefaults.standard.string(forKey: key) }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
+    }
+
+    static func newToken() -> String {
+        var g = SystemRandomNumberGenerator()
+        return (0..<16).map { _ in String(format: "%02x", UInt8.random(in: 0...255, using: &g)) }.joined()
     }
 }
 
@@ -114,12 +140,14 @@ struct FocusAttributes: ActivityAttributes {
         var countUpFrom: Date?
         /// While paused: the frozen time, in seconds.
         var frozenSeconds: Double?
+        /// The session's token for Pause and Resume (FocusLink); none, no buttons.
+        var token: String?
 
-        var action: FocusLink.Action? { done ? nil : (paused ? .resume : .pause) }
+        var action: FocusLink.Action? { done || token == nil ? nil : (paused ? .resume : .pause) }
     }
 
     /// What the activity shows of a publication.
-    static func content(_ p: FocusPublication) -> ContentState {
+    static func content(_ p: FocusPublication, token: String? = nil) -> ContentState {
         let date = { (ms: Double?) in ms.map { Date(timeIntervalSince1970: $0 / 1000) } }
         let end = date(p.end)
         let start = date(p.runningSince).map { s in end.map { min(s, $0) } ?? s }
@@ -130,6 +158,7 @@ struct FocusAttributes: ActivityAttributes {
             paused: p.state == .paused, done: p.state == .done,
             start: p.countsDown ? start : nil, end: end,
             countUpFrom: date(p.countUpFrom),
-            frozenSeconds: p.frozenMs.map { $0 / 1000 })
+            frozenSeconds: p.frozenMs.map { $0 / 1000 },
+            token: token)
     }
 }

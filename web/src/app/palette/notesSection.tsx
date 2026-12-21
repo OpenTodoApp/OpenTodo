@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { currentLanguage, t } from '../../lib/i18n'
 import { resettable } from '../../lib/moduleState'
+import { firstLineOf } from '../../lib/noteCapture'
 import { useNoteRows } from '../../lib/noteRows'
 import type { SnippetSegment } from '../../lib/noteSearch'
 import type { Project, RowEncryption, Task } from '../../lib/types'
@@ -104,7 +105,7 @@ export function usePaletteNotes(query: string, tasks: readonly Task[], projects:
       const key = `notes:${e.key}`
       snippets.set(key, r.snippet)
       entries.push({
-        kind: 'note', key, label: e.title || (e.source === 'project' ? t('Project') : t('Untitled note')),
+        kind: 'note', key, label: e.title || (e.source === 'project' ? t('Project') : firstLineOf(e.text) || t('Untitled note')),
         secondary: r.snippet.map((s) => s.text).join(''), marker: e.source === 'project' ? t('project note') : undefined,
         icon: e.source === 'project' ? 'hash' : 'notebook-pen', group: t('Notes'),
         run: () => openNote({ source: e.source, id: e.id }),

@@ -6,11 +6,12 @@ A guided weekly review built into the app: four steps with live data (get clear,
 ## Requirements
 
 ### Requirement: Review steps
-The weekly review SHALL offer seven steps in order, grouped into three phases. Each step SHALL show live data and whether it is done.
+The weekly review SHALL offer eight steps in order, grouped into three phases. Each step SHALL show live data and whether it is done.
 
 - **Get clear**
   - Get clear: the Inbox. Done when it is empty.
   - Mind sweep: always done.
+  - Notes: the notes Resurface would bring back (notes-resurface "Resurface queue"), every due note not decided today, with Resurface's decisions. Done when none is due, or when Notes per day is Off.
 - **Get current**
   - Look back: this week's completions and the overdue tasks. Done when nothing is overdue.
   - Waiting: the Waiting view's tasks. Always done.
@@ -40,6 +41,10 @@ Steps SHALL be computed from local rows and work offline. A task captured during
 #### Scenario: Projects step with a monthly project
 - **WHEN** every project was reviewed this week except "Car", which is reviewed every month and was last reviewed 12 days ago
 - **THEN** the Projects step reads as done
+
+#### Scenario: Notes step
+- **WHEN** twelve notes are due and the person decided on five today in Resurface
+- **THEN** the Notes step offers the seven others one at a time and reads as done once they are decided
 
 ### Requirement: Finishing a review
 "Finish review" SHALL write `completed_at` on the user's `review` entity (id `me`, personal scope) through the operation log. The Daily check SHALL write `daily_at`, `focus_date` and `focus` on the same entity, the Monthly look SHALL write `monthly_at`, and Close the day SHALL write `closed_at` and `tomorrow_note`. The entity SHALL sync to every device of the user, SHALL be written offline through the outbox, and SHALL converge per field by last-writer-wins, so the latest finish of each rhythm wins. Its times and focus are not user-written content and are never encrypted; `tomorrow_note` is content and follows the end-to-end encryption rules. The entity SHALL be included in the JSON export and SHALL derive no activity event.
@@ -726,7 +731,7 @@ Choices stay device interface state: nothing is written or synced by making or u
 - **THEN** no Undo is shown in the step card and the ordinary Undo reopens that task
 
 ### Requirement: Today's focus on Today
-Today SHALL list today's focus first, as a group "Today’s focus", in the stored order (in Bento style the order of the chosen Bento order), and a task in it SHALL not be listed again in Today's other groups. The group SHALL hold only live open tasks and SHALL be absent while the focus is empty. In Today, `f` SHALL put the selected task in today's focus or take it out, by the rules of the focus style (three tasks, or a Bento slot by estimate, opening the slot picker for an unestimated task), with a toast and Undo; quick presses SHALL each act on the focus the press before wrote. While the day was closed the night before with a line for tomorrow, Today's header SHALL show "Yesterday’s line" with that line until the day is closed again. Today's count, its sidebar count and the icon badge SHALL not change with the focus. The focus is the user's `review` row: written offline, converging per field by last-writer-wins and synced to the user's own devices only.
+Today SHALL list today's focus first, as a group "Today’s focus", in the stored order (in Bento style the order of the chosen Bento order), and a task in it SHALL not be listed again in Today's other groups. The group SHALL hold only live open tasks and SHALL be absent while the focus is empty. A repeating task or habit whose occurrence was completed, checked in or skipped today SHALL count as done for the focus: it leaves the group, and the day's summary counts it among the focus done, although its series stays open with its next date. In Today, `f` SHALL put the selected task in today's focus or take it out, by the rules of the focus style (three tasks, or a Bento slot by estimate, opening the slot picker for an unestimated task), with a toast and Undo; quick presses SHALL each act on the focus the press before wrote. While the day was closed the night before with a line for tomorrow, Today's header SHALL show "Yesterday’s line" with that line until the day is closed again. Today's count, its sidebar count and the icon badge SHALL not change with the focus. The focus is the user's `review` row: written offline, converging per field by last-writer-wins and synced to the user's own devices only.
 
 #### Scenario: Pin with f
 - **WHEN** Three tasks is the style and the user selects "Water the plants" in Today and presses `f`
@@ -743,3 +748,7 @@ Today SHALL list today's focus first, as a group "Today’s focus", in the store
 #### Scenario: Pinned on another device
 - **WHEN** the phone, offline, puts a task in today's focus and later syncs
 - **THEN** the laptop's Today lists it under "Today’s focus" without a reload
+
+#### Scenario: A habit checked in from the strip
+- **WHEN** the habit "Stretch" (every 3 days) is in today's focus and the user checks it in from Today's Habits strip
+- **THEN** "Stretch" leaves "Today’s focus", and no row is left whose checkbox would roll the series forward again

@@ -13,7 +13,9 @@ import (
 // the task is not deleted (OpenSpec change assignee-notifications, design D1).
 // A new occurrence record of a repeating task is the completion of that
 // occurrence; a skipped occurrence and a task created already completed are
-// not status changes. Best effort: it reads the stored state and never fails the batch.
+// not status changes. Every completion is also handed to the sinks as a
+// notify.Completed, whoever is assigned. Best effort: it reads the stored state
+// and never fails the batch.
 func (s *Service) emitStatus(ctx context.Context, author string, at int64, changes []Change) {
 	if len(s.sinks) == 0 {
 		return
@@ -40,6 +42,15 @@ func (s *Service) emitStatus(ctx context.Context, author string, at int64, chang
 		_, record := c.Fields["series_id"]
 		if created && !record {
 			continue
+		}
+		if IsNull(fc.From) {
+			// Every completion, for the sinks that withdraw what it made stale
+			// (withdraw-reminder-pushes): a reminder's notification on other devices.
+			var series string
+			if record {
+				series = StringOf(c.Fields["series_id"].To)
+			}
+			s.sinks.TaskCompleted(ctx, notify.Completed{TaskID: c.EntityID, SeriesID: series, At: at})
 		}
 		assignee := StringOf(json.RawMessage(s.rawField(ctx, c.ScopeID, "task", c.EntityID, "assignee_id")))
 		if assignee == "" || assignee == author {

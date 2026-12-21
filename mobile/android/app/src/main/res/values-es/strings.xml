@@ -15,13 +15,19 @@
     <string name="setup_no_network">Sin conexión. El primer inicio necesita la red; esta pantalla lo vuelve a intentar cuando vuelva.</string>
     <string name="setup_not_opentodo">Esta dirección no responde como un servidor OpenTodo. Revisa la dirección.</string>
     <string name="setup_untrusted">Este teléfono no confía en el certificado del servidor. Pregunta a quien gestiona el servidor o instala su autoridad de certificación en los ajustes de Android.</string>
+    <string name="setup_client_cert">Este servidor pide un certificado de cliente. Elige el que está instalado en este teléfono o instálalo antes en los ajustes de Android, en Cifrado y credenciales.</string>
+    <string name="setup_client_cert_refused">El servidor no aceptó ese certificado. Elige otro.</string>
+    <string name="client_cert_choose">Elegir certificado</string>
+    <string name="client_cert_forget">Olvidar certificado</string>
     <string name="retry">Reintentar</string>
     <string name="change_server">Cambiar de servidor</string>
     <string name="change_server_confirm">Esto elimina de este teléfono los datos del servidor actual: la copia sin conexión, los recordatorios programados, los datos de los widgets y el desbloqueo con huella. Se pierden los cambios aún no sincronizados.</string>
     <string name="error_offline">No se puede acceder al servidor y OpenTodo nunca se ha abierto en este teléfono.</string>
     <string name="error_untrusted">Este teléfono no confía en el certificado del servidor.</string>
+    <string name="error_client_cert">El servidor pide un certificado de cliente y no se eligió ninguno. Reintenta para elegir uno.</string>
     <string name="channel_reminders">Recordatorios</string>
     <string name="channel_urgent">Recordatorios urgentes</string>
+    <string name="channel_quiet">Recordatorios silenciosos</string>
     <string name="reminder_generic">Recordatorio</string>
     <string name="reminder_text">Recordatorio de tarea</string>
     <string name="action_snooze">Posponer 10 min</string>
@@ -38,11 +44,14 @@
     <string name="widget_today_description">Tus tareas de hoy</string>
     <string name="widget_quick_add">Añadir rápido</string>
     <string name="widget_quick_add_label">Añadir tarea</string>
+    <string name="shortcut_voice_note">Nota de voz</string>
+    <string name="shortcut_voice_note_long">Nueva nota de voz</string>
     <string name="widget_quick_add_description">Abre OpenTodo para añadir una tarea</string>
     <string name="widget_updated">Actualizado %1$s</string>
     <string name="widget_open_app">Abre OpenTodo una vez para llenar este widget.</string>
     <string name="widget_locked">Bloqueado. Tareas: %1$d, vencidas: %2$d</string>
     <string name="widget_empty">No queda nada para hoy.</string>
+    <string name="widget_ring_done">%1$d de %2$d hechas</string>
     <string name="widget_untitled">Tarea</string>
     <string name="widget_more">+ %1$d más</string>
     <string name="widget_earlier">De antes</string>
@@ -102,7 +111,11 @@
     <string name="focus_done">Sesión terminada</string>
     <string name="focus_break_over">Descanso terminado</string>
     <!-- native-chrome-android: the native tab bar, worded as the web tab bar. -->
+    <string name="frame_inbox">Entrada</string>
+    <string name="frame_upcoming">Próximo</string>
     <string name="frame_search">Buscar</string>
+    <string name="frame_projects">Proyectos</string>
+    <string name="frame_open_menu">Abrir menú</string>
     <string name="frame_add_task">Añadir tarea</string>
     <string name="frame_tabs">Destinos principales</string>
     <plurals name="frame_tasks">

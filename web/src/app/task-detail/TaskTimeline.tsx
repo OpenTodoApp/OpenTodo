@@ -82,6 +82,12 @@ export function timelineEntries(threads: readonly Thread[], runs: readonly Activ
   return entries.sort((a, b) => a.ts - b.ts || rank(a) - rank(b))
 }
 
+/** The comment a link points at: the address's `#comment-<id>`, else none. */
+export function commentInHash(hash = window.location.hash): string | null {
+  const m = /^#comment-([\w-]+)$/.exec(hash)
+  return m ? m[1] : null
+}
+
 export function TaskTimeline({ task, userId, readOnly, onOpen, composerHost, page = false }: TaskTimelineProps) {
   const [filter, setFilterState] = useState<TimelineFilter>(readTimelineFilter)
   const section = useRef<HTMLElement | null>(null)
@@ -153,7 +159,8 @@ export function TaskTimeline({ task, userId, readOnly, onOpen, composerHost, pag
     if (el) a.scroller.scrollTop += el.getBoundingClientRect().top - a.top
   }, [activity.runs, activity.loadState])
 
-  useEffect(() => { setFocusComment(null); setMinHeight(undefined) }, [task.id])
+  // A link to a comment is the task's address plus #comment-<id> (#2928).
+  useEffect(() => { setFocusComment(commentInHash()); setMinHeight(undefined) }, [task.id])
 
   // Version history and Time entries (D4): one open at a time, asked for by the menu, the
   // How line's tracked part, the palette or Statistics; focus goes back where it came from.
@@ -213,7 +220,7 @@ export function TaskTimeline({ task, userId, readOnly, onOpen, composerHost, pag
         <ol className="space-y-4" aria-label={t('Activity')}>
           {entries.map((e) => e.thread ? thread(e.thread) : (
             <li key={e.key} data-entry={e.key}>
-              <RunItem run={e.run!} name={activity.name} project={activity.project} task={activity.taskTitle} onOpenComment={setFocusComment} />
+              <RunItem run={e.run!} name={activity.name} self={activity.self} project={activity.project} task={activity.taskTitle} onOpenComment={setFocusComment} />
             </li>
           ))}
         </ol>

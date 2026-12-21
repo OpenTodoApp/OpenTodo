@@ -8,14 +8,14 @@ import type { useDictation } from '../useDictation'
 type Voice = ReturnType<typeof useDictation>
 
 /** The microphone button; it never takes focus, since the transcript goes where the caret is. */
-export function VoiceButton({ voice, shortcut }: { voice: Voice; shortcut?: boolean }) {
+export function VoiceButton({ voice, shortcut, label = t('Dictate a task') }: { voice: Voice; shortcut?: boolean; label?: string }) {
   return (
-    <Tooltip label={voice.listening ? t('Stop dictation') : t('Dictate a task')} shortcut={voice.listening ? 'Esc' : shortcut ? keysOf('list.dictate') : undefined}>
+    <Tooltip label={voice.listening ? t('Stop dictation') : label} shortcut={voice.listening ? 'Esc' : shortcut ? keysOf('list.dictate') : undefined}>
       <button
         type="button"
         className={`relative shrink-0 rounded-full p-1.5 ${voice.listening ? 'bg-danger-soft text-danger' : 'text-faint hover:bg-sunken hover:text-muted dark:hover:bg-raised'}`}
         aria-pressed={voice.listening}
-        aria-label={voice.listening ? t('Stop dictation') : t('Dictate a task')}
+        aria-label={voice.listening ? t('Stop dictation') : label}
         data-voice-button
         onMouseDown={(e) => e.preventDefault()}
         onClick={voice.toggle}

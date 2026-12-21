@@ -32,7 +32,7 @@ Upcoming groups everything due after today by day, from **Tomorrow** on, and lis
 
 ## Review your week
 
-**Review** (<kbd>g</kbd> <kbd>r</kbd>) walks a [weekly review](review-and-statistics.md) in seven steps with live data, and **Statistics** (<kbd>g</kbd> <kbd>Shift+S</kbd>) shows what you [completed, created and let slip](statistics.md), computed on your device.
+**Review** (<kbd>g</kbd> <kbd>r</kbd>) walks a [weekly review](review-and-statistics.md) in eight steps with live data, and **Statistics** (<kbd>g</kbd> <kbd>Shift+S</kbd>) shows what you [completed, created and let slip](statistics.md), computed on your device.
 
 ## Anytime, for when you have time
 
@@ -60,7 +60,7 @@ A dashboard puts up to six saved views side by side, for a morning review on one
 
 ## Choose where the app opens
 
-Each device can open on a different view, a display or [All projects](all-projects.md) included: pick it in **Settings → General → Start view and briefing**, or with **Start view on this device** in a saved view's menu. If that view is deleted, the device opens on the Inbox.
+Each device can open on a different view, a project, a display or [All projects](all-projects.md): pick it in **Settings → Tasks → Start view and briefing**, or with **Start view on this device** in a saved view's menu. If that view or project is deleted, the device opens on the Inbox.
 
 Choose **Last used** to open on the list you were in last, such as a shopping list you add to over the week. A task page or Settings doesn't count: the list you opened it from does. If that list is gone or belongs to another workspace, the Inbox opens. A link or a notification still opens its own page.
 

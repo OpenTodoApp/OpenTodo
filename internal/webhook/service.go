@@ -478,7 +478,7 @@ func (s *Service) Test(ctx context.Context, userID, webhookID string) (*Delivery
 	}
 	id := ids.New()
 	now := s.nowMs()
-	body, err := BuildPayload(id, w.ID, EventPing, now, "server", "", nil, nil)
+	body, err := BuildPayload(id, w.ID, EventPing, now, "server", nil, "", nil, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -547,6 +547,7 @@ func (s *Service) enqueue(ctx context.Context, changes []opsync.Change) error {
 			usersByScope[c.ScopeID] = users
 		}
 		event := EventFor(c)
+		actor := s.actorOf(ctx, c)
 		for _, userID := range users {
 			subs, ok := subsByUser[userID]
 			if !ok {
@@ -588,7 +589,7 @@ func (s *Service) enqueue(ctx context.Context, changes []opsync.Change) error {
 					related = map[string]opsync.Entity{"task": task}
 				}
 				id := ids.New()
-				body, err := BuildPayload(id, sub.id, event, now, c.Origin, c.Entity, entity, c.Fields, related)
+				body, err := BuildPayload(id, sub.id, event, now, c.Origin, actor, c.Entity, entity, c.Fields, related)
 				if err != nil {
 					return err
 				}
@@ -597,6 +598,23 @@ func (s *Service) enqueue(ctx context.Context, changes []opsync.Change) error {
 		}
 	}
 	return s.insertQueued(ctx, rows, now)
+}
+
+// actorOf is who made a change (webhook-actor): the batch's author, or nil for
+// a routine's change, which no person made.
+func (s *Service) actorOf(ctx context.Context, c opsync.Change) *Actor {
+	if SourceFor(c.Origin) == "rule" {
+		return nil
+	}
+	return s.actor(ctx, c.UserID)
+}
+
+// actor names one account: its id and display name (else its email).
+func (s *Service) actor(ctx context.Context, userID string) *Actor {
+	if userID == "" {
+		return nil
+	}
+	return &Actor{ID: userID, Name: s.sync.UserNames(ctx, []string{userID})[userID]}
 }
 
 // queuedRow is one delivery about to be queued.
@@ -659,6 +677,7 @@ func (s *Service) enqueueImport(ctx context.Context, sum importer.Summary) error
 	}
 	slices.Sort(users)
 	now := s.nowMs()
+	by := s.actor(ctx, sum.UserID)
 	var rows []queuedRow
 	for _, userID := range users {
 		subs, err := s.subscriptions(ctx, userID)
@@ -670,7 +689,7 @@ func (s *Service) enqueueImport(ctx context.Context, sum importer.Summary) error
 				continue
 			}
 			id := ids.New()
-			body, err := BuildImportPayload(id, sub.id, now, sum, visible[userID])
+			body, err := BuildImportPayload(id, sub.id, now, sum, by, visible[userID])
 			if err != nil {
 				return err
 			}

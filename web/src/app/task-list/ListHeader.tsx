@@ -13,6 +13,7 @@ import type { ListRoute } from './useListModel'
 import { useListMenu } from './ListMenu'
 import { ViewsCrumb } from '../views/ViewsCrumb'
 import { useReviewRow } from '../../lib/localData'
+import { useFeature } from '../../lib/features'
 import { yesterdaysNote } from '../../lib/review'
 import { t } from '../../lib/i18n'
 import { useToday } from '../useViews'
@@ -48,7 +49,8 @@ export function ListHeader({ route, title, label, meta, subtitle, briefing, brie
   // The line written in Close the day (close-the-day D7) leads Today until the day is closed again (fewer-destinations D5).
   const review = useReviewRow()
   const today = useToday()
-  const note = route.view === 'today' ? yesterdaysNote(review, today) : null
+  const reviewsOn = useFeature('reviews')
+  const note = route.view === 'today' && reviewsOn ? yesterdaysNote(review, today) : null
   const lead = briefing && <BriefingText briefing={briefing} brief={briefBriefing} />
   // Print… ends every list's menu (print-lists); the Inbox and a label have their own menu.
   return (

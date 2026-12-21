@@ -146,7 +146,9 @@ func CanWrite(role, entity, field string) bool {
 // with a visitor: where they go after sending, which sites may embed the form,
 // what every request starts with and whether visitors may upload files
 // (desk-forms D4). Like the link itself, only the owner and admins write them.
-var formPublishField = map[string]bool{"redirect_url": true, "origins": true, "presets": true, "attachments": true}
+// The form's look (desk-form-look D1) is theirs too: it is what strangers see under their link.
+var formPublishField = map[string]bool{"redirect_url": true, "origins": true, "presets": true, "attachments": true,
+	"logo": true, "brand": true, "intro": true, "accent": true}
 
 // resolver decides the scope of each incoming op (design D2) inside the batch
 // transaction and caches what it learns.
@@ -200,6 +202,8 @@ type resolver struct {
 	batchSeries map[string]bool
 	// batchRule marks the tasks this batch gives a rule (split_check.go).
 	batchRule map[string]bool
+	// batchCreated marks the tasks whose created_at this batch writes (created_by_check.go).
+	batchCreated map[string]bool
 	// batchReminder holds the batch's winning kind, fire_at, offset_minutes
 	// and radius_m ops per reminder (reminder_check.go).
 	batchReminder map[string]map[string]Op
@@ -232,6 +236,7 @@ func newResolver(ctx context.Context, tx querier, acc *access, ops []Op) *resolv
 		r.noteTally(op)
 		r.noteSeries(op)
 		r.noteRule(op)
+		r.noteCreation(op)
 		r.noteReminder(op)
 		if op.Entity == "task" {
 			r.batchTasks[op.EntityID] = true
@@ -426,6 +431,11 @@ func (r *resolver) resolve(op Op) (scope, reason string, err error) {
 	}
 	if op.Entity == "task" && op.Field == "split_from" {
 		if reason, err := r.checkSplitFrom(op, scope); err != nil || reason != "" {
+			return "", reason, err
+		}
+	}
+	if op.Entity == "task" && op.Field == "created_by" {
+		if reason, err := r.checkCreatedBy(op, scope); err != nil || reason != "" {
 			return "", reason, err
 		}
 	}

@@ -1003,6 +1003,106 @@
       }
     },
     {
+      "name": "label add",
+      "aliases": [
+        "label create"
+      ],
+      "summary": "create a label and print its id",
+      "args": [
+        {
+          "name": "name",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [
+        {
+          "name": "color",
+          "type": "string",
+          "description": "colour as #rrggbb"
+        }
+      ],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/label"
+      }
+    },
+    {
+      "name": "label list",
+      "aliases": [
+        "label ls"
+      ],
+      "summary": "list labels",
+      "args": [],
+      "flags": [],
+      "writes": false,
+      "destructive": false,
+      "dry_run": false,
+      "idempotency_key": false,
+      "output_schema": {
+        "items": {
+          "$ref": "#/schemas/label"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "name": "label rename",
+      "summary": "rename a label",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        },
+        {
+          "name": "new-name",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/label"
+      }
+    },
+    {
+      "name": "label rm",
+      "aliases": [
+        "label delete"
+      ],
+      "summary": "delete a label (soft delete)",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        }
+      ],
+      "flags": [
+        {
+          "name": "yes",
+          "short": "y",
+          "type": "bool",
+          "description": "confirm a destructive command (required off a terminal and with --json)"
+        }
+      ],
+      "writes": true,
+      "destructive": true,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/label"
+      }
+    },
+    {
       "name": "list",
       "summary": "list tasks (default: all open tasks)",
       "args": [],
@@ -1670,6 +1770,11 @@
           "description": "colour as #rrggbb (default: derived from the name)"
         },
         {
+          "name": "parent",
+          "type": "string",
+          "description": "the parent project, an open one: name, id or unique id prefix"
+        },
+        {
           "name": "idempotency-key",
           "type": "string",
           "description": "1-128 characters of [A-Za-z0-9._:-]; running again with the same key returns the same entity instead of creating another"
@@ -1710,7 +1815,7 @@
     },
     {
       "name": "project edit",
-      "summary": "change a project's reusable-list mode",
+      "summary": "change a project's parent or its reusable-list mode",
       "args": [
         {
           "name": "ref",
@@ -1719,6 +1824,11 @@
         }
       ],
       "flags": [
+        {
+          "name": "parent",
+          "type": "string",
+          "description": "the parent project, an open one: name, id or unique id prefix (none moves it to the top level)"
+        },
         {
           "name": "reusable",
           "type": "bool",
@@ -5471,6 +5581,13 @@
             "null"
           ],
           "description": "account id of whoever completed the task, when known"
+        },
+        "created_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "account id of whoever created the task, when known"
         },
         "deleted_at": {
           "type": [

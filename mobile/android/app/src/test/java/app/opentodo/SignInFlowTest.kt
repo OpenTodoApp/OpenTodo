@@ -56,6 +56,21 @@ class SignInFlowTest {
         }
     }
 
+    /** Plain http stays only on the home network, also inside a sign-in flow (iPhone: ATS). */
+    @Test fun plainHttpToAPublicHostOpensOutside() {
+        assertEquals(STAY, flow.decide("https://login.example.org/start", isRedirect = true, hasGesture = false))
+        assertTrue(flow.inSignIn)
+        assertEquals(BROWSER, flow.decide("http://login.example.org/form", isRedirect = true, hasGesture = false))
+        assertEquals(BROWSER, flow.decide("http://203.0.113.9/form", isRedirect = false, hasGesture = false))
+        assertEquals(STAY, flow.decide("http://192.168.1.4:8080/login", isRedirect = true, hasGesture = false))
+        assertEquals(STAY, flow.decide("http://[fd00::1]/login", isRedirect = true, hasGesture = false))
+        val home = SignInFlow("http://192.168.1.4:8080") { now }
+        assertEquals(STAY, home.decide("http://192.168.1.4:8080/today", isRedirect = false, hasGesture = true))
+        assertEquals(BROWSER, home.decide("http://sso.example.com/login", isRedirect = true, hasGesture = false))
+        assertFalse(SignInFlow.secureEnough("http://todo.example.com"))
+        assertTrue(SignInFlow.secureEnough("http://nas.local:8080"))
+    }
+
     /** Android only: an intent link from the page is never followed in the web view. */
     @Test fun anIntentLinkOpensOutside() {
         assertEquals(BROWSER, link("intent://scan#Intent;end"))

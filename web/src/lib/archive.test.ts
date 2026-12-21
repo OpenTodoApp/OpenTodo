@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { archiveCandidates, archivedProjects, getAutoArchive, projectFinishedBy, runAutoArchive, setAutoArchive, unarchiveProject } from './archive'
+import { archiveCandidates, archivedProjects, getAutoArchive, keepProject, projectFinishedBy, runAutoArchive, setAutoArchive, unarchiveProject } from './archive'
 import { db, useDatabase } from './db'
 import { archiveProject, createProject, createTask, resetDeviceId, setTaskCompleted } from './ops'
 import type { Membership, Project, Task } from './types'
@@ -76,6 +76,28 @@ describe('auto-archive on this device', () => {
     const inbox = await createTask({ title: 'Inbox' })
     await setTaskCompleted(inbox, true)
     expect(await projectFinishedBy(inbox)).toBeNull()
+  })
+})
+
+describe('projects never offered for archiving (#2952)', () => {
+  it('an area is never offered or archived automatically', async () => {
+    const chores = await createProject({ name: 'Chores' })
+    await db.projects.update(chores, { flow_mode: 'area' })
+    const t = await createTask({ title: 'Bins', project_id: chores })
+    await setTaskCompleted(t, true)
+    expect(await projectFinishedBy(t)).toBeNull()
+    expect(archiveCandidates([project('a', { flow_mode: 'area' })], [task('x', 'a', { completed_at: NOW - 40 * DAY })], NOW)).toEqual([])
+  })
+
+  it('Don’t ask again keeps the project from the offer and the daily pass on this device', async () => {
+    const shop = await createProject({ name: 'Shopping' })
+    const t = await createTask({ title: 'Milk', project_id: shop })
+    await setTaskCompleted(t, true)
+    expect((await projectFinishedBy(t))?.id).toBe(shop)
+    await keepProject(shop)
+    expect(await projectFinishedBy(t)).toBeNull()
+    await db.tasks.update(t, { completed_at: NOW - 31 * DAY })
+    expect(await runAutoArchive(NOW)).toEqual([])
   })
 })
 

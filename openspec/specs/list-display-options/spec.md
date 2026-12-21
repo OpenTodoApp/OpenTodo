@@ -6,7 +6,7 @@ Defines the display options of a project's list and a label's page: grouping and
 ## Requirements
 
 ### Requirement: Display options on project and label pages
-A project page in the List layout and a label page SHALL offer the display panel of saved views (OpenSpec `custom-views` "Display panel") from a display button among the header's actions (in the phone bar's slots below 768 px), with **Group by** and **Order by** and the direction under **More options**, with **Show on rows** (one toggle per row property, as a saved view's, all shown by default; GitHub issue #2263), and without the layout and completed tasks parts. A project SHALL offer grouping by Section (default), None, Due date, Deadline, Priority or Label; a label page by Project (default), None, Due date, Deadline or Priority. Both SHALL offer ordering by Manual order, Priority, Due date, Created, Deadline, Title or a sortable Number or Date custom field (OpenSpec `custom-fields` "Sortable custom field values"), ascending or descending. Custom-field options SHALL be matched case-insensitively by name and shown once; if matching definitions have different types across tasks, Number values SHALL sort before Date values, followed by Text values in both directions, with values reversed within each type descending; missing values SHALL remain last in either direction. A choice SHALL apply at once. A project's Board and Timeline layouts SHALL not show the panel and SHALL be unchanged by it.
+A project page in the List layout and a label page SHALL offer the display panel of saved views (OpenSpec `custom-views` "Display panel") from a display button among the header's actions (in the phone bar's slots below 768 px), with **Group by** and **Order by** and the direction under **More options**, with **Show on rows** (one toggle per row property, as a saved view's, all shown by default; GitHub issue #2263), and without the layout and completed tasks parts. A project SHALL offer grouping by Section (default), None, Due date, Deadline, Priority or Label; a label page by Project (default), None, Due date, Deadline or Priority. Both SHALL offer ordering by Manual order, Priority, Due date, Created, Deadline, Title or a sortable Number or Date custom field (OpenSpec `custom-fields` "Sortable custom field values"), ascending or descending. Custom-field options SHALL be matched case-insensitively by name and shown once; if matching definitions have different types across tasks, Number values SHALL sort before Date values, followed by Text values in both directions, with values reversed within each type descending; missing values SHALL remain last in either direction. A choice SHALL apply at once. A project's Board layout SHALL show the panel with **Order by** and the direction only, its columns being its grouping: each column's cards SHALL follow the project's Order by, the same stored choice as its List layout, Manual order (ascending) showing them by position as before, and the Completed column SHALL keep its most recent first. Dropping a card among a column's cards, or moving it with the keyboard, SHALL switch to Manual order as in "Moving a task switches to manual order"; a drop on a column SHALL leave the order unchanged. The Timeline layout SHALL not show the panel and SHALL be unchanged by it.
 
 #### Scenario: Choose a custom field order on a project
 - **WHEN** the user opens Display options on a project with a live Number field named "WSJF" and chooses WSJF
@@ -26,7 +26,15 @@ A project page in the List layout and a label page SHALL offer the display panel
 
 #### Scenario: Board unchanged
 - **WHEN** a project grouped by priority is switched to the Board layout
-- **THEN** the board shows one column per section as before and the header shows no display button
+- **THEN** the board shows one column per section as before, and its display panel offers Order by and the direction but no Group by
+
+#### Scenario: Board ordered by due date
+- **WHEN** the user opens the display panel on the board of "Courses" and chooses Order by Due date
+- **THEN** each column lists its cards soonest due first with undated cards last, the List layout of "Courses" is ordered by due date too, and a card dragged onto another column lands in its place by due date there
+
+#### Scenario: Drag within a sorted column
+- **WHEN** the board of "Courses" is ordered by due date and the user drags "Quiz" above "Exam" in the same column
+- **THEN** the project's order becomes Manual order and "Quiz" is placed before "Exam"
 
 #### Scenario: Hide the estimate on a project's rows
 - **WHEN** the user turns off Estimate under Show on rows on the project "Home"
@@ -157,3 +165,33 @@ While a list is ordered by urgency, each top-level list row from 640 px SHALL sh
 #### Scenario: Other orders show nothing
 - **WHEN** the same list is ordered by priority
 - **THEN** no row shows a score and the menu has no "Why here?"
+
+### Requirement: Priority order starts with priority 1 first
+Choosing **Priority** in Order by, from a Display options panel or with the keyboard (a project's, a label's or the Inbox's page, Today, Upcoming, a saved view or the New view page), SHALL set the direction to descending, which lists priority 1 first, together with the order. The person MAY reverse it afterwards under More options or with the keyboard, and that direction SHALL be kept as stored, also after a reload or on another device. Choosing Priority while it is already the order SHALL write nothing. The direction SHALL be the existing stored `sort_dir`, written locally first as an operation that works offline and converges per field by last-writer-wins like every display option; a direction already stored with Priority SHALL NOT be rewritten.
+
+#### Scenario: Priority 1 first
+- **WHEN** the user orders the label "errand" by Priority from its Display options
+- **THEN** the priority-1 task is listed first, More options shows Descending (p1 first), and the label stores `sort_by` `priority` with `sort_dir` `desc`
+
+#### Scenario: A reversed direction stays
+- **WHEN** the user then chooses Ascending (p4 first) and later presses `r o p` on the same page
+- **THEN** the list stays priority 4 first and nothing is written
+
+#### Scenario: From the keyboard
+- **WHEN** the user presses `r o p` on a saved view ordered by due date
+- **THEN** the view is ordered by priority with priority 1 first and the notice reads "Order by: Priority · Descending (p1 first)"
+
+### Requirement: Tasks without a date first or last
+Display options on a project page, a label page and the Inbox SHALL offer, under More options, **No date** with "At the bottom", the default, and "At the top". With "At the top", an order by due date, deadline or a date custom field SHALL put the tasks without that date first in either direction, and Group by due date or deadline SHALL put the "No date" group first; the dated tasks and groups SHALL keep their order. The choice SHALL be stored with the page's other display options (`undated` on the project's personal prefs and on the label, `inbox_undated` on the user's prefs, "first" or empty) and synced like them. Today and Upcoming SHALL NOT offer it.
+
+#### Scenario: Undated tasks first
+- **WHEN** a project ordered by due date has Pay rent due tomorrow, Call Anna due next week and Read a book without a date, and the user picks No date → At the top
+- **THEN** the list reads Read a book, Pay rent, Call Anna, and on the user's other device after sync too
+
+#### Scenario: No date group first
+- **WHEN** the Inbox is grouped by due date and No date is At the top
+- **THEN** the "No date" group is the first group, above Today
+
+#### Scenario: Default unchanged
+- **WHEN** a user never changed No date
+- **THEN** tasks without a date stay at the end, as before

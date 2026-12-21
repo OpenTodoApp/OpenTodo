@@ -183,14 +183,15 @@
 }
 
 :root, [data-theme="light"] {
-  --ot-canvas: oklch(0.9542 0.0034 247.86);
+  /* Calma "Luce" (calm-mobile D7): a near-white canvas and ink text. */
+  --ot-canvas: oklch(0.9789 0.0029 264.54);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
   --ot-surface: oklch(1 0 0);
   --ot-raised: oklch(0.9757 0 0);
-  --ot-sunken: oklch(0.9632 0.0034 247.86);
+  --ot-sunken: oklch(0.97 0.0029 264.54);
   /* The tone scale (tokens-v2 D6): to make text quieter, step down one tone. */
-  --ot-text-strong: oklch(0.2126 0.0067 258.37);
+  --ot-text-strong: oklch(0.1767 0.0114 260.64);
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
   --ot-pop: oklch(1 0 0);
   --ot-hover: oklch(0.9787 0 0);
@@ -201,9 +202,9 @@
   --ot-shadow-near: oklch(0.2126 0.03 265 / 0.06);
   --ot-shadow-far: oklch(0.2126 0.03 265 / 0.14);
   color-scheme: light;
-  --ot-text: oklch(0.2126 0.0067 258.37);
+  --ot-text: oklch(0.1767 0.0114 260.64);
   --ot-muted: oklch(0.491 0.0142 259.82);
-  --ot-faint: oklch(0.5145 0.0133 252.19);
+  --ot-faint: oklch(0.5145 0.0133 260.64);
   /* Edges: a container, a softer divider, a control. */
   --ot-border: oklch(0.905 0.0046 258.33);
   --ot-border-soft: oklch(0.915 0.0046 258.33);
@@ -309,33 +310,33 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ot-canvas: oklch(0.1635 0.0045 264.44);
+    --ot-canvas: oklch(0.1635 0.034 269.55);
     --ot-coffee: oklch(0.9 0.19 100);
     --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-    --ot-surface: oklch(0.1959 0.0062 271.09);
-    --ot-raised: oklch(0.2184 0.0079 274.56);
-    --ot-sunken: oklch(0.1824 0.0063 271.05);
-    --ot-text-strong: oklch(0.9459 0.0029 264.54);
+    --ot-surface: oklch(0.1959 0.036 269.55);
+    --ot-raised: oklch(0.2184 0.038 269.55);
+    --ot-sunken: oklch(0.1824 0.035 269.55);
+    --ot-text-strong: oklch(0.9576 0.0087 264.52);
     /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-    --ot-pop: oklch(0.2271 0.0079 274.58);
-    --ot-hover: oklch(0.2141 0.008 274.55);
-    --ot-selected: oklch(0.2728 0.0097 268.32);
-    --ot-selected-row: oklch(0.2389 0.0082 264.41);
-    --ot-line-strong: oklch(0.3122 0.0099 260.71);
+    --ot-pop: oklch(0.2271 0.038 269.55);
+    --ot-hover: oklch(0.2141 0.037 269.55);
+    --ot-selected: oklch(0.2728 0.042 269.55);
+    --ot-selected-row: oklch(0.2389 0.04 269.55);
+    --ot-line-strong: oklch(0.3335 0.0495 269.5);
     --ot-shadow-near: oklch(0 0 0 / 0.32);
     --ot-shadow-far: oklch(0 0 0 / 0.48);
     color-scheme: dark;
-    --ot-text: oklch(0.9459 0.0029 264.54);
-    --ot-muted: oklch(0.7273 0.0111 261.78);
-    --ot-faint: oklch(0.66 0.0147 262.36);
-    --ot-border: oklch(0.2641 0.008 264.43);
-    --ot-border-soft: oklch(0.255 0.0082 264.41);
-    --ot-border-input: oklch(0.6 0.02 262);
+    --ot-text: oklch(0.9576 0.0087 264.52);
+    --ot-muted: oklch(0.7413 0.0302 268.27);
+    --ot-faint: oklch(0.6696 0.0328 267.07);
+    --ot-border: oklch(0.2928 0.0437 268.95);
+    --ot-border-soft: oklch(0.2703 0.0374 269.55);
+    --ot-border-input: oklch(0.6 0.02 269.55);
     /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
     --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
     --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
     --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22));
+    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
     --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
     --ot-sidebar: var(--ot-canvas);
     --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -380,33 +381,34 @@
   }
 }
 :root[data-theme="dark"], [data-theme="dark"] {
-  --ot-canvas: oklch(0.1635 0.0045 264.44);
+  /* Calma "Notte" (calm-mobile D7): night blue surfaces, cool grey text, a brighter emerald. */
+  --ot-canvas: oklch(0.1635 0.034 269.55);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-  --ot-surface: oklch(0.1959 0.0062 271.09);
-  --ot-raised: oklch(0.2184 0.0079 274.56);
-  --ot-sunken: oklch(0.1824 0.0063 271.05);
-  --ot-text-strong: oklch(0.9459 0.0029 264.54);
+  --ot-surface: oklch(0.1959 0.036 269.55);
+  --ot-raised: oklch(0.2184 0.038 269.55);
+  --ot-sunken: oklch(0.1824 0.035 269.55);
+  --ot-text-strong: oklch(0.9576 0.0087 264.52);
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-  --ot-pop: oklch(0.2271 0.0079 274.58);
-  --ot-hover: oklch(0.2141 0.008 274.55);
-  --ot-selected: oklch(0.2728 0.0097 268.32);
-  --ot-selected-row: oklch(0.2389 0.0082 264.41);
-  --ot-line-strong: oklch(0.3122 0.0099 260.71);
+  --ot-pop: oklch(0.2271 0.038 269.55);
+  --ot-hover: oklch(0.2141 0.037 269.55);
+  --ot-selected: oklch(0.2728 0.042 269.55);
+  --ot-selected-row: oklch(0.2389 0.04 269.55);
+  --ot-line-strong: oklch(0.3335 0.0495 269.5);
   --ot-shadow-near: oklch(0 0 0 / 0.32);
   --ot-shadow-far: oklch(0 0 0 / 0.48);
   color-scheme: dark;
-  --ot-text: oklch(0.9459 0.0029 264.54);
-  --ot-muted: oklch(0.7273 0.0111 261.78);
-  --ot-faint: oklch(0.66 0.0147 262.36);
-  --ot-border: oklch(0.2641 0.008 264.43);
-  --ot-border-soft: oklch(0.255 0.0082 264.41);
-  --ot-border-input: oklch(0.6 0.02 262);
+  --ot-text: oklch(0.9576 0.0087 264.52);
+  --ot-muted: oklch(0.7413 0.0302 268.27);
+  --ot-faint: oklch(0.6696 0.0328 267.07);
+  --ot-border: oklch(0.2928 0.0437 268.95);
+  --ot-border-soft: oklch(0.2703 0.0374 269.55);
+  --ot-border-input: oklch(0.6 0.02 269.55);
   /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
   --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22));
+  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
   --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -465,7 +467,7 @@
    so a nested tile gets its own steps. A derived step that misses its contrast
    minimum may be overridden here next to a comment naming the pair; theme.test.ts
    counts the overrides. */
-[data-accent="emerald"] { --ot-al-accent: oklch(0.5081 0.1049 165.61); --ot-ad-accent-text: oklch(0.7729 0.1535 163.22); --ot-a-on-accent: oklch(1 0 0); }
+[data-accent="emerald"] { --ot-al-accent: oklch(0.5081 0.1049 165.61); --ot-ad-accent-text: oklch(0.7834 0.1521 161.93); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="blue"] { --ot-al-accent: oklch(0.4882 0.2172 264.38); --ot-ad-accent-text: oklch(0.7137 0.1434 254.62); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="indigo"] { --ot-al-accent: oklch(0.4568 0.2146 277.02); --ot-ad-accent-text: oklch(0.6801 0.1583 276.93); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="violet"] { --ot-al-accent: oklch(0.4907 0.2412 292.58); --ot-ad-accent-text: oklch(0.709 0.1592 293.54); --ot-a-on-accent: oklch(1 0 0); }
@@ -494,7 +496,7 @@
     --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
     --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
     --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22));
+    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
     --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
     --ot-sidebar: var(--ot-canvas);
     --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -507,7 +509,7 @@
   --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7729 0.1535 163.22));
+  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
   --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -955,8 +957,9 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
   @apply relative min-h-8 w-full space-y-2 rounded-control border border-transparent px-2 py-1 text-prose text-default
     focus:outline-none;
   word-wrap: break-word;
+  /* pre-wrap, not break-spaces: a space at a line's end hangs there instead of opening the
+     next line, so a wrapped line starts at the text's edge, in a list item too (#3001). */
   white-space: pre-wrap;
-  white-space: break-spaces;
   transition: min-height var(--duration-ui) ease-out, background-color var(--duration-ui) ease-out;
 }
 .notes-host[data-notes-editing] .notes-editor,
@@ -983,31 +986,116 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
     placeholder:text-faint focus:min-h-28 focus:border-input focus:bg-surface focus:outline-none focus:ring-2 focus:ring-focus/30 dark:focus:bg-raised;
 }
 .notes-editor h1 { @apply text-h2 font-semibold; }
-.notes-editor h2 { @apply text-h3 font-semibold; }
-.notes-editor h3, .notes-editor h4, .notes-editor h5, .notes-editor h6 { @apply font-semibold; }
+.notes-editor h2 { @apply font-semibold; font-size: 1.0625rem; line-height: 1.5rem; letter-spacing: -0.005em; }
+.notes-editor h3 { @apply text-title; }
+.notes-editor h4, .notes-editor h5, .notes-editor h6 { @apply font-semibold; }
+/* notes-writing D7: a heading belongs to what follows it, so more room above than below;
+   balanced heading lines and no lone last word in a paragraph. */
+.notes-editor > :is(h1, h2):not(:first-child) { margin-block-start: 1.25rem; }
+.notes-editor > :is(h3, h4, h5, h6):not(:first-child) { margin-block-start: 1rem; }
+.notes-editor :is(h1, h2, h3, h4, h5, h6) { position: relative; text-wrap: balance; }
+.notes-editor p { text-wrap: pretty; }
+.notes-editor { caret-color: var(--ot-accent-text); }
+.notes-editor ::selection { background: var(--ot-accent-soft); }
+.notes-editor li::marker { color: var(--ot-muted); }
 .notes-editor :is(p, li, h1, h2, h3, blockquote, td, th) { unicode-bidi: plaintext; }
 .notes-editor ul { @apply list-disc space-y-1 ps-5; }
 .notes-editor ol { @apply list-decimal space-y-1 ps-5; }
 .notes-editor li > * + * { @apply mt-1; }
-.notes-editor ul:has(> li.task-item) { @apply ps-0; }
+.notes-editor ul:has(> li.task-item):not(:has(> li:not(.task-item))) { @apply ps-0; }
 .notes-editor li.task-item { @apply relative list-none ps-6; }
 .notes-editor li.task-item::before {
-  @apply absolute top-0.5 inset-s-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-chip border border-input text-hint leading-none text-on-accent;
+  @apply absolute inset-s-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-chip border border-input text-hint text-on-accent;
   content: "";
+  /* Use the list item's line height, including when its text wraps. */
+  line-height: inherit;
+  top: calc(0.5lh - 0.4375rem);
 }
 .notes-editor li.task-item[data-checked="true"]::before {
   @apply border-success bg-success;
   content: "✓";
 }
 .notes-editor li.task-item[data-checked="true"] > p { @apply text-faint line-through; }
-.notes-editor code { @apply rounded-chip bg-sunken px-1 font-mono text-meta; }
-.notes-editor a:not(.note-ref) { @apply text-accent underline; }
-.notes-editor .ProseMirror-gapcursor { @apply hidden; }
+.notes-editor code { @apply rounded-chip font-mono; font-size: 0.875em; padding: 0.125em 0.3em; background: color-mix(in oklab, var(--ot-text) 8%, transparent); }
+.notes-editor a:not(.note-ref) { @apply text-accent underline decoration-1 underline-offset-3; }
+@media (hover: hover) { .notes-editor a:not(.note-ref):hover { @apply decoration-2; } }
+/* notes-writing D6: the caret beside a table, an image or a code block, and where a drag lands. */
+/* ProseMirror's own rule: the separator before a trailing break sits inline, or a line ending in a link chip takes two lines. */
+.ProseMirror img.ProseMirror-separator { display: inline !important; border: none !important; margin: 0 !important; }
+.notes-editor .ProseMirror-gapcursor { @apply pointer-events-none absolute hidden; }
+.notes-editor .ProseMirror-gapcursor::after { @apply absolute block w-5 border-t-2 border-accent; content: ""; top: -2px; }
+.notes-editor.ProseMirror-focused .ProseMirror-gapcursor { @apply block; }
+.editor-dropcursor { @apply pointer-events-none rounded-full bg-accent; }
+/* notes-writing D1: the Markdown markers of the span under the caret, drawn and never stored,
+   shown only while the note is being written. */
+.notes-editor .md-marker { @apply hidden font-normal not-italic text-faint no-underline select-none; font-size: 0.8em; letter-spacing: -0.06em; }
+.notes-editor.ProseMirror-focused[contenteditable="true"] .md-marker { @apply inline; }
+.notes-editor .md-marker--heading { @apply me-1.5 text-meta; }
+@media (min-width: 640px) {
+  .notes-editor .md-marker--heading { @apply absolute top-0; inset-inline-end: 100%; line-height: inherit; }
+}
 .notes-editor .ProseMirror-hideselection *::selection { background: transparent; }
 /* editor-everywhere: quotes, code blocks, tables (scrolling in their own box), images, mentions. */
-.notes-editor blockquote { @apply space-y-2 border-s-2 border-input ps-2 text-muted; }
+.notes-editor blockquote { @apply space-y-2 border-s-[3px] border-strong ps-4; }
+/* A callout (note-callouts): a quote led by [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] or
+   [!CAUTION] is a soft box in its kind's colour, its name in bold first. The editor keeps
+   the marker in the text and draws it as the name (data-label) unless the caret is on it. */
+.md-callout { @apply space-y-1 rounded-control border-0 px-3 py-2 text-default; background: var(--callout-bg); }
+.md-callout[data-callout="note"] { --callout-bg: var(--ot-info-soft); --callout-text: var(--ot-info-soft-text); }
+.md-callout[data-callout="tip"] { --callout-bg: var(--ot-success-soft); --callout-text: var(--ot-success-soft-text); }
+.md-callout[data-callout="important"] { --callout-bg: var(--ot-accent-soft); --callout-text: var(--ot-accent-soft-text); }
+.md-callout[data-callout="warning"] { --callout-bg: var(--ot-warning-soft); --callout-text: var(--ot-warning-soft-text); }
+.md-callout[data-callout="caution"] { --callout-bg: var(--ot-danger-soft); --callout-text: var(--ot-danger-soft-text); }
+.md-callout__title { @apply m-0 flex items-center gap-1.5 font-semibold; color: var(--callout-text); }
+.notes-editor blockquote.md-callout { @apply border-s-0 ps-3; }
+/* A note's project and labels under its title (notes-foglio D2): quiet pills. */
+.note-chip { @apply inline-flex max-w-full min-h-7 items-center gap-1.5 rounded-full border border-soft px-2.5 py-0.5 text-meta text-default; }
+button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
+.note-chip--add { @apply border-transparent text-muted; }
+/* Another note shown in place (note-embeds): a quiet card with the note's link on top. */
+/* In the editor the link node holds it: the host is a block of its own. */
+.note-embed-host { display: block; }
+/* Alone on its line, it needs no caret line before or after it. */
+.notes-editor p:has(> .note-embed-host) > :is(.ProseMirror-separator, .ProseMirror-trailingBreak) { display: none !important; }
+.note-embed { @apply my-2 block rounded-control border border-soft px-3 py-2; }
+.note-embed__head { @apply mb-1 flex min-w-0 items-center gap-1.5 text-meta; }
+.note-embed__body { @apply space-y-2; }
+.note-embed--gone { @apply flex items-center gap-1.5 text-faint; }
+.md-callout__marker { font-size: 0; }
+.md-callout__marker::before { content: attr(data-label); font-size: var(--text-body); font-weight: 600; color: var(--callout-text); }
 .notes-editor pre { @apply overflow-x-auto rounded-control bg-sunken p-2 font-mono text-meta dark:bg-raised; white-space: pre; }
-.notes-editor pre code { @apply bg-transparent p-0; }
+/* notes-writing D5, D7: a code block reads as a page of code: 13/20, 12 px in, the Copy
+   button over its top corner (on hover where there is one) instead of a row of its own,
+   and the colours of four kinds of words. */
+.notes-editor .md-code { @apply relative dark:bg-sunken; }
+.notes-editor .md-code > pre { @apply p-3; font-size: 0.8125rem; line-height: 1.25rem; padding-inline-end: 2.75rem; }
+.notes-editor .md-code__bar { @apply absolute top-0 inset-e-0 z-raised rounded-control p-0; background: inherit; }
+@media (hover: none) { .notes-editor .md-code > pre { @apply min-h-12; } }
+@media (hover: hover) {
+  .notes-editor .md-code__bar { @apply opacity-0 transition-opacity duration-(--duration-ui); }
+  .notes-editor .md-code:is(:hover, :focus-within) .md-code__bar { @apply opacity-100; }
+}
+.notes-editor {
+  --code-keyword: var(--ot-hue-violet-text);
+  --code-string: var(--ot-hue-green-text);
+  --code-comment: var(--ot-muted);
+  --code-name: var(--ot-hue-blue-text);
+}
+.notes-editor pre :is(.hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-type, .hljs-selector-tag, .hljs-doctag) { color: var(--code-keyword); }
+.notes-editor pre :is(.hljs-string, .hljs-regexp, .hljs-symbol, .hljs-char, .hljs-addition, .hljs-template-tag) { color: var(--code-string); }
+.notes-editor pre :is(.hljs-comment, .hljs-quote, .hljs-meta, .hljs-deletion) { color: var(--code-comment); }
+.notes-editor pre :is(.hljs-number, .hljs-title, .hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable, .hljs-property, .hljs-params, .hljs-name, .hljs-selector-class, .hljs-selector-id, .hljs-section, .hljs-bullet, .hljs-link) { color: var(--code-name); }
+/* notes-writing D7: a standalone note (its page, or docked beside the list) is read as a
+   page: a larger body in a reading column, paragraphs 12 px apart, words hyphenated in
+   the app's language. The task panel and the composer keep the compact text. */
+[data-note-form] .notes-editor { @apply space-y-3; font-size: 1rem; line-height: 1.625rem; max-inline-size: 42rem; hyphens: auto; }
+[data-note-form] .notes-editor h1 { font-size: 1.375rem; line-height: 1.875rem; font-weight: 650; letter-spacing: -0.015em; }
+[data-note-form] .notes-editor h2 { font-size: 1.1875rem; line-height: 1.75rem; }
+[data-note-form] .notes-editor h3 { font-size: 1.0625rem; line-height: 1.625rem; }
+[data-note-form] .notes-editor .md-code > pre { font-size: 0.875rem; line-height: 1.375rem; }
+[data-note-form] .notes-editor :is(h1, h2, h3, pre, code) { hyphens: manual; }
+@media (max-width: 639px) { [data-note-form] .notes-editor { font-size: 1.0625rem; } }
+.notes-editor pre code { @apply bg-transparent p-0; font-size: inherit; }
 .notes-editor .tableWrapper { @apply max-w-full overflow-x-auto; }
 .notes-editor table, .md-table { @apply border-collapse text-meta; }
 .notes-editor td, .notes-editor th { @apply min-w-16 border border-default px-2 py-1 align-top; }
@@ -1015,6 +1103,19 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor .selectedCell { @apply bg-accent-soft; }
 .notes-editor figure.note-image { @apply my-1; }
 .notes-editor figure.note-image.ProseMirror-selectednode { @apply rounded-control ring-2 ring-focus; }
+/* A recording in a note (voice-notes D3): one row, the waveform takes the room. */
+.voice-player { @apply flex min-h-11 max-w-[42rem] items-center gap-2 rounded-control bg-sunken px-1 dark:bg-raised; }
+.voice-wave { @apply flex h-8 min-w-0 max-w-64 flex-1 cursor-pointer touch-none items-center gap-0 rounded-control sm:gap-px focus-visible:outline-2 focus-visible:outline-focus; }
+.voice-wave__bar { @apply min-w-px flex-1 rounded-full bg-faint; }
+.voice-wave__bar--played { @apply bg-accent; }
+.voice-speed { @apply min-w-10 shrink-0 rounded-control px-1.5 py-1 text-meta tabular-nums text-muted hover:bg-hover hover:text-default focus-visible:outline-2 focus-visible:outline-focus; }
+/* The same size in a note as in the Stream; one ring when the waveform has focus inside the editor. */
+.voice-player :is([data-voice-time], .voice-speed) { font-size: var(--text-meta); line-height: var(--text-meta--line-height); }
+.notes-editor figure.note-image.ProseMirror-selectednode:has(> [data-voice-player]) { --tw-ring-shadow: 0 0 #0000; box-shadow: none; }
+@media (pointer: coarse) { .voice-speed { @apply min-h-11 min-w-11; } }
+.voice-words { @apply max-h-40 w-full space-y-2 overflow-y-auto rounded-control text-start text-body text-default focus-visible:outline-2 focus-visible:outline-focus; }
+.voice-meter { @apply h-1.5 w-48 overflow-hidden rounded-full bg-sunken dark:bg-raised; }
+.voice-meter__level { @apply block h-full w-full origin-center rounded-full bg-accent; }
 .mention, .mention-chip { @apply rounded-chip bg-accent-soft px-0.5 text-accent; }
 /* group-mentions D4: a group reads as the same chip with an outline (and the group icon where rendered). */
 .mention[data-mention^="group:"], .mention-chip--group { @apply font-medium ring-1 ring-inset ring-focus; }
@@ -1029,7 +1130,38 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-ref[data-ref-state="done"] { @apply text-muted line-through; }
 .note-ref[data-ref-state="muted"] { @apply cursor-default text-muted; }
 .notes-editor .note-ref { @apply align-baseline; }
+/* A task line (live-task-lines D1, D2): a line that is only a link to a task shows the task's circle in place of the link's icon. */
+.note-ref-check { display: none; }
+.task-line .note-ref-check { @apply relative me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full align-middle focus-visible:outline-2 focus-visible:outline-focus; }
+.task-line .note-ref[data-ref="task"] > svg { display: none; }
+/* The title reads as a task's, in the text tone; the link shows on hover. */
+.task-line .note-ref[data-ref="task"][data-ref-state="live"] { @apply text-default; }
+/* The 44 px touch target grows outside the circle, so the line keeps its height. */
+@media (pointer: coarse) {
+  .task-line { padding-block: 10px; }
+  .task-line .note-ref-check::after { content: ""; position: absolute; inset: -12px -6px -12px -12px; }
+}
+/* A bullet that holds only a task line drops its bullet: the circle is the mark; a list of only those loses its indent. */
+.ProseMirror ul > li:has(> p.task-line:only-child) { list-style: none; }
+.ProseMirror ul:has(> li > p.task-line):not(:has(> li > :not(p.task-line))) { padding-inline-start: 0; }
+/* Someone else's caret in a shared note (notes-presence D3): a thin line in their colour, their name just above. */
+.ProseMirror .remote-caret { position: relative; display: inline; border-inline-start: 2px solid var(--hue-solid); margin-inline: -1px; pointer-events: none; }
+.ProseMirror .remote-caret__name { position: absolute; inset-block-end: 100%; inset-inline-start: -2px; padding: 0 4px; border-radius: 3px 3px 3px 0; background: var(--hue-solid); color: var(--ot-surface); font: 500 11px/16px var(--font-sans, inherit); white-space: nowrap; user-select: none; }
+/* Comments on a note's passages (note-passage-comments D3, D4): the passage underlined in amber, its thread under the note. */
+.ProseMirror .note-comment-mark { background: var(--ot-hue-yellow-soft); border-block-end: 2px solid var(--ot-hue-yellow-solid); cursor: pointer; }
+.ProseMirror .note-comment-mark.is-active { background: color-mix(in oklab, var(--ot-hue-yellow-solid) 30%, transparent); }
+.notes-frame > .note-comment-button { position: absolute; inset-inline-end: 0; z-index: 2; }
+.note-comments { @apply mt-6 space-y-2; }
+.note-thread { @apply space-y-1.5 rounded-card border border-soft p-3; }
+.note-thread[data-active] { border-color: var(--ot-hue-yellow-solid); }
+.note-thread[data-resolved] { @apply opacity-70; }
+.note-thread__quote { @apply block w-full truncate border-s-2 ps-2 text-start text-meta text-muted; border-color: var(--ot-hue-yellow-solid); }
+.note-thread__comment { @apply grid items-center gap-x-1.5; grid-template-columns: auto auto 1fr; }
+.note-thread__body { @apply col-span-3 whitespace-pre-wrap text-body; }
 /* Linked references (note-links D5): a calm section at the end, rows without boxes. */
+/* On the shelf every row is shelved: the per-row word goes (notes-shelve D2). */
+[data-shelf] [data-note-shelved] { display: none; }
+
 .linked-refs { @apply mt-6 space-y-1; }
 .linked-refs[data-folded] { @apply -mx-2 mt-0 mb-3; }
 /* Unlinked mentions (unlinked-mentions D4): right under Linked references, the same calm line. */
@@ -1082,7 +1214,24 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-graph__empty { @apply pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center; }
 .notes-graph__zoom { @apply absolute inset-e-3 bottom-3 flex flex-col gap-0.5 rounded-control border border-default bg-surface p-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
 .notes-graph__centre { @apply absolute bottom-3 inset-s-3 flex max-w-[calc(100%-5rem)] items-center gap-2 rounded-control border border-default bg-surface py-0.5 ps-2.5 pe-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
+/* A note's Insert bar (notes-studio D2): the blocks by name over the text, clear of the
+   corner's buttons at its end; one line that never scrolls (what does not fit waits in More). */
+.notes-insert { @apply relative ms-auto inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-control border border-soft px-2.5 max-sm:px-0 text-meta font-medium text-default hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
+/* A phone's note page keeps its one toolbar within the width (reflow, M18). */
+[data-note-page] .editor-toolbar { @apply max-sm:gap-0; }
+.notes-insert__tile { @apply flex min-h-11 w-full items-center gap-2 rounded-card border border-soft px-3 text-start text-body text-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
+/* A docked note's Details beside its text (notes-studio D3): sticky in the panel's scroller. */
+.note-details { @apply sticky top-0 max-h-[calc(100dvh-8rem)] w-72 shrink-0 overflow-y-auto border-s border-soft px-3 pt-3 pb-6; }
+/* On a narrow panel, over the note's end (the room is the note's height; the card sticks). */
+.note-details-over { @apply absolute inset-y-0 end-0 z-raised; }
+.note-details-over > .note-details { @apply w-80 rounded-s-card bg-surface shadow-2; }
 .editor-toolbar { @apply -mx-2 mb-1 flex items-center gap-1 overflow-x-auto px-2 py-1; }
+/* A note's formatting row stays in view while a long note scrolls (#2014, #3001): it sticks
+   at the top of the panel's or page's scroller, just under the page's own sticky header
+   (`--notes-row-top`, measured), on the scroller's background so text passes under it.
+   The corner's buttons stick with it, over the row's end padding. */
+.notes-frame > .editor-toolbar { @apply sticky z-1 bg-canvas md:bg-surface; top: var(--notes-row-top, 0px); }
+.notes-frame:has(> .editor-toolbar) > .notes-corner { @apply sticky z-2 m-0 h-0 items-start justify-end; top: var(--notes-row-top, 0px); }
 /* A control whose formatting applies at the selection (formatting-row-pressed). */
 .editor-toolbar [aria-pressed="true"] { @apply bg-selected text-strong; }
 /* The Formatting toggle on a computer (notes-toolbar-desktop D2): at the note's top
@@ -1114,6 +1263,18 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
    the bar and the code, so it takes the rendered block's look and keeps the editor's
    own code typography. */
 .notes-editor .md-code > pre { @apply m-0; }
+/* A formula or diagram (note-math-diagrams D2): drawn under its source in the
+   editor, in place of the source in rendered Markdown. It scrolls sideways when it is
+   wider than the note, and follows the text colour. */
+.md-drawing { @apply overflow-x-auto px-3 py-2 text-center text-default; }
+.md-drawing:empty { @apply hidden; }
+.md-drawing[aria-busy] { @apply min-h-10; }
+.md-drawing svg { @apply mx-auto h-auto max-w-full; }
+.md-drawing .katex-display { @apply m-0; }
+.md-code[data-drawn] { @apply bg-transparent dark:bg-transparent; }
+.md-code[data-drawn] > .md-code__bar { @apply absolute inset-e-0 top-0; }
+.notes-editor .md-drawing { @apply border-t border-soft; }
+.md-drawing__failed { @apply m-0 text-start; }
 /* A note's outline (note-outline D2): the Outline button beside the Formatting toggle,
    or a column in the start margin, sticky inside the note's scroller and never a
    scroller of its own; the room around the note makes space for it. */
@@ -1128,6 +1289,33 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-outline__item[aria-current="location"] { box-shadow: inset 2px 0 0 var(--ot-accent); }
 .note-outline__item[aria-current="location"]:dir(rtl) { box-shadow: inset -2px 0 0 var(--ot-accent); }
 .note-column { @apply mx-auto w-full max-w-[40rem]; }
+/* notes-atlas D1, D3: the note as a page; the text in a reading column, the margin beside it on a wide screen. */
+.note-page { @apply flex items-start gap-10; }
+.note-page__text { @apply mx-auto w-full min-w-0 max-w-[42rem] flex-1 pb-16; }
+.note-page__text:has(.notes-frame[data-outline="column"]) { max-width: 55.5rem; padding-inline-start: 13.5rem; }
+.note-margin { @apply sticky top-4 w-60 shrink-0 space-y-6 pt-2 text-body; max-height: calc(100dvh - 6rem); overflow-y: auto; }
+.note-margin__head { @apply text-meta font-semibold text-faint; }
+.note-margin__outline { @apply border-s-2 border-soft ps-3 text-muted; }
+/* Stream (notes-atlas D5): each note a card with room around it; a day's heading sits apart.
+   A drawn formula or code block is cut with the card, never scrolled inside it. */
+.stream-list { @apply flex flex-col gap-2.5; }
+.stream-list > [data-stream-day] { @apply pt-3 first:pt-0; }
+.stream-entry { @apply rounded-card border border-soft bg-surface px-4 py-3 transition-colors hover:border-default; }
+.stream-entry [data-stream-text] :is(pre, .katex-display, .md-drawing) { overflow: hidden; }
+.stream-entry [data-stream-text] svg { max-width: 100%; height: auto; }
+/* Notes home (notes-atlas D2): Today and From your notes side by side, pinned notes as cards. */
+.notes-home { @apply mb-8 space-y-8; }
+.notes-home__now { @apply grid gap-4; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.notes-home__now:empty { display: none; }
+.notes-home__title { @apply text-meta font-semibold text-faint; }
+.notes-home__today { @apply flex flex-col gap-3 rounded-card border border-soft bg-surface p-4; }
+.notes-home__tasks { @apply flex flex-col gap-2 rounded-card border border-soft bg-surface p-4; }
+.notes-home__add { @apply w-full rounded-control border border-default bg-canvas px-3 py-2 text-body text-default placeholder:text-faint; }
+.notes-home__add:focus-visible { @apply outline-none ring-2 ring-accent; }
+.notes-home__cards { @apply grid gap-4; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.notes-card { @apply flex h-full min-h-[9.5rem] w-full flex-col gap-2 rounded-card border border-soft bg-surface p-4 text-start transition-colors hover:border-default hover:bg-hover; }
+.notes-card:focus-visible { @apply outline-none ring-2 ring-accent; }
+.notes-card__chip { @apply inline-flex items-center gap-1 rounded-chip bg-sunken px-2 py-0.5 text-meta text-muted; }
 .note-column:has(.notes-frame[data-outline="column"]) { max-width: 53.5rem; padding-inline-start: 13.5rem; }
 [data-task-notes-block]:has(.notes-frame[data-outline="column"]) { padding-inline-start: 13.5rem; }
 }
@@ -1254,6 +1442,8 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
 .ui-load--projected { background: var(--ot-chart-seq-2); }
 .ui-load-swatch { display: inline-block; height: 0.5rem; width: 0.875rem; flex-shrink: 0; border-radius: 9999px; }
 .ui-column { @apply rounded-card bg-sunken p-1.5 dark:border dark:border-default; }
+/* A board dragged by its background with a mouse (board-drag-pan D1): the closed hand, no text selected on the way. */
+[data-board][data-panning], [data-board][data-panning] * { cursor: grabbing; user-select: none; }
 /* The board's "Add a section" column (precision-boards-timeline D4): a dashed outline the height of a column. */
 .ui-column-add { @apply flex h-[calc(100dvh-14rem)] w-[88vw] shrink-0 snap-start snap-always flex-col items-stretch gap-2 rounded-card border border-dashed border-input p-1.5 text-meta text-muted sm:w-72; }
 button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hover:bg-sunken hover:text-default focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus; }
@@ -1363,6 +1553,14 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    share the surface's padding. Only a form page keeps its fields at 42 rem from the
    left edge; its header still spans the surface. */
 .page-frame[data-page-body="form"] > :not([data-page-header]) { max-width: 42rem; }
+/* A list of rows on a very wide surface (wide-screen-list D1, GitHub issue #3260): past
+   100 rem of surface the page keeps to 64 rem from the same left edge, so a row's date
+   and project stay near its title; the space on the right stays empty. Below 100 rem,
+   laptops and 1080p screens, nothing changes. Board, timeline and Columns keep the surface. */
+[data-list-room] { container: list-room / inline-size; }
+@container list-room (width >= 100rem) {
+  .page-frame[data-page-read] { max-width: 64rem; }
+}
 /* The selected row (inline-task-editing D5, precision-rows D4): a 2 px leading accent
    bar on the neutral selected-row surface, no ring. Hovering another row gives it the
    lighter hover surface; hovering the selected row adds nothing. */
@@ -1702,6 +1900,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   [data-row-props][data-slots-off~="project"] { --slot-project: 0rem; }
   [data-row-props][data-slots-off~="labels"] { --slot-labels: 0rem; }
   [data-row-props][data-slots-off~="estimate"] { --slot-estimate: 0rem; }
+  /* A list with tracked time: the estimate slot holds `1h 20m / 2h` (tracked-over-estimate). */
+  [data-row-props][data-slots-off~="tracked"] { --slot-estimate: 6.5rem; }
   [data-row-props][data-slots-off~="date"] { --slot-date: 0rem; }
   [data-row-props][data-slots-off~="assignee"] { --slot-assignee: 0rem; }
   [data-row-cell] { grid-row: 1; overflow: clip; }
@@ -2062,6 +2262,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* Except the sidebar's edge toggle (sidebar-edge-toggle D3): its circle stays 24 px and its 44 px tall
      target is a pseudo-element beside it, so it covers neither Search nor the rail's picture. */
   [data-sidebar-edge] { min-height: 0; min-width: 0; }
+  /* And a task line's circle (live-task-lines D2): its target is a pseudo-element, so the line keeps its height. */
+  .task-line .note-ref-check { min-height: 0; min-width: 0; }
   /* And Learn more inside a line of text (settings-features-section D2): 44 px of height would open the line
      under it; its 44 px target comes from padding cancelled by a negative margin (LearnMore.tsx). */
   .ot-learn-more { min-height: 0; min-width: 0; }
@@ -2233,11 +2435,14 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
 :root[data-task-split] {
   --panel-w: clamp(22rem, var(--task-panel-w, clamp(26rem, 42vw, 44rem)), max(22rem, min(64rem, 100vw - 38rem)));
 }
-/* The Notes page's docked note (note-pane-width D1, D2): room to write, about half of the
-   content by default, or the width chosen with its own handle (`--note-panel-w`, this
-   device only), within the docked task's bounds. */
-:root[data-note-split] {
-  --panel-w: clamp(22rem, var(--note-panel-w, clamp(30rem, 46vw, 48rem)), max(22rem, min(64rem, 100vw - 38rem)));
+/* The calendar's planning list (plan-list-resizable, GitHub issue #3234): the docked panel's
+   width, or the width chosen with its own handle (`--plan-panel-w`, this device only), within
+   the docked task's bounds. */
+:root[data-plan-docked] {
+  --panel-w: clamp(22rem, var(--plan-panel-w, 26rem), max(22rem, min(64rem, 100vw - 38rem)));
+}
+@media (min-width: 90rem) {
+  :root[data-plan-docked] { --panel-w: clamp(22rem, var(--plan-panel-w, 30rem), max(22rem, min(64rem, 100vw - 38rem))); }
 }
 /* The panel's resize handle: a hairline that takes the accent on hover, focus and drag. */
 .panel-resize::after {
@@ -2255,6 +2460,15 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
    inherited. It changes when a row comes or goes, and as an inherited property it restyled every
    element of the block's rows (about 800, 55 ms in the phone profile). */
 @property --block-rows { syntax: '<number>'; inherits: false; initial-value: 25; }
+
+/* An amount habit's day mark (DayMark, habit-mark-sweep): its share is a registered angle, so
+   the conic gradient sweeps to a new share over the moment instead of jumping. Reduced motion
+   keeps only colour transitions, and no motion zeroes the duration, so it changes at once there. */
+@property --share { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+[data-ring="partial"] {
+  background-image: conic-gradient(var(--hue-solid) var(--share), transparent 0);
+  transition-property: --share, color, background-color, border-color;
+}
 
 /* Printing a list (OpenSpec change print-lists): the browser's Print gives the page's title,
    its groups and every row as on screen, black on white in any theme, nothing else. The
@@ -2308,7 +2522,16 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
   [data-row-title] { -webkit-line-clamp: none !important; line-clamp: none !important; }
   [data-task-id] { break-inside: avoid; }
   [data-group-header] { break-after: avoid; }
+  /* A note printed from its menu (note-callouts D3): only its copy under <body> (noteExport.ts), as drawn on screen.
+     In this layer: an !important in a layer beats an unlayered one. */
+  :root[data-print-note] #root { display: none !important; }
+  :root[data-print-note] #print-note { display: block !important; max-width: 48rem; margin-inline: auto; }
+  #print-note > h1 { @apply mb-4 text-h2 font-semibold; }
+  #print-note > .notes-editor { padding-inline: 0 !important; }
+  #print-note .md-callout, #print-note pre, #print-note .md-drawing, #print-note table, #print-note img { break-inside: avoid; }
+  #print-note .md-callout { border: 1px solid var(--ot-border); }
 }
+#print-note { display: none; }
 }
 
 /* Outside every layer, so a rotate utility on a mirrored chevron loses to it. */
@@ -2362,4 +2585,111 @@ span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
     background-color: var(--ot-muted);
     mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
   }
+}
+
+/* The first-run setup's stage (full-page-setup D2, the "Notte" look the maintainer chose):
+   always dark (the element carries data-theme="dark"), a night-blue ground with a dot
+   grid and a glow of the person's accent, the display type tight and large. */
+:root {
+  --ot-setup-ground: oklch(0.17 0.03 264);
+  --ot-setup-dot: oklch(1 0 0 / 0.09);
+  --ot-setup-card: oklch(1 0 0 / 0.05);
+  --ot-setup-card-hover: oklch(1 0 0 / 0.08);
+  --ot-setup-step: oklch(1 0 0 / 0.16);
+}
+@layer components {
+  .setup-stage {
+    background:
+      radial-gradient(55% 60% at 82% 0%, color-mix(in oklch, var(--ot-accent) 24%, transparent) 0%, transparent 70%),
+      radial-gradient(circle at 1px 1px, var(--ot-setup-dot) 1px, transparent 1.5px) 0 0 / 28px 28px,
+      var(--ot-setup-ground);
+  }
+  .setup-display { margin: 0; font-weight: 650; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; color: var(--ot-text-strong); }
+  .setup-lead { font-size: 1.1875rem; line-height: 1.5; }
+  .setup-text { font-size: 0.9375rem; line-height: 1.5; }
+  .setup-card {
+    @apply touch-target rounded-[1.125rem] border-2 border-default transition duration-(--duration-ui) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
+    background: var(--ot-setup-card);
+  }
+  @media (hover: hover) { button.setup-card:not(.setup-card--on):hover { background: var(--ot-setup-card-hover); } }
+  .setup-card--on { border-color: var(--ot-accent); background: var(--ot-accent-soft); }
+  .setup-dot { background: var(--ot-setup-step); }
+  .setup-next { border-radius: 9999px; padding-inline: 1.75rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .setup-step { animation: setup-in 360ms var(--ease-calm) both; }
+  }
+}
+@keyframes setup-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* A background picture of your own (OpenSpec change background-picture), on this device only:
+   data-bg-picture and --bg-picture-url on <html> come from public/appearance.js and
+   lib/backgroundPicture.ts. The strength is fixed so text keeps its contrast. Veil: one fixed
+   layer behind the whole app draws the picture, blurred, under a veil of the canvas (about a
+   third of the picture shows); the sidebar column, the content frame and the phone's list let
+   it through, while bars, cards, menus and drawers keep their solid colours. Header: the picture
+   behind a day page's title (Today, Upcoming), under a dark scrim, with the head's text in white. */
+html[data-bg-picture="veil"] [data-app-shell] { isolation: isolate; }
+html[data-bg-picture="veil"] [data-app-shell]::before {
+  content: "";
+  position: fixed;
+  inset: -3rem;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(24px);
+  background: linear-gradient(color-mix(in srgb, var(--ot-canvas) 70%, transparent), color-mix(in srgb, var(--ot-canvas) 70%, transparent)), var(--bg-picture-url) center / cover no-repeat;
+}
+html[data-bg-picture="veil"] [data-app-shell] > main[data-app-frame],
+html[data-bg-picture="veil"] [data-app-shell] [data-phone-screen] { background-color: transparent; }
+@media (min-width: 48rem) and (pointer: fine), (min-width: 80rem) {
+  html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] { --sidebar-bg: transparent; }
+  /* The sidebar's sticky group headers take the column's colour: clear like it. */
+  html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] [class*="bg-(--sidebar-bg"] { background-color: transparent; }
+}
+html[data-bg-picture="header"] [data-page-head="day"],
+html[data-bg-picture="header"] [data-phone-head][data-day-head] {
+  position: relative;
+  top: auto;
+  margin-inline: calc(-1 * var(--spacing-page-gutter));
+  padding-inline: var(--spacing-page-gutter);
+  padding-top: 7rem;
+  padding-bottom: 1rem;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.38) 45%, rgb(0 0 0 / 0.64)), var(--bg-picture-url) center / cover no-repeat;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  --ot-text-strong: #fff;
+  --ot-text: #fff;
+  --ot-muted: rgb(255 255 255 / 0.88);
+  --ot-accent-text: #fff;
+  --ot-danger: #ffc2b8;
+  --ot-warning: #ffe0a3;
+  --ot-hover: rgb(255 255 255 / 0.16);
+  --ot-surface: rgb(0 0 0 / 0.24);
+  --ot-border: rgb(255 255 255 / 0.36);
+  --ot-border-input: rgb(255 255 255 / 0.5);
+  color: #fff;
+}
+/* On a phone the picture runs to the top, behind the bar (clear until the page scrolls), and the
+   list starts on a rounded edge over it. */
+html[data-bg-picture="header"] [data-phone-head][data-day-head] {
+  margin-top: calc(-3rem - max(0.25rem, var(--safe-top)));
+  padding-top: calc(10rem + max(0.25rem, var(--safe-top)));
+  padding-bottom: 2.25rem;
+  margin-inline: calc(-1 * var(--spacing-page-gutter) - 0.25rem);
+  padding-inline: calc(var(--spacing-page-gutter) + 0.25rem);
+  margin-bottom: 0.25rem;
+}
+html[data-bg-picture="header"] [data-phone-head][data-day-head]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1.25rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--ot-canvas);
+}
+html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [data-day-head]) {
+  --ot-text-strong: #fff;
+  --ot-text: #fff;
+  --ot-muted: rgb(255 255 255 / 0.9);
+  --ot-hover: rgb(255 255 255 / 0.16);
+  color: #fff;
 }

@@ -36,7 +36,7 @@ Only pages the sign-in leads through stay in the app; a link to another site on 
 
 ## Reminders
 
-Your server's reminders arrive as notifications with the task's name, without setting anything up; iOS asks to allow notifications when your first reminder is there, never at launch. They are scheduled on the phone from the web app's own data: the next seven days, with **Done**, **Snooze 10 min** and **Dismiss** on the notification. Each opens the app, which then completes the task or moves the reminder, because a local notification cannot change your tasks by itself. No push service is involved and nothing leaves the phone. **Settings → Notifications** in the app turns them off, and turns the task names off.
+Your server's reminders arrive as notifications with the task's name, without setting anything up; iOS asks to allow notifications when your first reminder is there, never at launch. They are scheduled on the phone from the web app's own data: the next seven days, with **Done**, **Snooze 10 min** and **Dismiss** on the notification. Each opens the app, which then completes the task or moves the reminder, because a local notification cannot change your tasks by itself. No push service is involved and nothing leaves the phone. Once a task is completed, on any device or by someone you share it with, its notification goes away when the app has synced: when you open it, or at its next background refresh. **Settings → Notifications** in the app turns them off, and turns the task names off.
 
 Two limits come from iOS. A WKWebView cannot receive web push, so unlike the [installed web app](push-notifications.md) the app has no immediate push; it refreshes the schedule whenever you open it, and iOS lets it refresh in the background about hourly when it decides to. Reminders that change while the app is closed can therefore arrive late, and notifications further away than seven days are not scheduled at all. If you want push per reminder, use the installed web app on iOS 16.4 or later; both can be on the same phone, and they share the same account.
 
@@ -56,11 +56,11 @@ A reminder marked **Urgent** (in its menu in the task panel, on any device) ring
 
 The app opens on its background colour, light or dark with the phone, and shows the page once it has loaded, so no white screen comes between them. A server that takes longer than five seconds gets the page as far as it has loaded; one that can't be reached gets the usual message.
 
-Long-press the app icon for **Add task** (quick add), **Today** or [**Change server**](#connect-to-your-server).
+Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server).
 
 ## Links to tasks
 
-A task's link in a calendar event, from the [calendar feed](calendar-feeds.md) or [calendar sync](calendar-sync.md), opens Safari. On a task's page Safari shows a banner with **Open**, which opens the task in the app. The app only opens links to the server it is connected to. Once you close the banner, Safari stops showing it on that site. iOS can't open these links in the app straight away, because a self-hosted server's address can't be built into the app.
+A task's link in a calendar event, from the [calendar feed](calendar-feeds.md) or [calendar sync](calendar-sync.md), opens Safari. On a task's page Safari shows a banner with **Open**, which opens the task in the app. On a [link that completes a task](android-app.md#complete-a-task-from-an-nfc-tag) (the task's link with `?complete`), the app asks **Complete task** as the web app does. The app only opens links to the server it is connected to. Once you close the banner, Safari stops showing it on that site. iOS can't open these links in the app straight away, because a self-hosted server's address can't be built into the app.
 
 ## Offline
 
@@ -72,13 +72,17 @@ The app appears in the share sheet of other apps. A link, some text or files ope
 
 ## Siri and Shortcuts
 
-Ask Siri **"What's on today in OpenTodo"**: it answers with today's count, the overdue count and up to five tasks with their times, from the list the app last published, without opening the app or asking the server. While your phone is locked, or for an encrypted account that was locked at the time, it gives the counts only. A list from an earlier day comes with its date. **"Open Today in OpenTodo"** and **"Open quick add in OpenTodo"** open the app there.
+Ask Siri **"What's on today in OpenTodo"**: it answers with today's count, the overdue count and up to five tasks with their times, from the list the app last published, without opening the app or asking the server. While your phone is locked, or for an encrypted account that was locked at the time, it gives the counts only. A list from an earlier day comes with its date. **"Open Today in OpenTodo"** and **"Open quick add in OpenTodo"** open the app there. **"New note in OpenTodo"** opens a new note, and **"Record a voice note in OpenTodo"** opens the recording sheet.
 
-All three are in the Shortcuts app, ready to use in your own shortcuts, and any of them can go on the Action Button (**Settings → Action Button → Shortcut**). Siri knows the phrases in each of the app's languages that it speaks itself.
+Siri also acts on the tasks you have. **"Complete a task in OpenTodo"** and **"Reschedule a task in OpenTodo"** ask which task, offering today's tasks and matching what you say, and Reschedule asks for the day. **"Find tasks in OpenTodo"** reads out up to five open tasks by their words, project or due day. The app answers these itself from what is on your phone, also offline, so the change syncs as any other. An encrypted account has to be unlocked first; if the app takes too long to answer, Siri says so and nothing changes.
+
+All eight are in the Shortcuts app, ready to use in your own shortcuts, and any of them can go on the Action Button (**Settings → Action Button → Shortcut**). To tick a chore where it happens, make a personal automation **When NFC tag is scanned** that runs **Complete a task** with that task chosen: a tap on the tag completes it (a repeating task moves to its next date). Siri knows the phrases in each of the app's languages that it speaks itself.
 
 ## Widgets
 
-**Today**, in the medium size, shows the tasks due today and the overdue ones, with the time and priority, from the last thing the web app published. Tap a task to open it. On iOS 17 and later, tap the circle beside a task to complete it: it leaves the widget at once, and the app records the completion the next time it runs (when you open it, or at its background refresh), as if you had ticked it in the app (a repeating task moves to its next date). A widget cannot start the app, so until then the task stays hidden. If the completion could not be recorded (an older server, an expired session), the task comes back half an hour later; tick it in the app. For an encrypted account the widget shows counts only, without circles, until you unlock.
+**Today** shows your day as a ring that closes as you complete tasks, from the last thing the web app published. The small size shows the ring with what is left and your next task; the medium size shows how many are done, your next task with its time and the minutes to it, and **Done**; the large size shows the ring and the tasks due today and the overdue ones, with the time and priority, and **Add task**. Tap a task to open it. On iOS 17 and later, tap **Done** or the circle beside a task to complete it: it leaves the widget at once, and the app records the completion the next time it runs (when you open it, or at its background refresh), as if you had ticked it in the app (a repeating task moves to its next date). A widget cannot start the app, so until then the task stays hidden. If the completion could not be recorded (an older server, an expired session), the task comes back half an hour later; tick it in the app. For an encrypted account the widget shows counts only, without circles, until you unlock.
+
+On the **Lock Screen**, Today draws your day as a dial: the tasks with a time are dots on a clock face, the next one larger, with the minutes left to it beside it or under it.
 
 **Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace the same way, with the same circles; tap outside a task to open the Inbox.
 
@@ -112,6 +116,10 @@ Completing a task gives the phone's success tap, and adding a task or picking up
 
 Tapping does not flash, holding a button or a tab does not select its label, and holding a link does not lift a preview of it. Text in tasks, notes and comments is selected and copied the usual way: hold a word. Pulling a list past its top no longer drags or reloads the app. Pinch to zoom works everywhere, unless you turn it off for this device in **Settings → Appearance → Allow pinch zoom**. The app's text follows Dynamic Type (**Settings → Accessibility → Display & Text Size → Larger Text** on the iPhone); **Settings → Appearance → Text size** in the app overrides it. Tap the status bar to scroll back to the top of a list, a note or the calendar, or of an open sheet or panel.
 
+## iPad with a keyboard and trackpad
+
+With a hardware keyboard, the [keyboard shortcuts](keyboard.md) work as they do in a browser. Hold **⌘** to see the main ones: **⌘N** new task, **⌘K** search, and **⌘1**, **⌘2** and **⌘3** for Today, Inbox and Upcoming. A trackpad or mouse shows hover states as on a computer. The app runs in Split View, Slide Over and Stage Manager windows of any size, and keeps what you were doing when you resize them.
+
 ## Face ID unlock
 
 On a phone with Face ID or Touch ID, the [encrypted account](e2ee.md) offers **Unlock with Face ID next time**. After you unlock with the passphrase, the app keeps a copy of the account key encrypted by the Secure Enclave under a key that opens only with your face or finger, and the unlock screen offers that from then on; the passphrase still works.
@@ -120,13 +128,31 @@ The copy never leaves the phone. It is deleted when you sign out, reset the pass
 
 ## Voice notes and photos
 
-The web app records voice notes and can attach a photo taken with the camera. iOS ends an app that asks for either without declaring it first, so the app declares both and the system's question comes from the app; as everywhere else, only your server is ever loaded, so no other page can ask. The Android app declares the microphone and asks the first time you dictate. It does not declare the camera, so taking a photo from the page stays iOS-only.
+The web app records voice notes and can attach a photo taken with the camera. iOS ends an app that asks for either without declaring it first, so the app declares both and the system's question comes from the app; as everywhere else, only your server is ever loaded, so no other page can ask. The Android app declares the microphone and asks the first time you dictate. It does not declare the camera: the phone's camera app [takes the photo](android-app.md#taking-a-photo).
 
-## Native screens (beta)
+## Native screens
 
-**Settings → Appearance → Theme → Native screens (beta)** lets the app itself draw the tab bar, the add button and the moves between screens on an iPhone with iOS 17 or later. A task or a project slides in over the page you were on, and a swipe from the left edge slides it away again. At Inbox, Today or Upcoming the same swipe opens the menu. The other pages, their sheets and their menus stay the same.
+**Settings → Appearance → Theme → Native screens** lets the app itself draw the tab bar, the add button and the moves between screens on an iPhone or iPad with iOS 17 or later. A task or a project slides in over the page you were on, and a swipe from the left edge slides it away again. At Inbox, Today or Upcoming the same swipe opens the menu. The other pages, their sheets and their menus stay the same. It is on at first and applies to this device only, at once; turn the switch off for the web app's own look.
 
-It is off at first and applies to this iPhone only, at once. On an iPad the app keeps the usual tab bar. To go back to the usual look, turn the switch off.
+Today is drawn by the app too. Swipe a task to the right to complete it, or to the left to pick a day. Hold a task for its actions, or hold it and move your finger to put it elsewhere in its group. Tap it to open it, and pull the list down to sync. When the app starts, the Today you left shows at once. With VoiceOver, each task's actions are in the Actions rotor.
+
+Inbox, Upcoming and your projects are drawn the same way, with the project's colour beside its title. Upcoming's week strip jumps to a day. Hold a task and move it to change its place in its section, as in Today, or past a heading to move it to another day, part of the day, project group or section. Holding a task also shows Today, Tomorrow, **Move up** and **Move down**, and **More actions…** opens the page's full menu for it (Edit, Add subtask, Deadline, Labels, Assign, Duplicate and the rest). Going back to a list you have seen shows it at once, and when the app starts, the list you left shows at once. Boards and the other pages stay the same.
+
+**More options** at the end of a list's **•••** menu opens the page's own menu for that list (a project's, a label's, the Inbox's, Today's or Upcoming's) with everything in it. Today's menu has **Display options** too. In a project you can edit, **Add a section** is in the menu and each section has its own **•••** menu (rename, move, archive, delete and the rest).
+
+The **add button** opens the app's own quick add, with the keyboard already up. The words it understands are tinted in their chip's colour and shown as chips (tap a chip's × to keep its words as text), and the buttons below add a date, a priority, a project or a label. Send adds the task to the list you are on, with Undo, and the field stays open for the next one; pasting several lines adds them all. The **+** beside a section adds into that section, and holding the Inbox tab opens quick add over the Inbox. **More options** opens the page's own quick add with your line, for notes, voice and files. In Notes the add button still adds a note, and a locked account opens the page's quick add.
+
+It is off at first and applies to this device only, at once. To go back to the usual look, turn the switch off.
+
+### On iPad
+
+On an iPad, or any window 600 pt wide or more, the app shows its own sidebar beside the lists, with the same places, favourites, projects, labels and filters, counts and folds as the page's sidebar. From 900 pt a task opens in a pane beside its list, which keeps its place and marks the open task; opening another task replaces it, and Back closes it. Below 900 pt a task slides in over the list, as on an iPhone. In a narrow Split View or Stage Manager window the sidebar shrinks to a rail of icons. Quick add opens as a sheet in the middle of the screen. With a hardware keyboard, Space completes the focused task with Undo and Delete deletes it; every other key is a [keyboard shortcut](keyboard.md) of the page.
+
+## Apple Watch
+
+The Apple Watch app shows Today from your iPhone: tap a task to complete it, and the **+** adds one by dictation, scribble or keyboard, as quick add on the phone would read it. It has two complications. **Today**, in a round slot, shows one number: the minutes to your next task when it is less than an hour away, with a ring that closes as it nears, otherwise how many tasks are left today, in the day's ring, and a tick when nothing is left; in a corner, the line at the top or a wide slot it shows the minutes and the next task. **Add task** is a + that opens a new task: tap the button and say it, with its day and time ("Call Marco tomorrow at 9"). The watch never syncs or talks to your server itself: everything goes through the OpenTodo app on your iPhone, which answers even when it is closed. While an encrypted account is locked, the watch shows the count only.
+
+It comes with the iPhone app: open the **Watch** app on your iPhone, find OpenTodo and tap **Install**.
 
 ## Building it
 

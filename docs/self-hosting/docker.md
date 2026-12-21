@@ -48,7 +48,7 @@ To add more people, keep sign-up closed and create single-use invitation links i
 - Data lives in the named volume `opentodo-data`, mounted at `/data`.
 - Change the host port with `OPENTODO_PORT` in `.env`, and the host address it is published on with `OPENTODO_BIND` (default `0.0.0.0`, every interface, so other devices on your network reach it). Behind a reverse proxy on the same machine, `OPENTODO_BIND=127.0.0.1` is the safer choice: only the proxy reaches the server. That `.env` value is not passed into the container, so the process keeps listening on 8080 and the mapping stays `host:8080`. To move the process, set `OPENTODO_PORT` in the container's own environment and publish that container port (`-p 7610:7610 -e OPENTODO_PORT=7610`). An invalid port stops startup with a message naming the variable. The health check probes the port the process is using.
 - Every variable in the [configuration reference](configuration.md) can be set in `.env`; the compose file passes them to the container. With `docker run`, pass them with `-e`.
-- The compose file pulls `ghcr.io/opentodoapp/opentodo:stable`, which every release moves. To stay on one release line use `:1.17` (its fixes only), to pin one version `:1.17.2`; `:latest` follows the main branch and carries unreleased changes; it reports its version as `dev+<commit>`, the commit it was built from. The running version is shown in **Settings → About**, at the bottom of the sign-in screen, at `/healthz` and in the startup log line `opentodo listening`.
+- The compose file pulls `ghcr.io/opentodoapp/opentodo:stable`, which every release moves. To stay on one release line use `:1.25` (its fixes only), to pin one version `:1.25.2`; `:latest` follows the main branch and carries unreleased changes; it reports its version as `dev+<commit>`, the commit it was built from. The running version is shown in **Settings → About**, at `/healthz` to a request with an API token, and in the startup log line `opentodo listening`; the server does not tell it to visitors who are not signed in.
 - To build locally instead of pulling: replace `image: ghcr.io/opentodoapp/opentodo:stable` with `build: .`.
 
 ## Plain `docker run`
@@ -82,6 +82,17 @@ level=ERROR msg="OPENTODO_TRUSTED_PROXIES: invalid entries ignored" invalid=clou
 ```
 
 The owner also sees a **Server configuration warning** at the top of **Settings** and of **Settings → People**, naming the ignored value. Admins, members and API tokens do not see it. Correct the value and restart the container; the warning goes away.
+
+### One address at home and over Tailscale
+
+The server has one address, `OPENTODO_BASE_URL`: emailed links, invitations and calendar feeds need one, and a page opened under another name is refused at sign-in. To use the phone apps both at home and away without installing your own certificate authority on every phone, make Tailscale's https name that address:
+
+1. Turn on **HTTPS Certificates** on the DNS page of the Tailscale admin console.
+2. On the server, run `tailscale serve --bg --https=443 http://127.0.0.1:8080`.
+3. Set `OPENTODO_BASE_URL=https://<machine>.<tailnet>.ts.net` (the full name is in the admin console) and restart.
+4. Open that address on every device, at home too. Tailscale connects devices on the same network directly, so it stays as fast as the local address.
+
+The [command line](../cli.md) and other clients signed in with an API token keep working at any address.
 
 ### Email to task
 
@@ -147,11 +158,11 @@ Push is the only outbound traffic that is on by default (webhooks, backups to S3
 
 ## AI assistants (MCP)
 
-The [MCP endpoint](../mcp.md) at `/mcp` is off until the owner enables it in **Settings → Integrations → AI assistants** (or `OPENTODO_MCP=true` presets it on the first start). It is read-only unless the owner also allows assistant changes (`OPENTODO_MCP_WRITES=true` presets that on the first start) and a user allows them for their account. It needs no extra port or container: assistants reach it through the same URL and reverse proxy as the app, with an API token in the `Authorization` header. Proxies that buffer or rewrite requests need nothing special, since every answer is a plain JSON response (no event stream). The server makes no outbound request for it. If your proxy logs request headers, exclude `Authorization`.
+The [MCP endpoint](../mcp.md) at `/mcp` is off until the owner enables it in **Settings → AI → AI apps** (or `OPENTODO_MCP=true` presets it on the first start). It is read-only unless the owner also allows assistant changes (`OPENTODO_MCP_WRITES=true` presets that on the first start) and a user allows them for their account. It needs no extra port or container: assistants reach it through the same URL and reverse proxy as the app, with an API token in the `Authorization` header. Proxies that buffer or rewrite requests need nothing special, since every answer is a plain JSON response (no event stream). The server makes no outbound request for it. If your proxy logs request headers, exclude `Authorization`.
 
 ## In-app assistant
 
-The [assistant](../assistant.md) is off until the owner turns it on in **Settings → Integrations → Assistant**. There is no environment variable for it: providers, models and keys are set in Settings, and keys are stored in `/data/secrets/assistant.json` (mode 0600), which backups never include. While it is off, the server makes no request to any model provider.
+The [assistant](../assistant.md) is off until the owner turns it on in **Settings → AI → Assistant**. There is no environment variable for it: providers, models and keys are set in Settings, and keys are stored in `/data/secrets/assistant.json` (mode 0600), which backups never include. While it is off, the server makes no request to any model provider.
 
 When it is on, the server makes outbound HTTPS requests only to the provider the owner enabled (and, when the owner lets members bring their own key, to the built-in host of the provider a member chose for their key) and only while someone is waiting for an answer (plus **Test connection**, for the owner and for a member's own provider):
 
@@ -315,7 +326,20 @@ Before an image is published, CI starts it the way Coolify does (health check, o
 
 ## Health
 
-`GET /healthz` returns `{"status":"ok","version":"..."}`, and so does `GET /api/v1/health` for proxies that keep `/healthz` for themselves ([Pomerium, Cloud Run](#proxies-that-answer-healthz-themselves-pomerium-cloud-run)). The image defines a `HEALTHCHECK` that runs `/opentodo healthcheck`, which works without curl or a shell.
+`GET /healthz` returns `{"status":"ok","version":"..."}` (the version only with an API token or session, empty otherwise), and so does `GET /api/v1/health` for proxies that keep `/healthz` for themselves ([Pomerium, Cloud Run](#proxies-that-answer-healthz-themselves-pomerium-cloud-run)). The image defines a `HEALTHCHECK` that runs `/opentodo healthcheck`, which works without curl or a shell.
+
+The repository's `docker-compose.yml` repeats it, so a compose file of your own can copy it. The image has no shell, curl or wget, so the test runs the binary itself:
+
+```yaml
+services:
+  opentodo:
+    healthcheck:
+      test: ["CMD", "/opentodo", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+```
 
 ## Resource usage
 

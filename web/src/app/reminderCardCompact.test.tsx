@@ -8,8 +8,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from '../lib/db'
 import { createTask, resetDeviceId } from '../lib/ops'
 import { addReminder } from '../lib/reminders'
+import { fromLocalParts, snoozeUntilStart } from '../lib/reminderTime'
 import { click, render, waitFor } from '../ui/test-utils'
 import { COMPACT_REMINDER_QUERY, ReminderToasts } from './ReminderToasts'
+import { setReminderCardsShown } from '../lib/reminderCardsPref'
 
 const originalMatchMedia = window.matchMedia
 let n = 0
@@ -50,8 +52,8 @@ describe('the reminder card', () => {
     await waitFor(() => document.activeElement === snooze, 'focus on Snooze')
 
     await click(snooze)
-    await waitFor(() => items().length === 3, 'the snooze choices')
-    expect(items().map((i) => i.textContent?.trim())).toEqual(['Snooze 10 min', '1 hour', 'Tomorrow 09:00'])
+    await waitFor(() => items().length === 4, 'the snooze choices')
+    expect(items().map((i) => i.textContent?.trim())).toEqual(['Snooze 10 min', '1 hour', 'Tomorrow 09:00', 'Until…'])
     const before = Date.now()
     await click(items()[1])
     await waitFor(async () => ((await db.reminders.get(first))?.fire_at ?? 0) >= before + 3_600_000, 'snoozed by an hour')
@@ -63,6 +65,19 @@ describe('the reminder card', () => {
     await waitFor(() => document.activeElement === button(cards()[0], 'Snooze'), 'focus on the next card')
     await click(button(cards()[0], 'Dismiss')!)
     await waitFor(() => cards().length === 0, 'no card left')
+    await r.unmount()
+  })
+
+  // reminders-in-app-switch (#3261): the device's switch off, no card; on again, the card is back.
+  it('shows no card while Reminders in the app is off on this device', async () => {
+    media(false)
+    await twoDue()
+    const r = await render(<ReminderToasts />)
+    await waitFor(() => cards().length === 2, 'the cards')
+    await setReminderCardsShown(false)
+    await waitFor(() => cards().length === 0, 'no card while off')
+    await setReminderCardsShown(true)
+    await waitFor(() => cards().length === 2, 'the cards back')
     await r.unmount()
   })
 
@@ -98,8 +113,32 @@ describe('the reminder card', () => {
     await twoDue()
     const r = await render(<ReminderToasts />)
     await waitFor(() => cards().length === 2, 'two cards')
-    expect(actions(cards()[0])).toEqual(['Done', 'Snooze 10 min', '1 hour', 'Tomorrow 09:00', 'Dismiss'])
+    expect(actions(cards()[0])).toEqual(['Done', 'Snooze 10 min', '1 hour', 'Tomorrow 09:00', 'Until…', 'Dismiss'])
     await waitFor(() => document.activeElement === button(cards()[0], 'Snooze 10 min'), 'focus on the first snooze button')
+    await r.unmount()
+  })
+
+  it('Until… snoozes to a chosen date and time, and Escape closes only its fields (#3123)', async () => {
+    media(false)
+    const task = await createTask({ title: 'Renew passport', due: null })
+    const id = await addReminder(task, { kind: 'absolute', fire_at: Date.now() - 60_000 })
+    const r = await render(<ReminderToasts />)
+    await waitFor(() => cards().length === 1, 'the card')
+
+    await click(button(cards()[0], 'Until…')!)
+    await waitFor(() => !!cards()[0].querySelector('[data-snooze-until]'), 'the date and time fields')
+    // Escape on the fields closes them; the reminder is not dismissed.
+    cards()[0].querySelector('[data-snooze-until]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await waitFor(() => !cards()[0]?.querySelector('[data-snooze-until]') && !!button(cards()[0], 'Until…'), 'the buttons again')
+    expect((await db.reminders.get(id))?.dismissed_at ?? null).toBeNull()
+
+    await click(button(cards()[0], 'Until…')!)
+    await waitFor(() => !!cards()[0].querySelector('[data-snooze-until]'), 'the fields again')
+    const start = snoozeUntilStart(Date.now())
+    await click(button(cards()[0], 'Snooze')!)
+    await waitFor(async () => (await db.reminders.get(id))?.fire_at === fromLocalParts(start.date, start.time), 'snoozed to the next full hour')
+    expect((await db.reminders.get(id))?.delivered_at ?? null).toBeNull()
+    await waitFor(() => cards().length === 0, 'the card gone until then')
     await r.unmount()
   })
 })

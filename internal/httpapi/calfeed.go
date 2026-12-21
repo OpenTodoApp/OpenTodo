@@ -4,11 +4,13 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -18,6 +20,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/calsync"
 	"github.com/OpenTodoApp/opentodo/internal/freetime"
 	ob "github.com/OpenTodoApp/opentodo/internal/outbound"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
@@ -40,14 +43,15 @@ func (s *Server) registerCalendarFeedRoutes(mux *routes) {
 
 	s.switchRoutes(mux, "/api/v1/settings/calendar-feeds", switchRoute{sw: s.calFeedsOn,
 		get: signedIn.DemoDenied(), put: ownerOnly("manage the calendar feeds setting").DemoDenied()})
-	mux.handle("GET /api/v1/calendar-feeds/subscriptions", signedIn.DemoDenied(), s.feedsGate(s.handleListSubscriptions))
-	mux.handle("POST /api/v1/calendar-feeds/subscriptions", signedIn.DemoDenied(), s.feedsGate(s.handleCreateSubscription))
-	mux.handle("PATCH /api/v1/calendar-feeds/subscriptions/{id}", signedIn.DemoDenied(), s.feedsGate(s.handlePatchSubscription))
-	mux.handle("DELETE /api/v1/calendar-feeds/subscriptions/{id}", signedIn.DemoDenied(), s.feedsGate(s.handleDeleteSubscription))
-	mux.handle("POST /api/v1/calendar-feeds/subscriptions/{id}/refresh", signedIn.DemoDenied(), s.feedsGate(s.handleRefreshSubscription))
-	mux.handle("GET /api/v1/calendar-feeds/events", signedIn.DemoDenied(), s.eventsGate(s.handleCalendarEvents))
+	mux.handle("GET /api/v1/calendar-feeds/subscriptions", signedIn.DemoDenied().Workspaces(), s.feedsGate(s.handleListSubscriptions))
+	mux.handle("POST /api/v1/calendar-feeds/subscriptions", signedIn.DemoDenied().Workspaces(), s.feedsGate(s.handleCreateSubscription))
+	mux.handle("PATCH /api/v1/calendar-feeds/subscriptions/{id}", signedIn.DemoDenied().Workspaces(), s.feedsGate(s.handlePatchSubscription))
+	mux.handle("DELETE /api/v1/calendar-feeds/subscriptions/{id}", signedIn.DemoDenied().Workspaces(), s.feedsGate(s.handleDeleteSubscription))
+	mux.handle("POST /api/v1/calendar-feeds/subscriptions/{id}/refresh", signedIn.DemoDenied().Workspaces(), s.feedsGate(s.handleRefreshSubscription))
+	mux.handle("GET /api/v1/calendar-feeds/events", signedIn.DemoDenied().Workspaces(), s.eventsGate(s.handleCalendarEvents))
 	mux.handle("GET /api/v1/calendar-feeds/feed", signedIn.DemoDenied(), s.feedsGate(s.handleGetFeed))
 	mux.handle("POST /api/v1/calendar-feeds/feed", signedIn.Recent().DemoDenied(), s.feedsGate(s.handleRotateFeed))
+	mux.handle("PATCH /api/v1/calendar-feeds/feed", signedIn.DemoDenied(), s.feedsGate(s.handlePatchFeed))
 	mux.handle("DELETE /api/v1/calendar-feeds/feed", signedIn.DemoDenied(), s.feedsGate(s.handleRevokeFeed))
 	mux.handle("GET /feeds/{secret}/tasks.ics", public("calendar apps authenticate with the secret in the address").DemoDenied(), s.handleTaskFeed)
 }
@@ -69,8 +73,53 @@ func (s *Server) feedsGate(next http.HandlerFunc) http.HandlerFunc {
 	return switchGate(s.calFeedsOn, "feeds_disabled", "calendar feeds are not enabled")(next)
 }
 
+// calReader is who reads calendars in a request: the account, limited to the
+// token's workspaces when it has a limit (workspace-calendars D4).
+func calReader(ctx context.Context) calfeed.Reader {
+	return calfeed.Reader{UserID: userFrom(ctx).ID, Workspaces: opsync.ReachWorkspaces(ctx)}
+}
+
+// subscriptionError answers what went wrong with one subscription.
+func (s *Server) subscriptionError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, calfeed.ErrNotFound):
+		writeError(w, http.StatusNotFound, "not_found", "calendar subscription not found")
+	case errors.Is(err, calfeed.ErrNotYours):
+		writeError(w, http.StatusForbidden, "forbidden", "only the person who added this calendar can change it")
+	case errors.Is(err, calfeed.ErrWorkspace):
+		writeError(w, http.StatusNotFound, "not_found", "workspace not found")
+	case errors.Is(err, calfeed.ErrLimit):
+		writeError(w, http.StatusBadRequest, "limit_reached", fmt.Sprintf("you can subscribe to at most %d calendars", calfeed.MaxSubscriptions))
+	default:
+		s.internal(w, err)
+	}
+}
+
+// subscriptionReaders lists who reads a subscription now, for tellReaders.
+func (s *Server) subscriptionReaders(ctx context.Context, id string) []string {
+	ids, err := s.calWorker.Store.Audience(ctx, id)
+	if err != nil {
+		s.log.Error("calendar feeds: readers", "err", err)
+	}
+	return ids
+}
+
+// tellReaders wakes the devices of the people who read a subscription before
+// or after a change of it (workspace-calendars D7).
+func (s *Server) tellReaders(lists ...[]string) {
+	told := map[string]bool{}
+	for _, list := range lists {
+		for _, id := range list {
+			if !told[id] {
+				told[id] = true
+				s.sync.Notifier().NotifyCalendar(id)
+			}
+		}
+	}
+}
+
 func (s *Server) handleListSubscriptions(w http.ResponseWriter, r *http.Request) {
-	list, err := s.calWorker.Store.List(r.Context(), userFrom(r.Context()).ID)
+	list, err := s.calWorker.Store.List(r.Context(), calReader(r.Context()))
 	if err != nil {
 		s.internal(w, err)
 		return
@@ -83,6 +132,26 @@ type subscriptionInput struct {
 	Name    *string `json:"name"`
 	Color   *string `json:"color"`
 	Enabled *bool   `json:"enabled"`
+	// WorkspaceID shares the calendar with a workspace; null shares it with nobody.
+	WorkspaceID optionalString `json:"workspaceId"`
+}
+
+// optionalString tells an absent field (Set false) from null (Value "").
+type optionalString struct {
+	Set   bool
+	Value string
+}
+
+func (o *optionalString) UnmarshalJSON(b []byte) error {
+	o.Set = true
+	var v *string
+	if err := json.Unmarshal(b, &v); err != nil {
+		return err
+	}
+	if v != nil {
+		o.Value = *v
+	}
+	return nil
 }
 
 // checkSubscriptionURL normalises and checks an address: webcal is https, the
@@ -106,10 +175,15 @@ func (s *Server) checkSubscriptionURL(ctx context.Context, raw string) (string, 
 }
 
 func (s *Server) handleCreateSubscription(w http.ResponseWriter, r *http.Request) {
-	uid := userFrom(r.Context()).ID
+	reader := calReader(r.Context())
+	uid := reader.UserID
 	var in subscriptionInput
 	if err := readJSON(r, &in); err != nil || in.URL == nil {
-		badBodyWith(w, err, "invalid_input", `body must be {"url": "...", "name"?: "...", "color"?: "..."}`)
+		badBodyWith(w, err, "invalid_input", `body must be {"url": "...", "name"?: "...", "color"?: "...", "workspaceId"?: "..."}`)
+		return
+	}
+	if !reader.Reaches(in.WorkspaceID.Value) {
+		writeSharedOnly(w)
 		return
 	}
 	target, code, msg := s.checkSubscriptionURL(r.Context(), *in.URL)
@@ -122,22 +196,28 @@ func (s *Server) handleCreateSubscription(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many calendar fetches; try again later")
 		return
 	}
-	sub, err := s.calWorker.Store.Create(r.Context(), uid, target, name, color)
-	if errors.Is(err, calfeed.ErrLimit) {
-		writeError(w, http.StatusBadRequest, "limit_reached", fmt.Sprintf("you can subscribe to at most %d calendars", calfeed.MaxSubscriptions))
-		return
-	}
+	sub, err := s.calWorker.Store.Create(r.Context(), uid, target, name, color, in.WorkspaceID.Value)
 	if err != nil {
-		s.internal(w, err)
+		s.subscriptionError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"subscription": s.fetchNow(r.Context(), sub)})
+	sub = s.fetchNow(r.Context(), sub)
+	if in.WorkspaceID.Value != "" {
+		s.tellReaders(s.subscriptionReaders(r.Context(), sub.ID))
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"subscription": sub})
+}
+
+// writeSharedOnly refuses a token limited to workspaces that would keep or take
+// a calendar out of them.
+func writeSharedOnly(w http.ResponseWriter) {
+	writeError(w, http.StatusForbidden, "token_restricted", "this token is limited to chosen workspaces; share the calendar with one of them (workspaceId)")
 }
 
 // fetchNow runs one inline fetch and returns the subscription as stored after it.
 func (s *Server) fetchNow(ctx context.Context, sub *calfeed.Subscription) *calfeed.Subscription {
 	_, _ = s.calWorker.Refresh(ctx, sub)
-	if fresh, err := s.calWorker.Store.Get(ctx, sub.UserID, sub.ID); err == nil {
+	if fresh, err := s.calWorker.Store.Get(ctx, calfeed.Reader{UserID: sub.UserID}, sub.ID); err == nil {
 		return fresh
 	}
 	return sub
@@ -151,10 +231,20 @@ func trimTo(p *string, n int) string {
 }
 
 func (s *Server) handlePatchSubscription(w http.ResponseWriter, r *http.Request) {
-	uid := userFrom(r.Context()).ID
+	reader, id := calReader(r.Context()), r.PathValue("id")
+	uid := reader.UserID
 	var in subscriptionInput
 	if err := readJSON(r, &in); err != nil {
 		badBodyWith(w, err, "invalid_input", "body must be a JSON object")
+		return
+	}
+	// Before the address is looked up or a fetch is counted.
+	if _, err := s.calWorker.Store.Own(r.Context(), reader, id); err != nil {
+		s.subscriptionError(w, err)
+		return
+	}
+	if in.WorkspaceID.Set && !reader.Reaches(in.WorkspaceID.Value) {
+		writeSharedOnly(w)
 		return
 	}
 	p := calfeed.Patch{Enabled: in.Enabled}
@@ -178,43 +268,38 @@ func (s *Server) handlePatchSubscription(w http.ResponseWriter, r *http.Request)
 		v := trimTo(in.Color, 32)
 		p.Color = &v
 	}
-	sub, err := s.calWorker.Store.Update(r.Context(), uid, r.PathValue("id"), p)
-	if errors.Is(err, calfeed.ErrNotFound) {
-		writeError(w, http.StatusNotFound, "not_found", "calendar subscription not found")
-		return
+	if in.WorkspaceID.Set {
+		p.WorkspaceID = &in.WorkspaceID.Value
 	}
+	before := s.subscriptionReaders(r.Context(), id)
+	sub, err := s.calWorker.Store.Update(r.Context(), reader, id, p)
 	if err != nil {
-		s.internal(w, err)
+		s.subscriptionError(w, err)
 		return
 	}
 	if p.URL != nil {
 		sub = s.fetchNow(r.Context(), sub)
 	}
+	s.tellReaders(before, s.subscriptionReaders(r.Context(), id))
 	writeJSON(w, http.StatusOK, map[string]any{"subscription": sub})
 }
 
 func (s *Server) handleDeleteSubscription(w http.ResponseWriter, r *http.Request) {
-	err := s.calWorker.Store.Delete(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"))
-	if errors.Is(err, calfeed.ErrNotFound) {
-		writeError(w, http.StatusNotFound, "not_found", "calendar subscription not found")
+	id := r.PathValue("id")
+	before := s.subscriptionReaders(r.Context(), id)
+	if err := s.calWorker.Store.Delete(r.Context(), calReader(r.Context()), id); err != nil {
+		s.subscriptionError(w, err)
 		return
 	}
-	if err != nil {
-		s.internal(w, err)
-		return
-	}
+	s.tellReaders(before)
 	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Server) handleRefreshSubscription(w http.ResponseWriter, r *http.Request) {
 	uid := userFrom(r.Context()).ID
-	sub, err := s.calWorker.Store.Get(r.Context(), uid, r.PathValue("id"))
-	if errors.Is(err, calfeed.ErrNotFound) {
-		writeError(w, http.StatusNotFound, "not_found", "calendar subscription not found")
-		return
-	}
+	sub, err := s.calWorker.Store.Own(r.Context(), calReader(r.Context()), r.PathValue("id"))
 	if err != nil {
-		s.internal(w, err)
+		s.subscriptionError(w, err)
 		return
 	}
 	if !s.calFetchLimiter.allow(uid) {
@@ -239,15 +324,18 @@ func (s *Server) handleCalendarEvents(w http.ResponseWriter, r *http.Request) {
 	uid := userFrom(r.Context()).ID
 	// Connected calendars (calendar-two-way D10) are served while calendar sync
 	// is on, the user's subscriptions while calendar feeds are.
-	feeds, managed := s.calFeedsOn.On(r.Context()), s.calsyncOn.On(r.Context())
-	events, err := s.calWorker.Store.EventsOf(r.Context(), uid, from, to, feeds, managed)
+	// A token limited to workspaces reaches only what is shared with them, never
+	// a connected calendar (workspace-calendars D4).
+	reader := calReader(r.Context())
+	feeds, managed := s.calFeedsOn.On(r.Context()), s.calsyncOn.On(r.Context()) && !reader.Limited()
+	events, err := s.calWorker.Store.EventsOf(r.Context(), reader, from, to, feeds, managed)
 	if err != nil {
 		s.internal(w, err)
 		return
 	}
 	subs, own := []calfeed.Subscription{}, 0
 	if feeds {
-		if subs, err = s.calWorker.Store.List(r.Context(), uid); err != nil {
+		if subs, err = s.calWorker.Store.List(r.Context(), reader); err != nil {
 			s.internal(w, err)
 			return
 		}
@@ -272,13 +360,17 @@ func (s *Server) handleCalendarEvents(w http.ResponseWriter, r *http.Request) {
 		Color         string `json:"color"`
 		Enabled       bool   `json:"enabled"`
 		LastSuccessAt *int64 `json:"lastSuccessAt"`
+		// WorkspaceID is the workspace it is shared with, if any, and Mine whether
+		// the caller added it.
+		WorkspaceID *string `json:"workspaceId"`
+		Mine        bool    `json:"mine"`
 		// Managed is a calendar sync connection's calendar, not a subscription.
 		Managed bool `json:"managed,omitempty"`
 		*managedSub
 	}
 	info := []subInfo{}
 	for i, sub := range subs {
-		info = append(info, subInfo{sub.ID, sub.Name, sub.Color, sub.Enabled, sub.LastSuccessAt, i >= own, managedInfo[sub.ID]})
+		info = append(info, subInfo{sub.ID, sub.Name, sub.Color, sub.Enabled, sub.LastSuccessAt, sub.WorkspaceID, sub.Mine || i >= own, i >= own, managedInfo[sub.ID]})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"events": events, "subscriptions": info})
 }
@@ -290,6 +382,21 @@ type managedSub struct {
 	CalendarURL  string       `json:"calendarUrl"`
 	Caps         calsync.Caps `json:"caps"`
 	EditEvents   bool         `json:"editEvents"`
+	// SyncState is the connection's state while it is failed, reconnect or
+	// stopped, with its name and last success, so the calendar views say so
+	// (calsync-health-in-views).
+	SyncState      string `json:"syncState,omitempty"`
+	ConnectionName string `json:"connectionName"`
+	SyncedAt       *int64 `json:"syncedAt"`
+}
+
+// troubled is a connection's state when it needs the person's attention.
+func troubled(c *calsync.Connection) string {
+	switch st := c.State(); st {
+	case calsync.StateFailed, calsync.StateReconnect, calsync.StateStopped:
+		return st
+	}
+	return ""
 }
 
 // decorateManaged sets rev, access and changedBy on the events of connected
@@ -314,7 +421,8 @@ func (s *Server) decorateManaged(ctx context.Context, uid string, events []calfe
 			if cal := c.Calendar(url); cal != nil {
 				caps = cal.CapsOf()
 			}
-			out[mc.SubscriptionID] = &managedSub{ConnectionID: c.ID, CalendarURL: url, Caps: caps, EditEvents: c.EditEvents}
+			out[mc.SubscriptionID] = &managedSub{ConnectionID: c.ID, CalendarURL: url, Caps: caps, EditEvents: c.EditEvents,
+				SyncState: troubled(c), ConnectionName: c.Name, SyncedAt: c.LastSuccessAt}
 		}
 	}
 	rows := make([]*calfeed.EventRow, len(events))
@@ -352,6 +460,34 @@ func (s *Server) handleRotateFeed(w http.ResponseWriter, r *http.Request) {
 		s.audit.Record(r.Context(), audit.CalendarFeedCreated(uid))
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"feed": f, "url": s.publicOrigin(r) + "/feeds/" + secret + "/tasks.ics"})
+}
+
+// handlePatchFeed changes what the task feed holds: {includeHabits}
+// (feed-without-habits). 404 while there is no feed URL.
+func (s *Server) handlePatchFeed(w http.ResponseWriter, r *http.Request) {
+	uid := userFrom(r.Context()).ID
+	var body struct {
+		IncludeHabits *bool `json:"includeHabits"`
+	}
+	if err := readJSON(r, &body); err != nil || body.IncludeHabits == nil {
+		writeErrorWith(w, http.StatusBadRequest, "invalid_input", "includeHabits must be true or false", map[string]any{"field": "includeHabits"})
+		return
+	}
+	f, err := s.calWorker.Store.Feed(r.Context(), uid)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	if f == nil {
+		writeError(w, http.StatusNotFound, "not_found", "there is no feed URL")
+		return
+	}
+	if err := s.calWorker.Store.SetFeedIncludesHabits(r.Context(), uid, *body.IncludeHabits); err != nil {
+		s.internal(w, err)
+		return
+	}
+	f.IncludeHabits = *body.IncludeHabits
+	writeJSON(w, http.StatusOK, map[string]any{"feed": f})
 }
 
 func (s *Server) handleRevokeFeed(w http.ResponseWriter, r *http.Request) {
@@ -405,9 +541,17 @@ func (s *Server) handleTaskFeed(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	habits, err := s.calWorker.Store.FeedIncludesHabits(ctx, uid)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
 	gen, _ := s.sync.Generation(ctx)
 	now := s.now()
 	etag := fmt.Sprintf(`W/"%s-%d-%s"`, gen, cursor, now.UTC().Format("20060102"))
+	if !habits {
+		etag = strings.TrimSuffix(etag, `"`) + `-nohabits"`
+	}
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Cache-Control", "private, max-age="+strconv.Itoa(feedCacheSeconds))
 	if match := r.Header.Get("If-None-Match"); match != "" && strings.Contains(match, etag) {
@@ -418,6 +562,9 @@ func (s *Server) handleTaskFeed(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		s.internal(w, err)
 		return
+	}
+	if !habits {
+		tasks = slices.DeleteFunc(tasks, func(t calfeed.FeedTask) bool { return t.Habit })
 	}
 	base := ""
 	if s.cfg.BaseURL != nil {
@@ -444,7 +591,7 @@ func (s *Server) freeTimeEvents(ctx context.Context, uid, from, to string) ([]fr
 	if !feeds && !managed {
 		return nil, nil
 	}
-	rows, err := s.calWorker.Store.EventsOf(ctx, uid, from, to, feeds, managed)
+	rows, err := s.calWorker.Store.EventsOf(ctx, calfeed.Reader{UserID: uid, Workspaces: opsync.ReachWorkspaces(ctx)}, from, to, feeds, managed)
 	if err != nil {
 		return nil, err
 	}

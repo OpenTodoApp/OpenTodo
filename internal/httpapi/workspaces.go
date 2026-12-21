@@ -274,8 +274,9 @@ func (s *Server) encryptedDirectory(w http.ResponseWriter, r *http.Request) bool
 
 func (s *Server) handleAddWorkspaceMember(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		Email string `json:"email"`
-		Role  string `json:"role"`
+		Email  string `json:"email"`
+		UserID string `json:"userId"`
+		Role   string `json:"role"`
 	}
 	if err := readJSON(r, &in); err != nil {
 		badBody(w, err)
@@ -289,19 +290,42 @@ func (s *Server) handleAddWorkspaceMember(w http.ResponseWriter, r *http.Request
 	if in.Role == "" {
 		in.Role = opsync.WorkspaceMember
 	}
-	if !s.allowMemberAdd(w, userFrom(r.Context()).ID) {
-		return
-	}
-	email, ok := inviteAddress(w, in.Email)
-	if !ok {
-		return
-	}
-	target, err := s.lookupInvitee(r.Context(), email)
-	if err != nil {
-		s.internal(w, err)
-		return
-	}
 	actor, id := userFrom(r.Context()).ID, r.PathValue("id")
+	var target *auth.User
+	var email string
+	if in.UserID != "" {
+		// By id: only the caller's own agent account (agent-accounts).
+		if owner, err := s.auth.AgentOwnerID(r.Context(), in.UserID); err == nil && owner == actor {
+			target, err = s.auth.UserByID(r.Context(), in.UserID)
+			if err != nil {
+				s.internal(w, err)
+				return
+			}
+		} else if err != nil && !errors.Is(err, auth.ErrNotFound) {
+			s.internal(w, err)
+			return
+		}
+		if target == nil {
+			writeError(w, http.StatusNotFound, "user_not_found", "no account with this id can be added")
+			return
+		}
+	} else {
+		if !s.allowMemberAdd(w, actor) {
+			return
+		}
+		var ok bool
+		if email, ok = inviteAddress(w, in.Email); !ok {
+			return
+		}
+		var err error
+		if target, err = s.lookupInvitee(r.Context(), email); err != nil {
+			s.internal(w, err)
+			return
+		}
+		if !s.agentAddable(r.Context(), w, actor, target) {
+			return
+		}
+	}
 	// Someone the caller shares nothing with is asked first (member-add-consent D1).
 	if now, err := s.addsAtOnce(r.Context(), actor, target); err != nil {
 		s.internal(w, err)
@@ -323,6 +347,7 @@ func (s *Server) handleAddWorkspaceMember(w http.ResponseWriter, r *http.Request
 		return
 	}
 	s.audit.Record(r.Context(), audit.WorkspaceMemberAdded(actor, target.ID, id, in.Role))
+	s.dropInvitations(r.Context(), auth.InvitationWorkspace, id, target.ID)
 	s.respondWorkspace(w, r, http.StatusCreated, id, ch)
 }
 

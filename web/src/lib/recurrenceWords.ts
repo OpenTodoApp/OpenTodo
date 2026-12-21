@@ -30,13 +30,24 @@ function patternWords(r: Rule): string {
         ? t('Every {n, plural, one {# week} other {# weeks}} on {weekday}', { n: r.interval, weekday })
         : t('Every week on {weekday}', { weekday })
     }
-    case 'monthDay': return t('Every month on day {day}', { day: r.monthDay })
-    case 'lastDay': return t('Every month on the last day')
+    case 'monthDay':
+      return r.monthDays.length === 1
+        ? t('Every month on day {day}', { day: r.monthDays[0] })
+        : t('Every month on days {days}', { days: formatList(r.monthDays.map(String)) })
+    case 'lastDay':
+      return (r.interval ?? 0) > 1
+        ? t('Every {n, plural, one {# month} other {# months}} on the last day', { n: r.interval })
+        : t('Every month on the last day')
     case 'workday':
-      return t('Every month on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday', { ordinal: ORDINALS[r.ordinal] })
+      return (r.interval ?? 0) > 1
+        ? t('Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday', { n: r.interval, ordinal: ORDINALS[r.ordinal] })
+        : t('Every month on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday', { ordinal: ORDINALS[r.ordinal] })
     case 'nthWeekday': {
       const values = { ordinal: ORDINALS[r.ordinal], wd: WEEKDAY_KEYS[r.weekday] }
       // The weekday is a choice, not a name, so a language can make the ordinal agree with it.
+      if (!r.month && (r.interval ?? 0) > 1) {
+        return t('Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}', { ...values, n: r.interval })
+      }
       return r.month
         ? t('Every year on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}} of {month}', { ...values, month: monthName(`2026-${String(r.month).padStart(2, '0')}`) })
         : t('Every month on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}', values)

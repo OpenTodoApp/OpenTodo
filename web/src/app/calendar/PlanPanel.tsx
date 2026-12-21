@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { formatShort, formatTime } from '../../lib/dates'
 import { clockOf, frameSourceRequest, frameTarget } from '../../lib/frames'
 import { t } from '../../lib/i18n'
 import { useLabels } from '../../lib/localData'
 import { Button, ComboboxPanel, EmptyState, hueFor, Icon, Kbd, Popover, useMediaQuery, type IconName } from '../../ui'
-import { closePanel, openPanel, panelOccupant, SPLIT_QUERY, usePanelOccupantKey } from '../panel'
+import { applyPanelWidth, closePanel, openPanel, panelOccupant, panelPage, PLAN_PANEL_WIDTH, SPLIT_QUERY, usePanelOccupantKey, watchPanelTaskId } from '../panel'
 import { PanelFrame } from '../PanelFrame'
+import { PanelResizeHandle } from '../sidePanel'
 import { useViewData } from '../useViews'
-import { planSources, planSourceTasks, readTray, resolveSource, saveTray, SECTORS_SOURCE, type PlanSource, type PlanSourceKind } from './planSource'
+import { planSourceGroups, planSources, planSourceTasks, readTray, resolveSource, saveTray, SECTORS_SOURCE, type PlanSource, type PlanSourceKind } from './planSource'
 import { useTimeSectors } from '../../lib/sectorPrefs'
-import { PlanRow, SectorGroups } from './SectorGroups'
+import { PlanGroups, PlanRow, SectorGroups } from './SectorGroups'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { useTapToPlace } from './tapPlace'
 
@@ -102,6 +103,14 @@ export function usePlanPanel(): { planOpen: boolean; togglePlan: () => void } {
   useEffect(() => {
     if (wide && readPlanOpen() && !panelOccupant()) openPanel(PLAN_PANEL, () => <PlanPanel />)
   }, [wide])
+  // A task that took the list's place in the slot gives it back when it closes on this page (calendar-side-panel D3).
+  useEffect(() => {
+    if (!wide) return
+    const page = panelPage(location.pathname)
+    return watchPanelTaskId((id, was) => {
+      if (!id && was && !panelOccupant() && readPlanOpen() && panelPage(location.pathname) === page) openPanel(PLAN_PANEL, () => <PlanPanel />)
+    })
+  }, [wide])
   const togglePlan = () => {
     if (planOpen) return closePlan()
     openPlanPanel()
@@ -114,6 +123,21 @@ export function openPlanPanel(): void {
   savePlanOpen(true)
   const o = panelOccupant()
   if (o?.kind !== 'custom' || o.key !== PLAN_PANEL) openPanel(PLAN_PANEL, () => <PlanPanel />)
+}
+
+/**
+ * While the list is docked, the slot takes the planning list's width: the one kept on this
+ * device with its handle, else the docked panel's default (plan-list-resizable). Before
+ * paint, so the list opens at its width.
+ */
+function usePlanWidth(docked: boolean) {
+  useLayoutEffect(() => {
+    if (!docked) return
+    const root = document.documentElement
+    root.setAttribute('data-plan-docked', '')
+    applyPanelWidth(PLAN_PANEL_WIDTH)
+    return () => root.removeAttribute('data-plan-docked')
+  }, [docked])
 }
 
 /**
@@ -131,6 +155,8 @@ export function PlanPanel() {
   const sources = useMemo(() => planSources({ projects, labels, views }, { sectors }), [projects, labels, views, sectors])
   const chosen = resolveSource(source, sources)
   const list = useMemo(() => planSourceTasks(chosen, { projects, labels, views, tasks, today: ctx.today, ctx }), [chosen, projects, labels, views, tasks, ctx])
+  // A project keeps its sections and order, a saved view its grouping (plan-list-sections D1).
+  const groups = useMemo(() => planSourceGroups(chosen, { projects, labels, views, tasks, today: ctx.today, ctx, sections: ctx.sections }), [chosen, projects, labels, views, tasks, ctx])
   const group: Record<PlanSourceKind, string> = { list: t('Lists'), project: t('Projects'), label: t('Labels'), view: t('Saved views') }
   // Plan from this frame (calendar-frames D4): the frame's source when it exists, the
   // current one otherwise; the frame's occurrence is the placement target while open.
@@ -145,8 +171,11 @@ export function PlanPanel() {
   useEffect(() => () => { frameTarget.set(null); frameSourceRequest.set(null) }, [])
   const target = frameTarget.use()
   const host = usePlanSplitHost()
+  usePlanWidth(!host)
   const frame = (
     <PanelFrame title={t('Plan')} testId="calendar-plan" inline={!!host} onClose={closePlan} onEscape={() => current()?.onEscape?.() ?? false}
+      // Docked, its own width with its own handle (plan-list-resizable, GitHub issue #3234); drawn in place on a phone, none.
+      edge={host ? undefined : <PanelResizeHandle store={PLAN_PANEL_WIDTH} label={t('Resize the planning list')} />}
       actions={(
         <>
           {/* The source picker is the Combobox (plan-list-sources D2): type to find a project, a label or a saved view. */}
@@ -183,7 +212,9 @@ export function PlanPanel() {
           <Button variant="ghost" size="sm" icon="x" aria-label={t('Stop placing into the frame')} onClick={() => frameTarget.set(null)} />
         </p>
       )}
-      {chosen.key === SECTORS_SOURCE ? <SectorGroups tasks={tasks} projects={projects} sections={ctx.sections ?? []} today={ctx.today} actions={current} /> : (
+      {chosen.key === SECTORS_SOURCE ? <SectorGroups tasks={tasks} projects={projects} sections={ctx.sections ?? []} today={ctx.today} actions={current} /> : groups ? (
+        <PlanGroups groups={groups} actions={current} />
+      ) : (
         <ul className="space-y-0.5" aria-label={t('Tasks to plan')}>
           {/* The empty-state pattern with the sentence the panel needs (ux-audit-three-widths F2, F13). */}
           {list.length === 0 && <li><EmptyState compact title={t('Every task of these days is placed.')} /></li>}

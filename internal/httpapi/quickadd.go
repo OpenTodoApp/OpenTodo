@@ -107,7 +107,7 @@ func (s *Server) handleQuickAddParse(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.parseLimiter.allow(u.ID) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many parse requests, try again in a minute")
+		refuseLimited(w, s.parseLimiter, u.ID, "too many parse requests, try again in a minute")
 		return
 	}
 	acct, err := s.parseAccount(r.Context(), u.ID, r.Header.Get("Accept-Language"))
@@ -235,6 +235,12 @@ func parseLine(line string, a parseAccountData, today, now string) parseResponse
 	if r.Someday {
 		fields["start"] = "someday"
 	}
+	if r.StartDate != "" {
+		fields["start"] = r.StartDate
+		if r.StartTime != "" {
+			fields["start_time"] = r.StartTime
+		}
+	}
 	if r.Sector != "" {
 		fields["sector"] = r.Sector
 	}
@@ -325,6 +331,8 @@ func chipsOf(line string, r quickadd.Result, marks []quickadd.Mark, a parseAccou
 			c.Kind, c.Text = "due", dueText(r.Due, a.lang, a.timeFormat)
 		case "deadline":
 			c.Text = w.deadline + " " + mail.FormatDay(r.Deadline, a.lang)
+		case "start":
+			c.Text = fmt.Sprintf(w.starts, dueText(&quickadd.Due{Date: r.StartDate, Time: r.StartTime}, a.lang, a.timeFormat))
 		case "evening":
 			c.Text = w.evening
 		case "daypart":
@@ -432,15 +440,17 @@ type parseWords struct {
 	energy                                                    map[string]string
 	// sectors are the time sector names by word (time-sectors D8), as the web catalog has them.
 	sectors map[string]string
+	// starts is the start chip, "Starts %s" (quick-add-start), the web catalog's "Starts {date}".
+	starts string
 }
 
 var parseWordTable = map[string]parseWords{
-	"en": {"Deadline", "This evening", "Someday", "No project named %s", "Morning", "Afternoon", map[string]string{"deep": "Deep energy", "medium": "Medium energy", "low": "Low energy"}, map[string]string{"this-week": "This week", "next-week": "Next week", "this-month": "This month", "next-month": "Next month", "this-quarter": "This quarter", "next-quarter": "Next quarter"}},
-	"de": {"Frist", "Heute Abend", "Irgendwann", "Kein Projekt heißt %s", "Vormittag", "Nachmittag", map[string]string{"deep": "Energie: tief", "medium": "Energie: mittel", "low": "Energie: niedrig"}, map[string]string{"this-week": "Diese Woche", "next-week": "Nächste Woche", "this-month": "Diesen Monat", "next-month": "Nächsten Monat", "this-quarter": "Dieses Quartal", "next-quarter": "Nächstes Quartal"}},
-	"fr": {"Échéance", "Ce soir", "Un jour", "Aucun projet ne s’appelle %s", "Matin", "Après-midi", map[string]string{"deep": "Énergie profonde", "medium": "Énergie moyenne", "low": "Énergie faible"}, map[string]string{"this-week": "Cette semaine", "next-week": "Semaine prochaine", "this-month": "Ce mois-ci", "next-month": "Mois prochain", "this-quarter": "Ce trimestre", "next-quarter": "Trimestre prochain"}},
-	"es": {"Fecha límite", "Esta tarde", "Algún día", "Ningún proyecto se llama %s", "Mañana", "Tarde", map[string]string{"deep": "Energía profunda", "medium": "Energía media", "low": "Energía baja"}, map[string]string{"this-week": "Esta semana", "next-week": "La próxima semana", "this-month": "Este mes", "next-month": "El próximo mes", "this-quarter": "Este trimestre", "next-quarter": "El próximo trimestre"}},
-	"it": {"Scadenza", "Stasera", "Un giorno", "Nessun progetto si chiama %s", "Mattina", "Pomeriggio", map[string]string{"deep": "Energia profonda", "medium": "Energia media", "low": "Energia bassa"}, map[string]string{"this-week": "Questa settimana", "next-week": "Prossima settimana", "this-month": "Questo mese", "next-month": "Prossimo mese", "this-quarter": "Questo trimestre", "next-quarter": "Prossimo trimestre"}},
-	"pt": {"Prazo", "Esta noite", "Um dia", "Nenhum projeto se chama %s", "Manhã", "Tarde", map[string]string{"deep": "Energia profunda", "medium": "Energia média", "low": "Energia baixa"}, map[string]string{"this-week": "Esta semana", "next-week": "Próxima semana", "this-month": "Este mês", "next-month": "Próximo mês", "this-quarter": "Este trimestre", "next-quarter": "Próximo trimestre"}},
+	"en": {"Deadline", "This evening", "Someday", "No project named %s", "Morning", "Afternoon", map[string]string{"deep": "Deep energy", "medium": "Medium energy", "low": "Low energy"}, map[string]string{"this-week": "This week", "next-week": "Next week", "this-month": "This month", "next-month": "Next month", "this-quarter": "This quarter", "next-quarter": "Next quarter"}, "Starts %s"},
+	"de": {"Frist", "Heute Abend", "Irgendwann", "Kein Projekt heißt %s", "Vormittag", "Nachmittag", map[string]string{"deep": "Energie: tief", "medium": "Energie: mittel", "low": "Energie: niedrig"}, map[string]string{"this-week": "Diese Woche", "next-week": "Nächste Woche", "this-month": "Diesen Monat", "next-month": "Nächsten Monat", "this-quarter": "Dieses Quartal", "next-quarter": "Nächstes Quartal"}, "Beginnt am %s"},
+	"fr": {"Échéance", "Ce soir", "Un jour", "Aucun projet ne s’appelle %s", "Matin", "Après-midi", map[string]string{"deep": "Énergie profonde", "medium": "Énergie moyenne", "low": "Énergie faible"}, map[string]string{"this-week": "Cette semaine", "next-week": "Semaine prochaine", "this-month": "Ce mois-ci", "next-month": "Mois prochain", "this-quarter": "Ce trimestre", "next-quarter": "Trimestre prochain"}, "Commence le %s"},
+	"es": {"Fecha límite", "Esta tarde", "Algún día", "Ningún proyecto se llama %s", "Mañana", "Tarde", map[string]string{"deep": "Energía profunda", "medium": "Energía media", "low": "Energía baja"}, map[string]string{"this-week": "Esta semana", "next-week": "La próxima semana", "this-month": "Este mes", "next-month": "El próximo mes", "this-quarter": "Este trimestre", "next-quarter": "El próximo trimestre"}, "Empieza el %s"},
+	"it": {"Scadenza", "Stasera", "Un giorno", "Nessun progetto si chiama %s", "Mattina", "Pomeriggio", map[string]string{"deep": "Energia profonda", "medium": "Energia media", "low": "Energia bassa"}, map[string]string{"this-week": "Questa settimana", "next-week": "Prossima settimana", "this-month": "Questo mese", "next-month": "Prossimo mese", "this-quarter": "Questo trimestre", "next-quarter": "Prossimo trimestre"}, "Inizia il %s"},
+	"pt": {"Prazo", "Esta noite", "Um dia", "Nenhum projeto se chama %s", "Manhã", "Tarde", map[string]string{"deep": "Energia profunda", "medium": "Energia média", "low": "Energia baixa"}, map[string]string{"this-week": "Esta semana", "next-week": "Próxima semana", "this-month": "Este mês", "next-month": "Próximo mês", "this-quarter": "Este trimestre", "next-quarter": "Próximo trimestre"}, "Começa em %s"},
 }
 
 func parseWordsFor(lang string) parseWords {

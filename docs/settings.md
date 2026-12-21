@@ -13,15 +13,15 @@ card: settings
 
 <picture><source srcset="images/settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/settings-light.webp" alt="Settings on a wide screen: the list of sections with the profile card and the search field on the left, the Account section open on the right."></picture>
 
-Open **Settings** from the menu of your name at the bottom of the sidebar, or press <kbd>g</kbd> then <kbd>s</kbd>. On a wide screen `/settings` opens a home with a **Needs attention** strip and one card per group beside the navigation pane; on a phone each level is its own page with a back link.
+Open **Settings** from the menu of your name at the bottom of the sidebar, or press <kbd>g</kbd> then <kbd>s</kbd>. On a wide screen `/settings` opens a home beside the navigation pane; on a phone each level is its own page with a back link.
 
-Longer sections open as a short list of their pages, each row with its state in a word ("Webhooks · 2", "Calendar feeds · Off"). A row opens its page, such as **Integrations › Webhooks**.
+Longer sections open as a short list of their pages, each with its state in a word, such as "Webhooks · 2". A row opens its page.
 
-**Search settings** (<kbd>/</kbd>) searches every row by name, keyword, description or page with ranked results (<kbd>↑</kbd>/<kbd>↓</kbd>, <kbd>Enter</kbd>, <kbd>Esc</kbd>, suggestions on no match). The command palette (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>) searches the same index: "passkey" lists **Settings › Account › Security › Passkeys**.
+**Search settings** (<kbd>/</kbd>) and the command palette (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>) search every row: "passkey" lists **Settings › Account › Security › Passkeys**.
 
 Every section and page has its own address, such as `/settings/integrations/webhooks`, to bookmark or share. Older links still work.
 
-On a page, each group of settings leads with a heading and one sentence, then rows: label and description on the left, the control on the right (below it on a narrow screen). Forms open from a button; removing something asks you to confirm first.
+Each group of settings has a heading, one sentence and rows. Forms open from a button; removing something asks you to confirm first.
 
 Some settings follow your account to every device; others belong to the device you're on, marked "this device", so your phone and laptop can differ. Each page's **Help** button opens its part of this guide beside it.
 
@@ -33,31 +33,23 @@ Your account and how the app looks for you: [Settings: You](settings-you.md).
 
 ### Account
 
-[Account](settings-you.md#account): **Profile**; **Security** with your password, two-factor authentication, passkeys, linked accounts and **Sign out here**; **Recent activity**; **Invitations** waiting for you; and **End-to-end encryption**.
+[Account](settings-you.md#account): **Profile**; **Security** with your password, two-factor authentication, passkeys, linked accounts, **End-to-end encryption**, your sessions and **Recent activity**; [Language and region](settings-app.md#language-and-region) (the [language](language.md), [date and time](settings-app.md#date-and-time) and the calendar grid); and **Invitations** waiting for you.
 
 ### Appearance
 
-[Appearance](settings-you.md#appearance): **Theme and density** (System, Light or Dark, a built-in or your own theme, accent, density), **Sidebar** (which **More** destinations it shows) and **Task details** (page or side panel), all following your account.
+[Appearance](settings-you.md#appearance): **Theme and density** (System, Light or Dark, a theme, accent, density), **Layout** (the sidebar, which **More** destinations it shows, and **Task details** as a page or a side panel), all following your account.
 
-### Workspaces
+## How you work
 
-[Workspaces](workspaces.md): members, groups, invite links and [features](workspace-features.md).
+How the app behaves: [Settings: How you work](settings-app.md).
 
-## App
+### Tasks
 
-How the app behaves: [Settings: App](settings-app.md).
-
-### General
-
-[General](settings-app.md#general): **Start view and briefing**, **Keyboard**, **Focus timer**, **Priorities**, **Tasks**, **Notes** and **Maps**.
+[Tasks](settings-app.md#tasks): **Start view and briefing**, **Priorities**, **Completing tasks** and **Keyboard**.
 
 ### Features
 
-[Features](settings-features.md): the optional features, each with its switch and a link to its guide.
-
-### Language and region
-
-[Language and region](settings-app.md#language-and-region): the [language](language.md), [date and time](settings-app.md#date-and-time) (formats, first day of the week, when your day starts) and the calendar grid, on all your devices.
+[Features](settings-features.md): the optional features, each with its switch and a link to its guide, then the settings of the **Focus timer**, **Notes** and **Maps**.
 
 ### Notifications
 
@@ -67,23 +59,29 @@ How the app behaves: [Settings: App](settings-app.md).
 
 [Capture](settings-app.md#capture): quick add parsing and its languages, voice capture, the bookmarklet and extension, and email to task.
 
-### About
+## Together and connected
 
-[About](feedback-and-support.md#settings--about): version, docs, feedback and support.
+### Workspaces
 
-## Data
+[Workspaces](workspaces.md): members, groups, invite links and [features](workspace-features.md).
 
-Connections to other tools, and your data: [Settings: Data](settings-data.md).
+### AI
+
+[AI](settings-ai.md): an overview of the three ways to use AI — the in-app **Assistant**, **AI apps** such as Claude or ChatGPT, and **Agent accounts** — then **Routines and memory**.
 
 ### Integrations
 
-[Integrations](settings-data.md#integrations): one page each for calendar apps (CalDAV), calendar feeds, calendar sync, issues, webhooks, API tokens, the in-app assistant and AI assistants over MCP.
+[Integrations](settings-data.md#integrations): **Calendars** (CalDAV apps, feeds and sync, as tabs), **Issues**, **Webhooks**, **Links to other apps** and **API tokens**.
 
 ### Data
 
 [Data](settings-data.md#data): export and import, attachments, the sync status of this device, and archiving and restoring projects.
 
-## Server
+## About
+
+[About](feedback-and-support.md#settings--about): version, docs, feedback and support, from **About and support** at the end of the list.
+
+## This server
 
 Owner and admins only; **Server** and the access policies inside **People** are for the owner alone. Every row: [Settings: Server](settings-server.md).
 

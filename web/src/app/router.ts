@@ -87,7 +87,9 @@ export type Route =
   | { view: 'focus'; id?: string }
   // Notes (notes-overview D7): every note, /notes/<id> one standalone note; `create` (/notes?new=1) starts a new note.
   // `graph` (notes-graph-page D1): the Graph mode, ?view=graph; left out, the mode last shown on this device.
-  | { view: 'notes'; id?: string; create?: boolean; graph?: boolean; day?: string }
+  // `stream` (notes-stream D1): the Stream mode, ?view=stream.
+  // `resurface` (notes-resurface D4): /notes/resurface, a few older notes one at a time.
+  | { view: 'notes'; id?: string; create?: boolean; graph?: boolean; stream?: boolean; day?: string; resurface?: boolean; journal?: boolean }
 
 /**
  * Whether a view offers quick add, which decides the floating add button on a
@@ -119,16 +121,20 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
  */
 export function offersQuickAdd(r: Route): boolean {
   if (r.view === 'review') return r.step === 'monthly'
-  if (r.view === 'notes') return !r.id && !r.day
+  // Resurface ends in its own three choices (notes-resurface D4).
+  if (r.view === 'notes') return !r.id && !r.day && !r.resurface && !r.journal
+  // On the Habits list the button starts a habit (phone-steady-places D1); a habit's page has none.
+  if (r.view === 'habits') return !r.id
   return VIEW_QUICK_ADD[r.view]
 }
 
-/** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-subpages Language and region, settings-features-section Features). */
+/** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-features-section Features; settings-regroup made Language and region a page of Account and set About apart). */
 export const SETTINGS_SECTION_IDS = [
-  'account', 'workspaces', 'appearance',
-  'general', 'features', 'language', 'notifications', 'capture', 'about',
-  'integrations', 'data',
+  'account', 'appearance',
+  'general', 'features', 'notifications', 'capture',
+  'workspaces', 'ai', 'integrations', 'data',
   'people', 'server',
+  'about',
 ] as const
 
 /** From here the section list is the left column and a section is open beside it (settings-navigation "Settings overview"). */
@@ -143,14 +149,43 @@ export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number]
  */
 export const LEGACY_SETTINGS_IDS: Readonly<Record<string, { section: SettingsSectionId; page?: string; anchor?: string }>> = {
   security: { section: 'account', page: 'security' },
-  encryption: { section: 'account', page: 'encryption' },
-  activity: { section: 'account', page: 'activity' },
+  encryption: { section: 'account', page: 'security', anchor: 'encryption' },
+  activity: { section: 'account', page: 'security', anchor: 'sessions' },
   preferences: { section: 'general' },
   projects: { section: 'data', anchor: 'projects' },
-  ai: { section: 'integrations', page: 'assistant' },
   admin: { section: 'people' },
   access: { section: 'people', page: 'access-policies' },
   backups: { section: 'server', page: 'backups' },
+  // settings-regroup D1: Language and region is a page of Account.
+  language: { section: 'account', page: 'language' },
+}
+
+/**
+ * Sub-pages folded into one another (settings-calm D2): the old `<section>/<page>` address
+ * opens the page that now holds its cards, and the address is replaced in place.
+ */
+export const LEGACY_SUBPAGES: Readonly<Record<string, string>> = {
+  'appearance/sidebar': 'appearance/layout',
+  'appearance/task-details': 'appearance/layout',
+  'language/date-time': 'account/language',
+  'language/calendar': 'account/language',
+  // settings-regroup D1: the features' own settings moved from General to Features.
+  'general/focus': 'features/focus',
+  'general/notes': 'features/notes',
+  'general/maps': 'features/maps',
+  'integrations/caldav': 'integrations/calendars',
+  'integrations/calendar-feeds': 'integrations/calendars',
+  'integrations/calendar-sync': 'integrations/calendars',
+  'server/maps': 'server/defaults',
+  'server/task-lists': 'server/defaults',
+  'account/activity': 'account/security',
+  'account/encryption': 'account/security',
+  'integrations/assistant': 'ai/assistant',
+  // ai-settings-clarity D2: four AI pages; tokens back under Integrations, this device's rows on the Assistant page.
+  'integrations/mcp': 'ai/apps',
+  'ai/mcp': 'ai/apps',
+  'ai/device': 'ai/assistant#assistant-device',
+  'ai/tokens': 'integrations/tokens',
 }
 
 function isSettingsSection(s: string | undefined): s is SettingsSectionId {
@@ -202,7 +237,12 @@ export function parseRoute(pathname: string): Route {
       if (parts[1] && parts[1] in LEGACY_SETTINGS_IDS) { const l = LEGACY_SETTINGS_IDS[parts[1]]; return { view: 'settings', section: l.section, ...(l.page ? { page: l.page } : {}), ...(l.anchor ? { anchor: l.anchor } : {}) } }
       // A sub-page id is checked against the section table by the Settings screen (settings-subpages).
       // General → Features became its own section (settings-features-section D4).
-      if (parts[1] === 'general' && parts[2] === 'features') return { view: 'settings', section: 'features' }
+      if (parts[1] === 'general' && parts[2] === 'features') return { view: 'settings', section: 'features', page: 'all' }
+      if (parts[1] && parts[2] && `${parts[1]}/${parts[2]}` in LEGACY_SUBPAGES) {
+        const [target, anchor] = LEGACY_SUBPAGES[`${parts[1]}/${parts[2]}`].split('#')
+        const [s, p] = target.split('/')
+        return { view: 'settings', section: s as SettingsSectionId, page: p, ...(anchor ? { anchor } : {}) }
+      }
       if (!isSettingsSection(parts[1])) return { view: 'settings' }
       if (parts[1] === 'appearance' && parts[2] === 'themes' && parts[3] && /^[a-z0-9-]{1,64}$/.test(parts[3])) return { view: 'theme-editor', id: parts[3] }
       return parts[2] && /^[a-z][a-z-]*$/.test(parts[2]) ? { view: 'settings', section: parts[1], page: parts[2] } : { view: 'settings', section: parts[1] }
@@ -317,9 +357,13 @@ export function parseRoute(pathname: string): Route {
     case 'focus':
       return parts[1] ? { view: 'focus', id: safeDecode(parts[1]) } : { view: 'focus' }
     case 'notes': {
-      const graph = new URLSearchParams(query).get('view') === 'graph' ? { graph: true } : {}
+      const v = new URLSearchParams(query).get('view')
+      const graph = v === 'graph' ? { graph: true } : v === 'stream' ? { stream: true } : {}
       // A daily note (daily-notes D5): /notes/day/YYYY-MM-DD.
       if (parts[1] === 'day' && /^\d{4}-\d{2}-\d{2}$/.test(parts[2] ?? '')) return { view: 'notes', day: parts[2], ...graph }
+      if (parts[1] === 'resurface' && !parts[2]) return { view: 'notes', resurface: true }
+      // The journal (note-journal D1): the daily notes, newest first, beside the list.
+      if (parts[1] === 'journal' && !parts[2]) return { view: 'notes', journal: true, ...graph }
       return parts[1] ? { view: 'notes', id: safeDecode(parts[1]), ...graph } : { view: 'notes', ...graph }
     }
     default:
@@ -341,7 +385,8 @@ export function canonicalPath(pathname: string): string | null {
   if (parts[0] === 'filter') return '/views/new'
   if (parts[0] === 'view') return routePath(parseRoute(path))
   if (parts[0] === 'settings' && parts[1] && parts[1] in LEGACY_SETTINGS_IDS) return routePath(parseRoute(path))
-  if (parts[0] === 'settings' && parts[1] === 'general' && parts[2] === 'features') return '/settings/features'
+  if (parts[0] === 'settings' && parts[1] && parts[2] && `${parts[1]}/${parts[2]}` in LEGACY_SUBPAGES) return routePath(parseRoute(path))
+  if (parts[0] === 'settings' && parts[1] === 'general' && parts[2] === 'features') return '/settings/features/all'
   return null
 }
 
@@ -426,9 +471,14 @@ export function routePath(r: Route): string {
     case 'goals':
       return r.id ? `/goals/${r.id}` : '/goals'
     case 'notes': {
-      const graph = r.graph ?? readString(NOTES_VIEW_KEY) === 'graph'
-      if (r.day) return `/notes/day/${r.day}${graph ? '?view=graph' : ''}`
-      return r.id ? `/notes/${encodeURIComponent(r.id)}${graph ? '?view=graph' : ''}` : r.create ? `/notes?new=1${graph ? '&view=graph' : ''}` : graph ? '/notes?view=graph' : '/notes'
+      // An explicit mode wins; with none, the mode last shown on this device.
+      const stored = readString(NOTES_VIEW_KEY)
+      const mode = r.graph ? 'graph' : r.stream ? 'stream' : r.graph === false || r.stream === false ? '' : stored === 'graph' || stored === 'stream' ? stored : ''
+      const q = mode ? `view=${mode}` : ''
+      if (r.resurface) return '/notes/resurface'
+      if (r.day) return `/notes/day/${r.day}${q ? `?${q}` : ''}`
+      if (r.journal) return `/notes/journal${q ? `?${q}` : ''}`
+      return r.id ? `/notes/${encodeURIComponent(r.id)}${q ? `?${q}` : ''}` : r.create ? `/notes?new=1${q ? `&${q}` : ''}` : q ? `/notes?${q}` : '/notes'
     }
     case 'help':
       return `/help${r.page ? `/${encodeURIComponent(r.page)}` : ''}${r.q ? `?q=${encodeURIComponent(r.q)}` : ''}`
@@ -449,7 +499,8 @@ export const NOTES_VIEW_KEY = 'opentodo.notes.view'
  */
 export function addressOf(loc: Pick<Location, 'pathname' | 'search'>): string {
   // The Notes page's Graph mode is its address (notes-graph-page D1); its other parameters are not.
-  if ((loc.pathname === '/notes' || loc.pathname.startsWith('/notes/')) && new URLSearchParams(loc.search).get('view') === 'graph') return `${loc.pathname}?view=graph`
+  const notesView = new URLSearchParams(loc.search).get('view')
+  if ((loc.pathname === '/notes' || loc.pathname.startsWith('/notes/')) && (notesView === 'graph' || notesView === 'stream')) return `${loc.pathname}?view=${notesView}`
   // A routine's page keeps ?run=<run> (routines-editor-page D1), so a reload shows the run.
   return loc.pathname === '/display' || loc.pathname.startsWith('/display/') || loc.pathname.startsWith('/routines/') ? `${loc.pathname}${loc.search}` : loc.pathname
 }
@@ -487,9 +538,30 @@ resettable('routeShow', () => { show = swap })
 // The last address outside the Focus screen, where its Esc returns (focus-mode D7).
 let beforeFocus = current.startsWith('/focus') ? '/' : current
 const isFocusPath = (p: string) => p === '/focus' || p.startsWith('/focus/')
+// The last Projects screen shown this visit (projects-tab-restores-screen): the
+// Projects tab returns to it after another tab, instead of the top level.
+let lastProjects: Route | null = null
+function rememberProjects(path: string): void {
+  const r = parseRoute(path)
+  if (r.view === 'project' || r.view === 'projects') lastProjects = r.view === 'project' ? r : { view: 'projects' }
+}
+rememberProjects(current)
+resettable('lastProjects', () => { lastProjects = null; rememberProjects(current) })
 function track(next: string): void {
   if (!isFocusPath(current) && isFocusPath(next)) beforeFocus = current
+  rememberProjects(next)
   current = next
+}
+
+/**
+ * Where the Projects tab goes: the project last shown this visit when another
+ * screen is current, else the top-level Projects page (also from a project,
+ * so the tab still reaches every project).
+ */
+export function projectsTabRoute(): Route {
+  const r = parseRoute(current)
+  if (r.view === 'project' || r.view === 'projects') return { view: 'projects' }
+  return lastProjects ?? { view: 'projects' }
 }
 
 /** The view to go back to from the Focus screen: the last one shown before it, else the Inbox. */

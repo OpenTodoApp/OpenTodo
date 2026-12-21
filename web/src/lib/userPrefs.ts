@@ -73,12 +73,7 @@ export function setFirstRunDone(): Promise<void> {
   return mutate('user_prefs', USER_PREFS_ID, { first_run: 'done' })
 }
 
-/** The owner's welcome note (OpenSpec change welcome-note): shown until it is closed on any device. */
-export function welcomeSeen(row: Partial<UserPrefs> | null | undefined): boolean {
-  return row?.welcome === 'seen'
-}
-
-/** Marks the welcome note seen; an ordinary op, so it never shows again on the account's other devices. */
+/** Marks the welcome note seen (welcome-note); the first-run setup writes it on finishing (full-page-setup D5). */
 export function setWelcomeSeen(): Promise<void> {
   return mutate('user_prefs', USER_PREFS_ID, { welcome: 'seen' })
 }
@@ -149,11 +144,12 @@ export function setUpcomingStartsWithToday(on: boolean): Promise<void> {
 }
 
 /** How a task opens from a list (OpenSpec change task-side-panel, D1): its page, or a side panel beside the list. */
-export type TaskOpenPref = 'page' | 'panel'
+export type TaskOpenPref = 'page' | 'panel' | 'dialog'
 
 /** The stored choice; empty or unknown (a newer client) reads as 'page' without rewriting the row. */
 export function readTaskOpen(row: Partial<UserPrefs> | null | undefined): TaskOpenPref {
-  return row?.task_open === 'panel' ? 'panel' : 'page'
+  const v = row?.task_open
+  return v === 'panel' || v === 'dialog' ? v : 'page'
 }
 
 /** Chooses how tasks open; an ordinary op, so it works offline and reaches the account's other devices. */

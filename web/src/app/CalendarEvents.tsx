@@ -4,7 +4,7 @@
 // calendar the popover holds the editor or says why it cannot be changed (loaded on open,
 // outside the first load). The grid's event blocks are calendar/EventBlock.tsx.
 import { hueFor, Icon, Popover } from '../ui'
-import { Suspense, useRef, useState, type PointerEvent } from 'react'
+import { Suspense, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { lazy } from '../lib/lazy'
 import { formatTime as toHHMM } from '../lib/calendar'
 import { formatShort, formatTime as formatWallTime, localDueOf } from '../lib/dates'
@@ -29,7 +29,7 @@ export function eventLabel(ev: CalendarEvent, sub: CalendarSubscription | undefi
   return [ev.summary || t('Busy'), eventTimeText(ev, zone), ev.location, sub?.name].filter(Boolean).join(', ')
 }
 
-function EventDetails({ ev, sub, zone, onDone }: { ev: CalendarEvent; sub?: CalendarSubscription; zone?: string; onDone?: () => void }) {
+function EventDetails({ ev, sub, zone, onDone, actions }: { ev: CalendarEvent; sub?: CalendarSubscription; zone?: string; onDone?: () => void; actions?: ReactNode }) {
   return (
     <div className="space-y-1 text-body" data-event-details>
       <p className="font-medium text-strong">{ev.summary || t('Busy')}</p>
@@ -44,6 +44,7 @@ function EventDetails({ ev, sub, zone, onDone }: { ev: CalendarEvent; sub?: Cale
       {ev.access
         ? <Suspense fallback={null}><EventEditor ev={ev} zone={zone} onDone={onDone} /></Suspense>
         : <p className="text-meta text-faint">{t('From a subscribed calendar. Edit it in its own app.')}</p>}
+      {actions}
     </div>
   )
 }
@@ -52,12 +53,13 @@ function EventDetails({ ev, sub, zone, onDone }: { ev: CalendarEvent; sub?: Cale
 const EventEditor = lazy(() => import('./calendar/EventEditor'))
 
 /** An event's details popover, anchored to the button that toggles it. */
-export function useEventDetails(ev: CalendarEvent, sub?: CalendarSubscription, zone?: string) {
+export function useEventDetails(ev: CalendarEvent, sub?: CalendarSubscription, zone?: string, actions?: (close: () => void) => ReactNode) {
   const ref = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
   const popover = (
-    <Popover open={open} onClose={() => setOpen(false)} anchor={ref} label={ev.summary || t('Event')} width="sm:w-72" className="p-3" align="start">
-      <EventDetails ev={ev} sub={sub} zone={zone} onDone={() => setOpen(false)} />
+    <Popover open={open} onClose={close} anchor={ref} label={ev.summary || t('Event')} width="sm:w-72" className="p-3" align="start">
+      <EventDetails ev={ev} sub={sub} zone={zone} onDone={close} actions={open && actions?.(close)} />
     </Popover>
   )
   const toggle = () => setOpen((o) => !o)

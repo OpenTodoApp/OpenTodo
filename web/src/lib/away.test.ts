@@ -96,6 +96,23 @@ describe('Set an away period', () => {
     expect(await dueOf(plants)).toBe('2026-11-25')
   })
 
+  // away-workspace (GitHub issue #3206).
+  it('a chosen workspace covers its projects and its tasks without a project', async () => {
+    const base = { icon: '', color: 'gray', role: 'owner', ownerId: 'me' }
+    await db.workspaces.bulkPut([{ id: 'w-home', name: 'Personal', default: true, ...base }, { id: 'w-work', name: 'Work', default: false, ...base }] as never[])
+    const sprint = await createProject({ name: 'Sprint' })
+    // Placed as a sync from another device would place them (create writes the current workspace).
+    await db.projects.update(sprint, { workspace_id: 'w-work' })
+    const report = await createTask({ title: 'Report', project_id: sprint, due: { date: '2026-11-25' }, recurrence: 'every day' })
+    const standup = await createTask({ title: 'Standup', due: { date: '2026-11-25' }, recurrence: 'every day' })
+    await db.tasks.update(standup, { workspace_id: 'w-work' })
+    const plants = await createTask({ title: 'Water the plants', due: { date: '2026-11-25' }, recurrence: 'every day' })
+    await setAway({ from: '2026-11-24', to: '2026-11-30', scope: { all: false, projects: [], labels: [], workspaces: ['w-work'] }, quiet: true }, { today: '2026-11-24' })
+    expect(await dueOf(report)).toBe('2026-12-01')
+    expect(await dueOf(standup)).toBe('2026-12-01')
+    expect(await dueOf(plants)).toBe('2026-11-25')
+  })
+
   it('a series the user may not edit is not covered, and a plain task keeps its date', async () => {
     const shared = await createProject({ name: 'Shared' })
     await db.memberships.put({ projectId: shared, role: 'viewer', ownerId: 'alice', members: [] })

@@ -31,6 +31,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.statusBarsPadding
+import app.opentodo.contract.ShellListStripDay
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +46,15 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -116,6 +127,23 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
     val items = remember(view, revision, surface.opened, surface.closed, surface.order, surface.rowFolds) {
         view?.let { ListModel.items(it, surface.opened, surface.closed, surface.order, surface.rowFolds) { id, s -> surface.hides(id, s) } } ?: emptyList()
     }
+    // The sections a row is dragged into from another (native-list-move).
+    val across = remember(view) { view?.sections.orEmpty().filter { it.across == true && it.reorderable }.map { it.id }.toSet() }
+    // Upcoming's week (calm-mobile): the chosen day, and the strip kept under the header once its
+    // own place has scrolled away.
+    var picked by remember(surface) { mutableStateOf<String?>(null) }
+    val stripRoom = with(LocalDensity.current) { 80.dp.roundToPx() }
+    val stripAt = items.indexOfFirst { it is ListItem.Strip }.let { if (it < 0) -1 else it + 1 }
+    val pinStrip by remember(stripAt) { derivedStateOf { stripAt >= 0 && list.firstVisibleItemIndex > stripAt } }
+    val pickDay: (ShellListStripDay) -> Unit = { d ->
+        picked = d.id
+        // The day's heading, after the title item; a folded day (a calm later one) opens (3.2).
+        val heading = items.firstOrNull { it is ListItem.Heading && it.section.id == d.id } as ListItem.Heading?
+        if (heading != null && !heading.open) surface.toggle(heading.section.id, folded = heading.section.folded == true, open = false)
+        val at = if (heading != null) items.indexOf<ListItem>(heading) else -1
+        // The heading lands under the strip, which stays at the top (one item's worth above it).
+        if (at >= 0) scope.launch { list.animateScrollToItem(at + 1, scrollOffset = -stripRoom) }
+    }
     Box(modifier.fillMaxSize().background(kit.color("canvas"))) {
         PageGlow(Modifier.fillMaxWidth(), hue = hueColor(view?.hue))
         PullToSync(surface.syncing, surface::sync, view?.words?.syncing ?: "") {
@@ -124,13 +152,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                 items(items, key = { it.key }, contentType = { it::class }) { item ->
                     val m = Modifier.animateItem().padding(horizontal = Tokens.Space.PAGE_GUTTER.dp)
                     when (item) {
-                        is ListItem.Strip -> WeekStrip(item.days, m) { d ->
-                            // The day's heading, after the title item; a folded day (a calm later one) opens (3.2).
-                            val heading = items.firstOrNull { it is ListItem.Heading && it.section.id == d.id } as ListItem.Heading?
-                            if (heading != null && !heading.open) surface.toggle(heading.section.id, folded = heading.section.folded == true, open = false)
-                            val at = if (heading != null) items.indexOf<ListItem>(heading) else -1
-                            if (at >= 0) scope.launch { list.animateScrollToItem(at + 1) }
-                        }
+                        is ListItem.Strip -> WeekStrip(item.days, m, picked, view?.words?.nothing, onDay = pickDay)
                         is ListItem.Events -> DayEvents(item.events, m)
                         is ListItem.Tiles -> Glance(item.tiles, m, onTap = { t -> t.route?.let(surface::open) ?: t.section?.let { s -> surface.toggle(s, folded = true, open = false) } })
                         is ListItem.Card -> if (item.card.kind == ListModel.BRIEFING) {
@@ -143,6 +165,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                             onAction = { item.section.actions?.firstOrNull()?.let { surface.act(it) } },
                             onMenu = { surface.openMenu(ListMenu.Section(item.section)) },
                             onAdd = item.section.add?.let { { surface.addWanted(item.section.id) } },
+                            onSectionMenu = item.section.menu?.let { a -> { surface.act(a) } },
                         )
                         is ListItem.Hint -> BasicText(item.text, m.padding(vertical = 4.dp), style = kit.text(Tokens.Type.META, "muted"))
                         is ListItem.Row -> SwipeRow(
@@ -158,11 +181,23 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                             reorderable = item.reorderable,
                             open = item.open,
                             onFold = { surface.foldRow(item.row) },
+                            selected = surface.openRoute == item.row.route,
                             onDrop = { steps ->
-                                val ids = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
-                                ListModel.moved(ids, item.row.id, steps)?.let { next ->
-                                    haptic("tick")
-                                    surface.reorder(item.section, next, item.row.id)
+                                // Into another section the web app says takes it (native-list-move), or within its own.
+                                val landed = ListModel.landed(items, items.indexOf(item), steps, across)
+                                if (landed != null) {
+                                    val (section, next) = landed
+                                    val own = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
+                                    if (section != item.section || next != own) {
+                                        haptic("tick")
+                                        surface.reorder(section, next, item.row.id, across = section != item.section)
+                                    }
+                                } else {
+                                    val ids = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
+                                    ListModel.moved(ids, item.row.id, steps)?.let { next ->
+                                        haptic("tick")
+                                        surface.reorder(item.section, next, item.row.id)
+                                    }
                                 }
                             },
                         )
@@ -171,6 +206,13 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                     }
                 }
             }
+        }
+        if (pinStrip) (items.getOrNull(stripAt - 1) as? ListItem.Strip)?.let { strip ->
+            WeekStrip(
+                strip.days,
+                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 48.dp).padding(horizontal = Tokens.Space.PAGE_GUTTER.dp),
+                picked, view?.words?.nothing, pinned = true, onDay = pickDay,
+            )
         }
         PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), leading = {
             view?.words?.drawer?.let { DrawerButton(it, surface::drawer) }
@@ -203,6 +245,15 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
     }
 }
 
+/** The keys a focused native row acts on itself, beyond Enter and the arrows (native-tablet-android D4). */
+internal object RowKeys {
+    fun action(key: Key): String? = when (key) {
+        Key.Spacebar -> "complete"
+        Key.Delete, Key.Backspace -> "delete"
+        else -> null
+    }
+}
+
 /** The row as the kit draws it, from the view's row. */
 internal fun rowModel(row: ShellRowView): RowModel = RowModel(
     id = row.id,
@@ -214,6 +265,8 @@ internal fun rowModel(row: ShellRowView): RowModel = RowModel(
     checkLabel = row.actions.firstOrNull { it.id == "complete" }?.label ?: "",
     actions = row.actions.map { RowAction(it.id, it.label) },
     readOnly = row.contextual == true,
+    detailed = row.detailed == true,
+    notes = row.notes,
 )
 
 /**
@@ -235,6 +288,8 @@ private fun SwipeRow(
     onDrop: (Int) -> Unit,
     onLift: () -> Unit,
     open: Boolean? = null,
+    /** The task shown in the tablet's detail pane (native-tablet-android D3). */
+    selected: Boolean = false,
     onFold: () -> Unit = {},
 ) {
     val kit = Kit.current
@@ -282,6 +337,18 @@ private fun SwipeRow(
                     }
                 }
             }
+            // A hardware keyboard on a focused row (native-tablet-android D4): Space completes, Delete
+            // is the menu's delete; Enter opens (the row's click) and Up and Down move the focus.
+            // Anything else, and any key with a modifier, goes on to the web app's shortcuts.
+            .onPreviewKeyEvent { e ->
+                if (e.isCtrlPressed || e.isAltPressed || e.isMetaPressed || e.isShiftPressed) return@onPreviewKeyEvent false
+                val id = RowKeys.action(e.key) ?: return@onPreviewKeyEvent false
+                val action = row.actions.firstOrNull { it.id == id } ?: return@onPreviewKeyEvent false
+                if (e.type == KeyEventType.KeyUp) {
+                    if (id == "complete") onCheck(if (row.done) Check.Ask.REOPEN else Check.Ask.COMPLETE) else onAction(action.id)
+                }
+                true
+            }
             .clip(shape)
             .draggable(
                 rememberDraggableState { d ->
@@ -318,7 +385,7 @@ private fun SwipeRow(
         }
         val card = cardColor()
         val hairline = kit.color("borderSoft")
-        Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held) kit.color("selected") else card)
+        Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held || selected) kit.color("selected") else card)
             // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
             // A subtask is indented inside the card, which stays whole (3.2: a padded card looked notched).
             .drawBehind { if (divider) drawLine(hairline, Offset((48.dp + indent).toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }
@@ -336,6 +403,7 @@ private fun SwipeRow(
 private fun CardRow(card: ShellListCard, modifier: Modifier, onTap: () -> Unit) {
     val kit = Kit.current
     if (card.kind == "close-day") return CloseDay(card, modifier, onTap)
+    if (card.kind == "habits") return HabitsRow(card, modifier, onTap)
     val tone = when (card.tone) {
         ShellListTone.DANGER -> "danger"
         ShellListTone.ACCENT -> "accent"
@@ -356,6 +424,27 @@ private fun CardRow(card: ShellListCard, modifier: Modifier, onTap: () -> Unit) 
     ) {
         BasicText(card.title, Modifier.weight(1f), style = kit.text(Tokens.Type.BODY, "text"), maxLines = 2, overflow = TextOverflow.Ellipsis)
         card.summary?.let { BasicText(it, style = kit.text(Tokens.Type.META, tone), maxLines = 1) }
+    }
+}
+
+/** Today's habits as one row (TodayHabitsRow, calm-mobile): "Habits", how many are kept, and a chevron; a tap opens Habits. */
+@Composable
+private fun HabitsRow(card: ShellListCard, modifier: Modifier, onTap: () -> Unit) {
+    val kit = Kit.current
+    Row(
+        modifier.fillMaxWidth().padding(bottom = 12.dp)
+            .clip(CARD_SHAPE)
+            .background(cardColor())
+            .let { if (card.route != null) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onTap) else it }
+            .heightIn(min = 56.dp)
+            .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(card.title, card.summary).joinToString(", ") }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        BasicText(card.title, Modifier.weight(1f), style = kit.text(Tokens.Type.BODY, "textStrong").copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        card.summary?.let { BasicText(it, style = kit.text(Tokens.Type.BODY, "muted").copy(fontFeatureSettings = "tnum"), maxLines = 1) }
+        Chevron(kit.color("faint"), Modifier.size(16.dp))
     }
 }
 

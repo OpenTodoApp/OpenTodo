@@ -14,7 +14,7 @@ import { noteDatesOf } from '../../lib/habitNotes'
 import { targetThread } from '../../lib/habitTargets'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
-import { Button, EmptyState, IconButton, ListGroupHeader, PageBody, PageHeader, type HueName } from '../../ui'
+import { Button, EmptyState, ListGroupHeader, PageBody, PageHeader, type HueName } from '../../ui'
 import { act } from '../../app/actionError'
 import { ActionMenu, AmountHost, DayMark, CheckInNote, DayNoteHost, DayStrip, GraduatedGroup, GROUP_TITLE, HabitPage, HabitsOff, STARTERS, TargetBar, Thread, checkInItems, checkStateOf, measureText, onCheck, openDayNote, openHabit, openHabitForm, openSetAmount, pickDay, progressText, useHabitsModel, type ActionItem, type CheckState } from '../../app/habits/shared'
 import { holdForRow } from '../../app/task-list/rowHold'
@@ -26,7 +26,7 @@ function pastItems(series: Task, date: string, state: DayState): ActionItem[] {
   const check = (id: 'done' | 'tiny' | 'skipped', label: string): ActionItem => ({ kind: 'check', id, label, checked: state === id, onSelect: () => pick(id) })
   return [
     check('done', t('Done')), check('tiny', t('Tiny version')), check('skipped', t('Skipped')),
-    ...(state !== 'missed' && state !== 'rest' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear'), icon: 'x' as const, onSelect: () => pick('clear') }] : []),
+    ...(state !== 'missed' && state !== 'rest' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear', { context: 'value' }), icon: 'x' as const, onSelect: () => pick('clear') }] : []),
     ...(habitGoal(series) > 0 ? [{ kind: 'action' as const, id: 'set', label: t('Set amount…'), icon: 'pencil' as const, onSelect: () => openSetAmount(series.id, date) }] : []),
     { kind: 'action', id: 'note', label: t('Note…'), icon: 'pencil', onSelect: () => openDayNote(series.id, date) },
   ]
@@ -106,8 +106,8 @@ export function PhoneHabits({ id }: { id?: string }) {
     : model.groups
   return (
     <PageBody width="form" data-habits-page data-phone-habits>
-      <PageHeader title={t('Habits')} help="habits" meta={progressText(model.progress, !past)} barActions
-        actions={<IconButton icon="plus" label={t('New habit')} onClick={() => openHabitForm()} className="touch-target" data-new-habit />} />
+      {/* The round add button starts a habit here (phone-steady-places D1): the header has no add of its own. */}
+      <PageHeader title={t('Habits')} help="habits" meta={progressText(model.progress, !past)} barActions />
       {model.count > 0 && <DayStrip days={strip} chosen={day} today={today} progressOf={(d) => progress.get(d) ?? { kept: 0, due: 0 }} onChoose={setChosen} />}
       {model.count === 0 && model.graduated.length === 0 && (
         <EmptyState title={t('Start with something small')}

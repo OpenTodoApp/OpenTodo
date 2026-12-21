@@ -14,14 +14,17 @@ public struct ShellReminder: Codable, Equatable, Sendable, ContractValidating {
     public var due: String?
     /// Only on an urgent reminder, which the iPhone and Android apps ring as an alarm (ios-urgent-alarms D3, android-urgent-alarms).
     public var urgent: Bool?
+    /// Only while the account's Reminder sound is off, never on an urgent reminder: the shell shows the notification without a sound (reminder-sound D3).
+    public var silent: Bool?
 
-    public init(id: String, taskId: String, fireAt: Int, title: String? = nil, due: String? = nil, urgent: Bool? = nil) {
+    public init(id: String, taskId: String, fireAt: Int, title: String? = nil, due: String? = nil, urgent: Bool? = nil, silent: Bool? = nil) {
         self.id = id
         self.taskId = taskId
         self.fireAt = fireAt
         self.title = title
         self.due = due
         self.urgent = urgent
+        self.silent = silent
     }
 
     enum CodingKeys: String, CodingKey {
@@ -31,6 +34,7 @@ public struct ShellReminder: Codable, Equatable, Sendable, ContractValidating {
         case title
         case due
         case urgent
+        case silent
     }
 
     public init(from decoder: Decoder) throws {
@@ -41,6 +45,7 @@ public struct ShellReminder: Codable, Equatable, Sendable, ContractValidating {
         title = try values.decodeIfPresent(String.self, forKey: .title)
         due = try values.decodeIfPresent(String.self, forKey: .due)
         urgent = (try? values.decodeIfPresent(Bool.self, forKey: .urgent)) == true ? true : nil
+        silent = (try? values.decodeIfPresent(Bool.self, forKey: .silent)) == true ? true : nil
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -50,8 +55,31 @@ public struct ShellReminder: Codable, Equatable, Sendable, ContractValidating {
         if let v = urgent {
             guard v == true else { throw ContractError.invalid("ShellReminder.urgent") }
         }
+        if let v = silent {
+            guard v == true else { throw ContractError.invalid("ShellReminder.silent") }
+        }
     }
 }
 
 /// The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`; the shell arms the first 500.
 public typealias ShellReminderSchedule = [ShellReminder]
+
+/// A reminder whose task was completed (ios-withdraw-reminders D2): the shell removes its delivered notification when it was shown at or before `before`.
+public struct ShellReminderWithdrawal: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    /// The completion of its task (for a repeating task, of the occurrence), milliseconds since the epoch.
+    public var before: Int
+
+    public init(id: String, before: Int) {
+        self.id = id
+        self.before = before
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellReminderWithdrawal.id") }
+    }
+}
+
+/// The argument of `withdrawReminders`: the reminders of tasks completed in the last 7 days, newest completion first (ios-withdraw-reminders D3).
+public typealias ShellReminderWithdrawals = [ShellReminderWithdrawal]

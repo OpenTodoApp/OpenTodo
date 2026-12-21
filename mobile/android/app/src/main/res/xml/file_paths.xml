@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- android-view-attachments D2: only the copies of files shown in the phone's viewer;
+     android-camera-photo: and the photos the camera app writes for the file picker. -->
+<paths>
+    <cache-path name="view" path="view/" />
+    <cache-path name="camera" path="camera/" />
+</paths>

@@ -187,7 +187,8 @@ object Push {
 
     /**
      * A delivered message: decrypted here, shown when it is a reminder (through the alarm's own
-     * notification, whose alarm then goes) or the server's test, and acknowledged. Bytes that
+     * notification, whose alarm then goes) or the server's test, a withdrawal closes the task's
+     * reminder notifications, and every message is acknowledged. Bytes that
      * do not decrypt, and any other message, show nothing; nothing of a message is logged.
      */
     fun message(app: Context, state: UnifiedPush.State, body: ByteArray?, messageId: String?) {
@@ -203,6 +204,9 @@ object Push {
                 HiddenRun.enqueueRefresh(app)
             }
             is UnifiedPush.Message.Test -> Notifier.test(app)
+            // The task was completed (withdraw-reminder-pushes): its notifications close, and
+            // when one did, the web app syncs so the schedule and the widget drop the task.
+            is UnifiedPush.Message.Withdraw -> if (Notifier.withdraw(app, message.taskIds)) HiddenRun.enqueueRefresh(app)
             null -> Unit
         }
         if (messageId != null) tell(app, state, UnifiedPush.ACTION_MESSAGE_ACK, messageId)

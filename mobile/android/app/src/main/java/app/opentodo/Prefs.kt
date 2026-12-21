@@ -63,9 +63,9 @@ class Prefs(context: Context) {
         get() = p.getString("theme", null)
         set(v) = p.edit().apply { if (v == null) remove("theme") else putString("theme", v) }.apply()
 
-    /** Native screens (native-chrome-android D6): this device's switch, never synced; off by default. */
+    /** Native screens (native-default D1): this device's switch, never synced; on unless the person turned it off. */
     var nativeScreens: Boolean
-        get() = p.getBoolean("nativeScreens", false)
+        get() = p.getBoolean("nativeScreens", true)
         set(v) = p.edit().putBoolean("nativeScreens", v).apply()
 
     /** The server the frame's cold-start picture was taken on (native-chrome-android D5). */
@@ -177,6 +177,11 @@ class Prefs(context: Context) {
     var quickAddReply: Boolean
         get() = p.getBoolean("quickAddReply", false)
         set(v) = p.edit().putBoolean("quickAddReply", v).apply()
+
+    /** The app lock (android-app-lock): off until the user turns it on in Settings, on this phone only. */
+    var appLock: Boolean
+        get() = p.getBoolean("appLock", false)
+        set(v) = p.edit().putBoolean("appLock", v).apply()
 
     /** The account key, AES-GCM encrypted under the biometric Keystore key: base64 iv and ciphertext. */
     var wrappedKey: Pair<String, String>?

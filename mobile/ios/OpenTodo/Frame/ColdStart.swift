@@ -18,6 +18,8 @@ protocol ColdStartStore: AnyObject {
 /// The same rules as the Android app's `ColdStart`.
 final class ColdStart {
     static let file = "frame-cold.jpg"
+    /// The native Today's last view, kept with the picture (native-today-ios D4).
+    static let viewFile = "frame-list.json"
     static let quality: CGFloat = 0.85
 
     private let dir: URL
@@ -36,6 +38,28 @@ final class ColdStart {
     var route: String? { store.route }
 
     private var url: URL { dir.appendingPathComponent(Self.file) }
+    private var viewURL: URL { dir.appendingPathComponent(Self.viewFile) }
+
+    /// Keeps the native Today's last view under the picture's rules, written off the main thread;
+    /// nil forgets it (the screen left was not the native Today).
+    func keepView(_ json: Data?) {
+        let url = viewURL
+        let dir = self.dir
+        io.async {
+            guard let json else {
+                try? FileManager.default.removeItem(at: url)
+                return
+            }
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try? json.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        }
+    }
+
+    /// The view kept for `server` with the picture, if the screen left was the native Today.
+    func loadView(server: String) -> Data? {
+        guard store.server == server, store.build == build else { return nil }
+        return try? Data(contentsOf: viewURL)
+    }
 
     /// Keeps `jpeg` (a picture of the list at `route` of `server`) with its `counts`, written off
     /// the main thread; the store follows once the file is in place. A picture of Today carries
@@ -93,8 +117,8 @@ final class ColdStart {
         store.counts = nil
         store.route = nil
         store.day = nil
-        let url = self.url
-        io.async { try? FileManager.default.removeItem(at: url) }
+        let urls = [url, viewURL]
+        io.async { for u in urls { try? FileManager.default.removeItem(at: u) } }
     }
 
     /// Waits for the writes and deletes queued so far (for the tests).

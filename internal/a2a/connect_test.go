@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/OpenTodoApp/opentodo/internal/a2a"
+	"github.com/OpenTodoApp/opentodo/internal/a2a/a2atest"
 )
 
 func TestConnectFetchesCardStoresCredentialWriteOnly(t *testing.T) {
@@ -79,5 +80,23 @@ func TestDisconnectCancelsOpenWorkAndRemovesCredential(t *testing.T) {
 	}
 	if got, _ := e.w.Tokens.Get(agent); got != "" {
 		t.Fatal("credential still stored")
+	}
+}
+
+// The stored credential goes only to the endpoint it was entered for: a card at
+// another origin, without a token, is refused and the connection is unchanged.
+func TestConnectToAnotherOriginNeedsItsToken(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	other := a2atest.New(t)
+	if _, err := e.w.Connect(ctx, agent, other.CardURL(), nil); !errors.Is(err, a2a.ErrCredentialRequired) {
+		t.Fatalf("another origin without a token: err = %v, want ErrCredentialRequired", err)
+	}
+	if c, _ := e.st.Connection(ctx, agent); c == nil || c.EndpointURL != e.ag.Endpoint() {
+		t.Fatalf("connection changed: %+v", c)
+	}
+	tok := "other-secret"
+	if _, err := e.w.Connect(ctx, agent, other.CardURL(), &tok); err != nil {
+		t.Fatalf("another origin with its token: %v", err)
 	}
 }

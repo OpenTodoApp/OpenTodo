@@ -60,7 +60,7 @@ const (
 	Passphrase    = "perf passphrase 10k"
 	DefaultSeed   = 10_000
 	batchEntities = 250
-	maxBatchOps   = 600 // under the server's 1,000 per batch, with room for the completed_by op ApplyStrict adds per completed task
+	maxBatchOps   = 600 // under the server's 1,000 per batch, (the completed_by and created_by ops ApplyStrict adds do not count)
 )
 
 // Options configure Run.
@@ -156,6 +156,14 @@ func Seed(ctx context.Context, db *sql.DB, o Options) (Summary, error) {
 	svc := opsync.NewService(db)
 	// A seeded history is not a person posting: no comment rate limit.
 	svc.SetCommentRateLimit(0, 0)
+	// A new account starts with the core only (simple-core, issue #2746); the
+	// fixture is a long-used account, and the benchmarks open Notes, Habits and
+	// the rest, so both accounts have every feature on (issue #3077).
+	for _, id := range []string{owner.ID, member.ID} {
+		if err := allFeaturesOn(ctx, svc, id); err != nil {
+			return Summary{}, err
+		}
+	}
 	// A seeded generator on purpose: the same seed must build the same account.
 	rng := rand.New(rand.NewPCG(o.Seed, o.Seed^0x9e3779b97f4a7c15)) // #nosec G404 -- test data from a fixed seed, never a secret
 	g := &gen{ctx: ctx, sync: svc, rng: rng,
@@ -180,6 +188,20 @@ func Seed(ctx context.Context, db *sql.DB, o Options) (Summary, error) {
 		s.Passphrase = Passphrase
 	}
 	return s, nil
+}
+
+// allFeaturesOn turns every switchable feature on in userID's default
+// workspace, as Settings → Workspaces → Features does.
+func allFeaturesOn(ctx context.Context, svc *opsync.Service, userID string) error {
+	on := true
+	all := map[string]*bool{}
+	for _, f := range opsync.WorkspaceFeatures {
+		all[f] = &on
+	}
+	if _, err := svc.UpdateWorkspace(ctx, userID, store.DefaultWorkspaceID(userID), opsync.WorkspaceInput{Features: all}); err != nil {
+		return fmt.Errorf("features: %w", err)
+	}
+	return nil
 }
 
 // gen is one fixture run.

@@ -158,6 +158,24 @@ describe('routine editor without modals', () => {
     await r.unmount()
   })
 
+  it('"A task is changed" picks its fields inside the When card and keeps at least one (#3094)', async () => {
+    const r = await editor()
+    await click(document.querySelector<HTMLButtonElement>('[data-when-card] [data-word="When"]')!)
+    await waitFor(() => !!document.querySelector('[data-word-choices] [role="option"]'), 'the list')
+    await click([...document.querySelectorAll('[data-word-choices] [role="option"]')].find((o) => o.textContent === 'A task is changed')!)
+    await waitFor(() => !!document.querySelector('[data-trigger-details] [data-change-fields]'), 'the fields')
+    const button = (label: string) => [...document.querySelectorAll<HTMLButtonElement>('[data-change-fields] button')].find((b) => b.textContent === label)!
+    expect(button('Date').getAttribute('aria-pressed')).toBe('true')
+    await click(button('Project'))
+    await click(button('Date'))
+    await click(button('Project')) // the last one stays chosen
+    expect(button('Project').getAttribute('aria-pressed')).toBe('true')
+    await key(document.activeElement!, 'Escape')
+    await waitFor(() => !document.querySelector('[data-trigger-details]'), 'closed')
+    expect(document.querySelector('[data-when-card] [data-word="When"]')!.textContent).toMatch(/task changes \(project\)/)
+    await r.unmount()
+  })
+
   it('the When card\'s condition opens inside the card from 1024 px', async () => {
     const r = await editor({ ...draft, trigger: { kind: 'task.created' } })
     await click(document.querySelector('[data-when-card] [data-word="Condition"]')!)

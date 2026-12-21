@@ -21,8 +21,8 @@ order: 41
 
 ## Install
 
-1. **Turn on AI assistants.** The server owner switches on **Settings → Integrations → AI assistants → Allow AI assistants**. For an assistant that may make changes, the owner also allows assistant changes, and you switch on **Allow AI assistants to make changes** for your account ([details](mcp.md#letting-an-assistant-make-changes)).
-2. **Create a token** in **Settings → Integrations → AI assistants**: an **agent** token for an assistant that may make changes, or a read-only one for an assistant that only looks. Don't use a full-access token: on MCP it only gets the read tools anyway.
+1. **Turn on AI assistants.** The server owner switches on **Settings → AI → AI apps → AI apps may connect**. For an assistant that may make changes, the owner also allows assistant changes, and you switch on **Allow AI assistants to make changes** for your account ([details](mcp.md#letting-an-assistant-make-changes)).
+2. **Create a token** in **Settings → AI → AI apps**: an **agent** token for an assistant that may make changes, or a read-only one for an assistant that only looks. Don't use a full-access token: on MCP it only gets the read tools anyway.
 3. **Add the plugin** in Claude Code:
 
    ```

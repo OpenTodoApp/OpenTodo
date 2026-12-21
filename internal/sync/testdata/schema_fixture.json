@@ -18,6 +18,7 @@
       "url"
     ],
     "comment": [
+      "anchor",
       "author_id",
       "body",
       "created_at",
@@ -25,13 +26,16 @@
       "edited_at",
       "guest_name",
       "mentions",
+      "note_id",
       "page_id",
       "parent_id",
+      "resolved_at",
       "task_id",
       "visibility"
     ],
     "field": [
       "created_at",
+      "default_value",
       "deleted_at",
       "name",
       "options",
@@ -41,12 +45,16 @@
       "workspace_id"
     ],
     "form": [
+      "accent",
       "attachments",
+      "brand",
       "confirm_email",
       "confirmation",
       "created_at",
       "deleted_at",
       "fields",
+      "intro",
+      "logo",
       "name",
       "origins",
       "position",
@@ -85,7 +93,8 @@
       "position",
       "start_date",
       "target_date",
-      "title"
+      "title",
+      "weight"
     ],
     "goal_link": [
       "created_at",
@@ -125,6 +134,7 @@
       "row_layout",
       "sort_by",
       "sort_dir",
+      "undated",
       "workspace_id"
     ],
     "memory": [
@@ -142,6 +152,7 @@
       "notes_doc",
       "position",
       "project_id",
+      "shelved_at",
       "template",
       "title",
       "workspace_id"
@@ -192,7 +203,9 @@
       "reviewed_at",
       "row_layout",
       "sort_by",
-      "sort_dir"
+      "sort_dir",
+      "sub_projects",
+      "undated"
     ],
     "reminder": [
       "created_at",
@@ -203,8 +216,14 @@
       "kind",
       "offset_minutes",
       "radius_m",
+      "repeat_minutes",
       "task_id",
       "urgent"
+    ],
+    "resurface": [
+      "next_day",
+      "seen_day",
+      "step"
     ],
     "review": [
       "carry_over",
@@ -237,6 +256,7 @@
     ],
     "section": [
       "aisle",
+      "archived_at",
       "color",
       "created_at",
       "deleted_at",
@@ -264,6 +284,7 @@
       "completed_at",
       "completed_by",
       "created_at",
+      "created_by",
       "day_part",
       "deadline",
       "deleted_at",
@@ -276,6 +297,7 @@
       "habit",
       "habit_amount",
       "habit_anchor",
+      "habit_ask",
       "habit_color",
       "habit_graduated_at",
       "habit_period",
@@ -295,6 +317,7 @@
       "priority",
       "project_id",
       "recurrence",
+      "reopen_subtasks",
       "request_status",
       "requester",
       "rotation",
@@ -306,6 +329,7 @@
       "span",
       "split_from",
       "start",
+      "start_time",
       "tiny",
       "title",
       "workspace_id"
@@ -376,9 +400,11 @@
       "inbox_row_layout",
       "inbox_sort_by",
       "inbox_sort_dir",
+      "inbox_undated",
       "language",
       "maps",
       "method_mode",
+      "notes_per_day",
       "objectives",
       "priority_circle_style",
       "priority_name_1",
@@ -386,8 +412,10 @@
       "priority_name_3",
       "priority_name_4",
       "quick_filters",
+      "quick_queries",
       "reminder_default_dated",
       "reminder_default_timed",
+      "reminder_sound",
       "routines_hide_successes",
       "routines_seen_at",
       "row_click",
@@ -405,6 +433,7 @@
       "theme_mode",
       "time_format",
       "time_sectors",
+      "tips",
       "today_assignees",
       "today_done",
       "today_events",
@@ -450,6 +479,7 @@
       "sort_by",
       "sort_dir",
       "subtasks",
+      "undated",
       "workspace_id"
     ]
   },
@@ -472,16 +502,20 @@
       "url"
     ],
     "comment": [
+      "anchor",
       "body",
       "guest_name"
     ],
     "field": [
+      "default_value",
       "name",
       "options"
     ],
     "form": [
+      "brand",
       "confirmation",
       "fields",
+      "intro",
       "name"
     ],
     "frame": [
@@ -552,7 +586,8 @@
       "priority_name_1",
       "priority_name_2",
       "priority_name_3",
-      "priority_name_4"
+      "priority_name_4",
+      "quick_queries"
     ],
     "view": [
       "name",

@@ -2,9 +2,12 @@
 // issue 1661): the All projects table's selection, on the model of the task lists and
 // the Notes page (Ctrl or ⌘+click and Space tick a row, Shift extends, "Select projects"
 // shows the boxes on touch), and its bar: the count, Archive and Clear. Archive asks
-// first, as archiving one project does, and writes one batch with one Undo.
+// first, as archiving one project does, and writes one batch with one Undo. The bar also
+// moves the ticked projects to the Trash, and on the Archived tab restores them
+// (trash-several-projects, GitHub issue 2727).
 import { useState, type KeyboardEvent } from 'react'
 import { archiveProjectsUndoable } from '../lib/undoActions'
+import { restoreProjectsUndoable, trashPlan, trashProjectsUndoable } from '../lib/projectsTrash'
 import { t } from '../lib/i18n'
 import { MenuItem } from '../ui'
 import { act } from './actionError'
@@ -29,15 +32,36 @@ function archiveTickedProjects(ids: readonly string[], onDone: () => void): void
   })
 }
 
+/** Asks with the number of open tasks, then moves `ids` with their sub-projects to the Trash as one batch with Undo. */
+function trashTickedProjects(ids: readonly string[], onDone: () => void): void {
+  if (ids.length === 0) return
+  let plan: Awaited<ReturnType<typeof trashPlan>> | null = null
+  askBulkConfirm({
+    title: t('Move {projects} to the Trash?', { projects: projectsWord(ids.length) }),
+    body: async () => {
+      plan = await trashPlan(ids)
+      return t('{n, plural, one {They go to the Trash with their sub-projects and # open task. You can restore them from the Trash.} other {They go to the Trash with their sub-projects and # open tasks. You can restore them from the Trash.}}', { n: plan.open })
+    },
+    confirmLabel: t('Move to Trash'), tone: 'danger',
+    onConfirm: () => act((async () => {
+      const r = await trashProjectsUndoable(plan ?? await trashPlan(ids), ids.length)
+      onDone()
+      if (r.entry) showUndoToast(r.label, r.entry.id)
+    })()),
+  })
+}
+
 /** A row's tick: its state, whether the boxes show, and the tick (a range with Shift). */
 export interface ProjectTick { ticked: boolean; shown: boolean; onTick: (range: boolean) => void }
 
 /**
- * The selection of the All projects table: `ids` are the listed rows in order; only
- * projects the user may archive (`tickable`) are ticked. Returns each row's tick, the
- * table's keys, the bar and "Select projects" for the page's menu.
+ * The selection of the All projects table, or of the Archived tab (`archived`): `ids`
+ * are the listed rows in order; only projects the user may archive or restore
+ * (`tickable`) are ticked. Move to Trash is offered while every ticked project may go
+ * (`trashable`). Returns each row's tick, the keys, the bar and "Select projects" and
+ * "Select all" for the page's menu.
  */
-export function useProjectBulk(ids: readonly string[], tickable: (id: string) => boolean) {
+export function useProjectBulk(ids: readonly string[], tickable: (id: string) => boolean, trashable: (id: string) => boolean, archived = false) {
   const selection = useSelection(ids, (id) => !tickable(id))
   const [selectMode, setSelectMode] = useState(false)
   const ticked = ids.filter((id) => selection.ticked.has(id))
@@ -72,8 +96,14 @@ export function useProjectBulk(ids: readonly string[], tickable: (id: string) =>
 
   const bar = showing ? (
     <SelectionBar ids={ticked} onClear={clear} menuOpen={false} onMenuOpenChange={() => {}} onDone={selectMode ? clear : undefined}
-      menu={(_, cls) => <button type="button" className={cls} onClick={() => archiveTickedProjects(ticked, selection.clear)} data-projects-archive>{t('Archive')}</button>} />
+      menu={(_, cls) => <>
+        {archived
+          ? <button type="button" className={cls} onClick={() => { selection.clear(); act(restoreProjectsUndoable(ticked).then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) })) }} data-projects-restore>{t('Restore')}</button>
+          : <button type="button" className={cls} onClick={() => archiveTickedProjects(ticked, selection.clear)} data-projects-archive>{t('Archive')}</button>}
+        {ticked.every(trashable) && <button type="button" className={cls} onClick={() => trashTickedProjects(ticked, selection.clear)} data-projects-trash>{t('Move to Trash')}</button>}
+      </>} />
   ) : null
   const selectItem = <MenuItem label={t('Select projects')} icon="list-checks" onSelect={() => setSelectMode(true)} data-projects-select />
-  return { tickOf, onKey, bar, selectItem, ticked }
+  const selectAllItem = <MenuItem label={t('Select all')} icon="list-checks" onSelect={() => { setSelectMode(true); selection.selectAll() }} data-projects-select-all />
+  return { tickOf, onKey, bar, selectItem, selectAllItem, ticked, clear }
 }

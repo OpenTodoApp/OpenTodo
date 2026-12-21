@@ -70,7 +70,7 @@ A visible task (open by default, also completed when Show completed tasks is on)
 - **THEN** today's column shows a line at 10:17 that moves as time passes, and the other six columns show none
 
 ### Requirement: Planning list and phone agenda
-The list of tasks to plan SHALL open in the shell's panel slot with a design-system picker for its source, from Day, Week, Month and Plan. Its source SHALL be one of the Inbox, tasks without a date, earlier tasks, a project, a label or a saved list view, chosen with the Combobox (typing narrows the choices), and SHALL be remembered on the device; a source that no longer exists SHALL read as the Inbox. It SHALL list the source's open tasks only (never completed or deleted ones, nor tasks of archived projects), a label's by due date then priority and a view's in the view's own order. It SHALL stay open while the user moves to another day, week or month and switches between Day, Week, Month and Plan, and work with the range on screen. After `s` on a task in the list, Day and Week SHALL take the keys for the placement (arrows move it, Enter places it, Escape cancels it without closing the list) and SHALL then return focus to the list. Only its close button, Escape outside a placement, or opening a page outside the Calendar SHALL close it. Whether it is open SHALL be remembered on the device: closing it with its close button, Escape or the menu item remembers it closed, opening it remembers it open, and from 1024 px Day, Week, Month and Plan SHALL open it again on arrival while it is remembered open and the panel slot is empty; a task opened from the Calendar, or leaving the Calendar, SHALL not change what is remembered. Below 640 px the Week SHALL render as a vertical agenda grouped by day.
+The list of tasks to plan SHALL open in the shell's panel slot with a design-system picker for its source, from Day, Week, Month and Plan. Its source SHALL be one of the Inbox, tasks without a date, earlier tasks, a project, a label or a saved list view, chosen with the Combobox (typing narrows the choices), and SHALL be remembered on the device; a source that no longer exists SHALL read as the Inbox. It SHALL list the source's open tasks only (never completed or deleted ones, nor tasks of archived projects), a label's by due date then priority and a view's in the view's own order. It SHALL stay open while the user moves to another day, week or month and switches between Day, Week, Month and Plan, and work with the range on screen. After `s` on a task in the list, Day and Week SHALL take the keys for the placement (arrows move it, Enter places it, Escape cancels it without closing the list) and SHALL then return focus to the list. Only its close button, Escape outside a placement, or opening a page outside the Calendar SHALL close it. Whether it is open SHALL be remembered on the device: closing it with its close button, Escape or the menu item remembers it closed, opening it remembers it open, and from 1024 px Day, Week, Month and Plan SHALL open it again on arrival while it is remembered open and the panel slot is empty; a task opened from the Calendar, or leaving the Calendar, SHALL not change what is remembered. Below 640 px the Week SHALL render as a vertical agenda grouped by day, or, while the device's **Time grid** choice in the page's menu is on, as the time grid of three consecutive days starting on the anchor day (today, or the day in the address). On that grid the previous and next controls and keys SHALL move three days, and a horizontal swipe across the grid SHALL do the same (a mostly vertical move scrolls, and a drag or a placement never swipes). The choice SHALL be stored with the device's grid preferences, off by default, and never synced.
 
 #### Scenario: Week on a phone
 - **WHEN** the user opens the Week on a 390 px screen
@@ -111,6 +111,10 @@ The list of tasks to plan SHALL open in the shell's panel slot with a design-sys
 #### Scenario: The list is open again on return
 - **WHEN** on a 1280 px screen the user opens Plan from a list in the Week, opens Today and then the Week again
 - **THEN** the planning list is open, and after closing it with its close button, opening Today and the Week again, the panel slot is empty
+
+#### Scenario: Three days on a phone
+- **WHEN** the user turns on Time grid in the Week's menu on a 390 px screen on Wednesday the 14th
+- **THEN** the Week shows the 14th, 15th and 16th as columns of the time grid, swiping left shows the 17th to the 19th, and after a reload the grid is still shown on this device while another device keeps its agenda
 
 #### Scenario: Not on a phone
 - **WHEN** the planning list was left open and the user opens the Week on a 390 px screen
@@ -240,7 +244,7 @@ Inbox, Today, Upcoming and project views SHALL offer a duration filter with "Qui
 - **THEN** the same filter is still active
 
 ### Requirement: Grid preferences
-Start hour, end hour, day length and "Count meetings in capacity" SHALL be per-device preferences editable in Settings › Calendar, with defaults that need no setup (the option off), and SHALL not be synced. The option SHALL be shown only while the device knows at least one subscribed or connected calendar; a stored value SHALL be kept while it is hidden. A missing or invalid stored value SHALL read as its default.
+Start hour, end hour, day length and "Count meetings in capacity" SHALL be per-device preferences editable in Settings › Calendar, with defaults that need no setup (the option off), and SHALL not be synced. The height of an hour in the Day and Week grid SHALL be a per-device preference too, set by zooming the grid (see "Zoom the time grid"), 48 px by default. The option SHALL be shown only while the device knows at least one subscribed or connected calendar; a stored value SHALL be kept while it is hidden. A missing or invalid stored value SHALL read as its default.
 
 #### Scenario: Change day length
 - **WHEN** the user sets the day length to 6 hours in Settings
@@ -389,7 +393,7 @@ A double-click on an empty part of the Day or Week grid (no block, event, deadli
 - **THEN** the block appears at once and the task is uploaded on the next sync
 
 ### Requirement: Colour by
-The Calendar's overflow menu SHALL offer Colour by with Project (default), Label and Priority, applying to Day, Week, Month and Plan, stored per device and never synced. With Label, a task SHALL take the hue of the first of its labels, in the user's label order, whose colour is not the default grey, else the neutral hue; with Priority, priorities 1 to 3 SHALL take the priority hues and priority 4 the neutral hue. The fill, edge, contrast, dimming and selection rules of task blocks SHALL apply unchanged to the chosen hue. Event blocks and frame bands SHALL keep their own look. A missing or unknown stored value SHALL read as Project.
+The Calendar's overflow menu SHALL offer Colour by with Project (default), Label and Priority, applying to Day, Week, Month and Plan, stored per device and never synced. With Project, a habit that has its own colour SHALL take that colour, in its block and its projections, and otherwise its project's hue. With Label, a task SHALL take the hue of the first of its labels, in the user's label order, whose colour is not the default grey, else the neutral hue; with Priority, priorities 1 to 3 SHALL take the priority hues and priority 4 the neutral hue. The fill, edge, contrast, dimming and selection rules of task blocks SHALL apply unchanged to the chosen hue. Event blocks and frame bands SHALL keep their own look. A missing or unknown stored value SHALL read as Project.
 
 #### Scenario: Colour by label
 - **WHEN** the user chooses Colour by Label and a task carries "errand" (orange) and "call" (blue), with "call" first in the label order
@@ -402,6 +406,10 @@ The Calendar's overflow menu SHALL offer Colour by with Project (default), Label
 #### Scenario: Per device
 - **WHEN** the laptop colours by label
 - **THEN** the phone's calendar still colours by project
+
+#### Scenario: A habit in its own colour
+- **WHEN** the habit "Stretch" in the project "Home" (green) has the colour violet and the Calendar colours by project
+- **THEN** its block and its projected days are drawn in the violet hue, while the other tasks of "Home" stay green
 
 ### Requirement: Calendar layout of a project
 A project's layout switch SHALL offer Calendar after Timeline, showing the Calendar in its last used mode (Day, Week, Month or Plan) narrowed to the project's open tasks and those of its sub-projects, inside the project page, with the planning list opening on the project as its source. The narrowing SHALL combine with an active calendar filter and SHALL not be shown as a chip. `v` SHALL cycle List, Board, Timeline and Calendar. The layout choice SHALL be stored per device like the other layouts, an older device reading it as List. The view SHALL render from local data and work offline.
@@ -552,3 +560,55 @@ On a touch screen, a second tap on the same task in the calendar (a Day or Week 
 #### Scenario: Slow taps
 - **WHEN** the second tap comes a second after the first
 - **THEN** the task stays selected and does not open
+
+### Requirement: Zoom the time grid
+In Day and Week, wherever the time grid is shown, holding Ctrl (⌘ on a Mac) while scrolling over the grid SHALL make an hour taller or shorter instead of zooming the page, and a trackpad pinch over the grid and a two-finger pinch on a touch screen SHALL do the same; a scroll without the key and a one-finger pan SHALL scroll as before. The time under the pointer, or between the fingers, SHALL stay in place while zooming. An hour SHALL be between 24 px and 192 px tall. The grid's ⋯ menu SHALL offer **Zoom in** and **Zoom out**, which zoom about the middle of the view, stay open to be pressed again, and are disabled at the bounds. Blocks, slots, frames, the hour labels, adding with the pointer, dragging and resizing SHALL follow the zoom. The height SHALL be kept on this device across reloads (see "Grid preferences") and SHALL NOT be synced or written to the op log, so zooming works offline and other devices keep their own.
+
+#### Scenario: Zoom with the wheel
+- **WHEN** the user holds Ctrl and scrolls up over the Day grid with the pointer at 14:00
+- **THEN** hours grow taller, 14:00 stays under the pointer, and the rest of the page keeps its size
+
+#### Scenario: Pinch on a phone
+- **WHEN** the user spreads two fingers on the Day grid on a phone
+- **THEN** hours grow taller about the point between the fingers, up to 192 px an hour
+
+#### Scenario: Without a gesture
+- **WHEN** a keyboard user opens the ⋯ menu of the Week grid and activates Zoom out twice
+- **THEN** hours get shorter twice, and Zoom out is disabled once an hour is 24 px
+
+#### Scenario: Per device
+- **WHEN** the user zooms the grid on the laptop and reloads, then opens Day on the phone
+- **THEN** the laptop keeps its zoom and the phone shows its own
+
+### Requirement: The ghost of a drag names its times
+While a task, a slot or an event is dragged, resized or placed on the Day or Week grid, its dashed ghost SHALL read its start and end time first and, for a resize, the length it would take, then as many lines of its title as fit under them, ending with an ellipsis when the title does not fit; nothing SHALL be drawn outside the ghost, so a long title never hides the times. A ghost too short for the times and one title line SHALL read its start time and its title on one line. The ghost writes nothing: what a drop writes is unchanged, offline and on sync.
+
+#### Scenario: Resize a task with a long title
+- **WHEN** the user drags the lower edge of the 09:00 block "Prepare the quarterly report for the whole team" until it would end at 10:30
+- **THEN** the ghost reads "09:00–10:30 1h 30m" on its first line and the title on the lines under it, cut with an ellipsis where it does not fit
+
+#### Scenario: Move a block
+- **WHEN** the user drags a one-hour block to 14:00
+- **THEN** the ghost reads "14:00–15:00" and the title, without a length
+
+### Requirement: Planning list width
+From 1024 px the planning list's left edge SHALL be a resize handle that works as the docked task's ("Panel width and expansion" in `app-shell`): dragging changes the width, ← and → change it by 16 px (64 px with Shift), and Home or a double click restore the default. The handle SHALL be a focusable separator named "Resize the planning list". The width SHALL be kept on the device apart from the task panel's width and SHALL never be synced. It SHALL stay between 22 rem and the window's width less 38 rem (at most 64 rem). Below 1024 px the list keeps its sheet and has no handle.
+
+#### Scenario: Widen the planning list
+- **WHEN** the user drags the planning list's left edge 100 px to the left on a 1600 px wide screen, then reloads the Calendar
+- **THEN** the list is 100 px wider, and after the reload it keeps that width while a docked task keeps its own
+
+#### Scenario: No handle on a narrow window
+- **WHEN** the user opens the planning list on a 900 px wide window
+- **THEN** the list opens as a sheet without a resize handle
+
+### Requirement: Planning list keeps a project's shape
+When the planning list's source is a project, it SHALL show the project's unplaced tasks under the project's live section headings in section order, tasks without a section first and without a heading, each heading with its count and total estimate. A subtask SHALL be indented under its parent in the project's order. Tasks of an archived section SHALL be left out, a task of a deleted section SHALL count as without a section, and a section with no task to plan SHALL not show. When the source is a saved view that groups into two or more groups, the list SHALL keep the view's groups. Lists and labels SHALL stay one flat list.
+
+#### Scenario: Sections and subtasks
+- **WHEN** the user plans from "Home renovation", which has the sections "Planning" and "Waiting" and a task "Kitchen cabinets" with the subtask "Order the hinges"
+- **THEN** "Kitchen cabinets" shows first with "Order the hinges" indented under it, then "Planning" and "Waiting" with their tasks and counts
+
+#### Scenario: Archived section
+- **WHEN** the project's "Someday" section is archived
+- **THEN** none of its tasks show in the planning list

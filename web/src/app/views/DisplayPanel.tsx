@@ -32,6 +32,8 @@ export interface ViewDisplay {
   cardNotes?: boolean
   /** Nest subtasks, offered only while the layout is List (GitHub issue 1108). */
   subtasks?: boolean
+  /** Tasks without a date first under a date order or grouping (GitHub issue #3264). */
+  undatedFirst?: boolean
 }
 
 /** What the panel shows: a part without a value (layout, completed tasks, row properties) is left out. */
@@ -50,15 +52,27 @@ export interface PanelValue {
   subtasks?: boolean
   /** Upcoming's Later days: In full, else Summarised (sidebar-brand-and-row-grid D8). */
   laterInFull?: boolean
+  /** Include sub-projects, offered on the List of a project with sub-projects (project-include-subprojects D1). */
+  subProjects?: boolean
+  /** Tasks without a date first (GitHub issue #3264), under More options; absent where not offered. */
+  undatedFirst?: boolean
 }
 
-export const GROUP_LABEL = translatedMap<ListGroupBy>({ project: msg('Project'), due: msg('Due date'), deadline: msg('Deadline'), priority: msg('Priority'), label: msg('Label'), none: msg('None'), section: msg('Section'), day: msg('Time of day') })
+export const GROUP_LABEL = translatedMap<ListGroupBy>({ project: msg('Project'), due: msg('Due date'), deadline: msg('Deadline'), priority: msg('Priority'), label: msg('Label'), assignee: msg('Assignee'), workspace: msg('Workspace'), none: msg('None'), section: msg('Section'), day: msg('Time of day') })
 export const SORT_LABEL = translatedMap<SortBy>({ due: msg('Due date'), priority: msg('Priority'), position: msg('Manual order'), created: msg('Created'), deadline: msg('Deadline'), title: msg('Title'), urgency: msg('Urgency') })
+
+/**
+ * The write of choosing an order: Urgency starts most urgent first and Priority starts with
+ * priority 1 first (list-display-options "Priority order starts with priority 1"); any other
+ * order keeps the direction. The person may reverse it afterwards, and that direction stays.
+ */
+export const orderPatch = (sortBy: SortBy): { sortBy: SortBy; sortDir?: SortDir } =>
+  sortBy === 'urgency' ? { sortBy, sortDir: 'asc' } : sortBy === 'priority' ? { sortBy, sortDir: 'desc' } : { sortBy }
 export const LAYOUT_LABEL = translatedMap<ViewLayout>({ list: msg('List'), board: msg('Board') })
 export const ROW_LAYOUT_LABEL = translatedMap<RowLayout>({ line: msg('One line'), detailed: msg('Detailed') })
 export const PROPERTY_LABEL = translatedMap<RowProperty>({
   date: msg('Date'), project: msg('Project'), labels: msg('Labels'), estimate: msg('Estimate'), assignee: msg('Assignee'),
-  deadline: msg('Deadline'), start: msg('Start'), origin: msg('Origin'), energy: msg('Energy'), notes: msg('Notes'),
+  deadline: msg('Deadline'), start: msg('Start'), origin: msg('Origin'), energy: msg('Energy'), notes: msg('Notes'), workspace: msg('Workspace'),
 })
 
 export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
@@ -68,10 +82,14 @@ export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
   groupOptions?: readonly V['groupBy'][]
   /** Order by choices, in order; a view's by default. */
   sortOptions?: readonly SortBy[]
+  /** Show on rows choices, in order; every page's by default, a view's add Workspace (row-workspace-chip D2). */
+  rowProps?: readonly RowProperty[]
   /** Live definitions used to offer local-only custom-field sorts. */
   sortFields?: readonly FieldDef[]
   /** A board's Colour by (calendar-clarity "Colour by on boards"): a device choice for every board, not part of the view. */
   colorBy?: { mode: ColorByMode; onChange: (mode: ColorByMode) => void }
+  /** Today's tiles on a phone (phone-today-tiles-option D1): a device choice, not part of the list's options. */
+  tiles?: { shown: boolean; onChange: (on: boolean) => void }
   /** Puts every option back (builtin-view-options D7); given only while an option differs from the default. */
   onReset?: () => void
 }

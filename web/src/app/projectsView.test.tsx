@@ -313,6 +313,83 @@ describe('Archive several projects at once', () => {
   })
 })
 
+// OpenSpec change trash-several-projects (GitHub issue 2727).
+describe('Move several projects to the Trash, restore several', () => {
+  const clickWith = (el: Element, init: MouseEventInit) => act(async () => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init })) })
+  const dialog = () => document.querySelector('[role="dialog"], [role="alertdialog"]')
+  const button = (text: string) => [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button, [role="alertdialog"] button')].find((b) => b.textContent === text)!
+
+  it('moves the ticked projects with their sub-projects to the Trash in one batch, saying how many open tasks go; Undo brings them back', async () => {
+    const home = await createProject({ name: 'Home' })
+    const garden = await createProject({ name: 'Garden', parent_id: home })
+    const work = await createProject({ name: 'Work' })
+    await createTask({ title: 'Weed', project_id: garden })
+    await createTask({ title: 'Paint', project_id: home })
+    const r = await render(<><ProjectsView /><BulkConfirmHost /></>)
+    await waitFor(() => names(r.container).length === 3)
+    await clickWith(r.container.querySelector(`[data-project-open="${home}"]`)!, { ctrlKey: true })
+    await waitFor(() => !!document.querySelector('[data-projects-trash]'))
+    await click(document.querySelector('[data-projects-trash]')!)
+    await waitFor(() => !!dialog()?.textContent?.includes('2 open tasks'))
+    expect(dialog()!.textContent).toContain('Move 1 project to the Trash?')
+    await click(button('Move to Trash'))
+    await waitFor(async () => !!(await db.projects.get(garden))?.deleted_at)
+    expect((await db.projects.get(home))?.deleted_at).toBeTruthy()
+    expect((await db.projects.get(work))?.deleted_at).toBeFalsy()
+    await waitFor(() => names(r.container).join() === 'Work')
+    const { undoBatch } = await import('../lib/undo')
+    // Undo is recorded after the projects change.
+    await waitFor(async () => (await db.assistantUndo.count()) > 0, 'undo recorded')
+    const last = (await db.assistantUndo.orderBy('created_at').last())!
+    expect(last.label).toBe('Moved 1 project to the Trash')
+    await undoBatch(last.id)
+    await waitFor(() => names(r.container).length === 3)
+    await r.unmount()
+  })
+
+  it('offers no Move to Trash while a shared project is ticked', async () => {
+    const { setCurrentUserId, storeMemberships } = await import('../lib/sharing')
+    const mine = await createProject({ name: 'Mine' })
+    const team = await createProject({ name: 'Team' })
+    setCurrentUserId('me')
+    await storeMemberships([{ projectId: team, role: 'owner', ownerId: 'me', members: [{ userId: 'me', email: 'm@example.com', name: 'M', role: 'owner' }, { userId: 'ana', email: 'a@example.com', name: 'A', role: 'editor' }] }] as never)
+    const r = await render(<ProjectsView />)
+    await waitFor(() => names(r.container).length === 2)
+    await clickWith(r.container.querySelector(`[data-project-open="${mine}"]`)!, { ctrlKey: true })
+    await waitFor(() => !!document.querySelector('[data-projects-trash]'))
+    await clickWith(r.container.querySelector(`[data-project-open="${team}"]`)!, { ctrlKey: true })
+    await waitFor(() => document.querySelector('[data-selection-bar]')!.textContent!.includes('2 selected'))
+    expect(document.querySelector('[data-projects-trash]')).toBeNull()
+    expect(document.querySelector('[data-projects-archive]')).not.toBeNull()
+    await r.unmount()
+  })
+
+  it('on the Archived tab, Ctrl+A ticks every archived project; Restore brings them back, Move to Trash deletes them', async () => {
+    const a = await createProject({ name: 'Old A' })
+    const b = await createProject({ name: 'Old B' })
+    const c = await createProject({ name: 'Old C' })
+    for (const id of [a, b, c]) await archiveProject(id)
+    const r = await render(<><ProjectsView archived /><BulkConfirmHost /></>)
+    await waitFor(() => r.container.querySelectorAll('[data-archived-row]').length === 3)
+    // Ctrl+click ticks a row; Ctrl+A then ticks the others.
+    await clickWith(r.container.querySelector(`[data-archived-row="${a}"] [role="group"]`)!, { ctrlKey: true })
+    await waitFor(() => document.querySelector('[data-selection-bar]')?.textContent?.includes('1 selected') === true)
+    await click(document.querySelector('[data-projects-restore]')!)
+    await waitFor(async () => (await db.projects.get(a))?.archived === false)
+    await waitFor(() => r.container.querySelectorAll('[data-archived-row]').length === 2)
+    await waitFor(() => !document.querySelector('[data-selection-bar]'))
+    await clickWith(r.container.querySelector(`[data-archived-row="${b}"] [role="group"]`)!, { ctrlKey: true })
+    await key(r.container.querySelector<HTMLElement>(`[data-archived-row="${b}"] [role="group"]`)!, 'a', { ctrlKey: true })
+    await waitFor(() => document.querySelector('[data-selection-bar]')?.textContent?.includes('2 selected') === true)
+    await click(document.querySelector('[data-projects-trash]')!)
+    await waitFor(() => !!dialog()?.textContent?.includes('0 open tasks'))
+    await click(button('Move to Trash'))
+    await waitFor(async () => !!(await db.projects.get(c))?.deleted_at)
+    expect((await db.projects.get(b))?.deleted_at).toBeTruthy()
+    await r.unmount()
+  })
+})
+
 // Issue 1956: the menu's Alt+Up and Alt+Down work on the table too, and keep focus; a header sort turns the moves off.
 describe('All projects page reordering', () => {
   it('Alt+Down moves the row among its siblings and keeps focus; not while a header sorts', async () => {

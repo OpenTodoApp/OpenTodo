@@ -56,7 +56,7 @@ func TestOwnExportNotes(t *testing.T) {
 	}
 }
 
-// Importers of other apps never create notes (standalone-notes "Notes in the
+// Task importers of other apps never create notes (standalone-notes "Notes in the
 // export and import").
 func TestForeignImportsCreateNoNotes(t *testing.T) {
 	for _, f := range []string{"todoist-backup/rich.zip", "ticktick-csv/rich.csv", "things-db/rich.sqlite", "trello-json/rich.json"} {

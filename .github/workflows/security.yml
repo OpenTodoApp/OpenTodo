@@ -1,15 +1,18 @@
 name: Security scans
 
 # Static security analysis (2026-10 audit, wave 2): CodeQL for the Go server and
-# the TypeScript and JavaScript clients, and gosec for the Go code. Results go to
+# the TypeScript and JavaScript clients, gosec for the Go code, and govulncheck for
+# known vulnerabilities the Go code reaches (2026-12 audit). Results go to
 # the repository's code scanning (Security tab). The findings on main are the
-# baseline; code scanning marks a pull request that adds a new one, so old
-# findings never block and new ones are seen before they merge. Weekly runs pick
-# up new queries for unchanged code.
+# baseline. The main ruleset's code scanning rule refuses a pull request that adds
+# a high or critical CodeQL alert or a gosec error, so old findings never block and
+# new ones cannot merge. Weekly runs pick up new queries for unchanged code.
 on:
   push:
     branches: [main]
   pull_request:
+  # The rule needs results for the commit the merge queue builds, or the queue waits.
+  merge_group:
   schedule:
     - cron: "41 4 * * 1"
   workflow_dispatch:
@@ -43,7 +46,7 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
@@ -57,7 +60,7 @@ jobs:
       # internal/web/dist/.gitkeep keeps the embed compiling without the web build.
       - if: matrix.language == 'go'
         run: go build ./...
-      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:${{ matrix.language }}
 
@@ -75,7 +78,26 @@ jobs:
           go-version-file: go.mod
       # The version and the excluded false-positive rules live in the Makefile.
       - run: make gosec-sarif
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: gosec.sarif
           category: gosec
+
+  govulncheck:
+    name: govulncheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # The version lives in the Makefile.
+      - run: make govulncheck-sarif
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: govulncheck.sarif
+          category: govulncheck

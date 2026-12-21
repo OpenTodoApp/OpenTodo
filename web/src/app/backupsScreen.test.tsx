@@ -131,15 +131,22 @@ describe('Settings → Backups', () => {
     expect(render({ offline: true, status: null })).toContain('No status fetched yet')
   })
 
-  it('summarizes the settings as rows until "Change settings" opens the form', () => {
+  it('summarizes the settings as rows until "Configure…" opens the dialog', () => {
     const html = render({ editing: false, flags: { hasS3SecretKey: false, hasWebdavPassword: false, hasPassphrase: true } })
-    expect(html).toContain('Change settings')
+    expect(html).toContain('Configure…')
     expect(html).toContain('Folder on the server')
     expect(html).toContain('Keep the last 7')
     expect(html).toContain('Encrypted with your passphrase')
     expect(html).not.toContain('name="local-dir"')
     expect(withoutLearnMore(html)).not.toContain('data-help-screen')
     expect(html).toContain('id="backups-heading"')
+  })
+
+  it('summarizes the hourly, daily and weekly keeps only when they are on (#3131)', () => {
+    expect(render({ editing: false })).not.toContain('hourly')
+    const html = render({ editing: false }, { retention: { keepLast: 1, maxAgeDays: 0, keepHourly: 24, keepDaily: 14, keepWeekly: 0 } })
+    expect(html).toContain('Keep the last 1 · 24 hourly · 14 daily · compressed')
+    expect(html).not.toContain('weekly')
   })
 
   it('lists recent runs as rows with an outcome badge, size and error', () => {

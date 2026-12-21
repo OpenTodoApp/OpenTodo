@@ -69,6 +69,8 @@ export function showBulkToast(label: string, undoId: string | null, opts: { ttl?
 
 /** Five seconds: the offer after one task's own action (task-list-presentation "Completion feedback"). */
 export const ACTION_TOAST_MS = 5_000
+/** Eight seconds: a toast that also offers a one-time suggestion (start-guide-discovery D3), so it can be read. */
+export const TIP_TOAST_MS = 8_000
 
 /**
  * The toast's timer: ttl ms of being shown, not counting the time it is held (hover or

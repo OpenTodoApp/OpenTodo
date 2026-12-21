@@ -35,6 +35,8 @@ import app.opentodo.surfaces.add.QuickAddSheet
 import app.opentodo.surfaces.add.QuickAddSurface
 import app.opentodo.surfaces.list.ListScreen
 import app.opentodo.surfaces.list.ListSurface
+import app.opentodo.surfaces.sidebar.SidebarScreen
+import app.opentodo.surfaces.sidebar.SidebarSurface
 import org.json.JSONObject
 import kotlin.math.abs
 import java.time.LocalDate
@@ -125,10 +127,100 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     var hosted = false
         private set
 
+    /** The tablet's native sidebar (native-tablet-android D2), followed while the window is 600 dp or wider: a drawer from the rail's menu (calm-mobile). */
+    val sidebar = SidebarSurface()
+    private val sidebarLayer = ComposeView(activity).apply {
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+        isClickable = true
+        visibility = View.GONE
+    }
+    /** The tablet's rail (calm-mobile "Tablet bar and panel"): floats on the leading edge. */
+    private val railLayer = ComposeView(activity).apply {
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+        visibility = View.GONE
+    }
+    /** A tap outside the drawer or the task's panel closes it; it dims nothing, as on the web. */
+    private val scrim = View(activity).apply {
+        visibility = View.GONE
+        setOnClickListener { if (drawerOpen) closeDrawer() else if (detail) back() }
+    }
+    /** The sidebar is open as a drawer over the page (tablet only). */
+    private var drawerOpen = false
+    /** The frame draws the tablet layout now: the sidebar beside the page and the native lists (D1). */
+    var tablet = false
+        private set
+    /** A task shows in the panel that floats over its native list (D3, calm-mobile). */
+    internal var detail = false
+        private set
+    /** Routes the page said are native lists, so the list below a task in the pane is known (D3). */
+    private val listRoutes = HashSet<String>()
+    /**
+     * Lays the tablet frame out (calm-mobile "Tablet bar and panel"): the rail floats on the
+     * leading edge and the native list or the page takes the rest; a task opened from a native
+     * list shows in a panel that floats over the trailing side, the list visible beside it. The
+     * sidebar is a drawer from the rail's menu. On a phone, or with the frame off, every layer
+     * fills the window as before.
+     */
+    private fun layout() {
+        val density = activity.resources.displayMetrics.density
+        val widthDp = activity.resources.configuration.screenWidthDp
+        val top = stack.top
+        val below = stack.below
+        val side = if (tablet) RAIL_ROOM_DP else 0
+        detail = tablet && top != null && below != null && top.depth > 0L && below.depth == 0L &&
+            top.route.startsWith(TASK_ROUTE) && (FrameUi.tabOf(below.route) == ShellTab.TODAY || below.route in listRoutes)
+        if (!tablet) drawerOpen = false
+        railLayer.visibility = if (tablet) View.VISIBLE else View.GONE
+        sidebarLayer.visibility = if (tablet && drawerOpen) View.VISIBLE else View.GONE
+        scrim.visibility = if (tablet && (drawerOpen || detail)) View.VISIBLE else View.GONE
+        scrim.translationZ = (if (drawerOpen) 15 else 1) * density
+        fun place(v: View, startDp: Int, widthDp: Int?, inset: Int = 0) {
+            val lp = v.layoutParams as? FrameLayout.LayoutParams ?: return
+            val w = widthDp?.let { (it * density).toInt() } ?: ViewGroup.LayoutParams.MATCH_PARENT
+            val start = (startDp * density).toInt()
+            val y = (inset * density).toInt()
+            if (lp.marginStart == start && lp.width == w && lp.topMargin == y && lp.bottomMargin == y) return
+            lp.marginStart = start
+            lp.width = w
+            lp.topMargin = y
+            lp.bottomMargin = y
+            v.layoutParams = lp
+        }
+        place(sidebarLayer, 0, if (tablet) app.opentodo.surfaces.sidebar.FULL_DP else 0)
+        place(todayLayer, side, null)
+        // The panel: 480 dp, or less on a narrow window, 12 dp in from the end, the top and the bottom.
+        val panelDp = minOf(PANEL_DP, widthDp - side - PANEL_ROOM_DP)
+        val pageStart = if (detail) widthDp - PANEL_INSET_DP - panelDp else side
+        val pageWidth = if (detail) panelDp else null
+        val inset = if (detail) PANEL_INSET_DP else 0
+        place(page, pageStart, pageWidth, inset)
+        place(under, pageStart, pageWidth, inset)
+        place(over, pageStart, pageWidth, inset)
+        floatPage(detail, density)
+        // The row of the task in the pane is marked in its list.
+        val open = if (detail) top?.route else null
+        today.openRoute = open
+        for (l in lists.values) l.openRoute = open
+    }
+
     init {
         root.addView(under, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(todayLayer, root.indexOfChild(page) + 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         wire(today)
+        // On a tablet the layers stack by elevation, which also orders their touches: the list,
+        // the scrim, the task's panel, the rail, then the drawer (with the scrim over the rest
+        // while it is open); the quick-add sheet over everything.
+        val dp = activity.resources.displayMetrics.density
+        root.addView(scrim, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        scrim.translationZ = 1 * dp
+        railLayer.translationZ = 13 * dp
+        sidebarLayer.translationZ = 16 * dp
+        addLayer.translationZ = 20 * dp
+        root.addView(railLayer, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START or Gravity.CENTER_VERTICAL).apply { marginStart = (12 * activity.resources.displayMetrics.density).toInt() })
+        root.addView(sidebarLayer, FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START))
+        sidebar.changed = { update() }
+        // A pick in the drawer closes it.
+        sidebar.opening = { capture(force = true); if (drawerOpen) closeDrawer() }
         root.addView(over, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         root.addView(addLayer, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -151,6 +243,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             if (s === current && s.received % KEEP_EVERY == 0 && todayLayer.visibility == View.VISIBLE) keepToday()
         }
         s.leaving = { capture(force = true) }
+        // Beside a task in the pane, another row takes its place (D3).
+        s.replacing = { detail && s === current }
         // A sheet of the native list covers the tab bar, as the page's own sheets do (3.2).
         s.menuChanged = { showChrome() }
         s.pageWanted = { peek = s.route; showToday() }
@@ -195,7 +289,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         covered = false
         ch.on("covered") { d -> covered = d?.optBoolean("covered") == true; showToday() }
         ch.on("frame-setting") { d -> d?.let { prefs.nativeScreens = it.optBoolean("on"); update() } }
-        ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; showChrome() } }
+        // A web app that says nothing of `projects` is from before calm-mobile: its bar ends with Search.
+        ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; ui.projects = it.projects == true; showChrome() } }
         ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
         // A locked or signed-out account leaves no picture of its pages behind (D5).
         ch.on("locked") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; quickAdd.forget(); showToday() }
@@ -204,6 +299,13 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         today.attach(ch)
         for (s in lists.values) s.attach(ch)
         quickAdd.attach(ch)
+        sidebar.attach(ch)
+        sidebarLayer.setContent {
+            ProvideKit(b.theme) { SidebarScreen(sidebar, rail = false, addLabel = androidx.compose.ui.res.stringResource(app.opentodo.R.string.frame_add_task), onAdd = { closeDrawer(); add() }) }
+        }
+        railLayer.setContent {
+            ProvideKit(b.theme) { FrameTabletRail(ui, onMenu = { openDrawer() }, onTap = { tab(it, hold = false) }, onAdd = { add() }) }
+        }
         addLayer.setContent { ProvideKit(b.theme) { QuickAddSheet(quickAdd) } }
         todayLayer.setContent {
             ProvideKit(b.theme) { current?.let { s -> key(s) { ListScreen(s, TAB_BAR_ROOM_DP.dp) } } }
@@ -224,16 +326,23 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** The window's width or the setting changed: work out the frame again, and tell the page. */
     fun update(force: Boolean = false) {
-        val now = NavStack.framed(prefs.nativeScreens, activity.resources.configuration.screenWidthDp, onServerPage)
-        val changed = now != hosted
+        val widthDp = activity.resources.configuration.screenWidthDp
+        val wide = NavStack.tablet(prefs.nativeScreens, widthDp, onServerPage)
+        // The sidebar's view is followed while the window could take it; the layout waits for its first view.
+        if (wide) sidebar.start() else sidebar.stop()
+        val tabletNow = wide && sidebar.view != null && !sidebar.unavailable
+        val now = NavStack.framed(prefs.nativeScreens, widthDp, onServerPage) || tabletNow
+        val changed = now != hosted || tabletNow != tablet
         hosted = now
+        tablet = tabletNow
+        layout()
         if (!now) { settle(); endColdStart() }
         // Hosted now: a picture of the screen as it is, for the cold start and the first push.
         if (changed && now) page.postDelayed({ captureSoon() }, Tokens.Duration.EMPHASIS.toLong())
         follow(now)
         showChrome()
         showToday()
-        if (changed || force) channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = now, insetBottom = if (now) TAB_BAR_ROOM_DP.toLong() else 0L).toJson())
+        if (changed || force) channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = now, insetBottom = if (now && !tablet) TAB_BAR_ROOM_DP.toLong() else 0L, sidebar = if (tablet) true else null).toJson())
     }
 
     /** The counts for the bar, subscribed while the frame is hosted. */
@@ -343,6 +452,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private fun wantedList(): ListSurface? {
         coldList?.let { return it }
         val top = stack.top ?: return null
+        // Beside a task in the detail pane: the list it was opened from (D3).
+        if (detail) stack.below?.let { b -> return if (FrameUi.tabOf(b.route) == ShellTab.TODAY) today else listFor(b.route) }
         if (!hosted || !onServerPage || top.depth != 0L || peek == top.route) return null
         return when {
             FrameUi.tabOf(top.route) == ShellTab.TODAY -> today
@@ -369,7 +480,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // A list still waiting for its first view: the page shows if none comes in time.
         if (waiting) page.postDelayed({ showToday() }, ListSurface.WAIT_MS)
         todayLayer.visibility = if (shown) View.VISIBLE else View.GONE
-        webPage()?.importantForAccessibility = if (shown) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        // Beside the detail pane the page is the task, read with the list (D3).
+        webPage()?.importantForAccessibility = if (shown && !detail) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         if (wanted?.menu != null) showChrome()
     }
 
@@ -383,7 +495,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     }
 
     private fun showChrome() {
-        ui.shown = hosted && chrome.shown && !quickAdd.shown && !(todayLayer.visibility == View.VISIBLE && current?.menu != null)
+        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !(todayLayer.visibility == View.VISIBLE && current?.menu != null)
         ui.minimised = chrome.minimised
         ui.add = chrome.add
     }
@@ -433,7 +545,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         ui.current = FrameUi.tabOf(n.route)
         coldList = null
         topList = n.list == true
+        if (topList) listRoutes.add(n.route)
         if (peek != n.route) peek = null
+        layout()
         showToday()
         if (n.painted == true) {
             // The page has drawn in the web app; the web view shows it a few frames later (the
@@ -446,7 +560,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             }
             return
         }
-        if (!hosted || dragging || reduceMotion()) { if (coverDue != null) settle(); return }
+        if (!hosted || tablet || dragging || reduceMotion()) { if (coverDue != null) settle(); return }
         when (move) {
             Move.PUSH -> if (leaving != null) push(leaving)
             Move.POP -> if (leaving != null) pop(leaving)
@@ -507,12 +621,12 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     // --- Back in progress: the predictive back gesture and the left-edge swipe -------------------
 
     /** Whether Back now goes to a screen of the frame (else the app goes to the background). */
-    fun canGoBack(): Boolean = hosted && stack.below != null
+    fun canGoBack(): Boolean = hosted && (drawerOpen || stack.below != null)
 
     /** A Back gesture starts: the page shows as its picture over the picture of the screen below. */
     fun backStarted() {
         // Back closes the quick-add sheet first: the page under it stays.
-        if (!canGoBack() || reduceMotion() || quickAdd.shown) return
+        if (!canGoBack() || tablet || reduceMotion() || quickAdd.shown) return
         val current = stack.top?.picture ?: return
         settle()
         dragging = true
@@ -543,6 +657,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** Back: the page leaves (from where the gesture left it), and the web app goes back. */
     fun back() {
+        if (drawerOpen) return closeDrawer()
         if (!dragging) {
             // The web app goes back at once: its picture covers it until `navigated` slides it off
             // (else the screen below shows for a frame first).
@@ -571,6 +686,29 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     }
 
     /** The web app goes back; before its channel is up, the web view does. */
+    /** The sidebar as a drawer over the page, from the rail's menu (calm-mobile). */
+    private fun openDrawer() {
+        drawerOpen = true
+        layout()
+    }
+
+    private fun closeDrawer() {
+        drawerOpen = false
+        layout()
+    }
+
+    /** The page as the panel that floats over the list: rounded, raised; flat and square otherwise. */
+    private fun floatPage(on: Boolean, density: Float) {
+        val radius = Tokens.Radius.SURFACE * density
+        for (v in listOf(page, under, over)) {
+            v.clipToOutline = on
+            v.outlineProvider = if (on) object : android.view.ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: android.graphics.Outline) = outline.setRoundRect(0, 0, view.width, view.height, radius)
+            } else android.view.ViewOutlineProvider.BACKGROUND
+            v.elevation = if (on) 12 * density else 0f
+        }
+    }
+
     private fun goBack() {
         val ch = channel()
         if (ch != null) ch.intent("back") {} else (webPage() as? android.webkit.WebView)?.goBack()
@@ -583,7 +721,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     fun touch(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) capture(force = false)
         // The quick-add sheet takes its own touches; the edge is the sheet's while it is open.
-        if (!hosted || quickAdd.shown) return false
+        if (!hosted || tablet || quickAdd.shown) return false
         val density = activity.resources.displayMetrics.density
         val e = edge
         when (ev.actionMasked) {
@@ -700,6 +838,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     companion object {
         /** Every this many views, the native list's view is kept (2.4). */
         const val KEEP_EVERY = 10
+        /** A task's page, which the detail pane shows (D3). */
+        const val TASK_ROUTE = "/task/"
         /** Native lists kept besides Today, with their last views (native-lists-android D6). */
         const val LISTS = 4
         const val PICTURES = 8
@@ -719,6 +859,10 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         /** The screen below moves a third of the way and is dimmed, as the platform's own pushes. */
         const val PARALLAX = 0.3f
         const val DIM = 0.15f
+        /** The tablet's task panel (calm-mobile, as the web's): 480 dp wide at most, 12 dp in, and at least 112 dp of the list beside it. */
+        const val PANEL_DP = 480
+        const val PANEL_INSET_DP = 12
+        const val PANEL_ROOM_DP = 112
         private val EASE = Tokens.Ease.CALM.let { PathInterpolator(it.x1, it.y1, it.x2, it.y2) }
     }
 }

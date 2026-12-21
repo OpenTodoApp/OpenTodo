@@ -57,7 +57,7 @@ func (s *Server) registerAccountRoutes(mux *routes) {
 	s.registerFormRoutes(mux)
 	s.registerNotePageRoutes(mux)
 
-	mux.handle("GET /api/v1/me", signedIn, s.handleMe)
+	mux.handle("GET /api/v1/me", signedIn.Workspaces(), s.handleMe)
 	mux.handle("GET /api/v1/tokens", signedIn.FullTokens(), s.handleListTokens)
 	mux.handle("POST /api/v1/tokens", signedIn.Sensitive().DemoDenied(), s.handleCreateToken)
 	mux.handle("DELETE /api/v1/tokens/{id}", signedIn.DemoDenied(), s.handleDeleteToken)
@@ -177,6 +177,8 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	// In-app assistant (OpenSpec `in-app-assistant`): settings, consent, usage
 	// and the turn route over the same tool registry.
 	s.registerAssistantRoutes(mux)
+	// Who is in a note (OpenSpec `notes-presence`).
+	s.registerPresenceRoutes(mux)
 	// Email to task (OpenSpec `email-to-task`).
 	s.registerEmailRoutes(mux)
 	// Demo sandboxes (OpenSpec `demo-sandboxes`): registered on a demo instance only.
@@ -199,6 +201,8 @@ func (s *Server) registerDataRoutes(mux *routes) {
 	mux.handle("GET /api/v1/import/jobs/{id}", signedIn, s.handleImportJob)
 	mux.handle("GET /api/v1/import/jobs/{id}/items", signedIn, s.handleImportItems)
 	mux.handle("POST /api/v1/import/jobs/{id}/undo", signedIn.DemoDenied(), s.handleImportUndo)
+	// A saved view's tasks, evaluated on the server (rest-view-tasks).
+	mux.handle("GET /api/v1/views/{id}/tasks", signedIn, s.handleViewTasks)
 	mux.handle("GET /api/v1/{collection}", signedIn.Workspaces(), s.handleList)
 	mux.handle("POST /api/v1/{collection}", signedIn.Workspaces(), s.handleCreate)
 	mux.handle("GET /api/v1/{collection}/{id}", signedIn.Workspaces(), s.handleGet)

@@ -126,7 +126,7 @@ A push payload SHALL contain only the reminder id, the task id and the firing ti
 - **THEN** the notification texts are English
 
 ### Requirement: Snooze and dismiss
-Snoozing a reminder SHALL set a new firing time (10 minutes, 1 hour, or tomorrow at 09:00 local) and clear its delivered time; dismissing SHALL set the dismissed time. Both SHALL be available from the in-app notification, from the system notification's actions and from the task's detail panel, and SHALL be recorded as ordinary operations, queued when offline and converging by last-writer-wins.
+Snoozing a reminder SHALL set a new firing time (10 minutes, 1 hour, tomorrow at 09:00 local, or, from the in-app notification, a date and time the user picks with **Until…**) and clear its delivered time; dismissing SHALL set the dismissed time. Both SHALL be available from the in-app notification, from the system notification's actions and from the task's detail panel, and SHALL be recorded as ordinary operations, queued when offline and converging by last-writer-wins. **Until…** SHALL open the date and time fields of an "At a time" reminder on the card, starting at the next full hour; Escape in them SHALL close them only.
 
 #### Scenario: Snooze from a system notification while offline
 - **WHEN** the user taps "Snooze 10 min" on a system notification with no network
@@ -135,6 +135,14 @@ Snoozing a reminder SHALL set a new firing time (10 minutes, 1 hour, or tomorrow
 #### Scenario: Dismissed on one device, snoozed on another
 - **WHEN** the same fired reminder is dismissed on device A and later snoozed on device B before either syncs
 - **THEN** after sync every device shows the reminder snoozed, because the later edit wins per field, and it fires once more at the snoozed time
+
+#### Scenario: Snooze until a chosen time
+- **WHEN** the user presses **Until…** on an in-app notification at 16:27, keeps the proposed 17:00 or picks Friday 14:30, and presses Snooze
+- **THEN** the reminder fires again at that moment on every device, and the task's due date and deadline are unchanged
+
+#### Scenario: A moment already past
+- **WHEN** the picked date and time is before now
+- **THEN** nothing is written and the fields say "Pick a time after now."
 
 ### Requirement: Notification settings
 Settings SHALL offer, per device, enabling and disabling push notifications, the "include task titles" option, and a test notification. Enabling SHALL request the browser permission and register the subscription; disabling SHALL remove the subscription on the server. Signing out SHALL remove the device's subscription. On a device running in a native shell with the `reminders` capability (OpenSpec `native-shells`), the same switch SHALL enable and disable the shell's device-scheduled reminders instead of a push subscription, the test action SHALL show a notification through the shell and report that outcome, and "include task titles" SHALL govern the titles handed to the shell; no push subscription SHALL be created on such a device. In such a shell both settings SHALL be on until the user turns them off: a device where the switch was never touched is handed the coming reminders, with their titles unless the account is end-to-end encrypted, and a device where the user turned either off SHALL stay off across updates. The settings are per device, stored on the device, and never synced. The words Settings uses for the phone's own settings SHALL name the platform the app runs on.
@@ -531,7 +539,7 @@ A system notification of a reminder SHALL offer **Done** first, then **Snooze 10
 - **THEN** the notification shows **Done** and **Snooze 10 min**
 
 ### Requirement: Compact in-app reminder on touch
-On a device whose pointer is coarse, and in a window narrower than 640 px, the in-app notification of "In-app delivery" SHALL be one compact card: the task's name on one line, which opens the task; the reminder's time on one line; and one row with two actions, "Snooze" and "Dismiss", each at least 44 px high and wide on touch. "Snooze" SHALL open the three snooze choices of "Snooze and dismiss" (10 minutes, 1 hour, tomorrow at 09:00) as a menu, a bottom sheet below 640 px, reachable by tap and by keyboard (Enter opens it, the arrow keys move, Enter chooses); Escape in the menu SHALL close the menu only, and Escape on the card SHALL dismiss the reminder. When several reminders are due, the card SHALL show the one that fired first and the number of the others, and the next SHALL take its place when the first is answered. The card SHALL be announced as before (an alert named "Reminder" and the task's name) and SHALL sit in the toast stack of `app-shell` "Notices are toasts", clear of the tab bar and the floating add button like every toast. After an answer, focus that was in the card SHALL move to the next card, or, when none is left, back to the element that had it before the reminder took it. With a fine pointer on a window of 640 px or more the card SHALL keep its three snooze buttons and Dismiss, one card per due reminder up to four. This is presentation only: the answers are the reminder operations of "Snooze and dismiss", written locally, queued offline and converging by last-writer-wins.
+On a device whose pointer is coarse, and in a window narrower than 640 px, the in-app notification of "In-app delivery" SHALL be one compact card: the task's name on one line, which opens the task; the reminder's time on one line; and one row with two actions, "Snooze" and "Dismiss", each at least 44 px high and wide on touch. "Snooze" SHALL open the snooze choices of "Snooze and dismiss" (10 minutes, 1 hour, tomorrow at 09:00, Until…) as a menu, a bottom sheet below 640 px, reachable by tap and by keyboard (Enter opens it, the arrow keys move, Enter chooses); Escape in the menu SHALL close the menu only, and Escape on the card SHALL dismiss the reminder. When several reminders are due, the card SHALL show the one that fired first and the number of the others, and the next SHALL take its place when the first is answered. The card SHALL be announced as before (an alert named "Reminder" and the task's name) and SHALL sit in the toast stack of `app-shell` "Notices are toasts", clear of the tab bar and the floating add button like every toast. After an answer, focus that was in the card SHALL move to the next card, or, when none is left, back to the element that had it before the reminder took it. With a fine pointer on a window of 640 px or more the card SHALL keep its snooze buttons (the three presets and Until…) and Dismiss, one card per due reminder up to four. This is presentation only: the answers are the reminder operations of "Snooze and dismiss", written locally, queued offline and converging by last-writer-wins.
 
 #### Scenario: A due reminder on a phone
 - **WHEN** a reminder for "Renew passport" is due and the app is open on a 360 px touch screen
@@ -699,3 +707,91 @@ A relative reminder of an open repeating task with a calendar rule (a habit incl
 #### Scenario: Completed
 - **WHEN** the task is completed on Tuesday evening
 - **THEN** no repeat fires on Wednesday; the next occurrence's reminder follows the new due date as before
+
+### Requirement: Completed tasks withdraw their reminder notifications
+When a task is completed, on any device and by any member who can complete it, the server SHALL push a withdrawal carrying only the task id (and, for a completed occurrence of a repeating task, its series id) to the subscriptions that take reminders of every user who has a reminder on that task that is not deleted, not a location reminder, and was pushed in the last seven days; for a completed occurrence, of every user with such a reminder on its series, delivered or not. The web app's service worker SHALL close the reminder notifications it shows for that task or series and SHALL show nothing. Other notifications about the task SHALL stay. A subscription of a push service whose browser revokes subscriptions after pushes that show nothing (Safari's) SHALL NOT be sent a withdrawal. A skipped occurrence, a task created already completed, a reopening and a deletion SHALL send none.
+
+#### Scenario: Completed on the phone
+- **WHEN** a reminder for "Call the dentist" was pushed to a user's phone and laptop, and the user completes the task on the phone
+- **THEN** the laptop's browser closes the reminder's notification without showing another one
+
+#### Scenario: Completed by another member
+- **WHEN** Ana's reminder on a shared task was pushed to her devices and Ben completes the task
+- **THEN** Ana's reminder notification closes on her web devices
+
+#### Scenario: Reminder not yet pushed
+- **WHEN** a task whose reminder fires tomorrow is completed today
+- **THEN** no withdrawal is pushed
+
+#### Scenario: Repeating task
+- **WHEN** a daily task's reminder was pushed and the user completes today's occurrence on another device
+- **THEN** the notification of that reminder closes, although the reminder already waits for tomorrow
+
+#### Scenario: Safari
+- **WHEN** the user's Mac receives pushes through Safari and the task is completed elsewhere
+- **THEN** no withdrawal is sent to it and its notification stays until dismissed
+
+### Requirement: Repeating reminders
+A time reminder (relative, absolute or deadline) MAY repeat every 15 to 1,440 minutes. The interval SHALL be a field of the reminder, none unless set, written as a field-level operation applied locally first, so it can be set offline and converges by per-field last-writer-wins like every reminder field. Once the reminder's firing time has passed it SHALL fire again at that time plus each whole interval, until its task is completed or deleted, the reminder is deleted, or its interval is removed. The repeat firings SHALL be derived on each device and on the server from the firing time and the interval and SHALL never be written; a delivery or a dismissal at or after a repeat firing SHALL answer that firing only. A snooze SHALL make the interval count from the snoozed time. Setting or changing the interval SHALL NOT move the firing time or clear its delivered or dismissed state. An absolute reminder of a repeating task and location reminders SHALL NOT repeat. When a reminder also repeats on missed occurrence days, the later of the two firings SHALL apply. Away periods, archived or trashed projects and graduated habits SHALL hold a repeat firing as they hold any firing. The reminder editor in the task panel SHALL offer the interval as one Repeat choice, and a repeating reminder SHALL show a repeat mark naming its interval.
+
+#### Scenario: Every hour until done
+- **WHEN** "Call the bank" has a reminder at 09:00 that repeats every hour, and the task is still open at 11:30
+- **THEN** the reminder has fired at 09:00, 10:00 and 11:00, and fires again at 12:00
+
+#### Scenario: Completed
+- **WHEN** the task is completed at 12:10 on any device
+- **THEN** no further firing is pushed, shown in the app or scheduled on a phone once the completion has synced
+
+#### Scenario: Dismissed once
+- **WHEN** the person dismisses the 11:00 firing
+- **THEN** the reminder does not fire again before 12:00, and fires at 12:00
+
+#### Scenario: Set offline
+- **WHEN** the device is offline and the person sets a reminder to repeat every 30 minutes
+- **THEN** it repeats on that device at once, keeps its firing time, and the interval reaches the server and every device on the next sync
+
+#### Scenario: Two devices disagree
+- **WHEN** device A sets the interval to every hour and device B, both offline, later sets it to every 2 hours, and both sync
+- **THEN** every device repeats the reminder every 2 hours
+
+#### Scenario: Invalid interval
+- **WHEN** a client submits a reminder whose interval is not a whole number from 15 to 1,440
+- **THEN** the write is rejected as an invalid operation and nothing changes
+
+#### Scenario: Absolute reminder on a repeating task
+- **WHEN** a daily task has an absolute reminder with an interval
+- **THEN** it fires once at its time and does not repeat
+
+### Requirement: Reminder sound
+Settings → Notifications → Reminders SHALL offer **Reminder sound**, an account-level switch that is on unless the user turned it off. It SHALL be a synced user preference (`user_prefs.reminder_sound`, `"off"` when off; an empty or unknown value reads as on and is kept), written as a field-level operation applied locally first, so it can be changed offline and converges by per-field last-writer-wins like every preference. While it is off, reminder notifications SHALL make no sound: the browser and the installed web app SHALL show them silent, the Android app SHALL post them on a notification channel without a sound, and the iPhone app SHALL schedule them without a sound. An urgent reminder SHALL keep its sound. The web app SHALL mark each reminder it hands to a native app as silent, so the native app reads the flag and decides nothing itself. Pushes the iPhone push relay sends, and location reminders, are not covered.
+
+#### Scenario: Turned off on one device
+- **WHEN** the user turns Reminder sound off on the computer while the phone is offline, and the phone syncs later
+- **THEN** the phone's Settings shows it off, and the phone's next reminders are shown without a sound
+
+#### Scenario: A silent reminder in the browser
+- **WHEN** Reminder sound is off and a reminder push arrives with the app closed
+- **THEN** the notification is shown silent
+
+#### Scenario: Android's quiet channel
+- **WHEN** Reminder sound is off and a reminder fires in the Android app
+- **THEN** it is posted on the Quiet reminders channel, which has no sound, and with the switch on again the next one is posted on Reminders
+
+#### Scenario: An urgent reminder
+- **WHEN** Reminder sound is off and an urgent reminder fires
+- **THEN** it rings as it would with the switch on
+
+#### Scenario: Two devices disagree
+- **WHEN** device A turns Reminder sound off and device B, both offline, turns it on later, and both sync
+- **THEN** every device shows it on
+
+### Requirement: Reminders in the app per device
+Settings → Notifications → Reminders SHALL offer a switch, Reminders in the app, on by default and stored on the device only. While it is off, the device SHALL show no in-app reminder card. Push notifications and the system notification a hidden tab shows on a device without push SHALL NOT be affected, and reminders SHALL keep firing on the account's other devices as before.
+
+#### Scenario: Off on the desktop, push on the phone
+- **WHEN** the user turns Reminders in the app off on the desktop and a reminder fires while the app is open there
+- **THEN** no card appears on the desktop, and the phone still gets the push notification
+
+#### Scenario: On again
+- **WHEN** the user turns the switch back on while a reminder is due and not dismissed
+- **THEN** its card appears

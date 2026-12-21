@@ -30,6 +30,11 @@ export function setAutoArchive(on: boolean): Promise<void> {
  * project and never qualifies; neither does a shared project the user cannot
  * archive, nor one the user un-archived after an automatic archive (`skip`).
  */
+/** An area (an ongoing list, project-flow) is never finished, so it is never offered or archived automatically (#2952). */
+function ongoing(p: Pick<Project, 'flow_mode'>): boolean {
+  return p.flow_mode === 'area'
+}
+
 export function archiveCandidates(
   projects: Iterable<Project>, tasks: Iterable<Task>, now: number,
   memberships: Map<string, Membership> = new Map(), skip: Set<string> = new Set(),
@@ -45,7 +50,7 @@ export function archiveCandidates(
   }
   const out: Project[] = []
   for (const p of projects) {
-    if (p.deleted_at || p.archived || skip.has(p.id)) continue
+    if (p.deleted_at || p.archived || skip.has(p.id) || ongoing(p)) continue
     if (!canEditProject(roleOf(p.id, memberships))) continue
     const s = stats.get(p.id)
     if (!s || s.total === 0 || s.open > 0) continue
@@ -63,7 +68,8 @@ export async function projectFinishedBy(taskId: string): Promise<Project | null>
   const task = await db.tasks.get(taskId)
   if (!task?.project_id || !task.completed_at) return null
   const project = await db.projects.get(task.project_id)
-  if (!project || project.deleted_at || project.archived) return null
+  if (!project || project.deleted_at || project.archived || ongoing(project)) return null
+  if ((await getMeta<string[]>(AUTO_ARCHIVE_SKIP_KEY, [])).includes(project.id)) return null
   if (!canEditProject(roleOf(project.id, await membershipMap()))) return null
   // The first open task settles it: counting them walked every task of the project
   // (4,000 cursor steps in the 2,000-task project) after each completion.
@@ -93,10 +99,15 @@ export async function runAutoArchive(now = Date.now(), intervalMs = DAY_MS): Pro
  * joins this device's skip list so the daily pass does not archive it again.
  */
 export async function unarchiveProject(id: string): Promise<void> {
+  await keepProject(id)
+  await updateProject(id, { archived: false })
+}
+
+/** "Don’t ask again" (#2952): this device neither offers nor automatically archives the project from now on. */
+export async function keepProject(id: string): Promise<void> {
   const skip = new Set(await getMeta<string[]>(AUTO_ARCHIVE_SKIP_KEY, []))
   skip.add(id)
   await setMeta(AUTO_ARCHIVE_SKIP_KEY, [...skip])
-  await updateProject(id, { archived: false })
 }
 
 /** One row of Settings → Data → Archived projects. */
@@ -109,6 +120,9 @@ export interface ArchivedProject {
   /** Whether the user's role allows restoring it (the same roles that may archive). */
   canRestore: boolean
 }
+
+/** The Archived tab's order: by name, then id. */
+export const byArchivedOrder = (a: Project, b: Project): number => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)
 
 /** Archived, non-deleted projects sorted by name, with what the list shows for each. */
 export function archivedProjects(
@@ -123,7 +137,7 @@ export function archivedProjects(
   }
   return all
     .filter((p) => p.archived && !p.deleted_at)
-    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+    .sort(byArchivedOrder)
     .map((p) => {
       const parent = p.parent_id ? byId.get(p.parent_id) : undefined
       return {

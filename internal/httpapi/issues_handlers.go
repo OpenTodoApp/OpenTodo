@@ -224,6 +224,12 @@ func (s *Server) handlePatchIssueConnection(w http.ResponseWriter, r *http.Reque
 	if !ok {
 		return
 	}
+	// A token goes only to the host it was entered for (issue-connections): a new
+	// host comes with its own token, so it also passes the recent sign-in above.
+	if p.Host != nil && in.Token == nil {
+		writeFieldError(w, "token", "a new host needs the personal access token for that host")
+		return
+	}
 	var token string
 	if in.Token != nil {
 		if token, ok = checkIssueToken(w, in.Token); !ok {

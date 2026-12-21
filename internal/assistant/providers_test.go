@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -416,6 +417,91 @@ func TestCompatibleFinishReasonMapping(t *testing.T) {
 		t.Fatalf("%v %d", err, rec.n())
 	}
 }
+
+// TestCompatibleStreamsContentParts: reasoning models (Mistral Large) send
+// delta.content as an array of typed parts instead of a string; text parts
+// are read, thinking parts are skipped, and the stream is not an error.
+func TestCompatibleStreamsContentParts(t *testing.T) {
+	var b strings.Builder
+	b.WriteString(chatChunk(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{"content": []any{
+		map[string]any{"type": "thinking", "thinking": []any{map[string]any{"type": "text", "text": "let me think"}}, "closed": true},
+	}}}}}))
+	b.WriteString(chatChunk(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{"content": []any{
+		map[string]any{"type": "text", "text": "Hel"},
+		map[string]any{"type": "text", "text": "lo"},
+	}}}}}))
+	b.WriteString(chatChunk(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{"content": " world"}, "finish_reason": "stop"}}}))
+	b.WriteString(chatChunk(map[string]any{"choices": []any{}, "usage": map[string]any{"prompt_tokens": 10, "completion_tokens": 3}}))
+	b.WriteString("data: [DONE]\n\n")
+	srv, _ := fakeAnthropic(t, sse(b.String()))
+	f := newFixture(t)
+	res, _, text := run(f, chatFor(srv, Compatible), "hi")
+	if res.Err != nil || res.Stop != StopEndTurn || text != "Hello world" {
+		t.Fatalf("%+v %q", res, text)
+	}
+	if res.Input != 10 || res.Output != 3 {
+		t.Fatalf("usage %d/%d", res.Input, res.Output)
+	}
+}
+
+// geminiSignatureStream is the shape of Gemini 3's OpenAI-compatible stream
+// for two parallel calls: the first call's first piece carries the thought
+// signature in extra_content, the second call carries none.
+func geminiSignatureStream() string {
+	var b strings.Builder
+	b.WriteString(chatChunk(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{"role": "assistant", "tool_calls": []any{
+		map[string]any{"index": 0, "id": "function-call-1", "type": "function", "function": map[string]any{"name": "list_projects", "arguments": "{}"},
+			"extra_content": map[string]any{"google": map[string]any{"thought_signature": "c2lnLUE="}}},
+		map[string]any{"index": 1, "id": "function-call-2", "type": "function", "function": map[string]any{"name": "today_summary", "arguments": `{"timezone":"UTC"}`}},
+	}}}}}))
+	b.WriteString(chatChunk(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{}, "finish_reason": "tool_calls"}}}))
+	b.WriteString(chatChunk(map[string]any{"choices": []any{}, "usage": map[string]any{"prompt_tokens": 30, "completion_tokens": 9}}))
+	b.WriteString("data: [DONE]\n\n")
+	return b.String()
+}
+
+// TestChatEchoesThoughtSignature: the extra_content Gemini 3 and later send
+// on a tool call (its thought signature) goes back unchanged on that call in
+// the next round, and a call without one gets none (issue #2921).
+func TestChatEchoesThoughtSignature(t *testing.T) {
+	srv, rec := fakeAnthropic(t, sse(geminiSignatureStream()), sse(chatText("Nothing due today.", "stop")))
+	f := newFixture(t)
+	res, _, text := run(f, chatFor(srv, Gemini), "what's due?")
+	if res.Err != nil || res.Stop != StopEndTurn || text != "Nothing due today." {
+		t.Fatalf("%+v %q", res, text)
+	}
+	msgs := rec.bodies[1]["messages"].([]any)
+	var asst map[string]any
+	for _, m := range msgs {
+		if mm := m.(map[string]any); mm["role"] == "assistant" && mm["tool_calls"] != nil {
+			asst = mm
+		}
+	}
+	if asst == nil {
+		t.Fatalf("no assistant tool_calls message in %v", msgs)
+	}
+	tcs := asst["tool_calls"].([]any)
+	first, second := tcs[0].(map[string]any), tcs[1].(map[string]any)
+	want := map[string]any{"google": map[string]any{"thought_signature": "c2lnLUE="}}
+	if !reflect.DeepEqual(first["extra_content"], want) || first["id"] != "function-call-1" {
+		t.Fatalf("first call %v", first)
+	}
+	if _, ok := second["extra_content"]; ok {
+		t.Fatalf("second call %v", second)
+	}
+	// A provider that sends no extra_content gets none back.
+	srv2, rec2 := fakeAnthropic(t, sse(chatToolCalls(call("c1", "list_projects", map[string]any{}))), sse(chatText("ok", "stop")))
+	run(f, chatFor(srv2, OpenAI), "x")
+	for _, m := range rec2.bodies[1]["messages"].([]any) {
+		for _, tc := range asSlice(m.(map[string]any)["tool_calls"]) {
+			if _, ok := tc.(map[string]any)["extra_content"]; ok {
+				t.Fatalf("unexpected extra_content %v", tc)
+			}
+		}
+	}
+}
+
+func asSlice(v any) []any { s, _ := v.([]any); return s }
 
 // effortError is OpenAI's answer to function tools at a model's default
 // reasoning effort in Chat Completions (GPT-6 Luna, issue #2045).

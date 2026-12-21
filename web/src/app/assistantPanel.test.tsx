@@ -32,7 +32,7 @@ describe('AssistantPanelBody', () => {
 
   it('shows the encrypted-account explanation and no consent or composer', () => {
     const html = body({ status: { ...status, available: false, reason: 'encryption_enabled', consented: false } })
-    expect(html).toContain(ENCRYPTED_MESSAGE.replace('’', '’'))
+    expect(html).toContain(ENCRYPTED_MESSAGE)
     expect(html).not.toContain('data-assistant-consent')
     expect(html).not.toContain('textarea')
   })
@@ -40,7 +40,7 @@ describe('AssistantPanelBody', () => {
   it('tells an encrypted account how to use the assistant: turning encryption off in Settings', () => {
     const html = body({ status: { ...status, available: false, reason: 'encryption_enabled', consented: false } })
     expect(html).toContain('data-assistant-encryption-hint')
-    expect(html).toContain('href="/settings/account/encryption"')
+    expect(html).toContain('href="/settings/account/security"')
   })
 
   it('asks for consent before the first message, naming the provider and the fields', () => {

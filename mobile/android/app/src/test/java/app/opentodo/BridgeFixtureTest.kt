@@ -68,7 +68,7 @@ class BridgeFixtureTest {
                     count = u.getInt("count"),
                     rows = (0 until up.length()).map { i ->
                         val r = up.getJSONObject(i)
-                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), r.getString("date"), nullableString(r, "project"), r.getInt("priority"), false, nullableString(r, "due"), nullableString(r, "deadline"), subtasks(r))
+                        WidgetModel.Row(r.getString("id"), nullableString(r, "title"), nullableString(r, "time"), r.getString("date"), nullableString(r, "project"), r.getInt("priority"), false, nullableString(r, "due"), nullableString(r, "deadline"), subtasks(r), r.getBoolean("projected"))
                     },
                     more = u.getInt("more"),
                 )
@@ -132,6 +132,9 @@ class BridgeFixtureTest {
     @Test fun widget() = checkWidget("widget.json")
 
     @Test fun lockedWidget() = checkWidget("widget-locked.json")
+
+    /** upcoming-widget-options: Start with Today and Show repeating occurrences, projected dates outside the count. */
+    @Test fun upcomingOptionsWidget() = checkWidget("widget-upcoming-options.json")
 
     /** widget-rows-like-app D2: deadlines as dates. */
     @Test fun deadlineDatesWidget() = checkWidget("widget-deadline-dates.json")
@@ -276,6 +279,18 @@ class BridgeFixtureTest {
         assertFalse(Bridge.rootBackHandled("null"))
     }
 
+    /** android-app-lock D1: the web app's calls read, turn on and turn off; the answers are the two states. */
+    @Test fun appLockFollowsTheFixture() {
+        val f = fixture("app-lock.json")
+        assertEquals("app-lock", f.getString("capability"))
+        val calls = f.getJSONArray("calls")
+        val wanted = listOf<Boolean?>(null, true, false)
+        assertEquals(wanted.size, calls.length())
+        for (i in 0 until calls.length()) assertEquals(wanted[i], AppLock.request(calls.getJSONArray(i).optString(0, "")))
+        val answers = f.getJSONArray("answers")
+        assertEquals(listOf(AppLock.answer(true), AppLock.answer(false)), (0 until answers.length()).map { answers.getString(it) })
+    }
+
     /** shell-repairs D5: every kind the web app hands haptic has its feedback; an unknown one has none. */
     @Test fun haptics() {
         val f = fixture("haptics.json")
@@ -357,6 +372,15 @@ class BridgeFixtureTest {
         assertEquals(0, calls.getJSONArray(0).length())
         assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("first-paint"))
         assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("first-paint"))
+        // native-list-reorder: the visible app's native lists send their route with `reorder`.
+        assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("list-reorder"))
+        assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("list-reorder"))
+        // native-list-move: and carry a row into another section.
+        assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("list-move"))
+        assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("list-move"))
+        // native-row-details: the visible app's native rows draw Detailed rows and every fact.
+        assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("row-details"))
+        assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("row-details"))
         assertTrue(Bridge.script("1.0.0", listOf("first-paint")).contains("painted: function () { send('painted', []) }"))
     }
 

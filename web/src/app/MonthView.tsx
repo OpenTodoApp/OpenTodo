@@ -26,7 +26,7 @@ import { CalendarCompletedToggle } from './calendar/CalendarCompletedToggle'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { setPanelTaskId, usePanelTaskId } from './panel'
 import { usePlanActions, usePlanPanel, type PlanActions } from './calendar/PlanPanel'
-import { CalendarPageHeader, useCalendarChrome, useDrawn } from './calendar/useCalendarChrome'
+import { CalendarPageHeader, useCalendarChrome, useCalendarSidePanel, useDrawn } from './calendar/useCalendarChrome'
 import { useCalendarGo } from './calendar/scope'
 import { DeadlineMarker } from './calendar/DeadlineMarker'
 import { keysOf } from '../lib/shortcuts'
@@ -48,6 +48,7 @@ import { CalendarRowDrawContext } from './task-list/rowDraw'
 import { monthOrder, monthSpanKeys, useMonthSpans } from './calendar/monthSpans'
 import { CELL_ROWS, MonthWeek, NO_PROJECTIONS, type CellEntry, type MonthCells } from './calendar/MonthWeek'
 import { inlineKey } from '../lib/direction'
+import { useCalendarTaskMenu } from './calendar/taskMenu'
 
 export { addMonthsISO }
 
@@ -161,6 +162,7 @@ export function MonthView({ date }: { date?: string }) {
 
   const [focused, setFocused] = useState(anchor)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  useCalendarSidePanel(selectedId) // Open tasks: In a side panel (calendar-side-panel)
   const [expanded, setExpanded] = useState<string | null>(null)
   const openId = usePanelTaskId()
   const gridRef = useRef<HTMLDivElement>(null)
@@ -281,6 +283,8 @@ export function MonthView({ date }: { date?: string }) {
       canMove={editable(task)} readOnly={!canEdit(task)} extend={!narrow} onDrop={dropOn} onOpen={setPanelTaskId}
       onSelect={(id, d) => { setSelectedId(id); if (d) setFocused(d) }} />
   )
+  // A task's right-click menu, as in a list (calendar-task-menu).
+  const taskMenu = useCalendarTaskMenu(useCallback((id: string) => rawMap.has(id), [rawMap]), setPanelTaskId)
   const deadlineRow = (task: Task, d: string) => <DeadlineMarker key={`deadline:${task.id}`} task={task} date={d} today={today} variant="row" onOpen={(id) => setPanelTaskId(id)} />
   // Events are read-only rows (calendar-feeds D8): the same details popover as in Day, never dragged, selected or counted.
   const eventRow = ({ event, block }: { event: CalendarEvent; block?: EventBlock }, variant: 'cell' | 'agenda') => (
@@ -299,10 +303,11 @@ export function MonthView({ date }: { date?: string }) {
   const focusedTasks = [...spansOn(focused), ...(cells.get(focused) ?? [])]
   const focusedDeadlines = deadlines.get(focused) ?? []
   // How fresh the calendars are, after the filter chip, as in Day and Week.
-  const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} />
+  const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} subs={feeds.subs} />
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
   return (
-    <PageBody width="full" className="flex flex-col" data-calendar-page="month" aria-busy={liveTasks === undefined || undefined}>
+    <PageBody width="full" className="flex flex-col" data-calendar-page="month" aria-busy={liveTasks === undefined || undefined} onContextMenu={taskMenu.onContextMenu}>
+      {taskMenu.element}
       <CalendarPageHeader chrome={chrome} title={title} meta={meta}
         actions={<MonthRange anchor={anchor} date={date} today={today} goTo={goTo} calendars={<CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />} />}
         overflow={<>

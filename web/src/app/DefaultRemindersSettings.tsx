@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, ErrorText, NumberInput, Select, SettingRow, SettingsSection } from '../ui'
+import { Button, ErrorText, NumberInput, Select, SettingRow, SettingsSection, Switch } from '../ui'
 import { useUserPrefsRow } from '../lib/localData'
 import { offsetLabel } from '../lib/reminderTime'
 import { msg, t, translatedList } from '../lib/i18n'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { type DefaultReminders, readDefaultReminders, setDefaultReminder } from '../lib/userPrefs'
 import { MAX_DEFAULT_OFFSET } from '../lib/defaultReminder'
+import { reminderSoundOn, setReminderSound } from '../lib/reminderSoundPref'
+import { setReminderCardsShown, useReminderCardsShown } from '../lib/reminderCardsPref'
 import { act } from './actionError'
 import { composing } from '../lib/composeKey'
 
@@ -72,6 +74,36 @@ export function DefaultRemindersView({ value, onChange }: { value: DefaultRemind
     <SettingsSection {...cardCopy('default-reminders')}>
       {row('timed')}
       {row('dated')}
+    </SettingsSection>
+  )
+}
+
+/** Settings → Notifications → Reminders → Sound (reminder-sound D1): one synced switch, on unless turned off. */
+export function ReminderSoundSection() {
+  return <ReminderSoundView on={reminderSoundOn(useUserPrefsRow())} onChange={(on) => act(setReminderSound(on))} />
+}
+
+export function ReminderSoundView({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  const row = rowCopy('reminder-sound', 'sound')
+  return (
+    <SettingsSection {...cardCopy('reminder-sound')}>
+      <SettingRow {...row} id="reminder-sound" htmlFor="reminder-sound-switch"
+        control={<Switch id="reminder-sound-switch" checked={on} onChange={onChange} label={row.label} hideLabel />} />
+    </SettingsSection>
+  )
+}
+
+/** Settings → Notifications → Reminders → In the app (reminders-in-app-switch D1): this device's switch for the reminder cards. */
+export function ReminderCardsSection() {
+  return <ReminderCardsView on={useReminderCardsShown()} onChange={(on) => act(setReminderCardsShown(on))} />
+}
+
+export function ReminderCardsView({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  const row = rowCopy('reminder-cards', 'cards')
+  return (
+    <SettingsSection {...cardCopy('reminder-cards')}>
+      <SettingRow {...row} id="reminder-cards" htmlFor="reminder-cards-switch"
+        control={<Switch id="reminder-cards-switch" checked={on} onChange={onChange} label={row.label} hideLabel />} />
     </SettingsSection>
   )
 }

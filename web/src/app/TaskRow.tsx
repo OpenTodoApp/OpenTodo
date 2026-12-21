@@ -55,6 +55,7 @@ import { priorityAccessibleName, priorityShort } from '../lib/priority'
 import { originOf, rowOrigin } from '../lib/taskOrigin'
 import { trackedLabel, trackedText } from '../lib/time'
 import { useTaskTracked } from '../lib/timeEntries'
+import { TrackedPair } from './TrackedPair'
 import { linkOrigin, OriginChip } from './OriginChip'
 import { DEADLINE_TONE, ladderTone } from './rowTone'
 import { PRIORITY_RING } from '../lib/priority'
@@ -68,10 +69,11 @@ import { dayPartName, dayPartOf, dayPartWord, type DayPart } from '../lib/dayPar
 import { energyChipLabel, energyName, energyOf, type Energy } from '../lib/energy'
 import { requestStatusName, requestStatusOf, type RequestStatus } from '../lib/requests'
 import { sectorLabel } from '../lib/sectorNames'
-import { formatSpan, spanOf, type Span } from '../lib/span'
+import { formatSpan, spanOf } from '../lib/span'
 import { usePendingDone } from '../lib/pendingDone'
 import { DOUBLE_CLICK_MS, type RowClickIntent } from './rowClick'
 import { shortAddresses } from '../lib/shortAddress'
+import { startWords } from '../lib/startWords'
 
 /** The details of an expanded row (row-expand D3), loaded on the first expand. */
 const RowDetails = lazy(() => import('./task-list/RowDetails'))
@@ -85,6 +87,17 @@ function ProjectCell({ name, workspace, named }: { name: string; workspace: Work
     <span data-project="" data-workspace={workspace?.id} className="inline-flex max-w-48 min-w-0 items-center gap-1 text-meta text-muted">
       {workspace && <WorkspaceMark workspace={workspace} size={16} />}
       {workspace && named && <span className="sr-only">{workspaceLabel(workspace.name, workspace.default)}: </span>}
+      <TruncatedText text={name} />
+    </span>
+  )
+}
+
+/** The task's workspace, its mark and name (row-workspace-chip D3): a view's opt-in Show on rows property. */
+function WorkspaceChip({ workspace, rowItem = false }: { workspace: Workspace; rowItem?: boolean }) {
+  const name = workspaceLabel(workspace.name, workspace.default)
+  return (
+    <span data-row-workspace={workspace.id} data-row-item={rowItem ? '' : undefined} className="inline-flex max-w-48 min-w-0 items-center gap-1 text-meta text-muted">
+      <WorkspaceMark workspace={workspace} size={16} />
       <TruncatedText text={name} />
     </span>
   )
@@ -221,7 +234,7 @@ interface MetaValues {
   deadlineLabel: string
   startText: string | null
   someday: boolean
-  estimate: { text: string; label: string; tracked: boolean } | null
+  estimate: { text: ReactNode; label: string; tracked: boolean } | null
   /** The task's energy as one muted word (task-energy D6), only when set. */
   energy: Energy | null
   /** A desk request's status (desk-forms D2), only on a desk's requests. */
@@ -234,6 +247,8 @@ interface MetaValues {
   assignee?: ReactNode
   origin?: ReactNode
   project?: ReactNode
+  /** The task's workspace (row-workspace-chip), only when the view shows it. */
+  space?: Workspace
   labels?: ReactNode
   counts?: ReactNode
   /** A card's subtask progress, which leads its property row (precision-boards-timeline D3). */
@@ -242,7 +257,7 @@ interface MetaValues {
 
 /** How many items the line has to show (the project and the repeat mark are placed apart). */
 function metaItems(m: MetaValues): number {
-  return [m.sample, m.breadcrumb, m.date, m.hint, m.repeat, m.deadline, m.startText, m.estimate, m.energy, m.request, m.blockedBy > 0 || !!m.waitsFor, m.streak, m.badges.length > 0, m.assignee, m.origin, m.labels, m.counts, m.progress].filter(Boolean).length
+  return [m.sample, m.breadcrumb, m.date, m.hint, m.repeat, m.deadline, m.startText, m.estimate, m.energy, m.request, m.blockedBy > 0 || !!m.waitsFor, m.streak, m.badges.length > 0, m.assignee, m.origin, m.space, m.labels, m.counts, m.progress].filter(Boolean).length
 }
 
 /**
@@ -311,6 +326,7 @@ function CardMeta({ m }: { m: MetaValues }) {
         <ToneText data-field-more="" label={t('{count} more fields: {join}', { count: more.length, join: more.map(badgeText).join(', ') })}>+{more.length}</ToneText>
       )}
       {m.origin}
+      {m.space && <WorkspaceChip workspace={m.space} />}
       {m.project}
       {m.labels && <span data-row-labels="" className="inline-flex max-w-full min-w-0">{m.labels}</span>}
       {m.counts}
@@ -365,6 +381,7 @@ function DetailedMeta({ m, priority, projectMark, labels }: { m: MetaValues; pri
         {m.project}
       </span>
     ),
+    m.space && <WorkspaceChip key="workspace" workspace={m.space} />,
     m.estimate && <ToneText key="estimate" icon="clock" data-estimate="" data-tracked={m.estimate.tracked ? '' : undefined} label={m.estimate.label}>{m.estimate.text}</ToneText>,
     m.request && <RequestWord key="request" status={m.request} />,
     m.energy && <EnergyWord key="energy" energy={m.energy} />,
@@ -412,6 +429,7 @@ function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; p
   const deadline = (rowItem: boolean) => m.deadline && <ToneText tone={DEADLINE_TONE[m.deadline.tone]} icon="hourglass" data-deadline="" data-row-item={rowItem ? '' : undefined} label={m.deadlineLabel}>{m.deadline.label}</ToneText>
   const rest = [
     // After the column, so it reads right after the estimate; a phone row hides the rest (precision-phone D2).
+    m.space && <WorkspaceChip key="workspace" workspace={m.space} rowItem />,
     m.request && <RequestWord key="request" status={m.request} rowItem />,
     m.energy && <EnergyWord key="energy" energy={m.energy} rowItem />,
     m.sample && <ToneText key="sample" data-sample="" data-row-item="">{t('Sample')}</ToneText>,
@@ -556,6 +574,8 @@ export interface TaskRowProps {
   motion?: RowMotion
   /** The properties the view's display options hide (views-and-display D3); the task page still shows them. */
   hidden?: readonly RowProperty[]
+  /** The task's workspace, given only where a view's Show on rows turns Workspace on (row-workspace-chip). */
+  workspace?: Workspace
   /** The Completed view (completed-view-review D3): every row is done, so the check says it and the title reads muted, without the strikethrough. */
   logbook?: boolean
   /** The task's details are shown under the row (row-expand, task-list-presentation "Expanded rows"). */
@@ -602,7 +622,8 @@ export interface CompactRowProps {
   /** The phone agenda's 44 px rows. */
   large?: boolean
   onPointerDown?: (e: React.PointerEvent) => void
-  onSelect: () => void
+  /** A click or tap that does not open the row by itself; the click, for "Click a task to" (calendar-click-open). */
+  onSelect: (e: React.MouseEvent) => void
   onOpen: () => void
   /** Hooks of the screen that hosts the row (`data-plan-task`). */
   attrs?: Record<`data-${string}`, string>
@@ -660,7 +681,7 @@ function CompactRow({ task, date, time, today, selected, readOnly = false, proje
   return (
     <button data-drag-id="compact-row" type="button" tabIndex={large ? 0 : -1} {...attrs} data-row-shape="compact" data-hue={hue ?? hueFor(project?.color ?? null)} aria-pressed={selected}
       onPointerDown={canDrag ? onPointerDown : undefined}
-      onClick={(e) => { e.stopPropagation(); if (selected && large) onOpen(); else onSelect() }}
+      onClick={(e) => { e.stopPropagation(); if (selected && large) onOpen(); else onSelect(e) }}
       onDoubleClick={onOpen}
       onKeyDown={large ? (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); onOpen() } } : undefined}
       className={`ui-block ui-block--row flex w-full min-w-0 touch-manipulation items-center gap-x-1 px-1 text-start ${large ? 'title-phone-row min-h-11 py-1 text-body' : 'flex-wrap py-0.5 text-meta'} ${task.completed_at || date < today ? 'ui-block--past' : ''} ${selected ? 'ring-1 ring-accent' : ''} ${canDrag ? 'cursor-grab' : ''}`}>
@@ -683,17 +704,6 @@ function CompactRow({ task, date, time, today, selected, readOnly = false, proje
       {readOnly && <span className="sr-only">{`, ${t('read-only')}`}</span>}
     </button>
   )
-}
-
-/**
- * The start chip's words: Someday, "Starts 3 Nov" or "Started 3 Nov"; a span
- * (multi-day-tasks D5) shows its range in the date's place, so the chip reads
- * "until 5 Nov" once it has begun and nothing before.
- */
-function startWords(start: string, span: Span | null, p: ResolvedDateTime): string | null {
-  if (span) return start > logicalToday() ? null : t('until {date}', { date: formatDate(span.last, 'compact', p) })
-  if (start === 'someday') return t('Someday')
-  return start > logicalToday() ? t('Starts {date}', { date: formatDate(start, 'compact', p) }) : t('Started {date}', { date: formatDate(start, 'compact', p) })
 }
 
 /**
@@ -777,7 +787,7 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
-function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
+function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
   const accountLayout = useAccountRowLayout()
@@ -796,7 +806,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // task is in Later, or in Today without a date.
   const start = task.start ?? null
   const span = spanOf(task)
-  const startText = done || !start || hides('start') || (start === 'someday' && implied?.someday) ? null : startWords(start, span, dt.resolved)
+  const startText = done || !start || hides('start') || (start === 'someday' && implied?.someday) ? null : startWords(start, task.start_time ?? null, span, dt.resolved)
   const { deadline, deadlineLabel } = rowDeadline(task, done || hides('deadline'), deadlineDates, dt.resolved)
   // The column (rows-v2 D2, D3): the due time, else the deadline countdown; the line never repeats it.
   const column = timeColumn && !card && !hides('date') && !detailed
@@ -823,18 +833,18 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // Custom field values of the task's project (custom-fields): three values, then "+n".
   const fieldDefs = useFieldDefs()
   const fieldsOf = useApplicableFields()
-  // Tracked time joins the estimate: one item, `35m / 1h` (time-tracking).
+  // Tracked time joins the estimate: one item, `35m / 1h`, the tracked figure in the danger tone once over (time-tracking).
   const estimate = hides('estimate') ? null : tracked !== undefined
-    ? { text: trackedText(tracked, task.estimate_minutes ?? null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
+    ? { text: task.estimate_minutes ? <TrackedPair tracked={tracked} estimate={task.estimate_minutes} /> : trackedText(tracked, null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
     : task.estimate_minutes ? { text: formatMinutes(task.estimate_minutes), label: t('Estimate {minutes}', { minutes: formatMinutes(task.estimate_minutes) }), tracked: false } : null
-  // Where the task came from (task-origin D7), quiet; an import's id is never shown (row-title-first-on-phones).
+  // Where the task came from (task-origin D7), quiet; an import's id is never shown (row-title-first-on-phones), nor a note's title, which the task's own title already repeats (note-tasks D2).
   const origin = hides('origin') ? null : rowOrigin(originOf(task))
   // Without an origin, the task's first link attachment takes its place, opening the page itself (row-link D1).
   const link = useRowLink(task.id)
-  const originChip = origin ? <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import'} />
+  const originChip = origin ? <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import' || origin.kind === 'note'} />
     : link && !hides('origin') ? <OriginChip origin={linkOrigin(link)} quiet attached /> : null
   // In All workspaces the chip carries the task's workspace: its mark before the project, its name without one (all-workspaces D8).
-  const workspace = useTaskWorkspace(task, showProject && !hides('project'))
+  const workspace = useTaskWorkspace(task, showProject && !hides('project') && !space)
   const projectName = showProject && !hides('project') ? project?.name ?? (workspace ? workspaceLabel(workspace.name, workspace.default) : null) : null
   const hint = zoneHint(task.due)
   // A task without a do-on date shows its time sector in the date slot (time-sectors D4); a dated task never does.
@@ -852,7 +862,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     estimate, energy: hides('energy') ? null : energyOf(task), request: project?.desk ? requestStatusOf(task) : null, blockedBy: done ? 0 : blockedBy, waitsFor: done ? null : waitsFor, streak: habit && !done ? habit : null,
     badges: hideFieldBadges ? [] : fieldBadges(task, fieldDefs, dt.resolved, fieldsOf),
     assignee: assignee && task.assignee_id && !hides('assignee') ? <AssigneeChip id={task.assignee_id} name={assignee} me={assignedToMe} turns={rowTakesTurns(task)} /> : null,
-    origin: null,
+    origin: null, space,
     labels: card ? <LabelChips labels={labels} omit={omitLabel} /> : <RowLineLabels labels={labels} omit={omitLabel} projectColumn={showProject && !hides('project')} />,
     counts: null,
   }

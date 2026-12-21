@@ -197,7 +197,7 @@ func TestGraphOtherEventsUntouched(t *testing.T) {
 	if list, _ := h.sync.List(h.ctx, "alice", "task", false); len(list) != 1 {
 		t.Fatalf("tasks = %d (the meeting must not become a task)", len(list))
 	}
-	events, err := h.w.Feeds.EventsOf(h.ctx, "alice", "2026-10-20", "2026-10-25", false, true)
+	events, err := h.w.Feeds.EventsOf(h.ctx, calfeed.Reader{UserID: "alice"}, "2026-10-20", "2026-10-25", false, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -480,5 +480,27 @@ func TestGraphBodyEndsWithTaskLink(t *testing.T) {
 	body = graphBody(task, calfeed.FeedOptions{BaseURL: "https://todo.example", Encrypted: true}, "")["body"].(map[string]string)
 	if body["content"] != "https://todo.example/task/t1" {
 		t.Fatalf("encrypted content = %q", body["content"])
+	}
+}
+
+// A calendar listing leaves the bodies out: the occurrences of a series each
+// repeat its HTML body, and 250 of them went past MaxBody.
+func TestGraphWindowLeavesBodiesOut(t *testing.T) {
+	h := newHarness(t)
+	ms, c := h.microsoft("W. Europe Standard Time")
+	for _, day := range []string{"21", "22", "23"} {
+		ms.Add(graphtest.Event{Calendar: "cal-work", Subject: "Standup " + day, Body: strings.Repeat("x", MaxBody/2),
+			Start: graphtest.DT{DateTime: "2026-10-" + day + "T09:00:00", TimeZone: "UTC"}, End: graphtest.DT{DateTime: "2026-10-" + day + "T09:15:00", TimeZone: "UTC"}})
+	}
+	tr, err := h.w.transport(h.ctx, h.conn(c.ID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := tr.window(h.ctx, "cal-work", calfeed.StoreWindow(h.clock))
+	if err != nil {
+		t.Fatalf("window: %v", err)
+	}
+	if len(got) != 3 || got[0].ETag == "" || got[0].Events[0].Summary != "Standup 21" {
+		t.Fatalf("window = %+v", got)
 	}
 }

@@ -176,6 +176,23 @@ describe('Edit and Open details in the row menu', () => {
     await r.unmount()
   })
 
+  it.each([
+    ['deadline', 'Deadline…', 'D'],
+    ['blocked-by', 'Blocked by…', 'B'],
+  ] as const)('%s opens the task with that field\'s picker, as its key does (#3105)', async (id, label, shortcut) => {
+    await setTaskOpen('panel')
+    const { b, r } = await list()
+    await act(async () => row(b).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))
+    await waitFor(() => !!menuItem(id), label)
+    expect(menuItem(id)!.textContent).toContain(label)
+    expect(menuItem(id)!.textContent?.toUpperCase()).toContain(shortcut)
+    await act(async () => menuItem(id)!.click())
+    await waitFor(() => panel() === b, 'the side panel')
+    // The field's own editor from the task panel, as d and b open it.
+    await waitFor(() => document.querySelector('[data-facet-editor]')?.textContent?.includes(label.slice(0, -1)) === true, 'the picker')
+    await r.unmount()
+  })
+
   it('offers Edit and Open details on a phone, and Edit opens the compact editor', async () => {
     width = 390
     coarse = true
