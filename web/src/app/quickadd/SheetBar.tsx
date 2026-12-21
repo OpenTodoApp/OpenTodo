@@ -1,7 +1,8 @@
 // Quick add on a phone (OpenSpec change palette-quick-add, design D7;
 // natural-language-capture "Quick add tools on a phone"): under the line, one neutral
-// chip per understood attribute (× keeps its words as text), Today, Tomorrow and Next
-// week as dashed chips while the line has no date (phone-delight D6), and a dashed
+// chip per understood attribute (× keeps its words as text), the day the list gives a
+// task (Today's today, Upcoming's tomorrow) as a set date chip whose × leaves the task
+// undated, Today, Tomorrow and Next week as dashed chips while there is no date (phone-delight D6), and a dashed
 // placeholder for the project and the label while the line sets none; then a tool row that starts
 // a token at the end of the line, a Notes tool that opens the notes field
 // (quick-add-notes D2), and the send button. The date and the reminder (quick-add-reminder)
@@ -27,6 +28,21 @@ const DATE_CHIPS = new Set(['today', 'tomorrow', 'next-week'])
 // words, "tomorrow"): its tool opens the date picker instead (phone-quickadd-date-picker).
 const TOOLS: FieldKind[] = ['priority', 'label', 'estimate', 'project']
 const keepFocus = (e: React.MouseEvent) => e.preventDefault()
+// One size for every chip of the row, set or dashed: 30 px, and on a touch screen the 44 px a button
+// takes there (index.css), so a set chip is as tall as a dashed one and differs only in fill and border.
+const CHIP = 'touch-target inline-flex h-[1.875rem] shrink-0 items-center gap-1.5 rounded-full border text-body'
+const SET = `${CHIP} border-default bg-raised ps-2.5 pe-1 text-strong`
+const DASHED = `${CHIP} border-dashed border-input px-2.5 text-faint`
+
+/** The × of a set chip; it keeps the focus in the field. */
+function ChipRemove({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <button type="button" className="inline-flex h-6 w-6 items-center justify-center rounded-full text-faint hover:bg-sunken hover:text-default" onMouseDown={keepFocus}
+      aria-label={label} onClick={onRemove}>
+      <Icon name="x" size="xs" />
+    </button>
+  )
+}
 
 export function chipWords(chip: Chip, projects: readonly ProjectRef[], labels: readonly LabelRef[], line?: { due: Due | null; datedByPhrase: boolean }): string {
   const text = chipText(chip, projects, labels, line)
@@ -35,8 +51,10 @@ export function chipWords(chip: Chip, projects: readonly ProjectRef[], labels: r
   return text
 }
 
-export function SheetBar({ chips, projects, labels, line, onDismiss, onStart, canSend, energy = false, notes, date, reminder }: {
+export function SheetBar({ chips, implied, projects, labels, line, onDismiss, onStart, canSend, energy = false, notes, date, reminder }: {
   chips: readonly Chip[]
+  /** The list's day while the line names none (Today's today, Upcoming's tomorrow): a set date chip whose × drops it for this task. */
+  implied?: { due: Due; drop: () => void } | null
   projects: readonly QuickAddProject[]
   labels: readonly LabelRef[]
   line?: { due: Due | null; datedByPhrase: boolean }
@@ -57,33 +75,40 @@ export function SheetBar({ chips, projects, labels, line, onDismiss, onStart, ca
   const set = new Set(chips.map((c) => fieldOf(c.kind)))
   const placeholders = (['project', 'label'] as const).filter((k) => !set.has(k))
   const { resolved } = useDateTimeFormat()
-  const dates = date && !set.has('when') ? distinctChoices(quickChoices('due', logicalToday(), resolved).filter((c) => DATE_CHIPS.has(c.id))) : []
+  const dates = date && !set.has('when') && !implied ? distinctChoices(quickChoices('due', logicalToday(), resolved).filter((c) => DATE_CHIPS.has(c.id))) : []
   return (
     <div data-quick-add-sheet-bar>
-      {date?.open && <LineDatePicker id={date.id} due={date.due} onPick={date.pick} onKeyDown={date.escape} />}
+      {/* The picker shows the list's day too; its Clear then removes that day, as the chip's × does. */}
+      {date?.open && <LineDatePicker id={date.id} due={date.due ?? implied?.due ?? null} onPick={(next) => (next || date.due || !implied ? date.pick(next) : implied.drop())} onKeyDown={date.escape} />}
       {reminder && <LineReminderPicker reminder={reminder} />}
       {/* The chips wrap: a row that scrolls sideways fails reflow at 320 CSS px (WCAG 1.4.10, the accessibility gate's M18). */}
       <div className="flex flex-wrap gap-1.5 px-3 pb-3 pt-1" role="group" aria-label={t('Understood')}>
+        {/* The list's day, worded as the chip of a typed date; its × saves the task without it. */}
+        {implied && (
+          <span data-sheet-chip="due" data-sheet-implied className={SET}>
+            <Icon name={FIELD_ICON.when} size={14} className="text-muted" />
+            <span className="sr-only">{FIELD_NAME.when}: </span>
+            {chipText({ kind: 'due', key: 'implied', spans: [], value: implied.due }, projects, labels)}
+            <ChipRemove label={t('No date')} onRemove={implied.drop} />
+          </span>
+        )}
         {chips.map((c) => {
           const project = c.kind === 'project' ? projects.find((p) => p.id === c.value) : undefined
           return (
-            <span key={c.key} data-sheet-chip={c.kind} className="inline-flex h-[1.875rem] shrink-0 items-center gap-1.5 rounded-full border border-default bg-raised ps-2.5 pe-1 text-body text-strong">
+            <span key={c.key} data-sheet-chip={c.kind} className={SET}>
               {project?.color
                 ? <ProjectMark project={{ color: project.color, icon: project.icon }} size="xs" />
                 : <Icon name={FIELD_ICON[fieldOf(c.kind)]} size={14} className="text-muted" />}
               <span className="sr-only">{FIELD_NAME[fieldOf(c.kind)]}: </span>
               {chipWords(c, projects, labels, line)}
-              <button type="button" className="inline-flex h-6 w-6 items-center justify-center rounded-full text-faint hover:bg-sunken hover:text-default" onMouseDown={keepFocus}
-                aria-label={t('Keep “{source}” as text', { source: c.spans.map((s) => s.text).join(' … ') })} onClick={() => onDismiss(c)}>
-                <Icon name="x" size="xs" />
-              </button>
+              <ChipRemove label={t('Keep “{source}” as text', { source: c.spans.map((s) => s.text).join(' … ') })} onRemove={() => onDismiss(c)} />
             </span>
           )
         })}
         {/* A date in one tap: the same as the When tool's quick dates, so hidden from assistive technology like the placeholders. */}
         {dates.map((c) => (
           <button key={c.id} type="button" data-sheet-date={c.id} onMouseDown={keepFocus} onClick={() => date?.pick({ date: c.date as string })} aria-hidden="true" tabIndex={-1}
-            className="inline-flex h-[1.875rem] shrink-0 items-center gap-1.5 rounded-full border border-dashed border-input px-2.5 text-body text-faint">
+            className={DASHED}>
             <Icon name={FIELD_ICON.when} size={14} />{c.label}
           </button>
         ))}
@@ -91,7 +116,7 @@ export function SheetBar({ chips, projects, labels, line, onDismiss, onStart, ca
             assistive technology and the tab order: a screen reader met each name twice. */}
         {placeholders.map((k) => (
           <button key={k} type="button" data-sheet-placeholder={k} onMouseDown={keepFocus} onClick={() => onStart(k)} aria-hidden="true" tabIndex={-1}
-            className="inline-flex h-[1.875rem] shrink-0 items-center gap-1.5 rounded-full border border-dashed border-input px-2.5 text-body text-faint">
+            className={DASHED}>
             <Icon name={FIELD_ICON[k]} size={14} />{FIELD_NAME[k]}
           </button>
         ))}

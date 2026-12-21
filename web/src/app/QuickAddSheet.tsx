@@ -1,7 +1,8 @@
 // Quick add as a bottom sheet (OpenSpec change ux-overhaul, app-shell "Phone
 // navigation", "Add from anywhere"): opened by the floating add button, its field
 // focused with the keyboard up, the view's defaults applied (Today's date in Today,
-// tomorrow in Upcoming, the project in a project), the list visible above it. Under the
+// tomorrow in Upcoming, the project in a project; the day shown as a date chip that can be
+// removed), the list visible above it. Under the
 // line, the understood fields as chips and a tool row with send (palette-quick-add D7).
 // It stays open after an add, the field empty and focused for the next task, until
 // the user closes it (quick-add-keep-adding D1).
@@ -84,10 +85,12 @@ export function useQuickAddSheet(route: Route) {
 /**
  * The list's defaults under what the line set (the view's own quick add line's): typed attributes win, labels add up.
  * An opening from a section or a board column (unify-phone-task-add) brings its project and section; a different
- * project typed in the line drops the section.
+ * project typed in the line drops the section. `undated`: the sheet's chip of the list's day was removed, so the
+ * task takes no date from the list.
  */
-export function withListDefaults({ labels: typed, ...rest }: QuickAddInput, route: Route, userId?: string, context?: QuickAddSheetRequest) {
+export function withListDefaults({ labels: typed, ...rest }: QuickAddInput, route: Route, userId?: string, context?: QuickAddSheetRequest, undated = false) {
   const { labels: viewLabels, ...defaults } = taskDefaults(route, logicalToday(), userId)
+  if (undated) defaults.due = null
   if (rest.due || rest.deadline) delete defaults.start
   // A typed start without a due starts the task then, not on the view's day (quick-add-start D3).
   if (rest.start && rest.start !== 'someday' && !rest.due) defaults.due = null
@@ -98,17 +101,17 @@ export function withListDefaults({ labels: typed, ...rest }: QuickAddInput, rout
 }
 
 /** One line added as the sheet adds it, at the top or bottom of its list (add-position D3); the step's id for its Undo. */
-export async function addLine(input: QuickAddInput, route: Route, userId?: string, context?: QuickAddSheetRequest): Promise<string | null> {
+export async function addLine(input: QuickAddInput, route: Route, userId?: string, context?: QuickAddSheetRequest, undated = false): Promise<string | null> {
   const kept = { undoId: null as string | null }
-  await addToList({ ...withListDefaults(input, route, userId, context), placement: await preferredPlacement() }, (i) => createTaskThenSuggest(i, kept))
+  await addToList({ ...withListDefaults(input, route, userId, context, undated), placement: await preferredPlacement() }, (i) => createTaskThenSuggest(i, kept))
   return kept.undoId
 }
 
 /** A pasted list (paste-to-tasks D3): one batch with the view's defaults per line, one Undo; null when a reusable list took them all. */
-export async function addLines(inputs: QuickAddInput[], route: Route, userId?: string, context?: QuickAddSheetRequest): Promise<{ label: string; undoId: string | null } | null> {
+export async function addLines(inputs: QuickAddInput[], route: Route, userId?: string, context?: QuickAddSheetRequest, undated = false): Promise<{ label: string; undoId: string | null } | null> {
   const placement = await preferredPlacement()
   let added: { label: string; undoId: string | null } | null = null
-  await addManyToList(inputs.map((i) => withListDefaults(i, route, userId, context)), async (fresh) => {
+  await addManyToList(inputs.map((i) => withListDefaults(i, route, userId, context, undated)), async (fresh) => {
     added = await addTasksUndoable(fresh, { placement })
   })
   return added
@@ -133,20 +136,30 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId, context }:
   const reuseProjectId = listId && isReusable(projects.find((p) => p.id === listId)) ? listId : null
   // A count of adds, so the status line announces "Added" again for each one.
   const [added, setAdded] = useState(0)
+  // The list's day (Today's today, Upcoming's tomorrow) is a set date chip; its × leaves the next task
+  // undated, until that task is added or the sheet closes.
+  const [undated, setUndated] = useState(false)
+  useEffect(() => { if (!open) setUndated(false) }, [open])
+  const listDue = taskDefaults(route, logicalToday(), userId).due
+  const due = undated ? null : listDue
   const onAdd = async (input: QuickAddInput) => {
-    await addLine(input, route, userId, context)
+    await addLine(input, route, userId, context, undated)
+    setUndated(false)
     setAdded((n) => n + 1)
   }
   const onAddMany = async (inputs: QuickAddInput[]) => {
-    const added = await addLines(inputs, route, userId, context)
+    const added = await addLines(inputs, route, userId, context, undated)
+    setUndated(false)
     if (added) showBulkToast(added.label, added.undoId)
   }
+  // Where the task goes, as the list's own quick add says it on a wide screen (placeholderFor).
+  const placeholder = due && route.view === 'today' ? t('Add a task for today…') : due && route.view === 'upcoming' ? t('Add a task for tomorrow…') : t('Add a task…')
   return (
     <Popover open={open} onClose={onClose} anchor={anchor} label={t('Add a task')} side="top" align="end" width="sm:w-96" className="pt-3 pb-0">
       <div data-quick-add-sheet>
         {context && <p className="user-text px-3 pb-2 text-meta text-muted" data-quick-add-section>{t('Add a task to {sectionName}', { sectionName: context.sectionName })}</p>}
         <span className="sr-only" role="status" aria-live="polite" data-sheet-added>{added > 0 && <span key={added}>{t('Added')}</span>}</span>
-        <QuickAdd layout="sheet" autoFocus hideHint initialValue={prefill?.text} initialDismissed={prefill?.dismissed} draftKey={QUICK_ADD_DRAFT_KEYS.sheet} placeholder={t('Add a task…')} label={t('Add a task')} reuseProjectId={reuseProjectId} projectId={listId} projects={projects} labels={labels} onAdd={onAdd} onAddMany={onAddMany} />
+        <QuickAdd layout="sheet" autoFocus hideHint initialValue={prefill?.text} initialDismissed={prefill?.dismissed} draftKey={QUICK_ADD_DRAFT_KEYS.sheet} placeholder={placeholder} label={t('Add a task')} impliedDue={due && { due, drop: () => setUndated(true) }} reuseProjectId={reuseProjectId} projectId={listId} projects={projects} labels={labels} onAdd={onAdd} onAddMany={onAddMany} />
       </div>
     </Popover>
   )
