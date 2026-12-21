@@ -18,6 +18,8 @@ const ctx = (order: readonly Task[] = []): IntentContext => ({
   tasks: () => all,
   dayOrder: () => order,
   reorder: async (...a) => { reorders.push(a); return a[0] === '/inbox' ? { entry: null, label: 'Moved' } : null },
+  step: async (...a) => { steps.push(a); return a[2] === -1 ? { entry: null, label: 'Order changed' } : null },
+  rowMenu: (id) => void menus.push(id),
   openSheet: (...a) => void sheets.push(a),
   fold: (...a) => { folds.push(a); return a[1] !== 'gone' },
   foldRow: (...a) => void rowFolds.push(a),
@@ -25,6 +27,8 @@ const ctx = (order: readonly Task[] = []): IntentContext => ({
 })
 const rowFolds: unknown[][] = []
 const reorders: unknown[][] = []
+const steps: unknown[][] = []
+const menus: string[] = []
 const layouts: unknown[][] = []
 const folds: unknown[][] = []
 let all: Task[] = []
@@ -40,6 +44,8 @@ beforeEach(async () => {
   folds.length = 0
   rowFolds.length = 0
   reorders.length = 0
+  steps.length = 0
+  menus.length = 0
   layouts.length = 0
 })
 afterEach(() => {
@@ -150,6 +156,16 @@ describe('the task intent', () => {
     expect(await runTaskIntent({ action: 'reorder', ids: [a], section: 'evening' }, today)).toEqual({ status: 'applied', message: 'Moved to Evening' })
     expect(await runTaskIntent({ action: 'reorder', ids: [a], section: 'gone' }, today)).toMatchObject({ error: 'invalid' })
     expect(moves).toEqual([[a, 'evening', undefined, undefined], [a, 'gone', undefined, undefined]])
+  })
+
+  it('steps a row and opens its web menu (native-row-menu)', async () => {
+    const a = await createTask({ title: 'A', due: { date: TODAY } })
+    await refresh()
+    expect(await runTaskIntent({ action: 'move-up', ids: [a], route: '/upcoming' }, ctx())).toEqual({ status: 'applied', message: 'Order changed' })
+    expect(await runTaskIntent({ action: 'move-down', ids: [a] }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(steps).toEqual([['/upcoming', a, -1], [undefined, a, 1]])
+    expect(await runTaskIntent({ action: 'row-menu', ids: [a] }, ctx())).toEqual({ status: 'applied' })
+    expect(menus).toEqual([a])
   })
 
   it('folds a list section through the list, and opens the project picker', async () => {

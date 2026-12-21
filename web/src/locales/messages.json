@@ -11155,6 +11155,7 @@
     "web/src/app/menus/objectMenu.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/StepCard.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/ui/MoveHandle.tsx"
   ],
   "Move earlier tasks to today": [
@@ -11302,6 +11303,7 @@
     "web/src/app/menus/objectMenu.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/StepCard.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/ui/MoveHandle.tsx"
   ],
   "Move {nameOf} earlier": [

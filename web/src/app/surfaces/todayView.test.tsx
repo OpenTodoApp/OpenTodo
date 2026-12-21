@@ -98,6 +98,12 @@ describe('the today view', () => {
     // The swipes' actions lead; a done task reopens.
     expect(row(ids.call).actions.slice(0, 2).map((a) => a.id)).toEqual(['complete', 'schedule'])
     expect(row(ids.call).actions[0].task).toEqual({ action: 'complete', ids: [ids.call] })
+    // The web row menu's quick dates, Reorder where the group takes it, Duplicate and More actions (native-row-menu).
+    const menu = row(ids.call).actions.map((a) => a.id)
+    expect(menu).toEqual(expect.arrayContaining(['tomorrow', 'move-up', 'move-down', 'move', 'more', 'delete']))
+    expect(menu.length).toBeLessThanOrEqual(12)
+    expect(menu).not.toContain('today')
+    expect(row(ids.call).actions.find((a) => a.id === 'more')!.task).toEqual({ action: 'row-menu', ids: [ids.call] })
     // A task done today leaves the list, as on the web, and counts in Done today, as the phone's glance counts it.
     expect(view.sections.flatMap((s) => s.rows).some((r) => r.id === ids.done)).toBe(false)
     expect(view.tiles.find((t) => t.kind === 'done')).toMatchObject({ done: 2, section: 'done' }) // the run and the subtask
@@ -138,7 +144,7 @@ describe('the today view', () => {
     expect(todayView({ ...input, closeDay: false }).cards.map((c) => c.kind)).toEqual(['briefing', ...Array(EVENT_CARDS).fill('event'), 'habits'])
     expect(v.cards[1]).toEqual({ kind: 'event', title: 'Event 0', summary: 'All day' })
     expect(v.sections.find((x) => x.id === 'done')!.actions).toEqual([{ id: 'win', label: 'Log a win', icon: 'plus', task: { action: 'sheet', ids: [], sheet: 'win' } }])
-    expect(v.sections.find((x) => x.id === 'done')!.rows[0].actions.map((a) => a.id)).toEqual(['complete', 'delete'])
+    expect(v.sections.find((x) => x.id === 'done')!.rows[0].actions.map((a) => a.id)).toEqual(['complete', 'more', 'delete'])
     // The briefing says the day is done: no empty line, and no Up next with nothing open.
     expect(v.empty).toBeUndefined()
     expect(v.tiles.map((x) => x.kind)).toEqual(['done'])

@@ -13,8 +13,9 @@ import { percentOf, projectProgressOf, shareOf, showsProgress } from '../../lib/
 import { inMaintenance } from '../../lib/reviewCadence'
 import { projectLine } from '../projectLine'
 import { t } from '../../lib/i18n'
-import { completedOpenKey, dayOrderRows, subProjectLead, type ListGroup } from '../../lib/listGroups'
+import { completedOpenKey, dayOrderRows, dayOrderSiblings, subProjectLead, type ListGroup } from '../../lib/listGroups'
 import type { UndoableResult } from '../../lib/undoActions'
+import type { ReorderList } from '../../lib/listReorder'
 import { has } from '../../lib/shell'
 import { USER_PREFS_ID } from '../../lib/userPrefs'
 import { cachedInbox, inboxLines, useRoutinesSeen } from '../../lib/rules/inbox'
@@ -44,6 +45,8 @@ export interface LiveList {
    * `section` when it is another section of the list (native-list-move). Null when it writes nothing.
    */
   reorder: (id: string, above?: string, below?: string, section?: string) => Promise<UndoableResult | null>
+  /** Move up (-1) or Move down (1) in the row's section (native-row-menu); null at the edge. */
+  step: (id: string, step: -1 | 1) => Promise<UndoableResult | null>
 }
 
 const NATIVE: readonly string[] = ['inbox', 'upcoming', 'project', 'label'] satisfies NativeList[]
@@ -168,8 +171,20 @@ export function useListView(path: string): LiveList {
     return true
   }, [m, groups, foldCtx])
 
+  // The list's own order, as a drag or a step writes it (native-list-reorder, native-row-menu).
+  const orderList = useCallback((): ReorderList | null => {
+    if (list === 'upcoming') return { kind: 'upcoming', order: dayOrderRows(groups).map((r) => r.task), siblings: (id) => dayOrderSiblings(groups, id) }
+    if (list === 'label') {
+      if (!m.currentLabel) return null
+      const siblings = (id: string) => groups.find((g) => g.rows.some((r) => r.task.id === id))?.rows.map((r) => r.task) ?? []
+      return { kind: 'label', id: m.currentLabel.id, tasks: m.rows.map((r) => r.task), siblings }
+    }
+    if (list === 'project' && !m.projectEditable) return null
+    return { kind: 'positions', task: (x) => m.taskMap.get(x), manual: m.listDisplay.onReorder }
+  }, [list, groups, m])
   const reorder = useCallback(async (id: string, above?: string, below?: string, section?: string) => {
     const { reorderInList, dropInDayGroup, dropInSection } = await import('../../lib/listReorder')
+    // Into another section (native-list-move): another day of Upcoming, another section of the Inbox or a project.
     const into = section !== undefined && has('list-move') ? groups.find((g) => g.key === section) : undefined
     if (into && list === 'upcoming') {
       const host = { entity: 'user_prefs' as const, id: USER_PREFS_ID, page: 'upcoming' as const }
@@ -181,13 +196,15 @@ export function useListView(path: string): LiveList {
       if (r !== undefined) return r
     }
     if (!above && !below) return null
-    if (list === 'upcoming') return reorderInList({ kind: 'upcoming', order: dayOrderRows(groups).map((r) => r.task) }, id, above, below)
-    if (list === 'label') return m.currentLabel ? reorderInList({ kind: 'label', id: m.currentLabel.id, tasks: m.rows.map((r) => r.task) }, id, above, below) : null
-    if (list === 'project' && !m.projectEditable) return null
-    return reorderInList({ kind: 'positions', task: (x) => m.taskMap.get(x), manual: m.listDisplay.onReorder }, id, above, below)
-  }, [list, groups, m])
+    const at = orderList()
+    return at ? reorderInList(at, id, above, below) : null
+  }, [orderList, groups, list, m])
+  const step = useCallback(async (id: string, by: -1 | 1) => {
+    const at = orderList()
+    return at ? (await import('../../lib/listReorder')).stepInList(at, id, by) : null
+  }, [orderList])
 
-  return { view, fold, reorder }
+  return { view, fold, reorder, step }
 }
 
 /** The Inbox's routines since the last visit, as its slot shows them from the kept answer. */

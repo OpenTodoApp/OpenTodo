@@ -43,3 +43,18 @@ export const useRowPickerRequest = pickerAsked.use
 export function takeRowPickerRequest(): void {
   pickerAsked.set(null)
 }
+
+const rowMenuAsked = createStore<{ id: string; n: number } | null>('surfaceRowMenu', null)
+
+/** Asks the web list on screen to open task `id`'s row menu (native-row-menu): a native row's More actions. */
+export function requestRowMenu(id: string): void {
+  rowMenuAsked.set({ id, n: Date.now() })
+}
+
+/** The pending row menu request, read by the web list. */
+export const useRowMenuRequest = rowMenuAsked.use
+
+/** The list took the request. */
+export function takeRowMenuRequest(): void {
+  rowMenuAsked.set(null)
+}

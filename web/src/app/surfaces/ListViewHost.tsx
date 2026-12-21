@@ -13,11 +13,13 @@ export interface ListFeed {
   fold: (section: string, open: boolean) => boolean
   /** A drag's drop in the list (native-list-reorder); null while the list is not mounted. */
   reorder: LiveList['reorder']
+  /** A row's Move up or Move down (native-row-menu). */
+  step: LiveList['step']
 }
 
 export default function ListViewHost({ route, feed }: { route: string; feed: ListFeed }): null {
-  const { view, fold, reorder } = useListView(route)
-  useEffect(() => { feed.fold = fold; feed.reorder = reorder }, [feed, fold, reorder])
+  const { view, fold, reorder, step } = useListView(route)
+  useEffect(() => { feed.fold = fold; feed.reorder = reorder; feed.step = step }, [feed, fold, reorder, step])
   useEffect(() => {
     if (!view) return
     feed.last = view
