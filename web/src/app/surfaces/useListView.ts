@@ -14,7 +14,9 @@ import { percentOf, projectProgressOf, shareOf, showsProgress } from '../../lib/
 import { inMaintenance } from '../../lib/reviewCadence'
 import { projectLine } from '../projectLine'
 import { t } from '../../lib/i18n'
-import { completedOpenKey, subProjectLead } from '../../lib/listGroups'
+import { completedOpenKey, dayOrderRows, subProjectLead, type ListGroup } from '../../lib/listGroups'
+import type { UndoableResult } from '../../lib/undoActions'
+import { has } from '../../lib/shell'
 import { cachedInbox, inboxLines, useRoutinesSeen } from '../../lib/rules/inbox'
 import { useHasRoutines } from '../../lib/rules/hasRoutines'
 import { useRules } from '../../lib/rules/store'
@@ -37,6 +39,8 @@ export interface LiveList {
   view: ShellListView | null
   /** Opens (true) or folds (false) a section of the list, where the web list stores the fold. */
   fold: (section: string, open: boolean) => boolean
+  /** A drag's drop between `above` and `below` (native-list-reorder), written where the web list's drop writes it; null when it writes nothing. */
+  reorder: (id: string, above?: string, below?: string) => Promise<UndoableResult | null>
 }
 
 const NATIVE: readonly string[] = ['inbox', 'upcoming', 'project', 'label'] satisfies NativeList[]
@@ -77,6 +81,15 @@ export function useListView(path: string): LiveList {
     const members = m.memberMap.get(project.id)?.members.length
     return projectLine({ percent: share === null ? null : percentOf(share), members, viewer: m.projectReadOnly, maintenance: inMaintenance(project) })
   }, [list, project, m.allTasks, m.memberMap, m.projectReadOnly])
+  // The sections a drag reorders, as the web list's (native-list-reorder): Upcoming's days of the day order, a
+  // label's groups, a project's or the Inbox's own sections; only in a shell whose lists send their route.
+  const reorderable = useCallback((g: ListGroup): boolean => {
+    if (!has('list-reorder')) return false
+    if (list === 'upcoming') return !!g.daySlot
+    if (list === 'label') return true
+    if (list === 'project' && !m.projectEditable) return false
+    return !g.subProject && g.laterOf === undefined && g.key !== COMPLETED_SECTION
+  }, [list, m.projectEditable])
   const foldCtx = useMemo(() => ({ view: route.view, collapsedGroups, summarised, sectioned }), [route.view, collapsedGroups, summarised, sectioned])
 
   const eventsFor = useMemo(() => {
@@ -117,8 +130,7 @@ export function useListView(path: string): LiveList {
       ...(m.withSubProjects && project ? { subProjectsOf: project.id } : {}),
       ...(list === 'label' && m.currentLabel ? { omitLabel: m.currentLabel.id } : {}),
       fold: foldCtx,
-      // Reordering in these lists stays in the web list for now (the `reorder` intent moves Today's day order).
-      reorderable: () => false,
+      reorderable,
       earlierActions: !!m.upcomingToday,
       eventsFor,
       ...(upcoming && cal.toggle !== undefined ? { eventsShown: cal.toggle } : {}),
@@ -129,7 +141,7 @@ export function useListView(path: string): LiveList {
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, details])
+  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, details, reorderable])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.projectId) {
@@ -149,7 +161,15 @@ export function useListView(path: string): LiveList {
     return true
   }, [m, groups, foldCtx])
 
-  return { view, fold }
+  const reorder = useCallback(async (id: string, above?: string, below?: string) => {
+    const { reorderInList } = await import('../../lib/listReorder')
+    if (list === 'upcoming') return reorderInList({ kind: 'upcoming', order: dayOrderRows(groups).map((r) => r.task) }, id, above, below)
+    if (list === 'label') return m.currentLabel ? reorderInList({ kind: 'label', id: m.currentLabel.id, tasks: m.rows.map((r) => r.task) }, id, above, below) : null
+    if (list === 'project' && !m.projectEditable) return null
+    return reorderInList({ kind: 'positions', task: (x) => m.taskMap.get(x), manual: m.listDisplay.onReorder }, id, above, below)
+  }, [list, groups, m])
+
+  return { view, fold, reorder }
 }
 
 /** The Inbox's routines since the last visit, as its slot shows them from the kept answer. */

@@ -372,6 +372,9 @@ class BridgeFixtureTest {
         assertEquals(0, calls.getJSONArray(0).length())
         assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("first-paint"))
         assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("first-paint"))
+        // native-list-reorder: the visible app's native lists send their route with `reorder`.
+        assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("list-reorder"))
+        assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("list-reorder"))
         // native-row-details: the visible app's native rows draw Detailed rows and every fact.
         assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("row-details"))
         assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("row-details"))

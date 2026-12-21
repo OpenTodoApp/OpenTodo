@@ -1916,6 +1916,7 @@ export const DEFS: Record<string, Node> = {
       "root-back",
       "app-lock",
       "withdraw-reminders",
+      "list-reorder",
       "row-details"
     ],
     "x-since": 0

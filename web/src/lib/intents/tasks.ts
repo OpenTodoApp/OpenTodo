@@ -8,7 +8,7 @@ import { applyBulk } from '../bulk'
 import { encryptionSnapshot } from '../e2ee'
 import { taskIndexOf } from '../liveTasks'
 import type { Priority, Task } from '../types'
-import { completeUndoable, trashUndoable } from '../undoActions'
+import { completeUndoable, trashUndoable, type UndoableResult } from '../undoActions'
 import { undoBatch } from '../undo'
 import { setTodayEventsShown, setUpcomingEventsShown, USER_PREFS_ID } from '../userPrefs'
 
@@ -20,6 +20,8 @@ export interface IntentContext {
   tasks: () => readonly Task[]
   /** The tasks the day order places, in their order (day-manual-order): a reorder moves among them. */
   dayOrder: () => readonly Task[]
+  /** A drag's drop in the `list` view of `route` (native-list-reorder): written as that list's drop; null when it writes nothing. */
+  reorder: (route: string, id: string, above?: string, below?: string) => Promise<UndoableResult | null>
   /** Opens a web sheet over the native screen: the date sheet, the move picker, the display options or selection. */
   openSheet: (sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) => void
   /** Folds or opens a list's section where that list stores the fold (native-lists-android D3): false when the list or the section is unknown. */
@@ -89,6 +91,11 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
       return answer(r.label, r.undoId)
     }
     case 'reorder': {
+      if (args.route !== undefined) {
+        if (ids.length !== 1 || (!args.before && !args.after)) return { error: 'invalid', message: 'reorder needs one placed task and a neighbour' }
+        const r = await ctx.reorder(args.route, ids[0], args.before, args.after)
+        return r ? answer(r.label, r.entry?.id) : { error: 'invalid', message: 'the list does not place the task there' }
+      }
       const at = args.before ? { after: args.before } : args.after ? { before: args.after } : null
       const order = ctx.dayOrder()
       if (!at || ids.length !== 1 || !order.some((x) => x.id === ids[0])) return { error: 'invalid', message: 'reorder needs one placed task and a neighbour' }
