@@ -8366,5 +8366,21 @@
   "“{title}”": "「{title}」",
   "“{title}” already waits for this task, so it cannot block it": "「{title}」已在等待此任務，因此無法被其阻擋",
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "「{title}」位於以不同方式共用的專案中；任務只能等待以相同方式共用的任務",
-  "⤼ Skip": "⤼ 跳過"
+  "⤼ Skip": "⤼ 跳過",
+  "Add calendars from this device": "新增此裝置上的行事曆",
+  "Add calendars from this iPhone": "新增此 iPhone 上的行事曆",
+  "Busy only": "僅顯示忙碌",
+  "Calendars as of {wallTime} · {device}": "行事曆截至 {wallTime} · {device}",
+  "Calendars on this device": "此裝置上的行事曆",
+  "Calendars on this iPhone": "此 iPhone 上的行事曆",
+  "From {device} · {ago}": "來自 {device} · {ago}",
+  "No calendars on this device.": "此裝置上沒有行事曆。",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodo 無法讀取此裝置上的行事曆。請在「設定」→ OpenTodo →「行事曆」中允許完整取用。",
+  "Phone": "手機",
+  "The calendar is no longer on {device}": "此行事曆已不在 {device} 上",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "未設為僅顯示忙碌的行事曆，其標題會以未加密形式儲存在你的伺服器上。",
+  "Waiting for {device}": "正在等待 {device}",
+  "a device": "某部裝置",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device} 不再允許讀取行事曆"
 }

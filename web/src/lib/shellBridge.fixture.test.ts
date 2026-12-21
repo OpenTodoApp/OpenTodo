@@ -877,6 +877,7 @@ function channelFixtures(): Record<string, unknown> {
         m('page', { v: 2, id: 'e-1', kind: 'event', name: 'ready' }, 'the ready event: no data'),
         m('page', { v: 2, id: 'e-2', kind: 'event', name: 'navigated', data: { route: '/today', title: 'Today', canGoBack: false } }, 'the navigated event: ShellNavigated'),
         m('page', { v: 2, id: 'e-3', kind: 'event', name: 'locked', data: { future: true } }, 'the locked event with a field this shell does not know: read as locked'),
+        m('shell', { v: 2, id: 'e-4', kind: 'event', name: 'device-calendars-changed' }, 'the device\'s calendars changed (device-calendars D5): no data'),
         m('shell', { v: 2, id: 'e-4', kind: 'event', name: 'hidden' }, 'the hidden event from the shell'),
         // native-chrome-android: the frame's messages.
         m('shell', { v: 2, id: 'e-5', kind: 'event', name: 'frame', data: { setting: true, hosted: true, insetBottom: 64 } }, 'the frame event: ShellFrame, Native screens on and drawing the chrome'),

@@ -38,6 +38,7 @@ enum class ShellCapability(val wire: String) {
     LIST_REORDER("list-reorder"),
     LIST_MOVE("list-move"),
     ROW_DETAILS("row-details"),
+    DEVICE_CALENDARS("device-calendars"),
     ;
 
     companion object {

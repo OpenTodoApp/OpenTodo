@@ -7,11 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		6BC6D67CDDD813036BBA8259 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
-		85ECC400E431A96752877566 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
-		86877DA285D84455F81B7258 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
-		2197838D4394A1E58BE91D17 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
-		7A1C0E5D2B9F4A6E8C3D1F03 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7A1C0E5D2B9F4A6E8C3D1F02 /* Assets.xcassets */; };
 		009994E7F3209F0067BA8876 /* TaskRowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC904D4B6328EAF767449FF /* TaskRowTests.swift */; };
 		019924B697460063BC288DD1 /* ShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AA01546E9D89832E97D0CC8 /* ShellView.swift */; };
 		0245F3EB0995FE2DAA56CEE3 /* Inter.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 39C9DA4EC2D98936BDFF4215 /* Inter.ttf */; };
@@ -49,6 +44,7 @@
 		4A84DB2EF94F4EDC2A6CBEF4 /* JSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D81052402DC912DF25E566D /* JSON.swift */; };
 		4DD15A72B31630BE4836C818 /* TaskIntentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25F128970B1B6AC783EF2F53 /* TaskIntentsTests.swift */; };
 		4F800D8D0ADFA1116DBE162B /* SignInFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE8A7916174C754606C258B9 /* SignInFlow.swift */; };
+		2197838D4394A1E58BE91D17 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
 		560C61BD4251D7BB58A71EC1 /* BiometricKeyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C788B365C57DC492692D8E10 /* BiometricKeyStore.swift */; };
 		561FBA946FD87D4F1ACEFD5C /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40389A7CBF63E93B78B6D95B /* ShareViewController.swift */; };
 		563F2AA9765ED254663F69D5 /* ContractWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A46738D858B06629D6912BE /* ContractWidgets.swift */; };
@@ -57,6 +53,7 @@
 		5F126F8A80BA82FC7F235078 /* Inter-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = A5EC3D4038FBF026EEF841A0 /* Inter-OFL.txt */; };
 		5FC8A6D97C1033DF579251C9 /* FrameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 069DBF15D9A41DC5BC75FF7C /* FrameTests.swift */; };
 		623846FF27E1B5991E50701F /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE59FE9D67A19EF43F601DB1 /* AppShortcuts.swift */; };
+		637FED6A6C64EEEABCE37890 /* ContractCalendars.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B42BD3F70BAAD92869E65E /* ContractCalendars.swift */; };
 		6510D3B096899B0568295654 /* UndoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD7E8D5D068CE23557F2C79A /* UndoTests.swift */; };
 		668DB64752B5109370714B2A /* StatusBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F85A10909FB7B3339F19E5DB /* StatusBar.swift */; };
 		66ACE71599133FD6F72251D1 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750F4C1ECA56E888998D2B8C /* AppModel.swift */; };
@@ -67,6 +64,7 @@
 		7629D3AC16237657A2EE61A4 /* WatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEC2C41E7C8C07CA6E5F964 /* WatchModel.swift */; };
 		76C9E172C74ECC39DEA47F49 /* ListSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CEAEFA30E7A2B489EC8A973 /* ListSurface.swift */; };
 		76D80939AFF7612FEEA09A76 /* PriorityCircle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A39F18F6D93BBF6CEB7CC8 /* PriorityCircle.swift */; };
+		7CE1B1936390111088065D88 /* DeviceCalendars.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6432267BEB08241F1C11F95E /* DeviceCalendars.swift */; };
 		806F4F34BA69562B003495FF /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 957AC17D01C033216546B603 /* SetupView.swift */; };
 		8141E3409F1D8B0B735AB881 /* ContractChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05C7DA9BC98A25A730274641 /* ContractChannel.swift */; };
 		84C9AE97BADC08B76A396B5D /* FocusActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5984DC4B46E0F6132808FE8E /* FocusActivityWidget.swift */; };
@@ -90,10 +88,12 @@
 		A1D5DEAFEAAE605447031B36 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5132F5C96551EA51999C089B /* Notifications.swift */; };
 		A1EA5598620CDF91C0650358 /* Prefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CE229050EA41875E276E76B /* Prefs.swift */; };
 		A427E95550C3A327A4220B16 /* ContractFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD792234F8F5763F55BEAC3B /* ContractFiles.swift */; };
+		86877DA285D84455F81B7258 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
 		A596830D9A2FFC97ECC84469 /* WatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEC2C41E7C8C07CA6E5F964 /* WatchModel.swift */; };
 		A5E9C2025673691E5F0D2FE4 /* TodayParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97699F3B760A80AB1C9BAC76 /* TodayParts.swift */; };
 		A689BFF4FD61CAD0FAC02D8B /* Parts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169AD1C2390688141E0F475F /* Parts.swift */; };
 		A73354D3D7917379A7AC44CB /* WalkthroughTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2376CA5F973DEC509EC9CD59 /* WalkthroughTests.swift */; };
+		85ECC400E431A96752877566 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
 		A8594CE73E0FAEAF72FBA733 /* OpenTodoWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 839E8C719F0068DACF63F900 /* OpenTodoWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A870AC435AE33B874A54C955 /* ContractFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14615632D9057F8B6C113520 /* ContractFocus.swift */; };
 		AB7B3EE9C263DA5E77B7A6E9 /* TaskRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B6019A5780F105DB4724DAE /* TaskRow.swift */; };
@@ -105,11 +105,13 @@
 		BF24F1D238903469A9F9AEC2 /* Downloads.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FEC4746B758202725353DAE /* Downloads.swift */; };
 		BF6046817026E2E4C14A13D8 /* QuickAddSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC094FA66FCCA46937037DEB /* QuickAddSheet.swift */; };
 		C0032455155266A63A085CF0 /* ContractFixtureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC12954D74A1CC7F89C9D62C /* ContractFixtureTests.swift */; };
+		6BC6D67CDDD813036BBA8259 /* DayDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A1258CF3FC8287E725D77B /* DayDial.swift */; };
 		C30924D0B79D6CEE5E399551 /* Tokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C80B121367286A98B937115 /* Tokens.swift */; };
 		C573D4A558509F565F90B1C2 /* ContractReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A7BE3F170C5EF2FE1E1E1A /* ContractReminders.swift */; };
 		C6A5722F4699371800F89C00 /* SidebarScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86F0AF4C0DCD4DA7E8506A42 /* SidebarScreen.swift */; };
 		C906F46F8E65408AF1B09BB9 /* ContractRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7018117FB3E9032F4DBFC3F /* ContractRuntime.swift */; };
 		CA01388AC0C05D3F4CDCEB64 /* Check.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93AAD64D10D3758725CF76DC /* Check.swift */; };
+		CA88CB44D2C5D9735F7AB91E /* ContractCalendars.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B42BD3F70BAAD92869E65E /* ContractCalendars.swift */; };
 		CB2FC72B3B03060926024AA5 /* ServerAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AFC10C15329891DCF7BF3C8 /* ServerAddress.swift */; };
 		D02A9017D75C70840990A6F9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C7D944907B9AC239B781669B /* PrivacyInfo.xcprivacy */; };
 		D0780816A603AD0624AA1C6B /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3DEC136C0E25392B8582FB5 /* RootView.swift */; };
@@ -135,6 +137,7 @@
 		EB5427342BA36950F7FA8CA6 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30808D5A379DF00A50741685 /* Store.swift */; };
 		ED2C53716FA6E23F2D2B3B10 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 215F117637EEF9F75159981B /* AppShortcuts.strings */; };
 		EDA352FEE424EB7843F5725E /* AppLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B10D8F4FDE1E7B13C51BFE /* AppLink.swift */; };
+		7A1C0E5D2B9F4A6E8C3D1F03 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7A1C0E5D2B9F4A6E8C3D1F02 /* Assets.xcassets */; };
 		F2E95D1D34C7A76BED542BDD /* WidgetPublication.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76B6CC810FF847258BFE66C /* WidgetPublication.swift */; };
 		F33B511E96AE1369505C6D18 /* ListSurfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3BC71F0EDC8549C92872D49 /* ListSurfaceTests.swift */; };
 		F439E80A770EC806EE7FCAAA /* ContractChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05C7DA9BC98A25A730274641 /* ContractChannel.swift */; };
@@ -229,8 +232,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		B5A1258CF3FC8287E725D77B /* DayDial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayDial.swift; sourceTree = "<group>"; };
-		7A1C0E5D2B9F4A6E8C3D1F02 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		005EB50417B0A62E30902DB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		00A858E40802A5AA695816AC /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		0284DCAD743970B2CB3CCC0F /* OpenTodoShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenTodoShare.entitlements; sourceTree = "<group>"; };
@@ -289,6 +290,7 @@
 		5CE229050EA41875E276E76B /* Prefs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prefs.swift; sourceTree = "<group>"; };
 		5E07DC8ABC45428C964C4A32 /* OpenTodoWatchWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenTodoWatchWidget.entitlements; sourceTree = "<group>"; };
 		5ED6B216A37B76289F7662A4 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		6432267BEB08241F1C11F95E /* DeviceCalendars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCalendars.swift; sourceTree = "<group>"; };
 		65426F143CBCE134052A68F7 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		659E1258F5B9ECE88757F519 /* BackgroundRefresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundRefresh.swift; sourceTree = "<group>"; };
 		662B858CA51F534B3FE141C9 /* KeyCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCommandsTests.swift; sourceTree = "<group>"; };
@@ -299,6 +301,7 @@
 		7C80B121367286A98B937115 /* Tokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tokens.swift; sourceTree = "<group>"; };
 		7DBFFA13DDE2752DC1E0D5A6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7E7E2197B6EEC884FFDC6015 /* FocusActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivity.swift; sourceTree = "<group>"; };
+		B5A1258CF3FC8287E725D77B /* DayDial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayDial.swift; sourceTree = "<group>"; };
 		8307D2FDFC125FAAE4DB8984 /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		839E8C719F0068DACF63F900 /* OpenTodoWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenTodoWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8407A0F4AD2F032D414F19A2 /* Origin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Origin.swift; sourceTree = "<group>"; };
@@ -337,6 +340,7 @@
 		BDF972565A46439E40E98E7F /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
 		C087EA48AD3B3776EEFD1972 /* CompletedWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletedWidget.swift; sourceTree = "<group>"; };
 		C1250F290C2A6FCEAA808C65 /* AppShortcutsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcutsTests.swift; sourceTree = "<group>"; };
+		7A1C0E5D2B9F4A6E8C3D1F02 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C3BC71F0EDC8549C92872D49 /* ListSurfaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListSurfaceTests.swift; sourceTree = "<group>"; };
 		C788B365C57DC492692D8E10 /* BiometricKeyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricKeyStore.swift; sourceTree = "<group>"; };
 		C7D944907B9AC239B781669B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -352,6 +356,7 @@
 		D8BC334337FCAFA486AE223E /* KeyCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCommands.swift; sourceTree = "<group>"; };
 		DBD2D9F3CA1F7C5D63C9F0FC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E0B10D8F4FDE1E7B13C51BFE /* AppLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLink.swift; sourceTree = "<group>"; };
+		E0B42BD3F70BAAD92869E65E /* ContractCalendars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractCalendars.swift; sourceTree = "<group>"; };
 		E3DEC136C0E25392B8582FB5 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		E56253C121E37ED7FFD09521 /* ContractTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractTheme.swift; sourceTree = "<group>"; };
 		E9A530B84B694EEB72E9EE7D /* TaskEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskEngine.swift; sourceTree = "<group>"; };
@@ -494,6 +499,7 @@
 		C9FF0FB54436AE3700758FE2 /* Contract */ = {
 			isa = PBXGroup;
 			children = (
+				E0B42BD3F70BAAD92869E65E /* ContractCalendars.swift */,
 				05C7DA9BC98A25A730274641 /* ContractChannel.swift */,
 				CD792234F8F5763F55BEAC3B /* ContractFiles.swift */,
 				14615632D9057F8B6C113520 /* ContractFocus.swift */,
@@ -596,6 +602,7 @@
 				16AF3DC74A2267EFDBC4C931 /* Bridge.swift */,
 				8794599E4D0E39C2DCF26C16 /* BridgeHost.swift */,
 				A7229625A454320B750458C4 /* Channel.swift */,
+				6432267BEB08241F1C11F95E /* DeviceCalendars.swift */,
 				4FEC4746B758202725353DAE /* Downloads.swift */,
 				7E7E2197B6EEC884FFDC6015 /* FocusActivity.swift */,
 				07117355CF4BF8E85D733469 /* FocusLive.swift */,
@@ -950,7 +957,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6BC6D67CDDD813036BBA8259 /* DayDial.swift in Sources */,
 				90227290A98E893447F9F5B9 /* AppBoundDomains.swift in Sources */,
 				9513C75F8A86142FD4F82915 /* AppDelegate.swift in Sources */,
 				EDA352FEE424EB7843F5725E /* AppLink.swift in Sources */,
@@ -964,6 +970,7 @@
 				CA01388AC0C05D3F4CDCEB64 /* Check.swift in Sources */,
 				B03EE0FA1519080C191D82D1 /* Chrome.swift in Sources */,
 				26902C90E6FDF17507031976 /* ColdStart.swift in Sources */,
+				637FED6A6C64EEEABCE37890 /* ContractCalendars.swift in Sources */,
 				8141E3409F1D8B0B735AB881 /* ContractChannel.swift in Sources */,
 				A427E95550C3A327A4220B16 /* ContractFiles.swift in Sources */,
 				D338EE14074F16497429F9CA /* ContractFocus.swift in Sources */,
@@ -975,6 +982,8 @@
 				362EB058586D2804217F564B /* ContractTheme.swift in Sources */,
 				E50D2C11B4E97F0D6EEC83EC /* ContractVersion.swift in Sources */,
 				563F2AA9765ED254663F69D5 /* ContractWidgets.swift in Sources */,
+				6BC6D67CDDD813036BBA8259 /* DayDial.swift in Sources */,
+				7CE1B1936390111088065D88 /* DeviceCalendars.swift in Sources */,
 				BF24F1D238903469A9F9AEC2 /* Downloads.swift in Sources */,
 				8E5F3DB6B43FA4FAA413998F /* FocusActivity.swift in Sources */,
 				F8C5D307B15836BA66169E1A /* FocusLive.swift in Sources */,
@@ -1027,8 +1036,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				85ECC400E431A96752877566 /* DayDial.swift in Sources */,
 				9FFEB3465FA0C6CB292DF899 /* CompletedWidget.swift in Sources */,
+				CA88CB44D2C5D9735F7AB91E /* ContractCalendars.swift in Sources */,
 				F439E80A770EC806EE7FCAAA /* ContractChannel.swift in Sources */,
 				2CCEDFEED8E0B600053306E7 /* ContractFiles.swift in Sources */,
 				A870AC435AE33B874A54C955 /* ContractFocus.swift in Sources */,
@@ -1040,6 +1049,7 @@
 				0589BE8403CD14722FC34E54 /* ContractTheme.swift in Sources */,
 				37F10DE9B81C8B1950632F04 /* ContractVersion.swift in Sources */,
 				13B576F812A91A01170C3EA8 /* ContractWidgets.swift in Sources */,
+				85ECC400E431A96752877566 /* DayDial.swift in Sources */,
 				339F2BD8B5E9ACBD364D2084 /* FocusActivity.swift in Sources */,
 				84C9AE97BADC08B76A396B5D /* FocusActivityWidget.swift in Sources */,
 				4A84DB2EF94F4EDC2A6CBEF4 /* JSON.swift in Sources */,

@@ -8366,5 +8366,21 @@
   "Workspaces, projects and labels": "ワークスペース、プロジェクト、ラベル",
   "Search workspaces, projects and labels": "ワークスペース、プロジェクト、ラベルを検索",
   "Make subtask of “{task}”": "「{task}」のサブタスクにする",
-  "Move out of “{task}”": "「{task}」から出す"
+  "Move out of “{task}”": "「{task}」から出す",
+  "Add calendars from this device": "このデバイスのカレンダーを追加",
+  "Add calendars from this iPhone": "このiPhoneのカレンダーを追加",
+  "Busy only": "予定ありのみ",
+  "Calendars as of {wallTime} · {device}": "カレンダー（{wallTime}時点）· {device}",
+  "Calendars on this device": "このデバイスのカレンダー",
+  "Calendars on this iPhone": "このiPhoneのカレンダー",
+  "From {device} · {ago}": "{device}から · {ago}",
+  "No calendars on this device.": "このデバイスにカレンダーはありません。",
+  "OpenTodo can't read the calendars on this device. Allow full access in Settings → OpenTodo → Calendars.": "OpenTodoはこのデバイスのカレンダーを読み取れません。設定 → OpenTodo → カレンダーでフルアクセスを許可してください。",
+  "Phone": "電話",
+  "The calendar is no longer on {device}": "カレンダーは{device}にもうありません",
+  "Titles of calendars that are not busy only are stored on your server unencrypted.": "「予定ありのみ」でないカレンダーのタイトルは、暗号化されずにサーバーに保存されます。",
+  "Waiting for {device}": "{device}を待っています",
+  "a device": "デバイス",
+  "iPhone": "iPhone",
+  "{device} no longer allows reading calendars": "{device}はカレンダーの読み取りを許可していません"
 }

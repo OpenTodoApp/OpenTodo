@@ -124,6 +124,8 @@ protocol BridgeActions: AnyObject {
     func bridgedPainted()
     /// focus-live-activity D1: the whole Focus session; only the visible app shows it.
     func bridgedPublishFocus(_ json: String)
+    /// device-calendars D5: the device's calendars and the asked occurrences, as JSON.
+    func bridgedReadDeviceCalendars(_ json: String) async -> String
 }
 
 /// The bridge, version 1 (native-shells D5): a document-start script that defines
@@ -161,8 +163,9 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     /// `list-move` (native-list-move): it carries a row into another section the view marks `across`.
     /// `row-details` (native-row-details): with the frame, the native rows draw Detailed rows, their notes and every fact.
     /// `withdraw-reminders` (ios-withdraw-reminders D6): a completed task's shown reminders go, in either run.
+    /// `device-calendars` (device-calendars D5): in either run; only the visible app may ask for access.
     static func capabilities(biometric: Bool, share: Bool, haptics: Bool = true, surfaces: Bool = true, frame: Bool = false) -> [String] {
-        var caps = ["reminders", "widgets", "badge", Reminders.withdrawCapability]
+        var caps = ["reminders", "widgets", "badge", Reminders.withdrawCapability, DeviceCalendars.capability]
         if share { caps += ["share", "links", "obsidian-links", AppLink.capability, "system-bars", PullRefresh.capability, FirstPaint.capability, "completion-sound", ScrollTop.capability, "focus"] }
         if share && haptics { caps.append("haptics") }
         if !share { caps.append("background") }
@@ -258,6 +261,9 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         case "publishFocus":
             actions.bridgedPublishFocus(string(0))
             reply(nil, nil)
+        case DeviceCalendars.method:
+            let json = string(0)
+            Task { @MainActor in answer(await actions.bridgedReadDeviceCalendars(json)) }
         default:
             reply(nil, "unknown_method")
         }
@@ -363,7 +369,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             backgroundDone: function () { call('backgroundDone', []) },
             pullHandled: function () { call('pullHandled') },
             painted: function () { call('painted') },
-            publishFocus: function (json) { call('publishFocus', [String(json)]) }
+            publishFocus: function (json) { call('publishFocus', [String(json)]) },
+            readDeviceCalendars: function (json) { return call('readDeviceCalendars', [String(json)]) }
           });
         })();
         """

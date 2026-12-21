@@ -4,6 +4,185 @@
 type Node = Record<string, unknown>
 
 export const DEFS: Record<string, Node> = {
+  "ShellCalendarAccess": {
+    "type": "string",
+    "enum": [
+      "full",
+      "denied",
+      "restricted",
+      "writeOnly",
+      "notDetermined"
+    ],
+    "x-since": 3
+  },
+  "ShellDeviceCalendarsRequest": {
+    "type": "object",
+    "properties": {
+      "requestAccess": {
+        "type": "boolean"
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "calendarIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "maxItems": 200
+      }
+    },
+    "required": [
+      "requestAccess",
+      "from",
+      "to",
+      "calendarIds"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellDeviceCalendar": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 1000
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-f]{6}$"
+      },
+      "account": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "color",
+      "account"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellDeviceWhen": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "time": {
+        "type": "string",
+        "pattern": "^\\d{2}:\\d{2}$"
+      },
+      "tz": {
+        "type": "string",
+        "maxLength": 100
+      }
+    },
+    "required": [
+      "date"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellDeviceOccurrence": {
+    "type": "object",
+    "properties": {
+      "calendarId": {
+        "type": "string",
+        "maxLength": 1024
+      },
+      "uid": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "instance": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 1000
+      },
+      "location": {
+        "type": "string",
+        "maxLength": 1000
+      },
+      "start": {
+        "$ref": "#/$defs/ShellDeviceWhen"
+      },
+      "end": {
+        "$ref": "#/$defs/ShellDeviceWhen"
+      },
+      "allDay": {
+        "type": "boolean"
+      },
+      "free": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "calendarId",
+      "uid",
+      "instance",
+      "start",
+      "end",
+      "allDay",
+      "free"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellDeviceCalendars": {
+    "type": "object",
+    "properties": {
+      "access": {
+        "$ref": "#/$defs/ShellCalendarAccess"
+      },
+      "storeId": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "calendars": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellDeviceCalendar"
+        },
+        "maxItems": 200
+      },
+      "occurrences": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellDeviceOccurrence"
+        },
+        "maxItems": 10000
+      }
+    },
+    "required": [
+      "access",
+      "storeId",
+      "calendars",
+      "occurrences"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
   "ShellChannelKind": {
     "type": "string",
     "enum": [
@@ -1924,7 +2103,8 @@ export const DEFS: Record<string, Node> = {
       "withdraw-reminders",
       "list-reorder",
       "list-move",
-      "row-details"
+      "row-details",
+      "device-calendars"
     ],
     "x-since": 0
   },
@@ -2495,6 +2675,7 @@ export const DEFS: Record<string, Node> = {
 }
 
 export const METHODS: Record<string, string> = {
+  "readDeviceCalendars": "ShellDeviceCalendarsRequest",
   "saveFile": "ShellFileChunk",
   "publishFocus": "ShellFocus",
   "scheduleGeofences": "ShellGeofencePayload",
@@ -2641,6 +2822,10 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "since": 1,
       "from": "shell",
       "data": "ShellFrame"
+    },
+    "device-calendars-changed": {
+      "since": 3,
+      "from": "shell"
     },
     "theme": {
       "since": 1,
