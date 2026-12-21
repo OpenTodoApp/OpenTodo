@@ -8,6 +8,7 @@ import { useEncryption } from '../../lib/e2ee'
 import { formatInstant } from '../../lib/dates'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { useTaskFeature } from '../../lib/allWorkspaces'
+import { useFeature } from '../../lib/features'
 import { stripHabits } from '../habits/TodayStrip'
 import { dayOrderRows, dayOrderSiblings, isTodayProjectGroup, type ListGroup } from '../../lib/listGroups'
 import type { UndoableResult } from '../../lib/undoActions'
@@ -52,6 +53,7 @@ export function useTodayView(now: number): LiveToday {
   const habits = useHabitsEnabled()
   const taskOn = useTaskFeature()
   const review = useReviewRow()
+  const reviewsOn = useFeature('reviews')
   const locked = enc.enabled && !enc.unlocked
   const { groups, today } = m
   const late = (() => { const e = groups.find((g) => g.key === 'earlier'); return e ? e.count ?? e.rows.length : 0 })()
@@ -83,9 +85,10 @@ export function useTodayView(now: number): LiveToday {
     ...(agenda.toggle !== undefined ? { eventsShown: agenda.toggle } : {}),
     habits: m.todayHabits && habits,
     habitsKept,
+    closeDay: reviewsOn,
     ...(closed && review ? { closedAt: formatInstant(review.closed_at, 'time') } : {}),
     locked,
-  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, listed, late, now, briefing, habits, habitsKept, closed, review, agenda.toggle, deadlineDates])
+  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, listed, late, now, briefing, habits, habitsKept, closed, review, reviewsOn, agenda.toggle, deadlineDates])
   const dayOrder = useMemo(() => dayOrderRows(groups).map((r) => r.task), [groups])
   const { toggleCollapsed } = m
   const fold = useCallback((section: string, open: boolean): boolean => {
