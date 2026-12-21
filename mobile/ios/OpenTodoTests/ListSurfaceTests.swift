@@ -118,6 +118,50 @@ final class ListSurfaceTests: XCTestCase {
         XCTAssertEqual(rows(ListModel.items(v)).map(\.open), [true, nil])
     }
 
+    /// A project whose sections take each other's rows (native-list-move).
+    private func across() throws -> ShellListView {
+        var v = try view("list-project.json")
+        v.sections = v.sections.map { var x = $0; if x.id.hasPrefix("section:") { x.reorderable = true; x.across = true }; return x }
+        return v
+    }
+
+    func testSectionsARowMovesAcrossAreOneRunWhereARowLandsUnderTheHeadingAboveIt() throws {
+        let items = ListModel.items(try across())
+        let blocks = ListModel.blocks(items, across: ["section:", "section:s-later"])
+        XCTAssertEqual(blocks.map(\.id), ["card:note:Moving checklist", "span:head:section:", "head:completed"])
+        guard case .span(let run) = blocks[1] else { return XCTFail("no run") }
+        XCTAssertEqual(keys(run), ["head:section:", "row:call", "row:late", "head:section:s-later"])
+        // Under Later's heading: that section, alone in it.
+        let landed = try XCTUnwrap(ListModel.landed(run, from: 1, to: 3))
+        XCTAssertEqual(landed.section, "section:s-later")
+        XCTAssertEqual(landed.ids, ["call"])
+        // Back in its own section, below its subtask.
+        XCTAssertEqual(ListModel.landed(run, from: 1, to: 2)?.ids, ["late", "call"])
+        // Above the first heading: nowhere.
+        XCTAssertNil(ListModel.landed(run, from: 1, to: 0))
+        // Without the web app's word, every section keeps its own run.
+        XCTAssertFalse(ListModel.blocks(items).contains { if case .span = $0 { return true } else { return false } })
+    }
+
+    func testARowDroppedInAnotherSectionShowsThereAndTheDropNamesIt() throws {
+        let (ch, sent) = channel()
+        let s = ListSurface()
+        s.attach(ch)
+        s.start()
+        s.received(try raw(try across()))
+        s.reorder(section: "section:s-later", ids: ["call"], id: "call", across: true)
+        XCTAssertEqual(s.order, ["section:s-later": ["call"]])
+        // Later (folded in the fixture) opened: the row shows there first, and no longer in its own section.
+        let shown = ListModel.items(try XCTUnwrap(s.view), opened: ["section:s-later"], order: s.order)
+        XCTAssertEqual(rows(shown).first { $0.section == "section:s-later" }?.row.id, "call")
+        XCTAssertFalse(rows(shown).contains { $0.section == "section:" && $0.row.id == "call" })
+        let args = try XCTUnwrap(sent().last?["args"] as? [String: Any])
+        XCTAssertEqual(args["action"] as? String, "reorder")
+        XCTAssertEqual(args["section"] as? String, "section:s-later")
+        XCTAssertNil(args["before"])
+        XCTAssertNil(args["after"])
+    }
+
     // MARK: - The surface
 
     func testTodaySubscribesWhileShownAndKeepsItsView() throws {

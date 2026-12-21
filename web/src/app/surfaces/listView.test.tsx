@@ -143,6 +143,27 @@ describe('the list view', () => {
     }
   })
 
+  it('lets a row be dragged into another section where the web list does, in a shell that moves rows across (native-list-move)', async () => {
+    const { work, home } = await seed()
+    const sections = async (route: ListRoute, expected: string) => (await same(route, expected)).sections.filter((s) => s.rows.length)
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['list-reorder'] }
+    try {
+      // A shell that only reorders: no section takes another's rows.
+      expect((await sections({ view: 'project', id: work }, 'Write report')).some((s) => s.across)).toBe(false)
+      for (const r of mounted.splice(0)) await r.unmount()
+      window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['list-reorder', 'list-move'] }
+      expect((await sections({ view: 'project', id: work }, 'Write report')).every((s) => s.across)).toBe(true)
+      for (const r of mounted.splice(0)) await r.unmount()
+      const days = await sections({ view: 'upcoming' }, 'Call Ada')
+      expect(days.find((s) => s.rows.some((x) => x.title === 'Call Ada'))?.across).toBe(true)
+      for (const r of mounted.splice(0)) await r.unmount()
+      // A label's groups keep their rows.
+      expect((await sections({ view: 'label', id: home }, 'Write report')).some((s) => s.across)).toBe(false)
+    } finally {
+      delete window.opentodoShell
+    }
+  })
+
   it('gives a project its colour and sections, and folds a section where the list does', async () => {
     const { work } = await seed()
     const view = await same({ view: 'project', id: work }, 'Write report')

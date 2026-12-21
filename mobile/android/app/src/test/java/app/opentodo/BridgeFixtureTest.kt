@@ -375,6 +375,9 @@ class BridgeFixtureTest {
         // native-list-reorder: the visible app's native lists send their route with `reorder`.
         assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("list-reorder"))
         assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("list-reorder"))
+        // native-list-move: and carry a row into another section.
+        assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("list-move"))
+        assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("list-move"))
         assertTrue(Bridge.script("1.0.0", listOf("first-paint")).contains("painted: function () { send('painted', []) }"))
     }
 

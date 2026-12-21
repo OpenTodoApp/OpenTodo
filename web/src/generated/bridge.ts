@@ -127,7 +127,7 @@ export interface ShellTaskIntent {
   date?: string
   /** `priority`: 1 (highest) to 4 (none). */
   priority?: number
-  /** `reorder`: the section the row is dropped in; `fold`: the section folded or opened. */
+  /** `reorder`: the section the row is dropped in, another `across` section when it moved there (with neither `before` nor `after` in a section it is alone in); `fold`: the section folded or opened. */
   section?: string
   /** `fold`: true opens the section, false folds it. */
   open?: boolean
@@ -199,6 +199,8 @@ export interface ShellListSection {
   more?: number
   folded?: boolean
   reorderable: boolean
+  /** A row of another section that also has `across` may be dragged into this one (native-list-move): another day or part of the day, another project's group, another section. Absent: only its own rows move in it. */
+  across?: boolean
   actions?: ShellRowAction[]
   /** With several actions, the name of the one button that opens them as a menu (Earlier's "Reschedule"); without it each action is its own button. */
   actionsLabel?: string
@@ -602,7 +604,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"

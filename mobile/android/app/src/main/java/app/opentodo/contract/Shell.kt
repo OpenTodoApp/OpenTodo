@@ -36,6 +36,7 @@ enum class ShellCapability(val wire: String) {
     APP_LOCK("app-lock"),
     WITHDRAW_REMINDERS("withdraw-reminders"),
     LIST_REORDER("list-reorder"),
+    LIST_MOVE("list-move"),
     ;
 
     companion object {

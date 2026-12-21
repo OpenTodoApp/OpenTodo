@@ -21,7 +21,9 @@ export interface IntentContext {
   /** The tasks the day order places, in their order (day-manual-order): a reorder moves among them. */
   dayOrder: () => readonly Task[]
   /** A drag's drop in the `list` view of `route` (native-list-reorder): written as that list's drop; null when it writes nothing. */
-  reorder: (route: string, id: string, above?: string, below?: string) => Promise<UndoableResult | null>
+  reorder: (route: string, id: string, above?: string, below?: string, section?: string) => Promise<UndoableResult | null>
+  /** A drag's drop in another group of Today (native-list-move); undefined when it stayed in its own group, null when refused. */
+  todayMove?: (id: string, section: string, above?: string, below?: string) => Promise<UndoableResult | null | undefined>
   /** Opens a web sheet over the native screen: the date sheet, the move picker, the display options or selection. */
   openSheet: (sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) => void
   /** Folds or opens a list's section where that list stores the fold (native-lists-android D3): false when the list or the section is unknown. */
@@ -92,10 +94,13 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
     }
     case 'reorder': {
       if (args.route !== undefined) {
-        if (ids.length !== 1 || (!args.before && !args.after)) return { error: 'invalid', message: 'reorder needs one placed task and a neighbour' }
-        const r = await ctx.reorder(args.route, ids[0], args.before, args.after)
+        if (ids.length !== 1 || (!args.before && !args.after && !args.section)) return { error: 'invalid', message: 'reorder needs one placed task and a neighbour' }
+        const r = await ctx.reorder(args.route, ids[0], args.before, args.after, args.section)
         return r ? answer(r.label, r.entry?.id) : { error: 'invalid', message: 'the list does not place the task there' }
       }
+      // Into another group of Today (native-list-move): another part of the day, another project's group.
+      const moved = ids.length === 1 && args.section ? await ctx.todayMove?.(ids[0], args.section, args.before, args.after) : undefined
+      if (moved !== undefined) return moved ? answer(moved.label, moved.entry?.id) : { error: 'invalid', message: 'the list does not place the task there' }
       const at = args.before ? { after: args.before } : args.after ? { before: args.after } : null
       const order = ctx.dayOrder()
       if (!at || ids.length !== 1 || !order.some((x) => x.id === ids[0])) return { error: 'invalid', message: 'reorder needs one placed task and a neighbour' }

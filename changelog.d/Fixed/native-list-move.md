@@ -1,0 +1,1 @@
+- **In the apps a task can be dragged to another day, part of the day, project group or section again.** Since the native screens became the default, a drag only reordered a task within its own group (#3363, #3369, #3370, #3371, #3410).

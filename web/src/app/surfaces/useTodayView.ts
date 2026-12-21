@@ -10,9 +10,12 @@ import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { useTaskFeature } from '../../lib/allWorkspaces'
 import { stripHabits } from '../habits/TodayStrip'
 import { dayOrderRows, isTodayProjectGroup, type ListGroup } from '../../lib/listGroups'
-import { useReviewRow } from '../../lib/localData'
+import { useMembershipMap, useReviewRow } from '../../lib/localData'
 import { dayClosed } from '../../lib/review'
-import { useCurrentUserId } from '../../lib/sharing'
+import { canEditTasks, roleOf, useCurrentUserId } from '../../lib/sharing'
+import { has } from '../../lib/shell'
+import { USER_PREFS_ID } from '../../lib/userPrefs'
+import type { UndoableResult } from '../../lib/undoActions'
 import type { Task } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import { glanceOf } from '../../phone/components/TodayGlance'
@@ -37,6 +40,11 @@ export interface LiveToday {
   tasks: readonly Task[]
   /** Opens (true) or folds (false) a group, where the web Today stores the fold (native-lists-android D3). */
   fold: (section: string, open: boolean) => boolean
+  /**
+   * A drag's drop in another group (native-list-move), as the web Today's drop: another part of the day, or another
+   * project's group. Undefined when the row stayed in its own group (the day order's reorder applies), null when refused.
+   */
+  move: (id: string, section: string, above?: string, below?: string) => Promise<UndoableResult | null | undefined>
 }
 
 export function useTodayView(now: number): LiveToday {
@@ -45,6 +53,7 @@ export function useTodayView(now: number): LiveToday {
   const m = useListModel(TODAY, userId)
   const briefing = useDayBriefing(TODAY)
   const collapsedGroups = useCollapsedGroups()
+  const memberships = useMembershipMap()
   const enc = useEncryption()
   const habits = useHabitsEnabled()
   const taskOn = useTaskFeature()
@@ -73,6 +82,8 @@ export function useTodayView(now: number): LiveToday {
     groups, today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates,
     collapsedGroups,
     reorderable: (g: ListGroup) => g.key !== 'done' && (byProject ? isTodayProjectGroup(g) : !!g.daySlot),
+    // Another part of the day, or another project's group (native-list-move); Earlier, Blocked and the rest keep their rows.
+    across: (g: ListGroup) => has('list-move') && g.key !== 'done' && (byProject ? isTodayProjectGroup(g) && canEditTasks(roleOf(g.project ?? null, memberships)) : g.daySlot?.part !== undefined),
     glance: m.tilesShown ? glanceOf(listed, m.allTasks, late, today, now) : null, now,
     formatTime: m.dt.formatTime,
     briefing: withoutLate(briefing ?? null),
@@ -82,7 +93,7 @@ export function useTodayView(now: number): LiveToday {
     habitsKept,
     ...(closed && review ? { closedAt: formatInstant(review.closed_at, 'time') } : {}),
     locked,
-  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, listed, late, now, briefing, habits, habitsKept, closed, review, agenda.toggle, deadlineDates])
+  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, memberships, listed, late, now, briefing, habits, habitsKept, closed, review, agenda.toggle, deadlineDates])
   const dayOrder = useMemo(() => dayOrderRows(groups).map((r) => r.task), [groups])
   const { toggleCollapsed } = m
   const fold = useCallback((section: string, open: boolean): boolean => {
@@ -93,5 +104,15 @@ export function useTodayView(now: number): LiveToday {
     f.setOpen(open)
     return true
   }, [groups, collapsedGroups, toggleCollapsed])
-  return { view, dayOrder, tasks: m.allTasks, fold }
+  const move = useCallback(async (id: string, section: string, above?: string, below?: string) => {
+    if (!has('list-move')) return undefined
+    const { dropInDayGroup, dropInProjectGroup } = await import('../../lib/listReorder')
+    const drop = { id, section, above, below }
+    if (byProject) {
+      const roots = groups.filter(isTodayProjectGroup).flatMap((g) => g.rows.filter((r) => r.depth === 0)).map((r) => r.task)
+      return dropInProjectGroup({ entity: 'user_prefs', id: USER_PREFS_ID, page: 'today' }, roots, groups, drop)
+    }
+    return dropInDayGroup({ entity: 'user_prefs', id: USER_PREFS_ID, page: 'today' }, dayOrder, groups, m.dayParts, drop)
+  }, [byProject, groups, dayOrder, m.dayParts])
+  return { view, dayOrder, tasks: m.allTasks, fold, move }
 }

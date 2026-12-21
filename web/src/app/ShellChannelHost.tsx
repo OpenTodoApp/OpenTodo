@@ -150,7 +150,7 @@ export default function ShellChannelHost() {
   const latest = useRef<{ value: ShellCounts | null; emits: Set<(d: Record<string, unknown>) => void> }>({ value: null, emits: new Set() })
 
   // The `today` view's feed: its subscribers, the last view and the day order (TodayViewHost).
-  const [today] = useState<TodayFeed>(() => ({ emits: new Set(), last: null, dayOrder: NO_TASKS, fold: () => false }))
+  const [today] = useState<TodayFeed>(() => ({ emits: new Set(), last: null, dayOrder: NO_TASKS, fold: () => false, move: async () => undefined }))
   const [todayWanted, setTodayWanted] = useState(false)
   // The `list` view's feeds, one per route (native-lists-android D1): a ListViewHost per route while it has subscribers.
   const [lists] = useState(() => new Map<string, ListFeed>())
@@ -228,8 +228,8 @@ export default function ShellChannelHost() {
       return quickAdd.engine!.add(args as unknown as ShellQuickAdd)
     })
     const fold = (route: string | undefined, section: string, open: boolean) => (route === undefined ? today : route === 'sidebar' ? sidebar : lists.get(route))?.fold(section, open) ?? false
-    const reorder = (route: string, id: string, above?: string, below?: string) => lists.get(route)?.reorder(id, above, below) ?? Promise.resolve(null)
-    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
+    const reorder = (route: string, id: string, above?: string, below?: string, section?: string) => lists.get(route)?.reorder(id, above, below, section) ?? Promise.resolve(null)
+    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, todayMove: (...a: Parameters<TodayFeed['move']>) => today.move(...a), openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
     // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.

@@ -2,8 +2,12 @@
 // written into the list's own order as the web list's drop writes it. Upcoming moves the day
 // order it shares with Today, a label its own order, the Inbox and a project the task
 // positions. Its own chunk, loaded by the `reorder` intent.
-import { moveTaskUndoable, type UndoableResult } from './undoActions'
-import { moveInViewOrder, type OrderHost } from './viewOrderMove'
+import { dayDropUndoable, moveTaskUndoable, type UndoableResult } from './undoActions'
+import { dropInDay, dropInViewGroup, moveInViewOrder, type DayDrop, type OrderHost } from './viewOrderMove'
+import { dayOrderMovable, isTodayProjectGroup, type ListGroup, type ListRow } from './listGroups'
+import { placedPart } from './dayParts'
+import type { TaskTarget } from './move'
+import { t } from './i18n'
 import type { ViewPlacement } from './viewOrder'
 import type { Task } from './types'
 import { USER_PREFS_ID } from './userPrefs'
@@ -46,4 +50,94 @@ export async function reorderInList(list: ReorderList, id: string, above?: strin
     return moveTaskUndoable(id, { parent_id: parent, ...(parent === null ? { section_id: anchor.section_id ?? null } : {}), at })
   }
   return null
+}
+
+/** Where a native list's row was dropped in another section (native-list-move): that section, and the rows now above and below it there. */
+export interface AcrossDrop {
+  id: string
+  section: string
+  above?: string
+  below?: string
+}
+
+/** The row that stands for `id` in a group's day order: a subtask's top-level task. */
+function rootRow(rows: readonly ListRow[], id: string): ListRow | undefined {
+  let i = rows.findIndex((r) => r.task.id === id)
+  if (i < 0) return undefined
+  while (i > 0 && rows[i].depth > 0) i--
+  return rows[i]
+}
+
+/**
+ * A drop in another group of Today's or Upcoming's day order (native-list-move): the line's
+ * place, and the day or part of that group, as the web list's drop line writes them
+ * (day-manual-order D2, upcoming-drag). Undefined when the row did not change group (the
+ * plain reorder applies); null when the drop is refused (a timed task into Any time, a group
+ * that writes nothing, a task the person may not change).
+ */
+export async function dropInDayGroup(host: OrderHost, order: readonly Task[], groups: readonly ListGroup[], parts: boolean, drop: AcrossDrop): Promise<UndoableResult | null | undefined> {
+  const origin = groups.find((g) => g.daySlot && g.rows.some((r) => r.task.id === drop.id && dayOrderMovable(r)))
+  const group = groups.find((g) => g.key === drop.section && g.daySlot)
+  if (!origin?.daySlot || !group?.daySlot) return null
+  // A day of Upcoming with its parts in it: a line beside a task of another part writes that part too.
+  if (origin === group && !group.daySlot.byPart) return undefined
+  const task = origin.rows.find((r) => r.task.id === drop.id)!.task
+  if (task.completed_at) return null
+  const from = origin.daySlot, to = group.daySlot
+  if (to.date === undefined && to.part === undefined) return null
+  const above = drop.above ? rootRow(group.rows, drop.above) : undefined
+  const below = !above && drop.below ? rootRow(group.rows, drop.below) : undefined
+  const anchor = above ?? below
+  if (anchor && (!dayOrderMovable(anchor) || anchor.task.completed_at || anchor.task.id === task.id)) return null
+  // A group with no row to stand beside (a day with only events): the day's write alone.
+  if (!anchor) return to.date !== undefined && to.part === undefined && to.date !== from.date ? dayDropUndoable([task.id], to.date) : null
+  const day: DayDrop = { kind: 'day', at: above ? { after: anchor.task.id } : { before: anchor.task.id } }
+  if (to.date !== undefined && to.date !== from.date) day.date = to.date
+  const part = to.part !== undefined ? to.part : to.byPart ? placedPart(anchor.task) : undefined
+  const own = parts ? placedPart(task) : task.evening ? 'evening' : null
+  if (part !== undefined && part !== own) day.part = part
+  if (day.part === null && parts && task.due?.time) return null
+  if (origin === group && day.part === undefined) return undefined
+  return dropInDay(host, order, task.id, day)
+}
+
+/**
+ * A drop in another project's group of Today grouped by Project (native-list-move,
+ * view-project-drops): the task moves to that project and takes the place beside its new
+ * neighbours. Undefined when it stays in its own project's group.
+ */
+export async function dropInProjectGroup(host: OrderHost, order: readonly Task[], groups: readonly ListGroup[], drop: AcrossDrop): Promise<UndoableResult | null | undefined> {
+  const origin = groups.find((g) => isTodayProjectGroup(g) && g.rows.some((r) => r.task.id === drop.id && !r.contextual))
+  const group = groups.find((g) => g.key === drop.section && isTodayProjectGroup(g))
+  if (!origin || !group) return null
+  if (origin === group) return undefined
+  const row = origin.rows.find((r) => r.task.id === drop.id)!
+  const above = drop.above ? rootRow(group.rows, drop.above) : undefined
+  const below = !above && drop.below ? rootRow(group.rows, drop.below) : undefined
+  const at = above ? { after: above.task.id } : below ? { before: below.task.id } : undefined
+  const tasks = row.depth > 0 ? [...order, row.task] : order
+  return dropInViewGroup(host, tasks, drop.id, { projectId: group.project ?? null, projectName: group.heading ?? t('Inbox'), ...(at ? { at } : {}) })
+}
+
+/**
+ * A drop in another section of the Inbox or a project (native-list-move): the task leaves its
+ * parent if it had one and goes beside its new top-level neighbour, or last in the section
+ * when the section has none; a list sorted otherwise switches to manual order first. Undefined
+ * when it stayed in its own section.
+ */
+export async function dropInSection(task: (id: string) => Task | undefined, section: { id: string | null; name: string }, drop: AcrossDrop, manual?: () => void): Promise<UndoableResult | null | undefined> {
+  const moved = task(drop.id)
+  if (!moved) return null
+  let root = moved
+  for (let i = 0; root.parent_id && i < 100; i++) root = task(root.parent_id) ?? root
+  if ((root.section_id ?? null) === section.id) return undefined
+  const top = (id?: string) => {
+    let x = id ? task(id) : undefined
+    for (let i = 0; x?.parent_id && i < 100; i++) x = task(x.parent_id)
+    return x && (x.project_id ?? null) === (moved.project_id ?? null) && (x.section_id ?? null) === section.id ? x : undefined
+  }
+  const above = top(drop.above), below = above ? undefined : top(drop.below)
+  const at: TaskTarget['at'] = above ? { after: above.id } : below ? { before: below.id } : 'bottom'
+  manual?.()
+  return moveTaskUndoable(drop.id, { parent_id: null, section_id: section.id, at }, t('Moved to {target}', { target: section.name }))
 }
