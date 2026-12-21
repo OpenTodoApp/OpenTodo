@@ -181,7 +181,7 @@ final class ListSurface: ObservableObject {
         let above = i > 0 ? ids[i - 1] : nil
         let below = i + 1 < ids.count ? ids[i + 1] : nil
         if above == nil && below == nil { return }
-        let task = ShellTaskIntent(action: "reorder", ids: [id], section: section, before: above, after: below)
+        let task = ShellTaskIntent(action: "reorder", ids: [id], section: section, route: route, before: above, after: below)
         guard let args = try? ContractRaw(encoding: task) else { return }
         order[section] = ids
         orderAnswered = false

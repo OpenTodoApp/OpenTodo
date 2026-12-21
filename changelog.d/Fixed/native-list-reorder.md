@@ -1,0 +1,1 @@
+- **Drag to reorder works again in the apps' Upcoming, Inbox, projects and labels.** Since the native screens became the default, only Today took a drag (#3356).

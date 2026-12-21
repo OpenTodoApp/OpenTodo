@@ -114,6 +114,35 @@ describe('the list view', () => {
     expect(view.strip![0].a11y).toContain('1 task')
   })
 
+  it('lets a drag reorder the sections the web list reorders, in a shell that sends the route (native-list-reorder)', async () => {
+    const { work, home } = await seed()
+    const sections = async (route: ListRoute, expected: string) => (await same(route, expected)).sections.filter((s) => s.rows.length)
+    // An older shell sends no route with `reorder`: nothing moves.
+    expect((await sections({ view: 'inbox' }, 'Sort the mail')).every((s) => !s.reorderable)).toBe(true)
+    for (const r of mounted.splice(0)) await r.unmount()
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['list-reorder'] }
+    try {
+      const inbox = await sections({ view: 'inbox' }, 'Sort the mail')
+      expect(inbox.every((s) => s.reorderable)).toBe(true)
+      const rows = inbox.flatMap((s) => s.rows)
+      const [sort, read] = [rows.find((x) => x.title === 'Sort the mail')!, rows.find((x) => x.title === 'Read the letter')!]
+      // Read the letter dropped above Sort the mail: the web list shows the same order.
+      expect(await live!.reorder(read.id, undefined, sort.id)).toBeTruthy()
+      await waitFor(() => titlesSent(live!.view!).indexOf('Read the letter') < titlesSent(live!.view!).indexOf('Sort the mail'), 'the new order')
+      await waitFor(() => groupsOnScreen().indexOf('Read the letter') < groupsOnScreen().indexOf('Sort the mail'), 'the web list too')
+      for (const r of mounted.splice(0)) await r.unmount()
+      // Upcoming: its days of the day order.
+      const days = await sections({ view: 'upcoming' }, 'Call Ada')
+      expect(days.find((s) => s.rows.some((x) => x.title === 'Call Ada'))?.reorderable).toBe(true)
+      for (const r of mounted.splice(0)) await r.unmount()
+      expect((await sections({ view: 'project', id: work }, 'Write report')).every((s) => s.reorderable)).toBe(true)
+      for (const r of mounted.splice(0)) await r.unmount()
+      expect((await sections({ view: 'label', id: home }, 'Write report')).every((s) => s.reorderable)).toBe(true)
+    } finally {
+      delete window.opentodoShell
+    }
+  })
+
   it('gives a project its colour and sections, and folds a section where the list does', async () => {
     const { work } = await seed()
     const view = await same({ view: 'project', id: work }, 'Write report')

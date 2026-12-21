@@ -20,12 +20,14 @@ const sheets: unknown[][] = []
 const ctx = (order: readonly Task[] = []): IntentContext => ({
   tasks: () => all,
   dayOrder: () => order,
+  reorder: async (...a) => { reorders.push(a); return a[0] === '/inbox' ? { entry: null, label: 'Moved' } : null },
   openSheet: (...a) => void sheets.push(a),
   fold: (...a) => { folds.push(a); return a[1] !== 'gone' },
   foldRow: (...a) => void rowFolds.push(a),
   layout: (...a) => { layouts.push(a); return a[1] !== 'gone' },
 })
 const rowFolds: unknown[][] = []
+const reorders: unknown[][] = []
 const layouts: unknown[][] = []
 const folds: unknown[][] = []
 let all: Task[] = []
@@ -40,6 +42,7 @@ beforeEach(async () => {
   sheets.length = 0
   folds.length = 0
   rowFolds.length = 0
+  reorders.length = 0
   layouts.length = 0
 })
 afterEach(() => {
@@ -127,6 +130,16 @@ describe('the task intent', () => {
     expect(await runTaskIntent({ action: 'sheet', ids: [a], sheet: 'date' }, ctx())).toEqual({ status: 'applied' })
     expect(await runTaskIntent({ action: 'sheet', ids: [], sheet: 'select', view: 'today' }, ctx())).toEqual({ status: 'applied' })
     expect(sheets).toEqual([['date', [a], undefined], ['select', [], 'today']])
+  })
+
+  it('reorders a list\u2019s row through the list its route names (native-list-reorder)', async () => {
+    const a = await createTask({ title: 'A' })
+    const b = await createTask({ title: 'B' })
+    await refresh()
+    expect(await runTaskIntent({ action: 'reorder', ids: [b], section: '', route: '/inbox', after: a }, ctx())).toEqual({ status: 'applied', message: 'Moved' })
+    expect(await runTaskIntent({ action: 'reorder', ids: [b], section: '', route: '/label/x', before: a }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'reorder', ids: [b], route: '/inbox' }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(reorders).toEqual([['/inbox', b, undefined, a], ['/label/x', b, a, undefined]])
   })
 
   it('folds a list section through the list, and opens the project picker', async () => {
