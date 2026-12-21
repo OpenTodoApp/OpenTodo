@@ -5,6 +5,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
+import { setDateTime } from '../lib/dates'
 import { occurrenceId } from '../lib/ids'
 import { completeTask, createProject, createTask, resetDeviceId, updateTask } from '../lib/ops'
 import { skipOccurrence } from '../lib/undoActions'
@@ -53,7 +54,12 @@ const cell = (root: ParentNode, d: string) => root.querySelector<HTMLElement>(`[
 const heading = (root: ParentNode) => root.querySelector('[data-habit-history] p')!.textContent
 
 describe('HabitHistory', () => {
+  // Day names follow the date format (here day-month, as the other habit tests use).
+  const dateFormat = (date_format: 'system' | 'day-month') => setDateTime({ date_format, time_format: 'system', week_start: 'system' })
+  afterEach(() => dateFormat('system'))
+
   it('marks October at a glance and labels each day with its state', async () => {
+    dateFormat('day-month')
     const { series, records } = october()
     const r = await render(<HabitHistory series={series} records={records} today="2026-10-14" />)
     expect(heading(r.container)).toBe('October 2026')
