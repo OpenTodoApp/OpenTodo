@@ -1,7 +1,7 @@
 // The display panel's content (OpenSpec change views-and-display, design D2; see
 // DisplayPanel): loaded lazily with the first display button, also rendered on its own
 // in stories and tests.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon, Switch, type IconName } from '../../ui'
 import { GROUP_BY_OPTIONS, ROW_PROPERTIES, SORT_BY_OPTIONS, VIEW_LAYOUTS, VIEW_ROW_PROPERTIES, type RowProperty, type SortDir, type SortBy, type ViewLayout } from '../../lib/types'
 import { t } from '../../lib/i18n'
@@ -10,8 +10,10 @@ import { ROW_LAYOUTS, type RowLayout } from '../../lib/rowLayout'
 import { COLOR_BY_MODES, type ColorByMode } from '../../lib/colorBy'
 import { COLOR_BY_LABEL } from '../calendar/colorByControls'
 import { fieldSortOptions } from '../../lib/fieldSortOptions'
-import { GROUP_LABEL, LAYOUT_LABEL, orderPatch, PROPERTY_LABEL, ROW_LAYOUT_LABEL, SORT_LABEL, type DisplayPanelProps, type PanelValue, type ViewDisplay } from './DisplayPanel'
+import { GROUP_LABEL, LAYOUT_LABEL, orderPatch, ROW_LAYOUT_LABEL, SORT_LABEL, type DisplayPanelProps, type PanelValue, type ViewDisplay } from './DisplayPanel'
 import { DisplayChoice } from './DisplayChoice'
+import { PROPERTY_LABEL } from './rowPropertyLabels'
+import { TaskRowDrawContext } from '../task-list/rowDraw'
 
 const LAYOUT_ICON: Record<ViewLayout, IconName> = { list: 'list', board: 'kanban' }
 const ROW_LAYOUT_ICON: Record<RowLayout, IconName> = { line: 'rows-3', detailed: 'rows-2' }
@@ -36,6 +38,8 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
     onChange({ hidden: VIEW_ROW_PROPERTIES.filter((x) => hidden.includes(x)) })
   }
   const layout = value.layout
+  const phoneRow = useContext(TaskRowDrawContext)
+  const properties = layout === 'board' || phoneRow ? rowProps.filter((p) => p !== 'priority_details') : rowProps
   return (
     <div ref={body} data-display-panel className="text-meta">
       <div className="space-y-2 p-3">
@@ -104,7 +108,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
       {hiddenNow && <div className="border-t border-soft p-3">
         <p id="display-props-label" className="mb-2 text-muted">{t('Show on rows')}</p>
         <div role="group" aria-labelledby="display-props-label" className="flex flex-wrap gap-1.5" data-display-props>
-          {rowProps.map((p) => {
+          {properties.map((p) => {
             const shown = !hiddenNow.includes(p)
             return (
               <button key={p} type="button" aria-pressed={shown} data-prop={p} onClick={() => toggle(p)}

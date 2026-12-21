@@ -3759,6 +3759,7 @@
   "Priority 3": "優先度3",
   "Priority 4": "優先度4",
   "Priority is {name}": "優先度が {name}",
+  "Priority details": "Priority details",
   "Priority must be p1, p2, p3 or p4 at position {pos}": "優先度は p1、p2、p3、p4 のいずれかである必要があります（位置 {pos}）",
   "Priority {from} → {to}": "優先度 {from} → {to}",
   "Priority {n}": "優先度{n}",

@@ -344,6 +344,15 @@ describe('built-in view options (builtin-view-options)', () => {
     expect((await db.userPrefs.get('me')) as unknown as Record<string, unknown>).not.toHaveProperty('inbox_subtasks')
   })
 
+  it('keeps Priority details on by default and resets only the chosen list', async () => {
+    await setListDisplay({ kind: 'today' }, { hidden: ['priority_details'], rowLayout: 'detailed' })
+    const prefs = await db.userPrefs.get('me')
+    expect(listDisplayOf('today', prefs)).toMatchObject({ hidden: ['priority_details'], rowLayout: 'detailed' })
+    expect(listDisplayOf('upcoming', prefs).hidden).toEqual([])
+    await resetListDisplay({ kind: 'today' })
+    expect(listDisplayOf('today', await db.userPrefs.get('me')).hidden).toEqual([])
+  })
+
   it('Reset writes "" to that view\'s non-empty fields only and leaves the other views alone', async () => {
     await setListDisplay({ kind: 'today' }, { groupBy: 'project', sortBy: 'priority', subtasks: true })
     await setListDisplay({ kind: 'inbox' }, { sortBy: 'priority' })

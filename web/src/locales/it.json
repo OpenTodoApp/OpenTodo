@@ -3715,6 +3715,7 @@
   "Priority 2": "Priorità 2",
   "Priority 3": "Priorità 3",
   "Priority 4": "Priorità 4",
+  "Priority details": "Priority details",
   "Priority must be p1, p2, p3 or p4 at position {pos}": "La priorità deve essere p1, p2, p3 o p4, alla posizione {pos}",
   "Priority {n}": "Priorità {n}",
   "Priority, applied after 1 s or at the next key (a digit followed by a motion is a count)": "Priorità, applicata dopo 1 s o al tasto successivo (una cifra seguita da un movimento è un numero)",

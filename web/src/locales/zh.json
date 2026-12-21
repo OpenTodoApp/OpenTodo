@@ -3759,6 +3759,7 @@
   "Priority 3": "优先级 3",
   "Priority 4": "优先级 4",
   "Priority is {name}": "优先级为 {name}",
+  "Priority details": "Priority details",
   "Priority must be p1, p2, p3 or p4 at position {pos}": "位置 {pos} 处的优先级必须为 p1、p2、p3 或 p4",
   "Priority {from} → {to}": "优先级 {from} → {to}",
   "Priority {n}": "优先级 {n}",

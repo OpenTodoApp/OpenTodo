@@ -3997,6 +3997,7 @@
   "Priority 3": "الأولوية 3",
   "Priority 4": "الأولوية 4",
   "Priority is {name}": "الأولوية {name}",
+  "Priority details": "Priority details",
   "Priority must be p1, p2, p3 or p4 at position {pos}": "يجب أن تكون الأولوية p1 أو p2 أو p3 أو p4 في الموضع {pos}",
   "Priority {from} → {to}": "الأولوية {from} ← {to}",
   "Priority {n}": "الأولوية {n}",

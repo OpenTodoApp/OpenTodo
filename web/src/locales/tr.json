@@ -4026,6 +4026,7 @@
   "Priority 3": "Öncelik 3",
   "Priority 4": "Öncelik 4",
   "Priority is {name}": "Öncelik {name}",
+  "Priority details": "Priority details",
   "Priority must be p1, p2, p3 or p4 at position {pos}": "{pos} konumunda öncelik p1, p2, p3 veya p4 olmalıdır",
   "Priority {from} → {to}": "Öncelik {from} → {to}",
   "Priority {n}": "Öncelik {n}",

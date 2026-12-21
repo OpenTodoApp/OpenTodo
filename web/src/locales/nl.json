@@ -3785,6 +3785,7 @@
   "Priority 2": "Prioriteit 2",
   "Priority 3": "Prioriteit 3",
   "Priority 4": "Prioriteit 4",
+  "Priority details": "Priority details",
   "Priority must be p1, p2, p3 or p4 at position {pos}": "Prioriteit moet p1, p2, p3 of p4 zijn op positie {pos}",
   "Priority {n}": "Prioriteit {n}",
   "Priority, applied after 1 s or at the next key (a digit followed by a motion is a count)": "Prioriteit, toegepast na 1 s of bij de volgende toets (een cijfer gevolgd door een beweging is een aantal)",
