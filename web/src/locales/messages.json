@@ -19235,7 +19235,6 @@
   ],
   "Task completed": [
     "web/src/app/focus/FocusView.tsx",
-    "web/src/lib/undoActions.ts",
     "web/src/lib/webhooks.ts"
   ],
   "Task completion sound": [
@@ -19300,7 +19299,6 @@
   ],
   "Task reopened": [
     "web/src/app/task-list/boardReopen.ts",
-    "web/src/lib/undoActions.ts",
     "web/src/lib/webhooks.ts"
   ],
   "Task rows": [
@@ -28760,8 +28758,14 @@
   "“{title}” already waits for this task, so it cannot block it": [
     "web/src/lib/dependencies.ts"
   ],
+  "“{title}” completed": [
+    "web/src/lib/undoActions.ts"
+  ],
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": [
     "web/src/lib/dependencies.ts"
+  ],
+  "“{title}” reopened": [
+    "web/src/lib/undoActions.ts"
   ],
   "⤼ Skip": [
     "web/src/app/RecurrenceField.tsx"

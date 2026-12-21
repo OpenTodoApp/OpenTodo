@@ -8368,5 +8368,7 @@
   "Search workspaces, projects and labels": "Szukaj obszarów roboczych, projektów i etykiet",
   "Make subtask of “{task}”": "Ustaw jako podzadanie „{task}”",
   "Move out of “{task}”": "Wyjmij z „{task}”",
-  "Edit frame {title}…": "Edytuj ramkę {title}…"
+  "Edit frame {title}…": "Edytuj ramkę {title}…",
+  "“{title}” completed": "Ukończono zadanie „{title}”",
+  "“{title}” reopened": "Ponownie otwarto zadanie „{title}”"
 }

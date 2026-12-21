@@ -8368,5 +8368,7 @@
   "Search workspaces, projects and labels": "Hledat pracovní prostory, projekty a štítky",
   "Make subtask of “{task}”": "Udělat podúkolem úkolu „{task}“",
   "Move out of “{task}”": "Vyjmout z úkolu „{task}“",
-  "Edit frame {title}…": "Upravit rámeček {title}…"
+  "Edit frame {title}…": "Upravit rámeček {title}…",
+  "“{title}” completed": "Úkol „{title}“ dokončen",
+  "“{title}” reopened": "Úkol „{title}“ znovu otevřen"
 }
