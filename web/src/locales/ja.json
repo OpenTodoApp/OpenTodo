@@ -8366,5 +8366,6 @@
   "Workspaces, projects and labels": "ワークスペース、プロジェクト、ラベル",
   "Search workspaces, projects and labels": "ワークスペース、プロジェクト、ラベルを検索",
   "Make subtask of “{task}”": "「{task}」のサブタスクにする",
-  "Move out of “{task}”": "「{task}」から出す"
+  "Move out of “{task}”": "「{task}」から出す",
+  "Edit frame {title}…": "フレーム {title} を編集…"
 }
