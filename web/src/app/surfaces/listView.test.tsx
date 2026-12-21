@@ -126,6 +126,12 @@ describe('the list view', () => {
       expect(inbox.every((s) => s.reorderable)).toBe(true)
       const rows = inbox.flatMap((s) => s.rows)
       const [sort, read] = [rows.find((x) => x.title === 'Sort the mail')!, rows.find((x) => x.title === 'Read the letter')!]
+      // Move up and Move down name the list (native-row-menu); Move up writes the order as a drag does.
+      expect(read.actions.find((a) => a.id === 'move-up')!.task).toEqual({ action: 'move-up', ids: [read.id], route: routePath({ view: 'inbox' }) })
+      expect(await live!.step(sort.id, 1)).toBeTruthy()
+      await waitFor(() => titlesSent(live!.view!).indexOf('Read the letter') < titlesSent(live!.view!).indexOf('Sort the mail'), 'the step')
+      expect(await live!.step(sort.id, -1)).toBeTruthy()
+      await waitFor(() => titlesSent(live!.view!).indexOf('Sort the mail') < titlesSent(live!.view!).indexOf('Read the letter'), 'the step back')
       // Read the letter dropped above Sort the mail: the web list shows the same order.
       expect(await live!.reorder(read.id, undefined, sort.id)).toBeTruthy()
       await waitFor(() => titlesSent(live!.view!).indexOf('Read the letter') < titlesSent(live!.view!).indexOf('Sort the mail'), 'the new order')

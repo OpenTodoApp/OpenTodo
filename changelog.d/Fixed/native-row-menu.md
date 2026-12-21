@@ -1,0 +1,1 @@
+- **Holding a task in the apps' lists shows every action again.** Today, Tomorrow, Move up and Move down are in the menu, and **More actions…** opens the full menu (Edit, Add subtask, Deadline, Labels, Assign, Duplicate and the rest), as before the native screens (#3366, #3362).

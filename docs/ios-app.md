@@ -136,7 +136,7 @@ The web app records voice notes and can attach a photo taken with the camera. iO
 
 Today is drawn by the app too. Swipe a task to the right to complete it, or to the left to pick a day. Hold a task for its actions, or hold it and move your finger to put it elsewhere in its group. Tap it to open it, and pull the list down to sync. When the app starts, the Today you left shows at once. With VoiceOver, each task's actions are in the Actions rotor.
 
-Inbox, Upcoming and your projects are drawn the same way, with the project's colour beside its title. Upcoming's week strip jumps to a day. Hold a task and move it to change its place in its section, as in Today. Going back to a list you have seen shows it at once, and when the app starts, the list you left shows at once. Boards and the other pages stay the same.
+Inbox, Upcoming and your projects are drawn the same way, with the project's colour beside its title. Upcoming's week strip jumps to a day. Hold a task and move it to change its place in its section, as in Today. Holding a task also shows Today, Tomorrow, **Move up** and **Move down**, and **More actions…** opens the page's full menu for it (Edit, Add subtask, Deadline, Labels, Assign, Duplicate and the rest). Going back to a list you have seen shows it at once, and when the app starts, the list you left shows at once. Boards and the other pages stay the same.
 
 **More options** at the end of a list's **•••** menu opens the page's own menu for that list (a project's, a label's, the Inbox's, Today's or Upcoming's) with everything in it. Today's menu has **Display options** too. In a project you can edit, **Add a section** is in the menu and each section has its own **•••** menu (rename, move, archive, delete and the rest).
 

@@ -10,7 +10,8 @@ import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { useTaskFeature } from '../../lib/allWorkspaces'
 import { useFeature } from '../../lib/features'
 import { stripHabits } from '../habits/TodayStrip'
-import { dayOrderRows, isTodayProjectGroup, type ListGroup } from '../../lib/listGroups'
+import { dayOrderRows, dayOrderSiblings, isTodayProjectGroup, type ListGroup } from '../../lib/listGroups'
+import type { UndoableResult } from '../../lib/undoActions'
 import { useReviewRow } from '../../lib/localData'
 import { dayClosed } from '../../lib/review'
 import { useCurrentUserId } from '../../lib/sharing'
@@ -38,6 +39,8 @@ export interface LiveToday {
   tasks: readonly Task[]
   /** Opens (true) or folds (false) a group, where the web Today stores the fold (native-lists-android D3). */
   fold: (section: string, open: boolean) => boolean
+  /** Move up (-1) or Move down (1) in the row's group (native-row-menu): the day order, or the project's own order when grouped by Project. */
+  step: (id: string, step: -1 | 1) => Promise<UndoableResult | null>
 }
 
 export function useTodayView(now: number): LiveToday {
@@ -96,5 +99,13 @@ export function useTodayView(now: number): LiveToday {
     f.setOpen(open)
     return true
   }, [groups, collapsedGroups, toggleCollapsed])
-  return { view, dayOrder, tasks: m.allTasks, fold }
+  const step = useCallback(async (id: string, by: -1 | 1) => {
+    const { stepInList } = await import('../../lib/listReorder')
+    if (!byProject) return stepInList({ kind: 'upcoming', page: 'today', order: dayOrder, siblings: (x) => dayOrderSiblings(groups, x) }, id, by)
+    // Grouped by Project: the project groups' top-level rows, as the web Today's own order (useOwnOrder).
+    const order = groups.filter(isTodayProjectGroup).flatMap((g) => g.rows.filter((r) => r.depth === 0).map((r) => r.task))
+    const siblings = (x: string) => groups.find((g) => isTodayProjectGroup(g) && g.rows.some((r) => r.task.id === x))?.rows.filter((r) => r.depth === 0 && !r.task.completed_at).map((r) => r.task) ?? []
+    return stepInList({ kind: 'upcoming', page: 'today', order, siblings }, id, by)
+  }, [byProject, dayOrder, groups])
+  return { view, dayOrder, tasks: m.allTasks, fold, step }
 }
