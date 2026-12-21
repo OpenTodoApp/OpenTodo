@@ -37,6 +37,8 @@ export interface FactsOf {
   workspace?: Workspace
   /** The account shows deadlines as dates (deadline-dates) instead of the countdown. */
   deadlineDates?: boolean
+  /** Keeps every fact, not the row's first four: a native Detailed row shows them all (native-row-details D2). */
+  all?: boolean
 }
 
 /** The facts of one task, for a row that is given its project and progress (the list's rows, phone-lists D4). */
@@ -65,7 +67,7 @@ export function factsOf(task: Task, implied: ListRow['implied'], of: FactsOf): P
   if (of.workspace) facts.push({ id: 'workspace', text: workspaceLabel(of.workspace.name, of.workspace.default), mark: <WorkspaceMark workspace={of.workspace} size={16} /> })
   const names = hides('labels') ? [] : (of.labels ?? []).filter((l) => l.id !== of.omitLabel && !l.deleted_at).map((l) => l.name)
   if (names.length) facts.push({ id: 'labels', text: names.join(', '), icon: 'tag' })
-  return facts.slice(0, MAX_ROW_FACTS)
+  return of.all ? facts : facts.slice(0, MAX_ROW_FACTS)
 }
 
 /** A task as the phone row draws it. */

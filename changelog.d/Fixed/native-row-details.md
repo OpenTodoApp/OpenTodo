@@ -1,0 +1,1 @@
+- **Native rows show their details again.** With Native screens on, task rows on iPhone and Android show the start, the estimate, the energy, the assignee and where the task came from, as Show on rows sets them, and Detailed rows show the first two lines of the notes and every detail, as on the web.

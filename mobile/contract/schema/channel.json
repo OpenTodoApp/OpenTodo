@@ -336,7 +336,7 @@
       "x-since": 1
     },
     "ShellRowFact": {
-      "description": "One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour.",
+      "description": "One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels; then start, estimate, energy, assignee and origin for a shell that lists `row-details`): its words, their tone, and a project's colour.",
       "type": "object",
       "properties": {
         "kind": { "type": "string", "maxLength": 20 },
@@ -349,7 +349,7 @@
       "x-since": 1
     },
     "ShellRowView": {
-      "description": "A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`).",
+      "description": "A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). For a shell that lists `row-details` (native-row-details): the facts follow Show on rows (start, estimate, energy, assignee and origin too, more than five of them), `detailed` while the list's rows are Detailed (every fact shown, over two lines), and `notes` the plain-text start of the task's notes in Detailed rows.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 200 },
@@ -359,7 +359,9 @@
         "depth": { "type": "integer" },
         "contextual": { "type": "boolean" },
         "fold": { "$ref": "#/$defs/ShellRowFold" },
-        "facts": { "type": "array", "items": { "$ref": "#/$defs/ShellRowFact" }, "maxItems": 5 },
+        "facts": { "type": "array", "items": { "$ref": "#/$defs/ShellRowFact" }, "maxItems": 12 },
+        "detailed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 300 },
         "actions": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 12 },
         "route": { "type": "string", "maxLength": 2000 },
         "a11y": { "type": "string", "maxLength": 3000 }

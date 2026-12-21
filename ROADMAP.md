@@ -422,6 +422,7 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | `watch-companion-ios` | An Apple Watch app with complications | |
 | [`focus-live-activity`](openspec/changes/focus-live-activity/) | Focus on the lock screen and the Dynamic Island | |
 | [`native-default`](openspec/changes/archive/2026-12-18-native-default/) | **Shipped.** Native screens on by default in the Android and iOS apps; the switch stays as the way back | |
+| [`native-row-details`](openspec/changes/native-row-details/) | Native rows follow Show on rows (start, estimate, energy, assignee, origin) and the row layout: Detailed rows show every fact and the start of the notes | #3344, #3367 |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | |
 
 ## Future ideas

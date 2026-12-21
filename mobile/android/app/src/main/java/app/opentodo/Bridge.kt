@@ -252,6 +252,8 @@ class Bridge(
             if (surfaces && hasScreen) caps += "surfaces"
             // native-chrome-android: the native frame, over the same channel.
             if (surfaces && hasScreen) caps += "frame"
+            // native-row-details: the native rows draw Detailed rows, their notes and every fact.
+            if (surfaces && hasScreen) caps += "row-details"
             // android-urgent-alarms D4: the same rule; before Android 12 there is nothing to allow.
             if (alarmSettings(hasScreen, sdkInt)) caps += listOf("alarm-settings", "urgent-alarms")
             if (hasScreen && biometric) caps += "biometric"

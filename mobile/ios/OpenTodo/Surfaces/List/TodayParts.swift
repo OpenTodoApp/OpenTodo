@@ -39,7 +39,9 @@ enum ListLook {
             checkLabel: row.actions.first { $0.id == (row.done ? "reopen" : "complete") }?.label
                 ?? row.actions.first { $0.id == "complete" }?.label ?? "",
             actions: row.actions.map { RowAction(id: $0.id, label: $0.label) },
-            readOnly: row.contextual == true
+            readOnly: row.contextual == true,
+            detailed: row.detailed == true,
+            notes: row.notes
         )
     }
 
