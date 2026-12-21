@@ -1,1 +1,0 @@
-- **The apps' lists have their menus back.** More options in the header's menu opens the list's whole menu (a project's, a label's, the Inbox's, Today's and Upcoming's), sections have their menu again and a project offers Add a section. Since the native screens became the default, these were only in the web lists (#3364, #3365, #3368).

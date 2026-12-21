@@ -1,1 +1,0 @@
-- **The add button on Apple Watch shows its plus again.** On watchOS 26 it was an empty green circle.
