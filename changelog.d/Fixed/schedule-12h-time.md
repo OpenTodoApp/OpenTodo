@@ -1,0 +1,1 @@
+- **The sidebar schedule keeps a 12-hour time on one line.** With the 12-hour time format, "AM" and "PM" wrapped onto a line of their own.

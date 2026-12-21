@@ -177,6 +177,17 @@ private fun Field(s: QuickAddSurface, placeholder: String?, focus: FocusRequeste
             keyboard?.show()
         }
     }
+    // A line set from outside the field (a send empties it, a tool rewrites it): the keyboard starts
+    // over from the field's text. Some keyboards kept the sent title as the word being typed and
+    // wrote it back with the next key (GitHub issue #3348).
+    val view = LocalView.current
+    val serial = s.serial
+    var seen by remember { mutableStateOf(serial) }
+    LaunchedEffect(serial) {
+        if (serial == seen) return@LaunchedEffect
+        seen = serial
+        view.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.restartInput(view)
+    }
     Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) {
         if (empty) BasicText(placeholder ?: "", style = kit.text(Tokens.Type.PROSE, "faint"))
         BasicTextField(

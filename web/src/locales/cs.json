@@ -8366,5 +8366,6 @@
   "Workspaces, projects and labels": "Pracovní prostory, projekty a štítky",
   "Search workspaces, projects and labels": "Hledat pracovní prostory, projekty a štítky",
   "Make subtask of “{task}”": "Udělat podúkolem úkolu „{task}“",
-  "Move out of “{task}”": "Vyjmout z úkolu „{task}“"
+  "Move out of “{task}”": "Vyjmout z úkolu „{task}“",
+  "Edit frame {title}…": "Upravit rámeček {title}…"
 }
