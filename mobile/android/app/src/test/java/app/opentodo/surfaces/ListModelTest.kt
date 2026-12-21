@@ -143,8 +143,11 @@ class ListModelTest {
         val want = fixture("list-project.json").getJSONObject("expect")
         assertEquals(want.getString("mark"), v.mark)
         assertEquals("50% done", v.subtitle)
-        assertEquals(listOf("select", "display", "layout:board", "layout:timeline", "layout:calendar"), v.menu.map { it.id })
-        assertEquals("layout", v.menu.last().task.action)
+        assertEquals(listOf("select", "display", "layout:board", "layout:timeline", "layout:calendar", "more"), v.menu.map { it.id })
+        assertEquals("layout", v.menu[v.menu.size - 2].task.action)
+        // More options opens the web project's menu; an editable section has its own (native-list-menus).
+        assertEquals("menu", v.menu.last().task.action)
+        assertEquals("section-menu", v.sections.first { it.id == "section:s-later" }.menu?.task?.action)
         assertEquals(listOf("Add a task to No section", "Add a task to Later", null), v.sections.map { it.add })
         // The parent carries its fold; its subtask none.
         val rows = ListModel.items(v).filterIsInstance<ListItem.Row>()
