@@ -8366,5 +8366,7 @@
   "“{title}”": "«{title}»",
   "“{title}” already waits for this task, so it cannot block it": "«{title}» ja espera aquesta tasca, així que no la pot bloquejar",
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "«{title}» és en un projecte compartit d’una altra manera; una tasca només pot esperar tasques compartides de la mateixa manera",
-  "⤼ Skip": "⤼ Omet"
+  "⤼ Skip": "⤼ Omet",
+  "Edit frame {title}…": "Edita la franja horària {title}…",
+  "Priority details": "Detalls de prioritat"
 }

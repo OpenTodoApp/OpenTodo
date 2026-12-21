@@ -8364,5 +8364,9 @@
   "“{title}”": "»{title}«",
   "“{title}” already waits for this task, so it cannot block it": "\"{title}\" venter allerede på denne opgave, så den kan ikke blokere den",
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "\"{title}\" er i et projekt delt anderledes; en opgave kan kun vente på opgaver delt på samme måde",
-  "⤼ Skip": "Spring"
+  "⤼ Skip": "Spring",
+  "Edit frame {title}…": "Redigér ramme {title}…",
+  "Make subtask of “{task}”": "Lav til delopgave under »{task}«",
+  "Move out of “{task}”": "Flyt ud af »{task}«",
+  "Priority details": "Prioritetsdetaljer"
 }
