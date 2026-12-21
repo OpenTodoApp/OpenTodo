@@ -30,6 +30,8 @@ export const SHIPPED = [
   { code: 'sv', name: 'Svenska', community: true },
   // Traditional Chinese as used in Taiwan; a machine draft reviewed as speakers sign up.
   { code: 'zh-TW', name: '繁體中文（台灣）', community: true },
+  // A machine draft reviewed by a native Catalan speaker.
+  { code: 'ca', name: 'Català', community: true },
 ] as const satisfies readonly ShippedLanguage[]
 
 /** One entry of SHIPPED. */

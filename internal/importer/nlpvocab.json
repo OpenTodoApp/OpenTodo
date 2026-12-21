@@ -1959,5 +1959,169 @@
     "hourWords": [],
     "am": [],
     "pm": []
+  },
+  "ca": {
+    "dayMonthOrder": "DM",
+    "dayWords": {
+      "avui": 0,
+      "aquest vespre": 0,
+      "aquesta nit": 0,
+      "dema": 1,
+      "dema passat": 2
+    },
+    "weekdays": [
+      [
+        "dilluns",
+        "dl"
+      ],
+      [
+        "dimarts",
+        "dt"
+      ],
+      [
+        "dimecres",
+        "dc"
+      ],
+      [
+        "dijous",
+        "dj"
+      ],
+      [
+        "divendres",
+        "dv"
+      ],
+      [
+        "dissabte",
+        "ds"
+      ],
+      [
+        "diumenge",
+        "dg"
+      ]
+    ],
+    "months": [
+      {
+        "names": [
+          "gener"
+        ],
+        "abbr": [
+          "gen"
+        ]
+      },
+      {
+        "names": [
+          "febrer"
+        ],
+        "abbr": [
+          "febr",
+          "feb"
+        ]
+      },
+      {
+        "names": [
+          "marc"
+        ],
+        "abbr": []
+      },
+      {
+        "names": [
+          "abril"
+        ],
+        "abbr": [
+          "abr",
+          "d'abril"
+        ]
+      },
+      {
+        "names": [
+          "maig"
+        ],
+        "abbr": []
+      },
+      {
+        "names": [
+          "juny"
+        ],
+        "abbr": []
+      },
+      {
+        "names": [
+          "juliol"
+        ],
+        "abbr": [
+          "jul"
+        ]
+      },
+      {
+        "names": [
+          "agost"
+        ],
+        "abbr": [
+          "ag",
+          "d'agost"
+        ]
+      },
+      {
+        "names": [
+          "setembre"
+        ],
+        "abbr": [
+          "set"
+        ]
+      },
+      {
+        "names": [
+          "octubre"
+        ],
+        "abbr": [
+          "oct",
+          "d'octubre"
+        ]
+      },
+      {
+        "names": [
+          "novembre"
+        ],
+        "abbr": [
+          "nov"
+        ]
+      },
+      {
+        "names": [
+          "desembre"
+        ],
+        "abbr": [
+          "des"
+        ]
+      }
+    ],
+    "units": {
+      "day": [
+        "dia",
+        "dies"
+      ],
+      "week": [
+        "setmana",
+        "setmanes"
+      ],
+      "month": [
+        "mes",
+        "mesos"
+      ]
+    },
+    "ofWords": [
+      "de"
+    ],
+    "atWords": [
+      "a les",
+      "a la",
+      "al"
+    ],
+    "hourWords": [
+      "hores",
+      "h"
+    ],
+    "am": [],
+    "pm": []
   }
 }

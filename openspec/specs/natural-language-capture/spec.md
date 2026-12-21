@@ -1276,6 +1276,30 @@ Every quick add with a tool row (the phone's sheet, a list's quick add line and 
 - **WHEN** the line reads `Call the plumber` and the user opens the reminder choices
 - **THEN** only Tomorrow 09:00 and Custom… are offered
 
+### Requirement: Catalan capture
+The parser SHALL bundle Catalan. It SHALL activate Catalan when the interface language is Catalan, for a browser preference such as ca-ES, or for a device quick-add override containing ca, retain English, and offer the native name Català in quick-add settings. Parsing SHALL work offline and store resolved task values through the existing operation and convergence rules.
+
+#### Scenario: Catalan date and time
+- **WHEN** today is 2026-10-09, Catalan is active and the line is Trucar al dentista demà a les 15:30
+- **THEN** the title is Trucar al dentista and the due date is 2026-10-10 at 15:30
+
+#### Scenario: Elided month only next to a day
+- **WHEN** Catalan is active and the line is Viatge 3 d’octubre a les 9
+- **THEN** the title is Viatge and the task is due on the next 3 October at 09:00
+- **AND** the line Pagar factures d’octubre keeps its whole text as the title with no due date
+
+#### Scenario: Repeats and reminders
+- **WHEN** Catalan is active and the line is Gimnàs cada dilluns i dijous, or Trucar demà recorda-m’ho 30 minuts abans
+- **THEN** the first repeats every Monday and Thursday, and the second is due tomorrow with a reminder 30 minutes before
+
+#### Scenario: Someday in Catalan
+- **WHEN** Catalan is active and the line is Aprendre a navegar més endavant
+- **THEN** the title is Aprendre a navegar and the task is parked in Someday
+
+#### Scenario: Parity
+- **WHEN** the shared Catalan vectors are parsed by TypeScript and Go with the same reference date and languages
+- **THEN** both produce identical titles, dates, recurrence rules, reminders and deadlines
+
 ### Requirement: Simplified Chinese without spaces
 Quick add SHALL read Simplified Chinese when `zh` is among the active languages, without spaces between words: relative days (今天, 明天, 后天, 大后天), weekdays with 下/这/本, month-day dates with an optional year, times with 上午/下午/晚上/中午 and 点/半/分, "N units later" (N天后), next week and next month, repeats (每天, 每周X, 每个工作日, 每N周, 每月N号, 每年), a date followed by 前 as the deadline, 截止 before a date, 今晚 as this evening, 有空的时候 as someday, with Chinese numerals and full-width digits. The recognised words SHALL leave the title without leaving a space between Chinese characters. A bare hour from 1 to 6 without a part of the day SHALL be in the afternoon; 一点 alone, past-week phrases (上周X), 昨天 and a passed 这周X SHALL stay text. The reader SHALL be downloaded only when `zh` is active and SHALL add nothing to the first load. Server-side quick add (API, email, CLI) MAY keep reading English for `zh`.
 
