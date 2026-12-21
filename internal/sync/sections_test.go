@@ -25,6 +25,8 @@ func TestValidateAcceptsSectionOps(t *testing.T) {
 		op("11", "section", "s1", "icon", `"hourglass"`, 1, "A"),
 		op("12", "section", "s1", "icon", `"icon-from-a-newer-client"`, 1, "A"),
 		op("13", "section", "s1", "icon", `null`, 1, "A"),
+		// An Inbox section has the empty project id (inbox-sections D1, #3415).
+		op("14", "section", "s1", "project_id", `""`, 1, "A"),
 	} {
 		if err := Validate(g); err != nil {
 			t.Errorf("case %d should pass: %v", i, err)
@@ -33,7 +35,7 @@ func TestValidateAcceptsSectionOps(t *testing.T) {
 	for i, b := range []Op{
 		op("1", "section", "s1", "emoji", `"x"`, 1, "A"), // unknown field
 		op("2", "section", "s1", "project_id", `null`, 1, "A"),
-		op("3", "section", "s1", "project_id", `""`, 1, "A"),
+		op("3", "section", "s1", "project_id", `7`, 1, "A"),
 		op("4", "section", "s1", "name", `7`, 1, "A"),
 		op("5", "task", "t1", "section_id", `42`, 1, "A"),
 		op("6", "project", "p1", "section_id", `"s1"`, 1, "A"),
@@ -195,5 +197,28 @@ func TestPurgeProjectPurgesItsSections(t *testing.T) {
 	res2 := mustApply(t, s, "u1", op("late", "section", "S1", "name", `"Back"`, 300, "B"))
 	if res2.Applied != 0 || res2.Duplicates != 1 {
 		t.Fatalf("stale section edit = %+v", res2)
+	}
+}
+
+// An Inbox section (the empty project id) is accepted and kept in the person's
+// own scope, on the strict path the web app's sync takes too (#3415).
+func TestInboxSectionIsAccepted(t *testing.T) {
+	ctx := context.Background()
+	s := newTestService(t)
+	ops := []Op{
+		op("i1", "section", "s1", "name", `"Work"`, 100, "A"),
+		op("i2", "section", "s1", "project_id", `""`, 100, "A"),
+		op("i3", "task", "t1", "title", `"Reply to Anna"`, 100, "A"),
+		op("i4", "task", "t1", "section_id", `"s1"`, 100, "A"),
+	}
+	if _, err := s.Apply(ctx, "u1", ops); err != nil {
+		t.Fatal(err)
+	}
+	row, err := s.Get(ctx, "u1", "section", "s1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(row["name"]) != `"Work"` || string(row["project_id"]) != `""` {
+		t.Fatalf("section = name %s, project_id %s", row["name"], row["project_id"])
 	}
 }
