@@ -145,7 +145,20 @@ describe('the task intent', () => {
     expect(await runTaskIntent({ action: 'reorder', ids: [b], section: '', route: '/inbox', after: a }, ctx())).toEqual({ status: 'applied', message: 'Moved' })
     expect(await runTaskIntent({ action: 'reorder', ids: [b], section: '', route: '/label/x', before: a }, ctx())).toMatchObject({ error: 'invalid' })
     expect(await runTaskIntent({ action: 'reorder', ids: [b], route: '/inbox' }, ctx())).toMatchObject({ error: 'invalid' })
-    expect(reorders).toEqual([['/inbox', b, undefined, a], ['/label/x', b, a, undefined]])
+    expect(reorders).toEqual([['/inbox', b, undefined, a, ''], ['/label/x', b, a, undefined, '']])
+  })
+
+  it('moves a row into another group of a list or of Today (native-list-move)', async () => {
+    const a = await createTask({ title: 'A' })
+    await refresh()
+    // Alone in a section of the Inbox: the section is the drop.
+    await runTaskIntent({ action: 'reorder', ids: [a], section: 'later', route: '/inbox' }, ctx())
+    expect(reorders).toEqual([['/inbox', a, undefined, undefined, 'later']])
+    const moves: unknown[][] = []
+    const today = { ...ctx(), todayMove: async (...m: unknown[]) => { moves.push(m); return m[1] === 'evening' ? { entry: null, label: 'Moved to Evening' } : m[1] === 'gone' ? null : undefined } }
+    expect(await runTaskIntent({ action: 'reorder', ids: [a], section: 'evening' }, today)).toEqual({ status: 'applied', message: 'Moved to Evening' })
+    expect(await runTaskIntent({ action: 'reorder', ids: [a], section: 'gone' }, today)).toMatchObject({ error: 'invalid' })
+    expect(moves).toEqual([[a, 'evening', undefined, undefined], [a, 'gone', undefined, undefined]])
   })
 
   it('steps a row and opens its web menu (native-row-menu)', async () => {

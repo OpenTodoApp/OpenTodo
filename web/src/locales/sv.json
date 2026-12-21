@@ -8364,5 +8364,7 @@
   "Powered by {name}": "Drivs av {name}",
   "Remove the key": "Ta bort nyckeln",
   "Workspaces, projects and labels": "Arbetsytor, projekt och etiketter",
-  "Search workspaces, projects and labels": "Sök arbetsytor, projekt och etiketter"
+  "Search workspaces, projects and labels": "Sök arbetsytor, projekt och etiketter",
+  "Make subtask of “{task}”": "Gör till deluppgift till ”{task}”",
+  "Move out of “{task}”": "Flytta ut ur ”{task}”"
 }

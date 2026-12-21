@@ -127,6 +127,8 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
     val items = remember(view, revision, surface.opened, surface.closed, surface.order, surface.rowFolds) {
         view?.let { ListModel.items(it, surface.opened, surface.closed, surface.order, surface.rowFolds) { id, s -> surface.hides(id, s) } } ?: emptyList()
     }
+    // The sections a row is dragged into from another (native-list-move).
+    val across = remember(view) { view?.sections.orEmpty().filter { it.across == true && it.reorderable }.map { it.id }.toSet() }
     // Upcoming's week (calm-mobile): the chosen day, and the strip kept under the header once its
     // own place has scrolled away.
     var picked by remember(surface) { mutableStateOf<String?>(null) }
@@ -181,10 +183,21 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                             onFold = { surface.foldRow(item.row) },
                             selected = surface.openRoute == item.row.route,
                             onDrop = { steps ->
-                                val ids = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
-                                ListModel.moved(ids, item.row.id, steps)?.let { next ->
-                                    haptic("tick")
-                                    surface.reorder(item.section, next, item.row.id)
+                                // Into another section the web app says takes it (native-list-move), or within its own.
+                                val landed = ListModel.landed(items, items.indexOf(item), steps, across)
+                                if (landed != null) {
+                                    val (section, next) = landed
+                                    val own = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
+                                    if (section != item.section || next != own) {
+                                        haptic("tick")
+                                        surface.reorder(section, next, item.row.id, across = section != item.section)
+                                    }
+                                } else {
+                                    val ids = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
+                                    ListModel.moved(ids, item.row.id, steps)?.let { next ->
+                                        haptic("tick")
+                                        surface.reorder(item.section, next, item.row.id)
+                                    }
                                 }
                             },
                         )

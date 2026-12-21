@@ -33,6 +33,8 @@ export interface TodayInput extends RowInput {
   collapsedGroups: ReadonlySet<string>
   /** The day order's groups take a reorder (day-manual-order); Today grouped by project keeps its own. */
   reorderable: (group: ListGroup) => boolean
+  /** The groups a row of another such group is dragged into (native-list-move): days' parts, or projects' groups. */
+  across?: (group: ListGroup) => boolean
   /** Null while the tiles are hidden on this device (phone-today-tiles-option D1). */
   glance: Glance | null
   /** The minute the glance was taken at, for Up next's "in 47m" (absent: no such note). */

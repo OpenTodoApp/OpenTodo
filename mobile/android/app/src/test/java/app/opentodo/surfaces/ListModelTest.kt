@@ -192,6 +192,46 @@ class ListModelTest {
         assertEquals(emptyMap<String, Boolean>(), s.rowFolds)
     }
 
+    /** A project whose sections take each other's rows (native-list-move). */
+    private fun across(): JSONObject = JSONObject(fixture("list-project.json").getString("data")).also { j ->
+        val sections = j.getJSONArray("sections")
+        for (i in 0 until sections.length()) sections.getJSONObject(i).takeIf { it.getString("id").startsWith("section:") }?.apply { put("reorderable", true); put("across", true) }
+    }
+
+    @Test
+    fun aRowMovesAcrossSectionsAndLandsUnderTheHeadingAboveIt() {
+        val items = ListModel.items(ShellListView.fromJson(across()))
+        val across = setOf("section:", "section:s-later")
+        val call = items.indexOfFirst { it.key == "row:call" }
+        // Two places down, past its subtask and under Later's heading: alone in Later.
+        assertEquals("section:s-later" to listOf("call"), ListModel.landed(items, call, 2, across))
+        // One place down: below its subtask in its own section.
+        assertEquals("section:" to listOf("late", "call"), ListModel.landed(items, call, 1, across))
+        // Above its section's heading: nowhere; a section that does not say `across`: the plain reorder.
+        assertEquals(null, ListModel.landed(items, call, -1, across))
+        assertEquals(null, ListModel.landed(items, call, 2, emptySet()))
+    }
+
+    @Test
+    fun aRowDroppedInAnotherSectionShowsThereAndTheDropNamesIt() {
+        val sent = ArrayList<JSONObject>()
+        val ch = SurfaceChannel().apply { connect { sent += JSONObject(it) } }
+        val s = ListSurface("/project/home")
+        s.attach(ch)
+        s.start()
+        s.received(across())
+        s.reorder("section:s-later", listOf("call"), "call", across = true)
+        assertEquals(mapOf("section:s-later" to listOf("call")), s.order)
+        val shown = ListModel.items(s.view!!, opened = setOf("section:s-later"), order = s.order).filterIsInstance<ListItem.Row>()
+        assertEquals("call", shown.first { it.section == "section:s-later" }.row.id)
+        assertFalse(shown.any { it.section == "section:" && it.row.id == "call" })
+        val args = sent.last().getJSONObject("args")
+        assertEquals("reorder", args.getString("action"))
+        assertEquals("section:s-later", args.getString("section"))
+        assertFalse(args.has("before"))
+        assertFalse(args.has("after"))
+    }
+
     @Test
     fun aBoardIsNotDrawn() {
         val s = ListSurface("/project/home")

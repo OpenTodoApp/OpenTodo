@@ -8364,5 +8364,7 @@
   "Powered by {name}": "{name} tarafından sağlanır",
   "Remove the key": "Anahtarı kaldır",
   "Workspaces, projects and labels": "Çalışma alanları, projeler ve etiketler",
-  "Search workspaces, projects and labels": "Çalışma alanlarında, projelerde ve etiketlerde ara"
+  "Search workspaces, projects and labels": "Çalışma alanlarında, projelerde ve etiketlerde ara",
+  "Make subtask of “{task}”": "“{task}” görevinin alt görevi yap",
+  "Move out of “{task}”": "“{task}” görevinden çıkar"
 }

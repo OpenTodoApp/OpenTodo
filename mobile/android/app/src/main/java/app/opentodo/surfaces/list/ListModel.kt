@@ -37,6 +37,17 @@ sealed interface ListItem {
     data class Empty(val empty: ShellListEmpty) : ListItem { override val key = "empty" }
 }
 
+/** The section [this] belongs to (null: a part of the whole list). */
+val ListItem.section: String?
+    get() = when (this) {
+        is ListItem.Events -> section
+        is ListItem.More -> section
+        is ListItem.Hint -> section
+        is ListItem.Heading -> section.id
+        is ListItem.Row -> section
+        else -> null
+    }
+
 object ListModel {
     /**
      * The items of [view]. [opened] holds the folded sections the person opened on this device and
@@ -60,8 +71,16 @@ object ListModel {
         if (view.tiles.isNotEmpty()) out += ListItem.Tiles(view.tiles)
         view.strip?.takeIf { it.isNotEmpty() }?.let { out += ListItem.Strip(it) }
         cards.forEach { out += ListItem.Card(it) }
+        // Rows a drag carried into another section (native-list-move) show there until the view agrees.
+        val pool = HashMap<String, ShellRowView>()
+        val home = HashMap<String, String>()
+        for (s in view.sections) for (r in s.rows) if (r.id !in pool) { pool[r.id] = r; home[r.id] = s.id }
+        val carried = HashMap<String, String>()
+        for ((s, ids) in order) for (id in ids) if (home[id] != null && home[id] != s) carried[id] = s
         for (s in view.sections) {
-            val rows = unfolded(reordered(s.rows.filter { !hidden(it.id, s.id) }, order[s.id]), rowFolds)
+            val own = s.rows.filter { carried[it.id] == null || carried[it.id] == s.id }
+            val brought = order[s.id].orEmpty().filter { carried[it] == s.id }.mapNotNull { pool[it] }
+            val rows = unfolded(reordered((own + brought).filter { !hidden(it.id, s.id) }, order[s.id]), rowFolds)
             val open = if (s.folded == true) s.id in opened else s.id !in closed
             if (s.title != null) out += ListItem.Heading(s, open)
             if (!open) continue
@@ -94,6 +113,29 @@ object ListModel {
         if (order == null) return rows
         val at = order.withIndex().associate { (i, id) -> id to i }
         return rows.sortedBy { at[it.id] ?: Int.MAX_VALUE }
+    }
+
+    /**
+     * Where a drag left the row at [from] of [items], [steps] places down (up when negative), when
+     * its section is one of [across] (native-list-move): it moves among the run of such sections
+     * around it and lands in the section of the nearest part above it. That section and its rows in
+     * their new order; null when it does not move or lands above the run's first heading.
+     */
+    fun landed(items: List<ListItem>, from: Int, steps: Int, across: Set<String>): Pair<String, List<String>>? {
+        val moved = items.getOrNull(from) as? ListItem.Row ?: return null
+        if (moved.section !in across) return null
+        var start = from
+        while (start > 0 && items[start - 1].section in across) start--
+        var end = from
+        while (end < items.lastIndex && items[end + 1].section in across) end++
+        val to = (from + steps).coerceIn(start, end)
+        if (to == from) return null
+        val next = items.subList(start, end + 1).toMutableList()
+        next.add(to - start, next.removeAt(from - start))
+        val at = to - start
+        val section = next.subList(0, at).lastOrNull { it.section != null }?.section ?: return null
+        val ids = next.withIndex().mapNotNull { (i, x) -> (x as? ListItem.Row)?.takeIf { i == at || (it.section == section && it.row.id != moved.row.id) }?.row?.id }
+        return section to ids
     }
 
     /**
