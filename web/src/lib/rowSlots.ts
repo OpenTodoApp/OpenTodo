@@ -25,6 +25,8 @@ export interface SlotOptions {
   dateShown?: (task: SlotFields) => boolean
   /** The tasks with a link attachment the row shows in the trailing group when it has no origin (row-link). */
   links?: ReadonlyMap<string, unknown>
+  /** Slots kept even when no row fills them (the completed logbook always names an assignee). */
+  force?: readonly RowSlot[]
 }
 
 /** The slots a task's row fills, by its own fields (tracked time aside: see `useUnusedSlots`). */
@@ -46,7 +48,7 @@ const ALL: readonly RowSlot[] = ['project', 'labels', 'estimate', 'date', 'assig
  * slot is used). `tracked` says whether some row shows tracked time in its estimate slot.
  */
 export function unusedSlots(tasks: Iterable<SlotFields>, opts: SlotOptions & { tracked?: boolean } = {}): string {
-  const used = new Set<RowSlot>()
+  const used = new Set<RowSlot>(opts.force ?? [])
   if (opts.tracked) used.add('estimate')
   for (const task of tasks) {
     for (const slot of filled(task, opts.omitLabel, opts.dateShown)) used.add(slot)
@@ -68,8 +70,8 @@ export function listSlotsOff(tasks: Iterable<SlotFields>, omitLabel?: string, li
  * cut (time-tracking "Tracked time over the estimate").
  */
 export function useUnusedSlots(tasks: readonly SlotFields[] | undefined, opts: SlotOptions = {}): string {
-  const { omitLabel, hidden, dateShown, links } = opts
-  const base = useMemo(() => unusedSlots(tasks ?? [], { omitLabel, hidden, dateShown, links }), [tasks, omitLabel, hidden, dateShown, links])
+  const { omitLabel, hidden, dateShown, links, force } = opts
+  const base = useMemo(() => unusedSlots(tasks ?? [], { omitLabel, hidden, dateShown, links, force }), [tasks, omitLabel, hidden, dateShown, links, force])
   const ids = useMemo(() => (tasks && !hidden?.includes('estimate') ? tasks.map((t) => t.id) : null), [tasks, hidden])
   const tracked = useAnyTracked(ids)
   return tracked ? [...base.split(' ').filter((s) => s && s !== 'estimate'), 'tracked'].join(' ') : base

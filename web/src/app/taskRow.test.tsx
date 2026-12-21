@@ -358,6 +358,10 @@ describe('one row language (rows-v2)', () => {
     const css = (await import('../index.css?raw')).default
     expect(css).toContain('--slot-assignee: 6.5rem')
     await r.unmount()
+    const bare = await row({}, { showProject: true, section: 'No section', assigneePlaceholder: 'Unassigned', logbook: true })
+    expect(bare.container.querySelector('[data-project-section]')!.textContent).toBe('No section')
+    expect(bare.container.querySelector('[data-assignee-placeholder]')!.textContent).toBe('Unassigned')
+    await bare.unmount()
   })
 
   it('Inbox rows: a task without a project shows no "Inbox" word', async () => {

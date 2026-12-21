@@ -100,7 +100,7 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
   // Where: project › section, the parent, the origin.
   const where: FacetPart[] = [{ id: 'project', text: ctx.projectArchived ? `${ctx.projectName} ${t('(archived)')}` : ctx.projectName }]
   if (ctx.sectionName) where.push({ id: 'section', text: ctx.sectionName, sep: 'chevron' })
-  else if (revealed.has('section')) where.push({ id: 'section', text: t('No section'), empty: true, sep: 'chevron' })
+  else if (revealed.has('section') || task.completed_at) where.push({ id: 'section', text: t('No section'), empty: true, sep: 'chevron' })
   if (ctx.parentTitle != null) where.push({ id: 'parent', text: t('under {title}', { title: ctx.parentTitle || t('Untitled') }) })
   else if (revealed.has('parent')) where.push({ id: 'parent', text: t('No parent'), empty: true })
   if (ctx.originText) where.push({ id: 'origin', text: ctx.originText, tip: ctx.originTitle || undefined, fixed: !ctx.originLinked })
@@ -166,7 +166,7 @@ export function facetsOf(task: Task, ctx: FacetContext): Facets {
   const who: FacetPart[] = []
   if (ctx.requesterName) who.push({ id: 'requester', text: ctx.requesterName, fixed: true })
   if (ctx.assigneeName) who.push({ id: 'assignee', text: ctx.assigneeName })
-  else if (revealed.has('assignee')) who.push({ id: 'assignee', text: t('Unassigned'), empty: true })
+  else if (revealed.has('assignee') || task.completed_at) who.push({ id: 'assignee', text: t('Unassigned'), empty: true })
   if (ctx.blockerTitles.length) {
     const first = ctx.blockerTitles[0] || t('Untitled')
     who.push({ id: 'blocked-by', text: ctx.blockerTitles.length === 1 ? t('waits for {title}', { title: first }) : t('waits for {n, plural, one {# task} other {# tasks}}', { n: ctx.blockerTitles.length }) })

@@ -92,7 +92,7 @@ export function useTaskFacts(props: PropertiesProps) {
       value: isNoPriority(task.priority) ? null : <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={`h-3 w-3 rounded-full border-2 ${RING[task.priority] ?? 'border-p4'}`} /><ReadAs label={priorityAccessibleName(task.priority)}>{priorityName(task.priority)}</ReadAs></span> },
     { id: 'estimate', label: t('Estimate'), icon: 'clock', value: tracked !== undefined && task.estimate_minutes ? <ReadAs label={trackedLabel(tracked, task.estimate_minutes)}><TrackedPair tracked={tracked} estimate={task.estimate_minutes} /></ReadAs> : text('estimate'), empty: t('Add an estimate') },
     { id: 'energy', label: t('Energy'), icon: 'zap', value: text('energy'), empty: t('Set energy'), onlySet: !energyOn },
-    ...(userId ? [{ id: 'assignee', label: t('Assignee'), icon: 'user-check' as const, value: text('assignee'), empty: m.solo ? t('Assign to me') : t('Assign') }] : []),
+    ...(userId ? [{ id: 'assignee', label: t('Assignee'), icon: 'user-check' as const, value: text('assignee') ?? (task.completed_at ? t('Unassigned') : null), empty: m.solo ? t('Assign to me') : t('Assign') }] : []),
     { id: 'blocked-by', label: t('Blocked by'), icon: 'lock', value: text('blocked-by'), empty: t('Add a blocker') },
     { id: 'blocks', label: t('Blocks'), icon: 'arrow-right', value: text('blocks'), empty: '', onlySet: true },
     { id: 'location', label: t('Location'), icon: 'map-pin', value: text('location'), empty: t('Add a place'), onlySet: !locationsOn },
@@ -102,7 +102,7 @@ export function useTaskFacts(props: PropertiesProps) {
     { id: 'project', label: t('Project'), icon: 'folder', empty: t('Choose a project'),
       value: !task.project_id && text('project') === t('No project') ? null
         : <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 align-bottom">{m.project && <ProjectMark project={m.project} />}<span className="min-w-0 truncate">{text('project')}</span></span> },
-    ...(m.offerSection || m.shownSection ? [{ id: 'section', label: t('Section'), icon: 'kanban' as const, value: text('section'), empty: t('No section') }] : []),
+    ...(m.offerSection || m.shownSection || task.completed_at ? [{ id: 'section', label: t('Section'), icon: 'kanban' as const, value: text('section') ?? (task.completed_at ? t('No section') : null), empty: t('No section') }] : []),
     { id: 'parent', label: t('Parent task'), icon: 'corner-down-right', value: task.parent_id ? (props.parent?.title || t('Untitled')) : null, empty: t('Set a parent task') },
     { id: 'origin', label: t('Origin'), icon: 'link', value: text('origin'), empty: '', onlySet: true },
   ]

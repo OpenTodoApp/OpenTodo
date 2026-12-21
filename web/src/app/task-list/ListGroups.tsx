@@ -197,7 +197,8 @@ export function rowRenderer(c: RowContext): RenderRow {
               ? memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')
               : r.task.assignee_id === c.userId ? t('You') : memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')) : null}
           assignedToMe={c.view !== 'completed' && !!c.userId && r.task.assignee_id === c.userId}
-          section={r.task.section_id ? c.sectionNames?.get(r.task.section_id) : undefined}
+          section={c.view === 'completed' ? (r.task.section_id ? c.sectionNames?.get(r.task.section_id) ?? t('Untitled section') : t('No section')) : undefined}
+          assigneePlaceholder={c.view === 'completed' ? t('Unassigned') : undefined}
           showProject={(c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project)
             || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf)}
           logbook={c.view === 'completed'}

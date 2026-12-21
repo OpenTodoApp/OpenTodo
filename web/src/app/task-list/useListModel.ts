@@ -472,7 +472,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   const dateShown = useMemo(() => dateShownOf(rows, timeColumn), [rows, timeColumn])
   // A task's first link holds the trailing group when it has no origin (row-link).
   const links = useRowLinks()
-  const slotsOff = useUnusedSlots(board ? undefined : rowTasks, { omitLabel: route.view === 'label' ? route.id : undefined, dateShown, links })
+  const slotsOff = useUnusedSlots(board ? undefined : rowTasks, { omitLabel: route.view === 'label' ? route.id : undefined, dateShown, links, force: route.view === 'completed' ? ['assignee'] : undefined })
 
   const completedOpen = !!projectId && collapsed.has(completedOpenKey(projectId))
 

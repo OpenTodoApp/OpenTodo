@@ -136,7 +136,7 @@ export function usePropertiesModel({ task, userId, projects, labelMap, parent, o
     solo, labels, reminders,
     local: localDueOf(task.due, zone),
     hint: zoneHint(task.due, zone),
-    assigneeName: task.assignee_id ? (task.assignee_id === userId ? t('You') : memberName(task.assignee_id, memberships) ?? t('Former member')) : null,
+    assigneeName: task.assignee_id ? (memberName(task.assignee_id, memberships) ?? (task.assignee_id === userId ? t('You') : t('Former member'))) : null,
     offerSection: !!projectId && sections.length > 0 && !followsParent,
   }
 }

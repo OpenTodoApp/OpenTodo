@@ -53,6 +53,17 @@ describe('facetsOf', () => {
     expect(texts(f.who)).toEqual(['You', 'waits for Collect the numbers'])
   })
 
+  it('a completed task always names its section and assignee, Unassigned when none', () => {
+    const done = { ...base, completed_at: 99 } as Task
+    const f = facetsOf(done, ctx())
+    expect(texts(f.where)).toEqual(['Inbox', 'No section'])
+    expect(texts(f.who)).toEqual(['Unassigned'])
+    expect(f.who[0].empty).toBe(true)
+    const withPerson = facetsOf(done, ctx({ sectionName: 'Garden', assigneeName: 'Mei Lin' }))
+    expect(texts(withPerson.where)).toEqual(['Inbox', 'Garden'])
+    expect(texts(withPerson.who)).toEqual(['Mei Lin'])
+  })
+
   it('tracked time is the last part of How; no labels means no Labels line', () => {
     const f = facetsOf({ ...base, priority: 2, estimate_minutes: 120 } as Task, ctx({ trackedText: '35m tracked' }))
     expect(texts(f.how)).toEqual(['P2', '2h', '35m tracked'])
