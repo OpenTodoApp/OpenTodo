@@ -24,10 +24,11 @@ func TestRotationTools(t *testing.T) {
 	}
 	shareWith(f, "house", opsync.RoleEditor)
 	for _, bad := range []map[string]any{
-		{"id": "lamp", "rotation": []string{"u1", "u2"}},      // no rule
-		{"id": "bins", "rotation": []string{"u1", "u1"}},      // duplicates
-		{"id": "bins", "rotation": []string{"u1", "mallory"}}, // not a member
-		{"id": "bins", "rotation": "u1"},                      // not a list
+		{"id": "bins", "parent_id": "lamp", "rotation": []string{"u1", "u2"}}, // becomes a subtask
+		{"id": "lamp", "rotation": []string{"u1", "u2"}},                      // no rule
+		{"id": "bins", "rotation": []string{"u1", "u1"}},                      // duplicates
+		{"id": "bins", "rotation": []string{"u1", "mallory"}},                 // not a member
+		{"id": "bins", "rotation": "u1"},                                      // not a list
 	} {
 		if _, err := f.call(c, "update_tasks", map[string]any{"updates": []any{bad}}); !isArgErr(err) {
 			t.Fatalf("%v: %v", bad, err)

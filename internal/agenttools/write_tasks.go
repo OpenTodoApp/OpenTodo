@@ -200,7 +200,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 	var blockers []blockerEntry
 	for i, it := range list {
 		p := fmt.Sprintf("updates[%d].", i)
-		if err := it.only(p, "id", "title", "description", "priority", "labels", "estimate_minutes", "recurrence", "fields", "origin_url", "origin",
+		if err := it.only(p, "id", "title", "description", "parent_id", "priority", "labels", "estimate_minutes", "recurrence", "fields", "origin_url", "origin",
 			"deadline", "start", "evening", "span", "day_part", "energy", "flow_mode", "sector", "blocked_by", "location", "rotation", "assignee", "billable", "billing_text",
 			"request_status", "habit", "habit_tiny", "habit_anchor", "habit_target", "habit_period", "habit_amount", "habit_unit", "habit_step", "habit_ask", "reopen_subtasks"); err != nil {
 			return Plan{}, err
@@ -229,6 +229,9 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 			return Plan{}, argErr(p + err.Error())
 		} else if has {
 			patch["description"] = raw(v)
+		}
+		if v, ok := it["parent_id"]; ok {
+			patch["parent_id"] = v
 		}
 		if it.present("priority") {
 			patch["priority"] = it["priority"]
@@ -319,10 +322,55 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 	if len(refused) > 0 {
 		return Plan{}, forbidden(refused)
 	}
+	if err := snap.checkTaskParents(cs); err != nil {
+		return Plan{}, err
+	}
 	if err := r.checkBlockers(ctx, c, snap, blockers, nil); err != nil {
 		return Plan{}, err
 	}
 	return Plan{Result: result("update_tasks", out, len(cs)), Changes: cs, Count: len(cs)}, nil
+}
+
+// Follow the parent links the whole batch leaves behind. Checking one edit
+// at a time would miss cycles and reject valid changes in some orders.
+func (snap *snapshot) checkTaskParents(cs ChangeSet) error {
+	parents := map[string]string{}
+	for i, ch := range cs {
+		v, ok := ch.Patch["parent_id"]
+		if !ok {
+			continue
+		}
+		parent := opsync.StringOf(v)
+		parents[ch.EntityID] = parent
+		if opsync.IsNull(v) {
+			continue
+		}
+		if strings.TrimSpace(parent) == "" {
+			return argErr(fmt.Sprintf("updates[%d].parent_id: must be a task id or null", i))
+		}
+		t := snap.task(parent)
+		if t == nil {
+			return notFound("task", []string{parent})
+		}
+		if t.String("project_id") != snap.task(ch.EntityID).String("project_id") {
+			return argErr(fmt.Sprintf("updates[%d].parent_id: the parent task must be in the same project", i))
+		}
+	}
+	for id, parent := range parents {
+		seen := map[string]bool{}
+		for cur := parent; cur != "" && !seen[cur]; {
+			if cur == id {
+				return argErr("parent_id: a task cannot be its own parent or a subtask of its descendants")
+			}
+			seen[cur] = true
+			next, changed := parents[cur]
+			if !changed {
+				next = snap.task(cur).String("parent_id")
+			}
+			cur = next
+		}
+	}
+	return nil
 }
 
 // ---- complete_tasks / reopen_tasks ----

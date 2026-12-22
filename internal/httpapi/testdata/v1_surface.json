@@ -3722,6 +3722,7 @@
         "updates[].location.name": "string?",
         "updates[].location.place_id": "string?",
         "updates[].origin_url": "string|null?",
+        "updates[].parent_id": "string|null?",
         "updates[].priority": "integer?",
         "updates[].recurrence": "string|null?",
         "updates[].reopen_subtasks": "boolean?",

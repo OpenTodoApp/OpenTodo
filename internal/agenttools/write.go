@@ -82,6 +82,7 @@ func init() {
 	register(tool{def: func(c Caller) Definition {
 		props := map[string]any{
 			"id":               map[string]any{"type": "string", "description": "Task id."},
+			"parent_id":        map[string]any{"type": []string{"string", "null"}, "description": "Parent task id in the same project, or null to make this a top-level task. Keeps its project and section."},
 			"priority":         priorityProp,
 			"labels":           labelsProp,
 			"estimate_minutes": map[string]any{"type": []string{"integer", "null"}, "minimum": 1, "maximum": opsync.MaxPositiveInt, "description": "Estimated minutes, or null to clear."},

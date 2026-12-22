@@ -1300,6 +1300,13 @@
                     "null"
                   ]
                 },
+                "parent_id": {
+                  "description": "Parent task id in the same project, or null to make this a top-level task. Keeps its project and section.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "priority": {
                   "description": "1 is the highest, 4 the default.",
                   "maximum": 4,
