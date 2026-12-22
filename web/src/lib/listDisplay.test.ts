@@ -404,6 +404,43 @@ describe('built-in view options (builtin-view-options)', () => {
     expect((await db.outbox.toArray()).map((o) => [o.field, o.value])).toEqual([['today_done', '']])
   })
 
+  it('offers only Nest subtasks on Anytime, Someday and Assigned to me, stored per view in user_prefs and reset (nest-subtasks-more-views)', async () => {
+    // Their fixed project grouping and order stay; a missing or unknown value reads flat.
+    expect(listDisplayOf('anytime', null)).toEqual({ ...defaultListDisplay('anytime'), subtasks: false })
+    expect(listDisplayOf('anytime', {})).toMatchObject({ groupBy: 'project', sortBy: 'position', subtasks: false })
+    expect(listDisplayOf('someday', { someday_subtasks: 'tree' })).toMatchObject({ groupBy: 'project', sortBy: 'position', subtasks: false })
+    expect(listDisplayOf('assigned', { assigned_subtasks: 'nested' }, 'detailed')).toMatchObject({ groupBy: 'project', sortBy: 'due', rowLayout: 'detailed', subtasks: true })
+    expect(listDisplayOf('anytime', { anytime_subtasks: 'nested' }).subtasks).toBe(true)
+    // Each field is its own view's: another view's or an unoffered value does nothing.
+    expect(listDisplayOf('someday', { anytime_subtasks: 'nested' }).subtasks).toBe(false)
+    expect(listDisplayOf('assigned', { assigned_row_layout: 'detailed', assigned_sort_by: 'title' }, 'line')).toMatchObject({ rowLayout: 'line', sortBy: 'due' })
+    // Reset is offered only while Nest subtasks is on; the other views' choices do not count.
+    expect(isDefaultDisplay('anytime', listDisplayOf('anytime', {}), 'detailed')).toBe(true)
+    expect(isDefaultDisplay('anytime', listDisplayOf('anytime', { anytime_subtasks: 'nested' }), 'detailed')).toBe(false)
+    expect(isDefaultDisplay('someday', listDisplayOf('someday', { someday_subtasks: 'nested' }))).toBe(false)
+    expect(isDefaultDisplay('assigned', listDisplayOf('assigned', { assigned_subtasks: 'nested' }))).toBe(false)
+
+    await setListDisplay({ kind: 'anytime' }, { subtasks: true })
+    await setListDisplay({ kind: 'someday' }, { subtasks: false })
+    await setListDisplay({ kind: 'assigned' }, { subtasks: true })
+    // Ordering and grouping are not offered: nothing is written for them.
+    await setListDisplay({ kind: 'assigned' }, { sortBy: 'title', groupBy: 'priority' })
+    expect(await db.userPrefs.get('me')).toMatchObject({ anytime_subtasks: 'nested', someday_subtasks: '', assigned_subtasks: 'nested' })
+    expect(await db.outbox.toArray()).toHaveLength(3)
+    expect((await db.outbox.toArray()).map((o) => o.field).sort()).toEqual(['anytime_subtasks', 'assigned_subtasks', 'someday_subtasks'])
+    expect(listDisplayOf('anytime', await db.userPrefs.get('me')).subtasks).toBe(true)
+    expect(listDisplayOf('someday', await db.userPrefs.get('me')).subtasks).toBe(false)
+
+    await db.outbox.clear()
+    await resetListDisplay({ kind: 'assigned' })
+    expect((await db.outbox.toArray()).map((o) => [o.field, o.value])).toEqual([['assigned_subtasks', '']])
+    expect(listDisplayOf('assigned', await db.userPrefs.get('me')).subtasks).toBe(false)
+    expect(listDisplayOf('anytime', await db.userPrefs.get('me')).subtasks).toBe(true)
+    await db.outbox.clear()
+    await resetListDisplay({ kind: 'someday' })
+    expect(await db.outbox.count()).toBe(0)
+  })
+
   it('two devices, two fields: a grouping on one and an order on the other both survive', async () => {
     const ops = (rows: Op[]) => rows.map((row) => { const { local: _l, ...o } = row as Op & { local?: unknown }; return o as Op })
     useDatabase(`laptop-${Date.now()}`); resetDeviceId(); await getDeviceId()
