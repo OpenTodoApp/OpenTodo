@@ -9,18 +9,19 @@ import { formatClock, ago } from '../lib/dates'
 import type { IssueConnection, Project } from '../lib/types'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
+import { providerInfo } from './issueProviders'
 import { draftBody, draftError, draftOf, IssueEditor, intervalLabel, newDraft, type FieldErrorState, type IssueDraft } from './IssueEditor'
 import { useSettingsPending } from './settingsPending'
 
 // Settings → Integrations → Issues (OpenSpec change issue-import, design D13): the
-// owner's switch and the user's GitHub and GitLab connections as cards that lead with
+// owner's switch and the user's issue tracker connections as cards that lead with
 // their state. The pure IssuesView renders every state; IssuesPanel loads and acts.
 // Connections are server data: offline, the last loaded cards stay with actions off.
 
 export const MAX_CONNECTIONS = 5
 
 /** A stored reason (issue-connections design D10) as a sentence. */
-export function reasonText(reason: string): string {
+export function reasonText(reason: string, service?: string): string {
   switch (reason) {
     case 'unauthorized_provider': return t('The provider refused the token. Enter a new one.')
     case 'token_missing': return t('No token is stored, for example after a restore. Enter it again.')
@@ -31,7 +32,7 @@ export function reasonText(reason: string): string {
     case 'encrypted_account': return t('Stopped because this account uses end-to-end encryption.')
     case 'timeout': return t('The host did not answer in time.')
     case 'connection_failed': return t('The host could not be reached.')
-    case 'invalid_response': return t('The host did not answer like GitHub or GitLab.')
+    case 'invalid_response': return t('The host did not answer like {service}.', { service: service ? providerInfo(service).name : 'GitHub' })
     case 'provider_not_found': return t('A repository or project was not found.')
     case 'limit_storage': case 'limit_ops_hour': case 'limit_ops_total': return t('This server reached a limit; the rest follows later.')
   }
@@ -51,10 +52,10 @@ const STATE: Record<IssueConnection['state'] | 'polling', { hue: HueName; label:
 export function stateLine(c: IssueConnection, now = Date.now()): string {
   const last = c.last_success_at ? t('last success {ago}', { ago: ago(c.last_success_at, now) }) : t('never succeeded')
   if (c.state === 'off') return t('Disabled; nothing is polled.')
-  if (c.state === 'stopped') return reasonText(c.stopped_reason)
+  if (c.state === 'stopped') return reasonText(c.stopped_reason, c.provider)
   if (c.state === 'failed') {
     const when = c.last_error === 'provider_rate_limited' ? t('resumes {when}', { when: formatClock(c.next_poll_at, false) }) : last
-    return `${reasonText(c.last_error)} · ${when}`
+    return `${reasonText(c.last_error, c.provider)} · ${when}`
   }
   if (c.state === 'ok' && c.last_success_at) return t('Checked {ago}', { ago: ago(c.last_success_at, now) })
   return t('Waiting for the first poll')
@@ -63,7 +64,9 @@ export function stateLine(c: IssueConnection, now = Date.now()): string {
 /** The filter in words: "Assigned to you", "3 repositories · label bug". */
 export function filterText(c: IssueConnection): string {
   const f = c.filter
-  const parts = [f.scope === 'repositories' ? t('{n, plural, one {# repository} other {# repositories}}', { n: f.repositories.length }) : t('Assigned to you')]
+  // Places other than repositories are short keys or ids, so they are listed as they are.
+  const places = providerInfo(c.provider).places === 'repositories' ? t('{n, plural, one {# repository} other {# repositories}}', { n: f.repositories.length }) : f.repositories.join(', ')
+  const parts = [f.scope === 'repositories' ? places : t('Assigned to you')]
   if (f.labels.length) parts.push(t('{n, plural, one {label} other {labels}} {labels}', { n: f.labels.length, labels: f.labels.join(', ') }))
   return parts.join(' · ')
 }
@@ -103,7 +106,7 @@ function ConnectionCard({ c, p, disabled, onDelete }: { c: IssueConnection; p: I
   const now = p.now ?? Date.now()
   const state = p.polling.has(c.id) ? 'polling' : c.state
   const project = c.project_id ? (p.projects.find((x) => x.id === c.project_id)?.name ?? t('A project')) : t('Inbox')
-  const provider = c.provider === 'github' ? 'GitHub' : 'GitLab'
+  const provider = providerInfo(c.provider).name
   const run = runText(c)
   return (
     <Card as="article" padding="none" className="p-3" aria-label={c.name} data-issue-connection={c.id}>

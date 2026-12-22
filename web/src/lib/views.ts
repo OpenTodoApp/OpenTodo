@@ -90,16 +90,16 @@ export function openCount(task: Pick<Task, 'completed_at' | 'start'>, today: str
 /** The Later group of a project or Inbox view: deferred or parked. */
 export const inLater = (item: StartTask, today: string): boolean => isSomeday(item) || isDeferred(item, today)
 
-/** Within Today, the Overdue group: due before today, or deadline passed and not planned for today. */
 /**
- * A habit measured over periods ("2 times a week") rests on a past day between
- * check-ins: its series date names an occurrence, never a missed day, so it is
- * never late (#2948). Read from the task alone, so habits.ts stays out of the first load.
+ * A habit is never late (#2948, #3482): a day it was not kept is missed, never overdue,
+ * and a target habit's series date names an occurrence, never a missed day. Read from
+ * the task alone, so habits.ts stays out of the first load.
  */
-export function restsBetweenCheckIns(x: Pick<Task, 'habit' | 'habit_target' | 'habit_period'>): boolean {
-  return !!x.habit && (x.habit_target ?? 0) > 0 && (x.habit_period === 'week' || x.habit_period === 'month')
+export function neverLate(x: Pick<Task, 'habit'>): boolean {
+  return !!x.habit
 }
 
+/** Within Today, the Overdue group: due before today, or deadline passed and not planned for today. */
 export function overdueInToday(item: DatedTask, today: string): boolean {
   const due = item.due ? localDueOf(item.due).date : null
   const deadline = item.deadline ?? null

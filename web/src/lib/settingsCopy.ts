@@ -772,17 +772,17 @@ export const SETTINGS_COPY = {
   issues: {
     title: msg('Issues'),
     icon: 'git-pull-request',
-    description: msg('Open GitHub and GitLab issues assigned to you become tasks that follow them.'),
+    description: msg('Issues assigned to you in GitHub, Jira, Linear and more become tasks.'),
     learnMore: 'settings/issues',
     rows: {
       server: {
         label: msg('On this server'),
         description: {
-          owner: msg('People can connect GitHub or GitLab; the server polls their issues.'),
+          owner: msg('People can connect GitHub, Jira, Linear and more; the server polls them.'),
           member: msg('The owner has not enabled issue connections on this server.'),
         },
       },
-      connections: { label: msg('Connections'), description: msg('Up to 5. Nothing is ever written back to GitHub or GitLab.') },
+      connections: { label: msg('Connections'), description: msg('Up to 5. Nothing is ever written back.') },
     },
     notices: {
       offline: msg('Changing issue connections needs a connection. You are seeing the last loaded state.'),

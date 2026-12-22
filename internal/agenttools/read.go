@@ -37,10 +37,11 @@ func object(required []string, props map[string]any) map[string]any {
 }
 
 var (
-	timezoneProp = map[string]any{"type": "string", "description": "IANA time zone used to decide what is today, overdue or upcoming, e.g. \"Europe/Rome\". Default: UTC. Due dates are floating, so pass the user's zone."}
-	limitProp    = map[string]any{"type": "integer", "minimum": 1, "maximum": MaxItems, "description": "Maximum number of tasks to return (default and maximum 200)."}
-	cursorProp   = map[string]any{"type": "string", "description": "next_cursor from a previous result, to get the following page."}
-	completedArg = map[string]any{"type": "boolean", "default": false, "description": "Also return completed tasks."}
+	timezoneProp     = map[string]any{"type": "string", "description": "IANA time zone used to decide what is today, overdue or upcoming, e.g. \"Europe/Rome\". Default: UTC. Due dates are floating, so pass the user's zone."}
+	limitProp        = map[string]any{"type": "integer", "minimum": 1, "maximum": MaxItems, "description": "Maximum number of tasks to return (default and maximum 200)."}
+	projectLimitProp = map[string]any{"type": "integer", "minimum": 1, "maximum": MaxItems, "description": "Maximum number of projects to return (default and maximum 200)."}
+	cursorProp       = map[string]any{"type": "string", "description": "next_cursor from a previous result, to get the following page."}
+	completedArg     = map[string]any{"type": "boolean", "default": false, "description": "Also return completed tasks."}
 )
 
 func readDef(name, title, desc string, schema map[string]any) func(Caller) Definition {
@@ -52,10 +53,12 @@ func readDef(name, title, desc string, schema map[string]any) func(Caller) Defin
 func init() {
 	register(tool{
 		def: readDef("list_projects", "List projects",
-			"List the user's projects (their own and shared ones they are a member of) with the number of open tasks in each and their sections (board columns) in order. Archived projects are left out unless include_archived is true.",
+			"List the user's projects (their own and shared ones they are a member of) with the number of open tasks in each and their sections (board columns) in order. Archived projects are left out unless include_archived is true. Results are paged: pass next_cursor back as cursor.",
 			object(nil, map[string]any{
 				"include_archived": map[string]any{"type": "boolean", "default": false, "description": "Also return archived projects."},
 				"workspace":        workspaceProp,
+				"limit":            projectLimitProp,
+				"cursor":           cursorProp,
 			})),
 		read: (*Registry).listProjects,
 	})
@@ -113,6 +116,14 @@ func init() {
 				"timezone": timezoneProp,
 			})),
 		read: (*Registry).todaySummary,
+	})
+	register(tool{
+		def: readDef("list_sections", "List sections",
+			"List the sections (board columns) of one project in board order, with their ids, names and flow mode. Use a section id with create_tasks or update_tasks to put a task in that column.",
+			object([]string{"project_id"}, map[string]any{
+				"project_id": map[string]any{"type": "string", "description": "Project id (see list_projects)."},
+			})),
+		read: (*Registry).listSections,
 	})
 }
 
@@ -221,6 +232,16 @@ func (snap *snapshot) projectSections() map[string][]sectionOut {
 }
 
 func (r *Registry) projectsPayload(snap *snapshot, includeArchived bool, workspace string) map[string]any {
+	// The resource carries the first page with only the truncated flag; the
+	// list_projects tool passes the cursor back through next_cursor.
+	out, _ := r.projectsPage(snap, includeArchived, workspace, "", MaxItems)
+	delete(out, "next_cursor")
+	return out
+}
+
+// projectsPage builds one page of list_projects: cursor and limit work like
+// list_tasks', so projects past the first 200 stay reachable.
+func (r *Registry) projectsPage(snap *snapshot, includeArchived bool, workspace, cursor string, limit int) (map[string]any, error) {
 	counts := snap.openCounts()
 	sections := snap.projectSections()
 	items := []keyed[projectOut]{}
@@ -235,16 +256,15 @@ func (r *Registry) projectsPayload(snap *snapshot, includeArchived bool, workspa
 		v.Sections = sections[v.ID]
 		items = append(items, keyed[projectOut]{key: sortableFloat(p.Number("position")) + "|" + sortableFloat(p.Number("created_at")), id: str(p, "id"), v: v})
 	}
-	list, _, _ := page(items, "", len(items))
-	truncated := len(list) > MaxItems
-	if truncated {
-		list = list[:MaxItems]
+	list, next, err := page(items, cursor, limit)
+	if err != nil {
+		return nil, err
 	}
-	out := map[string]any{"projects": list, "inbox_open_count": snap.inboxCount(), "server_time": r.serverTime()}
-	if truncated {
+	out := map[string]any{"projects": list, "inbox_open_count": snap.inboxCount(), "server_time": r.serverTime(), "next_cursor": nullable(next)}
+	if next != "" {
 		out["truncated"] = true
 	}
-	return out
+	return out, nil
 }
 
 func (r *Registry) listProjects(ctx context.Context, userID string, a args) (map[string]any, error) {
@@ -256,6 +276,14 @@ func (r *Registry) listProjects(ctx context.Context, userID string, a args) (map
 	if err != nil {
 		return nil, err
 	}
+	limit, err := a.limit()
+	if err != nil {
+		return nil, err
+	}
+	cursor, err := a.str("cursor")
+	if err != nil {
+		return nil, err
+	}
 	snap, err := r.load(ctx, userID)
 	if err != nil {
 		return nil, err
@@ -264,7 +292,32 @@ func (r *Registry) listProjects(ctx context.Context, userID string, a args) (map
 	if err != nil {
 		return nil, err
 	}
-	return r.projectsPayload(snap, includeArchived, ws), nil
+	return r.projectsPage(snap, includeArchived, ws, cursor, limit)
+}
+
+// listSections lists one project's sections (board columns) in board order:
+// the same data list_projects carries per project, without needing the project
+// to sit in the first page.
+func (r *Registry) listSections(ctx context.Context, userID string, a args) (map[string]any, error) {
+	pid, err := a.str("project_id")
+	if err != nil {
+		return nil, err
+	}
+	if pid == "" {
+		return nil, argErr("project_id: a project id is required (see list_projects)")
+	}
+	snap, err := r.load(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	if _, ok := snap.projects[pid]; !ok {
+		return nil, notFound("project", []string{pid})
+	}
+	secs := snap.projectSections()[pid]
+	if secs == nil {
+		secs = []sectionOut{}
+	}
+	return map[string]any{"project_id": pid, "sections": secs, "server_time": r.serverTime()}, nil
 }
 
 // ---- list_tasks ----
@@ -734,8 +787,8 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 			continue
 		}
 		date, _ := localDue(d, loc)
-		// A target habit is never late: its series rests on a past day between
-		// check-ins (#2948). It is today's while its period's target is open.
+		// A habit is never late (#2948, #3482): a day not kept is missed, and the
+		// habit is today's. A target habit is today's while its period's target is open.
 		if date < today && isTargetHabit(t) {
 			if hopts == nil {
 				o, err := r.habitOptions(ctx, userID)
@@ -747,6 +800,8 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 			if habits.ComputeWith(str(t, "id"), t, snap.tasks, today, *hopts).Met {
 				continue
 			}
+		}
+		if date < today && habits.IsHabit(t) {
 			date = today
 		}
 		item := keyed[taskOut]{key: taskKey(t, loc), id: str(t, "id")}

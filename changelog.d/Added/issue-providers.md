@@ -1,0 +1,1 @@
+- **Issue import reads nine more services.** Besides GitHub and GitLab, Settings → Integrations → Issues now connects Jira (Cloud and Data Center), Linear, Trello, Gitea and Forgejo (Codeberg too), Redmine, OpenProject, Nextcloud Deck, Azure DevOps and ClickUp. What is assigned to you becomes tasks that complete when it is done there. Still read-only: nothing is written back.

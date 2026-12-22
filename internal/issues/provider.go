@@ -103,22 +103,32 @@ func DefaultName(host string) string {
 	return host
 }
 
-// APIBase derives the REST API address from a connection's host (design D1):
-// github.com → api.github.com, another GitHub host → <host>/api/v3, GitLab →
-// <host>/api/v4.
+// APIBase derives the API address from a connection's host (design D1;
+// issue-providers design D2): github.com → api.github.com, another GitHub host →
+// <host>/api/v3, GitLab → <host>/api/v4, Gitea and Forgejo → <host>/api/v1,
+// OpenProject → <host>/api/v3, the hosted services' public address → their API
+// host. Any other host is used as it is, which is how tests reach a fake.
 func APIBase(provider, host string) string {
 	host = strings.TrimRight(host, "/")
-	switch provider {
-	case GitHub:
-		if host == "https://github.com" {
-			return "https://api.github.com"
+	if provider == GitHub && host == "https://github.com" {
+		return "https://api.github.com"
+	}
+	if info, ok := providers[provider]; ok {
+		if info.fixedHost != "" && host == info.fixedHost && info.apiHost != "" {
+			return info.apiHost
 		}
-		return host + "/api/v3"
-	case GitLab:
-		return host + "/api/v4"
+		return host + info.apiPath
 	}
 	return host
 }
 
 // ValidProvider reports whether p is a supported provider.
-func ValidProvider(p string) bool { return p == GitHub || p == GitLab }
+func ValidProvider(p string) bool { _, ok := providers[p]; return ok }
+
+// FixedHost is the only host of a hosted-only provider (Linear, Trello,
+// ClickUp), or "" when the person enters their own.
+func FixedHost(p string) string { return providers[p].fixedHost }
+
+// HasLabels reports whether the provider's items carry labels (or tags) that
+// the label filter and label mapping can use.
+func HasLabels(p string) bool { return !providers[p].noLabels }
