@@ -470,7 +470,10 @@ type originOut struct {
 }
 
 type taskOut struct {
-	ID         string   `json:"id"`
+	ID string `json:"id"`
+	// Title is also exposed at the top level by list_tasks for keyword
+	// matching; its untrusted copy in untrusted_text stays the canonical notice.
+	Title      string   `json:"title,omitempty"`
 	Untrusted  taskText `json:"untrusted_text"`
 	ProjectID  *string  `json:"project_id"`
 	SectionID  *string  `json:"section_id,omitempty"`

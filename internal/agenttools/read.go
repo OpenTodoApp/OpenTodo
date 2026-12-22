@@ -3,6 +3,7 @@ package agenttools
 import (
 	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/flow"
@@ -61,15 +62,17 @@ func init() {
 	})
 	register(tool{
 		def: readDef("list_tasks", "List tasks",
-			"List tasks with filters. view: all (default), inbox (open tasks without a project that are not scheduled: no do-on date, start date or Someday), today (open tasks due today or overdue, overdue first), upcoming (open tasks due after today), someday (open tasks parked in Someday) or anytime (open tasks with no do-on date, deadline or start). blocked: true lists only tasks waiting for an open task, false only the others. available: true lists only tasks that can be done now (open, not blocked, not waiting for an earlier step of a sequential project or section, neither in Someday nor starting later), false only the others. "+
-				"Tasks of archived projects are left out unless project_id names that project. Results are paged: pass next_cursor back as cursor.",
+			"List tasks with filters. view: all (default), inbox (open tasks without a project that are not scheduled: no do-on date, start date or Someday), today (open tasks due today or overdue, overdue first), upcoming (open tasks due after today), someday (open tasks parked in Someday), anytime (open tasks with no do-on date, deadline or start), completed (finished tasks, newest first; done is an alias), unfinished (open tasks past their deadline), in-progress (every other open task) or overdue (open tasks whose do-on date is before today). blocked: true lists only tasks waiting for an open task, false only the others. available: true lists only tasks that can be done now (open, not blocked, not waiting for an earlier step of a sequential project or section, neither in Someday nor starting later), false only the others. "+
+				"assignee filters by a person (account id, email, name or me); label accepts one label or an array, and a task must carry every label named. Tasks of archived projects are left out unless project_id names that project. Results are paged: pass next_cursor back as cursor.",
 			object(nil, map[string]any{
-				"view":              map[string]any{"type": "string", "enum": []string{"all", "inbox", "today", "upcoming", "someday", "anytime"}, "default": "all"},
+				"view":              map[string]any{"type": "string", "enum": []string{"all", "inbox", "today", "upcoming", "someday", "anytime", "completed", "done", "unfinished", "in-progress", "overdue"}, "default": "all"},
 				"blocked":           map[string]any{"type": "boolean", "description": "true: only tasks waiting for an open task; false: only tasks that are not."},
 				"available":         map[string]any{"type": "boolean", "description": "true: only tasks that can be done now; false: only tasks that cannot."},
 				"project_id":        map[string]any{"type": "string", "description": "Only tasks of this project (see list_projects)."},
 				"workspace":         workspaceProp,
-				"label":             map[string]any{"type": "string", "description": "Only tasks carrying this label (name, case-insensitive, or id; a plural of a label's name finds it: errands for errand)."},
+				"assignee":          map[string]any{"type": "string", "description": "Only tasks assigned to this person: account id, email, name or me."},
+				"label":             map[string]any{"type": "string", "description": "Only tasks carrying this label (name, case-insensitive, or id; a plural of a label's name finds it: errands for errand). An array is also accepted for several labels."},
+				"labels":            map[string]any{"type": "array", "minItems": 1, "maxItems": 50, "items": map[string]any{"type": "string"}, "description": "Only tasks carrying every one of these labels (names, case-insensitive, or ids)."},
 				"priority":          map[string]any{"type": "integer", "minimum": 1, "maximum": 4, "description": "Only tasks of this priority: 1 is the highest, 4 the default."},
 				"due_from":          map[string]any{"type": "string", "format": "date", "description": "Only tasks due on or after this date (YYYY-MM-DD)."},
 				"due_to":            map[string]any{"type": "string", "format": "date", "description": "Only tasks due on or before this date (YYYY-MM-DD)."},
@@ -98,6 +101,7 @@ func init() {
 			"Find tasks whose title or description contains the query (case-insensitive), or that carry a label named like it (the name holds the query, or the query is the name with a plural s or es: errands finds errand). Open tasks only unless include_completed is true. Paged like list_tasks.",
 			object([]string{"query"}, map[string]any{
 				"query":             map[string]any{"type": "string", "minLength": 1, "description": "Text to look for."},
+				"project_id":        map[string]any{"type": "string", "description": "Only search tasks of this project (see list_projects)."},
 				"workspace":         workspaceProp,
 				"include_completed": completedArg,
 				"timezone":          timezoneProp,
@@ -114,6 +118,108 @@ func init() {
 			})),
 		read: (*Registry).todaySummary,
 	})
+	register(tool{
+		def: readDef("list_members", "List project members",
+			"List the people who can be assigned tasks in a project (id, name, email and role), for list_tasks assignee filters and update_tasks assignee values.",
+			object([]string{"project_id"}, map[string]any{
+				"project_id": map[string]any{"type": "string", "description": "Project id (see list_projects)."},
+			})),
+		read: (*Registry).listMembers,
+	})
+	register(tool{
+		def: readDef("list_fields", "List fields",
+			"List the custom field definitions that apply to a project (or all live custom fields), plus the built-in completion fields release, completion_method and completion_note.",
+			object(nil, map[string]any{
+				"project_id": map[string]any{"type": "string", "description": "Project id (see list_projects); omit for every live custom field."},
+			})),
+		read: (*Registry).listFields,
+	})
+}
+
+// listMembers returns the people of a project's sharing scope. A personal or
+// unshared project can assign only its owner (the caller).
+func (r *Registry) listMembers(ctx context.Context, userID string, a args) (map[string]any, error) {
+	pid, err := a.str("project_id")
+	if err != nil {
+		return nil, err
+	}
+	if pid == "" {
+		return nil, argErr("project_id: a project id is required (see list_projects)")
+	}
+	snap, err := r.load(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	if _, ok := snap.projects[pid]; !ok {
+		return nil, notFound("project", []string{pid})
+	}
+	type memberOut struct {
+		ID    string `json:"id"`
+		Name  string `json:"name,omitempty"`
+		Email string `json:"email,omitempty"`
+		Role  string `json:"role"`
+	}
+	members := []memberOut{}
+	if rows, ok := snap.memberRows[pid]; ok && len(rows) > 0 {
+		for _, m := range rows {
+			members = append(members, memberOut{ID: m.UserID, Name: m.Name, Email: m.Email, Role: m.Role})
+		}
+	} else {
+		members = append(members, memberOut{ID: userID, Name: snap.people[userID], Role: "owner"})
+	}
+	return map[string]any{"project_id": pid, "members": members, "server_time": r.serverTime()}, nil
+}
+
+// listFields lists custom field definitions (for one project when asked) and
+// the built-in completion fields, so an assistant can discover their types.
+func (r *Registry) listFields(ctx context.Context, userID string, a args) (map[string]any, error) {
+	pid, err := a.str("project_id")
+	if err != nil {
+		return nil, err
+	}
+	snap, err := r.load(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	fields := []fieldOut{}
+	if pid != "" {
+		if _, ok := snap.projects[pid]; !ok {
+			return nil, notFound("project", []string{pid})
+		}
+		fields = snap.renderFields(pid)
+	} else {
+		seen := map[string]bool{}
+		for _, def := range snap.allFieldDefs {
+			f := fieldOut{ID: str(def, "id"), Type: str(def, "type"), Untrusted: fieldText{Name: str(def, "name")}}
+			if seen[f.ID] {
+				continue
+			}
+			seen[f.ID] = true
+			if f.Type == "choice" {
+				if opts := rawStr(def, "options"); e2ee.IsCiphertext(opts) {
+					f.Untrusted.Options = []string{e2ee.Placeholder}
+				} else {
+					f.Untrusted.Options = opsync.FieldOptions(opts)
+				}
+			}
+			fields = append(fields, f)
+		}
+	}
+	type builtinField struct {
+		ID    string `json:"id"`
+		Type  string `json:"type"`
+		Label string `json:"label"`
+	}
+	return map[string]any{
+		"project_id": pid,
+		"fields":     fields,
+		"builtin_fields": []builtinField{
+			{ID: "release", Type: "boolean", Label: "Release (是否发布)"},
+			{ID: "completion_method", Type: "string", Label: "Completion method (完成方式)"},
+			{ID: "completion_note", Type: "string", Label: "Completion note (完成说明)"},
+		},
+		"server_time": r.serverTime(),
+	}, nil
 }
 
 func (r *Registry) today(loc *time.Location) string {
@@ -277,7 +383,8 @@ type taskQuery struct {
 	available      *bool
 	projectID      string
 	workspace      string
-	label          string
+	assignee       string
+	labels         []string
 	priority       int
 	dueFrom, dueTo string
 	// sector is "", a period or "carried" (OpenSpec change time-sectors).
@@ -303,9 +410,11 @@ func parseTaskQuery(a args) (taskQuery, error) {
 	switch q.view {
 	case "":
 		q.view = "all"
-	case "all", "inbox", "today", "upcoming", "someday", "anytime":
+	case "done":
+		q.view = "completed"
+	case "all", "inbox", "today", "upcoming", "someday", "anytime", "completed", "unfinished", "in-progress", "overdue":
 	default:
-		return q, argErr("view: must be one of all, inbox, today, upcoming, someday, anytime")
+		return q, argErr("view: must be one of all, inbox, today, upcoming, someday, anytime, completed, done, unfinished, in-progress, overdue")
 	}
 	if a.present("blocked") {
 		b, err := a.boolean("blocked")
@@ -324,8 +433,44 @@ func parseTaskQuery(a args) (taskQuery, error) {
 	if q.projectID, err = a.str("project_id"); err != nil {
 		return q, err
 	}
-	if q.label, err = a.str("label"); err != nil {
+	if q.assignee, err = a.str("assignee"); err != nil {
 		return q, err
+	}
+	if raw, ok := a["label"]; ok && string(raw) != "null" {
+		var one string
+		if json.Unmarshal(raw, &one) == nil {
+			if strings.TrimSpace(one) != "" {
+				q.labels = []string{strings.TrimSpace(one)}
+			}
+		} else {
+			var many []string
+			if json.Unmarshal(raw, &many) != nil {
+				return q, argErr("label: must be a string or an array of strings")
+			}
+			if len(many) > 50 {
+				return q, argErr("label: at most 50 labels")
+			}
+			for _, l := range many {
+				l = strings.TrimSpace(l)
+				if l == "" {
+					return q, argErr("label: names must not be empty")
+				}
+				q.labels = append(q.labels, l)
+			}
+		}
+	}
+	if raw, ok := a["labels"]; ok && string(raw) != "null" {
+		var many []string
+		if json.Unmarshal(raw, &many) != nil || len(many) == 0 || len(many) > 50 {
+			return q, argErr("labels: must be an array of 1 to 50 label names or ids")
+		}
+		for _, l := range many {
+			l = strings.TrimSpace(l)
+			if l == "" {
+				return q, argErr("labels: names must not be empty")
+			}
+			q.labels = append(q.labels, l)
+		}
 	}
 	if q.workspace, err = a.str("workspace"); err != nil {
 		return q, err
@@ -419,11 +564,17 @@ func (r *Registry) queryTasks(snap *snapshot, q taskQuery) (map[string]any, erro
 	if err != nil {
 		return nil, err
 	}
-	var wantLabels map[string]bool
-	if q.label != "" {
-		if wantLabels = snap.labelIDs(q.label); len(wantLabels) == 0 {
-			return nil, argErr("label: no such label")
+	var wantLabels []map[string]bool
+	for _, label := range q.labels {
+		ids := snap.labelIDs(label)
+		if len(ids) == 0 {
+			return nil, argErr("label: no such label: " + label)
 		}
+		wantLabels = append(wantLabels, ids)
+	}
+	var assigneeIDs map[string]bool
+	if who := strings.TrimSpace(q.assignee); who != "" {
+		assigneeIDs = snap.assigneeFilterIDs(who, snap.userID)
 	}
 	items := []keyed[taskOut]{}
 	inInbox := snap.inboxRule()
@@ -469,6 +620,24 @@ func (r *Registry) queryTasks(snap *snapshot, q taskQuery) (map[string]any, erro
 			if !inbox.Anytime(plannedOf(t)) {
 				continue
 			}
+		case "completed":
+			if open || string(t["skipped"]) == "true" {
+				continue
+			}
+		case "unfinished":
+			deadline := str(t, "deadline")
+			if !open || deadline == "" || deadline >= today {
+				continue
+			}
+		case "in-progress":
+			deadline := str(t, "deadline")
+			if !open || (deadline != "" && deadline < today) {
+				continue
+			}
+		case "overdue":
+			if !open || d == nil || date >= today || isTargetHabit(t) {
+				continue
+			}
 		}
 		if q.blocked != nil && snap.blockedNow(t) != *q.blocked {
 			continue
@@ -476,7 +645,7 @@ func (r *Registry) queryTasks(snap *snapshot, q taskQuery) (map[string]any, erro
 		if q.available != nil && flows.Available(str(t, "id")) != *q.available {
 			continue
 		}
-		if !open && !q.includeCompleted && q.completedAfter == 0 && q.completedBefore == 0 {
+		if q.view != "completed" && !open && !q.includeCompleted && q.completedAfter == 0 && q.completedBefore == 0 {
 			continue
 		}
 		// A habit's skipped occurrence record is not a completion (habits D6).
@@ -492,13 +661,28 @@ func (r *Registry) queryTasks(snap *snapshot, q taskQuery) (map[string]any, erro
 		if (q.dueFrom != "" || q.dueTo != "") && (d == nil || (q.dueFrom != "" && date < q.dueFrom) || (q.dueTo != "" && date > q.dueTo)) {
 			continue
 		}
-		if wantLabels != nil && !hasAny(stringList(t, "labels"), wantLabels) {
+		if len(wantLabels) > 0 {
+			ok := true
+			for _, want := range wantLabels {
+				if !hasAny(stringList(t, "labels"), want) {
+					ok = false
+					break
+				}
+			}
+			if !ok {
+				continue
+			}
+		}
+		if assigneeIDs != nil && !assigneeIDs[str(t, "assignee_id")] {
 			continue
 		}
 		if sec := str(t, "sector"); q.sector != "" && !(sec == q.sector || (q.sector == "carried" && sector.Carried(sec, today, 1))) {
 			continue
 		}
 		out, key := snap.render(t, q.loc, today, false), taskKey(t, q.loc)
+		if !out.Encrypted {
+			out.Title = str(t, "title")
+		}
 		if q.scope != nil {
 			key = q.scope.score(t, &out, dueKey(t, q.loc))
 		}

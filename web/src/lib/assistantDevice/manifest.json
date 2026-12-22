@@ -94,7 +94,7 @@
     {
       "name": "list_tasks",
       "kind": "read",
-      "description": "List tasks with filters. view: all (default), inbox (open tasks without a project that are not scheduled: no do-on date, start date or Someday), today (open tasks due today or overdue, overdue first), upcoming (open tasks due after today), someday (open tasks parked in Someday) or anytime (open tasks with no do-on date, deadline or start). blocked: true lists only tasks waiting for an open task, false only the others. available: true lists only tasks that can be done now (open, not blocked, not waiting for an earlier step of a sequential project or section, neither in Someday nor starting later), false only the others. Tasks of archived projects are left out unless project_id names that project. Results are paged: pass next_cursor back as cursor.",
+      "description": "List tasks with filters. view: all (default), inbox (open tasks without a project that are not scheduled: no do-on date, start date or Someday), today (open tasks due today or overdue, overdue first), upcoming (open tasks due after today), someday (open tasks parked in Someday), anytime (open tasks with no do-on date, deadline or start), completed (finished tasks, newest first; done is an alias), unfinished (open tasks past their deadline), in-progress (every other open task) or overdue (open tasks whose do-on date is before today). blocked: true lists only tasks waiting for an open task, false only the others. available: true lists only tasks that can be done now (open, not blocked, not waiting for an earlier step of a sequential project or section, neither in Someday nor starting later), false only the others. assignee filters by a person (account id, email, name or me); label accepts one label or an array, and a task must carry every label named. Tasks of archived projects are left out unless project_id names that project. Results are paged: pass next_cursor back as cursor.",
       "input_schema": {
         "additionalProperties": false,
         "properties": {
@@ -118,7 +118,7 @@
             "type": "boolean"
           },
           "label": {
-            "description": "Only tasks carrying this label (name, case-insensitive, or id; a plural of a label's name finds it: errands for errand).",
+            "description": "Only tasks carrying this label (name, case-insensitive, or id; a plural of a label's name finds it: errands for errand). An array is also accepted for several labels.",
             "type": "string"
           },
           "limit": {
@@ -149,7 +149,12 @@
               "today",
               "upcoming",
               "someday",
-              "anytime"
+              "anytime",
+              "completed",
+              "done",
+              "unfinished",
+              "in-progress",
+              "overdue"
             ],
             "type": "string"
           }
@@ -179,7 +184,7 @@
             "type": "boolean"
           },
           "label": {
-            "description": "Only tasks carrying this label (name, case-insensitive, or id; a plural of a label's name finds it: errands for errand).",
+            "description": "Only tasks carrying this label (name, case-insensitive, or id; a plural of a label's name finds it: errands for errand). An array is also accepted for several labels.",
             "type": "string"
           },
           "limit": {
@@ -206,7 +211,12 @@
               "today",
               "upcoming",
               "someday",
-              "anytime"
+              "anytime",
+              "completed",
+              "done",
+              "unfinished",
+              "in-progress",
+              "overdue"
             ],
             "type": "string"
           }
@@ -236,7 +246,7 @@
             "type": "boolean"
           },
           "label": {
-            "description": "Only tasks carrying this label (name, case-insensitive, or id; a plural of a label's name finds it: errands for errand).",
+            "description": "Only tasks carrying this label (name, case-insensitive, or id; a plural of a label's name finds it: errands for errand). An array is also accepted for several labels.",
             "type": "string"
           },
           "limit": {
@@ -263,7 +273,12 @@
               "today",
               "upcoming",
               "someday",
-              "anytime"
+              "anytime",
+              "completed",
+              "done",
+              "unfinished",
+              "in-progress",
+              "overdue"
             ],
             "type": "string"
           }

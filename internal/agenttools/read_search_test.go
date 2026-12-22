@@ -36,7 +36,7 @@ func searchFixture(t *testing.T, fillers int) *fixture {
 // searchJSON is search_tasks' answer over a snapshot.
 func searchJSON(t *testing.T, snap *snapshot, needle string, includeCompleted bool) string {
 	t.Helper()
-	list, _, err := page(snap.searchItems(needle, "", includeCompleted, time.UTC, "2030-01-10"), "", MaxItems)
+	list, _, err := page(snap.searchItems(needle, "", "", includeCompleted, time.UTC, "2030-01-10"), "", MaxItems)
 	if err != nil {
 		t.Fatal(err)
 	}

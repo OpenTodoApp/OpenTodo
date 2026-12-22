@@ -84,3 +84,33 @@ func (snap *snapshot) assignee(p string, c Caller, pid, who string) (string, err
 	}
 	return "", argErr(p + "assignee: " + who + " is not a member of the task's project")
 }
+
+// assigneeFilterIDs resolves a list_tasks assignee filter (account id, email,
+// name or me) to the account ids it names. Unknown values match that literal
+// id only, so an id for a person outside the shared projects can still be used.
+func (snap *snapshot) assigneeFilterIDs(who, me string) map[string]bool {
+	who = strings.TrimSpace(who)
+	if strings.EqualFold(who, "me") {
+		return map[string]bool{me: true}
+	}
+	want := strings.ToLower(who)
+	ids := map[string]bool{}
+	for id, name := range snap.people {
+		if strings.ToLower(id) == want || strings.ToLower(name) == want {
+			ids[id] = true
+		}
+	}
+	for _, members := range snap.memberRows {
+		for _, m := range members {
+			if strings.ToLower(m.UserID) == want ||
+				(m.Email != "" && strings.ToLower(m.Email) == want) ||
+				(m.Name != "" && strings.ToLower(m.Name) == want) {
+				ids[m.UserID] = true
+			}
+		}
+	}
+	if len(ids) == 0 {
+		ids[who] = true
+	}
+	return ids
+}

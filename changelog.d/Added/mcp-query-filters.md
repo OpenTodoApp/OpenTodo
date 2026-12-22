@@ -1,0 +1,1 @@
+- **MCP task queries gain completed, unfinished, in-progress and overdue views, assignee and multi-label filters, project-scoped search, top-level titles, and `list_members` and `list_fields` lookups.**

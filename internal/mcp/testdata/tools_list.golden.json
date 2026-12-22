@@ -35,10 +35,14 @@
         "readOnlyHint": true,
         "title": "List tasks"
       },
-      "description": "List tasks with filters. view: all (default), inbox (open tasks without a project that are not scheduled: no do-on date, start date or Someday), today (open tasks due today or overdue, overdue first), upcoming (open tasks due after today), someday (open tasks parked in Someday) or anytime (open tasks with no do-on date, deadline or start). blocked: true lists only tasks waiting for an open task, false only the others. available: true lists only tasks that can be done now (open, not blocked, not waiting for an earlier step of a sequential project or section, neither in Someday nor starting later), false only the others. Tasks of archived projects are left out unless project_id names that project. Results are paged: pass next_cursor back as cursor.",
+      "description": "List tasks with filters. view: all (default), inbox (open tasks without a project that are not scheduled: no do-on date, start date or Someday), today (open tasks due today or overdue, overdue first), upcoming (open tasks due after today), someday (open tasks parked in Someday), anytime (open tasks with no do-on date, deadline or start), completed (finished tasks, newest first; done is an alias), unfinished (open tasks past their deadline), in-progress (every other open task) or overdue (open tasks whose do-on date is before today). blocked: true lists only tasks waiting for an open task, false only the others. available: true lists only tasks that can be done now (open, not blocked, not waiting for an earlier step of a sequential project or section, neither in Someday nor starting later), false only the others. assignee filters by a person (account id, email, name or me); label accepts one label or an array, and a task must carry every label named. Tasks of archived projects are left out unless project_id names that project. Results are paged: pass next_cursor back as cursor.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "assignee": {
+            "description": "Only tasks assigned to this person: account id, email, name or me.",
+            "type": "string"
+          },
           "available": {
             "description": "true: only tasks that can be done now; false: only tasks that cannot.",
             "type": "boolean"
@@ -75,8 +79,17 @@
             "type": "boolean"
           },
           "label": {
-            "description": "Only tasks carrying this label (name, case-insensitive, or id; a plural of a label's name finds it: errands for errand).",
+            "description": "Only tasks carrying this label (name, case-insensitive, or id; a plural of a label's name finds it: errands for errand). An array is also accepted for several labels.",
             "type": "string"
+          },
+          "labels": {
+            "description": "Only tasks carrying every one of these labels (names, case-insensitive, or ids).",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
           },
           "limit": {
             "description": "Maximum number of tasks to return (default and maximum 200).",
@@ -119,7 +132,12 @@
               "today",
               "upcoming",
               "someday",
-              "anytime"
+              "anytime",
+              "completed",
+              "done",
+              "unfinished",
+              "in-progress",
+              "overdue"
             ],
             "type": "string"
           },
@@ -189,6 +207,10 @@
             "minimum": 1,
             "type": "integer"
           },
+          "project_id": {
+            "description": "Only search tasks of this project (see list_projects).",
+            "type": "string"
+          },
           "query": {
             "description": "Text to look for.",
             "minLength": 1,
@@ -232,6 +254,53 @@
       },
       "name": "today_summary",
       "title": "Today summary"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List project members"
+      },
+      "description": "List the people who can be assigned tasks in a project (id, name, email and role), for list_tasks assignee filters and update_tasks assignee values.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "description": "Project id (see list_projects).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "type": "object"
+      },
+      "name": "list_members",
+      "title": "List project members"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List fields"
+      },
+      "description": "List the custom field definitions that apply to a project (or all live custom fields), plus the built-in completion fields release, completion_method and completion_note.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "description": "Project id (see list_projects); omit for every live custom field.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "list_fields",
+      "title": "List fields"
     },
     {
       "annotations": {

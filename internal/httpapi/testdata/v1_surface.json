@@ -3184,6 +3184,22 @@
       },
       "kind": "read"
     },
+    "list_fields": {
+      "arguments": {
+        "project_id": "string?"
+      },
+      "kind": "read",
+      "result": {
+        "_notice": "string",
+        "builtin_fields": "array",
+        "builtin_fields[].id": "string",
+        "builtin_fields[].label": "string",
+        "builtin_fields[].type": "string",
+        "fields": "array",
+        "project_id": "string",
+        "server_time": "string"
+      }
+    },
     "list_frames": {
       "arguments": {
         "from": "string?",
@@ -3229,6 +3245,12 @@
         "total": "number",
         "truncated": "boolean"
       }
+    },
+    "list_members": {
+      "arguments": {
+        "project_id": "string"
+      },
+      "kind": "read"
     },
     "list_notes": {
       "arguments": {
@@ -3318,6 +3340,7 @@
     },
     "list_tasks": {
       "arguments": {
+        "assignee": "string?",
         "available": "boolean?",
         "blocked": "boolean?",
         "completed_after": "string?",
@@ -3327,6 +3350,7 @@
         "due_to": "string?",
         "include_completed": "boolean?",
         "label": "string?",
+        "labels": "array?",
         "limit": "integer?",
         "priority": "integer?",
         "project_id": "string?",
@@ -3356,6 +3380,7 @@
         "tasks[].priority": "number",
         "tasks[].project_id": "string",
         "tasks[].recurrence": "string",
+        "tasks[].title": "string",
         "tasks[].tracked_minutes": "number",
         "tasks[].tracked_minutes_occurrence": "number",
         "tasks[].untrusted_text": "object",
@@ -3486,6 +3511,7 @@
         "cursor": "string?",
         "include_completed": "boolean?",
         "limit": "integer?",
+        "project_id": "string?",
         "query": "string",
         "timezone": "string?",
         "workspace": "string?"

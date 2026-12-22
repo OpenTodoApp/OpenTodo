@@ -42,6 +42,10 @@ func (r *Registry) searchTasks(ctx context.Context, userID string, a args) (map[
 	if err != nil {
 		return nil, err
 	}
+	projectID, err := a.str("project_id")
+	if err != nil {
+		return nil, err
+	}
 	needle := strings.ToLower(query)
 	snap, err := r.loadWith(ctx, userID, r.searchReader(userID, needle, wsArg))
 	if err != nil {
@@ -51,8 +55,13 @@ func (r *Registry) searchTasks(ctx context.Context, userID string, a args) (map[
 	if err != nil {
 		return nil, err
 	}
+	if projectID != "" {
+		if _, ok := snap.projects[projectID]; !ok {
+			return nil, argErr("project_id: no such project")
+		}
+	}
 	today := r.today(loc)
-	items := snap.searchItems(needle, ws, includeCompleted, loc, today)
+	items := snap.searchItems(needle, ws, projectID, includeCompleted, loc, today)
 	list, next, err := page(items, cursor, limit)
 	if err != nil {
 		return nil, err
@@ -61,11 +70,14 @@ func (r *Registry) searchTasks(ctx context.Context, userID string, a args) (map[
 }
 
 // searchItems renders the snapshot's tasks that match a search.
-func (snap *snapshot) searchItems(needle, ws string, includeCompleted bool, loc *time.Location, today string) []keyed[taskOut] {
+func (snap *snapshot) searchItems(needle, ws, projectID string, includeCompleted bool, loc *time.Location, today string) []keyed[taskOut] {
 	items := []keyed[taskOut]{}
 	labels := searchLabels(snap.labelList, needle)
 	for _, t := range snap.tasks {
 		if !snap.listed(t, false) || (!includeCompleted && !isOpen(t)) {
+			continue
+		}
+		if projectID != "" && str(t, "project_id") != projectID {
 			continue
 		}
 		if ws != "" && snap.partition().Task(str(t, "id")) != ws {
