@@ -37,7 +37,7 @@ import { readTaskOpen, setTaskOpen, type TaskOpenPref } from '../lib/userPrefs'
 import { useLoaded } from '../lib/useLoaded'
 import { chooseBackgroundPicture } from '../lib/backgroundPictureFile'
 import { BACKGROUND_PICTURE_MODES, removeBackgroundPicture, setBackgroundPictureMode, useBackgroundPicture, useBackgroundPictureMode, type BackgroundPictureMode, type PictureError } from '../lib/backgroundPicture'
-import { readRowClick, ROW_CLICK_LABEL, ROW_CLICK_PREFS, setRowClick, useServerRowClick, type RowClickMode, type RowClickPref } from '../lib/rowClickPref'
+import { panelOpensPage, readRowClick, ROW_CLICK_LABEL, ROW_CLICK_PREFS, setPanelOpensPage, setRowClick, useServerRowClick, type RowClickMode, type RowClickPref } from '../lib/rowClickPref'
 import { accountRowLayout, ROW_LAYOUTS, setAccountRowLayout, type RowLayout } from '../lib/rowLayout'
 import { ROW_LAYOUT_LABEL } from './views/DisplayPanel'
 import { PRIORITY_CIRCLE_STYLES, readPriorityCircleStyle, setPriorityCircleStyle, type PriorityCircleStyle } from '../lib/priorityCircleStyle'
@@ -417,14 +417,20 @@ export function TaskDetailsSection() {
   const row = usePrefsRow()
   const serverClick = useServerRowClick()
   return <TaskDetailsView value={readTaskOpen(row)} onChange={(v) => act(setTaskOpen(v))}
-    click={{ value: readRowClick(row), server: serverClick, onChange: (v) => act(setRowClick(v)) }} />
+    click={{ value: readRowClick(row), server: serverClick, onChange: (v) => act(setRowClick(v)) }}
+    page={{ on: panelOpensPage(row), onChange: (on) => act(setPanelOpensPage(on)) }} />
 }
 
-export function TaskDetailsView({ value, onChange, click }: { value: TaskOpenPref; onChange: (v: TaskOpenPref) => void; click?: { value: RowClickPref; server: RowClickMode; onChange: (v: RowClickPref) => void } }) {
+export function TaskDetailsView({ value, onChange, click, page }: { value: TaskOpenPref; onChange: (v: TaskOpenPref) => void; click?: { value: RowClickPref; server: RowClickMode; onChange: (v: RowClickPref) => void }; page?: { on: boolean; onChange: (on: boolean) => void } }) {
   return (
     <SettingsSection {...cardCopy('task-details')}>
       <SettingRow id="task-open" {...rowCopy('task-details', 'open')}
         control={<Segmented label={t('Open tasks')} items={TASK_OPEN} labels={TASK_OPEN_LABEL} value={value} onChange={onChange} testId="task-open" />} />
+      {/* #3311: with the side panel, a double-click or Enter may keep the task there. */}
+      {page && value === 'panel' && (
+        <SettingRow id="panel-page" {...rowCopy('task-details', 'page')}
+          control={<Switch checked={page.on} onChange={page.onChange} label={rowCopy('task-details', 'page').label} hideLabel />} />
+      )}
       {/* Click a task to (click-default D1): the account's choice, or the server's default. */}
       {click && (
         <SettingRow id="row-click" {...rowCopy('task-details', 'click')} htmlFor="row-click-select" control={

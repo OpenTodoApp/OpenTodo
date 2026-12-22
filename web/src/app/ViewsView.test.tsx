@@ -30,7 +30,7 @@ async function choose(id: string) {
   await click(button('New dashboard'))
   await waitFor(() => !!document.querySelector('[data-testid="new-board"]'))
   const options = [...document.querySelectorAll('[data-board-choice]')].map((e) => e.getAttribute('data-board-choice'))
-  expect(options).toEqual(['empty', 'eisenhower'])
+  expect(options).toEqual(['empty', 'eisenhower', 'week-ahead'])
   await click(document.querySelector(`[data-board-choice="${id}"] input`)!)
   await click(button('Next'))
   await waitFor(() => !!nameInput())

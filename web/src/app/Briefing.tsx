@@ -17,6 +17,8 @@ import { dayClosed } from '../lib/review'
 import { openBriefingTask, openNotifications, openUpcomingDay, revealTasks } from './briefingLinks'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { routePath } from './router'
+import { useTodayView } from './task-list/useTodayView'
+import type { Task } from '../lib/types'
 import { useToday } from './useViews'
 
 /**
@@ -25,6 +27,8 @@ import { useToday } from './useViews'
  * row and the preferences). It is never worded from a part of them: a clause that arrived
  * a frame later made the sentence a line longer and moved the list under it (today-no-shift).
  */
+const NO_PICKED: readonly Task[] = []
+
 export function useBriefing(view: 'today' | 'upcoming' | null): Briefing | null | undefined {
   const tasks = useLiveTasks()
   const projects = useLiveProjects()
@@ -36,11 +40,13 @@ export function useBriefing(view: 'today' | 'upcoming' | null): Briefing | null 
   const notifications = useNotificationsRead()
   const prefs = useUserPrefsRow()
   const me = useMe()
+  // The saved view Today also shows (today-also-shows) counts as Today's.
+  const picked = useTodayView(view === 'today', tasks ?? NO_PICKED, today)?.tasks
   return useMemo(() => {
     if (!view) return null
     if (!tasks || !notifications || review === undefined || prefs === undefined) return undefined
-    return briefingFacts({ view, today, tasks, projects, dayLength, notifications, closed: dayClosed(review, today), dayStart, me })
-  }, [view, tasks, projects, today, dayLength, notifications, review, prefs, dayStart, me])
+    return briefingFacts({ view, today, tasks, projects, dayLength, notifications, closed: dayClosed(review, today), dayStart, me, picked })
+  }, [view, tasks, projects, today, dayLength, notifications, review, prefs, dayStart, me, picked])
 }
 
 /** A plain click (not one that opens a new tab) runs `go` instead of following the address. */

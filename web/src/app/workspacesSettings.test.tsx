@@ -5,7 +5,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
-import { createProject, resetDeviceId } from '../lib/ops'
+import { createProject, mutate, planProject, resetDeviceId } from '../lib/ops'
 import type { User, Workspace, WorkspaceEntry } from '../lib/types'
 import { storeWorkspaces, switchTo } from '../lib/workspaces'
 import { click, flush, render, type, visibleText, minWidthPx, waitFor } from '../ui/test-utils'
@@ -109,6 +109,29 @@ describe('Settings → Workspaces', () => {
     expect(m.container.querySelector('[data-add-workspace-member]')).toBeNull()
     expect(m.container.querySelector('[data-workspace-members] select')).toBeNull()
     await m.unmount()
+  })
+
+  // #3428: the leave dialog names the projects the person owns there, which stay theirs.
+  it('Leave names your own projects in the workspace, not the ones shared with you', async () => {
+    await seed([
+      entry('w-p', { default: true, name: 'Personal' }),
+      entry('w-club', { name: 'Club', role: 'member', ownerId: 'u3' }, [{ userId: 'u3', name: 'Cleo', role: 'owner' }, { userId: 'u1', name: 'Ada', role: 'member' }]),
+    ])
+    await switchTo('w-club')
+    const add = async (name: string, workspaceId: string) => { const { id, change } = await planProject({ name, workspaceId }); await mutate('project', id, change.patch); return id }
+    await add('Garden plan', 'w-club')
+    const theirs = await add('Club rota', 'w-club')
+    await add('Chores', 'w-p')
+    await db.memberships.put({ projectId: theirs, role: 'editor', ownerId: 'u3', members: [] })
+    const r = await render(<WorkspacesSettings user={user} />)
+    await waitFor(() => r.container.textContent!.includes('Leave workspace'))
+    const leave = [...r.container.querySelectorAll('button')].find((b) => b.textContent === 'Leave')!
+    await click(leave)
+    await waitFor(() => !!document.querySelector('[data-leave-own-projects]'))
+    const consequence = visibleText(document.querySelector('[data-leave-consequence]')!)
+    expect(consequence).toContain('show in Personal')
+    expect([...document.querySelectorAll('[data-leave-own-projects] li')].map((li) => li.textContent)).toEqual(['Garden plan'])
+    await r.unmount()
   })
 
   it('the default workspace shows General and Features only', async () => {

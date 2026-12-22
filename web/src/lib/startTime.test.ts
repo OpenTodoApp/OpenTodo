@@ -46,6 +46,21 @@ describe('deferral by time (D2)', () => {
     expect(inToday(task('2026-10-21', '23:00'), '2026-10-21')).toBe(true)
   })
 
+  it('with Wait for start times on, a task due today waits for its start time; an overdue one does not (#3195)', () => {
+    advanceStartClock([], at('2026-10-21T08:30:00'))
+    const due = { ...task('2026-10-21', '23:59'), due: { date: '2026-10-21' } } as Task
+    const deadline = { ...task('2026-10-21', '23:59'), deadline: '2026-10-21' } as Task
+    const overdue = { ...task('2026-10-21', '23:59'), due: { date: '2026-10-20' } } as Task
+    expect(inToday(due, '2026-10-21', true)).toBe(false)
+    expect(inToday(deadline, '2026-10-21', true)).toBe(false)
+    expect(inToday(overdue, '2026-10-21', true)).toBe(true)
+    // Off, the default: listed all day, as before.
+    expect(inToday(due, '2026-10-21')).toBe(true)
+    expect(inToday(due, '2026-10-21', false)).toBe(true)
+    advanceStartClock([], at('2026-10-21T23:59:00'))
+    expect(inToday(due, '2026-10-21', true)).toBe(true)
+  })
+
   it('a time on Someday or without a start is ignored', () => {
     expect(startMoment(task('someday', '09:00'))).toBeNull()
     expect(startMoment(task(null, '09:00'))).toBeNull()

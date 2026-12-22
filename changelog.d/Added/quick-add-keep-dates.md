@@ -1,0 +1,1 @@
+- **Keep dates in titles.** Settings → Capture → Quick add → Keep dates in titles: "22 December Fix the car" stays the whole title and is still due on 22 December. Off by default, set per device. ([#3432](https://github.com/OpenTodoApp/OpenTodo/issues/3432))

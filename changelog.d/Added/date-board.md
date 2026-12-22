@@ -1,0 +1,1 @@
+- **Week ahead board.** New board offers **Week ahead**: Today (with overdue tasks), Tomorrow, Rest of the week and Later, by due date. Dragging a card moves its day and keeps its time, and each column is a filter you can edit. ([#3334](https://github.com/OpenTodoApp/OpenTodo/issues/3334))

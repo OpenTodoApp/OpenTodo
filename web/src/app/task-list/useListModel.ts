@@ -22,6 +22,8 @@ import { orderRank } from '../../lib/viewOrder'
 import { useAccountRowLayout } from '../../lib/rowLayout'
 import { useReviewRow, useUserPrefsRow } from '../../lib/localData'
 import { focusTasks } from '../../lib/review'
+import { useTodayView } from './useTodayView'
+import { startTimeHolds } from '../../lib/startTimeHold'
 import { bentoList, readBento, readBentoOrder, readFocusStyle } from '../../lib/bento'
 import { othersTasksShown, upcomingStartsWithToday } from '../../lib/userPrefs'
 import { dayPartsOn } from '../../lib/dayParts'
@@ -307,7 +309,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   )).current
   const routeRef = useRef<ListScope>(scope)
   routeRef.current = scope
-  const viewTasks = viewOf.get(allTasks, route.view, listId, projects, today, zone, userId, upcomingToday, othersShown)
+  const viewTasks = viewOf.get(allTasks, route.view, listId, projects, today, startTimeHolds(accountPrefs) ? `${zone}|hold` : zone /* Wait for start times (#3195) changes Today's tasks */, userId, upcomingToday, othersShown)
   // The last day Upcoming lists, before its filters, so calendar events stay when a filter hides the tasks.
   // viewTasks already recomputes when the zone changes, so this follows it.
   const upcomingThrough = useMemo(() => {
@@ -439,6 +441,7 @@ export function useListModel(route: ListRoute, userId?: string) {
     const list = readFocusStyle(accountPrefs) === 'bento' ? bentoList(readBento(review, today, open), readBentoOrder(accountPrefs)) : open
     return list.length ? list : undefined
   }, [route.view, review, today, taskMap, allTasks, accountPrefs])
+  const picked = useTodayView(route.view === 'today', allTasks, today) // A saved view Today also shows (today-also-shows), under the focus.
   // A write keeps every group and row it did not change (list-rendering-at-scale D6).
   // The project shows its Sub-projects group: its own tasks take a Tasks group (subprojects-above-tasks); in the list layout its
   // sub-projects open in place, without an arrow under a grouping or the columns layout (subproject-inline D1, D6).
@@ -449,10 +452,10 @@ export function useListModel(route: ListRoute, userId?: string) {
   const slotStart = useSlotStart() // Today and Upcoming sort a slotted task at its slot's start (slot-list-order D1); other lists ignore it.
   const groups = useMemo<ListGroup[]>(() => (keptGroups.current = keepGroups(keptGroups.current, listGroups({
     view: route.view, tasks, laterTasks, projectId, timeline: layout.timeline, tree, subProjects, today, resolved: dt.resolved, collapsed, blocked: held, taskMap,
-    projects, projectMap, fields: sortFields, fieldPlacement, score, board, columns, buckets, sectionCount: liveSections.length, collapsedSections, logbook, display, labels, people: directory, manualOrder, dayParts, closedList, doneToday, focus,
+    projects, projectMap, fields: sortFields, fieldPlacement, score, board, columns, buckets, sectionCount: liveSections.length, collapsedSections, logbook, display, labels, people: directory, manualOrder, dayParts, closedList, doneToday, focus, picked,
     upcomingToday, todayDisplay, todayContextFilter, subProjectList: sub.list, slotStart,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- zone: a zone change re-groups zoned dues (absolute-datetimes)
-  }))), [dt.resolved, fieldPlacement, tree, subProjects, tasks, laterTasks, projectId, layout.timeline, route.view, today, zone, collapsed, held, taskMap, projects, projectMap, score, board, columns, buckets, liveSections, collapsedSections, logbook, display, labels, directory, manualOrder, dayParts, closedList, doneToday, focus, upcomingToday, todayDisplay, todayContextFilter, sub.list, slotStart])
+  }))), [dt.resolved, fieldPlacement, tree, subProjects, tasks, laterTasks, projectId, layout.timeline, route.view, today, zone, collapsed, held, taskMap, projects, projectMap, score, board, columns, buckets, liveSections, collapsedSections, logbook, display, labels, directory, manualOrder, dayParts, closedList, doneToday, focus, picked, upcomingToday, todayDisplay, todayContextFilter, sub.list, slotStart])
   // Upcoming's projected occurrences (series-occurrences D4): off by default, per device; never rows.
   const projectedGroups = useUpcomingGroups(route.view === 'upcoming', groups, { allTasks, projects, today, zone, duration: filterKey ? duration : null, queryTest, resolved: dt.resolved })
   const rows = useMemo(() => groups.flatMap((g) => g.rows), [groups])

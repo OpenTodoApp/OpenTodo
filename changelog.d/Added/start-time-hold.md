@@ -1,0 +1,1 @@
+- **Wait for start times.** In Today's **Display options**, a task due today whose start time is later today can wait for it before Today lists it. Off by default; an overdue task always shows. ([#3195](https://github.com/OpenTodoApp/OpenTodo/issues/3195))

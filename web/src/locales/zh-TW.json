@@ -8370,5 +8370,20 @@
   "⤼ Skip": "⤼ 跳過",
   "Priority details": "優先順序詳細資訊",
   "“{title}” completed": "已完成「{title}」",
-  "“{title}” reopened": "已重新開啟「{title}」"
+  "“{title}” reopened": "已重新開啟「{title}」",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "「12月22日 修車」的到期日為 12 月 22 日，並保留完整標題。",
+  "Double-click opens the page": "按兩下開啟頁面",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "在面板顯示的任務上按 Enter 也一樣。關閉後任務會留在面板中。",
+  "Share with them": "與他們共用",
+  "“{project}” is shared like “{parent}”.": "「{project}」已依「{parent}」的方式共用。",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "「{project}」現在位於「{parent}」中。要與相同的人共用嗎？",
+  "Keep dates in titles": "在標題中保留日期",
+  "Your own projects stay yours and show in {workspace}:": "你自己的專案仍歸你所有，並顯示在 {workspace} 中：",
+  "Also show": "同時顯示",
+  "Day after tomorrow": "後天",
+  "Day, then project": "按天，再按專案",
+  "Four views over the due date: drag a card to move its day.": "依到期日分為四欄：拖曳卡片即可變更日期。",
+  "Rest of the week": "本週剩餘",
+  "Week ahead": "未來一週",
+  "Wait for start times": "等到開始時間"
 }

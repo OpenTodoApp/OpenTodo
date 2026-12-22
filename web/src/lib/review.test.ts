@@ -7,7 +7,7 @@ import { db, useDatabase } from './db'
 import { applyOps, createTask, mutate, resetDeviceId, updateTask } from './ops'
 import { compute, periodFor } from './stats'
 import { undoBatch } from './undo'
-import { closeLabel, closeTheDay, seedFocus, tomorrowsTasks, daySummary, planCarryOver, type CarryDecision, type CarryTask } from './closeDay'
+import { closeLabel, closeTheDay, decisionOf, seedFocus, tomorrowsTasks, daySummary, planCarryOver, type CarryDecision, type CarryTask } from './closeDay'
 import { areasOf, carryOverOf, closeDay, closedDayOf, reopenDay, dayClosed, yesterdaysNote, finishReview, firstUnfinished, focusTasks, markProjectReviewed, monthlyDue, reviewAgo, reviewDue, reviewSteps, walkCandidates, pausedCount, type ReviewInput } from './review'
 import { reviewDate, reviewEveryOf, reviewIsDue } from './reviewCadence'
 import type { Membership, Project, Task } from './types'
@@ -288,6 +288,15 @@ describe('Close the day (close-the-day 2.1–2.4)', () => {
     const s = daySummary(sumInput([...open, ...done]), { focus_date: TODAY, focus: 'd1,d2,o1' })
     expect([s.planned, s.done, s.focusDone, s.focusTotal]).toEqual([8, 5, 2, 3])
     expect(s.unfinished.map((x) => x.task.id).sort()).toEqual(['o1', 'o2', 'o3'])
+  })
+
+  it('the saved view Today also shows is planned; its undated tasks are kept unless decided (today-also-shows)', () => {
+    const dated = task('dated', { due: { date: TODAY } })
+    const undated = task('undated')
+    const s = daySummary(sumInput([dated, undated]), null, 1, [undated, dated])
+    expect(s.planned).toBe(2)
+    expect(s.unfinished.map((x) => [x.task.id, !!x.reopened])).toEqual([['dated', false], ['undated', true]])
+    expect(decisionOf(new Map(), s.unfinished[1])).toEqual({ kind: 'keep' })
   })
 
   it('Nothing was planned: zero everywhere; a focus from yesterday counts nothing', () => {

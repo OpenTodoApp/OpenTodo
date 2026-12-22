@@ -1,0 +1,1 @@
+- **Leaving a workspace names your own projects.** The Leave dialog now lists the projects you own in that workspace: they stay yours and show in your default workspace. ([#3428](https://github.com/OpenTodoApp/OpenTodo/issues/3428))

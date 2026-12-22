@@ -33,6 +33,19 @@ describe('subtasks', () => {
     await unmount()
   })
 
+  it('a typed subtask reads quick-add syntax but stays in its parent\'s project (#3326)', async () => {
+    const home = await createTask({ title: 'Renovate' })
+    const { container, unmount } = await open(home)
+    const input = section(container).querySelector('textarea[aria-label="Add subtask"]') as HTMLTextAreaElement
+    await type(input, 'Buy paint tomorrow p1 #Garden')
+    await key(input, 'Enter')
+    await waitFor(() => section(container).querySelectorAll('li').length === 1)
+    const sub = (await db.tasks.toArray()).find((t) => t.parent_id === home)
+    expect(sub).toMatchObject({ title: 'Buy paint #Garden', priority: 1, parent_id: home })
+    expect(sub!.due?.date).toBeTruthy()
+    await unmount()
+  })
+
   it('an open subtask shows its do date and labels after its title; a completed one does not (#2791)', async () => {
     const id = await createTask({ title: 'Renovate' })
     const paint = await createSubtask(id, 'Paint')
@@ -110,13 +123,13 @@ describe('a long subtask wraps', () => {
     const copy = s.querySelector<HTMLElement>('[data-add-subtask] [data-line-field-copy]')!
     expect(copy.getAttribute('aria-hidden')).toBe('true')
     expect(copy.parentElement).toBe(field.parentElement)
-    await type(field, 'Ask the hotel whether the late check-in\non Friday still works')
-    expect(field.value).toBe('Ask the hotel whether the late check-in on Friday still works')
-    expect(copy.textContent).toBe('Ask the hotel whether the late check-in on Friday still works\u200b')
+    await type(field, 'Ask the hotel whether the late check-in\nat night still works')
+    expect(field.value).toBe('Ask the hotel whether the late check-in at night still works')
+    expect(copy.textContent).toBe('Ask the hotel whether the late check-in at night still works\u200b')
     field.focus()
     await key(field, 'Enter')
     await waitFor(() => s.querySelectorAll('li').length === 1)
-    expect(s.querySelector('li')!.textContent).toBe('Ask the hotel whether the late check-in on Friday still works')
+    expect(s.querySelector('li')!.textContent).toBe('Ask the hotel whether the late check-in at night still works')
     expect(field.value).toBe('')
     await waitFor(() => document.activeElement === field)
     await unmount()

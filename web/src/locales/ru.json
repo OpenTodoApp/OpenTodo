@@ -8370,5 +8370,20 @@
   "Move out of “{task}”": "Вынести из «{task}»",
   "Edit frame {title}…": "Изменить рамку {title}…",
   "“{title}” completed": "Задача «{title}» выполнена",
-  "“{title}” reopened": "Задача «{title}» открыта снова"
+  "“{title}” reopened": "Задача «{title}» открыта снова",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "«22 декабря Починить машину» получает срок 22 декабря и сохраняет всё название.",
+  "Double-click opens the page": "Двойной щелчок открывает страницу",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "А также Enter на задаче в боковой панели. Если выключено, задача остаётся в панели.",
+  "Share with them": "Поделиться с ними",
+  "“{project}” is shared like “{parent}”.": "«{project}» теперь доступен так же, как «{parent}».",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "«{project}» теперь в «{parent}». Открыть доступ тем же людям?",
+  "Keep dates in titles": "Сохранять даты в названии",
+  "Your own projects stay yours and show in {workspace}:": "Ваши собственные проекты останутся вашими и появятся в {workspace}:",
+  "Also show": "Также показывать",
+  "Day after tomorrow": "Послезавтра",
+  "Day, then project": "День, затем проект",
+  "Four views over the due date: drag a card to move its day.": "Четыре представления по сроку: перетащите карточку, чтобы сменить её день.",
+  "Rest of the week": "Остаток недели",
+  "Week ahead": "Неделя вперёд",
+  "Wait for start times": "Ждать времени начала"
 }

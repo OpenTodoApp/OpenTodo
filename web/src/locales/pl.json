@@ -8370,5 +8370,20 @@
   "Move out of “{task}”": "Wyjmij z „{task}”",
   "Edit frame {title}…": "Edytuj ramkę {title}…",
   "“{title}” completed": "Ukończono zadanie „{title}”",
-  "“{title}” reopened": "Ponownie otwarto zadanie „{title}”"
+  "“{title}” reopened": "Ponownie otwarto zadanie „{title}”",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "„22 grudnia Naprawić samochód” ma termin 22 grudnia i zachowuje cały tytuł.",
+  "Double-click opens the page": "Dwuklik otwiera stronę",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Także Enter na zadaniu pokazanym w panelu. Wyłączone: zadanie zostaje w panelu.",
+  "Share with them": "Udostępnij im",
+  "“{project}” is shared like “{parent}”.": "„{project}” jest udostępniony jak „{parent}”.",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "„{project}” jest teraz w „{parent}”. Udostępnić tym samym osobom?",
+  "Keep dates in titles": "Zachowaj daty w tytule",
+  "Your own projects stay yours and show in {workspace}:": "Twoje własne projekty zostają twoje i pojawią się w {workspace}:",
+  "Also show": "Pokaż też",
+  "Day after tomorrow": "Pojutrze",
+  "Day, then project": "Dzień, potem projekt",
+  "Four views over the due date: drag a card to move its day.": "Cztery widoki według terminu: przeciągnij kartę, aby zmienić jej dzień.",
+  "Rest of the week": "Reszta tygodnia",
+  "Week ahead": "Tydzień naprzód",
+  "Wait for start times": "Czekaj na godzinę startu"
 }

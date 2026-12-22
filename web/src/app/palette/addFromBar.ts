@@ -118,6 +118,7 @@ export async function lineToInput(line: string, projects: readonly ProjectRef[],
     sectors: await timeSectorsPreferred(),
     // Links become link attachments, as in quick add (quick-add-links), once signed in.
     links: !!(await currentUserId()),
+    keepDates: settings.keepDates,
   })
   return parsed.title ? toTaskInput(parsed, { labels, createLabel: createLabelByName }) : { title: line }
 }

@@ -36,6 +36,12 @@ describe('briefing facts', () => {
     })
   }
 
+  it('counts the saved view Today also shows (today-also-shows)', () => {
+    const undated = task({ title: 'Pick' })
+    const b = briefingFacts({ view: 'today', today: fixtures.today, tasks: [undated], projects: [], dayLength: fixtures.dayLength, notifications: [], closed: false, dayStart: 0, picked: [undated] })
+    expect(b).toMatchObject({ mode: 'today', open: 1 })
+  })
+
   it('a target habit is never late (#2948)', () => {
     const b = briefingFacts({
       view: 'today', today: fixtures.today, projects: [], dayLength: 480, notifications: [], closed: false, dayStart: 0,

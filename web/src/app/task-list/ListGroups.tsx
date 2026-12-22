@@ -747,18 +747,19 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
   // Every closed day of Upcoming that holds tasks reads as a summarised bar, however it was closed (#2203):
   // a date, Today and its parts, or Today grouped by None (`day:all`). Other lists keep the count only.
   const closedDay = collapsed && liveRows(g.rows) > 0 && (summary || (view === 'upcoming' && (!!g.dropDay || g.key === 'day:all')))
-  return (
+  const section = (
     // Upcoming's day groups take a dragged task anywhere on them (upcoming-drag), resolved by the drag as `drop:day:<date>`.
-    <section className={`${closedDay ? 'mb-1' : 'mb-3'}${g.dropDay ? ' rounded-control data-drop-active:ring-2 data-drop-active:ring-accent' : ''}${activeTodayDrop === g.key ? ' rounded-control ring-2 ring-accent' : ''}`} data-group={g.key} data-day-summary-bar={closedDay ? '' : undefined}
+    <section className={`${closedDay ? 'mb-1' : 'mb-3'}${g.edge ? ' border-s-[3px] border-strong ps-1' : ''}${g.dropDay ? ' rounded-control data-drop-active:ring-2 data-drop-active:ring-accent' : ''}${activeTodayDrop === g.key ? ' rounded-control ring-2 ring-accent' : ''}`} data-group={g.key} data-day-summary-bar={closedDay ? '' : undefined}
       data-drop-target={todayDropTarget?.(g) ? `today-group:${g.key}` : undefined}
-      data-task-drop={g.dropDay ? `day:${g.dropDay}` : undefined}>
+      data-task-drop={g.dropDay ? `day:${g.dropDay}` : undefined}
+      style={g.edge && project?.color ? { borderInlineStartColor: project.color } : undefined}>
       {g.folded !== undefined ? inTable(fieldColumns, barDrop(editable && g.dropProject ? taskDrop.project(g.dropProject) : undefined, (
         <ListGroupHeader title={g.heading ?? ''} count={g.count} detail={g.folded ? g.detail : undefined} collapsed={g.folded} onToggle={() => toggleCollapsed(g.openKey ?? BLOCKED_OPEN_KEY)}
           actions={view === 'today' && g.key === 'done' ? <LogWinAction /> : undefined}
           actionsAlwaysVisible={g.key === 'done'} />
       ))) : g.heading && inTable(fieldColumns, barDrop(g.dropPart && `part:${g.dropPart}`, (
         <ListGroupHeader title={g.heading} count={g.note || (events && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: g.heading }) : g.note} kind={g.named ? 'named' : 'generated'}
-          icon={project?.icon} countLabel={view === 'completed' ? completedCount : undefined}
+          icon={project?.icon} countLabel={view === 'completed' ? completedCount : undefined} level={g.edge ? 3 : undefined}
           collapsed={collapsed} onToggle={toggle} detail={closedDay ? <SummaryTitles rows={g.rows} /> : undefined}
           actions={earlier ? earlierActions?.(g.rows.filter((r) => !isGhost(r.task)).map((r) => r.task.id)) : undefined} actionsAlwaysVisible={earlier} />
       ), g.dropPart))}
@@ -776,6 +777,8 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
       {!(g.heading && collapsed) && (g.projected?.length || g.projectedNote) ? <Suspense fallback={null}><ProjectedGroupRows g={g} projects={projects} /></Suspense> : null}
     </section>
   )
+  // Completed by day, then project: the day's heading above its first project block.
+  return g.over ? <><h2 className="mt-4 mb-1 px-1 text-body font-semibold text-strong" data-day-heading>{g.over}</h2>{section}</> : section
 }
 
 /** The device key that records a summarised day as opened (the collapsed-groups store keeps the exceptions). */

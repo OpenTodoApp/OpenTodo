@@ -8370,5 +8370,20 @@
   "Move out of “{task}”": "Aus „{task}“ herausnehmen",
   "Edit frame {title}…": "Rahmen {title} bearbeiten…",
   "“{title}” completed": "„{title}“ erledigt",
-  "“{title}” reopened": "„{title}“ wieder geöffnet"
+  "“{title}” reopened": "„{title}“ wieder geöffnet",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "„22. Dezember Auto reparieren“ ist am 22. Dezember fällig und behält den ganzen Titel.",
+  "Double-click opens the page": "Doppelklick öffnet die Seite",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Auch Enter auf der Aufgabe im Seitenbereich. Aus: Die Aufgabe bleibt im Seitenbereich.",
+  "Share with them": "Mit ihnen teilen",
+  "“{project}” is shared like “{parent}”.": "„{project}“ ist jetzt wie „{parent}“ geteilt.",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "„{project}“ ist jetzt in „{parent}“. Mit denselben Personen teilen?",
+  "Keep dates in titles": "Datum im Titel behalten",
+  "Your own projects stay yours and show in {workspace}:": "Deine eigenen Projekte bleiben deine und erscheinen in {workspace}:",
+  "Also show": "Auch zeigen",
+  "Day after tomorrow": "Übermorgen",
+  "Day, then project": "Tag, dann Projekt",
+  "Four views over the due date: drag a card to move its day.": "Vier Ansichten nach Fälligkeit: Ziehe eine Karte, um ihren Tag zu ändern.",
+  "Rest of the week": "Rest der Woche",
+  "Week ahead": "Woche voraus",
+  "Wait for start times": "Auf Startzeiten warten"
 }

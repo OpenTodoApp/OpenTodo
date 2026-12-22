@@ -76,6 +76,7 @@
     <string name="widget_project_pick">Bir proje seçin</string>
     <string name="widget_project_pick_label">Proje seç, şu an %1$s</string>
     <string name="widget_project_unlock">Proje seçmek için OpenTodo’nun kilidini açın.</string>
+    <string name="widget_project_views">Görünümler</string>
     <string name="widget_tomorrow">Yarın</string>
     <string name="widget_calendar">Takvim</string>
     <string name="widget_calendar_description">Görevi olan günleriyle ay</string>

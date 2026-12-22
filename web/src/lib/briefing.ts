@@ -8,7 +8,7 @@
 import { calendarTasks, dayLoad } from './calendar'
 import { addDaysISO, daysBetweenISO, localDueOf, logicalDay } from './dates'
 import { blockedMap } from './dependencies'
-import { todayList, upcomingList, withoutArchived } from './dayLists'
+import { todayList, upcomingList, withPicked, withoutArchived } from './dayLists'
 import { compareDueThenPriority } from './ordering'
 import type { AppNotification, Project, Task } from './types'
 import { overdueInToday, restsBetweenCheckIns, upcomingDate } from './views'
@@ -69,6 +69,8 @@ export interface BriefingInput {
   dayStart: number
   /** The viewer: tasks assigned to someone else are not counted (personal-views-assignee). */
   me?: string | null
+  /** The open tasks of the saved view Today also shows (today-also-shows): counted as Today's. */
+  picked?: readonly Task[]
 }
 
 const titleOf = (task: Task): BriefingTask => {
@@ -126,7 +128,7 @@ export function briefingFacts(input: BriefingInput): Briefing {
     return { mode: 'upcoming', count, facts: later.length ? [{ kind: 'full', dates: later }] : [], tomorrow }
   }
 
-  const list = todayList(all, today, input.me)
+  const list = withPicked(todayList(all, today, input.me), input.picked)
   if (list.length === 0) {
     const doneToday = input.closed || all.some((x) => x.completed_at && !x.skipped && logicalDay(x.completed_at, input.dayStart) === today)
     return { mode: doneToday ? 'done' : 'clear', tomorrow }

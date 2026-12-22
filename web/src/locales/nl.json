@@ -8370,5 +8370,20 @@
   "Move out of “{task}”": "Uit “{task}” halen",
   "Edit frame {title}…": "Tijdblok {title} bewerken…",
   "“{title}” completed": "“{title}” voltooid",
-  "“{title}” reopened": "“{title}” heropend"
+  "“{title}” reopened": "“{title}” heropend",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "‘22 december Auto repareren’ is op 22 december en houdt de hele titel.",
+  "Double-click opens the page": "Dubbelklikken opent de pagina",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Ook Enter op de taak in het paneel. Uit: de taak blijft in het paneel.",
+  "Share with them": "Met hen delen",
+  "“{project}” is shared like “{parent}”.": "‘{project}’ is gedeeld zoals ‘{parent}’.",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "‘{project}’ staat nu in ‘{parent}’. Delen met dezelfde mensen?",
+  "Keep dates in titles": "Datums in de titel houden",
+  "Your own projects stay yours and show in {workspace}:": "Je eigen projecten blijven van jou en staan in {workspace}:",
+  "Also show": "Toon ook",
+  "Day after tomorrow": "Overmorgen",
+  "Day, then project": "Dag, dan project",
+  "Four views over the due date: drag a card to move its day.": "Vier weergaven op vervaldatum: sleep een kaart om de dag te wijzigen.",
+  "Rest of the week": "Rest van de week",
+  "Week ahead": "Week vooruit",
+  "Wait for start times": "Wachten op starttijden"
 }

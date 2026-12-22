@@ -13,6 +13,8 @@ enum WidgetPublication {
     static let completedKind = "CompletedWidget"
     /// The Inbox widget (inbox-widget D1), drawn from the same publication.
     static let inboxKind = "InboxWidget"
+    /// The Project widget (ios-project-widget D1), drawn from the same publication.
+    static let projectKind = "ProjectWidget"
 
     struct Task: Decodable, Equatable {
         let id: String
@@ -115,6 +117,117 @@ enum WidgetPublication {
         }
     }
 
+    /// One list the Project widget shows (ios-project-widget D1): a project, or a saved view
+    /// (widget-saved-view), with its name, its open count and its first rows in its own order.
+    /// Locked: the id and the count, no name and no rows.
+    struct TaskList: Decodable, Equatable {
+        let id: String
+        let name: String?
+        let count: Int
+        let tasks: [Task]
+
+        init(id: String, name: String?, count: Int, tasks: [Task]) {
+            self.id = id
+            self.name = name
+            self.count = count
+            self.tasks = tasks
+        }
+
+        private enum CodingKeys: String, CodingKey { case id, name, count, tasks }
+        private struct Row: Decodable {
+            let id: String
+            let title: String?
+            let priority: Int?
+            let due: String?
+            let time: String?
+            let deadline: String?
+            let subtasks: Subtasks?
+
+            private enum CodingKeys: String, CodingKey { case id, title, priority, due, time, deadline, subtasks }
+
+            /// The details are read leniently: one that cannot be read is left out, not the row.
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                id = try c.decode(String.self, forKey: .id)
+                title = try? c.decodeIfPresent(String.self, forKey: .title)
+                priority = try? c.decodeIfPresent(Int.self, forKey: .priority)
+                due = try? c.decodeIfPresent(String.self, forKey: .due)
+                time = try? c.decodeIfPresent(String.self, forKey: .time)
+                deadline = try? c.decodeIfPresent(String.self, forKey: .deadline)
+                subtasks = try? c.decodeIfPresent(Subtasks.self, forKey: .subtasks)
+            }
+        }
+
+        private struct LenientRow: Decodable {
+            let row: Row?
+            init(from decoder: Decoder) throws { row = try? Row(from: decoder) }
+        }
+
+        /// Throws only without an id, so the list is left out, not the publication. A row is drawn
+        /// as a Today row: its time, its due date (the occurrence a tick names), never overdue.
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decode(String.self, forKey: .id)
+            guard !id.isEmpty else { throw DecodingError.dataCorruptedError(forKey: .id, in: c, debugDescription: "empty id") }
+            name = (try? c.decodeIfPresent(String.self, forKey: .name)).map { String($0.prefix(100)) }
+            let rows = ((try? c.decodeIfPresent([LenientRow].self, forKey: .tasks)) ?? []).compactMap(\.row).filter { !$0.id.isEmpty }.prefix(TaskList.maxRows)
+            tasks = rows.map {
+                Task(id: $0.id, title: $0.title, time: $0.time.flatMap { WidgetPublication.isTime($0) ? $0 : nil }, priority: $0.priority ?? 4, overdue: false,
+                     due: $0.due.flatMap { WidgetPublication.isDay($0) ? $0 : nil },
+                     deadline: $0.deadline.flatMap { WidgetPublication.isDay($0) ? $0 : nil }, subtasks: Subtasks.valid($0.subtasks))
+            }
+            count = max(tasks.count, (try? c.decodeIfPresent(Int.self, forKey: .count)) ?? tasks.count)
+        }
+
+        /// At most 50 lists of at most 20 rows (shellPublish.ts PROJECT_MAX, PROJECT_ROWS).
+        static let maxLists = 50
+        static let maxRows = 20
+    }
+
+    /// A list of lists that never throws: one that cannot be read is left out, a value that is
+    /// not a list reads as none, so the other widgets still read the rest of the publication.
+    struct TaskLists: Decodable, Equatable {
+        let items: [TaskList]
+
+        init(_ items: [TaskList]) { self.items = items }
+
+        private struct Lenient: Decodable {
+            let list: TaskList?
+            init(from decoder: Decoder) throws { list = try? TaskList(from: decoder) }
+        }
+
+        init(from decoder: Decoder) throws {
+            let all = (try? decoder.singleValueContainer().decode([Lenient].self)) ?? []
+            items = Array(all.compactMap(\.list).prefix(TaskList.maxLists))
+        }
+    }
+
+    /// A saved view's id in the Project widget's choice, as on Android (WidgetModel.VIEW_PREFIX).
+    static let viewPrefix = "view:"
+
+    /// `HH:MM` in ASCII digits and nothing after.
+    static func isTime(_ s: String) -> Bool {
+        s.range(of: #"\A[0-9]{2}:[0-9]{2}\z"#, options: .regularExpression) != nil
+    }
+
+    /// One path segment, percent-encoded: a slash or a `?` in an id stays inside it.
+    static func segment(_ id: String) -> String? {
+        guard !id.isEmpty else { return nil }
+        return id.addingPercentEncoding(withAllowedCharacters: unreserved)
+    }
+
+    /// What a tap on the Project widget opens: `opentodo://project/<id>`, or `opentodo://view/<id>`
+    /// for a saved view chosen in its place (widget-saved-view).
+    static func listLink(_ choice: String) -> URL? {
+        let isView = choice.hasPrefix(viewPrefix)
+        guard let encoded = segment(isView ? String(choice.dropFirst(viewPrefix.count)) : choice) else { return nil }
+        var components = URLComponents()
+        components.scheme = "opentodo"
+        components.host = isView ? "view" : "project"
+        components.percentEncodedPath = "/" + encoded
+        return components.url
+    }
+
     /// The app icon badge (ios-app-icon-badge D1): the count of each of the next days, `YYYY-MM-DD`,
     /// for the device's Count setting; no counts for Off or a sign-out. A count only, never task content.
     struct Badge: Decodable, Equatable {
@@ -157,6 +270,37 @@ enum WidgetPublication {
         var deadlineDates: Bool? = nil
         /// The app icon badge (ios-app-icon-badge D1); absent from an older web app, which leaves the badge alone.
         var badge: Badge? = nil
+        /// The Project widget's projects and saved views (ios-project-widget D1, widget-saved-view); absent from an older web app.
+        var projects: TaskLists? = nil
+        var views: TaskLists? = nil
+
+        /// The list a Project widget chose: a project's id, or a saved view's prefixed with `view:`;
+        /// nil when none is chosen or the publication no longer lists it.
+        func list(_ choice: String?) -> TaskList? {
+            guard let choice, !choice.isEmpty else { return nil }
+            if choice.hasPrefix(WidgetPublication.viewPrefix) {
+                let id = String(choice.dropFirst(WidgetPublication.viewPrefix.count))
+                return views?.items.first { $0.id == id }
+            }
+            return projects?.items.first { $0.id == choice }
+        }
+
+        /// What the widget's settings offer: the projects, then the saved views, each with its name; none while locked.
+        var pickable: [(choice: String, name: String, isView: Bool)] {
+            guard !locked else { return [] }
+            let p = (projects?.items ?? []).compactMap { l in l.name.map { (choice: l.id, name: $0, isView: false) } }
+            let v = (views?.items ?? []).compactMap { l in l.name.map { (choice: WidgetPublication.viewPrefix + l.id, name: $0, isView: true) } }
+            return p + v
+        }
+
+        /// Every row any widget lists, for a tick and its pruning.
+        var allRows: [Task] {
+            tasks + (inbox?.tasks ?? []) + (projects?.items ?? []).flatMap(\.tasks) + (views?.items ?? []).flatMap(\.tasks)
+        }
+
+        /// A list's rows and count once the `hidden` ticks are left out; none while locked.
+        func visibleRows(_ list: TaskList, hidden: Set<String>) -> [Task] { locked ? [] : list.tasks.filter { !hidden.contains($0.id) } }
+        func visibleCount(_ list: TaskList, hidden: Set<String>) -> Int { max(0, list.count - list.tasks.filter { hidden.contains($0.id) }.count) }
 
         /// The number for the app icon at `now` (ios-app-icon-badge D2): the count of the app's logical
         /// today; nil, leaving the badge as it is, without a badge or without a count for that day.
@@ -273,7 +417,7 @@ enum WidgetPublication {
 
         /// After a publication: only the ticks it still lists and that are not too old.
         static func prune(_ pending: [String: Double], published: Publication?, now: Double) -> [String: Double] {
-            let listed = Set((published?.tasks ?? []).map(\.id) + (published?.inbox?.tasks ?? []).map(\.id))
+            let listed = Set((published?.allRows ?? []).map(\.id))
             return pending.filter { listed.contains($0.key) && now - $0.value >= 0 && now - $0.value < hideFor }
         }
 
@@ -326,7 +470,7 @@ enum WidgetPublication {
     @discardableResult
     static func complete(taskID id: String, now: Date = Date()) -> Bool {
         guard let publication = load(), publication.canComplete,
-              let task = (publication.tasks + (publication.inbox?.tasks ?? [])).first(where: { $0.id == id }) else { return false }
+              let task = publication.allRows.first(where: { $0.id == id }) else { return false }
         var pending = loadPending()
         pending[id] = now.timeIntervalSince1970 * 1000
         savePending(pending)
@@ -435,6 +579,7 @@ enum WidgetPublication {
         WidgetCenter.shared.reloadTimelines(ofKind: kind)
         WidgetCenter.shared.reloadTimelines(ofKind: completedKind)
         WidgetCenter.shared.reloadTimelines(ofKind: inboxKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: projectKind)
         #endif
     }
 }
@@ -443,7 +588,7 @@ enum WidgetPublication {
 /// rows (widget-rows-like-app D2) are read leniently, so a wrong type leaves that one out, never the
 /// whole publication.
 extension WidgetPublication.Publication {
-    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates, badge }
+    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates, badge, projects, views }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -458,7 +603,10 @@ extension WidgetPublication.Publication {
                   dayStart: try? c.decodeIfPresent(Int.self, forKey: .dayStart),
                   deadlineDates: try? c.decodeIfPresent(Bool.self, forKey: .deadlineDates),
                   // A badge that cannot be read is left out, never the publication (ios-app-icon-badge D1).
-                  badge: try? c.decodeIfPresent(WidgetPublication.Badge.self, forKey: .badge))
+                  badge: try? c.decodeIfPresent(WidgetPublication.Badge.self, forKey: .badge),
+                  // The Project widget's lists never cost the publication (ios-project-widget D1).
+                  projects: try? c.decodeIfPresent(WidgetPublication.TaskLists.self, forKey: .projects),
+                  views: try? c.decodeIfPresent(WidgetPublication.TaskLists.self, forKey: .views))
     }
 }
 

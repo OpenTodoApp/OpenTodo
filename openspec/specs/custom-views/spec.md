@@ -277,7 +277,7 @@ Every saved view SHALL have one action menu, the same in the sidebar, the views 
 - **THEN** its row shows its mark, "Deep work", 2 and its menu button, with no query and no Pin or Unpin button, and its menu offers "Unpin from sidebar"
 
 ### Requirement: On-drop rule
-A list view SHALL carry an optional on-drop rule of at most one choice per kind: `add_labels` and `remove_labels` (label ids), `priority` (1 to 4), `due` (`today`, `tomorrow`, `next-week`, `clear`), `start` (`someday`, `clear`), `section` (a project id and one of its sections or none) and `state` (`complete`, `reopen`). It SHALL be edited on the board, synced as one view field that works offline and converges whole by last-writer-wins, and SHALL act only on a drop.
+A list view SHALL carry an optional on-drop rule of at most one choice per kind: `add_labels` and `remove_labels` (label ids), `priority` (1 to 4), `due` (`today`, `tomorrow`, `next-week`, `clear`, or `{in_days: n}` from 0 to 365 days after today; a drop keeps the due time), `start` (`someday`, `clear`), `section` (a project id and one of its sections or none) and `state` (`complete`, `reopen`). It SHALL be edited on the board, synced as one view field that works offline and converges whole by last-writer-wins, and SHALL act only on a drop.
 
 #### Scenario: Edit a column's rule
 - **WHEN** the user opens Arrange on a board, chooses Rule on the panel "Errands" and sets "add label errand" and "due today"
@@ -290,6 +290,10 @@ A list view SHALL carry an optional on-drop rule of at most one choice per kind:
 #### Scenario: Rule names a deleted label
 - **WHEN** a rule adds the label "errand" and that label is deleted afterwards
 - **THEN** the rule editor shows the label as removed, a drop adds nothing for it, and the other parts of the rule still apply
+
+#### Scenario: Day after tomorrow
+- **WHEN** on Wednesday 2026-10-14 a task due 2026-10-22 at 09:30 is dropped on a column whose rule is `due: {in_days: 2}`
+- **THEN** it is due Friday 2026-10-16 at 09:30
 
 ### Requirement: Dropping a card applies the rule
 Dropping a card on a panel with a rule SHALL apply the rule to that task as one batch of ordinary field operations following the single-task rules (a completion rolls a recurring task forward and completes open subtasks; a date un-parks; a project change clears the section; labels are read just before being written and written whole), applied locally first, queued while offline, converging per field by last-writer-wins. A change the task already has SHALL not be written.
@@ -659,3 +663,10 @@ A saved view's Display options SHALL offer, under More options, **No date** with
 #### Scenario: A view with undated tasks first
 - **WHEN** the view "Errands" is grouped by due date and the user picks No date → At the top
 - **THEN** its "No date" group comes first, and the view's API record reads `"undated": "first"`
+
+### Requirement: Week ahead template
+The Week ahead template SHALL create four unpinned saved filters over the due date, each with its rule, and one pinned board of the four in this order: **Today** `due <= today` (overdue included) with due today, **Tomorrow** `tomorrow` with due tomorrow, **Rest of the week** `due > tomorrow & due <= this week` with due in two days, and **Later** `due > this week` with due next week. Each query SHALL parse under the published grammar on the client and the server.
+
+#### Scenario: Columns by due date
+- **WHEN** on Wednesday 2026-10-14, with weeks from Monday, the board shows tasks due 2026-10-12, 2026-10-14, 2026-10-15, 2026-10-17 and 2026-10-22 and one undated task
+- **THEN** the first two are in Today, then one each in Tomorrow, Rest of the week and Later, and the undated task is in none

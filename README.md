@@ -117,6 +117,8 @@ People who use OpenTodo every day build their own apps on its API. These are mad
 | [Odot](https://open-todo.app/get/community/odot/) | An offline-first Android app, by driftywinds | Android |
 | [Buddy for OpenTodo](https://open-todo.app/get/community/buddy/) | A keyboard-first desktop companion, by GibaJr | macOS, Windows, Linux |
 | [otclip](https://open-todo.app/get/community/otclip/) | OpenTodo in your terminal, by Jesse Collins | Linux, macOS, Windows |
+| [OpenTodo for Vicinae and Raycast](https://open-todo.app/get/community/vicinae-raycast/) | Your tasks in the keyboard launcher, by RayBB | macOS, Linux, Windows |
+| [techo5-opentodo](https://open-todo.app/get/community/techo5/) | Today's tasks on an Echo Show running TECHO5, by tioan | Echo Show |
 
 Built something for OpenTodo? [Propose it](https://github.com/OpenTodoApp/OpenTodoWebsite/issues/new?title=Community%20project%3A%20&labels=community) or show it on [Discord](https://discord.gg/mmSsuCRduD). From the project itself: the [browser extension](docs/capture.md), the [Obsidian plugin](docs/obsidian.md), [Home Assistant](https://github.com/OpenTodoApp/opentodo-homeassistant), [n8n](https://github.com/OpenTodoApp/n8n-nodes-opentodo) and the [`ot` command line](docs/cli.md).
 

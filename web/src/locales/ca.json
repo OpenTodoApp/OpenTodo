@@ -8370,5 +8370,20 @@
   "Edit frame {title}…": "Edita la franja horària {title}…",
   "Priority details": "Detalls de prioritat",
   "“{title}” completed": "«{title}» completada",
-  "“{title}” reopened": "«{title}» reoberta"
+  "“{title}” reopened": "«{title}» reoberta",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "«22 de desembre Arreglar el cotxe» venç el 22 de desembre i manté tot el títol.",
+  "Double-click opens the page": "El doble clic obre la pàgina",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "També Retorn a la tasca que mostra el tauler. Desactivat, la tasca es queda al tauler.",
+  "Share with them": "Comparteix-lo amb elles",
+  "“{project}” is shared like “{parent}”.": "«{project}» es comparteix com «{parent}».",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "«{project}» ara és a «{parent}». Vols compartir-lo amb les mateixes persones?",
+  "Keep dates in titles": "Mantén les dates al títol",
+  "Your own projects stay yours and show in {workspace}:": "Els teus propis projectes continuen sent teus i apareixen a {workspace}:",
+  "Also show": "Mostra també",
+  "Day after tomorrow": "Demà passat",
+  "Day, then project": "Dia, després projecte",
+  "Four views over the due date: drag a card to move its day.": "Quatre vistes per data de venciment: arrossega una targeta per canviar-ne el dia.",
+  "Rest of the week": "Resta de la setmana",
+  "Week ahead": "Setmana vinent",
+  "Wait for start times": "Espera l’hora d’inici"
 }

@@ -8370,5 +8370,20 @@
   "Move out of “{task}”": "移出“{task}”",
   "Edit frame {title}…": "编辑时间框 {title}…",
   "“{title}” completed": "已完成“{title}”",
-  "“{title}” reopened": "已重新打开“{title}”"
+  "“{title}” reopened": "已重新打开“{title}”",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "“12月22日 修车”的截止日期为 12 月 22 日，并保留完整标题。",
+  "Double-click opens the page": "双击打开页面",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "在面板显示的任务上按 Enter 也一样。关闭后任务留在面板中。",
+  "Share with them": "与他们共享",
+  "“{project}” is shared like “{parent}”.": "“{project}”已按“{parent}”的方式共享。",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "“{project}”现在位于“{parent}”中。要与相同的人共享吗？",
+  "Keep dates in titles": "在标题中保留日期",
+  "Your own projects stay yours and show in {workspace}:": "你自己的项目仍归你所有，并显示在 {workspace} 中：",
+  "Also show": "同时显示",
+  "Day after tomorrow": "后天",
+  "Day, then project": "按天，再按项目",
+  "Four views over the due date: drag a card to move its day.": "按截止日期分为四栏：拖动卡片即可更改日期。",
+  "Rest of the week": "本周剩余",
+  "Week ahead": "未来一周",
+  "Wait for start times": "等到开始时间"
 }

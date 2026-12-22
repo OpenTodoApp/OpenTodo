@@ -8370,5 +8370,20 @@
   "Move out of “{task}”": "“{task}” görevinden çıkar",
   "Edit frame {title}…": "{title} çerçevesini düzenle…",
   "“{title}” completed": "“{title}” tamamlandı",
-  "“{title}” reopened": "“{title}” yeniden açıldı"
+  "“{title}” reopened": "“{title}” yeniden açıldı",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "“22 Aralık Arabayı tamir et” 22 Aralık’ta biter ve başlığın tamamını korur.",
+  "Double-click opens the page": "Çift tıklama sayfayı açar",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Panelde gösterilen görevde Enter da. Kapalıyken görev panelde kalır.",
+  "Share with them": "Onlarla paylaş",
+  "“{project}” is shared like “{parent}”.": "“{project}”, “{parent}” gibi paylaşıldı.",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "“{project}” artık “{parent}” içinde. Aynı kişilerle paylaşılsın mı?",
+  "Keep dates in titles": "Tarihleri başlıkta tut",
+  "Your own projects stay yours and show in {workspace}:": "Kendi projeleriniz sizde kalır ve {workspace} içinde görünür:",
+  "Also show": "Ayrıca göster",
+  "Day after tomorrow": "Yarından sonra",
+  "Day, then project": "Gün, sonra proje",
+  "Four views over the due date: drag a card to move its day.": "Bitiş tarihine göre dört görünüm: gününü değiştirmek için bir kartı sürükleyin.",
+  "Rest of the week": "Haftanın kalanı",
+  "Week ahead": "Önümüzdeki hafta",
+  "Wait for start times": "Başlangıç saatini bekle"
 }

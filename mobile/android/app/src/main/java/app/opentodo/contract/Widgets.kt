@@ -365,6 +365,7 @@ data class ShellWidgetData(
     val calendar: ShellWidgetCalendar? = null,
     val inbox: ShellWidgetInbox? = null,
     val projects: List<ShellWidgetProject>? = null,
+    val views: List<ShellWidgetProject>? = null,
     val deadlineDates: Boolean? = null,
     val badge: ShellWidgetBadge? = null,
 ) {
@@ -382,6 +383,7 @@ data class ShellWidgetData(
         calendar?.let { put("calendar", it.toJson()) }
         inbox?.let { put("inbox", it.toJson()) }
         projects?.let { put("projects", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        views?.let { put("views", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         deadlineDates?.let { put("deadlineDates", it) }
         badge?.let { put("badge", it.toJson()) }
     }
@@ -402,6 +404,7 @@ data class ShellWidgetData(
             calendar = o.opt("calendar")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetCalendar.fromJson(ContractJson.obj(it, "ShellWidgetData.calendar")) },
             inbox = o.opt("inbox")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetInbox.fromJson(ContractJson.obj(it, "ShellWidgetData.inbox")) },
             projects = o.opt("projects")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.projects", 50) { v, a -> ShellWidgetProject.fromJson(ContractJson.obj(v, a)) } },
+            views = o.opt("views")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.views", 50) { v, a -> ShellWidgetProject.fromJson(ContractJson.obj(v, a)) } },
             deadlineDates = o.opt("deadlineDates")?.let { if (ContractJson.same(it, true)) true else null },
             badge = o.opt("badge")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetBadge.fromJson(ContractJson.obj(it, "ShellWidgetData.badge")) },
         )

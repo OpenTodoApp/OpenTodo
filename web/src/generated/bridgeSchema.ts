@@ -2475,6 +2475,13 @@ export const DEFS: Record<string, Node> = {
         },
         "maxItems": 50
       },
+      "views": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetProject"
+        },
+        "maxItems": 50
+      },
       "deadlineDates": {
         "const": true
       },

@@ -47,3 +47,17 @@ export function rowClickMode(row: Pick<UserPrefs, 'row_click'> | null | undefine
 export function setRowClick(value: RowClickPref): Promise<void> {
   return mutate('user_prefs', USER_PREFS_ID, { row_click: value })
 }
+
+/**
+ * With tasks opening in the side panel (#3311): whether a double-click, or Enter on the
+ * task the panel shows, opens the task's page ("" , the default) or keeps it in the panel
+ * ("never"). The synced `user_prefs.panel_page`, read at the press.
+ */
+export function panelOpensPage(row: Pick<UserPrefs, 'panel_page'> | null | undefined = currentUserPrefsRow()): boolean {
+  return row?.panel_page !== 'never'
+}
+
+/** Chooses for the account as one synced op; works offline. */
+export function setPanelOpensPage(on: boolean): Promise<void> {
+  return mutate('user_prefs', USER_PREFS_ID, { panel_page: on ? '' : 'never' })
+}

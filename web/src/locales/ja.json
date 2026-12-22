@@ -8370,5 +8370,20 @@
   "Move out of “{task}”": "「{task}」から出す",
   "Edit frame {title}…": "フレーム {title} を編集…",
   "“{title}” completed": "「{title}」を完了しました",
-  "“{title}” reopened": "「{title}」を再開しました"
+  "“{title}” reopened": "「{title}」を再開しました",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "「12月22日 車を修理する」は12月22日が期限になり、タイトルはそのまま残ります。",
+  "Double-click opens the page": "ダブルクリックでページを開く",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "パネルに表示中のタスクでの Enter も同じです。オフにするとタスクはパネルに残ります。",
+  "Share with them": "その人たちと共有",
+  "“{project}” is shared like “{parent}”.": "「{project}」を「{parent}」と同じように共有しました。",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "「{project}」は「{parent}」の中に移動しました。同じ人たちと共有しますか？",
+  "Keep dates in titles": "日付をタイトルに残す",
+  "Your own projects stay yours and show in {workspace}:": "あなたが所有するプロジェクトはそのまま残り、{workspace} に表示されます:",
+  "Also show": "あわせて表示",
+  "Day after tomorrow": "明後日",
+  "Day, then project": "日、次にプロジェクト",
+  "Four views over the due date: drag a card to move its day.": "期日による4つの表示：カードをドラッグして日を変更します。",
+  "Rest of the week": "今週の残り",
+  "Week ahead": "今週の見通し",
+  "Wait for start times": "開始時刻まで待つ"
 }

@@ -8370,5 +8370,20 @@
   "Move out of “{task}”": "Flyt ud af »{task}«",
   "Priority details": "Prioritetsdetaljer",
   "“{title}” completed": "»{title}« fuldført",
-  "“{title}” reopened": "»{title}« genåbnet"
+  "“{title}” reopened": "»{title}« genåbnet",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "“22. december Reparer bilen” forfalder den 22. december og beholder hele titlen.",
+  "Double-click opens the page": "Dobbeltklik åbner siden",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Også Enter på opgaven i sidepanelet. Slået fra bliver opgaven i panelet.",
+  "Share with them": "Del med dem",
+  "“{project}” is shared like “{parent}”.": "“{project}” er delt som “{parent}”.",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "“{project}” er nu i “{parent}”. Del med de samme personer?",
+  "Keep dates in titles": "Behold datoer i titlen",
+  "Your own projects stay yours and show in {workspace}:": "Dine egne projekter forbliver dine og vises i {workspace}:",
+  "Also show": "Vis også",
+  "Day after tomorrow": "I overmorgen",
+  "Day, then project": "Dag, derefter projekt",
+  "Four views over the due date: drag a card to move its day.": "Fire visninger efter forfaldsdato: træk et kort for at flytte dets dag.",
+  "Rest of the week": "Resten af ugen",
+  "Week ahead": "Ugen forude",
+  "Wait for start times": "Vent på starttidspunkter"
 }

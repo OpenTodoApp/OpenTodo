@@ -689,7 +689,8 @@ export interface OnDropRule {
   add_labels?: string[]
   remove_labels?: string[]
   priority?: Priority
-  due?: (typeof RULE_DUE)[number]
+  /** A word, or a number of days from today (a "Rest of the week" column: date-board). */
+  due?: (typeof RULE_DUE)[number] | { in_days: number }
   start?: (typeof RULE_START)[number]
   section?: { project_id: string; section_id: string | null }
   state?: (typeof RULE_STATE)[number]
@@ -1185,6 +1186,12 @@ export interface UserPrefs extends UserPrefsFields {
   task_open?: string
   /** Click a task to (click-default D1): 'select' or 'open'; '' and anything else follow the server's default. */
   row_click?: string
+  /** #3311: "never" keeps a double-clicked or Enter-ed task in the side panel instead of opening its page. */
+  panel_page?: string
+  /** #3273: a saved view whose open tasks Today also lists under the focus; '' or an unknown view is none. */
+  today_view?: string
+  /** #3195: 'on' keeps a task due today out of Today until its start time; '' and anything else list it all day. */
+  start_time_hold?: string
   /** The account's task row layout (row-layouts D1): 'line' or 'detailed'; '' and anything else read as 'line'. */
   row_layout?: string
   /** Today's agenda of calendar events (today-agenda D1): 'shown' shows it; '' and anything else read as hidden. */

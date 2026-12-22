@@ -282,6 +282,8 @@ export const SETTINGS_COPY = {
       open: { label: msg('Open tasks'), description: msg('The side panel and the dialog need a window at least 1024 px wide; phones open the page.') },
       // click-default D1: the synced user_prefs.row_click, or the server's default.
       click: { label: msg('Click a task to') },
+      // #3311: the synced user_prefs.panel_page, shown while tasks open in the side panel.
+      page: { label: msg('Double-click opens the page'), description: msg('Also Enter on the task the panel shows. Off keeps the task in the panel.') },
     },
   },
 
@@ -498,6 +500,7 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/quick-add',
     rows: {
       parse: { label: msg('Parse natural language'), description: msg('Dates and times, {project}, {label}, {p1}–{p4} and {estimate}; "quotes" keep text as is.') },
+      keepDates: { label: msg('Keep dates in titles'), description: msg('"22 December Fix the car" is due on 22 December and keeps its whole title.') },
     },
   },
   // The Android app's quick-add notification (android-quick-add-notification D1): the shell's switch for this phone.
@@ -687,6 +690,8 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/server',
     rows: {
       click: { label: msg('Click a task to') },
+      // #3311: the synced user_prefs.panel_page, shown while tasks open in the side panel.
+      page: { label: msg('Double-click opens the page'), description: msg('Also Enter on the task the panel shows. Off keeps the task in the panel.') },
     },
   },
   // Automation rules (automation-rules D9): the owner's switch for every account.

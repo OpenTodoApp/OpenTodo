@@ -76,6 +76,7 @@
     <string name="widget_project_pick">选择项目</string>
     <string name="widget_project_pick_label">选择项目，当前为 %1$s</string>
     <string name="widget_project_unlock">解锁 OpenTodo 以选择项目。</string>
+    <string name="widget_project_views">视图</string>
     <string name="widget_tomorrow">明天</string>
     <string name="widget_calendar">日历</string>
     <string name="widget_calendar_description">本月，标出有任务的日子</string>

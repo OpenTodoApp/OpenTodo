@@ -404,6 +404,17 @@ class WidgetModelTest {
         assertEquals(-1, ProjectPick.checked(m.pickable(), "archived"))
     }
 
+    /** widget-saved-view: saved views follow the projects in the picker, by a prefixed id that opens /views/<id>. */
+    @Test fun savedViewsFollowTheProjects() {
+        val json = withProjects(project("garden", pRow("a"))).removeSuffix("}") + ""","views":[${project("v1", pRow("b"), name = "Picked today")}]}"""
+        val m = WidgetModel.parse(json)!!
+        assertEquals(listOf("garden", "view:v1"), m.pickable().map { it.id })
+        assertEquals("Picked today", m.project("view:v1")?.name)
+        assertEquals("b", m.row("b", null)?.id)
+        assertEquals("/views/v1", WidgetAction.projectPath("view:v1"))
+        assertEquals("/project/garden", WidgetAction.projectPath("garden"))
+    }
+
     /** An older web app publishes no projects; bad entries are left out and the lists capped. */
     @Test fun projectsNeedTheirListAndTameBadEntries() {
         val none = WidgetModel.parse(publication(row("a")))!!

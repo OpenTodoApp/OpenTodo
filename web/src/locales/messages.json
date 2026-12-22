@@ -1,4 +1,7 @@
 {
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "\"after completion\" only applies to day, week, month and year intervals": [
     "web/src/lib/recurrence.ts",
     "web/src/lib/testdata/recurrence-1.0.ts"
@@ -1868,6 +1871,9 @@
   "Already on the list": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Also at": [
     "web/src/app/habits/HabitForm.tsx"
   ],
@@ -1882,6 +1888,9 @@
   ],
   "Also runs by itself": [
     "web/src/app/palette/routineCommand.ts"
+  ],
+  "Also show": [
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Also show in Day and Week": [
     "web/src/app/CalendarSyncDialogs.tsx"
@@ -5104,6 +5113,9 @@
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/shortcuts.ts"
   ],
+  "Day after tomorrow": [
+    "web/src/app/RuleEditor.tsx"
+  ],
   "Day calendar": [
     "web/src/app/CalendarView.tsx"
   ],
@@ -5148,6 +5160,9 @@
     "web/src/app/calendar/PlanRow.tsx",
     "web/src/app/calendar/SpanBand.tsx",
     "web/src/app/calendar/WeekAgenda.tsx"
+  ],
+  "Day, then project": [
+    "web/src/app/completed/CompletedOptionsBody.tsx"
   ],
   "Day-month": [
     "web/src/app/DateTimeSettings.tsx"
@@ -5912,6 +5927,9 @@
   ],
   "Double-click a task to open it. The + button adds tasks, projects and more. Made a mistake? Undo is in the toast and Ctrl+Z.": [
     "web/src/lib/sampleTasks.ts"
+  ],
+  "Double-click opens the page": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Down": [
     "web/src/app/palette/BarParts.tsx"
@@ -7774,6 +7792,9 @@
   "Four views over priority and date: sort work by urgent and important, and drag a card to re-plan it.": [
     "web/src/lib/boardTemplates.ts"
   ],
+  "Four views over the due date: drag a card to move its day.": [
+    "web/src/lib/boardTemplates.ts"
+  ],
   "Frame deleted": [
     "web/src/lib/frames.ts"
   ],
@@ -9619,6 +9640,9 @@
   "Keep completed tasks in place": [
     "web/src/app/ProjectHeader.tsx"
   ],
+  "Keep dates in titles": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Keep editing": [
     "web/src/app/themes/ThemeEditor.tsx"
   ],
@@ -9984,6 +10008,7 @@
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/review/CarryOver.tsx",
     "web/src/app/themes/previewData.ts",
+    "web/src/lib/boardTemplates.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/sectorNames.ts"
   ],
@@ -12271,6 +12296,7 @@
   "No project": [
     "web/src/app/DailyNotesSettings.tsx",
     "web/src/app/SavedViewView.tsx",
+    "web/src/app/completed/CompletedProjectChips.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/palette/index.ts",
@@ -12885,7 +12911,8 @@
   ],
   "Nothing": [
     "web/src/app/AiAccessLine.tsx",
-    "web/src/app/routines/StepCard.tsx"
+    "web/src/app/routines/StepCard.tsx",
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Nothing changes until you apply": [
     "web/src/app/assistant/ChangeSetReview.tsx"
@@ -14556,6 +14583,7 @@
   ],
   "Personal": [
     "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspaceMark.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/lib/templateLibrary.ts",
@@ -15217,6 +15245,7 @@
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/calendar/PlanPanel.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
+    "web/src/app/completed/CompletedProjectChips.tsx",
     "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/review/StatsView.tsx",
@@ -16332,6 +16361,9 @@
   ],
   "Response": [
     "web/src/app/WebhooksPanel.tsx"
+  ],
+  "Rest of the week": [
+    "web/src/lib/boardTemplates.ts"
   ],
   "Restart OpenTodo to finish the restore.": [
     "web/src/app/RestoreSection.tsx"
@@ -17725,6 +17757,9 @@
   ],
   "Share with a public link": [
     "web/src/app/PublicLinksSection.tsx"
+  ],
+  "Share with them": [
+    "web/src/app/parentSharingOffer.ts"
   ],
   "Share {name}": [
     "web/src/app/ShareDialog.tsx"
@@ -21918,6 +21953,7 @@
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/themes/ThemePreview.tsx",
+    "web/src/lib/boardTemplates.ts",
     "web/src/lib/dates.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/logbook.ts",
@@ -22012,6 +22048,7 @@
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
+    "web/src/lib/boardTemplates.ts",
     "web/src/lib/dates.ts",
     "web/src/lib/views.ts",
     "web/src/push-sw.js"
@@ -23312,6 +23349,9 @@
     "web/src/app/EmailScreens.tsx",
     "web/src/app/LinkCard.tsx"
   ],
+  "Wait for start times": [
+    "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
   "Waiting": [
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/app/IssuesPanel.tsx",
@@ -23439,6 +23479,9 @@
     "web/src/app/task-detail/SectorChoice.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/lib/shortcuts.ts"
+  ],
+  "Week ahead": [
+    "web/src/lib/boardTemplates.ts"
   ],
   "Week calendar": [
     "web/src/app/CalendarView.tsx"
@@ -24284,6 +24327,9 @@
   ],
   "Your own names for the four levels. p1 to p4 still work when you type.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Your own projects stay yours and show in {workspace}:": [
+    "web/src/app/WorkspaceGeneral.tsx"
   ],
   "Your own provider ({provider_label}) is kept but unused: own keys are not allowed now.": [
     "web/src/lib/settingsCopy.ts"
@@ -27870,6 +27916,7 @@
     "web/src/app/themes/ContrastPanel.tsx"
   ],
   "{n, plural, one {In # day} other {In # days}}": [
+    "web/src/app/RuleEditor.tsx",
     "web/src/app/rules/RuleFields.tsx"
   ],
   "{n, plural, one {It is deleted for every member. A copy of its # open task goes to your Inbox.} other {It is deleted for every member. Copies of its # open tasks go to your Inbox.}}": [
@@ -28016,7 +28063,7 @@
     "web/src/lib/rules/summary.ts"
   ],
   "{n, plural, one {due in # day} other {due in # days}}": [
-    "web/src/lib/rules/summary.ts"
+    "web/src/lib/rules/index.ts"
   ],
   "{n, plural, one {due within # day} other {due within # days}}": [
     "web/src/lib/rules/summary.ts"
@@ -28752,6 +28799,12 @@
   ],
   "“{name}” would go over your {quota} of attachments.": [
     "web/src/lib/attachments.ts"
+  ],
+  "“{project}” is now in “{parent}”. Share it with the same people?": [
+    "web/src/app/parentSharingOffer.ts"
+  ],
+  "“{project}” is shared like “{parent}”.": [
+    "web/src/app/parentSharingOffer.ts"
   ],
   "“{text}” is not a website address such as https://example.com": [
     "web/src/app/desk/FormShareDialog.tsx"
