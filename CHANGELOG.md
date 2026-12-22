@@ -6,6 +6,38 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.26.0] - 2026-12-22
+
+**Catalan and Danish, calmer habits in Today, and a round of fixes.** OpenTodo now speaks Catalan, with quick add that reads Catalan dates, and Danish, both as community translations. In Today, habits move under Done today once they are all kept, and a habit card has a right-click menu. Rows can leave out the priority details, and Today's tasks at the top of Upcoming can be put in your own order. Sections in the Inbox are kept again, Android quick add starts empty after each add, and a request form's link opens the form.
+
+**Upgrade notes.** No database migration and no new settings.
+
+### Added
+
+- **OpenTodo in Catalan.** Català joins the community translations (Settings → Language and region → Language): the whole web app, push notifications, and quick add that understands Catalan dates, times, repeats, reminders and deadlines such as `demà a les 15:30`, `dimarts que ve`, `cada dilluns i dijous` or `recorda-m’ho 30 minuts abans`. Emails, the extension and the native apps stay in English for now.
+- **Danish (Dansk) as a community translation.** Pick it in **Settings → Account → Language and region → Language**; a community translation is listed last and text it does not have yet is shown in English. To review the catalog or become its maintainer, see [Translating OpenTodo](docs/translating.md#maintainers).
+- **A habit card in Today has a menu.** Right-click it for check-in options, Open and Edit, just as on the Habits screen.
+- **Choose whether rows show priority details.** Turn off Priority details under Display options → Show on rows to hide the extra marks in both One line and Detailed. The circle still shows priority and screen readers still announce it.
+- **MCP: create_tasks returns its new task ids in a top-level `ids` array.** The ids were already in `results[].id`; the array and the tool description now make that easy to find.
+
+### Changed
+
+- **Habits move under Done today once they are all kept.** When every habit of the day is checked in, Today shows Habits at the end of the list, above Close the day, instead of at the top; taking a check-in back brings it up again. On the web, on phones and in the iOS and Android apps.
+
+### Fixed
+
+- **Sections in the Inbox are kept.** Adding one showed "changes were not accepted" and the section went away: the server refused a section without a project.
+- **Today's tasks at the top of Upcoming can be rearranged by hand.** With Start with Today on and Upcoming in Manual order, you can drag (or move with Alt+Up and Alt+Down) the tasks under Today, Morning, Afternoon and This Evening, as on Tomorrow and later days; a task dragged in from another day becomes due today. On the web and in the iOS and Android apps.
+- **Android quick add starts empty after each add.** On some keyboards the title just sent came back with the next key typed, so a second task began with the first one's words.
+- **A request form's link opens the form, not the sign-in screen.** In a browser that had opened OpenTodo before, the app's offline worker answered /f/ links with the app, which asked to sign in until a forced reload.
+- **A frame can be edited when a block covers its title.** Right-click, or long-press, inside a frame on the Day or Week grid: the menu now has "Edit frame …". A task or event at the frame's start hid the only way to open it.
+- **The Android guide says how to keep reminders on phones that stop swiped-away apps.** Xiaomi, Redmi, POCO, Huawei, Honor and some other phones stop an app's alarms and pushes when it is swiped away; [The Android app](docs/android-app.md#when-the-app-is-closed) lists the switch that keeps them on each.
+- **Phone rows write a repeat rule in your language.** A repeating task's row on the phone screens showed the rule as stored, in English ("every tuesday"); it now reads as in the task's details ("jede Woche am Dienstag" in German).
+- **A habit's days are dated as the rest of the app dates them.** The month grid, the thread, the week board and the day's menu built "20 December" by hand, so German read "20 Dezember, erledigt" and US English "20 December" too; they now follow the language and the date format in Settings ("20. Dezember", "Sonntag, 20. Dezember", "December 20").
+- **Your avatar shows your initials next to "You".** In a task's activity and comments, the time log, the history and the assignee and rotation pickers, your own avatar showed the first letter of "You" ("D" for "Du" in German) instead of your initials, as the sidebar shows them.
+- **The sidebar schedule keeps a 12-hour time on one line.** With the 12-hour time format, "AM" and "PM" wrapped onto a line of their own.
+- **The lock beside "encrypted" on the Backups page stays on the text's line.** The icon sat on a line of its own above the words in the encryption badge and status.
+
 ## [1.25.2] - 2026-12-21
 
 **The phone apps' lists work as they did before the native screens.** With the native screens, which became the default in 1.24, the iPhone and Android lists lost a few things the web lists had: they are back. Drag a task to reorder it in Upcoming, the Inbox, projects and labels, or to another day, part of the day or section; hold a task for every action; see a row's details and Detailed rows; open a list's and a section's menus. Close the day hides itself when Reviews is off, the Apple Watch's add button shows its plus again, and Traditional Chinese (Taiwan) joins the languages as a community translation.
@@ -2949,7 +2981,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.2...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.26.0...HEAD
+[1.26.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.2...v1.26.0
 [1.25.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.1...v1.25.2
 [1.25.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.24.0...v1.25.1
 [1.24.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.23.1...v1.24.0

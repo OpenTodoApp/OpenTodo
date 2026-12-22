@@ -1,1 +1,0 @@
-- **The lock beside "encrypted" on the Backups page stays on the text's line.** The icon sat on a line of its own above the words in the encryption badge and status.
