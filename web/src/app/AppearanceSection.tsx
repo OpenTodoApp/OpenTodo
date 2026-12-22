@@ -259,7 +259,7 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
 }
 
 /** The fixed primary destinations, as the destination list names them. */
-const FIXED_LABEL = translatedMap<(typeof FIXED_DESTINATIONS)[number]>({ inbox: msg('Inbox'), today: msg('Today'), upcoming: msg('Upcoming'), anytime: msg('Anytime'), calendar: msg('Calendar'), views: msg('Views') })
+const FIXED_LABEL = translatedMap<(typeof FIXED_DESTINATIONS)[number]>({ inbox: msg('Inbox'), today: msg('Today'), upcoming: msg('Upcoming'), anytime: msg('Anytime'), calendar: msg('Calendar'), views: msg('Views'), unfinished: msg('Unfinished'), 'in-progress': msg('In Progress') })
 const destinationLabel = (id: DestinationId): string => ((FIXED_DESTINATIONS as readonly string[]).includes(id) ? FIXED_LABEL[id as (typeof FIXED_DESTINATIONS)[number]] : PROMOTABLE_LABEL[id as Promotable])
 const COUNTS_LABEL = translatedMap<SidebarCounts>({ today: msg('Inbox and Today'), all: msg('Every list') })
 

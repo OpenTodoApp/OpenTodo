@@ -20,7 +20,7 @@ import { useToday } from '../useViews'
 
 /** The guide section of each list page (user-documentation "Contextual help"); projects use their header's. */
 const HELP_SCREENS: Partial<Record<Route['view'], string>> = {
-  inbox: 'inbox', today: 'today', upcoming: 'upcoming', anytime: 'anytime', someday: 'someday', completed: 'completed', assigned: 'assigned', label: 'label',
+  inbox: 'inbox', today: 'today', upcoming: 'upcoming', anytime: 'anytime', someday: 'someday', completed: 'completed', unfinished: 'completed', 'in-progress': 'completed', assigned: 'assigned', label: 'label',
 }
 
 /**
@@ -55,7 +55,7 @@ export function ListHeader({ route, title, label, meta, subtitle, briefing, brie
   // Print… ends every list's menu (print-lists); the Inbox and a label have their own menu.
   return (
     <>
-      <PageHeader title={route.view === 'someday' || route.view === 'assigned' ? <ViewsCrumb name={title} /> : title} help={HELP_SCREENS[route.view] ?? 'inbox'} actions={phone ? phone.slots : actions} barActions={!!phone}
+      <PageHeader title={route.view === 'someday' || route.view === 'assigned' || route.view === 'unfinished' || route.view === 'in-progress' ? <ViewsCrumb name={title} /> : title} help={HELP_SCREENS[route.view] ?? 'inbox'} actions={phone ? phone.slots : actions} barActions={!!phone}
         overflow={overflow}
         leading={label && <span className="h-3 w-3 rounded-full bg-hue-solid" data-hue={hueFor(label.color)} />}
         meta={meta} subtitle={subtitle} menu={menu} kind={route.view === 'today' || route.view === 'upcoming' ? 'day' : 'tool'}

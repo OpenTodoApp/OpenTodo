@@ -34,7 +34,7 @@ const ANYTIME_DROP = { 'data-task-drop': taskDrop.anytime, className: 'data-drop
  */
 export function useDestinations({ route, collapsed, drawer, hints, prefsRow, today, counts, shared, unreadTotal, on, all = false }: {
   route: Route; collapsed: boolean; drawer: boolean; hints: boolean; prefsRow: UserPrefs | null | undefined; today: string
-  counts: { inbox?: number; today?: number }; shared: boolean; unreadTotal: number; on: (id: FeatureId | null | undefined) => boolean
+  counts: { inbox?: number; today?: number; completed?: number; unfinished?: number; inProgress?: number }; shared: boolean; unreadTotal: number; on: (id: FeatureId | null | undefined) => boolean
   /** All workspaces: Today, Upcoming and the Calendar only (all-workspaces D8). */
   all?: boolean
 }) {
@@ -69,7 +69,7 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   // Each More destination once, as data: an item in the inline group, or a menu item
   // (with its badge as the item's description) in the desktop menu.
   const moreEntries = moreEntriesOf({ shared, reviewDot, reviewText, unreadBadge, unreadTotal, ask: !!assistant?.available, on })
-  const more = moreEntries.map((m) => ({ ...m, node: item(m.route, m.label, m.icon, undefined, m.badge, m.tip) }))
+  const more = moreEntries.map((m) => ({ ...m, node: item(m.route, m.label, m.icon, m.id === 'completed' ? counts.completed : undefined, m.badge, m.tip) }))
   const primaryExtra = all ? [] : more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
   const rest = all ? [] : more.filter((m) => !primaryExtra.includes(m))
   // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Anytime, Calendar and Views.
@@ -167,7 +167,7 @@ const TAB_BAR_VIEWS = new Set<Route['view']>(['inbox', 'today', 'upcoming'])
  * The primary destinations (app-shell "Sidebar structure", fewer-destinations D7), in
  * every "How you work" mode: Inbox, Today, Upcoming, Anytime, Calendar and Views.
  */
-function primaryDestinations(calendarMode: Route['view'], counts: { inbox?: number; today?: number }): { id: string; route: Route; label: string; icon: IconName; count?: number }[] {
+function primaryDestinations(calendarMode: Route['view'], counts: { inbox?: number; today?: number; completed?: number; unfinished?: number; inProgress?: number }): { id: string; route: Route; label: string; icon: IconName; count?: number }[] {
   return [
     { id: 'inbox', route: { view: 'inbox' }, label: t('Inbox'), icon: 'inbox', count: counts.inbox },
     { id: 'today', route: { view: 'today' }, label: t('Today'), icon: 'calendar-check', count: counts.today },
@@ -175,6 +175,8 @@ function primaryDestinations(calendarMode: Route['view'], counts: { inbox?: numb
     { id: 'anytime', route: { view: 'anytime' }, label: t('Anytime'), icon: 'coffee' },
     { id: 'calendar', route: { view: calendarMode } as Route, label: t('Calendar'), icon: 'calendar-range' },
     { id: 'views', route: { view: 'views' }, label: t('Views'), icon: 'rows-3' },
+    { id: 'unfinished', route: { view: 'unfinished' }, label: t('Unfinished'), icon: 'circle-alert', count: counts.unfinished },
+    { id: 'in-progress', route: { view: 'in-progress' }, label: t('In Progress'), icon: 'loader-circle', count: counts.inProgress },
   ]
 }
 

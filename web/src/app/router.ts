@@ -27,6 +27,8 @@ export type Route =
   // The Calendar's Plan mode (planner-view D1): the span starts on `date`, today when absent.
   | { view: 'plan'; date?: string }
   | { view: 'completed' }
+  | { view: 'unfinished' }
+  | { view: 'in-progress' }
   | { view: 'assigned' }
   | { view: 'project'; id: string }
   | { view: 'task'; id: string; asTask?: boolean }
@@ -103,7 +105,7 @@ export type Route =
 export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
   inbox: true, today: true, upcoming: true, someday: true, anytime: true,
   day: true, week: true, month: true, quarter: true, plan: true,
-  completed: true, assigned: true, project: true, task: true, label: true, labels: true,
+  completed: true, unfinished: true, 'in-progress': true, assigned: true, project: true, task: true, label: true, labels: true,
   places: true, place: true, projects: true, filter: true, views: true, view: true,
   triage: false, review: true, waiting: true, focus: false, notes: true,
   rules: false, settings: false, 'theme-editor': false, import: false, help: false,
@@ -216,6 +218,10 @@ export function parseRoute(pathname: string): Route {
       return { view: 'today' }
     case 'completed':
       return { view: 'completed' }
+    case 'unfinished':
+      return { view: 'unfinished' }
+    case 'in-progress':
+      return { view: 'in-progress' }
     case 'assigned':
       return { view: 'assigned' }
     case 'day':

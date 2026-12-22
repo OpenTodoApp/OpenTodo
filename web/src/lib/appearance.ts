@@ -127,7 +127,7 @@ export function setSidebarCounts(value: SidebarCounts): Promise<void> {
 }
 
 /** The destinations that are always primary, in the default order (app-shell "Sidebar structure", fewer-destinations D7). */
-export const FIXED_DESTINATIONS = ['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'views'] as const
+export const FIXED_DESTINATIONS = ['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'views', 'unfinished', 'in-progress'] as const
 export type DestinationId = (typeof FIXED_DESTINATIONS)[number] | Promotable
 
 const splitIds = (s: string | null | undefined) => (s ?? '').split(',').map((x) => x.trim()).filter(Boolean)

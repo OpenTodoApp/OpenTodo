@@ -4,6 +4,7 @@ import { useArchivedIds, useFieldDefs, useLiveSections } from '../lib/localData'
 import { useLiveTasks, useOpenTasks } from '../lib/liveTasks'
 import { rollUpCounts, type ProjectTree } from '../lib/projects'
 import { countLookups, patchSidebarCounts, sidebarCounts, type SidebarCounts } from '../lib/sidebarCounts'
+import { listed } from '../lib/dayLists'
 import { Derived } from '../lib/taskDelta'
 import { useTrackedTotals } from '../lib/timeEntries'
 import type { Label, Project, Task, View } from '../lib/types'
@@ -64,5 +65,15 @@ export function useSidebarCounts({ userId, tree, collapsed, views, labels, allPr
   // sidebar-favourites): each list view's compiled query runs over the open tasks this
   // sidebar already observes, in one pass.
   const viewCounts = useViewCounts(views, today, labels, allProjects, openTasks)
-  return { own, counts, viewCounts, today }
+  const totals = useMemo(() => {
+    let completed = 0, unfinished = 0, inProgress = 0
+    for (const task of live) {
+      if (task.deleted_at || !listed(task, archived)) continue
+      if (task.completed_at) { if (!task.skipped) completed++ }
+      else if (task.deadline && task.deadline < today) unfinished++
+      else inProgress++
+    }
+    return { completed, unfinished, inProgress }
+  }, [live, today, archived])
+  return { own, counts, counts3: totals, viewCounts, today }
 }

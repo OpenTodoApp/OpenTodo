@@ -116,7 +116,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
   const views = useViews()
   const find = useSidebarFind({ tree, collapsed: collapsed_, labels, views, rail: collapsed })
   const { finding, query, setQuery, found, shownRows, shownLabels, shownViews, isActiveMatch, onFindKey, findInput } = find
-  const { own, counts, viewCounts, today } = useSidebarCounts({ userId: user.id, tree, collapsed: collapsed_, views, labels, allProjects })
+  const { own, counts, counts3, viewCounts, today } = useSidebarCounts({ userId: user.id, tree, collapsed: collapsed_, views, labels, allProjects })
   const projectEdits = useProjectEdits()
   // Pinned notes are the Notes space's Pinned group (notes-space D4); the Favourites group keeps the rest.
   const allFavourites = useFavourites()
@@ -128,7 +128,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
   const filtersShown = found ? shownViews.length > 0 : views.length > 0
   const labelsShown = found ? shownLabels.length > 0 : labels.length > 0 || addingLabel
   const isOpen = (id: GroupId) => (found ? true : groupOpen[id])
-  const { item, primary, rest } = useDestinations({ route, collapsed, drawer, hints, prefsRow, today, counts, shared: memberMap.size > 0, unreadTotal: unread.total, on, all })
+  const { item, primary, rest } = useDestinations({ route, collapsed, drawer, hints, prefsRow, today, counts: { ...counts, ...counts3 }, shared: memberMap.size > 0, unreadTotal: unread.total, on, all })
 
   return (
     // One scroller (ux-overhaul, app-shell "Sidebar structure"): the workspace row stays

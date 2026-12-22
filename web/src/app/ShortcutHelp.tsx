@@ -35,7 +35,7 @@ export function contextSections(ctx: HelpContext | undefined): ShortcutSection[]
   const v = ctx.view ?? ''
   if (ctx.panelOpen) out.push('comments')
   if (ctx.board) out.push('board')
-  if (['inbox', 'today', 'upcoming', 'someday', 'anytime', 'completed', 'assigned', 'project', 'label', 'waiting'].includes(v)) out.push('tasks')
+  if (['inbox', 'today', 'upcoming', 'someday', 'anytime', 'completed', 'unfinished', 'in-progress', 'assigned', 'project', 'label', 'waiting'].includes(v)) out.push('tasks')
   if (v === 'day' || v === 'week' || v === 'month' || v === 'quarter' || v === 'plan') out.push('calendar')
   if (v === 'triage') out.push('triage')
   if (v === 'focus') out.push('focus')

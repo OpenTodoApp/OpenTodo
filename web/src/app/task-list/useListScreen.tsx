@@ -266,7 +266,7 @@ function useListAdd(on: boolean, ui: ListUi, toggleCollapsed: (id: string, force
 /** The page title of a list. */
 function listTitle(view: ListRoute['view'], project?: string, label?: string, place?: string): string {
   return {
-    inbox: t('Inbox'), today: t('Today'), upcoming: t('Upcoming'), someday: t('Someday'), anytime: t('Anytime'), completed: t('Completed'), assigned: t('Assigned to me'), project: project ?? t('Project'), label: label ?? t('Label'), place: place ?? t('Location'),
+    inbox: t('Inbox'), today: t('Today'), upcoming: t('Upcoming'), someday: t('Someday'), anytime: t('Anytime'), completed: t('Completed'), unfinished: t('Unfinished'), 'in-progress': t('In Progress'), assigned: t('Assigned to me'), project: project ?? t('Project'), label: label ?? t('Label'), place: place ?? t('Location'),
   }[view]
 }
 

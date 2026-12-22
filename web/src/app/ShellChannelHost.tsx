@@ -66,7 +66,7 @@ export function useShellCounts(): ShellCounts | null {
 }
 
 // The lists a launch can open on: the frame's cold-start picture is one of them (native-chrome-android D5).
-const LIST_VIEWS = new Set(['inbox', 'today', 'upcoming', 'someday', 'anytime', 'completed', 'assigned', 'project', 'label', 'place'])
+const LIST_VIEWS = new Set(['inbox', 'today', 'upcoming', 'someday', 'anytime', 'completed', 'unfinished', 'in-progress', 'assigned', 'project', 'label', 'place'])
 const FIRST_LIST_WAIT_MS = 1000
 
 const listReadyMarked = (): boolean => {

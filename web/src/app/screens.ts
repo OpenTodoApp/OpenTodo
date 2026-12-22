@@ -28,6 +28,8 @@ export const ROUTE_SCREENS: Record<Route['view'], string | null> = {
   quarter: 'calendar',
   plan: 'calendar',
   completed: 'completed',
+  unfinished: 'completed',
+  'in-progress': 'completed',
   assigned: 'assigned',
   project: 'project',
   task: 'task-panel',

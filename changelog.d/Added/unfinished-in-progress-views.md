@@ -1,0 +1,1 @@
+- **Unfinished and In Progress views.** The sidebar gains **Unfinished** (open tasks past their deadline) and **In Progress** (other open tasks, including tasks without a deadline) beside **Completed**; the three partition the tasks.

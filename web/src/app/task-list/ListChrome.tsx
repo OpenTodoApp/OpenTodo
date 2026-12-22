@@ -255,6 +255,8 @@ const EMPTY_COPY: Record<EmptyView, EmptyCopy> = {
   label: { get title() { return t('No open task carries this label.') } },
   place: { get title() { return t('No open task happens at this location.') } },
   completed: { get title() { return t('Nothing completed yet.') }, action: 'today' },
+  unfinished: { get title() { return t('Nothing past its deadline.') }, action: 'today' },
+  'in-progress': { get title() { return t('Nothing in progress.') }, action: 'today' },
 }
 
 /** What an empty list says, as its empty state's title (native-lists-android D2). */
