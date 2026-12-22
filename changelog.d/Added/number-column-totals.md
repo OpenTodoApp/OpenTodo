@@ -1,1 +1,0 @@
-- **Totals for Number fields in the Columns layout.** A Total row under the Number columns sums the open tasks shown, leaving out completed tasks and values that do not match the type; it is hidden when no task has a value.

@@ -1,1 +1,0 @@
-- **Double-click stays in the side panel.** With tasks opening in the side panel, Settings → Appearance → Task details → Double-click opens the page can be switched off: a double-click, and Enter on the task the panel shows, then keep the task in the panel. ([#3311](https://github.com/OpenTodoApp/OpenTodo/issues/3311))

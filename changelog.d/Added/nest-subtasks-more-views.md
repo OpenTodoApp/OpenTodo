@@ -1,1 +1,0 @@
-- **Nest subtasks in Anytime, Someday and Assigned to me.** Their Display options offer Nest subtasks (off by default), listing a matching subtask under its parent in the same project group and keeping a subtask whose parent is not listed as its own row naming the parent. The choice syncs per view.

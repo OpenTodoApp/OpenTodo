@@ -1,1 +1,0 @@
-- **A double-click in a task's Schedule picker no longer opens the task.** Clicking the picker's month arrows quickly, or double-clicking its date field, opened the task's details from the Inbox and other lists.

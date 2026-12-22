@@ -1,1 +1,0 @@
-- **Saved views in the Android Project widget.** The widget's picker lists your saved views under **Views**, after the projects, so a widget can show your own list. ([#3272](https://github.com/OpenTodoApp/OpenTodo/issues/3272))

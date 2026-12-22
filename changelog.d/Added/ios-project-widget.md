@@ -1,1 +1,0 @@
-- **Project widget on iPhone.** On iOS 17 and later, the new Project widget shows the open tasks of a project or a saved view, with the same circles as Today. ([#3272](https://github.com/OpenTodoApp/OpenTodo/issues/3272))
