@@ -42,15 +42,17 @@ describe('briefing facts', () => {
     expect(b).toMatchObject({ mode: 'today', open: 1 })
   })
 
-  it('a target habit is never late (#2948)', () => {
+  it('a habit is never late, only missed (#2948, #3482)', () => {
     const b = briefingFacts({
       view: 'today', today: fixtures.today, projects: [], dayLength: 480, notifications: [], closed: false, dayStart: 0,
       tasks: [
         task({ title: 'Gym', habit: true, habit_target: 2, habit_period: 'week', recurrence: 'every day', due: { date: '2026-10-15' } }),
         task({ title: 'Read', habit: true, recurrence: 'every day', due: { date: '2026-10-15' } }),
+        task({ title: 'Water', habit: true, habit_amount: 8, recurrence: 'every day', due: { date: '2026-10-15' } }),
+        task({ title: 'Call the bank', due: { date: '2026-10-15' } }),
       ],
     })
-    expect(b.mode === 'today' && b.facts.filter((f) => f.kind === 'late').map((f) => f.task?.title ?? f.count)).toEqual(['Read'])
+    expect(b.mode === 'today' && b.facts.filter((f) => f.kind === 'late').map((f) => f.task?.title ?? f.count)).toEqual(['Call the bank'])
   })
 
   it('a deleted task is never counted', () => {

@@ -734,8 +734,8 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 			continue
 		}
 		date, _ := localDue(d, loc)
-		// A target habit is never late: its series rests on a past day between
-		// check-ins (#2948). It is today's while its period's target is open.
+		// A habit is never late (#2948, #3482): a day not kept is missed, and the
+		// habit is today's. A target habit is today's while its period's target is open.
 		if date < today && isTargetHabit(t) {
 			if hopts == nil {
 				o, err := r.habitOptions(ctx, userID)
@@ -747,6 +747,8 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 			if habits.ComputeWith(str(t, "id"), t, snap.tasks, today, *hopts).Met {
 				continue
 			}
+		}
+		if date < today && habits.IsHabit(t) {
 			date = today
 		}
 		item := keyed[taskOut]{key: taskKey(t, loc), id: str(t, "id")}

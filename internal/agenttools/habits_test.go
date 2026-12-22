@@ -3,6 +3,7 @@ package agenttools
 import (
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -294,5 +295,43 @@ func TestTargetHabitIsNeverLate(t *testing.T) {
 	record("2026-10-15")
 	if o, d := summary(); len(o) != 0 || len(d) != 0 {
 		t.Fatalf("target met: overdue %v, today %v", o, d)
+	}
+}
+
+// A habit not kept yesterday is missed, not late: today_summary lists it under
+// due_today and no task reads overdue; an ordinary task still does (#3482).
+func TestMissedHabitIsNotLate(t *testing.T) {
+	f := newFixture(t)
+	f.clock = time.Date(2026, 10, 15, 10, 0, 0, 0, time.UTC)
+	c := agent("u1")
+	f.task("u1", "water", "Water", map[string]any{"habit": true, "recurrence": "every day", "habit_amount": 8, "habit_step": 1,
+		"due": map[string]any{"date": "2026-10-14"}})
+	f.task("u1", "read", "Read", map[string]any{"habit": true, "recurrence": "every day", "due": map[string]any{"date": "2026-10-13"}})
+	f.task("u1", "bank", "Call the bank", map[string]any{"due": map[string]any{"date": "2026-10-14"}})
+	out := f.mustCall(c, "today_summary", map[string]any{"timezone": "UTC"})
+	raw, _ := json.Marshal(out)
+	var res struct {
+		Overdue  []struct{ ID string } `json:"overdue"`
+		DueToday []struct {
+			ID      string
+			Overdue bool
+		} `json:"due_today"`
+	}
+	if err := json.Unmarshal(raw, &res); err != nil {
+		t.Fatal(err)
+	}
+	var overdue, today []string
+	for _, x := range res.Overdue {
+		overdue = append(overdue, x.ID)
+	}
+	for _, x := range res.DueToday {
+		if x.Overdue {
+			t.Fatalf("%s reads overdue", x.ID)
+		}
+		today = append(today, x.ID)
+	}
+	sort.Strings(today)
+	if fmt.Sprint(overdue) != "[bank]" || fmt.Sprint(today) != "[read water]" {
+		t.Fatalf("overdue %v, today %v", overdue, today)
 	}
 }
