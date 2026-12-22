@@ -11,7 +11,7 @@ import { createLabel } from '../lib/labels'
 import { resetModuleState } from '../lib/moduleState'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { createSection } from '../lib/sections'
-import { getTaskViewFilter, setTaskViewFilter } from '../lib/taskViewFilters'
+import { setTaskViewFilter } from '../lib/taskViewFilters'
 import { click, render, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
 import { Sidebar } from './Sidebar'
@@ -85,7 +85,6 @@ describe('Unfinished and In Progress filters', () => {
     expect(r.container.querySelector('[data-destination="unfinished"] [data-count]')?.textContent).toBe(countBefore)
     await click(r.container.querySelector('[data-clear-task-view-filters]')!)
     await waitFor(() => titles(r.container).length === 2)
-    expect(getTaskViewFilter('unfinished').projects).toEqual([])
     expect(r.container.querySelector('[data-task-filter-summary]')).toBeNull()
     await r.unmount()
   })

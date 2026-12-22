@@ -101,10 +101,6 @@ export function useTaskViewFilter(view: TaskViewKind | null): TaskViewFilterStat
   return view === 'unfinished' ? unfinished : view === 'in-progress' ? inProgress : EMPTY_TASK_VIEW_FILTER
 }
 
-export function getTaskViewFilter(view: TaskViewKind): TaskViewFilterState {
-  return (view === 'unfinished' ? unfinishedStore : inProgressStore).get()
-}
-
 export function setTaskViewFilter(view: TaskViewKind, patch: Partial<TaskViewFilterState>): void {
   (view === 'unfinished' ? unfinishedStore : inProgressStore).update((d) => ({ ...d, ...patch }))
 }
@@ -280,10 +276,4 @@ export function filterTaskView(tasks: readonly Task[], f: TaskViewFilterState, v
   })
 }
 
-/** The tasks a view holds by its base rule (mirrors lib/listGroups tasksForView for the two views). */
-export function isInTaskView(task: Pick<Task, 'completed_at' | 'deadline' | 'deleted_at'>, view: TaskViewKind, today: string): boolean {
-  if (task.deleted_at || task.completed_at) return false
-  const deadline = task.deadline ?? null
-  return view === 'unfinished' ? !!deadline && deadline < today && !task.completed_at : !deadline || deadline >= today
-}
 
