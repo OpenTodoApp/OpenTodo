@@ -351,7 +351,8 @@ describe('one row language (rows-v2)', () => {
     const r = await row({ project_id: 'p', section_id: 'sec', assignee_id: 'u2' },
       { showProject: true, project, section: 'Garden', assignee: 'Mei Lin', logbook: true })
     const cell = r.container.querySelector('[data-row-cell="project"]')!
-    expect(cell.textContent).toBe('Home›Garden')
+    expect(cell.textContent).toContain('Home')
+    expect(cell.textContent).toContain('Garden')
     expect(cell.querySelector('[data-project-section]')!.textContent).toBe('Garden')
     const a = r.container.querySelector('[data-row-cell="assignee"] [data-assignee]')!
     expect(a.textContent).toBe('Mei Lin')

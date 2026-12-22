@@ -90,7 +90,7 @@ function ProjectCell({ name, workspace, named, section }: { name: string; worksp
       <TruncatedText text={name} />
       {section && (
         <>
-          <span aria-hidden="true" className="shrink-0 text-faint">›</span>
+          <Icon name="chevron-right" size="xs" className="shrink-0 text-faint" />
           <TruncatedText text={section} className="text-faint" data-project-section="" />
         </>
       )}
