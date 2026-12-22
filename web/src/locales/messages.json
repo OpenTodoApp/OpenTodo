@@ -3507,7 +3507,7 @@
   "Check-in taken back": [
     "web/src/lib/habitActions.ts"
   ],
-  "Check-ins": [
+  "Check-ins with a note": [
     "web/src/app/habits/CheckIns.tsx",
     "web/src/app/habits/HabitPage.tsx"
   ],
@@ -22153,7 +22153,8 @@
   ],
   "Total": [
     "web/src/app/FieldColumns.tsx",
-    "web/src/app/assistant/blocks/TimeBlock.tsx"
+    "web/src/app/assistant/blocks/TimeBlock.tsx",
+    "web/src/app/habits/HabitPage.tsx"
   ],
   "Total (adds up)": [
     "web/src/app/goals/GoalForm.tsx"
@@ -27372,7 +27373,7 @@
   "{n, plural, one {# character left} other {# characters left}}": [
     "web/src/app/objectives/ObjectiveCards.tsx"
   ],
-  "{n, plural, one {# check-in} other {# check-ins}}": [
+  "{n, plural, one {# check-in with a note} other {# check-ins with a note}}": [
     "web/src/app/habits/CheckIns.tsx"
   ],
   "{n, plural, one {# colour derived} other {# colours derived}}": [

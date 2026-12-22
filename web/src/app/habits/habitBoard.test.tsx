@@ -5,6 +5,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
 import { setDateTime } from '../../lib/dates'
+import { setPastDay } from '../../lib/habitActions'
 import { occurrenceId } from '../../lib/ids'
 import { completeTask, createTask, resetDeviceId, updateTask } from '../../lib/ops'
 import { click, minWidthPx, render, waitFor } from '../../ui/test-utils'
@@ -91,7 +92,7 @@ describe('the week board', () => {
 })
 
 describe('the habit\'s dashboard', () => {
-  it('shows the streak, best, strength and last 30 days tiles and the weekday chart as a list', async () => {
+  it('shows the streak, best, strength, last 30 days and total kept days tiles and the weekday chart as a list', async () => {
     const run = await habit('Run', 'every mon, wed, fri', '2026-11-02')
     for (const d of ['2026-11-02', '2026-11-04', '2026-11-06', '2026-11-09']) await completeTask(run, { today: d })
     const r = await render(<HabitPage id={run} />)
@@ -100,9 +101,22 @@ describe('the habit\'s dashboard', () => {
     expect(tile('streak')).toBe('4 days')
     expect(tile('best')).toBe('4 days')
     expect(tile('recent')).toBe('4 of 4')
+    expect(document.querySelector('[data-tile="total"] dt')!.textContent).toBe('Total')
+    expect(tile('total')).toBe('4 days')
     const days = [...document.querySelectorAll('[data-weekday-chart] li .sr-only')].map((x) => x.textContent)
     expect(days[0]).toBe('Monday, 2 of 2')
     expect(days[1]).toBe('Tuesday, 0 of 0')
+    await r.unmount()
+  })
+
+  it('counts done and tiny days in Total, not skipped or open ones (#3441)', async () => {
+    const run = await habit('Run', 'every day', '2026-11-11')
+    await setPastDay(run, '2026-11-08', 'done', Date.now(), '2026-11-11')
+    await setPastDay(run, '2026-11-09', 'tiny', Date.now(), '2026-11-11')
+    await setPastDay(run, '2026-11-10', 'skipped', Date.now(), '2026-11-11')
+    const r = await render(<HabitPage id={run} />)
+    await waitFor(() => !!document.querySelector('[data-tile="total"]'), 'the total tile')
+    expect(document.querySelector('[data-tile="total"] dd')!.textContent).toBe('2 days')
     await r.unmount()
   })
 })

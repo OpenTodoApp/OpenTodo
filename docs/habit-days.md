@@ -1,6 +1,6 @@
 ---
 title: A habit's days
-summary: The tiny version and the anchor, the thread of the last seven days, kept, strength and streaks, the year, fixing a past day and graduating a habit.
+summary: The tiny version and the anchor, the thread of the last seven days, kept, strength, streaks and total kept days, the year, fixing a past day and graduating a habit.
 audience: user
 section: Guides
 specs: [habits]
@@ -11,7 +11,7 @@ order: 52
 
 <picture><source srcset="images/habit-page-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/habit-page-light.webp" alt="A habit's page: its title with how often, the part of the day and the anchor, Check in, its notes, the tiny version, strength, kept, streak and best, and the month grid of done days."></picture>
 
-A habit's page (open it from its title on the [Habits screen](habits.md)) shows how often it repeats and its anchor beside the title, its notes, the tiny version, its numbers and its month. At its top, **Check in**, **Tiny version** and **Skip** log today. **Edit** in its **⋯** menu changes the habit itself.
+A habit's page (open it from its title on the [Habits screen](habits.md)) shows how often it repeats, its anchor, notes, tiny version, numbers and month. At its top, **Check in**, **Tiny version** and **Skip** log today. **Edit** in its **⋯** menu changes the habit.
 
 ## The tiny version and the anchor
 
@@ -24,11 +24,12 @@ The **anchor** is the moment the habit follows ("After dinner", "After coffee").
 The thread draws each scheduled day of the last seven: filled for done, half filled for the tiny version, a dash for skipped, an empty circle for missed and a ring for today. A solid line joins kept days, a dotted line crosses a skip, and a miss has no line; two misses in a row leave only a thin line. Days the habit does not repeat on are blank. Nothing turns red. Each day is announced with its date and state ("Wednesday 11 November, skipped").
 
 - **Kept**: done days (the tiny version included) among the last seven scheduled days before today's occurrence, "6 of 7". For a weekly habit that is its last seven sessions.
+- **Total**, on the habit's page: every day kept (a partial amount too; skips never count), the same count as "Kept for 94 days".
 - **Strength**, on the habit's page, from 0 to 100: a moving average over the scheduled days, so one miss after a long run lowers it by a few points only, and a habit kept three times a week means the same as one kept daily.
 - **Streaks**, on the habit's page: the current and best run of scheduled days kept, a skip keeping the chain.
 - **Back on track** shows after a kept day that follows two or more misses.
 
-The numbers are worked out on each device from the habit and its days, so every device shows the same, offline too. The rules are in [Repeat rules: Habits](recurrence.md#habits).
+The numbers are worked out on each device from the habit and its days, offline too. The rules are in [Repeat rules: Habits](recurrence.md#habits).
 
 ## The year
 
