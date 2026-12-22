@@ -274,7 +274,6 @@ export function useListModel(route: ListRoute, userId?: string) {
   const projectId = route.view === 'project' ? route.id : null
   // Where the list's sections live: the project, '' for the Inbox (inbox-sections D2), none elsewhere.
   const sectionHome = projectId ?? (route.view === 'inbox' ? INBOX_HOME : null)
-
   // Every live task once; views, breadcrumbs and progress badges derive from this set,
   // so a remote op that lands in IndexedDB updates all of them without a reload. The
   // snapshot is shared with the sidebar and the panel (large-list-performance D2).

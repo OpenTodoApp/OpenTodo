@@ -905,7 +905,6 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // The row shown in the panel keeps its title whole: its actions are in the panel (state-fixes, index.css).
   const inPanel = useIsPanelTask(task.id)
   const revealed = !card && !inline && actions && (!readOnly || canExpand)
-
   const departing = motion === 'leave'
   // The tick the user just gave shows before the write comes back (list-rendering-at-scale D3).
   const checked = usePendingDone(task) || departing
