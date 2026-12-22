@@ -20,7 +20,7 @@ import { sectionTarget, type BoardColumn } from '../boardShared'
 import { requestQuickAddSheet } from '../QuickAddSheet'
 import { groupKey } from '../collapsedGroups'
 import { groupFold, summaryOpenKey } from './groupFold'
-import { FieldColumnsRow, FieldColumnsTable } from '../FieldColumns'
+import { FieldColumnsRow, FieldColumnsTable, FieldColumnsTotalRow } from '../FieldColumns'
 import { SectionHeader, SectionQuickAdd } from '../Sections'
 import { SubProjectsGroup } from '../SubProjects'
 import { taskDrop } from '../taskDrop'
@@ -496,9 +496,15 @@ export function GroupedList(p: GroupedListProps) {
   // A project's sections, or the Inbox's (inbox-sections D2).
   const sectioned = !!p.project || p.view === 'inbox'
   const laterOf = new Map(sectioned ? groups.flatMap((g) => (g.laterOf !== undefined ? [[g.laterOf, g] as const] : [])) : [])
+  // The open rows drawn in the columns table (custom-fields "Total row under Number columns"):
+  // departing ghosts and completed tasks kept in place are left out.
+  const totalTasks = p.fieldColumns
+    ? groups.flatMap((g) => g.rows).filter((r) => !r.task.completed_at && !isGhost(r.task)).map((r) => r.task)
+    : []
   const body = [subs, ...groups.map((g) => (g.laterOf !== undefined && sectioned ? null : g.section !== undefined && sectioned
     ? <SectionGroup key={g.key} g={g} later={laterOf.get(g.section?.id ?? '')} first={!g.section || g.key === sectionKeys[0]} last={!g.section || g.key === sectionKeys[sectionKeys.length - 1]} rowList={rowList} {...p} project={p.project ?? null} />
     : <HeadedGroup key={g.key} g={g} rowList={rowList} {...p} />)),
+  p.fieldColumns && <FieldColumnsTotalRow key="total" defs={p.projectFieldDefs} tasks={totalTasks} />,
   p.completed && p.completed.tasks.length > 0 && <CompletedGroup key="completed" c={p.completed} rowList={rowList} renderRow={p.renderRow} fieldColumns={p.fieldColumns} />]
   const aria = p.siblingPos ? <SiblingAria key="aria" positions={p.siblingPos} drawn={Math.min(limit, total)} /> : null
   const estimate = total > ROWS_PER_STEP ? <RowEstimate key="estimate" list={`${p.view}:${p.project?.id ?? ''}`} /> : null
