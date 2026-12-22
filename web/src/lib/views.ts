@@ -58,12 +58,21 @@ function hardDate(task: Pick<Task, 'due' | 'deadline'>, today: string): boolean 
   return (!!task.due && localDueOf(task.due).date <= today) || (deadline !== null && deadline <= today)
 }
 
+/** A due date or deadline before today: overdue, so it wins over a start time too. */
+function pastDate(task: Pick<Task, 'due' | 'deadline'>, today: string): boolean {
+  const deadline = task.deadline ?? null
+  return (!!task.due && localDueOf(task.due).date < today) || (deadline !== null && deadline < today)
+}
+
 /**
  * Today lists open tasks due today or earlier, whose deadline is today or past,
- * or whose start date has come. A hard date wins over deferral and Someday.
+ * or whose start date has come. A hard date wins over deferral and Someday, but a
+ * start time later today keeps a task due today out until then (GitHub issue #3195);
+ * an overdue task stays.
  */
 export function inToday(item: DatedTask, today: string): boolean {
   if (item.completed_at) return false
+  if (timeAhead(item, today) && !pastDate(item, today)) return false
   return hardDate(item, today) || isStarted(item, today)
 }
 
