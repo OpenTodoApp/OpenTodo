@@ -1,1 +1,0 @@
-- **A frame can be edited when a block covers its title.** Right-click, or long-press, inside a frame on the Day or Week grid: the menu now has "Edit frame …". A task or event at the frame's start hid the only way to open it.

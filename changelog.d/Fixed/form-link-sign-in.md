@@ -1,1 +1,0 @@
-- **A request form's link opens the form, not the sign-in screen.** In a browser that had opened OpenTodo before, the app's offline worker answered /f/ links with the app, which asked to sign in until a forced reload.

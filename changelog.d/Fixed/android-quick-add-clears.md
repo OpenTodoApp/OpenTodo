@@ -1,1 +1,0 @@
-- **Android quick add starts empty after each add.** On some keyboards the title just sent came back with the next key typed, so a second task began with the first one's words.

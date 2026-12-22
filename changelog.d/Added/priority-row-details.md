@@ -1,1 +1,0 @@
-- **Choose whether rows show priority details.** Turn off Priority details under Display options → Show on rows to hide the extra marks in both One line and Detailed. The circle still shows priority and screen readers still announce it.
