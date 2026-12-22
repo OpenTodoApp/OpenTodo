@@ -8368,5 +8368,15 @@
   "Search workspaces, projects and labels": "搜索工作区、项目和标签",
   "Make subtask of “{task}”": "设为“{task}”的子任务",
   "Move out of “{task}”": "移出“{task}”",
-  "Edit frame {title}…": "编辑时间框 {title}…"
+  "Edit frame {title}…": "编辑时间框 {title}…",
+  "Add member": "添加成员",
+  "Find a user": "查找用户",
+  "Search name, email or pinyin…": "搜索姓名、邮箱或拼音…",
+  "No existing user matches.": "没有匹配的现有用户。",
+  "No existing user matched “{query}” — invite a new user by email": "未找到现有用户“{query}”，改为通过邮箱邀请新用户",
+  "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.": "按姓名、邮箱或拼音搜索现有用户；搜索不到时可改用邮箱邀请新用户。",
+  "Invite a new user by email": "通过邮箱邀请新用户",
+  "No existing user matched. Enter an email address to send this person a new-user invitation.": "未找到现有用户。请输入邮箱地址，向该新用户发送邀请。",
+  "Send invitation": "发送邀请",
+  "{name} was added to the workspace.": "已将 {name} 添加到工作区。"
 }

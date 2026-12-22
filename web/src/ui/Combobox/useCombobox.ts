@@ -58,6 +58,8 @@ export interface ComboboxConfig<T> {
   onPick: (item: T) => unknown
   /** Offered as the last option when the query matches no option exactly. */
   onCreate?: (query: string) => unknown
+  /** Label of the create option (default: Create “query”); e.g. a new-user invitation hint. */
+  createLabel?: (query: string) => string
   /** Escape, or a single pick. */
   onClose?: () => void
   /** Listed instead of the source while the query is empty (command palette: context and recent entries). */
@@ -75,7 +77,7 @@ export interface ComboboxConfig<T> {
 
 export type ComboOption<T> =
   | { kind: 'item'; key: string; item: T; label: string; secondary?: string; path: string[]; group?: string; depth: number; m: Match }
-  | { kind: 'create'; key: string; query: string }
+  | { kind: 'create'; key: string; query: string; label?: string }
 
 export const ASYNC_DEBOUNCE_MS = 120
 const ANNOUNCE_MS = 300
@@ -234,7 +236,7 @@ export function useCombobox<T>(cfg: ComboboxConfig<T>) {
     }
     out = byGroup(out)
     if (q && cfg.onCreate && !out.some((o) => o.kind === 'item' && o.m.tier === 3)) {
-      out = [...out, { kind: 'create', key: `create:${q}`, query: q }]
+      out = [...out, { kind: 'create', key: `create:${q}`, query: q, label: cfg.createLabel?.(q) }]
     }
     return out
     // eslint-disable-next-line react-hooks/exhaustive-deps -- cfg is a fresh object every render; the fields the options depend on are listed one by one

@@ -175,7 +175,9 @@ function OptionRow<T>({ state, o, i, renderLeading, renderTrailing, renderSecond
       style={windowed ? { position: 'absolute', top: i * rh + 4, left: palette ? 0 : 4, right: palette ? 0 : 4, height: rh } : { minHeight: rh, paddingTop: palette ? 4 : 6, paddingBottom: palette ? 4 : 6, paddingInlineStart: o.kind === 'item' ? (palette ? 16 : 8) + o.depth * 16 : undefined }}
     >
       {o.kind === 'create' ? (
-        <>{t.rich('{icon}<span>Create “{query}”</span>', { icon: <Icon name="plus" />, query: o.query, span: (chunks) => <span className="truncate">{chunks}</span> })}</>
+        o.label
+          ? <span className="inline-flex items-center gap-2 text-accent"><Icon name="user-check" /><span className="truncate">{o.label}</span></span>
+          : <>{t.rich('{icon}<span>Create “{query}”</span>', { icon: <Icon name="plus" />, query: o.query, span: (chunks) => <span className="truncate">{chunks}</span> })}</>
       ) : (
         <>
           {renderLeading && <span className="flex shrink-0 items-center">{renderLeading(o.item)}</span>}

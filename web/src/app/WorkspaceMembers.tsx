@@ -1,14 +1,16 @@
 // Settings → Workspaces → Members (OpenSpec change workspaces-settings-v2): each
 // person with their avatar; the owner and admins change roles, remove people and
-// add them by email, everyone else reads the list. Someone they share nothing
-// with yet is asked first and waits under the members (member-add-consent).
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
-import { Badge, Button, Field, Input, Select, SettingsSection } from '../ui'
+// add them. Existing accounts are found with a searchable picker (name, email or
+// pinyin); when no existing user matches, the same entry switches to emailing a
+// new-user invitation.
+import { useCallback, useEffect, useState } from 'react'
+import { Badge, Button, Combobox, Field, Input, Select, SettingsSection } from '../ui'
 import { act, actionErrorMessage } from './actionError'
 import { t } from '../lib/i18n'
+import { pinyinKeywords } from '../lib/pinyinSearch'
 import { roleLabel } from '../lib/roleNames'
 import type { PendingMember, User, Workspace, WorkspaceMember, WorkspaceRole } from '../lib/types'
-import { workspaceApi } from '../lib/workspaceApi'
+import { workspaceApi, type WorkspaceDirectoryUser } from '../lib/workspaceApi'
 import { cardCopy } from '../lib/settingsCopy'
 import { PersonAvatar } from './PersonAvatar'
 import { PendingInvitations } from './PendingInvitations'
@@ -61,41 +63,111 @@ function MemberRow({ ws, m, you, canManage, online }: { ws: Workspace; m: Worksp
 }
 
 function AddMember({ ws, online, onAdded }: { ws: Workspace; online: boolean; onAdded: () => void }) {
-  const [email, setEmail] = useState('')
   const [role, setRole] = useState<WorkspaceRole>('member')
+  const [users, setUsers] = useState<WorkspaceDirectoryUser[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   // The address of the last add that became an invitation, for the note below.
   const [invited, setInvited] = useState<string | null>(null)
-  async function add(e: FormEvent) {
-    e.preventDefault()
+  const [added, setAdded] = useState<string | null>(null)
+  // New-user invitation path: the search had no matching existing account.
+  const [invite, setInvite] = useState(false)
+  const [email, setEmail] = useState('')
+  const loadDirectory = useCallback(() => {
+    if (!online) return
+    workspaceApi.directory(ws.id).then(setUsers, () => setUsers([]))
+  }, [ws.id, online])
+  useEffect(loadDirectory, [loadDirectory])
+  const directory = users ?? []
+
+  async function addExisting(person: WorkspaceDirectoryUser) {
     setError(null)
-    const address = email.trim()
+    setInvited(null)
+    setAdded(null)
     try {
-      const res = await workspaceApi.addMember(ws.id, address, role)
-      setInvited('pending' in res ? address : null)
-      setEmail('')
+      const res = await workspaceApi.addMember(ws.id, person.email, role)
+      if ('pending' in res) setInvited(person.email)
+      else setAdded(person.name || person.email)
       onAdded()
+      loadDirectory()
     } catch (err) {
       setError(actionErrorMessage(err))
     }
   }
+
+  async function inviteNew() {
+    setError(null)
+    setInvited(null)
+    setAdded(null)
+    const address = email.trim()
+    if (!address) return
+    try {
+      const res = await workspaceApi.addMember(ws.id, address, role)
+      setInvited('pending' in res ? address : null)
+      setEmail('')
+      setInvite(false)
+      onAdded()
+      loadDirectory()
+    } catch (err) {
+      setError(actionErrorMessage(err))
+    }
+  }
+
+  const roleSelect = (
+    <Select aria-label={t('Role')} value={role} disabled={!online} onChange={(e) => setRole(e.target.value as WorkspaceRole)}>
+      <option value="member">{roleLabel('member')}</option>
+      {ws.role === 'owner' && <option value="admin">{roleLabel('admin')}</option>}
+    </Select>
+  )
+
+  if (invite) {
+    return (
+      <form onSubmit={(e) => { e.preventDefault(); void inviteNew() }} className="border-t border-default pt-4" data-add-workspace-member data-new-user-invite>
+        <Field label={t('Invite a new user by email')} description={t('No existing user matched. Enter an email address to send this person a new-user invitation.')} error={error ?? undefined}>
+          <div className="flex flex-wrap gap-2">
+            <Input type="email" value={email} autoFocus disabled={!online} onChange={(e) => setEmail(e.target.value)} className="min-w-0 flex-1" data-new-user-email />
+            {roleSelect}
+            <Button type="submit" disabled={!online || !email.trim()}>{t('Send invitation')}</Button>
+            <Button type="button" variant="ghost" onClick={() => { setInvite(false); setEmail(''); setError(null) }}>{t('Back')}</Button>
+          </div>
+        </Field>
+        {invited && (
+          <p role="status" className="mt-2 text-meta text-muted" data-invited-note>
+            {t('If {email} has an account on this server, they get an invitation to accept.', { email: invited })}
+          </p>
+        )}
+      </form>
+    )
+  }
+
   return (
-    <form onSubmit={(e) => void add(e)} className="border-t border-default pt-4" data-add-workspace-member>
-      <Field label={t('Add by email')} description={t('The person needs an account on this server.')} error={error ?? undefined}>
-        <div className="flex flex-wrap gap-2">
-          <Input type="email" value={email} disabled={!online} onChange={(e) => setEmail(e.target.value)} className="min-w-0 flex-1" />
-          <Select aria-label={t('Role')} value={role} disabled={!online} onChange={(e) => setRole(e.target.value as WorkspaceRole)}>
-            <option value="member">{roleLabel('member')}</option>
-            {ws.role === 'owner' && <option value="admin">{roleLabel('admin')}</option>}
-          </Select>
-          <Button type="submit" disabled={!online || !email.trim()}>{t('Add')}</Button>
+    <div className="border-t border-default pt-4" data-add-workspace-member>
+      <Field label={t('Add member')} description={t('Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.')} error={error ?? undefined}>
+        <div className="flex flex-wrap items-start gap-2">
+          <div className="min-w-48 flex-1" data-member-picker>
+            <Combobox<WorkspaceDirectoryUser>
+              label={t('Find a user')}
+              placeholder={t('Search name, email or pinyin…')}
+              source={directory}
+              getKey={(u) => u.id}
+              getLabel={(u) => u.name || u.email}
+              getSecondary={(u) => u.email}
+              getKeywords={(u) => `${pinyinKeywords(u.name)} ${u.email}`}
+              renderLeading={(u) => <PersonAvatar id={u.id} name={u.name || u.email} size="sm" />}
+              emptyText={t('No existing user matches.')}
+              createLabel={(q) => t('No existing user matched “{query}” — invite a new user by email', { query: q })}
+              onPick={(u) => { void addExisting(u) }}
+              onCreate={(q) => { setError(null); setInvite(true); setEmail(q.includes('@') ? q : '') }}
+            />
+          </div>
+          {roleSelect}
         </div>
       </Field>
+      {added && <p role="status" className="mt-2 text-meta text-muted" data-added-note>{t('{name} was added to the workspace.', { name: added })}</p>}
       {invited && (
         <p role="status" className="mt-2 text-meta text-muted" data-invited-note>
           {t('If {email} has an account on this server, they get an invitation to accept.', { email: invited })}
         </p>
       )}
-    </form>
+    </div>
   )
 }

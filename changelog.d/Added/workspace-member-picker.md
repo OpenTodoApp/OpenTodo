@@ -1,0 +1,1 @@
+- **Search existing users when adding a workspace member.** The add field searches existing accounts by name, email or pinyin; picking one adds or invites them directly. When nothing matches, the same field switches to a clearly marked new-user email invitation.

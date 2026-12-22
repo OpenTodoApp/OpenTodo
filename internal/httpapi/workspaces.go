@@ -31,6 +31,9 @@ func (s *Server) registerWorkspaceRoutes(mux *routes) {
 	mux.handle("POST /api/v1/workspaces/{id}/leave", write, s.handleLeaveWorkspace)
 	mux.handle("POST /api/v1/workspaces/{id}/transfer", write, s.handleTransferWorkspace)
 	mux.handle("GET /api/v1/workspaces/{id}/members", read, s.handleListWorkspaceMembers)
+	// Existing accounts a workspace manager may add to this workspace: the owner and
+	// admins search the directory by name or email before falling back to an email invite.
+	mux.handle("GET /api/v1/workspaces/{id}/directory", read, s.handleWorkspaceDirectory)
 	mux.handle("POST /api/v1/workspaces/{id}/members", write, s.handleAddWorkspaceMember)
 	mux.handle("PATCH /api/v1/workspaces/{id}/members/{userId}", write, s.handleSetWorkspaceMemberRole)
 	mux.handle("DELETE /api/v1/workspaces/{id}/members/{userId}", write, s.handleRemoveWorkspaceMember)
@@ -236,6 +239,37 @@ func (s *Server) handleListWorkspaceMembers(w http.ResponseWriter, r *http.Reque
 		out["pending"] = pending
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// handleWorkspaceDirectory lists active accounts that are not yet members of the
+// created workspace, for the searchable add-member picker. Owner and admins only.
+func (s *Server) handleWorkspaceDirectory(w http.ResponseWriter, r *http.Request) {
+	ws := s.workspaceManager(w, r)
+	if ws == nil || s.encryptedDirectory(w, r) {
+		return
+	}
+	users, err := s.auth.ListUsers(r.Context())
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	members := make(map[string]bool, len(ws.Members))
+	for _, m := range ws.Members {
+		members[m.UserID] = true
+	}
+	type entry struct {
+		ID    string `json:"id"`
+		Name  string `json:"name"`
+		Email string `json:"email"`
+	}
+	out := make([]entry, 0, len(users))
+	for _, u := range users {
+		if u.Status != auth.StatusActive || members[u.ID] {
+			continue
+		}
+		out = append(out, entry{ID: u.ID, Name: u.Name, Email: u.Email})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"users": out})
 }
 
 func (s *Server) handleListGroups(w http.ResponseWriter, r *http.Request) {

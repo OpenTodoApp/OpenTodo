@@ -10,6 +10,12 @@ import { storeWorkspacesFromSync } from './workspaces'
 const base = '/api/v1/workspaces'
 const enc = encodeURIComponent
 
+export interface WorkspaceDirectoryUser {
+  id: string
+  name: string
+  email: string
+}
+
 export interface WorkspaceInvite {
   id: string
   workspaceId: string
@@ -54,6 +60,8 @@ export const workspaceApi = {
   transfer: (id: string, userId: string) => change(() => request<WorkspaceEntry>('POST', `${base}/${enc(id)}/transfer`, { userId })),
   /** 201 with the workspace, or 202 `{pending: true}` when the person is asked first (member-add-consent). */
   addMember: (id: string, email: string, role: WorkspaceRole) => change(() => request<WorkspaceEntry | PendingAnswer>('POST', `${base}/${enc(id)}/members`, { email, role })),
+  /** Existing active accounts not yet in the workspace, for the searchable add picker. */
+  directory: async (id: string) => (await request<{ users?: WorkspaceDirectoryUser[] }>('GET', `${base}/${enc(id)}/directory`)).users ?? [],
   /** The open invitations (owner and admins; absent for anyone else). */
   pending: async (id: string) => (await request<{ pending?: PendingMember[] }>('GET', `${base}/${enc(id)}/members`)).pending ?? [],
   cancelInvitation: (id: string, invitationId: string) => request<void>('DELETE', `${base}/${enc(id)}/member-invitations/${enc(invitationId)}`),

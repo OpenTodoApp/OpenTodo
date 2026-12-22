@@ -1665,6 +1665,7 @@ Every route needs a session or a `full` or `admin` token (`read` and `agent` tok
 | `POST` | `/api/v1/workspaces` | `{name, icon?, color?, features?}` → 201 workspace; 20 owned per account (409 `limit_reached`) |
 | `GET`, `PATCH`, `DELETE` | `/api/v1/workspaces/{id}` | `PATCH {name?, icon?, color?, features?}` (owner, admin); `DELETE` (owner) → 204, 409 `workspace_not_empty` while it has projects or other members |
 | `POST` | `/api/v1/workspaces/{id}/leave`, `…/transfer` | leave → 204 (the owner: 409 `owner_must_transfer`); transfer `{userId}` (owner, to a member) → 200 |
+| `GET` | `/api/v1/workspaces/{id}/directory` | active accounts that are not yet members (`{users: [{id, name, email}]}`), for the searchable member picker (owner, admin) |
 | `GET`, `POST` | `/api/v1/workspaces/{id}/members` | `POST {email, role: member\|admin}` (admins add members) → 201 when the account already shares a project or workspace with you, otherwise 202 `{pending: true}` with or without an account ([invitations](#membership-invitations)); `GET` → 200 `{members, pending?}` (`pending` for the owner and admins) |
 | `DELETE` | `/api/v1/workspaces/{id}/member-invitations/{invitationId}` | cancel an open invitation (owner, admin) → 204 |
 | `PATCH`, `DELETE` | `/api/v1/workspaces/{id}/members/{userId}` | `{role}`; removing a member also removes every grant they hold on the workspace's projects |
