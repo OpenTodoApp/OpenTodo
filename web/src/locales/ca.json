@@ -8368,5 +8368,14 @@
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "«{title}» és en un projecte compartit d’una altra manera; una tasca només pot esperar tasques compartides de la mateixa manera",
   "⤼ Skip": "⤼ Omet",
   "Edit frame {title}…": "Edita la franja horària {title}…",
-  "Priority details": "Detalls de prioritat"
+  "Priority details": "Detalls de prioritat",
+  "All methods": "All methods",
+  "Completion method": "Completion method",
+  "Completion note": "Completion note",
+  "Not selected": "Not selected",
+  "Please enter a completion note for this method.": "Please enter a completion note for this method.",
+  "Reason for the completion method": "Reason for the completion method",
+  "Release": "Release",
+  "Show release column": "Show release column",
+  "Whether this task shipped with a release.": "Whether this task shipped with a release."
 }

@@ -798,6 +798,10 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
+function completedMeta(task: Task, logbook: boolean, showRelease: boolean): Pick<MetaValues, 'completion' | 'release'> {
+  return logbook ? { completion: completionMethodOf(task), release: showRelease ? (task.release ? t('Yes') : t('No')) : null } : {}
+}
+
 function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, showRelease = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
@@ -873,8 +877,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     estimate, energy: hides('energy') ? null : energyOf(task), request: project?.desk ? requestStatusOf(task) : null, blockedBy: done ? 0 : blockedBy, waitsFor: done ? null : waitsFor, streak: habit && !done ? habit : null,
     badges: hideFieldBadges ? [] : fieldBadges(task, fieldDefs, dt.resolved, fieldsOf),
     assignee: assignee && task.assignee_id && !hides('assignee') ? <AssigneeChip id={task.assignee_id} name={assignee} me={assignedToMe} turns={rowTakesTurns(task)} /> : null,
-    completion: logbook ? completionMethodOf(task) : null,
-    release: logbook && showRelease ? (task.release ? t('Yes') : t('No')) : null,
+    ...completedMeta(task, logbook, showRelease),
     origin: null, space,
     labels: card ? <LabelChips labels={labels} omit={omitLabel} /> : <RowLineLabels labels={labels} omit={omitLabel} projectColumn={showProject && !hides('project')} />,
     counts: null,
@@ -904,7 +907,6 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // The row shown in the panel keeps its title whole: its actions are in the panel (state-fixes, index.css).
   const inPanel = useIsPanelTask(task.id)
   const revealed = !card && !inline && actions && (!readOnly || canExpand)
-
   const departing = motion === 'leave'
   // The tick the user just gave shows before the write comes back (list-rendering-at-scale D3).
   const checked = usePendingDone(task) || departing

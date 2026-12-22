@@ -30,7 +30,7 @@ describe('completed display options', () => {
   beforeEach(() => { localStorage.clear(); resetModuleState() })
 
   it('reads a missing or unknown value as every completion by day', () => {
-    const plain = { groupBy: 'day', projects: [], order: 'newest', hidden: [] }
+    const plain = { groupBy: 'day', projects: [], order: 'newest', hidden: [], methods: [], release: 'any', showRelease: true }
     expect(parseCompletedDisplay(null)).toEqual(plain)
     expect(parseCompletedDisplay('{nope')).toEqual(plain)
     expect(parseCompletedDisplay('{"groupBy":"year","projects":["a",1,"a"],"order":"up","hidden":["labels","nope"]}')).toEqual({ ...plain, projects: ['a'], hidden: ['labels'] })
@@ -38,10 +38,10 @@ describe('completed display options', () => {
   })
 
   it('keeps the choice on this device', () => {
-    setCompletedDisplay({ groupBy: 'project', projects: ['work'] })
-    expect(completedDisplay()).toEqual({ groupBy: 'project', projects: ['work'], order: 'newest', hidden: [] })
-    expect(parseCompletedDisplay(localStorage.getItem('completed.display'))).toEqual({ groupBy: 'project', projects: ['work'], order: 'newest', hidden: [] })
-    setCompletedDisplay({ groupBy: 'day', projects: [] })
+    setCompletedDisplay({ groupBy: 'project', projects: ['work'], order: 'newest', hidden: [], methods: [], release: 'any', showRelease: true })
+    expect(completedDisplay()).toEqual({ groupBy: 'project', projects: ['work'], order: 'newest', hidden: [], methods: [], release: 'any', showRelease: true })
+    expect(parseCompletedDisplay(localStorage.getItem('completed.display'))).toEqual({ groupBy: 'project', projects: ['work'], order: 'newest', hidden: [], methods: [], release: 'any', showRelease: true })
+    setCompletedDisplay({ groupBy: 'day', projects: [], order: 'newest', hidden: [], methods: [], release: 'any', showRelease: true })
     expect(localStorage.getItem('completed.display')).toBeNull()
   })
 

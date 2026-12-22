@@ -3,11 +3,13 @@ title: Completion fields
 summary: Release, completion method and completion note on completed tasks.
 audience: user
 section: Guides
-specs: [completed-view]
-screens: [completed]
+specs: []
+screens: []
 order: 70
 ---
 # Completion fields
+
+<picture><source srcset="images/group-and-order-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/group-and-order-light.webp" alt="A completed task with its completion fields in the details panel."></picture>
 
 Completed tasks can record three extra fields. They are hidden on open tasks and appear again when a task is completed again.
 

@@ -8368,5 +8368,14 @@
   "Search workspaces, projects and labels": "Rechercher des espaces de travail, projets et étiquettes",
   "Make subtask of “{task}”": "Faire une sous-tâche de « {task} »",
   "Move out of “{task}”": "Sortir de « {task} »",
-  "Edit frame {title}…": "Modifier la plage horaire {title}…"
+  "Edit frame {title}…": "Modifier la plage horaire {title}…",
+  "All methods": "All methods",
+  "Completion method": "Completion method",
+  "Completion note": "Completion note",
+  "Not selected": "Not selected",
+  "Please enter a completion note for this method.": "Please enter a completion note for this method.",
+  "Reason for the completion method": "Reason for the completion method",
+  "Release": "Release",
+  "Show release column": "Show release column",
+  "Whether this task shipped with a release.": "Whether this task shipped with a release."
 }

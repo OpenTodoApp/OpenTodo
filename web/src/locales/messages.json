@@ -1674,6 +1674,7 @@
     "web/src/app/Sidebar.tsx",
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/SyncScopeField.tsx",
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/lib/rules/sentence.ts",
     "web/src/ui/Combobox/useCombobox.ts"
@@ -1718,6 +1719,9 @@
   ],
   "All locations": [
     "web/src/app/task-list/ListChrome.tsx"
+  ],
+  "All methods": [
+    "web/src/app/completed/CompletedOptionsBody.tsx"
   ],
   "All notes": [
     "web/src/app/Sidebar.tsx",
@@ -4247,6 +4251,17 @@
   "Completing the task assigns it to the next person in this order.": [
     "web/src/app/task-detail/RotationEditor.tsx"
   ],
+  "Completion method": [
+    "web/src/app/TaskRow.tsx",
+    "web/src/app/completed/CompletedOptionsBody.tsx",
+    "web/src/app/task-detail/CompletionFields.tsx",
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
+  ],
+  "Completion note": [
+    "web/src/app/task-detail/CompletionFields.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
+  ],
   "Completions": [
     "web/src/app/vim/VimLayer.tsx"
   ],
@@ -6302,8 +6317,8 @@
     "web/src/app/ShareDialog.tsx"
   ],
   "Edit…": [
-    "web/src/app/habits/HabitBoard.tsx",
     "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
@@ -11120,6 +11135,7 @@
   ],
   "More ways to check in {title}": [
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
@@ -11895,7 +11911,10 @@
     "web/src/lib/method/vocabulary.json"
   ],
   "No": [
+    "web/src/app/TaskRow.tsx",
+    "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/task-detail/HistoryTab.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/lib/fields.ts"
   ],
   "No API key is configured for this assistant.": [
@@ -12521,6 +12540,7 @@
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/settingsStatus.ts",
+    "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -12699,6 +12719,10 @@
     "web/src/app/RemindersField.tsx",
     "web/src/app/ScheduleSheet.tsx",
     "web/src/lib/facets.ts"
+  ],
+  "Not selected": [
+    "web/src/app/task-detail/CompletionFields.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Not sent {day}: you were away": [
     "web/src/app/DigestCard.tsx"
@@ -13709,7 +13733,7 @@
     "web/src/app/TrackingIndicator.tsx",
     "web/src/app/TriageBar.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
-    "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/addFromBar.ts",
     "web/src/app/review/ProjectWalk.tsx",
@@ -14756,6 +14780,9 @@
   "Playback speed {speed}×": [
     "web/src/app/VoicePlayer.tsx"
   ],
+  "Please enter a completion note for this method.": [
+    "web/src/app/task-detail/CompletionFields.tsx"
+  ],
   "Please enter a name": [
     "web/src/app/NamePrompt.tsx",
     "web/src/app/NewWorkspaceDialog.tsx",
@@ -15594,6 +15621,9 @@
   "Reason": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "Reason for the completion method": [
+    "web/src/app/task-detail/CompletionFields.tsx"
+  ],
   "Received on this device at {time}. If no banner appeared, the operating system hid it.": [
     "web/src/lib/push.ts"
   ],
@@ -15720,6 +15750,13 @@
   ],
   "Relative reminders fire once the task has a due date.": [
     "web/src/app/RemindersField.tsx"
+  ],
+  "Release": [
+    "web/src/app/TaskRow.tsx",
+    "web/src/app/completed/CompletedOptionsBody.tsx",
+    "web/src/app/task-detail/CompletionFields.tsx",
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Release notes on GitHub": [
     "web/src/app/WhatsNew.tsx"
@@ -16868,6 +16905,7 @@
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
+    "web/src/app/task-detail/CompletionFields.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/QuickQueryForm.tsx",
@@ -17944,6 +17982,9 @@
   ],
   "Show or hide the project activity; Tab reaches the person and kind filters": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Show release column": [
+    "web/src/app/completed/CompletedOptionsBody.tsx"
   ],
   "Show repeating occurrences": [
     "web/src/app/calendar/projectionSwitches.tsx"
@@ -22768,6 +22809,7 @@
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
@@ -23638,6 +23680,9 @@
   "Whether project links can also create accounts for new people.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Whether this task shipped with a release.": [
+    "web/src/app/task-detail/CompletionFields.tsx"
+  ],
   "Which": [
     "web/src/app/routines/StepCard.tsx"
   ],
@@ -23928,6 +23973,9 @@
     "web/src/app/habits/HabitPage.tsx"
   ],
   "Yes": [
+    "web/src/app/TaskRow.tsx",
+    "web/src/app/completed/CompletedOptionsBody.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/lib/fields.ts"
   ],
   "Yesterday": [
