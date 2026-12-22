@@ -17,6 +17,7 @@ import { useAction } from '../lib/useAction'
 import { useOnline } from '../lib/online'
 import type { LinkedIdentity, OidcSettings, OidcSettingsInput, OidcStatus, OidcTestResult } from '../lib/types'
 import { oidcErrorMessage, takeQueryParam } from './sso'
+import { resumable, useResume } from './reauthResume'
 import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { SettingsSaveBar } from './SettingsSaveBar'
@@ -248,6 +249,8 @@ export function SsoPanelView(p: SsoPanelViewProps & { configuring?: boolean }) {
 
 // ---- linked accounts (every user) ----
 
+const LINK_ACTION = 'oidc-link'
+
 /** Container for the signed-in user's linked identities. */
 export function LinkedAccountsPanel() {
   const online = useOnline()
@@ -259,24 +262,42 @@ export function LinkedAccountsPanel() {
       codes: { last_credential: t('This is your only way to sign in. Add a passkey or another linked account first.') },
     }),
   })
-  // The link flow returns to /settings/security (this panel's section) with ?linked=1, ?reauthenticated=1 or ?error=<code>.
+  // The link flow returns to /settings/account/security (this panel's section)
+  // with ?linked=1, ?reauthenticated=1 or ?error=<code>. Read the query without
+  // changing the address: a render may be discarded or run twice (StrictMode),
+  // and then the callback message and prompt would be lost. The effects below
+  // take the parameters once, after the commit.
+  const [initial] = useState(() => {
+    if (typeof location === 'undefined') return { linked: false, reauthenticated: false, error: null }
+    const params = new URLSearchParams(location.search)
+    return { linked: params.has('linked'), reauthenticated: params.has('reauthenticated'), error: params.get('error') }
+  })
   const [notice] = useState<string | null>(() => {
-    if (takeQueryParam('linked')) return t('Linked. You can now sign in with the provider.')
-    if (takeQueryParam('reauthenticated')) return t('Identity confirmed with the provider.')
+    if (initial.linked) return t('Linked. You can now sign in with the provider.')
+    if (initial.reauthenticated) return t('Identity confirmed with the provider.')
     return null
   })
-  const [callbackError] = useState(() => takeQueryParam('error'))
+  const [callbackError] = useState(() => initial.error)
   const [confirmId, setConfirmId] = useState<string | null>(null)
+
+  // "Confirm with SSO" in the re-authentication dialog leaves the page and
+  // returns here with ?reauthenticated=1; start the link that was waiting.
+  useResume(LINK_ACTION, () => { location.assign(OIDC_LINK_URL) })
 
   // Linking a new identity needs a recent sign-in (credential-freshness). The
   // server refuses a link from an older session and sends the browser back
-  // here; ask for the password or a code, then start the link again.
+  // here; ask for the password or a code, then start the link again. Running the
+  // prompt in a resumable action lets choosing the provider keep the action for
+  // the return to this page.
   useEffect(() => {
-    if (callbackError !== 'reauth_required') return
-    void promptReauth().then((ok) => {
-      if (ok) location.assign(OIDC_LINK_URL)
+    const linked = takeQueryParam('linked')
+    const error = takeQueryParam('error')
+    if (linked === null && error === null) return
+    if (error !== 'reauth_required') return
+    void resumable(LINK_ACTION, {}, async () => {
+      if (await promptReauth()) location.assign(OIDC_LINK_URL)
     })
-  }, [callbackError])
+  }, [])
 
   const load = useCallback(async () => {
     try {

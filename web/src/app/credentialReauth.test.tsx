@@ -4,6 +4,7 @@
 // then asks for the password in the re-authentication dialog and repeats the
 // request, so the enrolment continues without starting over. A provider link
 // refused for the same reason comes back to Settings and asks the same way.
+import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { click, flush, render, type Rendered, type as typeText, waitFor } from '../ui/test-utils'
 import { ReauthHost } from './ReauthDialog'
@@ -34,6 +35,7 @@ beforeEach(() => {
   calls = []
   answers = new Map()
   fresh = false
+  sessionStorage.clear()
   on('GET /api/v1/auth/status', { status: 200, body: { passkeysAvailable: true, passkeyDomain: '', oidc: { enabled: false, displayName: '', ssoOnly: false } } })
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
     const route = `${init.method ?? 'GET'} ${new URL(url, 'http://test.invalid').pathname}`
@@ -50,6 +52,7 @@ beforeEach(() => {
   }))
 })
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
   document.body.innerHTML = ''
 })
@@ -129,10 +132,55 @@ describe('provider link refused for an older sign-in', () => {
     history.replaceState(null, '', '/settings/account/security?error=reauth_required')
     const assign = vi.spyOn(location, 'assign').mockImplementation(() => {})
     const r = await mount(<LinkedAccountsPanel />)
+    await waitFor(() => r.container.textContent?.includes('Linking Home SSO needs a recent sign-in.') ?? false, 'explanation')
     await confirmPassword()
     await waitFor(() => assign.mock.calls.length > 0, 'navigation to the provider')
     expect(assign).toHaveBeenCalledWith('/api/v1/auth/oidc/start?mode=link')
-    await waitFor(() => r.container.textContent?.includes('Linking Home SSO needs a recent sign-in.') ?? false, 'explanation')
     await r.unmount()
+  })
+
+  it('keeps the message and the prompt through a StrictMode render and cancel', async () => {
+    on('GET /api/v1/auth/status', { status: 200, body: { passkeysAvailable: true, passkeyDomain: '', oidc: { enabled: true, displayName: 'Home SSO', ssoOnly: false } } })
+    on('GET /api/v1/me/identities', { status: 200, body: { identities: [], provider: { enabled: true, displayName: 'Home SSO', ssoOnly: false } } })
+    history.replaceState(null, '', '/settings/account/security?error=reauth_required')
+    const assign = vi.spyOn(location, 'assign').mockImplementation(() => {})
+    const r = await render(<StrictMode><ReauthHost /><LinkedAccountsPanel /></StrictMode>)
+    await waitFor(() => r.container.textContent?.includes('Linking Home SSO needs a recent sign-in.') ?? false, 'explanation')
+    await waitFor(() => !!document.querySelector('[data-testid="reauth-dialog"]'), 're-authentication dialog')
+    await click([...document.querySelectorAll('[data-testid="reauth-dialog"] button')].find((b) => b.textContent === 'Cancel')!)
+    await flush()
+    expect(assign).not.toHaveBeenCalled()
+    expect(location.search).toBe('')
+    expect(r.container.textContent).toContain('Linking Home SSO needs a recent sign-in.')
+    await r.unmount()
+  })
+
+  it('returns to this page for a provider confirmation and starts the link again', async () => {
+    on('GET /api/v1/auth/status', { status: 200, body: { passkeysAvailable: true, passkeyDomain: '', oidc: { enabled: true, displayName: 'Home SSO', ssoOnly: false } } })
+    on('GET /api/v1/me/identities', { status: 200, body: { identities: [], provider: { enabled: true, displayName: 'Home SSO', ssoOnly: false } } })
+    history.replaceState(null, '', '/settings/account/security?error=reauth_required')
+    const assign = vi.spyOn(location, 'assign').mockImplementation(() => {})
+    const r = await mount(<LinkedAccountsPanel />)
+    await waitFor(() => !!document.querySelector('[data-testid="reauth-dialog"] a'), 'provider link')
+    const link = document.querySelector<HTMLAnchorElement>('[data-testid="reauth-dialog"] a')!
+    expect(link.getAttribute('href')).toBe('/api/v1/auth/oidc/start?mode=link&return=%2Fsettings%2Faccount%2Fsecurity')
+    const stay = (e: Event) => e.preventDefault()
+    document.addEventListener('click', stay, true)
+    await click(link)
+    document.removeEventListener('click', stay, true)
+    expect(JSON.parse(sessionStorage.getItem('opentodo:reauth-resume')!)).toMatchObject({ action: 'oidc-link', page: '/settings/account/security', input: {} })
+    await click([...document.querySelectorAll('[data-testid="reauth-dialog"] button')].find((b) => b.textContent === 'Cancel')!)
+    await r.unmount()
+    expect(assign).not.toHaveBeenCalled()
+
+    // The provider confirmed an identity the account already has and returned here.
+    history.replaceState(null, '', '/settings/account/security?reauthenticated=1')
+    const back = await mount(<LinkedAccountsPanel />)
+    await waitFor(() => assign.mock.calls.length > 0, 'navigation to the provider again')
+    expect(assign).toHaveBeenCalledWith('/api/v1/auth/oidc/start?mode=link')
+    expect(location.search).toBe('')
+    expect(sessionStorage.getItem('opentodo:reauth-resume')).toBeNull()
+    await waitFor(() => back.container.textContent?.includes('Identity confirmed with the provider.') ?? false, 'confirmation')
+    await back.unmount()
   })
 })
