@@ -136,8 +136,8 @@ describe('the widgets\' Today list', () => {
     task('done', { due: { date: today }, completed_at: NOW }),
   ]
 
-  // From @sibbl's #2913 (#2910): a target habit's series date is never a missed day.
-  it.each(['week', 'month'] as const)('keeps a %s target habit out of the overdue rows', (period) => {
+  // From @sibbl's #2913 (#2910), widened by #3482: a habit's series date is never a missed day.
+  it.each(['week', 'month'] as const)('keeps habits out of the overdue rows (%s target)', (period) => {
     const due = { date: '2026-12-06', time: '09:00' }
     const rows = [
       task('run', { habit: true, recurrence: 'every day', habit_period: period, habit_target: 1, due }),
@@ -149,8 +149,9 @@ describe('the widgets\' Today list', () => {
     const run = w.tasks.find((r) => r.id === 'run')
     expect(run).toMatchObject({ overdue: false, due: due.date, time: '09:00' })
     expect(run).not.toHaveProperty('date')
-    expect(w.overdue).toBe(2)
-    expect(shellWidget(rows, '2026-12-13', now, true)).toMatchObject({ count: 3, overdue: 2, tasks: [] })
+    expect(w.tasks.find((r) => r.id === 'scheduled')).toMatchObject({ overdue: false })
+    expect(w.overdue).toBe(1)
+    expect(shellWidget(rows, '2026-12-13', now, true)).toMatchObject({ count: 3, overdue: 1, tasks: [] })
   })
 
   it('lists today and overdue open tasks with title, time and priority', () => {

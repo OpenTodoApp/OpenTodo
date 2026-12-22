@@ -1,0 +1,1 @@
+- **A habit you missed yesterday is no longer "late".** Today's briefing, the widgets and the AI assistants counted an unfinished habit from an earlier day as a late task, and the briefing's link then selected nothing, because Today shows habits in their own card. A missed day now only reads as missed in the habit's history.
