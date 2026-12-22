@@ -4319,7 +4319,16 @@
         "provider": {
           "enum": [
             "github",
-            "gitlab"
+            "gitlab",
+            "gitea",
+            "jira",
+            "linear",
+            "trello",
+            "redmine",
+            "openproject",
+            "deck",
+            "azure",
+            "clickup"
           ]
         },
         "host": {

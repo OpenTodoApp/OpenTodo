@@ -19,7 +19,7 @@ The **Connections** and **Data** groups of [Settings](settings.md) connect OpenT
 One page per tool, each row with its state (**Webhooks · 2**). Some need the server owner to switch them on.
 
 - **Calendars**: **CalDAV apps** (Apple Reminders, Thunderbird, Nextcloud Tasks, with per-device app passwords), **Feeds** (subscribed calendars and private task feeds) and **Sync** (two-way sync with CalDAV, Google or Microsoft calendars), as tabs. See [Calendar apps](caldav.md), [Calendar feeds](calendar-feeds.md) and [Calendar sync](calendar-sync.md).
-- **Issues**: open GitHub or GitLab issues assigned to you become tasks that complete when the issue closes. The server owner turns it on here. See [Issue import](issue-import.md).
+- **Issues**: open issues assigned to you in GitHub, GitLab, Jira, Linear, Trello and other trackers become tasks that complete when the issue closes. The server owner turns it on here. See [Issue import](issue-import.md).
 - **Webhooks**: a signed message to another service, such as Home Assistant or n8n, when tasks and projects change. The owner's **Allow private network targets** lets receivers on your LAN or the server itself be reached; leave it off on a public server. See [Webhooks](webhooks.md).
 - **Links to other apps**: custom URL schemes such as `zotero` or `obsidian:open` that OpenTodo lets you click in notes and tasks. See [Links to other apps](app-links.md).
 - **API tokens**: personal keys for scripts, the `ot` command-line client and AI apps. A token is shown once, when you create it; its access is **Full access**, **Read only**, **AI app** or **Admin**. See [HTTP API](api.md) and [Command-line client](cli.md).
