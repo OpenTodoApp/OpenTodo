@@ -29,7 +29,7 @@ func TestUpdateTasksParent(t *testing.T) {
 	}
 	// The first edit alone would form a cycle. The final tree is valid.
 	update(map[string]any{"id": "stay", "parent_id": "hotel"}, map[string]any{"id": "hotel", "parent_id": nil})
-	if f.get("u1", "stay").String("parent_id") != "hotel" || string(f.get("u1", "hotel")["parent_id"]) != "null" {
+	if f.get("u1", "stay").String("parent_id") != "hotel" || !opsync.IsNull(f.get("u1", "hotel")["parent_id"]) {
 		t.Fatal("expected hotel at the top level with stay underneath")
 	}
 	shareWith(f, "p", opsync.RoleViewer)
@@ -44,16 +44,19 @@ func TestUpdateTasksRejectsInvalidParent(t *testing.T) {
 	f.task("u1", "a", "A", nil)
 	f.task("u1", "b", "B", nil)
 	f.task("u1", "child", "Child", map[string]any{"parent_id": "a"})
-	f.task("u1", "deleted", "Deleted", map[string]any{"deleted_at": 1})
+	// A deleted task keeps its parent link. Restoring it must not reveal a cycle.
+	f.task("u1", "deleted", "Deleted", map[string]any{"parent_id": "a", "deleted_at": 1})
+	f.task("u1", "grandchild", "Grandchild", map[string]any{"parent_id": "deleted"})
 	f.task("u2", "private", "Private", nil)
 	f.put("u1", "project", "p", map[string]any{"name": "Travel"})
 	f.task("u1", "other", "Other project", map[string]any{"project_id": "p"})
-	for _, parent := range []any{"a", "child", "b", "other", "", "  ", 42} {
+	for _, parent := range []any{"a", "child", "grandchild", "b", "other", "", "  ", 42} {
 		_, err := f.call(c, "update_tasks", map[string]any{"updates": []any{
 			map[string]any{"id": "b", "parent_id": "a", "title": "Changed"},
 			map[string]any{"id": "a", "parent_id": parent},
 		}})
-		if !isArgErr(err) || f.get("u1", "b").String("title") != "B" {
+		b := f.get("u1", "b")
+		if !isArgErr(err) || b.String("title") != "B" || !opsync.IsNull(b["parent_id"]) || !opsync.IsNull(f.get("u1", "a")["parent_id"]) {
 			t.Fatalf("parent %v: expected atomic rejection, got %v", parent, err)
 		}
 	}

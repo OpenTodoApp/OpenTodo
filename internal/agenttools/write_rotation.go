@@ -51,7 +51,7 @@ func (snap *snapshot) rotationPatch(p string, v json.RawMessage, t opsync.Entity
 // untrusted text, the people's names.
 func (snap *snapshot) rotationView(t opsync.Entity, out *taskOut) {
 	ids := stringList(t, "rotation")
-	if len(ids) == 0 || t.String("recurrence") == "" {
+	if len(ids) == 0 || out.Recurrence == nil || out.ParentID != nil {
 		return
 	}
 	out.Rotation = ids

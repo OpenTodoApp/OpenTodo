@@ -100,7 +100,7 @@ func init() {
 			props["origin_url"] = originURLClearProp
 			desc = fmt.Sprintf("Change the title, description, priority, labels, estimate, recurrence, deadline, start (a date or someday), evening, span, day part, energy, how its subtasks flow, time sector, blockers, location, the assignee, the people who take turns, origin or custom field values of up to %d tasks", PerCall)
 		}
-		desc += ". Every field is written as sent: parking with start someday keeps the due date. Use schedule_tasks for due dates, move_tasks for projects and complete_tasks to complete. A desk request's title, description and status are not changed here: its requester sees them." + linkHowTo
+		desc += ". Set parent_id to make an existing task a subtask, or pass null to detach it. Every field is written as sent: parking with start someday keeps the due date. Use schedule_tasks for due dates, move_tasks for projects and complete_tasks to complete. A desk request's title, description and status are not changed here: its requester sees them." + linkHowTo
 		return writeDef("update_tasks", "Update tasks", desc,
 			object([]string{"updates"}, map[string]any{
 				"updates": map[string]any{"type": "array", "minItems": 1, "maxItems": PerCall, "items": object([]string{"id"}, props)},

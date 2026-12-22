@@ -38,6 +38,13 @@ func TestRotationTools(t *testing.T) {
 	if got := string(f.get("u1", "bins")["rotation"]); got != `["u1","u2"]` {
 		t.Fatalf("rotation = %s", got)
 	}
+	// Nesting hides the rotation. Detaching restores it without setting it again.
+	f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "bins", "parent_id": "lamp"}}})
+	nested := f.mustCall(c, "get_task", map[string]any{"id": "bins"})["task"].(taskOut)
+	if len(nested.Rotation) != 0 || len(nested.Untrusted.Rotation) != 0 {
+		t.Fatal("a subtask advertised an inactive rotation")
+	}
+	f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "bins", "parent_id": nil}}})
 	detail := f.mustCall(c, "get_task", map[string]any{"id": "bins"})
 	raw, _ := json.Marshal(detail)
 	var view struct {

@@ -230,14 +230,13 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 		} else if has {
 			patch["description"] = raw(v)
 		}
-		if v, ok := it["parent_id"]; ok {
-			patch["parent_id"] = v
-		}
 		if it.present("priority") {
 			patch["priority"] = it["priority"]
 		}
-		if _, ok := it["estimate_minutes"]; ok {
-			patch["estimate_minutes"] = it["estimate_minutes"]
+		for _, field := range []string{"parent_id", "estimate_minutes"} {
+			if v, ok := it[field]; ok {
+				patch[field] = v
+			}
 		}
 		if it.present("labels") {
 			lids, err := snap.labelIDsFor(p, it["labels"], snap.partition().Task(id))
@@ -322,7 +321,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 	if len(refused) > 0 {
 		return Plan{}, forbidden(refused)
 	}
-	if err := snap.checkTaskParents(cs); err != nil {
+	if err := r.checkTaskParents(ctx, snap, cs); err != nil {
 		return Plan{}, err
 	}
 	if err := r.checkBlockers(ctx, c, snap, blockers, nil); err != nil {
@@ -333,7 +332,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 
 // Follow the parent links the whole batch leaves behind. Checking one edit
 // at a time would miss cycles and reject valid changes in some orders.
-func (snap *snapshot) checkTaskParents(cs ChangeSet) error {
+func (r *Registry) checkTaskParents(ctx context.Context, snap *snapshot, cs ChangeSet) error {
 	parents := map[string]string{}
 	for i, ch := range cs {
 		v, ok := ch.Patch["parent_id"]
@@ -358,16 +357,28 @@ func (snap *snapshot) checkTaskParents(cs ChangeSet) error {
 	}
 	for id, parent := range parents {
 		seen := map[string]bool{}
-		for cur := parent; cur != "" && !seen[cur]; {
-			if cur == id {
+		for parent != "" && !seen[parent] {
+			if parent == id {
 				return argErr("parent_id: a task cannot be its own parent or a subtask of its descendants")
 			}
-			seen[cur] = true
-			next, changed := parents[cur]
-			if !changed {
-				next = snap.task(cur).String("parent_id")
+			seen[parent] = true
+			if next, changed := parents[parent]; changed {
+				parent = next
+				continue
 			}
-			cur = next
+			t := snap.task(parent)
+			if t == nil {
+				// A trashed ancestor keeps its parent link and may be restored.
+				var err error
+				t, err = r.get(ctx, snap.userID, "task", parent)
+				if err != nil {
+					return err
+				}
+				if !t.Deleted() || snap.keptAway[t.String("project_id")] {
+					break
+				}
+			}
+			parent = t.String("parent_id")
 		}
 	}
 	return nil
