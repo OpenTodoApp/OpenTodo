@@ -5,13 +5,14 @@
 // beside the field it names.
 import type { ReactNode } from 'react'
 import { Button, Dialog, Field, Input, Notice, Select, Switch } from '../ui'
-import type { IssueConnection, IssueConnectionInput, Project } from '../lib/types'
+import type { IssueConnection, IssueConnectionInput, IssueProvider, Project } from '../lib/types'
 import { t } from '../lib/i18n'
 import { ProjectPickerField } from './ProjectPickerField'
+import { PROVIDERS, placesFieldLabel, placesScopeLabel, providerInfo } from './issueProviders'
 
 export interface IssueDraft {
   id?: string
-  provider: 'github' | 'gitlab'
+  provider: IssueProvider
   host: string
   /** Typed in this dialog only; never filled from the server. */
   token: string
@@ -30,13 +31,12 @@ export interface FieldErrorState {
   message: string
 }
 
-export const DEFAULT_HOSTS = { github: 'https://github.com', gitlab: 'https://gitlab.com' } as const
 export const INTERVALS = [15, 30, 60, 360, 1440] as const
 const MAX_REPOSITORIES = 20
 const MAX_LABELS = 10
 
 export function newDraft(): IssueDraft {
-  return { provider: 'github', host: DEFAULT_HOSTS.github, token: '', name: '', projectId: null, scope: 'assigned', repositories: '', labels: '', mapLabels: false, interval: 30 }
+  return { provider: 'github', host: providerInfo('github').host, token: '', name: '', projectId: null, scope: 'assigned', repositories: '', labels: '', mapLabels: false, interval: 30 }
 }
 
 export function draftOf(c: IssueConnection): IssueDraft {
@@ -50,7 +50,9 @@ const list = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean)
 
 /** Checks the counts the server enforces, so the dialog can say so before a request. */
 export function draftError(d: IssueDraft): FieldErrorState | null {
-  if (!d.host.trim()) return { field: 'host', message: t('Enter the address of GitHub, GitLab or your own instance.') }
+  if (!d.host.trim() && !providerInfo(d.provider).fixed) {
+    return { field: 'host', message: d.provider === 'github' || d.provider === 'gitlab' ? t('Enter the address of GitHub, GitLab or your own instance.') : t('Enter the address of your server.') }
+  }
   if (!d.id && !d.token.trim()) return { field: 'token', message: t('Paste a personal access token.') }
   if (d.scope === 'repositories' && list(d.repositories).length === 0) return { field: 'repositories', message: t('List at least one repository or project.') }
   if (list(d.repositories).length > MAX_REPOSITORIES) return { field: 'repositories', message: t('List at most {n} repositories or projects.', { n: MAX_REPOSITORIES }) }
@@ -62,8 +64,9 @@ export function draftError(d: IssueDraft): FieldErrorState | null {
 export function draftBody(d: IssueDraft): IssueConnectionInput {
   const body: IssueConnectionInput = {
     host: d.host.trim(), name: d.name.trim(), project_id: d.projectId, map_labels: d.mapLabels, interval_minutes: d.interval,
-    filter: { scope: d.scope, repositories: d.scope === 'repositories' ? list(d.repositories) : [], labels: list(d.labels) },
+    filter: { scope: d.scope, repositories: d.scope === 'repositories' ? list(d.repositories) : [], labels: providerInfo(d.provider).labels ? list(d.labels) : [] },
   }
+  if (!providerInfo(d.provider).labels) body.map_labels = false
   if (!d.id) body.provider = d.provider
   if (d.token.trim()) body.token = d.token.trim()
   return body
@@ -75,8 +78,16 @@ export function intervalLabel(m: number): string {
 
 /** Where a provider's user creates a token that can read issues. */
 export function tokenPage(d: Pick<IssueDraft, 'provider' | 'host'>): string {
-  const host = d.host.trim().replace(/\/+$/, '') || DEFAULT_HOSTS[d.provider]
-  return d.provider === 'github' ? `${host}/settings/tokens` : `${host}/-/user_settings/personal_access_tokens`
+  const info = providerInfo(d.provider)
+  return info.tokenPage(d.host.trim().replace(/\/+$/, '') || info.host)
+}
+
+/** The token field's hint: what the token needs and that it is never shown again. */
+function tokenHint(d: IssueDraft): string {
+  if (d.id) return t('Leave empty to keep the stored token. It is never shown again.')
+  if (d.provider === 'github') return t('A token with read access to issues (classic: the repo scope). It is never shown again.')
+  if (d.provider === 'gitlab') return t('A token with the read_api scope. It is never shown again.')
+  return t('A token that can read your issues. It is never shown again.')
 }
 
 /** "More options" opens by itself when label mapping or the interval differs from its default. */
@@ -112,45 +123,54 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   )
 }
 
-/** Step 1: the provider as two choices and the host, editable for GitLab or a host that is not the default. */
+/** Step 1: the service and its host; a hosted-only service asks for no host, github.com is read-only. */
 function WhereStep({ d, set, at }: { d: IssueDraft; set: (p: Partial<IssueDraft>) => void; at: (f: string) => string | undefined }) {
-  const fixedHost = d.provider === 'github' && d.host === DEFAULT_HOSTS.github
+  const info = providerInfo(d.provider)
+  const fixedHost = d.provider === 'github' && d.host === info.host
+  const pick = (id: IssueProvider) => {
+    const next = providerInfo(id)
+    const keepHost = d.host.trim() !== '' && !PROVIDERS.some((p) => p.host === d.host)
+    set({ provider: id, host: next.fixed || !keepHost ? next.host : d.host, labels: next.labels ? d.labels : '', mapLabels: next.labels && d.mapLabels })
+  }
+  const hostHint = d.provider === 'github' ? (fixedHost ? t('GitHub’s public service.') : t('gitlab.com or the address of your own instance.'))
+    : d.provider === 'gitlab' ? t('gitlab.com or the address of your own instance.') : t('The address of your own server.')
   return (
     <Step n={1} title={t('Where')}>
-      <div role="radiogroup" aria-label={t('Provider')} className="flex gap-2">
-        {(['github', 'gitlab'] as const).map((p) => (
-          <button key={p} type="button" role="radio" aria-checked={d.provider === p} disabled={!!d.id} data-issue-provider={p}
-            className={`flex-1 rounded-control border px-3 py-2 text-body font-medium ${d.provider === p ? 'border-accent bg-accent-soft text-on-accent-soft' : 'border-default text-default hover:bg-sunken'} disabled:opacity-60`}
-            onClick={() => set({ provider: p, host: d.host === DEFAULT_HOSTS[d.provider] ? DEFAULT_HOSTS[p] : d.host })}>
-            {p === 'github' ? 'GitHub' : 'GitLab'}
-          </button>
-        ))}
-      </div>
-      <Field label={t('Host')} description={fixedHost ? t('GitHub’s public service.') : t('gitlab.com or the address of your own instance.')} error={at('host')}>
-        <Input aria-label={t('Host')} type="url" value={d.host} readOnly={fixedHost} onChange={(e) => set({ host: e.target.value })} />
+      <Field label={t('Service')}>
+        <Select aria-label={t('Service')} value={d.provider} disabled={!!d.id} data-issue-provider-select onChange={(e) => pick(e.target.value as IssueProvider)}>
+          {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </Select>
       </Field>
+      {!info.fixed && (
+        <Field label={t('Host')} description={hostHint} error={at('host')}>
+          <Input aria-label={t('Host')} type="url" value={d.host} readOnly={fixedHost} placeholder={info.hostExample} onChange={(e) => set({ host: e.target.value })} />
+        </Field>
+      )}
     </Step>
   )
 }
 
 /** Step 3's filter and "More options" (name, label mapping, interval). */
 function FilterFields({ d, set, at }: { d: IssueDraft; set: (p: Partial<IssueDraft>) => void; at: (f: string) => string | undefined }) {
+  const info = providerInfo(d.provider)
   return (
     <>
       <Field label={t('Issues')} error={at('scope')}>
         <Select aria-label={t('Which issues')} value={d.scope} onChange={(e) => set({ scope: e.target.value as IssueDraft['scope'] })}>
           <option value="assigned">{t('Assigned to you')}</option>
-          <option value="repositories">{t('Assigned to you in these repositories')}</option>
+          <option value="repositories">{placesScopeLabel(info.places)}</option>
         </Select>
       </Field>
       {d.scope === 'repositories' && (
-        <Field label={t('Repositories or projects')} description={t('Comma-separated, up to {n}.', { n: MAX_REPOSITORIES })} error={at('repositories')}>
-          <Input aria-label={t('Repositories or projects')} placeholder="acme/web, acme/api" value={d.repositories} onChange={(e) => set({ repositories: e.target.value })} />
+        <Field label={placesFieldLabel(info.places)} description={t('Comma-separated, up to {n}.', { n: MAX_REPOSITORIES })} error={at('repositories')}>
+          <Input aria-label={placesFieldLabel(info.places)} placeholder={info.placesExample} value={d.repositories} onChange={(e) => set({ repositories: e.target.value })} />
         </Field>
       )}
-      <Field label={t('Only with these labels')} description={t('Comma-separated, up to {n}; an issue needs all of them.', { n: MAX_LABELS })} error={at('labels')}>
-        <Input aria-label={t('Only with these labels')} value={d.labels} onChange={(e) => set({ labels: e.target.value })} />
-      </Field>
+      {info.labels && (
+        <Field label={t('Only with these labels')} description={t('Comma-separated, up to {n}; an issue needs all of them.', { n: MAX_LABELS })} error={at('labels')}>
+          <Input aria-label={t('Only with these labels')} value={d.labels} onChange={(e) => set({ labels: e.target.value })} />
+        </Field>
+      )}
     </>
   )
 }
@@ -163,7 +183,7 @@ function MoreOptions({ d, set, at }: { d: IssueDraft; set: (p: Partial<IssueDraf
         <Field label={t('Name')} description={t('Optional; the host is used otherwise.')} error={at('name')}>
           <Input aria-label={t('Connection name')} value={d.name} maxLength={100} onChange={(e) => set({ name: e.target.value })} />
         </Field>
-        <Switch checked={d.mapLabels} onChange={(mapLabels) => set({ mapLabels })} label={t('Use issue labels as labels')} />
+        {providerInfo(d.provider).labels && <Switch checked={d.mapLabels} onChange={(mapLabels) => set({ mapLabels })} label={t('Use issue labels as labels')} />}
         <Field label={t('Check for changes')} error={at('interval_minutes')}>
           <Select aria-label={t('Check for changes')} value={String(d.interval)} onChange={(e) => set({ interval: Number(e.target.value) })}>
             {INTERVALS.map((m) => <option key={m} value={m}>{intervalLabel(m)}</option>)}
@@ -189,9 +209,9 @@ export function IssueEditor({ draft: d, projects, busy, connected, error, genera
         <WhereStep d={d} set={set} at={at} />
         <Step n={2} title={t('Access')}>
           <Field label={d.id ? t('Replace token') : t('Token')} error={at('token')}
-            description={<>{d.id ? t('Leave empty to keep the stored token. It is never shown again.') : d.provider === 'github' ? t('A token with read access to issues (classic: the repo scope). It is never shown again.') : t('A token with the read_api scope. It is never shown again.')}{' '}
+            description={<>{tokenHint(d)}{' '}
               <a href={tokenPage(d)} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">{t('Create a token')}</a></>}>
-            <Input aria-label={d.id ? t('Replace token') : t('Token')} type="password" autoComplete="off" spellCheck={false} value={d.token}
+            <Input aria-label={d.id ? t('Replace token') : t('Token')} type="password" autoComplete="off" spellCheck={false} value={d.token} placeholder={providerInfo(d.provider).tokenShape}
               onChange={(e) => set({ token: e.target.value })} />
           </Field>
         </Step>

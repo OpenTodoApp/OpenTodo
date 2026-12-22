@@ -716,6 +716,9 @@
   "A token lets a script, the ot command or an AI app use your tasks without your password. You can revoke it any time.": [
     "web/src/app/TokensSection.tsx"
   ],
+  "A token that can read your issues. It is never shown again.": [
+    "web/src/app/IssueEditor.tsx"
+  ],
   "A token with read access to issues (classic: the repo scope). It is never shown again.": [
     "web/src/app/IssueEditor.tsx"
   ],
@@ -2447,8 +2450,20 @@
     "web/src/app/IssuesPanel.tsx",
     "web/src/lib/undoActions.ts"
   ],
+  "Assigned to you in these boards": [
+    "web/src/app/issueProviders.ts"
+  ],
+  "Assigned to you in these lists": [
+    "web/src/app/issueProviders.ts"
+  ],
+  "Assigned to you in these projects": [
+    "web/src/app/issueProviders.ts"
+  ],
   "Assigned to you in these repositories": [
-    "web/src/app/IssueEditor.tsx"
+    "web/src/app/issueProviders.ts"
+  ],
+  "Assigned to you in these teams": [
+    "web/src/app/issueProviders.ts"
   ],
   "Assigned to {name}": [
     "web/src/app/AssigneePicker.tsx",
@@ -2902,6 +2917,9 @@
   ],
   "Board and timeline": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Boards": [
+    "web/src/app/issueProviders.ts"
   ],
   "Body text.": [
     "web/src/app/themes/templateText.ts"
@@ -6659,6 +6677,9 @@
   "Enter the address of GitHub, GitLab or your own instance.": [
     "web/src/app/IssueEditor.tsx"
   ],
+  "Enter the address of your server.": [
+    "web/src/app/IssueEditor.tsx"
+  ],
   "Enter the address the app returns to after you sign in.": [
     "web/src/app/OAuthClients.tsx"
   ],
@@ -9458,6 +9479,9 @@
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Issues assigned to you in GitHub, Jira, Linear and more become tasks.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "It can no longer reach your tasks. Connect it again to use it.": [
     "web/src/app/ConnectedApps.tsx"
   ],
@@ -10321,7 +10345,8 @@
   ],
   "Lists": [
     "web/src/app/CaldavPanel.tsx",
-    "web/src/app/calendar/PlanPanel.tsx"
+    "web/src/app/calendar/PlanPanel.tsx",
+    "web/src/app/issueProviders.ts"
   ],
   "Lists and logic": [
     "web/src/lib/rules/sentence.ts"
@@ -13751,9 +13776,6 @@
   "Open Anytime": [
     "web/src/app/method/MethodListView.tsx"
   ],
-  "Open GitHub and GitLab issues assigned to you become tasks that follow them.": [
-    "web/src/lib/settingsCopy.ts"
-  ],
   "Open Habits": [
     "web/src/app/FeaturesSettings.tsx",
     "web/src/app/habits/HabitSection.tsx"
@@ -14521,7 +14543,7 @@
     "web/src/app/UsersPanel.tsx",
     "web/src/app/settingsSections.ts"
   ],
-  "People can connect GitHub or GitLab; the server polls their issues.": [
+  "People can connect GitHub, Jira, Linear and more; the server polls them.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": [
@@ -15246,6 +15268,7 @@
     "web/src/app/calendar/PlanPanel.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/completed/CompletedProjectChips.tsx",
+    "web/src/app/issueProviders.ts",
     "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/review/StatsView.tsx",
@@ -15322,7 +15345,6 @@
     "web/src/app/routines/ProposalReview.tsx"
   ],
   "Provider": [
-    "web/src/app/IssueEditor.tsx",
     "web/src/app/assistant/AssistantDevice.tsx",
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
@@ -16208,7 +16230,7 @@
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
   "Repositories or projects": [
-    "web/src/app/IssueEditor.tsx"
+    "web/src/app/issueProviders.ts"
   ],
   "Request": [
     "web/src/app/desk/DeskDialog.tsx",
@@ -17478,6 +17500,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Service": [
+    "web/src/app/IssueEditor.tsx",
     "web/src/app/NotificationChannelEditor.tsx"
   ],
   "Service address": [
@@ -19445,6 +19468,9 @@
   "Teal": [
     "web/src/lib/colourNames.ts"
   ],
+  "Teams": [
+    "web/src/app/issueProviders.ts"
+  ],
   "Technology|icon category": [
     "web/src/ui/icons/catalogue.ts"
   ],
@@ -19697,6 +19723,9 @@
   ],
   "The address of your Gotify server.": [
     "web/src/app/NotificationChannelEditor.tsx"
+  ],
+  "The address of your own server.": [
+    "web/src/app/IssueEditor.tsx"
   ],
   "The address stops working at once and calendar apps stop showing your tasks.": [
     "web/src/app/CalendarFeedsPanel.tsx"
@@ -20007,7 +20036,7 @@
   "The host did not answer in time.": [
     "web/src/app/IssuesPanel.tsx"
   ],
-  "The host did not answer like GitHub or GitLab.": [
+  "The host did not answer like {service}.": [
     "web/src/app/IssuesPanel.tsx"
   ],
   "The host is on a private network the server owner has not allowed.": [
@@ -22946,7 +22975,7 @@
   "Up to 5. Each one chooses the events it receives.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Up to 5. Nothing is ever written back to GitHub or GitLab.": [
+  "Up to 5. Nothing is ever written back.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Up to date": [

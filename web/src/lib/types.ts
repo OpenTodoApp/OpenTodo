@@ -1745,10 +1745,13 @@ export interface IssueRun {
   partial: boolean
 }
 
+/** The issue trackers a connection can read (issue-providers). */
+export type IssueProvider = 'github' | 'gitlab' | 'gitea' | 'jira' | 'linear' | 'trello' | 'redmine' | 'openproject' | 'deck' | 'azure' | 'clickup'
+
 /** One issue connection as the server reports it: never the token, only token_set. */
 export interface IssueConnection {
   id: string
-  provider: 'github' | 'gitlab'
+  provider: IssueProvider
   host: string
   name: string
   project_id: string | null
@@ -1774,7 +1777,7 @@ export interface IssueConnection {
 
 /** The body of creating or changing an issue connection; `token` only when typed. */
 export interface IssueConnectionInput {
-  provider?: 'github' | 'gitlab'
+  provider?: IssueProvider
   host?: string
   token?: string
   name?: string

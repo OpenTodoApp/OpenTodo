@@ -6,7 +6,7 @@
   "required": ["id", "provider", "host", "name", "state", "enabled", "token_set"],
   "properties": {
     "id": {"type": "string"},
-    "provider": {"enum": ["github", "gitlab"]},
+    "provider": {"enum": ["github", "gitlab", "gitea", "jira", "linear", "trello", "redmine", "openproject", "deck", "azure", "clickup"]},
     "host": {"type": "string"},
     "name": {"type": "string"},
     "project_id": {"type": ["string", "null"], "description": "target project; null for the Inbox"},

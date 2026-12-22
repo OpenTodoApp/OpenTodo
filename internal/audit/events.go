@@ -293,7 +293,7 @@ var allowedDetailKeys = map[string]bool{
 	"setting":           true, // settings key, e.g. audit.retention_days
 	"from":              true, // previous value of a setting or role
 	"to":                true, // new value of a setting or role
-	"provider":          true, // identity provider name, or github | gitlab for an issue connection
+	"provider":          true, // identity provider name, or an issue connection's provider (github, gitlab, jira…)
 	"connection_id":     true, // id of an issue or calendar connection (never its host, username or secret)
 	"delegation_id":     true, // id of an A2A delegation (its message id; never the task text)
 	"state":             true, // end state of an A2A delegation, or a reason code
