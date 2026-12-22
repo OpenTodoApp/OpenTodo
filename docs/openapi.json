@@ -47342,6 +47342,8 @@
                     {
                       "appends": [],
                       "body_version": "1794906000034:server:0a1b2c3d",
+                      "completion_method": "",
+                      "completion_note": "",
                       "created_at": 1794906000033,
                       "created_by": "00000000-0000-4000-8000-000000000001",
                       "description": "Two litres, dark green.",
@@ -47360,6 +47362,7 @@
                       "position": 1794906000033,
                       "priority": 1,
                       "project_id": "00000000-0000-4000-8000-000000000002",
+                      "release": false,
                       "rotation": [],
                       "section_id": "00000000-0000-4000-8000-000000000003",
                       "sector": null,
@@ -47909,6 +47912,8 @@
                 "example": {
                   "appends": [],
                   "body_version": "1794906000034:server:0a1b2c3d",
+                  "completion_method": "",
+                  "completion_note": "",
                   "created_at": 1794906000033,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "Two litres, dark green.",
@@ -47926,6 +47931,7 @@
                   "position": 1794906000033,
                   "priority": 2,
                   "project_id": "00000000-0000-4000-8000-000000000002",
+                  "release": false,
                   "rotation": [],
                   "section_id": "00000000-0000-4000-8000-000000000003",
                   "sector": null,

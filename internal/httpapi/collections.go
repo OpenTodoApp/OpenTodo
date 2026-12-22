@@ -72,6 +72,9 @@ func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {
 		}
 		list = kept
 	}
+	for i := range list {
+		fillTaskCompletionDefaults(entity, list[i])
+	}
 	if err := s.annotateProjects(r.Context(), entity, list...); err != nil {
 		s.internal(w, err)
 		return
@@ -94,11 +97,29 @@ func (s *Server) handleGet(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "not found")
 		return
 	}
+	fillTaskCompletionDefaults(entity, e)
 	if err := s.annotateProjects(r.Context(), entity, e); err != nil {
 		s.internal(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, e)
+}
+
+// fillTaskCompletionDefaults keeps the completion fields present on task
+// responses even before they were written, matching the OpenAPI schema.
+func fillTaskCompletionDefaults(entity string, e opsync.Entity) {
+	if entity != "task" || e == nil {
+		return
+	}
+	if _, ok := e["release"]; !ok {
+		e["release"] = json.RawMessage("false")
+	}
+	if _, ok := e["completion_method"]; !ok {
+		e["completion_method"] = json.RawMessage(`""`)
+	}
+	if _, ok := e["completion_note"]; !ok {
+		e["completion_note"] = json.RawMessage(`""`)
+	}
 }
 
 func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {

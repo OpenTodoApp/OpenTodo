@@ -331,6 +331,7 @@ func (s *Server) writeAgentEntity(w http.ResponseWriter, r *http.Request, uid, e
 		writeError(w, http.StatusNotFound, "not_found", "not found")
 		return
 	}
+	fillTaskCompletionDefaults(entity, e)
 	if err := s.annotateProjects(r.Context(), entity, e); err != nil {
 		s.internal(w, err)
 		return
@@ -427,7 +428,8 @@ func agentPatchTaskCalls(id string, body map[string]json.RawMessage, existing op
 	for k, v := range body {
 		switch k {
 		case "title", "description", "priority", "labels", "estimate_minutes", "recurrence", "origin",
-			"deadline", "start", "evening", "span", "day_part", "blocked_by", "location", "energy", "sector", "flow_mode", "billable", "billing_text", "fields":
+			"deadline", "start", "evening", "span", "day_part", "blocked_by", "location", "energy", "sector", "flow_mode", "billable", "billing_text",
+			"release", "completion_method", "completion_note", "fields":
 			update[k] = v
 		case "project_id", "section_id":
 			if move == nil {

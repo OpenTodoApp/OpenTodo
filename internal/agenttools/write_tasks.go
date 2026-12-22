@@ -180,6 +180,29 @@ func createdIDs(out []map[string]any) []string {
 
 // ---- update_tasks ----
 
+func completionPatch(p string, it args, c Caller, patch map[string]json.RawMessage) error {
+	if v, ok := it["release"]; ok {
+		var b bool
+		if json.Unmarshal(v, &b) != nil {
+			return argErr(p + "release: must be true or false")
+		}
+		patch["release"] = raw(b)
+	}
+	if v, ok := it["completion_method"]; ok {
+		var m string
+		if json.Unmarshal(v, &m) != nil {
+			return argErr(p + "completion_method: must be a string")
+		}
+		patch["completion_method"] = raw(m)
+	}
+	if v, has, err := it.contentText(c, "completion_note", false, 20000); err != nil {
+		return argErr(p + err.Error())
+	} else if has {
+		patch["completion_note"] = raw(v)
+	}
+	return nil
+}
+
 func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overlay ChangeSet) (Plan, error) {
 	if err := a.only("", "updates"); err != nil {
 		return Plan{}, err
@@ -202,6 +225,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 		p := fmt.Sprintf("updates[%d].", i)
 		if err := it.only(p, "id", "title", "description", "priority", "labels", "estimate_minutes", "recurrence", "fields", "origin_url", "origin",
 			"deadline", "start", "evening", "span", "day_part", "energy", "flow_mode", "sector", "blocked_by", "location", "rotation", "assignee", "billable", "billing_text",
+			"release", "completion_method", "completion_note",
 			"request_status", "habit", "habit_tiny", "habit_anchor", "habit_target", "habit_period", "habit_amount", "habit_unit", "habit_step", "habit_ask", "reopen_subtasks"); err != nil {
 			return Plan{}, err
 		}
@@ -233,6 +257,9 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 		if it.present("priority") {
 			patch["priority"] = it["priority"]
 		}
+		if err := completionPatch(p, it, c, patch); err != nil {
+			return Plan{}, err
+		}
 		if _, ok := it["estimate_minutes"]; ok {
 			patch["estimate_minutes"] = it["estimate_minutes"]
 		}
@@ -260,7 +287,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 		assignee, hasAssignee := it["assignee"]
 		hasHabit := it.present("habit") || it.present("habit_tiny") || it.present("habit_anchor") || it.present("habit_target") || it.present("habit_period") ||
 			it.present("habit_amount") || it.present("habit_unit") || it.present("habit_step") || it.present("habit_ask")
-		if len(patch) == 0 && !it.present("fields") && !hasRotation && !hasAssignee && !hasHabit {
+		if len(patch) == 0 && !it.present("fields") && !hasRotation && !hasAssignee && !hasHabit && !it.present("release") && !it.present("completion_method") && !it.present("completion_note") {
 			return Plan{}, argErr(p + "nothing to change: give at least one field besides id")
 		}
 		if err := checkPatch(p, "task", id, patch); err != nil {

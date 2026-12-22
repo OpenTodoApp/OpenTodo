@@ -572,6 +572,11 @@ type taskOut struct {
 	// RequestStatus is a desk request's status (desk-forms); its requester is
 	// in untrusted_text.
 	RequestStatus *string `json:"request_status,omitempty"`
+	// Completion metadata: whether a completed task was released, how it was
+	// completed and the completion note.
+	Release          bool   `json:"release"`
+	CompletionMethod string `json:"completion_method"`
+	CompletionNote   string `json:"completion_note"`
 }
 
 // render builds the assistant-facing view of a task, evaluating dates in loc
@@ -583,6 +588,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 		Priority: priority(t), LabelIDs: []string{},
 		Recurrence: strPtr(t, "recurrence"), Habit: string(t["habit"]) == "true", Completed: !isOpen(t), TrackedMinutes: snap.tracked[str(t, "id")],
 		CompletedAt: isoTime(t.Number("completed_at")), CreatedAt: isoTime(t.Number("created_at")),
+		Release: t.Bool("release"), CompletionMethod: str(t, "completion_method"), CompletionNote: str(t, "completion_note"),
 		CreatedBy: strPtr(t, "created_by"),
 	}
 	if out.Completed {
