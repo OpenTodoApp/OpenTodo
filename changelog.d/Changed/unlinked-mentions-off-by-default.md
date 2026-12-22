@@ -1,0 +1,1 @@
+- **Unlinked mentions are off by default.** Turn **Unlinked mentions** on in Settings → Features to find notes that name a task, note or project without linking it; while it is off, nothing is scanned and the folded line stays hidden. Linked references show as before.

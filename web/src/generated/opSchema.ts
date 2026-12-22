@@ -1497,7 +1497,7 @@ export interface UserPrefsFields {
    */
   billing?: string
   billing_snippets?: string
-  /** Unlinked mentions (issue #2246): "off" hides the folded line below Linked references. */
+  /** Unlinked mentions (issue #2246): "on" shows the folded line below Linked references (off by default). */
   unlinked_mentions?: string
 }
 

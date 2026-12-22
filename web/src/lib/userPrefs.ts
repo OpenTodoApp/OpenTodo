@@ -193,9 +193,12 @@ export function formattingButtonOn(prefs: Partial<UserPrefs> | null | undefined)
   return prefs?.formatting_toggle !== 'off'
 }
 
-/** Whether Unlinked mentions show below Linked references (GitHub issue #2246); on unless "off". */
+/**
+ * Whether Unlinked mentions show below Linked references (GitHub issue #2246;
+ * default off): only "on" shows; an empty or unknown value reads as off and is kept.
+ */
 export function unlinkedMentionsOn(prefs: Partial<UserPrefs> | null | undefined): boolean {
-  return prefs?.unlinked_mentions !== 'off'
+  return prefs?.unlinked_mentions === 'on'
 }
 
 /** Shows or hides Unlinked mentions for the account: one synced op, offline included. */

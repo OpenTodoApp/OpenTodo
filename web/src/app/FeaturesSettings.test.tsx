@@ -170,6 +170,22 @@ describe('FeaturesSettings', () => {
     await r.unmount()
   })
 
+  it('Unlinked mentions is off by default and writes user_prefs.unlinked_mentions when turned on and off', async () => {
+    await ws('owner', {})
+    const r = await render(<FeaturesSettings />)
+    const sw = () => r.container.querySelector<HTMLButtonElement>('#unlinked-mentions-switch')!
+    await waitFor(() => !!sw())
+    expect(r.container.querySelector('#unlinked-mentions')!.textContent).toContain('Unlinked mentions')
+    expect(sw().getAttribute('aria-checked')).toBe('false')
+    await click(sw())
+    await waitFor(async () => (await db.userPrefs.get(USER_PREFS_ID))?.unlinked_mentions === 'on', 'the preference on')
+    await waitFor(() => sw().getAttribute('aria-checked') === 'true')
+    await click(sw())
+    await waitFor(async () => (await db.userPrefs.get(USER_PREFS_ID))?.unlinked_mentions === 'off', 'the preference off')
+    await waitFor(() => sw().getAttribute('aria-checked') === 'false')
+    await r.unmount()
+  })
+
   it('redirects old How you work switch anchors to Features', () => {
     for (const anchor of FEATURE_SWITCH_IDS) {
       expect(anchorTarget(member, 'account', anchor)).toEqual({ section: 'features', page: 'all', anchor })

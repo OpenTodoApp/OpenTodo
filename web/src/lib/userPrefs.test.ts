@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { SHIPPED } from '../locales'
 import { db, useDatabase } from './db'
 import { applyOps, resetDeviceId } from './ops'
-import { DAY_STARTS, hideStartChecklist, othersTasksShown, readDayStart, readLanguage, readUserPrefs, setOthersTasksShown, setUserPref, startChecklistHidden } from './userPrefs'
+import { DAY_STARTS, hideStartChecklist, othersTasksShown, readDayStart, readLanguage, readUserPrefs, setOthersTasksShown, setUnlinkedMentions, setUserPref, startChecklistHidden, unlinkedMentionsOn } from './userPrefs'
 
 let n = 0
 beforeEach(() => {
@@ -125,5 +125,25 @@ describe('today_assignees (others-tasks-toggle D1)', () => {
     const clock = (await db.userPrefs.get('me'))!._clock.today_assignees
     await applyOps([{ id: 'p', entity: 'user_prefs', entityId: 'me', field: 'today_assignees', value: 'all', ts: clock.ts + 1, device: 'phone' }])
     expect(othersTasksShown(await db.userPrefs.get('me'))).toBe(true)
+  })
+})
+
+describe('unlinked_mentions (issue #2246; off by default)', () => {
+  it('only "on" shows mentions; empty, "off" and unknown values read as hidden and are kept', () => {
+    expect(unlinkedMentionsOn(undefined)).toBe(false)
+    expect(unlinkedMentionsOn({})).toBe(false)
+    for (const v of ['', 'off', 'newer']) expect(unlinkedMentionsOn({ unlinked_mentions: v })).toBe(false)
+    expect(unlinkedMentionsOn({ unlinked_mentions: 'on' })).toBe(true)
+  })
+
+  it('turning on and off writes one op each; a later remote choice wins', async () => {
+    await setUnlinkedMentions(true)
+    expect(unlinkedMentionsOn(await db.userPrefs.get('me'))).toBe(true)
+    await setUnlinkedMentions(false)
+    const queued = (await db.outbox.toArray()).map(({ field, value }) => ({ field, value }))
+    expect(queued).toEqual([{ field: 'unlinked_mentions', value: 'on' }, { field: 'unlinked_mentions', value: 'off' }])
+    const clock = (await db.userPrefs.get('me'))!._clock.unlinked_mentions
+    await applyOps([{ id: 'u', entity: 'user_prefs', entityId: 'me', field: 'unlinked_mentions', value: 'on', ts: clock.ts + 1, device: 'phone' }])
+    expect(unlinkedMentionsOn(await db.userPrefs.get('me'))).toBe(true)
   })
 })

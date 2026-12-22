@@ -27,7 +27,7 @@ The graph button at the end of the heading shows the item's connections two step
 
 ## Unlinked mentions
 
-Under Linked references, the folded line **Unlinked mentions** counts the notes that name the item's title without linking to it: the whole title as words, ignoring case, accents and formatting, but not inside code or the text of a link. Titles shorter than three letters, and untitled notes, are never matched. Open the line to see each note with the mention highlighted, and choose **Link** to turn that mention into a link; <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes it back. A note you may only read shows no Link. Like Linked references, mentions are found on your device, offline and with encryption included.
+Under Linked references, **Unlinked mentions** is off by default and turned on in Settings → Features; it counts notes that name the item's title without linking it: whole words, ignoring case, accents and formatting, but not code or link text. Titles shorter than three letters, and untitled notes, are never matched. Open the line to see each note with the mention highlighted, and choose **Link** to turn that mention into a link; <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes it back. A note you may only read shows no Link. Like Linked references, mentions are found on your device, offline and with encryption included.
 
 ## Links in Markdown
 

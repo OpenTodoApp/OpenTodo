@@ -65,7 +65,7 @@ export function ReferenceRow({ r, project, onOpen, after }: { r: Reference; proj
 
 export default function LinkedReferences({ kind, id, folded = false }: { kind: LinkKind; id: string; folded?: boolean }) {
   const refs = useReferences(kind, id)
-  // The person's switch in How you work (GitHub issue #2246); Linked references stay either way.
+  // The person's switch in Settings → Features (GitHub issue #2246), off by default; Linked references stay either way.
   const unlinked = unlinkedMentionsOn(useUserPrefsRow())
   const shown = !!refs && refs.length > 0
   useEffect(() => {

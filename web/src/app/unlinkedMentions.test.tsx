@@ -32,8 +32,15 @@ afterEach(() => {
 const toggle = (root: ParentNode) => root.querySelector<HTMLButtonElement>('[data-unlinked-mentions] .linked-refs__toggle')
 const mentionRows = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('[data-unlinked-mention]')]
 
+/** Unlinked mentions are off by default; most cases turn the switch on first. */
+const enable = async () => {
+  await setUnlinkedMentions(true)
+  await waitFor(async () => (await db.userPrefs.get('me'))?.unlinked_mentions === 'on', 'the preference on')
+}
+
 describe('Unlinked mentions', () => {
   it('A plain mention: counted, listed with the title marked, linked with one action', async () => {
+    await enable()
     const trip = await createNote({ title: 'Trip to Lisbon' })
     const ideas = await createNote({ title: 'Lisbon ideas', description: 'Ask Ana about the trip to lisbon ferry' })
     const r = await render(<LinkedReferences kind="note" id={trip} />)
@@ -50,20 +57,36 @@ describe('Unlinked mentions', () => {
     await r.unmount()
   })
 
-  it('The switch in How you work hides the line and brings it back (#2246)', async () => {
+  it('Off by default: no line, Linked references still show; the switch turns the line on and off (#2246)', async () => {
     const trip = await createNote({ title: 'Trip to Lisbon' })
+    await createNote({ title: 'Packing list', description: `For the [Trip to Lisbon](?note=${trip})` })
     await createNote({ title: 'Lisbon ideas', description: 'Ask Ana about the trip to lisbon ferry' })
-    await setUnlinkedMentions(false)
     const r = await render(<LinkedReferences kind="note" id={trip} />)
-    await waitFor(async () => (await db.userPrefs.get('me'))?.unlinked_mentions === 'off', 'the preference')
+    await waitFor(() => !!r.container.querySelector('[data-linked-references]'), 'the linked reference', 5000)
     await flush()
     expect(toggle(r.container)).toBeNull()
+    expect(r.container.querySelector('[data-unlinked-mentions]')).toBeNull()
     await setUnlinkedMentions(true)
-    await waitFor(() => !!toggle(r.container), 'the line again', 5000)
+    await waitFor(() => toggle(r.container)?.textContent === 'Unlinked mentions1', 'the line after turning it on', 5000)
+    await setUnlinkedMentions(false)
+    await waitFor(() => !toggle(r.container), 'the line hidden again', 5000)
+    expect(r.container.querySelector('[data-linked-references]')).not.toBeNull()
+    await r.unmount()
+  })
+
+  it('An empty, off or unknown stored value keeps the line hidden and is not rewritten', async () => {
+    const trip = await createNote({ title: 'Trip to Lisbon' })
+    await createNote({ title: 'Lisbon ideas', description: 'Ask Ana about the trip to lisbon ferry' })
+    await db.userPrefs.put({ id: 'me', unlinked_mentions: 'from-a-newer-client' } as never)
+    const r = await render(<LinkedReferences kind="note" id={trip} />)
+    await flush()
+    expect(toggle(r.container)).toBeNull()
+    expect((await db.userPrefs.get('me'))?.unlinked_mentions).toBe('from-a-newer-client')
     await r.unmount()
   })
 
   it('Already linked: listed under Linked references only; a viewer sees no Link', async () => {
+    await enable()
     const trip = await createNote({ title: 'Trip to Lisbon' })
     await createNote({ title: 'Packing list', description: `For the [Trip to Lisbon](?note=${trip}), and the trip to Lisbon again` })
     const shared = await createProject({ name: 'Shared' })
@@ -79,6 +102,7 @@ describe('Unlinked mentions', () => {
   })
 
   it('Mentioned from another device: the count grows without a reload', async () => {
+    await enable()
     const trip = await createNote({ title: 'Trip to Lisbon' })
     await createNote({ title: 'One', description: 'trip to lisbon' })
     const two = await createNote({ title: 'Two', description: 'nothing yet' })

@@ -1108,7 +1108,7 @@ var Schema = map[string]map[string]Field{
 		// or unknown reads as off and is kept); the snippets, one per line, are content.
 		"billing":          {Kind: kString, Default: `""`},
 		"billing_snippets": {Kind: kString, Default: `""`, Content: true},
-		// Unlinked mentions (issue #2246): "off" hides the folded line below Linked references.
+		// Unlinked mentions (issue #2246): "on" shows the folded line below Linked references (off by default).
 		"unlinked_mentions": {Kind: kString, Default: `""`},
 	},
 	// objective: one quarterly or weekly objective (OpenSpec change
