@@ -53,7 +53,7 @@ async function chooseZoom(root: HTMLElement, zoom: 'day' | 'week') {
   await key(document.body, 'Escape')
 }
 describe('layout cycle', () => {
-  it('cycles list → board → timeline → calendar → list and reads unknown values as the list', async () => {
+  it('cycles list → board → timeline → calendar → list and reads unknown values as the board', async () => {
     expect(nextViewMode('list')).toBe('board')
     expect(nextViewMode('board')).toBe('timeline')
     // Calendar joins the cycle after Timeline (calendar-clarity D5).
@@ -61,7 +61,7 @@ describe('layout cycle', () => {
     expect(nextViewMode('calendar')).toBe('list')
     const p = await createProject({ name: 'P' })
     await db.meta.put({ key: `view-mode:${p}`, value: 'gantt' } as never)
-    expect(await loadViewMode(p)).toBe('list')
+    expect(await loadViewMode(p)).toBe('board')
   })
 
   it('v three times from the board lands on the list, through the timeline and the calendar', async () => {

@@ -41,7 +41,7 @@ export function useProjectLiveSections(projectId: string | null): Section[] {
 
 /** The project's layout on this device (board-view); 'list' outside a project. */
 export function useProjectViewMode(projectId: string | null): ProjectViewMode {
-  return useLiveQuery(() => (projectId ? loadViewMode(projectId) : Promise.resolve('list' as const)), [projectId], 'list')
+  return useLiveQuery(() => (projectId ? loadViewMode(projectId) : Promise.resolve('list' as const)), [projectId], projectId ? 'board' : 'list')
 }
 
 /** The project's layout once read, with the project it is for (undefined while reading): a caller can wait for it (native-lists-android D5). */

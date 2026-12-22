@@ -210,9 +210,9 @@ const modeKey = (projectId: string) => `view-mode:${projectId}`
 const collapsedKey = (projectId: string) => `collapsed-sections:${projectId}`
 
 export async function loadViewMode(projectId: string): Promise<ProjectViewMode> {
-  // Unknown values (an older or newer device's) read as the list.
-  const v = await getMeta<string>(modeKey(projectId), 'list')
-  return v === 'board' || v === 'timeline' || v === 'calendar' ? v : 'list'
+  // A project opens as a board until this device stores another layout; unknown values read as the board.
+  const v = await getMeta<string>(modeKey(projectId), 'board')
+  return v === 'list' || v === 'board' || v === 'timeline' || v === 'calendar' ? v : 'board'
 }
 
 export async function saveViewMode(projectId: string, mode: ProjectViewMode): Promise<void> {

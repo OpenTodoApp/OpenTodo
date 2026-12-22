@@ -53,10 +53,10 @@ describe('groupBySection', () => {
 
 describe('per-device preferences', () => {
   it('view mode and collapsed sections persist per project and are never queued', async () => {
-    expect(await loadViewMode('p1')).toBe('list')
-    await saveViewMode('p1', 'board')
     expect(await loadViewMode('p1')).toBe('board')
-    expect(await loadViewMode('p2')).toBe('list')
+    await saveViewMode('p1', 'list')
+    expect(await loadViewMode('p1')).toBe('list')
+    expect(await loadViewMode('p2')).toBe('board')
     expect(await setSectionCollapsed('p1', 'doing', true)).toEqual(['doing'])
     await setSectionCollapsed('p1', '', true)
     await setSectionCollapsed('p1', 'doing', false)

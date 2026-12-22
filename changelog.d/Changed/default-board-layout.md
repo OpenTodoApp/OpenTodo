@@ -1,0 +1,1 @@
+- **Projects open as a board by default.** A project with no layout chosen on this device opens in the Board layout; switching to List (or another layout) is remembered per device and project.
