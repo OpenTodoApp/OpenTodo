@@ -55387,6 +55387,84 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/workspaces/{id}/directory": {
+      "get": {
+        "description": "active accounts that are not yet members (`{users: [{id, name, email}]}`), for the searchable member picker (owner, admin)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#workspaces"
+        },
+        "operationId": "getWorkspacesByIdDirectory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "users": [
+                    {
+                      "email": "ada@example.com",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "name": "Ada"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "users": {
+                      "items": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "email",
+                          "id",
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "users"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get workspace directory",
+        "tags": [
+          "Workspaces"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/workspaces/{id}/groups": {
       "get": {
         "description": "`POST {name}` → 201 `{id, name, members}`; names unique ignoring case (409 `group_exists`), 50 groups",
