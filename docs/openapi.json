@@ -1022,6 +1022,12 @@
               "null"
             ]
           },
+          "completion_method": {
+            "type": "string"
+          },
+          "completion_note": {
+            "type": "string"
+          },
           "created_at": {
             "type": "number"
           },
@@ -1228,6 +1234,10 @@
               "string",
               "null"
             ]
+          },
+          "release": {
+            "description": "Completion metadata (local workflow): whether a completed task was released, how it was completed (修改完成/不是问题/暂不处理/无法复现/重复问题/其他) and the reason for methods other than 修改完成. Only shown on completed tasks; values are kept when a task is reopened and shown again when it is completed.",
+            "type": "boolean"
           },
           "reopen_subtasks": {
             "description": "recurring-checklists D1: a repeating task whose completed subtasks reopen when it moves to its next occurrence. Not content; additive.",
@@ -47474,6 +47484,12 @@
                       "null"
                     ]
                   },
+                  "completion_method": {
+                    "type": "string"
+                  },
+                  "completion_note": {
+                    "type": "string"
+                  },
                   "created_at": {
                     "type": "number"
                   },
@@ -47663,6 +47679,9 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "release": {
+                    "type": "boolean"
                   },
                   "reopen_subtasks": {
                     "type": "boolean"
@@ -48018,6 +48037,12 @@
                       "null"
                     ]
                   },
+                  "completion_method": {
+                    "type": "string"
+                  },
+                  "completion_note": {
+                    "type": "string"
+                  },
                   "created_at": {
                     "type": "number"
                   },
@@ -48207,6 +48232,9 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "release": {
+                    "type": "boolean"
                   },
                   "reopen_subtasks": {
                     "type": "boolean"
