@@ -107,6 +107,8 @@ export interface RowContext {
   edgeOf?: (task: Task) => HueName
   /** A project board's notes preview is on (board-polish): cards show two lines of their notes. */
   cardNotes?: boolean
+  /** Completed view: show the Release (是否发布) column. */
+  showRelease?: boolean
 }
 
 /**
@@ -192,6 +194,7 @@ export function rowRenderer(c: RowContext): RenderRow {
           assignee={r.task.assignee_id && r.task.project_id && c.memberMap.has(r.task.project_id)
             ? (r.task.assignee_id === c.userId ? t('You') : memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')) : null}
           assignedToMe={!!c.userId && r.task.assignee_id === c.userId}
+          showRelease={c.view === 'completed' ? !!c.showRelease : undefined}
           showProject={(c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project)
             || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf)}
           logbook={c.view === 'completed'}

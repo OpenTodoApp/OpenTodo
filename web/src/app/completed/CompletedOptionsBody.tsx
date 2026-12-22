@@ -4,12 +4,13 @@
 // narrowed to, chosen with the Combobox (the Inbox included); none chosen shows every
 // completion. Loaded with the first open.
 import { useMemo } from 'react'
-import { COMPLETED_GROUPS, setCompletedDisplay, type CompletedDisplay, type CompletedGroupBy, type CompletedOrder } from '../../lib/completedDisplay'
+import { COMPLETED_GROUPS, setCompletedDisplay, type CompletedDisplay, type CompletedGroupBy, type CompletedOrder, type CompletedReleaseFilter } from '../../lib/completedDisplay'
+import { COMPLETION_METHODS } from '../../lib/completion'
 import { msg, t, translatedMap } from '../../lib/i18n'
 import { ROW_PROPERTIES, type RowProperty } from '../../lib/types'
 import { useProjects } from '../../lib/localData'
 import { INBOX_KEY, itemKeywords, projectSource, type PickerItem } from '../../lib/pickerSources'
-import { Button, ComboboxPanel, Icon } from '../../ui'
+import { Button, ComboboxPanel, Icon, Switch } from '../../ui'
 import { ProjectMark } from '../ProjectMark'
 import { PROPERTY_LABEL } from '../views/rowPropertyLabels'
 
@@ -57,6 +58,32 @@ export default function CompletedOptionsBody({ value }: { value: CompletedDispla
               </button>
             )
           })}
+        </div>
+      </div>
+      <div className="space-y-2 border-t border-soft p-3" data-completed-fields>
+        <div className="grid grid-cols-[1fr_10rem] items-center gap-3">
+          <span className="text-muted" aria-hidden>{t('Release')}</span>
+          <select className="ui-input w-full py-1 text-meta" aria-label={t('Release')} value={value.release} data-completed-release
+            onChange={(e) => setCompletedDisplay({ release: e.target.value as CompletedReleaseFilter })}>
+            <option value="any">{t('All')}</option>
+            <option value="yes">{t('Yes')}</option>
+            <option value="no">{t('No')}</option>
+          </select>
+        </div>
+        <div className="space-y-1.5" data-completed-methods>
+          <span className="text-muted">{t('Completion method')}</span>
+          <div role="group" aria-label={t('Completion method')} className="flex flex-wrap gap-1.5">
+            {COMPLETION_METHODS.map((m) => {
+              const on = value.methods.includes(m)
+              return <button key={m} type="button" aria-pressed={on} data-completion-method-filter={m}
+                className={`touch-target rounded-chip border px-2.5 py-1 ${on ? 'border-strong bg-raised text-strong' : 'border-soft text-faint hover:text-muted'}`}
+                onClick={() => setCompletedDisplay({ methods: on ? value.methods.filter((x) => x !== m) : [...value.methods, m] })}>{m}</button>
+            })}
+          </div>
+          {value.methods.length > 0 && <div className="flex justify-end"><Button variant="ghost" size="sm" onClick={() => setCompletedDisplay({ methods: [] })} data-completed-methods-all>{t('All methods')}</Button></div>}
+        </div>
+        <div data-completed-show-release>
+          <Switch checked={value.showRelease} onChange={(on) => setCompletedDisplay({ showRelease: on })} label={t('Show release column')} />
         </div>
       </div>
       <div className="border-t border-default p-2" data-completed-projects>

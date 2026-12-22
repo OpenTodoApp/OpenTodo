@@ -50,6 +50,7 @@ import { TaskRowDrawContext } from './task-list/rowDraw'
 import { dragFeedback, dropIndent, ROW_STEP_REM } from './listDrop'
 import { badgeText, fieldBadges, type FieldBadge } from '../lib/fields'
 import { useApplicableFields, useFieldDefs } from './useFields'
+import { completionMethodOf } from '../lib/completion'
 import { t } from '../lib/i18n'
 import { priorityAccessibleName, priorityShort } from '../lib/priority'
 import { originOf, rowOrigin } from '../lib/taskOrigin'
@@ -253,11 +254,14 @@ interface MetaValues {
   counts?: ReactNode
   /** A card's subtask progress, which leads its property row (precision-boards-timeline D3). */
   progress?: RowCount
+  /** Completed logbook: completion method and release cells. */
+  completion?: string | null
+  release?: string | null
 }
 
 /** How many items the line has to show (the project and the repeat mark are placed apart). */
 function metaItems(m: MetaValues): number {
-  return [m.sample, m.breadcrumb, m.date, m.hint, m.repeat, m.deadline, m.startText, m.estimate, m.energy, m.request, m.blockedBy > 0 || !!m.waitsFor, m.streak, m.badges.length > 0, m.assignee, m.origin, m.space, m.labels, m.counts, m.progress].filter(Boolean).length
+  return [m.sample, m.breadcrumb, m.date, m.hint, m.repeat, m.deadline, m.startText, m.estimate, m.energy, m.request, m.blockedBy > 0 || !!m.waitsFor, m.streak, m.badges.length > 0, m.assignee, m.origin, m.space, m.labels, m.counts, m.progress, m.completion, m.release].filter(Boolean).length
 }
 
 /**
@@ -423,7 +427,7 @@ export function phoneCell(c: { date: boolean; deadline: boolean; assignee: boole
  * is one line that keeps a single cell (`data-row-phone`, precision-phone D2). The
  * deadline is never a slot: it is in the time column, else in the facts.
  */
-function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; projectMark: ReactNode; projectColumn: boolean; slotsOff?: string }) {
+function RowLine({ m, projectMark, projectColumn, slotsOff, logbook = false }: { m: MetaValues; projectMark: ReactNode; projectColumn: boolean; slotsOff?: string; logbook?: boolean }) {
   const more = m.badges.slice(MAX_FIELD_BADGES)
   const phone = phoneCell({ date: !!(m.date || m.hint), deadline: !!m.deadline, assignee: !!m.assignee, project: !!m.project })
   const keep = (cell: Exclude<PhoneCell, null>) => (phone === cell ? { 'data-row-phone': '' } : {})
@@ -444,7 +448,7 @@ function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; p
   ].filter(Boolean)
   return (
     <div className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5" data-row-meta="row">
-      <span className="contents" data-row-props={projectColumn ? 'project' : ''} data-slots-off={slotsOff || undefined}>
+      <span className="contents" data-row-props={projectColumn ? 'project' : ''} data-slots-off={slotsOff || undefined} data-logbook={logbook ? '' : undefined} data-release-col={logbook && m.release != null ? '' : undefined}>
         {(m.date || m.hint) && (
           <span data-row-cell="date" data-row-item="" {...keep('date')} className="inline-flex min-w-0 items-center gap-1">
             {m.date && <DateText m={m} />}
@@ -459,6 +463,8 @@ function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; p
         )}
         {m.labels && <span data-row-cell="labels" data-row-labels="" className="inline-flex max-w-full min-w-0 items-center">{m.labels}</span>}
         {m.estimate && <span data-row-cell="estimate" data-row-item="" className="inline-flex min-w-0 items-center"><ToneText icon="clock" data-estimate="" data-tracked={m.estimate.tracked ? '' : undefined} label={m.estimate.label}>{m.estimate.text}</ToneText></span>}
+        {m.completion != null && <span data-row-cell="completion" data-row-item="" className="inline-flex min-w-0 items-center"><ToneText label={t('Completion method')} data-completion-method="">{m.completion}</ToneText></span>}
+        {m.release != null && <span data-row-cell="release" data-row-item="" className="inline-flex min-w-0 items-center"><ToneText label={t('Release')} data-release="">{m.release}</ToneText></span>}
         {m.assignee && <span data-row-cell="assignee" data-row-item="" data-row-assignee="" {...keep('assignee')} className="inline-flex min-w-0 items-center gap-1 text-meta">{m.assignee}</span>}
         {/* The phone row's one cell when it is the deadline (precision-phone D2); elsewhere the deadline is in the facts. */}
         {phone === 'deadline' && <span data-row-cell="deadline" data-row-phone="" className="inline-flex min-w-0 items-center">{deadline(false)}</span>}
@@ -478,6 +484,8 @@ export interface TaskRowProps {
   labels?: Label[]
   /** Display name of the assignee, given only for tasks in shared projects (task-assignment). */
   assignee?: string | null
+  /** Completed logbook: show the Release column. */
+  showRelease?: boolean
   assignedToMe?: boolean
   selected: boolean
   showProject: boolean
@@ -790,7 +798,7 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
-function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
+function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, showRelease = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
   const accountLayout = useAccountRowLayout()
@@ -865,6 +873,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     estimate, energy: hides('energy') ? null : energyOf(task), request: project?.desk ? requestStatusOf(task) : null, blockedBy: done ? 0 : blockedBy, waitsFor: done ? null : waitsFor, streak: habit && !done ? habit : null,
     badges: hideFieldBadges ? [] : fieldBadges(task, fieldDefs, dt.resolved, fieldsOf),
     assignee: assignee && task.assignee_id && !hides('assignee') ? <AssigneeChip id={task.assignee_id} name={assignee} me={assignedToMe} turns={rowTakesTurns(task)} /> : null,
+    completion: logbook ? completionMethodOf(task) : null,
+    release: logbook && showRelease ? (task.release ? t('Yes') : t('No')) : null,
     origin: null, space,
     labels: card ? <LabelChips labels={labels} omit={omitLabel} /> : <RowLineLabels labels={labels} omit={omitLabel} projectColumn={showProject && !hides('project')} />,
     counts: null,
@@ -885,7 +895,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const meta = card ? (metaItems(m) > 0 || m.project) && <CardMeta m={m} />
     : detailed ? <DetailedMeta m={m} priority={hides('priority_details') ? null : priority} projectMark={projectMark} collapseEmpty={priority !== null && hides('priority_details')}
       labels={m.labels && <LabelChips labels={labels} omit={omitLabel} fit />} />
-    : (metaItems({ ...m, repeat: null }) > 0 || m.project) && <RowLine m={m} projectMark={projectMark} projectColumn={showProject && !hides('project')} slotsOff={slotsOff} />
+    : (metaItems({ ...m, repeat: null }) > 0 || m.project) && <RowLine m={m} projectMark={projectMark} projectColumn={showProject && !hides('project')} slotsOff={slotsOff} logbook={logbook} />
   // Expanded rows (row-expand D2): a list row may show its details under it; never a card, the row edited in place or a departing row.
   const canExpand = !!onExpand && !card && !inline && motion !== 'leave'
   const showDetails = canExpand && expanded

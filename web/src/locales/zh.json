@@ -8368,5 +8368,14 @@
   "Search workspaces, projects and labels": "搜索工作区、项目和标签",
   "Make subtask of “{task}”": "设为“{task}”的子任务",
   "Move out of “{task}”": "移出“{task}”",
-  "Edit frame {title}…": "编辑时间框 {title}…"
+  "Edit frame {title}…": "编辑时间框 {title}…",
+  "Release": "是否发布",
+  "Completion method": "完成方式",
+  "Completion note": "完成说明",
+  "Not selected": "未选择",
+  "All methods": "全部完成方式",
+  "Show release column": "显示「是否发布」列",
+  "Please enter a completion note for this method.": "该完成方式必须填写完成说明。",
+  "Reason for the completion method": "填写完成方式的原因",
+  "Whether this task shipped with a release.": "标记该任务是否已随版本发布。"
 }

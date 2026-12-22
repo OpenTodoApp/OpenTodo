@@ -1904,6 +1904,10 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   [data-row-props][data-slots-off~="tracked"] { --slot-estimate: 6.5rem; }
   [data-row-props][data-slots-off~="date"] { --slot-date: 0rem; }
   [data-row-props][data-slots-off~="assignee"] { --slot-assignee: 0rem; }
+  [data-row-props][data-logbook] { --slot-completion: 6rem; grid-template-columns: [project] var(--slot-project) [labels] var(--slot-labels) [estimate] var(--slot-estimate) [date] var(--slot-date) [assignee] var(--slot-assignee) [completion] var(--slot-completion); }
+  [data-row-props][data-release-col] { --slot-release: 3.5rem; grid-template-columns: [project] var(--slot-project) [labels] var(--slot-labels) [estimate] var(--slot-estimate) [date] var(--slot-date) [assignee] var(--slot-assignee) [completion] var(--slot-completion) [release] var(--slot-release); }
+  [data-row-props] > [data-row-cell="completion"] { grid-column: completion; justify-content: flex-end; }
+  [data-row-props] > [data-row-cell="release"] { grid-column: release; justify-content: flex-end; }
   [data-row-cell] { grid-row: 1; overflow: clip; }
   /* A slot's lead gap is the column's own: a detailed row's details line starts under its title (list-alignment D3). */
   [data-row-props] > [data-row-cell] { padding-inline-start: 0.75rem; }

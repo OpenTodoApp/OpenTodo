@@ -85,9 +85,15 @@ export function useTaskFacts(props: PropertiesProps) {
   // A desk request's status and requester (desk-forms D2), first among the details while the project is a desk.
   const status = m.project?.desk ? requestStatusOf(task) : null
   const requester = status ? requesterOf(task) : null
+  const completionFacts: Fact[] = task.completed_at ? [
+    { id: 'release', label: t('Release'), icon: 'check', value: task.release ? t('Yes') : t('No'), empty: t('No') },
+    { id: 'completion-method', label: t('Completion method'), icon: 'list-checks', value: task.completion_method || t('Not selected'), empty: t('Not selected') },
+    { id: 'completion-note', label: t('Completion note'), icon: 'list', value: task.completion_note?.trim() || t('None'), empty: t('None') },
+  ] : []
   const details: Fact[] = [
     ...(status ? [{ id: 'request', label: t('Request'), icon: 'inbox' as const, value: requestStatusName(status), empty: '', onlySet: true }] : []),
     ...(requester ? [{ id: 'requester', label: t('Requester'), icon: 'user-round' as const, value: `${requester.name} · ${requester.email}`, empty: '', onlySet: true, fixed: true }] : []),
+    ...completionFacts,
     { id: 'priority', label: t('Priority'), icon: 'flag', empty: t('Set a priority'),
       value: isNoPriority(task.priority) ? null : <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={`h-3 w-3 rounded-full border-2 ${RING[task.priority] ?? 'border-p4'}`} /><ReadAs label={priorityAccessibleName(task.priority)}>{priorityName(task.priority)}</ReadAs></span> },
     { id: 'estimate', label: t('Estimate'), icon: 'clock', value: tracked !== undefined && task.estimate_minutes ? <ReadAs label={trackedLabel(tracked, task.estimate_minutes)}><TrackedPair tracked={tracked} estimate={task.estimate_minutes} /></ReadAs> : text('estimate'), empty: t('Add an estimate') },

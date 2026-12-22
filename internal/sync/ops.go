@@ -246,6 +246,13 @@ var Schema = map[string]map[string]Field{
 		// Who opened the request (desk-forms D1): one whole value {name, email},
 		// or null. Set when a form creates the request; user text, so content.
 		"requester": {Kind: kRequester, Default: `null`, Content: true},
+		// Completion metadata (local workflow): whether a completed task was released,
+		// how it was completed (修改完成/不是问题/暂不处理/无法复现/重复问题/其他) and the
+		// reason for methods other than 修改完成. Only shown on completed tasks; values
+		// are kept when a task is reopened and shown again when it is completed.
+		"release":           {Kind: kBool, Default: `false`},
+		"completion_method": {Kind: kString, Default: `""`},
+		"completion_note":   {Kind: kString, Default: `""`, Content: true},
 	},
 	// section: a named, ordered container inside one project (OpenSpec change
 	// board-view). It lives in the sharing scope of its project like a task does;

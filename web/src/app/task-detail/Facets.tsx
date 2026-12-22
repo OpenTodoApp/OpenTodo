@@ -46,6 +46,7 @@ import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/reque
 import { useTaskTracked } from '../../lib/timeEntries'
 import { trackedOver, trackedText } from '../../lib/time'
 import { showTaskDialog } from './taskDialogs'
+import { CompletionEditor, ReleaseEditor } from './CompletionFields'
 
 export const PRIORITIES: { p: Priority; cls: string }[] = [
   // Priority colours come from the p1–p4 tokens (borders, 3:1); the labels use the
@@ -267,6 +268,11 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
       return frame('clock', t('Estimate'), <EstimateField task={task} />, task.estimate_minutes !== null ? () => act(estimateUndoable(task.id, null)) : undefined)
     case 'completed':
       return frame('check', t('Completed'), <Suspense fallback={null}><CompletedAtField task={task} onDone={onClose} /></Suspense>)
+    case 'release':
+      return frame('check', t('Release'), <ReleaseEditor task={task} />)
+    case 'completion-method':
+    case 'completion-note':
+      return frame('list-checks', t('Completion method'), <CompletionEditor task={task} onDone={onClose} />)
     case 'request':
       return frame('inbox', t('Request status'), <RequestStatusChoice task={task} onChosen={onClose} />)
     case 'energy':
