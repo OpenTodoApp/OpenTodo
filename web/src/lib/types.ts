@@ -689,7 +689,8 @@ export interface OnDropRule {
   add_labels?: string[]
   remove_labels?: string[]
   priority?: Priority
-  due?: (typeof RULE_DUE)[number]
+  /** A word, or a number of days from today (a "Rest of the week" column: date-board). */
+  due?: (typeof RULE_DUE)[number] | { in_days: number }
   start?: (typeof RULE_START)[number]
   section?: { project_id: string; section_id: string | null }
   state?: (typeof RULE_STATE)[number]

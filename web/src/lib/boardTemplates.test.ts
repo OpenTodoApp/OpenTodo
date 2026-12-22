@@ -1,9 +1,10 @@
 // OpenSpec change rule-boards, task 2.4: the Eisenhower matrix template.
 import { beforeEach, describe, expect, it } from 'vitest'
-import { BOARD_TEMPLATES, EISENHOWER } from './boardTemplates'
+import { BOARD_TEMPLATES, EISENHOWER, WEEK_AHEAD } from './boardTemplates'
 import { db, useDatabase } from './db'
 import { favouritesOf } from './favourites'
 import { parse } from './filter'
+import { planRule } from './rules'
 import { resetDeviceId } from './ops'
 import type { Task } from './types'
 import { USER_PREFS_ID } from './userPrefs'
@@ -27,7 +28,7 @@ function task(p: Partial<Task> & Pick<Task, 'id'>): Task {
 
 describe('Eisenhower matrix', () => {
   it('has the four quadrants of the spec, with their literal queries and rules', () => {
-    expect(BOARD_TEMPLATES.map((b) => b.id)).toEqual(['eisenhower'])
+    expect(BOARD_TEMPLATES.map((b) => b.id)).toEqual(['eisenhower', 'week-ahead'])
     expect(EISENHOWER.columns.map((c) => [c.name, c.query, c.on_drop])).toEqual([
       ['Urgent and important', '(p1 | p2) & (due <= tomorrow | deadline <= tomorrow)', { priority: 1, due: 'today' }],
       ['Important, not urgent', '(p1 | p2) & !(due <= tomorrow | deadline <= tomorrow) & !someday', { priority: 2, due: 'next-week' }],
@@ -99,5 +100,34 @@ describe('Eisenhower matrix', () => {
   it('refuses an empty name and writes nothing', async () => {
     await expect(createBoardFromTemplate(EISENHOWER, '  ')).rejects.toThrow('name')
     expect(await db.views.count()).toBe(0)
+  })
+})
+
+// OpenSpec change date-board (GitHub issue #3334): four columns over the due date.
+describe('Week ahead', () => {
+  it('puts each task in one column by its due date, overdue in Today', async () => {
+    for (const c of WEEK_AHEAD.columns) expect(() => parse(c.query)).not.toThrow()
+    const board = await createBoardFromTemplate(WEEK_AHEAD, 'Week ahead')
+    const views = await db.views.toArray()
+    const panels = views.find((v) => v.id === board)!.panels.map((id) => views.find((v) => v.id === id)!)
+    // 2026-10-14 is a Wednesday; with weeks from Monday, this week ends on Sunday the 18th.
+    const tasks = [
+      task({ id: 'late', due: { date: '2026-10-12' } }),
+      task({ id: 'today', due: { date: TODAY } }),
+      task({ id: 'tomorrow', due: { date: '2026-10-15' } }),
+      task({ id: 'saturday', due: { date: '2026-10-17' } }),
+      task({ id: 'next', due: { date: '2026-10-22' } }),
+      task({ id: 'undated' }),
+    ]
+    const out = evaluateViews(panels, { today: TODAY, labels: [], projects: [], tasks })
+    const where = (id: string) => panels.filter((p) => { const s = out.get(p.id)!; return s.ok && s.tasks.some((tk) => tk.id === id) }).map((p) => p.name)
+    expect(['late', 'today', 'tomorrow', 'saturday', 'next', 'undated'].map(where)).toEqual([['Today'], ['Today'], ['Tomorrow'], ['Rest of the week'], ['Later'], []])
+  })
+
+  it('a drop on Rest of the week sets the day after tomorrow and keeps the time', () => {
+    const t = task({ id: 't', due: { date: '2026-10-22', time: '09:30' } })
+    const rule = WEEK_AHEAD.columns.find((c) => c.name === 'Rest of the week')!.on_drop
+    const changes = planRule(t, [t], rule, { now: 0, today: TODAY, labels: [], memberships: new Map(), me: null })
+    expect(changes.map((c) => c.patch.due)).toEqual([{ date: '2026-10-16', time: '09:30' }])
   })
 })
