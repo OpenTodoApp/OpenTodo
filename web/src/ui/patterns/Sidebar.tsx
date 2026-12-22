@@ -35,6 +35,8 @@ export interface SidebarItemProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
   countMode?: 'always' | 'hover' | 'hidden' | 'swap'
   /** The count as words ("5 open tasks"), part of the row's accessible name. */
   countLabel?: string
+  /** Show a zero count too (project nodes always show their open task count). */
+  showZero?: boolean
   /** A badge (unread changes) or a small marker (shared), before the count. */
   badge?: ReactNode
   /** Marks shown only with the row's trail (the shared mark), after `badge`. */
@@ -55,13 +57,13 @@ export interface SidebarItemProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
 
 /** A destination or an entity in the sidebar: icon or leading, label, badge, count. */
 export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(function SidebarItem(
-  { label, icon, leading, count, countMode = 'always', countLabel, badge, reveal, trail = 'inline', active = false, depth, collapsed = false, className, type = 'button', ...rest },
+  { label, icon, leading, count, countMode = 'always', countLabel, showZero = false, badge, reveal, trail = 'inline', active = false, depth, collapsed = false, className, type = 'button', ...rest },
   ref,
 ) {
   const room = trail === 'room' && countMode !== 'swap'
   // In the room trail the trail decides when the count shows, so it is not a reveal of its own.
   const quiet = countMode === 'hover' ? (room ? '' : ' ui-reveal') : countMode === 'hidden' ? ' sr-only' : countMode === 'swap' ? ' ui-swap-count' : ''
-  const countEl = count ? <span className={`text-meta tabular-nums ${active ? 'text-muted' : 'text-faint'}${quiet}`} data-count data-open-count={count} aria-hidden={countLabel ? true : undefined}>{count}</span> : null
+  const countEl = count !== undefined && (count > 0 || showZero) ? <span className={`text-meta tabular-nums ${active ? 'text-muted' : 'text-faint'}${quiet}`} data-count data-open-count={count} aria-hidden={countLabel ? true : undefined}>{count}</span> : null
   const button = (
     <button ref={ref} type={type} aria-current={active ? 'page' : undefined} data-sidebar-item data-depth={depth} data-tone={active ? 'active' : 'quiet'}
       className={`flex min-h-9 w-full min-w-0 items-center gap-2 rounded-control py-1.5 text-start text-body transition-[transform,box-shadow] duration-(--duration-emphasis) ease-calm press-selected pointer-fine:min-h-8 pointer-fine:py-1 ${collapsed ? 'justify-center px-0' : 'px-2'} ${active ? ACTIVE : IDLE}${className ? ` ${className}` : ''}`}
@@ -73,7 +75,7 @@ export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(funct
       {!collapsed && room ? (
         <span className="ui-room-trail flex shrink-0 items-center gap-2" data-row-trail data-empty={!reveal && !countEl ? '' : undefined}>{reveal}{countEl}</span>
       ) : !collapsed && countEl ? countEl : !collapsed && countMode === 'swap' ? <span className="ui-swap-count" aria-hidden="true" /> : null}
-      {count && countLabel ? <span className="sr-only">{`, ${countLabel}`}</span> : null}
+      {count !== undefined && countLabel ? <span className="sr-only">{`, ${countLabel}`}</span> : null}
     </button>
   )
   return collapsed && typeof label === 'string' ? <Tooltip label={label} side="right">{button}</Tooltip> : button

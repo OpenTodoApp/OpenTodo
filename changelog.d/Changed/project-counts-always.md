@@ -1,0 +1,1 @@
+- **Project rows in the sidebar always show their open-task count**, including `0`, without pointing at or selecting the row.

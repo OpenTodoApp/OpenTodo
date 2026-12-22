@@ -37,7 +37,7 @@ export function NoteFavouriteMenu({ id, name, favourites, className, kind = 'not
   )
 }
 
-export function FavouritesGroup({ favourites, route, collapsed, projects, tree, ownCounts, labelCounts, viewCounts, projectCountMode = 'hover', countsAll = false }: {
+export function FavouritesGroup({ favourites, route, collapsed, projects, tree, ownCounts, labelCounts, viewCounts, countsAll = false }: {
   favourites: Favourite[]
   route: Route
   /** The icon rail. */
@@ -49,8 +49,6 @@ export function FavouritesGroup({ favourites, route, collapsed, projects, tree, 
   ownCounts: ReadonlyMap<string, number>
   labelCounts: Map<string, number>
   viewCounts: Map<string, ViewSummary>
-  /** `always` where there is no hover (a coarse pointer). */
-  projectCountMode?: 'always' | 'hover'
   /** Every sidebar count on (sidebar-polish D1): each row's count at rest, the menu in its place on hover. */
   countsAll?: boolean
 }) {
@@ -91,8 +89,8 @@ export function FavouritesGroup({ favourites, route, collapsed, projects, tree, 
         let menu
         if (f.kind === 'project') {
           item = <SidebarItem {...common} label={f.item.name} title={pathOf(f.item)} leading={<ProjectMark project={f.item} />}
-            count={projectCounts.get(f.id)} countMode={countsAll ? 'swap' : projectCountMode} countLabel={openTasksLabel(projectCounts.get(f.id))} />
-          menu = <ProjectRowMenu project={f.item} within="favourites" appearance className={menuClass} />
+            count={projectCounts.get(f.id)} countMode="always" showZero countLabel={openTasksLabel(projectCounts.get(f.id))} />
+          menu = <ProjectRowMenu project={f.item} within="favourites" appearance className="ui-room-menu hover-reveal" />
         } else if (f.kind === 'label') {
           const n = labelCounts.get(f.id)
           item = <SidebarItem {...common} label={f.item.name} count={n} countMode={countsAll ? 'swap' : 'hidden'} countLabel={openTasksLabel(n)}

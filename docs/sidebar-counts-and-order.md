@@ -17,7 +17,7 @@ Both choices are in **Settings → Appearance → Layout**. They follow your acc
 
 **Sidebar counts** decides which rows show a number:
 
-- **Inbox and Today** (the default): numbers only on Inbox, Today and folded groups. A project shows its count while you point at it, or always on a touch screen.
+- **Inbox and Today** (the default): numbers on Inbox, Today, folded groups and every project row, including projects with `0` open tasks.
 - **Every list**: every project, label and saved view shows its number of open tasks, and so do their favourites. A list with nothing open shows no number, and a board none.
 
 With a mouse, pointing at a row puts its **⋯** menu button where the number was, so the row never grows.

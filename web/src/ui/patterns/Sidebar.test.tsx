@@ -166,3 +166,14 @@ describe('SidebarHeader', () => {
     await r.unmount()
   })
 })
+
+describe('project counts always visible', () => {
+  it('shows a zero count when showZero is set and hides it otherwise', async () => {
+    const r = await render(<SidebarItem icon="folder" label="Project" count={0} countMode="always" showZero />)
+    expect(r.container.querySelector('[data-count]')?.textContent).toBe('0')
+    await r.unmount()
+    const quiet = await render(<SidebarItem icon="folder" label="Project" count={0} countMode="always" />)
+    expect(quiet.container.querySelector('[data-count]')).toBeNull()
+    await quiet.unmount()
+  })
+})
