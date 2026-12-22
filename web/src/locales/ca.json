@@ -8368,5 +8368,14 @@
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "«{title}» és en un projecte compartit d’una altra manera; una tasca només pot esperar tasques compartides de la mateixa manera",
   "⤼ Skip": "⤼ Omet",
   "Edit frame {title}…": "Edita la franja horària {title}…",
-  "Priority details": "Detalls de prioritat"
+  "Priority details": "Detalls de prioritat",
+  "Add member": "Add member",
+  "Add members": "Add members",
+  "Add {n} members": "Add {n} members",
+  "Already in project": "Already in project",
+  "Invitation pending": "Invitation pending",
+  "Invite by email": "Invite by email",
+  "No registered user matches.": "No registered user matches.",
+  "Search name or email…": "Search name or email…",
+  "Selected people": "Selected people"
 }

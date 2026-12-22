@@ -8368,5 +8368,14 @@
   "Edit frame {title}…": "Redigér ramme {title}…",
   "Make subtask of “{task}”": "Lav til delopgave under »{task}«",
   "Move out of “{task}”": "Flyt ud af »{task}«",
-  "Priority details": "Prioritetsdetaljer"
+  "Priority details": "Prioritetsdetaljer",
+  "Add member": "Add member",
+  "Add members": "Add members",
+  "Add {n} members": "Add {n} members",
+  "Already in project": "Already in project",
+  "Invitation pending": "Invitation pending",
+  "Invite by email": "Invite by email",
+  "No registered user matches.": "No registered user matches.",
+  "Search name or email…": "Search name or email…",
+  "Selected people": "Selected people"
 }

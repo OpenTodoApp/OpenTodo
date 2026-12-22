@@ -8368,5 +8368,14 @@
   "Search workspaces, projects and labels": "Pesquisar espaços de trabalho, projetos e etiquetas",
   "Make subtask of “{task}”": "Tornar subtarefa de “{task}”",
   "Move out of “{task}”": "Tirar de “{task}”",
-  "Edit frame {title}…": "Editar a faixa {title}…"
+  "Edit frame {title}…": "Editar a faixa {title}…",
+  "Add member": "Add member",
+  "Add members": "Add members",
+  "Add {n} members": "Add {n} members",
+  "Already in project": "Already in project",
+  "Invitation pending": "Invitation pending",
+  "Invite by email": "Invite by email",
+  "No registered user matches.": "No registered user matches.",
+  "Search name or email…": "Search name or email…",
+  "Selected people": "Selected people"
 }

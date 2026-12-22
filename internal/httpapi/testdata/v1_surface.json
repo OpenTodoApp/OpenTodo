@@ -6757,6 +6757,18 @@
         "200"
       ]
     },
+    "GET /api/v1/projects/{id}/directory": {
+      "policy": "signed-in",
+      "response": {
+        "users": "array",
+        "users[].email": "string",
+        "users[].id": "string",
+        "users[].name": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/projects/{id}/forms": {
       "policy": "signed-in",
       "response": {

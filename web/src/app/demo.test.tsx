@@ -170,7 +170,8 @@ describe('Share dialog', () => {
 
   it('keeps the controls on a normal server', () => {
     const html = renderToStaticMarkup(<ShareDialog project={project} userId="u1" cached={membership} onClose={() => {}} />)
-    expect(html).toContain('>Share</button>')
+    expect(html).toContain('>Add members</button>')
+    expect(html).toContain('Invite by email')
     expect(html).toContain('Remove Sam Rivera')
   })
 })

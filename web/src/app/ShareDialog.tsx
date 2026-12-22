@@ -18,6 +18,8 @@ import { useWorkspaceGroups, useWorkspaceState } from '../lib/localData'
 import { ShareDirectory } from './ShareDirectory'
 import { PendingInvitations } from './PendingInvitations'
 import { IncludeSubprojects, SubprojectsNote, useSubprojects, type TreeNote } from './ShareSubprojects'
+import { SharePeoplePicker } from './SharePeoplePicker'
+import type { ProjectDirectoryUser } from '../lib/workspaceApi'
 
 const ROLE_HINT = translatedMap<ProjectRole>({
   owner: msg('Owner'),
@@ -63,6 +65,9 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
   const emailRef = useRef<HTMLInputElement>(null)
   // The address of the last add that became an invitation, for the note under the form.
   const [invited, setInvited] = useState<string | null>(null)
+  // The separate email-invitation entry stays closed until asked for.
+  const [emailEntry, setEmailEntry] = useState(false)
+  const [pickerReset, setPickerReset] = useState(0)
   // In a created workspace the dialog shares from its directory (workspaces "A created workspace is a closed directory").
   const wsState = useWorkspaceState()
   const directory = wsState.list.find((w) => w.id === wsState.current && !w.default)
@@ -123,21 +128,46 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
     })
   }
 
+  function sharePeople(people: ProjectDirectoryUser[]) {
+    if (people.length === 0) return
+    const tree = includeSubs && subs.shareable(role).length > 0
+    void runTree('add', async () => {
+      const pending: string[] = []
+      for (const person of people) {
+        const res = await api.addMember(project.id, person.email, role, tree)
+        if ('pending' in res) pending.push(person.email)
+      }
+      setInvited(pending.length > 0 ? pending.join(', ') : null)
+      setPickerReset((n) => n + 1)
+      return api.listMembers(project.id)
+    })
+  }
+
   const members = membership?.members ?? []
+  const existingIds = new Set(members.map((m) => m.userId))
+  const pendingEmails = new Set((membership?.pending ?? []).map((p) => p.email.toLowerCase()))
   const shareable = roles.length > 0 ? subs.shareable(role).length : 0
   return (
     <Dialog title={<span className="user-text">{t('Share “{name}”', { name: project.name })}</span>} label={t('Share {name}', { name: project.name })} onClose={onClose} size="md">
         {directory && roles.length > 0 && <ShareDirectory projectId={project.id} workspace={directory} membership={membership} roles={roles} busy={busy} run={(kind, a) => void runTree(kind, a)} />}
         {!directory && roles.length > 0 && (
-          <form onSubmit={share} className="mb-4 flex flex-wrap gap-2">
-            <input ref={emailRef} autoFocus type="email" className="ui-input min-w-0 flex-[1_1_8rem]" placeholder={t('Email')}
-              aria-label={t('Email')} value={email} onChange={(e) => setEmail(e.target.value)} />
-            <select className="ui-input w-auto" aria-label={t('Role')} value={role} onChange={(e) => setRole(e.target.value as ProjectRole)}>
-              {roles.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
-            </select>
-            <Button variant="primary" type="submit" disabled={busy || !email.trim()}>{t('Share')}</Button>
-            <IncludeSubprojects count={shareable} checked={includeSubs} onChange={setIncludeSubs} disabled={busy} />
-          </form>
+          <div className="mb-4 space-y-2" data-share-people>
+            <SharePeoplePicker projectId={project.id} existingIds={existingIds} pendingEmails={pendingEmails} roles={roles}
+              role={role} onRoleChange={setRole} busy={busy} onAdd={sharePeople} resetKey={pickerReset} />
+            <div className="flex flex-wrap items-center gap-2">
+              <IncludeSubprojects count={shareable} checked={includeSubs} onChange={setIncludeSubs} disabled={busy} />
+              <Button variant="ghost" size="sm" onClick={() => setEmailEntry((v) => !v)} aria-expanded={emailEntry} data-share-email-toggle>
+                {t('Invite by email')}
+              </Button>
+            </div>
+            {emailEntry && (
+              <form onSubmit={share} className="flex flex-wrap gap-2 border-t border-soft pt-2" data-share-email-invite>
+                <input ref={emailRef} type="email" className="ui-input min-w-0 flex-[1_1_8rem]" placeholder={t('Email')}
+                  aria-label={t('Email')} value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Button variant="primary" type="submit" disabled={busy || !email.trim()}>{t('Share')}</Button>
+              </form>
+            )}
+          </div>
         )}
         {invited && !directory && roles.length > 0 && (
           <p role="status" className="-mt-2 mb-4 text-meta text-muted" data-invited-note>

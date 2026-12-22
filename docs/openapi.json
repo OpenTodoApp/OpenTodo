@@ -32103,6 +32103,84 @@
         "x-opentodo-policy": "signed-in.full-tokens"
       }
     },
+    "/api/v1/projects/{id}/directory": {
+      "get": {
+        "description": "`{users: [{id, name, email}]}`: active accounts the member picker can offer, including existing members so the picker can mark them",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getProjectsByIdDirectory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "users": [
+                    {
+                      "email": "ada@example.com",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "name": "Ada"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "users": {
+                      "items": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "email",
+                          "id",
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "users"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get project directory",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/projects/{id}/forms": {
       "get": {
         "description": "`{forms}`: the desk's live forms in their order, read-only (forms are written as ops)",

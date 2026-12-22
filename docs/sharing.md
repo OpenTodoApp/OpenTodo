@@ -10,15 +10,15 @@ card: comments
 ---
 # Sharing and comments
 
-<picture><source srcset="images/share-dialog-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/share-dialog-light.webp" alt="The Share dialog for Home renovation: an email field, a role menu set to editor, and the member list with the owner and one editor."></picture>
+<picture><source srcset="images/share-dialog-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/share-dialog-light.webp" alt="The Share dialog with a people picker, role menu and member list."></picture>
 
 Share a project with people on your OpenTodo server, such as your partner or a [workspace](workspaces.md) team. Everyone sees the same tasks, edits sync within seconds, and each task has a comment thread.
 
 ## Share a project
 
 1. Open the project and select **Share** at the top (or press <kbd>Shift</kbd>+<kbd>S</kbd>).
-2. Type the person's email address.
-3. Pick a role and select **Share**.
+2. Pick registered people (existing members are marked) or **Invite by email**.
+3. Pick a role and select **Add members** or **Share**.
 
 It reaches their devices at their next sync, with its tasks; new contacts [accept first](roles-and-assignments.md#when-someone-is-asked-first). Shared projects show a people icon in the sidebar (with a mouse, on hover).
 
@@ -26,7 +26,7 @@ It reaches their devices at their next sync, with its tasks; new contacts [accep
 
 **Include sub-projects**, on by default, gives the same role on every sub-project you may share; an invitation keeps it. Higher roles stay, private sub-projects stay private, and one added later stays private until shared.
 
-Email works only for people with an account on your server; anyone else gets an invite link (next section).
+Email invites need an account; others get an invite link (next section).
 
 ## Invite with a link
 

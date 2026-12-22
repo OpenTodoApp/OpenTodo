@@ -10,6 +10,12 @@ import { storeWorkspacesFromSync } from './workspaces'
 const base = '/api/v1/workspaces'
 const enc = encodeURIComponent
 
+export interface ProjectDirectoryUser {
+  id: string
+  name: string
+  email: string
+}
+
 export interface WorkspaceInvite {
   id: string
   workspaceId: string
@@ -45,6 +51,7 @@ async function change<T>(run: () => Promise<T>): Promise<T> {
 }
 
 export const workspaceApi = {
+  projectDirectory: async (projectId: string) => (await request<{ users?: ProjectDirectoryUser[] }>('GET', `/api/v1/projects/${enc(projectId)}/directory`)).users ?? [],
   list: () => request<{ workspaces: WorkspaceEntry[] }>('GET', base),
   create: (input: { name: string; icon?: string; color?: string }) => change(() => request<WorkspaceEntry>('POST', base, input)),
   /** `features` merges per key on the server (workspace-feature-switches D2). */

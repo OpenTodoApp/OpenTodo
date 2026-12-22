@@ -557,3 +557,31 @@ func TestAddMemberByEmailIsLimitedAndAudited(t *testing.T) {
 	resp, out = se.bob.do("POST", "/api/v1/projects/"+out["id"].(string)+"/members", map[string]any{"email": "carol@example.com", "role": "viewer"})
 	se.bob.mustStatus(resp, 202, out)
 }
+
+// Project directory: owners and admins can list active accounts for the
+// searchable member picker; members who cannot manage members are refused.
+func TestProjectDirectoryListsActiveAccountsForManagers(t *testing.T) {
+	se := newShareEnv(t)
+	resp, out := se.alice.do("GET", "/api/v1/projects/"+se.project+"/directory", nil)
+	se.alice.mustStatus(resp, 200, out)
+	users, _ := out["users"].([]any)
+	seen := map[string]bool{}
+	for _, raw := range users {
+		u := raw.(map[string]any)
+		seen[u["email"].(string)] = true
+	}
+	for _, email := range []string{"alice@example.com", "bob@example.com", "carol@example.com"} {
+		if !seen[email] {
+			t.Fatalf("directory users = %v, missing %s", users, email)
+		}
+	}
+	resp, out = se.bob.do("GET", "/api/v1/projects/"+se.project+"/directory", nil)
+	if resp.StatusCode != 404 || errCode(out) != "not_found" {
+		t.Fatalf("outsider directory = %d %v", resp.StatusCode, out)
+	}
+	se.share(se.alice, "bob@example.com", "viewer")
+	resp, out = se.bob.do("GET", "/api/v1/projects/"+se.project+"/directory", nil)
+	if resp.StatusCode != 403 || errCode(out) != "forbidden" {
+		t.Fatalf("viewer directory = %d %v", resp.StatusCode, out)
+	}
+}

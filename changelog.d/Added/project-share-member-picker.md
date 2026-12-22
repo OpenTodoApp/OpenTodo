@@ -1,0 +1,1 @@
+- **Share a project with a searchable, multi-select picker of registered people.** Existing members and pending invitations are marked, a single role applies to the chosen people, and **Invite by email** remains a separate entry for new users.

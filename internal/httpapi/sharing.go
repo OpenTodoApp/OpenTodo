@@ -19,6 +19,7 @@ import (
 // here, never through the op log.
 func (s *Server) registerSharingRoutes(mux *routes) {
 	mux.handle("GET /api/v1/projects/{id}/members", signedIn, s.handleListMembers)
+	mux.handle("GET /api/v1/projects/{id}/directory", signedIn, s.handleProjectDirectory)
 	mux.handle("POST /api/v1/projects/{id}/members", signedIn.DemoDenied(), s.handleAddMember)
 	mux.handle("PATCH /api/v1/projects/{id}/members/{userId}", signedIn.DemoDenied(), s.handleSetMemberRole)
 	mux.handle("DELETE /api/v1/projects/{id}/members/{userId}", signedIn.DemoDenied(), s.handleRemoveMember)
@@ -66,6 +67,39 @@ func (s *Server) handleListMembers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, v)
+}
+
+// handleProjectDirectory lists the active accounts a project owner or admin can
+// add, for the searchable member picker. Existing members are included so the
+// picker can mark them; the caller's membership view says who they are.
+func (s *Server) handleProjectDirectory(w http.ResponseWriter, r *http.Request) {
+	m, err := s.sync.ProjectMembers(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"))
+	if err != nil {
+		s.memberError(w, err)
+		return
+	}
+	if m.Role != opsync.RoleOwner && m.Role != opsync.RoleAdmin {
+		s.memberError(w, opsync.ErrForbidden)
+		return
+	}
+	users, err := s.auth.ListUsers(r.Context())
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	type entry struct {
+		ID    string `json:"id"`
+		Name  string `json:"name"`
+		Email string `json:"email"`
+	}
+	out := make([]entry, 0, len(users))
+	for _, u := range users {
+		if u.Status != auth.StatusActive {
+			continue
+		}
+		out = append(out, entry{ID: u.ID, Name: u.Name, Email: u.Email})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"users": out})
 }
 
 // respondMembers answers a successful change with the caller's fresh view of the

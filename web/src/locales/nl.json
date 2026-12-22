@@ -8368,5 +8368,14 @@
   "Search workspaces, projects and labels": "Werkruimtes, projecten en labels zoeken",
   "Make subtask of “{task}”": "Subtaak maken van “{task}”",
   "Move out of “{task}”": "Uit “{task}” halen",
-  "Edit frame {title}…": "Tijdblok {title} bewerken…"
+  "Edit frame {title}…": "Tijdblok {title} bewerken…",
+  "Add member": "Add member",
+  "Add members": "Add members",
+  "Add {n} members": "Add {n} members",
+  "Already in project": "Already in project",
+  "Invitation pending": "Invitation pending",
+  "Invite by email": "Invite by email",
+  "No registered user matches.": "No registered user matches.",
+  "Search name or email…": "Search name or email…",
+  "Selected people": "Selected people"
 }

@@ -37,6 +37,11 @@ beforeEach(async () => {
     calls.push({ method, path: u.pathname, search: u.search, body: init?.body ? JSON.parse(String(init.body)) : undefined })
     if (u.pathname.endsWith('/public-links')) return new Response(JSON.stringify({ links: [] }), { status: 200 })
     if (u.pathname.endsWith('/agent-access')) return new Response(JSON.stringify({ kept_away: false, inherited_from: null }), { status: 200 })
+    if (u.pathname === `/api/v1/projects/${home.id}/directory`) return new Response(JSON.stringify({ users: [
+      { id: 'u1', name: 'Me', email: 'me@example.com' },
+      { id: 'u2', name: 'Bob', email: 'bob@example.com' },
+      { id: 'u3', name: 'Carol', email: 'carol@example.com' },
+    ] }), { status: 200 })
     if (u.pathname === `/api/v1/projects/${home.id}/members` && method === 'GET') return new Response(JSON.stringify(membership(home.id, { members: [me, bob] })), { status: 200 })
     if (u.pathname === `/api/v1/projects/${home.id}/members` && method === 'POST') {
       return new Response(JSON.stringify({ ...membership(home.id, { members: [me, bob] }), ...(answerTree ? { subprojects: answerTree } : {}) }), { status: 201 })
@@ -63,6 +68,7 @@ const button = (root: ParentNode, text: string) => [...root.querySelectorAll('bu
 const includeBox = () => document.querySelector<HTMLInputElement>('[data-include-subprojects]')
 
 async function share(address: string) {
+  if (!document.querySelector('input[type="email"]')) await click(document.querySelector<HTMLButtonElement>('[data-share-email-toggle]')!)
   await type(document.querySelector<HTMLInputElement>('input[type="email"]')!, address)
   await click(button(document, 'Share')!)
   await waitFor(() => calls.some((c) => c.method === 'POST'), 'the add')
@@ -71,7 +77,7 @@ async function share(address: string) {
 describe('sub-projects in the share dialog', () => {
   it('shows no checkbox for a project without sub-projects, and adds as before', async () => {
     const r = await render(<ShareDialog project={home} userId="u1" cached={membership(home.id)} onClose={() => {}} />)
-    await waitFor(() => document.querySelector('input[type="email"]') !== null)
+    await waitFor(() => document.querySelector('[data-share-people-picker]') !== null)
     expect(includeBox()).toBeNull()
     await share('carol@example.com')
     expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ email: 'carol@example.com', role: 'editor' })

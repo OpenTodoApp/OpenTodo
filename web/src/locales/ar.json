@@ -8368,5 +8368,14 @@
   "Search workspaces, projects and labels": "ابحث في مساحات العمل والمشاريع والتسميات",
   "Make subtask of “{task}”": "اجعلها مهمة فرعية من «{task}»",
   "Move out of “{task}”": "أخرجها من «{task}»",
-  "Edit frame {title}…": "تعديل الإطار {title}…"
+  "Edit frame {title}…": "تعديل الإطار {title}…",
+  "Add member": "Add member",
+  "Add members": "Add members",
+  "Add {n} members": "Add {n} members",
+  "Already in project": "Already in project",
+  "Invitation pending": "Invitation pending",
+  "Invite by email": "Invite by email",
+  "No registered user matches.": "No registered user matches.",
+  "Search name or email…": "Search name or email…",
+  "Selected people": "Selected people"
 }

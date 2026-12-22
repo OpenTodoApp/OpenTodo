@@ -1333,6 +1333,12 @@
   "Add location": [
     "web/src/app/locations/PlacesView.tsx"
   ],
+  "Add member": [
+    "web/src/app/SharePeoplePicker.tsx"
+  ],
+  "Add members": [
+    "web/src/app/SharePeoplePicker.tsx"
+  ],
   "Add new tasks": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -1480,6 +1486,9 @@
   ],
   "Add {input}": [
     "web/src/app/routines/StepCard.tsx"
+  ],
+  "Add {n} members": [
+    "web/src/app/SharePeoplePicker.tsx"
   ],
   "Add {step}": [
     "web/src/app/habits/HabitPage.tsx",
@@ -1859,6 +1868,9 @@
   ],
   "Already in Your themes": [
     "web/src/app/themes/AddThemeSheet.tsx"
+  ],
+  "Already in project": [
+    "web/src/app/SharePeoplePicker.tsx"
   ],
   "Already last": [
     "web/src/app/AppearanceSection.tsx",
@@ -6302,8 +6314,8 @@
     "web/src/app/ShareDialog.tsx"
   ],
   "Edit…": [
-    "web/src/app/habits/HabitBoard.tsx",
     "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
@@ -9353,6 +9365,9 @@
     "web/src/app/MembersPanel.tsx",
     "web/src/app/auditFormat.ts"
   ],
+  "Invitation pending": [
+    "web/src/app/SharePeoplePicker.tsx"
+  ],
   "Invitation revoked": [
     "web/src/app/auditFormat.ts"
   ],
@@ -9379,6 +9394,9 @@
     "web/src/app/UsersPanel.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Invite by email": [
+    "web/src/app/ShareDialog.tsx"
   ],
   "Invite link": [
     "web/src/app/InviteLinksSection.tsx",
@@ -11120,6 +11138,7 @@
   ],
   "More ways to check in {title}": [
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
@@ -12317,6 +12336,9 @@
   ],
   "No recent activity.": [
     "web/src/app/ActivityPanel.tsx"
+  ],
+  "No registered user matches.": [
+    "web/src/app/SharePeoplePicker.tsx"
   ],
   "No remembered browsers.": [
     "web/src/app/TwoFactorPanel.tsx"
@@ -13709,7 +13731,7 @@
     "web/src/app/TrackingIndicator.tsx",
     "web/src/app/TriageBar.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
-    "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/addFromBar.ts",
     "web/src/app/review/ProjectWalk.tsx",
@@ -15923,6 +15945,7 @@
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/ShareCapture.tsx",
     "web/src/app/ShareDialog.tsx",
+    "web/src/app/SharePeoplePicker.tsx",
     "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/quickadd/PendingFiles.tsx",
@@ -16594,8 +16617,8 @@
   ],
   "Role": [
     "web/src/app/InviteLinksSection.tsx",
-    "web/src/app/ShareDialog.tsx",
     "web/src/app/ShareDirectory.tsx",
+    "web/src/app/SharePeoplePicker.tsx",
     "web/src/app/WorkspaceInvites.tsx",
     "web/src/app/WorkspaceMembers.tsx"
   ],
@@ -17102,6 +17125,9 @@
   "Search labels": [
     "web/src/app/filter/ConditionEditor.tsx"
   ],
+  "Search name or email…": [
+    "web/src/app/SharePeoplePicker.tsx"
+  ],
   "Search notes": [
     "web/src/app/notes/NotesPage.tsx"
   ],
@@ -17306,6 +17332,9 @@
   ],
   "Selected item": [
     "web/src/app/themes/tokenNames.ts"
+  ],
+  "Selected people": [
+    "web/src/app/SharePeoplePicker.tsx"
   ],
   "Selected row": [
     "web/src/app/themes/tokenNames.ts"
@@ -22768,6 +22797,7 @@
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
