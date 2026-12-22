@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "Hledat pracovní prostory, projekty a štítky",
   "Make subtask of “{task}”": "Udělat podúkolem úkolu „{task}“",
   "Move out of “{task}”": "Vyjmout z úkolu „{task}“",
-  "Edit frame {title}…": "Upravit rámeček {title}…"
+  "Edit frame {title}…": "Upravit rámeček {title}…",
+  "Keep dates in the title": "Ponechat data v názvu",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "„22. prosince Opravit auto“ má termín 22. prosince a ponechá si celý název.",
+  "Double-click opens the page": "Dvojklik otevře stránku",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Také Enter na úkolu zobrazeném v panelu. Vypnuto: úkol zůstane v panelu."
 }

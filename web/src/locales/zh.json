@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "搜索工作区、项目和标签",
   "Make subtask of “{task}”": "设为“{task}”的子任务",
   "Move out of “{task}”": "移出“{task}”",
-  "Edit frame {title}…": "编辑时间框 {title}…"
+  "Edit frame {title}…": "编辑时间框 {title}…",
+  "Keep dates in the title": "在标题中保留日期",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "“12月22日 修车”的截止日期为 12 月 22 日，并保留完整标题。",
+  "Double-click opens the page": "双击打开页面",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "在面板显示的任务上按 Enter 也一样。关闭后任务留在面板中。"
 }

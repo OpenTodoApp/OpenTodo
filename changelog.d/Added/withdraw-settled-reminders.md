@@ -1,0 +1,1 @@
+- **Snoozed reminders close everywhere.** Snoozing or dismissing a reminder on one device now closes its notification on your other devices, as completing the task already did. ([#3427](https://github.com/OpenTodoApp/OpenTodo/issues/3427))

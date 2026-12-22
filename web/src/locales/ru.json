@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "Искать рабочие пространства, проекты и метки",
   "Make subtask of “{task}”": "Сделать подзадачей «{task}»",
   "Move out of “{task}”": "Вынести из «{task}»",
-  "Edit frame {title}…": "Изменить рамку {title}…"
+  "Edit frame {title}…": "Изменить рамку {title}…",
+  "Keep dates in the title": "Сохранять даты в названии",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "«22 декабря Починить машину» получает срок 22 декабря и сохраняет всё название.",
+  "Double-click opens the page": "Двойной щелчок открывает страницу",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "А также Enter на задаче в боковой панели. Если выключено, задача остаётся в панели."
 }

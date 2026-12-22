@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "Sök arbetsytor, projekt och etiketter",
   "Make subtask of “{task}”": "Gör till deluppgift till ”{task}”",
   "Move out of “{task}”": "Flytta ut ur ”{task}”",
-  "Edit frame {title}…": "Redigera tidsramen {title}…"
+  "Edit frame {title}…": "Redigera tidsramen {title}…",
+  "Keep dates in the title": "Behåll datum i titeln",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "”22 december Laga bilen” förfaller den 22 december och behåller hela titeln.",
+  "Double-click opens the page": "Dubbelklick öppnar sidan",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Även Enter på uppgiften som panelen visar. Av: uppgiften stannar i panelen."
 }

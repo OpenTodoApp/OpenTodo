@@ -61,6 +61,8 @@ export interface ParseContext {
   projectId?: string | null
   /** The people the field may assign, per project, only for the projects it offers (quick-add-assignee D2). */
   members?: readonly MemberRef[]
+  /** The words of a recognised due date stay in the title (quick-add setting "Keep dates in the title", #3432). */
+  keepDates?: boolean
 }
 
 export interface ParseResult {
@@ -448,8 +450,10 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   for (const l of kept) chip('link', [l.span], l.url)
   chips.sort((a, b) => a.spans[0].start - b.spans[0].start)
 
+  // With "Keep dates in the title" the due date's words are not cut from the title (#3432).
+  const cut = chips.filter((c) => !(ctx.keepDates && c.kind === 'due')).flatMap((c) => c.spans)
   return {
-    title: segmented ? joinedTitle(line, chips.flatMap((c) => c.spans), quoteSpans) : stripSpans(line, chips.flatMap((c) => c.spans), quoteSpans),
+    title: segmented ? joinedTitle(line, cut, quoteSpans) : stripSpans(line, cut, quoteSpans),
     due,
     dueTimeOnly: !!due && !date && !!time && !time.date && !recurrence && deadline?.value !== ctx.today,
     deadline: deadline?.value ?? null,

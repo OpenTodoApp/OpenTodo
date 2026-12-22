@@ -1,7 +1,7 @@
 import { type FormEvent, memo, use, useEffect, useMemo, useRef, useState } from 'react'
 import { t } from '../../lib/i18n'
 import { resolveLabels } from '../../lib/labels'
-import { createSubtask } from '../../lib/ops'
+import { createSubtaskFromLine } from '../../lib/ops'
 import type { Label, Task } from '../../lib/types'
 import { Icon } from '../../ui'
 import { act } from '../actionError'
@@ -167,7 +167,7 @@ export function AddLine({ depth, timeColumn = false, placeholder, label, add, on
 
 /** Inline "Add subtask" line under a row; each entry is the parent's last subtask. */
 export function SubtaskInput({ parent, depth, timeColumn, onClose }: { parent: Task; depth: number; timeColumn?: boolean; onClose: (escape: boolean) => void }) {
-  return <AddLine depth={depth} timeColumn={timeColumn} onClose={onClose} label={t('Add a subtask')} add={(title) => createSubtask(parent.id, title)}
+  return <AddLine depth={depth} timeColumn={timeColumn} onClose={onClose} label={t('Add a subtask')} add={(title) => createSubtaskFromLine(parent.id, title)}
     placeholder={parent.title ? t('Add a subtask to {title}…', { title: parent.title }) : t('Add a subtask to this task…')} />
 }
 

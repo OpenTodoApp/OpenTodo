@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "Arbeitsbereiche, Projekte und Labels suchen",
   "Make subtask of “{task}”": "Zur Unteraufgabe von „{task}“ machen",
   "Move out of “{task}”": "Aus „{task}“ herausnehmen",
-  "Edit frame {title}…": "Rahmen {title} bearbeiten…"
+  "Edit frame {title}…": "Rahmen {title} bearbeiten…",
+  "Keep dates in the title": "Datum im Titel behalten",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "„22. Dezember Auto reparieren“ ist am 22. Dezember fällig und behält den ganzen Titel.",
+  "Double-click opens the page": "Doppelklick öffnet die Seite",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Auch Enter auf der Aufgabe im Seitenbereich. Aus: Die Aufgabe bleibt im Seitenbereich."
 }

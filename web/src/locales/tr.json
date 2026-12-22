@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "Çalışma alanlarında, projelerde ve etiketlerde ara",
   "Make subtask of “{task}”": "“{task}” görevinin alt görevi yap",
   "Move out of “{task}”": "“{task}” görevinden çıkar",
-  "Edit frame {title}…": "{title} çerçevesini düzenle…"
+  "Edit frame {title}…": "{title} çerçevesini düzenle…",
+  "Keep dates in the title": "Tarihleri başlıkta tut",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "“22 Aralık Arabayı tamir et” 22 Aralık’ta biter ve başlığın tamamını korur.",
+  "Double-click opens the page": "Çift tıklama sayfayı açar",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Panelde gösterilen görevde Enter da. Kapalıyken görev panelde kalır."
 }

@@ -863,6 +863,11 @@ var Schema = map[string]map[string]Field{
 		// (select, then edit the title) or "open" (open the details); clients
 		// read an empty or unknown value as the server's default and keep it.
 		"row_click": {Kind: kString, Default: `""`},
+		// With tasks opening in the side panel, whether a double-click or Enter
+		// on the task the panel shows opens its page (GitHub issue #3311): ""
+		// opens it, "never" keeps the task in the panel; clients read an
+		// unknown value as "" and keep it.
+		"panel_page": {Kind: kString, Default: `""`},
 		// The account's task row layout (OpenSpec change row-layouts, design
 		// D1): "line" or "detailed", the layout of every list without its own
 		// choice; clients read an empty or unknown value as "line".

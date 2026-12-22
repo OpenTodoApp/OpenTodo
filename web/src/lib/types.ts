@@ -1185,6 +1185,8 @@ export interface UserPrefs extends UserPrefsFields {
   task_open?: string
   /** Click a task to (click-default D1): 'select' or 'open'; '' and anything else follow the server's default. */
   row_click?: string
+  /** #3311: "never" keeps a double-clicked or Enter-ed task in the side panel instead of opening its page. */
+  panel_page?: string
   /** The account's task row layout (row-layouts D1): 'line' or 'detailed'; '' and anything else read as 'line'. */
   row_layout?: string
   /** Today's agenda of calendar events (today-agenda D1): 'shown' shows it; '' and anything else read as hidden. */

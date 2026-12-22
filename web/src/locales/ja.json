@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "ワークスペース、プロジェクト、ラベルを検索",
   "Make subtask of “{task}”": "「{task}」のサブタスクにする",
   "Move out of “{task}”": "「{task}」から出す",
-  "Edit frame {title}…": "フレーム {title} を編集…"
+  "Edit frame {title}…": "フレーム {title} を編集…",
+  "Keep dates in the title": "日付をタイトルに残す",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "「12月22日 車を修理する」は12月22日が期限になり、タイトルはそのまま残ります。",
+  "Double-click opens the page": "ダブルクリックでページを開く",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "パネルに表示中のタスクでの Enter も同じです。オフにするとタスクはパネルに残ります。"
 }

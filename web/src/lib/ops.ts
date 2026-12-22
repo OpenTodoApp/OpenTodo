@@ -1048,6 +1048,18 @@ export async function createSubtask(parentId: string, title: string): Promise<st
   return createTask({ title, project_id: parent.project_id, parent_id: parentId })
 }
 
+/**
+ * A subtask typed in an Add subtask field (#3326): the line read with quick-add syntax
+ * (dates, priority, labels the account has, repeat, estimate), in its parent's project
+ * whatever `#name` it holds. The reader is a lazy chunk, loaded on the first add.
+ */
+export async function createSubtaskFromLine(parentId: string, line: string): Promise<string> {
+  const parent = await db.tasks.get(parentId)
+  if (!parent || parent.deleted_at) throw new Error(LOCAL_ERRORS.parentTaskNotFound)
+  const [input] = await (await import('./noteTasks')).lineInputs([line], { projects: false })
+  return createTask({ ...input, project_id: parent.project_id, parent_id: parentId })
+}
+
 /** Every non-deleted task; the tree helpers take the whole set so cycles are handled. */
 async function liveTasks(): Promise<Task[]> {
   return db.tasks.filter((task) => !task.deleted_at).toArray()

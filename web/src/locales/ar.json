@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "ابحث في مساحات العمل والمشاريع والتسميات",
   "Make subtask of “{task}”": "اجعلها مهمة فرعية من «{task}»",
   "Move out of “{task}”": "أخرجها من «{task}»",
-  "Edit frame {title}…": "تعديل الإطار {title}…"
+  "Edit frame {title}…": "تعديل الإطار {title}…",
+  "Keep dates in the title": "إبقاء التواريخ في العنوان",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "«22 ديسمبر إصلاح السيارة» تستحق في 22 ديسمبر وتحتفظ بعنوانها كاملًا.",
+  "Double-click opens the page": "النقر المزدوج يفتح الصفحة",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "وكذلك Enter على المهمة المعروضة في اللوحة. عند الإيقاف تبقى المهمة في اللوحة."
 }

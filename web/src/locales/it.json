@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "Cerca spazi di lavoro, progetti ed etichette",
   "Make subtask of “{task}”": "Rendi sottoattività di «{task}»",
   "Move out of “{task}”": "Togli da «{task}»",
-  "Edit frame {title}…": "Modifica la cornice {title}…"
+  "Edit frame {title}…": "Modifica la cornice {title}…",
+  "Keep dates in the title": "Mantieni le date nel titolo",
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "«22 dicembre Riparare l’auto» scade il 22 dicembre e mantiene tutto il titolo.",
+  "Double-click opens the page": "Il doppio clic apre la pagina",
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Anche Invio sull’attività mostrata nel pannello. Se disattivato, l’attività resta nel pannello."
 }
