@@ -441,8 +441,7 @@ export function useListModel(route: ListRoute, userId?: string) {
     const list = readFocusStyle(accountPrefs) === 'bento' ? bentoList(readBento(review, today, open), readBentoOrder(accountPrefs)) : open
     return list.length ? list : undefined
   }, [route.view, review, today, taskMap, allTasks, accountPrefs])
-  // A saved view Today also shows (today-also-shows), in its own group under the focus.
-  const picked = useTodayView(route.view === 'today', allTasks, today)
+  const picked = useTodayView(route.view === 'today', allTasks, today) // A saved view Today also shows (today-also-shows), under the focus.
   // A write keeps every group and row it did not change (list-rendering-at-scale D6).
   // The project shows its Sub-projects group: its own tasks take a Tasks group (subprojects-above-tasks); in the list layout its
   // sub-projects open in place, without an arrow under a grouping or the columns layout (subproject-inline D1, D6).
