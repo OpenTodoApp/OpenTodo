@@ -74,6 +74,10 @@ export interface Vocabulary {
   inWords: string[]
   /** Words meaning one, for "in a week". */
   oneWords: string[]
+  /** Optional spelled cardinal counts, matched only in count positions. */
+  countWords?: Record<string, number>
+  /** Singular units that imply one directly after a relative-date prefix. */
+  implicitOneUnits?: string[]
   /** Units for "in N <unit>" and "next <unit>"; minute and year only in reminder and recurrence phrases. */
   units: { minute: string[]; hour: string[]; day: string[]; week: string[]; month: string[]; year: string[] }
   /** "of" between day and month ("3 of February", "3 de febrero"). */

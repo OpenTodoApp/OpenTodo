@@ -211,20 +211,22 @@ function patternAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: Date
   const number = token && !token.quoted
     ? (v.dottedIntervalCounts && anyUnitAt(tokens, k + 1, v) ? token.norm.replace(/\.$/, '') : token.norm)
     : ''
-  const count = /^\d{1,3}$/.test(number) ? Number(number) : 0
-  const unit = recUnitAt(tokens, k + (count ? 1 : 0), v)
+  const spelled = v.countWords && lookupAt(tokens, k, v.countWords, `${v.code}:count`)
+  const count = /^\d{1,3}$/.test(number) ? Number(number) : spelled?.value || 0
+  const skip = count ? (spelled?.n ?? 1) : 0
+  const unit = recUnitAt(tokens, k + skip, v)
   if (unit) {
     if (!count && unit.unit === 'day' && v.cardinalMonthDays) {
       const md = monthDayNumberAt(tokens, k + unit.n, v, ctx, true)
       if (md && monthDayEndsAt(tokens, k + unit.n + md.n, v, ctx)) return { n: unit.n + md.n, pattern: dayPattern(md.day), monthly: true }
     }
-    const n = (count ? 1 : 0) + unit.n
+    const n = skip + unit.n
     const pattern = count && count !== 1 ? `${count} ${unit.unit}s` : unit.unit
     const on = unit.unit === 'week' ? weeksOnAt(tokens, k + n, v) : null
     if (on) return { n: n + on.n, pattern: `${pattern} on ${on.days}`, monthly: false }
     return { n, pattern, monthly: false }
   }
-  if (count && anyUnitAt(tokens, k + 1, v)) return null // "every 3 hours": not expressible
+  if (count && anyUnitAt(tokens, k + skip, v)) return null // "every 3 hours": not expressible
   // ordinal weekday: "2nd monday", "2e lundis", "segunda segunda-feira" (quick-add-nth-weekday D3)
   const nth = weekdayOrdinalAt(tokens, k, v, (w) => weekdayPluralAt(tokens, w, v) >= 0)
   if (nth) {

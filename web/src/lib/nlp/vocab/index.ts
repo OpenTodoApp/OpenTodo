@@ -10,12 +10,13 @@ import { pl } from './pl'
 import { pt } from './pt'
 import { ru } from './ru'
 import { tr } from './tr'
+import { uk } from './uk'
 import type { Vocabulary } from './types'
 
 export type { DayMonthOrder, Vocabulary } from './types'
 
 /** Every bundled vocabulary, keyed by primary language subtag. */
-export const VOCABULARIES: Record<string, Vocabulary> = { en, de, fr, it, es, pt, nl, tr, pl, ru, lv, ca }
+export const VOCABULARIES: Record<string, Vocabulary> = { en, de, fr, it, es, pt, nl, tr, pl, ru, lv, ca, uk }
 
 /** Languages read by a segmenter loaded on demand rather than a vocabulary: Simplified Chinese (#3288). */
 export const SEGMENTED_LANGUAGES = ['zh']

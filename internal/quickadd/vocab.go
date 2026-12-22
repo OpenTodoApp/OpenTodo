@@ -56,6 +56,11 @@ type Vocab struct {
 	ThisBefore     []string          `json:"thisBefore"`
 	InWords        []string          `json:"inWords"`
 	OneWords       []string          `json:"oneWords"`
+
+	// Optional spelled counts and singular units after a relative prefix.
+	CountWords       map[string]int `json:"countWords"`
+	ImplicitOneUnits []string       `json:"implicitOneUnits"`
+
 	Units          Units             `json:"units"`
 	OfWords        []string          `json:"ofWords"`
 	AtWords        []string          `json:"atWords"`
@@ -178,7 +183,7 @@ func containsWords(haystack, needle []string) bool {
 }
 
 // Bundled lists the bundled language codes in the web app's order.
-var Bundled = []string{"en", "de", "fr", "it", "es", "pt", "nl", "tr", "pl", "ru", "lv", "ca"}
+var Bundled = []string{"en", "de", "fr", "it", "es", "pt", "nl", "tr", "pl", "ru", "lv", "ca", "uk"}
 
 // ActiveLanguages reduces preferred tags ("de-CH", "ja") to bundled codes in
 // order, always ending with English.
