@@ -2996,6 +2996,7 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `group_exists` | 409 | a group name already used in the workspace (ignoring case) |
 | `project_id_conflict` | 409 | sharing a project for the first time while another account has a project with the same id |
 | `not_deleted` | 409 | purging a task or project that is not in the Trash |
+| `not_empty` | 409 | an agent-token `DELETE` of a project with sections or tasks, or of a section with tasks |
 | `invalid_aisle` | 400 | a section's `aisle` that is not one of the listed aisles, see [Sections](#sections) |
 | `too_many_objectives` | 409 | a sixth open objective for the same week or quarter, see [Objectives](#objectives) |
 | `body_changed` | 409 | a note edit whose base no longer matches the stored note: read it again and retry |
