@@ -218,6 +218,8 @@ The automated gate runs on every pull request; "not toured" screens are only rea
 | `duplicate-project` | rare | pass | not in the manual audit |
 | `location-editor` | rare | pass | not in the manual audit |
 | `voice-consent` | rare | pass | not in the manual audit |
+| `unfinished` | rare | pass | not in the manual audit |
+| `in-progress` | rare | pass | not in the manual audit |
 <!-- /accessibility:results -->
 
 ## Known exceptions
