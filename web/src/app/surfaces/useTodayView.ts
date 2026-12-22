@@ -86,6 +86,8 @@ export function useTodayView(now: number): LiveToday {
     title: t('Today'),
     subtitle: [lead.text, lead.tracked].filter(Boolean).join(' · '),
     groups, today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates, details,
+    // With Nest subtasks on, a parent row carries its fold (native-lists-polish D2).
+    folds: m.nested,
     collapsedGroups,
     reorderable: (g: ListGroup) => g.key !== 'done' && (byProject ? isTodayProjectGroup(g) : !!g.daySlot),
     // Another part of the day, or another project's group (native-list-move); Earlier, Blocked and the rest keep their rows.

@@ -1,1 +1,0 @@
-- **The Android guide says how to keep reminders on phones that stop swiped-away apps.** Xiaomi, Redmi, POCO, Huawei, Honor and some other phones stop an app's alarms and pushes when it is swiped away; [The Android app](docs/android-app.md#when-the-app-is-closed) lists the switch that keeps them on each.

@@ -8369,6 +8369,8 @@
   "Make subtask of “{task}”": "Faire une sous-tâche de « {task} »",
   "Move out of “{task}”": "Sortir de « {task} »",
   "Edit frame {title}…": "Modifier la plage horaire {title}…",
+  "“{title}” completed": "Tâche « {title} » terminée",
+  "“{title}” reopened": "Tâche « {title} » rouverte",
   "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "« 22 décembre Réparer la voiture » est due le 22 décembre et garde tout son titre.",
   "Double-click opens the page": "Le double-clic ouvre la page",
   "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Aussi Entrée sur la tâche affichée dans le panneau. Désactivé, la tâche reste dans le panneau.",

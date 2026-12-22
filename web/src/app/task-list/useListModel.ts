@@ -379,8 +379,9 @@ export function useListModel(route: ListRoute, userId?: string) {
   // A project's, label's or built-in view's display options (list-display-options, builtin-view-options): personal and synced.
   const labelRow = route.view === 'label' ? labelMap.get(route.id) : undefined
   const builtin = route.view === 'today' || route.view === 'upcoming' || route.view === 'inbox'
+    || route.view === 'anytime' || route.view === 'someday' || route.view === 'assigned'
   const displayScope = useMemo<DisplayScope | null>(() => (route.view === 'project' || route.view === 'label' ? { kind: route.view, id: route.id }
-    : route.view === 'today' || route.view === 'upcoming' || route.view === 'inbox' ? { kind: route.view } : null), [route])
+    : route.view === 'today' || route.view === 'upcoming' || route.view === 'inbox' || route.view === 'anytime' || route.view === 'someday' || route.view === 'assigned' ? { kind: route.view } : null), [route])
   const account = useAccountRowLayout()
   const displayOf = (scope: DisplayScope | null) => (scope ? listDisplayOf(scope.kind, scope.kind === 'project' ? prefsRow : scope.kind === 'label' ? labelRow : accountPrefs, account) : undefined)
   const display = useStableDisplay(displayOf(displayScope))
@@ -396,8 +397,8 @@ export function useListModel(route: ListRoute, userId?: string) {
     const byDuration = duration && filterKey ? durationPredicate(duration) : null
     return { me: othersShown ? null : userId ?? null, matches: (task: Task) => (!todayHabits || !task.habit) && (!byDuration || byDuration(task)) && (!queryTest || queryTest(task)) }
   }, [userId, othersShown, todayHabits, duration, filterKey, queryTest])
-  // Nest subtasks (D5): the rows are a tree, with the collapse toggle and Left and Right.
-  const nested = (route.view === 'today' || route.view === 'upcoming') && !!(display?.subtasks || todayDisplay?.subtasks)
+  // Nest subtasks (D5, nest-subtasks-more-views): the rows are a tree, with the collapse toggle and Left and Right.
+  const nested = !!(display?.subtasks || todayDisplay?.subtasks)
   // The header's display button and the switch to manual order; a project's board and timeline have their own layout.
   // Today and Upcoming share one day order (day-manual-order D1); Reset on Today clears it, and is offered while
   // Completed tasks differs from the mode's default (today-show-completed D2).

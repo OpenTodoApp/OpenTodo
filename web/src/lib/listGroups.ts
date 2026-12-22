@@ -1037,14 +1037,26 @@ function flatGroups(p: GroupInput): ListGroup[] {
       .map((g) => ({ key: g.key, heading: g.heading, rows: g.tasks.map(row) }))
   }
   if (p.view === 'label' || p.view === 'assigned' || p.view === 'someday' || p.view === 'anytime') {
-    // Grouped by project: tasks without a project first, then projects in sidebar order; flat rows with breadcrumbs.
+    // Grouped by project: tasks without a project first, then projects in sidebar order; flat rows with
+    // breadcrumbs, or with Nest subtasks (builtin-view-options D5, nest-subtasks-more-views) each group's
+    // tree: a matching subtask under its parent when both are in the group, top-level rows in the view's
+    // order and subtasks in manual order; a subtask whose parent is not listed names it in its breadcrumb.
     const sort = p.view === 'label' ? displayOrder(p.display, p.manualOrder, p.projects, p.fields, p.score, p.fieldPlacement) : null
     const byProject = groupBy(sort ? [...p.tasks].sort(sort) : p.tasks, (tk) => tk.project_id ?? '')
     const order = ['', ...p.projects.slice().sort(compareByPosition).map((pr) => pr.id)]
     // The heading names the project, so its rows leave it out (rows-one-system D4).
     const implied: RowImplied = p.view === 'someday' ? { someday: true, project: true } : { project: true }
+    const nest = !!p.display?.subtasks
+    const isCollapsed = (id: string) => p.collapsed.has(id)
+    const groupRows = (list: readonly Task[]): ListRow[] => {
+      if (!nest) return list.map(row)
+      const { roots } = buildTaskTree([...list])
+      const rank = new Map(list.map((task, i) => [task.id, i]))
+      roots.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!)
+      return flattenTree(roots, isCollapsed).map(nodeRow(p))
+    }
     return order.filter((id) => byProject.has(id)).map((id) => ({
-      key: id || 'inbox', heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(byProject.get(id)!, (pid) => p.taskMap.get(pid)), rows: withImplied(byProject.get(id)!.map(row), implied), named: true as const,
+      key: id || 'inbox', heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(byProject.get(id)!, (pid) => p.taskMap.get(pid)), rows: withImplied(groupRows(byProject.get(id)!), implied), named: true as const,
       ...(id && p.projectMap.has(id) ? { project: id } : {}),
     }))
   }

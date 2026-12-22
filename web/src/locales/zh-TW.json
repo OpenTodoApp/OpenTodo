@@ -8369,6 +8369,8 @@
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "「{title}」位於以不同方式共用的專案中；任務只能等待以相同方式共用的任務",
   "⤼ Skip": "⤼ 跳過",
   "Priority details": "優先順序詳細資訊",
+  "“{title}” completed": "已完成「{title}」",
+  "“{title}” reopened": "已重新開啟「{title}」",
   "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "「12月22日 修車」的到期日為 12 月 22 日，並保留完整標題。",
   "Double-click opens the page": "按兩下開啟頁面",
   "Also Enter on the task the panel shows. Off keeps the task in the panel.": "在面板顯示的任務上按 Enter 也一樣。關閉後任務會留在面板中。",

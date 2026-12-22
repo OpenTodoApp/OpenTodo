@@ -130,7 +130,8 @@ export function useListView(path: string): LiveList {
       subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : projectMeta || (briefing ? briefingHead(briefing) : undefined),
       groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates, details,
       readOnly: m.projectReadOnly,
-      folds: m.treeView,
+      // Tree rows carry their fold: a project or the Inbox, and Upcoming with Nest subtasks (native-lists-polish D2).
+      folds: m.treeView || m.nested,
       sectionAdd: m.sectionsEditable,
       // Process, as the phone's bar offers it while the Inbox holds tasks (native-lists-polish D1).
       ...(list === 'inbox' && m.ownRows.length > 0 ? { primary: { label: t('Process'), icon: 'inbox', route: routePath({ view: 'triage' }) } } : {}),

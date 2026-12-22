@@ -356,7 +356,9 @@
     "user_prefs": [
       "add_position",
       "all_workspaces_hidden",
+      "anytime_subtasks",
       "app_link_schemes",
+      "assigned_subtasks",
       "away",
       "bento_order",
       "billing",
@@ -425,6 +427,7 @@
       "sidebar_counts",
       "sidebar_destinations",
       "sidebar_order",
+      "someday_subtasks",
       "start_checklist",
       "start_time_hold",
       "task_open",

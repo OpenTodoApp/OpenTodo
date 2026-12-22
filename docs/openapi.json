@@ -21920,7 +21920,7 @@
     },
     "/api/v1/me/mcp-consent": {
       "get": {
-        "description": "`?\u003cauthorize query\u003e`: the consent dialog's request → `{client:{id, name, dynamic}, scope, redirectHost}`; 400 with the OAuth error shape when the request is invalid\n\nNeeds a session; tokens are refused.",
+        "description": "`?\u003cauthorize query\u003e`: the consent dialog's request → `{client:{id, name, dynamic, claimedName?}, scope, redirectHost}`; a self-registered platform client is named after its platform, a loopback client `Local app on this computer`; 400 with the OAuth error shape when the request is invalid\n\nNeeds a session; tokens are refused.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#integrations"
         },

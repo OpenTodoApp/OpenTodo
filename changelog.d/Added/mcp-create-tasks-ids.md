@@ -1,1 +1,0 @@
-- **MCP: create_tasks returns its new task ids in a top-level `ids` array.** The ids were already in `results[].id`; the array and the tool description now make that easy to find.

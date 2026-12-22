@@ -1,5 +1,6 @@
-// Display options of a project's list, a label's page and the built-in Today, Upcoming
-// and Inbox (OpenSpec changes list-display-options, builtin-view-options): the header's
+// Display options of a project's list, a label's page and the built-in Today, Upcoming,
+// Inbox, Anytime, Someday and Assigned to me (OpenSpec changes list-display-options,
+// builtin-view-options, nest-subtasks-more-views): the header's
 // display button (D2) and the switch back to manual order a drag or keyboard move makes
 // while another order is shown (D4), the `r` sequences that change the same options
 // from the keyboard (display-keys), and the built-in views' Reset (builtin-view-options D7).
@@ -31,10 +32,13 @@ export function useListDisplay(display: ListDisplay | undefined, scope: DisplayS
   const on = display && scope && kind && (shown || board)
   // Group by Assignee only when you share a project with someone, or while it is chosen (group-by-assignee).
   const groups = board ? [] : kind && display && !people && display.groupBy !== 'assignee' ? kind.groups.filter((g) => g !== 'assignee') : kind?.groups ?? []
-  // The board's columns are its grouping: the panel shows its order only.
-  const value = board && display ? { groupBy: display.groupBy, sortBy: display.sortBy, sortDir: display.sortDir } as ListDisplay : display
+  // The board's columns are its grouping: the panel shows its order only. A view that offers only
+  // Nest subtasks (Anytime, Someday, Assigned to me) hides the parts it does not offer.
+  const value = board && display ? { groupBy: display.groupBy, sortBy: display.sortBy, sortDir: display.sortDir } as ListDisplay
+    : kind?.onlyNest && display ? { subtasks: display.subtasks } as ListDisplay : display
   const fields = kind?.fields ? sortFields : []
-  useDisplayKeys(on ? { value: display, groupOptions: groups, sortOptions: sorts, sortFields: fields, set: (patch) => setListDisplay(scope, patch) } : null)
+  const keyed = on && (groups.length > 0 || sorts.length > 0)
+  useDisplayKeys(keyed ? { value: display!, groupOptions: groups, sortOptions: sorts, sortFields: fields, set: (patch) => setListDisplay(scope, patch) } : null)
   // A project's layout (and the timeline's scale, the columns) opens the panel: every layout has the button (header-diet).
   const panel = (lead?: ReactNode, trigger?: ReactNode) => on ? (
     <DisplayPanel<ListDisplay> lead={lead} trigger={trigger} value={value!} onChange={(patch) => act(setListDisplay(scope, patch))}

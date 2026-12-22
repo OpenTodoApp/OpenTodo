@@ -8369,6 +8369,8 @@
   "Make subtask of “{task}”": "Lav til delopgave under »{task}«",
   "Move out of “{task}”": "Flyt ud af »{task}«",
   "Priority details": "Prioritetsdetaljer",
+  "“{title}” completed": "»{title}« fuldført",
+  "“{title}” reopened": "»{title}« genåbnet",
   "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "“22. december Reparer bilen” forfalder den 22. december og beholder hele titlen.",
   "Double-click opens the page": "Dobbeltklik åbner siden",
   "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Også Enter på opgaven i sidepanelet. Slået fra bliver opgaven i panelet.",

@@ -634,6 +634,12 @@ export interface CompactRowProps {
   position?: { n: number; of: number }
 }
 
+/**
+ * An event from a popover the row opened (the Schedule picker, a menu) bubbles through React's
+ * tree to the row although it happened outside the row: it is the popover's, not the row's (#3293).
+ */
+const outsideRow = (e: React.SyntheticEvent) => !(e.currentTarget as Node).contains(e.target as Node)
+
 /** The row's own controls: a click on one of them is theirs, not the row's (row-and-cursor D1). */
 const ROW_CONTROL = 'button, a, input, label, select, textarea, [role="button"], [role="menuitem"], [contenteditable="true"]'
 
@@ -663,6 +669,7 @@ function useRowClicks(selectOnClick: boolean | undefined, selected: boolean | un
     open(e, 'edit')
   }
   const doubleClick = (e: React.MouseEvent<HTMLLIElement>) => {
+    if (outsideRow(e)) return
     const el = e.target as Element
     if (el.closest('[data-inline-title]')) { if (e.timeStamp - opened.current > DOUBLE_CLICK_MS) return }
     else {
@@ -916,8 +923,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const { clickRow, doubleClick, recordPress, cancelPress } = useRowClicks(selectOnClick, selected, onOpenPage, selectMode)
   // The swipe takes the press first (rowSwipe), then the drag owner — or, with no drag, the row's own touch hold (task-row-context-menu).
   const handlePointerDown = (e: React.PointerEvent<HTMLLIElement>) => {
-    recordPress(e)
-    if (swipe) swiping.onPointerDown(e)
+    if (outsideRow(e)) return
+    recordPress(e); if (swipe) swiping.onPointerDown(e)
     holdForRow(e, onPointerDown, onRowMenu)
   }
 
@@ -949,7 +956,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       // The row's empty area selects, or opens on touch. Drags and swipes swallow their click.
       onClick={inline || departing ? undefined : (e) => {
         const hit = (e.target as Element).closest(ROW_CONTROL)
-        if (hit && e.currentTarget.contains(hit)) return
+        if (outsideRow(e) || (hit && e.currentTarget.contains(hit))) return
         if (onTick && !readOnly && (selectMode || e.shiftKey || e.ctrlKey || e.metaKey)) { onTick(e.shiftKey); return }
         clickRow(e, selectOnClick ? onOpen : () => onOpen())
       }}

@@ -805,7 +805,7 @@ describe('Undo in Close the day', () => {
     // The row stays, so it can be ticked again; the figures follow; the toast offers Undo too.
     expect(doneRows()).toEqual(['Not really done'])
     await waitFor(() => figure('done') === undefined || figure('done') === '0')
-    await waitFor(() => toast().includes('Task reopened'), 'the reopen toast')
+    await waitFor(() => toast().includes('“Not really done” reopened'), 'the reopen toast')
     await click(undoButton()!)
     await waitFor(async () => !!(await task(id)).completed_at && !undoButton())
     await click(toggle())

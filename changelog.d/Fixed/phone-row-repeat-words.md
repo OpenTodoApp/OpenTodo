@@ -1,1 +1,0 @@
-- **Phone rows write a repeat rule in your language.** A repeating task's row on the phone screens showed the rule as stored, in English ("every tuesday"); it now reads as in the task's details ("jede Woche am Dienstag" in German).

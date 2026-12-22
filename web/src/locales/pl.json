@@ -8369,6 +8369,8 @@
   "Make subtask of “{task}”": "Ustaw jako podzadanie „{task}”",
   "Move out of “{task}”": "Wyjmij z „{task}”",
   "Edit frame {title}…": "Edytuj ramkę {title}…",
+  "“{title}” completed": "Ukończono zadanie „{title}”",
+  "“{title}” reopened": "Ponownie otwarto zadanie „{title}”",
   "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "„22 grudnia Naprawić samochód” ma termin 22 grudnia i zachowuje cały tytuł.",
   "Double-click opens the page": "Dwuklik otwiera stronę",
   "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Także Enter na zadaniu pokazanym w panelu. Wyłączone: zadanie zostaje w panelu.",
