@@ -2113,9 +2113,11 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   .ui-room-row:is(:hover, :focus-within) .ui-room-menu, .ui-room-menu[aria-expanded="true"] { opacity: 1; }
   .ui-room-row:is(:hover, :focus-within, :has(.ui-room-menu[aria-expanded="true"])) [data-sidebar-item][data-tone="quiet"] { background-color: var(--color-hover); }
   /* 2 px in from the row's edges: the sidebar's focus ring is drawn inside the row, and the
-     trail would paint over it. */
-  .ui-count-always[data-sidebar-item] { padding-inline-end: 0.5rem; transition: padding-inline-end var(--duration-ui); }
-  .ui-room-row:is(:hover, :focus-within, :has(.ui-room-menu[aria-expanded="true"])) .ui-count-always[data-sidebar-item] { padding-inline-end: 2.5rem; }
+     trail would paint over it. The button keeps its px-2 utility (a utilities-layer rule
+     would win over padding here), so shift the trailing mark/count left by margin instead:
+     2rem + the button's 0.5rem padding = 2.5rem. */
+  .ui-count-always[data-sidebar-item] > :is([data-row-end], [data-count]) { margin-inline-end: 0; transition: margin-inline-end var(--duration-ui); }
+  .ui-room-row:is(:hover, :focus-within, :has(.ui-room-menu[aria-expanded="true"])) .ui-count-always[data-sidebar-item] > :is([data-row-end], [data-count]) { margin-inline-end: 2rem; }
   .ui-room-trail { position: absolute; inset-block: 2px; inset-inline-end: 2px; display: flex; align-items: center; gap: 0.5rem; padding-inline: 0.25rem calc(2.25rem - 2px); border-start-end-radius: inherit; border-end-end-radius: inherit; background-color: var(--room-bg); opacity: 0; pointer-events: none; }
   .ui-room-trail::before { content: ""; position: absolute; inset-block: 0; inset-inline-end: 100%; width: 1.5rem; background: linear-gradient(to right, transparent, var(--room-bg)); }
   .ui-room-trail:dir(rtl)::before { background: linear-gradient(to left, transparent, var(--room-bg)); }
