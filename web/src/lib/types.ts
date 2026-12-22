@@ -560,6 +560,8 @@ export interface Label extends LabelFields {
   id: string
   name: string
   color: string
+  /** A name from the icon catalogue, or null/absent for the colour dot (OpenSpec change label-icons). */
+  icon?: string | null
   position: number
   created_at: number
   deleted_at: number | null
