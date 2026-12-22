@@ -8368,5 +8368,7 @@
   "Search workspaces, projects and labels": "Pesquisar espaços de trabalho, projetos e etiquetas",
   "Make subtask of “{task}”": "Tornar subtarefa de “{task}”",
   "Move out of “{task}”": "Tirar de “{task}”",
-  "Edit frame {title}…": "Editar a faixa {title}…"
+  "Edit frame {title}…": "Editar a faixa {title}…",
+  "Change role": "Alterar função",
+  "Select {name}": "Selecionar {name}"
 }

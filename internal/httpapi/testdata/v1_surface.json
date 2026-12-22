@@ -2961,6 +2961,20 @@
       },
       "kind": "write"
     },
+    "add_project_members": {
+      "arguments": {
+        "members": "array?",
+        "members[].email": "string?",
+        "members[].name": "string?",
+        "members[].role": "string?",
+        "members[].user_id": "string?",
+        "project_id": "string",
+        "role": "string?",
+        "subprojects": "boolean?",
+        "user_ids": "array?"
+      },
+      "kind": "write"
+    },
     "add_reminders": {
       "arguments": {
         "client_request_id": "string?",
@@ -3457,6 +3471,14 @@
       },
       "kind": "write"
     },
+    "remove_project_members": {
+      "arguments": {
+        "project_id": "string",
+        "subprojects": "boolean?",
+        "user_ids": "array"
+      },
+      "kind": "write"
+    },
     "remove_reminders": {
       "arguments": {
         "ids": "array"
@@ -3667,6 +3689,19 @@
         "reusable": "boolean?",
         "status": "string?",
         "workspace_id": "string|null?"
+      },
+      "kind": "write"
+    },
+    "update_project_members": {
+      "arguments": {
+        "members": "array?",
+        "members[].email": "string?",
+        "members[].name": "string?",
+        "members[].role": "string?",
+        "members[].user_id": "string?",
+        "project_id": "string",
+        "role": "string?",
+        "user_ids": "array?"
       },
       "kind": "write"
     },

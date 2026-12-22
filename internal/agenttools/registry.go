@@ -218,6 +218,8 @@ type Registry struct {
 	events EventSource
 	// eventEditor serves the calendar event tools (calendar-event-edits); nil: unavailable.
 	eventEditor EventEditor
+	// memberEditor serves the project member management tools; nil: unavailable.
+	memberEditor MemberEditor
 }
 
 // Options configure a Registry.

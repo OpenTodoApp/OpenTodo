@@ -2176,6 +2176,8 @@
   ],
   "Apply": [
     "web/src/app/RelayConfirm.tsx",
+    "web/src/app/ShareDialog.tsx",
+    "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/calendar/ReplanPreview.tsx"
   ],
   "Apply small changes without review (this device)": [
@@ -3340,6 +3342,10 @@
   ],
   "Change provider or key": [
     "web/src/app/assistant/AssistantDevice.tsx"
+  ],
+  "Change role": [
+    "web/src/app/ShareDialog.tsx",
+    "web/src/app/WorkspaceMembers.tsx"
   ],
   "Change task": [
     "web/src/app/focus/FocusView.tsx"
@@ -6302,8 +6308,8 @@
     "web/src/app/ShareDialog.tsx"
   ],
   "Edit…": [
-    "web/src/app/habits/HabitBoard.tsx",
     "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
@@ -11120,6 +11126,7 @@
   ],
   "More ways to check in {title}": [
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
@@ -13709,7 +13716,7 @@
     "web/src/app/TrackingIndicator.tsx",
     "web/src/app/TriageBar.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
-    "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/addFromBar.ts",
     "web/src/app/review/ProjectWalk.tsx",
@@ -17253,6 +17260,8 @@
     "web/src/app/sidePanel.tsx"
   ],
   "Select all": [
+    "web/src/app/ShareDialog.tsx",
+    "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/projectBulk.tsx"
   ],
   "Select notes": [
@@ -17293,6 +17302,10 @@
   ],
   "Select the previous task in the focused dashboard panel": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Select {name}": [
+    "web/src/app/ShareDialog.tsx",
+    "web/src/app/WorkspaceMembers.tsx"
   ],
   "Select {title}": [
     "web/src/app/TaskRow.tsx",
@@ -22768,6 +22781,7 @@
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
@@ -26968,6 +26982,8 @@
     "web/src/app/TriageView.tsx"
   ],
   "{count} selected": [
+    "web/src/app/ShareDialog.tsx",
+    "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/bulk/BulkActions.tsx"
   ],
   "{count} to process: move, schedule, complete or trash each Inbox task.": [
@@ -27451,6 +27467,7 @@
   ],
   "{n, plural, one {# member} other {# members}}": [
     "web/src/app/ProjectHeader.tsx",
+    "web/src/app/ShareDialog.tsx",
     "web/src/app/WorkspaceGroups.tsx",
     "web/src/app/projectLine.ts"
   ],

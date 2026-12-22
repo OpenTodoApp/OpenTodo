@@ -83,6 +83,10 @@ var agentAllowed = map[string]bool{
 	"POST /api/v1/time-entries": true, "POST /api/v1/time-entries/stop": true, "PATCH /api/v1/time-entries/{id}": true,
 	// OpenSpec change habits-assistant (design D3).
 	"POST /api/v1/habits/{id}/log": true,
+	// Project member management (project-member-management): the three project
+	// member routes, each run through the agent tool registry.
+	"POST /api/v1/projects/{id}/members": true, "PATCH /api/v1/projects/{id}/members/{userId}": true,
+	"DELETE /api/v1/projects/{id}/members/{userId}": true,
 }
 
 // anonymousByDesign are sign-in routes that never look at a bearer token.

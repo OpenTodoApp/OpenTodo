@@ -443,7 +443,10 @@ var notInApp = map[string]bool{"update_project": true, "set_favourite": true, "c
 	"set_today_focus": true,
 	// Calendar events (calendar-event-edits D8): the edit is no change set the
 	// review screen can hold, and the disclosure does not name event titles.
-	"list_calendar_events": true, "update_calendar_event": true}
+	"list_calendar_events": true, "update_calendar_event": true,
+	// Project member management (project-member-management): membership is
+	// server state outside the review screen's change set.
+	"add_project_members": true, "update_project_members": true, "remove_project_members": true}
 
 // withWorkday gives find_free_time the device's working day when the model
 // names none (assistant-time-blocks D2), so its answer matches the block.

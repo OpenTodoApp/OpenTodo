@@ -47,6 +47,10 @@ const (
 	agentPatchTime      = "patch_time"
 	// OpenSpec change habits-assistant (design D3).
 	agentLogHabit = "log_habit"
+	// Project member management.
+	agentAddProjectMember    = "add_project_members"
+	agentUpdateProjectMember = "update_project_members"
+	agentRemoveProjectMember = "remove_project_members"
 )
 
 // agentRoute names the agent content route a request matched, or "".
@@ -95,8 +99,24 @@ func agentRoute(r *http.Request) string {
 		return agentPatchTime
 	case "POST /api/v1/habits/{id}/log":
 		return agentLogHabit
+	case "POST /api/v1/projects/{id}/members":
+		return agentAddProjectMember
+	case "PATCH /api/v1/projects/{id}/members/{userId}":
+		return agentUpdateProjectMember
+	case "DELETE /api/v1/projects/{id}/members/{userId}":
+		return agentRemoveProjectMember
 	}
 	return ""
+}
+
+// agentMemberRoute reports whether route is one of the project member routes
+// translated to a member tool call.
+func agentMemberRoute(route string) bool {
+	switch route {
+	case agentAddProjectMember, agentUpdateProjectMember, agentRemoveProjectMember:
+		return true
+	}
+	return false
 }
 
 // agentKeyedRoutes are the create routes that honour an Idempotency-Key, with
@@ -178,6 +198,17 @@ func (s *Server) handleAgentWrite(w http.ResponseWriter, r *http.Request, u *aut
 		calls = []agenttools.ToolCall{{Name: "trash_tasks", Args: mustJSON(map[string]any{"ids": []string{id}})}}
 	case agentLogHabit:
 		calls = agentLogHabitCalls(id, body)
+	case agentAddProjectMember:
+		calls, refusal = agentAddProjectMemberCalls(id, body)
+	case agentUpdateProjectMember:
+		calls, refusal = agentUpdateProjectMemberCalls(id, r.PathValue("userId"), body)
+	case agentRemoveProjectMember:
+		var invalid string
+		calls, invalid = agentRemoveProjectMemberCalls(id, r.PathValue("userId"), r)
+		if invalid != "" {
+			writeError(w, http.StatusBadRequest, "invalid_input", invalid)
+			return
+		}
 	case agentPatchTask:
 		var existing opsync.Entity
 		if existing, err = s.sync.Get(ctx, u.ID, "task", id); err != nil {
@@ -210,6 +241,18 @@ func (s *Server) handleAgentWrite(w http.ResponseWriter, r *http.Request, u *aut
 				return
 			}
 		}
+	}
+	if agentMemberRoute(route) {
+		// Member tools apply server state directly (not a ChangeSet), so each
+		// runs through Call rather than CallAll; the same gate, limits and audit
+		// apply.
+		res, err := s.agentTools.Call(ctx, caller, calls[0].Name, calls[0].Args)
+		if err != nil {
+			s.writeAgentError(w, err)
+			return
+		}
+		s.writeAgentMemberResult(w, r, route, res)
+		return
 	}
 	results, err := s.agentTools.CallAll(ctx, caller, calls)
 	if err != nil {
@@ -319,6 +362,103 @@ func (s *Server) writeAgentResult(w http.ResponseWriter, r *http.Request, route,
 	entity := map[string]string{agentCreateTask: "task", agentCreateProject: "project", agentCreateLabel: "label", agentCreateComment: "comment",
 		agentCreateSection: "section", agentCreateReminder: "reminder"}[route]
 	s.writeAgentEntity(w, r, uid, entity, newID, status)
+}
+
+func agentAddProjectMemberCalls(id string, body map[string]json.RawMessage) ([]agenttools.ToolCall, string) {
+	item := map[string]any{}
+	for k, v := range body {
+		switch k {
+		case "email", "userId", "role", "subprojects":
+		default:
+			return nil, refusedField("project member", k)
+		}
+		if string(v) == "null" {
+			continue
+		}
+		switch k {
+		case "email":
+			item["email"] = v
+		case "userId":
+			item["user_id"] = v
+		case "role":
+			item["role"] = v
+		case "subprojects":
+			item["subprojects"] = v
+		}
+	}
+	if _, ok := item["user_id"]; ok {
+		delete(item, "email") // REST prefers userId when both are sent
+	}
+	args := map[string]any{"project_id": id, "members": []any{item}}
+	if v, ok := item["subprojects"]; ok {
+		args["subprojects"] = v
+		delete(item, "subprojects")
+	}
+	return []agenttools.ToolCall{{Name: agentAddProjectMember, Args: mustJSON(args)}}, ""
+}
+
+func agentUpdateProjectMemberCalls(id, userID string, body map[string]json.RawMessage) ([]agenttools.ToolCall, string) {
+	item := map[string]any{"user_id": userID}
+	for k, v := range body {
+		if k != "role" {
+			return nil, refusedField("project member", k)
+		}
+		if string(v) != "null" {
+			item["role"] = v
+		}
+	}
+	return []agenttools.ToolCall{{Name: agentUpdateProjectMember, Args: mustJSON(map[string]any{"project_id": id, "members": []any{item}})}}, ""
+}
+
+func agentRemoveProjectMemberCalls(id, userID string, r *http.Request) ([]agenttools.ToolCall, string) {
+	args := map[string]any{"project_id": id, "user_ids": []string{userID}}
+	if v := r.URL.Query().Get("subprojects"); v != "" {
+		on, err := strconv.ParseBool(v)
+		if err != nil {
+			return nil, "subprojects must be true or false"
+		}
+		args["subprojects"] = on
+	}
+	return []agenttools.ToolCall{{Name: agentRemoveProjectMember, Args: mustJSON(args)}}, ""
+}
+
+// writeAgentMemberResult answers an agent REST member route like the matching
+// REST route: the fresh membership view (201 add, 200 role change), or 204 for
+// a removal without sub-projects (200 {subprojects} with them).
+func (s *Server) writeAgentMemberResult(w http.ResponseWriter, r *http.Request, route string, res map[string]any) {
+	outcomes, _ := res["results"].([]agenttools.MemberOutcome)
+	if len(outcomes) != 1 || !outcomes[0].OK {
+		writeError(w, http.StatusInternalServerError, "internal", "member change returned no result")
+		return
+	}
+	o := outcomes[0]
+	ctx := r.Context()
+	actor := userFrom(ctx).ID
+	projectID := r.PathValue("id")
+	if route == agentRemoveProjectMember {
+		if o.Subprojects != nil {
+			writeJSON(w, http.StatusOK, subprojectsAnswer{o.Subprojects})
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	m, err := s.sync.ProjectMembers(ctx, actor, projectID)
+	if err != nil {
+		s.memberError(w, err)
+		return
+	}
+	v, err := s.projectMembersView(ctx, m)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	v.Subprojects = o.Subprojects
+	status := http.StatusOK
+	if route == agentAddProjectMember {
+		status = http.StatusCreated
+	}
+	writeJSON(w, status, v)
 }
 
 func (s *Server) writeAgentEntity(w http.ResponseWriter, r *http.Request, uid, entity, id string, status int) {
@@ -513,8 +653,10 @@ func (s *Server) writeAgentError(w http.ResponseWriter, err error) {
 			status = http.StatusForbidden
 		case agenttools.DeniedByScope:
 			status, code = http.StatusForbidden, "insufficient_scope"
-		case "not_found":
+		case "not_found", "user_not_found":
 			status = http.StatusNotFound
+		case "already_member", "owner_must_transfer", "not_in_workspace", "project_id_conflict":
+			status = http.StatusConflict
 		case "encryption_enabled", "timer_running", "conflict", opsync.ReasonSeriesDateTaken:
 			status = http.StatusConflict
 		case "rate_limited", "write_limit":

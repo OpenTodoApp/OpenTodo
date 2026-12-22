@@ -1,0 +1,1 @@
+- **Project member management in MCP and the UI.** Agent tokens can now add, change the role of and remove project members in batches through new MCP tools and the project member REST routes, and the Share dialog and workspace Members list let you select several people and remove them or change their role at once (owner/admin rules and the last-owner guard are unchanged).

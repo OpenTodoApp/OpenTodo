@@ -180,7 +180,6 @@ func TestAgentTokenRefusedOnRestWrites(t *testing.T) {
 		{"PUT", "/api/v1/settings/audit", map[string]any{"retention_days": 1}},
 		{"PUT", "/api/v1/me/agent-access", map[string]any{"allow_writes": true}},
 		{"GET", "/api/v1/me/agent-access", nil},
-		{"POST", "/api/v1/projects/" + projectID + "/members", map[string]any{"email": "x@example.com", "role": "editor"}},
 		{"POST", "/api/v1/invitations", map[string]any{}},
 		{"POST", "/api/v1/webhooks", map[string]any{"url": "https://example.com"}},
 		{"POST", "/api/v1/import", map[string]any{}},
@@ -307,7 +306,7 @@ func TestToolsListByToken(t *testing.T) {
 	e.mustStatus(resp, 201, out)
 	tid := out["id"].(string)
 	read, full := e.token("read"), e.token("full")
-	if n := len(c.toolNames(agentSecret)); n != 61 {
+	if n := len(c.toolNames(agentSecret)); n != 64 {
 		t.Fatalf("agent tools = %d", n)
 	}
 	for name, secret := range map[string]string{"read": read, "full": full} {

@@ -57,6 +57,9 @@ func (s *Server) registerMCPRoutes(mux *routes) {
 	}
 	// Calendar event tools (calendar-event-edits D8): the PATCH route's own path.
 	s.agentTools.SetEventEditor(calendarEventEditor{s})
+	// Project member management tools (project-member-management): the REST
+	// member routes' own role, sub-project and audit rules.
+	s.agentTools.SetMemberEditor(memberTools{s})
 	s.mcp = mcp.New(s.sync, mcp.Options{Version: s.version, Log: s.log, Tools: s.agentTools, IssuesResource: s.issuesResource})
 	// Every method reaches the handler so a disabled endpoint is 404 for all of
 	// them and an enabled one can answer 405 for anything but POST.

@@ -8368,5 +8368,7 @@
   "Search workspaces, projects and labels": "Sök arbetsytor, projekt och etiketter",
   "Make subtask of “{task}”": "Gör till deluppgift till ”{task}”",
   "Move out of “{task}”": "Flytta ut ur ”{task}”",
-  "Edit frame {title}…": "Redigera tidsramen {title}…"
+  "Edit frame {title}…": "Redigera tidsramen {title}…",
+  "Change role": "Ändra roll",
+  "Select {name}": "Välj {name}"
 }

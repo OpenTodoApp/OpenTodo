@@ -8368,5 +8368,7 @@
   "Search workspaces, projects and labels": "ابحث في مساحات العمل والمشاريع والتسميات",
   "Make subtask of “{task}”": "اجعلها مهمة فرعية من «{task}»",
   "Move out of “{task}”": "أخرجها من «{task}»",
-  "Edit frame {title}…": "تعديل الإطار {title}…"
+  "Edit frame {title}…": "تعديل الإطار {title}…",
+  "Change role": "تغيير الدور",
+  "Select {name}": "اختيار {name}"
 }

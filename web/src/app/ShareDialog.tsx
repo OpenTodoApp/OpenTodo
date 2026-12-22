@@ -59,7 +59,10 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
     describe: (err) => errorText(err, { capitalise: false, offline: t('The server could not be reached; sharing needs a connection.') }),
   })
   // Handing over the project and leaving it are confirmed in the app's own dialog.
-  const [asking, setAsking] = useState<{ kind: 'transfer'; userId: string; name: string } | { kind: 'leave' } | { kind: 'remove'; userId: string; name: string; subprojects: number } | null>(null)
+  const [asking, setAsking] = useState<{ kind: 'transfer'; userId: string; name: string } | { kind: 'leave' } | { kind: 'remove'; userId: string; name: string; subprojects: number } | { kind: 'bulk-remove'; ids: string[]; subprojects: number } | null>(null)
+  // Multi-select for bulk removal and role changes (project-member-management).
+  const [selected, setSelected] = useState<string[]>([])
+  const [bulkRole, setBulkRole] = useState('')
   const emailRef = useRef<HTMLInputElement>(null)
   // The address of the last add that became an invitation, for the note under the form.
   const [invited, setInvited] = useState<string | null>(null)
@@ -125,6 +128,41 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
 
   const members = membership?.members ?? []
   const shareable = roles.length > 0 ? subs.shareable(role).length : 0
+  const selectable = locked ? [] : members.filter((m) => m.userId !== userId && canManage(myRole, m.role))
+  const selectableIds = new Set(selectable.map((m) => m.userId))
+  const chosen = selected.filter((id) => selectableIds.has(id))
+  const chosenSet = new Set(chosen)
+  const allChosen = selectable.length > 0 && chosen.length === selectable.length
+  const toggleMember = (id: string) => setSelected((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+  const toggleAll = () => setSelected(allChosen ? [] : selectable.map((m) => m.userId))
+
+  function removeIds(ids: string[], withSubs: boolean) {
+    return run(async () => {
+      await Promise.all(ids.map((id) => api.removeMember(project.id, id, withSubs)))
+      return api.listMembers(project.id)
+    }, () => setSelected([]))
+  }
+
+  function removeSelected() {
+    if (chosen.length === 0) return
+    const subprojects = new Set(chosen.flatMap((id) => subs.removable(id))).size
+    if (subprojects > 0) {
+      setAlsoSubs(true)
+      setAsking({ kind: 'bulk-remove', ids: chosen, subprojects })
+      return
+    }
+    void removeIds(chosen, false)
+  }
+
+  function changeSelectedRole() {
+    if (chosen.length === 0 || !bulkRole) return
+    const next = bulkRole as ProjectRole
+    void run(async () => {
+      await Promise.all(chosen.map((id) => api.setMemberRole(project.id, id, next)))
+      return api.listMembers(project.id)
+    }, () => { setSelected([]); setBulkRole('') })
+  }
+
   return (
     <Dialog title={<span className="user-text">{t('Share “{name}”', { name: project.name })}</span>} label={t('Share {name}', { name: project.name })} onClose={onClose} size="md">
         {directory && roles.length > 0 && <ShareDirectory projectId={project.id} workspace={directory} membership={membership} roles={roles} busy={busy} run={(kind, a) => void runTree(kind, a)} />}
@@ -150,12 +188,32 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
         {locked && <p className="mb-3 text-body text-muted" data-testid="demo-share-note">{t('Sharing changes: {note}', { note: t(DEMO_RESTRICTED_NOTE) })}</p>}
         {treeNote && <SubprojectsNote note={treeNote} name={subs.name} />}
         {error && <ErrorText size="body" className="mb-3">{error}</ErrorText>}
+        {selectable.length > 0 && (
+          <div className="mb-2 flex flex-wrap items-center gap-2" data-member-selection>
+            <Checkbox checked={allChosen} indeterminate={chosen.length > 0 && !allChosen} onChange={toggleAll} label={t('Select all')} data-member-select-all />
+            {chosen.length > 0 && <span className="text-meta text-muted" data-selected-count>{t('{count} selected', { count: chosen.length })}</span>}
+          </div>
+        )}
+        {chosen.length > 0 && (
+          <div className="mb-2 flex flex-wrap items-center gap-2 rounded-control border border-soft p-2" data-member-bulk>
+            <select className="ui-input w-auto py-1 text-meta" aria-label={t('Change role')} value={bulkRole} disabled={busy} onChange={(e) => setBulkRole(e.target.value)} data-member-bulk-role>
+              <option value="">{t('Change role')}</option>
+              {roles.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
+            </select>
+            <Button size="sm" disabled={busy || !bulkRole} onClick={changeSelectedRole} data-member-bulk-role-apply>{t('Apply')}</Button>
+            <Button variant="ghost" size="sm" disabled={busy} onClick={removeSelected} data-member-bulk-remove>{t('Remove')}</Button>
+          </div>
+        )}
         <ul aria-label={t('Members')} className="space-y-1">
           {members.map((m) => {
             const self = m.userId === userId
             const manage = !locked && !self && canManage(myRole, m.role)
             return (
               <li key={m.userId} className="flex items-center gap-2 rounded-control px-1 py-1 text-body">
+                {manage && (
+                  <input type="checkbox" className="h-4 w-4 shrink-0 rounded-chip border-input accent-(--ot-accent)" checked={chosenSet.has(m.userId)}
+                    onChange={() => toggleMember(m.userId)} aria-label={t('Select {name}', { name: m.name || m.email })} data-member-select={m.userId} />
+                )}
                 {/* Each line keeps its full text when cut (ux-fixes-phone D2). */}
                 <span className="min-w-0 flex-1">
                   <TruncatedText className="block" text={self ? t('{name} (you)', { name: m.name || m.email }) : m.name || m.email} />
@@ -210,6 +268,12 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
               const res = await api.removeMember(project.id, asking.userId, alsoSubs)
               return { ...await api.listMembers(project.id), subprojects: res?.subprojects }
             })} onCancel={() => setAsking(null)} />
+        )}
+        {asking?.kind === 'bulk-remove' && (
+          <ConfirmDialog title={t('Remove {name} from “{project}”?', { name: t('{n, plural, one {# member} other {# members}}', { n: asking.ids.length }), project: project.name })} confirmLabel={t('Remove')}
+            consequence={<Checkbox checked={alsoSubs} onChange={(e) => setAlsoSubs(e.target.checked)}
+              label={t('Also remove from sub-projects ({n})', { n: asking.subprojects })} data-remove-subprojects />}
+            onConfirm={() => { const ids = asking.ids; const withSubs = alsoSubs; setAsking(null); void removeIds(ids, withSubs) }} onCancel={() => setAsking(null)} />
         )}
         {asking?.kind === 'leave' && (
           <ConfirmDialog title={t('Leave “{project}”?', { project: project.name })} confirmLabel={t('Leave')}

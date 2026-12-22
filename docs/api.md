@@ -681,8 +681,11 @@ An `agent` token may write through REST on this fixed list of routes only, and o
 | `POST /api/v1/time-entries/stop` | stops your running entry |
 | `POST /api/v1/habits/{id}/log` | `state`, `date`, `note`, `amount`, `set_amount`, `timezone`, as `log_habit` |
 | `PATCH /api/v1/time-entries/{id}` | `startedAt`, `endedAt`, `note`, only for entries the same token created (403 `not_permitted` otherwise) |
+| `POST /api/v1/projects/{id}/members` | `email` or `userId`, `role` (`viewer`, `editor` or `admin`), `subprojects`: adds a registered account directly (no invitation), subject to the project owner/admin rules of the REST route |
+| `PATCH /api/v1/projects/{id}/members/{userId}` | `role`: changes a member's project role, subject to the project owner/admin rules (an admin may change viewers and editors only; the owner cannot be changed) |
+| `DELETE /api/v1/projects/{id}/members/{userId}?subprojects=true` | removes a member (or `me` to leave), subject to the project removal rules (the owner cannot leave; an admin removes viewers and editors only) |
 
-These requests never reach the regular handlers: they are translated into calls of the same tool registry as the [MCP write tools](mcp.md#letting-an-assistant-make-changes) (one request is one write call) and applied in one batch through the operation log with device `agent:<token-id>`, so they show in history as "AI assistant (*token name*)", are recorded as `agent.write` in the audit log, share the token's limits with MCP (30 write calls a minute, 1,000 changed items a day; beyond that 429 `rate_limited` with `Retry-After`), and follow the same rules for end-to-end encrypted accounts. Responses have the usual REST shapes.
+These requests never reach the regular handlers: they are translated into calls of the same tool registry as the [MCP write tools](mcp.md#letting-an-assistant-make-changes) (one request is one write call), recorded as `agent.write` in the audit log, share the token's limits with MCP (30 write calls a minute, 1,000 changed items a day; beyond that 429 `rate_limited` with `Retry-After`), and follow the same rules for end-to-end encrypted accounts. Content routes are applied in one batch through the operation log with device `agent:<token-id>`, so they show in history as "AI assistant (*token name*)"; membership routes change server-side membership (never an op) with the REST member rules and audit events. Responses have the usual REST shapes.
 
 Refusals:
 
@@ -692,7 +695,8 @@ Refusals:
 | 403 | `insufficient_scope` | any other write route, or a field outside the list above (`assignee_id`, a task's `position`, restoring with `deleted_at: null`, deleting a section, label, project or time entry, …) |
 | 403 | `forbidden`, `not_permitted` | the user's role in a shared project does not allow it (a viewer tracking time or writing a project's note, an editor archiving); trashing a task or changing a time entry the token did not create |
 | 404 | `not_found` | unknown, deleted or invisible ids (another member's reminder included), and anything in a project [kept away from assistants](#keeping-a-project-away-from-assistants), its reminders and time entries too (indistinguishable) |
-| 409 | `encryption_enabled` | readable text (title, description, name, comment, location, a time entry's note) for an end-to-end encrypted account |
+| 409 | `encryption_enabled` | readable text (title, description, name, comment, location, a time entry's note) for an end-to-end encrypted account, or the first share of an encrypted account's project |
+| 409 | `already_member`, `owner_must_transfer`, `not_in_workspace`, `project_id_conflict` | a member route's project rule refused the change (the account is already a member, the owner cannot leave before transferring, the account is not in the project's workspace directory, or the project id conflicts) |
 | 409 | `timer_running` | starting a timer while another of yours runs, without `stopRunning: true`; `task_id` names its task when you can read it |
 | 409 | `stale_ciphertext` | an [`enc:v2:` value](e2ee.md#how-it-works) whose stamp would not win over the field's current value: the change is stored at the stamp, so seal it again with a stamp after `currentTs` (in the error, or the item of a tool error) |
 | 400 | `clock_skew` | an `enc:v2:` value stamped more than five minutes ahead of the server's clock (`serverTime` in the error) |
@@ -700,7 +704,7 @@ Refusals:
 
 A `location` is `{name?, address?, lat?, lon?, place_id?}` with at least one key, or `null`; `{"place_id": "<id>"}` alone copies a saved location (unknown id: 404 `not_found`). A deadline sent this way moves the task's deadline reminders, as a session's edit does.
 
-Every other write route (tokens, settings, sync, sharing and members, invitations, project invite links, encryption keys, imports, backups, webhooks, purging, deleting projects, user administration) answers 403 `insufficient_scope`, and the list is enforced by the matched route, so a route added later stays refused until it is added on purpose.
+Every other write route (tokens, settings, sync, the other sharing routes such as grants, transfers and invitations, project invite links, encryption keys, imports, backups, webhooks, purging, deleting projects, user administration) answers 403 `insufficient_scope`, and the list is enforced by the matched route, so a route added later stays refused until it is added on purpose.
 
 `GET /api/v1/places` lists your saved locations (`{places:[{id, name, address, geo:{lat, lon}, position, created_at}]}`), any token scope, so a client can set a task's location by name; saved locations are written through sync.
 
