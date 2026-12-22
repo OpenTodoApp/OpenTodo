@@ -1,0 +1,1 @@
+- **Keyboard shortcuts work in open menus.** F2 renames, Alt+Up and Alt+Down move items, Shift+Space logs a habit's tiny version, and other displayed shortcuts activate their menu actions. Enter and Space still activate the focused item.

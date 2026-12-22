@@ -279,6 +279,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 
 | Change | What | Status |
 | --- | --- | --- |
+| `menu-shortcuts` | Advertised shortcuts activate their items in any open action menu, with type-ahead and ordinary keyboard navigation | Shipped |
 | `sidebar-brand-and-row-grid` | The workspace gets its own picture and OpenTodo a quiet brand line with the version in the sidebar's footer. Task rows get one grid of fixed slots, with marks on the title's baseline. The task panel fits its width, with quieter subtasks and a compact estimate editor. Upcoming summarises later days | Shipped in 1.4 |
 | `one-line-label-fit` | One line rows fit labels in their column, with an ellipsis for a long first label and a count for labels that do not fit | Shipped in 1.5 |
 | `when-picker` | The Do on editor gets a date field that shows an example, one "time of day" row (Any time, Morning, Afternoon, Evening, Time) and the zone beside the time | Shipped in 1.4 |

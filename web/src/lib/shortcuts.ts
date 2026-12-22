@@ -607,6 +607,15 @@ export function listedShortcuts(vim = false): Shortcut[] {
 
 // ---------------------------------------------------------------- chords
 
+/** Time a key sequence waits for its next chord. */
+export const SHORTCUT_SEQUENCE_MS = 800
+
+/** A text entry control has focus: single-key shortcuts stay out of it. */
+export function isTypingTarget(target: EventTarget | null): boolean {
+  const t = target as HTMLElement | null
+  return !!t && typeof t.tagName === 'string' && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || !!t.isContentEditable)
+}
+
 export interface Chord {
   /** `e.key`, lower-cased for letters and named keys; symbols as typed. */
   key: string

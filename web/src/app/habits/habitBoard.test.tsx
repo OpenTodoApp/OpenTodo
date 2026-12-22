@@ -7,7 +7,7 @@ import { db } from '../../lib/db'
 import { setDateTime } from '../../lib/dates'
 import { occurrenceId } from '../../lib/ids'
 import { completeTask, createTask, resetDeviceId, updateTask } from '../../lib/ops'
-import { click, minWidthPx, render, waitFor } from '../../ui/test-utils'
+import { click, key, minWidthPx, render, waitFor } from '../../ui/test-utils'
 import { resetPanel } from '../panel'
 import { HabitPage } from './HabitPage'
 import HabitsScreen from './HabitsScreen'
@@ -41,6 +41,23 @@ async function habit(title: string, rule: string, due: string, extra: Record<str
 const cell = (id: string, date: string) => document.querySelector<HTMLElement>(`[data-board-row="${id}"] [data-board-cell="${date}"]`)
 
 describe('the week board', () => {
+  it.each([1280, 390])('Shift+Space in the habit menu logs the tiny version at %i px', async (viewport) => {
+    width = viewport
+    const read = await habit('Read', 'every day', '2026-11-11', { habit_tiny: 'One page' })
+    const r = await render(<HabitsScreen />)
+    const trigger = () => document.querySelector<HTMLElement>(`[data-habit-row="${read}"] [aria-haspopup="menu"]`)
+    await waitFor(() => !!trigger(), 'the habit menu trigger')
+    await click(trigger()!)
+    await waitFor(() => document.activeElement?.getAttribute('data-action') === 'done', 'Check in has focus')
+    await key(document.activeElement!, ' ', { shiftKey: true })
+    await waitFor(async () => (await db.tasks.get(occurrenceId(read, '2026-11-11')))?.tiny === true, 'the tiny check-in')
+    expect((await db.tasks.get(read))!.due?.date).toBe('2026-11-12')
+    await waitFor(() => !document.querySelector('[role="menu"]'), 'the menu closed')
+    const day = () => document.querySelector(`[data-habit-row="${read}"] [data-state="tiny"]`)
+    await waitFor(() => !!day(), 'the tiny day mark')
+    await r.unmount()
+  })
+
   it('shows the tiles and seven days; today checks in and takes back; yesterday is set and cleared without moving the habit', async () => {
     const stretch = await habit('Stretch', 'every day', '2026-11-09')
     await completeTask(stretch, { today: '2026-11-09' })
