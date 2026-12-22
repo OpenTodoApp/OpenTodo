@@ -7,14 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
 import { createProject, createTask, resetDeviceId } from '../../lib/ops'
 import { setCurrentUserId } from '../../lib/sharing'
-import { setTaskOpen } from '../../lib/userPrefs'
 import { minWidthPx, mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
 import { PanelHost } from '../PanelHost'
-import { closeTaskPanel, resetPanel } from '../panel'
+import { resetPanel } from '../panel'
 import { TaskListView } from '../TaskListView'
-import { SavedViewRoute } from '../SavedViewView'
-import { FilterView } from '../FilterView'
-import { createView } from '../../lib/views'
 import { openedTask, resetTaskPage } from '../taskPage.testkit'
 
 let width: number
@@ -44,9 +40,7 @@ afterEach(() => {
 const row = (id: string) => document.querySelector<HTMLElement>(`li[data-task-id="${id}"]`)!
 const title = (id: string) => row(id).querySelector<HTMLElement>('[data-row-title]')!
 const action = (id: string, name: string) => row(id).querySelector<HTMLElement>(`[data-row-action="${name}"]`)
-const editor = () => document.querySelector<HTMLInputElement>('[data-inline-title]')
 const panel = () => document.querySelector('[data-detail-for]')?.getAttribute('data-detail-for') ?? null
-const menuItem = (id: string) => document.querySelector<HTMLElement>(`[role="menuitem"][data-action="${id}"]`)
 
 async function click(el: Element, { pointerType = 'mouse', at = 1_000 } = {}) {
   await act(async () => {
@@ -57,9 +51,6 @@ async function click(el: Element, { pointerType = 'mouse', at = 1_000 } = {}) {
     el.dispatchEvent(event)
   })
 }
-const key = (k: string, target: Element | null = document.activeElement) => act(async () => {
-  (target ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: k }))
-})
 
 async function list(view: 'project' | 'inbox' = 'project') {
   const project = view === 'project' ? await createProject({ name: 'House' }) : ''
