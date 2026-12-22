@@ -13,7 +13,7 @@ import { Button, ComboboxPanel, Icon } from '../../ui'
 import { ProjectMark } from '../ProjectMark'
 import { PROPERTY_LABEL } from '../views/rowPropertyLabels'
 
-const GROUP_LABEL = translatedMap<CompletedGroupBy>({ day: msg('Day'), week: msg('Week'), month: msg('Month'), project: msg('Project'), none: msg('None') })
+const GROUP_LABEL = translatedMap<CompletedGroupBy>({ day: msg('Day'), 'day-project': msg('Day, then project'), week: msg('Week'), month: msg('Month'), project: msg('Project'), none: msg('None') })
 
 export default function CompletedOptionsBody({ value }: { value: CompletedDisplay }) {
   const projects = useProjects()

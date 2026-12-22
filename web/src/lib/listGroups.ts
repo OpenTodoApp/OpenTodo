@@ -93,6 +93,10 @@ export interface ListGroup {
   folded?: boolean
   /** The key in the per-device collapse set that marks a folded group as open. */
   openKey?: string
+  /** Completed by day, then project (completed-by-day-and-project): the day's heading, drawn above its first project. */
+  over?: string
+  /** A project block inside a day: drawn with the project's colour on its edge. */
+  edge?: true
   /** Always-visible trailing text of the header (the logbook's "3 done"). */
   note?: string
   /** Named by the user's own content (a project): the label keeps its case (page-rhythm D2). */
@@ -996,6 +1000,13 @@ function flatGroups(p: GroupInput): ListGroup[] {
       if (g.period) return { key: `${g.period}:${g.date}`, heading: periodHeading(g.period, g.date, p.today, p.resolved), rows: g.tasks.map(row) }
       if (g.project === undefined) return { key: g.date, heading: logbookHeading(g.date, p.today, p.resolved), rows: g.tasks.map(row) }
       const id = g.project
+      if (g.day) {
+        return {
+          key: `${g.date}:${id || 'inbox'}`, heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(g.tasks), named: true, edge: true,
+          ...(g.day === 'start' ? { over: logbookHeading(g.date, p.today, p.resolved) } : {}),
+          rows: withImplied(g.tasks.map(row), { project: true }), ...(id && p.projectMap.has(id) ? { project: id } : {}),
+        }
+      }
       return {
         key: id || 'inbox', heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(g.tasks), named: true,
         rows: withImplied(g.tasks.map(row), { project: true }), ...(id && p.projectMap.has(id) ? { project: id } : {}),

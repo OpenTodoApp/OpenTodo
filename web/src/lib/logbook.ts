@@ -15,6 +15,8 @@ export interface LogbookGroup {
   date: string
   /** Grouped by project (completed-view-review D2): the project's id, null for the Inbox; absent by day. */
   project?: string | null
+  /** Day, then project (completed-by-day-and-project): the day's first project group, or a later one. */
+  day?: 'start' | 'more'
   /** Grouped by week or month (`date` is its first day), or in one group (`none`); absent by day and by project. */
   period?: 'week' | 'month' | 'none'
   tasks: Task[]
@@ -52,7 +54,7 @@ function addMonths(ym: string, n: number): string {
  * by local completion day, week or month, by project, or in one group (`none`).
  * `total` counts every completed, live task given.
  */
-export function logbookGroups(tasks: readonly Task[], limit: number, by: 'day' | 'week' | 'month' | 'project' | 'none' = 'day', order: 'newest' | 'oldest' = 'newest', p: ResolvedDateTime = currentDateTime()): { groups: LogbookGroup[]; total: number } {
+export function logbookGroups(tasks: readonly Task[], limit: number, by: 'day' | 'day-project' | 'week' | 'month' | 'project' | 'none' = 'day', order: 'newest' | 'oldest' = 'newest', p: ResolvedDateTime = currentDateTime()): { groups: LogbookGroup[]; total: number } {
   const sign = order === 'oldest' ? -1 : 1
   const done = tasks.filter((task) => task.completed_at !== null && !task.deleted_at)
     .sort((a, b) => sign * ((b.completed_at ?? 0) - (a.completed_at ?? 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
@@ -68,6 +70,24 @@ export function logbookGroups(tasks: readonly Task[], limit: number, by: 'day' |
       else {
         const group = { date: logicalDay(tk.completed_at!, currentDayStart()), project: tk.project_id ?? null, tasks: [tk] }
         byProject.set(key, group)
+        groups.push(group)
+      }
+    }
+    return { groups, total: done.length }
+  }
+  if (by === 'day-project') {
+    // Each day, then its projects in the order of their first completion shown that day.
+    let day = ''
+    let inDay = new Map<string, LogbookGroup>()
+    for (const tk of shown) {
+      const date = logicalDay(tk.completed_at!, currentDayStart())
+      if (date !== day) { day = date; inDay = new Map() }
+      const key = tk.project_id ?? ''
+      const g = inDay.get(key)
+      if (g) g.tasks.push(tk)
+      else {
+        const group: LogbookGroup = { date, project: tk.project_id ?? null, tasks: [tk], day: inDay.size === 0 ? 'start' : 'more' }
+        inDay.set(key, group)
         groups.push(group)
       }
     }

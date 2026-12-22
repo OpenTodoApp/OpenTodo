@@ -6,9 +6,9 @@
 import { createPersistedStore } from './deviceStorage'
 import { ROW_PROPERTIES, type RowProperty, type Task } from './types'
 
-export type CompletedGroupBy = 'day' | 'week' | 'month' | 'project' | 'none'
+export type CompletedGroupBy = 'day' | 'day-project' | 'week' | 'month' | 'project' | 'none'
 export type CompletedOrder = 'newest' | 'oldest'
-export const COMPLETED_GROUPS: readonly CompletedGroupBy[] = ['day', 'week', 'month', 'project', 'none']
+export const COMPLETED_GROUPS: readonly CompletedGroupBy[] = ['day', 'day-project', 'week', 'month', 'project', 'none']
 
 export interface CompletedDisplay {
   groupBy: CompletedGroupBy
@@ -52,6 +52,17 @@ export const completedDisplay = store.get
 
 export function setCompletedDisplay(patch: Partial<CompletedDisplay>): void {
   store.update((d) => ({ ...d, ...patch }))
+}
+
+/**
+ * The quick project chips (completed-by-day-and-project): turns one project ('' = no
+ * project) off or on among `present`, the projects with completions. Every project on
+ * is stored as no narrowing; a project turned off while none is narrowed keeps the rest.
+ */
+export function toggleCompletedProject(d: CompletedDisplay, key: string, present: readonly string[]): string[] {
+  const on = d.projects.length ? d.projects : present
+  const next = on.includes(key) ? on.filter((p) => p !== key) : [...on, key]
+  return present.every((p) => next.includes(p)) && next.every((p) => present.includes(p)) ? [] : next
 }
 
 /** Every option as it starts: by day, every project, newest first, every property on rows. */
