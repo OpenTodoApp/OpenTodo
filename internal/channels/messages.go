@@ -201,6 +201,20 @@ var texts = map[string]map[string]string{
 		txtPageDoneBy: "{name} ukończył(a) zadanie na jego stronie", txtPageReopenedBy: "{name} ponownie otworzył(a) zadanie na jego stronie",
 		txtTestTitle: "Test z OpenTodo", txtTestBody: "Ten kanał działa.", txtGuest: "Gość",
 	},
+	"uk": {
+		txtCompleted: "Вам призначене завдання виконано", txtReopened: "Вам призначене завдання повторно відкрито",
+		txtCompletedBy: "{name} виконав це завдання", txtReopenedBy: "{name} повторно відкрив це завдання",
+		txtTurn: "Ваша черга виконувати завдання", txtTurnWith: "Ваша черга",
+		txtRoutine:       "Ви отримали сповіщення від сценарію",
+		txtRoutineFailed: "Не вдалося виконати сценарій", txtRoutineFailedWith: "Сценарій не завершився. Відкрийте запуск, щоб дізнатися причину.",
+		txtReminder: "Нагадування має бути надіслано", txtAssigned: "Вам призначено завдання", txtMentioned: "Вас згадали",
+		txtUnblocked: "Вам призначене завдання готове до початку", txtPageReplied: "Гість відповів на сторінці завдання",
+		txtPageDone: "Гість завершив сторінку завдання", txtPageReopened: "Гість знову відкрив сторінку завдання",
+		txtReminderWith: "Нагадування", txtAssignedBy: "{name} призначив вам це завдання", txtMentionedBy: "{name} згадав вас",
+		txtUnblockedWith: "Готово до початку", txtPageRepliedBy: "{name} відповів на сторінці завдання",
+		txtPageDoneBy: "{name} виконав завдання на своїй сторінці", txtPageReopenedBy: "{name} повторно відкрив завдання на своїй сторінці",
+		txtTestTitle: "Тест від OpenTodo", txtTestBody: "Цей канал працює.", txtGuest: "Гість",
+	},
 }
 
 func text(lang, key, name string) string {

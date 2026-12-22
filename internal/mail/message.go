@@ -81,7 +81,7 @@ type RequestVars struct {
 }
 
 // Languages are the supported message languages, English first.
-var Languages = []string{"en", "de", "fr", "es", "it", "pt", "zh", "nl", "tr", "pl"}
+var Languages = []string{"en", "de", "fr", "es", "it", "pt", "zh", "nl", "tr", "pl", "uk"}
 
 // Vars are the only values a template sees: the server origin, the link and its
 // expiry, the recipient address, the inviter's display name and a project
@@ -190,6 +190,8 @@ func (d templateData) execute(text string) string {
 }
 
 var units = map[string][2][2]string{ // lang → {hours {one, many}, days {one, many}}
+	// Abbreviations avoid splitting Ukrainian plurals into only one/many.
+	"uk": {{"год", "год"}, {"дн.", "дн."}},
 	"en": {{"hour", "hours"}, {"day", "days"}},
 	"de": {{"Stunde", "Stunden"}, {"Tag", "Tagen"}},
 	"fr": {{"heure", "heures"}, {"jour", "jours"}},
@@ -220,6 +222,7 @@ func formatExpiry(d time.Duration, lang string) string {
 }
 
 var roleNames = map[string]map[string]string{
+	"uk": {"admin": "адміністратор", "editor": "редактор", "viewer": "читач", "member": "учасник"},
 	"en": {"admin": "admin", "editor": "editor", "viewer": "viewer", "member": "member"},
 	"de": {"admin": "Admin", "editor": "Bearbeiter", "viewer": "Betrachter", "member": "Mitglied"},
 	"fr": {"admin": "administrateur", "editor": "éditeur", "viewer": "lecteur", "member": "membre"},
@@ -232,7 +235,7 @@ var roleNames = map[string]map[string]string{
 }
 
 // someone stands in for an inviter without a display name (the address is never shown).
-var someone = map[string]string{"en": "Someone", "de": "Jemand", "fr": "Quelqu'un", "es": "Alguien", "it": "Qualcuno", "pt": "Alguém", "zh": "有人", "nl": "Iemand", "tr": "Birisi", "pl": "Ktoś"}
+var someone = map[string]string{"uk": "Хтось", "en": "Someone", "de": "Jemand", "fr": "Quelqu'un", "es": "Alguien", "it": "Qualcuno", "pt": "Alguém", "zh": "有人", "nl": "Iemand", "tr": "Birisi", "pl": "Ktoś"}
 
 // langTag is the shipped language of one lowercase Accept-Language tag, as the
 // web app resolves it (web/src/lib/i18n/locale.ts resolveLanguage): the primary
