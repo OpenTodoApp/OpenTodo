@@ -57,7 +57,7 @@ export function TaskViewFilterSummary({ view, value, resultCount, onClear }: {
       out.push(t('Required completion date: {range}', { range: `${from} – ${to}` }))
     }
     if (view === 'unfinished' && value.overdue.length) {
-      out.push(t('Days overdue: {values}', { values: value.overdue.map((x) => OVERDUE_LABEL[x]).join(', ') }))
+      out.push(t('Days late: {values}', { values: value.overdue.map((x) => OVERDUE_LABEL[x]).join(', ') }))
     }
     if (view === 'in-progress' && value.deadlineWindows.length) {
       out.push(t('Due: {values}', { values: value.deadlineWindows.map((x) => WINDOW_LABEL[x]).join(', ') }))
@@ -69,7 +69,7 @@ export function TaskViewFilterSummary({ view, value, resultCount, onClear }: {
     <div data-task-filter-summary data-task-view-filter={view} role="region" aria-label={t('Active filters')}
       className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-control border border-default bg-surface px-2 py-1.5 text-meta">
       <span className="text-muted">{t('Filters:')}</span>
-      {parts.map((part, i) => <span key={i} data-filter-chip className="max-w-full truncate rounded-chip bg-sunken px-2 py-0.5 text-default" title={part}>{part}</span>)}
+      {parts.map((part, i) => <span key={i} data-filter-chip className="max-w-full truncate rounded-chip bg-sunken px-2 py-0.5 text-default">{part}</span>)}
       <span data-result-count className="ms-auto shrink-0 text-muted">{t('{n, plural, one {# task} other {# tasks}}', { n: resultCount })}</span>
       <Button variant="ghost" size="sm" className="shrink-0" onClick={onClear} data-clear-task-view-filters>{t('Clear filters')}</Button>
     </div>

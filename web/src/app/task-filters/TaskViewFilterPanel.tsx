@@ -157,8 +157,8 @@ export default function TaskViewFilterPanel({ view, value, onChange, onClear }: 
 
         {view === 'unfinished' ? (
           <div data-filter-group="overdue">
-            <p className="mb-1.5 text-muted">{t('Days overdue')}</p>
-            <div role="group" aria-label={t('Days overdue')} className="flex flex-wrap gap-1.5">
+            <p className="mb-1.5 text-muted">{t('Days late')}</p>
+            <div role="group" aria-label={t('Days late')} className="flex flex-wrap gap-1.5">
               {OVERDUE_BUCKETS.map((b) => {
                 const on = value.overdue.includes(b)
                 return <button key={b} type="button" aria-pressed={on} data-overdue-bucket={b} onClick={() => onChange({ overdue: toggle(value.overdue, b) })}
