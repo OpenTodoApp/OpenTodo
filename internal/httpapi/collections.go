@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/agenttools"
+	"github.com/OpenTodoApp/opentodo/internal/iconset"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -288,6 +289,12 @@ func (s *Server) checkReferences(ctx context.Context, uid, entity string, body m
 			var name string
 			if err := json.Unmarshal(raw, &name); err == nil && strings.TrimSpace(name) == "" {
 				return "label.name must not be empty", nil
+			}
+		}
+		if raw, has := body["icon"]; has && string(raw) != "null" {
+			var name string
+			if json.Unmarshal(raw, &name) != nil || !iconset.Valid(name) {
+				return fmt.Sprintf("label.icon must be a name from the icon catalogue or null, got %s", raw), nil
 			}
 		}
 	}

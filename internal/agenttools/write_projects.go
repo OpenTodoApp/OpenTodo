@@ -77,7 +77,11 @@ func (r *Registry) planCreateProject(ctx context.Context, c Caller, a args, over
 }
 
 func (r *Registry) planCreateLabel(ctx context.Context, c Caller, a args, overlay ChangeSet) (Plan, error) {
-	if err := a.only("", "name", "color", "workspace_id", "client_request_id", "id"); err != nil {
+	if err := a.only("", "name", "color", "icon", "workspace_id", "client_request_id", "id"); err != nil {
+		return Plan{}, err
+	}
+	icon, hasIcon, err := a.icon("")
+	if err != nil {
 		return Plan{}, err
 	}
 	name, _, err := a.contentText(c, "name", true, 100)
@@ -126,6 +130,9 @@ func (r *Registry) planCreateLabel(ctx context.Context, c Caller, a args, overla
 	patch := map[string]json.RawMessage{"name": raw(name), "color": color, "position": raw(now), "created_at": raw(now), "deleted_at": nullRaw}
 	if hasWS {
 		patch["workspace_id"] = wsValue
+	}
+	if hasIcon {
+		patch["icon"] = icon
 	}
 	if err := checkPatch("", "label", id, patch); err != nil {
 		return Plan{}, err
