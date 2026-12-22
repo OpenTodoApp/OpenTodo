@@ -18,7 +18,7 @@ No op field, API route, environment variable or dependency. Not **BREAKING**.
 
 ## Out of scope
 
-- **Home screen widgets.** An iPhone agenda widget needs calendar events in the data the app publishes to its widgets, so it is its own change. Its drawings are in the same proposal file ("Widget A", "Widget B").
+- **Home screen widgets.** An iPhone agenda widget needs calendar events in the data the app publishes to its widgets, so it is its own change (`ios-agenda-widget`).
 - **A native Swift or Kotlin calendar.** The Calendar stays the web view in both apps, so they get this with the web app.
 - **Dragging on the line.** It has no scale of hours to drop on; Time grid does.
 - **Month, Quarter and Plan**, apart from the new entry in the range switch.

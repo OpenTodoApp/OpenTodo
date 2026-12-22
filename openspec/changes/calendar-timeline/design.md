@@ -12,7 +12,6 @@ Day and Week share one hour grid (`CalendarView`, `DayColumn`). Below 640 px the
 | --- | --- |
 | A: Line, day / 3 days / week | The line at each range |
 | B: Grid, 3 days / week | The hour grid with a circle in each task's block |
-| Widget A, Widget B | The iPhone widget, a separate change |
 
 **Proposed: A for Day, B for 3 days and Week.** The maintainer has not chosen yet; nothing is built before that.
 

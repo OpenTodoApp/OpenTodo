@@ -26,7 +26,7 @@
 
 ## 4. Finish
 
-- [ ] 4.1 Stories and baselines for the line and 3 days; delete `web/src/proposals/calendar-timeline.stories.tsx` once the widget change has its own drawings
+- [ ] 4.1 Stories and baselines for the line and 3 days; delete `web/src/proposals/calendar-timeline.stories.tsx` when the change is archived
 - [ ] 4.2 `docs/time-blocking.md`, `docs/design-patterns.md`, `docs/design-decisions.md`, translations and `changelog.d/Added/calendar-timeline.md`; verified by `make docs-check` and `make i18n-check`
 - [ ] 4.3 Before and after shots at 1280 and 390 px, light and dark; look at it in the iPhone and Android apps
 - [ ] 4.4 `npm test` and `npm run build` in `web/`, then `make check`
