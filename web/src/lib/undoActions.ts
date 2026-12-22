@@ -37,12 +37,25 @@ import { replanChanges, type ReplanProposal, type UnfitChoice } from './replan'
 import { keepWorkspaceFor, Partition, readWorkspaceState, workspaceIdFor } from './workspaces'
 import { resettable } from './moduleState'
 import type { NextChoice } from './method/rules'
+import { shortAddresses } from './shortAddress'
 
 export interface UndoableResult {
   /** The undo entry (null when nothing changed). */
   entry: AssistantUndo | null
   /** What the toast says. */
   label: string
+}
+
+/** A title or name inside a step's name: cut to 50 characters, ending in "…", as the assistant names the same change. */
+const clip = (s: string) => (s.length > 50 ? s.slice(0, 49) + '…' : s)
+
+/**
+ * The step of one task's tick, named after the task (toast-names-task): its title as its row
+ * shows it, cut so the verb stays in sight; a title this device cannot decrypt is never shown.
+ */
+function tickLabel(task: Task, completed: boolean): string {
+  const title = (!task._e2ee?.raw?.title && clip(shortAddresses(task.title.trim()).text)) || t('Untitled')
+  return completed ? t('“{title}” completed', { title }) : t('“{title}” reopened', { title })
 }
 
 /** Apply changes as one step of undo history, labelled for the toast. */
@@ -96,7 +109,7 @@ export async function completeUndoable(id: string, completed: boolean, opts: { n
   const changes = completed ? planComplete([task], all, now, opts.today ?? logicalToday(), await membershipMap(), await keepsSubtasksNow()) : planReopen([task])
   // Completing ends the person's running entry on the task in the same step (time-tracking "Complete stops tracking").
   if (completed && !task.completed_at) changes.push(...await trackingStops(id, now))
-  const result = await apply(changes, completed ? t('Task completed') : t('Task reopened'))
+  const result = await apply(changes, tickLabel(task, completed))
   return { ...result, completed: completed && !task.completed_at && !!result.entry }
 }
 
@@ -222,8 +235,6 @@ export async function calendarEditUndoable(id: string, patch: Partial<Task>): Pr
 
 /** Rename one task, as one step of undo history named with both titles (OpenSpec change undo-rename). */
 export async function titleUndoable(id: string, title: string): Promise<UndoableResult> {
-  // Each title clipped to 50 characters, as the assistant names the same change.
-  const clip = (s: string) => (s.length > 50 ? s.slice(0, 49) + '…' : s)
   const from = (await db.tasks.get(id))?.title ?? ''
   return plainEditUndoable(id, { title }, t('Renamed “{from}” → “{to}”', { from: clip(from), to: clip(title) }))
 }
@@ -240,7 +251,7 @@ export async function parentUndoable(id: string, parentId: string | null): Promi
   if (!change) return { entry: null, label: '' }
   const parent = parentId ? await db.tasks.get(parentId) : null
   const title = parent?.title ?? ''
-  return apply([change], parent ? t('Subtask of “{task}”', { task: title.length > 50 ? title.slice(0, 49) + '…' : title }) : t('Task updated'))
+  return apply([change], parent ? t('Subtask of “{task}”', { task: clip(title) }) : t('Task updated'))
 }
 
 /**
@@ -257,7 +268,6 @@ export async function projectEditUndoable(id: string, patch: Partial<Pick<Projec
 
 /** Rename one project, as one step named with both names, as a task's rename is (undo-project-appearance). */
 export async function projectRenameUndoable(id: string, name: string): Promise<UndoableResult> {
-  const clip = (s: string) => (s.length > 50 ? s.slice(0, 49) + '…' : s)
   const from = (await db.projects.get(id))?.name ?? ''
   return projectEditUndoable(id, { name }, t('Renamed “{from}” → “{to}”', { from: clip(from), to: clip(name) }))
 }

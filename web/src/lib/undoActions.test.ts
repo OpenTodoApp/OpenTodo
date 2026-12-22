@@ -716,3 +716,58 @@ describe('repeating tasks', () => {
     expect(await db.assistantUndo.count()).toBe(count)
   })
 })
+
+// OpenSpec change toast-names-task: the row has left by the time the toast shows, so a tick's step names the task.
+describe('completeUndoable names the task', () => {
+  it('completing and reopening one task name it; undo says so too', async () => {
+    const { completeUndoable } = await import('./undoActions')
+    const id = await createTask({ title: 'Pay rent' })
+    const done = await completeUndoable(id, true)
+    expect(done.label).toBe('“Pay rent” completed')
+    expect(topUndo(await db.assistantUndo.toArray())).toMatchObject({ label: '“Pay rent” completed' })
+    expect((await undoBatch(done.entry!.id)).label).toBe('“Pay rent” completed')
+    await completeUndoable(id, true)
+    expect((await completeUndoable(id, false)).label).toBe('“Pay rent” reopened')
+  })
+
+  it('a subtask and a repeating task are named by their own title', async () => {
+    const { completeUndoable } = await import('./undoActions')
+    const { createSubtask } = await import('./ops')
+    const fence = await createTask({ title: 'Paint the fence' })
+    const sand = await createSubtask(fence, 'Sand the boards')
+    expect((await completeUndoable(sand, true)).label).toBe('“Sand the boards” completed')
+    const bins = await createTask({ title: 'Bins', due: { date: '2026-10-12' }, recurrence: 'every monday' })
+    expect((await completeUndoable(bins, true, { today: '2026-10-12' })).label).toBe('“Bins” completed')
+  })
+
+  it('a long title is cut so the verb stays; a web address reads short; no title reads Untitled', async () => {
+    const { completeUndoable } = await import('./undoActions')
+    const long = 'Prepare the 2026 tax return and scan every receipt from the Finance folder'
+    expect((await completeUndoable(await createTask({ title: long }), true)).label).toBe(`“${long.slice(0, 49)}…” completed`)
+    const link = await createTask({ title: 'Read https://www.example.com/blog/2026/local-first' })
+    expect((await completeUndoable(link, true)).label).toBe('“Read example.com/…/local-first” completed')
+    expect((await completeUndoable(await createTask({ title: '' }), true)).label).toBe('“Untitled” completed')
+  })
+
+  it('a title this device cannot decrypt is never shown', async () => {
+    const { completeUndoable } = await import('./undoActions')
+    const id = await createTask({ title: 'enc:v1:AAAA' })
+    await db.tasks.update(id, { _e2ee: { raw: { title: 'enc:v1:AAAA' } } } as never)
+    expect((await completeUndoable(id, true)).label).toBe('“Untitled” completed')
+  })
+
+  it('reads in the interface language', async () => {
+    const { completeUndoable } = await import('./undoActions')
+    const { applyLanguagePreference } = await import('./i18n')
+    await applyLanguagePreference('de', ['en-US'])
+    try {
+      const id = await createTask({ title: 'Quartalsbericht abgeben' })
+      expect((await completeUndoable(id, true)).label).toBe('„Quartalsbericht abgeben“ erledigt')
+      expect((await completeUndoable(id, false)).label).toBe('„Quartalsbericht abgeben“ wieder geöffnet')
+      const long = await createTask({ title: 'Steuererklärung 2026 vorbereiten und alle Belege aus dem Ordner „Finanzen“ einscannen' })
+      expect((await completeUndoable(long, true)).label).toBe('„Steuererklärung 2026 vorbereiten und alle Belege …“ erledigt')
+    } finally {
+      await applyLanguagePreference('en', ['en-US'])
+    }
+  })
+})

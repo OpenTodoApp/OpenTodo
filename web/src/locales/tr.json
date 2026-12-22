@@ -8368,5 +8368,7 @@
   "Search workspaces, projects and labels": "Çalışma alanlarında, projelerde ve etiketlerde ara",
   "Make subtask of “{task}”": "“{task}” görevinin alt görevi yap",
   "Move out of “{task}”": "“{task}” görevinden çıkar",
-  "Edit frame {title}…": "{title} çerçevesini düzenle…"
+  "Edit frame {title}…": "{title} çerçevesini düzenle…",
+  "“{title}” completed": "“{title}” tamamlandı",
+  "“{title}” reopened": "“{title}” yeniden açıldı"
 }
