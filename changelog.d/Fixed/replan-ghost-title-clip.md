@@ -1,0 +1,1 @@
+- **Short Re-plan ghost blocks keep their title visible.** On 15- and 30-minute proposals in narrow columns, a slightly longer title wrapped onto a clipped second line; it now truncates on one line beside the time.
