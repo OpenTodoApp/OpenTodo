@@ -1262,3 +1262,17 @@ The iPhone app SHALL offer Lock Screen widgets that draw today as a dial: a circ
 #### Scenario: No task with a time
 - **WHEN** no open task of today has a time
 - **THEN** the dial shows only the hands, and the rectangular widget names the first open task without minutes
+
+### Requirement: Saved views in the Project widget
+
+The web app SHALL publish the saved list views, not dashboards, in the sidebar’s order, each with its open tasks in the view’s own order and the same rows as a project, and only ids and counts while an encrypted account is locked. The Android Project widget’s picker SHALL list them under a **Views** heading after the projects, and a widget showing a view SHALL open `/views/<id>`.
+
+#### Scenario: Picking a saved view
+
+- **WHEN** someone has a saved view “Picked today” and picks it for a Project widget
+- **THEN** the widget shows the view’s name and its open tasks, and tapping it opens the view
+
+#### Scenario: Dashboards are left out
+
+- **WHEN** a saved view is a dashboard
+- **THEN** the picker does not list it
