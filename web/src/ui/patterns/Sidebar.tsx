@@ -71,10 +71,16 @@ export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(funct
       {icon ? <span className="flex w-5 shrink-0 justify-center" aria-hidden="true"><Icon name={icon} /></span> : leading ? <span className="flex w-5 shrink-0 items-center justify-center">{leading}</span> : null}
       <span className={collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'}>{label}</span>
       {!collapsed && badge}
-      {!collapsed && !room && reveal}
-      {!collapsed && room ? (
-        <span className="ui-room-trail flex shrink-0 items-center gap-2" data-row-trail data-empty={!reveal && !countEl ? '' : undefined}>{reveal}{countEl}</span>
-      ) : !collapsed && countEl ? countEl : !collapsed && countMode === 'swap' ? <span className="ui-swap-count" aria-hidden="true" /> : null}
+      {!collapsed && !room && reveal && countEl ? (
+        <span className="flex min-w-0 shrink-0 items-center gap-1" data-row-end>{reveal}{countEl}</span>
+      ) : (
+        <>
+          {!collapsed && !room && reveal}
+          {!collapsed && room ? (
+            <span className="ui-room-trail flex shrink-0 items-center gap-2" data-row-trail data-empty={!reveal && !countEl ? '' : undefined}>{reveal}{countEl}</span>
+          ) : !collapsed && countEl ? countEl : !collapsed && countMode === 'swap' ? <span className="ui-swap-count" aria-hidden="true" /> : null}
+        </>
+      )}
       {count !== undefined && countLabel ? <span className="sr-only">{`, ${countLabel}`}</span> : null}
     </button>
   )

@@ -20,7 +20,7 @@ Both choices are in **Settings → Appearance → Layout**. They follow your acc
 - **Inbox and Today** (the default): numbers on Inbox, Today, folded groups and every project row, including projects with `0` open tasks.
 - **Every list**: every project, label and saved view shows its number of open tasks, and so do their favourites. A list with nothing open shows no number, and a board none.
 
-With a mouse, pointing at a row puts its **⋯** menu button where the number was, so the row never grows.
+With a mouse, pointing at a project row shows its **⋯** menu button at the end and moves the shared mark and number left to make room, so they never overlap and the row never grows.
 
 On a touch screen a row shows no **⋯** button, so its name has the room: press and hold a project, label, view or favourite to open its menu. With a keyboard, <kbd>Tab</kbd> from the row reaches the button, and a screen reader finds it after the row. The footer there shows your name whole or your picture alone, and the sync state as its dot, with words such as **Offline** only where they fit.
 

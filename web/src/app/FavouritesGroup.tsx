@@ -89,6 +89,7 @@ export function FavouritesGroup({ favourites, route, collapsed, projects, tree, 
         let menu
         if (f.kind === 'project') {
           item = <SidebarItem {...common} label={f.item.name} title={pathOf(f.item)} leading={<ProjectMark project={f.item} />}
+            className={collapsed ? undefined : 'ui-count-always'}
             count={projectCounts.get(f.id)} countMode="always" showZero countLabel={openTasksLabel(projectCounts.get(f.id))} />
           menu = <ProjectRowMenu project={f.item} within="favourites" appearance className="ui-room-menu hover-reveal" />
         } else if (f.kind === 'label') {
@@ -115,7 +116,7 @@ export function FavouritesGroup({ favourites, route, collapsed, projects, tree, 
           menu = <ViewMenu view={f.item} within="favourites" className={menuClass} />
         }
         return (
-          <div key={keyOf(f)} className={`group flex items-center rounded-control${countsAll ? ' ui-swap-row' : ''} data-drop-active:ring-2 data-drop-active:ring-accent`} data-favourite-row={keyOf(f)} data-menu-row
+          <div key={keyOf(f)} className={`group flex items-center rounded-control${f.kind === 'project' && !collapsed ? ' ui-room-row' : ''}${countsAll ? ' ui-swap-row' : ''} data-drop-active:ring-2 data-drop-active:ring-accent`} data-favourite-row={keyOf(f)} data-menu-row
             data-task-drop={f.kind === 'project' ? (canEditTasks(roleOf(f.id, memberships)) ? taskDrop.project(f.id) : undefined) : f.kind === 'label' ? taskDrop.label(f.id) : undefined}>
             {item}
             {!collapsed && menu}

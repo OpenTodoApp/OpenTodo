@@ -598,6 +598,8 @@ describe('tree defaults and bulk toggles (sidebar-groups 2.2)', () => {
     expect(row.contains(mark)).toBe(true)
     expect(row.querySelector('[data-count]')?.textContent).toBe('1')
     expect(row.querySelector('[data-row-trail]')).toBeNull()
+    expect(row.querySelector('[data-row-end]')?.contains(mark)).toBe(true)
+    expect(row.querySelector('[data-row-end]')?.contains(row.querySelector('[data-count]'))).toBe(true)
     await r.unmount()
   })
 
@@ -615,7 +617,8 @@ describe('tree defaults and bulk toggles (sidebar-groups 2.2)', () => {
     expect(li.querySelector('[data-count]')!.classList.contains('ui-reveal')).toBe(false)
     expect(li.querySelector('button[aria-haspopup]')!.className).toContain('ui-room-menu')
     const css = (await import('../index.css?raw')).default.replace(/\s+/g, ' ')
-    expect(css).toContain('.ui-count-always[data-sidebar-item] { padding-inline-end: 2rem; }')
+    expect(css).toContain('.ui-count-always[data-sidebar-item] { padding-inline-end: 0.5rem;')
+    expect(css).toContain('.ui-room-row:is(:hover, :focus-within, :has(.ui-room-menu[aria-expanded="true"])) .ui-count-always[data-sidebar-item] { padding-inline-end: 2.5rem; }')
     expect(css).toContain('.ui-room-menu { position: absolute;')
     await r.unmount()
   })
@@ -1023,7 +1026,10 @@ describe('quiet sidebar (quiet-sidebar 1.2-1.4, 2.1)', () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => r.container.querySelectorAll('[data-favourite-row] [data-open-count]').length === 3)
     const fav = (k: string) => r.container.querySelector(`[data-favourite="${k}"]`)!
+    const favRow = (k: string) => r.container.querySelector(`[data-favourite-row="${k}"]`)!
     expect(fav(`project:${site}`).querySelector('[data-count]')!.classList.contains('ui-reveal')).toBe(false)
+    expect(favRow(`project:${site}`).classList.contains('ui-room-row')).toBe(true)
+    expect(fav(`project:${site}`).classList.contains('ui-count-always')).toBe(true)
     expect(fav(`project:${site}`).querySelector('[data-count]')!.textContent).toBe('7')
     expect(visibleText(fav(`label:${errand}`))).toBe('errand')
     expect(visibleText(fav(`view:${view}`))).toBe('Waiting')

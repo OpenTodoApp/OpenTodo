@@ -220,7 +220,7 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
               ) : <SidebarItem
                 data-project-id={n.id}
                 data-find-active={isActiveMatch('project', n.id) || undefined}
-                className={isActiveMatch('project', n.id) ? 'ring-2 ring-focus' : found && !found.matched.has(n.id) ? 'text-faint' : !collapsed ? 'ui-count-always' : undefined}
+                className={`${isActiveMatch('project', n.id) ? 'ring-2 ring-focus ' : found && !found.matched.has(n.id) ? 'text-faint ' : ''}${!collapsed ? 'ui-count-always' : ''}`}
                 depth={n.depth}
                 active={route.view === 'project' && route.id === n.id}
                 collapsed={collapsed}
