@@ -383,7 +383,6 @@
   "Add and use": "新增並使用",
   "Add anyway": "仍要新增",
   "Add as": "新增為",
-  "Add by email": "以電子郵件新增",
   "Add calendar": "新增行事曆",
   "Add channel": "新增頻道",
   "Add column after": "在後方新增欄位",
@@ -5785,7 +5784,6 @@
   "The passkey request expired or was already used. Try again.": "Passkey 請求已過期或已被使用。請再試一次。",
   "The passphrase does not open this archive.": "通關密語無法開啟此封存檔。",
   "The passphrase needs at least {n} characters.": "通關密語至少需要 {n} 個字元。",
-  "The person needs an account on this server.": "此人需要在此伺服器上擁有帳號。",
   "The photo is in the note. To get its text, turn on the assistant with a model that reads photos.": "照片已在筆記中。若要取得其文字，請啟用助理並搭配可讀取照片的模型。",
   "The picture could not be saved. Try again.": "無法儲存圖片。請再試一次。",
   "The planning list opens on it when you plan from this frame.": "從此時段框架規劃時，規劃清單會在此開啟。",
@@ -8368,5 +8366,15 @@
   "“{title}” already waits for this task, so it cannot block it": "「{title}」已在等待此任務，因此無法被其阻擋",
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "「{title}」位於以不同方式共用的專案中；任務只能等待以相同方式共用的任務",
   "⤼ Skip": "⤼ 跳過",
-  "Priority details": "優先順序詳細資訊"
+  "Priority details": "優先順序詳細資訊",
+  "Add member": "Add member",
+  "Find a user": "Find a user",
+  "Search name, email or pinyin…": "Search name, email or pinyin…",
+  "No existing user matches.": "No existing user matches.",
+  "No existing user matched “{query}” — invite a new user by email": "No existing user matched “{query}” — invite a new user by email",
+  "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.": "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.",
+  "Invite a new user by email": "Invite a new user by email",
+  "No existing user matched. Enter an email address to send this person a new-user invitation.": "No existing user matched. Enter an email address to send this person a new-user invitation.",
+  "Send invitation": "Send invitation",
+  "{name} was added to the workspace.": "{name} was added to the workspace."
 }

@@ -383,7 +383,6 @@
   "Add and use": "Afegeix i aplica",
   "Add anyway": "Afegeix igualment",
   "Add as": "Afegeix com a",
-  "Add by email": "Afegeix per correu",
   "Add calendar": "Afegeix un calendari",
   "Add channel": "Afegeix un canal",
   "Add column after": "Afegeix una columna després",
@@ -5784,7 +5783,6 @@
   "The passkey request expired or was already used. Try again.": "La sol·licitud de clau d’accés ha caducat o ja s’ha fet servir. Torna-ho a provar.",
   "The passphrase does not open this archive.": "La frase de contrasenya no obre aquest arxiu.",
   "The passphrase needs at least {n} characters.": "La frase de contrasenya ha de tenir com a mínim {n} caràcters.",
-  "The person needs an account on this server.": "La persona necessita un compte en aquest servidor.",
   "The photo is in the note. To get its text, turn on the assistant with a model that reads photos.": "La foto és a la nota. Per obtenir-ne el text, activa l’assistent amb un model que llegeixi fotos.",
   "The picture could not be saved. Try again.": "No s’ha pogut desar la foto. Torna-ho a provar.",
   "The planning list opens on it when you plan from this frame.": "Quan planifiques des d’aquesta franja horària, la llista de planificació s’obre amb aquest origen.",
@@ -8368,5 +8366,15 @@
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "«{title}» és en un projecte compartit d’una altra manera; una tasca només pot esperar tasques compartides de la mateixa manera",
   "⤼ Skip": "⤼ Omet",
   "Edit frame {title}…": "Edita la franja horària {title}…",
-  "Priority details": "Detalls de prioritat"
+  "Priority details": "Detalls de prioritat",
+  "Add member": "Add member",
+  "Find a user": "Find a user",
+  "Search name, email or pinyin…": "Search name, email or pinyin…",
+  "No existing user matches.": "No existing user matches.",
+  "No existing user matched “{query}” — invite a new user by email": "No existing user matched “{query}” — invite a new user by email",
+  "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.": "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.",
+  "Invite a new user by email": "Invite a new user by email",
+  "No existing user matched. Enter an email address to send this person a new-user invitation.": "No existing user matched. Enter an email address to send this person a new-user invitation.",
+  "Send invitation": "Send invitation",
+  "{name} was added to the workspace.": "{name} was added to the workspace."
 }

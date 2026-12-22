@@ -417,7 +417,6 @@
   "Add an estimate": "見積もりを追加",
   "Add and open": "追加して開く",
   "Add anyway": "それでも追加",
-  "Add by email": "メールアドレスで追加",
   "Add calendar": "カレンダーを追加",
   "Add channel": "チャンネルを追加",
   "Add column after": "右に列を追加",
@@ -5016,7 +5015,6 @@
   "The passkey request expired or was already used. Try again.": "パスキーのリクエストは期限切れか、すでに使われています。もう一度お試しください。",
   "The passphrase does not open this archive.": "そのパスフレーズではこのアーカイブを開けません。",
   "The passphrase needs at least {n} characters.": "パスフレーズは {n} 文字以上にしてください。",
-  "The person needs an account on this server.": "その人はこのサーバーのアカウントが必要です。",
   "The picture could not be saved. Try again.": "写真を保存できませんでした。もう一度お試しください。",
   "The planning list opens on it when you plan from this frame.": "このフレームから計画すると、計画リストはこれを開きます。",
   "The position is not available right now.": "現在、位置情報を利用できません。",
@@ -8368,5 +8366,15 @@
   "Search workspaces, projects and labels": "ワークスペース、プロジェクト、ラベルを検索",
   "Make subtask of “{task}”": "「{task}」のサブタスクにする",
   "Move out of “{task}”": "「{task}」から出す",
-  "Edit frame {title}…": "フレーム {title} を編集…"
+  "Edit frame {title}…": "フレーム {title} を編集…",
+  "Add member": "Add member",
+  "Find a user": "Find a user",
+  "Search name, email or pinyin…": "Search name, email or pinyin…",
+  "No existing user matches.": "No existing user matches.",
+  "No existing user matched “{query}” — invite a new user by email": "No existing user matched “{query}” — invite a new user by email",
+  "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.": "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.",
+  "Invite a new user by email": "Invite a new user by email",
+  "No existing user matched. Enter an email address to send this person a new-user invitation.": "No existing user matched. Enter an email address to send this person a new-user invitation.",
+  "Send invitation": "Send invitation",
+  "{name} was added to the workspace.": "{name} was added to the workspace."
 }

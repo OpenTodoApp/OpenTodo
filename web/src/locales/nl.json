@@ -424,7 +424,6 @@
   "Add an estimate": "Schatting toevoegen",
   "Add and open": "Toevoegen en openen",
   "Add anyway": "Toch toevoegen",
-  "Add by email": "Toevoegen via e-mail",
   "Add calendar": "Agenda toevoegen",
   "Add channel": "Kanaal toevoegen",
   "Add column after": "Kolom erna invoegen",
@@ -5050,7 +5049,6 @@
   "The passkey request expired or was already used. Try again.": "Het passkeyverzoek is verlopen of al gebruikt. Probeer het opnieuw",
   "The passphrase does not open this archive.": "De wachtwoordzin opent dit archief niet",
   "The passphrase needs at least {n} characters.": "De wachtwoordzin moet minstens {n} tekens bevatten",
-  "The person needs an account on this server.": "Deze persoon heeft een account op deze server nodig",
   "The picture could not be saved. Try again.": "De afbeelding kon niet worden opgeslagen. Probeer het nog eens",
   "The planning list opens on it when you plan from this frame.": "De planninglijst opent daarop als je vanuit dit kader plant",
   "The position is not available right now.": "De positie is nu niet beschikbaar",
@@ -8368,5 +8366,15 @@
   "Search workspaces, projects and labels": "Werkruimtes, projecten en labels zoeken",
   "Make subtask of “{task}”": "Subtaak maken van “{task}”",
   "Move out of “{task}”": "Uit “{task}” halen",
-  "Edit frame {title}…": "Tijdblok {title} bewerken…"
+  "Edit frame {title}…": "Tijdblok {title} bewerken…",
+  "Add member": "Add member",
+  "Find a user": "Find a user",
+  "Search name, email or pinyin…": "Search name, email or pinyin…",
+  "No existing user matches.": "No existing user matches.",
+  "No existing user matched “{query}” — invite a new user by email": "No existing user matched “{query}” — invite a new user by email",
+  "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.": "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.",
+  "Invite a new user by email": "Invite a new user by email",
+  "No existing user matched. Enter an email address to send this person a new-user invitation.": "No existing user matched. Enter an email address to send this person a new-user invitation.",
+  "Send invitation": "Send invitation",
+  "{name} was added to the workspace.": "{name} was added to the workspace."
 }

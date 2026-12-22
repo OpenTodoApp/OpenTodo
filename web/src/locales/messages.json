@@ -1038,7 +1038,6 @@
   "Add": [
     "web/src/app/AppLinksSettings.tsx",
     "web/src/app/PlanView.tsx",
-    "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/assistant/MemorySettings.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -1258,9 +1257,6 @@
   "Add as": [
     "web/src/app/ShareCapture.tsx"
   ],
-  "Add by email": [
-    "web/src/app/WorkspaceMembers.tsx"
-  ],
   "Add calendar": [
     "web/src/app/CalendarFeedsPanel.tsx"
   ],
@@ -1332,6 +1328,9 @@
   ],
   "Add location": [
     "web/src/app/locations/PlacesView.tsx"
+  ],
+  "Add member": [
+    "web/src/app/WorkspaceMembers.tsx"
   ],
   "Add new tasks": [
     "web/src/lib/settingsCopy.ts"
@@ -2660,6 +2659,7 @@
     "web/src/app/HistoryButtons.tsx",
     "web/src/app/Setup.tsx",
     "web/src/app/TriageView.tsx",
+    "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/review/StepCard.tsx",
@@ -6302,8 +6302,8 @@
     "web/src/app/ShareDialog.tsx"
   ],
   "Edit…": [
-    "web/src/app/habits/HabitBoard.tsx",
     "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
@@ -7438,6 +7438,9 @@
   ],
   "Find a template…": [
     "web/src/app/notes/TemplatePicker.tsx"
+  ],
+  "Find a user": [
+    "web/src/app/WorkspaceMembers.tsx"
   ],
   "Find a view…": [
     "web/src/app/routines/words.tsx"
@@ -9380,6 +9383,9 @@
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Invite a new user by email": [
+    "web/src/app/WorkspaceMembers.tsx"
+  ],
   "Invite link": [
     "web/src/app/InviteLinksSection.tsx",
     "web/src/app/WorkspaceInvites.tsx"
@@ -11120,6 +11126,7 @@
   ],
   "More ways to check in {title}": [
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
@@ -12047,6 +12054,15 @@
   ],
   "No events match these filters.": [
     "web/src/app/AuditPanel.tsx"
+  ],
+  "No existing user matched “{query}” — invite a new user by email": [
+    "web/src/app/WorkspaceMembers.tsx"
+  ],
+  "No existing user matched. Enter an email address to send this person a new-user invitation.": [
+    "web/src/app/WorkspaceMembers.tsx"
+  ],
+  "No existing user matches.": [
+    "web/src/app/WorkspaceMembers.tsx"
   ],
   "No field named \"{name}\"": [
     "web/src/lib/filter/evaluate.ts"
@@ -13709,7 +13725,7 @@
     "web/src/app/TrackingIndicator.tsx",
     "web/src/app/TriageBar.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
-    "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/addFromBar.ts",
     "web/src/app/review/ProjectWalk.tsx",
@@ -17071,6 +17087,9 @@
   "Search a city or zone": [
     "web/src/app/task-detail/ZoneControl.tsx"
   ],
+  "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.": [
+    "web/src/app/WorkspaceMembers.tsx"
+  ],
   "Search and commands": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/palette/BarParts.tsx",
@@ -17101,6 +17120,9 @@
   ],
   "Search labels": [
     "web/src/app/filter/ConditionEditor.tsx"
+  ],
+  "Search name, email or pinyin…": [
+    "web/src/app/WorkspaceMembers.tsx"
   ],
   "Search notes": [
     "web/src/app/notes/NotesPage.tsx"
@@ -17343,6 +17365,9 @@
     "web/src/app/InviteLinksSection.tsx",
     "web/src/app/MembersPanel.tsx",
     "web/src/app/WorkspaceInvites.tsx"
+  ],
+  "Send invitation": [
+    "web/src/app/WorkspaceMembers.tsx"
   ],
   "Send notifications to ntfy, Pushover, Gotify or any address you choose.": [
     "web/src/lib/settingsCopy.ts"
@@ -20147,9 +20172,6 @@
   "The passphrase needs at least {n} characters.": [
     "web/src/app/EncryptionPanel.tsx"
   ],
-  "The person needs an account on this server.": [
-    "web/src/app/WorkspaceMembers.tsx"
-  ],
   "The photo is in the note. To get its text, turn on the assistant with a model that reads photos.": [
     "web/src/app/notes/scanToNote.ts"
   ],
@@ -22768,6 +22790,7 @@
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
@@ -28167,6 +28190,9 @@
   ],
   "{name} settings": [
     "web/src/app/WorkspacesSettings.tsx"
+  ],
+  "{name} was added to the workspace.": [
+    "web/src/app/WorkspaceMembers.tsx"
   ],
   "{name} will be attached": [
     "web/src/app/quickadd/PendingFiles.tsx"

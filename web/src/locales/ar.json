@@ -411,7 +411,6 @@
   "Add an estimate": "إضافة تقدير",
   "Add and open": "إضافة وفتح",
   "Add anyway": "إضافة على أي حال",
-  "Add by email": "إضافة بالبريد الإلكتروني",
   "Add calendar": "إضافة تقويم",
   "Add channel": "إضافة قناة",
   "Add column after": "إضافة عمود بعده",
@@ -5395,7 +5394,6 @@
   "The passkey request expired or was already used. Try again.": "انتهت صلاحية طلب مفتاح المرور أو استُخدم بالفعل. حاول مجددًا.",
   "The passphrase does not open this archive.": "عبارة المرور لا تفتح هذا الأرشيف.",
   "The passphrase needs at least {n} characters.": "تحتاج عبارة المرور إلى {n} حرفًا على الأقل.",
-  "The person needs an account on this server.": "يحتاج الشخص إلى حساب على هذا الخادم.",
   "The photo is in the note. To get its text, turn on the assistant with a model that reads photos.": "الصورة في الملاحظة. لاستخراج نصها، شغّل المساعد مع نموذج يقرأ الصور.",
   "The picture could not be saved. Try again.": "تعذّر حفظ الصورة. حاول مجددًا.",
   "The planning list opens on it when you plan from this frame.": "تفتح قائمة التخطيط عليه حين تخطط من هذا الإطار.",
@@ -8368,5 +8366,15 @@
   "Search workspaces, projects and labels": "ابحث في مساحات العمل والمشاريع والتسميات",
   "Make subtask of “{task}”": "اجعلها مهمة فرعية من «{task}»",
   "Move out of “{task}”": "أخرجها من «{task}»",
-  "Edit frame {title}…": "تعديل الإطار {title}…"
+  "Edit frame {title}…": "تعديل الإطار {title}…",
+  "Add member": "Add member",
+  "Find a user": "Find a user",
+  "Search name, email or pinyin…": "Search name, email or pinyin…",
+  "No existing user matches.": "No existing user matches.",
+  "No existing user matched “{query}” — invite a new user by email": "No existing user matched “{query}” — invite a new user by email",
+  "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.": "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.",
+  "Invite a new user by email": "Invite a new user by email",
+  "No existing user matched. Enter an email address to send this person a new-user invitation.": "No existing user matched. Enter an email address to send this person a new-user invitation.",
+  "Send invitation": "Send invitation",
+  "{name} was added to the workspace.": "{name} was added to the workspace."
 }

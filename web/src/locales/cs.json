@@ -362,7 +362,6 @@
   "Add and use": "Přidat a použít",
   "Add anyway": "Přesto přidat",
   "Add as": "Přidat jako",
-  "Add by email": "Přidat e-mailem",
   "Add calendar": "Přidat kalendář",
   "Add channel": "Přidat kanál",
   "Add column after": "Přidat sloupec za",
@@ -5549,7 +5548,6 @@
   "The passkey request expired or was already used. Try again.": "Požadavek na přístupový klíč vypršel nebo už byl použit. Zkus to znovu.",
   "The passphrase does not open this archive.": "Přístupová fráze tento archiv neotevře.",
   "The passphrase needs at least {n} characters.": "Přístupová fráze potřebuje alespoň {n} znaků.",
-  "The person needs an account on this server.": "Osoba potřebuje účet na tomto serveru.",
   "The photo is in the note. To get its text, turn on the assistant with a model that reads photos.": "Fotka je v poznámce. Pro získání jejího textu zapněte asistenta s modelem, který čte fotky.",
   "The picture could not be saved. Try again.": "Obrázek se nepodařilo uložit. Zkus to znovu.",
   "The planning list opens on it when you plan from this frame.": "Plánovací seznam se na něm otevře, když plánuješ z tohoto rámečku.",
@@ -8368,5 +8366,15 @@
   "Search workspaces, projects and labels": "Hledat pracovní prostory, projekty a štítky",
   "Make subtask of “{task}”": "Udělat podúkolem úkolu „{task}“",
   "Move out of “{task}”": "Vyjmout z úkolu „{task}“",
-  "Edit frame {title}…": "Upravit rámeček {title}…"
+  "Edit frame {title}…": "Upravit rámeček {title}…",
+  "Add member": "Add member",
+  "Find a user": "Find a user",
+  "Search name, email or pinyin…": "Search name, email or pinyin…",
+  "No existing user matches.": "No existing user matches.",
+  "No existing user matched “{query}” — invite a new user by email": "No existing user matched “{query}” — invite a new user by email",
+  "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.": "Search an existing user by name, email or pinyin. If no one matches, you can invite a new user by email.",
+  "Invite a new user by email": "Invite a new user by email",
+  "No existing user matched. Enter an email address to send this person a new-user invitation.": "No existing user matched. Enter an email address to send this person a new-user invitation.",
+  "Send invitation": "Send invitation",
+  "{name} was added to the workspace.": "{name} was added to the workspace."
 }
