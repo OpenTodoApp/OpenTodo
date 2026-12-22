@@ -1,1 +1,0 @@
-- **A start time holds back a task due today.** A task due today whose start time is later today now stays out of Today until then; an overdue task still shows. ([#3195](https://github.com/OpenTodoApp/OpenTodo/issues/3195))

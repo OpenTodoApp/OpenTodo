@@ -19,7 +19,7 @@ const LAYOUT_ICON: Record<ViewLayout, IconName> = { list: 'list', board: 'kanban
 const ROW_LAYOUT_ICON: Record<RowLayout, IconName> = { line: 'rows-3', detailed: 'rows-2' }
 
 /** The panel's content; also rendered on its own in stories and tests. */
-export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, onChange: change, groupOptions = GROUP_BY_OPTIONS as readonly V['groupBy'][], sortOptions = SORT_BY_OPTIONS, rowProps = ROW_PROPERTIES, sortFields = [], colorBy, tiles, alsoShow, onReset }: DisplayPanelProps<V>) {
+export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, onChange: change, groupOptions = GROUP_BY_OPTIONS as readonly V['groupBy'][], sortOptions = SORT_BY_OPTIONS, rowProps = ROW_PROPERTIES, sortFields = [], colorBy, tiles, alsoShow, startHold, onReset }: DisplayPanelProps<V>) {
   const [more, setMore] = useState(false)
   // After Reset its button goes: focus moves to the panel's first control (D7).
   const body = useRef<HTMLDivElement>(null)
@@ -104,6 +104,11 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
         {value.subProjects !== undefined && (
           <div className="pt-1" data-display-sub-projects>
             <Switch checked={value.subProjects} onChange={(on) => onChange({ subProjects: on })} label={t('Include sub-projects')} />
+          </div>
+        )}
+        {startHold && (
+          <div className="pt-1" data-display-start-hold>
+            <Switch checked={startHold.on} onChange={startHold.onChange} label={t('Wait for start times')} />
           </div>
         )}
         {value.subtasks !== undefined && (

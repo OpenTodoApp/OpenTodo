@@ -119,6 +119,17 @@ describe('Today', () => {
     await waitFor(() => titles().join() === 'Dated pick,Report', 'back to the dates')
   })
 
+  it('Wait for start times is off by default and stored for the account when switched on (#3195)', async () => {
+    await createTask({ title: 'Report', due: { date: TODAY } })
+    await show('today')
+    await waitFor(() => titles().length === 1, 'rows')
+    await openPanel()
+    const sw = () => panel()!.querySelector('[data-display-start-hold] [role="switch"]')!
+    expect(sw().getAttribute('aria-checked')).toBe('false')
+    await click(sw())
+    await waitFor(async () => (await prefs()).start_time_hold === 'on', 'stored')
+  })
+
   it('r g p then r g t: by priority, then by time of day, with the panel\'s words; r o m is Manual order (day-manual-order)', async () => {
     await createTask({ title: 'Urgent', due: { date: TODAY }, priority: 1 })
     await createTask({ title: 'Someday soon', due: { date: TODAY }, priority: 4 })

@@ -872,6 +872,11 @@ var Schema = map[string]map[string]Field{
 		// focus (GitHub issue #3273, OpenSpec change today-also-shows): a view
 		// id, "" for none; clients read an unknown or deleted view as none.
 		"today_view": {Kind: kString, Default: `""`},
+		// A task due today with a start time later today waits for it before
+		// Today lists it (GitHub issue #3195, OpenSpec change
+		// start-time-due-today): "on"; "" (the default) lists it all day.
+		// Clients read an unknown value as "".
+		"start_time_hold": {Kind: kString, Default: `""`},
 		// The account's task row layout (OpenSpec change row-layouts, design
 		// D1): "line" or "detailed", the layout of every list without its own
 		// choice; clients read an empty or unknown value as "line".

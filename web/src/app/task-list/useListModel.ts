@@ -23,6 +23,7 @@ import { useAccountRowLayout } from '../../lib/rowLayout'
 import { useReviewRow, useUserPrefsRow } from '../../lib/localData'
 import { focusTasks } from '../../lib/review'
 import { useTodayView } from './useTodayView'
+import { startTimeHolds } from '../../lib/startTimeHold'
 import { bentoList, readBento, readBentoOrder, readFocusStyle } from '../../lib/bento'
 import { othersTasksShown, upcomingStartsWithToday } from '../../lib/userPrefs'
 import { dayPartsOn } from '../../lib/dayParts'
@@ -308,7 +309,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   )).current
   const routeRef = useRef<ListScope>(scope)
   routeRef.current = scope
-  const viewTasks = viewOf.get(allTasks, route.view, listId, projects, today, zone, userId, upcomingToday, othersShown)
+  const viewTasks = viewOf.get(allTasks, route.view, listId, projects, today, startTimeHolds(accountPrefs) ? `${zone}|hold` : zone /* Wait for start times (#3195) changes Today's tasks */, userId, upcomingToday, othersShown)
   // The last day Upcoming lists, before its filters, so calendar events stay when a filter hides the tasks.
   // viewTasks already recomputes when the zone changes, so this follows it.
   const upcomingThrough = useMemo(() => {

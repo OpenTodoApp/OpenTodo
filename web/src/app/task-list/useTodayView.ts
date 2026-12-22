@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { useAllLabels, useLiveSections, useProjects, useUserPrefsRow } from '../../lib/localData'
 import { setTodayView, todayViewOf, todayViewTasks } from '../../lib/todayViewPref'
+import { setStartTimeHolds, startTimeHolds } from '../../lib/startTimeHold'
 import type { Task } from '../../lib/types'
 import { isDashboard } from '../../lib/views'
 import { act } from '../actionError'
@@ -34,4 +35,10 @@ export function useTodayViewOption(on: boolean): { value: string; views: readonl
     views: views.filter((v) => !isDashboard(v)).map((v) => ({ id: v.id, name: v.name })),
     onChange: (id: string) => act(setTodayView(id)),
   } : undefined, [on, row, views])
+}
+
+/** Today's Wait for start times (#3195, start-time-due-today): the account's choice, off by default. */
+export function useStartHoldOption(on: boolean): { on: boolean; onChange: (on: boolean) => void } | undefined {
+  const row = useUserPrefsRow()
+  return useMemo(() => on ? { on: startTimeHolds(row), onChange: (next: boolean) => act(setStartTimeHolds(next)) } : undefined, [on, row])
 }
