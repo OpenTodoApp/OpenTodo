@@ -15,4 +15,4 @@
 ## 3. Docs and checks
 
 - [x] 3.1 `docs/issue-import.md`, `docs/api.md`, CLI schema, changelog fragment (`make docs`, `make docs-check`)
-- [ ] 3.2 Shots of the editor at 1280 and 390 px, light and dark; `make check`
+- [x] 3.2 Shots of the editor at 1280 and 390 px, light and dark; `make check`
