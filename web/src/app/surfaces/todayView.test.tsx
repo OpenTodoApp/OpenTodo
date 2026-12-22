@@ -9,6 +9,7 @@ import { setDateTime } from '../../lib/dates'
 import { publishEncryption } from '../../lib/e2ee'
 import { createLabel } from '../../lib/labels'
 import { completeTask, createProject, createTask, resetDeviceId } from '../../lib/ops'
+import { setListDisplay } from '../../lib/listDisplay'
 import { mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
 import type { ShellListView } from '../../generated/bridge'
 import { resetPanel } from '../panel'
@@ -116,6 +117,17 @@ describe('the today view', () => {
     expect(view.cards.at(-1)).toMatchObject({ kind: 'close-day', end: true })
     expect(view.empty).toBeUndefined()
     expect(view.locked).toBe(false)
+  })
+
+  it('gives a nested Today parent its fold when Nest subtasks is on (nest-subtasks-more-views)', async () => {
+    const ids = await seed()
+    await setListDisplay({ kind: 'today' }, { subtasks: true })
+    await open()
+    await waitFor(() => !!seen && seen.sections.some((s) => s.rows.some((r) => r.id === ids.parent && r.fold)), 'the nested parent')
+    const rows = seen!.sections.flatMap((s) => s.rows)
+    expect(rows.find((r) => r.id === ids.parent)?.fold).toEqual({ open: true, collapse: 'Collapse subtasks', expand: 'Expand subtasks' })
+    // The open undated direct subtask is a contextual leaf, indented under its parent.
+    expect(rows.find((r) => r.title === 'Book hotel')).toMatchObject({ depth: 1, contextual: true })
   })
 
   it('says the day is empty, and carries the title alone while locked', async () => {

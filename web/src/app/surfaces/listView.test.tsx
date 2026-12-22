@@ -9,6 +9,7 @@ import { useDatabase } from '../../lib/db'
 import { setDateTime } from '../../lib/dates'
 import { publishEncryption } from '../../lib/e2ee'
 import { createLabel } from '../../lib/labels'
+import { setListDisplay } from '../../lib/listDisplay'
 import { createProject, createTask, resetDeviceId } from '../../lib/ops'
 import { createSection, saveViewMode, setSectionCollapsed } from '../../lib/sections'
 import { mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
@@ -101,6 +102,21 @@ describe('the list view', () => {
     toggleCollapsed(parentId, true)
     await waitFor(() => !titlesSent(live!.view!).includes('Draft the outline'), 'the subtask folded')
     expect(groupsOnScreen()).not.toContain('Draft the outline')
+    expect(live!.view!.sections.flatMap((s) => s.rows).find((r) => r.id === parentId)?.fold).toMatchObject({ open: false })
+    toggleCollapsed(parentId, false)
+  })
+
+  it('folds Upcoming’s nested subtasks when Nest subtasks is on (nest-subtasks-more-views)', async () => {
+    await seed()
+    const parentId = await createTask({ title: 'Plan trip', due: { date: '2026-10-31' } }); step()
+    const childId = await createTask({ title: 'Book flights', due: { date: '2026-10-31' }, parent_id: parentId }); step()
+    await setListDisplay({ kind: 'upcoming' }, { subtasks: true })
+    const view = await same({ view: 'upcoming' }, 'Book flights')
+    const rows = view.sections.flatMap((s) => s.rows)
+    expect(rows.find((r) => r.id === parentId)?.fold).toEqual({ open: true, collapse: 'Collapse subtasks', expand: 'Expand subtasks' })
+    expect(rows.find((r) => r.id === childId)?.depth).toBe(1)
+    toggleCollapsed(parentId, true)
+    await waitFor(() => !titlesSent(live!.view!).includes('Book flights'), 'the subtask folded')
     expect(live!.view!.sections.flatMap((s) => s.rows).find((r) => r.id === parentId)?.fold).toMatchObject({ open: false })
     toggleCollapsed(parentId, false)
   })

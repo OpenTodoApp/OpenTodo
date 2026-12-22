@@ -1054,6 +1054,14 @@ var Schema = map[string]map[string]Field{
 		"inbox_hidden_props": {Kind: kStringList, Default: `[]`},
 		// The Inbox's undated tasks under a date order, as a project's undated.
 		"inbox_undated": {Kind: kString, Default: `""`},
+		// Anytime's Nest subtasks (OpenSpec change nest-subtasks-more-views): "nested"
+		// lists a subtask under its parent in the same project group; anything else
+		// reads as flat. Settings, never content.
+		"anytime_subtasks": {Kind: kString, Default: `""`},
+		// Someday's Nest subtasks: "nested" or flat, as anytime_subtasks.
+		"someday_subtasks": {Kind: kString, Default: `""`},
+		// Assigned to me's Nest subtasks: "nested" or flat, as anytime_subtasks.
+		"assigned_subtasks": {Kind: kString, Default: `""`},
 		// The person's names for the four priority levels (OpenSpec change
 		// priority-names, design D1): one field per level so two devices
 		// renaming different levels offline both keep their edit. "" means the

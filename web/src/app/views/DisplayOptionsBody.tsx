@@ -27,11 +27,12 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
   useEffect(() => {
     if (!resetting.current || onReset) return
     resetting.current = false
-    body.current?.querySelector<HTMLElement>('[tabindex="0"], select')?.focus()
+    body.current?.querySelector<HTMLElement>('[tabindex="0"], select, [role="switch"], button')?.focus()
   })
   const onChange = (patch: Partial<PanelValue>) => change(patch as Partial<V>)
   const hiddenNow = value.hidden
-  const fieldOptions = fieldSortOptions(sortFields, value.sortBy, t('Unavailable custom field'))
+  // A view with a fixed order offers no Order by, direction or No date (nest-subtasks-more-views).
+  const fieldOptions = sortOptions.length > 0 ? fieldSortOptions(sortFields, value.sortBy, t('Unavailable custom field')) : []
   const toggle = (p: RowProperty) => {
     if (!hiddenNow) return
     const hidden = hiddenNow.includes(p) ? hiddenNow.filter((x) => x !== p) : [...hiddenNow, p]
@@ -62,7 +63,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
             {groupOptions.map((g) => <option key={g} value={g}>{GROUP_LABEL[g]}</option>)}
           </select>
         </OptionRow>}
-        <OptionRow label={t('Order by')}>
+        {sortOptions.length > 0 && <OptionRow label={t('Order by')}>
           <select className="ui-input w-full py-1 text-meta" aria-label={t('Order by')} value={value.sortBy}
             // Urgency starts most urgent first, its ascending (urgency-sort D1); the direction stays under More options.
             onChange={(e) => onChange(orderPatch(e.target.value as SortBy))}>
@@ -71,7 +72,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
               {fieldOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </optgroup>}
           </select>
-        </OptionRow>
+        </OptionRow>}
         {colorBy && (
           <OptionRow label={t('Colour by')}>
             <select className="ui-input w-full py-1 text-meta" aria-label={t('Colour by')} value={colorBy.mode} data-display-color-by
@@ -124,7 +125,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
           </div>
         )}
       </div>}
-      <div className="border-t border-soft">
+      {sortOptions.length > 0 && <div className="border-t border-soft">
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)} data-display-more
           className="flex w-full items-center gap-1.5 px-3 py-2.5 text-start text-default hover:bg-sunken">
           <Icon name="chevron-right" size="xs" className={`text-faint transition-transform duration-(--duration-ui) ${more ? 'rotate-90' : ''}`} />
@@ -150,7 +151,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
             </OptionRow>}
           </div>
         )}
-      </div>
+      </div>}
       {onReset && (
         <div className="border-t border-soft p-1.5">
           <button type="button" data-display-reset onClick={() => { resetting.current = true; onReset() }}
