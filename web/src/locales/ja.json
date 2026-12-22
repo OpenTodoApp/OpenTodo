@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "ワークスペース、プロジェクト、ラベルを検索",
   "Make subtask of “{task}”": "「{task}」のサブタスクにする",
   "Move out of “{task}”": "「{task}」から出す",
-  "Edit frame {title}…": "フレーム {title} を編集…"
+  "Edit frame {title}…": "フレーム {title} を編集…",
+  "Unfinished": "Unfinished",
+  "In Progress": "In Progress",
+  "Nothing past its deadline.": "Nothing past its deadline.",
+  "Nothing in progress.": "Nothing in progress."
 }

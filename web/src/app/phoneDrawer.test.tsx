@@ -45,7 +45,7 @@ describe('the phone drawer at 390 px', () => {
       await setMethodMode(mode)
       const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
       await waitFor(() => primary().length >= 3)
-      expect(primary().map((p) => p.split(',')[0])).toEqual(['Anytime', 'Calendar', 'Views'])
+      expect(primary().map((p) => p.split(',')[0])).toEqual(['Anytime', 'Calendar', 'Views', 'Unfinished', 'In Progress'])
       await r.unmount()
     }
   })
@@ -55,7 +55,7 @@ describe('the phone drawer at 390 px', () => {
     await applyOps([{ id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'today,inbox,views,upcoming,calendar', ts: Date.now() + 1000, device: 'laptop' }] as never)
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => primary().length >= 3 && primary()[0].startsWith('Views'))
-    expect(primary().map((p) => p.split(',')[0])).toEqual(['Views', 'Calendar', 'Anytime'])
+    expect(primary().map((p) => p.split(',')[0])).toEqual(['Views', 'Calendar', 'Anytime', 'Unfinished', 'In Progress'])
     await r.unmount()
   })
 

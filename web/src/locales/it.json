@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "Cerca spazi di lavoro, progetti ed etichette",
   "Make subtask of “{task}”": "Rendi sottoattività di «{task}»",
   "Move out of “{task}”": "Togli da «{task}»",
-  "Edit frame {title}…": "Modifica la cornice {title}…"
+  "Edit frame {title}…": "Modifica la cornice {title}…",
+  "Unfinished": "Unfinished",
+  "In Progress": "In Progress",
+  "Nothing past its deadline.": "Nothing past its deadline.",
+  "Nothing in progress.": "Nothing in progress."
 }

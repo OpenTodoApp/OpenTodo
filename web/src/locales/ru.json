@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "Искать рабочие пространства, проекты и метки",
   "Make subtask of “{task}”": "Сделать подзадачей «{task}»",
   "Move out of “{task}”": "Вынести из «{task}»",
-  "Edit frame {title}…": "Изменить рамку {title}…"
+  "Edit frame {title}…": "Изменить рамку {title}…",
+  "Unfinished": "Unfinished",
+  "In Progress": "In Progress",
+  "Nothing past its deadline.": "Nothing past its deadline.",
+  "Nothing in progress.": "Nothing in progress."
 }

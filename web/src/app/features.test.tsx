@@ -77,7 +77,7 @@ describe('featureOn', () => {
 
   it('classifies every route: gated by one feature, or always on', () => {
     // A new route must be added to ROUTE_FEATURES or to this list on purpose.
-    const alwaysOn = ['inbox', 'today', 'upcoming', 'someday', 'anytime', 'completed', 'assigned', 'project', 'task', 'label', 'labels',
+    const alwaysOn = ['inbox', 'today', 'upcoming', 'someday', 'anytime', 'completed', 'unfinished', 'in-progress', 'assigned', 'project', 'task', 'label', 'labels',
       'projects', 'filter', 'views', 'view', 'settings', 'theme-editor', 'import', 'triage', 'trash', 'feed', 'workspace-activity', 'ask', 'display',
       'waiting', 'invite', 'project-invite', 'workspace-invite', 'reset', 'confirm-email', 'forgot', 'verify', 'public', 'share', 'help',
       // Goals is a personal preference (user_prefs.goals), not a workspace feature: its space hides while off.

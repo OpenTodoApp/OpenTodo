@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "Çalışma alanlarında, projelerde ve etiketlerde ara",
   "Make subtask of “{task}”": "“{task}” görevinin alt görevi yap",
   "Move out of “{task}”": "“{task}” görevinden çıkar",
-  "Edit frame {title}…": "{title} çerçevesini düzenle…"
+  "Edit frame {title}…": "{title} çerçevesini düzenle…",
+  "Unfinished": "Unfinished",
+  "In Progress": "In Progress",
+  "Nothing past its deadline.": "Nothing past its deadline.",
+  "Nothing in progress.": "Nothing in progress."
 }

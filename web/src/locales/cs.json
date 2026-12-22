@@ -8368,5 +8368,9 @@
   "Search workspaces, projects and labels": "Hledat pracovní prostory, projekty a štítky",
   "Make subtask of “{task}”": "Udělat podúkolem úkolu „{task}“",
   "Move out of “{task}”": "Vyjmout z úkolu „{task}“",
-  "Edit frame {title}…": "Upravit rámeček {title}…"
+  "Edit frame {title}…": "Upravit rámeček {title}…",
+  "Unfinished": "Unfinished",
+  "In Progress": "In Progress",
+  "Nothing past its deadline.": "Nothing past its deadline.",
+  "Nothing in progress.": "Nothing in progress."
 }

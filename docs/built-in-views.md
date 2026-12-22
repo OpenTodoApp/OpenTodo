@@ -38,9 +38,9 @@ Each view works offline, from your device's tasks. Today and Upcoming have [a pa
 
 Today, Upcoming, Anytime and Someday leave out tasks [assigned to someone else](roles-and-assignments.md#assign-tasks).
 
-The sidebar keeps Inbox, Today, Upcoming, Anytime, Calendar and **Views** at the top. Waiting, Someday and Assigned to me are on the **Views** page; the rest are in **More**. Inbox and Today show open-task counts.
+The sidebar keeps Inbox, Today, Upcoming, Anytime, Calendar, **Views**, Unfinished and In Progress at the top; Waiting, Someday and Assigned to me are on **Views**, the rest in **More**.
 
-Each project can also be shown three ways: as a **List**, as a **Board** with a column per section, or as a **Timeline** of its dates with arrows between tasks that wait for each other. Press <kbd>v</kbd> to cycle through them; see [Sections and boards](sections-and-boards.md).
+Each project can also be a **List**, a **Board** with a column per section, or a **Timeline** of its dates with dependency arrows. Press <kbd>v</kbd> to cycle; see [Sections and boards](sections-and-boards.md).
 
 ## Anytime, for when you have time
 
@@ -50,7 +50,7 @@ Anytime lists every open task that has no due date, no deadline and no start dat
 
 ## Park ideas in Someday
 
-Someday holds the tasks you parked: ideas and maybes you don't want to see every day; [quick add](quick-add.md) here parks what you add. They stay out of Today, Upcoming, Anytime and the counts, and are listed here by project and under **Later** in their project. Press <kbd>n</kbd> on a task to park it or bring it back.
+Someday holds parked tasks; [quick add](quick-add.md) here parks what you add. They stay out of Today, Upcoming, Anytime and counts, listed here by project and under **Later** in their project. Press <kbd>n</kbd> to park or restore one.
 
 ## Quick filters
 

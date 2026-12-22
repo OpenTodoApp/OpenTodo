@@ -6302,8 +6302,8 @@
     "web/src/app/ShareDialog.tsx"
   ],
   "Edit…": [
-    "web/src/app/habits/HabitBoard.tsx",
     "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
@@ -8980,6 +8980,11 @@
   "In Plan: the span one week later": [
     "web/src/lib/shortcuts.ts"
   ],
+  "In Progress": [
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/task-list/useListScreen.tsx"
+  ],
   "In Quarter: back to today": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -11120,6 +11125,7 @@
   ],
   "More ways to check in {title}": [
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
@@ -12930,6 +12936,9 @@
   "Nothing here yet.": [
     "web/src/app/notes/NoteDetails.tsx"
   ],
+  "Nothing in progress.": [
+    "web/src/app/task-list/ListChrome.tsx"
+  ],
   "Nothing is assigned to you.": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
@@ -13006,6 +13015,9 @@
     "web/src/app/ProjectsTable.tsx"
   ],
   "Nothing parked for later.": [
+    "web/src/app/task-list/ListChrome.tsx"
+  ],
+  "Nothing past its deadline.": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Nothing planned": [
@@ -13709,7 +13721,7 @@
     "web/src/app/TrackingIndicator.tsx",
     "web/src/app/TriageBar.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
-    "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/addFromBar.ts",
     "web/src/app/review/ProjectWalk.tsx",
@@ -22582,6 +22594,11 @@
   "Unexpected text {text} at position {pos}; quote names after \"@\" or \"#\", or use search:": [
     "web/src/lib/filter/parse.ts"
   ],
+  "Unfinished": [
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/task-list/useListScreen.tsx"
+  ],
   "Unit": [
     "web/src/app/goals/GoalForm.tsx",
     "web/src/app/habits/HabitForm.tsx"
@@ -22768,6 +22785,7 @@
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
