@@ -606,6 +606,13 @@ describe('the Project widget\'s saved views (widget-saved-view)', () => {
     expect(out.map((v) => [v.id, v.name, v.count, v.tasks.map((x) => x.id)])).toEqual([['a', 'View a', 1, ['picked']], ['b', 'View b', 1, ['picked']]])
   })
 
+  it('the Today widget leads with the saved view Today also shows (today-also-shows)', () => {
+    const dated = task('dated', { due: { date: '2026-10-22' } } as Partial<Task>)
+    const undated = task('undated')
+    const w = shellWidget([dated, undated], '2026-10-22', NOW, false, null, [], undefined, [undated, dated])
+    expect([w.count, w.tasks.map((x) => x.id)]).toEqual([2, ['undated', 'dated']])
+  })
+
   it('locked: ids and counts only', () => {
     expect(shellViews(tasks, [view('b', '@today', 0)], ctx, true)).toEqual([{ id: 'b', count: 1, tasks: [] }])
   })

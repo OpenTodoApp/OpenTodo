@@ -17,6 +17,12 @@ export function setTodayView(id: string): Promise<void> {
   return mutate('user_prefs', USER_PREFS_ID, { today_view: id })
 }
 
+/** The open tasks of the view the account chose, none without one (the widgets' Today). */
+export function pickedForToday(row: Pick<UserPrefs, 'today_view'> | null | undefined, views: readonly View[], ctx: ViewContext): Task[] {
+  const view = todayViewOf(row, views)
+  return view ? todayViewTasks(view, ctx) : []
+}
+
 /** The view's open tasks in its own order and grouping, flattened; none when its query does not compile. */
 export function todayViewTasks(view: View, ctx: ViewContext): Task[] {
   const r = runView(view, ctx)

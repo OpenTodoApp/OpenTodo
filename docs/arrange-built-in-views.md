@@ -20,7 +20,7 @@ order: 22
 | **Upcoming** | One group per day | Per day, as in Today | Off |
 | **Inbox** | **[Section](sections-and-boards.md#ideas-for-sections)**, None, Due date, Deadline, Priority or Label | **Manual order**, Priority, Due date, Created, Deadline, Title or [Urgency](urgency-order.md) | Always under their parent |
 
-Bold is the default. Each view has **Rows** (One line or Detailed) and, under **More options**, the direction. Today adds [**Completed tasks**](today-limit.md#done-today) and **Also show**, a [saved view](saved-views.md) listed under your focus.
+Bold is the default. Each has **Rows** (One line or Detailed) and, under **More options**, the direction. Today adds [**Completed tasks**](today-limit.md#done-today) and **Also show**, a [saved view](saved-views.md) listed under your focus, counted in your day.
 
 By **Project**, headers show project icons; by **Deadline**, Today names passed ones **Deadline passed**.
 

@@ -9,7 +9,7 @@ import { badgeMode, onBadgeModeChange, shellBadge } from './appBadge'
 import { calendarTasks } from './calendar'
 import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, viewedTask, viewerZone } from './dates'
 import { reminderBody } from './reminderBody'
-import { groupToday, groupUpcoming, todayList, upcomingList, withoutArchived } from './dayLists'
+import { groupToday, groupUpcoming, todayList, upcomingList, withPicked, withoutArchived } from './dayLists'
 import { monthGrid } from './month'
 import { db, getMeta, setMeta } from './db'
 import { blockedMap } from './dependencies'
@@ -38,6 +38,7 @@ import type { Membership } from './types'
 import type { Label, Project, Reminder, Task, UserPrefs, View } from './types'
 import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
+import { pickedForToday } from './todayViewPref'
 import { activeViews, compareTasks, isDashboard, restsBetweenCheckIns, runView } from './views'
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
@@ -146,8 +147,9 @@ function widgetDetails(task: Task, progress: ReadonlyMap<string, Progress>): She
  * D6); `due` is a row's due date, the occurrence the widget names. `progress`: every parent's
  * subtasks, for the rows' details (widget-rows-like-app D1).
  */
-export function shellWidget(tasks: readonly Task[], today: string, now: number, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS): ShellWidgetData {
-  const list = todayList(tasks.filter((task) => !task.deleted_at && !task.completed_at), today, me)
+export function shellWidget(tasks: readonly Task[], today: string, now: number, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, picked: readonly Task[] = []): ShellWidgetData {
+  // The saved view Today also shows (today-also-shows) leads, as on the page.
+  const list = withPicked(todayList(tasks.filter((task) => !task.deleted_at && !task.completed_at), today, me), picked)
   const names = new Map(projects.map((p) => [p.id, p.name]))
   const rows = list.slice(0, WIDGET_MAX).map((task) => {
     const due = localDueOf(task.due)
@@ -582,8 +584,10 @@ async function publishToday(now = Date.now()): Promise<void> {
   const inboxDisplay = listDisplayOf('inbox', prefs)
   // The rows' subtask counts, over every stored row as the app's lists count them (widget-rows-like-app D1).
   const progress = progressMap(tasks)
+  const liveLabels = labels.filter((l) => !l.deleted_at)
+  const liveProjects = projects.filter((p) => !p.deleted_at)
   publishWidget({
-    ...shellWidget(open, today, now, locked, me, projects, progress),
+    ...shellWidget(open, today, now, locked, me, projects, progress, pickedForToday(prefs, views, { today, labels: liveLabels, projects: liveProjects, tasks: open, me })),
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
     today,
     dayStart: currentDayStart(),
@@ -600,7 +604,7 @@ async function publishToday(now = Date.now()): Promise<void> {
     // Each in its project's own order (Display options, project_prefs sort_by and sort_dir).
     projects: shellProjects(open, projects, locked, progress, new Map(projectPrefs.map((row) => [row.id, listDisplayOf('project', row)]))),
     // Saved views the Project widget may show instead (widget-saved-view).
-    views: shellViews(open, views, { today, labels: labels.filter((l) => !l.deleted_at), projects: projects.filter((p) => !p.deleted_at), me }, locked, progress),
+    views: shellViews(open, views, { today, labels: liveLabels, projects: liveProjects, me }, locked, progress),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks
     // (the current workspace's visible open tasks), only to a shell that sets it.
     ...(has('badge') ? { badge: shellBadge(deriveSets(byIdOrder(tasks), projects, workspaces).here.filter((task) => !task.completed_at), today, me, badgeMode()) } : {}),
