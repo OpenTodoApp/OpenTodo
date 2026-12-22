@@ -167,12 +167,17 @@ func platformHolding(entry string) (Platform, bool) {
 // DisplayName is the name a person is shown for this client (OpenSpec change
 // oauth-self-registered-consent): the name an owner gave a client created in
 // Settings, never the name an anonymous registrant chose. A self-registered
+// client registered for a loopback redirect is shown as an app on the
+// person's computer, never as a known platform; another self-registered
 // client is named after the platform its registered redirect addresses belong
 // to, or after the host of its first address when they belong to no single
 // platform.
 func (c Client) DisplayName() string {
 	if !c.Dynamic {
 		return c.Name
+	}
+	if c.Loopback() {
+		return LocalAppName
 	}
 	var platform Platform
 	for i, r := range c.RedirectURIs {

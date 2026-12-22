@@ -1,6 +1,6 @@
 ---
 title: OAuth clients for AI assistants
-summary: Connect an app that signs in with OAuth instead of taking a pasted token, such as Google Gemini, ChatGPT or Claude (claude.ai).
+summary: Connect an app that signs in with OAuth instead of taking a pasted token, such as Google Gemini, ChatGPT, Claude (claude.ai) or Codex.
 audience: developer
 section: Integrations
 specs: [mcp-server]
@@ -17,16 +17,23 @@ to `/mcp`, so such a client signs in and works like any other MCP client
 afterwards.
 
 OpenTodo knows the redirect addresses of three apps, as their makers document
-them, and accepts nothing else unless the owner adds an address:
+them, and accepts the loopback redirects of local apps on the person's computer
+(RFC 8252 §7.3). The owner can add any other address.
 
 | App | Redirect addresses accepted | Source |
 | --- | --- | --- |
 | Gemini | `https://oauth-redirect.googleusercontent.com/r/…` and `/a/…`, and the same on `oauth-redirect-sandbox` and `oauth-redirect-test` | [Google](https://developers.google.com/connected-apps/mcp/oauth) |
 | ChatGPT | `https://chatgpt.com/connector/oauth/…` and `https://chatgpt.com/connector_platform_oauth_redirect` | [OpenAI](https://developers.openai.com/apps-sdk/build/auth) |
 | Claude | `https://claude.ai/api/mcp/auth_callback` and `https://claude.com/api/mcp/auth_callback` | [Anthropic](https://claude.com/docs/connectors/building/authentication) |
+| Local app (such as Codex) | `http://127.0.0.1:<any port>/…` and `http://[::1]:<any port>/…`; the port is ignored when matching | [RFC 8252 §7.3](https://www.rfc-editor.org/rfc/rfc8252#section-7.3) |
 
 `…` is one path segment the app chooses, such as ChatGPT's callback id; nothing
-after it, no query and no other host is accepted.
+after it, no query and no other host is accepted. For a local app, the loopback
+host literal and the path and query are matched exactly, and only the port may
+change between registration and each sign-in. `http://localhost`, other `http`
+hosts and `https` loopback addresses are refused. A local app is a public
+client: it registers itself without a secret (`token_endpoint_auth_method:
+none`), PKCE S256 is required, and its refresh token rotates on every refresh.
 
 It is off with the endpoint: enable AI assistants in **Settings → Integrations →
 AI assistants** first, or every address below answers 404.
@@ -103,13 +110,49 @@ automatically**), with **Read only** access. A client made for Claude also
 accepts `https://claude.com/api/mcp/auth_callback`, which Anthropic has said the
 address may become.
 
+## Connecting Codex
+
+Codex (the CLI, IDE extension and ChatGPT desktop app) signs in with OAuth
+through a loopback redirect. It registers itself, so there is no client ID or
+secret to copy, and it always gets **Read only** access.
+
+1. Add the server:
+
+   ```bash
+   codex mcp add opentodo --url https://<your-server>/mcp
+   ```
+
+2. Sign in:
+
+   ```bash
+   codex mcp login opentodo
+   ```
+
+3. Codex opens the browser (or prints the address). Sign in to OpenTodo if
+   asked. OpenTodo asks **Connect Local app on this computer to your account?**
+   and shows the loopback address the answer goes to (`127.0.0.1:<port>` or
+   `[::1]:<port>`). Press **Allow**.
+4. Back in Codex the server is connected. Its access token appears as
+   `MCP: Local app on this computer` under **Settings → Integrations → API
+   tokens**, and the connection under **Settings → Account → Security →
+   Session**.
+
+Codex may listen on a different port each time it signs in. OpenTodo ignores
+the port when matching `http://127.0.0.1:<port>/…` and
+`http://[::1]:<port>/…`, while still requiring the same loopback host literal,
+path and query. `http://localhost` and other `http` addresses are refused.
+Codex gets **Read only**; create a client in Settings for an app that may make
+changes.
+
 ## Other apps
 
-For an app that is not in the list, choose **App: Other app** and enter its
-redirect address: the exact address the app returns to after sign-in, as its
-documentation names it. It must start with `https://`, and it is matched exactly:
-no wildcard, no other path, no query the app adds later. Only the owner can add
-such an address; an app cannot register one itself.
+For an app that is not in the list and does not use a loopback redirect, choose
+**App: Other app** and enter its redirect address: the exact address the app
+returns to after sign-in, as its documentation names it. It must start with
+`https://`, and it is matched exactly: no wildcard, no other path, no query the
+app adds later. Only the owner can add such an address; an app cannot register
+one itself. A local app using `http://127.0.0.1` or `http://[::1]` (such as
+Codex above) registers itself instead.
 
 ## What the assistant sees
 
@@ -124,15 +167,16 @@ client reads only.
 | Address | What it is |
 | --- | --- |
 | `/.well-known/oauth-protected-resource` | RFC 9728 document naming this server as the authorization server for `/mcp` |
-| `/.well-known/oauth-authorization-server` | RFC 8414 metadata: endpoints, `authorization_code` and `refresh_token`, S256 only |
-| `POST /oauth/register` | RFC 7591 dynamic registration, accepted only for the redirect addresses of Gemini, ChatGPT and Claude above |
+| `/.well-known/oauth-authorization-server` | RFC 8414 metadata: endpoints, `authorization_code` and `refresh_token`, S256 only, and `token_endpoint_auth_methods_supported` `client_secret_post`, `client_secret_basic` and `none` |
+| `POST /oauth/register` | RFC 7591 dynamic registration, accepted only for the redirect addresses of Gemini, ChatGPT and Claude above, or for loopback redirects of a local app (a public client with no secret) |
 | `GET /oauth/authorize` | The browser step; needs a signed-in session and sends it to the consent dialog |
-| `POST /oauth/token` | Code exchange (`client_secret_post` or `client_secret_basic`) and refresh |
+| `POST /oauth/token` | Code exchange (`client_secret_post` or `client_secret_basic` for a confidential client, `client_id` alone for a public loopback client) and refresh; PKCE S256 is required |
 | `POST /oauth/revoke` | RFC 7009 revocation by the client of its own access or refresh token |
 
 Every access token is an ordinary OpenTodo API token, so it appears in
 **Settings → Integrations → API tokens** as `MCP: <client name>` (`MCP: Gemini` for a
-client that registered itself), is refused on
+client that registered itself for Gemini, `MCP: Local app on this computer` for
+a loopback client), is refused on
 everything except the MCP endpoint's tools, and dies with the account. Access
 tokens stop working after an hour. The refresh token lasts 180 days from its last use.
 
@@ -151,9 +195,10 @@ A code is issued only when you press **Allow** in the consent dialog, so a link
 someone sends you can't connect an app to your account on its own: only allow a
 connection you started yourself. Anyone can register a client for Gemini's,
 ChatGPT's or Claude's address, under any name, so the dialog names a client that
-registered itself after its app (**Connect Gemini to your account?**) and shows
-the name it chose only in quotes; AI apps and its `MCP:` token use the
-app's name too. If you did not just start connecting that app, press **Cancel**.
+registered itself after its app (**Connect Gemini to your account?**), names a
+loopback client **Local app on this computer**, and shows the name it chose only
+in quotes; AI apps and its `MCP:` token use the app's name too. If you did not
+just start connecting that app, press **Cancel**.
 The audit log records
 `mcp_oauth.client_created`, `mcp_oauth.granted`, `mcp_oauth.revoked`,
 `mcp_oauth.refresh_reused`, `mcp_oauth.disconnected` and `mcp_oauth.client_deleted` with the client id, never a secret
@@ -178,9 +223,10 @@ or token.
   the address clients use (cookies, passkeys and these redirects are host-bound).
 - Demo instances refuse registration, authorization and the token endpoints: a
   sandbox must not hand out credentials.
-- A client that registers itself always gets **Read only** access and a client
-  secret (`client_secret_post`); create the client in Settings for **Can make
-  changes**.
+- A client that registers itself always gets **Read only** access. A platform
+  client gets a client secret (`client_secret_post`); a loopback client is a
+  public client with no secret (`none`) and PKCE. Create the client in Settings
+  for **Can make changes**.
 - Self-registration is limited to five a minute per address, and clients that
   registered themselves but were never authorized are removed after a day.
 - The server never calls out during this flow; it only answers.
