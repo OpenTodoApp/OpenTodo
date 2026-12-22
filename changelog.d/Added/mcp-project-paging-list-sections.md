@@ -1,0 +1,1 @@
+- **MCP: list_projects pages past 200 and a new list_sections tool.** An account with more than 200 projects can now reach the rest with `limit` and `cursor` (`next_cursor` in the result), and `list_sections(project_id)` lists one project's sections without needing the project in the first page of `list_projects`.
