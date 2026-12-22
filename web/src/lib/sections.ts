@@ -209,10 +209,18 @@ export function nextViewMode(mode: ProjectViewMode): ProjectViewMode {
 const modeKey = (projectId: string) => `view-mode:${projectId}`
 const collapsedKey = (projectId: string) => `collapsed-sections:${projectId}`
 
+const DEFAULT_VIEW_MODE_KEY = 'view-mode:default'
+
+/** On first boot this device defaults projects to Board; an explicit per-project layout always wins. */
+export async function bootDefaultProjectViewMode(): Promise<void> {
+  if ((await getMeta<string | null>(DEFAULT_VIEW_MODE_KEY, null)) === null) await setMeta(DEFAULT_VIEW_MODE_KEY, 'board')
+}
+
 export async function loadViewMode(projectId: string): Promise<ProjectViewMode> {
-  // A project opens as a board until this device stores another layout; unknown values read as the board.
-  const v = await getMeta<string>(modeKey(projectId), 'board')
-  return v === 'list' || v === 'board' || v === 'timeline' || v === 'calendar' ? v : 'board'
+  const v = await getMeta<string | null>(modeKey(projectId), null)
+  if (v === 'list' || v === 'board' || v === 'timeline' || v === 'calendar') return v
+  // New devices default projects to Board (bootDefaultProjectViewMode); unknown stored values follow the device default too.
+  return (await getMeta<string>(DEFAULT_VIEW_MODE_KEY, 'list')) === 'board' ? 'board' : 'list'
 }
 
 export async function saveViewMode(projectId: string, mode: ProjectViewMode): Promise<void> {

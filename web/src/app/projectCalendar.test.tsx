@@ -110,10 +110,10 @@ describe('a project\'s Calendar layout', () => {
     await r.unmount()
   })
 
-  it('an unknown stored layout reads as the board', async () => {
+  it('an unknown stored layout reads as the list, as an older device reads Calendar', async () => {
     const { home } = await seed()
     await setMeta(`view-mode:${home}`, 'gantt')
-    expect(await loadViewMode(home)).toBe('board')
+    expect(await loadViewMode(home)).toBe('list')
     await saveViewMode(home, 'calendar')
     expect(await getMeta(`view-mode:${home}`, '')).toBe('calendar')
   })

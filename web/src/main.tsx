@@ -11,6 +11,7 @@ import { storeCataloguesOnceControlled } from './lib/i18n/catalog'
 import { logUnhandledRejections, watchAppUpdates } from './lib/appUpdate'
 import { announcePainted, has, installShellLinks, shell } from './lib/shell'
 import { openThemeLinkAtStart } from './app/themeLink'
+import { bootDefaultProjectViewMode } from './lib/sections'
 
 // Bottom sheets sit above the on-screen keyboard; the focused field stays visible.
 watchVisualViewport()
@@ -66,7 +67,7 @@ const themeLink = openThemeLinkAtStart().catch(() => undefined)
 
 // The last language applied on this device (else the browser's) is loaded before
 // the first render, so there is no flash of English (app-localization D3).
-void Promise.all([bootLanguage(), themeLink]).finally(() => {
+void Promise.all([bootLanguage(), themeLink, bootDefaultProjectViewMode()]).finally(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <ErrorBoundary>
