@@ -13,3 +13,7 @@
 
 - [x] 3.1 `docs/group-and-order.md`, `docs/sections-and-boards.md`, `docs/sync.md`; changelog fragment and OpenSpec delta
 - [x] 3.2 `vitest`, `tsc --noEmit`, `make i18n-check`, `make openspec-validate`, `go test ./internal/sync ./internal/httpapi`
+
+## Final verification
+
+- [ ] Run the full upstream checks after review and resolve any findings.
