@@ -11,7 +11,7 @@ import (
 // reachable with limit and cursor.
 func TestListProjectsPaged(t *testing.T) {
 	f := newFixture(t)
-	for i := 0; i < 205; i++ {
+	for i := range 205 {
 		f.put("u1", "project", fmt.Sprintf("p%03d", i), map[string]any{"name": fmt.Sprintf("Project %03d", i), "position": i})
 	}
 	c := Caller{UserID: "u1", Scope: "read"}

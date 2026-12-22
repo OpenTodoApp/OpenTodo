@@ -63,14 +63,6 @@ func init() {
 		read: (*Registry).listProjects,
 	})
 	register(tool{
-		def: readDef("list_sections", "List sections",
-			"List the sections (board columns) of one project in board order, with their ids, names and flow mode. Use a section id with create_tasks or update_tasks to put a task in that column.",
-			object([]string{"project_id"}, map[string]any{
-				"project_id": map[string]any{"type": "string", "description": "Project id (see list_projects)."},
-			})),
-		read: (*Registry).listSections,
-	})
-	register(tool{
 		def: readDef("list_tasks", "List tasks",
 			"List tasks with filters. view: all (default), inbox (open tasks without a project that are not scheduled: no do-on date, start date or Someday), today (open tasks due today or overdue, overdue first), upcoming (open tasks due after today), someday (open tasks parked in Someday) or anytime (open tasks with no do-on date, deadline or start). blocked: true lists only tasks waiting for an open task, false only the others. available: true lists only tasks that can be done now (open, not blocked, not waiting for an earlier step of a sequential project or section, neither in Someday nor starting later), false only the others. "+
 				"Tasks of archived projects are left out unless project_id names that project. Results are paged: pass next_cursor back as cursor.",
@@ -124,6 +116,14 @@ func init() {
 				"timezone": timezoneProp,
 			})),
 		read: (*Registry).todaySummary,
+	})
+	register(tool{
+		def: readDef("list_sections", "List sections",
+			"List the sections (board columns) of one project in board order, with their ids, names and flow mode. Use a section id with create_tasks or update_tasks to put a task in that column.",
+			object([]string{"project_id"}, map[string]any{
+				"project_id": map[string]any{"type": "string", "description": "Project id (see list_projects)."},
+			})),
+		read: (*Registry).listSections,
 	})
 }
 
