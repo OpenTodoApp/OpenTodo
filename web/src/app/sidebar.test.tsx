@@ -585,55 +585,52 @@ describe('tree defaults and bulk toggles (sidebar-groups 2.2)', () => {
     await r.unmount()
   })
 
-  it('the shared mark keeps \'Shared project\' in the row\'s name, outside the trail (sidebar-room D4)', async () => {
+  it('the shared mark keeps \'Shared project\' in the row\'s name beside the always-visible count', async () => {
     const shared = await createProject({ name: 'Home renovation' })
     await db.memberships.put({ projectId: shared, scope: `project:${shared}`, role: 'editor', members: [] } as unknown as Membership)
     await createTask({ title: 'Quotes', project_id: shared })
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => !!r.container.querySelector('[data-shared-mark]') && !!r.container.querySelector('[data-row-trail] [data-count]'), 'the shared mark and the count')
+    await waitFor(() => !!r.container.querySelector('[data-shared-mark]') && !!r.container.querySelector('[data-project-id] [data-count]'), 'the shared mark and the count')
     const mark = r.container.querySelector<HTMLElement>('[data-shared-mark]')!
     const row = mark.closest('[data-sidebar-item]')!
     expect(spokenText(row)).toContain('Shared project')
     expect(spokenText(row)).toContain('1 open task')
-    // The mark and the count are in the trail; the words are not, so the name keeps them whatever the trail shows.
-    const trail = row.querySelector('[data-row-trail]')!
-    expect(trail.contains(mark)).toBe(true)
-    expect(trail.querySelector('.sr-only')).toBeNull()
+    expect(row.contains(mark)).toBe(true)
+    expect(row.querySelector('[data-count]')?.textContent).toBe('1')
+    expect(row.querySelector('[data-row-trail]')).toBeNull()
     await r.unmount()
   })
 
-  it('a project row\'s end lays over the name with a mouse: menu and trail take no width, show on hover, focus, an open menu and the current row (sidebar-room D4)', async () => {
+  it('a project row shows its count inline at rest and reserves room for the hover menu', async () => {
     const pid = await createProject({ name: 'Home renovation with a rather long project name' })
     await createTask({ title: 'Quotes', project_id: pid })
     const r = await render(<Sidebar route={{ view: 'project', id: pid }} user={user} />)
-    await waitFor(() => !!r.container.querySelector(`[data-project-row="${pid}"] [data-row-trail] [data-count]`), 'the row')
+    await waitFor(() => !!r.container.querySelector(`[data-project-row="${pid}"] [data-count]`), 'the row')
     const li = r.container.querySelector(`[data-project-row="${pid}"]`)!
     expect(li.classList.contains('ui-room-row')).toBe(true)
+    expect(li.classList.contains('ui-swap-row')).toBe(false)
+    const item = li.querySelector('button[data-project-id]')!
+    expect(item.classList.contains('ui-count-always')).toBe(true)
+    expect(li.querySelector('[data-count]')!.textContent).toBe('1')
+    expect(li.querySelector('[data-count]')!.classList.contains('ui-reveal')).toBe(false)
     expect(li.querySelector('button[aria-haspopup]')!.className).toContain('ui-room-menu')
-    // The trail governs the count: it is not a reveal of its own.
-    expect(li.querySelector('[data-row-trail] [data-count]')!.className).not.toContain('ui-reveal')
     const css = (await import('../index.css?raw')).default.replace(/\s+/g, ' ')
-    const from = css.indexOf('The row\'s end over the name (sidebar-room D4)')
-    const block = css.slice(from, css.indexOf('/* Every count on (sidebar-polish D2)', from))
-    expect(block).toContain('@media (hover: hover) and (pointer: fine) {')
-    expect(block).toContain('.ui-room-menu { position: absolute;')
-    expect(block).toContain('.ui-room-trail { position: absolute;')
-    expect(block).toContain('.ui-room-row:is(:hover, :focus-within, :has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail, [aria-current="page"] > .ui-room-trail:not([data-empty]) { opacity: 1; }')
-    // Opacity only: the menu stays in the Tab order and the accessibility tree.
-    expect(block).not.toMatch(/display: none|visibility: hidden/)
+    expect(css).toContain('.ui-count-always[data-sidebar-item] { padding-inline-end: 2rem; }')
+    expect(css).toContain('.ui-room-menu { position: absolute;')
     await r.unmount()
   })
 
-  it('every count on keeps the swap row, not the room row', async () => {
+  it('project rows always keep the inline count and room-style menu, never the swap row', async () => {
     const pid = await createProject({ name: 'Work' })
     await createTask({ title: 'A', project_id: pid })
     const { setSidebarCounts } = await import('../lib/appearance')
     await setSidebarCounts('all')
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => r.container.querySelector(`[data-project-row="${pid}"] [data-count]`)?.classList.contains('ui-swap-count') === true, 'the swap count')
+    await waitFor(() => r.container.querySelector(`[data-project-row="${pid}"] [data-count]`)?.textContent === '1', 'the count')
     const li = r.container.querySelector(`[data-project-row="${pid}"]`)!
-    expect(li.classList.contains('ui-swap-row')).toBe(true)
-    expect(li.classList.contains('ui-room-row')).toBe(false)
+    expect(li.classList.contains('ui-room-row')).toBe(true)
+    expect(li.classList.contains('ui-swap-row')).toBe(false)
+    expect(li.querySelector('[data-count]')!.classList.contains('ui-swap-count')).toBe(false)
     expect(li.querySelector('[data-row-trail]')).toBeNull()
     await r.unmount()
   })
@@ -850,12 +847,12 @@ describe('favourites (sidebar-favourites 2.2, 2.3, 3.2)', () => {
     const garden = await createProject({ name: 'Garden' })
     await pin('project', garden)
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => favRows(r.container).includes('Garden'))
+    await waitFor(() => favRows(r.container).some((n) => n.startsWith('Garden')))
     const ts = Date.now() + 10_000
     await applyOps([{ id: 'x1', entity: 'project', entityId: garden, field: 'archived', value: true, ts, device: '~other' } as unknown as Op])
     await waitFor(() => r.container.querySelector('[data-sidebar-group="Favourites"]') === null)
     await applyOps([{ id: 'x2', entity: 'project', entityId: garden, field: 'archived', value: false, ts: ts + 1, device: '~other' } as unknown as Op])
-    await waitFor(() => favRows(r.container).includes('Garden'))
+    await waitFor(() => favRows(r.container).some((n) => n.startsWith('Garden')))
     await r.unmount()
   })
 
@@ -939,23 +936,23 @@ describe('quiet sidebar (quiet-sidebar 1.2-1.4, 2.1)', () => {
     expect(headingOf(r.container, 'Labels').getAttribute('aria-expanded')).toBe('false')
     expect(headingOf(r.container, 'Views').getAttribute('aria-expanded')).toBe('false')
     expect(r.container.querySelector('[data-sidebar-group="Favourites"]')).toBeNull()
-    expect(visibleNumbers(r.container)).toEqual(['inbox:6', 'today:2', 'Labels:3', 'Views:2'])
+    expect(visibleNumbers(r.container)).toEqual(['inbox:6', 'today:2', 'Projects:7', 'Labels:3', 'Views:2'])
     expect(r.container.querySelector('[data-destination="upcoming"] [data-count]')).toBeNull()
     // Inbox carries its count in its name too.
     expect(spokenText(r.container.querySelector('[data-destination="inbox"]')!)).toBe('Inbox, 6 open tasks')
     await r.unmount()
   })
 
-  it('Count on hover: a project count is quiet until hover or focus, and always in the name; nothing visible at rest', async () => {
+  it('Project counts are visible at rest and remain in the accessible name', async () => {
     const { site } = await seedAccount()
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => r.container.querySelector(`[data-project-id="${site}"] [data-count]`)?.textContent === '7')
     const row = r.container.querySelector(`[data-project-id="${site}"]`)!
-    // In the row's trail, shown on hover and focus over the end of the name (sidebar-room D4).
-    expect(row.querySelector('[data-row-trail] [data-count]')).not.toBeNull()
+    const count = row.querySelector('[data-count]')!
+    expect(count.textContent).toBe('7')
+    expect(count.classList.contains('ui-reveal')).toBe(false)
     expect(row.querySelector('[data-open-count]')!.getAttribute('data-open-count')).toBe('7')
     expect(spokenText(row)).toBe('Website launch, 7 open tasks')
-    // Focus does not change what is read; the reveal is styling only (no re-render, no layout change).
     ;(row as HTMLElement).focus()
     await flush()
     expect(spokenText(row)).toBe('Website launch, 7 open tasks')
@@ -1026,7 +1023,8 @@ describe('quiet sidebar (quiet-sidebar 1.2-1.4, 2.1)', () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => r.container.querySelectorAll('[data-favourite-row] [data-open-count]').length === 3)
     const fav = (k: string) => r.container.querySelector(`[data-favourite="${k}"]`)!
-    expect(fav(`project:${site}`).querySelector('[data-count]')!.classList.contains('ui-reveal')).toBe(true)
+    expect(fav(`project:${site}`).querySelector('[data-count]')!.classList.contains('ui-reveal')).toBe(false)
+    expect(fav(`project:${site}`).querySelector('[data-count]')!.textContent).toBe('7')
     expect(visibleText(fav(`label:${errand}`))).toBe('errand')
     expect(visibleText(fav(`view:${view}`))).toBe('Waiting')
     expect(spokenText(fav(`label:${errand}`))).toBe('errand, 3 open tasks')
@@ -1049,10 +1047,10 @@ describe('quiet sidebar (quiet-sidebar 1.2-1.4, 2.1)', () => {
     const siteRow = r.container.querySelector(`[data-project-id="${site}"]`)!
     const count = siteRow.querySelector('[data-count]')!
     expect(count.textContent).toBe('7')
-    expect(count.classList.contains('ui-swap-count')).toBe(true)
+    expect(count.classList.contains('ui-swap-count')).toBe(false)
     expect(count.classList.contains('ui-reveal')).toBe(false)
     expect(spokenText(siteRow)).toBe('Website launch, 7 open tasks')
-    expect(r.container.querySelector(`[data-project-id="${empty}"] [data-count]`)).toBeNull()
+    expect(r.container.querySelector(`[data-project-id="${empty}"] [data-count]`)?.textContent).toBe('0')
     expect(visibleText(r.container.querySelector(`[data-label-row="${errand}"] [data-label-open]`)!)).toBe('errand3')
     expect(visibleText(r.container.querySelector(`[data-favourite="label:${errand}"]`)!)).toBe('errand3')
     expect(viewRow(board).querySelector('[data-count]')).toBeNull()
@@ -1072,10 +1070,11 @@ describe('quiet sidebar (quiet-sidebar 1.2-1.4, 2.1)', () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => r.container.querySelector(`[data-project-id="${site}"] [data-count]`)?.textContent === '7')
     const li = r.container.querySelector(`[data-project-row="${site}"]`)!
-    expect(li.classList.contains('ui-swap-row')).toBe(true)
+    expect(li.classList.contains('ui-room-row')).toBe(true)
+    expect(li.classList.contains('ui-swap-row')).toBe(false)
     const menu = li.querySelector<HTMLButtonElement>('button[aria-haspopup]')!
-    expect(menu.classList.contains('ui-swap-menu')).toBe(true)
-    expect(menu.classList.contains('hover-reveal')).toBe(false)
+    expect(menu.classList.contains('ui-room-menu')).toBe(true)
+    expect(menu.classList.contains('hover-reveal')).toBe(true)
     // Keyboard reachable: the menu is a button in the Tab order after the row.
     expect(menu.tabIndex).toBe(0)
     const labelRow = r.container.querySelector(`[data-label-row="${errand}"]`)!
@@ -1085,10 +1084,10 @@ describe('quiet sidebar (quiet-sidebar 1.2-1.4, 2.1)', () => {
     expect(viewMenu.classList.contains('ui-swap-menu')).toBe(true)
     // Back to the default: the room row's menu and its count in the trail (sidebar-room D4).
     await setSidebarCounts('today')
-    await waitFor(() => !li.classList.contains('ui-swap-row'), 'the default again')
+    await waitFor(() => !labelRow.classList.contains('ui-swap-row'), 'the default again')
     expect(li.querySelector('button[aria-haspopup]')!.classList.contains('hover-reveal')).toBe(true)
     expect(li.querySelector('button[aria-haspopup]')!.classList.contains('ui-room-menu')).toBe(true)
-    expect(li.querySelector('[data-row-trail] [data-count]')).not.toBeNull()
+    expect(li.querySelector('[data-count]')!.textContent).toBe('7')
     await r.unmount()
   })
 
