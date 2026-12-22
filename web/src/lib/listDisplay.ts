@@ -129,7 +129,7 @@ function fieldsOf(kind: DisplayScope['kind']) {
 /** The defaults: what the page showed before it had options. */
 export function defaultListDisplay(kind: DisplayScope['kind'], rowLayout: RowLayout = 'line'): ListDisplay {
   const k = DISPLAY_KINDS[kind]
-  return { groupBy: k.groupBy, sortBy: k.sortBy, sortDir: 'asc', rowLayout, hidden: [], ...(k.nest ? { subtasks: false } : {}), ...(k.later ? { laterInFull: false } : {}), ...(k.done ? { showCompleted: false } : {}), ...(k.subs ? { subProjects: false } : {}), ...(k.undated ? { undatedFirst: false } : {}), ...(k.nonemptyGroups ? { nonemptyGroupsFirst: false } : {}) }
+  return { groupBy: k.groupBy, sortBy: k.sortBy, sortDir: 'asc', rowLayout, hidden: [], ...(k.nest ? { subtasks: false } : {}), ...(k.later ? { laterInFull: false } : {}), ...(k.done ? { showCompleted: false } : {}), ...(k.subs ? { subProjects: false } : {}), ...(k.undated ? { undatedFirst: false } : {}), ...(k.nonemptyGroups ? { nonemptyGroupsFirst: true } : {}) }
 }
 
 function pick<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
@@ -163,8 +163,8 @@ export function listDisplayOf(kind: DisplayScope['kind'], row: object | null | u
     ...(k.subs ? { subProjects: r[f.subProjects] === true } : {}),
     // Only the exact value puts undated tasks first (#3264).
     ...(k.undated ? { undatedFirst: r[f.undatedFirst] === 'first' } : {}),
-    // A boolean; anything else reads as off.
-    ...(k.nonemptyGroups ? { nonemptyGroupsFirst: r[f.nonemptyGroupsFirst] === true } : {}),
+    // A boolean; the project default is on, and only an explicit false keeps the default order.
+    ...(k.nonemptyGroups ? { nonemptyGroupsFirst: r[f.nonemptyGroupsFirst] !== false } : {}),
   }
 }
 
@@ -176,7 +176,7 @@ export function listDisplayOf(kind: DisplayScope['kind'], row: object | null | u
 export function isDefaultDisplay(kind: DisplayScope['kind'], d: ListDisplay, account?: RowLayout): boolean {
   const def = defaultListDisplay(kind)
   const same = d.groupBy === def.groupBy && d.sortBy === def.sortBy && d.sortDir === 'asc'
-  return account === undefined ? same : same && d.rowLayout === account && !d.subtasks && !d.laterInFull && !d.hidden?.length && !d.undatedFirst && !d.nonemptyGroupsFirst
+  return account === undefined ? same : same && d.rowLayout === account && !d.subtasks && !d.laterInFull && !d.hidden?.length && !d.undatedFirst && d.nonemptyGroupsFirst === def.nonemptyGroupsFirst
 }
 
 /** The stored value of an option. */

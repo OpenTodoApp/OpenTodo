@@ -8371,7 +8371,7 @@
   "Edit frame {title}…": "编辑时间框 {title}…",
   "Group order": "分组顺序",
   "Default order": "默认展示",
-  "Groups with tasks first": "有任务的分组靠前",
+  "Groups with tasks first": "有任务的分组排在最前",
   "Groups with tasks come first; the rest keep their order.": "有任务的分组排在最前，其余分组保持原顺序",
   "Keeps the project’s section order.": "保持项目原有的分组顺序"
 }

@@ -1,1 +1,1 @@
-- **A project's sections with tasks can come first.** Display options → Group order → Groups with tasks first lists sections with open tasks before empty ones in the list and on the board; Default order keeps the section order.
+- **A project's sections with tasks come first by default.** Display options → Group order offers **Groups with tasks first** (the default) and **Default order**; the first lists sections with open tasks before empty ones in the list and on the board, each set keeping its section order.

@@ -745,8 +745,8 @@ var Schema = map[string]map[string]Field{
 		// Groups with tasks first (OpenSpec change nonempty-groups-first): a
 		// project's List grouped by section and its Board's section columns put
 		// sections with open tasks before empty ones, each in position order.
-		// Personal like the row, also on a shared project; missing reads as off.
-		"nonempty_groups_first": {Kind: kBool, Default: `false`},
+		// Personal like the row, also on a shared project; missing reads as on.
+		"nonempty_groups_first": {Kind: kBool, Default: `true`},
 	},
 	// user_prefs: one user's date and time preferences (OpenSpec change
 	// `date-time-preferences`, design D1). Clients write a single row with the

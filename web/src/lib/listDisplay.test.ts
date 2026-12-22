@@ -39,14 +39,14 @@ const titles = (g: { rows: { task: Task }[] }) => g.rows.map((r) => r.task.title
 
 describe('listDisplayOf', () => {
   it('reads missing, empty and unknown values as the page default', () => {
-    expect(listDisplayOf('project', null)).toEqual({ groupBy: 'section', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', hidden: [], subProjects: false, undatedFirst: false, nonemptyGroupsFirst: false })
+    expect(listDisplayOf('project', null)).toEqual({ groupBy: 'section', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', hidden: [], subProjects: false, undatedFirst: false, nonemptyGroupsFirst: true })
     expect(listDisplayOf('label', { group_by: '', sort_by: 'colour', sort_dir: 'up' }, 'detailed')).toEqual({ groupBy: 'project', sortBy: 'position', sortDir: 'asc', rowLayout: 'detailed', hidden: [], undatedFirst: false })
     // The page's own layout wins over the account's.
     expect(listDisplayOf('label', { row_layout: 'line' }, 'detailed').rowLayout).toBe('line')
     // A label page has no sections and no grouping by label; a project none by project.
     expect(listDisplayOf('label', { group_by: 'section' }).groupBy).toBe('project')
     expect(listDisplayOf('project', { group_by: 'project' }).groupBy).toBe('section')
-    expect(listDisplayOf('project', { group_by: 'priority', sort_by: 'deadline', sort_dir: 'desc' })).toEqual({ groupBy: 'priority', sortBy: 'deadline', sortDir: 'desc', rowLayout: 'line', hidden: [], subProjects: false, undatedFirst: false, nonemptyGroupsFirst: false })
+    expect(listDisplayOf('project', { group_by: 'priority', sort_by: 'deadline', sort_dir: 'desc' })).toEqual({ groupBy: 'priority', sortBy: 'deadline', sortDir: 'desc', rowLayout: 'line', hidden: [], subProjects: false, undatedFirst: false, nonemptyGroupsFirst: true })
     expect(listDisplayOf('project', { sort_by: fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc') }).sortBy).toBe(fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc'))
     expect(listDisplayOf('project', { sort_by: 'field:' }).sortBy).toBe('position')
     // urgency-sort: offered on project, label and Inbox pages; Today and Upcoming keep their own orders.
@@ -141,11 +141,14 @@ describe('No date first (GitHub issue #3264)', () => {
 
 describe('Groups with tasks first (nonempty-groups-first)', () => {
   it('reads and writes the project option, and only on a project page', async () => {
+    expect(listDisplayOf('project', null).nonemptyGroupsFirst).toBe(true)
     expect(listDisplayOf('project', { nonempty_groups_first: true }).nonemptyGroupsFirst).toBe(true)
-    expect(listDisplayOf('project', { nonempty_groups_first: 'yes' }).nonemptyGroupsFirst).toBe(false)
+    expect(listDisplayOf('project', { nonempty_groups_first: false }).nonemptyGroupsFirst).toBe(false)
+    expect(listDisplayOf('project', { nonempty_groups_first: 'yes' }).nonemptyGroupsFirst).toBe(true)
     expect(listDisplayOf('label', { nonempty_groups_first: true }).nonemptyGroupsFirst).toBeUndefined()
     expect(listDisplayOf('today', { nonempty_groups_first: true }).nonemptyGroupsFirst).toBeUndefined()
-    expect(isDefaultDisplay('project', { ...defaultListDisplay('project'), nonemptyGroupsFirst: true }, 'line')).toBe(false)
+    expect(isDefaultDisplay('project', { ...defaultListDisplay('project'), nonemptyGroupsFirst: true }, 'line')).toBe(true)
+    expect(isDefaultDisplay('project', { ...defaultListDisplay('project'), nonemptyGroupsFirst: false }, 'line')).toBe(false)
     await db.delete()
     await db.open()
     await setListDisplay({ kind: 'project', id: 'p1' }, { nonemptyGroupsFirst: true })
@@ -164,7 +167,7 @@ describe('Groups with tasks first (nonempty-groups-first)', () => {
     const one = task({ title: 'One', section_id: 'full', position: 1 })
     const parked = task({ title: 'Parked', section_id: 'laterOnly', start: 'someday', position: 2 })
     const input = projectInput([one], { laterTasks: [parked] }, [empty1, full, empty2, laterOnly])
-    const usual = listGroups({ ...input, display: { ...defaultListDisplay('project'), groupBy: 'section', sortBy: 'position', sortDir: 'asc' } })
+    const usual = listGroups({ ...input, display: { ...defaultListDisplay('project'), groupBy: 'section', sortBy: 'position', sortDir: 'asc', nonemptyGroupsFirst: false } })
     expect(usual.map((g) => g.key)).toEqual(['section:empty1', 'section:full', 'section:empty2', 'section:laterOnly', 'later:laterOnly'])
     const sorted = listGroups({ ...input, display: { ...defaultListDisplay('project'), groupBy: 'section', sortBy: 'position', sortDir: 'asc', nonemptyGroupsFirst: true } })
     expect(sorted.map((g) => g.key)).toEqual(['section:full', 'section:laterOnly', 'later:laterOnly', 'section:empty1', 'section:empty2'])

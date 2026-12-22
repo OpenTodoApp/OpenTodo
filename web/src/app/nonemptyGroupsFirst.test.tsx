@@ -44,21 +44,23 @@ async function choose(label: string, value: string) {
 }
 
 describe('Groups with tasks first', () => {
-  it('offers the option in a project list grouped by section, stores it and moves sections with tasks first', async () => {
+  it('offers the option in a project list grouped by section, tasks first by default, and stores the choice', async () => {
     const { p, empty1, full, empty2 } = await project()
     const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
-    await waitFor(() => headings().join() === 'Empty 1,Full,Empty 2', 'default section order')
+    await waitFor(() => headings().join() === 'Full,Empty 1,Empty 2', 'sections with tasks first by default')
     await click(document.querySelector('[data-display-trigger]')!)
     await waitFor(() => !!document.querySelector('[data-display-group-order]'), 'the option')
     expect([...document.querySelectorAll('[data-display-group-order] option')].map((o) => o.textContent)).toEqual(['Default order', 'Groups with tasks first'])
+    expect(document.querySelector<HTMLSelectElement>('[data-display-group-order] select')?.value).toBe('tasks-first')
+    await choose('Group order', 'default')
+    await waitFor(async () => (await db.prefs.get(p))?.nonempty_groups_first === false, 'default order stored for this project')
+    await waitFor(() => headings().join() === 'Empty 1,Full,Empty 2', 'default section order again')
+    expect(document.querySelector(`[data-group-label]`)?.textContent).toBe('Empty 1')
+    expect(empty1).not.toBe(full)
+    expect(empty2).not.toBe(full)
     await choose('Group order', 'tasks-first')
     await waitFor(async () => (await db.prefs.get(p))?.nonempty_groups_first === true, 'stored for this project')
     await waitFor(() => headings().join() === 'Full,Empty 1,Empty 2', 'sections with tasks first')
-    expect(document.querySelector(`[data-group-label]`)?.textContent).toBe('Full')
-    expect(empty1).not.toBe(full)
-    expect(empty2).not.toBe(full)
-    await choose('Group order', 'default')
-    await waitFor(() => headings().join() === 'Empty 1,Full,Empty 2', 'default again')
     await r.unmount()
   })
 
@@ -66,14 +68,14 @@ describe('Groups with tasks first', () => {
     const { p, empty1, full, empty2 } = await project()
     await saveViewMode(p, 'board')
     const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
-    await waitFor(() => columnKeys().join() === `${empty1},${full},${empty2}`, 'default columns')
+    await waitFor(() => columnKeys().join() === `${full},${empty1},${empty2}`, 'columns with cards first by default')
     await click(document.querySelector('[data-display-trigger]')!)
     await waitFor(() => !!document.querySelector('[data-display-group-order]'), 'the option on a board')
+    await choose('Group order', 'default')
+    await waitFor(() => columnKeys().join() === `${empty1},${full},${empty2}`, 'default order columns')
     await choose('Group order', 'tasks-first')
     await waitFor(() => columnKeys().join() === `${full},${empty1},${empty2}`, 'columns with cards first')
     expect(await db.prefs.get(p)).toMatchObject({ nonempty_groups_first: true })
-    await act(async () => { await setListDisplay({ kind: 'project', id: p }, { nonemptyGroupsFirst: false }) })
-    await waitFor(() => columnKeys().join() === `${empty1},${full},${empty2}`, 'default again')
     await r.unmount()
   })
 
