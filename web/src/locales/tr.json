@@ -8375,5 +8375,6 @@
   "Share with them": "Onlarla paylaş",
   "“{project}” is shared like “{parent}”.": "“{project}”, “{parent}” gibi paylaşıldı.",
   "“{project}” is now in “{parent}”. Share it with the same people?": "“{project}” artık “{parent}” içinde. Aynı kişilerle paylaşılsın mı?",
-  "Keep dates in titles": "Tarihleri başlıkta tut"
+  "Keep dates in titles": "Tarihleri başlıkta tut",
+  "Your own projects stay yours and show in {workspace}:": "Kendi projeleriniz sizde kalır ve {workspace} içinde görünür:"
 }

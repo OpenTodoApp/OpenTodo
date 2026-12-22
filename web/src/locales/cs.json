@@ -8375,5 +8375,6 @@
   "Share with them": "Sdílet s nimi",
   "“{project}” is shared like “{parent}”.": "„{project}“ je sdílený jako „{parent}“.",
   "“{project}” is now in “{parent}”. Share it with the same people?": "„{project}“ je teď v „{parent}“. Sdílet se stejnými lidmi?",
-  "Keep dates in titles": "Ponechat data v názvu"
+  "Keep dates in titles": "Ponechat data v názvu",
+  "Your own projects stay yours and show in {workspace}:": "Vaše vlastní projekty zůstanou vaše a zobrazí se v {workspace}:"
 }

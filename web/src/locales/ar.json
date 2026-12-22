@@ -8375,5 +8375,6 @@
   "Share with them": "شاركه معهم",
   "“{project}” is shared like “{parent}”.": "أصبح «{project}» مشتركًا مثل «{parent}».",
   "“{project}” is now in “{parent}”. Share it with the same people?": "أصبح «{project}» داخل «{parent}». مشاركته مع الأشخاص أنفسهم؟",
-  "Keep dates in titles": "إبقاء التواريخ في العنوان"
+  "Keep dates in titles": "إبقاء التواريخ في العنوان",
+  "Your own projects stay yours and show in {workspace}:": "تبقى مشاريعك الخاصة ملكك وتظهر في {workspace}:"
 }

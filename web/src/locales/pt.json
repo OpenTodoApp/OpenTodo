@@ -8375,5 +8375,6 @@
   "Share with them": "Compartilhar com elas",
   "“{project}” is shared like “{parent}”.": "“{project}” está compartilhado como “{parent}”.",
   "“{project}” is now in “{parent}”. Share it with the same people?": "“{project}” agora está em “{parent}”. Compartilhar com as mesmas pessoas?",
-  "Keep dates in titles": "Manter as datas no título"
+  "Keep dates in titles": "Manter as datas no título",
+  "Your own projects stay yours and show in {workspace}:": "Seus próprios projetos continuam seus e aparecem em {workspace}:"
 }

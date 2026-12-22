@@ -8375,5 +8375,6 @@
   "Share with them": "その人たちと共有",
   "“{project}” is shared like “{parent}”.": "「{project}」を「{parent}」と同じように共有しました。",
   "“{project}” is now in “{parent}”. Share it with the same people?": "「{project}」は「{parent}」の中に移動しました。同じ人たちと共有しますか？",
-  "Keep dates in titles": "日付をタイトルに残す"
+  "Keep dates in titles": "日付をタイトルに残す",
+  "Your own projects stay yours and show in {workspace}:": "あなたが所有するプロジェクトはそのまま残り、{workspace} に表示されます:"
 }

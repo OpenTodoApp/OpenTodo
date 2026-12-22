@@ -8375,5 +8375,6 @@
   "Share with them": "Comparteix-lo amb elles",
   "“{project}” is shared like “{parent}”.": "«{project}» es comparteix com «{parent}».",
   "“{project}” is now in “{parent}”. Share it with the same people?": "«{project}» ara és a «{parent}». Vols compartir-lo amb les mateixes persones?",
-  "Keep dates in titles": "Mantén les dates al títol"
+  "Keep dates in titles": "Mantén les dates al títol",
+  "Your own projects stay yours and show in {workspace}:": "Els teus propis projectes continuen sent teus i apareixen a {workspace}:"
 }

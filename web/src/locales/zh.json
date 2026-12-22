@@ -8375,5 +8375,6 @@
   "Share with them": "与他们共享",
   "“{project}” is shared like “{parent}”.": "“{project}”已按“{parent}”的方式共享。",
   "“{project}” is now in “{parent}”. Share it with the same people?": "“{project}”现在位于“{parent}”中。要与相同的人共享吗？",
-  "Keep dates in titles": "在标题中保留日期"
+  "Keep dates in titles": "在标题中保留日期",
+  "Your own projects stay yours and show in {workspace}:": "你自己的项目仍归你所有，并显示在 {workspace} 中："
 }

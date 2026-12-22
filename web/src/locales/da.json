@@ -8375,5 +8375,6 @@
   "Share with them": "Del med dem",
   "“{project}” is shared like “{parent}”.": "“{project}” er delt som “{parent}”.",
   "“{project}” is now in “{parent}”. Share it with the same people?": "“{project}” er nu i “{parent}”. Del med de samme personer?",
-  "Keep dates in titles": "Behold datoer i titlen"
+  "Keep dates in titles": "Behold datoer i titlen",
+  "Your own projects stay yours and show in {workspace}:": "Dine egne projekter forbliver dine og vises i {workspace}:"
 }

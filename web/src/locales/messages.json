@@ -14568,6 +14568,7 @@
   ],
   "Personal": [
     "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspaceMark.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/lib/templateLibrary.ts",
@@ -24299,6 +24300,9 @@
   ],
   "Your own names for the four levels. p1 to p4 still work when you type.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Your own projects stay yours and show in {workspace}:": [
+    "web/src/app/WorkspaceGeneral.tsx"
   ],
   "Your own provider ({provider_label}) is kept but unused: own keys are not allowed now.": [
     "web/src/lib/settingsCopy.ts"
