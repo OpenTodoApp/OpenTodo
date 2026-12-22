@@ -8368,5 +8368,6 @@
   "Edit frame {title}…": "Redigér ramme {title}…",
   "Make subtask of “{task}”": "Lav til delopgave under »{task}«",
   "Move out of “{task}”": "Flyt ud af »{task}«",
-  "Priority details": "Prioritetsdetaljer"
+  "Priority details": "Prioritetsdetaljer",
+  "The project or section still has items. Empty it first.": "The project or section still has items. Empty it first."
 }

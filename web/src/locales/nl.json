@@ -8368,5 +8368,6 @@
   "Search workspaces, projects and labels": "Werkruimtes, projecten en labels zoeken",
   "Make subtask of “{task}”": "Subtaak maken van “{task}”",
   "Move out of “{task}”": "Uit “{task}” halen",
-  "Edit frame {title}…": "Tijdblok {title} bewerken…"
+  "Edit frame {title}…": "Tijdblok {title} bewerken…",
+  "The project or section still has items. Empty it first.": "The project or section still has items. Empty it first."
 }

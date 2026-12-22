@@ -8368,5 +8368,6 @@
   "Search workspaces, projects and labels": "Искать рабочие пространства, проекты и метки",
   "Make subtask of “{task}”": "Сделать подзадачей «{task}»",
   "Move out of “{task}”": "Вынести из «{task}»",
-  "Edit frame {title}…": "Изменить рамку {title}…"
+  "Edit frame {title}…": "Изменить рамку {title}…",
+  "The project or section still has items. Empty it first.": "The project or section still has items. Empty it first."
 }

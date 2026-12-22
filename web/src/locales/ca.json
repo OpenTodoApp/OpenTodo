@@ -8368,5 +8368,6 @@
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "«{title}» és en un projecte compartit d’una altra manera; una tasca només pot esperar tasques compartides de la mateixa manera",
   "⤼ Skip": "⤼ Omet",
   "Edit frame {title}…": "Edita la franja horària {title}…",
-  "Priority details": "Detalls de prioritat"
+  "Priority details": "Detalls de prioritat",
+  "The project or section still has items. Empty it first.": "The project or section still has items. Empty it first."
 }

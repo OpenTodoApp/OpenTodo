@@ -8368,5 +8368,6 @@
   "Search workspaces, projects and labels": "Buscar espacios de trabajo, proyectos y etiquetas",
   "Make subtask of “{task}”": "Convertir en subtarea de «{task}»",
   "Move out of “{task}”": "Sacar de «{task}»",
-  "Edit frame {title}…": "Editar el marco {title}…"
+  "Edit frame {title}…": "Editar el marco {title}…",
+  "The project or section still has items. Empty it first.": "The project or section still has items. Empty it first."
 }

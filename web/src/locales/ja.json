@@ -8368,5 +8368,6 @@
   "Search workspaces, projects and labels": "ワークスペース、プロジェクト、ラベルを検索",
   "Make subtask of “{task}”": "「{task}」のサブタスクにする",
   "Move out of “{task}”": "「{task}」から出す",
-  "Edit frame {title}…": "フレーム {title} を編集…"
+  "Edit frame {title}…": "フレーム {title} を編集…",
+  "The project or section still has items. Empty it first.": "The project or section still has items. Empty it first."
 }

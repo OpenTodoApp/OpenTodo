@@ -8368,5 +8368,6 @@
   "“{title}” already waits for this task, so it cannot block it": "「{title}」已在等待此任務，因此無法被其阻擋",
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "「{title}」位於以不同方式共用的專案中；任務只能等待以相同方式共用的任務",
   "⤼ Skip": "⤼ 跳過",
-  "Priority details": "優先順序詳細資訊"
+  "Priority details": "優先順序詳細資訊",
+  "The project or section still has items. Empty it first.": "The project or section still has items. Empty it first."
 }
