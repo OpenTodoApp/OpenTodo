@@ -372,7 +372,9 @@ describe('phone task capture', () => {
     if (board) await saveViewMode(id, 'board')
     navigate({ view: 'project', id })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!document.querySelector(`[data-section-heading="${section}"]`), 'the section')
+    // The list can render while the saved board layout loads. Its Add button is replaced on mount.
+    const heading = `[data-section-heading="${section}"]`
+    await waitFor(() => !!document.querySelector(board ? `[data-board] ${heading}` : heading), 'the section')
     return { ...r, id, section }
   }
   async function openSection(section: string) {
