@@ -3498,7 +3498,7 @@
   "Check-in taken back": [
     "web/src/lib/habitActions.ts"
   ],
-  "Check-ins": [
+  "Check-ins with a note": [
     "web/src/app/habits/CheckIns.tsx",
     "web/src/app/habits/HabitPage.tsx"
   ],
@@ -6302,8 +6302,8 @@
     "web/src/app/ShareDialog.tsx"
   ],
   "Edit…": [
-    "web/src/app/habits/HabitBoard.tsx",
     "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
@@ -11120,6 +11120,7 @@
   ],
   "More ways to check in {title}": [
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
@@ -13709,7 +13710,7 @@
     "web/src/app/TrackingIndicator.tsx",
     "web/src/app/TriageBar.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
-    "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/addFromBar.ts",
     "web/src/app/review/ProjectWalk.tsx",
@@ -22115,7 +22116,8 @@
   ],
   "Total": [
     "web/src/app/FieldColumns.tsx",
-    "web/src/app/assistant/blocks/TimeBlock.tsx"
+    "web/src/app/assistant/blocks/TimeBlock.tsx",
+    "web/src/app/habits/HabitPage.tsx"
   ],
   "Total (adds up)": [
     "web/src/app/goals/GoalForm.tsx"
@@ -22767,6 +22769,7 @@
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
@@ -27324,7 +27327,7 @@
   "{n, plural, one {# character left} other {# characters left}}": [
     "web/src/app/objectives/ObjectiveCards.tsx"
   ],
-  "{n, plural, one {# check-in} other {# check-ins}}": [
+  "{n, plural, one {# check-in with a note} other {# check-ins with a note}}": [
     "web/src/app/habits/CheckIns.tsx"
   ],
   "{n, plural, one {# colour derived} other {# colours derived}}": [
