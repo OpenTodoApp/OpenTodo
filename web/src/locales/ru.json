@@ -8376,5 +8376,11 @@
   "“{project}” is shared like “{parent}”.": "«{project}» теперь доступен так же, как «{parent}».",
   "“{project}” is now in “{parent}”. Share it with the same people?": "«{project}» теперь в «{parent}». Открыть доступ тем же людям?",
   "Keep dates in titles": "Сохранять даты в названии",
-  "Your own projects stay yours and show in {workspace}:": "Ваши собственные проекты останутся вашими и появятся в {workspace}:"
+  "Your own projects stay yours and show in {workspace}:": "Ваши собственные проекты останутся вашими и появятся в {workspace}:",
+  "Also show": "Также показывать",
+  "Day after tomorrow": "Послезавтра",
+  "Day, then project": "День, затем проект",
+  "Four views over the due date: drag a card to move its day.": "Четыре представления по сроку: перетащите карточку, чтобы сменить её день.",
+  "Rest of the week": "Остаток недели",
+  "Week ahead": "Неделя вперёд"
 }

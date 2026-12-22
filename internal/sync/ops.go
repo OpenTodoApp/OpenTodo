@@ -868,6 +868,10 @@ var Schema = map[string]map[string]Field{
 		// opens it, "never" keeps the task in the panel; clients read an
 		// unknown value as "" and keep it.
 		"panel_page": {Kind: kString, Default: `""`},
+		// A saved view whose open tasks Today also lists, as a group under the
+		// focus (GitHub issue #3273, OpenSpec change today-also-shows): a view
+		// id, "" for none; clients read an unknown or deleted view as none.
+		"today_view": {Kind: kString, Default: `""`},
 		// The account's task row layout (OpenSpec change row-layouts, design
 		// D1): "line" or "detailed", the layout of every list without its own
 		// choice; clients read an empty or unknown value as "line".

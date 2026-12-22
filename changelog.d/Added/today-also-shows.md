@@ -1,0 +1,1 @@
+- **Today also shows a saved view.** Pick one under Today's **Display options → Also show**: its tasks, dated or not, get their own group under your focus. ([#3273](https://github.com/OpenTodoApp/OpenTodo/issues/3273))

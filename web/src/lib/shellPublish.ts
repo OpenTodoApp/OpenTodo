@@ -380,7 +380,7 @@ export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: 
     if (isDashboard(view)) continue
     const r = runView(view, { today: ctx.today, labels: ctx.labels, projects: ctx.projects, tasks, me: ctx.me ?? null })
     if (!r.ok) continue
-    const list = r.tasks.filter((task) => !task.completed_at)
+    const list = r.groups.flatMap((g) => g.tasks).filter((task) => !task.completed_at)
     if (locked) out.push({ id: view.id, count: list.length, tasks: [] })
     else {
       out.push({

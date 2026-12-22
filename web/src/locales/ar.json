@@ -8376,5 +8376,11 @@
   "“{project}” is shared like “{parent}”.": "أصبح «{project}» مشتركًا مثل «{parent}».",
   "“{project}” is now in “{parent}”. Share it with the same people?": "أصبح «{project}» داخل «{parent}». مشاركته مع الأشخاص أنفسهم؟",
   "Keep dates in titles": "إبقاء التواريخ في العنوان",
-  "Your own projects stay yours and show in {workspace}:": "تبقى مشاريعك الخاصة ملكك وتظهر في {workspace}:"
+  "Your own projects stay yours and show in {workspace}:": "تبقى مشاريعك الخاصة ملكك وتظهر في {workspace}:",
+  "Also show": "اعرض أيضًا",
+  "Day after tomorrow": "بعد غد",
+  "Day, then project": "اليوم، ثم المشروع",
+  "Four views over the due date: drag a card to move its day.": "أربعة عروض حسب تاريخ الاستحقاق: اسحب بطاقة لتغيير يومها.",
+  "Rest of the week": "بقية الأسبوع",
+  "Week ahead": "الأسبوع القادم"
 }

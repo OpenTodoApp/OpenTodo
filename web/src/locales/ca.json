@@ -8376,5 +8376,11 @@
   "“{project}” is shared like “{parent}”.": "«{project}» es comparteix com «{parent}».",
   "“{project}” is now in “{parent}”. Share it with the same people?": "«{project}» ara és a «{parent}». Vols compartir-lo amb les mateixes persones?",
   "Keep dates in titles": "Mantén les dates al títol",
-  "Your own projects stay yours and show in {workspace}:": "Els teus propis projectes continuen sent teus i apareixen a {workspace}:"
+  "Your own projects stay yours and show in {workspace}:": "Els teus propis projectes continuen sent teus i apareixen a {workspace}:",
+  "Also show": "Mostra també",
+  "Day after tomorrow": "Demà passat",
+  "Day, then project": "Dia, després projecte",
+  "Four views over the due date: drag a card to move its day.": "Quatre vistes per data de venciment: arrossega una targeta per canviar-ne el dia.",
+  "Rest of the week": "Resta de la setmana",
+  "Week ahead": "Setmana vinent"
 }

@@ -8376,5 +8376,11 @@
   "“{project}” is shared like “{parent}”.": "”{project}” delas som ”{parent}”.",
   "“{project}” is now in “{parent}”. Share it with the same people?": "”{project}” ligger nu i ”{parent}”. Dela med samma personer?",
   "Keep dates in titles": "Behåll datum i titeln",
-  "Your own projects stay yours and show in {workspace}:": "Dina egna projekt förblir dina och visas i {workspace}:"
+  "Your own projects stay yours and show in {workspace}:": "Dina egna projekt förblir dina och visas i {workspace}:",
+  "Also show": "Visa även",
+  "Day after tomorrow": "I övermorgon",
+  "Day, then project": "Dag, sedan projekt",
+  "Four views over the due date: drag a card to move its day.": "Fyra vyer efter förfallodatum: dra ett kort för att flytta dess dag.",
+  "Rest of the week": "Resten av veckan",
+  "Week ahead": "Veckan framåt"
 }

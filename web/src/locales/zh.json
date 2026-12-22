@@ -8376,5 +8376,11 @@
   "“{project}” is shared like “{parent}”.": "“{project}”已按“{parent}”的方式共享。",
   "“{project}” is now in “{parent}”. Share it with the same people?": "“{project}”现在位于“{parent}”中。要与相同的人共享吗？",
   "Keep dates in titles": "在标题中保留日期",
-  "Your own projects stay yours and show in {workspace}:": "你自己的项目仍归你所有，并显示在 {workspace} 中："
+  "Your own projects stay yours and show in {workspace}:": "你自己的项目仍归你所有，并显示在 {workspace} 中：",
+  "Also show": "同时显示",
+  "Day after tomorrow": "后天",
+  "Day, then project": "按天，再按项目",
+  "Four views over the due date: drag a card to move its day.": "按截止日期分为四栏：拖动卡片即可更改日期。",
+  "Rest of the week": "本周剩余",
+  "Week ahead": "未来一周"
 }

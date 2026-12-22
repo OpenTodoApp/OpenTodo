@@ -20,7 +20,7 @@ order: 22
 | **Upcoming** | One group per day | Per day, as in Today | Off |
 | **Inbox** | **[Section](sections-and-boards.md#ideas-for-sections)**, None, Due date, Deadline, Priority or Label | **Manual order**, Priority, Due date, Created, Deadline, Title or [Urgency](urgency-order.md) | Always under their parent |
 
-Bold is the default. Each view has **Rows** (One line or Detailed) and, under **More options**, the direction. Today adds [**Completed tasks**](today-limit.md#done-today).
+Bold is the default. Each view has **Rows** (One line or Detailed) and, under **More options**, the direction. Today adds [**Completed tasks**](today-limit.md#done-today) and **Also show**, a [saved view](saved-views.md) listed under your focus.
 
 By **Project**, headers show project icons; by **Deadline**, Today names passed ones **Deadline passed**.
 
@@ -40,7 +40,7 @@ Dropped at a line in another day or [part of the day](day-parts.md), a task take
 
 With **Nest subtasks** on, Today and Upcoming nest tasks with their parent in the same group. Use the fold arrow or <kbd>←</kbd> and <kbd>→</kbd>. A child whose parent is elsewhere names it.
 
-Today's tree also shows open undated and future direct subtasks as context. They keep their dates and stay out of counts, slots and selection; open, edit or complete them as usual.
+Today's tree also shows open undated and future direct subtasks as context, outside counts, slots and selection.
 
 ## Move tasks between project groups
 

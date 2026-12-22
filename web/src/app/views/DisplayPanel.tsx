@@ -85,6 +85,8 @@ export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
   colorBy?: { mode: ColorByMode; onChange: (mode: ColorByMode) => void }
   /** Today's tiles on a phone (phone-today-tiles-option D1): a device choice, not part of the list's options. */
   tiles?: { shown: boolean; onChange: (on: boolean) => void }
+  /** Today's Also show (today-also-shows): a saved view whose tasks Today lists too, synced for the account; '' is none. */
+  alsoShow?: { value: string; views: readonly { id: string; name: string }[]; onChange: (id: string) => void }
   /** Puts every option back (builtin-view-options D7); given only while an option differs from the default. */
   onReset?: () => void
 }

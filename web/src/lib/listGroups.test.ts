@@ -130,6 +130,18 @@ describe('listGroups', () => {
     expect(titles(open[3])).toEqual(['Wait'])
   })
 
+  it('Today also shows a saved view (today-also-shows): its group follows the focus, and its tasks leave the groups below', () => {
+    const pinned = task({ title: 'Pinned' })
+    const picked = task({ title: 'Picked', due: { date: TODAY } })
+    const undated = task({ title: 'Undated' })
+    const day = task({ title: 'Day', due: { date: TODAY } })
+    const groups = listGroups(input({ view: 'today', tasks: [picked, day], focus: [pinned], picked: { name: 'Picked today', tasks: [pinned, undated, picked] } }))
+    expect(groups.map((g) => [g.key, g.heading])).toEqual([['focus', 'Today’s focus'], ['picked', 'Picked today'], ['today', 'Today']])
+    expect(groups.map(titles)).toEqual([['Pinned'], ['Undated', 'Picked'], ['Day']])
+    // Upcoming’s Today portion leaves it out.
+    expect(listGroups(input({ view: 'upcoming', tasks: [], upcomingToday: true, picked: { name: 'Picked today', tasks: [undated] } })).some((g) => g.key === 'picked')).toBe(false)
+  })
+
   it('Today with day parts (day-parts D3): Today, Morning, Afternoon, This Evening; the time places a task without a part', () => {
     const untimed = task({ title: 'Untimed', due: { date: TODAY } })
     const habit = task({ title: 'Habit', due: { date: TODAY }, habit: true, recurrence: 'every day', day_part: 'morning' })

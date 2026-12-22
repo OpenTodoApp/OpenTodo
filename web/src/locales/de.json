@@ -8376,5 +8376,11 @@
   "“{project}” is shared like “{parent}”.": "„{project}“ ist jetzt wie „{parent}“ geteilt.",
   "“{project}” is now in “{parent}”. Share it with the same people?": "„{project}“ ist jetzt in „{parent}“. Mit denselben Personen teilen?",
   "Keep dates in titles": "Datum im Titel behalten",
-  "Your own projects stay yours and show in {workspace}:": "Deine eigenen Projekte bleiben deine und erscheinen in {workspace}:"
+  "Your own projects stay yours and show in {workspace}:": "Deine eigenen Projekte bleiben deine und erscheinen in {workspace}:",
+  "Also show": "Auch zeigen",
+  "Day after tomorrow": "Übermorgen",
+  "Day, then project": "Tag, dann Projekt",
+  "Four views over the due date: drag a card to move its day.": "Vier Ansichten nach Fälligkeit: Ziehe eine Karte, um ihren Tag zu ändern.",
+  "Rest of the week": "Rest der Woche",
+  "Week ahead": "Woche voraus"
 }

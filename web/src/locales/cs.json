@@ -8376,5 +8376,11 @@
   "“{project}” is shared like “{parent}”.": "„{project}“ je sdílený jako „{parent}“.",
   "“{project}” is now in “{parent}”. Share it with the same people?": "„{project}“ je teď v „{parent}“. Sdílet se stejnými lidmi?",
   "Keep dates in titles": "Ponechat data v názvu",
-  "Your own projects stay yours and show in {workspace}:": "Vaše vlastní projekty zůstanou vaše a zobrazí se v {workspace}:"
+  "Your own projects stay yours and show in {workspace}:": "Vaše vlastní projekty zůstanou vaše a zobrazí se v {workspace}:",
+  "Also show": "Zobrazit také",
+  "Day after tomorrow": "Pozítří",
+  "Day, then project": "Den, pak projekt",
+  "Four views over the due date: drag a card to move its day.": "Čtyři pohledy podle termínu: přetažením karty změníte její den.",
+  "Rest of the week": "Zbytek týdne",
+  "Week ahead": "Týden dopředu"
 }
