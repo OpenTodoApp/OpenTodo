@@ -136,7 +136,9 @@ The real risk is RFC 8628 §5.4: someone starts a sign-in and sends the link to 
 The screen uses the dialog of app sign-in and the workspace choice of the MCP consent; the page that asks for a code is the same dialog with one field. It adds no chrome, sidebar destination, scroll region or shortcut, so the interface budget is unchanged. It uses the patterns of `docs/design-patterns.md` for words on screen (a title of at most four words, no helper text to explain a layout) and Close or Done (the buttons say what they do); it adds no new pattern. Two alternatives are drawn as `Proposals/device-sign-in` before anything is built. The maintainer leans to A; the stories show both:
 
 - **A: one step.** The code large at the top, the device's name, the access sentence, the workspaces, Approve and Cancel on one dialog.
-- **B: two steps.** First "Does the device show WDJB-MJHT?", then the access and workspaces.
+- **B: two steps.** First "Does the device show this code?" with the code large, then the name, the access and the workspaces.
+
+The stories are `A: One step`, `B: First the code` and `B: Then the access`. `Both: A workspace the person is not in` and `Both: The page that asks for a code` look the same in either.
 
 **Returning after sign-in.** `GET /device` without a session goes through `signInFirst`, which sends the browser to `/?oauth=` with the address to return to; the web app follows it after sign-in when it is one of two addresses of this server (`web/src/app/oauthReturn.ts`). `/device` becomes the third. The web app holds that address in memory only. From reading the code, a sign-in that leaves the page for a provider and comes back through `internal/httpapi/oidc.go` arrives without it; I have not run this against a provider. So for `/device` the web app also keeps the address in the tab's session storage: only a same-origin `/device` address, for at most ten minutes, removed when it is followed. The other two addresses keep today's behaviour. If it is lost anyway, the person lands in OpenTodo and scans again or types the code at `/device`.
 
