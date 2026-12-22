@@ -147,7 +147,7 @@ func (a *azureClient) List(ctx context.Context, r Request) (*Page, error) {
 				is.ClosedAt = is.UpdatedAt
 			}
 		}
-		for _, t := range strings.Split(f.Tags, ";") {
+		for t := range strings.SplitSeq(f.Tags, ";") {
 			if t = strings.TrimSpace(t); t != "" {
 				is.Labels = append(is.Labels, t)
 			}
