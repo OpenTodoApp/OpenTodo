@@ -13,9 +13,7 @@ import { useAttachmentBlobs, useTask, useTaskAttachments, type AttachmentBlob } 
 import { embeddedIds } from '../../lib/markdown'
 import { useDemo } from '../../lib/demo'
 import type { Attachment, ProjectRole } from '../../lib/types'
-import { Button, ConfirmDialog, Icon, IconButton, MenuItem, Menu, ErrorText } from '../../ui'
-import { Dialog } from '../../ui/overlay/Dialog'
-import { Tooltip } from '../../ui'
+import { Button, ConfirmDialog, Dialog, Icon, IconButton, MenuItem, Menu, ErrorText, Tooltip } from '../../ui'
 import { showBulkToast } from '../bulk/toastStore'
 import { onAttachRequest } from './attachRequest'
 import { t, msg, translatedMap } from '../../lib/i18n'
@@ -280,7 +278,7 @@ function ImagePreview({ a, blob, onClose }: { a: Attachment; blob: AttachmentBlo
           <IconButton icon="rotate-ccw" label={t('Reset')} size="sm" onClick={reset} />
         </div>
       }>
-      <div ref={wrap} data-image-preview className="relative flex h-[70vh] w-full items-center justify-center overflow-hidden rounded-control bg-sunken"
+      <div ref={wrap} data-image-preview data-drag-id="image-preview" className="relative flex h-[70vh] w-full items-center justify-center overflow-hidden rounded-control bg-sunken"
         style={{ touchAction: 'none', cursor: scale > 1 ? 'grab' : 'zoom-in' }}
         onDoubleClick={(e) => {
           const r = wrap.current?.getBoundingClientRect()

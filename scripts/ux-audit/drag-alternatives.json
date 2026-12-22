@@ -129,6 +129,11 @@
   { "id": "proposal-calendar-item", "what": "A proposed task in the assistant proposal's calendar shape: drag it to another day (assistant-proposal-editing D1).", "alternatives": [
    { "file": "web/src/app/assistant/ItemEditor.tsx", "contains": "due: () => t('Do on')" },
    { "file": "web/src/app/assistant/blocks/ProposalShapes.tsx", "contains": "move(index, addDaysISO(placedDate(item)!, step))" }
+  ] },
+  { "id": "image-preview", "what": "An image attachment in the preview dialog: drag a zoomed image to pan it, or pinch with two fingers to zoom; double-click toggles 1x and 2.5x.", "alternatives": [
+   { "file": "web/src/app/task-detail/AttachmentsRow.tsx", "contains": "label={t('Zoom in')}" },
+   { "file": "web/src/app/task-detail/AttachmentsRow.tsx", "contains": "label={t('Zoom out')}" },
+   { "file": "web/src/app/task-detail/AttachmentsRow.tsx", "contains": "label={t('Reset')}" }
   ] }
  ],
  "notDrags": [
