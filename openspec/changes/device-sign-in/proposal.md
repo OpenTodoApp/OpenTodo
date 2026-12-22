@@ -7,8 +7,8 @@ A device without a browser or a keyboard (a smart display, an e-ink panel, a scr
 ## What Changes
 
 - **A device can ask to be signed in.** It gets a secret device code, a short user code and a link, and shows the link as a QR code with the user code beside it. The flow is modelled on the OAuth device authorization grant ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)).
-- **A person approves it on their phone.** The link opens OpenTodo, which runs its own sign-in first when there is no session, so every sign-in method works. A confirmation names the device, says plainly what the access it asks for reaches, shows the code to compare, and lets the person limit the device to chosen workspaces. Approving needs a session confirmed within the last ten minutes, as creating an API token does.
-- **The device receives its own tokens.** A one-hour access token with the scope `read` or `full`, and a refresh token that rotates on every use.
+- **A person approves it on their phone.** The link opens OpenTodo, which runs its own sign-in first when there is no session, so every sign-in method works. A confirmation names the device (as the device's own claim), says plainly what the access it asks for reaches, shows the code to compare in large type, and shows the workspaces the device asks for. The person can narrow the access and the workspaces, never widen them. Approving needs a session confirmed within the last ten minutes, as creating an API token does, and is refused on a demo instance.
+- **The device receives its own tokens.** A one-hour access token with the scope `read` or `full`, and a refresh token that rotates on every use. The device names the scope and, if it wants, the workspaces it asks for.
 - **It is listed and can be ended.** The device appears with the signed-in apps in Settings. Signing it out there, Sign out everywhere, a password change or reset and deactivation all end it, also when it was approved but has not collected its tokens yet.
 - **A code can be typed.** `/device` without a code asks for it, for a device that cannot draw a QR code.
 - `GET /healthz` and `GET /api/v1/health` say `"device_sign_in": true` (`false` on a demo instance), so a device knows whether to offer it.
@@ -23,10 +23,11 @@ Not **BREAKING**: no new environment variable, no op or sync change. Routes and 
 - The `agent` and `admin` scopes, and access to the MCP endpoint's write tools.
 - Passing the encryption key to a device. On an end-to-end encrypted account a device reads what any API token reads: ciphertext.
 - Finding the server: the device already knows its address, for example from "Connect an app" (`companion-setup`).
+- Shared "whole home" screens for OpenTodoFamily: a second change, as agreed on [OpenTodoFamily#17](https://github.com/OpenTodoApp/OpenTodoFamily/issues/17).
 
 ## Roadmap
 
-No `ROADMAP.md` item covers it. A row is added with the implementation, once the direction is agreed in #3215.
+No `ROADMAP.md` item covers it. A row is added with the implementation; the direction was agreed in #3215.
 
 ## Capabilities
 
