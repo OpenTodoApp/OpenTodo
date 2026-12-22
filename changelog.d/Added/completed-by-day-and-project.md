@@ -1,1 +1,0 @@
-- **Completed by day, then project.** Group by **Day, then project** splits each day of Completed into project blocks with the project's colour on their edge, and chips above the list turn a project off and on. ([#3303](https://github.com/OpenTodoApp/OpenTodo/issues/3303))

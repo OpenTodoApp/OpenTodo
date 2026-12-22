@@ -1147,6 +1147,7 @@
       "calendar": "ShellWidgetCalendar",
       "inbox": "ShellWidgetInbox",
       "projects": "ShellWidgetProject[]",
+      "views": "ShellWidgetProject[]",
       "deadlineDates": "const true",
       "badge": "ShellWidgetBadge"
     },

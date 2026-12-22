@@ -1,1 +1,0 @@
-- **Share a moved project like its new parent.** Moving a project into a shared project now offers **Share with them**, which gives it the same people with the same roles. Nothing is shared without that click. ([#3433](https://github.com/OpenTodoApp/OpenTodo/issues/3433))

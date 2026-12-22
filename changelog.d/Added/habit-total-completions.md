@@ -1,1 +1,0 @@
-- **Habits show their total kept days.** A habit's page now has a **Total** tile counting every day it was kept, and its note list is named **Check-ins with a note** so it is not mistaken for every check-in.
