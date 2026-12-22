@@ -58,6 +58,12 @@
             "state": "translated",
             "value": "添加任务"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати завдання"
+          }
         }
       }
     },
@@ -118,6 +124,12 @@
             "state": "translated",
             "value": "更换服务器"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінити сервер"
+          }
         }
       }
     },
@@ -170,6 +182,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo 会将你的紧急提醒以闹钟方式响铃。"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo сповіщає про термінові нагадування як будильники."
           }
         }
       }
@@ -224,6 +242,12 @@
             "state": "translated",
             "value": "OpenTodo gebruikt Face ID om je versleutelde taken op deze iPhone te ontgrendelen."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo використовує Face ID для розблокування зашифрованих завдань на цьому iPhone."
+          }
         }
       }
     },
@@ -277,6 +301,12 @@
             "state": "translated",
             "value": "仅当你为任务选择“使用我的位置”时，OpenTodo 才会使用你的位置。"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo використовує ваше місцезнаходження лише тоді, коли ви вибираєте «Використовувати моє місцезнаходження для завдання»."
+          }
         }
       }
     },
@@ -329,6 +359,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo bewaart de afbeeldingen die je kiest in je fotobibliotheek."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo зберігає обрані вами зображення у вашій фотобібліотеці."
           }
         }
       }
@@ -390,6 +426,12 @@
             "state": "translated",
             "value": "今天"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сьогодні"
+          }
         }
       }
     },
@@ -449,6 +491,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "语音笔记"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голосова нотатка"
           }
         }
       }

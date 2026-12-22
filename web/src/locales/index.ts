@@ -34,6 +34,8 @@ export const SHIPPED = [
   { code: 'ca', name: 'Català', community: true },
   // AI-assisted, reviewed line by line by its native Danish maintainer.
   { code: 'da', name: 'Dansk', community: true },
+  // Ukrainian community translation; native speaker reviewer: kryvets.
+  { code: 'uk', name: 'Українська', community: true },
 ] as const satisfies readonly ShippedLanguage[]
 
 /** One entry of SHIPPED. */

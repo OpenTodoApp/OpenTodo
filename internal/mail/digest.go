@@ -41,6 +41,7 @@ const (
 var digestPlaceholders = []string{"Week", "Completed", "Created", "Late", "Slipped", "Overdue", "Ahead", "Idle", "LastReview"}
 
 var weekdayNames = map[string][7]string{
+	"uk": {"нд", "пн", "вт", "ср", "чт", "пт", "сб"},
 	"en": {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"},
 	"de": {"So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."},
 	"fr": {"dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."},
@@ -54,6 +55,7 @@ var weekdayNames = map[string][7]string{
 }
 
 var monthNames = map[string][12]string{
+	"uk": {"січ.", "лют.", "бер.", "квіт.", "трав.", "черв.", "лип.", "серп.", "вер.", "жовт.", "лист.", "груд."},
 	"en": {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
 	"de": {"Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."},
 	"fr": {"janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."},
@@ -67,6 +69,7 @@ var monthNames = map[string][12]string{
 }
 
 var digestWords = map[string]struct{ inbox, nothing, more, never string }{
+	"uk": {"Вхідні", "Нічого.", "і ще %d", "ніколи"},
 	"en": {"Inbox", "Nothing.", "and %d more", "never"},
 	"de": {"Eingang", "Nichts.", "und %d weitere", "noch nie"},
 	"fr": {"Boîte de réception", "Rien.", "et %d de plus", "jamais"},
