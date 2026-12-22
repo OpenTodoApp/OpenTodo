@@ -8368,5 +8368,10 @@
   "Edit frame {title}…": "Redigér ramme {title}…",
   "Make subtask of “{task}”": "Lav til delopgave under »{task}«",
   "Move out of “{task}”": "Flyt ud af »{task}«",
-  "Priority details": "Prioritetsdetaljer"
+  "Priority details": "Prioritetsdetaljer",
+  "Group order": "Group order",
+  "Default order": "Default order",
+  "Groups with tasks first": "Groups with tasks first",
+  "Groups with tasks come first; the rest keep their order.": "Groups with tasks come first; the rest keep their order.",
+  "Keeps the project’s section order.": "Keeps the project’s section order."
 }

@@ -20,7 +20,7 @@ order: 18
 
 Due date groups read *Earlier*, *Today*, *Tomorrow*, later dates and *No date*; [deadline](deadlines-and-start-dates.md#deadlines) groups end with *No deadline*. A task with several labels appears under the first in your label order. Section groups keep their headings, folding and **+** buttons.
 
-**Group order** offers **Groups with tasks first** (the default), which moves the project's sections with tasks before empty ones in the list and as board columns, each set keeping its section order, or **Default order** to keep the sections' own order.
+**Group order** puts **Groups with tasks first** (the default): sections with tasks lead in the list and board, each set keeping section order. **Default order** keeps the sections' own order.
 
 **Include sub-projects** adds every sub-project's open tasks, each naming its project.
 

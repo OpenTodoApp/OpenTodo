@@ -10,6 +10,7 @@ import { db } from '../lib/db'
 import { createProject, createTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
 import { COMPLETED_COLUMN } from '../lib/listGroups'
 import { createSection, saveShowCompleted, saveViewMode, setSectionCollapsed } from '../lib/sections'
+import { setListDisplay } from '../lib/listDisplay'
 import { undoBatch } from '../lib/undo'
 import { click, flush, key, render, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
@@ -40,6 +41,7 @@ async function renovation(opts: { show?: boolean } = {}) {
   await waitFor(() => Date.now() > at, 'the next millisecond')
   await setTaskCompleted(quotes, true)
   await saveViewMode(p, 'board')
+  await setListDisplay({ kind: 'project', id: p }, { nonemptyGroupsFirst: false })
   if (opts.show !== false) await saveShowCompleted(p, true)
   return { p, backlog, doing, paint, tiles, quotes }
 }
