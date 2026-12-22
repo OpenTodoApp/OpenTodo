@@ -1,0 +1,1 @@
+- **Linking a single sign-on account from an older session asks you to confirm it's you again.** The Security page now shows why linking stopped, opens the password or code prompt and starts the provider link again; confirming with the provider there returns to the page and resumes linking instead of dropping the action.
