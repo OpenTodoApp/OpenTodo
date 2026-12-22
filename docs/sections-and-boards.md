@@ -43,7 +43,7 @@ Fold a section with the arrow by its name; folding is kept per device.
 
 ## Switch to a board
 
-A project opens as a **Board** by default; choose **List** (or press <kbd>v</kbd> to cycle) in its display options to switch. Each section becomes a column, with **No section** first. <kbd>v</kbd> cycles through **List**, **Board**, **Timeline** and [**Calendar**](calendar-filter.md#a-project-as-a-calendar).
+Projects open as a **Board** by default; choose another layout or press <kbd>v</kbd> to cycle **List**, **Board**, **Timeline** and [**Calendar**](calendar-filter.md#a-project-as-a-calendar). Each section is a column, **No section** first.
 
 
 Each device remembers it per project. On a phone the board shows one column at a time: swipe sideways or tap a dot above the columns; "No section" is a column only while it has open tasks.
