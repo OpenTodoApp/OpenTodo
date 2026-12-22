@@ -18,9 +18,6 @@ import (
 // and projects, sub-projects, audit and device wakeups behave as in the app.
 type memberTools struct{ s *Server }
 
-// errMemberAmbiguous marks a name shared by several accounts.
-var errMemberAmbiguous = errors.New("several accounts have that name")
-
 // memberToolErr maps the sync package's membership errors onto tool errors.
 func memberToolErr(err error) error {
 	switch {
