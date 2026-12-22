@@ -500,7 +500,7 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/quick-add',
     rows: {
       parse: { label: msg('Parse natural language'), description: msg('Dates and times, {project}, {label}, {p1}–{p4} and {estimate}; "quotes" keep text as is.') },
-      keepDates: { label: msg('Keep dates in the title'), description: msg('"22 December Fix the car" is due on 22 December and keeps its whole title.') },
+      keepDates: { label: msg('Keep dates in titles'), description: msg('"22 December Fix the car" is due on 22 December and keeps its whole title.') },
     },
   },
   // The Android app's quick-add notification (android-quick-add-notification D1): the shell's switch for this phone.

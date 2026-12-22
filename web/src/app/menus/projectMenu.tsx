@@ -21,6 +21,7 @@ import { openTaskCount } from '../../lib/liveTasks'
 import { listModeItem } from './listMenu'
 import { setProjectBillable } from '../../lib/billing'
 import { objectMenu, renameItem } from './objectMenu'
+import { withSharingOffer } from '../parentSharing'
 
 /** Sort the projects under `parent` (null = the top level) by name once, with an Undo toast (sort-projects-by-name). */
 export function sortProjectsByName(parent: string | null): void {
@@ -82,7 +83,7 @@ export function projectMenuGroups(project: Project, o: { role: ProjectRole; shar
       title: t('Move to'), placeholder: t('Find a project…'), emptyText: t('No other project can hold this one'),
       source: targets, getKey: (item: MoveTarget) => item.id || '__top__', getLabel: (entry: MoveTarget) => entry.name, getPath: (x1: MoveTarget) => x1.path,
       selected: [project.parent_id ?? '__top__'], rankContext: 'project-move',
-      onPick: (item: MoveTarget) => { act(moveProject(project.id, item.id || null)) },
+      onPick: (item: MoveTarget) => { act(withSharingOffer(project.id, () => moveProject(project.id, item.id || null))) },
     } }] : []),
     // Only the owner moves a project to another of their workspaces (workspaces D7).
     ...(role === 'owner' && o.workspaces?.length ? [{ kind: 'picker' as const, id: 'move-workspace', label: t('Move to workspace'), icon: 'layers' as const, picker: {

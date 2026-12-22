@@ -4,7 +4,7 @@ Quick add takes a recognised date out of the title: "22 December Fix the car" be
 
 ## What Changes
 
-- A new device setting in Settings → Capture → Quick add, "Keep dates in the title", off by default, shown while parsing is on.
+- A new device setting in Settings → Capture → Quick add, "Keep dates in titles", off by default, shown while parsing is on.
 - With it on, the words of a recognised due date stay in the title and the task still gets the date. Every other attribute (priority, project, labels, repeat, estimate) still leaves the title.
 - It applies wherever a typed line is read with quick-add syntax on this device: quick add, the native quick add, Search's Add as a task, Make tasks from notes, Android's notification reply and typed subtasks.
 

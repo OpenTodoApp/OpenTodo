@@ -8369,8 +8369,11 @@
   "Make subtask of “{task}”": "Convertir en subtarea de «{task}»",
   "Move out of “{task}”": "Sacar de «{task}»",
   "Edit frame {title}…": "Editar el marco {title}…",
-  "Keep dates in the title": "Mantener las fechas en el título",
   "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "«22 de diciembre Arreglar el coche» vence el 22 de diciembre y conserva todo su título.",
   "Double-click opens the page": "El doble clic abre la página",
-  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "También Intro en la tarea que muestra el panel. Desactivado, la tarea se queda en el panel."
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "También Intro en la tarea que muestra el panel. Desactivado, la tarea se queda en el panel.",
+  "Share with them": "Compartir con ellas",
+  "“{project}” is shared like “{parent}”.": "«{project}» se comparte como «{parent}».",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "«{project}» ahora está en «{parent}». ¿Compartirlo con las mismas personas?",
+  "Keep dates in titles": "Mantener las fechas en el título"
 }

@@ -8369,8 +8369,11 @@
   "Make subtask of “{task}”": "Udělat podúkolem úkolu „{task}“",
   "Move out of “{task}”": "Vyjmout z úkolu „{task}“",
   "Edit frame {title}…": "Upravit rámeček {title}…",
-  "Keep dates in the title": "Ponechat data v názvu",
   "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "„22. prosince Opravit auto“ má termín 22. prosince a ponechá si celý název.",
   "Double-click opens the page": "Dvojklik otevře stránku",
-  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Také Enter na úkolu zobrazeném v panelu. Vypnuto: úkol zůstane v panelu."
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Také Enter na úkolu zobrazeném v panelu. Vypnuto: úkol zůstane v panelu.",
+  "Share with them": "Sdílet s nimi",
+  "“{project}” is shared like “{parent}”.": "„{project}“ je sdílený jako „{parent}“.",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "„{project}“ je teď v „{parent}“. Sdílet se stejnými lidmi?",
+  "Keep dates in titles": "Ponechat data v názvu"
 }

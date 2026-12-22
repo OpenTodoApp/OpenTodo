@@ -8369,8 +8369,11 @@
   "Make subtask of “{task}”": "Lav til delopgave under »{task}«",
   "Move out of “{task}”": "Flyt ud af »{task}«",
   "Priority details": "Prioritetsdetaljer",
-  "Keep dates in the title": "Behold datoer i titlen",
   "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": "“22. december Reparer bilen” forfalder den 22. december og beholder hele titlen.",
   "Double-click opens the page": "Dobbeltklik åbner siden",
-  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Også Enter på opgaven i sidepanelet. Slået fra bliver opgaven i panelet."
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Også Enter på opgaven i sidepanelet. Slået fra bliver opgaven i panelet.",
+  "Share with them": "Del med dem",
+  "“{project}” is shared like “{parent}”.": "“{project}” er delt som “{parent}”.",
+  "“{project}” is now in “{parent}”. Share it with the same people?": "“{project}” er nu i “{parent}”. Del med de samme personer?",
+  "Keep dates in titles": "Behold datoer i titlen"
 }
