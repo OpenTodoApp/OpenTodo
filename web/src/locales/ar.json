@@ -8368,5 +8368,10 @@
   "Search workspaces, projects and labels": "ابحث في مساحات العمل والمشاريع والتسميات",
   "Make subtask of “{task}”": "اجعلها مهمة فرعية من «{task}»",
   "Move out of “{task}”": "أخرجها من «{task}»",
-  "Edit frame {title}…": "تعديل الإطار {title}…"
+  "Edit frame {title}…": "تعديل الإطار {title}…",
+  "Group order": "ترتيب المجموعات",
+  "Default order": "الترتيب الافتراضي",
+  "Groups with tasks first": "المجموعات التي بها مهام أولاً",
+  "Groups with tasks come first; the rest keep their order.": "المجموعات التي بها مهام تأتي أولاً؛ وتبقى البقية بترتيبها.",
+  "Keeps the project’s section order.": "يحافظ على ترتيب أقسام المشروع."
 }

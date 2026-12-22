@@ -8368,5 +8368,10 @@
   "Search workspaces, projects and labels": "ワークスペース、プロジェクト、ラベルを検索",
   "Make subtask of “{task}”": "「{task}」のサブタスクにする",
   "Move out of “{task}”": "「{task}」から出す",
-  "Edit frame {title}…": "フレーム {title} を編集…"
+  "Edit frame {title}…": "フレーム {title} を編集…",
+  "Group order": "グループの順序",
+  "Default order": "既定の順序",
+  "Groups with tasks first": "タスクのあるグループを先頭に",
+  "Groups with tasks come first; the rest keep their order.": "タスクのあるグループが先頭になり、ほかは順序を保ちます。",
+  "Keeps the project’s section order.": "プロジェクトのセクション順を保ちます。"
 }

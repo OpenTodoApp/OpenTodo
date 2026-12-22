@@ -11,7 +11,7 @@ order: 18
 
 <picture><source srcset="images/group-and-order-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/group-and-order-light.webp" alt="The Home renovation project grouped by priority, with the Display options panel open showing Group by Priority and Order by Manual order."></picture>
 
-Project lists and label pages have **Display options**, the button at the right of the header. [Saved views](saved-views.md) use the same panel. Changes apply at once; <kbd>r</kbd> <kbd>g</kbd> or <kbd>r</kbd> <kbd>o</kbd> and a letter sets them [from the keyboard](keyboard.md#group-and-order).
+**Display options**, at the right of a project or label header (and in [saved views](saved-views.md)), arrange the list. Changes apply at once; <kbd>r</kbd> <kbd>g</kbd>/<kbd>r</kbd> <kbd>o</kbd> sets them [from the keyboard](keyboard.md#group-and-order).
 
 ## Group by
 
@@ -20,17 +20,19 @@ Project lists and label pages have **Display options**, the button at the right 
 
 Due date groups read *Earlier*, *Today*, *Tomorrow*, later dates and *No date*; [deadline](deadlines-and-start-dates.md#deadlines) groups end with *No deadline*. A task with several labels appears under the first in your label order. Section groups keep their headings, folding and **+** buttons.
 
+**Group order** offers **Default order** or **Groups with tasks first**, which moves the project's sections with tasks before empty ones in the list and as board columns, each set keeping its section order.
+
 **Include sub-projects** adds every sub-project's open tasks, each naming its project.
 
 ## Order by
 
 **Manual order** (the default, the order you drag), **Priority**, **Due date**, **Created**, **Deadline**, **Title** or **[Urgency](urgency-order.md)**. **More options** holds the direction; **Priority** starts *descending*, priority 1 first. Undated tasks come last, unless **More options → No date** puts them, and their group, at the top.
 
-Number and Date fields also appear in **Order by**; same-named fields match across a label's projects, ignoring case. When types differ, numbers precede dates and text in either direction; direction reverses values within each type and missing values stay last. Other projects' text fields count too.
+Number and Date fields also appear in **Order by**; same-named fields match across a label's projects, ignoring case. Numbers precede dates and text in either direction; direction reverses each type, missing values staying last. Other projects' text fields count too.
 
-Subtasks stay under their parent, also in **Later**, where deferred and parked tasks go: by section, a folded line at the end of each section; otherwise one group at the end, before **Completed**.
+Subtasks stay under their parent, also in **Later** (deferred and parked tasks): in a section, a folded line at its end; otherwise one group before **Completed**.
 
-A new task goes at the end of manual order, or at the top if **Add new tasks: At the top of the list** is set in Settings → Capture → Quick add (see [Where new tasks go](quick-add.md#where-new-tasks-go)). Other orders place it by value; the setting breaks ties.
+A new task goes at the end of manual order, or at the top with **Add new tasks: At the top of the list** in Settings → Capture → Quick add (see [Where new tasks go](quick-add.md#where-new-tasks-go)); other orders place it by value, this setting breaking ties.
 
 ## Kept for each project and label
 
@@ -38,7 +40,7 @@ The choice syncs to your devices. In a shared project it is yours only.
 
 ## Drag while another order is shown
 
-Dragging a task between others in a project or on a label's page, or moving it with <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd>, while another order is shown switches the page back to **Manual order**, then moves the task. The grouping stays. On a project's board, each column follows the project's order; the timeline keeps its own.
+Dragging a task between others, or moving it with <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd>, while another order is shown switches the page back to **Manual order**, then moves the task. The grouping stays. On a project's board, each column follows the project's order; the timeline keeps its own.
 
 ## Your own order on a label page or saved view
 

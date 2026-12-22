@@ -102,6 +102,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | view | `pinned` | boolean |
 | view, project_prefs | `card_notes` | boolean: the board's notes preview (OpenSpec change `board-polish`): cards show two lines of their notes as plain text; missing reads as `false` |
 | project_prefs | `sub_projects` | boolean: Include sub-projects (OpenSpec change `project-include-subprojects`): the project's List also shows the open tasks of every sub-project at any depth; missing reads as `false` |
+| project_prefs | `nonempty_groups_first` | boolean: Groups with tasks first (OpenSpec change `nonempty-groups-first`): the project's List grouped by section and its board's section columns show sections with open tasks before empty ones, each in position order; missing reads as `false` |
 | view, project_prefs, label | `undated` | string: `"first"` lists tasks without a date first under a date order or grouping (GitHub issue #3264); `""` or missing keeps them last. `user_prefs.inbox_undated` is the Inbox's |
 | view | `subtasks` | string: `"nested"` nests matching subtasks under their matching parent in the list layout; `""` or missing is the flat list |
 | view | `panels` | array of strings (view ids) |

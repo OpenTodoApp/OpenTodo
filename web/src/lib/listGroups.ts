@@ -468,12 +468,23 @@ export function sectionBuckets(projectId: string | null, tree: Tree<Task> | null
   }))
 }
 
+/**
+ * Section groups with tasks before empty ones (nonempty-groups-first): the stable
+ * partition keeps the default section order within each set. A section with open
+ * tasks counts, and in a list a section with Later tasks too.
+ */
+export function nonemptyBucketsFirst(buckets: readonly SectionBucket[], laterOf?: ReadonlyMap<string, readonly TreeNode<Task>[]> | null): SectionBucket[] {
+  const has = (g: SectionBucket) => g.roots.length > 0 || (laterOf?.get(g.key)?.length ?? 0) > 0
+  return [...buckets.filter(has), ...buckets.filter((g) => !has(g))]
+}
+
 /** Board columns; "No section" is a column only while it has open tasks (sections-and-boards). */
-export function boardColumns(buckets: SectionBucket[] | null, collapsed: readonly string[] = [], completed?: readonly Task[] | null): ListColumn[] {
+export function boardColumns(buckets: SectionBucket[] | null, collapsed: readonly string[] = [], completed?: readonly Task[] | null, nonemptyFirst = false): ListColumn[] {
   const folded = new Set(collapsed)
   // An archived section is no column (archive-sections D3).
-  const cols: ListColumn[] = (buckets ?? []).filter((g) => !g.section?.archived_at && (g.key !== '' || g.tasks.length > 0))
-    .map((g) => ({ key: g.key, section: g.section, cards: g.tasks, ...(folded.has(g.key) ? { folded: true } : {}) }))
+  const live = (buckets ?? []).filter((g) => !g.section?.archived_at && (g.key !== '' || g.tasks.length > 0))
+  const ordered = nonemptyFirst ? [...live.filter((g) => g.tasks.length > 0), ...live.filter((g) => g.tasks.length === 0)] : live
+  const cols: ListColumn[] = ordered.map((g) => ({ key: g.key, section: g.section, cards: g.tasks, ...(folded.has(g.key) ? { folded: true } : {}) }))
   // With "Show completed tasks" on, the Completed column ends the board, folded unless opened (board-completed-column D2).
   if (completed) cols.push({ key: COMPLETED_COLUMN, section: null, cards: [...completed], completed: true, ...(folded.has(COMPLETED_COLUMN) ? {} : { folded: true }) })
   return cols
@@ -807,8 +818,9 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
     // the timeline keeps them in one Later group at the end (D4).
     const folded = new Set(p.collapsedSections)
     const laterOf = p.timeline ? null : laterBySection(p.laterTasks, p.buckets)
+    const buckets = p.display?.nonemptyGroupsFirst ? nonemptyBucketsFirst(p.buckets.filter((g) => !g.section?.archived_at), laterOf) : p.buckets
     const out: ListGroup[] = []
-    for (const g of p.buckets) {
+    for (const g of buckets) {
       if (g.section?.archived_at) continue
       const laterRoots = laterOf?.get(g.key)
       if (!g.section && !g.roots.length && !laterRoots) continue

@@ -195,14 +195,14 @@ function withoutSubProjects(d: ListDisplay | undefined): ListDisplay | undefined
 
 /** The same display object while its options are the same, so the groups are not worked out again. */
 function useStableDisplay(d: ListDisplay | undefined): ListDisplay | undefined {
-  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, hidden, subProjects, undatedFirst } = d ?? {}
+  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, hidden, subProjects, undatedFirst, nonemptyGroupsFirst } = d ?? {}
   // Show on rows (#2263) compared by value: a new array with the same properties keeps the object.
   const hiddenKey = hidden?.join() ?? null
   return useMemo(() => (groupBy && sortBy && sortDir && rowLayout
     ? { groupBy, sortBy, sortDir, rowLayout, ...(subtasks !== undefined ? { subtasks } : {}), ...(laterInFull !== undefined ? { laterInFull } : {}), ...(showCompleted !== undefined ? { showCompleted } : {}),
-      ...(subProjects !== undefined ? { subProjects } : {}), ...(undatedFirst !== undefined ? { undatedFirst } : {}),
+      ...(subProjects !== undefined ? { subProjects } : {}), ...(undatedFirst !== undefined ? { undatedFirst } : {}), ...(nonemptyGroupsFirst !== undefined ? { nonemptyGroupsFirst } : {}),
       ...(hiddenKey !== null ? { hidden: hiddenKey ? (hiddenKey.split(',') as RowProperty[]) : [] } : {}) }
-    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, subProjects, undatedFirst, hiddenKey])
+    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, subProjects, undatedFirst, nonemptyGroupsFirst, hiddenKey])
 }
 
 const NO_HABITS: Map<string, HabitStats> = new Map()
@@ -225,9 +225,10 @@ function useBoardColumns(projectId: string | null, desk: boolean, memberMap: Map
   const people = useMemo(() => (projectId ? boardPeople(projectId, memberMap) : []), [projectId, memberMap])
   const columnChoices = useMemo(() => boardColumnChoices(desk, people.length > 1), [desk, people.length])
   const columnsBy = useBoardColumnsBy(projectId, columnChoices)
+  const nonemptyFirst = order.display?.nonemptyGroupsFirst === true
   const columns = useMemo(() => (columnsBy === 'status' ? requestColumns(buckets, collapsed, done)
     : columnsBy === 'assignee' ? assigneeColumns(buckets, people, done, collapsed)
-    : boardColumns(buckets, collapsed, done)), [columnsBy, buckets, people, collapsed, done])
+    : boardColumns(buckets, collapsed, done, nonemptyFirst)), [columnsBy, buckets, people, collapsed, done, nonemptyFirst])
   // The cards follow the page's Order by (board-order-by D1).
   const { display, projects, fields, score, fieldPlacement } = order
   const ordered = useMemo(() => orderColumns(columns, display, { projects, fields, score, fieldPlacement }), [columns, display, projects, fields, score, fieldPlacement])
@@ -403,7 +404,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   const todayChanged = route.view === 'today' && (!!todayOrder?.length || doneTodayChanged(accountPrefs))
   // The viewer and the people of their shared projects: Today grouped by assignee (group-by-assignee).
   const directory = useMemo(() => ({ me: userId ?? null, members: membersFrom(memberships) }), [userId, memberships])
-  const listDisplay = useListDisplay(subProjectsOffered ? display : withoutSubProjects(display), displayScope, builtin || route.view === 'label' || layout.viewMode === 'list', sortFields, account, todayChanged, otherPeople(directory), board)
+  const listDisplay = useListDisplay(subProjectsOffered ? display : withoutSubProjects(display), displayScope, builtin || route.view === 'label' || layout.viewMode === 'list', sortFields, account, todayChanged, otherPeople(directory), board, columnsBy === 'sections')
   const savedOrder = route.view === 'label' ? labelRow?.manual_order : todayOrder
   const manualOrder = useMemo(() => route.view === 'label' || savedOrder ? orderRank(savedOrder) : undefined, [route.view, savedOrder])
   const { completedTasks, completedTree } = useCompletedGroup(showCompleted, doneBySection, taskMap, collapsed, { display, projects, fields: sortFields, score, fieldPlacement })

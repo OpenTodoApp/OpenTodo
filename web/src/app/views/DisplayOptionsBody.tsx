@@ -19,7 +19,7 @@ const LAYOUT_ICON: Record<ViewLayout, IconName> = { list: 'list', board: 'kanban
 const ROW_LAYOUT_ICON: Record<RowLayout, IconName> = { line: 'rows-3', detailed: 'rows-2' }
 
 /** The panel's content; also rendered on its own in stories and tests. */
-export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, onChange: change, groupOptions = GROUP_BY_OPTIONS as readonly V['groupBy'][], sortOptions = SORT_BY_OPTIONS, rowProps = ROW_PROPERTIES, sortFields = [], colorBy, tiles, onReset }: DisplayPanelProps<V>) {
+export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, onChange: change, groupOptions = GROUP_BY_OPTIONS as readonly V['groupBy'][], sortOptions = SORT_BY_OPTIONS, rowProps = ROW_PROPERTIES, sortFields = [], groupOrder, colorBy, tiles, onReset }: DisplayPanelProps<V>) {
   const [more, setMore] = useState(false)
   // After Reset its button goes: focus moves to the panel's first control (D7).
   const body = useRef<HTMLDivElement>(null)
@@ -62,6 +62,18 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
             {groupOptions.map((g) => <option key={g} value={g}>{GROUP_LABEL[g]}</option>)}
           </select>
         </OptionRow>}
+        {groupOrder && value.nonemptyGroupsFirst !== undefined && (
+          <div className="space-y-1.5" data-display-group-order>
+            <OptionRow label={t('Group order')}>
+              <select className="ui-input w-full py-1 text-meta" aria-label={t('Group order')} value={value.nonemptyGroupsFirst ? 'tasks-first' : 'default'} data-display-group-order-select
+                onChange={(e) => onChange({ nonemptyGroupsFirst: e.target.value === 'tasks-first' })}>
+                <option value="default">{t('Default order')}</option>
+                <option value="tasks-first">{t('Groups with tasks first')}</option>
+              </select>
+            </OptionRow>
+            <p className="text-faint">{value.nonemptyGroupsFirst ? t('Groups with tasks come first; the rest keep their order.') : t('Keeps the project’s section order.')}</p>
+          </div>
+        )}
         <OptionRow label={t('Order by')}>
           <select className="ui-input w-full py-1 text-meta" aria-label={t('Order by')} value={value.sortBy}
             // Urgency starts most urgent first, its ascending (urgency-sort D1); the direction stays under More options.

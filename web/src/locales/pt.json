@@ -8368,5 +8368,10 @@
   "Search workspaces, projects and labels": "Pesquisar espaços de trabalho, projetos e etiquetas",
   "Make subtask of “{task}”": "Tornar subtarefa de “{task}”",
   "Move out of “{task}”": "Tirar de “{task}”",
-  "Edit frame {title}…": "Editar a faixa {title}…"
+  "Edit frame {title}…": "Editar a faixa {title}…",
+  "Group order": "Ordem dos grupos",
+  "Default order": "Ordem padrão",
+  "Groups with tasks first": "Grupos com tarefas primeiro",
+  "Groups with tasks come first; the rest keep their order.": "Os grupos com tarefas vêm primeiro; os restantes mantêm a ordem.",
+  "Keeps the project’s section order.": "Mantém a ordem das secções do projeto."
 }

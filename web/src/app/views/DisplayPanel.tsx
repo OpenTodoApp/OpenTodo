@@ -34,6 +34,8 @@ export interface ViewDisplay {
   subtasks?: boolean
   /** Tasks without a date first under a date order or grouping (GitHub issue #3264). */
   undatedFirst?: boolean
+  /** Groups with tasks first: a project's section groups with tasks before empty ones (nonempty-groups-first). */
+  nonemptyGroupsFirst?: boolean
 }
 
 /** What the panel shows: a part without a value (layout, completed tasks, row properties) is left out. */
@@ -56,6 +58,8 @@ export interface PanelValue {
   subProjects?: boolean
   /** Tasks without a date first (GitHub issue #3264), under More options; absent where not offered. */
   undatedFirst?: boolean
+  /** Groups with tasks first: a project's section groups (nonempty-groups-first); absent where not offered. */
+  nonemptyGroupsFirst?: boolean
 }
 
 export const GROUP_LABEL = translatedMap<ListGroupBy>({ project: msg('Project'), due: msg('Due date'), deadline: msg('Deadline'), priority: msg('Priority'), label: msg('Label'), assignee: msg('Assignee'), workspace: msg('Workspace'), none: msg('None'), section: msg('Section'), day: msg('Time of day') })
@@ -81,6 +85,8 @@ export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
   rowProps?: readonly RowProperty[]
   /** Live definitions used to offer local-only custom-field sorts. */
   sortFields?: readonly FieldDef[]
+  /** Offers Groups with tasks first: a project List grouped by section or Board's section columns (nonempty-groups-first). */
+  groupOrder?: boolean
   /** A board's Colour by (calendar-clarity "Colour by on boards"): a device choice for every board, not part of the view. */
   colorBy?: { mode: ColorByMode; onChange: (mode: ColorByMode) => void }
   /** Today's tiles on a phone (phone-today-tiles-option D1): a device choice, not part of the list's options. */

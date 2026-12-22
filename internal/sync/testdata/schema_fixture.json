@@ -199,6 +199,7 @@
       "feed_seen_at",
       "group_by",
       "hidden_props",
+      "nonempty_groups_first",
       "review_every",
       "reviewed_at",
       "row_layout",

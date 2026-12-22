@@ -8368,5 +8368,10 @@
   "Search workspaces, projects and labels": "Çalışma alanlarında, projelerde ve etiketlerde ara",
   "Make subtask of “{task}”": "“{task}” görevinin alt görevi yap",
   "Move out of “{task}”": "“{task}” görevinden çıkar",
-  "Edit frame {title}…": "{title} çerçevesini düzenle…"
+  "Edit frame {title}…": "{title} çerçevesini düzenle…",
+  "Group order": "Grup sırası",
+  "Default order": "Varsayılan sıra",
+  "Groups with tasks first": "Görev içeren gruplar önce",
+  "Groups with tasks come first; the rest keep their order.": "Görev içeren gruplar önce gelir; diğerleri sırasını korur.",
+  "Keeps the project’s section order.": "Projenin bölüm sırasını korur."
 }

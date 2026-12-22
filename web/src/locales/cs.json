@@ -8368,5 +8368,10 @@
   "Search workspaces, projects and labels": "Hledat pracovní prostory, projekty a štítky",
   "Make subtask of “{task}”": "Udělat podúkolem úkolu „{task}“",
   "Move out of “{task}”": "Vyjmout z úkolu „{task}“",
-  "Edit frame {title}…": "Upravit rámeček {title}…"
+  "Edit frame {title}…": "Upravit rámeček {title}…",
+  "Group order": "Pořadí skupin",
+  "Default order": "Výchozí pořadí",
+  "Groups with tasks first": "Skupiny s úkoly nejdřív",
+  "Groups with tasks come first; the rest keep their order.": "Skupiny s úkoly jdou první; ostatní si zachovají pořadí.",
+  "Keeps the project’s section order.": "Zachová pořadí sekcí projektu."
 }

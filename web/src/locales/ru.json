@@ -8368,5 +8368,10 @@
   "Search workspaces, projects and labels": "Искать рабочие пространства, проекты и метки",
   "Make subtask of “{task}”": "Сделать подзадачей «{task}»",
   "Move out of “{task}”": "Вынести из «{task}»",
-  "Edit frame {title}…": "Изменить рамку {title}…"
+  "Edit frame {title}…": "Изменить рамку {title}…",
+  "Group order": "Порядок групп",
+  "Default order": "Порядок по умолчанию",
+  "Groups with tasks first": "Группы с задачами первыми",
+  "Groups with tasks come first; the rest keep their order.": "Группы с задачами идут первыми; остальные сохраняют порядок.",
+  "Keeps the project’s section order.": "Сохраняет порядок разделов проекта."
 }
