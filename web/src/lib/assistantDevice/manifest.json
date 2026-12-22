@@ -56,7 +56,7 @@
     {
       "name": "list_projects",
       "kind": "read",
-      "description": "List the user's projects (their own and shared ones they are a member of) with the number of open tasks in each and their sections (board columns) in order. Archived projects are left out unless include_archived is true.",
+      "description": "List the user's projects (their own and shared ones they are a member of) with the number of open tasks in each and their sections (board columns) in order. Archived projects are left out unless include_archived is true. Results are paged: pass next_cursor back as cursor.",
       "input_schema": {
         "additionalProperties": false,
         "properties": {

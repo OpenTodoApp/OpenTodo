@@ -3267,7 +3267,9 @@
     },
     "list_projects": {
       "arguments": {
+        "cursor": "string?",
         "include_archived": "boolean?",
+        "limit": "integer?",
         "workspace": "string?"
       },
       "kind": "read",
@@ -3305,6 +3307,12 @@
         "_notice": "string",
         "routines": "array"
       }
+    },
+    "list_sections": {
+      "arguments": {
+        "project_id": "string"
+      },
+      "kind": "read"
     },
     "list_slots": {
       "arguments": {
