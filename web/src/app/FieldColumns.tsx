@@ -1,6 +1,7 @@
 // The columns layout of a project's list (OpenSpec custom-fields, "Columns layout
-// in the list view"): the same rows as the list with one read-only cell per live
-// field definition, under a sticky header row. Editing stays in the task panel,
+// in the list view" and "Total row under Number columns"): the same rows as the
+// list with one read-only cell per live field definition, under a sticky header
+// row, and a Total row under the Number columns. Editing stays in the task panel,
 // so cells are not focusable and the list keys (j/k, Enter) are unchanged.
 import type { ReactNode } from 'react'
 import { formatValue, matchesType, taskFields } from '../lib/fields'
@@ -24,6 +25,44 @@ export function FieldColumnsTable({ defs, children }: { defs: readonly FieldDef[
         </div>
       </div>
       {children}
+    </div>
+  )
+}
+
+/** The sums of the Number fields over the given tasks; a field with no matching value is left out. */
+function numberTotals(defs: readonly FieldDef[], tasks: readonly Task[]): Map<string, number> {
+  const totals = new Map<string, number>()
+  for (const d of defs) {
+    if (d.type !== 'number') continue
+    let sum = 0
+    let any = false
+    for (const task of tasks) {
+      const v = taskFields(task)[d.id]
+      if (typeof v === 'number' && matchesType(d, v)) { sum += v; any = true }
+    }
+    if (any) totals.set(d.id, sum)
+  }
+  return totals
+}
+
+/** The total row under the Number columns (spec "Total row under Number columns"): the open rows' sums, formatted like the cells; hidden when no task has a value. */
+export function FieldColumnsTotalRow({ defs, tasks }: { defs: readonly FieldDef[]; tasks: readonly Task[] }) {
+  const { resolved } = useDateTimeFormat()
+  const totals = numberTotals(defs, tasks)
+  if (!totals.size) return null
+  return (
+    <div role="rowgroup" data-columns-totals>
+      <div role="row" className="grid items-start gap-2 border-t border-default pt-2 text-meta text-muted" style={{ gridTemplateColumns: columnsTemplate(defs.length) }} data-columns-total>
+        <div role="cell" className="min-w-0 font-medium">{t('Total')}</div>
+        {defs.map((d) => {
+          const total = totals.get(d.id)
+          return (
+            <div key={d.id} role="cell" className={`min-w-0 ${d.type === 'number' ? 'tabular-nums' : ''}`} data-total={d.type === 'number' ? d.id : undefined}>
+              {total === undefined ? null : <TruncatedText className="block" text={formatValue(d, total, resolved)} />}
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }
