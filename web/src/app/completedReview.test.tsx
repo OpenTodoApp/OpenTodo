@@ -3,7 +3,7 @@
 // projects, grouped by day or by project, searched, and done rows without a strikethrough.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { completedDisplay, filterCompleted, parseCompletedDisplay, setCompletedDisplay } from '../lib/completedDisplay'
+import { completedDisplay, filterCompleted, parseCompletedDisplay, setCompletedDisplay, toggleCompletedProject } from '../lib/completedDisplay'
 import { db } from '../lib/db'
 import { currentDateTime } from '../lib/dates'
 import { LOGBOOK_PAGE, logbookGroups, periodHeading } from '../lib/logbook'
@@ -67,6 +67,30 @@ describe('completed display options', () => {
     ]
     const { groups } = logbookGroups(tasks, LOGBOOK_PAGE, 'project')
     expect(groups.map((g) => [g.project, g.tasks.map((x) => x.id)])).toEqual([['work', ['w2', 'w1']], [null, ['i1']]])
+  })
+
+  // completed-by-day-and-project (#3303): each day, then its projects.
+  it('groups by day, then by project inside each day', () => {
+    const tasks = [
+      task('w1', at('2026-10-13', 9), { project_id: 'work' }),
+      task('h1', at('2026-10-13', 10), { project_id: 'home' }),
+      task('w2', at('2026-10-14', 9), { project_id: 'work' }),
+      task('h2', at('2026-10-14', 10), { project_id: 'home' }),
+      task('w3', at('2026-10-14', 11), { project_id: 'work' }),
+    ]
+    const { groups } = logbookGroups(tasks, LOGBOOK_PAGE, 'day-project')
+    expect(groups.map((g) => [g.date, g.project, g.day, g.tasks.map((x) => x.id)])).toEqual([
+      ['2026-10-14', 'work', 'start', ['w3', 'w2']], ['2026-10-14', 'home', 'more', ['h2']],
+      ['2026-10-13', 'home', 'start', ['h1']], ['2026-10-13', 'work', 'more', ['w1']],
+    ])
+  })
+
+  it('a chip turns one project off and on; all on reads as no narrowing', () => {
+    const plain = completedDisplay()
+    const present = ['work', 'home', '']
+    const off = toggleCompletedProject(plain, 'home', present)
+    expect(off).toEqual(['work', ''])
+    expect(toggleCompletedProject({ ...plain, projects: off }, 'home', present)).toEqual([])
   })
 
   // completed-view-options D2: by week (the week starting on the preferred day) and by month.
@@ -168,6 +192,21 @@ describe('Completed view', () => {
     await r.unmount()
   })
 
+  it('Day, then project draws the day above coloured project blocks; a chip hides a project', async () => {
+    await seed()
+    setCompletedDisplay({ groupBy: 'day-project' })
+    const r = await render(<TaskListView route={{ view: 'completed' }} />)
+    await waitFor(() => r.container.querySelectorAll('[data-day-heading]').length === 3)
+    expect(headings(r.container)).toEqual(['Work', 'No project', 'Work'])
+    const work = r.container.querySelector<HTMLElement>('[data-group$=":work"]')!
+    expect(work.style.borderInlineStartColor).toBeTruthy()
+    await waitFor(() => !!r.container.querySelector('[data-completed-chip="work"]'))
+    await click(r.container.querySelector<HTMLElement>('[data-completed-chip="work"]')!)
+    await waitFor(() => titles(r.container).join() === 'plants')
+    expect(r.container.querySelector('[data-completed-chip="work"]')!.getAttribute('aria-pressed')).toBe('false')
+    await r.unmount()
+  })
+
   it('groups by week, lists oldest first and follows Show on rows (completed-view-options)', async () => {
     await seed()
     const r = await render(<TaskListView route={{ view: 'completed' }} />)
@@ -190,7 +229,7 @@ describe('Completed view', () => {
     await click(r.container.querySelector<HTMLElement>('button[data-display-trigger]')!)
     await waitFor(() => !!document.querySelector('[data-completed-order]'), 'the panel')
     const group = document.querySelector<HTMLSelectElement>('[data-completed-group]')!
-    expect([...group.options].map((o) => o.value)).toEqual(['day', 'week', 'month', 'project', 'none'])
+    expect([...group.options].map((o) => o.value)).toEqual(['day', 'day-project', 'week', 'month', 'project', 'none'])
     await click(document.querySelector<HTMLElement>('[data-display-props] [data-prop="labels"]')!)
     expect(completedDisplay().hidden).toEqual(['labels'])
     expect(document.querySelector('[data-display-props] [data-prop="labels"]')?.getAttribute('aria-pressed')).toBe('false')

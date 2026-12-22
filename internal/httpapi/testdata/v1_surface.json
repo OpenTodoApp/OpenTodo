@@ -2784,7 +2784,9 @@
       "user_prefs": {
         "add_position": "string",
         "all_workspaces_hidden": "string",
+        "anytime_subtasks": "string",
         "app_link_schemes": "string",
+        "assigned_subtasks": "string",
         "away": "string",
         "bento_order": "string",
         "billing": "string",
@@ -2835,6 +2837,7 @@
         "method_mode": "string",
         "notes_per_day": "number",
         "objectives": "string",
+        "panel_page": "string",
         "priority_circle_style": "string",
         "priority_name_1": "string",
         "priority_name_2": "string",
@@ -2853,7 +2856,9 @@
         "sidebar_counts": "string",
         "sidebar_destinations": "string",
         "sidebar_order": "string",
+        "someday_subtasks": "string",
         "start_checklist": "string",
+        "start_time_hold": "string",
         "task_open": "string",
         "theme_accent": "string",
         "theme_accent_custom": "string",
@@ -2874,6 +2879,7 @@
         "today_sort_by": "string",
         "today_sort_dir": "string",
         "today_subtasks": "string",
+        "today_view": "string",
         "unlinked_mentions": "string",
         "upcoming_events": "string",
         "upcoming_hidden_props": "string_list",
@@ -3261,7 +3267,9 @@
     },
     "list_projects": {
       "arguments": {
+        "cursor": "string?",
         "include_archived": "boolean?",
+        "limit": "integer?",
         "workspace": "string?"
       },
       "kind": "read",
@@ -3299,6 +3307,12 @@
         "_notice": "string",
         "routines": "array"
       }
+    },
+    "list_sections": {
+      "arguments": {
+        "project_id": "string"
+      },
+      "kind": "read"
     },
     "list_slots": {
       "arguments": {
@@ -4094,7 +4108,9 @@
     "user_prefs": {
       "add_position": "string",
       "all_workspaces_hidden": "string",
+      "anytime_subtasks": "string",
       "app_link_schemes": "string",
+      "assigned_subtasks": "string",
       "away": "string",
       "bento_order": "string",
       "billing": "string",
@@ -4144,6 +4160,7 @@
       "method_mode": "string",
       "notes_per_day": "number",
       "objectives": "string",
+      "panel_page": "string",
       "priority_circle_style": "string",
       "priority_name_1": "string",
       "priority_name_2": "string",
@@ -4162,7 +4179,9 @@
       "sidebar_counts": "string",
       "sidebar_destinations": "string",
       "sidebar_order": "string",
+      "someday_subtasks": "string",
       "start_checklist": "string",
+      "start_time_hold": "string",
       "task_open": "string",
       "theme_accent": "string",
       "theme_accent_custom": "string",
@@ -4183,6 +4202,7 @@
       "today_sort_by": "string",
       "today_sort_dir": "string",
       "today_subtasks": "string",
+      "today_view": "string",
       "unlinked_mentions": "string",
       "upcoming_events": "string",
       "upcoming_hidden_props": "string_list",

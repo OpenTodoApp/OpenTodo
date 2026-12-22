@@ -286,7 +286,7 @@ More than eight completed tasks SHALL show the first eight and "and n more", whi
 
 #### Scenario: Not done after all
 - **WHEN** the step lists three completed tasks and the user unticks "Renew passport"
-- **THEN** the task is open again, the lead reads one fewer done, the row stays with an empty tick, the toast reads "Task reopened" with Undo, and What moves lists the task on Tomorrow
+- **THEN** the task is open again, the lead reads one fewer done, the row stays with an empty tick, the toast reads "“Renew passport” reopened" with Undo, and What moves lists the task on Tomorrow
 
 #### Scenario: Not done after all, not due today
 - **WHEN** the user unticks a task due next Tuesday and a task in Someday, then closes the day without choosing anything for them

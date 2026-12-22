@@ -1,1 +1,0 @@
-- **A habit's days are dated as the rest of the app dates them.** The month grid, the thread, the week board and the day's menu built "20 December" by hand, so German read "20 Dezember, erledigt" and US English "20 December" too; they now follow the language and the date format in Settings ("20. Dezember", "Sonntag, 20. Dezember", "December 20").

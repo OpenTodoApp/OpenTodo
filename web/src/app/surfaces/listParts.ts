@@ -221,7 +221,8 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
   const earlier = g.key === 'earlier' && input.earlierActions
   const fold = groupFold(g, { ...input.fold, ...noFoldWrites })
   const events = input.eventsFor?.(g.key)?.slice(0, 6)
-  const title = g.heading ?? (g.section !== undefined && input.fold.sectioned ? t('No section') : undefined)
+  // Completed by day, then project: a native list has one heading level, so the first block of a day names both.
+  const title = g.over && g.heading ? `${g.over} · ${g.heading}` : g.heading ?? (g.section !== undefined && input.fold.sectioned ? t('No section') : undefined)
   return {
     id: g.key, rows, reorderable,
     ...(!input.readOnly && input.across?.(g) ? { across: true } : {}),

@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.26.0",
+   "date": "2026-12-22",
+   "body": "Today can also list a saved view, wait for a task's start time, and moves habits under Done today once they are all kept. Quick add can keep dates in titles, subtasks read quick-add syntax, and a double-click can keep a task in the side panel. Completed groups each day by project, a Week ahead board sorts by due date, and the Project widget comes to the iPhone. Snoozed reminders close on your other devices, and OpenTodo speaks Catalan and Danish."
+  },
+  {
    "version": "1.25.2",
    "date": "2026-12-21",
    "body": "The iPhone and Android lists get back what they lost with the native screens. Drag a task to reorder it in Upcoming, the Inbox, projects and labels, or to another day or section, hold a task for every action, and see a row's details and Detailed rows. Lists and sections have their menus again. Close the day hides itself when Reviews is off, and Traditional Chinese (Taiwan) joins the languages."

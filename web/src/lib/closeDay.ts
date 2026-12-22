@@ -48,12 +48,20 @@ export interface DaySummary {
  * local rows. `done` is Statistics' per-day count for today, so the two never
  * disagree; deleted tasks and skipped habit occurrences count nowhere.
  */
-export function daySummary(input: MethodInput, review: Pick<Review, 'focus' | 'focus_date'> | null | undefined, weekStart = 1): DaySummary {
+export function daySummary(input: MethodInput, review: Pick<Review, 'focus' | 'focus_date'> | null | undefined, weekStart = 1, picked: readonly Task[] = []): DaySummary {
   const { today } = input
   const memberships = input.memberships as Map<string, Membership>
   const archived = new Set(input.projects.filter((p) => p.archived || p.deleted_at).map((p) => p.id))
   const live = input.tasks.filter((x) => !x.deleted_at && !x.skipped && !(x.project_id && archived.has(x.project_id)))
-  const unfinished = todayList(live, today, input.me).map((task) => ({ task, editable: canEditTasks(roleOf(task.project_id, memberships)) }))
+  const listed = todayList(live, today, input.me)
+  const own = new Set(listed.map((x) => x.id))
+  const unfinished: CarryTask[] = listed.map((task) => ({ task, editable: canEditTasks(roleOf(task.project_id, memberships)) }))
+  // The saved view Today also shows (today-also-shows): its tasks count as planned, and one Today
+  // does not list by date stays as it is unless a decision is chosen for it, as a reopened row.
+  for (const task of picked) {
+    if (own.has(task.id) || task.deleted_at || task.completed_at || task.skipped || (task.project_id && archived.has(task.project_id))) continue
+    unfinished.push({ task, editable: canEditTasks(roleOf(task.project_id, memberships)), reopened: true })
+  }
   const statsInput = { tasks: input.tasks, projects: input.projects, shared: sharedIds([...memberships.values()]), me: input.me, today }
   const stats = compute(statsInput, { start: today, end: today }, weekStart)
   const done = stats.perDay.find((d) => d.date === today)?.count ?? 0

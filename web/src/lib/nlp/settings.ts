@@ -9,6 +9,8 @@ export interface QuickAddSettings {
   enabled: boolean
   /** Explicit language list, or null to follow the browser's preferred languages. */
   languages: string[] | null
+  /** A recognised due date stays in the title as typed (#3432); the task still gets the date. */
+  keepDates?: boolean
 }
 
 export const DEFAULT_QUICK_ADD_SETTINGS: QuickAddSettings = { enabled: true, languages: null }
@@ -22,6 +24,7 @@ const stored = createStoredValue(KEY, jsonCodec<QuickAddSettings>(DEFAULT_QUICK_
   const s: QuickAddSettings = {
     enabled: typeof o.enabled === 'boolean' ? o.enabled : true,
     languages: Array.isArray(o.languages) ? o.languages.filter((l): l is string => typeof l === 'string' && l in VOCABULARIES) : null,
+    ...(o.keepDates === true ? { keepDates: true } : {}),
   }
   // The device-level numeric order of earlier versions is ignored and dropped
   // from the key (settings-refresh D6): numeric dates follow the date format.

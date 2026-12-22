@@ -19,7 +19,7 @@ const LAYOUT_ICON: Record<ViewLayout, IconName> = { list: 'list', board: 'kanban
 const ROW_LAYOUT_ICON: Record<RowLayout, IconName> = { line: 'rows-3', detailed: 'rows-2' }
 
 /** The panel's content; also rendered on its own in stories and tests. */
-export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, onChange: change, groupOptions = GROUP_BY_OPTIONS as readonly V['groupBy'][], sortOptions = SORT_BY_OPTIONS, rowProps = ROW_PROPERTIES, sortFields = [], colorBy, tiles, onReset }: DisplayPanelProps<V>) {
+export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, onChange: change, groupOptions = GROUP_BY_OPTIONS as readonly V['groupBy'][], sortOptions = SORT_BY_OPTIONS, rowProps = ROW_PROPERTIES, sortFields = [], colorBy, tiles, alsoShow, startHold, onReset }: DisplayPanelProps<V>) {
   const [more, setMore] = useState(false)
   // After Reset its button goes: focus moves to the panel's first control (D7).
   const body = useRef<HTMLDivElement>(null)
@@ -27,11 +27,12 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
   useEffect(() => {
     if (!resetting.current || onReset) return
     resetting.current = false
-    body.current?.querySelector<HTMLElement>('[tabindex="0"], select')?.focus()
+    body.current?.querySelector<HTMLElement>('[tabindex="0"], select, [role="switch"], button')?.focus()
   })
   const onChange = (patch: Partial<PanelValue>) => change(patch as Partial<V>)
   const hiddenNow = value.hidden
-  const fieldOptions = fieldSortOptions(sortFields, value.sortBy, t('Unavailable custom field'))
+  // A view with a fixed order offers no Order by, direction or No date (nest-subtasks-more-views).
+  const fieldOptions = sortOptions.length > 0 ? fieldSortOptions(sortFields, value.sortBy, t('Unavailable custom field')) : []
   const toggle = (p: RowProperty) => {
     if (!hiddenNow) return
     const hidden = hiddenNow.includes(p) ? hiddenNow.filter((x) => x !== p) : [...hiddenNow, p]
@@ -62,7 +63,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
             {groupOptions.map((g) => <option key={g} value={g}>{GROUP_LABEL[g]}</option>)}
           </select>
         </OptionRow>}
-        <OptionRow label={t('Order by')}>
+        {sortOptions.length > 0 && <OptionRow label={t('Order by')}>
           <select className="ui-input w-full py-1 text-meta" aria-label={t('Order by')} value={value.sortBy}
             // Urgency starts most urgent first, its ascending (urgency-sort D1); the direction stays under More options.
             onChange={(e) => onChange(orderPatch(e.target.value as SortBy))}>
@@ -71,7 +72,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
               {fieldOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </optgroup>}
           </select>
-        </OptionRow>
+        </OptionRow>}
         {colorBy && (
           <OptionRow label={t('Colour by')}>
             <select className="ui-input w-full py-1 text-meta" aria-label={t('Colour by')} value={colorBy.mode} data-display-color-by
@@ -87,6 +88,13 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
             <option value="show">{t('Show')}</option>
           </select>
         </OptionRow>}
+        {alsoShow && <OptionRow label={t('Also show')}>
+          <select className="ui-input w-full py-1 text-meta" aria-label={t('Also show')} value={alsoShow.value} data-display-also-show
+            onChange={(e) => alsoShow.onChange(e.target.value)}>
+            <option value="">{t('Nothing')}</option>
+            {alsoShow.views.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+          </select>
+        </OptionRow>}
         {tiles && <OptionRow label={t('Cards')}>
           <select className="ui-input w-full py-1 text-meta" aria-label={t('Cards')} value={tiles.shown ? 'show' : 'hide'} data-display-tiles
             onChange={(e) => tiles.onChange(e.target.value === 'show')}>
@@ -97,6 +105,11 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
         {value.subProjects !== undefined && (
           <div className="pt-1" data-display-sub-projects>
             <Switch checked={value.subProjects} onChange={(on) => onChange({ subProjects: on })} label={t('Include sub-projects')} />
+          </div>
+        )}
+        {startHold && (
+          <div className="pt-1" data-display-start-hold>
+            <Switch checked={startHold.on} onChange={startHold.onChange} label={t('Wait for start times')} />
           </div>
         )}
         {value.subtasks !== undefined && (
@@ -124,7 +137,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
           </div>
         )}
       </div>}
-      <div className="border-t border-soft">
+      {sortOptions.length > 0 && <div className="border-t border-soft">
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)} data-display-more
           className="flex w-full items-center gap-1.5 px-3 py-2.5 text-start text-default hover:bg-sunken">
           <Icon name="chevron-right" size="xs" className={`text-faint transition-transform duration-(--duration-ui) ${more ? 'rotate-90' : ''}`} />
@@ -150,7 +163,7 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
             </OptionRow>}
           </div>
         )}
-      </div>
+      </div>}
       {onReset && (
         <div className="border-t border-soft p-1.5">
           <button type="button" data-display-reset onClick={() => { resetting.current = true; onReset() }}

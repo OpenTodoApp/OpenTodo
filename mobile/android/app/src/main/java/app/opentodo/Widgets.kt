@@ -448,7 +448,7 @@ class ProjectWidget : AppWidgetProvider() {
                 v.setContentDescription(R.id.pick, context.getString(R.string.widget_project_pick_label, title))
                 v.setOnClickPendingIntent(R.id.pick, ProjectPickActivity.pending(context, id))
                 v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
-                val projectPath = project?.let { "/project/" + java.net.URLEncoder.encode(it.id, "UTF-8") } ?: "/today"
+                val projectPath = project?.let { WidgetAction.projectPath(it.id) } ?: "/today"
                 v.setOnClickPendingIntent(R.id.more, WidgetMenuActivity.pending(context, id, title, projectPath))
                 v.setTextViewText(R.id.count, project?.let { model.projectCount(it, pending).toString() } ?: "")
                 v.setTextViewText(R.id.updated, model?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it.updatedAt)) } ?: "")
@@ -681,8 +681,10 @@ sealed interface WidgetAction {
         fun fillOpenInbox(): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_INBOX)
         fun fillOpenProject(projectId: String): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_PROJECT).putExtra(EXTRA_ID, projectId)
 
-        /** The app's address of a project (android-project-widget D4). */
-        fun projectPath(projectId: String): String = "/project/" + java.net.URLEncoder.encode(projectId, "UTF-8")
+        /** The app's address of a project (android-project-widget D4), or of a saved view chosen in its place (widget-saved-view). */
+        fun projectPath(projectId: String): String =
+            if (projectId.startsWith(WidgetModel.VIEW_PREFIX)) "/views/" + java.net.URLEncoder.encode(projectId.removePrefix(WidgetModel.VIEW_PREFIX), "UTF-8")
+            else "/project/" + java.net.URLEncoder.encode(projectId, "UTF-8")
         fun fillComplete(taskId: String, date: String? = null): Intent =
             Intent().putExtra(EXTRA_KIND, KIND_COMPLETE).putExtra(EXTRA_ID, taskId).apply { if (date != null) putExtra(EXTRA_DATE, date) }
     }

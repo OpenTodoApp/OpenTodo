@@ -3,6 +3,7 @@ package sync
 import (
 	"context"
 	"encoding/json"
+	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/notify"
 )
@@ -22,6 +23,10 @@ func (s *Service) emitStatus(ctx context.Context, author string, at int64, chang
 	}
 	actorName, loaded := "", false
 	for _, c := range changes {
+		if c.Entity == "reminder" {
+			s.emitSettled(ctx, at, c)
+			continue
+		}
 		if c.Entity != "task" {
 			continue
 		}
@@ -65,4 +70,38 @@ func (s *Service) emitStatus(ctx context.Context, author string, at int64, chang
 		e.ProjectID, e.ProjectName = s.taskProject(ctx, c.ScopeID, c.EntityID)
 		s.sinks.StatusChanged(ctx, e)
 	}
+}
+
+// emitSettled hands the sinks a notify.ReminderSettled when a reminder that was
+// pushed is dismissed (dismissed_at from null to a value) or
+// snoozed (delivered_at back to null, as a snooze re-arms it), so its
+// notification on the owner's other devices closes (GitHub issue #3427).
+// Location reminders are left out: they are never pushed.
+func (s *Service) emitSettled(ctx context.Context, at int64, c Change) {
+	user, ok := strings.CutPrefix(c.ScopeID, "user:")
+	if !ok || c.UserID != user {
+		return
+	}
+	delivered := func(raw json.RawMessage) bool {
+		var ms float64
+		return json.Unmarshal(raw, &ms) == nil && ms > 0
+	}
+	settled := false
+	if d, ok := c.Fields["dismissed_at"]; ok && IsNull(d.From) && !IsNull(d.To) {
+		settled = delivered(json.RawMessage(s.rawField(ctx, c.ScopeID, "reminder", c.EntityID, "delivered_at")))
+	}
+	if d, ok := c.Fields["delivered_at"]; ok && !IsNull(d.From) && IsNull(d.To) {
+		settled = settled || delivered(d.From)
+	}
+	if !settled {
+		return
+	}
+	if k := s.rawField(ctx, c.ScopeID, "reminder", c.EntityID, "kind"); k == `"arrive"` || k == `"leave"` {
+		return
+	}
+	task := StringOf(json.RawMessage(s.rawField(ctx, c.ScopeID, "reminder", c.EntityID, "task_id")))
+	if task == "" {
+		return
+	}
+	s.sinks.ReminderSettled(ctx, notify.ReminderSettled{UserID: user, TaskID: task, At: at})
 }

@@ -790,6 +790,8 @@ export interface ShellWidgetData {
   calendar?: ShellWidgetCalendar
   inbox?: ShellWidgetInbox
   projects?: ShellWidgetProject[]
+  /** The saved list views the Project widget may show instead of a project (widget-saved-view), in the sidebar's order, each in its own order; a tap opens /views/<id>. Absent from an older web app. */
+  views?: ShellWidgetProject[]
   /** The account shows deadlines as dates (deadline-dates D1); absent when off. */
   deadlineDates?: true
   badge?: ShellWidgetBadge

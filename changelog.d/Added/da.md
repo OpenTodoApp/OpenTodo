@@ -1,1 +1,0 @@
-- **Danish (Dansk) as a community translation.** Pick it in **Settings → Account → Language and region → Language**; a community translation is listed last and text it does not have yet is shown in English. To review the catalog or become its maintainer, see [Translating OpenTodo](docs/translating.md#maintainers).

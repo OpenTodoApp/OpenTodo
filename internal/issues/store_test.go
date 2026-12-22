@@ -69,13 +69,13 @@ func TestIntervalAndFilterBounds(t *testing.T) {
 		{Filter{Scope: ScopeRepositories}, "repositories"},
 		{Filter{Scope: ScopeRepositories, Repositories: []string{"no-slash"}}, "repositories"},
 	} {
-		err := c.f.Normalize().Validate()
+		err := c.f.Normalize().Validate(GitHub)
 		if !errors.As(err, &fe) || fe.Field != c.field {
 			t.Errorf("%+v: %v", c.f, err)
 		}
 	}
 	f := Filter{Scope: ScopeRepositories, Repositories: []string{" acme/web ", "", "ACME/web"}, Labels: []string{"bug"}}.Normalize()
-	if f.Validate() != nil || len(f.Repositories) != 1 || f.Repositories[0] != "acme/web" {
+	if f.Validate(GitHub) != nil || len(f.Repositories) != 1 || f.Repositories[0] != "acme/web" {
 		t.Fatalf("normalized = %+v", f)
 	}
 }

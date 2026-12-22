@@ -28,6 +28,7 @@ import { lastList, openableList, type LastList } from './lastList'
 import { compareManual, orderRank } from './viewOrder'
 import { spanOf } from './span'
 import { startClock, startMoment } from './startClock'
+import { startTimeHolds } from './startTimeHold'
 
 // ---- Today and Upcoming selection (OpenSpec change `deadlines`, design D3) ----
 // One definition shared by the list, its grouping and the sidebar count.
@@ -58,12 +59,21 @@ function hardDate(task: Pick<Task, 'due' | 'deadline'>, today: string): boolean 
   return (!!task.due && localDueOf(task.due).date <= today) || (deadline !== null && deadline <= today)
 }
 
+/** A due date or deadline before today: overdue, so it wins over a start time too. */
+function pastDate(task: Pick<Task, 'due' | 'deadline'>, today: string): boolean {
+  const deadline = task.deadline ?? null
+  return (!!task.due && localDueOf(task.due).date < today) || (deadline !== null && deadline < today)
+}
+
 /**
  * Today lists open tasks due today or earlier, whose deadline is today or past,
- * or whose start date has come. A hard date wins over deferral and Someday.
+ * or whose start date has come. A hard date wins over deferral and Someday. With Wait
+ * for start times on (`hold`, the account's choice), a start time later today keeps a
+ * task due today out until then (GitHub issue #3195); an overdue task stays.
  */
-export function inToday(item: DatedTask, today: string): boolean {
+export function inToday(item: DatedTask, today: string, hold = startTimeHolds()): boolean {
   if (item.completed_at) return false
+  if (hold && timeAhead(item, today) && !pastDate(item, today)) return false
   return hardDate(item, today) || isStarted(item, today)
 }
 
@@ -80,16 +90,16 @@ export function openCount(task: Pick<Task, 'completed_at' | 'start'>, today: str
 /** The Later group of a project or Inbox view: deferred or parked. */
 export const inLater = (item: StartTask, today: string): boolean => isSomeday(item) || isDeferred(item, today)
 
-/** Within Today, the Overdue group: due before today, or deadline passed and not planned for today. */
 /**
- * A habit measured over periods ("2 times a week") rests on a past day between
- * check-ins: its series date names an occurrence, never a missed day, so it is
- * never late (#2948). Read from the task alone, so habits.ts stays out of the first load.
+ * A habit is never late (#2948, #3482): a day it was not kept is missed, never overdue,
+ * and a target habit's series date names an occurrence, never a missed day. Read from
+ * the task alone, so habits.ts stays out of the first load.
  */
-export function restsBetweenCheckIns(x: Pick<Task, 'habit' | 'habit_target' | 'habit_period'>): boolean {
-  return !!x.habit && (x.habit_target ?? 0) > 0 && (x.habit_period === 'week' || x.habit_period === 'month')
+export function neverLate(x: Pick<Task, 'habit'>): boolean {
+  return !!x.habit
 }
 
+/** Within Today, the Overdue group: due before today, or deadline passed and not planned for today. */
 export function overdueInToday(item: DatedTask, today: string): boolean {
   const due = item.due ? localDueOf(item.due).date : null
   const deadline = item.deadline ?? null

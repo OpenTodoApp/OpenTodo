@@ -34,7 +34,7 @@ In desktop lists a faint line separates each top-level task and its subtasks fro
 
 ## Choose what rows show
 
-**Show on rows** in **Display options** lets you hide individual details for that list. Saved views with more than one workspace also offer **Workspace**, off by default. Choices sync, and **Reset** on Today, Upcoming or the Inbox restores the defaults.
+**Show on rows** in **Display options** lets you hide individual details for that list. Saved views with more than one workspace also offer **Workspace**, off by default. Choices sync, and **Reset** on Today, Upcoming or the Inbox restores the defaults; Anytime, Someday and Assigned to me offer Reset for Nest subtasks.
 
 **Priority details** is on by default. Turn it off to hide the bars in One line and the bars and priority name in Detailed. The circle still shows priority and a screen reader still announces it.
 

@@ -120,7 +120,6 @@ export function conditionParts(c: RuleCondition | null | undefined, names: RuleN
 export function actionParts(a: RuleActions | null | undefined, names: RuleNames): string[] {
   if (!a) return []
   const parts = ruleParts(a as OnDropRule, names)
-  if (a.due && typeof a.due === 'object') parts.push(t('{n, plural, one {due in # day} other {due in # days}}', { n: a.due.in_days }))
   if (a.deadline === 'clear') parts.push(t('deadline cleared'))
   else if (a.deadline) parts.push(t('{n, plural, one {deadline in # day} other {deadline in # days}}', { n: a.deadline.in_days }))
   if (a.assignee === 'me') parts.push(t('assigns to me'))

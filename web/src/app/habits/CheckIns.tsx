@@ -1,8 +1,9 @@
-// Check-ins (OpenSpec change habit-notes, design D3): the habit's records that have a
+// Check-ins with a note (OpenSpec change habit-notes, design D3): the habit's records that have a
 // note, newest first, each with its date, its state and the note, paged by 20. Read
 // from the device's rows (lib/habits checkInsOf, which leaves out records written
 // before D1 that only hold a copy of the habit's note), so it renders offline. The
-// date opens that day's note for editing.
+// date opens that day's note for editing. The title names them "with a note" so
+// the list is not read as every check-in (#3441).
 import { useMemo, useState } from 'react'
 import { formatDate } from '../../lib/dates'
 import { checkInsOf } from '../../lib/habitNotes'
@@ -20,8 +21,8 @@ export function CheckIns({ series, rows, today }: { series: Task; rows: readonly
   const [shown, setShown] = useState(PAGE)
   if (all.length === 0) return null
   return (
-    <section aria-label={t('Check-ins')} data-check-ins>
-      <ListGroupHeader title={t('Check-ins')} count={all.length} countLabel={(n) => t('{n, plural, one {# check-in} other {# check-ins}}', { n })} />
+    <section aria-label={t('Check-ins with a note')} data-check-ins>
+      <ListGroupHeader title={t('Check-ins with a note')} count={all.length} countLabel={(n) => t('{n, plural, one {# check-in with a note} other {# check-ins with a note}}', { n })} />
       <ul className="divide-y divide-soft">
         {all.slice(0, shown).map((c) => (
           <li key={c.record.id} className="py-2" data-check-in-entry={c.date}>

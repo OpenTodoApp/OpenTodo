@@ -1,4 +1,7 @@
 {
+  "\"22 December Fix the car\" is due on 22 December and keeps its whole title.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "\"after completion\" only applies to day, week, month and year intervals": [
     "web/src/lib/recurrence.ts",
     "web/src/lib/testdata/recurrence-1.0.ts"
@@ -712,6 +715,9 @@
   ],
   "A token lets a script, the ot command or an AI app use your tasks without your password. You can revoke it any time.": [
     "web/src/app/TokensSection.tsx"
+  ],
+  "A token that can read your issues. It is never shown again.": [
+    "web/src/app/IssueEditor.tsx"
   ],
   "A token with read access to issues (classic: the repo scope). It is never shown again.": [
     "web/src/app/IssueEditor.tsx"
@@ -1868,6 +1874,9 @@
   "Already on the list": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Also Enter on the task the panel shows. Off keeps the task in the panel.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Also at": [
     "web/src/app/habits/HabitForm.tsx"
   ],
@@ -1882,6 +1891,9 @@
   ],
   "Also runs by itself": [
     "web/src/app/palette/routineCommand.ts"
+  ],
+  "Also show": [
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Also show in Day and Week": [
     "web/src/app/CalendarSyncDialogs.tsx"
@@ -2438,8 +2450,20 @@
     "web/src/app/IssuesPanel.tsx",
     "web/src/lib/undoActions.ts"
   ],
+  "Assigned to you in these boards": [
+    "web/src/app/issueProviders.ts"
+  ],
+  "Assigned to you in these lists": [
+    "web/src/app/issueProviders.ts"
+  ],
+  "Assigned to you in these projects": [
+    "web/src/app/issueProviders.ts"
+  ],
   "Assigned to you in these repositories": [
-    "web/src/app/IssueEditor.tsx"
+    "web/src/app/issueProviders.ts"
+  ],
+  "Assigned to you in these teams": [
+    "web/src/app/issueProviders.ts"
   ],
   "Assigned to {name}": [
     "web/src/app/AssigneePicker.tsx",
@@ -2893,6 +2917,9 @@
   ],
   "Board and timeline": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Boards": [
+    "web/src/app/issueProviders.ts"
   ],
   "Body text.": [
     "web/src/app/themes/templateText.ts"
@@ -3498,7 +3525,7 @@
   "Check-in taken back": [
     "web/src/lib/habitActions.ts"
   ],
-  "Check-ins": [
+  "Check-ins with a note": [
     "web/src/app/habits/CheckIns.tsx",
     "web/src/app/habits/HabitPage.tsx"
   ],
@@ -5104,6 +5131,9 @@
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/shortcuts.ts"
   ],
+  "Day after tomorrow": [
+    "web/src/app/RuleEditor.tsx"
+  ],
   "Day calendar": [
     "web/src/app/CalendarView.tsx"
   ],
@@ -5148,6 +5178,9 @@
     "web/src/app/calendar/PlanRow.tsx",
     "web/src/app/calendar/SpanBand.tsx",
     "web/src/app/calendar/WeekAgenda.tsx"
+  ],
+  "Day, then project": [
+    "web/src/app/completed/CompletedOptionsBody.tsx"
   ],
   "Day-month": [
     "web/src/app/DateTimeSettings.tsx"
@@ -5913,6 +5946,9 @@
   "Double-click a task to open it. The + button adds tasks, projects and more. Made a mistake? Undo is in the toast and Ctrl+Z.": [
     "web/src/lib/sampleTasks.ts"
   ],
+  "Double-click opens the page": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Down": [
     "web/src/app/palette/BarParts.tsx"
   ],
@@ -6302,8 +6338,8 @@
     "web/src/app/ShareDialog.tsx"
   ],
   "Edit…": [
-    "web/src/app/habits/HabitBoard.tsx",
     "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
@@ -6639,6 +6675,9 @@
     "web/src/app/SavedViewView.tsx"
   ],
   "Enter the address of GitHub, GitLab or your own instance.": [
+    "web/src/app/IssueEditor.tsx"
+  ],
+  "Enter the address of your server.": [
     "web/src/app/IssueEditor.tsx"
   ],
   "Enter the address the app returns to after you sign in.": [
@@ -7772,6 +7811,9 @@
     "web/src/app/HistoryButtons.tsx"
   ],
   "Four views over priority and date: sort work by urgent and important, and drag a card to re-plan it.": [
+    "web/src/lib/boardTemplates.ts"
+  ],
+  "Four views over the due date: drag a card to move its day.": [
     "web/src/lib/boardTemplates.ts"
   ],
   "Frame deleted": [
@@ -9437,6 +9479,9 @@
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Issues assigned to you in GitHub, Jira, Linear and more become tasks.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "It can no longer reach your tasks. Connect it again to use it.": [
     "web/src/app/ConnectedApps.tsx"
   ],
@@ -9618,6 +9663,9 @@
   ],
   "Keep completed tasks in place": [
     "web/src/app/ProjectHeader.tsx"
+  ],
+  "Keep dates in titles": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Keep editing": [
     "web/src/app/themes/ThemeEditor.tsx"
@@ -9984,6 +10032,7 @@
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/review/CarryOver.tsx",
     "web/src/app/themes/previewData.ts",
+    "web/src/lib/boardTemplates.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/sectorNames.ts"
   ],
@@ -10296,7 +10345,8 @@
   ],
   "Lists": [
     "web/src/app/CaldavPanel.tsx",
-    "web/src/app/calendar/PlanPanel.tsx"
+    "web/src/app/calendar/PlanPanel.tsx",
+    "web/src/app/issueProviders.ts"
   ],
   "Lists and logic": [
     "web/src/lib/rules/sentence.ts"
@@ -11120,6 +11170,7 @@
   ],
   "More ways to check in {title}": [
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
@@ -12270,6 +12321,7 @@
   "No project": [
     "web/src/app/DailyNotesSettings.tsx",
     "web/src/app/SavedViewView.tsx",
+    "web/src/app/completed/CompletedProjectChips.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/palette/index.ts",
@@ -12884,7 +12936,8 @@
   ],
   "Nothing": [
     "web/src/app/AiAccessLine.tsx",
-    "web/src/app/routines/StepCard.tsx"
+    "web/src/app/routines/StepCard.tsx",
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Nothing changes until you apply": [
     "web/src/app/assistant/ChangeSetReview.tsx"
@@ -13709,7 +13762,7 @@
     "web/src/app/TrackingIndicator.tsx",
     "web/src/app/TriageBar.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
-    "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitRow.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/addFromBar.ts",
     "web/src/app/review/ProjectWalk.tsx",
@@ -13722,9 +13775,6 @@
   ],
   "Open Anytime": [
     "web/src/app/method/MethodListView.tsx"
-  ],
-  "Open GitHub and GitLab issues assigned to you become tasks that follow them.": [
-    "web/src/lib/settingsCopy.ts"
   ],
   "Open Habits": [
     "web/src/app/FeaturesSettings.tsx",
@@ -14493,7 +14543,7 @@
     "web/src/app/UsersPanel.tsx",
     "web/src/app/settingsSections.ts"
   ],
-  "People can connect GitHub or GitLab; the server polls their issues.": [
+  "People can connect GitHub, Jira, Linear and more; the server polls them.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": [
@@ -14555,6 +14605,7 @@
   ],
   "Personal": [
     "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspaceMark.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/lib/templateLibrary.ts",
@@ -15216,6 +15267,8 @@
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/calendar/PlanPanel.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
+    "web/src/app/completed/CompletedProjectChips.tsx",
+    "web/src/app/issueProviders.ts",
     "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/review/StatsView.tsx",
@@ -15292,7 +15345,6 @@
     "web/src/app/routines/ProposalReview.tsx"
   ],
   "Provider": [
-    "web/src/app/IssueEditor.tsx",
     "web/src/app/assistant/AssistantDevice.tsx",
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
@@ -16178,7 +16230,7 @@
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
   "Repositories or projects": [
-    "web/src/app/IssueEditor.tsx"
+    "web/src/app/issueProviders.ts"
   ],
   "Request": [
     "web/src/app/desk/DeskDialog.tsx",
@@ -16331,6 +16383,9 @@
   ],
   "Response": [
     "web/src/app/WebhooksPanel.tsx"
+  ],
+  "Rest of the week": [
+    "web/src/lib/boardTemplates.ts"
   ],
   "Restart OpenTodo to finish the restore.": [
     "web/src/app/RestoreSection.tsx"
@@ -17445,6 +17500,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Service": [
+    "web/src/app/IssueEditor.tsx",
     "web/src/app/NotificationChannelEditor.tsx"
   ],
   "Service address": [
@@ -17724,6 +17780,9 @@
   ],
   "Share with a public link": [
     "web/src/app/PublicLinksSection.tsx"
+  ],
+  "Share with them": [
+    "web/src/app/parentSharingOffer.ts"
   ],
   "Share {name}": [
     "web/src/app/ShareDialog.tsx"
@@ -19235,7 +19294,6 @@
   ],
   "Task completed": [
     "web/src/app/focus/FocusView.tsx",
-    "web/src/lib/undoActions.ts",
     "web/src/lib/webhooks.ts"
   ],
   "Task completion sound": [
@@ -19300,7 +19358,6 @@
   ],
   "Task reopened": [
     "web/src/app/task-list/boardReopen.ts",
-    "web/src/lib/undoActions.ts",
     "web/src/lib/webhooks.ts"
   ],
   "Task rows": [
@@ -19410,6 +19467,9 @@
   ],
   "Teal": [
     "web/src/lib/colourNames.ts"
+  ],
+  "Teams": [
+    "web/src/app/issueProviders.ts"
   ],
   "Technology|icon category": [
     "web/src/ui/icons/catalogue.ts"
@@ -19663,6 +19723,9 @@
   ],
   "The address of your Gotify server.": [
     "web/src/app/NotificationChannelEditor.tsx"
+  ],
+  "The address of your own server.": [
+    "web/src/app/IssueEditor.tsx"
   ],
   "The address stops working at once and calendar apps stop showing your tasks.": [
     "web/src/app/CalendarFeedsPanel.tsx"
@@ -19973,7 +20036,7 @@
   "The host did not answer in time.": [
     "web/src/app/IssuesPanel.tsx"
   ],
-  "The host did not answer like GitHub or GitLab.": [
+  "The host did not answer like {service}.": [
     "web/src/app/IssuesPanel.tsx"
   ],
   "The host is on a private network the server owner has not allowed.": [
@@ -21919,6 +21982,7 @@
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/themes/ThemePreview.tsx",
+    "web/src/lib/boardTemplates.ts",
     "web/src/lib/dates.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/logbook.ts",
@@ -22013,6 +22077,7 @@
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
+    "web/src/lib/boardTemplates.ts",
     "web/src/lib/dates.ts",
     "web/src/lib/views.ts",
     "web/src/push-sw.js"
@@ -22116,7 +22181,9 @@
     "web/src/app/NotificationChannelEditor.tsx"
   ],
   "Total": [
-    "web/src/app/assistant/blocks/TimeBlock.tsx"
+    "web/src/app/FieldColumns.tsx",
+    "web/src/app/assistant/blocks/TimeBlock.tsx",
+    "web/src/app/habits/HabitPage.tsx"
   ],
   "Total (adds up)": [
     "web/src/app/goals/GoalForm.tsx"
@@ -22768,6 +22835,7 @@
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
     "web/src/app/habits/HabitBoard.tsx",
+    "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitRow.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
@@ -22907,7 +22975,7 @@
   "Up to 5. Each one chooses the events it receives.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Up to 5. Nothing is ever written back to GitHub or GitLab.": [
+  "Up to 5. Nothing is ever written back.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Up to date": [
@@ -23310,6 +23378,9 @@
     "web/src/app/EmailScreens.tsx",
     "web/src/app/LinkCard.tsx"
   ],
+  "Wait for start times": [
+    "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
   "Waiting": [
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/app/IssuesPanel.tsx",
@@ -23437,6 +23508,9 @@
     "web/src/app/task-detail/SectorChoice.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/lib/shortcuts.ts"
+  ],
+  "Week ahead": [
+    "web/src/lib/boardTemplates.ts"
   ],
   "Week calendar": [
     "web/src/app/CalendarView.tsx"
@@ -24282,6 +24356,9 @@
   ],
   "Your own names for the four levels. p1 to p4 still work when you type.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Your own projects stay yours and show in {workspace}:": [
+    "web/src/app/WorkspaceGeneral.tsx"
   ],
   "Your own provider ({provider_label}) is kept but unused: own keys are not allowed now.": [
     "web/src/lib/settingsCopy.ts"
@@ -27325,7 +27402,7 @@
   "{n, plural, one {# character left} other {# characters left}}": [
     "web/src/app/objectives/ObjectiveCards.tsx"
   ],
-  "{n, plural, one {# check-in} other {# check-ins}}": [
+  "{n, plural, one {# check-in with a note} other {# check-ins with a note}}": [
     "web/src/app/habits/CheckIns.tsx"
   ],
   "{n, plural, one {# colour derived} other {# colours derived}}": [
@@ -27868,6 +27945,7 @@
     "web/src/app/themes/ContrastPanel.tsx"
   ],
   "{n, plural, one {In # day} other {In # days}}": [
+    "web/src/app/RuleEditor.tsx",
     "web/src/app/rules/RuleFields.tsx"
   ],
   "{n, plural, one {It is deleted for every member. A copy of its # open task goes to your Inbox.} other {It is deleted for every member. Copies of its # open tasks go to your Inbox.}}": [
@@ -28014,7 +28092,7 @@
     "web/src/lib/rules/summary.ts"
   ],
   "{n, plural, one {due in # day} other {due in # days}}": [
-    "web/src/lib/rules/summary.ts"
+    "web/src/lib/rules/index.ts"
   ],
   "{n, plural, one {due within # day} other {due within # days}}": [
     "web/src/lib/rules/summary.ts"
@@ -28751,6 +28829,12 @@
   "“{name}” would go over your {quota} of attachments.": [
     "web/src/lib/attachments.ts"
   ],
+  "“{project}” is now in “{parent}”. Share it with the same people?": [
+    "web/src/app/parentSharingOffer.ts"
+  ],
+  "“{project}” is shared like “{parent}”.": [
+    "web/src/app/parentSharingOffer.ts"
+  ],
   "“{text}” is not a website address such as https://example.com": [
     "web/src/app/desk/FormShareDialog.tsx"
   ],
@@ -28760,8 +28844,14 @@
   "“{title}” already waits for this task, so it cannot block it": [
     "web/src/lib/dependencies.ts"
   ],
+  "“{title}” completed": [
+    "web/src/lib/undoActions.ts"
+  ],
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": [
     "web/src/lib/dependencies.ts"
+  ],
+  "“{title}” reopened": [
+    "web/src/lib/undoActions.ts"
   ],
   "⤼ Skip": [
     "web/src/app/RecurrenceField.tsx"

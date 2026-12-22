@@ -13,7 +13,7 @@ import { parseRule } from './recurrence'
 import { timeSectorsOn } from './sectorNames'
 
 /** The quick-add options of a line read now on this device, or null while parsing is off. */
-async function parseContext(): Promise<Omit<ParseContext, 'dismissed'> | null> {
+async function parseContext(withProjects = true): Promise<Omit<ParseContext, 'dismissed'> | null> {
   const settings = loadQuickAddSettings()
   if (!settings.enabled) return null
   const prefs = await db.userPrefs.get('me')
@@ -23,10 +23,11 @@ async function parseContext(): Promise<Omit<ParseContext, 'dismissed'> | null> {
     languages: resolveLanguages(settings, langs),
     dayMonthOrder: resolveDayMonthOrder(settings, langs, prefs),
     weekStart: resolveDateTime({ date_format: prefs?.date_format ?? 'system', time_format: prefs?.time_format ?? 'system', week_start: prefs?.week_start ?? 'system' }, systemDateTime()).weekStart,
-    projects: (await db.projects.toArray()).map((p) => ({ id: p.id, name: p.name, archived: p.archived, deleted_at: p.deleted_at, parent_id: p.parent_id })),
+    projects: !withProjects ? [] : (await db.projects.toArray()).map((p) => ({ id: p.id, name: p.name, archived: p.archived, deleted_at: p.deleted_at, parent_id: p.parent_id })),
     dayParts: dayPartsOn(prefs),
     energy: energyLevelsOn(prefs),
     sectors: timeSectorsOn(prefs),
+    keepDates: settings.keepDates,
   }
 }
 
@@ -35,8 +36,9 @@ async function parseContext(): Promise<Omit<ParseContext, 'dismissed'> | null> {
  * account has (a new label name stays out: the batch writes tasks and the note only),
  * and the other attributes; the line itself when the parse leaves no title.
  */
-export async function lineInputs(lines: readonly string[]): Promise<Omit<NewTaskInput, 'project_id'>[]> {
-  const ctx = await parseContext()
+export async function lineInputs(lines: readonly string[], opts: { projects?: boolean } = {}): Promise<Omit<NewTaskInput, 'project_id'>[]> {
+  // Without projects (a subtask's line, #3326) a `#name` stays in the title.
+  const ctx = await parseContext(opts.projects !== false)
   const labels = (await db.labels.toArray()).filter((l) => !l.deleted_at).map((l) => ({ id: l.id, name: l.name }))
   return lines.map((line) => {
     const r = ctx ? parse(line, { ...ctx, dismissed: [] }) : null

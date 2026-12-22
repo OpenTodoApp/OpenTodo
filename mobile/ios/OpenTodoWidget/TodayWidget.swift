@@ -559,6 +559,156 @@ struct InboxWidget: Widget {
     }
 }
 
+// MARK: Project widget (ios-project-widget, widget-saved-view)
+
+/// A project or saved view the Project widget can show, from the last publication: picked in the
+/// widget's settings, never fetched. A saved view's id carries the `view:` prefix.
+@available(iOS 17.0, *)
+struct WidgetListEntity: AppEntity {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Project"
+    static let defaultQuery = WidgetListQuery()
+
+    let id: String
+    let name: String
+    let isView: Bool
+
+    var displayRepresentation: DisplayRepresentation {
+        let kind: LocalizedStringResource = isView ? "Saved view" : "Project"
+        return DisplayRepresentation(title: "\(name)", subtitle: kind)
+    }
+}
+
+@available(iOS 17.0, *)
+struct WidgetListQuery: EntityQuery {
+    private func all() -> [WidgetListEntity] {
+        (WidgetPublication.load()?.pickable ?? []).map { WidgetListEntity(id: $0.choice, name: $0.name, isView: $0.isView) }
+    }
+
+    func entities(for identifiers: [WidgetListEntity.ID]) async throws -> [WidgetListEntity] {
+        all().filter { identifiers.contains($0.id) }
+    }
+
+    func suggestedEntities() async throws -> [WidgetListEntity] { all() }
+}
+
+/// The Project widget's settings: the project, or saved view, it shows (each widget its own).
+@available(iOS 17.0, *)
+struct ProjectWidgetIntent: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Project"
+    static let description = IntentDescription("Pick the project or saved view to show.")
+
+    @Parameter(title: "Project")
+    var list: WidgetListEntity?
+
+    init() {}
+}
+
+struct ProjectEntry: TimelineEntry {
+    let date: Date
+    let publication: WidgetPublication.Publication?
+    /// The widget's choice: a project's id, or a saved view's with `view:`; nil before one is picked.
+    let choice: String?
+    var hidden: Set<String> = []
+}
+
+@available(iOS 17.0, *)
+struct ProjectProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> ProjectEntry {
+        let list = WidgetPublication.TaskList(id: "home", name: String(localized: "Home"), count: 3, tasks: [
+            .init(id: "1", title: "Fix the gate", time: nil, priority: 2, overdue: false),
+            .init(id: "2", title: "Order seeds", time: nil, priority: 4, overdue: false),
+            .init(id: "3", title: "Book the plumber", time: "09:00", priority: 4, overdue: false),
+        ])
+        return ProjectEntry(date: Date(), publication: WidgetPublication.Publication(
+            updatedAt: Date().timeIntervalSince1970 * 1000, locked: false, count: 0, overdue: 0, tasks: [],
+            projects: WidgetPublication.TaskLists([list])), choice: "home")
+    }
+
+    private func entry(_ configuration: ProjectWidgetIntent, at date: Date) -> ProjectEntry {
+        ProjectEntry(date: date, publication: WidgetPublication.load(), choice: configuration.list?.id, hidden: WidgetPublication.hidden(now: date))
+    }
+
+    func snapshot(for configuration: ProjectWidgetIntent, in context: Context) async -> ProjectEntry {
+        entry(configuration, at: Date())
+    }
+
+    func timeline(for configuration: ProjectWidgetIntent, in context: Context) async -> Timeline<ProjectEntry> {
+        // Reloaded whenever the app publishes or a row is ticked; a later entry shows a hidden row again.
+        let now = Date()
+        var entries = [entry(configuration, at: now)]
+        if let back = WidgetPublication.nextReturn(after: now) { entries.append(entry(configuration, at: back)) }
+        return Timeline(entries: entries, policy: .atEnd)
+    }
+}
+
+/// The Project widget (ios-project-widget D1): one project's open tasks, or a saved view's
+/// (widget-saved-view), in its own order with the Today widget's circles and row links; a tap
+/// elsewhere opens the project or the view. As Android's Project widget.
+struct ProjectWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: ProjectEntry
+
+    private var list: WidgetPublication.TaskList? { entry.publication?.list(entry.choice) }
+
+    private var rows: [WidgetPublication.Task] {
+        guard let list, let publication = entry.publication else { return [] }
+        return Array(publication.visibleRows(list, hidden: entry.hidden).prefix(family == .systemLarge ? 11 : 5))
+    }
+
+    private var count: Int {
+        guard let list, let publication = entry.publication else { return 0 }
+        return publication.visibleCount(list, hidden: entry.hidden)
+    }
+
+    private var updated: String {
+        guard let at = entry.publication?.updatedAt, at > 0 else { return "" }
+        let date = Date(timeIntervalSince1970: at / 1000)
+        return String(localized: "Updated \(date.formatted(date: .omitted, time: .shortened))")
+    }
+
+    private var title: String {
+        if let name = list?.name { return name }
+        return String(localized: "Project")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(title).font(.headline).lineLimit(1)
+                Spacer()
+                if list != nil { Text(count, format: .number).font(.subheadline).foregroundStyle(.secondary) }
+            }
+            if entry.publication == nil {
+                Text("Open OpenTodo to fill this widget.").font(.caption).foregroundStyle(.secondary)
+            } else if list == nil {
+                Text(entry.choice == nil ? "Touch and hold to pick a project." : "This project is no longer there. Touch and hold to pick another.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else if rows.isEmpty {
+                Text(entry.publication?.locked == true && count > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing left here.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                TaskRows(tasks: rows, publication: entry.publication, now: entry.date)
+            }
+            Spacer(minLength: 0)
+            if !updated.isEmpty { Text(updated).font(.caption2).foregroundStyle(.tertiary) }
+        }
+        .modifier(WidgetBackground())
+        .widgetURL(entry.choice.flatMap { list != nil ? WidgetPublication.listLink($0) : nil } ?? URL(string: "opentodo://today"))
+    }
+}
+
+@available(iOS 17.0, *)
+struct ProjectWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: WidgetPublication.projectKind, intent: ProjectWidgetIntent.self, provider: ProjectProvider()) { entry in
+            ProjectWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Project")
+        .description("A project's or saved view's open tasks")
+        .supportedFamilies([.systemMedium, .systemLarge])
+    }
+}
+
 @main
 struct OpenTodoWidgets: WidgetBundle {
     var body: some Widget {
@@ -566,5 +716,8 @@ struct OpenTodoWidgets: WidgetBundle {
         FocusActivityWidget()
         CompletedWidget()
         InboxWidget()
+        if #available(iOS 17.0, *) {
+            ProjectWidget()
+        }
     }
 }

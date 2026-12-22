@@ -2,7 +2,7 @@
 // title, one line of facts (how often, the part of the day, the anchor), today's log
 // row (Check in, the tiny version and Skip this day: habit-log-options), the tiny
 // version, its numbers, and the month history with editable past days;
-// with habit-notes the habit's own note comes first and its Check-ins come last.
+// with habit-notes the habit's own note comes first and its Check-ins with a note come last.
 // Edit opens the lean habit form; everything a habit leaves out (project, labels,
 // reminders, notes) is one step away in Open as a task. Rendered from the device's
 // rows only, offline too.
@@ -44,14 +44,14 @@ import { useHabitOptions } from './useHabitOptions'
 type Undoable = Promise<{ entry: { id: string } | null; label: string } | null>
 const undo = (p: Undoable) => act(p.then((r) => { if (r?.entry) showUndoToast(r.label, r.entry.id) }))
 
-/** The streak with its flame, the best, the strength with its bar, the last 30 days (habits-board D4). */
-function Tiles({ task, stats, rows, today, opts }: { task: Task; stats: HabitStats; rows: readonly Task[]; today: string; opts?: HabitOptions }) {
+/** The streak with its flame, the best, the strength with its bar, the last 30 days and the total kept days (habits-board D4, #3441). */
+function Tiles({ task, stats, rows, today, opts, total }: { task: Task; stats: HabitStats; rows: readonly Task[]; today: string; opts?: HabitOptions; total: number }) {
   const days = (n: number) => (stats.period ? String(n) : t('{n, plural, one {# day} other {# days}}', { n }))
   const recent = recentKept(task, rows, today, 30, opts)
   const measure = stats.period || stats.goal ? measureText({ ...stats, backOnTrack: false }, task.habit_unit) : undefined
   const tile = 'surface-card min-w-0 p-3'
   return (
-    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-habit-numbers>
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" data-habit-numbers>
       <div className={tile} data-tile="streak">
         <dt className="flex items-center gap-1 text-meta text-muted"><Icon name="flame" size="xs" className={stats.current > 0 ? 'text-hue' : ''} />{t('Streak')}</dt>
         <dd className="text-display tabular-nums text-strong">{days(stats.current)}</dd>
@@ -70,6 +70,10 @@ function Tiles({ task, stats, rows, today, opts }: { task: Task; stats: HabitSta
         <dt className="text-meta text-muted">{t('Last 30 days')}</dt>
         <dd className="text-display tabular-nums text-strong">{recent.of ? t('{kept} of {of}', { kept: recent.kept, of: recent.of }) : '–'}</dd>
         {measure && <dd className="text-hint text-faint">{measure}</dd>}
+      </div>
+      <div className={tile} data-tile="total">
+        <dt className="text-meta text-muted">{t('Total')}</dt>
+        <dd className="text-display tabular-nums text-strong">{t('{n, plural, one {# day} other {# days}}', { n: total })}</dd>
       </div>
     </dl>
   )
@@ -148,6 +152,7 @@ export function HabitPage({ id }: { id: string }) {
     )
   }
   const graduated = isGraduated(task)
+  const total = keptDays(task, rows, opts)
   const stats = graduated ? null : habitStats(task, rows, today, opts)
   const colour = task.project_id ? projects.find((p) => p.id === task.project_id)?.color : null
   const state = checkStateOf(task, rows, today, opts)
@@ -163,11 +168,11 @@ export function HabitPage({ id }: { id: string }) {
           <CheckInNote seriesId={task.id} title={task.title || t('Untitled')} />
           {graduated && (
             <div className="flex items-center gap-2" data-habit-graduated>
-              <p className="min-w-0 flex-1 text-meta text-muted">{t('Graduated')} · {t('{n, plural, one {Kept for # day} other {Kept for # days}}', { n: keptDays(task, rows) })}</p>
+              <p className="min-w-0 flex-1 text-meta text-muted">{t('Graduated')} · {t('{n, plural, one {Kept for # day} other {Kept for # days}}', { n: total })}</p>
               <Button size="sm" variant="secondary" onClick={() => undo(resume(task.id))} data-resume>{t('Resume')}</Button>
             </div>
           )}
-          {stats && <Tiles task={task} stats={stats} rows={rows} today={today} opts={opts} />}
+          {stats && <Tiles task={task} stats={stats} rows={rows} today={today} opts={opts} total={total} />}
           {/* The month and the weekdays side by side from 1024 px, the year under them (habits-board D4). */}
           <div className="grid gap-4 lg:grid-cols-[auto_minmax(0,1fr)]">
             <section className="surface-card p-4" aria-label={t('Month')}>
@@ -186,7 +191,7 @@ export function HabitPage({ id }: { id: string }) {
                 <p className="text-body text-muted" data-habit-tiny-line><span className="text-default">{t('Tiny version')}</span> · {task.habit_tiny}</p>
               )}
             </section>
-            {hasCheckIns && <section className="surface-card p-4" aria-label={t('Check-ins')}><CheckIns series={task} rows={rows} today={today} /></section>}
+            {hasCheckIns && <section className="surface-card p-4" aria-label={t('Check-ins with a note')}><CheckIns series={task} rows={rows} today={today} /></section>}
           </div>
         </div>
         <DayNoteHost />

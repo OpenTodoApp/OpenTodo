@@ -1,5 +1,6 @@
-// Display options of a project's list, a label's page and the built-in Today, Upcoming
-// and Inbox (OpenSpec changes list-display-options, builtin-view-options): the header's
+// Display options of a project's list, a label's page and the built-in Today, Upcoming,
+// Inbox, Anytime, Someday and Assigned to me (OpenSpec changes list-display-options,
+// builtin-view-options, nest-subtasks-more-views): the header's
 // display button (D2) and the switch back to manual order a drag or keyboard move makes
 // while another order is shown (D4), the `r` sequences that change the same options
 // from the keyboard (display-keys), and the built-in views' Reset (builtin-view-options D7).
@@ -14,10 +15,14 @@ import { act } from '../actionError'
 import { DisplayPanel, DisplayPopover } from '../views/DisplayPanel'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../../ui'
 import { useDisplayKeys } from '../views/useDisplayKeys'
+import { useStartHoldOption, useTodayViewOption } from './useTodayView'
 
 export function useListDisplay(display: ListDisplay | undefined, scope: DisplayScope | null, shown: boolean, sortFields: readonly FieldDef[], account: RowLayout, todayChanged = false, people = 0, board = false): { control: ReactNode; panel: (lead: ReactNode, trigger?: ReactNode) => ReactNode; onReorder: () => void; tilesShown: boolean } {
   // Today's tiles (phone-today-tiles-option D1): shown unless this device hides them; Cards is offered on a phone's Today only.
   const tiles = useTodayTiles(!useMediaQuery(DESKTOP_HEADER_QUERY) && scope?.kind === 'today')
+  // Today's Also show (today-also-shows): a saved view Today lists too.
+  const alsoShow = useTodayViewOption(scope?.kind === 'today')
+  const startHold = useStartHoldOption(scope?.kind === 'today')
   const kind = scope ? DISPLAY_KINDS[scope.kind] : null
   const sorts = scope && display ? listSortOptions(scope.kind) : []
   const otherOrder = !!display && sorts.includes('position') && !(display.sortBy === 'position' && display.sortDir === 'asc')
@@ -27,14 +32,17 @@ export function useListDisplay(display: ListDisplay | undefined, scope: DisplayS
   const on = display && scope && kind && (shown || board)
   // Group by Assignee only when you share a project with someone, or while it is chosen (group-by-assignee).
   const groups = board ? [] : kind && display && !people && display.groupBy !== 'assignee' ? kind.groups.filter((g) => g !== 'assignee') : kind?.groups ?? []
-  // The board's columns are its grouping: the panel shows its order only.
-  const value = board && display ? { groupBy: display.groupBy, sortBy: display.sortBy, sortDir: display.sortDir } as ListDisplay : display
+  // The board's columns are its grouping: the panel shows its order only. A view that offers only
+  // Nest subtasks (Anytime, Someday, Assigned to me) hides the parts it does not offer.
+  const value = board && display ? { groupBy: display.groupBy, sortBy: display.sortBy, sortDir: display.sortDir } as ListDisplay
+    : kind?.onlyNest && display ? { subtasks: display.subtasks } as ListDisplay : display
   const fields = kind?.fields ? sortFields : []
-  useDisplayKeys(on ? { value: display, groupOptions: groups, sortOptions: sorts, sortFields: fields, set: (patch) => setListDisplay(scope, patch) } : null)
+  const keyed = on && (groups.length > 0 || sorts.length > 0)
+  useDisplayKeys(keyed ? { value: display!, groupOptions: groups, sortOptions: sorts, sortFields: fields, set: (patch) => setListDisplay(scope, patch) } : null)
   // A project's layout (and the timeline's scale, the columns) opens the panel: every layout has the button (header-diet).
   const panel = (lead?: ReactNode, trigger?: ReactNode) => on ? (
     <DisplayPanel<ListDisplay> lead={lead} trigger={trigger} value={value!} onChange={(patch) => act(setListDisplay(scope, patch))}
-      groupOptions={groups} sortOptions={sorts} sortFields={fields} tiles={tiles.option}
+      groupOptions={groups} sortOptions={sorts} sortFields={fields} tiles={tiles.option} alsoShow={alsoShow} startHold={startHold}
       onReset={isBuiltinScope(scope) && (todayChanged || !isDefaultDisplay(scope.kind, display, account)) ? () => act(resetListDisplay(scope)) : undefined} />
   ) : lead ? <DisplayPopover lead={lead} trigger={trigger} /> : null
   const control = panel()

@@ -673,7 +673,8 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 			o.LocalDate, o.LocalTime = date, clock
 		}
 		out.Due = o
-		out.Overdue = isOpen(t) && date < today && !isTargetHabit(t)
+		// A habit is never late: a day not kept is missed (#2948, #3482).
+		out.Overdue = isOpen(t) && date < today && !habits.IsHabit(t)
 		out.NextOccurrences = snap.nextOccurrences(t, d.Date, today)
 	}
 	return out
@@ -1076,7 +1077,7 @@ func (a args) date(name string) (string, error) {
 }
 
 // isTargetHabit reports a habit measured over periods ("2 times a week"): its
-// series stands on a past day between check-ins and is never late (#2948).
+// series stands on a past day between check-ins (#2948).
 func isTargetHabit(t opsync.Entity) bool {
 	if !habits.IsHabit(t) {
 		return false

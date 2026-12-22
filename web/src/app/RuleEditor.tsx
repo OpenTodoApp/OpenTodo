@@ -17,7 +17,13 @@ import { priorityName } from '../lib/priority'
 import { messageOf } from '../lib/errorText'
 
 
-const DUE_LABEL = translatedMap({ today: msg('Today'), tomorrow: msg('Tomorrow'), 'next-week': msg('Next week'), clear: msg('No date') })
+const DUE_LABEL = translatedMap({ today: msg('Today'), tomorrow: msg('Tomorrow'), 'in:2': msg('Day after tomorrow'), 'next-week': msg('Next week'), clear: msg('No date') })
+const DUE_KEYS = ['today', 'tomorrow', 'in:2', 'next-week', 'clear'] as const
+type DueKey = string
+
+/** The date choice as one key: a word, or `in:N` for {in_days: N} (date-board). */
+const dueKey = (due: OnDropRule['due']): DueKey | undefined => due === undefined ? undefined : typeof due === 'object' ? `in:${due.in_days}` : due
+const dueOf = (key: DueKey | undefined): OnDropRule['due'] => key === undefined ? undefined : key.startsWith('in:') ? { in_days: Number(key.slice(3)) } : key as (typeof RULE_DUE)[number]
 const START_LABEL = translatedMap({ someday: msg('Someday'), clear: msg('Clear the start') })
 const STATE_LABEL = translatedMap({ complete: msg('Complete'), reopen: msg('Reopen') })
 
@@ -74,6 +80,18 @@ export function Choice<K extends string>({ label, value, options, names, onChang
   )
 }
 
+/** The date choices, with a kept {in_days} the list does not offer (set through the API or a template). */
+function dueOptions(due: OnDropRule['due']): DueKey[] {
+  const key = dueKey(due)
+  return key && !(DUE_KEYS as readonly string[]).includes(key) ? [...DUE_KEYS, key] : [...DUE_KEYS]
+}
+
+function dueNames(due: OnDropRule['due']): Record<DueKey, string> {
+  const names: Record<DueKey, string> = { ...DUE_LABEL }
+  if (due && typeof due === 'object' && due.in_days !== 2) names[`in:${due.in_days}`] = t('{n, plural, one {In # day} other {In # days}}', { n: due.in_days })
+  return names
+}
+
 /** Sets or clears one key of a draft rule. */
 function withKey<K extends keyof OnDropRule>(rule: OnDropRule, key: K, value: OnDropRule[K] | undefined): OnDropRule {
   const next = { ...rule }
@@ -107,7 +125,8 @@ export function RuleEditor({ view, labels, projects, sections, onClose }: RuleEd
             {[1, 2, 3, 4].map((p) => <option key={p} value={p}>{priorityName(p)}</option>)}
           </select>
         </label>
-        <Choice label={t('Date')} value={draft.due} options={RULE_DUE} names={DUE_LABEL} onChange={(v) => set('due', v)} />
+        <Choice label={t('Date')} value={dueKey(draft.due)} options={dueOptions(draft.due)}
+          names={dueNames(draft.due)} onChange={(v) => set('due', dueOf(v))} />
         <Choice label={t('Start')} value={draft.start} options={RULE_START} names={START_LABEL} onChange={(v) => set('start', v)} />
         {labelField('add_labels', t('Add labels'))}
         {labelField('remove_labels', t('Remove labels'))}

@@ -155,6 +155,8 @@ export function useParseContext(settings: QuickAddSettings, projects: readonly P
       members,
       // The calendar's Add a task on <day>: a time alone falls on that day (#3116).
       ...(day ? { day } : {}),
+      // "Keep dates in the title" (#3432): the due date's words stay in the title.
+      ...(settings.keepDates ? { keepDates: true } : {}),
     }
   }, [settings, projects, dtPrefs, resolved, dayParts, energy, sectors, signedIn, projectId, members, day])
 }

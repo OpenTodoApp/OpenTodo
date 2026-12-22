@@ -29,6 +29,7 @@ import { eveningUndoable, parentUndoable, priorityUndoable, skipOccurrence } fro
 import { announceOnBoard } from '../boardShared'
 import type { AddingBelow } from './belowLine'
 import { duplicateTask } from '../../lib/duplicate'
+import { panelOpensPage } from '../../lib/rowClickPref'
 
 /** The list's transient UI state the keys open and close. */
 export interface ListUi {
@@ -211,7 +212,8 @@ export function useListShortcuts(c: ShortcutContext) {
       if (!selectedId || isActivationTarget(e.target)) return false
       // On the Inbox's split the task is already beside the list: Enter opens its page (inbox-split D1).
       // The side panel shows it first, then opens its page (task-side-panel D4).
-      if (taskSplitDocks() && (!sidePanelDocks() || panelTaskId() === selectedId)) openTaskPage(selectedId)
+      // "Double-click and Enter: Keep it in the panel" (#3311) leaves it there.
+      if (taskSplitDocks() && (!sidePanelDocks() || (panelTaskId() === selectedId && panelOpensPage()))) openTaskPage(selectedId)
       else setOpenId(selectedId)
     },
     'list.add-subtask': () => {

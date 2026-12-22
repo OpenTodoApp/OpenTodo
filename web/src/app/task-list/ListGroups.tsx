@@ -20,7 +20,7 @@ import { sectionTarget, type BoardColumn } from '../boardShared'
 import { requestQuickAddSheet } from '../QuickAddSheet'
 import { groupKey } from '../collapsedGroups'
 import { groupFold, summaryOpenKey } from './groupFold'
-import { FieldColumnsRow, FieldColumnsTable } from '../FieldColumns'
+import { FieldColumnsRow, FieldColumnsTable, FieldColumnsTotalRow } from '../FieldColumns'
 import { SectionHeader, SectionQuickAdd } from '../Sections'
 import { SubProjectsGroup } from '../SubProjects'
 import { taskDrop } from '../taskDrop'
@@ -496,9 +496,15 @@ export function GroupedList(p: GroupedListProps) {
   // A project's sections, or the Inbox's (inbox-sections D2).
   const sectioned = !!p.project || p.view === 'inbox'
   const laterOf = new Map(sectioned ? groups.flatMap((g) => (g.laterOf !== undefined ? [[g.laterOf, g] as const] : [])) : [])
+  // The open rows drawn in the columns table (custom-fields "Total row under Number columns"):
+  // departing ghosts and completed tasks kept in place are left out.
+  const totalTasks = p.fieldColumns
+    ? groups.flatMap((g) => g.rows).filter((r) => !r.task.completed_at && !isGhost(r.task)).map((r) => r.task)
+    : []
   const body = [subs, ...groups.map((g) => (g.laterOf !== undefined && sectioned ? null : g.section !== undefined && sectioned
     ? <SectionGroup key={g.key} g={g} later={laterOf.get(g.section?.id ?? '')} first={!g.section || g.key === sectionKeys[0]} last={!g.section || g.key === sectionKeys[sectionKeys.length - 1]} rowList={rowList} {...p} project={p.project ?? null} />
     : <HeadedGroup key={g.key} g={g} rowList={rowList} {...p} />)),
+  p.fieldColumns && <FieldColumnsTotalRow key="total" defs={p.projectFieldDefs} tasks={totalTasks} />,
   p.completed && p.completed.tasks.length > 0 && <CompletedGroup key="completed" c={p.completed} rowList={rowList} renderRow={p.renderRow} fieldColumns={p.fieldColumns} />]
   const aria = p.siblingPos ? <SiblingAria key="aria" positions={p.siblingPos} drawn={Math.min(limit, total)} /> : null
   const estimate = total > ROWS_PER_STEP ? <RowEstimate key="estimate" list={`${p.view}:${p.project?.id ?? ''}`} /> : null
@@ -741,18 +747,19 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
   // Every closed day of Upcoming that holds tasks reads as a summarised bar, however it was closed (#2203):
   // a date, Today and its parts, or Today grouped by None (`day:all`). Other lists keep the count only.
   const closedDay = collapsed && liveRows(g.rows) > 0 && (summary || (view === 'upcoming' && (!!g.dropDay || g.key === 'day:all')))
-  return (
+  const section = (
     // Upcoming's day groups take a dragged task anywhere on them (upcoming-drag), resolved by the drag as `drop:day:<date>`.
-    <section className={`${closedDay ? 'mb-1' : 'mb-3'}${g.dropDay ? ' rounded-control data-drop-active:ring-2 data-drop-active:ring-accent' : ''}${activeTodayDrop === g.key ? ' rounded-control ring-2 ring-accent' : ''}`} data-group={g.key} data-day-summary-bar={closedDay ? '' : undefined}
+    <section className={`${closedDay ? 'mb-1' : 'mb-3'}${g.edge ? ' border-s-[3px] border-strong ps-1' : ''}${g.dropDay ? ' rounded-control data-drop-active:ring-2 data-drop-active:ring-accent' : ''}${activeTodayDrop === g.key ? ' rounded-control ring-2 ring-accent' : ''}`} data-group={g.key} data-day-summary-bar={closedDay ? '' : undefined}
       data-drop-target={todayDropTarget?.(g) ? `today-group:${g.key}` : undefined}
-      data-task-drop={g.dropDay ? `day:${g.dropDay}` : undefined}>
+      data-task-drop={g.dropDay ? `day:${g.dropDay}` : undefined}
+      style={g.edge && project?.color ? { borderInlineStartColor: project.color } : undefined}>
       {g.folded !== undefined ? inTable(fieldColumns, barDrop(editable && g.dropProject ? taskDrop.project(g.dropProject) : undefined, (
         <ListGroupHeader title={g.heading ?? ''} count={g.count} detail={g.folded ? g.detail : undefined} collapsed={g.folded} onToggle={() => toggleCollapsed(g.openKey ?? BLOCKED_OPEN_KEY)}
           actions={view === 'today' && g.key === 'done' ? <LogWinAction /> : undefined}
           actionsAlwaysVisible={g.key === 'done'} />
       ))) : g.heading && inTable(fieldColumns, barDrop(g.dropPart && `part:${g.dropPart}`, (
         <ListGroupHeader title={g.heading} count={g.note || (events && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: g.heading }) : g.note} kind={g.named ? 'named' : 'generated'}
-          icon={project?.icon} countLabel={view === 'completed' ? completedCount : undefined}
+          icon={project?.icon} countLabel={view === 'completed' ? completedCount : undefined} level={g.edge ? 3 : undefined}
           collapsed={collapsed} onToggle={toggle} detail={closedDay ? <SummaryTitles rows={g.rows} /> : undefined}
           actions={earlier ? earlierActions?.(g.rows.filter((r) => !isGhost(r.task)).map((r) => r.task.id)) : undefined} actionsAlwaysVisible={earlier} />
       ), g.dropPart))}
@@ -770,6 +777,8 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
       {!(g.heading && collapsed) && (g.projected?.length || g.projectedNote) ? <Suspense fallback={null}><ProjectedGroupRows g={g} projects={projects} /></Suspense> : null}
     </section>
   )
+  // Completed by day, then project: the day's heading above its first project block.
+  return g.over ? <><h2 className="mt-4 mb-1 px-1 text-body font-semibold text-strong" data-day-heading>{g.over}</h2>{section}</> : section
 }
 
 /** The device key that records a summarised day as opened (the collapsed-groups store keeps the exceptions). */
