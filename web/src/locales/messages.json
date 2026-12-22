@@ -158,6 +158,10 @@
   "12-hour": [
     "web/src/app/DateTimeSettings.tsx"
   ],
+  "1–7 days": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
+  ],
   "2 days before": [
     "web/src/app/DefaultRemindersSettings.tsx"
   ],
@@ -189,6 +193,10 @@
   ],
   "7 days": [
     "web/src/app/WorkspaceInvites.tsx"
+  ],
+  "8–30 days": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
   ],
   ": open the method guide": [
     "web/src/app/help/MethodLink.tsx"
@@ -1011,7 +1019,8 @@
     "web/src/lib/webhooks.ts"
   ],
   "Active filters": [
-    "web/src/app/AuditPanel.tsx"
+    "web/src/app/AuditPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
   ],
   "Active goals": [
     "web/src/app/goals/GoalsSidebar.tsx"
@@ -1104,6 +1113,9 @@
   "Add a project to Favourites or remove it": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "Add a project…": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
+  ],
   "Add a property": [
     "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/Facets.tsx"
@@ -1117,6 +1129,9 @@
   "Add a section": [
     "web/src/app/Sections.tsx",
     "web/src/app/surfaces/listView.ts"
+  ],
+  "Add a section…": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
   ],
   "Add a someday task…": [
     "web/src/app/task-list/ListChrome.tsx"
@@ -1242,6 +1257,9 @@
   ],
   "Add an app": [
     "web/src/app/AppLinksSettings.tsx"
+  ],
+  "Add an assignee…": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
   ],
   "Add an estimate": [
     "web/src/app/task-detail/useTaskFacts.tsx"
@@ -1740,6 +1758,7 @@
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/surfaces/sidebarView.ts",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
     "web/src/lib/shortcuts.ts"
   ],
   "All runs": [
@@ -2460,10 +2479,14 @@
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/RotationEditor.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
     "web/src/app/task-list/listExtras.tsx",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/rules/proposal.ts"
+  ],
+  "Assignee: {names}": [
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
   ],
   "Assistant": [
     "web/src/app/SidebarFooter.tsx",
@@ -3772,6 +3795,10 @@
     "web/src/app/calendar/QueryFilterDialog.tsx",
     "web/src/app/calendar/queryFilter.tsx",
     "web/src/app/task-list/ListFilter.tsx"
+  ],
+  "Clear filters": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
   ],
   "Clear memory?": [
     "web/src/app/assistant/MemorySettings.tsx"
@@ -5163,6 +5190,12 @@
   "Days of the week": [
     "web/src/app/habits/HabitForm.tsx"
   ],
+  "Days overdue": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
+  ],
+  "Days overdue: {values}": [
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
+  ],
   "Days to keep audit events": [
     "web/src/app/AuditPanel.tsx"
   ],
@@ -5195,6 +5228,9 @@
     "web/src/lib/rules/proposal.ts",
     "web/src/lib/shortcuts.ts"
   ],
+  "Deadline from": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
+  ],
   "Deadline in {n} d": [
     "web/src/app/UrgencyChip.tsx"
   ],
@@ -5208,6 +5244,9 @@
   "Deadline removed": [
     "web/src/lib/assistant.ts",
     "web/src/lib/undoActions.ts"
+  ],
+  "Deadline to": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
   ],
   "Deadline today": [
     "web/src/app/UrgencyChip.tsx"
@@ -6014,7 +6053,8 @@
   ],
   "Due": [
     "web/src/app/ParseChips.tsx",
-    "web/src/app/filter/conditionText.ts"
+    "web/src/app/filter/conditionText.ts",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
   ],
   "Due date": [
     "web/src/app/DateTimeSettings.tsx",
@@ -6036,6 +6076,10 @@
   "Due in {n} d": [
     "web/src/app/UrgencyChip.tsx"
   ],
+  "Due this month": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
+  ],
   "Due time": [
     "web/src/app/DateTimeSettings.tsx",
     "web/src/app/task-detail/WhenControl.tsx"
@@ -6043,7 +6087,9 @@
   "Due today": [
     "web/src/app/UrgencyChip.tsx",
     "web/src/app/filter/conditionText.ts",
-    "web/src/app/review/CarryOver.tsx"
+    "web/src/app/review/CarryOver.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
   ],
   "Due today and in the next six days. Set priorities with 1 to 4.": [
     "web/src/app/review/ReviewView.tsx"
@@ -6060,6 +6106,10 @@
   "Due tomorrow": [
     "web/src/app/filter/conditionText.ts"
   ],
+  "Due within 7 days": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
+  ],
   "Due {date}": [
     "web/src/app/TriageView.tsx",
     "web/src/app/away/AwayDialog.tsx",
@@ -6071,6 +6121,9 @@
   ],
   "Due {n} d ago": [
     "web/src/app/UrgencyChip.tsx"
+  ],
+  "Due: {values}": [
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
   ],
   "Duplicate": [
     "web/src/app/TemplateDialogs.tsx",
@@ -7344,6 +7397,9 @@
   "Filter runs": [
     "web/src/app/routines/RunHistory.tsx"
   ],
+  "Filter tasks": [
+    "web/src/app/task-filters/TaskViewBar.tsx"
+  ],
   "Filter the calendar": [
     "web/src/app/calendar/useCalendarChrome.tsx"
   ],
@@ -7352,6 +7408,9 @@
   ],
   "Filters": [
     "web/src/app/AuditPanel.tsx"
+  ],
+  "Filters:": [
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
   ],
   "Filter…": [
     "web/src/app/calendar/useCalendarChrome.tsx",
@@ -9734,6 +9793,9 @@
   "Keys that let scripts and the command-line tool act as you. Each one can be revoked at any time.": [
     "web/src/app/SettingsView.tsx"
   ],
+  "Keyword: {query}": [
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
+  ],
   "Kind": [
     "web/src/app/FeedView.tsx",
     "web/src/app/ProjectActivity.tsx",
@@ -9809,6 +9871,7 @@
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/RowDetails.tsx",
     "web/src/app/themes/tokenNames.ts",
@@ -9849,6 +9912,7 @@
   ],
   "Labels: {names}": [
     "web/src/app/OneLineLabels.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx",
     "web/src/app/templates/TemplateLibrary.tsx",
     "web/src/ui/Chips.tsx"
   ],
@@ -9988,6 +10052,8 @@
     "web/src/app/TimelineView.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/review/CarryOver.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx",
     "web/src/app/themes/previewData.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/sectorNames.ts"
@@ -10837,6 +10903,7 @@
     "web/src/app/themes/EditorSections.tsx"
   ],
   "Member": [
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx",
     "web/src/lib/roleNames.ts"
   ],
   "Members": [
@@ -12020,6 +12087,8 @@
     "web/src/app/filter/conditionText.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/WhenControl.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx",
     "web/src/lib/views.ts"
   ],
   "No deadlines on these days.": [
@@ -12153,7 +12222,8 @@
   "No member matches.": [
     "web/src/app/AssigneePicker.tsx",
     "web/src/app/WorkspaceGroups.tsx",
-    "web/src/app/task-detail/RotationEditor.tsx"
+    "web/src/app/task-detail/RotationEditor.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
   ],
   "No member named \"{name}\"": [
     "web/src/lib/filter/evaluate.ts"
@@ -12282,6 +12352,8 @@
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-detail/useTaskFacts.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/lib/pickerSources.ts",
     "web/src/lib/rules/sentence.ts",
@@ -12294,7 +12366,8 @@
     "web/src/app/ProjectPickerField.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/TriageView.tsx",
-    "web/src/app/completed/CompletedOptionsBody.tsx"
+    "web/src/app/completed/CompletedOptionsBody.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
   ],
   "No project named \"{name}\"": [
     "web/src/lib/filter/evaluate.ts"
@@ -12362,6 +12435,8 @@
     "web/src/app/surfaces/useListView.ts",
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx",
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/useBoardMoves.ts",
     "web/src/app/task-list/useListDrag.ts",
@@ -12371,6 +12446,9 @@
     "web/src/lib/facets.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/pickerSources.ts"
+  ],
+  "No section matches.": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
   ],
   "No section named \"{name}\"": [
     "web/src/lib/filter/evaluate.ts"
@@ -14178,6 +14256,9 @@
   "Other edits": [
     "web/src/lib/activity.ts"
   ],
+  "Other labels": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
+  ],
   "Other tasks": [
     "web/src/app/focus/FocusPicker.tsx"
   ],
@@ -14257,6 +14338,10 @@
   ],
   "Over 1 h": [
     "web/src/lib/filters.ts"
+  ],
+  "Over 30 days": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
   ],
   "Over capacity.": [
     "web/src/app/calendar/CapacityLine.tsx",
@@ -15070,6 +15155,7 @@
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
     "web/src/app/task-detail/useTaskFacts.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/views/DisplayPanel.tsx",
@@ -15234,6 +15320,7 @@
     "web/src/app/routines/Starters.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/surfaces/sidebarView.ts",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
     "web/src/lib/review.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts",
@@ -15254,6 +15341,9 @@
   ],
   "Projects, deep work, where the hours go": [
     "web/src/lib/setupPresets.ts"
+  ],
+  "Projects: {names}": [
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
   ],
   "Projects|method": [
     "web/src/lib/method/vocabulary.json"
@@ -16251,6 +16341,13 @@
   "Required by the server owner for your account, so it cannot be turned off.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Required completion date": [
+    "web/src/app/TaskRow.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
+  ],
+  "Required completion date: {range}": [
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
+  ],
   "Required for every account": [
     "web/src/app/TwoFactorPanel.tsx"
   ],
@@ -17147,6 +17244,9 @@
   "Search steps": [
     "web/src/app/routines/AddStep.tsx"
   ],
+  "Search tasks": [
+    "web/src/app/task-filters/TaskViewBar.tsx"
+  ],
   "Search tasks, projects and commands": [
     "web/src/app/palette/CommandPalette.tsx"
   ],
@@ -17155,6 +17255,9 @@
   ],
   "Search templates…": [
     "web/src/app/templates/TemplateLibrary.tsx"
+  ],
+  "Search titles and descriptions": [
+    "web/src/app/task-filters/TaskViewBar.tsx"
   ],
   "Search workspaces, projects and labels": [
     "web/src/app/away/AwayDialog.tsx"
@@ -17186,6 +17289,7 @@
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx",
     "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/rules/proposal.ts",
     "web/src/lib/rules/sentence.ts",
@@ -17227,10 +17331,14 @@
   "Sections": [
     "web/src/app/ImportScreen.tsx",
     "web/src/app/routines/wordPicker.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
     "web/src/app/task-list/listExtras.tsx"
   ],
   "Sections in a project, one per line": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Sections: {names}": [
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
   ],
   "Sector": [
     "web/src/app/task-detail/WhenControl.tsx"
@@ -18060,6 +18168,12 @@
   ],
   "Shrinking the file once needs {bytes} of free disk space; old versions still go.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Side": [
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
+  ],
+  "Side: {values}": [
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
   ],
   "Sidebar": [
     "web/src/app/themes/tokenNames.ts",
@@ -22432,7 +22546,8 @@
     "web/src/app/TwoFactorPanel.tsx"
   ],
   "Type": [
-    "web/src/app/FieldsDialog.tsx"
+    "web/src/app/FieldsDialog.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx"
   ],
   "Type <strong>{email}</strong> to confirm": [
     "web/src/app/UsersPanel.tsx"
@@ -22471,6 +22586,9 @@
   "Type to find or create a label…": [
     "web/src/app/LabelPicker.tsx"
   ],
+  "Type: {values}": [
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx"
+  ],
   "Typed values every task of this project can hold, shown in the task panel, on cards and in the columns layout, and usable in filters. At most {max} fields.": [
     "web/src/app/FieldsDialog.tsx"
   ],
@@ -22492,6 +22610,8 @@
     "web/src/app/filter/conditionText.ts",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/HistoryTab.tsx",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx",
     "web/src/lib/facets.ts",
     "web/src/lib/undoActions.ts",
     "web/src/lib/views.ts"
@@ -23981,6 +24101,7 @@
     "web/src/app/task-detail/RotationLine.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
+    "web/src/app/task-filters/TaskViewFilterPanel.tsx",
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/lib/views.ts"
   ],
@@ -27783,7 +27904,9 @@
     "web/src/app/palette/registry.ts",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/surfaces/listView.ts",
+    "web/src/app/task-filters/TaskViewFilterSummary.tsx",
     "web/src/app/task-list/useListDrag.ts",
+    "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/templates/TemplateLibrary.tsx",
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/rules/sentence.ts",

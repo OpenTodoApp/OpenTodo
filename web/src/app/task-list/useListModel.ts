@@ -32,9 +32,10 @@ import { NO_TASKS, taskIndexOf, useLiveTasks } from '../../lib/liveTasks'
 import { Derived } from '../../lib/taskDelta'
 import { LOGBOOK_PAGE, logbookGroups } from '../../lib/logbook'
 import { filterCompleted, useCompletedDisplay } from '../../lib/completedDisplay'
+import { clearTaskViewFilter, filterTaskView, isTaskViewFilterActive, setTaskViewFilter, useTaskViewFilter, type TaskViewFilterState, type TaskViewKind } from '../../lib/taskViewFilters'
 import { canEditTasks, roleOf } from '../../lib/sharing'
 import { liveProgress } from '../../lib/subtasks'
-import type { FieldDef, Membership, Project, RowProperty, Section, Task } from '../../lib/types'
+import type { FieldDef, Label, Membership, Project, RowProperty, Section, Task } from '../../lib/types'
 import { inToday, otherPeople, upcomingDate } from '../../lib/views'
 import { membersFrom } from '../../lib/filter/evaluate'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../../ui'
@@ -251,12 +252,36 @@ function useCompletedGroup(shown: boolean, doneBySection: Map<string, Task[]>, t
   return { completedTasks, completedTree }
 }
 
+interface TaskViewState {
+  kind: TaskViewKind | null
+  filter: TaskViewFilterState
+  narrowed: boolean
+  update: (patch: Partial<TaskViewFilterState>) => void
+  clear: () => void
+}
+
+function useTaskViewState(route: ListRoute): TaskViewState {
+  const kind: TaskViewKind | null = route.view === 'unfinished' || route.view === 'in-progress' ? route.view : null
+  const filter = useTaskViewFilter(kind)
+  const narrowed = !!kind && isTaskViewFilterActive(filter, kind)
+  const update = useCallback((patch: Partial<TaskViewFilterState>) => { if (kind) setTaskViewFilter(kind, patch) }, [kind])
+  const clear = useCallback(() => { if (kind) clearTaskViewFilter(kind) }, [kind])
+  return useMemo(() => ({ kind, filter, narrowed, update, clear }), [kind, filter, narrowed, update, clear])
+}
+
+function shownTasks(listed: Task[], keep: ((task: Task) => boolean) | null, todayHabits: boolean, taskView: TaskViewState, labels: readonly Label[], today: string): Task[] {
+  const own = todayHabits ? listed.filter((x) => !x.habit) : listed
+  const kept = keep ? own.filter(keep) : own
+  return taskView.kind ? filterTaskView(kept, taskView.filter, taskView.kind, labels, today) : kept
+}
+
 export function useListModel(route: ListRoute, userId?: string) {
   const allFieldDefs = useFieldDefs()
   const fieldPlacement = useFieldPlacement()
   const dt = useDateTimeFormat()
   // Re-read every minute: Today, Upcoming and the Logbook roll over at midnight.
   const today = useToday()
+  const taskView = useTaskViewState(route)
   // Zoned dues (absolute-datetimes) are grouped in the viewer zone; re-group when it changes.
   const zone = useViewerZone()
   const projects = useLiveProjects()
@@ -335,10 +360,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   // A task scheduled while the Inbox is on screen keeps its row until the user leaves (inbox-scheduled-held D2).
   const inbox = route.view === 'inbox'
   const listed = useInboxHeld(inbox, viewTasks, allTasks, taskMap)
-  const tasks = useMemo(() => {
-    const own = todayHabits ? listed.filter((x) => !x.habit) : listed
-    return keep ? own.filter(keep) : own
-  }, [listed, keep, todayHabits])
+  const tasks = useMemo(() => shownTasks(listed, keep, todayHabits, taskView, labels, today), [listed, keep, todayHabits, taskView, labels, today])
 
   // Completed renders a page of the logbook at a time; a new route starts again.
   const [logbookLimit, setLogbookLimit] = useState(LOGBOOK_PAGE)
@@ -492,6 +514,7 @@ export function useListModel(route: ListRoute, userId?: string) {
     sectionHome, sectionsEditable: route.view === 'inbox' || (!!projectId && canEditTasks(roleOf(projectId, memberMap))),
     withSubProjects,
     allTasks, taskMap, progress, blocked, flow, habits, ...filter, logbook, logbookLimit, setLogbookLimit, completedDisplay, completedQuery, setCompletedQuery, rowHidden: route.view === 'completed' ? completedDisplay.hidden : display?.hidden, // Show on rows; Completed's own (completed-view-options D1)
+    taskViewKind: taskView.kind, taskViewFilter: taskView.filter, taskViewFilterNarrowed: taskView.narrowed, updateTaskViewFilter: taskView.update, clearTaskViewFilter: taskView.clear,
     collapsed, toggleCollapsed, ...layout, tree, columns, columnChoices, columnsBy, groups: projectedGroups, rows, ownRows, siblingPos, timeColumn, slotsOff, doneBySection,
     showCompleted, completedTasks, completedTree, completedOpen, display, displayScope, listDisplay, urgency, nested, dayParts, closed, upcomingToday, upcomingThrough,
     queryFilter: queryKey ? queryFilter : null,

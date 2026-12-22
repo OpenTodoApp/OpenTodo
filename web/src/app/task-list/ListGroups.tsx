@@ -107,6 +107,8 @@ export interface RowContext {
   edgeOf?: (task: Task) => HueName
   /** A project board's notes preview is on (board-polish): cards show two lines of their notes. */
   cardNotes?: boolean
+  /** Unfinished and In Progress: show the required completion date as a date column. */
+  deadlineColumn?: boolean
 }
 
 /**
@@ -195,6 +197,7 @@ export function rowRenderer(c: RowContext): RenderRow {
           showProject={(c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project)
             || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf)}
           logbook={c.view === 'completed'}
+          deadlineColumn={!!c.deadlineColumn}
           implied={r.implied}
           omitLabel={c.view === 'label' ? c.labelId : undefined}
           selected={!ghost && r.task.id === c.selectedId}

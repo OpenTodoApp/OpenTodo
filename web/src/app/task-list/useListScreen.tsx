@@ -70,6 +70,7 @@ import { addManyToList, createUnlessReused } from '../reuseAdd'
 // The Completed view's controls load with the view (completed-view-review: bundle budget).
 const CompletedOptions = lazy(() => import('../completed/CompletedBar').then((m) => ({ default: m.CompletedOptions })))
 const CompletedSearch = lazy(() => import('../completed/CompletedBar').then((m) => ({ default: m.CompletedSearch })))
+const TaskViewFilters = lazy(() => import('../task-filters/TaskViewBar').then((m) => ({ default: m.TaskViewFilters })))
 
 /** Transient UI of the list: pickers, prompts, quick adds and the actions menu. */
 function useListUi(ticked: ReadonlySet<string>, order: readonly string[], items: RowMenuItems, expandedId: string | null) {
@@ -424,7 +425,9 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   const projectLead = projectId ? <ProjectDisplayLead mode={viewMode} onChoose={chooseViewMode}
     columns={m.offerColumns ? { on: !!m.columnsPref, onToggle: () => act(saveListColumns(projectId, !m.columnsPref)) } : undefined} /> : null
   // Completed: its search beside its display options (rows-one-system).
-  const displayControl = route.view === 'completed' ? <Suspense fallback={null}><CompletedSearch value={m.completedQuery} onChange={m.setCompletedQuery} /><CompletedOptions value={m.completedDisplay} /></Suspense> : projectLead ? m.listDisplay.panel(projectLead, <LayoutTrigger mode={viewMode} />) : m.listDisplay.control
+  const displayControl = route.view === 'completed' ? <Suspense fallback={null}><CompletedSearch value={m.completedQuery} onChange={m.setCompletedQuery} /><CompletedOptions value={m.completedDisplay} /></Suspense>
+    : m.taskViewKind ? <Suspense fallback={null}><TaskViewFilters view={m.taskViewKind} value={m.taskViewFilter} onChange={m.updateTaskViewFilter} onClear={m.clearTaskViewFilter} /></Suspense>
+      : projectLead ? m.listDisplay.panel(projectLead, <LayoutTrigger mode={viewMode} />) : m.listDisplay.control
   const completedNarrowed = route.view === 'completed' && isNarrowed(m.completedDisplay, m.completedQuery)
   const { currentProject, currentLabel, currentPlace } = m
   // Below 768 px the list's actions sit in the shell's bar and its overflow (phone-v2 D1); in a narrow column the header's row takes the same (tablet-header-room).
@@ -438,7 +441,8 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   const lead = useTodayLead(route.view === 'today', today, m.dt.formatDate(today, 'heading'), listedTasks, m.closed)
   // The tracked total opens Statistics on Today, where the day's entries are listed (statistics-time-entries D7).
   const todayMeta = lead.tracked ? <>{lead.text} · <TrackedLink text={lead.tracked} /></> : lead.text
-  const meta = useWithMethod(methodMove, route.view === 'today' ? todayMeta : route.view === 'label' ? rows.length : route.view === 'inbox' ? inbox.meta : undefined)
+  const resultMeta = m.taskViewKind ? <span data-result-count>{t('{n, plural, one {# task} other {# tasks}}', { n: own.length })}</span> : undefined
+  const meta = useWithMethod(methodMove, route.view === 'today' ? todayMeta : route.view === 'label' ? rows.length : route.view === 'inbox' ? inbox.meta : m.taskViewKind ? resultMeta : undefined)
   const methodSubtitle = useWithMethod(methodMove, undefined)
   const title = listTitle(route.view, currentProject?.name, currentLabel?.name, currentPlace?.name)
 

@@ -260,6 +260,23 @@ A query you come back to can be saved as a **view**: it keeps the query and its 
 
 A saved view evaluates its query exactly like the New view page: open tasks only unless `completed` or `open` appears, tasks of archived projects left out, unknown names reported as warnings. If a view was saved by a newer version with a term this version does not understand, it shows the parse error instead of wrong results. When two devices change the same view while offline, each option keeps the newer value: a grouping changed on one device and a sort changed on the other both survive, and so do a layout and the properties a view hides. A dashboard's panel list is replaced as a whole, so concurrent panel edits keep the newer list; so is a view's on-drop rule. Scripts can manage views through `/api/v1/views` (see `docs/api.md`); the server checks that the query parses with the same grammar.
 
+## Unfinished and In Progress filters
+
+**Unfinished** and **In Progress** each have their own search and filter controls in the header, beside the search button, and remember their choices on that device. Filters only narrow the list; the sidebar counts do not change.
+
+The conditions are:
+
+- **Keyword**: every word appears in the title or description.
+- **Project**: one or more projects, including **No project**.
+- **Section**: one or more sections of the selected projects (or all live sections when no project is selected), including **No section**.
+- **Assignee**: one or more members, including **Unassigned**.
+- **Labels**: the fixed **Type** group (需求, 优化, 缺陷) and **Side** group (大屏, 后台, APP), matched against label names such as `类型:需求`, `类型/需求` or `需求`, plus any other live labels. Type and Side combine with AND; values inside a group are OR.
+- **Required completion date**: a from/to range over the task's `deadline`, not its planned due date.
+- **Unfinished**: days overdue, 1–7, 8–30 or over 30.
+- **In Progress**: due today, due within 7 days, due this month, later, or no deadline.
+
+Values in one condition are OR; different conditions combine with AND. While any condition is active, the top of the page lists it with **Clear filters** and the live result count. Rows show the required completion date as a date; **Unfinished** sorts the most overdue first, and **In Progress** the soonest deadline first with undated tasks last.
+
 ## Examples
 
 ### 1. Work due by tomorrow, high priority

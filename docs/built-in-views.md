@@ -38,6 +38,8 @@ Each view works offline, from your device's tasks. Today and Upcoming have [a pa
 
 Today, Upcoming, Anytime and Someday leave out tasks [assigned to someone else](roles-and-assignments.md#assign-tasks).
 
+Unfinished and In Progress have [their own filters](filters.md#unfinished-and-in-progress-filters).
+
 The sidebar keeps Inbox, Today, Upcoming, Anytime, Calendar, **Views**, Unfinished and In Progress at the top; Waiting, Someday and Assigned to me are on **Views**, the rest in **More**.
 
 Each project can also be a **List**, a **Board** with a column per section, or a **Timeline** of its dates with dependency arrows. Press <kbd>v</kbd> to cycle; see [Sections and boards](sections-and-boards.md).

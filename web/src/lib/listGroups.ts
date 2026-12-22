@@ -21,6 +21,7 @@ import { effectiveParents, flattenTree, type Tree, type TreeNode } from './tree'
 import { fieldSortId, type FieldDef, type Label, type Membership, type Project, type Section, type Task } from './types'
 import { compareTasks, groupTasks, inAnytime, inLater, inToday, inUpcoming, isSomeday, noProjectHeading } from './views'
 import { compareManual } from './viewOrder'
+import { compareInProgress, compareUnfinished } from './taskViewFilters'
 import type { ListDisplay } from './listDisplay'
 import type { DayPart } from './dayParts'
 import { linkedPlaceId } from './locations'
@@ -288,9 +289,9 @@ export function tasksForView(scope: ListScope, allTasks: readonly Task[], projec
     // every other open task (no deadline, or not yet past it). Together with Completed they
     // partition the visible tasks.
     case 'unfinished':
-      return all.filter((task) => !task.completed_at && !!task.deadline && task.deadline < today).sort(compareDueThenPriority)
+      return all.filter((task) => !task.completed_at && !!task.deadline && task.deadline < today).sort(compareUnfinished)
     case 'in-progress':
-      return all.filter((task) => !task.completed_at && (!task.deadline || task.deadline >= today)).sort(compareDueThenPriority)
+      return all.filter((task) => !task.completed_at && (!task.deadline || task.deadline >= today)).sort(compareInProgress)
     case 'project': {
       const ids = projectIdsOf(scope)
       return ids ? all.filter((task) => !task.completed_at && ids.has(task.project_id ?? '')) : projectOpenList(all, scope.id)
@@ -347,9 +348,9 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
     case 'completed':
       return patchOrdered(prev, changes, (task) => shown(task) && !!task.completed_at && !task.skipped, byDone)
     case 'unfinished':
-      return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && !!task.deadline && task.deadline < today, compareDueThenPriority)
+      return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && !!task.deadline && task.deadline < today, compareUnfinished)
     case 'in-progress':
-      return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && (!task.deadline || task.deadline >= today), compareDueThenPriority)
+      return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && (!task.deadline || task.deadline >= today), compareInProgress)
     case 'project': {
       const ids = projectIdsOf(scope)
       return linked(prev, patchSorted(prev, changes, (task) => shown(task) && !task.completed_at && (ids ? ids.has(task.project_id ?? '') : task.project_id === scope.id)))

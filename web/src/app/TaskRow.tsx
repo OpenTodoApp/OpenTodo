@@ -423,7 +423,7 @@ export function phoneCell(c: { date: boolean; deadline: boolean; assignee: boole
  * is one line that keeps a single cell (`data-row-phone`, precision-phone D2). The
  * deadline is never a slot: it is in the time column, else in the facts.
  */
-function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; projectMark: ReactNode; projectColumn: boolean; slotsOff?: string }) {
+function RowLine({ m, projectMark, projectColumn, slotsOff, deadlineColumn = false }: { m: MetaValues; projectMark: ReactNode; projectColumn: boolean; slotsOff?: string; deadlineColumn?: boolean }) {
   const more = m.badges.slice(MAX_FIELD_BADGES)
   const phone = phoneCell({ date: !!(m.date || m.hint), deadline: !!m.deadline, assignee: !!m.assignee, project: !!m.project })
   const keep = (cell: Exclude<PhoneCell, null>) => (phone === cell ? { 'data-row-phone': '' } : {})
@@ -435,7 +435,9 @@ function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; p
     m.energy && <EnergyWord key="energy" energy={m.energy} rowItem />,
     m.sample && <ToneText key="sample" data-sample="" data-row-item="">{t('Sample')}</ToneText>,
     m.breadcrumb && <ToneText key="crumb" icon="corner-down-right" label={t('In {breadcrumb}', { breadcrumb: m.breadcrumb })} data-breadcrumb="" data-row-item="">{m.breadcrumb}</ToneText>,
-    m.deadline && <span key="deadline" className="contents">{deadline(true)}</span>,
+    m.deadline && (deadlineColumn
+      ? <span key="deadline" data-row-cell="deadline" data-deadline-column="" className="inline-flex min-w-0 items-center"><span className="sr-only">{t('Required completion date')}: </span>{deadline(true)}</span>
+      : <span key="deadline" className="contents">{deadline(true)}</span>),
     m.startText && <ToneText key="start" icon={m.someday ? 'archive' : 'calendar-days'} data-start="" data-row-item="">{m.startText}</ToneText>,
     (m.blockedBy > 0 || m.waitsFor) && <BlockMark key="blocked" m={m} rowItem />,
     m.streak && <ToneText key="streak" icon="flame" data-streak="" data-row-item="" data-at-risk={m.streak.overdue ? '' : undefined} label={streakLabel(m.streak)}>{m.streak.current}</ToneText>,
@@ -478,6 +480,8 @@ export interface TaskRowProps {
   labels?: Label[]
   /** Display name of the assignee, given only for tasks in shared projects (task-assignment). */
   assignee?: string | null
+  /** Unfinished and In Progress: show the required completion date as a date column. */
+  deadlineColumn?: boolean
   assignedToMe?: boolean
   selected: boolean
   showProject: boolean
@@ -790,7 +794,7 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
-function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
+function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, deadlineColumn = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
   const accountLayout = useAccountRowLayout()
@@ -810,7 +814,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const start = task.start ?? null
   const span = spanOf(task)
   const startText = done || !start || hides('start') || (start === 'someday' && implied?.someday) ? null : startWords(start, task.start_time ?? null, span, dt.resolved)
-  const { deadline, deadlineLabel } = rowDeadline(task, done || hides('deadline'), deadlineDates, dt.resolved)
+  const { deadline, deadlineLabel } = rowDeadline(task, done || hides('deadline'), deadlineDates || deadlineColumn, dt.resolved)
   // The column (rows-v2 D2, D3): the due time, else the deadline countdown; the line never repeats it.
   const column = timeColumn && !card && !hides('date') && !detailed
   const timeInColumn = column && !!due?.time
@@ -820,7 +824,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const part = done ? null : dayPartOf(task)
   const partInColumn = column && !due?.time && !slotInColumn ? shownPart(part, implied) : null
   // A date does not fit the time column (deadline-dates D1): it stays with the row's facts.
-  const deadlineInColumn = column && !due?.time && !slotInColumn && !partInColumn && !!deadline && !deadlineDates
+  const deadlineInColumn = column && !due?.time && !slotInColumn && !partInColumn && !!deadline && !(deadlineDates || deadlineColumn)
   const comments = useCommentCount(task.id)
   const attachments = useAttachmentCount(task.id)
   // End-to-end encryption (OpenSpec e2ee): content the server still holds in
@@ -885,7 +889,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const meta = card ? (metaItems(m) > 0 || m.project) && <CardMeta m={m} />
     : detailed ? <DetailedMeta m={m} priority={hides('priority_details') ? null : priority} projectMark={projectMark} collapseEmpty={priority !== null && hides('priority_details')}
       labels={m.labels && <LabelChips labels={labels} omit={omitLabel} fit />} />
-    : (metaItems({ ...m, repeat: null }) > 0 || m.project) && <RowLine m={m} projectMark={projectMark} projectColumn={showProject && !hides('project')} slotsOff={slotsOff} />
+    : (metaItems({ ...m, repeat: null }) > 0 || m.project) && <RowLine m={m} projectMark={projectMark} projectColumn={showProject && !hides('project')} slotsOff={slotsOff} deadlineColumn={deadlineColumn} />
   // Expanded rows (row-expand D2): a list row may show its details under it; never a card, the row edited in place or a departing row.
   const canExpand = !!onExpand && !card && !inline && motion !== 'leave'
   const showDetails = canExpand && expanded
@@ -935,7 +939,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       data-depth={depth}
       data-contextual={contextual || undefined}
       data-held={held || undefined}
-      data-task-group-separator={groupSeparator && !card && !departing && !dragging && dropIndicator !== 'before' ? '' : undefined}
+      data-task-group-separator={groupSeparator && !card && !departing && !dragging && dropIndicator !== 'before' ? '' : undefined} data-deadline-column={deadlineColumn ? '' : undefined}
       data-drop-target={dropKey}
       data-draggable={onPointerDown ? '' : undefined}
       data-swipeable={swipe && !card && !readOnly && !inline && !departing ? '' : undefined}

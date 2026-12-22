@@ -1,0 +1,1 @@
+- **Filter Unfinished and In Progress.** Both views gain a search and filter panel for project, section, assignee, Type/Side labels, required completion date range and days overdue or due window, with an active-filter summary, live count and a required-completion-date column; the sidebar counts stay unchanged.
