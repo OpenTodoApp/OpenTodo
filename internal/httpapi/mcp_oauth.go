@@ -20,8 +20,9 @@ import (
 // token (design D2), so /mcp keeps its single token-validation path.
 //
 // The endpoints below are public in the policy table because a client arrives
-// before it holds any credential: the client secret, the PKCE verifier and the
-// browser session are checked in the handlers.
+// before it holds any credential: the client secret (or, for a public loopback
+// client, the client id and PKCE), the PKCE verifier and the browser session
+// are checked in the handlers.
 
 const (
 	mcpProtectedResourcePath = "/.well-known/oauth-protected-resource"
@@ -101,7 +102,7 @@ func (s *Server) handleOAuthAuthorizationServer(w http.ResponseWriter, r *http.R
 		"grant_types_supported":                 []string{"authorization_code", "refresh_token"},
 		"code_challenge_methods_supported":      []string{"S256"},
 		"scopes_supported":                      []string{mcpoauth.ScopeRead, mcpoauth.ScopeAgent},
-		"token_endpoint_auth_methods_supported": []string{"client_secret_post", "client_secret_basic"},
+		"token_endpoint_auth_methods_supported": []string{"client_secret_post", "client_secret_basic", "none"},
 	})
 }
 
@@ -120,10 +121,26 @@ func registrationPlatform(uris []string) (mcpoauth.Platform, bool) {
 	return platform, len(uris) > 0
 }
 
+// loopbackRegistration reports whether every requested address is an RFC 8252
+// §7.3 loopback redirect, for a public local app such as Codex.
+func loopbackRegistration(uris []string) bool {
+	if len(uris) == 0 || len(uris) > mcpoauth.MaxCustomRedirects {
+		return false
+	}
+	for _, u := range uris {
+		if err := mcpoauth.ValidLoopbackRedirect(strings.TrimSpace(u)); err != nil {
+			return false
+		}
+	}
+	return true
+}
+
 // handleOAuthRegister is RFC 7591 dynamic client registration, confined to the
 // redirect addresses of known AI connector platforms (Gemini, ChatGPT, Claude;
-// mcp-oauth-connector-redirects D3) so that registering can never be a way for
-// an arbitrary site to collect a code.
+// mcp-oauth-connector-redirects D3) and RFC 8252 §7.3 loopback redirects of
+// local apps such as Codex. A loopback client is public, holds no secret and
+// uses PKCE alone; non-loopback http and every other address are refused, so
+// registering can never be a way for an arbitrary site to collect a code.
 func (s *Server) handleOAuthRegister(w http.ResponseWriter, r *http.Request) {
 	if !s.mcpOAuthOn(w, r) {
 		return
@@ -151,15 +168,20 @@ func (s *Server) handleOAuthRegister(w http.ResponseWriter, r *http.Request) {
 		oauthError(w, http.StatusBadRequest, "invalid_redirect_uri", "redirect_uris is required")
 		return
 	}
-	platform, ok := registrationPlatform(in.RedirectURIs)
-	if !ok {
+	platform, isPlatform := registrationPlatform(in.RedirectURIs)
+	loopback := !isPlatform && loopbackRegistration(in.RedirectURIs)
+	if !isPlatform && !loopback {
 		oauthError(w, http.StatusBadRequest, "invalid_redirect_uri",
-			"this server registers only the redirect addresses of Gemini, ChatGPT and Claude automatically; an owner can create a client for another address in Settings")
+			"this server registers only the redirect addresses of Gemini, ChatGPT and Claude, or a loopback address (http://127.0.0.1 or http://[::1]) automatically; an owner can create a client for another address in Settings")
 		return
 	}
 	name := in.ClientName
 	if strings.TrimSpace(name) == "" {
-		name = platform.Name
+		if isPlatform {
+			name = platform.Name
+		} else {
+			name = mcpoauth.LocalAppName
+		}
 	}
 	n, err := s.mcpOAuth.PruneDynamicClients(r.Context())
 	if err != nil {
@@ -170,7 +192,11 @@ func (s *Server) handleOAuthRegister(w http.ResponseWriter, r *http.Request) {
 		oauthError(w, http.StatusServiceUnavailable, "temporarily_unavailable", "this server holds as many registered clients as it accepts; an owner can register one in Settings")
 		return
 	}
-	c, secret, err := s.mcpOAuth.CreateClient(r.Context(), name, platform.Registration(), mcpoauth.ScopeRead, true, "")
+	redirects := in.RedirectURIs
+	if isPlatform {
+		redirects = platform.Registration()
+	}
+	c, secret, err := s.mcpOAuth.CreateClient(r.Context(), name, redirects, mcpoauth.ScopeRead, true, "")
 	if err != nil {
 		s.internal(w, err)
 		return
@@ -179,17 +205,29 @@ func (s *Server) handleOAuthRegister(w http.ResponseWriter, r *http.Request) {
 	// creating a client grants nothing until a person authorizes it.
 	s.audit.Record(r.Context(), audit.MCPOAuthClientCreated("", c.ID, c.Scope, "dynamic"))
 	w.Header().Set("Cache-Control", "no-store")
-	writeJSON(w, http.StatusCreated, map[string]any{
+	authMethod := "none"
+	registeredRedirects := c.RedirectURIs
+	if secret != "" {
+		authMethod = "client_secret_post"
+	}
+	if isPlatform {
+		// Platform clients keep echoing the address the provider asked for.
+		registeredRedirects = in.RedirectURIs
+	}
+	resp := map[string]any{
 		"client_id":                  c.ID,
-		"client_secret":              secret,
 		"client_id_issued_at":        c.CreatedAt / 1000,
 		"client_name":                c.Name,
-		"redirect_uris":              in.RedirectURIs,
+		"redirect_uris":              registeredRedirects,
 		"grant_types":                []string{"authorization_code", "refresh_token"},
 		"response_types":             []string{"code"},
-		"token_endpoint_auth_method": "client_secret_post",
+		"token_endpoint_auth_method": authMethod,
 		"scope":                      mcpoauth.ScopeRead,
-	})
+	}
+	if secret != "" {
+		resp["client_secret"] = secret
+	}
+	writeJSON(w, http.StatusCreated, resp)
 }
 
 // handleOAuthAuthorize is the browser step: validate the client and the PKCE
@@ -291,8 +329,9 @@ func (s *Server) handleOAuthConsentInfo(w http.ResponseWriter, r *http.Request) 
 		host = target.Host
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		// A self-registered client is named after its platform; the name it
-		// chose is only quoted (oauth-self-registered-consent).
+		// A self-registered client is named after its platform, or as a local
+		// app for loopback redirects; the name it chose is only quoted
+		// (oauth-self-registered-consent).
 		"client": map[string]any{"id": req.client.ID, "name": req.client.DisplayName(), "dynamic": req.client.Dynamic,
 			"claimedName": req.client.ClaimedName()},
 		"scope":        req.scope,
@@ -576,7 +615,9 @@ func (s *Server) oauthGrantByAccess(r *http.Request, plain string) (mcpoauth.Gra
 }
 
 // oauthClientCredentials authenticates the client of a token or revoke request:
-// HTTP Basic or the form fields, both accepted by the metadata (design D6).
+// HTTP Basic or the form fields, both accepted by the metadata (design D6). A
+// public loopback client sends only client_id; a confidential client also has
+// to give its secret.
 func (s *Server) oauthClientCredentials(w http.ResponseWriter, r *http.Request) (mcpoauth.Client, bool) {
 	id, secret := r.PostForm.Get("client_id"), r.PostForm.Get("client_secret")
 	if user, pass, ok := r.BasicAuth(); ok {
