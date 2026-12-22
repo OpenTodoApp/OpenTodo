@@ -656,7 +656,10 @@ final class WidgetPublicationTests: XCTestCase {
                 },
                 today: want["today"] as? String,
                 dayStart: want["dayStart"] as? Int,
-                deadlineDates: decoded.deadlineDates)
+                deadlineDates: decoded.deadlineDates,
+                // The Project widget's lists are checked in testTheProjectWidgetFindsAProjectOrASavedView.
+                projects: decoded.projects,
+                views: decoded.views)
             // widget-rows-like-app D2: deadlines as dates only when the web app says so.
             XCTAssertEqual(decoded.deadlineDates ?? false, try XCTUnwrap(want["deadlineDates"] as? Bool, name), name)
             XCTAssertEqual(decoded, expected, name)
