@@ -8398,5 +8398,7 @@
   "Back from Someday": "Recuperada de Algún día",
   "Bring back from Someday": "Recuperar de Algún día",
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# repetición omitida} other {# repeticiones omitidas}}",
-  "More actions…": "Más acciones…"
+  "More actions…": "Más acciones…",
+  "Copy as text": "Copiar como texto",
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# tarea copiada} other {# tareas copiadas}}"
 }

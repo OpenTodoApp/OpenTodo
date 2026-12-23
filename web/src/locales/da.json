@@ -8398,5 +8398,7 @@
   "Back from Someday": "Hentet tilbage fra en dag",
   "Bring back from Someday": "Genskab fra en dag",
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# forekomst sprunget over} other {# forekomster sprunget over}}",
-  "More actions…": "Flere handlinger…"
+  "More actions…": "Flere handlinger…",
+  "Copy as text": "Kopiér som tekst",
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# opgave kopieret} other {# opgaver kopieret}}"
 }

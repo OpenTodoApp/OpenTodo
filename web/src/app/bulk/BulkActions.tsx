@@ -344,6 +344,8 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
     ...(openDetails ? [{ kind: 'action' as const, id: 'open-details', label: t('Open details'), icon: 'chevron-right' as const, shortcut: keysOf('list.open'), onSelect: () => openDetails(ids[0]) }] : []),
     // Duplicate (row-duplicate, GitHub issue #2490): the task page's action and Shift+D, with its open subtasks.
     ...(editTitle ? [{ kind: 'action' as const, id: 'duplicate', label: t('Duplicate'), icon: 'copy' as const, shortcut: keysOf('list.duplicate'), onSelect: () => { act(duplicateTask(ids[0])) } }] : []),
+    // Copy as text (#3472): the titles, one per line with open subtasks indented, to paste anywhere.
+    ...(n > 0 ? [{ kind: 'action' as const, id: 'copy-text', label: t('Copy as text'), icon: 'clipboard-check' as const, onSelect: () => { act(copyTicked(ids)) } }] : []),
   ]
   // Deadline… and Blocked by… (row-menu-deadline-blocker, issue #3105): open the task with that field's picker, as d and b do.
   const pickIn = (focus: { request(id: string): void }) => () => { focus.request(ids[0]); openDetails?.(ids[0]) }
@@ -413,6 +415,13 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
     ] },
     { items: [{ kind: 'action', id: 'trash', label: t('Move to Trash'), icon: 'trash-2', shortcut: keysOf('list.delete'), tone: 'danger', onSelect: run({ kind: 'trash' }) }] },
   ]
+}
+
+/** The ticked tasks as text on the clipboard (#3472), said in a toast; the code loads on use. */
+async function copyTicked(ids: readonly string[]): Promise<void> {
+  const [{ tickedAsText }, { copyText }] = await Promise.all([import('../../lib/copyTasks'), import('../../lib/clipboard')])
+  await copyText(await tickedAsText(ids))
+  showBulkToast(ids.length === 1 ? t('Copied') : t('{n, plural, one {# task copied} other {# tasks copied}}', { n: ids.length }), null)
 }
 
 /**

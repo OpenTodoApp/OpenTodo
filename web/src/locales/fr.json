@@ -8398,5 +8398,7 @@
   "Back from Someday": "Revenue depuis Un jour",
   "Bring back from Someday": "Faire revenir depuis Un jour",
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# occurrence passée} other {# occurrences passées}}",
-  "More actions…": "Plus d’actions…"
+  "More actions…": "Plus d’actions…",
+  "Copy as text": "Copier en texte",
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# tâche copiée} other {# tâches copiées}}"
 }

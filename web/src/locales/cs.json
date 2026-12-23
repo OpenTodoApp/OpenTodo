@@ -8398,5 +8398,7 @@
   "Back from Someday": "Vráceno z Někdy",
   "Bring back from Someday": "Vrátit z Někdy",
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# výskyt přeskočen} few {# výskyty přeskočeny} other {# výskytů přeskočeno}}",
-  "More actions…": "Další akce…"
+  "More actions…": "Další akce…",
+  "Copy as text": "Kopírovat jako text",
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Zkopírován # úkol} few {Zkopírovány # úkoly} other {Zkopírováno # úkolů}}"
 }

@@ -4485,6 +4485,7 @@
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/UsersPanel.tsx",
     "web/src/app/assistant/MessageActions.tsx",
+    "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormShareDialog.tsx",
     "web/src/ui/CopyButton.tsx"
   ],
@@ -4523,6 +4524,9 @@
   ],
   "Copy answer": [
     "web/src/app/assistant/MessageActions.tsx"
+  ],
+  "Copy as text": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Copy bookmarklet": [
     "web/src/app/CaptureSettings.tsx"
@@ -22880,6 +22884,7 @@
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/WaitingSoon.tsx",
     "web/src/app/task-list/todayGroupDrop.ts",
+    "web/src/lib/copyTasks.ts",
     "web/src/lib/dependencies.ts",
     "web/src/lib/dnd.ts",
     "web/src/lib/e2ee.ts",
@@ -27776,6 +27781,9 @@
   ],
   "{n, plural, one {# task completed} other {# tasks completed}}": [
     "web/src/lib/bulk.ts"
+  ],
+  "{n, plural, one {# task copied} other {# tasks copied}}": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "{n, plural, one {# task created by AI} other {# tasks created by AI}}": [
     "web/src/lib/rules/inbox.ts"

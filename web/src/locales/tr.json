@@ -8398,5 +8398,7 @@
   "Back from Someday": "Bir Gün’den geri getirildi",
   "Bring back from Someday": "Bir Gün’den geri getir",
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# tekrar atlandı} other {# tekrar atlandı}}",
-  "More actions…": "Diğer işlemler…"
+  "More actions…": "Diğer işlemler…",
+  "Copy as text": "Metin olarak kopyala",
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# görev kopyalandı} other {# görev kopyalandı}}"
 }

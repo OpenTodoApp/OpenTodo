@@ -8398,5 +8398,7 @@
   "Back from Someday": "已从“将来某天”移回",
   "Bring back from Someday": "从“将来某天”移回",
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, other {已跳过 # 次重复}}",
-  "More actions…": "更多操作…"
+  "More actions…": "更多操作…",
+  "Copy as text": "复制为文本",
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {已复制 # 个任务}}"
 }

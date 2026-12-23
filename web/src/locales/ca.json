@@ -8398,5 +8398,7 @@
   "Back from Someday": "Recuperada de Més endavant",
   "Bring back from Someday": "Recupera de Més endavant",
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# repetició omesa} other {# repeticions omeses}}",
-  "More actions…": "Més accions…"
+  "More actions…": "Més accions…",
+  "Copy as text": "Copia com a text",
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# tasca copiada} other {# tasques copiades}}"
 }
