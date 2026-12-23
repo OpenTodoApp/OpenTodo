@@ -9,6 +9,7 @@ import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -35,16 +37,26 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import app.opentodo.kit.Glyph
+import app.opentodo.kit.GlyphIcon
 import app.opentodo.kit.Kit
 import app.opentodo.kit.KitTheme
 import app.opentodo.kit.ProvideKit
@@ -52,12 +64,7 @@ import app.opentodo.kit.Sheet
 import app.opentodo.kit.ThemeStore
 import app.opentodo.kit.Tokens
 
-/**
- * Configuration sheet for [ViewWidget] (android-view-widget D3): rendered with OpenTodo's Compose
- * Native Kit [Sheet] and synced [KitTheme]. Lets the user choose BOTH the Workspace ("All
- * workspaces" or a specific workspace) and the View (Today, Upcoming, Inbox, or a Project).
- * Live-refreshes via [HiddenRun] if workspace/project metadata is not cached yet.
- */
+/** The View widget's themed configuration sheet. Refreshes from the web app's widget publication. */
 class ViewConfigActivity : ComponentActivity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
@@ -131,19 +138,25 @@ class ViewConfigActivity : ComponentActivity() {
 }
 
 @Composable
-private fun ViewConfigSheet(
+internal fun ViewConfigSheet(
     initial: ViewWidgetConfig,
     model: WidgetModel?,
     onDismiss: () -> Unit,
     onSave: (ViewWidgetConfig) -> Unit,
 ) {
     val kit = Kit.current
-    var workspaceId by remember { mutableStateOf(initial.workspaceId) }
-    var view by remember { mutableStateOf(initial.view) }
-    var projectId by remember { mutableStateOf(initial.projectId) }
-
+    var workspaceIds by rememberSaveable { mutableStateOf(initial.workspaceIds) }
+    var views by rememberSaveable { mutableStateOf(initial.views) }
     val workspaces = remember(model) { model?.pickableWorkspaces().orEmpty() }
-    val projects = remember(model, workspaceId) { model?.pickableProjects(workspaceId).orEmpty() }
+    val choices = remember(model, workspaceIds) { ViewChoice.choices(model?.forWorkspaces(workspaceIds)) }
+    // A refresh or a change of workspace can remove a list while the sheet is open.
+    val selected = views.intersect(choices.map { it.path }.toSet())
+    val scope = workspaceIds?.intersect(workspaces.map { it.id }.toSet())
+    val canSave = scope?.isEmpty() != true && selected.isNotEmpty()
+
+    // Keep chips under the finger when a workspace change shortens the list.
+    val density = LocalDensity.current
+    var bodyHeight by remember { mutableStateOf(0.dp) }
 
     Sheet(
         onDismiss = onDismiss,
@@ -161,20 +174,19 @@ private fun ViewConfigSheet(
                 )
                 Box(
                     Modifier
+                        .alpha(if (canSave) 1f else 0.4f)
                         .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
                         .background(kit.color("accent"))
                         .clickable(
                             remember { MutableInteractionSource() },
                             kit.ripple,
+                            enabled = canSave,
                             role = Role.Button,
-                            onClick = {
-                                val resolvedView = if (view == ViewWidgetConfig.Kind.PROJECT && projectId == null) ViewWidgetConfig.Kind.TODAY else view
-                                onSave(ViewWidgetConfig(workspaceId, resolvedView, if (resolvedView == ViewWidgetConfig.Kind.PROJECT) projectId else null))
-                            },
+                            onClick = { onSave(ViewWidgetConfig(scope, selected)) },
                         )
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                 ) {
-                    BasicText(stringResource(android.R.string.ok), style = kit.text(Tokens.Type.H3, "onAccent"))
+                    BasicText(stringResource(R.string.widget_view_save), style = kit.text(Tokens.Type.H3, "onAccent"))
                 }
             }
         },
@@ -182,7 +194,8 @@ private fun ViewConfigSheet(
         Column(
             Modifier
                 .fillMaxWidth()
-                .heightIn(max = 520.dp)
+                .heightIn(min = bodyHeight, max = 520.dp)
+                .onSizeChanged { bodyHeight = with(density) { it.height.toDp().coerceAtMost(520.dp) } }
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 18.dp),
@@ -199,31 +212,22 @@ private fun ViewConfigSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ChoiceChip(
-                    label = stringResource(if (view == ViewWidgetConfig.Kind.INBOX) R.string.widget_view_current else R.string.widget_view_all_workspaces),
-                    selected = workspaceId == null,
-                    onClick = { workspaceId = null },
+                    label = stringResource(R.string.widget_view_all_workspaces),
+                    selected = workspaceIds == null,
+                    onClick = { workspaceIds = null },
                 )
                 for (ws in workspaces) {
                     ChoiceChip(
                         label = ws.name ?: ws.id,
-                        selected = workspaceId == ws.id,
-                        onClick = {
-                            workspaceId = ws.id
-                            if (view == ViewWidgetConfig.Kind.PROJECT && projectId != null) {
-                                val stillValid = model?.pickableProjects(ws.id)?.any { it.id == projectId } == true
-                                if (!stillValid) {
-                                    view = ViewWidgetConfig.Kind.TODAY
-                                    projectId = null
-                                }
-                            }
-                        },
+                        selected = ws.id in workspaceIds.orEmpty(),
+                        onClick = { workspaceIds = workspaceIds.orEmpty().toggle(ws.id) },
                     )
                 }
             }
 
             Spacer(Modifier.height(16.dp))
             BasicText(
-                text = stringResource(R.string.widget_view_section),
+                text = stringResource(R.string.widget_project_views),
                 style = kit.text(Tokens.Type.META, "muted"),
                 modifier = Modifier.padding(bottom = 8.dp),
             )
@@ -235,35 +239,25 @@ private fun ViewConfigSheet(
                     .background(kit.color("raised"))
                     .border(1.dp, kit.color("borderSoft"), cardShape),
             ) {
-                val standard = listOf(
-                    ViewWidgetConfig.Kind.TODAY to stringResource(R.string.widget_today),
-                    ViewWidgetConfig.Kind.UPCOMING to stringResource(R.string.widget_upcoming),
-                    ViewWidgetConfig.Kind.INBOX to stringResource(R.string.widget_inbox),
-                )
-                standard.forEachIndexed { idx, (kind, label) ->
+                choices.forEachIndexed { index, choice ->
+                    if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(kit.color("borderSoft")))
+                    val project = choice.project
+                    val name = project?.name ?: stringResource(choice.label)
+                    val workspace = if (project != null && choices.any { it != choice && it.project?.name == name })
+                        model?.workspaceName(project.workspaceId) else null
                     ViewChoiceRow(
-                        label = label,
-                        selected = view == kind,
-                        onClick = { view = kind; projectId = null },
+                        label = if (workspace == null) name else "$name · $workspace",
+                        icon = project?.let { if (it.id.startsWith(WidgetModel.VIEW_PREFIX)) Glyph.SUBTASKS else Glyph.FOLDER },
+                        selected = choice.path in views,
+                        onClick = { views = views.toggle(choice.path) },
                     )
-                    if (idx < standard.lastIndex || projects.isNotEmpty()) {
-                        Box(Modifier.fillMaxWidth().height(1.dp).background(kit.color("borderSoft")))
-                    }
-                }
-                projects.forEachIndexed { idx, proj ->
-                    ViewChoiceRow(
-                        label = proj.name ?: "",
-                        selected = view == ViewWidgetConfig.Kind.PROJECT && projectId == proj.id,
-                        onClick = { view = ViewWidgetConfig.Kind.PROJECT; projectId = proj.id },
-                    )
-                    if (idx < projects.lastIndex) {
-                        Box(Modifier.fillMaxWidth().height(1.dp).background(kit.color("borderSoft")))
-                    }
                 }
             }
         }
     }
 }
+
+private fun Set<String>.toggle(id: String): Set<String> = if (id in this) this - id else this + id
 
 @Composable
 private fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
@@ -274,7 +268,7 @@ private fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
             .clip(shape)
             .background(kit.color(if (selected) "accentSoft" else "raised"))
             .border(1.dp, kit.color(if (selected) "accent" else "borderSoft"), shape)
-            .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.RadioButton, onClick = onClick)
+            .toggleable(selected, remember { MutableInteractionSource() }, kit.ripple, role = Role.Checkbox) { onClick() }
             .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
         BasicText(
@@ -287,17 +281,21 @@ private fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ViewChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun ViewChoiceRow(label: String, icon: Glyph?, selected: Boolean, onClick: () -> Unit) {
     val kit = Kit.current
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = Tokens.Size.PHONE_ROW.dp)
             .background(kit.color(if (selected) "selectedRow" else "raised"))
-            .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.RadioButton, onClick = onClick)
+            .toggleable(selected, remember { MutableInteractionSource() }, kit.ripple, role = Role.Checkbox) { onClick() }
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null) {
+            GlyphIcon(icon, kit.color(if (selected) "accentText" else "muted"), Modifier.size(16.dp))
+            Spacer(Modifier.width(8.dp))
+        }
         BasicText(
             text = label,
             maxLines = 1,
@@ -306,12 +304,22 @@ private fun ViewChoiceRow(label: String, selected: Boolean, onClick: () -> Unit)
             style = kit.text(Tokens.Type.BODY, if (selected) "accentText" else "textStrong"),
         )
         Spacer(Modifier.width(8.dp))
-        Box(
+        val shape = RoundedCornerShape(Tokens.Radius.CHIP.dp)
+        val mark = kit.color("onAccent")
+        Canvas(
             Modifier
-                .size(18.dp)
-                .clip(CircleShape)
-                .background(if (selected) kit.color("accent") else kit.color("sunken"))
-                .border(1.5.dp, kit.color(if (selected) "accent" else "border"), CircleShape),
-        )
+                .size(20.dp)
+                .background(kit.color(if (selected) "accent" else "sunken"), shape)
+                .border(1.5.dp, kit.color(if (selected) "accent" else "border"), shape),
+        ) {
+            if (selected) {
+                val path = Path().apply {
+                    moveTo(size.width * 0.22f, size.height * 0.52f)
+                    lineTo(size.width * 0.42f, size.height * 0.72f)
+                    lineTo(size.width * 0.78f, size.height * 0.30f)
+                }
+                drawPath(path, mark, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+        }
     }
 }

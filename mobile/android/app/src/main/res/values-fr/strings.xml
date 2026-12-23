@@ -138,10 +138,10 @@
     <string name="widget_menu_configure">Paramètres du widget</string>
     <string name="widget_menu_open">Ouvrir dans OpenTodo</string>
     <string name="widget_view">Vue</string>
-    <string name="widget_view_description">Tâches de n\'importe quel espace et vue</string>
-    <string name="widget_view_choose">Choisir la vue</string>
-    <string name="widget_view_workspace">Espace de travail</string>
+    <string name="widget_view_description">Réunir les tâches de plusieurs espaces et vues</string>
+    <string name="widget_view_choose">Choisir les vues</string>
+    <string name="widget_view_workspace">Espaces de travail</string>
     <string name="widget_view_all_workspaces">Tous les espaces</string>
-    <string name="widget_view_section">Vue</string>
-    <string name="widget_view_current">Espace actuel</string>
+    <string name="widget_view_save">Enregistrer</string>
+    <string name="widget_view_empty">Aucune tâche correspondante.</string>
 </resources>

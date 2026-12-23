@@ -364,11 +364,13 @@ data class ShellWidgetWorkspace(
     val id: String,
     val name: String? = null,
     val default: Boolean? = null,
+    val hidden: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
         name?.let { put("name", it) }
         default?.let { put("default", it) }
+        hidden?.let { put("hidden", it) }
     }
 
     companion object {
@@ -377,6 +379,7 @@ data class ShellWidgetWorkspace(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetWorkspace.id"), "ShellWidgetWorkspace.id", 0, 200),
             name = o.opt("name")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetWorkspace.name", 0, Int.MAX_VALUE) },
             default = o.opt("default")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellWidgetWorkspace.default") },
+            hidden = o.opt("hidden")?.let { if (ContractJson.same(it, true)) true else null },
         )
 
         fun parse(json: String): ShellWidgetWorkspace = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetWorkspace"))
@@ -391,6 +394,7 @@ data class ShellWidgetWorkspaceInbox(
     val todayCount: Long? = null,
     val todayTasks: List<ShellWidgetTodayRow>? = null,
     val upcoming: ShellWidgetUpcoming? = null,
+    val views: List<ShellWidgetProject>? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("workspaceId", workspaceId)
@@ -399,6 +403,7 @@ data class ShellWidgetWorkspaceInbox(
         todayCount?.let { put("todayCount", it) }
         todayTasks?.let { put("todayTasks", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         upcoming?.let { put("upcoming", it.toJson()) }
+        views?.let { put("views", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
     }
 
     companion object {
@@ -410,6 +415,7 @@ data class ShellWidgetWorkspaceInbox(
             todayCount = o.opt("todayCount")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellWidgetWorkspaceInbox.todayCount") },
             todayTasks = o.opt("todayTasks")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetWorkspaceInbox.todayTasks", 50) { v, a -> ShellWidgetTodayRow.fromJson(ContractJson.obj(v, a)) } },
             upcoming = o.opt("upcoming")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetUpcoming.fromJson(ContractJson.obj(it, "ShellWidgetWorkspaceInbox.upcoming")) },
+            views = o.opt("views")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetWorkspaceInbox.views", 50) { v, a -> ShellWidgetProject.fromJson(ContractJson.obj(v, a)) } },
         )
 
         fun parse(json: String): ShellWidgetWorkspaceInbox = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetWorkspaceInbox"))

@@ -53,6 +53,7 @@ object WidgetStore {
         val prefs = Prefs(context)
         prefs.widget = null
         prefs.widgetPending = null
+        prefs.takeWidgetQueue()
         prefs.clearCalendarOffsets()
         prefs.clearWidgetProjects()
         prefs.clearWidgetThemes()

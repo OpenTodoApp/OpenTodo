@@ -138,10 +138,10 @@
     <string name="widget_menu_configure">Configurações do widget</string>
     <string name="widget_menu_open">Abrir no OpenTodo</string>
     <string name="widget_view">Vista</string>
-    <string name="widget_view_description">Tarefas de qualquer espaço de trabalho e vista</string>
-    <string name="widget_view_choose">Escolher vista</string>
-    <string name="widget_view_workspace">Espaço de trabalho</string>
+    <string name="widget_view_description">Combinar tarefas de vários espaços de trabalho e vistas</string>
+    <string name="widget_view_choose">Escolher vistas</string>
+    <string name="widget_view_workspace">Espaços de trabalho</string>
     <string name="widget_view_all_workspaces">Todos os espaços</string>
-    <string name="widget_view_section">Vista</string>
-    <string name="widget_view_current">Espaço atual</string>
+    <string name="widget_view_save">Guardar</string>
+    <string name="widget_view_empty">Nenhuma tarefa correspondente.</string>
 </resources>

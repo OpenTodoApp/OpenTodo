@@ -807,6 +807,8 @@ export interface ShellWidgetWorkspace {
   id: string
   name?: string
   default?: boolean
+  /** Excluded from All workspaces. Still available for an explicit selection. Omitted while locked. */
+  hidden?: true
 }
 
 /** One workspace's Inbox slice for workspace-scoped widgets (android-view-widget D1). Locked: workspaceId and count, no rows. */
@@ -817,6 +819,8 @@ export interface ShellWidgetWorkspaceInbox {
   todayCount?: number
   todayTasks?: ShellWidgetTodayRow[]
   upcoming?: ShellWidgetUpcoming
+  /** Saved lists evaluated within this workspace, omitted while locked. */
+  views?: ShellWidgetProject[]
 }
 
 /** The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge. */

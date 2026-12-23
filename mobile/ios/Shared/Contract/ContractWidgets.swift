@@ -367,16 +367,37 @@ public struct ShellWidgetWorkspace: Codable, Equatable, Sendable, ContractValida
     public var id: String
     public var name: String?
     public var `default`: Bool?
+    /// Excluded from All workspaces. Still available for an explicit selection. Omitted while locked.
+    public var hidden: Bool?
 
-    public init(id: String, name: String? = nil, `default`: Bool? = nil) {
+    public init(id: String, name: String? = nil, `default`: Bool? = nil, hidden: Bool? = nil) {
         self.id = id
         self.name = name
         self.`default` = `default`
+        self.hidden = hidden
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case name
+        case `default`
+        case hidden
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        name = try values.decodeIfPresent(String.self, forKey: .name)
+        `default` = try values.decodeIfPresent(Bool.self, forKey: .`default`)
+        hidden = (try? values.decodeIfPresent(Bool.self, forKey: .hidden)) == true ? true : nil
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetWorkspace.id") }
+        if let v = hidden {
+            guard v == true else { throw ContractError.invalid("ShellWidgetWorkspace.hidden") }
+        }
     }
 }
 
@@ -388,14 +409,17 @@ public struct ShellWidgetWorkspaceInbox: Codable, Equatable, Sendable, ContractV
     public var todayCount: Int?
     public var todayTasks: [ShellWidgetTodayRow]?
     public var upcoming: ShellWidgetUpcoming?
+    /// Saved lists evaluated within this workspace, omitted while locked.
+    public var views: [ShellWidgetProject]?
 
-    public init(workspaceId: String, count: Int, tasks: [ShellWidgetInboxRow], todayCount: Int? = nil, todayTasks: [ShellWidgetTodayRow]? = nil, upcoming: ShellWidgetUpcoming? = nil) {
+    public init(workspaceId: String, count: Int, tasks: [ShellWidgetInboxRow], todayCount: Int? = nil, todayTasks: [ShellWidgetTodayRow]? = nil, upcoming: ShellWidgetUpcoming? = nil, views: [ShellWidgetProject]? = nil) {
         self.workspaceId = workspaceId
         self.count = count
         self.tasks = tasks
         self.todayCount = todayCount
         self.todayTasks = todayTasks
         self.upcoming = upcoming
+        self.views = views
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -413,6 +437,12 @@ public struct ShellWidgetWorkspaceInbox: Codable, Equatable, Sendable, ContractV
         }
         if let v = upcoming {
             try v.validate()
+        }
+        if let v = views {
+            guard v.count <= 50 else { throw ContractError.invalid("ShellWidgetWorkspaceInbox.views") }
+            for item in v {
+                try item.validate()
+            }
         }
     }
 }

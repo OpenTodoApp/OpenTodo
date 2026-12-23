@@ -2522,6 +2522,9 @@ export const DEFS: Record<string, Node> = {
       },
       "default": {
         "type": "boolean"
+      },
+      "hidden": {
+        "const": true
       }
     },
     "required": [
@@ -2559,6 +2562,13 @@ export const DEFS: Record<string, Node> = {
       },
       "upcoming": {
         "$ref": "#/$defs/ShellWidgetUpcoming"
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetProject"
+        },
+        "maxItems": 50
       }
     },
     "required": [
