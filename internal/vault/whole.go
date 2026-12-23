@@ -11,6 +11,7 @@ package vault
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -507,9 +508,7 @@ func (e *engine) wholePrinted() map[string]string {
 		}
 	}
 	if e.wholePlaced != nil {
-		for id, p := range e.wholePlaced {
-			printed[id] = p
-		}
+		maps.Copy(printed, e.wholePlaced)
 	} else {
 		// A read-only run did not merge: changed notes keep what they had.
 		for id, p := range e.st.Printed {
@@ -653,8 +652,8 @@ func (e *engine) patchNote(v *view, labels, printed map[string]string, p, text, 
 		}
 		cr := ""
 		l := raw
-		if strings.HasSuffix(l, "\r") {
-			cr, l = "\r", strings.TrimSuffix(l, "\r")
+		if t, ok := strings.CutSuffix(l, "\r"); ok {
+			cr, l = "\r", t
 		}
 		indent, done, content, _ := isTaskLine(l)
 		cur := ParseLine(indent, done, content)
