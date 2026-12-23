@@ -31,8 +31,26 @@ let purifyReady: Promise<Purify> | null = null
  * writes HTML and some diagrams draw their labels as HTML inside the SVG.
  * Loaded with the drawing libraries, never on first load.
  */
+function inertCss(css: string): string {
+  return css
+    .replace(/@import[^;]*;?/gi, '')
+    .replace(/(?:-webkit-)?image-set\([^)]*\)/gi, 'none')
+    .replace(/url\(\s*(?!['"]?#)[^)]*\)/gi, 'none')
+}
+
 async function clean(html: string, kind: DrawKind): Promise<string> {
-  purifyReady ??= import('dompurify').then((m) => m.default)
+  purifyReady ??= import('dompurify').then(({ default: purify }) => {
+    // CSS can still fetch: an url() that is not a reference inside the drawing
+    // (Mermaid's url(#arrowhead)), @import and image-set() become nothing.
+    // Any attribute: SVG's fill, stroke, filter or mask take url() too.
+    purify.addHook('uponSanitizeAttribute', (_node, data) => {
+      data.attrValue = inertCss(data.attrValue)
+    })
+    purify.addHook('uponSanitizeElement', (node, data) => {
+      if (data.tagName === 'style' && node.textContent) node.textContent = inertCss(node.textContent)
+    })
+    return purify
+  })
   const purify = await purifyReady
   return purify.sanitize(html, {
     USE_PROFILES: { html: true, mathMl: true, svg: true, svgFilters: true },
@@ -109,7 +127,7 @@ async function loadMermaid(): Promise<Mermaid> {
       securityLevel: 'strict',
       // A diagram's own %%{init}%% line cannot change these, so its look and
       // its CSS come from here only.
-      secure: ['secure', 'securityLevel', 'startOnLoad', 'maxTextSize', 'suppressErrorRendering', 'maxEdges', 'theme', 'themeCSS', 'themeVariables', 'fontFamily', 'altFontFamily', 'htmlLabels', 'flowchart'],
+      secure: ['secure', 'securityLevel', 'startOnLoad', 'maxTextSize', 'suppressErrorRendering', 'maxEdges', 'theme', 'themeCSS', 'themeVariables', 'fontFamily', 'altFontFamily', 'htmlLabels', 'flowchart', 'look', 'darkMode', 'handDrawnSeed'],
       theme: 'base',
       fontFamily: 'inherit',
       htmlLabels: false,

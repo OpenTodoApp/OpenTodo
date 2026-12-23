@@ -12,6 +12,10 @@ The markup of a drawn formula or diagram SHALL pass through a sanitizer independ
 - **WHEN** a `mermaid` block starts with an `%%{init}%%` line that sets `themeCSS` or turns on HTML labels
 - **THEN** the diagram is drawn with the app's own styles and plain labels
 
+#### Scenario: A diagram style points outside
+- **WHEN** a `mermaid` block styles a shape with `url(/somewhere)`
+- **THEN** the drawing loads nothing, and references inside the drawing such as arrowheads stay
+
 #### Scenario: A formula keeps its MathML
 - **WHEN** a formula is drawn
 - **THEN** its MathML for screen readers is kept

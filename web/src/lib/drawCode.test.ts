@@ -14,8 +14,8 @@ vi.mock('katex/dist/katex.min.css', () => ({}))
 // browser keeps both), so the real sanitizer runs here behind a throwaway first element,
 // and the diagram test checks what is removed rather than what is kept.
 vi.mock('dompurify', async (real) => {
-  const purify = ((await real()) as { default: { sanitize: (html: string, cfg: object) => string } }).default
-  return { default: { sanitize: (html: string, cfg: object) => purify.sanitize(`<i></i>${html}`, cfg) } }
+  const purify = ((await real()) as { default: { sanitize: (html: string, cfg: object) => string; addHook: (...a: unknown[]) => void } }).default
+  return { default: { addHook: purify.addHook.bind(purify), sanitize: (html: string, cfg: object) => purify.sanitize(`<i></i>${html}`, cfg) } }
 })
 
 import { drawCode, drawKind } from './drawCode'
@@ -80,6 +80,17 @@ describe('what reaches the page', () => {
     if (!d.ok) return
     expect(d.html.startsWith('<svg id="d"')).toBe(true)
     for (const bad of ['<img', 'onerror', 'javascript:', '<script', 'onclick', '<image', 'example.com', '<a ']) expect(d.html).not.toContain(bad)
+  })
+
+  it('lets no CSS fetch anything', async () => {
+    mermaid.render.mockResolvedValueOnce({
+      svg: '<svg id="d"><style>@import url(/i.css); #d .a{fill:url(/x1)} #d .b{fill:url( "//evil.test/z" )} #d path{marker-end:url(#arrow)}</style>'
+        + '<g style="fill:url(/x2);stroke:red" fill="url(/x3)"><path style="marker-end:url(#arrow)"/></g></svg>',
+    })
+    const d = await drawCode('diagram', 'stateDiagram-v2\nA --> B')
+    expect(d.ok).toBe(true)
+    if (!d.ok) return
+    for (const bad of ['/x1', '/x2', '/x3', 'evil.test', '@import', 'i.css']) expect(d.html).not.toContain(bad)
   })
 
   it('keeps KaTeX markup and its MathML', async () => {
