@@ -22,13 +22,54 @@ function side(): 'light' | 'dark' {
 
 let katexStyles: Promise<unknown> | null = null
 
+type Purify = (typeof import('dompurify'))['default']
+let purifyReady: Promise<Purify> | null = null
+
+/**
+ * The drawing's markup with nothing active left: no script, event handler, frame,
+ * form, link or outside resource. SVG, MathML and plain HTML stay, since KaTeX
+ * writes HTML and some diagrams draw their labels as HTML inside the SVG.
+ * Loaded with the drawing libraries, never on first load.
+ */
+function inertCss(css: string): string {
+  return css
+    .replace(/@import[^;]*;?/gi, '')
+    .replace(/(?:-webkit-)?image-set\([^)]*\)/gi, 'none')
+    .replace(/url\(\s*(?!['"]?#)[^)]*\)/gi, 'none')
+}
+
+async function clean(html: string, kind: DrawKind): Promise<string> {
+  purifyReady ??= import('dompurify').then(({ default: purify }) => {
+    // CSS can still fetch: an url() that is not a reference inside the drawing
+    // (Mermaid's url(#arrowhead)), @import and image-set() become nothing.
+    // Any attribute: SVG's fill, stroke, filter or mask take url() too.
+    purify.addHook('uponSanitizeAttribute', (_node, data) => {
+      data.attrValue = inertCss(data.attrValue)
+    })
+    purify.addHook('uponSanitizeElement', (node, data) => {
+      if (data.tagName === 'style' && node.textContent) node.textContent = inertCss(node.textContent)
+    })
+    return purify
+  })
+  const purify = await purifyReady
+  return purify.sanitize(html, {
+    USE_PROFILES: { html: true, mathMl: true, svg: true, svgFilters: true },
+    FORBID_TAGS: ['a', 'img', 'image', 'use', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'textarea', 'select', 'link', 'meta', 'base', 'script', 'audio', 'video'],
+    FORBID_ATTR: ['href', 'xlink:href', 'action', 'formaction', 'srcset', 'src', 'poster'],
+    ADD_TAGS: kind === 'diagram' ? ['semantics', 'annotation', 'style', 'foreignObject'] : ['semantics', 'annotation'],
+    ADD_ATTR: ['role'],
+    // HTML inside an SVG only within foreignObject, where Mermaid puts it.
+    HTML_INTEGRATION_POINTS: { foreignobject: true },
+  })
+}
+
 /** A display formula, drawn by KaTeX. Untrusted commands (\href, \url, \includegraphics…) stay off. */
 export async function drawMath(source: string): Promise<Drawn> {
   katexStyles ??= import('katex/dist/katex.min.css')
   const [{ default: katex }] = await Promise.all([import('katex'), katexStyles])
   try {
     const html = katex.renderToString(source, { displayMode: true, throwOnError: true, trust: false, strict: 'ignore', output: 'htmlAndMathml', maxSize: 50, maxExpand: 500 })
-    return { ok: true, html }
+    return { ok: true, html: await clean(html, 'math') }
   } catch {
     return { ok: false }
   }
@@ -84,6 +125,9 @@ async function loadMermaid(): Promise<Mermaid> {
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'strict',
+      // A diagram's own %%{init}%% line cannot change these, so its look and
+      // its CSS come from here only.
+      secure: ['secure', 'securityLevel', 'startOnLoad', 'maxTextSize', 'suppressErrorRendering', 'maxEdges', 'theme', 'themeCSS', 'themeVariables', 'fontFamily', 'altFontFamily', 'htmlLabels', 'flowchart', 'look', 'darkMode', 'handDrawnSeed'],
       theme: 'base',
       fontFamily: 'inherit',
       htmlLabels: false,
@@ -102,7 +146,7 @@ export async function drawDiagram(source: string): Promise<Drawn> {
   try {
     if (!(await mermaid.parse(source, { suppressErrors: true }))) return { ok: false }
     const { svg } = await mermaid.render(id, source)
-    return { ok: true, html: svg }
+    return { ok: true, html: await clean(svg, 'diagram') }
   } catch {
     return { ok: false }
   } finally {

@@ -50,9 +50,49 @@ describe('drawing a diagram', () => {
     const d = await drawCode('diagram', 'flowchart LR; A --> B')
     expect(d).toEqual({ ok: true, html: '<svg data-test="diagram"></svg>' })
     expect(mermaid.initialize).toHaveBeenCalledWith(expect.objectContaining({ startOnLoad: false, securityLevel: 'strict' }))
+    // A diagram's %%{init}%% line cannot bring its own CSS, theme or HTML labels.
+    const { secure } = mermaid.initialize.mock.calls[0][0] as { secure: string[] }
+    for (const key of ['securityLevel', 'themeCSS', 'themeVariables', 'htmlLabels', 'flowchart']) expect(secure).toContain(key)
   })
 
   it('fails on a diagram that does not parse', async () => {
     expect(await drawCode('diagram', 'broken')).toEqual({ ok: false })
+  })
+})
+
+describe('what reaches the page', () => {
+  it('keeps the drawing and drops active content a library let through', async () => {
+    mermaid.render.mockResolvedValueOnce({
+      svg: '<svg id="d"><style>#d .node{fill:red}</style><g class="node"><text>A</text></g>'
+        + '<foreignObject><div><img src="x" onerror="alert(1)"></div></foreignObject>'
+        + '<a href="javascript:alert(1)"><text>link</text></a><image href="https://example.com/t.png"/>'
+        + '<script>alert(1)</script><g onclick="alert(1)"></g></svg>',
+    })
+    const d = await drawCode('diagram', 'flowchart LR; A --> B')
+    expect(d.ok).toBe(true)
+    if (!d.ok) return
+    expect(d.html.startsWith('<svg id="d"')).toBe(true)
+    for (const bad of ['<img', 'onerror', 'javascript:', '<script', 'onclick', '<image', 'example.com', '<a ']) expect(d.html).not.toContain(bad)
+  })
+
+  it('lets no CSS fetch anything', async () => {
+    mermaid.render.mockResolvedValueOnce({
+      svg: '<svg id="d"><style>@import url(/i.css); #d .a{fill:url(/x1)} #d .b{fill:url( "//evil.test/z" )} #d path{marker-end:url(#arrow)}</style>'
+        + '<g style="fill:url(/x2);stroke:red" fill="url(/x3)"><path style="marker-end:url(#arrow)"/></g></svg>',
+    })
+    const d = await drawCode('diagram', 'stateDiagram-v2\nA --> B')
+    expect(d.ok).toBe(true)
+    if (!d.ok) return
+    for (const bad of ['/x1', '/x2', '/x3', 'evil.test', '@import', 'i.css']) expect(d.html).not.toContain(bad)
+  })
+
+  it('keeps KaTeX markup and its MathML', async () => {
+    const d = await drawCode('math', '\\frac{a}{b}')
+    expect(d.ok).toBe(true)
+    if (d.ok) {
+      expect(d.html).toContain('katex-display')
+      expect(d.html).toContain('<math')
+      expect(d.html).toContain('style="')
+    }
   })
 })
