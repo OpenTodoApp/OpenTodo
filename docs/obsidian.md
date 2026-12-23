@@ -79,6 +79,14 @@ The plugin can keep one folder of your Obsidian vault in two-way sync with OpenT
 
 A folder with a [TaskNotes](vault.md#tasknotes) folder linked keeps syncing with `ot vault`; the plugin does not sync it. Lines inside the synced folder are vault lines: sending refuses them, so no task is made twice.
 
+## Sync the whole vault
+
+To keep every task line of your vault in sync where it is, with your folders as projects, pick **The whole vault: folders become projects** in **Folder sync** and **Turn on**. A dialog first says how many task lines become tasks, how many folders become projects and how many notes get ids, before anything changes; **Sync the whole vault** starts.
+
+Only task lines change: a new line gets `🆔 <id>` at its end, and a line whose task changed in OpenTodo is written again. The text around them, your front matter and your notes stay as they are, and each note is copied to `.opentodo/backup/` before its first change. Tasks made in OpenTodo go to `OpenTodo.md`. Your templates folder, excluded files, code blocks and quotes are never read, and the Tasks plugin's global filter is respected. The rules are those of [a whole vault](vault.md#a-whole-obsidian-vault).
+
+If more than 20 task lines disappear at once, nothing is changed and the settings tab says so; **Move them to the Trash** trashes their tasks, or put the lines back.
+
 ## How it differs from `ot vault`
 
 [`ot vault`](vault.md) and the plugin's folder sync follow the same rules and the same files, so a folder can move from one to the other. `ot vault` runs on a computer and can watch the folder with the server's live updates and sync TaskNotes notes; the plugin runs wherever Obsidian runs, phones included, while Obsidian is open. Sending a line is different: it captures a line from any note and leaves a link behind. Both use the same task-line grammar, and they work side by side: a task sent from a daily note appears in its project's file with its `[origin:: obsidian://…]` link.
