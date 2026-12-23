@@ -2,7 +2,7 @@
 // GitHub issue #2121: the system's Back from a task page (Android's back gesture, the
 // browser's Back) returns to the list where it was scrolled, like the page's own Back.
 import { afterEach, expect, it } from 'vitest'
-import { openTaskPage, settleTrail, taskTrail } from './taskTrail'
+import { openTaskPage, resetTaskTrail, settleTrail, taskTrail, trailFromEntry } from './taskTrail'
 
 afterEach(() => { document.body.innerHTML = '' })
 
@@ -40,4 +40,18 @@ it('another page reached from the task page keeps its own position', async () =>
   await frame()
   await frame()
   expect(content.scrollTop).toBe(0)
+})
+
+it('a reload of the page keeps where Back goes, without a place in the list (task-back-returns)', async () => {
+  history.replaceState(null, '', '/today')
+  document.body.innerHTML = '<main id="content"><h1 data-page-title>Today</h1><div data-task-id="a">a</div><div data-task-id="b">b</div></main>'
+  openTaskPage('a')
+  openTaskPage('b', undefined, true)
+  const { from, label, depth } = taskTrail()!
+  resetTaskTrail()
+  expect(trailFromEntry()).toEqual({ from, label, depth, ids: [], scroll: 0, list: false })
+  expect([from, label]).toEqual(['/today', 'Today'])
+  // Any other page's entry carries none.
+  history.pushState(null, '', '/today')
+  expect(trailFromEntry()).toBeNull()
 })

@@ -1,0 +1,1 @@
+- **Organise existing tasks into subtasks over MCP.** An assistant can set, change or clear a task’s parent with `update_tasks`, keeping its ID, project and section.
