@@ -233,7 +233,10 @@ export function allDayEvents(events: readonly CalendarEvent[], date: string): Ca
     .sort((a, b) => (a.start.date < b.start.date ? -1 : a.start.date > b.start.date ? 1 : a.summary.localeCompare(b.summary)))
 }
 
-/** Live tasks due in [from, to], or spans covering a day of it, optionally including completed work; archived projects stay excluded. */
+/**
+ * Live tasks due in [from, to], or spans covering a day of it, optionally including completed work; archived projects stay excluded.
+ * A skipped occurrence is not work done, so it is never drawn (#3489): like Completed, the calendar leaves it out.
+ */
 export function calendarTasks(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], from: string, to: string, showCompleted = false): Task[] {
   const archived = archivedIds(projects)
   // A span is on screen when any of its days is (multi-day-tasks D3).
@@ -243,7 +246,7 @@ export function calendarTasks(tasks: readonly Task[], projects: readonly Pick<Pr
     const span = spanOf(t)
     return !!span && spanClip(span, from, to) !== null
   }
-  return tasks.filter((t) => !t.deleted_at && (showCompleted || !t.completed_at) && inRange(t) && listed(t, archived))
+  return tasks.filter((t) => !t.deleted_at && !t.skipped && (showCompleted || !t.completed_at) && inRange(t) && listed(t, archived))
 }
 
 /**

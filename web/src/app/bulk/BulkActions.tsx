@@ -82,7 +82,7 @@ export async function runBulk(ids: readonly string[], action: BulkAction): Promi
   if (r.completed) cue?.()
   // Trash keeps its offer longer and offers the way back: a new offer replaces the
   // previous one, so the shorter window must be enough to undo a big delete.
-  if (action.kind === 'trash') showBulkToast(r.label, r.undoId, { ttl: TRASH_TOAST_MS, action: { label: t('Show Trash'), run: () => navigate({ view: 'trash' }) } })
+  if (action.kind === 'trash' && !r.skippedOnly) showBulkToast(r.label, r.undoId, { ttl: TRASH_TOAST_MS, action: { label: t('Show Trash'), run: () => navigate({ view: 'trash' }) } })
   else showBulkToast(r.label, r.undoId)
 }
 

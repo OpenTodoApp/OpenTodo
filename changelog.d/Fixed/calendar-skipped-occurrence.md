@@ -1,0 +1,1 @@
+- **Deleting a moved occurrence from the calendar no longer looks like completing it.** Move to Trash on one occurrence of a repeating task skips it, as it always did, but with completed tasks shown the calendar drew it struck through like a done task. Skipped occurrences now leave the calendar, and the toast says the occurrence was skipped (#3489).
