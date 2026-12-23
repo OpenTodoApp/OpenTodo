@@ -320,6 +320,7 @@ These changes come from the owner's November review of the screens used every da
 
 | Change | What | Issues |
 | --- | --- | --- |
+| [`menu-shortcuts`](openspec/changes/archive/2026-12-22-menu-shortcuts/) | **Shipped.** Advertised shortcuts activate their items in any open action menu, with type-ahead and ordinary keyboard navigation |  |
 | [`sidebar-brand-and-row-grid`](openspec/changes/archive/2026-11-10-sidebar-brand-and-row-grid/) | The workspace gets its own picture and OpenTodo a quiet brand line with the version in the sidebar's footer. Task rows get one grid of fixed slots, with marks on the title's baseline. The task panel fits its width, with quieter subtasks and a compact estimate editor. Upcoming summarises later days | |
 | [`one-line-label-fit`](openspec/changes/archive/2026-11-14-one-line-label-fit/) | One line rows fit labels in their column, with an ellipsis for a long first label and a count for labels that do not fit | [#1089](https://github.com/OpenTodoApp/OpenTodo/issues/1089) |
 | [`when-picker`](openspec/changes/archive/2026-11-10-when-picker/) | The Do on editor gets a date field that shows an example, one "time of day" row (Any time, Morning, Afternoon, Evening, Time) and the zone beside the time | |
