@@ -255,6 +255,20 @@ export interface ReplanGhosts {
   movesTo: Map<string, number>
 }
 
+/** One Re-plan proposal ghost: short blocks stay on one truncated line so long titles never wrap out of sight. */
+export function ReplanGhost({ ghost: g }: { ghost: ReplanGhosts['ghosts'][number] }) {
+  const pxPerMin = useGridScale()
+  const height = Math.max(MIN_BLOCK_MINUTES, Math.min(g.length, DAY_MINUTES - g.start)) * pxPerMin
+  const short = height < 36
+  return (
+    <div data-replan-ghost={g.id} data-hue={g.hue} aria-hidden
+      className={`ui-block ui-block--ghost pointer-events-none absolute inset-x-0.5 z-panel overflow-hidden px-1.5 py-0.5 text-meta ${short ? 'flex items-center gap-1' : ''}`}
+      style={{ top: g.start * pxPerMin, height }}>
+      <span className="shrink-0 text-hint tabular-nums">{formatTime(g.start)}</span> <span dir="auto" className={short ? 'min-w-0 flex-1 truncate font-medium' : 'truncate font-medium'}>{g.title || t('Untitled')}</span>
+    </div>
+  )
+}
+
 export function DayColumn({ day, prefs, isToday, isPast = false, nowMinutes, taskMap, hueOf, projectionHue, subMap, zone, selectedId, draggingId, slotDrop = null, expanded, setExpanded, preview, replan, frames, gestures, onTapTime, onSelect, onOpen, onDragStart, eventCommands }: {
   day: DayData
   /** Queued changes of events by event id (calendar-event-edits D6): a block draws its own as saving. */
@@ -355,11 +369,7 @@ export function DayColumn({ day, prefs, isToday, isPast = false, nowMinutes, tas
       })}
 
       {replan?.ghosts.map((g) => (
-        <div key={g.id} data-replan-ghost={g.id} data-hue={g.hue} aria-hidden
-          className="ui-block ui-block--ghost pointer-events-none absolute inset-x-0.5 z-panel overflow-hidden px-1.5 py-0.5 text-meta"
-          style={{ top: g.start * pxPerMin, height: Math.max(MIN_BLOCK_MINUTES, Math.min(g.length, DAY_MINUTES - g.start)) * pxPerMin }}>
-          <span className="text-hint tabular-nums">{formatTime(g.start)}</span> <span dir="auto" className="truncate font-medium">{g.title || t('Untitled')}</span>
-        </div>
+        <ReplanGhost key={g.id} ghost={g} />
       ))}
 
       {day.layout.overflow.map((o) => (
