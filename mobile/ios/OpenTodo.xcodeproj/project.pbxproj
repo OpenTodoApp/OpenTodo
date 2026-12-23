@@ -355,6 +355,7 @@
 		E3DEC136C0E25392B8582FB5 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		E56253C121E37ED7FFD09521 /* ContractTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractTheme.swift; sourceTree = "<group>"; };
 		E9A530B84B694EEB72E9EE7D /* TaskEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskEngine.swift; sourceTree = "<group>"; };
+		EA4F9493AD0CF8A735C9D481 /* ca */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ca; path = ca.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		EB4FEF73429903376FFC23E4 /* KitGalleryShots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitGalleryShots.swift; sourceTree = "<group>"; };
 		EE8A7916174C754606C258B9 /* SignInFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInFlow.swift; sourceTree = "<group>"; };
 		EFBED456561F47FB4CA701A7 /* Kit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Kit.swift; sourceTree = "<group>"; };
@@ -812,6 +813,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				ca,
 				de,
 				en,
 				es,
@@ -1124,6 +1126,7 @@
 		215F117637EEF9F75159981B /* AppShortcuts.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				EA4F9493AD0CF8A735C9D481 /* ca */,
 				6A38FEE3DC87050D0FDA8677 /* de */,
 				5ED6B216A37B76289F7662A4 /* en */,
 				7BC1770ECEDA8CD69182BAE7 /* es */,

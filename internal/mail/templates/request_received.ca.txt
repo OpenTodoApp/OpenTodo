@@ -1,10 +1,9 @@
-# TODO translate
-Request received
+Sol·licitud rebuda
 
-This is a confirmation from OpenTodo.
+Aquesta és una confirmació d’OpenTodo.
 
-The team at {{.Origin}} received your request "{{.Title}}". Follow it and answer the team on its page:
+L’equip de {{.Origin}} ha rebut la teva sol·licitud «{{.Title}}». Segueix-la i respon a l’equip a la seva pàgina:
 
 {{.Link}}
 
-The link does not expire. Keep it to yourself: anyone with it can read the request and answer.
+L’enllaç no caduca. No el comparteixis: qualsevol persona que el tingui pot llegir la sol·licitud i respondre.

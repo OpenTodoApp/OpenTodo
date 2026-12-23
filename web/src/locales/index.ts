@@ -18,6 +18,8 @@ export const SHIPPED = [
   { code: 'nl', name: 'Nederlands' },
   { code: 'tr', name: 'Türkçe' },
   { code: 'pl', name: 'Polski' },
+  // A machine draft reviewed by a native Catalan speaker, complete on every surface.
+  { code: 'ca', name: 'Català' },
   // Machine drafts by the maintainer's decision (russian-polish), reviewed as speakers sign up.
   { code: 'ru', name: 'Русский', community: true },
   // A machine draft by the maintainer's decision (japanese), reviewed by a native speaker before it becomes maintained.
@@ -30,8 +32,6 @@ export const SHIPPED = [
   { code: 'sv', name: 'Svenska', community: true },
   // Traditional Chinese as used in Taiwan; a machine draft reviewed as speakers sign up.
   { code: 'zh-TW', name: '繁體中文（台灣）', community: true },
-  // A machine draft reviewed by a native Catalan speaker.
-  { code: 'ca', name: 'Català', community: true },
   // AI-assisted, reviewed line by line by its native Danish maintainer.
   { code: 'da', name: 'Dansk', community: true },
 ] as const satisfies readonly ShippedLanguage[]
