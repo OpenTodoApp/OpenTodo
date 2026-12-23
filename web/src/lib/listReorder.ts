@@ -105,7 +105,7 @@ export async function dropInDayGroup(host: OrderHost, order: readonly Task[], gr
   const task = origin.rows.find((r) => r.task.id === drop.id)!.task
   if (task.completed_at) return null
   const from = origin.daySlot, to = group.daySlot
-  if (to.date === undefined && to.part === undefined) return null
+  if (to.late || (to.date === undefined && to.part === undefined && !from.late)) return null
   const above = drop.above ? rootRow(group.rows, drop.above) : undefined
   const below = !above && drop.below ? rootRow(group.rows, drop.below) : undefined
   const anchor = above ?? below
@@ -114,6 +114,7 @@ export async function dropInDayGroup(host: OrderHost, order: readonly Task[], gr
   if (!anchor) return to.date !== undefined && to.part === undefined && to.date !== from.date ? dayDropUndoable([task.id], to.date) : null
   const day: DayDrop = { kind: 'day', at: above ? { after: anchor.task.id } : { before: anchor.task.id } }
   if (to.date !== undefined && to.date !== from.date) day.date = to.date
+  else if (from.late) day.date = from.late
   const part = to.part !== undefined ? to.part : to.byPart ? placedPart(anchor.task) : undefined
   const own = parts ? placedPart(task) : task.evening ? 'evening' : null
   if (part !== undefined && part !== own) day.part = part

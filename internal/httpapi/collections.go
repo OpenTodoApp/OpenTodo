@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/agenttools"
+	"github.com/OpenTodoApp/opentodo/internal/iconset"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -290,6 +291,12 @@ func (s *Server) checkReferences(ctx context.Context, uid, entity string, body m
 				return "label.name must not be empty", nil
 			}
 		}
+		if raw, has := body["icon"]; has && string(raw) != "null" {
+			var name string
+			if json.Unmarshal(raw, &name) != nil || !iconset.Valid(name) {
+				return fmt.Sprintf("label.icon must be a name from the icon catalogue or null, got %s", raw), nil
+			}
+		}
 	}
 	if entity == "task" {
 		if raw, has := body["labels"]; has {
@@ -549,7 +556,7 @@ func (s *Server) handlePatch(w http.ResponseWriter, r *http.Request) {
 		canonicalizeRecurrence(body, existing)
 		pairDayPart(body)
 		// Completing a recurring task records the occurrence and moves the series.
-		recordID, record, ok, err := s.recurringCompletion(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), body, existing, localToday(s.now()))
+		recordID, record, ok, err := s.recurringCompletion(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), body, existing, s.seriesToday(r.Context(), userFrom(r.Context()).ID))
 		if err != nil {
 			s.internal(w, err)
 			return

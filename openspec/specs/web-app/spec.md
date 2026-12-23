@@ -1038,7 +1038,7 @@ The day page's menu on Today and Upcoming SHALL offer to hide the briefing and, 
 - **THEN** Today and Upcoming show their title and date without the sentence, the day pages' menu offers "Show briefing", and after sync the user's other devices hide it as well
 
 ### Requirement: Task page
-A task opened from a list SHALL remember that list: its address, its name, its tasks in display order and its scroll position. The page SHALL show the task's place in that list as "n / m" with controls for the next and previous task, and `j` and `k` SHALL open the next and previous task in place, so Escape still returns in one step. Opening any other task from the page (a subtask, the parent, a related task) SHALL add a history entry, so the browser's Back or the back gesture returns to the task it was opened from; Escape and Close SHALL still return to the list in one step, without leaving an extra entry. Escape (outside a text field and outside an overlay), Close and the phone's Back SHALL return to that list with the task selected and the list scrolled where it was. A task opened from outside a list (a reminder, a notification, the command palette) SHALL return to the task's own list (its project, or the Inbox); a task opened from its address alone (a reload, a link) SHALL show no place in a list and SHALL return to the task's own list with the task selected. Addresses of the form `?task=<id>` SHALL keep working and open the task's page over the page in the address.
+A task opened from a list SHALL remember that list: its address, its name, its tasks in display order and its scroll position. The page SHALL show the task's place in that list as "n / m" with controls for the next and previous task, and `j` and `k` SHALL open the next and previous task in place, so Escape still returns in one step. Opening any other task from the page (a subtask, the parent, a related task) SHALL add a history entry, so the browser's Back or the back gesture returns to the task it was opened from; Escape and Close SHALL still return to the list in one step, without leaving an extra entry. Escape (outside a text field and outside an overlay), Close and the phone's Back SHALL return to that list with the task selected and the list scrolled where it was. A task opened from outside a list (a reminder, a notification, the command palette) SHALL return to the task's own list (its project, or the Inbox); a task opened from its address alone (a link) SHALL show no place in a list and SHALL return to the task's own list with the task selected. A reloaded task page SHALL show no place in a list and SHALL still return to the list the task was opened from. A task opened from a list a native shell draws SHALL return to that list in the same way. Addresses of the form `?task=<id>` SHALL keep working and open the task's page over the page in the address.
 
 #### Scenario: Step through a list
 - **WHEN** the user opens the second of three tasks in a project and presses `j`
@@ -1059,6 +1059,14 @@ A task opened from a list SHALL remember that list: its address, its name, its t
 #### Scenario: Older link
 - **WHEN** the user opens `/upcoming?task=<id>`
 - **THEN** the task's page opens, and Escape returns to Upcoming
+
+#### Scenario: Opened from a native list
+- **WHEN** the user opens a task of the project "Home" from the app's native Today and taps Back
+- **THEN** Today shows, not the project
+
+#### Scenario: Reloaded in the background
+- **WHEN** the user opens a task from Today, the phone reloads the page while the app is in the background, and the user taps Back
+- **THEN** Today shows
 
 ### Requirement: A timed due with an estimate reads as its block
 Where the task page, the task panel's facet line and the phone's facts card show a task's due (the Do row), a due with a time and an estimate SHALL read as the block the calendar draws: the day, the start time and the end time ("Today 12:00–13:30"), in the user's time format, followed by the zone's city when the time is fixed to a zone. The end SHALL stay on the due's day (23:59 at the latest), as on the calendar. A due with a time and no estimate SHALL read as the day and the time only; a due without a time, as the day only. The Start row stays the date from which the task is available and is not the block's start.

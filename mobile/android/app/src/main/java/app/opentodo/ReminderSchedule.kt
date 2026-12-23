@@ -103,7 +103,8 @@ object ReminderSchedule {
     fun actionPath(id: String, action: String, at: Long = 0): String =
         "/?reminder=" + java.net.URLEncoder.encode(id, "UTF-8") + "&action=" + action + (if (at > 0) "&at=$at" else "")
 
-    fun taskPath(taskId: String): String = "/?task=" + java.net.URLEncoder.encode(taskId, "UTF-8")
+    /** The task's page over the page at [list], where its Back returns. */
+    fun taskPath(taskId: String, list: String = "/"): String = "$list?task=" + java.net.URLEncoder.encode(taskId, "UTF-8")
 
     /** The address the quick-add widget opens (the web app's `?add=`; shared fixture bridge/actions.json). */
     const val QUICK_ADD_PATH = "/?add="

@@ -7,7 +7,7 @@ import { deadlineFireAt } from './reminderTime'
 import type { OnDropRule } from './types'
 import { redoBatch, topUndo, undoBatch } from './undo'
 import { completedAtUndoable } from './completedAtUndo'
-import { assigneeUndoable, calendarEditUndoable, deadlineUndoable, dropOnPanel, dropUndoable, estimateUndoable, eveningUndoable, parkUndoable, priorityUndoable } from './undoActions'
+import { assigneeUndoable, calendarEditUndoable, deadlineUndoable, dropOnPanel, dropUndoable, estimateUndoable, eveningUndoable, parkUndoable, priorityUndoable, unparkUndoable } from './undoActions'
 
 let n = 0
 beforeEach(() => {
@@ -352,6 +352,16 @@ describe('parkUndoable', () => {
     expect(t.start).toBe('someday')
     expect(t.recurrence ?? null).toBeNull()
     expect(await db.assistantUndo.count()).toBe(1)
+  })
+
+  it('brings a parked task back as one step with Undo; a task not parked writes nothing (#3503)', async () => {
+    const id = await createTask({ title: 'Learn the cello', start: 'someday' })
+    const r = await unparkUndoable(id)
+    expect(r.label).toBe('Back from Someday')
+    expect((await db.tasks.get(id))!.start ?? null).toBeNull()
+    expect((await unparkUndoable(id)).entry).toBeNull()
+    await undoBatch(r.entry!.id)
+    expect((await db.tasks.get(id))!.start).toBe('someday')
   })
 })
 

@@ -174,8 +174,8 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
             className={`ui-block ui-block--row relative flex w-full touch-manipulation items-center gap-1 truncate px-1.5 py-0.5 text-start text-meta ${task.completed_at || day.date < today ? 'ui-block--past' : ''} ${selectedId === task.id ? 'ring-1 ring-accent' : ''}`}
             data-hue={hueOf(task)}
           >
-            <span dir="auto" className={`truncate ${task.completed_at ? 'line-through' : ''}`}>{task.title || t('Untitled')}</span>
-            {task.completed_at ? <span className="sr-only">{t('(completed)')}</span> : null}
+            <span dir="auto" className={`truncate ${task.completed_at && !task.skipped ? 'line-through' : ''}`}>{task.title || t('Untitled')}</span>
+            {task.completed_at ? <span className="sr-only">{task.skipped ? t('Skipped') : t('(completed)')}</span> : null}
             {task.deadline === day.date && !task.completed_at && <><DeadlineDiamond past={day.date < today} /><span className="sr-only">, {deadlineMark(task, day.date)}</span></>}
             {task.estimate_minutes ? <span className="ms-auto shrink-0 text-hint tabular-nums">{formatMinutes(task.estimate_minutes)}</span> : null}
             {/* The trailing end: drag it onto a later day to make the task a span (multi-day-tasks D2). */}
@@ -431,10 +431,10 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
       }}
     >
       {/* Named by its content (WCAG 2.5.3 Label in Name): the spoken text is visually hidden, the visible one is not read twice. */}
-      <span className="sr-only">{[task.title || t('Untitled'), task.completed_at ? t('(completed)') : '', block.estimated ? t('{time} for {duration}', { time: formatTime(block.start), duration: formatMinutes(task.estimate_minutes!) }) : t('{time}, no estimate', { time: formatTime(block.start) }), b.overlap ? t('overlaps another item') : '', movesTo !== undefined ? t('moves to {time}', { time: formatTime(movesTo) }) : '', task.completed_at ? '' : deadlineMark(task, date)].filter(Boolean).join(', ')}</span>
+      <span className="sr-only">{[task.title || t('Untitled'), task.completed_at ? (task.skipped ? t('Skipped') : t('(completed)')) : '', block.estimated ? t('{time} for {duration}', { time: formatTime(block.start), duration: formatMinutes(task.estimate_minutes!) }) : t('{time}, no estimate', { time: formatTime(block.start) }), b.overlap ? t('overlaps another item') : '', movesTo !== undefined ? t('moves to {time}', { time: formatTime(movesTo) }) : '', task.completed_at ? '' : deadlineMark(task, date)].filter(Boolean).join(', ')}</span>
       <div aria-hidden className="flex items-start gap-1">
         {/* As much of the title as the block's height holds, then an ellipsis (rows-one-system D7). */}
-        <span dir="auto" className={`min-w-0 flex-1 font-medium ${lines > 1 ? 'break-words' : 'truncate'} ${task.completed_at ? 'line-through' : ''}`}
+        <span dir="auto" className={`min-w-0 flex-1 font-medium ${lines > 1 ? 'break-words' : 'truncate'} ${task.completed_at && !task.skipped ? 'line-through' : ''}`}
           style={lines > 1 ? { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' } : undefined}>{task.title || t('Untitled')}</span>
         {task.deadline === date && !task.completed_at && <DeadlineDiamond past={past} className="mt-1" />}
         {b.overlap && <span data-overlap-marker className="shrink-0 text-warning" aria-hidden>⧉</span>}
@@ -523,8 +523,8 @@ function OverflowStack({ o, day, taskMap, selectedId, expanded, setExpanded, onS
                   className={`flex w-full gap-1 truncate rounded-control px-1 py-0.5 text-start text-meta ${selectedId === id ? 'bg-selected-row' : 'hover:bg-hover'}`}
                 >
                   <span className="text-hint tabular-nums text-muted">{blk ? formatTime(blk.start) : ''}</span>
-                  <span dir="auto" className={`truncate ${tk?.completed_at ? 'line-through' : ''}`}>{tk?.title || t('Untitled')}</span>
-                  {tk?.completed_at ? <span className="sr-only">{t('(completed)')}</span> : null}
+                  <span dir="auto" className={`truncate ${tk?.completed_at && !tk?.skipped ? 'line-through' : ''}`}>{tk?.title || t('Untitled')}</span>
+                  {tk?.completed_at ? <span className="sr-only">{tk?.skipped ? t('Skipped') : t('(completed)')}</span> : null}
                 </button>
               </li>
             )

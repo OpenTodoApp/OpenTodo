@@ -380,9 +380,13 @@ var Schema = map[string]map[string]Field{
 	},
 	// task.labels holds label ids (a convention on the string array, not a format change).
 	"label": {
-		"name":       {Kind: kString, Default: `""`, Content: true},
-		"color":      {Kind: kString, Default: `"#64748b"`},
-		"position":   {Kind: kNumber, Default: `0`},
+		"name":     {Kind: kString, Default: `""`, Content: true},
+		"color":    {Kind: kString, Default: `"#64748b"`},
+		"position": {Kind: kNumber, Default: `0`},
+		// A name from the icon catalogue, or null for the colour dot (OpenSpec
+		// change label-icons, design D1). Not user text, so not content. Sync
+		// checks the kind only; REST and the agent tools check iconset.Valid.
+		"icon":       {Kind: kNullableString, Default: `null`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 		// Workspace of the label, null for the default (OpenSpec change workspaces).

@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.27.0",
+   "date": "2026-12-23",
+   "body": "Issue import now reads Jira, Linear, Trello, Gitea and Forgejo, Redmine, OpenProject, Nextcloud Deck, Azure DevOps and ClickUp. Labels can have an icon, tasks copy as text, and the Columns layout adds a subtotal per section. Late tasks drag into Today, and Back on a task returns to where you opened it. A habit you missed is no longer counted as late."
+  },
+  {
    "version": "1.26.0",
    "date": "2026-12-22",
    "body": "Today can also list a saved view, wait for a task's start time, and moves habits under Done today once they are all kept. Quick add can keep dates in titles, subtasks read quick-add syntax, and a double-click can keep a task in the side panel. Completed groups each day by project, a Week ahead board sorts by due date, and the Project widget comes to the iPhone. Snoozed reminders close on your other devices, and OpenTodo speaks Catalan and Danish."

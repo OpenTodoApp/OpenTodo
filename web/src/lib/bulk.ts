@@ -52,8 +52,8 @@ export function planComplete(tasks: readonly Task[], all: Task[], now: number, t
 }
 
 export function planReopen(tasks: readonly Task[]): Change[] {
-  // Reopening a request writes open in the same batch (desk-forms D2).
-  return tasks.filter((task) => task.completed_at).map((tk) => ({ entity: 'task', entityId: tk.id, patch: isRequest(tk) ? { completed_at: null, request_status: 'open' } : { completed_at: null } }))
+  // Reopening a request writes open in the same batch (desk-forms D2); a skipped occurrence comes back open.
+  return tasks.filter((task) => task.completed_at).map((tk) => ({ entity: 'task', entityId: tk.id, patch: { completed_at: null, ...(isRequest(tk) ? { request_status: 'open' } : {}), ...(tk.skipped ? { skipped: false } : {}) } }))
 }
 
 export function planPriority(tasks: readonly Task[], p: Priority): Change[] {
@@ -257,7 +257,7 @@ export function bulkLabel(a: BulkAction | { kind: 'reopen' }, n: number): string
   }
 }
 
-export interface BulkResult { undoId: string | null; label: string; count: number }
+export interface BulkResult { undoId: string | null; label: string; count: number; skippedOnly?: boolean }
 
 /**
  * Plan an action on the ticked tasks and apply it as one undoable batch. Works
@@ -270,6 +270,7 @@ export async function applyBulk(ids: readonly string[], action: BulkAction, opts
   const { tasks, all } = await readTicked(ids)
   let changes: Change[]
   let label: string
+  let skippedOnly = false
   switch (action.kind) {
     case 'complete': {
       const reopen = allCompleted(tasks)
@@ -287,12 +288,20 @@ export async function applyBulk(ids: readonly string[], action: BulkAction, opts
       break
     }
     case 'label': changes = planLabels(tasks, action.labelId, action.add); label = bulkLabel(action, changes.length); break
-    case 'trash': changes = planTrash(tasks, all, now); label = bulkLabel(action, tasks.length); break
+    case 'trash': {
+      changes = planTrash(tasks, all, now)
+      // Deleting an open occurrence skips it (series-exceptions D3): the toast says so, never "moved to the Trash" (#3489).
+      skippedOnly = changes.length > 0 && changes.every((c) => c.patch.skipped === true)
+      label = skippedOnly
+        ? t('{n, plural, one {# occurrence skipped} other {# occurrences skipped}}', { n: changes.length })
+        : bulkLabel(action, tasks.length)
+      break
+    }
   }
   // Nothing to write (the ticked tasks already had that priority, label or date): say so, with no Undo to offer.
   if (changes.length === 0 && (action.kind === 'priority' || action.kind === 'label' || !label)) label = t('Nothing to change')
   const entry = await applyBatch(await toProposed(changes), { source: 'bulk', label })
-  const result = { undoId: entry?.id ?? null, label, count: tasks.length }
+  const result = { undoId: entry?.id ?? null, label, count: tasks.length, ...(skippedOnly ? { skippedOnly } : {}) }
   return action.kind === 'complete' && entry && !allCompleted(tasks) ? { ...result, completed: true } : result
 }
 

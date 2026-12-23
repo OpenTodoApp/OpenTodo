@@ -3,7 +3,8 @@
 // phone list alike.
 import { type ReactNode } from 'react'
 import type { Label } from '../../lib/types'
-import { hueFor, PageHeader } from '../../ui'
+import { PageHeader } from '../../ui'
+import { ProjectMark } from '../ProjectMark'
 import { AwayHost } from '../away/AwayMenu'
 import { BriefingText } from '../Briefing'
 import type { Briefing } from '../../lib/briefing'
@@ -57,7 +58,7 @@ export function ListHeader({ route, title, label, meta, subtitle, briefing, brie
     <>
       <PageHeader title={route.view === 'someday' || route.view === 'assigned' ? <ViewsCrumb name={title} /> : title} help={HELP_SCREENS[route.view] ?? 'inbox'} actions={phone ? phone.slots : actions} barActions={!!phone}
         overflow={overflow}
-        leading={label && <span className="h-3 w-3 rounded-full bg-hue-solid" data-hue={hueFor(label.color)} />}
+        leading={label && <ProjectMark project={label} size="md" />}
         meta={meta} subtitle={subtitle} menu={menu} kind={route.view === 'today' || route.view === 'upcoming' ? 'day' : 'tool'}
         briefing={note ? <>{lead}{lead && ' '}<span data-yesterday-line><span className="text-muted">{t('Yesterday’s line')}</span> <span className="user-text">“{note}”</span></span></> : lead} />
       {route.view === 'today' && <AwayHost />}

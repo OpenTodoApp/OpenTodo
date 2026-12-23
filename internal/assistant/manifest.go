@@ -50,7 +50,7 @@ var deviceTools = []deviceTool{
 	{name: "list_slots", keep: []string{"from", "to", "timezone"}},
 	{name: "list_time_entries", keep: []string{"task_id", "from", "to", "running", "timezone", "limit"}},
 	{name: "create_tasks", keep: []string{"items"}, itemList: "items", itemKeep: []string{"id", "title", "description", "project_id", "section_id", "parent_id", "priority", "due", "labels", "estimate_minutes", "deadline", "start", "evening", "span", "blocked_by"}},
-	{name: "update_tasks", keep: []string{"updates"}, itemList: "updates", itemKeep: []string{"id", "title", "description", "priority", "labels", "estimate_minutes", "deadline", "start", "evening", "span", "blocked_by"}},
+	{name: "update_tasks", keep: []string{"updates"}, itemList: "updates", itemKeep: []string{"id", "title", "description", "priority", "labels", "estimate_minutes", "deadline", "start", "evening", "span", "blocked_by"}, drop: " Set parent_id to make an existing task a subtask, or pass null to detach it."},
 	{name: "complete_tasks", keep: []string{"ids", "timezone"}},
 	{name: "reopen_tasks", keep: []string{"ids"}},
 	{name: "move_tasks", keep: []string{"ids", "project_id", "section_id"}},

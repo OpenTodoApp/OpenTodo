@@ -1644,16 +1644,30 @@ final class WidgetSafetyTests: XCTestCase {
     }
 
     func testATaskLinkIsEncodedAndNeverCrashes() {
-        XCTAssertEqual(WidgetPublication.taskLink("abc")?.absoluteString, "opentodo://task/abc")
-        XCTAssertEqual(WidgetPublication.taskLink("a b?c")?.absoluteString, "opentodo://task/a%20b%3Fc")
-        XCTAssertEqual(WidgetPublication.taskLink("../x")?.absoluteString, "opentodo://task/..%2Fx")
-        XCTAssertNil(WidgetPublication.taskLink(""))
+        let link = { WidgetPublication.taskLink($0, in: WidgetPublication.todayLink)?.absoluteString }
+        XCTAssertEqual(link("abc"), "opentodo://today?task=abc")
+        XCTAssertEqual(link("a b?c&d"), "opentodo://today?task=a%20b%3Fc%26d")
+        XCTAssertEqual(link("../x"), "opentodo://today?task=..%2Fx")
+        XCTAssertNil(link(""))
     }
 
+    /// task-back-returns D2: the task opens over the widget's own list, so Back returns there.
     @MainActor
-    func testAWidgetLinkOpensThatTask() throws {
+    func testAWidgetRowOpensItsTaskOverTheWidgetsList() throws {
         let model = AppModel()
-        model.handle(url: try XCTUnwrap(WidgetPublication.taskLink("a b")))
+        for (list, path) in [
+            (WidgetPublication.todayLink, "/today?task=a%20b"),
+            (WidgetPublication.inboxLink, "/inbox?task=a%20b"),
+            (WidgetPublication.listLink("garden"), "/project/garden?task=a%20b"),
+            (WidgetPublication.listLink("view:v/1"), "/views/v%2F1?task=a%20b"),
+        ] {
+            model.handle(url: try XCTUnwrap(WidgetPublication.taskLink("a b", in: list)))
+            XCTAssertEqual(model.pendingPath, path)
+        }
+        model.handle(url: try XCTUnwrap(WidgetPublication.todayLink))
+        XCTAssertEqual(model.pendingPath, "/today")
+        // A link kept from before (a reminder, another app) still opens the task.
+        model.handle(url: try XCTUnwrap(URL(string: "opentodo://task/a%20b")))
         XCTAssertEqual(model.pendingPath, "/?task=a%20b")
     }
 }

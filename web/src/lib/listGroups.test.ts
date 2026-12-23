@@ -161,7 +161,8 @@ describe('listGroups', () => {
     const off = listGroups(input({ view: 'today', tasks }))
     expect(off.map((g) => g.key)).toEqual(['today', 'evening'])
     expect(off.map(titles)).toEqual([['Untimed', 'Habit', 'Two', 'Twenty', 'Night'], ['Eve']])
-    expect(off.every((g) => g.dropPart === undefined)).toBe(true)
+    // Their headings take drops with day parts off too (#3487): a late task dropped there is planned for today.
+    expect(off.map((g) => g.dropPart)).toEqual(['none', 'evening'])
   })
 
   it('Today with a limit (today-closed-list D1): waiting tasks leave the day groups for a folded group after Blocked, in fill order', () => {

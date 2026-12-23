@@ -176,7 +176,7 @@ struct TodayWidgetView: View {
                 empty.font(.caption2).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.center)
             }
         }
-        .widgetURL(URL(string: "opentodo://today"))
+        .widgetURL(WidgetPublication.todayLink)
     }
 
     private var medium: some View {
@@ -204,7 +204,7 @@ struct TodayWidgetView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .widgetURL(day.next?.link ?? URL(string: "opentodo://today"))
+        .widgetURL(day.next?.link(in: WidgetPublication.todayLink) ?? WidgetPublication.todayLink)
     }
 
     private func nextLine(_ next: WidgetPublication.Task) -> String? {
@@ -247,7 +247,7 @@ struct TodayWidgetView: View {
             if let empty {
                 empty.font(.caption).foregroundStyle(.secondary)
             } else {
-                TaskRows(tasks: Array(day.rows.prefix(9)), publication: entry.publication, now: entry.date)
+                TaskRows(tasks: Array(day.rows.prefix(9)), list: WidgetPublication.todayLink, publication: entry.publication, now: entry.date)
             }
             Spacer(minLength: 0)
             Link(destination: URL(string: "opentodo://add")!) {
@@ -282,7 +282,7 @@ struct TodayLockCircular: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(TodayLockInline.words(day)))
-        .widgetURL(URL(string: "opentodo://today"))
+        .widgetURL(WidgetPublication.todayLink)
     }
 }
 
@@ -304,7 +304,7 @@ struct TodayLockRectangular: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .widgetURL(day.next?.link ?? URL(string: "opentodo://today"))
+        .widgetURL(day.next?.link(in: WidgetPublication.todayLink) ?? WidgetPublication.todayLink)
     }
 }
 
@@ -327,6 +327,8 @@ struct TodayLockInline: View {
 /// deadline, subtasks done of all). One line each, closely spaced, so the medium size holds five.
 struct TaskRows: View {
     let tasks: [WidgetPublication.Task]
+    /// The widget's own list, which a row's task opens over (task-back-returns D2).
+    let list: URL?
     let publication: WidgetPublication.Publication?
     let now: Date
 
@@ -340,7 +342,7 @@ struct TaskRows: View {
                     circle(task)
                     // No force unwrap: the id is the server's data, and a widget that crashes
                     // shows nothing at all. A row without a usable link is shown, not tappable.
-                    if let link = task.link {
+                    if let link = task.link(in: list) {
                         Link(destination: link) { row(task) }
                     } else {
                         row(task)
@@ -538,13 +540,13 @@ struct InboxWidgetView: View {
                 Text(entry.publication?.locked == true && count > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing in the Inbox.")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
-                TaskRows(tasks: rows, publication: entry.publication, now: entry.date)
+                TaskRows(tasks: rows, list: WidgetPublication.inboxLink, publication: entry.publication, now: entry.date)
             }
             Spacer(minLength: 0)
             if !updated.isEmpty { Text(updated).font(.caption2).foregroundStyle(.tertiary) }
         }
         .modifier(WidgetBackground())
-        .widgetURL(URL(string: "opentodo://inbox"))
+        .widgetURL(WidgetPublication.inboxLink)
     }
 }
 
@@ -660,6 +662,11 @@ struct ProjectWidgetView: View {
         return publication.visibleCount(list, hidden: entry.hidden)
     }
 
+    /// The chosen project or view; Today without one.
+    private var link: URL? {
+        entry.choice.flatMap { list != nil ? WidgetPublication.listLink($0) : nil } ?? WidgetPublication.todayLink
+    }
+
     private var updated: String {
         guard let at = entry.publication?.updatedAt, at > 0 else { return "" }
         let date = Date(timeIntervalSince1970: at / 1000)
@@ -687,13 +694,13 @@ struct ProjectWidgetView: View {
                 Text(entry.publication?.locked == true && count > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing left here.")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
-                TaskRows(tasks: rows, publication: entry.publication, now: entry.date)
+                TaskRows(tasks: rows, list: link, publication: entry.publication, now: entry.date)
             }
             Spacer(minLength: 0)
             if !updated.isEmpty { Text(updated).font(.caption2).foregroundStyle(.tertiary) }
         }
         .modifier(WidgetBackground())
-        .widgetURL(entry.choice.flatMap { list != nil ? WidgetPublication.listLink($0) : nil } ?? URL(string: "opentodo://today"))
+        .widgetURL(link)
     }
 }
 

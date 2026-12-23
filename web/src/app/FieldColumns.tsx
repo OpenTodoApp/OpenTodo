@@ -45,15 +45,17 @@ function numberTotals(defs: readonly FieldDef[], tasks: readonly Task[]): Map<st
   return totals
 }
 
-/** The total row under the Number columns (spec "Total row under Number columns"): the open rows' sums, formatted like the cells; hidden when no task has a value. */
-export function FieldColumnsTotalRow({ defs, tasks }: { defs: readonly FieldDef[]; tasks: readonly Task[] }) {
+/**
+ * The total row under the Number columns (spec "Total row under Number columns"): the open rows' sums, formatted like the cells; hidden when no task has a value.
+ * `section`: a section's subtotal (#3498), a row inside the section's own row group, quieter than the total.
+ */
+export function FieldColumnsTotalRow({ defs, tasks, section = false }: { defs: readonly FieldDef[]; tasks: readonly Task[]; section?: boolean }) {
   const { resolved } = useDateTimeFormat()
   const totals = numberTotals(defs, tasks)
   if (!totals.size) return null
-  return (
-    <div role="rowgroup" data-columns-totals>
-      <div role="row" className="grid items-start gap-2 border-t border-default pt-2 text-meta text-muted" style={{ gridTemplateColumns: columnsTemplate(defs.length) }} data-columns-total>
-        <div role="cell" className="min-w-0 font-medium">{t('Total')}</div>
+  const row = (
+      <div role="row" className={`grid items-start gap-2 text-meta text-muted ${section ? 'border-t border-soft pt-1' : 'border-t border-default pt-2'}`} style={{ gridTemplateColumns: columnsTemplate(defs.length) }} {...(section ? { 'data-columns-subtotal': '' } : { 'data-columns-total': '' })}>
+        <div role="cell" className="min-w-0 font-medium">{section ? t('Subtotal') : t('Total')}</div>
         {defs.map((d) => {
           const total = totals.get(d.id)
           return (
@@ -63,8 +65,8 @@ export function FieldColumnsTotalRow({ defs, tasks }: { defs: readonly FieldDef[
           )
         })}
       </div>
-    </div>
   )
+  return section ? row : <div role="rowgroup" data-columns-totals>{row}</div>
 }
 
 /** One row of the table: the list row as the first cell, then the values. */

@@ -17,6 +17,7 @@ import type { Label } from '../lib/types'
 import { Badge, ReadAs, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec } from '../ui'
 import { Icon, Tooltip } from '../ui'
 import { hueFor } from '../ui'
+import { ProjectMark } from './ProjectMark'
 import { useRowMenuShortcut } from './menus/useRowMenuShortcut'
 import { navigate, type Route } from './router'
 import { t } from '../lib/i18n'
@@ -127,12 +128,15 @@ export function labelMenuGroups(label: Label, labels: Label[], a: { rename: () =
   // Merging asks first and names its impact, but it is not a deletion: the normal colour.
   const merge: ActionItem[] = others.length ? [{ kind: 'picker', id: 'merge', label: t('Merge into'), icon: 'merge', description: a.duplicate ? duplicateNote() : undefined, picker: {
     title: t('Merge into'), placeholder: t('Find a label…'), source: others, getKey: (l: Label) => l.id, getLabel: (l: Label) => l.name,
-    rankContext: 'label-merge', renderLeading: (l: Label) => <span data-hue={hueFor(l.color)} className="inline-block h-2.5 w-2.5 rounded-full bg-hue-solid" />,
+    rankContext: 'label-merge', renderLeading: (l: Label) => <ProjectMark project={l} />,
     onPick: (target: Label) => mergeConfirm(label, target),
   } }] : []
   return objectMenu({
-    // A label always has a colour and has no icon (menus-one-order).
-    head: [renameItem(a.rename, { key: a.keys?.rename }), appearanceItem({ colour: { value: label.color, pick: (hex) => { if (hex) act(updateLabel(label.id, { color: hex })) } } }), ...(a.pin ? [pinItem(a.pin.checked, a.pin.toggle)] : [])],
+    // A label always has a colour; its icon is optional (menus-one-order, label-icons).
+    head: [renameItem(a.rename, { key: a.keys?.rename }), appearanceItem({
+      colour: { value: label.color, pick: (hex) => { if (hex) act(updateLabel(label.id, { color: hex })) } },
+      icon: { value: label.icon, noneMark: <LabelDot color={label.color} />, pick: (icon) => act(updateLabel(label.id, { icon })) },
+    }), ...(a.pin ? [pinItem(a.pin.checked, a.pin.toggle)] : [])],
     moves: moveItems(a.move, { first, last }, { keys: a.keys?.move }),
     groups: [{ items: a.more ?? [] }],
     end: [...merge, { kind: 'confirm', id: 'delete', label: t('Delete label'), icon: 'trash-2', tone: 'danger', confirm: deleteConfirm(label) }],
@@ -250,7 +254,7 @@ export function LabelRow({ label, labels, count, duplicate, route, drop, onDragS
         ) : (
           <button data-label-open onClick={onOpen ?? (() => navigate({ view: 'label', id: label.id }))} onDoubleClick={startRename} onKeyDown={onKeyDown}
             className={`flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1.5 text-start text-body ${active ? 'font-medium text-strong' : 'text-muted'}`}>
-            <span data-hue={hueFor(label.color)} className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-hue-solid" />
+            <ProjectMark project={label} />
             <span className="flex-1 truncate">{label.name}</span>
             {duplicate && <Badge hue="yellow" title={duplicateNote()}>{t('duplicate')}</Badge>}
             {count && quiet ? <span className="sr-only" data-open-count={count}>{`, ${t('{n, plural, one {# open task} other {# open tasks}}', { n: count })}`}</span> : null}
@@ -313,4 +317,9 @@ export function duplicatePair(labels: Label[]): [Label, Label] | null {
     seen.set(k, l)
   }
   return null
+}
+
+/** "No icon" in a label's icon picker: its colour dot. */
+function LabelDot({ color }: { color: string }) {
+  return <span data-hue={hueFor(color)} className="block size-2.5 rounded-full bg-hue-solid" />
 }
