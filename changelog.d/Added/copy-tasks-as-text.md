@@ -1,1 +1,0 @@
-- **Copy tasks as text.** A task's right-click menu, also for several selected tasks, has Copy as text: the titles as a list with their open subtasks indented, ready to paste into an email or a chat (#3472).

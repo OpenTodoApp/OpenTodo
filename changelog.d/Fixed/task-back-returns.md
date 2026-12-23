@@ -1,1 +1,0 @@
-- **Back on a task returns to where you opened it.** In the iPhone and Android apps, a task opened from Today went back to its project, and one opened from a widget went back to the Inbox. Both now go back to the list you came from, also after the phone reloaded the page in the background.

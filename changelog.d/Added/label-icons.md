@@ -1,1 +1,0 @@
-- **Labels can have an icon.** Choose one in a label's **Appearance…**: it shows in the sidebar, on the label's page and on its chips. Labels without an icon look as before.

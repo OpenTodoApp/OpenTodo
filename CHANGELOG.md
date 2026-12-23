@@ -6,6 +6,37 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.27.0] - 2026-12-23
+
+**Issues from nine more services, labels with icons, and the triage round.** Issue import now reads Jira, Linear, Trello, Gitea and Forgejo, Redmine, OpenProject, Nextcloud Deck, Azure DevOps and ClickUp. Labels can have an icon, tasks copy as text, and the Columns layout adds a subtotal per section. Late tasks drag into Today, Back on a task returns to where you opened it, a missed habit is no longer late, and the Russian catalog has been reviewed.
+
+**Upgrade notes.** No database migration. Upgrade the server before your devices: a label's icon is a new synced field that an older server refuses. No new server settings.
+
+### Added
+
+- **Issue import reads nine more services.** Besides GitHub and GitLab, Settings → Integrations → Issues now connects Jira (Cloud and Data Center), Linear, Trello, Gitea and Forgejo (Codeberg too), Redmine, OpenProject, Nextcloud Deck, Azure DevOps and ClickUp. What is assigned to you becomes tasks that complete when it is done there. Still read-only: nothing is written back.
+- **Labels can have an icon.** Choose one in a label's **Appearance…**: it shows in the sidebar, on the label's page and on its chips. Labels without an icon look as before.
+- **Copy tasks as text.** A task's right-click menu, also for several selected tasks, has Copy as text: the titles as a list with their open subtasks indented, ready to paste into an email or a chat (#3472).
+- **A subtotal per section in the Columns layout.** With two or more sections holding tasks, each section ends with a Subtotal row under its Number columns, so one Amount field shows what each client or category adds up to; the Total stays at the bottom (#3498).
+- **MCP: list_projects pages past 200 and a new list_sections tool.** An account with more than 200 projects can now reach the rest with `limit` and `cursor` (`next_cursor` in the result), and `list_sections(project_id)` lists one project's sections without needing the project in the first page of `list_projects`.
+- **Organise existing tasks into subtasks over MCP.** An assistant can set, change or clear a task’s parent with `update_tasks`, keeping its ID, project and section.
+
+### Changed
+
+- **"More actions…" in the phone apps' hold menu says it opens more.** The item that leads to Move to section, Day part and the rest of a task's menu now ends with an ellipsis, like other items that open a further step (#3492).
+- **Shorter task menus, and Someday undone in one click.** Picking Someday again brings a parked task back, and its right-click menu offers Bring back from Someday. A task's "…" menu no longer offers Start tracking or Focus on this task while those features are off, and Assign is left out for someone who shares no project (#3503).
+
+### Fixed
+
+- **Late tasks can be dragged into today.** In Today, dropping a task from Earlier on the Today heading did nothing, and dropping it under Morning or Afternoon gave it the part but left it late. It is now planned for today, with the part, in one step you can undo (#3487).
+- **Back on a task returns to where you opened it.** In the iPhone and Android apps, a task opened from Today went back to its project, and one opened from a widget went back to the Inbox. Both now go back to the list you came from, also after the phone reloaded the page in the background.
+- **Deleting a moved occurrence from the calendar no longer looks like completing it.** Move to Trash on one occurrence of a repeating task skips it, as it always did, but with completed tasks shown the calendar drew it struck through like a done task. A skipped occurrence now reads Skipped, the toast says the occurrence was skipped, and Reopen brings a skip made by mistake back as an open task on its date (#3489).
+- **A habit you missed yesterday is no longer "late".** Today's briefing, the widgets and the AI assistants counted an unfinished habit from an earlier day as a late task, and the briefing's link then selected nothing, because Today shows habits in their own card. A missed day now only reads as missed in the habit's history.
+- **The phone's add sheet in Today and Upcoming shows the day the task goes on.** It showed Today as a dashed suggestion like Tomorrow and said only "Add a task…", though the task was added for today. The day is now a date chip from the start, the box says "Add a task for today…" (or "for tomorrow…") as on a wide screen, and the chip's × adds that task without a date. The sheet's set and dashed chips are now the same height on a touch screen.
+- **Completing or skipping a late repeating task from a script or assistant counts today in your time zone.** The REST API, CalDAV and the assistant tools used the server's date, so in the evening a server in UTC moved a late daily task one day too far. They now use the zone your devices report, as reminders do (#3501).
+- **Russian catalog reviewed: 221 fixes to wording, grammar and terms.** Routines, views and the energy levels now use one word each, and the remaining English strings are translated.
+- **Processing the Inbox on a phone, the Undo message no longer covers the next task's buttons.** It is now placed from where the decision bar really is, so the Android app's bottom bar cannot push it over them (#3486).
+
 ## [1.26.0] - 2026-12-22
 
 **Today, quick add and the side panel, your way, and Catalan and Danish.** Today can also list a saved view, can wait for a task's start time, and moves habits under Done today once they are all kept. Quick add can keep dates in titles and subtasks read quick-add syntax; a double-click can keep a task in the side panel. Completed groups each day by project, a new Week ahead board sorts by due date, Number columns get totals, and the Project widget comes to the iPhone and takes saved views on Android. Snoozed reminders close on your other devices, local MCP apps such as Codex connect with OAuth, and OpenTodo speaks Catalan and Danish.
@@ -3000,7 +3031,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.26.0...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.27.0...HEAD
+[1.27.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.2...v1.26.0
 [1.25.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.1...v1.25.2
 [1.25.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.24.0...v1.25.1
