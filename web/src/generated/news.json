@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.28.0",
+   "date": "2026-12-23",
+   "body": "The Obsidian plugin can now sync the tasks of your whole vault: folders become projects, task lines stay where they are, and only task lines ever change. A preview comes first, each note is backed up before its first change, and a sync that would trash more than 20 tasks waits for your yes. A new server asks for the setup code in its log before the owner account is created. Formulas and diagrams pass one more filter before they are shown."
+  },
+  {
    "version": "1.27.0",
    "date": "2026-12-23",
    "body": "Issue import now reads Jira, Linear, Trello, Gitea and Forgejo, Redmine, OpenProject, Nextcloud Deck, Azure DevOps and ClickUp. Labels can have an icon, tasks copy as text, and the Columns layout adds a subtotal per section. Late tasks drag into Today, and Back on a task returns to where you opened it. A habit you missed is no longer counted as late."

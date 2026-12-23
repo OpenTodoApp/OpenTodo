@@ -1,1 +1,0 @@
-- **A new server asks for its setup code by default.** Creating the owner account from another machine now needs the one-time code the server prints in its log (`docker compose logs opentodo`), so nobody can claim a fresh server before you. Servers that already have an owner are not affected; `OPENTODO_SETUP_CODE=off` brings back the previous behaviour.

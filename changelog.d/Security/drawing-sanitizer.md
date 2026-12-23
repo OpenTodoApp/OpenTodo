@@ -1,1 +1,0 @@
-- **Formulas and diagrams pass one more filter before they are shown.** What KaTeX and Mermaid draw is checked again against a short list of allowed markup; nothing changes in how they look.
