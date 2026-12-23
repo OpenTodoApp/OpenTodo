@@ -8401,5 +8401,7 @@
   "More actions…": "更多動作…",
   "Copy as text": "複製為文字",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {已複製 # 個工作}}",
-  "Subtotal": "小計"
+  "Subtotal": "小計",
+  "A subtask stays in its parent’s project": "子任務會留在其父任務的專案中",
+  "Stays in the project of the task above": "留在上方任務的專案中"
 }

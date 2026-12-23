@@ -8401,5 +8401,7 @@
   "More actions…": "Flere handlinger…",
   "Copy as text": "Kopiér som tekst",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# opgave kopieret} other {# opgaver kopieret}}",
-  "Subtotal": "Subtotal"
+  "Subtotal": "Subtotal",
+  "A subtask stays in its parent’s project": "En underopgave bliver i sin overordnede opgaves projekt",
+  "Stays in the project of the task above": "Bliver i projektet for opgaven ovenover"
 }

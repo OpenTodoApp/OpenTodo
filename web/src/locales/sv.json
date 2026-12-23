@@ -8401,5 +8401,7 @@
   "More actions…": "Fler åtgärder…",
   "Copy as text": "Kopiera som text",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# uppgift kopierad} other {# uppgifter kopierade}}",
-  "Subtotal": "Delsumma"
+  "Subtotal": "Delsumma",
+  "A subtask stays in its parent’s project": "En deluppgift stannar i sin överordnade uppgifts projekt",
+  "Stays in the project of the task above": "Stannar i projektet för uppgiften ovanför"
 }

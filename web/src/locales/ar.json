@@ -8401,5 +8401,7 @@
   "More actions…": "مزيد من الإجراءات…",
   "Copy as text": "نسخ كنص",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {نُسخت مهمة واحدة} other {نُسخت # مهام}}",
-  "Subtotal": "المجموع الفرعي"
+  "Subtotal": "المجموع الفرعي",
+  "A subtask stays in its parent’s project": "تبقى المهمة الفرعية في مشروع مهمتها الأم",
+  "Stays in the project of the task above": "تبقى في مشروع المهمة التي فوقها"
 }

@@ -646,6 +646,10 @@
   "A star on GitHub helps other people find it.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "A subtask stays in its parent’s project": [
+    "web/src/app/task-detail/Subtasks.tsx",
+    "web/src/app/task-list/SubtaskInput.tsx"
+  ],
   "A system works only while you trust it, and you trust it by reviewing it.": [
     "web/src/lib/method/vocabulary.json"
   ],
@@ -1129,6 +1133,7 @@
   ],
   "Add a subtask": [
     "web/src/app/task-detail/Subtasks.tsx",
+    "web/src/app/task-list/SubtaskInput.tsx",
     "web/src/app/task-list/TaskListRow.tsx"
   ],
   "Add a subtask to the selected task": [
@@ -1138,13 +1143,13 @@
     "web/src/app/task-list/TaskListRow.tsx"
   ],
   "Add a subtask to this task…": [
-    "web/src/app/task-list/TaskListRow.tsx"
+    "web/src/app/task-list/SubtaskInput.tsx"
   ],
   "Add a subtask to {title}": [
     "web/src/app/task-list/TaskListRow.tsx"
   ],
   "Add a subtask to {title}…": [
-    "web/src/app/task-list/TaskListRow.tsx"
+    "web/src/app/task-list/SubtaskInput.tsx"
   ],
   "Add a task": [
     "web/src/app/BoardView.tsx",
@@ -1176,9 +1181,11 @@
     "web/src/app/calendar/AddOnDayDialog.tsx"
   ],
   "Add a task for today…": [
+    "web/src/app/QuickAddSheet.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task for tomorrow…": [
+    "web/src/app/QuickAddSheet.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task from the notification shade, in any app.": [
@@ -12064,6 +12071,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/planSource.ts",
+    "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/task-detail/HistoryTab.tsx",
@@ -18382,6 +18390,10 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Skipped": [
+    "web/src/app/calendar/DayColumn.tsx",
+    "web/src/app/calendar/MonthRow.tsx",
+    "web/src/app/calendar/SpanBand.tsx",
+    "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/habits/DayMenu.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
     "web/src/app/routines/RunHistory.tsx",
@@ -18865,6 +18877,9 @@
   ],
   "Stays in Today": [
     "web/src/app/review/CarryOver.tsx"
+  ],
+  "Stays in the project of the task above": [
+    "web/src/app/task-list/SiblingInput.tsx"
   ],
   "Stays on this device.": [
     "web/src/lib/settingsCopy.ts"

@@ -8401,5 +8401,7 @@
   "More actions…": "その他の操作…",
   "Copy as text": "テキストとしてコピー",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {# 件のタスクをコピーしました}}",
-  "Subtotal": "小計"
+  "Subtotal": "小計",
+  "A subtask stays in its parent’s project": "サブタスクは親タスクのプロジェクトに残ります",
+  "Stays in the project of the task above": "上のタスクのプロジェクトに残ります"
 }

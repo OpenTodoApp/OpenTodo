@@ -8401,5 +8401,7 @@
   "More actions…": "Další akce…",
   "Copy as text": "Kopírovat jako text",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Zkopírován # úkol} few {Zkopírovány # úkoly} other {Zkopírováno # úkolů}}",
-  "Subtotal": "Mezisoučet"
+  "Subtotal": "Mezisoučet",
+  "A subtask stays in its parent’s project": "Podúkol zůstává v projektu nadřazeného úkolu",
+  "Stays in the project of the task above": "Zůstane v projektu úkolu nad ním"
 }

@@ -8401,5 +8401,7 @@
   "More actions…": "Diğer işlemler…",
   "Copy as text": "Metin olarak kopyala",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# görev kopyalandı} other {# görev kopyalandı}}",
-  "Subtotal": "Ara toplam"
+  "Subtotal": "Ara toplam",
+  "A subtask stays in its parent’s project": "Bir alt görev, üst görevinin projesinde kalır",
+  "Stays in the project of the task above": "Üstteki görevin projesinde kalır"
 }

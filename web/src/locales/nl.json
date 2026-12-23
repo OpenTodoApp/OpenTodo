@@ -8401,5 +8401,7 @@
   "More actions…": "Meer acties…",
   "Copy as text": "Kopiëren als tekst",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# taak gekopieerd} other {# taken gekopieerd}}",
-  "Subtotal": "Subtotaal"
+  "Subtotal": "Subtotaal",
+  "A subtask stays in its parent’s project": "Een subtaak blijft in het project van de bovenliggende taak",
+  "Stays in the project of the task above": "Blijft in het project van de taak erboven"
 }

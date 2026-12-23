@@ -46,11 +46,13 @@ export interface TokenSuggestOptions {
   onTicked?: (title: string) => void
   /** A project's open tasks to choose as its next action, suggested in place of ticked items (choose-next-action). */
   choices?: { items: readonly NextChoice[]; onPick: (choice: NextChoice) => void }
+  /** Whether `#` offers projects; off where the project is fixed (an add-subtask line, subtask-line-tokens D2). */
+  projectTokens?: boolean
 }
 
 const NO_PEOPLE: readonly MemberRef[] = []
 
-export function useTokenSuggest({ input, value, setValue, projects, labels, people = NO_PEOPLE, enabled, energy = false, reuseProjectId, tickedQuery, onTicked, choices }: TokenSuggestOptions) {
+export function useTokenSuggest({ input, value, setValue, projects, labels, people = NO_PEOPLE, enabled, energy = false, reuseProjectId, tickedQuery, onTicked, choices, projectTokens = true }: TokenSuggestOptions) {
   const listId = useId()
   const [caret, setCaret] = useState<number | null>(null)
   // The highlighted entry of one list (kind, token start and query): a new query starts again.
@@ -63,7 +65,8 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
   const listRef = useRef<HTMLUListElement>(null)
   // The caret the button left after its token: the list stays next to the button for that token only.
   const [anchoredEnd, setAnchoredEnd] = useState<number | null>(null)
-  const at: TokenAtCaret | null = enabled && caret !== null ? tokenAtCaret(value, caret, { energy, members: people.length > 0 }) : null
+  const found: TokenAtCaret | null = enabled && caret !== null ? tokenAtCaret(value, caret, { energy, members: people.length > 0 }) : null
+  const at = found && (projectTokens || found.kind !== 'project') ? found : null
   const open = !!at && closedAt !== at.start
   // Only while the field has focus (caret), and no query at all until two characters are typed.
   const typed = (tickedQuery ?? value).trim().length >= 2

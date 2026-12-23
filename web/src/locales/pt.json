@@ -8401,5 +8401,7 @@
   "More actions…": "Mais ações…",
   "Copy as text": "Copiar como texto",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# tarefa copiada} other {# tarefas copiadas}}",
-  "Subtotal": "Subtotal"
+  "Subtotal": "Subtotal",
+  "A subtask stays in its parent’s project": "Uma subtarefa fica no projeto da tarefa principal",
+  "Stays in the project of the task above": "Fica no projeto da tarefa acima"
 }
