@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-23 | A label's optional icon replaces its dot in the sidebar and on its page, and shows before the name on its chips; icon-only chips on the phone and an icon kept out of the chips were rejected. | `label-icons`, #3495 |
 | 2026-12-19 | Notes are a home, then pages (Atlante): the list opens on Today, tasks from notes and pinned cards; a note is a page with one toolbar (Insert at its end) and a margin. The docked note beside the list was dropped; the prototype's "Collections" are called Projects, the app's own word. | `notes-atlas` |
 | 2026-12-20 | A list of rows keeps to a 64 rem column, left-aligned, once its surface is 100 rem or wider; a centred column and a second pane on the right were rejected. Board, timeline and Columns keep the surface. | `wide-screen-list`, #3260 |
 | 2026-12-20 | The desktop When editor offers the day's slots as a short list under the calendar in Do on (at most four); chips above the calendar were rejected. | `schedule-slots-desktop`, #3171 |

@@ -7,7 +7,7 @@ Projects, sections and saved views can carry an icon from the icon catalogue; la
 - A label MAY carry an icon from the icon catalogue, as an additive `icon` field on the label, changed as an ordinary label operation.
 - The label menu's Appearance… offers the icon picker after the colour, with "No icon" first, as the project menu does.
 - The sidebar, the Labels page and the label's page header show the icon in the label's colour in place of the colour dot.
-- The label chips on task rows show the icon before the name (variant chosen by the maintainer in the workbench, see design).
+- The label chips on task rows show the icon before the name (variant B, chosen by the maintainer in the workbench, see design).
 - `/api/v1/labels`, `create_label` and `update_labels` accept `icon` (a catalogue name or null).
 - A label without an icon looks exactly as today.
 

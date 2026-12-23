@@ -12,4 +12,4 @@
 
 ## 3. Wrap up
 
-- [ ] 3.1 Docs (labels guide), changelog fragment, `make docs`, `make docs-check`, `make openspec-validate`, `make check`.
+- [x] 3.1 Docs (labels guide), changelog fragment, `make docs`, `make docs-check`, `make openspec-validate`, `make check`.
