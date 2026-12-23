@@ -412,8 +412,9 @@ test('published artefacts are signed and attested, with OIDC only where needed',
     const top = text.slice(0, text.indexOf('\njobs:'))
     assert.doesNotMatch(top, /id-token|attestations/, `${f}: OIDC and attestation permissions belong on the jobs that need them`)
     for (const [id, block] of Object.entries(jobsOf(text))) {
-      // actions/deploy-pages proves the run to Pages with OIDC (design-guide D5).
-      const allowed = (f.endsWith('ci.yml') && ['docker', 'release'].includes(id)) || (f.endsWith('storybook-pages.yml') && id === 'deploy')
+      // actions/deploy-pages proves the run to Pages with OIDC (design-guide D5); the
+      // Scorecard action signs the results it publishes for the OpenSSF badge.
+      const allowed = (f.endsWith('ci.yml') && ['docker', 'release'].includes(id)) || (f.endsWith('storybook-pages.yml') && id === 'deploy') || (f.endsWith('scorecard.yml') && id === 'analysis')
       if (/id-token: write/.test(block)) assert.ok(allowed, `${f}: ${id} must not ask for id-token`)
     }
   }
@@ -1344,6 +1345,7 @@ const workflowTrust = {
   'packages.yml': { secrets: ['AUR_SSH_KEY', 'CHOCOLATEY_API_KEY', 'PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE', 'WINGET_TOKEN'], environments: ['release'] },
   'post-reply.yml': { secrets: ['BOT_PRIVATE_KEY'] },
   'promote-stable.yml': { secrets: ['GITHUB_TOKEN'], write: ['*:packages'], environments: ['promote'] },
+  'scorecard.yml': { write: ['analysis:id-token', 'analysis:security-events'] },
   'security.yml': { write: ['codeql:security-events', 'gosec:security-events', 'govulncheck:security-events'] },
   'storybook-pages.yml': { write: ['deploy:id-token', 'deploy:pages'], environments: ['github-pages'] },
   'ui-baselines.yml': { write: ['fold:actions', 'fold:contents', 'fold:pull-requests', 'regenerate:contents'] },
