@@ -420,24 +420,7 @@ func lineKey(l Line, project string) string {
 func (e *engine) planWhole(dry bool) error {
 	v := e.newView(e.app, e.sharedSet())
 	labels := v.labelSlugs()
-	printed := map[string]string{}
-	for id, p := range e.st.Printed {
-		if _, onDisk := e.disk[p]; (onDisk || e.pending[p]) && !e.changed[p] {
-			printed[id] = p
-		}
-	}
-	if e.wholePlaced != nil {
-		for id, p := range e.wholePlaced {
-			printed[id] = p
-		}
-	} else {
-		// A read-only run did not merge: changed notes keep what they had.
-		for id, p := range e.st.Printed {
-			if e.changed[p] {
-				printed[id] = p
-			}
-		}
-	}
+	printed := e.wholePrinted()
 	// The notes to look at: changed ones, and those holding a task the app
 	// changed since the last sync.
 	look := map[string]bool{}
@@ -449,82 +432,17 @@ func (e *engine) planWhole(dry bool) error {
 			look[p] = true
 		}
 	}
-	folderPID := func(p string) string {
-		if d := wholeDir(p); d != "" {
-			return e.st.Folders[d]
-		}
-		return ""
-	}
 	writes := map[string][]byte{}
 	for _, p := range sortedKeys(look) {
 		b, onDisk := e.disk[p]
 		if !onDisk || e.pending[p] || e.o.ReadOnly && e.changed[p] {
 			continue
 		}
-		if out, changed := e.patchNote(v, labels, printed, p, string(b), folderPID(p)); changed {
+		if out, changed := e.patchNote(v, labels, printed, p, string(b), e.folderPID(p)); changed {
 			writes[p] = []byte(out)
 		}
 	}
-	// Open tasks without a line, from the app, go to OpenTodo.md.
-	adds := map[string][]string{}
-	var ids []string
-	skip := e.noteTaskIDs()
-	for _, id := range v.fileTasksAll() {
-		r := e.app.Get("task", id)
-		if printed[id] != "" || skip[id] || r.Set("completed_at") {
-			continue
-		}
-		if pid := r.Str("project_id"); pid != "" && !v.projectLive(pid) {
-			continue
-		}
-		ids = append(ids, id)
-	}
-	in := map[string]bool{}
-	for _, id := range ids {
-		in[id] = true
-	}
-	kids := map[string][]string{}
-	var tops []string
-	for _, id := range ids {
-		if par := e.app.Get("task", id).Str("parent_id"); par != "" && in[par] && !v.cyclic(id) &&
-			e.app.Get("task", par).Str("project_id") == e.app.Get("task", id).Str("project_id") {
-			kids[par] = append(kids[par], id)
-			continue
-		}
-		tops = append(tops, id)
-	}
-	sortByPosition(e.app, "task", tops)
-	var emit func(target, id, indent string)
-	emit = func(target, id, indent string) {
-		pid := e.app.Get("task", id).Str("project_id")
-		l := v.line(id, labels, e.st.Extra[id])
-		l.Indent = indent
-		if pid != folderPID(target) {
-			l.Trailing = strings.TrimSpace(l.Trailing + " [project:: " + v.projectPath(pid) + "]")
-		}
-		if e.whole.filter != "" {
-			l.Tags = append(l.Tags, e.whole.filter)
-		}
-		adds[target] = append(adds[target], PrintLine(l))
-		printed[id] = target
-		ks := kids[id]
-		sortByPosition(e.app, "task", ks)
-		for _, k := range ks {
-			emit(target, k, indent+"  ")
-		}
-	}
-	for _, id := range tops {
-		target := WholeFile
-		if pid := e.app.Get("task", id).Str("project_id"); pid != "" {
-			if d, ok := e.wholeFolderOf(pid); ok {
-				target = d + "/" + WholeFile
-			}
-		}
-		if e.pending[target] {
-			continue
-		}
-		emit(target, id, "")
-	}
+	adds := e.wholeAdds(v, labels, printed)
 	for _, target := range sortedKeys(adds) {
 		cur, ok := writes[target]
 		if !ok {
@@ -541,24 +459,7 @@ func (e *engine) planWhole(dry bool) error {
 			e.rep.event("added", target, "", "added %d tasks from the app to %s", n, target)
 		}
 	}
-	files := map[string]FileState{}
-	for p, b := range e.disk {
-		out := b
-		if w, ok := writes[p]; ok {
-			out = w
-		}
-		files[p] = FileState{Project: folderPID(p), Hash: hashOf(out), Size: len(out)}
-	}
-	for p, w := range writes {
-		if _, ok := files[p]; !ok {
-			files[p] = FileState{Project: folderPID(p), Hash: hashOf(w), Size: len(w)}
-		}
-	}
-	for p := range e.pending {
-		fs := e.st.Files[p]
-		fs.Hash, fs.Held = "", e.held[p]
-		files[p] = fs
-	}
+	files := e.wholeFiles(writes)
 	for p := range writes {
 		if cur, ok := e.disk[p]; !ok || string(cur) != string(writes[p]) {
 			e.rep.Written++
@@ -594,6 +495,127 @@ func (e *engine) planWhole(dry bool) error {
 	e.keepRaced(raced, files, printedBefore)
 	e.st.Files = files
 	return nil
+}
+
+// wholePrinted is where each task's line is now: the lines of the last sync
+// in unchanged notes, and those the merge placed.
+func (e *engine) wholePrinted() map[string]string {
+	printed := map[string]string{}
+	for id, p := range e.st.Printed {
+		if _, onDisk := e.disk[p]; (onDisk || e.pending[p]) && !e.changed[p] {
+			printed[id] = p
+		}
+	}
+	if e.wholePlaced != nil {
+		for id, p := range e.wholePlaced {
+			printed[id] = p
+		}
+	} else {
+		// A read-only run did not merge: changed notes keep what they had.
+		for id, p := range e.st.Printed {
+			if e.changed[p] {
+				printed[id] = p
+			}
+		}
+	}
+	return printed
+}
+
+// folderPID is the project of the folder holding note p, "" at the top.
+func (e *engine) folderPID(p string) string {
+	if d := wholeDir(p); d != "" {
+		return e.st.Folders[d]
+	}
+	return ""
+}
+
+// wholeAdds prints the open tasks that have no line, from the app, for the
+// OpenTodo.md of their project's folder (or the top), subtasks nested.
+func (e *engine) wholeAdds(v *view, labels map[string]string, printed map[string]string) map[string][]string {
+	// Open tasks without a line, from the app, go to OpenTodo.md.
+	adds := map[string][]string{}
+	var ids []string
+	skip := e.noteTaskIDs()
+	for _, id := range v.fileTasksAll() {
+		r := e.app.Get("task", id)
+		if printed[id] != "" || skip[id] || r.Set("completed_at") {
+			continue
+		}
+		if pid := r.Str("project_id"); pid != "" && !v.projectLive(pid) {
+			continue
+		}
+		ids = append(ids, id)
+	}
+	in := map[string]bool{}
+	for _, id := range ids {
+		in[id] = true
+	}
+	kids := map[string][]string{}
+	var tops []string
+	for _, id := range ids {
+		if par := e.app.Get("task", id).Str("parent_id"); par != "" && in[par] && !v.cyclic(id) &&
+			e.app.Get("task", par).Str("project_id") == e.app.Get("task", id).Str("project_id") {
+			kids[par] = append(kids[par], id)
+			continue
+		}
+		tops = append(tops, id)
+	}
+	sortByPosition(e.app, "task", tops)
+	var emit func(target, id, indent string)
+	emit = func(target, id, indent string) {
+		pid := e.app.Get("task", id).Str("project_id")
+		l := v.line(id, labels, e.st.Extra[id])
+		l.Indent = indent
+		if pid != e.folderPID(target) {
+			l.Trailing = strings.TrimSpace(l.Trailing + " [project:: " + v.projectPath(pid) + "]")
+		}
+		if e.whole.filter != "" {
+			l.Tags = append(l.Tags, e.whole.filter)
+		}
+		adds[target] = append(adds[target], PrintLine(l))
+		printed[id] = target
+		ks := kids[id]
+		sortByPosition(e.app, "task", ks)
+		for _, k := range ks {
+			emit(target, k, indent+"  ")
+		}
+	}
+	for _, id := range tops {
+		target := WholeFile
+		if pid := e.app.Get("task", id).Str("project_id"); pid != "" {
+			if d, ok := e.wholeFolderOf(pid); ok {
+				target = d + "/" + WholeFile
+			}
+		}
+		if e.pending[target] {
+			continue
+		}
+		emit(target, id, "")
+	}
+	return adds
+}
+
+// wholeFiles is the state of every note after writes.
+func (e *engine) wholeFiles(writes map[string][]byte) map[string]FileState {
+	files := map[string]FileState{}
+	for p, b := range e.disk {
+		out := b
+		if w, ok := writes[p]; ok {
+			out = w
+		}
+		files[p] = FileState{Project: e.folderPID(p), Hash: hashOf(out), Size: len(out)}
+	}
+	for p, w := range writes {
+		if _, ok := files[p]; !ok {
+			files[p] = FileState{Project: e.folderPID(p), Hash: hashOf(w), Size: len(w)}
+		}
+	}
+	for p := range e.pending {
+		fs := e.st.Files[p]
+		fs.Hash, fs.Held = "", e.held[p]
+		files[p] = fs
+	}
+	return files
 }
 
 // wholeProjects lists the projects matched to folders.

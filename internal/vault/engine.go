@@ -235,15 +235,8 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		return nil, err
 	}
 	e.matchNotes()
-	if !o.ReadOnly && st.Whole {
-		if err := e.mergeWhole(); err != nil {
-			return nil, err
-		}
-	} else if !o.ReadOnly {
-		if err := e.merge(); err != nil {
-			return nil, err
-		}
-		if err := e.mergeStandalone(); err != nil {
+	if !o.ReadOnly {
+		if err := e.mergeAll(); err != nil {
 			return nil, err
 		}
 	}
@@ -259,13 +252,7 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 	if o.DryRun {
 		e.rep.Planned = e.ops
 		e.app = trial
-		if err := e.planNotes(true); err != nil {
-			return nil, err
-		}
-		if err := e.planStandalone(true); err != nil {
-			return nil, err
-		}
-		if err := e.planFiles(true); err != nil {
+		if err := e.planAll(true); err != nil {
 			return nil, err
 		}
 		e.rep.Cursor = e.startCursor
@@ -304,13 +291,7 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		e.app.Apply(op)
 	}
 	e.staleNotes()
-	if err := e.planNotes(false); err != nil {
-		return nil, err
-	}
-	if err := e.planStandalone(false); err != nil {
-		return nil, err
-	}
-	if err := e.planFiles(false); err != nil {
+	if err := e.planAll(false); err != nil {
 		return nil, err
 	}
 	e.saveBase()
@@ -327,6 +308,28 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 	}
 	e.rep.Cursor = st.Cursor
 	return e.rep, nil
+}
+
+// mergeAll turns the changed files into edits of the app.
+func (e *engine) mergeAll() error {
+	if e.st.Whole {
+		return e.mergeWhole()
+	}
+	if err := e.merge(); err != nil {
+		return err
+	}
+	return e.mergeStandalone()
+}
+
+// planAll writes the notes, the standalone notes and the vault's files.
+func (e *engine) planAll(dry bool) error {
+	if err := e.planNotes(dry); err != nil {
+		return err
+	}
+	if err := e.planStandalone(dry); err != nil {
+		return err
+	}
+	return e.planFiles(dry)
 }
 
 // planFiles writes the vault's files: the project files, or in a whole
