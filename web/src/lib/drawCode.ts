@@ -25,19 +25,23 @@ let katexStyles: Promise<unknown> | null = null
 type Purify = (typeof import('dompurify'))['default']
 let purifyReady: Promise<Purify> | null = null
 
+/** Drawn CSS that can fetch nothing: only url(#…), a reference inside the drawing, stays. */
+export function inertCss(css: string): string {
+  // Escapes go first (\75rl( is url( to a browser). A function left open ends with the text,
+  // as a browser reads it, and what is taken out leaves a space, so its two sides never join.
+  return css
+    .replaceAll('\\', '')
+    .replace(/@import[^;]*;?/gi, ' ')
+    .replace(/(?:-webkit-)?image-set\([^)]*\)?/gi, 'none')
+    .replace(/url\(\s*(?!['"]?#)[^)]*\)?/gi, 'none')
+}
+
 /**
  * The drawing's markup with nothing active left: no script, event handler, frame,
  * form, link or outside resource. SVG, MathML and plain HTML stay, since KaTeX
  * writes HTML and some diagrams draw their labels as HTML inside the SVG.
  * Loaded with the drawing libraries, never on first load.
  */
-function inertCss(css: string): string {
-  return css
-    .replace(/@import[^;]*;?/gi, '')
-    .replace(/(?:-webkit-)?image-set\([^)]*\)/gi, 'none')
-    .replace(/url\(\s*(?!['"]?#)[^)]*\)/gi, 'none')
-}
-
 async function clean(html: string, kind: DrawKind): Promise<string> {
   purifyReady ??= import('dompurify').then(({ default: purify }) => {
     // CSS can still fetch: an url() that is not a reference inside the drawing

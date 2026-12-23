@@ -1,0 +1,2 @@
+- **`ot vault` sends its token only to your server.** If the server's address answered with a redirect, the sync followed it and could pass the token and your changes on. Now it stops and says so, like every other `ot` command. If your sync stops after the update, sign in again with the server's final address.
+- **Diagrams in notes cannot load anything from outside, however their style is written.** The filter on a diagram's style missed addresses written with CSS escapes or left open at the end. The app's content policy already blocked them.
