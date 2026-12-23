@@ -264,7 +264,7 @@ export function ReplanGhost({ ghost: g }: { ghost: ReplanGhosts['ghosts'][number
     <div data-replan-ghost={g.id} data-hue={g.hue} aria-hidden
       className={`ui-block ui-block--ghost pointer-events-none absolute inset-x-0.5 z-panel overflow-hidden px-1.5 py-0.5 text-meta ${short ? 'flex items-center gap-1' : ''}`}
       style={{ top: g.start * pxPerMin, height }}>
-      <span className="shrink-0 text-hint tabular-nums">{formatTime(g.start)}</span>{short ? '' : ' '}<span dir="auto" className={short ? 'min-w-0 flex-1 truncate font-medium' : 'truncate font-medium'}>{g.title || t('Untitled')}</span>
+      <span className="shrink-0 text-hint tabular-nums">{formatTime(g.start)}</span> <span dir="auto" className={short ? 'min-w-0 flex-1 truncate font-medium' : 'truncate font-medium'}>{g.title || t('Untitled')}</span>
     </div>
   )
 }
