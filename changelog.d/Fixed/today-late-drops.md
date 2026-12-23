@@ -1,1 +1,0 @@
-- **Late tasks can be dragged into today.** In Today, dropping a task from Earlier on the Today heading did nothing, and dropping it under Morning or Afternoon gave it the part but left it late. It is now planned for today, with the part, in one step you can undo (#3487).

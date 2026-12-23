@@ -1,1 +1,0 @@
-- **Completing or skipping a late repeating task from a script or assistant counts today in your time zone.** The REST API, CalDAV and the assistant tools used the server's date, so in the evening a server in UTC moved a late daily task one day too far. They now use the zone your devices report, as reminders do (#3501).

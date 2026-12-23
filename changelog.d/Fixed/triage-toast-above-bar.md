@@ -1,1 +1,0 @@
-- **Processing the Inbox on a phone, the Undo message no longer covers the next task's buttons.** It is now placed from where the decision bar really is, so the Android app's bottom bar cannot push it over them (#3486).
