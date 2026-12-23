@@ -11,7 +11,7 @@ const mermaid = vi.hoisted(() => ({
 vi.mock('mermaid', () => ({ default: mermaid }))
 vi.mock('katex/dist/katex.min.css', () => ({}))
 
-import { drawCode, drawKind } from './drawCode'
+import { drawCode, drawKind, inertCss } from './drawCode'
 
 describe('drawKind', () => {
   it('draws math, latex, tex and mermaid, in any case, and nothing else', () => {
@@ -84,6 +84,16 @@ describe('what reaches the page', () => {
     expect(d.ok).toBe(true)
     if (!d.ok) return
     for (const bad of ['/x1', '/x2', '/x3', 'evil.test', '@import', 'i.css']) expect(d.html).not.toContain(bad)
+  })
+
+  // On the function: happy-dom drops most of an SVG, so the drawing would pass whatever the filter does.
+  it('reads CSS as a browser does: escapes, an open end, a rule inside a rule', () => {
+    expect(inertCss(String.raw`fill:\75rl(//evil.test)`)).toBe('fill:75rl(//evil.test)')
+    expect(inertCss(String.raw`fill:u\72 l(//evil.test)`)).toBe('fill:u72 l(//evil.test)')
+    expect(inertCss('fill:url("//evil.test')).toBe('fill:none')
+    expect(inertCss('background:image-set("//evil.test" 1x')).toBe('background:none')
+    expect(inertCss('@im@import x;port "//evil.test";')).toBe('@im port "//evil.test";')
+    expect(inertCss('marker-end:url(#arrow);fill:url("#fade")')).toBe('marker-end:url(#arrow);fill:url("#fade")')
   })
 
   it('keeps KaTeX markup and its MathML', async () => {
