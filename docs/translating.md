@@ -100,7 +100,7 @@ Every listed language has a reviewer who reads each catalog change. A language w
 | 简体中文 | `zh` | maintained | peilf |
 | Nederlands | `nl` | maintained, reviewed in [#1077](https://github.com/OpenTodoApp/OpenTodo/pull/1077) | jschreuder |
 | Polski | `pl` | maintained | nkkfs |
-| Русский | `ru` | community, machine draft | wanted: open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?template=translation.yml) to review it |
+| Русский | `ru` | community, reviewed by a native speaker | alexeyseo |
 | 日本語 | `ja` | community, machine draft | wanted: a native speaker, see [issue #884](https://github.com/OpenTodoApp/OpenTodo/issues/884) |
 | العربية | `ar` | community, machine draft, right to left | wanted: open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?template=translation.yml) to review it |
 | Čeština | `cs` | community, reviewed by a native speaker | hlinaCZ |
