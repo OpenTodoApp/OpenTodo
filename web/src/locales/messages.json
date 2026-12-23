@@ -1176,9 +1176,11 @@
     "web/src/app/calendar/AddOnDayDialog.tsx"
   ],
   "Add a task for today…": [
+    "web/src/app/QuickAddSheet.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task for tomorrow…": [
+    "web/src/app/QuickAddSheet.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task from the notification shade, in any app.": [
@@ -12064,6 +12066,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/planSource.ts",
+    "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/task-detail/HistoryTab.tsx",
@@ -12608,6 +12611,9 @@
   ],
   "None|priority": [
     "web/src/lib/priority.ts"
+  ],
+  "Normal text": [
+    "web/src/app/editorCommands.ts"
   ],
   "Normal, Insert and Command modes with counts, {kbd}, {kbd2} and {kbd3}. This device only.": [
     "web/src/lib/settingsCopy.ts"
@@ -18382,6 +18388,10 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Skipped": [
+    "web/src/app/calendar/DayColumn.tsx",
+    "web/src/app/calendar/MonthRow.tsx",
+    "web/src/app/calendar/SpanBand.tsx",
+    "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/habits/DayMenu.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
     "web/src/app/routines/RunHistory.tsx",
