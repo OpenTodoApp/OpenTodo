@@ -46,6 +46,9 @@ export async function build({ watch = false, outdir = here('./dist') } = {}) {
     platform: 'browser',
     target: 'es2022',
     minify: !watch,
+    // UTF-8 instead of the ASCII-escaping default: Russian and the other
+    // non-English catalogues cost about a third less in the size budget.
+    charset: 'utf8',
     sourcemap: watch ? 'inline' : false,
     treeShaking: true,
     legalComments: 'none',
