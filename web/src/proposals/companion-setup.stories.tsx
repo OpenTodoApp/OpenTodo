@@ -4,7 +4,7 @@ import { ConnectAppDialog, ConnectAppRow } from '../app/ConnectApp'
 
 // OpenSpec change companion-setup, design D2: where "Connect an app" lives. The maintainer chose A
 // on a clickable prototype (a row in Settings → Sessions opening a sheet with the code); B (a page
-// "Connected apps" with the code always shown) and C (OpenTodoFamily offered among the Features)
+// "Connected apps" with the code always shown) and C (OpenTodo Family offered among the Features)
 // were not chosen. Deleted when the change is archived.
 const address = 'http://192.168.1.10:8080'
 const noop = () => {}

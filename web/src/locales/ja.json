@@ -8303,7 +8303,7 @@
   "What is it for?": "何に使いますか？",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}、基本のみ。すべて後から設定で変更できます。",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}、{features}付き。すべて後から設定で変更できます。",
-  "Apps such as OpenTodoFamily find this server from a code.": "OpenTodoFamily などのアプリは、コードからこのサーバーを見つけます。",
+  "Apps such as OpenTodo Family find this server from a code.": "OpenTodo Family などのアプリは、コードからこのサーバーを見つけます。",
   "Show code": "コードを表示",
   "Scan the code with the app, or type the address.": "アプリでコードを読み取るか、アドレスを入力してください。",
   "QR code of this server’s address": "このサーバーのアドレスの QR コード",

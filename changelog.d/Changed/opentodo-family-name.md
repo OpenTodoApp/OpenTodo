@@ -1,0 +1,1 @@
+- **OpenTodo Family has its name in two words.** Settings and the guides now call the companion app for the people you live with OpenTodo Family, as its own site does.

@@ -667,7 +667,7 @@
   "Apply without asking was turned off because an AI assistant changed this routine": "「不經詢問直接套用」已關閉，因為 AI 助理變更了此例行程序",
   "Apps such as Claude or ChatGPT that use your tasks, and what they may do.": "使用你任務的應用程式（如 Claude 或 ChatGPT），以及它們可以做什麼。",
   "Apps such as DAVx⁵ sync right after a change, through their own push service.": "DAVx⁵ 等應用程式會透過自身的推播服務，在變更後立即同步。",
-  "Apps such as OpenTodoFamily find this server from a code.": "OpenTodoFamily 等應用程式可透過代碼找到此伺服器。",
+  "Apps such as OpenTodo Family find this server from a code.": "OpenTodo Family 等應用程式可透過代碼找到此伺服器。",
   "Apps that sign in with OAuth": "以 OAuth 登入的應用程式",
   "Archive": "封存",
   "Archive <strong>{name}</strong>? {kbd}": "封存 <strong>{name}</strong>？{kbd}",

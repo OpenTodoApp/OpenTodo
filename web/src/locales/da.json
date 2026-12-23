@@ -667,7 +667,7 @@
   "Apply without asking was turned off because an AI assistant changed this routine": "»Anvend uden at spørge« blev slået fra, fordi en AI-assistent ændrede denne rutine",
   "Apps such as Claude or ChatGPT that use your tasks, and what they may do.": "Apps som Claude eller ChatGPT, der bruger dine opgaver, og hvad de kan gøre.",
   "Apps such as DAVx⁵ sync right after a change, through their own push service.": "Apps som DAVx⁵ synkroniseres lige efter en ændring via deres egen push-service.",
-  "Apps such as OpenTodoFamily find this server from a code.": "Apps som OpenTodoFamily finder denne server via en kode.",
+  "Apps such as OpenTodo Family find this server from a code.": "Apps som OpenTodo Family finder denne server via en kode.",
   "Apps that sign in with OAuth": "Apps, der logger ind med OAuth",
   "Archive": "Arkivér",
   "Archive <strong>{name}</strong>? {kbd}": "Arkiv <strong>{name}</strong>? {kbd}",

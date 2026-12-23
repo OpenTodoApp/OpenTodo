@@ -2223,7 +2223,7 @@
   "Apps such as DAVx⁵ sync right after a change, through their own push service.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Apps such as OpenTodoFamily find this server from a code.": [
+  "Apps such as OpenTodo Family find this server from a code.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Apps that sign in with OAuth": [
