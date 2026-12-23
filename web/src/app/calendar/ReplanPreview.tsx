@@ -7,7 +7,10 @@ import { t } from '../../lib/i18n'
 import { afterDeadline, type ReplanProposal, type UnfitChoice } from '../../lib/replan'
 import type { Task } from '../../lib/types'
 import { Button, Dialog, Select, ToneText } from '../../ui'
+import { DAY_MINUTES } from '../../lib/calendar'
 import { formatTime } from './grid'
+
+const fmtReplanTime = (m: number) => (m >= DAY_MINUTES ? `${formatTime(m - DAY_MINUTES)} (+1)` : formatTime(m))
 
 export interface ReplanPreviewProps {
   variant: 'bar' | 'sheet'
@@ -72,7 +75,7 @@ function ReplanSheet({ proposal, taskMap, today, choice, onChoice, calendarsUnav
         <ul className="mt-2 divide-y divide-soft" aria-label={t('Moves')}>
           {proposal.moves.map((m) => (
             <li key={m.id} data-replan-move={m.id} className="flex min-h-12 items-center gap-3">
-              <span className="shrink-0 tabular-nums text-muted">{formatTime(m.start)} → {formatTime(m.to)}</span>
+              <span className="shrink-0 tabular-nums text-muted">{fmtReplanTime(m.start)} → {fmtReplanTime(m.to)}</span>
               <span className="min-w-0 truncate text-default">{title(m.id)}</span>
             </li>
           ))}

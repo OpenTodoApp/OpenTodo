@@ -14,7 +14,8 @@ import { showUndoToast } from '../bulk/toastStore'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { useViews } from '../useViews'
 import { requestFrames } from './framesRequest'
-import { useGridScale } from './grid'
+import { DAY_MINUTES } from '../../lib/calendar'
+import { useDayAxisStart, useGridScale } from './grid'
 import { openPlanPanel } from './PlanPanel'
 import { newSlot } from './slotActions'
 import { act } from '../actionError'
@@ -27,15 +28,30 @@ export function FrameBands({ frames, past }: { frames: readonly PlacedFrame[]; p
 
 function FrameBand({ occ, past }: { occ: PlacedFrame; past: boolean }) {
   const pxPerMin = useGridScale()
+  const axisStart = useDayAxisStart()
   const [open, setOpen] = useState(false)
   const anchor = useRef<HTMLButtonElement>(null)
+  let vStart: number
+  let vEnd: number
+  if (occ.start >= axisStart) {
+    vStart = occ.start - axisStart
+    vEnd = Math.min(DAY_MINUTES, occ.end) - axisStart
+  } else if (occ.end > axisStart) {
+    // Straddles `axisStart`: draw the portion that falls on this logical day column.
+    vStart = 0
+    vEnd = Math.min(DAY_MINUTES, occ.end) - axisStart
+  } else {
+    vStart = occ.start + (DAY_MINUTES - axisStart)
+    vEnd = occ.end + (DAY_MINUTES - axisStart)
+  }
+  if (vEnd <= vStart) return null
   const title = occ.frame.title || t('Untitled')
   const times = `${formatTime(occ.frame.start)}–${formatTime(occ.frame.end)}`
   return (
     <div data-frame-band={occ.frame.id} data-hue={hueFor(occ.frame.color)}
       className={`ui-frame-band pointer-events-none absolute z-0 overflow-hidden ${past ? 'ui-frame-band--past' : ''}`}
       style={{
-        top: occ.start * pxPerMin, height: (occ.end - occ.start) * pxPerMin,
+        top: vStart * pxPerMin, height: (vEnd - vStart) * pxPerMin,
         insetInlineStart: `${(occ.lane / occ.lanes) * 100}%`, width: `${100 / occ.lanes}%`,
       }}>
       <button ref={anchor} type="button" data-frame-name={occ.frame.id} aria-haspopup="dialog" aria-expanded={open}

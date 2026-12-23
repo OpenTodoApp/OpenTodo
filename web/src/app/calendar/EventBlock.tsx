@@ -15,8 +15,11 @@ import { resizeZone } from './grid'
 
 type DragStart = ReturnType<typeof useCalendarDrag>['start']
 
-export function EventBlockView({ block, date, lane, lanes, overlap, pxPerMinute, minHeight, sub, zone, selected = false, dragging = false, command, onDragStart, onSelect }: {
+export function EventBlockView({ block, visualStart, visualEnd, date, lane, lanes, overlap, pxPerMinute, minHeight, sub, zone, selected = false, dragging = false, command, onDragStart, onSelect }: {
   block: EventBlock
+  /** Visual start/end minutes on the rotated day axis; defaults to wall times. */
+  visualStart?: number
+  visualEnd?: number
   /** The day column the block is drawn in. */
   date: string
   lane: number
@@ -35,7 +38,9 @@ export function EventBlockView({ block, date, lane, lanes, overlap, pxPerMinute,
 }) {
   const ev = block.event
   const details = useEventDetails(ev, sub, zone)
-  const height = Math.max(minHeight, (block.end - block.start) * pxPerMinute)
+  const vStart = visualStart ?? block.start
+  const vEnd = visualEnd ?? block.end
+  const height = Math.max(minHeight, (vEnd - vStart) * pxPerMinute)
   const movable = !!ev.access?.update && !!onDragStart
   const locked = ev.access && !ev.access.update ? eventAccessText(ev.access.reason) : ''
   const saving = !!command && !command.failed
@@ -64,7 +69,7 @@ export function EventBlockView({ block, date, lane, lanes, overlap, pxPerMinute,
         }}
         className={`absolute z-raised overflow-hidden px-1.5 text-start ${movable ? 'cursor-grab touch-manipulation' : ''} ${height < 20 ? 'py-0 text-hint leading-none' : 'py-0.5 text-meta'} ${ev.free ? 'rounded-control border border-dashed border-hue-solid bg-transparent text-hue' : 'ui-block ui-block--event'} ${dim} ${selected ? 'ring-2 ring-accent' : ''} focus-visible:outline-2 focus-visible:outline-focus`}
         style={{
-          top: block.start * pxPerMinute, height,
+          top: vStart * pxPerMinute, height,
           insetInlineStart: `calc(${(lane / lanes) * 100}% + 2px)`,
           width: `calc(${100 / lanes}% - 4px)`,
         }}

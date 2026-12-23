@@ -3,7 +3,7 @@
 // moves them, in their original order, into the free time between now and the grid's
 // end. Pure functions: the clock, the preferences, the permissions and the events are
 // inputs, so every device computes the same proposal and tests pin the clock.
-import { blockFor, DEFAULT_BLOCK_MINUTES, eventBlocks, formatTime, SLOT_MINUTES } from './calendar'
+import { blockFor, DAY_MINUTES, DEFAULT_BLOCK_MINUTES, eventBlocks, formatTime, SLOT_MINUTES } from './calendar'
 import { addDaysISO, dueFromView } from './dates'
 import type { Change } from './ops'
 import { canEditTask } from './sharing'
@@ -113,6 +113,18 @@ export function replan(input: ReplanInput): ReplanProposal {
   // Free and all-day events are not obstacles; zero-length events take no time.
   const timed = input.events.filter((ev) => !ev.free && !ev.allDay && !(ev.start.date === ev.end.date && ev.start.time === ev.end.time && ev.start.tz === ev.end.tz))
   for (const ev of eventBlocks(timed, input.today, input.zone)) busy.push({ start: ev.start, end: ev.end })
+  // When Grid ends extends past midnight (e.g. 02:00 next day for night owls), also treat
+  // tomorrow's early-morning tasks and busy events as obstacles shifted past 24:00.
+  if (end > DAY_MINUTES) {
+    const tomorrow = addDaysISO(input.today, 1)
+    for (const tk of todayBlocks({ ...input, today: tomorrow })) {
+      const b = blockFor(tk)!
+      busy.push({ start: DAY_MINUTES + b.start, end: DAY_MINUTES + b.start + lengthOf(tk) })
+    }
+    for (const ev of eventBlocks(timed, tomorrow, input.zone)) {
+      busy.push({ start: DAY_MINUTES + ev.start, end: DAY_MINUTES + ev.end })
+    }
+  }
   for (const o of input.obstacles ?? []) busy.push({ start: o.start, end: o.end })
 
   const moves: ReplanMove[] = []
@@ -168,7 +180,10 @@ export function replanChanges(proposal: ReplanProposal, opts: {
   const write = (id: string, date: string, minutes: number) => {
     const row = opts.live.get(id)
     if (!row || row.deleted_at || row.completed_at || !canEditTask(row, opts.memberships) || !sameDue(row.due, opts.stored.get(id))) { skipped++; return }
-    changes.push({ entity: 'task', entityId: id, patch: { due: dueFromView(row.due, { date, time: formatTime(minutes) }, opts.zone) } })
+    const dayOffset = Math.floor(minutes / DAY_MINUTES)
+    const targetDate = dayOffset ? addDaysISO(date, dayOffset) : date
+    const targetMinutes = ((minutes % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES
+    changes.push({ entity: 'task', entityId: id, patch: { due: dueFromView(row.due, { date: targetDate, time: formatTime(targetMinutes) }, opts.zone) } })
   }
   for (const m of proposal.moves) write(m.id, opts.today, m.to)
   if (opts.choice === 'tomorrow') for (const u of proposal.unfit) write(u.id, addDaysISO(opts.today, 1), u.start)

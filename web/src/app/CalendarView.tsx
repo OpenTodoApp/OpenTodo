@@ -17,7 +17,9 @@ import { CalendarsToggle } from './calendar/CalendarsToggle'
 import { addDaysISO, dueFromView, formatDate, formatShort, viewedTask } from '../lib/dates'
 import { formatMinutes } from '../lib/duration'
 import { getTask, readGridPrefs, useCalendarShowCompleted, useGridPrefs, useLiveProjects } from '../lib/liveData'
-import { saveGridPrefs } from '../lib/localData'
+import { rotateCalendarDays } from '../lib/dayAxis'
+import { saveGridPrefs, useUserPrefsRow } from '../lib/localData'
+import { readDayStart } from '../lib/userPrefs'
 import type { CalendarSubscription, EventCommand, Task } from '../lib/types'
 import { isEventDrag, useCalendarDrag, type DragState, type DropTarget } from './calendarDrag'
 import { useCalendarEvents } from './calendar/eventActions'
@@ -35,7 +37,7 @@ import { useCalendarLiveTasks } from '../lib/allWorkspaces'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
 import { DayColumn, DayHeader, HourGutter } from './calendar/DayColumn'
-import { formatTime, GridScale, type Placement, type Preview } from './calendar/grid'
+import { DayAxisStart, formatTime, GridScale, useDayAxisStart, type Placement, type Preview } from './calendar/grid'
 import { useGridZoom } from './calendar/useGridZoom'
 import { PlanSplit, usePlanActions, usePlanPanel, type PlanActions } from './calendar/PlanPanel'
 import { TapPlaceBar, usePlacementReturn, useTapPlace, type PlaceFrom } from './calendar/tapPlace'
@@ -125,6 +127,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   // The Week view starts on the preferred first day (date-time-preferences D5).
   const { resolved } = useDateTimeFormat()
   const prefs = useGridPrefs()
+  const axisStart = readDayStart(useUserPrefsRow())
   // Below 640 px the Week is an agenda grouped by day, or a three-day grid chosen on this device (#2724).
   const wide = useWide(), phone = mode === 'week' && !wide, phoneGrid = phone && !!prefs.phoneWeekGrid, agenda = phone && !phoneGrid
   const span = mode === 'day' ? 1 : phoneGrid ? PHONE_WEEK_DAYS : 7, dates = useMemo(() => (span < 7 ? daysFrom(anchor, span) : weekDates(anchor, resolved.weekStart)), [span, anchor, resolved.weekStart])
@@ -149,7 +152,10 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   // Slots (calendar-slots): one block per slot with the tasks it shows, which are not drawn again.
   const { slotViews, obstacles } = useSlotViews(dates, taskMap, today, loaded)
   const { projections, hue: projectionHue } = useCalendarProjections({ raw: rawTasks, viewed: taskMap, projects, keeps: chrome.keeps, hueOf: chrome.color.hueOf, today, from, to, zone })
-  const days = useMemo(() => calendarDays(dates, drawn, feeds.visibleEvents, zone, slotViews, projections), [dates, drawn, feeds.visibleEvents, zone, slotViews, projections])
+  const extendedDates = useMemo(() => (axisStart > 0 ? [...dates, addDaysISO(dates[dates.length - 1], 1)] : dates), [dates, axisStart])
+  const extendedDrawn = useMemo(() => (axisStart > 0 ? calendarTasks(allTasks, projects, extendedDates[0], extendedDates[extendedDates.length - 1], showCompleted) : drawn), [axisStart, allTasks, projects, extendedDates, showCompleted, drawn])
+  const rawDays = useMemo(() => calendarDays(extendedDates, extendedDrawn, feeds.visibleEvents, zone, slotViews, projections), [extendedDates, extendedDrawn, feeds.visibleEvents, zone, slotViews, projections])
+  const days = useMemo(() => rotateCalendarDays(rawDays, dates, axisStart), [rawDays, dates, axisStart])
   const { slotIndex, heldBy } = useSlotIndex(days)
   const taskOrder = useMemo(() => calendarOrder(days), [days])
   // Frames (calendar-frames): background bands of the shown days, never part of the order or capacity.
@@ -173,8 +179,8 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   // The Calendar destination remembers Day or Week on this device (ux-overhaul).
   useEffect(() => rememberCalendarMode(mode), [mode])
 
-  // Ctrl/⌘ + scroll and pinch zoom the hours of the time grid (grid-zoom); the grid opens at its start hour, the phone agenda at its first day.
-  const zoom = useGridZoom(scroller, prefs, !agenda, mode)
+  // Ctrl/⌘ + scroll and pinch zoom the hours of the time grid (grid-zoom); the grid opens at its start hour on the rotated axis.
+  const zoom = useGridZoom(scroller, prefs, !agenda, mode, axisStart)
 
   /** The planning-list task being placed with the keys, to give focus back to the list after. */
   const placeFrom = useRef<PlaceFrom | null>(null)
@@ -213,7 +219,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   // After a placement from the list: focus back on it, or for a tap placement the list itself back (D2).
   usePlacementReturn(placing, placeFrom, scroller, tap.end)
 
-  const { drag, start } = useCalendarDrag({ pxPerMinute: zoom.pxPerMin, scroller, onDrop: (id, target) => {
+  const { drag, start } = useCalendarDrag({ pxPerMinute: zoom.pxPerMin, axisStart, scroller, onDrop: (id, target) => {
     if (isEventDrag(id)) commitEvent(id, target)
     else if (!commitProjectionDrop(id, target, toHHMM)) commit(id, target)
   } })
@@ -235,7 +241,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
 
   // Re-plan the rest of the day (replan-the-day): the entry, the live proposal, the preview.
   const rp = useReplanPreview({ today, dates, nowMinutes, tasks: allTasks, rawMap, projects, hueOf: chrome.color.hueOf, prefs, events: feeds.visibleEvents, obstacles,
-    eventsUsed: feeds.eventsShown && feeds.subs.length > 0, win: feeds.win, online, zone, loaded, goTo })
+    eventsUsed: feeds.eventsShown && feeds.subs.length > 0, win: feeds.win, online, zone, axisStart, loaded, goTo })
   // Where the header has its own row the bar sits in its lead line and the grid shows ghosts; below, a bottom sheet (design D8).
   const desktopHead = useMediaQuery(DESKTOP_HEADER_QUERY)
   const previewing = !!rp.proposal
@@ -346,10 +352,10 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
             <WeekAgenda days={days} today={today} frames={frames} taskMap={taskMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} selectedId={selectedId} subMap={feeds.subMap} zone={zone}
               onSelect={select} onOpen={open} onAdd={(d) => chrome.add.add({ date: d })} />
           ) : (
-            <GridScale.Provider value={zoom.pxPerMin}><CalendarGrid mode={mode} days={days} today={today} nowMinutes={nowMinutes} prefs={prefs} shown={shown} meetings={meetings} frames={frames} taskMap={taskMap} rawMap={rawMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} hidden={hidden} gestures={gestures} dragSlot={dragSlot}
+            <DayAxisStart.Provider value={axisStart}><GridScale.Provider value={zoom.pxPerMin}><CalendarGrid mode={mode} days={days} today={today} nowMinutes={nowMinutes} prefs={prefs} shown={shown} meetings={meetings} frames={frames} taskMap={taskMap} rawMap={rawMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} hidden={hidden} gestures={gestures} dragSlot={dragSlot}
               subMap={feeds.subMap} zone={zone} selectedId={selectedId} expanded={expanded} setExpanded={setExpanded} drag={drag} dragTask={dragTask}
               placing={placing} placingTask={placingTask} replanFor={previewing && desktopHead ? rp.ghostsFor : undefined} onSelect={select} onOpen={open} onDragStart={dragStart}
-              onTapTime={tap.onTapTime} events={events} eventCommands={eventCommands} /></GridScale.Provider>
+              onTapTime={tap.onTapTime} events={events} eventCommands={eventCommands} /></GridScale.Provider></DayAxisStart.Provider>
           )}
         </div>
         {tap.tapping && placingTask && <TapPlaceBar title={placingTask.title} onCancel={() => setPlacing(null)} />}
@@ -460,22 +466,24 @@ function CalendarGrid({ mode, days, today, nowMinutes, prefs, shown, meetings, f
   onOpen: (id: string) => void
   onDragStart: ReturnType<typeof useCalendarDrag>['start']
 }) {
-  /** The ghost of a drag, a resize or a placement on this day. */
+  /** The ghost of a drag, a resize or a placement on this day (matching visual column ownership). */
+  const axisStart = useDayAxisStart()
   const previewFor = (d: DayData): Preview | null => {
+    const colOf = (date: string, wallStart: number) => (axisStart > 0 && wallStart < axisStart ? addDaysISO(date, -1) : date)
     if (drag && isEventDrag(drag.taskId)) return eventGhost(drag, events, d.date)
     if (drag && dragSlot) {
       const title = slotName(dragSlot.slot)
-      if (drag.target?.type === 'slot' && drag.target.date === d.date) return { id: 'drag-ghost', start: drag.target.start, length: dragSlot.end - dragSlot.start, title }
-      if (drag.target?.type === 'resize' && dragSlot.slot.date === d.date) return { id: 'drag-ghost', start: dragSlot.start, length: clampSlotMinutes(drag.target.estimate), title, resize: true }
+      if (drag.target?.type === 'slot' && colOf(drag.target.date, drag.target.start) === d.date) return { id: 'drag-ghost', start: drag.target.start, length: dragSlot.end - dragSlot.start, title }
+      if (drag.target?.type === 'resize' && dragSlot.slot.date && colOf(dragSlot.slot.date, dragSlot.start) === d.date) return { id: 'drag-ghost', start: dragSlot.start, length: clampSlotMinutes(drag.target.estimate), title, resize: true }
       return null
     }
-    if (drag && dragTask && drag.target?.type === 'slot' && drag.target.date === d.date) {
+    if (drag && dragTask && drag.target?.type === 'slot' && colOf(drag.target.date, drag.target.start) === d.date) {
       return { id: 'drag-ghost', start: drag.target.start, length: dragTask.estimate_minutes ?? 30, title: dragTask.title }
     }
-    const resized = drag && dragTask && drag.target?.type === 'resize' && dragTask.due?.date === d.date ? d.blocks.get(dragTask.id) : undefined
+    const resized = drag && dragTask && drag.target?.type === 'resize' && dragTask.due?.date && colOf(dragTask.due.date, drag.target.start) === d.date ? d.blocks.get(dragTask.id) : undefined
     if (drag?.target?.type === 'resize' && dragTask && resized) return { id: 'drag-ghost', start: resized.start, length: drag.target.estimate, title: dragTask.title, resize: true }
-    if (drag?.target?.type === 'resize-start' && dragTask && drag.target.date === d.date) return { id: 'drag-ghost', start: drag.target.start, length: drag.target.estimate, title: dragTask.title, resize: true }
-    if (placing && placingTask && placing.date === d.date) return { id: 'placement-ghost', start: placing.start, length: placingTask.estimate_minutes ?? 30, title: placingTask.title }
+    if (drag?.target?.type === 'resize-start' && dragTask && colOf(drag.target.date, drag.target.start) === d.date) return { id: 'drag-ghost', start: drag.target.start, length: drag.target.estimate, title: dragTask.title, resize: true }
+    if (placing && placingTask && colOf(placing.date, placing.start) === d.date) return { id: 'placement-ghost', start: placing.start, length: placingTask.estimate_minutes ?? 30, title: placingTask.title }
     return null
   }
   // Spans (multi-day-tasks D3): one band across the columns, between the day names and the all-day strip.
@@ -499,8 +507,8 @@ function CalendarGrid({ mode, days, today, nowMinutes, prefs, shown, meetings, f
       spanRows={spanRowsOn(d.date)} spanHidden={hiddenOn.get(d.date) ?? 0} onExtend={extend} compact={compact} />
   )
   const gutter = (label: boolean) => (
-    <div className="w-12 shrink-0 pt-1 text-end text-hint text-faint" aria-hidden>
-      {label && <span className="pe-1">{t('all day')}</span>}
+    <div className={`shrink-0 pt-1 text-end text-hint text-faint ${axisStart > 0 ? 'w-16' : 'w-12'}`} aria-hidden>
+      {label && <span className="pe-1.5">{t('all day')}</span>}
     </div>
   )
   return (

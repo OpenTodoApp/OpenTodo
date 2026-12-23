@@ -1,27 +1,30 @@
-import { saveGridPrefs } from '../lib/localData'
-import { type GridPrefs } from '../lib/calendar'
+import { saveGridPrefs, useUserPrefsRow } from '../lib/localData'
+import { type GridPrefs, MAX_END_HOUR } from '../lib/calendar'
 import { formatMinutes } from '../lib/duration'
 import { useCalendarSubscriptions } from '../lib/liveData'
+import { readDayStart } from '../lib/userPrefs'
 import { Select, Switch } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { useGridPrefs } from './CalendarView'
 import { t } from '../lib/i18n'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
 
-const HOURS = Array.from({ length: 25 }, (_, h) => h)
+const HOURS = Array.from({ length: MAX_END_HOUR + 1 }, (_, h) => h)
 const DAY_LENGTHS = [240, 300, 360, 420, 480, 540, 600, 720]
-const hour = (h: number) => `${String(h).padStart(2, '0')}:00`
+const hour = (h: number) => (h > 24 ? `${String(h - 24).padStart(2, '0')}:00 (+1)` : `${String(h).padStart(2, '0')}:00`)
 
 /** Day and Week view preferences (OpenSpec `time-blocking`, design D7): this device only, never synced. */
 export function CalendarSettingsSection() {
   const prefs = useGridPrefs()
+  const dayStartHour = Math.floor(readDayStart(useUserPrefsRow()) / 60)
   // "Count meetings in capacity" is offered only while the device knows a calendar (meeting-aware-capacity D2).
   const hasCalendars = useCalendarSubscriptions().length > 0
-  return <CalendarSettingsView prefs={prefs} hasCalendars={hasCalendars} onSave={(patch) => void saveGridPrefs({ ...prefs, ...patch })} />
+  return <CalendarSettingsView prefs={prefs} dayStartHour={dayStartHour} hasCalendars={hasCalendars} onSave={(patch) => void saveGridPrefs({ ...prefs, ...patch })} />
 }
 
-export function CalendarSettingsView({ prefs, hasCalendars = false, onSave }: { prefs: GridPrefs; hasCalendars?: boolean; onSave: (patch: Partial<GridPrefs>) => void }) {
+export function CalendarSettingsView({ prefs, dayStartHour = 0, hasCalendars = false, onSave }: { prefs: GridPrefs; dayStartHour?: number; hasCalendars?: boolean; onSave: (patch: Partial<GridPrefs>) => void }) {
   const lengths = DAY_LENGTHS.includes(prefs.dayLength) ? DAY_LENGTHS : [...DAY_LENGTHS, prefs.dayLength].sort((a, b) => a - b)
+  const maxEnd = Math.min(MAX_END_HOUR, Math.max(24 + dayStartHour, prefs.endHour))
   return (
     <SettingsSection {...cardCopy('calendar')}>
       <SettingRow {...rowCopy('calendar', 'gridStart')} htmlFor="grid-start" control={
@@ -30,9 +33,11 @@ export function CalendarSettingsView({ prefs, hasCalendars = false, onSave }: { 
           {HOURS.slice(0, 24).map((h) => <option key={h} value={h}>{hour(h)}</option>)}
         </Select>
       } />
-      <SettingRow {...rowCopy('calendar', 'gridEnd')} htmlFor="grid-end" control={
-        <Select id="grid-end" className="sm:w-32" aria-label={t('Grid end hour')} value={prefs.endHour} onChange={(e) => onSave({ endHour: Number(e.target.value) })}>
-          {HOURS.filter((h) => h > prefs.startHour).map((h) => <option key={h} value={h}>{hour(h)}</option>)}
+      <SettingRow {...rowCopy('calendar', 'gridEnd')}
+        description={dayStartHour === 0 ? t('Set "My day starts at" in Date & time to extend past 24:00.') : undefined}
+        htmlFor="grid-end" control={
+        <Select id="grid-end" className="sm:w-36" aria-label={t('Grid end hour')} value={prefs.endHour} onChange={(e) => onSave({ endHour: Number(e.target.value) })}>
+          {HOURS.filter((h) => h > prefs.startHour && h <= maxEnd).map((h) => <option key={h} value={h}>{hour(h)}</option>)}
         </Select>
       } />
       <SettingRow {...rowCopy('calendar', 'dayLength')} htmlFor="day-length" control={
