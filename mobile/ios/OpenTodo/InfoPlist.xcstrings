@@ -58,6 +58,12 @@
             "state": "translated",
             "value": "添加任务"
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить задачу"
+          }
         }
       }
     },
@@ -118,6 +124,12 @@
             "state": "translated",
             "value": "更换服务器"
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сменить сервер"
+          }
         }
       }
     },
@@ -170,6 +182,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo 会将你的紧急提醒以闹钟方式响铃。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo включает ваши срочные напоминания как будильники."
           }
         }
       }
@@ -224,6 +242,12 @@
             "state": "translated",
             "value": "OpenTodo gebruikt Face ID om je versleutelde taken op deze iPhone te ontgrendelen."
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo использует Face ID, чтобы разблокировать ваши зашифрованные задачи на этом iPhone."
+          }
         }
       }
     },
@@ -277,6 +301,12 @@
             "state": "translated",
             "value": "仅当你为任务选择“使用我的位置”时，OpenTodo 才会使用你的位置。"
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo использует ваше местоположение, только когда вы выбираете «Использовать моё местоположение» для задачи."
+          }
         }
       }
     },
@@ -329,6 +359,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo bewaart de afbeeldingen die je kiest in je fotobibliotheek."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo сохраняет выбранные вами изображения в вашу медиатеку."
           }
         }
       }
@@ -390,6 +426,12 @@
             "state": "translated",
             "value": "今天"
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня"
+          }
         }
       }
     },
@@ -449,6 +491,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "语音笔记"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голосовая заметка"
           }
         }
       }
