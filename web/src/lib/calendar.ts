@@ -235,7 +235,7 @@ export function allDayEvents(events: readonly CalendarEvent[], date: string): Ca
 
 /**
  * Live tasks due in [from, to], or spans covering a day of it, optionally including completed work; archived projects stay excluded.
- * A skipped occurrence is not work done, so it is never drawn (#3489): like Completed, the calendar leaves it out.
+ * A skipped occurrence shows only with completed work, marked Skipped rather than struck through (#3489), so Reopen can bring it back.
  */
 export function calendarTasks(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], from: string, to: string, showCompleted = false): Task[] {
   const archived = archivedIds(projects)
@@ -246,7 +246,7 @@ export function calendarTasks(tasks: readonly Task[], projects: readonly Pick<Pr
     const span = spanOf(t)
     return !!span && spanClip(span, from, to) !== null
   }
-  return tasks.filter((t) => !t.deleted_at && !t.skipped && (showCompleted || !t.completed_at) && inRange(t) && listed(t, archived))
+  return tasks.filter((t) => !t.deleted_at && (showCompleted || !t.completed_at) && inRange(t) && listed(t, archived))
 }
 
 /**

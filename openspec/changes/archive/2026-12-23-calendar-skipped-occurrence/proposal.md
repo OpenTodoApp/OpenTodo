@@ -6,7 +6,7 @@ In the calendar, "Move to Trash" on a moved or edited occurrence of a repeating 
 
 ## What Changes
 
-- The calendar (Day, Week, Month, Plan) never draws a skipped occurrence record, with or without completed tasks shown.
+- The calendar (Day, Week, Month, Plan) draws a skipped occurrence record only with completed tasks shown, marked Skipped instead of struck through; Reopen brings it back open and clears the skip (also in lists and the agent tools).
 - Move to Trash on open occurrences only says "1 occurrence skipped" with Undo, and does not offer Show Trash.
 
 Unchanged: deleting an open occurrence still writes the skip; done occurrences still show with completed tasks; projections keep their menu. No op field, route, setting or dependency.
@@ -17,7 +17,7 @@ Roadmap: none; fixes GitHub issue #3489.
 
 ### Modified Capabilities
 
-- `action-menus`: a skipped occurrence is not shown in the calendar.
+- `action-menus`: a skipped occurrence reads as skipped in the calendar and can be reopened.
 
 ## Impact
 

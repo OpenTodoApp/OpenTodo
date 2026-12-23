@@ -485,7 +485,12 @@ func (r *Registry) planReopenTasks(ctx context.Context, c Caller, a args, overla
 		if isOpen(t) {
 			return nil, "already_open"
 		}
-		return map[string]json.RawMessage{"completed_at": nullRaw}, "reopened"
+		patch := map[string]json.RawMessage{"completed_at": nullRaw}
+		// A skipped occurrence comes back open, no longer skipped.
+		if string(t["skipped"]) == "true" {
+			patch["skipped"] = json.RawMessage("false")
+		}
+		return patch, "reopened"
 	}, "completed_at")
 }
 

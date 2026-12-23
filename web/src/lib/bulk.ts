@@ -52,8 +52,8 @@ export function planComplete(tasks: readonly Task[], all: Task[], now: number, t
 }
 
 export function planReopen(tasks: readonly Task[]): Change[] {
-  // Reopening a request writes open in the same batch (desk-forms D2).
-  return tasks.filter((task) => task.completed_at).map((tk) => ({ entity: 'task', entityId: tk.id, patch: isRequest(tk) ? { completed_at: null, request_status: 'open' } : { completed_at: null } }))
+  // Reopening a request writes open in the same batch (desk-forms D2); a skipped occurrence comes back open.
+  return tasks.filter((task) => task.completed_at).map((tk) => ({ entity: 'task', entityId: tk.id, patch: { completed_at: null, ...(isRequest(tk) ? { request_status: 'open' } : {}), ...(tk.skipped ? { skipped: false } : {}) } }))
 }
 
 export function planPriority(tasks: readonly Task[], p: Priority): Change[] {
