@@ -36,9 +36,11 @@
   "Lock": "Lock",
   "Mark the line done": "Mark the line done",
   "Morning": "Morning",
+  "Move them to the Trash": "Move them to the Trash",
   "Not sent: {problem}": "Not sent: {problem}",
   "Not synced yet.": "Not synced yet.",
   "Nothing is waiting to be sent.": "Nothing is waiting to be sent.",
+  "Only task lines change: {notes, plural, one {# note gets} other {# notes get}} an id at the end of each task line, and tasks made in OpenTodo go to OpenTodo.md. A copy of each note is kept in .opentodo/backup before its first change.": "Only task lines change: {notes, plural, one {# note gets} other {# notes get}} an id at the end of each task line, and tasks made in OpenTodo go to OpenTodo.md. A copy of each note is kept in .opentodo/backup before its first change.",
   "Open in OpenTodo": "Open in OpenTodo",
   "Open settings": "Open settings",
   "OpenTodo cannot be reached right now. Nothing was changed; the sync is tried again.": "OpenTodo cannot be reached right now. Nothing was changed; the sync is tried again.",
@@ -84,6 +86,8 @@
   "Sync folder now": "Sync folder now",
   "Sync now": "Sync now",
   "Sync the folder": "Sync the folder",
+  "Sync the whole vault": "Sync the whole vault",
+  "Sync the whole vault?": "Sync the whole vault?",
   "Synced by this device ({label}) at {time}.": "Synced by this device ({label}) at {time}.",
   "Synced by {label}, last renewed until {time}. This device does not sync the folder unless you take over.": "Synced by {label}, last renewed until {time}. This device does not sync the folder unless you take over.",
   "Synced by {label}, whose lease runs until {time}. This device does not sync the folder.": "Synced by {label}, whose lease runs until {time}. This device does not sync the folder.",
@@ -103,6 +107,8 @@
   "The token, the cached projects and labels and any remembered key are removed from this device.": "The token, the cached projects and labels and any remembered key are removed from this device.",
   "The vault is up to date.": "The vault is up to date.",
   "The vault needs a full token.": "The vault needs a full token.",
+  "The whole vault": "The whole vault",
+  "The whole vault: folders become projects": "The whole vault: folders become projects",
   "There is nothing to send on this line.": "There is nothing to send on this line.",
   "These lines are already in OpenTodo.": "These lines are already in OpenTodo.",
   "This account uses end-to-end encryption. The files of the synced folder hold your tasks in plain text on this device, and in anything that copies the vault, such as Obsidian Sync, iCloud or git.": "This account uses end-to-end encryption. The files of the synced folder hold your tasks in plain text on this device, and in anything that copies the vault, such as Obsidian Sync, iCloud or git.",
@@ -148,5 +154,7 @@
   "{n, plural, one {# linked task} other {# linked tasks}} could not be updated while offline. Run \"Fix task links in this note\" again later.": "{n, plural, one {# linked task} other {# linked tasks}} could not be updated while offline. Run \"Fix task links in this note\" again later.",
   "{n, plural, one {# task is still waiting and is discarded} other {# tasks are still waiting and are discarded}}. The token, the cached projects and labels and any remembered key are removed from this device.": "{n, plural, one {# task is still waiting and is discarded} other {# tasks are still waiting and are discarded}}. The token, the cached projects and labels and any remembered key are removed from this device.",
   "{n, plural, one {# task sent to OpenTodo} other {# tasks sent to OpenTodo}}": "{n, plural, one {# task sent to OpenTodo} other {# tasks sent to OpenTodo}}",
-  "{server} does not look like an OpenTodo server.": "{server} does not look like an OpenTodo server."
+  "{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.": "{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.",
+  "{server} does not look like an OpenTodo server.": "{server} does not look like an OpenTodo server.",
+  "{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is.": "{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is."
 }
