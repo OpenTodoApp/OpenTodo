@@ -166,8 +166,8 @@ class WidgetTest {
     /** A tap on a row starts the app from the activity template (no broadcast trampoline), at the task. */
     @Test fun aRowTapOpensTheTaskInTheApp() {
         WidgetStore.publish(context, """{"updatedAt":1,"locked":false,"count":1,"actions":["complete"],"tasks":[{"id":"t/1","title":"Pay rent"}]}""")
-        tap(WidgetAction.fillOpen("t/1"))
-        assertEquals(ReminderSchedule.taskPath("t/1"), server.waitForPath("/?task="))
+        tap(WidgetAction.fillOpen("t/1", "/today"))
+        assertEquals(ReminderSchedule.taskPath("t/1", "/today"), server.waitForPath("/today?task="))
         // Opening completes nothing and queues no run.
         assertTrue(WorkManager.getInstance(context).getWorkInfosForUniqueWork("widget").get().isEmpty())
         assertEquals(listOf("Pay rent"), lines().map { it.text })

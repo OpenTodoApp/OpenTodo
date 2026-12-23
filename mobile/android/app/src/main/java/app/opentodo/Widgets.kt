@@ -317,7 +317,7 @@ internal class UpcomingListFactory(
 
     override fun getViewAt(position: Int): RemoteViews = when (val item = items.getOrNull(position)) {
         // A projected date has no circle: it is read-only, and a tap opens its series (upcoming-widget-options D2).
-        is WidgetModel.Item.Task -> WidgetRows.row(context, item.row, canComplete && !item.row.projected, null, item.row.date, style)
+        is WidgetModel.Item.Task -> WidgetRows.row(context, item.row, canComplete && !item.row.projected, null, item.row.date, style, "/upcoming")
         is WidgetModel.Item.Day -> WidgetRows.heading(context, TodayWidget.dayHeading(item.date, today, context.getString(R.string.widget_tomorrow), pattern, todayText = context.getString(R.string.widget_today)), null, style.theme)
         is WidgetModel.Item.More -> WidgetRows.heading(context, context.getString(R.string.widget_more, item.count), WidgetAction.fillOpenUpcoming(), style.theme)
         is WidgetModel.Item.Heading, null -> WidgetRows.heading(context, "", null, style.theme)
@@ -406,7 +406,7 @@ internal class InboxListFactory(
     override fun getItemId(position: Int): Long = WidgetRows.itemId(items.getOrNull(position))
 
     override fun getViewAt(position: Int): RemoteViews = when (val item = items.getOrNull(position)) {
-        is WidgetModel.Item.Task -> WidgetRows.row(context, item.row, canComplete, null, null, style)
+        is WidgetModel.Item.Task -> WidgetRows.row(context, item.row, canComplete, null, null, style, "/inbox")
         is WidgetModel.Item.More -> WidgetRows.heading(context, context.getString(R.string.widget_more, item.count), WidgetAction.fillOpenInbox(), style.theme)
         is WidgetModel.Item.Heading, is WidgetModel.Item.Day, null -> WidgetRows.heading(context, "", null, style.theme)
     }
@@ -505,7 +505,7 @@ internal class ProjectListFactory(private val context: Context, private val widg
 
     override fun getViewAt(position: Int): RemoteViews = when (val item = items.getOrNull(position)) {
         // The due date in the date's place, as Today shows an overdue task's (D4).
-        is WidgetModel.Item.Task -> WidgetRows.row(context, item.row, canComplete, item.row.due?.let { TodayWidget.shortDate(it, monthDay) }, null, style)
+        is WidgetModel.Item.Task -> WidgetRows.row(context, item.row, canComplete, item.row.due?.let { TodayWidget.shortDate(it, monthDay) }, null, style, projectId?.let { WidgetAction.projectPath(it) } ?: "/today")
         is WidgetModel.Item.More -> WidgetRows.heading(context, context.getString(R.string.widget_more, item.count), projectId?.let { WidgetAction.fillOpenProject(it) }, style.theme)
         is WidgetModel.Item.Heading, is WidgetModel.Item.Day, null -> WidgetRows.heading(context, "", null, style.theme)
     }
@@ -545,11 +545,11 @@ internal object WidgetRows {
     /**
      * A task row, as the app's compact row (widget-rows-like-app D1): the priority circle, the title,
      * then a muted line of the overdue [shownDate] (Today only), the time, the deadline (in the overdue
-     * colour once late), the subtasks done of all and the project. A tap opens the task; the circle
-     * completes it, [day] telling which Upcoming day it was ticked under. The row's accessible name
+     * colour once late), the subtasks done of all and the project. A tap opens the task over [list],
+     * the widget's own, where Back returns (task-back-returns D2); the circle completes it, [day] telling which Upcoming day it was ticked under. The row's accessible name
      * says every part in words (D5).
      */
-    fun row(context: Context, row: WidgetModel.Row, canComplete: Boolean, shownDate: String?, day: String?, style: Style): RemoteViews = RemoteViews(context.packageName, R.layout.widget_today_row).apply {
+    fun row(context: Context, row: WidgetModel.Row, canComplete: Boolean, shownDate: String?, day: String?, style: Style, list: String): RemoteViews = RemoteViews(context.packageName, R.layout.widget_today_row).apply {
         val title = row.title ?: context.getString(R.string.widget_untitled)
         setTextViewText(R.id.title, title)
         val days = row.deadline?.let { TodayWidget.deadlineDays(it, style.today) }
@@ -581,7 +581,7 @@ internal object WidgetRows {
             row.subtasks?.let { context.getString(R.string.widget_subtasks_label, it.done, it.total) },
             row.project,
         )))
-        setOnClickFillInIntent(R.id.body, WidgetAction.fillOpen(row.id))
+        setOnClickFillInIntent(R.id.body, WidgetAction.fillOpen(row.id, list))
         setImageViewResource(R.id.check, TodayWidget.circle(row.priority))
         WidgetTheme.applyTaskRow(this, row.priority, style.theme)
         if (canComplete) {
@@ -631,7 +631,7 @@ internal class TodayListFactory(
     override fun getItemId(position: Int): Long = WidgetRows.itemId(items.getOrNull(position))
 
     override fun getViewAt(position: Int): RemoteViews = when (val item = items.getOrNull(position)) {
-        is WidgetModel.Item.Task -> WidgetRows.row(context, item.row, canComplete, item.row.date?.let { TodayWidget.shortDate(it, monthDay) }, null, style)
+        is WidgetModel.Item.Task -> WidgetRows.row(context, item.row, canComplete, item.row.date?.let { TodayWidget.shortDate(it, monthDay) }, null, style, "/today")
         is WidgetModel.Item.Heading -> WidgetRows.heading(context, context.getString(if (item.group == WidgetModel.Group.EARLIER) R.string.widget_earlier else R.string.widget_today), null, style.theme)
         is WidgetModel.Item.More -> WidgetRows.heading(context, context.getString(R.string.widget_more, item.count), WidgetAction.fillOpenToday(), style.theme)
         is WidgetModel.Item.Day, null -> WidgetRows.heading(context, "", null, style.theme)
@@ -648,6 +648,7 @@ sealed interface WidgetAction {
         const val EXTRA_KIND = "kind"
         const val EXTRA_ID = "id"
         const val EXTRA_DATE = "date"
+        const val EXTRA_LIST = "list"
         const val KIND_OPEN = "open"
         const val KIND_OPEN_UPCOMING = "upcoming"
         const val KIND_OPEN_INBOX = "inbox"
@@ -655,9 +656,9 @@ sealed interface WidgetAction {
         const val KIND_COMPLETE = "complete"
         private val DATE = Regex("""\d{4}-\d\d-\d\d""")
 
-        /** `open` opens the task, or Today without one; `upcoming` and `inbox` open those lists, `project` the project [id]; `complete` needs a task; anything else is nothing. */
-        fun route(kind: String?, id: String?, date: String? = null): WidgetAction? = when (kind) {
-            KIND_OPEN -> Open(if (id.isNullOrEmpty()) "/today" else ReminderSchedule.taskPath(id))
+        /** `open` opens the task over [list], or Today without one; `upcoming` and `inbox` open those lists, `project` the project [id]; `complete` needs a task; anything else is nothing. */
+        fun route(kind: String?, id: String?, date: String? = null, list: String? = null): WidgetAction? = when (kind) {
+            KIND_OPEN -> Open(if (id.isNullOrEmpty()) "/today" else ReminderSchedule.taskPath(id, WidgetMenu.safePath(list)))
             KIND_OPEN_UPCOMING -> Open("/upcoming")
             KIND_OPEN_INBOX -> Open("/inbox")
             KIND_OPEN_PROJECT -> if (id.isNullOrEmpty()) null else Open(projectPath(id))
@@ -675,7 +676,7 @@ sealed interface WidgetAction {
             return PendingIntent.getActivity(context, 400, Intent(context, WidgetActionActivity::class.java), flags)
         }
 
-        fun fillOpen(taskId: String): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN).putExtra(EXTRA_ID, taskId)
+        fun fillOpen(taskId: String, list: String): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN).putExtra(EXTRA_ID, taskId).putExtra(EXTRA_LIST, list)
         fun fillOpenToday(): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN)
         fun fillOpenUpcoming(): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_UPCOMING)
         fun fillOpenInbox(): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_INBOX)
@@ -698,7 +699,7 @@ sealed interface WidgetAction {
 class WidgetActionActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        when (val action = WidgetAction.route(intent?.getStringExtra(WidgetAction.EXTRA_KIND), intent?.getStringExtra(WidgetAction.EXTRA_ID), intent?.getStringExtra(WidgetAction.EXTRA_DATE))) {
+        when (val action = WidgetAction.route(intent?.getStringExtra(WidgetAction.EXTRA_KIND), intent?.getStringExtra(WidgetAction.EXTRA_ID), intent?.getStringExtra(WidgetAction.EXTRA_DATE), intent?.getStringExtra(WidgetAction.EXTRA_LIST))) {
             is WidgetAction.Open -> startActivity(WidgetStore.openIntent(this, action.path))
             is WidgetAction.Complete -> WidgetStore.complete(this, action.taskId, action.date)
             null -> {}

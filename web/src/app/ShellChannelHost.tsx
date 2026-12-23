@@ -34,7 +34,8 @@ import { shellTitlesEnabled } from '../lib/shellPublish'
 import { nativeTheme, probeRoles } from '../lib/theme/nativeRoles'
 import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
 import { routeDepth } from './pageTransition'
-import { navigate, parseRoute, routePath, routeStep, useRoute } from './router'
+import { navigate, parseRoute, routePath, routeStep, useRoute, type Route } from './router'
+import { openTaskPage } from './taskTrail'
 import { shellCounts, useTabCounts } from './tabCounts'
 import { useToday } from './useViews'
 import { launchOpens, launchPending, launchRoute } from './startView'
@@ -386,6 +387,16 @@ export default function ShellChannelHost() {
   )
 }
 
+/**
+ * Opens a route a native list, sidebar or tile asked for. A task opens as it does from the web
+ * list under the native one, which it remembers, so its Back returns there (task-back-returns D1).
+ */
+function openRoute(route: Route, replace: boolean): void {
+  const overTask = parseRoute(location.pathname).view === 'task'
+  if (route.view === 'task' && !route.asTask && replace === overTask) openTaskPage(route.id, undefined, replace)
+  else navigate(route, { replace })
+}
+
 const done = async () => ({ status: 'applied' as const })
 
 /**
@@ -403,7 +414,7 @@ export function frame(ch: ShellChannel, available: boolean): () => void {
   // Only the frame decides where Back goes: one step back through the page's history (D3).
   ch.intent('back', async () => { history.back(); return done() })
   // A second task in the tablet's detail pane takes the first one's place (native-tablet-android D3).
-  ch.intent('navigate', async (args) => { const a = args as unknown as ShellNavigate; navigate(parseRoute(a.route), a.replace === true ? { replace: true } : {}); return done() })
+  ch.intent('navigate', async (args) => { const a = args as unknown as ShellNavigate; openRoute(parseRoute(a.route), a.replace === true); return done() })
   const act = async (fn: (a: NonNullable<ReturnType<typeof frameActions>>) => void) => {
     const a = frameActions()
     if (!a) return { error: 'not-found' as const, message: 'no hosted chrome' }

@@ -32,9 +32,8 @@ enum WidgetPublication {
         /// Priorities run 1 (highest) to 4, which means "no priority"; only 1-3 get a flag.
         var flagged: Bool { (1...3).contains(priority) }
 
-        /// `opentodo://task/<id>`, or nil for an id that cannot be a link. The id comes from
-        /// the server's data, so it is percent-encoded rather than trusted to be URL-safe.
-        var link: URL? { WidgetPublication.taskLink(id) }
+        /// The task over the widget's `list`, or nil for an id that cannot be a link.
+        func link(in list: URL?) -> URL? { WidgetPublication.taskLink(id, in: list) }
     }
 
     /// A row's subtasks: `done` of `total`, as the app's row counts them (widget-rows-like-app D1).
@@ -53,14 +52,18 @@ enum WidgetPublication {
     /// one path segment instead of adding a segment or a query of its own.
     private static let unreserved = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 
-    static func taskLink(_ id: String) -> URL? {
-        guard !id.isEmpty, let encoded = id.addingPercentEncoding(withAllowedCharacters: unreserved) else { return nil }
-        var components = URLComponents()
-        components.scheme = "opentodo"
-        components.host = "task"
-        components.percentEncodedPath = "/" + encoded
+    /// `opentodo://today?task=<id>`: the task's page over the widget's list, where Back returns
+    /// (task-back-returns D2). The id comes from the server's data, so it is percent-encoded
+    /// rather than trusted to be URL-safe.
+    static func taskLink(_ id: String, in list: URL?) -> URL? {
+        guard let encoded = segment(id), let list, var components = URLComponents(url: list, resolvingAgainstBaseURL: false) else { return nil }
+        components.percentEncodedQuery = "task=" + encoded
         return components.url
     }
+
+    /// What a tap on the Today and the Inbox widget opens.
+    static let todayLink = URL(string: "opentodo://today")
+    static let inboxLink = URL(string: "opentodo://inbox")
 
     /// The Inbox widget's list (inbox-widget D1): the app's Inbox in its order, title and
     /// priority only, at most 50; `count` is the whole list. Locked: the count and no rows.

@@ -9,6 +9,7 @@ import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
 import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
 import { navigate } from './router'
+import { leaveTaskPage, taskTrail } from './taskTrail'
 import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
 import { pushOverlay } from '../ui'
@@ -267,6 +268,24 @@ describe('the channel host', () => {
     await waitFor(() => navs().some((n) => n.route === '/task/b'), 'task b')
     expect(navs().find((n) => n.route === '/task/b')).toMatchObject({ step: 'replace' })
     fromShell({ id: 'sb', kind: 'unsubscribe' })
+    await r.unmount()
+  })
+
+  it('a task a native list opens remembers the list, so its Back returns there and not to the project (task-back-returns)', async () => {
+    asShell(['surfaces', 'frame'])
+    navigate({ view: 'today' } as never)
+    const list = location.pathname
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 'n1', kind: 'intent', name: 'navigate', args: { route: '/task/a' } })
+    await waitFor(() => location.pathname === '/task/a', 'task a')
+    expect(taskTrail()?.from).toBe(list)
+    // The tablet's detail pane: the next task takes the first one's place over the same list.
+    fromShell({ id: 'n2', kind: 'intent', name: 'navigate', args: { route: '/task/b', replace: true } })
+    await waitFor(() => location.pathname === '/task/b', 'task b')
+    expect(taskTrail()?.from).toBe(list)
+    leaveTaskPage('b', () => { throw new Error('the list was forgotten') })
+    await waitFor(() => location.pathname === list, 'back on the list')
     await r.unmount()
   })
 
