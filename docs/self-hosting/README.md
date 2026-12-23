@@ -92,7 +92,7 @@ Then `sudo systemctl daemon-reload && sudo systemctl enable --now opentodo`, and
 
 ## 2. First run
 
-1. Open the server's address. **The first visitor becomes the owner.** On a server reachable from the internet, set `OPENTODO_SETUP_TOKEN` or `OPENTODO_SETUP_CODE=required` before the first start ([The setup code](docker.md#the-setup-code)).
+1. Open the server's address and create the owner account. From another machine, the setup screen asks for the one-time setup code the server printed in its log, or for `OPENTODO_SETUP_TOKEN` if you set one ([The setup code](docker.md#the-setup-code)).
 2. Keep sign-up closed and add people with invitations ([Managing users](docker.md#managing-users)).
 3. Optional, at any time:
    - [Outgoing email](outgoing-email.md) for password resets and invitations
@@ -220,7 +220,7 @@ Point your uptime monitor at `/healthz`. It needs no credentials and reveals onl
 ## 7. Hardening
 
 - [ ] `OPENTODO_BASE_URL` is the public https address.
-- [ ] The first account was created by you; `OPENTODO_SETUP_TOKEN` or `OPENTODO_SETUP_CODE=required` was set before the first start on a public address.
+- [ ] The first account was created by you, with the setup code or `OPENTODO_SETUP_TOKEN`; `OPENTODO_SETUP_CODE=off` is not set on a public address.
 - [ ] Sign-up is closed (`OPENTODO_ALLOW_SIGNUP` unset); people join by invitation.
 - [ ] Two-factor authentication is required for the owner, or for every account: **Settings → People → Access policies** ([Two-factor authentication](docker.md#two-factor-authentication)).
 - [ ] Single sign-on, if you have a provider, with a break-glass owner password ([Single sign-on](sso.md)).

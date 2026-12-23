@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -413,11 +414,16 @@ func TestSetupTokenValidation(t *testing.T) {
 	}
 }
 
-// TestSetupCodeSetting (auth-hardening D6): OPENTODO_SETUP_CODE is off when
-// unset, empty or "off", on with "required" (any case), and anything else
-// stops startup with a message naming the variable.
+// TestSetupCodeSetting (auth-hardening D6, setup-code-by-default): the setup
+// code is on when OPENTODO_SETUP_CODE is unset, empty or "required" (any case),
+// off with "off", and anything else stops startup with a message naming the variable.
 func TestSetupCodeSetting(t *testing.T) {
-	for in, want := range map[string]bool{"": false, "off": false, " OFF ": false, "required": true, "Required\n": true} {
+	t.Setenv("OPENTODO_SETUP_CODE", "")
+	os.Unsetenv("OPENTODO_SETUP_CODE")
+	if c, err := Load(); err != nil || !c.SetupCodeRequired {
+		t.Fatalf("unset: required %v, err %v", c.SetupCodeRequired, err)
+	}
+	for in, want := range map[string]bool{"": true, "off": false, " OFF ": false, "required": true, "Required\n": true} {
 		t.Setenv("OPENTODO_SETUP_CODE", in)
 		c, err := Load()
 		if err != nil || c.SetupCodeRequired != want {

@@ -2930,7 +2930,7 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `invalid_credentials` | 401/403 | 401 for a wrong sign-in or passkey; 403 for a wrong current password at `/me/password` or `transfer-ownership` |
 | `account_locked` | 429 | 10 failed passwords, codes or re-authentications for one account within 15 minutes; `Retry-After` says when to try again |
 | `setup_token_invalid` | 403 | creating the first account without the `OPENTODO_SETUP_TOKEN` value |
-| `setup_code_invalid` | 403 | creating the first account without the setup code from another machine (`OPENTODO_SETUP_CODE=required`), or under a domain name while no `OPENTODO_BASE_URL` is set |
+| `setup_code_invalid` | 403 | creating the first account without the setup code from another machine (unless `OPENTODO_SETUP_CODE=off`), or under a domain name while no `OPENTODO_BASE_URL` is set |
 | `invalid_token` | 400 | an email change link that is unknown, used or expired; a Todoist API token Todoist refuses (`/api/v1/import/todoist`) |
 | `upstream_failed` | 502 | `/api/v1/import/todoist`: Todoist could not be reached or answered something else |
 | `invalid_grant` | 400 | [app sign-in](#app-sign-in): a code that is unknown, used, expired or does not match the verifier or the state; a refresh token that is unknown, revoked or reused |
