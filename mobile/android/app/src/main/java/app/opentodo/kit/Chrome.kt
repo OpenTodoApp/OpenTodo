@@ -54,7 +54,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -87,8 +89,9 @@ fun rememberHaptics(): (String) -> Unit {
 }
 
 /**
- * The light at the top of a phone list (phone-modern-look D3): two soft washes behind the
- * title, the accent from the top start and info from the top end, fading out before the rows.
+ * The light at the top of a phone list (phone-modern-look D3, glow-and-widget-colours D1): two soft
+ * washes behind the title, the accent at the start and info at the end. It rises from the canvas
+ * under the status bar ([Gestures.Header.GLOW_MASK]) and fades out before the rows.
  */
 @Composable
 fun PageGlow(modifier: Modifier = Modifier, hue: Color? = null) {
@@ -97,17 +100,25 @@ fun PageGlow(modifier: Modifier = Modifier, hue: Color? = null) {
     val accent = hue ?: kit.color("accent")
     val info = kit.color("info")
     Box(
-        modifier.fillMaxWidth().height(Gestures.Header.GLOW_HEIGHT.dp).drawBehind {
-            fun wash(color: Color, alpha: Float, cx: Float, cy: Float, rx: Float, ry: Float) {
-                val radius = size.width * rx
-                // An ellipse: a circle of the horizontal radius, scaled down vertically to the vertical one.
-                scale(1f, (size.height * ry) / radius, Offset(size.width * cx, size.height * cy)) {
-                    drawCircle(Brush.radialGradient(0f to color.copy(alpha = alpha), 0.7f to color.copy(alpha = 0f), center = Offset(size.width * cx, size.height * cy), radius = radius), radius, Offset(size.width * cx, size.height * cy))
+        modifier.fillMaxWidth().height(Gestures.Header.GLOW_HEIGHT.dp)
+            // The mask needs its own layer: DstIn keeps the washes only where the mask is opaque.
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawBehind {
+                fun wash(color: Color, alpha: Float, cx: Float, cy: Float, rx: Float, ry: Float) {
+                    val radius = size.width * rx
+                    // An ellipse: a circle of the horizontal radius, scaled down vertically to the vertical one.
+                    scale(1f, (size.height * ry) / radius, Offset(size.width * cx, size.height * cy)) {
+                        drawCircle(Brush.radialGradient(0f to color.copy(alpha = alpha), 0.7f to color.copy(alpha = 0f), center = Offset(size.width * cx, size.height * cy), radius = radius), radius, Offset(size.width * cx, size.height * cy))
+                    }
                 }
-            }
-            wash(accent, Gestures.Header.GLOW_ACCENT, 0.12f, 0f, 0.7f, 0.6f)
-            wash(info, Gestures.Header.GLOW_INFO, 0.95f, 0.08f, 0.6f, 0.5f)
-        },
+                wash(accent, Gestures.Header.GLOW_ACCENT, 0.14f, 0.39f, 0.75f, 0.41f)
+                wash(info, Gestures.Header.GLOW_INFO, 0.92f, 0.43f, 0.6f, 0.36f)
+                val (from, full, hold, gone) = Gestures.Header.GLOW_MASK.toList()
+                drawRect(
+                    Brush.verticalGradient(0f to Color.Transparent, from to Color.Transparent, full to Color.Black, hold to Color.Black, gone to Color.Transparent),
+                    blendMode = BlendMode.DstIn,
+                )
+            },
     )
 }
 

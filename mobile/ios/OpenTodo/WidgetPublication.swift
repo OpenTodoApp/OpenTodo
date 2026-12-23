@@ -631,3 +631,46 @@ extension WidgetPublication.Task {
                   subtasks: WidgetPublication.Subtasks.valid(try? c.decodeIfPresent(WidgetPublication.Subtasks.self, forKey: .subtasks)))
     }
 }
+
+/// The account's theme on the widgets (glow-and-widget-colours D2): each side's surface, accent and
+/// the text on the accent, as RGB. The app keeps them where the widget reads them when its theme
+/// changes, and removes them for OpenTodo's own theme, so the widgets then keep their own look.
+enum WidgetColours {
+    static let fileName = "widget-colours.json"
+
+    struct Side: Equatable {
+        let surface: UInt32
+        let accent: UInt32
+        let onAccent: UInt32
+    }
+
+    struct Pair: Equatable {
+        let light: Side
+        let dark: Side
+    }
+
+    static func encode(_ pair: Pair) -> Data? {
+        func side(_ s: Side) -> [String: UInt32] { ["surface": s.surface, "accent": s.accent, "onAccent": s.onAccent] }
+        return try? JSONSerialization.data(withJSONObject: ["light": side(pair.light), "dark": side(pair.dark)])
+    }
+
+    static func parse(_ data: Data?) -> Pair? {
+        guard let data, let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
+        func side(_ key: String) -> Side? {
+            guard let s = o[key] as? [String: Any], let surface = (s["surface"] as? NSNumber)?.uint32Value,
+                  let accent = (s["accent"] as? NSNumber)?.uint32Value, let on = (s["onAccent"] as? NSNumber)?.uint32Value else { return nil }
+            return Side(surface: surface & 0xFFFFFF, accent: accent & 0xFFFFFF, onAccent: on & 0xFFFFFF)
+        }
+        guard let light = side("light"), let dark = side("dark") else { return nil }
+        return Pair(light: light, dark: dark)
+    }
+
+    /// Keeps the colours for the widget (nil removes them) and redraws the widgets when they changed.
+    static func save(_ pair: Pair?) {
+        guard pair != load() else { return }
+        if let pair, let data = encode(pair) { Store.write(data, fileName) } else { Store.remove(fileName) }
+        WidgetPublication.reload()
+    }
+
+    static func load() -> Pair? { parse(Store.read(fileName)) }
+}
