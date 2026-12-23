@@ -36,9 +36,11 @@
   "Lock": "Заблокировать",
   "Mark the line done": "Отметить строку выполненной",
   "Morning": "Утро",
+  "Move them to the Trash": "Переместить их в корзину",
   "Not sent: {problem}": "Не отправлено: {problem}",
   "Not synced yet.": "Ещё не синхронизировано.",
   "Nothing is waiting to be sent.": "Ничего не ждёт отправки.",
+  "Only task lines change: {notes, plural, one {# note gets} other {# notes get}} an id at the end of each task line, and tasks made in OpenTodo go to OpenTodo.md. A copy of each note is kept in .opentodo/backup before its first change.": "Меняются только строки задач: {notes, plural, one {# заметка получает} few {# заметки получают} many {# заметок получают} other {# заметки получают}} идентификатор в конце каждой строки задачи, а задачи, созданные в OpenTodo, попадают в OpenTodo.md. Копия каждой заметки перед первым изменением сохраняется в .opentodo/backup.",
   "Open in OpenTodo": "Открыть в OpenTodo",
   "Open settings": "Открыть настройки",
   "OpenTodo cannot be reached right now. Nothing was changed; the sync is tried again.": "Сейчас OpenTodo недоступен. Ничего не изменилось; синхронизация повторится.",
@@ -84,6 +86,8 @@
   "Sync folder now": "Синхронизировать папку",
   "Sync now": "Синхронизировать",
   "Sync the folder": "Синхронизировать папку",
+  "Sync the whole vault": "Синхронизировать всё хранилище",
+  "Sync the whole vault?": "Синхронизировать всё хранилище?",
   "Synced by this device ({label}) at {time}.": "Синхронизировано этим устройством ({label}) в {time}.",
   "Synced by {label}, last renewed until {time}. This device does not sync the folder unless you take over.": "Синхронизирует {label}, срок продлён до {time}. Это устройство не синхронизирует папку, пока вы не перехватите.",
   "Synced by {label}, whose lease runs until {time}. This device does not sync the folder.": "Синхронизирует {label}: право на синхронизацию действует до {time}. Это устройство папку не синхронизирует.",
@@ -103,6 +107,8 @@
   "The token, the cached projects and labels and any remembered key are removed from this device.": "Токен, кэш проектов и меток и запомненный ключ удаляются с этого устройства.",
   "The vault is up to date.": "Хранилище актуально.",
   "The vault needs a full token.": "Для хранилища нужен полный токен.",
+  "The whole vault": "Всё хранилище",
+  "The whole vault: folders become projects": "Всё хранилище: папки становятся проектами",
   "There is nothing to send on this line.": "В этой строке нечего отправлять.",
   "These lines are already in OpenTodo.": "Эти строки уже есть в OpenTodo.",
   "This account uses end-to-end encryption. The files of the synced folder hold your tasks in plain text on this device, and in anything that copies the vault, such as Obsidian Sync, iCloud or git.": "В этом аккаунте включено сквозное шифрование. Файлы синхронизируемой папки хранят ваши задачи открытым текстом на этом устройстве и в любой копии хранилища — например, в Obsidian Sync, iCloud или git.",
@@ -148,5 +154,7 @@
   "{n, plural, one {# linked task} other {# linked tasks}} could not be updated while offline. Run \"Fix task links in this note\" again later.": "{n, plural, one {# связанная задача} few {# связанные задачи} many {# связанных задач} other {# связанные задачи}} не удалось обновить в офлайне. Запустите «Исправить ссылки на задачи в этой заметке» позже.",
   "{n, plural, one {# task is still waiting and is discarded} other {# tasks are still waiting and are discarded}}. The token, the cached projects and labels and any remembered key are removed from this device.": "{n, plural, one {# задача всё ещё ждёт и будет удалена} few {# задачи всё ещё ждут и будут удалены} many {# задач всё ещё ждут и будут удалены} other {# задачи всё ещё ждут и будут удалены}}. Токен, кэш проектов и меток и запомненный ключ удаляются с этого устройства.",
   "{n, plural, one {# task sent to OpenTodo} other {# tasks sent to OpenTodo}}": "{n, plural, one {# задача отправлена в OpenTodo} few {# задачи отправлены в OpenTodo} many {# задач отправлено в OpenTodo} other {# задачи отправлено в OpenTodo}}",
-  "{server} does not look like an OpenTodo server.": "{server} не похож на сервер OpenTodo."
+  "{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.": "{n, plural, one {# строка задач пропала} few {# строки задач пропали} many {# строк задач пропало} other {# строки задач пропали}} из ваших заметок, поэтому эта синхронизация переместит {n, plural, one {# задачу} few {# задачи} many {# задач} other {# задачи}} в корзину. Ничего не изменено.",
+  "{server} does not look like an OpenTodo server.": "{server} не похож на сервер OpenTodo.",
+  "{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is.": "{tasks, plural, one {# строка задач в ваших заметках становится задачей} few {# строки задач в ваших заметках становятся задачами} many {# строк задач в ваших заметках становятся задачами} other {# строки задач в ваших заметках становятся задачами}}, а {projects, plural, one {# папка становится проектом} few {# папки становятся проектами} many {# папок становятся проектами} other {# папки становятся проектами}}. Каждая строка остаётся на месте."
 }
