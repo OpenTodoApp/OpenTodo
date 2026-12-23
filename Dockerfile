@@ -12,7 +12,7 @@
 FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
-RUN npm ci --no-audit --no-fund
+RUN npm ci --no-audit --no-fund --ignore-scripts
 COPY web/ ./
 # Shared test fixtures the web type check imports (Go and TS activity rules and
 # statistics definitions, synced and encrypted fields must agree).

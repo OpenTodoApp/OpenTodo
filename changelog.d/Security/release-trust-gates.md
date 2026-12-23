@@ -1,0 +1,1 @@
+- **Stricter checks around releases.** A release is now built only from a commit on `main`, with no cached build inputs and no package install scripts for the web app; CI also analyses its own workflows and fails on a known vulnerability in the web app's packages. Nothing changes for people running a server.
