@@ -1757,7 +1757,7 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
    never shows, and it fades out before the first rows. Decoration only, under the content and never in a print. */
 .phone-glow {
   position: absolute; inset-inline: 0; top: var(--safe-top); height: 20rem; z-index: -1; pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent 0, #000 5rem, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, black 5rem, black 55%, transparent 100%);
   background:
     radial-gradient(75% 45% at 14% 32%, color-mix(in oklab, var(--glow-a, var(--ot-accent)) 20%, transparent), transparent 70%),
     radial-gradient(60% 40% at 92% 36%, color-mix(in oklab, var(--glow-b, var(--ot-info)) 12%, transparent), transparent 70%);
