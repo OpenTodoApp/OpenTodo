@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -83,7 +84,13 @@ func (s *Server) announceSetupCode() {
 	}
 	if s.auth.SetupCodeRequired() {
 		if code != "" {
-			s.log.Warn("No owner account exists yet. To create it from another machine, enter this setup code on the setup screen: "+code+
+			// Printed even when OPENTODO_LOG_LEVEL hides warnings: without it, only a
+			// browser on this machine could create the owner.
+			ctx, level := context.Background(), slog.LevelWarn
+			for !s.log.Enabled(ctx, level) && level < slog.LevelError+8 {
+				level += 4
+			}
+			s.log.Log(ctx, level, "No owner account exists yet. To create it from another machine, enter this setup code on the setup screen: "+code+
 				" (only a browser on this machine itself, without a proxy, needs no code).", "setup_code", code)
 		}
 		return

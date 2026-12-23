@@ -40,8 +40,8 @@ A server with no accounts SHALL let the first visitor create an account, and tha
 - **WHEN** the server starts without `OPENTODO_SETUP_CODE`, no account and no setup token, and a client on a public address registers without a code through an IP address
 - **THEN** the status says a setup code is required, and the registration is refused with 403 `setup_code_invalid` and creates no account
 
-#### Scenario: Code off by default
-- **WHEN** the server starts with `OPENTODO_SETUP_CODE=off` (the default before this change), no account and no setup token, and a client on a public address registers without a code through an IP address or a local name
+#### Scenario: Code turned off
+- **WHEN** the server starts with `OPENTODO_SETUP_CODE=off`, no account and no setup token, and a client on a public address registers without a code through an IP address or a local name
 - **THEN** the log has one warning that the first visitor becomes the owner, the status says no setup code is required, and the account becomes the owner
 
 #### Scenario: Domain name without a base URL
