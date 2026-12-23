@@ -2690,6 +2690,9 @@
     "web/src/ui/ActionMenu.tsx",
     "web/src/ui/overlay/Popover.tsx"
   ],
+  "Back from Someday": [
+    "web/src/lib/undoActions.ts"
+  ],
   "Back on track": [
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitSection.tsx",
@@ -2981,6 +2984,9 @@
   ],
   "Briefing": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Bring back from Someday": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Bring back {title} from Someday": [
     "web/src/app/palette/registry.ts"
@@ -21980,6 +21986,7 @@
     "web/src/app/surfaces/useTodayView.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
+    "web/src/app/task-list/dayOrderDrop.ts",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/lib/boardTemplates.ts",
@@ -27609,6 +27616,9 @@
     "web/src/app/notes/NotesStream.tsx",
     "web/src/lib/noteBulk.ts",
     "web/src/lib/rules/sentence.ts"
+  ],
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": [
+    "web/src/lib/bulk.ts"
   ],
   "{n, plural, one {# open task and its subtasks are copied; completed work, comments and reminders are not.} other {# open tasks and their subtasks are copied; completed work, comments and reminders are not.}}": [
     "web/src/app/TemplateDialogs.tsx"

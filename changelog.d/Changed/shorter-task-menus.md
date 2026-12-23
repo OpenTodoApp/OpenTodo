@@ -1,0 +1,1 @@
+- **Shorter task menus, and Someday undone in one click.** Picking Someday again brings a parked task back, and its right-click menu offers Bring back from Someday. A task's "…" menu no longer offers Start tracking or Focus on this task while those features are off, and Assign is left out for someone who shares no project (#3503).

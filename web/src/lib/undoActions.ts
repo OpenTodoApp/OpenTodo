@@ -724,6 +724,22 @@ export async function parkUndoable(id: string): Promise<UndoableResult> {
   return apply([{ entity: 'task', entityId: id, patch: withStartTime(task, patch) }], t('Moved to Someday'))
 }
 
+/**
+ * Bring a parked task back from Someday (#3503): the start cleared, as N and the palette
+ * do, as one step with Undo. A task that is not parked writes nothing.
+ */
+export async function unparkUndoable(id: string): Promise<UndoableResult> {
+  const { tasks } = await readTicked([id])
+  const task = tasks[0]
+  if (!task || task.start !== 'someday') return { entry: null, label: '' }
+  // A repeating task is written through updateTask, so the change carries to its series, as parking it is.
+  if (task.recurrence) {
+    await updateTask(id, { start: null })
+    return { entry: null, label: '' }
+  }
+  return apply([{ entity: 'task', entityId: id, patch: withStartTime(task, { start: null }) }], t('Back from Someday'))
+}
+
 /** The toast after a part is set: "Moved to Morning", "Moved to Any time". */
 const movedTo = (part: DayPart | null) => (part ? t('Moved to {part}', { part: dayPartName(part) }) : t('Moved to Any time'))
 

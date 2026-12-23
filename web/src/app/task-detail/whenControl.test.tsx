@@ -105,6 +105,14 @@ describe('WhenControl', () => {
     await queued(id, from)
     expect(await queuedFields(id, from)).toMatchObject({ start: 'someday', due: null })
 
+    // Someday again brings it back (#3503), one step with Undo.
+    await waitFor(() => seg('start').querySelector('[data-choice="someday"]')?.getAttribute('aria-checked') === 'true', 'Someday chosen')
+    from = await mark()
+    await click([...seg('start').querySelectorAll('button')].find((b) => b.textContent?.includes('Someday'))!)
+    await queued(id, from)
+    expect(await queuedFields(id, from)).toMatchObject({ start: null })
+    await mutate('task', id, { start: 'someday' })
+
     from = await mark()
     await click(seg('start').querySelector('[data-choice="tomorrow"]')!)
     await queued(id, from)
