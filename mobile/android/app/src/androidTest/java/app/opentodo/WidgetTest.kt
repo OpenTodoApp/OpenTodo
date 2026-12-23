@@ -118,6 +118,28 @@ class WidgetTest {
         assertTrue(lines().isEmpty())
     }
 
+    @Test fun mixedViewHighlightsOnlyOverdueDates() {
+        val prefs = Prefs(context)
+        prefs.setWidgetView(widgetId, ViewWidgetConfig(views = setOf("/today", "/upcoming")).toJson())
+        prefs.widget = """{
+            "tasks":[{"id":"late","date":"2026-10-20","overdue":true}],
+            "upcoming":{"tasks":[{"id":"next","date":"2026-10-23"}]}
+        }"""
+        val factory = ViewListFactory(context, widgetId)
+        factory.onDataSetChanged()
+        assertEquals(2, factory.count)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val row = factory.getViewAt(0).apply(context, FrameLayout(context))
+            val date = row.findViewById<TextView>(R.id.date)
+            assertEquals(context.getColor(R.color.overdue), date.currentTextColor)
+            factory.getViewAt(1).reapply(context, row)
+            assertEquals(View.VISIBLE, date.visibility)
+            assertEquals(context.getColor(R.color.widget_muted), date.currentTextColor)
+            factory.getViewAt(0).reapply(context, row)
+            assertEquals(context.getColor(R.color.overdue), date.currentTextColor)
+        }
+    }
+
     @Test fun drawsTheTodayListAsAScrollingList() {
         val requests = server.paths.size
         WidgetStore.publish(context, """{"updatedAt":${System.currentTimeMillis()},"locked":false,"count":3,"overdue":1,"actions":["complete"],

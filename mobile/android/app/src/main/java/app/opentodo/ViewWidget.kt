@@ -123,7 +123,10 @@ internal class ViewListFactory(private val context: Context, private val widgetI
                     else -> item.row.date
                 }
                 WidgetRows.row(context, item.row, canComplete && !item.row.projected,
-                    date?.let { TodayWidget.shortDate(it, monthDay) }, if (upcoming) item.row.date else null, style, source.path)
+                    date?.let { TodayWidget.shortDate(it, monthDay) }, if (upcoming) item.row.date else null, style, source.path).apply {
+                    // The shared layout defaults to red for Today's overdue dates. Mixed lists also show future dates.
+                    if (date != null) setTextColor(R.id.date, context.getColor(if (item.row.overdue) R.color.overdue else R.color.widget_muted))
+                }
             }
             is WidgetModel.Item.Heading -> WidgetRows.heading(
                 context,
