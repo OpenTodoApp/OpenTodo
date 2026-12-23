@@ -65,10 +65,18 @@ describe('Today grouped by Time of day', () => {
     expect(dayOrderDrop(c, nine, `task:${a.id}`, 0, rowY(groups, a.id, 'top'))?.drop.part).toBe('afternoon')
   })
 
-  it('takes no line in Earlier, nor for a part the user may not change, and a viewer still orders within a part', () => {
+  it('a late task dropped on a line of the day is planned for today (#3487); nothing goes into Earlier', () => {
     render(groups)
-    expect(dayOrderDrop(c, late, `task:${a.id}`, 0, rowY(groups, a.id, 'top'))).toBeNull()
+    expect(dayOrderDrop(c, late, `task:${a.id}`, 0, rowY(groups, a.id, 'top'))).toEqual({
+      indicator: { id: a.id, zone: 'before', note: 'Move to Afternoon' },
+      drop: { kind: 'day', at: { before: a.id }, date: TODAY, part: 'afternoon' },
+    })
+    expect(dayOrderDrop(c, late, `task:${untimed.id}`, 0, rowY(groups, untimed.id, 'top'))?.indicator.note).toBe('Move to Today')
     expect(dayOrderDrop(c, a, `task:${late.id}`, 0, rowY(groups, late.id, 'top'))).toBeNull()
+  })
+
+  it('takes no line for a part the user may not change, and a viewer still orders within a part', () => {
+    render(groups)
     const viewer = { ...c, canEdit: () => false }
     expect(dayOrderDrop(viewer, untimed, `task:${a.id}`, 0, rowY(groups, a.id, 'top'))).toBeNull()
     expect(dayOrderDrop(viewer, b, `task:${a.id}`, 0, rowY(groups, a.id, 'top'))?.drop).toEqual({ kind: 'day', at: { before: a.id } })
