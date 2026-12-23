@@ -10,7 +10,7 @@ import { sync } from './engine'
 import { MemoryFiles, testCrypter, VectorServer } from './memory'
 import { newState, STATE_PATH } from './state'
 import type { Op } from './store'
-import { LimitError, OwnedError, type Owner } from './types'
+import { LimitError, OwnedError, TrashError, type Owner } from './types'
 
 interface Step {
   name: string
@@ -25,6 +25,8 @@ interface Step {
   takeOver?: boolean
   owner?: Owner
   device?: string
+  whole?: boolean
+  allowTrash?: boolean
   want: { error?: string; message?: string; pushed: Op[]; files: Record<string, string>; report?: unknown; state?: unknown }
 }
 
@@ -70,12 +72,14 @@ describe('shared sync vectors', () => {
           report = await sync({
             files, transport: server, crypter: c.encrypted ? testCrypter : null, userID: c.user, zone: c.loc, now: () => step.now,
             readOnly: step.readOnly, dryRun: step.dryRun, takeOver: step.takeOver, owner: step.owner ?? null,
-            state: step.init ? newState('default', 'https://todo.example.com', step.device ?? 'vault:random') : null,
+            state: step.init ? { ...newState('default', 'https://todo.example.com', step.device ?? 'vault:random'), ...(step.whole ? { whole: true } : {}) } : null,
+            allowTrash: step.allowTrash,
             newDevice: () => step.device ?? 'vault:random',
           })
         } catch (err) {
           if (err instanceof LimitError) error = 'limit'
           else if (err instanceof OwnedError) error = 'owned'
+          else if (err instanceof TrashError) error = 'trash'
           else throw err
           message = (err as Error).message
         }

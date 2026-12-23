@@ -69,6 +69,9 @@ export function stateJSON(st: State): Record<string, unknown> {
   if (st.notes_seeded) out.notes_seeded = st.notes_seeded
   if (st.note_files && Object.keys(st.note_files).length > 0) out.note_files = st.note_files
   if (st.viewing && st.viewing.length > 0) out.viewing = st.viewing
+  if (st.whole) out.whole = true
+  if (st.folders && Object.keys(st.folders).length > 0) out.folders = st.folders
+  if (st.exclude && st.exclude.length > 0) out.exclude = st.exclude
   return out
 }
 

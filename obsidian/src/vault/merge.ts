@@ -259,7 +259,7 @@ function sectionOf(e: Engine, m: MergeRun, pid: string, name: string): string {
 }
 
 /** Gives new lines their ids, keeps lines with an unknown id as text and records where every task line sits. */
-function placeTasks(e: Engine, m: MergeRun): void {
+export function placeTasks(e: Engine, m: MergeRun): void {
   const seen = new Map<string, number>()
   const taken = new Set<string>()
   for (const p of sortedKeys(e.parsed)) {
@@ -283,6 +283,8 @@ function placeTasks(e: Engine, m: MergeRun): void {
         id = e.newID('task', p, raw, String(seen.get(k)))
         n.line.id = id
         e.fresh.add('task:' + id)
+        if (!e.freshLines.has(p)) e.freshLines.set(p, new Map())
+        e.freshLines.get(p)!.set(`${raw}\x00${seen.get(k)}`, id)
       }
       taken.add(id)
     })
@@ -296,7 +298,7 @@ function placeTasks(e: Engine, m: MergeRun): void {
         pl.parent = parent.line.id
         key = `${p}\x00child\x00${parent.line.id}`
       }
-      if (utf8(noteText(n)).length > MAX_NOTE_BYTES && walkErrs.length === 0) {
+      if (!e.st.whole && utf8(noteText(n)).length > MAX_NOTE_BYTES && walkErrs.length === 0) {
         walkErrs.push(new LimitError(`${p}: the note of ${goQuote(n.line.title)} is larger than 64 KB, the limit for a note`))
       }
       m.placed.set(n.line.id, pl)
@@ -355,7 +357,7 @@ function rawLines(n: Node, indent: string): string[] {
 }
 
 /** Tasks whose line left a changed file: trashed when the app did not change them, written back otherwise (D7). */
-function removedLines(e: Engine, m: MergeRun): void {
+export function removedLines(e: Engine, m: MergeRun): void {
   const children = new Map<string, string[]>()
   for (const id of S.ids(e.app, 'task')) {
     const r = S.get(e.app, 'task', id)

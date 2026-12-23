@@ -82,6 +82,8 @@ export interface Options {
   newDevice?: () => string
   /** Plaintext of ciphertext values opened by earlier syncs, keyed by entity, id, field and value; kept by the caller so a sync opens only new values. */
   plain?: Map<string, string | null>
+  /** Lets a whole-vault sync trash more than MAX_TRASH tasks. */
+  allowTrash?: boolean
 }
 
 export interface Event {
@@ -146,6 +148,19 @@ export interface State {
   notes_seeded?: boolean
   note_files?: Record<string, { path: string; hash: string }>
   viewing?: string[]
+  /** A whole Obsidian vault (state.go State.Whole): folders are projects, lines stay in their notes. */
+  whole?: boolean
+  /** A vault folder → its project, in a whole vault. */
+  folders?: Record<string, string>
+  /** Folders and files a whole vault never reads. */
+  exclude?: string[]
+}
+
+/** A whole-vault sync that would trash more than MAX_TRASH tasks (whole.go TrashError); nothing was changed. */
+export class TrashError extends Error {
+  constructor(public n: number) {
+    super(`the sync would trash ${n} tasks whose lines are gone; nothing was changed`)
+  }
 }
 
 /** A sync stopped by a vault limit; nothing was written or pushed. */

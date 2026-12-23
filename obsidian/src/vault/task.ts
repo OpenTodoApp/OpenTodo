@@ -108,6 +108,14 @@ function fileProj(e: Engine, m: MergeRun, pl: Place, baseP: Proj | null): Proj {
   if (blocked !== null) p.set('blocked', blocked)
   if (m.av.undecryptable.has(`task:${id}:title`)) p.delete('title')
   if (m.av.undecryptable.has(`task:${id}:description`)) p.delete('note')
+  if (e.st.whole) {
+    // A whole vault syncs a line's own fields: the text under it stays the
+    // note's, and its nesting counts only when the line is new (task.go).
+    p.delete('note')
+    p.delete('section')
+    if (baseP) p.delete('parent')
+    return p
+  }
   if (baseP) {
     const bp = baseP.get('parent') ?? ''
     if (pl.parent === '' && bp !== '' && (m.placed.get(bp)?.path ?? '') !== pl.path) p.set('parent', bp)

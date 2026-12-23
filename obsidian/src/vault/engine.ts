@@ -12,7 +12,8 @@ import { merge } from './merge'
 import { plan } from './plan'
 import { checkOwner, loadState, LEASE_MS, randomDevice, saveState, takeOver } from './state'
 import * as S from './store'
-import { LimitError, TaskNotesError, type Event, type FileState, type Options, type Reply, type Report, type Request, type State } from './types'
+import { excluded, loadWholeConfig, MAX_TRASH, mergeWhole, planWhole, trashCount, type WholeConfig } from './whole'
+import { LimitError, TaskNotesError, TrashError, type Event, type FileState, type Options, type Reply, type Report, type Request, type State } from './types'
 import { isCiphertext, View } from './view'
 import { localDateTime } from './zone'
 
@@ -71,6 +72,11 @@ export class Engine {
   held = new Map<string, number>()
   /** Plaintext of ciphertext values: entity\0id\0field\0value → text, null when it does not open. */
   plain: Map<string, string | null>
+  /** Ids given to new lines, by file and by the line's text and occurrence (engine.go freshLines). */
+  freshLines = new Map<string, Map<string, string>>()
+  /** A whole vault's reading of Obsidian's settings, and the note each line was found in this run (whole.ts). */
+  whole: WholeConfig | null = null
+  wholePlaced: Map<string, string> | null = null
 
   constructor(public o: Options, st: State) {
     this.st = st
@@ -350,7 +356,7 @@ export class Engine {
     const onDisk = new Set(all)
     // Notes/ holds the standalone notes `ot vault` syncs (vault-notes); they are no project files.
     const notes = this.st.notes || Object.keys(this.st.note_files ?? {}).length > 0
-    const paths = all.filter((p) => vaultFile(p) && !(notes && p.startsWith(NOTES_DIR + '/'))).sort()
+    const paths = all.filter((p) => vaultFile(p) && !(notes && p.startsWith(NOTES_DIR + '/')) && !(this.whole && excluded(this.whole, p))).sort()
     for (const p of paths) {
       const text = await files.read(p)
       if (text !== null) this.disk.set(p, text)
@@ -366,9 +372,20 @@ export class Engine {
       const text = this.disk.get(p)!
       const fs = own(this.st.files, p) ? this.st.files[p] : undefined
       if (fs && fs.hash === hashOf(text)) continue
+      if (this.whole && utf8(text).length > MAX_FILE_BYTES) {
+        // A big note in a whole vault is left alone, not a stop (engine.go scan).
+        this.warn(`${p} is larger than 1 MB; its task lines are not synced`)
+        this.disk.delete(p)
+        continue
+      }
       if (utf8(text).length > MAX_FILE_BYTES) throw new LimitError(`${p} is larger than 1 MB, the limit for a vault file`)
       let lines = 0
       for (const l of text.split('\n')) if (isTaskLine(l)) lines++
+      if (lines > MAX_FILE_LINES && this.whole) {
+        this.warn(`${p} holds ${lines} task lines, more than ${MAX_FILE_LINES}; its task lines are not synced`)
+        this.disk.delete(p)
+        continue
+      }
       if (lines > MAX_FILE_LINES) throw new LimitError(`${p} holds ${lines} task lines; the limit for a vault file is ${MAX_FILE_LINES}`)
       this.changed.add(p)
     }
@@ -505,6 +522,7 @@ export async function sync(o: Options): Promise<Report> {
   }
   const e = new Engine(o, st)
   e.takeOver = taken
+  if (st.whole) e.whole = await loadWholeConfig(o.files, st.exclude ?? [])
   await e.scan()
   // A file that held text when the sync last wrote it and is empty now, or cut
   // short of it, is an editor's save in progress (engine.go halfSaved): held
@@ -520,7 +538,8 @@ export async function sync(o: Options): Promise<Report> {
   await e.pull()
   await e.openAll(e.base)
   await e.openAll(e.app)
-  if (!o.readOnly) await merge(e)
+  if (!o.readOnly && st.whole) await mergeWhole(e)
+  else if (!o.readOnly) await merge(e)
   e.ops = [...e.reseed, ...(await e.build())]
   const trial = S.clone(e.app)
   for (const op of e.ops) S.apply(trial, op)
@@ -529,9 +548,13 @@ export async function sync(o: Options): Promise<Report> {
   if (o.dryRun) {
     if (e.ops.length > 0) e.rep.planned = e.ops
     e.app = trial
-    await plan(e, true)
+    await (st.whole ? planWhole(e, true) : plan(e, true))
     e.rep.cursor = e.startCursor
     return e.rep
+  }
+  if (st.whole && !o.allowTrash) {
+    const n = trashCount(e.ops)
+    if (n > MAX_TRASH) throw new TrashError(n)
   }
   if (!o.readOnly && e.ops.length > 0) await e.push(e.ops)
   for (const op of e.ops) {
@@ -540,7 +563,7 @@ export async function sync(o: Options): Promise<Report> {
     S.apply(e.app, ts === undefined ? op : { ...op, ts })
   }
   await e.openAll(e.app)
-  await plan(e, false)
+  await (st.whole ? planWhole(e, false) : plan(e, false))
   e.saveBase()
   st.initialized = true
   if (o.owner) {
