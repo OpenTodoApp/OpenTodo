@@ -3067,6 +3067,11 @@
           "name": "adopt",
           "type": "bool",
           "description": "accept a folder that already holds .md files; they become projects on the first sync"
+        },
+        {
+          "name": "whole",
+          "type": "bool",
+          "description": "sync a whole Obsidian vault: its folders become projects, task lines stay in their notes and only task lines change"
         }
       ],
       "writes": true,
@@ -3137,6 +3142,11 @@
           "name": "take-over",
           "type": "bool",
           "description": "sync a folder another device owns from this machine: a new vault device, and a first sync that keeps the server's values and lists differing lines in conflict files"
+        },
+        {
+          "name": "allow-trash",
+          "type": "bool",
+          "description": "in a whole vault, trash the tasks of more than 20 removed lines in one sync"
         }
       ],
       "writes": true,
@@ -3326,6 +3336,11 @@
       "code": "vault_owned",
       "exit": 2,
       "meaning": "another device syncs this vault folder; nothing was sent: --take-over syncs it here instead"
+    },
+    {
+      "code": "vault_trash",
+      "exit": 2,
+      "meaning": "a whole vault would trash the tasks of more than 20 removed lines; nothing was changed: --allow-trash trashes them"
     },
     {
       "code": "issues_disabled",

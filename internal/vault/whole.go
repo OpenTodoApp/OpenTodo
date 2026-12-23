@@ -273,7 +273,7 @@ func (c wholeConfig) dropFilter(l *Line) {
 	l.Tags = tags
 }
 
-// folderProject finds or creates the project of a vault folder: the one the
+// wholeFolder finds or creates the project of a vault folder: the one the
 // folder was matched to before, else a live project of the same name under
 // the parent folder's project, else a new one.
 func (e *engine) wholeFolder(m *mergeRun, dir string) string {
@@ -290,8 +290,8 @@ func (e *engine) wholeFolder(m *mergeRun, dir string) string {
 		pid = m.av.childNamed(parent, name)
 	}
 	if pid == "" {
-		for d, id := range e.st.Folders {
-			if e.fresh["project:"+id] && wholeDir(d) == wholeDir(dir) && strings.EqualFold(path.Base(d), name) {
+		for _, d := range sortedKeys(e.st.Folders) {
+			if id := e.st.Folders[d]; e.fresh["project:"+id] && wholeDir(d) == wholeDir(dir) && strings.EqualFold(path.Base(d), name) {
 				pid = id
 			}
 		}
