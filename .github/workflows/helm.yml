@@ -34,7 +34,6 @@ jobs:
         with:
           package-manager-cache: false
           node-version: 24
-          package-manager-cache: false
       - run: helm lint --strict deploy/helm/opentodo
       - run: helm template opentodo deploy/helm/opentodo > /dev/null
       - name: Render with an Ingress, an existing Secret and claim

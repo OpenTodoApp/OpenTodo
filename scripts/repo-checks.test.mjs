@@ -1331,8 +1331,10 @@ test('no two importable web modules differ only in letter case', () => {
 const workflowTrust = {
   'ci.yml': {
     secrets: ['ANDROID_KEYSTORE_BASE64', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD', 'CLAUDE_PLUGIN_DEPLOY_KEY', 'GITHUB_TOKEN', 'OBSIDIAN_DEPLOY_KEY', 'PLAY_SERVICE_ACCOUNT_JSON', 'PLAY_UPLOAD_KEYSTORE_BASE64', 'PLAY_UPLOAD_KEYSTORE_PASSWORD', 'PLAY_UPLOAD_KEY_ALIAS', 'PLAY_UPLOAD_KEY_PASSWORD', 'WEB_SIGNING_KEY'],
-    write: ['docker:packages', 'release:attestations', 'release:contents'],
+    write: ['docker:id-token', 'docker:packages', 'release:attestations', 'release:contents', 'release:id-token'],
     environments: ['release', 'signing', 'web-signing'],
+    // ios-testflight and packages: the called workflows read their own secrets, listed below.
+    inherit: 2,
   },
   'helm.yml': { secrets: ['GITHUB_TOKEN'], write: ['publish:packages'] },
   'ios-register-ids.yml': { secrets: ['APPLE_TEAM_ID', 'ASC_ISSUER_ID', 'ASC_KEY_ID', 'ASC_KEY_P8'], environments: ['release'] },
@@ -1355,15 +1357,22 @@ test('workflows hold only the listed secrets, environments and write permissions
     const secrets = [...new Set([...text.matchAll(/(?<![\w.])secrets\.([A-Za-z0-9_]+)/g)].map((m) => m[1]))].sort()
     assert.deepEqual(secrets, [...(want.secrets ?? [])].sort(), `${f}: secrets differ from workflowTrust`)
     assert.doesNotMatch(text, /secrets\[/, `${f}: name each secret, never secrets[...]`)
+    assert.doesNotMatch(text, /toJSON\(\s*secrets\s*\)/, `${f}: never pass all secrets`)
+    assert.doesNotMatch(text, /^\s*permissions:[ \t]*\{(?!\s*\})/m, `${f}: write permissions as a block, not flow style`)
+    assert.doesNotMatch(text, /^\s+environment:[ \t]*\$\{\{/m, `${f}: name the environment, never an expression`)
+    assert.doesNotMatch(text, /^\s+environment:[ \t]*\n\s+name:[ \t]*\$\{\{/m, `${f}: name the environment, never an expression`)
     const environments = [...new Set([...text.matchAll(/^\s+environment:[ \t]*(\S.*)$/gm)].map((m) => m[1].trim()))]
       .map((e) => (e === '' ? null : e)).filter(Boolean)
     const named = [...text.matchAll(/^\s+environment:[ \t]*\n\s+name:[ \t]*(\S+)/gm)].map((m) => m[1])
     const envs = [...new Set([...environments, ...named])].sort()
     assert.deepEqual(envs, [...(want.environments ?? [])].sort(), `${f}: environments differ from workflowTrust`)
     const top = text.slice(0, text.indexOf('\njobs:'))
-    const write = [...top.matchAll(/^ {2}([a-z-]+): write$/gm)].map((m) => `*:${m[1]}`)
-    for (const [id, block] of Object.entries(jobsOf(text))) for (const m of block.matchAll(/^ {6}([a-z-]+): write$/gm)) write.push(`${id}:${m[1]}`)
+    const write = [...top.matchAll(/^ {2}([a-z-]+): write(?:\s+#.*)?$/gm)].map((m) => `*:${m[1]}`)
+    for (const [id, block] of Object.entries(jobsOf(text))) for (const m of block.matchAll(/^ {6}([a-z-]+): write(?:\s+#.*)?$/gm)) write.push(`${id}:${m[1]}`)
     assert.deepEqual(write.sort(), [...(want.write ?? [])].sort(), `${f}: write permissions differ from workflowTrust`)
+    for (const m of text.matchAll(/^( *)([a-z-]+):[ \t]*write\b/gm)) assert.ok([2, 6].includes(m[1].length) || m[2].startsWith('permission-'), `${f}: ${m[2]}: write sits where the trust list cannot see it`)
+    const inherit = (text.match(/^\s+secrets: inherit$/gm) ?? []).length
+    assert.equal(inherit, want.inherit ?? 0, `${f}: secrets: inherit differs from workflowTrust`)
     assert.doesNotMatch(text, /permissions:\s*write-all/, `${f}: no write-all`)
   }
 })
@@ -1379,13 +1388,13 @@ test('no workflow runs on pull_request_target, and workflow_run only for the nig
   }
 })
 
-test('the signing jobs refuse a tag that is not on main or a release branch', () => {
+test('the signing jobs refuse a tag that is not on main', () => {
   const jobs = jobsOf(read('.github/workflows/ci.yml'))
   for (const id of ['web-sign', 'android-sign']) {
     const steps = jobs[id].split(/\n\s+- /)
     const checkout = steps.findIndex((st) => st.startsWith('uses: actions/checkout@'))
     assert.ok(checkout > 0, `${id}: checks out the code`)
-    assert.match(steps[checkout + 1] ?? '', /^name: The tag is on main or a release branch\n\s+run: scripts\/release\/check-tag-origin\.sh/, `${id}: check the tag right after the checkout, before any key is read`)
+    assert.match(steps[checkout + 1] ?? '', /^name: The tag is on main\n\s+run: scripts\/release\/check-tag-origin\.sh/, `${id}: check the tag right after the checkout, before any key is read`)
   }
 })
 
@@ -1451,9 +1460,33 @@ test('npm packages have a compatible licence and no new install script', () => {
 test('CI fails on a high workflow finding and on a known vulnerability in a shipped npm package', () => {
   const checks = jobsOf(read('.github/workflows/ci.yml')).checks
   assert.match(checks, /run: make workflow-lint/)
-  assert.match(checks, /run: make deps-audit/)
+  assert.match(checks, /\n\s+make deps-audit\n/)
+  assert.match(checks, /git diff --quiet "\$BASE" HEAD -- web\/package-lock\.json/, 'a pull request checks when its lockfile changed')
   const make = read('Makefile')
   assert.match(make, /^ZIZMOR_VERSION := \d+\.\d+\.\d+$/m, 'zizmor runs at one exact version')
   assert.match(make, /zizmor==\$\(ZIZMOR_VERSION\) --offline --min-severity high \.github\//)
   assert.match(make, /npm audit --omit=dev --audit-level=high/)
+})
+
+test('no workflow repeats a key in one mapping', () => {
+  // GitHub refuses such a workflow, and neither zizmor nor the other checks notice.
+  for (const f of workflowFiles()) {
+    const stack = []
+    read(f).split('\n').forEach((line, i) => {
+      if (/^\s*(#|$)/.test(line)) return
+      const m = line.match(/^(\s*)(- )?([A-Za-z0-9_.-]+):(\s|$)/)
+      const indent = line.length - line.trimStart().length
+      while (stack.length && stack.at(-1).indent > indent) stack.pop()
+      if (/^\s*- /.test(line)) {
+        while (stack.length && stack.at(-1).indent >= indent) stack.pop()
+        stack.push({ indent: indent + 2, keys: new Set() })
+      }
+      if (!m) return
+      const at = indent + (m[2] ? 2 : 0)
+      let top = stack.at(-1)
+      if (!top || top.indent < at) { top = { indent: at, keys: new Set() }; stack.push(top) }
+      assert.ok(!top.keys.has(m[3]), `${f}:${i + 1}: ${m[3]} is already defined in this mapping`)
+      top.keys.add(m[3])
+    })
+  }
 })

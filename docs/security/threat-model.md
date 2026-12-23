@@ -469,7 +469,7 @@ Someone takes over a GitHub account with write access to the repository, or the 
 
 **Defended.**
 - Publishing from write access alone: release tags are created only by organization owners, and every job that reads a signing key or publishes to a store waits for a person to approve it in a protected environment.
-- Releasing a commit that never reached `main` or a `release/*` branch.
+- Releasing a commit that never reached `main`.
 - Using a cache another run wrote to change a release build.
 - Quietly giving a workflow a new secret, environment, write permission or a trigger that runs untrusted code with secrets.
 - Switching signed web app refusal back off once a release turned it on.
@@ -482,7 +482,7 @@ Someone takes over a GitHub account with write access to the repository, or the 
 - A signed web app list that says `refuse: true` keeps every device that installed it refusing unsigned updates ([Signed app code](signed-app.md)).
 
 **Verified by.**
-- `scripts/repo-checks.test.mjs`: "workflows hold only the listed secrets, environments and write permissions", "no workflow runs on pull_request_target…", "the signing jobs refuse a tag that is not on main or a release branch", "release builds use no cache another run wrote…", "signed web app refusal, once on, stays on".
+- `scripts/repo-checks.test.mjs`: "workflows hold only the listed secrets, environments and write permissions", "no workflow runs on pull_request_target…", "the signing jobs refuse a tag that is not on main", "release builds use no cache another run wrote…", "signed web app refusal, once on, stays on".
 - `scripts/release/check-tag-origin.test.mjs`; `make workflow-lint`.
 
 **Not defended.**
@@ -653,7 +653,7 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
 - **Code:** `.github/workflows/ci.yml`, `packages.yml`, `ios-testflight.yml`, `scripts/release/`, `internal/websign`.
 - **Controls:**
   - Release tags only from organization owners; signing and publishing jobs in protected environments.
-  - The tag's commit must be on `main` or a `release/*` branch before a key is read.
+  - The tag's commit must be on `main` before a key is read.
   - Release builds use no dependency or image cache, and the shipped web app installs without package scripts.
   - Each workflow's secrets, environments and write permissions are listed in the repository checks; zizmor fails CI on a high finding.
   - GitHub App tokens of the package managers ask for `contents: write` only.

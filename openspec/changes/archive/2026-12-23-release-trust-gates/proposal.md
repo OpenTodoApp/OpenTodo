@@ -5,14 +5,14 @@
 The release chain already publishes only what passed CI, from pinned inputs, with signed and attested artefacts (`ci-release-gates`). This change adds defence in depth around it, so the parts that decide what users receive are checked by machines on every pull request rather than by memory:
 
 - The workflows themselves get static analysis, like the Go and TypeScript code already do.
-- A release is built only from commits that reached `main` or a `release/*` branch, and from nothing another run left in a cache.
+- A release is built only from commits that reached `main`, and from nothing another run left in a cache.
 - What each workflow may hold (secrets, environments, write permissions, triggers) is listed in one place, so any change to it is an explicit, reviewable edit.
 - The web app's shipped npm packages get the same known-vulnerability gate the Go modules have, plus a licence and install-script check.
 
 ## What Changes
 
 - **Workflow analysis.** `make workflow-lint` runs zizmor at one exact version on `.github/`; the `checks` job fails on a high finding. Reviewed exceptions are `# zizmor: ignore[rule] reason` comments on their line.
-- **Release builds from main only.** `scripts/release/check-tag-origin.sh` runs first in the two jobs that read signing keys (`web-sign`, `android-sign`) and stops a tag whose commit is not on `main` or a `release/*` branch; everything after them waits on them.
+- **Release builds from main only.** `scripts/release/check-tag-origin.sh` runs first in the two jobs that read signing keys (`web-sign`, `android-sign`) and stops a tag whose commit is not on `main` (the only branch whose ruleset requires a pull request and CI); everything after them waits on them.
 - **No caches on tags.** On `v*` tags, setup-go, setup-node and setup-gradle run without a cache and the published image builds with `no-cache`; setup-node never turns on caching by itself (`package-manager-cache: false`).
 - **No install scripts for the shipped web build.** `web-build` and the Dockerfile install with `npm ci --ignore-scripts`.
 - **Narrow tokens.** The package-manager jobs ask their GitHub App token for `contents: write` only.

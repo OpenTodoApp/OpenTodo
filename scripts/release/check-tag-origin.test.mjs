@@ -1,5 +1,5 @@
 // scripts/release/check-tag-origin.sh: a release tag must point at a commit on main
-// or on a release/* branch of the remote.
+// of the remote.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -28,14 +28,14 @@ function setup() {
   return { dir, run }
 }
 
-test('a commit on main or a release branch passes, any other commit fails', () => {
+test('a commit on main passes, any other commit fails, a release branch too', () => {
   const { dir, run } = setup()
   try {
     assert.equal(run('origin/main').status, 0)
-    assert.equal(run('origin/release/1.0').status, 0)
+    assert.equal(run('origin/release/1.0').status, 1)
     const other = run('feature')
     assert.equal(other.status, 1)
-    assert.match(other.stderr, /not on main or a release\/\* branch/)
+    assert.match(other.stderr, /not on main/)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
