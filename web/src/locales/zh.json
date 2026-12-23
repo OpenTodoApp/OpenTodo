@@ -8303,7 +8303,7 @@
   "What is it for?": "你打算用它做什么？",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}，仅基础功能。之后都可以在设置中更改。",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}，包含 {features}。之后都可以在设置中更改。",
-  "Apps such as OpenTodoFamily find this server from a code.": "OpenTodoFamily 等应用可通过代码找到此服务器。",
+  "Apps such as OpenTodo Family find this server from a code.": "OpenTodo Family 等应用可通过代码找到此服务器。",
   "Show code": "显示代码",
   "Scan the code with the app, or type the address.": "用应用扫描代码，或输入地址。",
   "QR code of this server’s address": "此服务器地址的二维码",

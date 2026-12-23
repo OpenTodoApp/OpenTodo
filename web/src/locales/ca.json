@@ -667,7 +667,7 @@
   "Apply without asking was turned off because an AI assistant changed this routine": "«Aplica sense preguntar» s’ha desactivat perquè un assistent d’IA ha canviat aquesta rutina",
   "Apps such as Claude or ChatGPT that use your tasks, and what they may do.": "Aplicacions com Claude o ChatGPT que fan servir les teves tasques, i què poden fer.",
   "Apps such as DAVx⁵ sync right after a change, through their own push service.": "Aplicacions com DAVx⁵ se sincronitzen just després d’un canvi, a través del seu propi servei de push.",
-  "Apps such as OpenTodoFamily find this server from a code.": "Aplicacions com OpenTodoFamily troben aquest servidor amb un codi.",
+  "Apps such as OpenTodo Family find this server from a code.": "Aplicacions com OpenTodo Family troben aquest servidor amb un codi.",
   "Apps that sign in with OAuth": "Aplicacions que inicien la sessió amb OAuth",
   "Archive": "Arxiva",
   "Archive <strong>{name}</strong>? {kbd}": "Vols arxivar <strong>{name}</strong>? {kbd}",

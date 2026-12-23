@@ -8303,7 +8303,7 @@
   "What is it for?": "Для чего он вам?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, только основы. Всё можно изменить позже в Настройках.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, с функциями: {features}. Всё можно изменить позже в Настройках.",
-  "Apps such as OpenTodoFamily find this server from a code.": "Приложения вроде OpenTodoFamily находят этот сервер по коду.",
+  "Apps such as OpenTodo Family find this server from a code.": "Приложения вроде OpenTodo Family находят этот сервер по коду.",
   "Show code": "Показать код",
   "Scan the code with the app, or type the address.": "Отсканируйте код в приложении или введите адрес.",
   "QR code of this server’s address": "QR-код с адресом этого сервера",
