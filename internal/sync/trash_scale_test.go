@@ -127,28 +127,38 @@ func TestEmptyLargeTrashScales(t *testing.T) {
 			return s.RetentionPass(ctx, 30)
 		}},
 	} {
-		took := map[int]time.Duration{}
-		for _, n := range []int{small, large} {
-			s := newTestService(t)
-			seedImportedTrash(t, s, "u1", n)
-			start := time.Now()
-			res, err := c.purge(s)
-			took[n] = time.Since(start)
-			if err != nil {
-				t.Fatal(err)
+		// One timing on a shared CI runner can come out short for the small
+		// Trash (8.2 seen on a linear purge), so a ratio over the limit is
+		// measured again, up to three times: square growth stays near 16
+		// every time, noise does not.
+		var ratio float64
+		for attempt := 1; attempt <= 3; attempt++ {
+			took := map[int]time.Duration{}
+			for _, n := range []int{small, large} {
+				s := newTestService(t)
+				seedImportedTrash(t, s, "u1", n)
+				start := time.Now()
+				res, err := c.purge(s)
+				took[n] = time.Since(start)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if res.Tasks != n || res.Reminders != n || res.TimeEntries != n || res.Attachments != 1 || len(res.Audience) != 1 {
+					t.Fatalf("%s: purged %+v for %v, want %d tasks, reminders and time entries, 1 attachment, for u1", c.name, res, res.Audience, n)
+				}
+				if left := countRows(t, s, `SELECT COUNT(*) FROM scope_fields WHERE entity IN ('task','reminder','time_entry','attachment')`); left != 0 {
+					t.Fatalf("%s: %d fields left", c.name, left)
+				}
+				if markers := countRows(t, s, `SELECT COUNT(*) FROM purges WHERE entity = 'task'`); markers != n {
+					t.Fatalf("%s: %d task markers, want %d", c.name, markers, n)
+				}
 			}
-			if res.Tasks != n || res.Reminders != n || res.TimeEntries != n || res.Attachments != 1 || len(res.Audience) != 1 {
-				t.Fatalf("%s: purged %+v for %v, want %d tasks, reminders and time entries, 1 attachment, for u1", c.name, res, res.Audience, n)
-			}
-			if left := countRows(t, s, `SELECT COUNT(*) FROM scope_fields WHERE entity IN ('task','reminder','time_entry','attachment')`); left != 0 {
-				t.Fatalf("%s: %d fields left", c.name, left)
-			}
-			if markers := countRows(t, s, `SELECT COUNT(*) FROM purges WHERE entity = 'task'`); markers != n {
-				t.Fatalf("%s: %d task markers, want %d", c.name, markers, n)
+			ratio = float64(took[large]) / float64(took[small])
+			t.Logf("%s (attempt %d): %d tasks %v, %d tasks %v, ratio %.1f", c.name, attempt, small, took[small], large, took[large], ratio)
+			if ratio <= maxRatio {
+				break
 			}
 		}
-		ratio := float64(took[large]) / float64(took[small])
-		t.Logf("%s: %d tasks %v, %d tasks %v, ratio %.1f", c.name, small, took[small], large, took[large], ratio)
 		if ratio > maxRatio {
 			t.Errorf("%s: %d tasks took %.1f times as long as %d, want at most %.0f (linear is about 4)", c.name, large, ratio, small, maxRatio)
 		}
