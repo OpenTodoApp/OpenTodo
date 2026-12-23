@@ -36,9 +36,11 @@
   "Lock": "Sperren",
   "Mark the line done": "Zeile als erledigt markieren",
   "Morning": "Vormittag",
+  "Move them to the Trash": "In den Papierkorb verschieben",
   "Not sent: {problem}": "Nicht gesendet: {problem}",
   "Not synced yet.": "Noch nicht synchronisiert.",
   "Nothing is waiting to be sent.": "Nichts wartet auf das Senden.",
+  "Only task lines change: {notes, plural, one {# note gets} other {# notes get}} an id at the end of each task line, and tasks made in OpenTodo go to OpenTodo.md. A copy of each note is kept in .opentodo/backup before its first change.": "Nur Aufgabenzeilen ändern sich: {notes, plural, one {# Notiz erhält} other {# Notizen erhalten}} am Ende jeder Aufgabenzeile eine ID, und in OpenTodo erstellte Aufgaben kommen in OpenTodo.md. Vor der ersten Änderung wird eine Kopie jeder Notiz in .opentodo/backup aufbewahrt.",
   "Open in OpenTodo": "In OpenTodo öffnen",
   "Open settings": "Einstellungen öffnen",
   "OpenTodo cannot be reached right now. Nothing was changed; the sync is tried again.": "OpenTodo ist gerade nicht erreichbar. Nichts wurde geändert; die Synchronisierung wird erneut versucht.",
@@ -84,6 +86,8 @@
   "Sync folder now": "Ordner jetzt synchronisieren",
   "Sync now": "Jetzt synchronisieren",
   "Sync the folder": "Ordner synchronisieren",
+  "Sync the whole vault": "Den ganzen Vault synchronisieren",
+  "Sync the whole vault?": "Den ganzen Vault synchronisieren?",
   "Synced by this device ({label}) at {time}.": "Von diesem Gerät ({label}) um {time} synchronisiert.",
   "Synced by {label}, last renewed until {time}. This device does not sync the folder unless you take over.": "Synchronisiert von {label}, zuletzt verlängert bis {time}. Dieses Gerät synchronisiert den Ordner nur, wenn du übernimmst.",
   "Synced by {label}, whose lease runs until {time}. This device does not sync the folder.": "Synchronisiert von {label}, dessen Zuständigkeit bis {time} läuft. Dieses Gerät synchronisiert den Ordner nicht.",
@@ -103,6 +107,8 @@
   "The token, the cached projects and labels and any remembered key are removed from this device.": "Der Token, die zwischengespeicherten Projekte und Labels und ein gemerkter Schlüssel werden von diesem Gerät entfernt.",
   "The vault is up to date.": "Der Vault ist auf dem neuesten Stand.",
   "The vault needs a full token.": "Der Vault braucht ein Token mit vollem Zugriff.",
+  "The whole vault": "Der ganze Vault",
+  "The whole vault: folders become projects": "Der ganze Vault: Ordner werden Projekte",
   "There is nothing to send on this line.": "In dieser Zeile gibt es nichts zu senden.",
   "These lines are already in OpenTodo.": "Diese Zeilen sind bereits in OpenTodo.",
   "This account uses end-to-end encryption. The files of the synced folder hold your tasks in plain text on this device, and in anything that copies the vault, such as Obsidian Sync, iCloud or git.": "Dieses Konto nutzt Ende-zu-Ende-Verschlüsselung. Die Dateien des synchronisierten Ordners enthalten deine Aufgaben im Klartext auf diesem Gerät und überall, wohin der Vault kopiert wird, etwa über Obsidian Sync, iCloud oder git.",
@@ -148,5 +154,7 @@
   "{n, plural, one {# linked task} other {# linked tasks}} could not be updated while offline. Run \"Fix task links in this note\" again later.": "{n, plural, one {# verknüpfte Aufgabe konnte} other {# verknüpfte Aufgaben konnten}} offline nicht aktualisiert werden. Führe „Aufgabenlinks in dieser Notiz reparieren“ später erneut aus.",
   "{n, plural, one {# task is still waiting and is discarded} other {# tasks are still waiting and are discarded}}. The token, the cached projects and labels and any remembered key are removed from this device.": "{n, plural, one {# Aufgabe wartet noch und wird verworfen} other {# Aufgaben warten noch und werden verworfen}}. Der Token, die zwischengespeicherten Projekte und Labels und ein gemerkter Schlüssel werden von diesem Gerät entfernt.",
   "{n, plural, one {# task sent to OpenTodo} other {# tasks sent to OpenTodo}}": "{n, plural, one {# Aufgabe an OpenTodo gesendet} other {# Aufgaben an OpenTodo gesendet}}",
-  "{server} does not look like an OpenTodo server.": "{server} sieht nicht wie ein OpenTodo-Server aus."
+  "{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.": "{n} Aufgabenzeilen fehlen in deinen Notizen, daher würde diese Synchronisierung {n} Aufgaben in den Papierkorb verschieben. Es wurde nichts geändert.",
+  "{server} does not look like an OpenTodo server.": "{server} sieht nicht wie ein OpenTodo-Server aus.",
+  "{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is.": "{tasks, plural, one {# Aufgabenzeile} other {# Aufgabenzeilen}} in deinen Notizen werden zu Aufgaben, und {projects, plural, one {# Ordner wird ein Projekt} other {# Ordner werden Projekte}}. Jede Zeile bleibt, wo sie ist."
 }

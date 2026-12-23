@@ -14,7 +14,7 @@ import { K, type DeviceStorage } from './storage'
 import { tr } from './strings'
 import { sync, vaultFile } from './vault/engine'
 import { loadState, newState, randomDevice, saveState, STATE_PATH } from './vault/state'
-import { LimitError, NewerStateError, NotVaultError, OwnedError, TaskNotesError, type FileAdapter, type Owner, type Report, type Transport } from './vault/types'
+import { LimitError, NewerStateError, NotVaultError, OwnedError, TaskNotesError, TrashError, type FileAdapter, type Owner, type Report, type Transport } from './vault/types'
 import { systemZone } from './vault/zone'
 
 /** Timings (design D6); tests shorten them. */
@@ -35,9 +35,10 @@ export type VaultStatus =
   | { kind: 'locked' }
   | { kind: 'owned'; owner: Owner; leaseUntil: number; running: boolean }
   | { kind: 'tasknotes' }
+  | { kind: 'trash'; n: number }
   | { kind: 'failed'; message: string; retryAt: number }
 
-export type Trigger = 'load' | 'files' | 'interval' | 'visible' | 'command' | 'enable' | 'take-over'
+export type Trigger = 'load' | 'files' | 'interval' | 'visible' | 'command' | 'enable' | 'take-over' | 'allow-trash'
 
 export interface VaultHost {
   store: DeviceStorage
@@ -53,6 +54,13 @@ export interface VaultHost {
   visible(): boolean
   changed(): void
   now?: () => number
+}
+
+/** What syncing the whole vault would do (a dry run before turning it on). */
+export interface WholePreview {
+  tasks: number
+  notes: number
+  projects: number
 }
 
 /** The folder still holds Markdown files: turning sync on adopts them as projects. */
@@ -132,13 +140,14 @@ export class VaultSync {
    * what `ot vault init` does (refusing a folder with Markdown files unless
    * adopt). The folder is kept only when the first sync succeeds.
    */
-  async enable(folder: string, adopt = false): Promise<VaultStatus> {
+  async enable(folder: string, adopt = false, whole = false): Promise<VaultStatus> {
     folder = folder.replace(/^\/+|\/+$/g, '')
     const { state, notes } = await this.check(folder)
-    if (!state && notes > 0 && !adopt) throw new NeedsAdoptError(notes)
+    if (!state && notes > 0 && !adopt && !whole) throw new NeedsAdoptError(notes)
     const prev = this.folder()
     this.host.store.set(K.vaultFolder, folder)
-    const s = await this.run('enable', state ? null : newState('default', this.host.server() ?? '', randomDevice()))
+    const init = state ? null : { ...newState('default', this.host.server() ?? '', randomDevice()), ...(whole ? { whole: true } : {}) }
+    const s = await this.run('enable', init)
     if (s.kind !== 'synced' && s.kind !== 'owned' && s.kind !== 'locked') {
       if (prev === null) this.host.store.remove(K.vaultFolder)
       else this.host.store.set(K.vaultFolder, prev)
@@ -169,6 +178,33 @@ export class VaultSync {
     } catch {
       // No state, or unreadable: nothing to give up.
     }
+  }
+
+  /**
+   * What syncing the whole vault (OpenSpec change obsidian-whole-vault) would
+   * do, from a dry run that pulls from OpenTodo and changes nothing: the task
+   * lines that become tasks, the notes that get ids and the folders that
+   * become projects.
+   */
+  async previewWhole(): Promise<WholePreview> {
+    const c = this.host.client()
+    const account = this.host.account()
+    if (!c || !account) throw new Error(tr('Connect OpenTodo first.'))
+    const report = await sync({
+      files: this.host.files(''), transport: clientTransport(c), crypter: account.encrypted ? this.host.keys.crypter() : null,
+      userID: account.userId, now: () => this.now(), zone: systemZone(), dryRun: true,
+      state: { ...newState('default', this.host.server() ?? '', randomDevice()), whole: true }, owner: this.host.owner(), plain: this.plain,
+    })
+    return {
+      tasks: report.created,
+      notes: (report.files ?? []).filter((p) => !p.endsWith('OpenTodo.md')).length,
+      projects: report.events.filter((e) => e.kind === 'project').length,
+    }
+  }
+
+  /** "Trash them": runs the sync a whole vault stopped because it would trash many tasks at once. */
+  allowTrash(): Promise<VaultStatus> {
+    return this.run('allow-trash')
   }
 
   /** "Take over syncing here" (design D5). */
@@ -211,7 +247,7 @@ export class VaultSync {
    */
   async run(trigger: Trigger, init: ReturnType<typeof newState> | null = null): Promise<VaultStatus> {
     if (this.folder() === null) return this.status
-    const manual = trigger === 'command' || trigger === 'enable' || trigger === 'take-over'
+    const manual = trigger === 'command' || trigger === 'enable' || trigger === 'take-over' || trigger === 'allow-trash'
     if (!manual && this.retryAt > this.now()) return this.status
     if (this.running) {
       if (!manual) {
@@ -248,7 +284,7 @@ export class VaultSync {
     try {
       const report = await sync({
         files: this.host.files(folder), transport: clientTransport(c), crypter: account.encrypted ? this.host.keys.crypter() : null,
-        userID: account.userId, now: () => this.now(), zone: systemZone(), state: init, owner: this.host.owner(), takeOver: trigger === 'take-over', plain: this.plain,
+        userID: account.userId, now: () => this.now(), zone: systemZone(), state: init, owner: this.host.owner(), takeOver: trigger === 'take-over', plain: this.plain, allowTrash: trigger === 'allow-trash',
       })
       this.failures = 0
       this.retryAt = 0
@@ -257,6 +293,8 @@ export class VaultSync {
     } catch (err) {
       if (err instanceof OwnedError) return this.set({ kind: 'owned', owner: err.owner, leaseUntil: err.leaseUntil, running: err.running })
       if (err instanceof TaskNotesError) return this.set({ kind: 'tasknotes' })
+      // Nothing was changed; the person decides (whole.ts MAX_TRASH).
+      if (err instanceof TrashError) return this.set({ kind: 'trash', n: err.n })
       return this.fail(failureMessage(err))
     }
   }

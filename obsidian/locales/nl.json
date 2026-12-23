@@ -36,9 +36,11 @@
   "Lock": "Vergrendelen",
   "Mark the line done": "Regel als voltooid markeren",
   "Morning": "Ochtend",
+  "Move them to the Trash": "Naar de prullenbak verplaatsen",
   "Not sent: {problem}": "Niet verstuurd: {problem}",
   "Not synced yet.": "Nog niet gesynchroniseerd.",
   "Nothing is waiting to be sent.": "Er staat niets klaar om verstuurd te worden.",
+  "Only task lines change: {notes, plural, one {# note gets} other {# notes get}} an id at the end of each task line, and tasks made in OpenTodo go to OpenTodo.md. A copy of each note is kept in .opentodo/backup before its first change.": "Alleen taakregels veranderen: {notes, plural, one {# notitie krijgt} other {# notities krijgen}} een id aan het eind van elke taakregel, en taken die in OpenTodo zijn gemaakt gaan naar OpenTodo.md. Voor de eerste wijziging wordt een kopie van elke notitie bewaard in .opentodo/backup.",
   "Open in OpenTodo": "Openen in OpenTodo",
   "Open settings": "Instellingen openen",
   "OpenTodo cannot be reached right now. Nothing was changed; the sync is tried again.": "OpenTodo is op dit moment niet bereikbaar. Er is niets gewijzigd; de synchronisatie wordt opnieuw geprobeerd.",
@@ -84,6 +86,8 @@
   "Sync folder now": "Map nu synchroniseren",
   "Sync now": "Nu synchroniseren",
   "Sync the folder": "De map synchroniseren",
+  "Sync the whole vault": "De hele kluis synchroniseren",
+  "Sync the whole vault?": "De hele kluis synchroniseren?",
   "Synced by this device ({label}) at {time}.": "Gesynchroniseerd door dit apparaat ({label}) om {time}.",
   "Synced by {label}, last renewed until {time}. This device does not sync the folder unless you take over.": "Gesynchroniseerd door {label}, laatst verlengd tot {time}. Dit apparaat synchroniseert de map niet, tenzij je het overneemt.",
   "Synced by {label}, whose lease runs until {time}. This device does not sync the folder.": "Gesynchroniseerd door {label}, wiens beheer van de map tot {time} loopt. Dit apparaat synchroniseert de map niet.",
@@ -103,6 +107,8 @@
   "The token, the cached projects and labels and any remembered key are removed from this device.": "Het token, de in het geheugen opgeslagen projecten en labels en een onthouden sleutel worden van dit apparaat verwijderd.",
   "The vault is up to date.": "De vault is up-to-date.",
   "The vault needs a full token.": "De vault heeft een token met volledige rechten nodig.",
+  "The whole vault": "De hele kluis",
+  "The whole vault: folders become projects": "De hele kluis: mappen worden projecten",
   "There is nothing to send on this line.": "Er valt niets te verzenden op deze regel.",
   "These lines are already in OpenTodo.": "Deze regels staan al in OpenTodo.",
   "This account uses end-to-end encryption. The files of the synced folder hold your tasks in plain text on this device, and in anything that copies the vault, such as Obsidian Sync, iCloud or git.": "Dit account gebruikt end-to-endversleuteling. De bestanden van de gesynchroniseerde map bevatten je taken in platte tekst op dit apparaat, en in alles wat de vault kopieert, zoals Obsidian Sync, iCloud of git.",
@@ -148,5 +154,7 @@
   "{n, plural, one {# linked task} other {# linked tasks}} could not be updated while offline. Run \"Fix task links in this note\" again later.": "{n, plural, one {# gekoppelde taak kon} other {# gekoppelde taken konden}} offline niet worden bijgewerkt. Voer “Taaklinks in deze notitie repareren” later opnieuw uit.",
   "{n, plural, one {# task is still waiting and is discarded} other {# tasks are still waiting and are discarded}}. The token, the cached projects and labels and any remembered key are removed from this device.": "{n, plural, one {# taak wacht nog en wordt verworpen} other {# taken wachten nog en worden verworpen}}. Het token, de in het geheugen opgeslagen projecten en labels en een onthouden sleutel worden van dit apparaat verwijderd.",
   "{n, plural, one {# task sent to OpenTodo} other {# tasks sent to OpenTodo}}": "{n, plural, one {# taak naar OpenTodo verstuurd} other {# taken naar OpenTodo verstuurd}}",
-  "{server} does not look like an OpenTodo server.": "{server} lijkt niet op een OpenTodo-server."
+  "{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.": "{n} taakregels zijn uit je notities verdwenen, dus deze synchronisatie zou {n} taken naar de prullenbak verplaatsen. Er is niets veranderd.",
+  "{server} does not look like an OpenTodo server.": "{server} lijkt niet op een OpenTodo-server.",
+  "{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is.": "{tasks, plural, one {# taakregel} other {# taakregels}} in je notities worden taken, en {projects, plural, one {# map wordt een project} other {# mappen worden projecten}}. Elke regel blijft waar hij staat."
 }

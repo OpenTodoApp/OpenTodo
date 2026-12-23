@@ -1,0 +1,138 @@
+package vault
+
+import (
+	"fmt"
+	"strings"
+)
+
+// The whole-vault cases of the shared sync vectors (OpenSpec change
+// obsidian-whole-vault): folders as projects, lines that stay in their notes,
+// only changed lines rewritten, and the safety rules.
+
+func init() {
+	vxCases = append(vxCases, wholeCases...)
+}
+
+const wholeDaily = `---
+tags: [daily]
+---
+# Monday
+
+Slept badly. Things to do:
+
+- [ ] Call the bank 📅 2026-11-03
+- [ ] Buy *milk*   
+* a plain bullet
+	- [ ] Pack the bag
+
+` + "```" + `
+- [ ] not a task, it is code
+` + "```" + `
+> - [ ] not a task, it is quoted
+`
+
+const wholeMeeting = "Notes from the call.\r\n\r\n- [ ] Send the offer ⏫ #sales\r\n  - [ ] Ask legal\r\n- [x] Book the room ✅ 2026-11-01\r\n"
+
+var wholeCases = []vxDef{
+	{name: "whole-first-sync", desc: "a whole vault: folders become projects (an existing one of the same name is used), lines get an id and keep every other byte, code and quotes are left alone, the app's tasks go to OpenTodo.md; a second sync changes nothing",
+		run: func(r *vxRec) {
+			r.project("p-work", "Work", nil)
+			r.task("t-report", "Write the report", "p-work", nil)
+			r.task("t-stamps", "Buy stamps", "", nil)
+			r.write("Journal/2026-11-02.md", wholeDaily)
+			r.write("Work/Acme/Meeting.md", wholeMeeting)
+			r.write("Ideas.md", "- [ ] Learn the cello\n")
+			r.write("Reading.md", "Just prose, no tasks.\n")
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			r.sync(vxOpts{name: "idle"})
+		}},
+	{name: "whole-edits", desc: "a whole vault: a ticked line reaches the app, a task changed in the app rewrites only its line, a task moved in the app gets [project:: …], a line with [project:: …] goes to that project, a note moved to another folder moves its tasks",
+		run: func(r *vxRec) {
+			r.project("p-home", "Home", nil)
+			r.write("Work/Plan.md", "# Plan\n\n- [ ] Draft the plan\n  keep it short\n- [ ] Review it\n- [ ] Fix the boiler [project:: Home]\n\nThe end.\n")
+			r.write("Life/Errands.md", "- [ ] Post the letter\n")
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			plan := r.read("Work/Plan.md")
+			idOf := func(text, title string) string {
+				for l := range strings.SplitSeq(text, "\n") {
+					if strings.Contains(l, title) {
+						_, rest, _ := strings.Cut(l, markID+" ")
+						return strings.Fields(rest)[0]
+					}
+				}
+				r.t.Fatalf("no line %q", title)
+				return ""
+			}
+			draft, review := idOf(plan, "Draft the plan"), idOf(plan, "Review it")
+			r.replace("Work/Plan.md", "- [ ] Draft the plan", "- [x] Draft the plan")
+			r.put("task", review, map[string]any{"title": "Review it twice", "priority": 1})
+			r.sync(vxOpts{name: "both"})
+			r.put("task", review, map[string]any{"project_id": "p-home"})
+			r.sync(vxOpts{name: "moved-in-app"})
+			r.write("Home/Errands.md", r.read("Life/Errands.md"))
+			r.remove("Life/Errands.md")
+			r.sync(vxOpts{name: "note-moved"})
+			_ = draft
+		}},
+	{name: "whole-settings", desc: "a whole vault reads Obsidian's settings: the templates folder and excluded files are never read, and with the Tasks global filter only lines with the tag are tasks; a task made in the app gets the tag",
+		run: func(r *vxRec) {
+			r.write(".obsidian/templates.json", `{"folder": "Templates"}`)
+			r.write(".obsidian/app.json", `{"userIgnoreFilters": ["Archive/"]}`)
+			r.write(".obsidian/plugins/obsidian-tasks-plugin/data.json", `{"globalFilter": "#task"}`)
+			r.write("Templates/Daily.md", "- [ ] #task Review the day\n")
+			r.write("Archive/Old.md", "- [ ] #task Old thing\n")
+			r.write("Notes/Shopping.md", "- [ ] Apples\n- [ ] #task Fix the bike\n")
+			r.task("t-app", "Made in the app", "", nil)
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+		}},
+	{name: "whole-trash-brake", desc: "a whole vault stops before trashing more than 20 tasks at once and changes nothing; allowed, it trashes them; a few removed lines trash their tasks as usual",
+		run: func(r *vxRec) {
+			var b strings.Builder
+			for i := 1; i <= 25; i++ {
+				fmt.Fprintf(&b, "- [ ] Chore %d\n", i)
+			}
+			r.write("Chores/List.md", b.String())
+			r.write("Chores/Few.md", "- [ ] Keep me\n- [ ] Drop me\n")
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			few := r.read("Chores/Few.md")
+			r.write("Chores/Few.md", strings.SplitAfter(few, "\n")[0])
+			r.sync(vxOpts{name: "one-removed"})
+			r.write("Chores/List.md", "Nothing left.\n")
+			r.sync(vxOpts{name: "brake"})
+			r.sync(vxOpts{name: "allowed", allowTrash: true})
+		}},
+	{name: "whole-safety", desc: "a whole vault keeps what the app cannot say on a new line; a read-only run leaves edited notes to the next sync; a note gone from the vault trashes its tasks and they come back with its lines; an excluded or too big note keeps its lines; a code block left open hides lines only until it is closed",
+		run: func(r *vxRec) {
+			r.write("Work/Deps.md", "- [ ] Ship it ⛔ abc123 ➕ 2026-11-01 📅 2026-02-30 #a #A\n- [x] Done long ago\n")
+			r.write("Home/List.md", "- [ ] Water the plants\n- [ ] Call mum\n")
+			r.write("Big/Notes.md", "- [ ] Keep me as I am\n")
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			r.replace("Home/List.md", "- [ ] Water the plants", "- [x] Water the plants, done in the vault")
+			r.sync(vxOpts{name: "read-only", readOnly: true})
+			r.sync(vxOpts{name: "after-read-only"})
+			list := r.read("Home/List.md")
+			r.remove("Home/List.md")
+			r.sync(vxOpts{name: "note-gone"})
+			r.write("Home/List.md", list)
+			r.sync(vxOpts{name: "note-back"})
+			r.write("Home/List.md", "```\n"+list)
+			r.sync(vxOpts{name: "fence-open"})
+			r.write("Home/List.md", list)
+			r.sync(vxOpts{name: "fence-closed"})
+			r.write(".obsidian/app.json", `{"userIgnoreFilters": ["Big/"]}`)
+			r.sync(vxOpts{name: "excluded"})
+			deps := r.read("Work/Deps.md")
+			_, rest, _ := strings.Cut(deps, markID+" ")
+			ship := strings.Fields(rest)[0]
+			r.replace("Work/Deps.md", "#a #A", "#a #A ^blk")
+			r.sync(vxOpts{name: "block-id"})
+			r.put("task", ship, map[string]any{"priority": 1})
+			r.sync(vxOpts{name: "changed-in-app"})
+			r.write("Work/Copy.md", r.read("Home/List.md"))
+			r.sync(vxOpts{name: "note-copied"})
+			r.replace("Home/List.md", "Call mum", "Call mum back")
+			_, rest, _ = strings.Cut(r.read("Home/List.md"), "Call mum back "+markID+" ")
+			r.put("task", strings.Fields(rest)[0], map[string]any{"title": "Call mum tonight"})
+			r.sync(vxOpts{name: "conflict"})
+		}},
+}
