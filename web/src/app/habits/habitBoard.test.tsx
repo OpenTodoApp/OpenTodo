@@ -89,6 +89,52 @@ describe('the week board', () => {
     expect(document.querySelector('[data-habit-board]')).toBeNull()
     await r.unmount()
   })
+
+  it('an overdue habit: its own day and yesterday are set from the board, and today checks in', async () => {
+    const stretch = await habit('Stretch', 'every day', '2026-11-09') // not checked in since Monday
+    const read = await habit('Read', 'every day', '2026-11-08')
+    await completeTask(read, { today: '2026-11-08' }) // kept on Sunday, then not since Monday
+    const r = await render(<HabitsScreen />)
+    await waitFor(() => !!cell(stretch, '2026-11-11'), 'the board')
+    for (const date of ['2026-11-09', '2026-11-10', '2026-11-11']) expect(cell(stretch, date)!.tagName).toBe('BUTTON')
+    expect(cell(stretch, '2026-11-11')!.dataset.checkIn).toBe(stretch)
+    // Monday and yesterday are over: they read as missed until set; today reads as due, the check-in.
+    expect(cell(stretch, '2026-11-10')!.getAttribute('aria-label')).toBe('Tuesday 10 November, missed')
+    expect(cell(stretch, '2026-11-09')!.dataset.state).toBe('missed')
+    expect(cell(stretch, '2026-11-11')!.dataset.state).toBe('pending')
+    expect(document.querySelector('[data-tile="today"] [data-tile-value]')!.textContent).toBe('0 of 2')
+    // Yesterday first: recorded, the habit stays on Monday.
+    await click(cell(stretch, '2026-11-10')!)
+    await waitFor(async () => !!(await db.tasks.get(occurrenceId(stretch, '2026-11-10')))?.completed_at, 'yesterday done')
+    expect((await db.tasks.get(stretch))!.due?.date).toBe('2026-11-09')
+    // Then Monday: done, and the habit moves on to today, the next day without a record.
+    await click(cell(stretch, '2026-11-09')!)
+    await waitFor(async () => (await db.tasks.get(stretch))!.due?.date === '2026-11-11', 'due today')
+    await waitFor(() => cell(stretch, '2026-11-09')!.dataset.state === 'done' && cell(stretch, '2026-11-11')!.dataset.state === 'pending', 'drawn')
+    // Today's mark of an overdue habit checks in today and leaves Monday and Tuesday to be filled in.
+    await click(cell(read, '2026-11-11')!)
+    await waitFor(async () => !!(await db.tasks.get(occurrenceId(read, '2026-11-11')))?.completed_at, 'today checked in')
+    await waitFor(() => cell(read, '2026-11-10')!.dataset.state === 'missed', 'yesterday missed')
+    expect((await db.tasks.get(read))!.due?.date).toBe('2026-11-12')
+    expect(cell(read, '2026-11-10')!.tagName).toBe('BUTTON')
+    await r.unmount()
+  })
+})
+
+describe('the month grid of an overdue habit', () => {
+  it('offers Done, Tiny and Skipped on its own day and yesterday, without Clear, and not today', async () => {
+    const stretch = await habit('Stretch', 'every day', '2026-11-09') // not checked in since Monday
+    const r = await render(<HabitPage id={stretch} />)
+    await waitFor(() => !!document.querySelector('[data-habit-history] [data-day="2026-11-10"]'), 'the grid')
+    expect(document.querySelector('[data-habit-history] [data-day="2026-11-09"]')).not.toBeNull()
+    expect(document.querySelector('[data-habit-history] [data-day="2026-11-11"]')).toBeNull()
+    expect(document.querySelector('[data-habit-history] [data-date="2026-11-10"]')!.getAttribute('aria-label')).toContain('missed')
+    await click(document.querySelector<HTMLElement>('[data-habit-history] [data-day="2026-11-10"]')!)
+    await waitFor(() => !!document.querySelector('[role="menu"]'), 'the day menu')
+    const items = [...document.querySelectorAll('[role="menu"] [role^="menuitem"]')].map((x) => x.textContent?.trim())
+    expect(items).toEqual(['Done', 'Tiny version', 'Skipped', 'Note…'])
+    await r.unmount()
+  })
 })
 
 describe('the habit\'s dashboard', () => {

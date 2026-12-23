@@ -24,7 +24,7 @@ import { t } from './i18n'
 
 export type { DayChoice } from './habitLog'
 import type { DayChoice } from './habitLog'
-import { planPastDay, planUncheck } from './habitLog'
+import { planPastDay, planSetDay, planUncheck } from './habitLog'
 import { nameId } from './ids'
 import { relativeFireAt } from './reminderTime'
 
@@ -328,7 +328,7 @@ export async function changeAmount(seriesId: string, how: AmountChange, opts: { 
 export async function setPastDay(seriesId: string, date: string, choice: DayChoice, now = Date.now(), today = logicalToday()) {
   const series = await db.tasks.get(seriesId)
   if (!series) return null
-  const changes = planPastDay(series, await lineageRows(seriesId), date, choice, now, today)
+  const changes = planSetDay(series, await lineageRows(seriesId), date, choice, now, today)
   return changes ? apply(changes, choice === 'clear' ? t('Day cleared') : t('Day changed')) : null
 }
 
