@@ -1,0 +1,1 @@
+- **Russian catalog reviewed: 221 fixes to wording, grammar and terms.** Routines, views and the energy levels now use one word each, and the remaining English strings are translated.
