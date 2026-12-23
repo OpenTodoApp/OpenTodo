@@ -438,7 +438,7 @@ func (s *Server) applyPageTick(w http.ResponseWriter, r *http.Request, rp resolv
 	device := opsync.PageDevice(p.ID)
 	var ops []opsync.Op
 	if completed {
-		recordID, record, ok, err := s.recurringCompletion(ctx, p.UserID, taskID, body, task, localToday(now))
+		recordID, record, ok, err := s.recurringCompletion(ctx, p.UserID, taskID, body, task, s.seriesToday(ctx, p.UserID))
 		if err != nil {
 			s.internal(w, err)
 			return
