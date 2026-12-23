@@ -48,11 +48,15 @@ type vxStep struct {
 	Owner    *Owner `json:"owner,omitempty"`
 	// Device is the device id a new or taken-over vault gets.
 	Device string `json:"device,omitempty"`
-	Want   vxWant `json:"want"`
+	// Whole makes the new vault of an Init step a whole Obsidian vault;
+	// AllowTrash lets a whole-vault sync trash past MaxTrash.
+	Whole      bool   `json:"whole,omitempty"`
+	AllowTrash bool   `json:"allowTrash,omitempty"`
+	Want       vxWant `json:"want"`
 }
 
 type vxWant struct {
-	// Error is "limit" or "owned" for a refused sync, with its message.
+	// Error is "limit", "owned" or "trash" for a refused sync, with its message.
 	Error   string `json:"error,omitempty"`
 	Message string `json:"message,omitempty"`
 	Pushed  []Op   `json:"pushed"`
@@ -218,6 +222,7 @@ type vxOpts struct {
 	device, generation     string
 	reset                  bool
 	advance                time.Duration
+	whole, allowTrash      bool
 }
 
 // sync runs one step and records it.
@@ -227,7 +232,7 @@ func (r *vxRec) sync(o vxOpts) *vxStep {
 		o.advance = time.Minute
 	}
 	r.now += o.advance.Milliseconds()
-	step := vxStep{Name: o.name, Now: r.now, Init: o.init, Server: r.queued, Generation: o.generation, Reset: o.reset, ReadOnly: o.readOnly, DryRun: o.dryRun, TakeOver: o.takeOver, Owner: o.owner, Device: o.device}
+	step := vxStep{Name: o.name, Now: r.now, Init: o.init, Server: r.queued, Generation: o.generation, Reset: o.reset, ReadOnly: o.readOnly, DryRun: o.dryRun, TakeOver: o.takeOver, Owner: o.owner, Device: o.device, Whole: o.whole, AllowTrash: o.allowTrash}
 	// Server ops queued after this step are stamped after its sync's ops.
 	defer func() { r.ts = r.now + 10_000 }()
 	cur := r.snapshot()
@@ -267,17 +272,19 @@ func (r *vxRec) sync(o vxOpts) *vxStep {
 	if err != nil {
 		r.t.Fatal(err)
 	}
-	opts := Options{Dir: r.dir, Transport: r.srv, UserID: r.c.User, Loc: loc, ReadOnly: o.readOnly, DryRun: o.dryRun, TakeOver: o.takeOver, Owner: o.owner,
+	opts := Options{Dir: r.dir, Transport: r.srv, UserID: r.c.User, Loc: loc, ReadOnly: o.readOnly, DryRun: o.dryRun, TakeOver: o.takeOver, Owner: o.owner, AllowTrash: o.allowTrash,
 		Now: func() time.Time { return time.UnixMilli(r.now) }}
 	if r.c.Encrypted {
 		opts.Crypter = fakeCrypter{}
 	}
 	if o.init {
 		opts.State = NewState("default", "https://todo.example.com")
+		opts.State.Whole = o.whole
 	}
 	rep, err := Sync(context.Background(), opts)
 	var le *LimitError
 	var oe *OwnedError
+	var te *TrashError
 	switch {
 	case err == nil:
 		step.Want.Report = rep
@@ -285,6 +292,8 @@ func (r *vxRec) sync(o vxOpts) *vxStep {
 		step.Want.Error, step.Want.Message = "limit", le.Msg
 	case errors.As(err, &oe):
 		step.Want.Error, step.Want.Message = "owned", oe.Error()
+	case errors.As(err, &te):
+		step.Want.Error, step.Want.Message = "trash", te.Error()
 	default:
 		r.t.Fatalf("%s/%s: %v", r.c.Name, o.name, err)
 	}

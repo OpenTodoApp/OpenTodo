@@ -61,6 +61,8 @@ type Options struct {
 	// than the read) makes it false: the run pushes and writes nothing and the
 	// next one reads the whole save.
 	Settled func() bool
+	// AllowTrash lets a whole-vault sync trash more than MaxTrash tasks.
+	AllowTrash bool
 }
 
 // Event is one line of the sync's output.
@@ -150,6 +152,10 @@ type engine struct {
 	// tsAt stamps single ops ("entity:id:field") with a timestamp of their own
 	// instead of the entity's: a note's body write (vault-notes D3).
 	tsAt map[string]int64
+	// whole is the whole-vault mode's reading of Obsidian's settings, and
+	// wholePlaced the note each task line was found in this run (whole.go).
+	whole       wholeConfig
+	wholePlaced map[string]string
 }
 
 // newView is a view of s with the run's crypter, zone and Notes/ reservation.
@@ -207,6 +213,9 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		bodies: map[string]map[string]map[string]any{}, fresh: map[string]bool{}, retouch: map[string]bool{},
 		raced: map[string]bool{}, racedTasks: map[string]bool{}, freshLines: map[string]map[string]string{}, tsAt: map[string]int64{}}
 	e.clk = clock{st: st, now: o.Now}
+	if st.Whole {
+		e.whole = loadWholeConfig(o.Dir, st.Exclude)
+	}
 	if err := e.loadNotes(); err != nil {
 		return nil, err
 	}
@@ -226,7 +235,11 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		return nil, err
 	}
 	e.matchNotes()
-	if !o.ReadOnly {
+	if !o.ReadOnly && st.Whole {
+		if err := e.mergeWhole(); err != nil {
+			return nil, err
+		}
+	} else if !o.ReadOnly {
 		if err := e.merge(); err != nil {
 			return nil, err
 		}
@@ -252,11 +265,16 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		if err := e.planStandalone(true); err != nil {
 			return nil, err
 		}
-		if err := e.plan(true); err != nil {
+		if err := e.planFiles(true); err != nil {
 			return nil, err
 		}
 		e.rep.Cursor = e.startCursor
 		return e.rep, nil
+	}
+	if st.Whole && !o.AllowTrash {
+		if n := trashCount(e.ops); n > MaxTrash {
+			return nil, &TrashError{N: n}
+		}
 	}
 	if !o.ReadOnly && len(e.ops) > 0 {
 		if testHookBeforePush != nil {
@@ -292,7 +310,7 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 	if err := e.planStandalone(false); err != nil {
 		return nil, err
 	}
-	if err := e.plan(false); err != nil {
+	if err := e.planFiles(false); err != nil {
 		return nil, err
 	}
 	e.saveBase()
@@ -309,6 +327,15 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 	}
 	e.rep.Cursor = st.Cursor
 	return e.rep, nil
+}
+
+// planFiles writes the vault's files: the project files, or in a whole
+// vault the notes' changed task lines.
+func (e *engine) planFiles(dry bool) error {
+	if e.st.Whole {
+		return e.planWhole(dry)
+	}
+	return e.plan(dry)
 }
 
 // countTasks counts the tasks the vault prints: open tasks of live projects
@@ -393,6 +420,13 @@ func (e *engine) scan() error {
 	if err != nil {
 		return err
 	}
+	if e.st.Whole {
+		for p := range disk {
+			if e.whole.excluded(p) {
+				delete(disk, p)
+			}
+		}
+	}
 	e.disk = disk
 	e.pending = map[string]bool{}
 	e.held = map[string]int64{}
@@ -416,6 +450,12 @@ func (e *engine) scan() error {
 		if fs, ok := e.st.Files[p]; ok && fs.Hash == hashOf(b) {
 			continue
 		}
+		if e.st.Whole && len(b) > MaxFileBytes {
+			// A big note in a whole vault is left alone, not a stop.
+			e.rep.warn("%s is larger than 1 MB; its task lines are not synced", p)
+			delete(e.disk, p)
+			continue
+		}
 		if len(b) > MaxFileBytes {
 			return &LimitError{Msg: fmt.Sprintf("%s is larger than 1 MB, the limit for a vault file", p)}
 		}
@@ -424,6 +464,11 @@ func (e *engine) scan() error {
 			if _, _, _, ok := isTaskLine(l); ok {
 				lines++
 			}
+		}
+		if lines > MaxFileLines && e.st.Whole {
+			e.rep.warn("%s holds %d task lines, more than %d; its task lines are not synced", p, lines, MaxFileLines)
+			delete(e.disk, p)
+			continue
 		}
 		if lines > MaxFileLines {
 			return &LimitError{Msg: fmt.Sprintf("%s holds %d task lines; the limit for a vault file is %d", p, lines, MaxFileLines)}

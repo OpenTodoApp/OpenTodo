@@ -79,6 +79,13 @@ type State struct {
 	// Viewing lists the shared projects the account may only view: their
 	// notes' files are written but never pushed.
 	Viewing []string `json:"viewing,omitempty"`
+	// Whole makes the folder a whole Obsidian vault (OpenSpec change
+	// obsidian-whole-vault): folders are projects and task lines stay in the
+	// notes where they are written (whole.go). Folders maps a vault folder to
+	// its project; Exclude lists folders and files never read.
+	Whole   bool              `json:"whole,omitempty"`
+	Folders map[string]string `json:"folders,omitempty"`
+	Exclude []string          `json:"exclude,omitempty"`
 }
 
 // NoteFileState is what the vault last wrote to a standalone note's file.
