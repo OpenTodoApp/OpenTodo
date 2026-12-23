@@ -18,7 +18,7 @@ import { planRule, ruleParts, type RuleNames } from './rules'
 import type { Due, Membership, Project, Task, View } from './types'
 import { applyBatch } from './undo'
 import type { ProposedChange } from './assistantTypes'
-import { compileView } from './views'
+import { compileView, overdueInToday } from './views'
 import { currentLanguage, t } from './i18n'
 import { uuid } from './ids'
 import { linkChanges } from './linkAttachment'
@@ -29,7 +29,7 @@ import { dayPartFields, dayPartName, dayPartOf, doOnPatch, type DayPart, type Do
 import { energyName, type Energy } from './energy'
 import { isRequest, isRequestStatus, requestStatusName, type RequestStatus } from './requests'
 import { sectorPatch } from './sectorWrites'
-import { planDayDrop } from './dayDrop'
+import { dayDropPatch, planDayDrop } from './dayDrop'
 import { planSortProjects, planTaskMove, planTaskStep, planTasksMove, type Step, type TaskTarget } from './move'
 import { planDeleteSection, planMoveSection, planTaskToSection } from './sections'
 import { planDeleteLabel, planMergeLabels } from './labels'
@@ -478,8 +478,8 @@ export async function dropUndoable(target: string, ids: readonly string[]): Prom
   // Today's part headings (day-parts D4).
   if (target.startsWith('part:')) {
     const part = target.slice('part:'.length)
-    if (part === 'none') return dayPartUndoable(ids, null)
-    return part === 'morning' || part === 'afternoon' || part === 'evening' ? dayPartUndoable(ids, part) : null
+    if (part === 'none') return partDropUndoable(ids, null)
+    return part === 'morning' || part === 'afternoon' || part === 'evening' ? partDropUndoable(ids, part) : null
   }
   // A desk board's status columns (desk-forms D2).
   if (target.startsWith('request:')) {
@@ -724,6 +724,22 @@ export async function parkUndoable(id: string): Promise<UndoableResult> {
   return apply([{ entity: 'task', entityId: id, patch: withStartTime(task, patch) }], t('Moved to Someday'))
 }
 
+/**
+ * Bring a parked task back from Someday (#3503): the start cleared, as N and the palette
+ * do, as one step with Undo. A task that is not parked writes nothing.
+ */
+export async function unparkUndoable(id: string): Promise<UndoableResult> {
+  const { tasks } = await readTicked([id])
+  const task = tasks[0]
+  if (!task || task.start !== 'someday') return { entry: null, label: '' }
+  // A repeating task is written through updateTask, so the change carries to its series, as parking it is.
+  if (task.recurrence) {
+    await updateTask(id, { start: null })
+    return { entry: null, label: '' }
+  }
+  return apply([{ entity: 'task', entityId: id, patch: withStartTime(task, { start: null }) }], t('Back from Someday'))
+}
+
 /** The toast after a part is set: "Moved to Morning", "Moved to Any time". */
 const movedTo = (part: DayPart | null) => (part ? t('Moved to {part}', { part: dayPartName(part) }) : t('Moved to Any time'))
 
@@ -739,6 +755,28 @@ export async function dayPartUndoable(ids: readonly string[], part: DayPart | nu
     .map((task) => ({ entity: 'task', entityId: task.id, patch: { ...fields } }))
   if (!changes.length) return { entry: null, label: '' }
   return apply(changes, movedTo(part))
+}
+
+/**
+ * A drop on a heading of Today's day groups (day-parts D4): the part, and for a late
+ * task also today's date, as a drop on today's day group plans it (#3487). One batch with
+ * Undo; a series whose today is already taken by one of its records is refused as a day drop is.
+ */
+export async function partDropUndoable(ids: readonly string[], part: DayPart | null, today = logicalToday()): Promise<UndoableResult> {
+  const { tasks, all } = await readTicked(ids)
+  const fields = dayPartFields(part)
+  let dated = false
+  const changes = tasks.flatMap((task): Change[] => {
+    if (task.completed_at) return []
+    const patch: Partial<Task> = {}
+    const late = overdueInToday(task, today) ? dayDropPatch(task, today, today) : null
+    if (late) { Object.assign(patch, late); dated = true }
+    if (dayPartOf(task) !== part || (task.day_part ?? null) !== fields.day_part) Object.assign(patch, fields)
+    return Object.keys(patch).length ? [{ entity: 'task', entityId: task.id, patch }] : []
+  })
+  if (!changes.length) return { entry: null, label: '' }
+  const label = part === null && dated ? t('Scheduled for today') : movedTo(part)
+  return dated ? applyDates(changes, all, () => label) : apply(changes, label)
 }
 
 /** Set the status of the requests among `ids` (a board column, the status menu): one step with Undo, named after the status. */

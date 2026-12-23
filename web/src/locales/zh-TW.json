@@ -8394,5 +8394,12 @@
   "The host did not answer like {service}.": "主機未以 {service} 的方式回應。",
   "Up to 5. Nothing is ever written back.": "最多 5 個。不會回寫任何內容。",
   "Issues assigned to you in GitHub, Jira, Linear and more become tasks.": "在 GitHub、Jira、Linear 等中指派給你的議題會變成任務。",
-  "People can connect GitHub, Jira, Linear and more; the server polls them.": "可以連接 GitHub、Jira、Linear 等；伺服器會輪詢它們。"
+  "People can connect GitHub, Jira, Linear and more; the server polls them.": "可以連接 GitHub、Jira、Linear 等；伺服器會輪詢它們。",
+  "Back from Someday": "已從有朝一日取回",
+  "Bring back from Someday": "從有朝一日取回",
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, other {已略過 # 次發生}}",
+  "More actions…": "更多動作…",
+  "Copy as text": "複製為文字",
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {已複製 # 個工作}}",
+  "Subtotal": "小計"
 }

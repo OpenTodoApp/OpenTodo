@@ -21,7 +21,7 @@ import { TimeField } from '../datetime/TimeField'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { RecurrenceField, ReopenSubtasks } from '../RecurrenceField'
 import { RemindersField } from '../RemindersField'
-import { deadlineWithUndo, doOnWithUndo, parkWithUndo, setDueWithUndo } from '../undoable'
+import { deadlineWithUndo, doOnWithUndo, parkWithUndo, setDueWithUndo, unparkWithUndo } from '../undoable'
 import { calendarEditUndoable, recurrenceUndoable } from '../../lib/undoActions'
 import { ZoneControl } from './ZoneControl'
 import { useViewerZone } from '../useViews'
@@ -345,7 +345,7 @@ export function WhenControl({ task, readOnly = false, focus = 'due', segment, on
         <DatePicker label={t('Start date')} value={task.start && task.start !== 'someday' ? task.start : null} choices={quickChoices('start')}
           chosen={task.start === 'someday' ? 'someday' : undefined} emptyText={t('No start date')}
           validate={(iso) => (local && iso > local.date ? t('The start must be on or before the due date.') : null)}
-          onChoice={(c) => { if (c.date === 'someday') act(parkWithUndo(task.id)) }}
+          onChoice={(c) => { if (c.date === 'someday') act(task.start === 'someday' ? unparkWithUndo(task.id) : parkWithUndo(task.id)) }}
           onChange={(start) => act(calendarEditUndoable(task.id, { start: start ?? null }))} />
         {/* The time the start day begins at (start-time D3): only beside a start date. */}
         {task.start && task.start !== 'someday' && (

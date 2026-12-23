@@ -501,8 +501,10 @@ export function GroupedList(p: GroupedListProps) {
   const totalTasks = p.fieldColumns
     ? groups.flatMap((g) => g.rows).filter((r) => !r.task.completed_at && !isGhost(r.task)).map((r) => r.task)
     : []
+  // A subtotal under each section while more than one section holds open rows (#3498); with one, it would repeat the total.
+  const subtotals = p.fieldColumns && sectioned && groups.filter((g) => g.section !== undefined && g.laterOf === undefined && g.rows.some((r) => !r.task.completed_at)).length > 1
   const body = [subs, ...groups.map((g) => (g.laterOf !== undefined && sectioned ? null : g.section !== undefined && sectioned
-    ? <SectionGroup key={g.key} g={g} later={laterOf.get(g.section?.id ?? '')} first={!g.section || g.key === sectionKeys[0]} last={!g.section || g.key === sectionKeys[sectionKeys.length - 1]} rowList={rowList} {...p} project={p.project ?? null} />
+    ? <SectionGroup key={g.key} g={g} subtotal={subtotals} later={laterOf.get(g.section?.id ?? '')} first={!g.section || g.key === sectionKeys[0]} last={!g.section || g.key === sectionKeys[sectionKeys.length - 1]} rowList={rowList} {...p} project={p.project ?? null} />
     : <HeadedGroup key={g.key} g={g} rowList={rowList} {...p} />)),
   p.fieldColumns && <FieldColumnsTotalRow key="total" defs={p.projectFieldDefs} tasks={totalTasks} />,
   p.completed && p.completed.tasks.length > 0 && <CompletedGroup key="completed" c={p.completed} rowList={rowList} renderRow={p.renderRow} fieldColumns={p.fieldColumns} />]
@@ -670,7 +672,7 @@ function RowList({ children, extra }: { children: ReactNode[]; extra?: Record<st
 }
 
 /** Project list grouped by section (board-view). */
-function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<GroupedListProps, 'project'> & { g: ListGroup; later?: ListGroup; first: boolean; last: boolean; rowList: RowList; project: Project | null }) {
+function SectionGroup({ g, later, first, last, rowList, project, subtotal = false, ...p }: Omit<GroupedListProps, 'project'> & { g: ListGroup; later?: ListGroup; first: boolean; last: boolean; rowList: RowList; project: Project | null; subtotal?: boolean }) {
   const key = g.section?.id ?? ''
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   return (
@@ -702,6 +704,8 @@ function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<Gr
         { 'data-revealed-completed': '' },
       )}
       {later && <SectionLater g={later} rowList={rowList} renderRow={p.renderRow} onToggle={() => p.toggleCollapsed(later.openKey!)} />}
+      {subtotal && <FieldColumnsTotalRow defs={p.projectFieldDefs} section
+        tasks={[...g.rows, ...(later?.rows ?? [])].filter((r) => !r.task.completed_at && !isGhost(r.task)).map((r) => r.task)} />}
     </section>
   )
 }

@@ -32,6 +32,8 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDe
   const connected = useConnected('task', task?.id)
   const habits = useHabitsEnabled()
   const tracking = useFeature('time-tracking')
+  // Items of a switched-off feature are not offered (#3503), as the row menu already does.
+  const focusOn = useFeature('focus')
   if (!task) return null
   const done = !!task.completed_at
   return (
@@ -51,8 +53,8 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDe
       {/* A frame later, once the menu gave focus back to its button: the dialog returns it there on close. */}
       <MenuItem label={t('Version history')} icon="history" onSelect={() => requestAnimationFrame(() => showTaskDialog(task.id, 'history'))} data-open-history />
       {tracking && <MenuItem label={t('Time entries')} icon="timer" onSelect={() => requestAnimationFrame(() => showTaskDialog(task.id, 'time'))} data-open-time />}
-      {!readOnly && <TrackMenuItem task={task} />}
-      {!readOnly && !done && !task.deleted_at && <MenuItem label={t('Focus on this task')} icon="clock" description={t('One task, a timer, a break when you need one')} onSelect={() => act(startFocusOn(task.id))} />}
+      {!readOnly && tracking && <TrackMenuItem task={task} />}
+      {!readOnly && focusOn && !done && !task.deleted_at && <MenuItem label={t('Focus on this task')} icon="clock" description={t('One task, a timer, a break when you need one')} onSelect={() => act(startFocusOn(task.id))} />}
       {/* Today's focus is personal (phone-touch-focus): viewers too. */}
       <FocusMenuItem task={task} />
       {m.canPublish && <MenuItem label={m.pageStatus ? t('Task page…') : t('Publish task page…')} icon="globe"

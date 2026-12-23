@@ -1349,7 +1349,9 @@ export async function setTaskCompleted(id: string, completed: boolean): Promise<
     // Reopening an occurrence record leaves series_id, so it becomes a standalone
     // open task; reopening an ended series keeps its rule (design D6).
     // Reopening a request writes open in the same batch (desk-forms D2).
-    await mutate('task', id, { completed_at: null, ...(isRequest(await db.tasks.get(id)) ? { request_status: 'open' } : {}) })
+    // A skipped occurrence comes back open, no longer skipped.
+    const task = await db.tasks.get(id)
+    await mutate('task', id, { completed_at: null, ...(isRequest(task) ? { request_status: 'open' } : {}), ...(task?.skipped ? { skipped: false } : {}) })
     return
   }
   await completeTask(id)

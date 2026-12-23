@@ -1,0 +1,1 @@
+- **"More actions…" in the phone apps' hold menu says it opens more.** The item that leads to Move to section, Day part and the rest of a task's menu now ends with an ellipsis, like other items that open a further step (#3492).

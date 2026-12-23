@@ -139,7 +139,7 @@ func (r *Registry) planCreateTasks(ctx context.Context, c Caller, a args, overla
 			}
 			maps.Copy(patch, fp)
 		}
-		if err := firstErr(snap.planningPatch(p, it, c, patch), habitPatch(p, it, c, patch, nil, r.today0()), snap.newAssignee(p, c, it, pid, patch)); err != nil {
+		if err := firstErr(snap.planningPatch(p, it, c, patch), habitPatch(p, it, c, patch, nil, r.userDay(ctx, c.UserID)), snap.newAssignee(p, c, it, pid, patch)); err != nil {
 			return Plan{}, err
 		}
 		compatibleRecurrence(patch, nil)
@@ -274,7 +274,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 			continue
 		}
 		// Habit fields (habits-assistant): checked against the task's rule.
-		if err := habitPatch(p, it, c, patch, t, r.today0()); err != nil {
+		if err := habitPatch(p, it, c, patch, t, r.userDay(ctx, c.UserID)); err != nil {
 			return Plan{}, err
 		}
 		compatibleRecurrence(patch, t)
@@ -394,7 +394,7 @@ func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, over
 	if err != nil {
 		return Plan{}, err
 	}
-	today := r.today0()
+	today := r.userDay(ctx, c.UserID)
 	if tz, err := a.str("timezone"); err != nil {
 		return Plan{}, err
 	} else if tz != "" {
@@ -485,7 +485,12 @@ func (r *Registry) planReopenTasks(ctx context.Context, c Caller, a args, overla
 		if isOpen(t) {
 			return nil, "already_open"
 		}
-		return map[string]json.RawMessage{"completed_at": nullRaw}, "reopened"
+		patch := map[string]json.RawMessage{"completed_at": nullRaw}
+		// A skipped occurrence comes back open, no longer skipped.
+		if string(t["skipped"]) == "true" {
+			patch["skipped"] = json.RawMessage("false")
+		}
+		return patch, "reopened"
 	}, "completed_at")
 }
 

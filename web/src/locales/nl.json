@@ -8394,5 +8394,12 @@
   "The host did not answer like {service}.": "De host antwoordde niet zoals {service}.",
   "Up to 5. Nothing is ever written back.": "Tot 5. Er wordt nooit iets teruggeschreven.",
   "Issues assigned to you in GitHub, Jira, Linear and more become tasks.": "Issues die in GitHub, Jira, Linear en meer aan jou zijn toegewezen, worden taken.",
-  "People can connect GitHub, Jira, Linear and more; the server polls them.": "Mensen kunnen GitHub, Jira, Linear en meer koppelen; de server haalt ze op."
+  "People can connect GitHub, Jira, Linear and more; the server polls them.": "Mensen kunnen GitHub, Jira, Linear en meer koppelen; de server haalt ze op.",
+  "Back from Someday": "Uit Ooit teruggehaald",
+  "Bring back from Someday": "Uit Ooit terughalen",
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# afspraak overgeslagen} other {# afspraken overgeslagen}}",
+  "More actions…": "Meer acties…",
+  "Copy as text": "Kopiëren als tekst",
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# taak gekopieerd} other {# taken gekopieerd}}",
+  "Subtotal": "Subtotaal"
 }

@@ -1,0 +1,1 @@
+- **A subtotal per section in the Columns layout.** With two or more sections holding tasks, each section ends with a Subtotal row under its Number columns, so one Amount field shows what each client or category adds up to; the Total stays at the bottom (#3498).

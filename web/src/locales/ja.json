@@ -8394,5 +8394,12 @@
   "The host did not answer like {service}.": "ホストが {service} のように応答しませんでした。",
   "Up to 5. Nothing is ever written back.": "最大 5 件。書き戻すことはありません。",
   "Issues assigned to you in GitHub, Jira, Linear and more become tasks.": "GitHub、Jira、Linear などで自分に割り当てられた課題がタスクになります。",
-  "People can connect GitHub, Jira, Linear and more; the server polls them.": "GitHub、Jira、Linear などを接続でき、サーバーが取得します。"
+  "People can connect GitHub, Jira, Linear and more; the server polls them.": "GitHub、Jira、Linear などを接続でき、サーバーが取得します。",
+  "Back from Someday": "いつかから戻しました",
+  "Bring back from Someday": "いつかから戻す",
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, other {# 回をスキップしました}}",
+  "More actions…": "その他の操作…",
+  "Copy as text": "テキストとしてコピー",
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {# 件のタスクをコピーしました}}",
+  "Subtotal": "小計"
 }

@@ -8394,5 +8394,12 @@
   "The host did not answer like {service}.": "主机的响应不符合 {service} 的格式。",
   "Up to 5. Nothing is ever written back.": "最多 5 个。不会回写任何内容。",
   "Issues assigned to you in GitHub, Jira, Linear and more become tasks.": "在 GitHub、Jira、Linear 等中指派给你的议题会变成任务。",
-  "People can connect GitHub, Jira, Linear and more; the server polls them.": "可以连接 GitHub、Jira、Linear 等；服务器会轮询它们。"
+  "People can connect GitHub, Jira, Linear and more; the server polls them.": "可以连接 GitHub、Jira、Linear 等；服务器会轮询它们。",
+  "Back from Someday": "已从“将来某天”移回",
+  "Bring back from Someday": "从“将来某天”移回",
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, other {已跳过 # 次重复}}",
+  "More actions…": "更多操作…",
+  "Copy as text": "复制为文本",
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {已复制 # 个任务}}",
+  "Subtotal": "小计"
 }

@@ -556,7 +556,7 @@ func (s *Server) handlePatch(w http.ResponseWriter, r *http.Request) {
 		canonicalizeRecurrence(body, existing)
 		pairDayPart(body)
 		// Completing a recurring task records the occurrence and moves the series.
-		recordID, record, ok, err := s.recurringCompletion(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), body, existing, localToday(s.now()))
+		recordID, record, ok, err := s.recurringCompletion(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), body, existing, s.seriesToday(r.Context(), userFrom(r.Context()).ID))
 		if err != nil {
 			s.internal(w, err)
 			return
