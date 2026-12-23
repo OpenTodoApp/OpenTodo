@@ -22,13 +22,33 @@ function side(): 'light' | 'dark' {
 
 let katexStyles: Promise<unknown> | null = null
 
+type Purify = (typeof import('dompurify'))['default']
+let purifyReady: Promise<Purify> | null = null
+
+/**
+ * The drawing's markup with nothing active left: no script, event handler, frame,
+ * form, foreign HTML inside SVG, or link; only the markup of MathML, SVG and the
+ * plain HTML KaTeX writes. Loaded with the drawing libraries, never on first load.
+ */
+async function clean(html: string, kind: DrawKind): Promise<string> {
+  purifyReady ??= import('dompurify').then((m) => m.default)
+  const purify = await purifyReady
+  return purify.sanitize(html, {
+    USE_PROFILES: kind === 'math' ? { html: true, mathMl: true, svg: true } : { svg: true, svgFilters: true },
+    FORBID_TAGS: ['a', 'foreignObject', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'link', 'meta', 'base', 'script', 'image', 'use'],
+    FORBID_ATTR: ['href', 'xlink:href', 'action', 'formaction', 'srcset', 'src'],
+    ADD_TAGS: kind === 'diagram' ? ['style'] : ['semantics', 'annotation'],
+    ADD_ATTR: ['role'],
+  })
+}
+
 /** A display formula, drawn by KaTeX. Untrusted commands (\href, \url, \includegraphics…) stay off. */
 export async function drawMath(source: string): Promise<Drawn> {
   katexStyles ??= import('katex/dist/katex.min.css')
   const [{ default: katex }] = await Promise.all([import('katex'), katexStyles])
   try {
     const html = katex.renderToString(source, { displayMode: true, throwOnError: true, trust: false, strict: 'ignore', output: 'htmlAndMathml', maxSize: 50, maxExpand: 500 })
-    return { ok: true, html }
+    return { ok: true, html: await clean(html, 'math') }
   } catch {
     return { ok: false }
   }
@@ -102,7 +122,7 @@ export async function drawDiagram(source: string): Promise<Drawn> {
   try {
     if (!(await mermaid.parse(source, { suppressErrors: true }))) return { ok: false }
     const { svg } = await mermaid.render(id, source)
-    return { ok: true, html: svg }
+    return { ok: true, html: await clean(svg, 'diagram') }
   } catch {
     return { ok: false }
   } finally {

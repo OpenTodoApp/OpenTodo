@@ -10,6 +10,13 @@ const mermaid = vi.hoisted(() => ({
 }))
 vi.mock('mermaid', () => ({ default: mermaid }))
 vi.mock('katex/dist/katex.min.css', () => ({}))
+// happy-dom drops the first element DOMPurify returns and the children of an SVG (a real
+// browser keeps both), so the real sanitizer runs here behind a throwaway first element,
+// and the diagram test checks what is removed rather than what is kept.
+vi.mock('dompurify', async (real) => {
+  const purify = ((await real()) as { default: { sanitize: (html: string, cfg: object) => string } }).default
+  return { default: { sanitize: (html: string, cfg: object) => purify.sanitize(`<i></i>${html}`, cfg) } }
+})
 
 import { drawCode, drawKind } from './drawCode'
 
@@ -54,5 +61,31 @@ describe('drawing a diagram', () => {
 
   it('fails on a diagram that does not parse', async () => {
     expect(await drawCode('diagram', 'broken')).toEqual({ ok: false })
+  })
+})
+
+describe('what reaches the page', () => {
+  it('keeps the drawing and drops active content a library let through', async () => {
+    mermaid.render.mockResolvedValueOnce({
+      svg: '<svg id="d"><style>#d .node{fill:red}</style><g class="node"><text>A</text></g>'
+        + '<foreignObject><div><img src="x" onerror="alert(1)"></div></foreignObject>'
+        + '<a href="javascript:alert(1)"><text>link</text></a><image href="https://example.com/t.png"/>'
+        + '<script>alert(1)</script><g onclick="alert(1)"></g></svg>',
+    })
+    const d = await drawCode('diagram', 'flowchart LR; A --> B')
+    expect(d.ok).toBe(true)
+    if (!d.ok) return
+    expect(d.html.startsWith('<svg id="d"')).toBe(true)
+    for (const bad of ['foreignObject', 'onerror', 'javascript:', '<script', 'onclick', '<image', 'example.com', '<a ']) expect(d.html).not.toContain(bad)
+  })
+
+  it('keeps KaTeX markup and its MathML', async () => {
+    const d = await drawCode('math', '\\frac{a}{b}')
+    expect(d.ok).toBe(true)
+    if (d.ok) {
+      expect(d.html).toContain('katex-display')
+      expect(d.html).toContain('<math')
+      expect(d.html).toContain('style="')
+    }
   })
 })

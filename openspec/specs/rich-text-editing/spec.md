@@ -740,3 +740,15 @@ In the editor a quote that starts with a marker SHALL be drawn as a callout whil
 #### Scenario: Slash command
 - **WHEN** the user picks Tip from the slash menu on the line `Measure twice`
 - **THEN** the line becomes a Tip callout and the note saves `> [!TIP]` and `> Measure twice` on two lines
+
+### Requirement: Drawn markup holds nothing active
+
+The markup of a drawn formula or diagram SHALL pass through a sanitizer independent of the drawing library before it is shown, and SHALL keep no script, event handler, link, frame, form, embedded HTML or external image.
+
+#### Scenario: A diagram library lets something through
+- **WHEN** the diagram library returns markup with a `foreignObject`, a `javascript:` link, an event handler or an external image
+- **THEN** the drawing is shown without them
+
+#### Scenario: A formula keeps its MathML
+- **WHEN** a formula is drawn
+- **THEN** its MathML for screen readers is kept
