@@ -10,7 +10,7 @@
       "init": true,
       "files": {
         "Life/Errands.md": "- [ ] Post the letter\n",
-        "Work/Plan.md": "# Plan\n\n- [ ] Draft the plan\n- [ ] Review it\n- [ ] Fix the boiler [project:: Home]\n\nThe end.\n"
+        "Work/Plan.md": "# Plan\n\n- [ ] Draft the plan\n  keep it short\n- [ ] Review it\n- [ ] Fix the boiler [project:: Home]\n\nThe end.\n"
       },
       "server": [
         {
@@ -876,7 +876,7 @@
         ],
         "files": {
           "Life/Errands.md": "- [ ] Post the letter 🆔 d72f5540-0bdd-8628-86d8-19e32793baf2\n",
-          "Work/Plan.md": "# Plan\n\n- [ ] Draft the plan 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n- [ ] Review it 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
+          "Work/Plan.md": "# Plan\n\n- [ ] Draft the plan 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n  keep it short\n- [ ] Review it 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
         },
         "report": {
           "written": 2,
@@ -1446,8 +1446,8 @@
             },
             "Work/Plan.md": {
               "project": "3971693a-81ca-84d0-8781-c929fa1952ba",
-              "hash": "4e1165a057b295f76be244849b1d7cf5c058de7853361fd33de2d873038a0b53",
-              "size": 219
+              "hash": "3cbb381abe9a56ba7ec00d7eaa1b3c80ed2627267574cd9afa4227e235e1b177",
+              "size": 235
             }
           },
           "printed": {
@@ -1469,7 +1469,7 @@
       "name": "both",
       "now": 1793610120000,
       "files": {
-        "Work/Plan.md": "# Plan\n\n- [x] Draft the plan 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n- [ ] Review it 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
+        "Work/Plan.md": "# Plan\n\n- [x] Draft the plan 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n  keep it short\n- [ ] Review it 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
       },
       "server": [
         {
@@ -1514,7 +1514,7 @@
         ],
         "files": {
           "Life/Errands.md": "- [ ] Post the letter 🆔 d72f5540-0bdd-8628-86d8-19e32793baf2\n",
-          "Work/Plan.md": "# Plan\n\n- [x] Draft the plan ✅ 2026-11-02 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n- [ ] Review it twice 🔺 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
+          "Work/Plan.md": "# Plan\n\n- [x] Draft the plan ✅ 2026-11-02 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n  keep it short\n- [ ] Review it twice 🔺 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
         },
         "report": {
           "written": 1,
@@ -2051,8 +2051,8 @@
             },
             "Work/Plan.md": {
               "project": "3971693a-81ca-84d0-8781-c929fa1952ba",
-              "hash": "5fc371f3ccb194fbb94ab435fb7fe64e285ea005a81f53ce904705d58cd67f21",
-              "size": 245
+              "hash": "f1c87b645e37f38b5cc458d29982e670ad4e36131c055cee35d8f1810ef297d6",
+              "size": 261
             }
           },
           "printed": {
@@ -2088,7 +2088,7 @@
         "pushed": [],
         "files": {
           "Life/Errands.md": "- [ ] Post the letter 🆔 d72f5540-0bdd-8628-86d8-19e32793baf2\n",
-          "Work/Plan.md": "# Plan\n\n- [x] Draft the plan ✅ 2026-11-02 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n- [ ] Review it twice [project:: Home] 🔺 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
+          "Work/Plan.md": "# Plan\n\n- [x] Draft the plan ✅ 2026-11-02 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n  keep it short\n- [ ] Review it twice [project:: Home] 🔺 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
         },
         "report": {
           "written": 1,
@@ -2619,8 +2619,8 @@
             },
             "Work/Plan.md": {
               "project": "3971693a-81ca-84d0-8781-c929fa1952ba",
-              "hash": "7c789ef6803bc6212d0893f6b0ad2125cc8d7d15cc5468433405ad8cabf8d5b6",
-              "size": 262
+              "hash": "0cf0533a0a169f9fff2e66457df9f034913f56d6a897fcc121dc7a4480e07caa",
+              "size": 278
             }
           },
           "printed": {
@@ -2659,7 +2659,7 @@
         ],
         "files": {
           "Home/Errands.md": "- [ ] Post the letter 🆔 d72f5540-0bdd-8628-86d8-19e32793baf2\n",
-          "Work/Plan.md": "# Plan\n\n- [x] Draft the plan ✅ 2026-11-02 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n- [ ] Review it twice [project:: Home] 🔺 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
+          "Work/Plan.md": "# Plan\n\n- [x] Draft the plan ✅ 2026-11-02 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n  keep it short\n- [ ] Review it twice [project:: Home] 🔺 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
         },
         "report": {
           "written": 0,
@@ -3191,8 +3191,8 @@
             },
             "Work/Plan.md": {
               "project": "3971693a-81ca-84d0-8781-c929fa1952ba",
-              "hash": "7c789ef6803bc6212d0893f6b0ad2125cc8d7d15cc5468433405ad8cabf8d5b6",
-              "size": 262
+              "hash": "0cf0533a0a169f9fff2e66457df9f034913f56d6a897fcc121dc7a4480e07caa",
+              "size": 278
             }
           },
           "printed": {

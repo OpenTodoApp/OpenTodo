@@ -423,7 +423,7 @@ func (e *engine) placeTasks(m *mergeRun) error {
 				pl.parent = parent.Line.ID
 				key = p + "\x00child\x00" + parent.Line.ID
 			}
-			if len(n.NoteText()) > MaxNoteBytes && walkErr == nil {
+			if !e.st.Whole && len(n.NoteText()) > MaxNoteBytes && walkErr == nil {
 				walkErr = &LimitError{Msg: fmt.Sprintf("%s: the note of %q is larger than 64 KB, the limit for a note", p, n.Line.Title)}
 			}
 			m.placed[n.Line.ID] = pl

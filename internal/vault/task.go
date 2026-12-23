@@ -153,6 +153,16 @@ func (e *engine) fileProj(m *mergeRun, pl place, baseP map[string]string) map[st
 	if m.av.undecryptable["task:"+id+":description"] {
 		delete(p, "note")
 	}
+	if e.st.Whole {
+		// A whole vault syncs a line's own fields: the text under it stays
+		// the note's, and its nesting counts only when the line is new.
+		delete(p, "note")
+		delete(p, "section")
+		if baseP != nil {
+			delete(p, "parent")
+		}
+		return p
+	}
 	if baseP != nil {
 		// A line at the top whose parent is not in this file stays a subtask;
 		// a line nested in another task's line under a heading keeps its section.

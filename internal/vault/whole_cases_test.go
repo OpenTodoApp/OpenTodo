@@ -49,7 +49,7 @@ var wholeCases = []vxDef{
 	{name: "whole-edits", desc: "a whole vault: a ticked line reaches the app, a task changed in the app rewrites only its line, a task moved in the app gets [project:: …], a line with [project:: …] goes to that project, a note moved to another folder moves its tasks",
 		run: func(r *vxRec) {
 			r.project("p-home", "Home", nil)
-			r.write("Work/Plan.md", "# Plan\n\n- [ ] Draft the plan\n- [ ] Review it\n- [ ] Fix the boiler [project:: Home]\n\nThe end.\n")
+			r.write("Work/Plan.md", "# Plan\n\n- [ ] Draft the plan\n  keep it short\n- [ ] Review it\n- [ ] Fix the boiler [project:: Home]\n\nThe end.\n")
 			r.write("Life/Errands.md", "- [ ] Post the letter\n")
 			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
 			plan := r.read("Work/Plan.md")
