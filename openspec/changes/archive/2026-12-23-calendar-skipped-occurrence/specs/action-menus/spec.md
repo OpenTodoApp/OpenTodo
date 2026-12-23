@@ -7,9 +7,9 @@ A right-click on a task in the Day, Week, Month and Plan views of the calendar (
 - **WHEN** the user right-clicks a date-only task in Wednesday's lane in Week and chooses Complete
 - **THEN** the task is completed, with Undo, without opening it
 
-#### Scenario: A done occurrence
-- **WHEN** completed tasks are shown and the user right-clicks a done occurrence of a repeating task
-- **THEN** its menu opens and offers Reopen
+#### Scenario: A skipped occurrence
+- **WHEN** completed tasks are shown and an occurrence of a repeating task was skipped
+- **THEN** the calendar does not draw it, and a done occurrence of the same task still shows and its menu offers Reopen
 
 #### Scenario: Trash a moved occurrence
 - **WHEN** completed tasks are shown and the user right-clicks the 9:00 block of a daily task's occurrence moved to that time, and chooses Move to Trash
