@@ -8394,5 +8394,8 @@
   "The host did not answer like {service}.": "Ana bilgisayar {service} gibi yanıt vermedi.",
   "Up to 5. Nothing is ever written back.": "En fazla 5. Hiçbir şey geri yazılmaz.",
   "Issues assigned to you in GitHub, Jira, Linear and more become tasks.": "GitHub, Jira, Linear ve diğerlerinde size atanan sorunlar göreve dönüşür.",
-  "People can connect GitHub, Jira, Linear and more; the server polls them.": "GitHub, Jira, Linear ve diğerleri bağlanabilir; sunucu onları yoklar."
+  "People can connect GitHub, Jira, Linear and more; the server polls them.": "GitHub, Jira, Linear ve diğerleri bağlanabilir; sunucu onları yoklar.",
+  "Back from Someday": "Bir Gün’den geri getirildi",
+  "Bring back from Someday": "Bir Gün’den geri getir",
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# tekrar atlandı} other {# tekrar atlandı}}"
 }

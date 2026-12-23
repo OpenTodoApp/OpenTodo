@@ -8394,5 +8394,8 @@
   "The host did not answer like {service}.": "Der Host antwortete nicht wie {service}.",
   "Up to 5. Nothing is ever written back.": "Bis zu 5. Nichts wird je zurückgeschrieben.",
   "Issues assigned to you in GitHub, Jira, Linear and more become tasks.": "Dir zugewiesene Issues aus GitHub, Jira, Linear und mehr werden zu Aufgaben.",
-  "People can connect GitHub, Jira, Linear and more; the server polls them.": "Personen können GitHub, Jira, Linear und mehr verbinden; der Server fragt sie ab."
+  "People can connect GitHub, Jira, Linear and more; the server polls them.": "Personen können GitHub, Jira, Linear und mehr verbinden; der Server fragt sie ab.",
+  "Back from Someday": "Aus Irgendwann zurückgeholt",
+  "Bring back from Someday": "Aus Irgendwann zurückholen",
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# Termin übersprungen} other {# Termine übersprungen}}"
 }

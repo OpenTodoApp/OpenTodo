@@ -8394,5 +8394,8 @@
   "The host did not answer like {service}.": "El host no ha respost com {service}.",
   "Up to 5. Nothing is ever written back.": "Fins a 5. No s’hi escriu mai res.",
   "Issues assigned to you in GitHub, Jira, Linear and more become tasks.": "Les incidències assignades a tu a GitHub, Jira, Linear i més es tornen tasques.",
-  "People can connect GitHub, Jira, Linear and more; the server polls them.": "Es pot connectar GitHub, Jira, Linear i més; el servidor els consulta."
+  "People can connect GitHub, Jira, Linear and more; the server polls them.": "Es pot connectar GitHub, Jira, Linear i més; el servidor els consulta.",
+  "Back from Someday": "Recuperada de Més endavant",
+  "Bring back from Someday": "Recupera de Més endavant",
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# repetició omesa} other {# repeticions omeses}}"
 }

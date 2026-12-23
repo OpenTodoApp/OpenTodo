@@ -8394,5 +8394,8 @@
   "The host did not answer like {service}.": "Хост ответил не так, как {service}.",
   "Up to 5. Nothing is ever written back.": "До 5. Ничего не записывается обратно.",
   "Issues assigned to you in GitHub, Jira, Linear and more become tasks.": "Задачи, назначенные вам в GitHub, Jira, Linear и других, становятся задачами.",
-  "People can connect GitHub, Jira, Linear and more; the server polls them.": "Можно подключить GitHub, Jira, Linear и другие; сервер их опрашивает."
+  "People can connect GitHub, Jira, Linear and more; the server polls them.": "Можно подключить GitHub, Jira, Linear и другие; сервер их опрашивает.",
+  "Back from Someday": "Возвращено из «Когда-нибудь»",
+  "Bring back from Someday": "Вернуть из «Когда-нибудь»",
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {Пропущено # вхождение} few {Пропущено # вхождения} many {Пропущено # вхождений} other {Пропущено # вхождения}}"
 }
