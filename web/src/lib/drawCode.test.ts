@@ -10,13 +10,6 @@ const mermaid = vi.hoisted(() => ({
 }))
 vi.mock('mermaid', () => ({ default: mermaid }))
 vi.mock('katex/dist/katex.min.css', () => ({}))
-// happy-dom drops the first element DOMPurify returns and the children of an SVG (a real
-// browser keeps both), so the real sanitizer runs here behind a throwaway first element,
-// and the diagram test checks what is removed rather than what is kept.
-vi.mock('dompurify', async (real) => {
-  const purify = ((await real()) as { default: { sanitize: (html: string, cfg: object) => string; addHook: (...a: unknown[]) => void } }).default
-  return { default: { addHook: purify.addHook.bind(purify), sanitize: (html: string, cfg: object) => purify.sanitize(`<i></i>${html}`, cfg) } }
-})
 
 import { drawCode, drawKind } from './drawCode'
 
