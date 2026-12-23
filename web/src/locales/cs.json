@@ -8397,5 +8397,6 @@
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "Lze připojit GitHub, Jiru, Linear a další; server se na ně dotazuje.",
   "Back from Someday": "Vráceno z Někdy",
   "Bring back from Someday": "Vrátit z Někdy",
-  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# výskyt přeskočen} few {# výskyty přeskočeny} other {# výskytů přeskočeno}}"
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# výskyt přeskočen} few {# výskyty přeskočeny} other {# výskytů přeskočeno}}",
+  "More actions…": "Další akce…"
 }

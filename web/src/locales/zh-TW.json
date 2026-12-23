@@ -8397,5 +8397,6 @@
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "可以連接 GitHub、Jira、Linear 等；伺服器會輪詢它們。",
   "Back from Someday": "已從有朝一日取回",
   "Bring back from Someday": "從有朝一日取回",
-  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, other {已略過 # 次發生}}"
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, other {已略過 # 次發生}}",
+  "More actions…": "更多動作…"
 }

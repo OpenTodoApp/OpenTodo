@@ -8397,5 +8397,6 @@
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "Es pot connectar GitHub, Jira, Linear i més; el servidor els consulta.",
   "Back from Someday": "Recuperada de Més endavant",
   "Bring back from Someday": "Recupera de Més endavant",
-  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# repetició omesa} other {# repeticions omeses}}"
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# repetició omesa} other {# repeticions omeses}}",
+  "More actions…": "Més accions…"
 }

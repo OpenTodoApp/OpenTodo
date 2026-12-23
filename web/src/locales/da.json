@@ -8397,5 +8397,6 @@
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "Man kan forbinde GitHub, Jira, Linear og flere; serveren henter dem.",
   "Back from Someday": "Hentet tilbage fra en dag",
   "Bring back from Someday": "Genskab fra en dag",
-  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# forekomst sprunget over} other {# forekomster sprunget over}}"
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# forekomst sprunget over} other {# forekomster sprunget over}}",
+  "More actions…": "Flere handlinger…"
 }

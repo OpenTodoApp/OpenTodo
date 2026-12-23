@@ -145,7 +145,8 @@ export function rowActions(task: Task, place: RowPlace = {}): ShellRowAction[] {
       ? { id: 'complete', label: t('Reopen'), icon: 'rotate-ccw', task: intent('reopen', [id]) }
       : { id: 'complete', label: t('Complete'), icon: 'check', task: intent('complete', [id]) },
   ]
-  const more: ShellRowAction = { id: 'more', label: t('More actions'), icon: 'more-horizontal', task: intent('row-menu', [id]) }
+  // The ellipsis says it opens more (#3492): Move to section, Day part and the rest of the web row menu.
+  const more: ShellRowAction = { id: 'more', label: t('More actions…'), icon: 'more-horizontal', task: intent('row-menu', [id]) }
   if (done) return [...actions, more, { id: 'delete', label: t('Move to Trash'), icon: 'trash', destructive: true, task: intent('delete', [id]) }]
   const due = task.due?.date
   actions.push({ id: 'schedule', label: t('Schedule…'), icon: 'calendar-days', task: intent('sheet', [id], { sheet: 'date' }) })

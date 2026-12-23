@@ -8397,5 +8397,6 @@
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "يمكن ربط GitHub وJira وLinear وغيرها؛ ويستطلعها الخادم.",
   "Back from Someday": "أُعيدت من يومًا ما",
   "Bring back from Someday": "إعادة من يومًا ما",
-  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {تم تخطي تكرار واحد} other {تم تخطي # تكرارات}}"
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {تم تخطي تكرار واحد} other {تم تخطي # تكرارات}}",
+  "More actions…": "مزيد من الإجراءات…"
 }

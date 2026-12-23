@@ -8397,5 +8397,6 @@
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "GitHub, Jira, Linear ve diğerleri bağlanabilir; sunucu onları yoklar.",
   "Back from Someday": "Bir Gün’den geri getirildi",
   "Bring back from Someday": "Bir Gün’den geri getir",
-  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# tekrar atlandı} other {# tekrar atlandı}}"
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# tekrar atlandı} other {# tekrar atlandı}}",
+  "More actions…": "Diğer işlemler…"
 }

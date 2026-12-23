@@ -8397,5 +8397,6 @@
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "Можно подключить GitHub, Jira, Linear и другие; сервер их опрашивает.",
   "Back from Someday": "Возвращено из «Когда-нибудь»",
   "Bring back from Someday": "Вернуть из «Когда-нибудь»",
-  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {Пропущено # вхождение} few {Пропущено # вхождения} many {Пропущено # вхождений} other {Пропущено # вхождения}}"
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {Пропущено # вхождение} few {Пропущено # вхождения} many {Пропущено # вхождений} other {Пропущено # вхождения}}",
+  "More actions…": "Другие действия…"
 }

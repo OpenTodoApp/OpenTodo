@@ -8397,5 +8397,6 @@
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "GitHub、Jira、Linear などを接続でき、サーバーが取得します。",
   "Back from Someday": "いつかから戻しました",
   "Bring back from Someday": "いつかから戻す",
-  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, other {# 回をスキップしました}}"
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, other {# 回をスキップしました}}",
+  "More actions…": "その他の操作…"
 }

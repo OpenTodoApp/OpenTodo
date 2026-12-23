@@ -11152,6 +11152,9 @@
   "More actions for this comment": [
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
+  "More actions…": [
+    "web/src/app/surfaces/listParts.ts"
+  ],
   "More features": [
     "web/src/app/MoreFeaturesEntry.tsx"
   ],

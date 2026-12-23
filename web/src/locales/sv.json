@@ -8397,5 +8397,6 @@
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "Man kan ansluta GitHub, Jira, Linear med flera; servern hämtar dem.",
   "Back from Someday": "Tillbaka från Någon gång",
   "Bring back from Someday": "Ta tillbaka från Någon gång",
-  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# förekomst överhoppad} other {# förekomster överhoppade}}"
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# förekomst överhoppad} other {# förekomster överhoppade}}",
+  "More actions…": "Fler åtgärder…"
 }

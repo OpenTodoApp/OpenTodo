@@ -8397,5 +8397,6 @@
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "Można połączyć GitHub, Jira, Linear i inne; serwer je odpytuje.",
   "Back from Someday": "Przywrócono z Kiedyś",
   "Bring back from Someday": "Przywróć z Kiedyś",
-  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {Pominięto # wystąpienie} few {Pominięto # wystąpienia} many {Pominięto # wystąpień} other {Pominięto # wystąpienia}}"
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {Pominięto # wystąpienie} few {Pominięto # wystąpienia} many {Pominięto # wystąpień} other {Pominięto # wystąpienia}}",
+  "More actions…": "Więcej akcji…"
 }

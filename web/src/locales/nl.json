@@ -8397,5 +8397,6 @@
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "Mensen kunnen GitHub, Jira, Linear en meer koppelen; de server haalt ze op.",
   "Back from Someday": "Uit Ooit teruggehaald",
   "Bring back from Someday": "Uit Ooit terughalen",
-  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# afspraak overgeslagen} other {# afspraken overgeslagen}}"
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# afspraak overgeslagen} other {# afspraken overgeslagen}}",
+  "More actions…": "Meer acties…"
 }
