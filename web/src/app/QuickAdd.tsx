@@ -30,6 +30,7 @@ import { usePasteOffer } from './quickadd/PasteOffer'
 import { addOpenKey, NotesLine, useNotesField } from './quickadd/NotesLine'
 import { VoiceButton, VoiceNotice } from './quickadd/VoiceParts'
 import type { NextChoice } from '../lib/method/rules'
+import type { Due } from '../lib/types'
 import { usePastedFiles } from './quickadd/PendingFiles'
 import { useInitialQuickAddDraft, useSyncQuickAddDraft } from './quickadd/draft'
 
@@ -218,7 +219,9 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   draftKey?: string
   /** The day a time alone falls on (the calendar's Add a task on <day>, #3116). */
   day?: string
-}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, initialDismissed, formId, hideHint, autoFocus, label, voiceShortcut, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true, draftKey, day }, ref) {
+  /** The sheet: the list's day for a task (Today's today, Upcoming's tomorrow), shown as a set date chip until the line names a date or a start; its × calls `drop`. */
+  impliedDue?: { due: Due; drop: () => void } | null
+}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, initialDismissed, formId, hideHint, autoFocus, label, voiceShortcut, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true, draftKey, day, impliedDue }, ref) {
   // The `q` badge is printed only while "Show shortcut hints" is on (keyboard-shortcuts).
   const hints = useShortcutHints()
   const initialDraft = useInitialQuickAddDraft(draftKey, initialValue)
@@ -459,7 +462,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
       {layout === 'sheet' && (
         <div id="quick-add-preview" role="status" aria-live="polite">
           {misses.length > 0 && <div className="flex flex-wrap gap-1.5 px-3 pb-2 text-meta"><ParseChips chips={[]} misses={misses} projects={projects} labels={labels} onDismiss={dismiss} onMiss={(m) => suggest.openAt(m.span.end)} /></div>}
-          <SheetBar chips={chips} projects={projects} labels={labels} line={lineInfo} onDismiss={dismiss} onStart={edit} canSend={!!value.trim() && !emptyTitle} energy={energyOn && settings.enabled}
+          <SheetBar chips={chips} implied={chips.some((c) => c.kind === 'due' || c.kind === 'start') ? null : impliedDue} projects={projects} labels={labels} line={lineInfo} onDismiss={dismiss} onStart={edit} canSend={!!value.trim() && !emptyTitle} energy={energyOn && settings.enabled}
             notes={notesAllowed ? { open: notesField.notes !== null, start: notesField.open } : undefined} date={settings.enabled ? lineDate : undefined} reminder={settings.enabled ? lineReminder : undefined} />
         </div>
       )}
