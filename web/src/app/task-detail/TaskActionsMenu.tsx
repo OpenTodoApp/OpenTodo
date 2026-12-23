@@ -35,7 +35,7 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDe
   if (!task) return null
   const done = !!task.completed_at
   return (
-    <Menu kind="menu" label={t('Task actions')} trigger={<Icon name="ellipsis" size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" width="sm:w-60">
+    <Menu kind="menu" label={t('Task actions')} trigger={<Icon name="ellipsis" size="md" />} triggerClassName={page ? 'ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5' : 'ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm touch-target'} width="sm:w-60">
       {step && !step.arrows && <>
         <MenuItem label={t('Next task')} icon="arrow-down" description={step.position} disabled={!step.hasNext} onSelect={() => step.onStep(1)} data-task-next />
         <MenuItem label={t('Previous task')} icon="arrow-up" disabled={!step.hasPrev} onSelect={() => step.onStep(-1)} data-task-prev />
