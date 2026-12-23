@@ -159,6 +159,8 @@ describe('the side panel', () => {
     const body = document.querySelector<HTMLElement>('[data-detail-variant="panel"] [data-panel-body]')!
     expect(body.className).toMatch(/\boverflow-y-auto\b/)
     expect(body.className).toMatch(/\brelative\b/)
+    // The same thin scrollbar as the sidebar and the page (consistent-scrollbars).
+    expect(body.classList.contains('ui-scroller')).toBe(true)
     await r.unmount()
   })
 

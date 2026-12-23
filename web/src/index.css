@@ -1999,8 +1999,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   }
 }
 
-/* A side scroller (OpenSpec change sidebar-compact-desktop): a thin scrollbar in the
-   border colour, a little stronger while the pointer or focus is inside, and a soft
+/* A scroller (OpenSpec change sidebar-compact-desktop): a thin scrollbar in the border
+   colour, a little stronger while the pointer is inside (the sidebar's also while the focus
+   is: a page or panel almost always holds the focus, so there it would never rest), and a soft
    fade at an edge only while content is hidden past it (useScrollEdges sets the
    attributes). The fade leaves the scrollbar's column alone. */
 @layer components {
@@ -2011,7 +2012,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   --fade-bottom: 0px;
   --fade: linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent);
 }
-.ui-scroller:focus-within { scrollbar-color: var(--ot-border-input) transparent; }
+[data-sidebar-scroll].ui-scroller:focus-within { scrollbar-color: var(--ot-border-input) transparent; }
 @media (hover: hover) { .ui-scroller:hover { scrollbar-color: var(--ot-border-input) transparent; } }
 /* The sidebar keeps one width whatever it holds (sidebar-edge-toggle D1): its scroller reserves
    the scrollbar's room, so a space that overflows and one that fits lay out the same; the icon
