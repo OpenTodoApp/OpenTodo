@@ -156,6 +156,7 @@ func init() {
 			object([]string{"name"}, map[string]any{
 				"name":              map[string]any{"type": "string", "minLength": 1, "maxLength": 100, "description": "Label name."},
 				"color":             map[string]any{"type": "string", "description": "Colour as #rrggbb, optional."},
+				"icon":              iconProp,
 				"workspace_id":      labelWorkspaceProp,
 				"client_request_id": requestIDProp,
 				"id":                chosenIDProp,

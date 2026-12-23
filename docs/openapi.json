@@ -537,6 +537,13 @@
             },
             "type": "array"
           },
+          "icon": {
+            "description": "A name from the icon catalogue, or null for the colour dot (OpenSpec change label-icons, design D1). Not user text, so not content. Sync checks the kind only; REST and the agent tools check iconset.Valid.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "description": "The label's id.",
             "type": "string"
@@ -19292,6 +19299,12 @@
                     },
                     "type": "array"
                   },
+                  "icon": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "manual_order": {
                     "description": "Ids in their display order.",
                     "items": {
@@ -19487,6 +19500,12 @@
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "icon": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "manual_order": {
                     "description": "Ids in their display order.",

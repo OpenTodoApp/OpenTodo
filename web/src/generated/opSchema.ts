@@ -519,6 +519,12 @@ export interface LabelFields {
   name?: string
   color?: string
   position?: number
+  /**
+   * A name from the icon catalogue, or null for the colour dot (OpenSpec
+   * change label-icons, design D1). Not user text, so not content. Sync
+   * checks the kind only; REST and the agent tools check iconset.Valid.
+   */
+  icon?: string | null
   created_at?: number
   deleted_at?: number | null
   /** Workspace of the label, null for the default (OpenSpec change workspaces). */
@@ -1724,7 +1730,7 @@ export const OP_DEFAULTS = {
     title: '', notes_doc: '', description: '', project_id: null, labels: [], position: 0, created_at: 0, deleted_at: null, workspace_id: null, template: false, shelved_at: null, day: '', appends: {},
   } satisfies Omit<Note, 'id' | '_clock'>,
   label: {
-    name: '', color: '#64748b', position: 0, created_at: 0, deleted_at: null, workspace_id: null, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], undated: '', manual_order: [],
+    name: '', color: '#64748b', position: 0, icon: null, created_at: 0, deleted_at: null, workspace_id: null, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], undated: '', manual_order: [],
   } satisfies Omit<Label, 'id' | '_clock'>,
   view: {
     name: '', query: '', kind: 'list', group_by: 'project', sort_by: 'due', sort_dir: 'asc', pinned: false, position: 0, color: '#64748b', panels: [], on_drop: null, layout: 'list', show_completed: false, hidden_props: [], undated: '', row_layout: '', card_notes: false, subtasks: '', created_at: 0, deleted_at: null, workspace_id: null, icon: null, manual_order: [],

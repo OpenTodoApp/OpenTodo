@@ -1,7 +1,8 @@
 import { useLabels, useTask } from '../lib/localData'
 import { addLabel, createLabel, toggleLabel } from '../lib/labels'
 import type { Label } from '../lib/types'
-import { Combobox, ComboboxPanel, ErrorText, hueFor, LabelChip as UiLabelChip } from '../ui'
+import { Combobox, ComboboxPanel, ErrorText, LabelChip as UiLabelChip } from '../ui'
+import { ProjectMark } from './ProjectMark'
 import { t } from '../lib/i18n'
 import { messageOf } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
@@ -9,7 +10,7 @@ import { Dialog } from '../ui'
 
 /** A label as a chip (the design-system LabelChip), with a remove control when `onRemove` is given. */
 export function LabelChip({ label, onRemove }: { label: Label; onRemove?: () => void }) {
-  return <UiLabelChip name={label.name} color={label.color} onRemove={onRemove} />
+  return <UiLabelChip name={label.name} color={label.color} icon={label.icon} onRemove={onRemove} />
 }
 
 /**
@@ -32,7 +33,7 @@ export function LabelPicker({ taskId, onClose, inline = false }: { taskId: strin
     selected: task?.labels ?? [],
     rankContext: 'label',
     emptyText: t('No labels yet. Type a name and press Enter.'),
-    renderLeading: (l: Label) => <span aria-hidden="true" className="h-2 w-2 rounded-full bg-hue-solid" data-hue={hueFor(l.color)} />,
+    renderLeading: (l: Label) => <ProjectMark project={l} size="xs" />,
     onPick: (l: Label) => run(() => toggleLabel(taskId, l.id)),
     onCreate: (name: string) => run(async () => addLabel(taskId, await createLabel({ name }))),
     onClose,
