@@ -27,18 +27,21 @@ let purifyReady: Promise<Purify> | null = null
 
 /**
  * The drawing's markup with nothing active left: no script, event handler, frame,
- * form, foreign HTML inside SVG, or link; only the markup of MathML, SVG and the
- * plain HTML KaTeX writes. Loaded with the drawing libraries, never on first load.
+ * form, link or outside resource. SVG, MathML and plain HTML stay, since KaTeX
+ * writes HTML and some diagrams draw their labels as HTML inside the SVG.
+ * Loaded with the drawing libraries, never on first load.
  */
 async function clean(html: string, kind: DrawKind): Promise<string> {
   purifyReady ??= import('dompurify').then((m) => m.default)
   const purify = await purifyReady
   return purify.sanitize(html, {
-    USE_PROFILES: kind === 'math' ? { html: true, mathMl: true, svg: true } : { svg: true, svgFilters: true },
-    FORBID_TAGS: ['a', 'foreignObject', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'link', 'meta', 'base', 'script', 'image', 'use'],
-    FORBID_ATTR: ['href', 'xlink:href', 'action', 'formaction', 'srcset', 'src'],
-    ADD_TAGS: kind === 'diagram' ? ['style'] : ['semantics', 'annotation'],
+    USE_PROFILES: { html: true, mathMl: true, svg: true, svgFilters: true },
+    FORBID_TAGS: ['a', 'img', 'image', 'use', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'textarea', 'select', 'link', 'meta', 'base', 'script', 'audio', 'video'],
+    FORBID_ATTR: ['href', 'xlink:href', 'action', 'formaction', 'srcset', 'src', 'poster'],
+    ADD_TAGS: kind === 'diagram' ? ['semantics', 'annotation', 'style', 'foreignObject'] : ['semantics', 'annotation'],
     ADD_ATTR: ['role'],
+    // HTML inside an SVG only within foreignObject, where Mermaid puts it.
+    HTML_INTEGRATION_POINTS: { foreignobject: true },
   })
 }
 
@@ -104,6 +107,9 @@ async function loadMermaid(): Promise<Mermaid> {
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'strict',
+      // A diagram's own %%{init}%% line cannot change these, so its look and
+      // its CSS come from here only.
+      secure: ['secure', 'securityLevel', 'startOnLoad', 'maxTextSize', 'suppressErrorRendering', 'maxEdges', 'theme', 'themeCSS', 'themeVariables', 'fontFamily', 'altFontFamily', 'htmlLabels', 'flowchart'],
       theme: 'base',
       fontFamily: 'inherit',
       htmlLabels: false,

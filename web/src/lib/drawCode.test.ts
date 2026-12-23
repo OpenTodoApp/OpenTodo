@@ -57,6 +57,9 @@ describe('drawing a diagram', () => {
     const d = await drawCode('diagram', 'flowchart LR; A --> B')
     expect(d).toEqual({ ok: true, html: '<svg data-test="diagram"></svg>' })
     expect(mermaid.initialize).toHaveBeenCalledWith(expect.objectContaining({ startOnLoad: false, securityLevel: 'strict' }))
+    // A diagram's %%{init}%% line cannot bring its own CSS, theme or HTML labels.
+    const { secure } = mermaid.initialize.mock.calls[0][0] as { secure: string[] }
+    for (const key of ['securityLevel', 'themeCSS', 'themeVariables', 'htmlLabels', 'flowchart']) expect(secure).toContain(key)
   })
 
   it('fails on a diagram that does not parse', async () => {
@@ -76,7 +79,7 @@ describe('what reaches the page', () => {
     expect(d.ok).toBe(true)
     if (!d.ok) return
     expect(d.html.startsWith('<svg id="d"')).toBe(true)
-    for (const bad of ['foreignObject', 'onerror', 'javascript:', '<script', 'onclick', '<image', 'example.com', '<a ']) expect(d.html).not.toContain(bad)
+    for (const bad of ['<img', 'onerror', 'javascript:', '<script', 'onclick', '<image', 'example.com', '<a ']) expect(d.html).not.toContain(bad)
   })
 
   it('keeps KaTeX markup and its MathML', async () => {

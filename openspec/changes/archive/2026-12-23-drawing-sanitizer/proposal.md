@@ -6,7 +6,7 @@ Formulas and diagrams are inserted as markup that KaTeX and Mermaid write, and e
 
 ## What Changes
 
-- Both drawings pass through DOMPurify before they reach the page: SVG (and its filters) for diagrams, HTML, MathML and SVG for formulas; no links, frames, forms, `foreignObject`, external images or event handlers.
+- Both drawings pass through DOMPurify before they reach the page: SVG, MathML and plain HTML stay; links, images, frames, forms, scripts and event handlers go. A diagram's `%%{init}%%` line can no longer set its own CSS, theme or HTML labels (Mermaid's `secure` list).
 - DOMPurify is already in the lockfile as a Mermaid dependency (3.x, MPL-2.0 OR Apache-2.0); `web/package.json` now names it at the version already locked (3.5.1, published 2026-12-02, no install script). It is loaded with the drawing libraries, so first load is unchanged.
 
 Unchanged: what a formula or diagram looks like; the Copy control; previews.
