@@ -52,6 +52,14 @@ A completion without such a descendant, a reopening, and a repeating task that m
 - **WHEN** the preference is `ask`, the user ticks "Clean the house" with open subtasks while its time entry runs, and presses Escape at the question
 - **THEN** "Clean the house" and its subtasks stay open, the entry keeps running and no operation is written
 
+#### Scenario: Cancel in Triage
+- **WHEN** the preference is `ask`, the user completes "Clean the house" with open subtasks in Triage and chooses "Cancel"
+- **THEN** Triage still shows "Clean the house" and no operation is written
+
+#### Scenario: Cancel in Focus
+- **WHEN** the preference is `ask`, the user completes "Clean the house" with open subtasks while its focus session runs, and chooses "Cancel"
+- **THEN** the session keeps running on "Clean the house" and no operation is written
+
 #### Scenario: Nothing to ask about
 - **WHEN** the preference is `ask` and the user completes a task whose subtasks are all completed
 - **THEN** it completes at once without a question

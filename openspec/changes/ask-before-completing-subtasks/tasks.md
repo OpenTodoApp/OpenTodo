@@ -17,6 +17,7 @@
 - [ ] 2.11 The new strings in every catalogue, the question with its plural forms (`make i18n-check`)
 - [ ] 2.12 The dialog is in `scripts/ux-audit/screens.json` and passes the accessibility gate (`make build && A11Y_ONLY=1 WIDTHS=360,1280 LANGS=en node scripts/ux-audit/tour.mjs`); `node scripts/accessibility-statement.mjs` adds it to the statement
 - [ ] 2.13 `npm test` and `npm run build` in web/; `make bundle-budget` stays inside the budget
+- [ ] 2.14 After "Cancel", Triage keeps the task, Focus its running session and the calendar its selection (`askSubtasks.test.tsx`)
 
 ## 3. Server
 
