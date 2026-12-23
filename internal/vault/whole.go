@@ -356,6 +356,16 @@ func (e *engine) mergeWhole() error {
 		e.parsed[p] = doc
 		e.fileOf[p] = pid
 	}
+	// A note gone from the vault (deleted, moved out of it or to a hidden
+	// folder) is read as empty: its tasks go to the Trash, under the brake,
+	// and come back if its lines do.
+	for _, p := range sortedKeys(e.st.Files) {
+		if _, onDisk := e.disk[p]; onDisk || e.pending[p] || e.kept[p] {
+			continue
+		}
+		e.parsed[p] = ParseDoc("", noSection)
+		e.fileOf[p] = ""
+	}
 	if err := e.placeTasks(m); err != nil {
 		return err
 	}
@@ -495,6 +505,11 @@ func (e *engine) planWhole(dry bool) error {
 	}
 	e.keepRaced(raced, files, printedBefore)
 	e.st.Files = files
+	for id := range e.st.Gone {
+		if r := e.app.Get("task", id); r == nil || r.Live() {
+			delete(e.st.Gone, id)
+		}
+	}
 	return nil
 }
 
@@ -503,21 +518,30 @@ func (e *engine) planWhole(dry bool) error {
 func (e *engine) wholePrinted() map[string]string {
 	printed := map[string]string{}
 	for id, p := range e.st.Printed {
-		if _, onDisk := e.disk[p]; (onDisk || e.pending[p]) && !e.changed[p] {
+		if _, onDisk := e.disk[p]; (onDisk || e.pending[p] || e.kept[p]) && !e.changed[p] {
 			printed[id] = p
 		}
 	}
 	if e.wholePlaced != nil {
 		maps.Copy(printed, e.wholePlaced)
 	} else {
-		// A read-only run did not merge: changed notes keep what they had.
-		for id, p := range e.st.Printed {
-			if e.changed[p] {
-				printed[id] = p
-			}
-		}
+		// A read-only run did not merge: changed and gone notes keep what
+		// they had.
+		maps.Copy(printed, e.st.Printed)
 	}
 	return printed
+}
+
+// changedInApp lists the tasks whose row changed since the last sync, by
+// the app or another device: only their lines are printed again.
+func (e *engine) changedInApp() map[string]bool {
+	out := map[string]bool{}
+	for _, id := range e.app.IDs("task") {
+		if !rowEqual(e.base.Get("task", id), e.app.Get("task", id)) {
+			out[id] = true
+		}
+	}
+	return out
 }
 
 // folderPID is the project of the folder holding note p, "" at the top.
@@ -614,6 +638,14 @@ func (e *engine) wholeFiles(writes map[string][]byte) map[string]FileState {
 		fs.Hash, fs.Held = "", e.held[p]
 		files[p] = fs
 	}
+	for p, fs := range e.st.Files {
+		_, onDisk := e.disk[p]
+		// Notes not read keep their state: read again once they can be; a
+		// read-only run leaves changed and gone notes to the next sync.
+		if e.kept[p] || e.o.ReadOnly && (e.changed[p] || !onDisk && !e.pending[p]) {
+			files[p] = fs
+		}
+	}
 	return files
 }
 
@@ -683,7 +715,10 @@ func (e *engine) patchNote(v *view, labels, printed map[string]string, p, text, 
 		want := v.line(id, labels, cur.Trailing)
 		want.Indent = indent
 		appProject := r.Str("project_id")
-		if lineKey(cur, curProject) == lineKey(want, appProject) {
+		// A line is printed again only for a change made in the app: a line
+		// that just got its task, or whose task changed only here, keeps
+		// what the app cannot say (dependencies, created dates, odd text).
+		if isFresh || !e.appChanged[id] || lineKey(cur, curProject) == lineKey(want, appProject) {
 			switch {
 			case isFresh && old != "":
 				lines[i] = strings.Replace(l, markID+" "+old, markID+" "+id, 1) + cr
@@ -710,7 +745,7 @@ func (e *engine) patchNote(v *view, labels, printed map[string]string, p, text, 
 // first writes to it.
 func (e *engine) backup(p string) error {
 	b, had := e.disk[p]
-	if !had || path.Base(p) == WholeFile {
+	if !had {
 		return nil
 	}
 	full := filepath.Join(e.o.Dir, filepath.FromSlash(BackupDir), filepath.FromSlash(p))

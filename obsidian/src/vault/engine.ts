@@ -12,7 +12,7 @@ import { merge } from './merge'
 import { plan } from './plan'
 import { checkOwner, loadState, LEASE_MS, randomDevice, saveState, takeOver } from './state'
 import * as S from './store'
-import { excluded, loadWholeConfig, MAX_TRASH, mergeWhole, planWhole, trashCount, type WholeConfig } from './whole'
+import { changedInApp, excluded, loadWholeConfig, MAX_TRASH, mergeWhole, planWhole, trashCount, type WholeConfig } from './whole'
 import { LimitError, TaskNotesError, TrashError, type Event, type FileState, type Options, type Reply, type Report, type Request, type State } from './types'
 import { isCiphertext, View } from './view'
 import { localDateTime } from './zone'
@@ -77,6 +77,11 @@ export class Engine {
   /** A whole vault's reading of Obsidian's settings, and the note each line was found in this run (whole.ts). */
   whole: WholeConfig | null = null
   wholePlaced: Map<string, string> | null = null
+  /** A whole vault's notes on disk that are not read, and the tasks changed in the app since the last sync (engine.go kept, appChanged). */
+  kept = new Set<string>()
+  appChanged = new Set<string>()
+  /** Notes saved while the sync wrote them: their base is held like a half-saved file's (engine.go raced). */
+  raced = new Set<string>()
 
   constructor(public o: Options, st: State) {
     this.st = st
@@ -356,7 +361,11 @@ export class Engine {
     const onDisk = new Set(all)
     // Notes/ holds the standalone notes `ot vault` syncs (vault-notes); they are no project files.
     const notes = this.st.notes || Object.keys(this.st.note_files ?? {}).length > 0
-    const paths = all.filter((p) => vaultFile(p) && !(notes && p.startsWith(NOTES_DIR + '/')) && !(this.whole && excluded(this.whole, p))).sort()
+    const paths = all.filter((p) => vaultFile(p) && !(notes && p.startsWith(NOTES_DIR + '/'))).sort()
+    if (this.whole) {
+      for (const p of paths) if (excluded(this.whole, p)) this.kept.add(p)
+      for (let i = paths.length - 1; i >= 0; i--) if (this.kept.has(paths[i])) paths.splice(i, 1)
+    }
     for (const p of paths) {
       const text = await files.read(p)
       if (text !== null) this.disk.set(p, text)
@@ -376,6 +385,14 @@ export class Engine {
         // A big note in a whole vault is left alone, not a stop (engine.go scan).
         this.warn(`${p} is larger than 1 MB; its task lines are not synced`)
         this.disk.delete(p)
+        this.kept.add(p)
+        continue
+      }
+      if (this.whole && text.includes('\uFFFD')) {
+        // Rewriting it could change bytes that are not text (engine.go scan).
+        this.warn(`${p} is not plain UTF-8 text; its task lines are not synced`)
+        this.disk.delete(p)
+        this.kept.add(p)
         continue
       }
       if (utf8(text).length > MAX_FILE_BYTES) throw new LimitError(`${p} is larger than 1 MB, the limit for a vault file`)
@@ -384,6 +401,7 @@ export class Engine {
       if (lines > MAX_FILE_LINES && this.whole) {
         this.warn(`${p} holds ${lines} task lines, more than ${MAX_FILE_LINES}; its task lines are not synced`)
         this.disk.delete(p)
+        this.kept.add(p)
         continue
       }
       if (lines > MAX_FILE_LINES) throw new LimitError(`${p} holds ${lines} task lines; the limit for a vault file is ${MAX_FILE_LINES}`)
@@ -445,7 +463,8 @@ export class Engine {
     // A half-saved file's base is held in st.held instead (engine.go saveBase,
     // holdRaced): the store takes the app's values, so a change made in the app
     // while the file is held still counts as one once the save is read.
-    const pendingFile = new Set([...this.pending].filter((p) => !this.held.has(p)))
+    const heldFile = (p: string) => this.held.has(p) || this.raced.has(p)
+    const pendingFile = new Set([...this.pending].filter((p) => !heldFile(p)))
     if (this.o.readOnly) for (const p of this.changed) pendingFile.add(p)
     const keep = (entity: string, id: string) => {
       const row = S.get(this.base, entity, id)
@@ -466,10 +485,10 @@ export class Engine {
       held[entity] ??= {}
       held[entity][id] = row
     }
-    for (const id of Object.keys(this.st.printed)) if (this.held.has(this.st.printed[id])) hold('task', id)
+    for (const id of Object.keys(this.st.printed)) if (heldFile(this.st.printed[id])) hold('task', id)
     for (const p of sortedKeys(this.st.files)) {
       const fs = this.st.files[p]
-      if (this.held.has(p) && fs.project !== '') hold('project', fs.project)
+      if (heldFile(p) && fs.project !== '') hold('project', fs.project)
     }
     if (Object.keys(held).length > 0) this.st.held = held
     else delete this.st.held
@@ -536,6 +555,7 @@ export async function sync(o: Options): Promise<Report> {
     else e.event('skipped', p, '', `skipped ${p}: it ends short of what was written, as while a file is being saved; the next sync reads it`)
   }
   await e.pull()
+  if (st.whole) e.appChanged = changedInApp(e)
   await e.openAll(e.base)
   await e.openAll(e.app)
   if (!o.readOnly && st.whole) await mergeWhole(e)

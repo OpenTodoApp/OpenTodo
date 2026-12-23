@@ -191,7 +191,14 @@ export function mergeTask(e: Engine, m: MergeRun, pl: Place): void {
   const appP = proj(m.av, id)
   const baseP = b !== undefined ? proj(m.bv, id) : appP
   const fileP = fileProj(e, m, pl, baseP)
-  if (!S.live(a)) {
+  const restored = !S.live(a) && a !== undefined && e.st.whole === true && e.st.gone?.[id] === true
+  if (restored) {
+    // The line the whole vault trashed the task for is back (task.go mergeTask).
+    e.body('task', id).set('deleted_at', null)
+    delete e.st.gone![id]
+    e.event('restored', pl.path, id, `restored ${goQuote(m.av.text('task', id, 'title'))}: its line is back in ${pl.path}`)
+  }
+  if (!S.live(a) && !restored) {
     for (const [f, v] of fileP) {
       if (e.takeOver || (S.live(b) && v !== baseP.get(f))) {
         e.conflict(pl.path, pl.node.raw, 'trashed in the app')

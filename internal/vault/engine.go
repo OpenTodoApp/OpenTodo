@@ -14,6 +14,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // Limits of a vault (design D12), checked before any write or push.
@@ -156,6 +157,11 @@ type engine struct {
 	// wholePlaced the note each task line was found in this run (whole.go).
 	whole       wholeConfig
 	wholePlaced map[string]string
+	// kept are a whole vault's notes on disk that are not read (excluded,
+	// too big, not UTF-8): their lines stay where they were. appChanged are
+	// the tasks changed in the app since the last sync, before this run's
+	// edits (whole.go patchNote).
+	kept, appChanged map[string]bool
 }
 
 // newView is a view of s with the run's crypter, zone and Notes/ reservation.
@@ -230,6 +236,9 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 	}
 	if err := e.pull(ctx); err != nil {
 		return nil, err
+	}
+	if st.Whole {
+		e.appChanged = e.changedInApp()
 	}
 	if err := e.checkNoteLimits(); err != nil {
 		return nil, err
@@ -423,10 +432,12 @@ func (e *engine) scan() error {
 	if err != nil {
 		return err
 	}
+	e.kept = map[string]bool{}
 	if e.st.Whole {
 		for p := range disk {
 			if e.whole.excluded(p) {
 				delete(disk, p)
+				e.kept[p] = true
 			}
 		}
 	}
@@ -457,6 +468,14 @@ func (e *engine) scan() error {
 			// A big note in a whole vault is left alone, not a stop.
 			e.rep.warn("%s is larger than 1 MB; its task lines are not synced", p)
 			delete(e.disk, p)
+			e.kept[p] = true
+			continue
+		}
+		if e.st.Whole && (!utf8.Valid(b) || bytes.Contains(b, []byte("\uFFFD"))) {
+			// Rewriting it could change bytes that are not text.
+			e.rep.warn("%s is not plain UTF-8 text; its task lines are not synced", p)
+			delete(e.disk, p)
+			e.kept[p] = true
 			continue
 		}
 		if len(b) > MaxFileBytes {
@@ -471,6 +490,7 @@ func (e *engine) scan() error {
 		if lines > MaxFileLines && e.st.Whole {
 			e.rep.warn("%s holds %d task lines, more than %d; its task lines are not synced", p, lines, MaxFileLines)
 			delete(e.disk, p)
+			e.kept[p] = true
 			continue
 		}
 		if lines > MaxFileLines {

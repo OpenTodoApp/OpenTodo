@@ -9871,6 +9871,9 @@
           "whole": true,
           "folders": {
             "Chores": "66a5bc1c-e45d-8c0b-a7fd-c61fc702d050"
+          },
+          "gone": {
+            "38346b03-a994-8719-95a2-92c57db6ab03": true
           }
         }
       }
@@ -12473,6 +12476,9 @@
           "whole": true,
           "folders": {
             "Chores": "66a5bc1c-e45d-8c0b-a7fd-c61fc702d050"
+          },
+          "gone": {
+            "38346b03-a994-8719-95a2-92c57db6ab03": true
           }
         }
       }
@@ -15435,6 +15441,34 @@
           "whole": true,
           "folders": {
             "Chores": "66a5bc1c-e45d-8c0b-a7fd-c61fc702d050"
+          },
+          "gone": {
+            "021e5854-f3f6-8e07-acc8-9a581d5dfa37": true,
+            "04c94ccb-9ba7-8b43-be89-54b9f6d436aa": true,
+            "10c99449-6d14-8056-9e00-e329bf1a4e2d": true,
+            "163dd8b3-e074-8903-8c3b-4275baf59dbd": true,
+            "16c9f002-cd02-8460-a980-2dbe64c9bb52": true,
+            "2999be2a-f5cd-81c7-b8a6-abe3b438d47d": true,
+            "38346b03-a994-8719-95a2-92c57db6ab03": true,
+            "41f5404a-11b4-8b3b-95a1-3c2f1b9139d4": true,
+            "5b695794-1bc9-8d87-818b-3524b7d53921": true,
+            "764efedc-a4ae-8cf5-ab3a-b70aa35e9e85": true,
+            "77b2a00a-e39c-8b90-adff-7811ca4a6b45": true,
+            "80b0ead9-aba1-8619-bffb-5c9043c69eff": true,
+            "826d71ed-45ef-89aa-a904-df4df911a592": true,
+            "8641cbc1-8b44-806f-bb91-1543cc46daa7": true,
+            "87bb0438-e292-8cd4-95c9-e1e3598fdc11": true,
+            "89fcec6e-eeac-809c-8ccc-f5e63e682298": true,
+            "99c99255-714b-8012-9044-81327fb52b59": true,
+            "9c509aaa-886d-8824-bb71-51ed856a1075": true,
+            "af523dbf-6676-80fd-a91c-76c8ceeeee9d": true,
+            "af643545-6379-84e8-a481-74c62eeece22": true,
+            "af817daf-503a-8a5f-9b74-c650790a626b": true,
+            "ba63c87d-4a37-8851-82a5-b35cd0854c1e": true,
+            "dc598267-2ee9-8e86-a053-1c8d8090d9ea": true,
+            "f57d2af3-d5c4-857a-8258-d1795a744af3": true,
+            "f60165d4-36a0-8d97-a435-51859a8aeca9": true,
+            "f74c89d5-e292-8c8f-96cb-9c781f586842": true
           }
         }
       }

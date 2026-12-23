@@ -154,6 +154,8 @@ export interface State {
   folders?: Record<string, string>
   /** Folders and files a whole vault never reads. */
   exclude?: string[]
+  /** Tasks a whole vault trashed because their line was gone: a line that comes back restores them. */
+  gone?: Record<string, boolean>
 }
 
 /** A whole-vault sync that would trash more than MAX_TRASH tasks (whole.go TrashError); nothing was changed. */

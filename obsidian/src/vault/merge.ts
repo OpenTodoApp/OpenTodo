@@ -385,6 +385,7 @@ export function removedLines(e: Engine, m: MergeRun): void {
       const pending = e.peek('task', id)?.get('deleted_at')
       if (m.placed.has(id) || (pending !== undefined && pending !== null)) return
       e.body('task', id).set('deleted_at', e.nowMS())
+      if (e.st.whole) (e.st.gone ??= {})[id] = true
       e.rep.trashed++
       e.event('trashed', p, id, `trashed ${goQuote(m.av.text('task', id, 'title'))}`)
       for (const c of children.get(id) ?? []) trash(c)

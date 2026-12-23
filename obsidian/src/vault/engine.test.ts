@@ -93,3 +93,33 @@ describe('shared sync vectors', () => {
     })
   }
 })
+
+describe('a whole vault and a note saved during the sync', () => {
+  it('keeps the person\'s save and reads it next sync', async () => {
+    const files = new MemoryFiles({ 'Home/List.md': '- [ ] Water the plants\n' })
+    const server = new VectorServer()
+    const opts = (now: number, init = false) => ({
+      files, transport: server, crypter: null, userID: 'u', zone: 'UTC', now: () => now, owner: null,
+      state: init ? { ...newState('default', 'https://todo.example.com', 'vault:t'), whole: true } : null,
+      newDevice: () => 'vault:t',
+    })
+    // The person saves the note between the sync's read and its write.
+    const write = files.write.bind(files)
+    let race = true
+    files.write = async (p, text, expected) => {
+      if (race && p === 'Home/List.md') {
+        race = false
+        files.files.set(p, '- [ ] Water the plants\n- [ ] Call mum\n')
+      }
+      return write(p, text, expected)
+    }
+    await sync(opts(1_800_000_000_000, true))
+    expect(files.files.get('Home/List.md')).toMatch(/^- \[ \] Water the plants 🆔 [0-9a-f-]+\n- \[ \] Call mum\n$/)
+    await sync(opts(1_800_000_060_000))
+    expect(files.files.get('Home/List.md')).toMatch(/^- \[ \] Water the plants 🆔 [0-9a-f-]+\n- \[ \] Call mum 🆔 [0-9a-f-]+\n$/)
+    const titles = server.log.filter((op) => op.entity === 'task' && op.field === 'title').map((op) => op.value)
+    expect(titles).toContain('Call mum')
+    const live = new Set(server.log.filter((op) => op.entity === 'task').map((op) => op.entityId))
+    expect(live.size).toBe(2)
+  })
+})

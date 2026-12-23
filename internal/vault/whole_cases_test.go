@@ -101,4 +101,25 @@ var wholeCases = []vxDef{
 			r.sync(vxOpts{name: "brake"})
 			r.sync(vxOpts{name: "allowed", allowTrash: true})
 		}},
+	{name: "whole-safety", desc: "a whole vault keeps what the app cannot say on a new line; a read-only run leaves edited notes to the next sync; a note gone from the vault trashes its tasks and they come back with its lines; an excluded or too big note keeps its lines; a code block left open hides lines only until it is closed",
+		run: func(r *vxRec) {
+			r.write("Work/Deps.md", "- [ ] Ship it ⛔ abc123 ➕ 2026-11-01 📅 2026-02-30 #a #A\n- [x] Done long ago\n")
+			r.write("Home/List.md", "- [ ] Water the plants\n- [ ] Call mum\n")
+			r.write("Big/Notes.md", "- [ ] Keep me as I am\n")
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			r.replace("Home/List.md", "- [ ] Water the plants", "- [x] Water the plants, done in the vault")
+			r.sync(vxOpts{name: "read-only", readOnly: true})
+			r.sync(vxOpts{name: "after-read-only"})
+			list := r.read("Home/List.md")
+			r.remove("Home/List.md")
+			r.sync(vxOpts{name: "note-gone"})
+			r.write("Home/List.md", list)
+			r.sync(vxOpts{name: "note-back"})
+			r.write("Home/List.md", "```\n"+list)
+			r.sync(vxOpts{name: "fence-open"})
+			r.write("Home/List.md", list)
+			r.sync(vxOpts{name: "fence-closed"})
+			r.write(".obsidian/app.json", `{"userIgnoreFilters": ["Big/"]}`)
+			r.sync(vxOpts{name: "excluded"})
+		}},
 }

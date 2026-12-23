@@ -6,7 +6,7 @@
 // It writes one file of its own, OpenTodo.md, for tasks made in the app.
 import { goFields, goTrim, isTaskLine, parseDoc, walk, type Node } from './doc'
 import type { Engine } from './engine'
-import { byteOrder, goQuote, hashOf, sortedKeys, utf8 } from './gojson'
+import { byteOrder, goQuote, hashOf, own, sortedKeys, utf8 } from './gojson'
 import { isTag, parseLine, printLine, type Line } from './line'
 import { placeTasks, removedLines } from './merge'
 import * as S from './store'
@@ -207,6 +207,13 @@ export async function mergeWhole(e: Engine): Promise<void> {
     e.parsed.set(p, doc)
     e.fileOf.set(p, pid)
   }
+  // A note gone from the vault is read as empty: its tasks go to the Trash,
+  // under the brake, and come back if its lines do (whole.go mergeWhole).
+  for (const p of sortedKeys(e.st.files)) {
+    if (e.disk.has(p) || e.pending.has(p) || e.kept.has(p)) continue
+    e.parsed.set(p, parseDoc('', () => false))
+    e.fileOf.set(p, '')
+  }
   placeTasks(e, m)
   for (const [id, pl] of m.placed) {
     const pid = over.get(pl.node)
@@ -272,7 +279,8 @@ function patchNote(e: Engine, v: View, labels: Map<string, string>, printed: Rec
     const want = v.line(id, labels, cur.trailing)
     want.indent = t.indent
     const appProject = S.str(r, 'project_id')
-    if (lineKey(cur, curProject) === lineKey(want, appProject)) {
+    // Printed again only for a change made in the app (whole.go patchNote).
+    if (isFresh || !e.appChanged.has(id) || lineKey(cur, curProject) === lineKey(want, appProject)) {
       if (isFresh && old !== '') {
         lines[i] = l.replace(`🆔 ${old}`, `🆔 ${id}`) + cr
         changed = true
@@ -304,9 +312,9 @@ export async function planWhole(e: Engine, dry: boolean): Promise<void> {
   const c = e.whole!
   const folders = e.st.folders ?? {}
   const printed: Record<string, string> = {}
-  for (const [id, p] of Object.entries(e.st.printed)) if ((e.disk.has(p) || e.pending.has(p)) && !e.changed.has(p)) printed[id] = p
+  for (const [id, p] of Object.entries(e.st.printed)) if ((e.disk.has(p) || e.pending.has(p) || e.kept.has(p)) && !e.changed.has(p)) printed[id] = p
   if (e.wholePlaced) for (const [id, p] of e.wholePlaced) printed[id] = p
-  else for (const [id, p] of Object.entries(e.st.printed)) if (e.changed.has(p)) printed[id] = p
+  else for (const [id, p] of Object.entries(e.st.printed)) printed[id] = p
   const look = new Set<string>(e.parsed.keys())
   for (const [id, p] of Object.entries(printed)) if (!S.rowEqual(S.get(e.base, 'task', id), S.get(e.app, 'task', id))) look.add(p)
   const folderPID = (p: string) => {
@@ -380,6 +388,10 @@ export async function planWhole(e: Engine, dry: boolean): Promise<void> {
     const held = e.held.get(p)
     files[p] = held ? { ...rest, hash: '', held } : { ...rest, hash: '' }
   }
+  for (const p of sortedKeys(e.st.files)) {
+    // Notes not read keep their state; a read-only run leaves changed and gone notes to the next sync.
+    if (e.kept.has(p) || (e.o.readOnly && (e.changed.has(p) || (!e.disk.has(p) && !e.pending.has(p))))) files[p] = e.st.files[p]
+  }
   for (const p of [...writes.keys()]) {
     if (e.disk.get(p) !== writes.get(p)) e.rep.written++
     else writes.delete(p)
@@ -395,17 +407,75 @@ export async function planWhole(e: Engine, dry: boolean): Promise<void> {
   for (const p of sortedKeys(writes)) {
     const had = e.disk.get(p)
     if (had === undefined) continue
-    if (baseName(p) !== WHOLE_FILE && !(await fa.exists(`${BACKUP_DIR}/${p}`))) await fa.write(`${BACKUP_DIR}/${p}`, had)
+    if (!(await fa.exists(`${BACKUP_DIR}/${p}`))) await fa.write(`${BACKUP_DIR}/${p}`, had)
     e.event('written', p, '', `wrote ${p}`)
   }
+  const printedBefore = e.st.printed
   e.st.printed = printed
-  for (const p of sortedKeys(writes)) await fa.write(p, writes.get(p)!, e.disk.get(p) ?? null)
+  for (const p of sortedKeys(writes)) {
+    if ((await fa.write(p, writes.get(p)!, e.disk.get(p) ?? null)) !== false) continue
+    e.raced.add(p)
+    e.rep.written--
+    e.event('skipped', p, '', `skipped ${p}: it was saved while the sync ran; the next sync merges it`)
+    await giveFreshIDs(e, p)
+  }
+  keepRaced(e, files, printedBefore)
   for (const cp of sortedKeys(e.conf)) {
     let prev = (await fa.read(cp)) ?? ''
     if (prev.length > 0 && !prev.endsWith('\n')) prev += '\n'
     await fa.write(cp, prev + e.conf.get(cp)!.join('\n') + '\n')
   }
   e.st.files = files
+  for (const id of Object.keys(e.st.gone ?? {})) {
+    const r = S.get(e.app, 'task', id)
+    if (r === undefined || S.live(r)) delete e.st.gone![id]
+  }
+}
+
+/** Writes into a note saved during the run the ids this run gave its new lines, by text and occurrence (plan.go giveFreshIDs). */
+async function giveFreshIDs(e: Engine, p: string): Promise<void> {
+  const fresh = e.freshLines.get(p)
+  if (!fresh || fresh.size === 0) return
+  const cur = await e.o.files.read(p)
+  if (cur === null) return
+  const lines = cur.split('\n')
+  const seen = new Map<string, number>()
+  let given = false
+  lines.forEach((l, i) => {
+    const bare = l.endsWith('\r') ? l.slice(0, -1) : l
+    const t = isTaskLine(bare)
+    if (!t || parseLine(t.indent, t.done, t.content).id !== '') return
+    const raw = goTrim(l)
+    seen.set(raw, (seen.get(raw) ?? 0) + 1)
+    const id = fresh.get(`${raw}\x00${seen.get(raw)}`)
+    if (id === undefined || id === '') return
+    lines[i] = bare.replace(/[ \t]+$/, '') + ` 🆔 ${id}` + (l.endsWith('\r') ? '\r' : '')
+    given = true
+  })
+  if (given) await e.o.files.write(p, lines.join('\n'), cur)
+}
+
+/** A note saved while the sync wrote it keeps its last state and lines, read again next sync (plan.go keepRaced). */
+function keepRaced(e: Engine, files: Record<string, FileState>, printedBefore: Record<string, string>): void {
+  if (e.raced.size === 0) return
+  for (const p of e.raced) {
+    if (own(e.st.files, p)) files[p] = e.st.files[p]
+    else if (files[p] !== undefined) files[p] = { ...files[p], hash: '' }
+  }
+  for (const [id, p] of Object.entries(e.st.printed)) {
+    if (!e.raced.has(p)) continue
+    const before = printedBefore[id] ?? ''
+    if (before !== '') e.st.printed[id] = before
+    else delete e.st.printed[id]
+  }
+  for (const [id, p] of Object.entries(printedBefore)) if (e.raced.has(p)) e.st.printed[id] = p
+}
+
+/** The tasks whose row changed since the last sync: only their lines are printed again (whole.go changedInApp). */
+export function changedInApp(e: Engine): Set<string> {
+  const out = new Set<string>()
+  for (const id of S.ids(e.app, 'task')) if (!S.rowEqual(S.get(e.base, 'task', id), S.get(e.app, 'task', id))) out.add(id)
+  return out
 }
 
 /** The tasks the ops trash. */

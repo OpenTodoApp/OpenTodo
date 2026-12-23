@@ -543,6 +543,12 @@ func (e *engine) removedLines(m *mergeRun) {
 				return
 			}
 			e.body("task", id)["deleted_at"] = e.nowMS()
+			if e.st.Whole {
+				if e.st.Gone == nil {
+					e.st.Gone = map[string]bool{}
+				}
+				e.st.Gone[id] = true
+			}
 			e.rep.Trashed++
 			e.rep.event("trashed", p, id, "trashed %q", m.av.text("task", id, "title"))
 			for _, c := range children[id] {

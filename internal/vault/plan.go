@@ -495,7 +495,15 @@ func writeAtomic(p string, b []byte) error {
 		return err
 	}
 	tmp := p + ".opentodo-tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+	mode := os.FileMode(0o600)
+	if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() {
+		// A file written again keeps its permissions.
+		mode = fi.Mode().Perm()
+	}
+	if err := os.WriteFile(tmp, b, mode); err != nil {
+		return err
+	}
+	if err := os.Chmod(tmp, mode); err != nil {
 		return err
 	}
 	return os.Rename(tmp, p)

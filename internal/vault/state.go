@@ -86,6 +86,9 @@ type State struct {
 	Whole   bool              `json:"whole,omitempty"`
 	Folders map[string]string `json:"folders,omitempty"`
 	Exclude []string          `json:"exclude,omitempty"`
+	// Gone lists the tasks a whole vault trashed because their line was
+	// gone: a line that comes back with one of these ids restores it.
+	Gone map[string]bool `json:"gone,omitempty"`
 }
 
 // NoteFileState is what the vault last wrote to a standalone note's file.
