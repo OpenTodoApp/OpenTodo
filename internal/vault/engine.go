@@ -264,6 +264,9 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		if err := e.planAll(true); err != nil {
 			return nil, err
 		}
+		if n := trashCount(e.ops); st.Whole && !o.AllowTrash && n > MaxTrash {
+			e.rep.warn("the sync would trash %d tasks whose lines are gone; it stops until you allow it", n)
+		}
 		e.rep.Cursor = e.startCursor
 		return e.rep, nil
 	}

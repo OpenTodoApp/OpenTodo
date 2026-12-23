@@ -1,8 +1,10 @@
 package vault
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -55,5 +57,41 @@ func TestWholeScanLeavesNotesThatAreNotUTF8(t *testing.T) {
 	}
 	if !e.changed["Fine.md"] || len(e.rep.Warnings) != 1 {
 		t.Fatalf("changed %v, warnings %v", e.changed, e.rep.Warnings)
+	}
+}
+
+// A note saved during a whole vault's sync gets its new lines' ids, never a
+// line in a code block that looks the same.
+func TestWholeSaveDuringSyncSkipsCode(t *testing.T) {
+	c := &vxCase{Name: "t", Loc: "UTC", User: "user-1"}
+	r := newRec(t, c)
+	note := "```\n- [ ] Buy milk\n```\n- [ ] Buy milk\n"
+	r.write("Work/A.md", note)
+	during(t, func() {
+		if err := os.WriteFile(filepath.Join(r.dir, "Work", "A.md"), []byte(note+"saved meanwhile\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	})
+	r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+	got := r.read("Work/A.md")
+	code, rest, _ := strings.Cut(got, "```\n- [ ] Buy milk\n```\n")
+	if code != "" || !strings.HasPrefix(rest, "- [ ] Buy milk "+markID+" ") || !strings.HasSuffix(rest, "\nsaved meanwhile\n") {
+		t.Fatalf("note:\n%s", got)
+	}
+}
+
+func TestWholeDryRunWarnsOfTheBrake(t *testing.T) {
+	c := &vxCase{Name: "t", Loc: "UTC", User: "user-1"}
+	r := newRec(t, c)
+	var b strings.Builder
+	for i := range 25 {
+		fmt.Fprintf(&b, "- [ ] Chore %d\n", i)
+	}
+	r.write("Chores/List.md", b.String())
+	r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+	r.remove("Chores/List.md")
+	st := r.sync(vxOpts{name: "dry", dryRun: true})
+	if !strings.Contains(strings.Join(st.Want.Report.Warnings, "\n"), "would trash 25 tasks") {
+		t.Fatalf("warnings %v", st.Want.Report.Warnings)
 	}
 }

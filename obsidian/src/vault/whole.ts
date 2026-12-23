@@ -236,7 +236,28 @@ function lineKey(l: Line, project: string): string {
   return printLine(c) + '\x00' + project
 }
 
-function patchNote(e: Engine, v: View, labels: Map<string, string>, printed: Record<string, string>, p: string, text: string, folder: string): string | null {
+/**
+ * Puts back on a line printed again from the app what the app does not keep: dates and repeats it could not read
+ * (when it had none before either), a created date, dependencies on unknown tasks and tag spelling; returns the
+ * line's block id, which goes last (whole.go keepUnsaid).
+ */
+function keepUnsaid(e: Engine, want: Line, cur: Line, before: Line): string {
+  if (want.due === '' && before.due === '' && cur.due !== '') want.due = cur.due
+  if (want.start === '' && before.start === '' && cur.start !== '') want.start = cur.start
+  if (want.deadline === '' && before.deadline === '' && cur.deadline !== '') want.deadline = cur.deadline
+  if (want.recur === '' && before.recur === '' && cur.recur !== '') want.recur = cur.recur
+  if (want.created === '') want.created = cur.created
+  for (const id of cur.blocked) if (S.get(e.app, 'task', id) === undefined && !want.blocked.includes(id)) want.blocked.push(id)
+  want.tags = want.tags.map((t) => cur.tags.find((x) => eqFold(x, t)) ?? t)
+  const m = / \^[A-Za-z0-9-]+$/.exec(want.title)
+  if (m && cur.title.endsWith(m[0])) {
+    want.title = want.title.slice(0, -m[0].length)
+    return m[0]
+  }
+  return ''
+}
+
+function patchNote(e: Engine, v: View, bv: View, labels: Map<string, string>, printed: Record<string, string>, p: string, text: string, folder: string): string | null {
   const c = e.whole!
   const lines = text.split('\n')
   const keep = taskLines(c, lines)
@@ -291,8 +312,9 @@ function patchNote(e: Engine, v: View, labels: Map<string, string>, printed: Rec
       return
     }
     if (appProject !== folder) want.trailing = goTrim(`${want.trailing} [project:: ${projectPath(v, appProject)}]`)
+    const block = keepUnsaid(e, want, cur, bv.line(id, labels, ''))
     if (c.filter !== '') want.tags.push(c.filter)
-    lines[i] = printLine(want) + cr
+    lines[i] = printLine(want) + block + cr
     changed = true
   })
   return changed ? lines.join('\n') : null
@@ -308,6 +330,7 @@ function fileState(project: string, text: string): FileState {
 /** Rewrites only the changed task lines of each note and adds tasks without a line to OpenTodo.md (whole.go planWhole). */
 export async function planWhole(e: Engine, dry: boolean): Promise<void> {
   const v = e.view(e.app)
+  const bv = e.view(e.base)
   const labels = v.labelSlugs()
   const c = e.whole!
   const folders = e.st.folders ?? {}
@@ -325,7 +348,7 @@ export async function planWhole(e: Engine, dry: boolean): Promise<void> {
   for (const p of [...look].sort(byteOrder)) {
     const text = e.disk.get(p)
     if (text === undefined || e.pending.has(p) || (e.o.readOnly && e.changed.has(p))) continue
-    const out = patchNote(e, v, labels, printed, p, text, folderPID(p))
+    const out = patchNote(e, v, bv, labels, printed, p, text, folderPID(p))
     if (out !== null) writes.set(p, out)
   }
   const adds = new Map<string, string[]>()
@@ -370,14 +393,15 @@ export async function planWhole(e: Engine, dry: boolean): Promise<void> {
       const d = wholeFolderOf(e, pid)
       if (d !== null) target = `${d}/${WHOLE_FILE}`
     }
-    if (e.pending.has(target)) continue
+    if (e.pending.has(target) || e.kept.has(target)) continue
     emit(target, id, '')
   }
   for (const target of sortedKeys(adds)) {
     let text = writes.get(target) ?? e.disk.get(target) ?? ''
-    if (text !== '' && !text.endsWith('\n')) text += '\n'
+    const eol = text.includes('\r\n') ? '\r\n' : '\n'
+    if (text !== '' && !text.endsWith('\n')) text += eol
     const add = adds.get(target)!
-    writes.set(target, text + add.join('\n') + '\n')
+    writes.set(target, text + add.join(eol) + eol)
     e.event('added', target, '', add.length === 1 ? `added 1 task from the app to ${target}` : `added ${add.length} tasks from the app to ${target}`)
   }
   const files: Record<string, FileState> = {}
@@ -439,9 +463,12 @@ async function giveFreshIDs(e: Engine, p: string): Promise<void> {
   const cur = await e.o.files.read(p)
   if (cur === null) return
   const lines = cur.split('\n')
+  // Only the lines the whole vault reads, as when the ids were given (plan.go giveFreshIDs).
+  const keep = taskLines(e.whole!, lines)
   const seen = new Map<string, number>()
   let given = false
   lines.forEach((l, i) => {
+    if (!keep[i]) return
     const bare = l.endsWith('\r') ? l.slice(0, -1) : l
     const t = isTaskLine(bare)
     if (!t || parseLine(t.indent, t.done, t.content).id !== '') return

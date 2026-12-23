@@ -106,13 +106,13 @@ The [Obsidian plugin](obsidian.md#sync-the-whole-vault) does the same with **The
 
 - **Folders are projects.** `Work/Acme/Meeting.md` holds tasks of the project Acme inside Work. A folder uses a project of the same name that already exists in the same place, or gets a new one; a folder without task lines makes none. Notes at the top of the vault hold Inbox tasks. A line with `[project:: Home]` (a name, or a path such as `Work/Acme`) belongs to that project wherever its note is.
 - **Only task lines change.** A new `- [ ]` line gets `🆔 <id>` at its end. A line whose task changed in the app is written again from the app, and keeps its indentation. Nothing else in a note changes: no front matter, no note created, moved, renamed or removed. Each note is copied to `.opentodo/backup/` before its first change.
-- **A line changes only when its task changed in the app.** A line the app cannot fully read (Tasks dependencies, a created date, a date that does not exist) keeps every word until then.
+- **A line changes only when its task changed in the app.** A line the app cannot fully read (Tasks dependencies, a created date, a date that does not exist) keeps every word until then, and keeps those when it is printed again; a block id (`^id`) stays at its end.
 - **A line's own fields sync.** Title, done, dates, priority, repeat, tags and the other fields of a line go both ways. The text under a line, its heading and, once it is a task, its nesting stay the note's own.
 - **Tasks made in the app** go to `OpenTodo.md` in their project's folder, or at the top of the vault. A task moved to another project in the app keeps its line, which gets `[project:: …]`. Moving a note to another folder moves its tasks.
 - **Not read:** hidden folders, your templates folder (Templates and Templater), files Obsidian excludes, code blocks and quotes. With the Tasks plugin's global filter (for example `#task`), only lines that have it are tasks; it stays on the line and is not a label.
 - **Removed lines** trash their tasks as above. A sync that would trash more than 20 tasks at once stops and changes nothing; run `ot vault sync --allow-trash` if that is what you meant. A deleted note counts as its lines removed, and a line that comes back (the note restored, a code block closed) brings its task back from the Trash.
 
-A whole vault syncs no `Notes/` folder and no TaskNotes folder. A note over 1 MB or with more than 5,000 task lines is skipped with a warning. A renamed folder makes a new project.
+A copied note's lines become new tasks. When a line and its task both changed, the app's version is written and the line as it was is kept in `.opentodo/conflicts/<note>`. A whole vault syncs no `Notes/` folder and no TaskNotes folder. A note over 1 MB or with more than 5,000 task lines is skipped with a warning. A renamed folder makes a new project.
 
 ## Notes
 

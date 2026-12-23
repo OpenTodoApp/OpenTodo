@@ -10,7 +10,7 @@ import { isTaskLine, type Doc } from './doc'
 import { goJSON, hashOf, opID, own, prefixHash, short, sortedKeys, utf8 } from './gojson'
 import { merge } from './merge'
 import { plan } from './plan'
-import { checkOwner, loadState, LEASE_MS, randomDevice, saveState, takeOver } from './state'
+import { checkOwner, loadState, LEASE_MS, randomDevice, saveState, STATE_DIR, takeOver } from './state'
 import * as S from './store'
 import { changedInApp, excluded, loadWholeConfig, MAX_TRASH, mergeWhole, planWhole, trashCount, type WholeConfig } from './whole'
 import { LimitError, TaskNotesError, TrashError, type Event, type FileState, type Options, type Reply, type Report, type Request, type State } from './types'
@@ -153,7 +153,8 @@ export class Engine {
 
   /** Appends a file line to the file's conflict file (D7). */
   conflict(p: string, raw: string, what: string): void {
-    const cp = p.replace(/\.md$/, '') + '.conflict.md'
+    // A whole vault adds no note: its conflicts are kept beside its state (merge.go conflict).
+    const cp = this.st.whole ? `${STATE_DIR}/conflicts/${p}` : p.replace(/\.md$/, '') + '.conflict.md'
     const when = localDateTime(this.nowMS(), this.o.zone)
     const lines = this.conf.get(cp) ?? []
     lines.push(`## ${what}, ${when}`, '', raw.replace(/^[ \t]+/, ''), '')
@@ -569,6 +570,8 @@ export async function sync(o: Options): Promise<Report> {
     if (e.ops.length > 0) e.rep.planned = e.ops
     e.app = trial
     await (st.whole ? planWhole(e, true) : plan(e, true))
+    const gone = trashCount(e.ops)
+    if (st.whole && !o.allowTrash && gone > MAX_TRASH) e.warn(`the sync would trash ${gone} tasks whose lines are gone; it stops until you allow it`)
     e.rep.cursor = e.startCursor
     return e.rep
   }

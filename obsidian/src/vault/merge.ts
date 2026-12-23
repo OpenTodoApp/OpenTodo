@@ -259,6 +259,14 @@ function sectionOf(e: Engine, m: MergeRun, pid: string, name: string): string {
 }
 
 /** Gives new lines their ids, keeps lines with an unknown id as text and records where every task line sits. */
+/** In a whole vault, a line whose id's line is still in another note not read this run is a copy: it becomes a new task (merge.go copiedLine). */
+function copiedLine(e: Engine, p: string, id: string): boolean {
+  const q = e.st.printed[id] ?? ''
+  if (!e.st.whole || q === '' || q === p || e.parsed.has(q)) return false
+  const text = e.disk.get(q)
+  return text !== undefined && text.includes(`🆔 ${id}`)
+}
+
 export function placeTasks(e: Engine, m: MergeRun): void {
   const seen = new Map<string, number>()
   const taken = new Set<string>()
@@ -268,7 +276,7 @@ export function placeTasks(e: Engine, m: MergeRun): void {
     const unknown: string[] = []
     walk(d, (_b, _parent, n) => {
       let id = n.line.id
-      if (id !== '' && taken.has(id)) {
+      if (id !== '' && (taken.has(id) || copiedLine(e, p, id))) {
         e.warn(`${p}: the task ${short(id)} appears twice; the second line becomes a new task`)
         id = ''
       } else if (id !== '' && S.get(e.app, 'task', id) === undefined) {

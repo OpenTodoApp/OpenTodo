@@ -344,9 +344,18 @@ func (e *engine) giveFreshIDs(p, full string) error {
 		return nil // removed meanwhile: nothing to give
 	}
 	lines := strings.Split(string(cur), "\n")
+	var keep []bool
+	if e.st.Whole {
+		// Only the lines the whole vault reads: not code, quotes or lines
+		// without the global filter, as when the ids were given.
+		keep = e.whole.taskLines(lines)
+	}
 	seen := map[string]int{}
 	given := false
 	for i, l := range lines {
+		if keep != nil && i < len(keep) && !keep[i] {
+			continue
+		}
 		indent, done, content, ok := isTaskLine(strings.TrimSuffix(l, "\r"))
 		if !ok || ParseLine(indent, done, content).ID != "" {
 			continue

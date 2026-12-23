@@ -121,5 +121,18 @@ var wholeCases = []vxDef{
 			r.sync(vxOpts{name: "fence-closed"})
 			r.write(".obsidian/app.json", `{"userIgnoreFilters": ["Big/"]}`)
 			r.sync(vxOpts{name: "excluded"})
+			deps := r.read("Work/Deps.md")
+			_, rest, _ := strings.Cut(deps, markID+" ")
+			ship := strings.Fields(rest)[0]
+			r.replace("Work/Deps.md", "#a #A", "#a #A ^blk")
+			r.sync(vxOpts{name: "block-id"})
+			r.put("task", ship, map[string]any{"priority": 1})
+			r.sync(vxOpts{name: "changed-in-app"})
+			r.write("Work/Copy.md", r.read("Home/List.md"))
+			r.sync(vxOpts{name: "note-copied"})
+			r.replace("Home/List.md", "Call mum", "Call mum back")
+			_, rest, _ = strings.Cut(r.read("Home/List.md"), "Call mum back "+markID+" ")
+			r.put("task", strings.Fields(rest)[0], map[string]any{"title": "Call mum tonight"})
+			r.sync(vxOpts{name: "conflict"})
 		}},
 }

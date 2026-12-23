@@ -430,6 +430,7 @@ func lineKey(l Line, project string) string {
 // Nothing else in a note changes; a dry run only lists the files.
 func (e *engine) planWhole(dry bool) error {
 	v := e.newView(e.app, e.sharedSet())
+	bv := e.newView(e.base, e.sharedSet())
 	labels := v.labelSlugs()
 	printed := e.wholePrinted()
 	// The notes to look at: changed ones, and those holding a task the app
@@ -449,7 +450,7 @@ func (e *engine) planWhole(dry bool) error {
 		if !onDisk || e.pending[p] || e.o.ReadOnly && e.changed[p] {
 			continue
 		}
-		if out, changed := e.patchNote(v, labels, printed, p, string(b), e.folderPID(p)); changed {
+		if out, changed := e.patchNote(v, bv, labels, printed, p, string(b), e.folderPID(p)); changed {
 			writes[p] = []byte(out)
 		}
 	}
@@ -460,10 +461,14 @@ func (e *engine) planWhole(dry bool) error {
 			cur = e.disk[target]
 		}
 		text := string(cur)
-		if text != "" && !strings.HasSuffix(text, "\n") {
-			text += "\n"
+		eol := "\n"
+		if strings.Contains(text, "\r\n") {
+			eol = "\r\n"
 		}
-		writes[target] = []byte(text + strings.Join(adds[target], "\n") + "\n")
+		if text != "" && !strings.HasSuffix(text, "\n") {
+			text += eol
+		}
+		writes[target] = []byte(text + strings.Join(adds[target], eol) + eol)
 		if n := len(adds[target]); n == 1 {
 			e.rep.event("added", target, "", "added 1 task from the app to %s", target)
 		} else {
@@ -610,7 +615,7 @@ func (e *engine) wholeAdds(v *view, labels map[string]string, printed map[string
 				target = d + "/" + WholeFile
 			}
 		}
-		if e.pending[target] {
+		if e.pending[target] || e.kept[target] {
 			continue
 		}
 		emit(target, id, "")
@@ -671,7 +676,7 @@ func (v *view) fileTasksAll() []string {
 
 // patchNote rewrites the task lines of one note that need it and returns the
 // note with every other byte as it was.
-func (e *engine) patchNote(v *view, labels, printed map[string]string, p, text, folder string) (string, bool) {
+func (e *engine) patchNote(v, bv *view, labels, printed map[string]string, p, text, folder string) (string, bool) {
 	lines := splitLines(text)
 	keep := e.whole.taskLines(lines)
 	fresh := e.freshLines[p]
@@ -732,13 +737,54 @@ func (e *engine) patchNote(v *view, labels, printed map[string]string, p, text, 
 		if appProject != folder {
 			want.Trailing = strings.TrimSpace(want.Trailing + " [project:: " + v.projectPath(appProject) + "]")
 		}
+		block := keepUnsaid(&want, cur, bv.line(id, labels, ""), e.app)
 		if e.whole.filter != "" {
 			want.Tags = append(want.Tags, e.whole.filter)
 		}
-		lines[i] = PrintLine(want) + cr
+		lines[i] = PrintLine(want) + block + cr
 		changed = true
 	}
 	return strings.Join(lines, "\n"), changed
+}
+
+// blockRefRe is an Obsidian block id at the end of a title.
+var blockRefRe = regexp.MustCompile(` \^[A-Za-z0-9-]+$`)
+
+// keepUnsaid puts back on a line printed again from the app what the app
+// does not keep: dates and repeats it could not read (when it had none
+// before either), a created date, dependencies on tasks it does not know and
+// the spelling of tags. It returns the line's block id, which goes last.
+func keepUnsaid(want *Line, cur, before Line, app Store) string {
+	keep := func(w *string, c, b string) {
+		if *w == "" && b == "" && c != "" {
+			*w = c
+		}
+	}
+	keep(&want.Due, cur.Due, before.Due)
+	keep(&want.Start, cur.Start, before.Start)
+	keep(&want.Deadline, cur.Deadline, before.Deadline)
+	keep(&want.Recur, cur.Recur, before.Recur)
+	if want.Created == "" {
+		want.Created = cur.Created
+	}
+	for _, id := range cur.Blocked {
+		if app.Get("task", id) == nil && !slices.Contains(want.Blocked, id) {
+			want.Blocked = append(want.Blocked, id)
+		}
+	}
+	for i, t := range want.Tags {
+		for _, c := range cur.Tags {
+			if strings.EqualFold(t, c) {
+				want.Tags[i] = c
+				break
+			}
+		}
+	}
+	block := ""
+	if m := blockRefRe.FindString(want.Title); m != "" && strings.HasSuffix(cur.Title, m) {
+		want.Title, block = strings.TrimSuffix(want.Title, m), m
+	}
+	return block
 }
 
 // backup keeps the note as it is in .opentodo/backup/ before the whole vault
