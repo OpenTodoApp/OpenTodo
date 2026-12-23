@@ -8400,5 +8400,6 @@
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# förekomst överhoppad} other {# förekomster överhoppade}}",
   "More actions…": "Fler åtgärder…",
   "Copy as text": "Kopiera som text",
-  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# uppgift kopierad} other {# uppgifter kopierade}}"
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# uppgift kopierad} other {# uppgifter kopierade}}",
+  "Subtotal": "Delsumma"
 }

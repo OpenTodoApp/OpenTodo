@@ -19078,6 +19078,9 @@
   "Subtasks tick off on their own row": [
     "web/src/lib/sampleTasks.ts"
   ],
+  "Subtotal": [
+    "web/src/app/FieldColumns.tsx"
+  ],
   "Subtract {step}": [
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitRow.tsx"

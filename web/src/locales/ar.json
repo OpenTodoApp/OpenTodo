@@ -8400,5 +8400,6 @@
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {تم تخطي تكرار واحد} other {تم تخطي # تكرارات}}",
   "More actions…": "مزيد من الإجراءات…",
   "Copy as text": "نسخ كنص",
-  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {نُسخت مهمة واحدة} other {نُسخت # مهام}}"
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {نُسخت مهمة واحدة} other {نُسخت # مهام}}",
+  "Subtotal": "المجموع الفرعي"
 }

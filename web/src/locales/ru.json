@@ -8400,5 +8400,6 @@
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {Пропущено # вхождение} few {Пропущено # вхождения} many {Пропущено # вхождений} other {Пропущено # вхождения}}",
   "More actions…": "Другие действия…",
   "Copy as text": "Копировать как текст",
-  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Скопирована # задача} few {Скопированы # задачи} many {Скопировано # задач} other {Скопировано # задачи}}"
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Скопирована # задача} few {Скопированы # задачи} many {Скопировано # задач} other {Скопировано # задачи}}",
+  "Subtotal": "Промежуточный итог"
 }

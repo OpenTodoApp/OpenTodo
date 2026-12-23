@@ -8400,5 +8400,6 @@
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# repetición omitida} other {# repeticiones omitidas}}",
   "More actions…": "Más acciones…",
   "Copy as text": "Copiar como texto",
-  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# tarea copiada} other {# tareas copiadas}}"
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# tarea copiada} other {# tareas copiadas}}",
+  "Subtotal": "Subtotal"
 }

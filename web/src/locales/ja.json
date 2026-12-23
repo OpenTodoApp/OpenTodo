@@ -8400,5 +8400,6 @@
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, other {# 回をスキップしました}}",
   "More actions…": "その他の操作…",
   "Copy as text": "テキストとしてコピー",
-  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {# 件のタスクをコピーしました}}"
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {# 件のタスクをコピーしました}}",
+  "Subtotal": "小計"
 }

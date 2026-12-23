@@ -8400,5 +8400,6 @@
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, other {已略過 # 次發生}}",
   "More actions…": "更多動作…",
   "Copy as text": "複製為文字",
-  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {已複製 # 個工作}}"
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {已複製 # 個工作}}",
+  "Subtotal": "小計"
 }

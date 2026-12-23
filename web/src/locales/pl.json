@@ -8400,5 +8400,6 @@
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {Pominięto # wystąpienie} few {Pominięto # wystąpienia} many {Pominięto # wystąpień} other {Pominięto # wystąpienia}}",
   "More actions…": "Więcej akcji…",
   "Copy as text": "Kopiuj jako tekst",
-  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Skopiowano # zadanie} few {Skopiowano # zadania} many {Skopiowano # zadań} other {Skopiowano # zadania}}"
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Skopiowano # zadanie} few {Skopiowano # zadania} many {Skopiowano # zadań} other {Skopiowano # zadania}}",
+  "Subtotal": "Suma częściowa"
 }

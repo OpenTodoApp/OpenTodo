@@ -8400,5 +8400,6 @@
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# výskyt přeskočen} few {# výskyty přeskočeny} other {# výskytů přeskočeno}}",
   "More actions…": "Další akce…",
   "Copy as text": "Kopírovat jako text",
-  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Zkopírován # úkol} few {Zkopírovány # úkoly} other {Zkopírováno # úkolů}}"
+  "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Zkopírován # úkol} few {Zkopírovány # úkoly} other {Zkopírováno # úkolů}}",
+  "Subtotal": "Mezisoučet"
 }
