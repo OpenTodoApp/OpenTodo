@@ -125,8 +125,13 @@ class ProjectWidgetTest {
     @Test fun signingOutForgetsTheChoices() {
         WidgetStore.publish(context, publication)
         choose(0, "garden")
+        val prefs = Prefs(context)
+        prefs.setWidgetView(ids[1], ViewWidgetConfig(setOf("work")).toJson())
+        prefs.queueWidgetCompletion("seeds")
         WidgetStore.clear(context)
-        assertNull(Prefs(context).widgetProject(ids[0]))
+        assertNull(prefs.widgetProject(ids[0]))
+        assertNull(prefs.widgetView(ids[1]))
+        assertNull(WidgetStore.takeCompletePath(context))
         waitForWidget("the empty widget") { text(0, R.id.message) == context.getString(R.string.widget_open_app) }
     }
 

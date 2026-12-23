@@ -382,6 +382,10 @@
         },
         "default": {
           "type": "boolean"
+        },
+        "hidden": {
+          "const": true,
+          "description": "Excluded from All workspaces. Still available for an explicit selection. Omitted while locked."
         }
       },
       "required": [
@@ -420,6 +424,14 @@
         },
         "upcoming": {
           "$ref": "#/$defs/ShellWidgetUpcoming"
+        },
+        "views": {
+          "description": "Saved lists evaluated within this workspace, omitted while locked.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetProject"
+          },
+          "maxItems": 50
         }
       },
       "required": [
