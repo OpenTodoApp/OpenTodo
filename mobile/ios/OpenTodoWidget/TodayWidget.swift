@@ -132,12 +132,12 @@ struct TodayWidgetView: View {
 
     var body: some View {
         switch family {
-        case .systemSmall: small.modifier(WidgetBackground()).tint(CalmaAccent.color)
-        case .systemLarge: large.modifier(WidgetBackground()).tint(CalmaAccent.color)
+        case .systemSmall: small.modifier(WidgetBackground()).tint(WidgetLook.accent)
+        case .systemLarge: large.modifier(WidgetBackground()).tint(WidgetLook.accent)
         case .accessoryCircular: TodayLockCircular(day: day)
         case .accessoryRectangular: TodayLockRectangular(day: day)
         case .accessoryInline: TodayLockInline(day: day)
-        default: medium.modifier(WidgetBackground()).tint(CalmaAccent.color)
+        default: medium.modifier(WidgetBackground()).tint(WidgetLook.accent)
         }
     }
 
@@ -170,7 +170,7 @@ struct TodayWidgetView: View {
             }
             .frame(maxHeight: .infinity)
             if let next = day.next {
-                (Text(next.time.map { "\($0) " } ?? "").foregroundColor(CalmaAccent.color).fontWeight(.semibold) + Text(next.title ?? String(localized: "Task")))
+                (Text(next.time.map { "\($0) " } ?? "").foregroundColor(WidgetLook.accent).fontWeight(.semibold) + Text(next.title ?? String(localized: "Task")))
                     .font(.caption).lineLimit(1)
             } else if let empty {
                 empty.font(.caption2).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.center)
@@ -222,7 +222,7 @@ struct TodayWidgetView: View {
         if #available(iOS 17.0, *), entry.publication?.canComplete == true {
             Button(intent: CompleteTaskIntent(taskID: next.id)) {
                 Text("Done").font(.footnote.weight(.semibold)).padding(.horizontal, 14).padding(.vertical, 6)
-                    .background(Capsule().fill(CalmaAccent.color)).foregroundStyle(CalmaAccent.on)
+                    .background(Capsule().fill(WidgetLook.accent)).foregroundStyle(WidgetLook.onAccent)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Complete \(next.title ?? String(localized: "Task"))"))
@@ -488,14 +488,37 @@ private extension LabelStyle where Self == CompactLabelStyle {
     static var compact: CompactLabelStyle { CompactLabelStyle() }
 }
 
-/// iOS 17 paints the widget's own background; iOS 16 still shows the system's.
+/// iOS 17 paints the widget's own background; iOS 16 still shows the system's. With a theme of the
+/// account's own, the theme's surface (glow-and-widget-colours D2).
 struct WidgetBackground: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 17.0, *) {
-            content.containerBackground(.fill.tertiary, for: .widget)
+            if let surface = WidgetLook.surface {
+                content.containerBackground(surface, for: .widget)
+            } else {
+                content.containerBackground(.fill.tertiary, for: .widget)
+            }
         } else {
             content.padding()
         }
+    }
+}
+
+/// The widgets' colours: the account's theme when it has one of its own (`WidgetColours`), each side
+/// following the phone's light or dark; otherwise the widgets' own Calma accent and the system's fill.
+enum WidgetLook {
+    private static var colours: WidgetColours.Pair? { WidgetColours.load() }
+
+    static var accent: Color { colours.map { dynamic($0.light.accent, $0.dark.accent) } ?? CalmaAccent.color }
+    static var onAccent: Color { colours.map { dynamic($0.light.onAccent, $0.dark.onAccent) } ?? CalmaAccent.on }
+    static var surface: Color? { colours.map { dynamic($0.light.surface, $0.dark.surface) } }
+
+    private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(UIColor { $0.userInterfaceStyle == .dark ? rgb(dark) : rgb(light) })
+    }
+
+    private static func rgb(_ hex: UInt32) -> UIColor {
+        UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
     }
 }
 

@@ -90,6 +90,8 @@ On the **Lock Screen**, Today draws your day as a dial: the tasks with a time ar
 
 In both, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and beside the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
 
+With a [theme](themes.md) of your own, the home-screen widgets wear its surface and accent, following the phone's light or dark side (the surface from iOS 17); with OpenTodo's own theme they keep their usual look. The app passes a new theme to the widgets when you open it.
+
 Version 1.2.0 of the app never filled the widget, never scheduled reminders and offered browser push in **Settings → Notifications**. Update the app from the App Store or TestFlight and open it once; the widget fills and reminders are scheduled.
 
 ## Theme colours
