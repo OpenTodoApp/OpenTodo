@@ -831,7 +831,21 @@ test('the TestFlight upload runs for final tags after the release and by hand, w
   const job = jobsOf(flow)['ios-testflight']
   assert.match(job, /^ {4}environment: release$/m)
   assert.match(job, /::warning::APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID or ASC_KEY_P8 is not set in the release environment: no TestFlight upload/)
-  assert.match(job, /node scripts\/release\/appstore\.mjs register\n[\s\S]*ios-testflight\.sh archive /, 'the bundle IDs are registered before the archive')
+  assert.match(job, /node scripts\/release\/appstore\.mjs register\n[\s\S]*ios-testflight\.sh adhoc /, 'the bundle IDs are registered before the archive is signed')
+  // The archive is built before the approval, without the environment or a secret, and only
+  // signed after it: the approval never waits on the scarce xcode-27 runner.
+  const build = jobsOf(flow)['ios-build']
+  assert.ok(build, 'ios-testflight.yml has an ios-build job')
+  assert.match(build, /^ {4}runs-on: xcode-27\b/m, 'the archive needs the iOS 27 SDK')
+  assert.doesNotMatch(build, /^ {4}environment:/m, 'the build waits on no approval')
+  assert.doesNotMatch(build, /secrets\./, 'the build reads no secret')
+  assert.match(build, /ref: refs\/tags\/\$\{\{ inputs\.ref \}\}/, 'the build checks out the tag only')
+  assert.match(build, /ios-testflight\.sh build /)
+  assert.match(build, /^ {6}sha256: \$\{\{ steps\.pack\.outputs\.sha256 \}\}$/m)
+  assert.match(job, /^ {4}needs: ios-build$/m)
+  assert.doesNotMatch(job, /ios-testflight\.sh (build|archive) /, 'the signing job never builds code')
+  assert.match(job, /EXPECTED: \$\{\{ needs\.ios-build\.outputs\.sha256 \}\}[\s\S]*?"\$sum" != "\$EXPECTED"[\s\S]*?exit 1/, 'the signing job takes only the archive ios-build packed')
+  assert.ok(job.indexOf('SHA-256') < job.indexOf('ios-testflight.sh adhoc'), 'the hash is checked before anything is signed')
   assert.match(job, /^ {8}id: upload$/m, 'the upload step has an id the cleanup reads')
   assert.match(job, /if: always\(\) && steps\.secrets\.outputs\.ready == 'true'\n[\s\S]*?UPLOADED: \$\{\{ steps\.upload\.outcome == 'success' \}\}\n[\s\S]*?if \[ "\$UPLOADED" != "true" \][^\n]*appstore\.mjs cleanup/, 'the keychain always goes; the certificate is revoked only when nothing was uploaded (ITMS-90035)')
   // App Store review (D10): a final tag's build only, after Apple processed it, never a release candidate; a hand run is a dry run unless chosen.
@@ -842,7 +856,9 @@ test('the TestFlight upload runs for final tags after the release and by hand, w
   assert.match(tools, /^ {10}path: release-tools$/m, 'the workflow copy sits beside the tag, never over it')
   assert.match(job, /node release-tools\/scripts\/release\/appstore\.mjs "\$@"/, "submit runs the workflow commit's appstore.mjs")
   assert.match(job, /set -- submit "\$VERSION" "\$BUILD" --changelog CHANGELOG\.md/, "What's New is the tag's own CHANGELOG.md")
-  assert.equal((job.match(/release-tools\//g) ?? []).length, 1, 'every other step runs the tag')
+  assert.equal((job.match(/release-tools\/scripts\/release\/appstore\.mjs/g) ?? []).length, 1, "only the submission runs the workflow commit's appstore.mjs")
+  assert.doesNotMatch(job, /(^|[\s'"])scripts\/release\/ios-testflight\.sh/m, "the Xcode steps run the workflow commit's ios-testflight.sh")
+  assert.match(job, /^ {6}OPENTODO_ROOT: \$\{\{ github\.workspace \}\}$/m, "on the tag's checkout")
   assert.match(job, /^ {8}if: steps\.secrets\.outputs\.ready == 'true' && !contains\(inputs\.ref, '-rc\.'\) && \(inputs\.app_store == 'submit' \|\| inputs\.app_store == 'dry-run' \|\| inputs\.app_store == 'submit-only'\)$/m, 'a release candidate is never submitted')
   assert.match(flow, /^ {6}app_store:\n {8}description:[^\n]*\n {8}type: choice\n {8}options: \[dry-run, submit, skip, submit-only\]\n {8}default: dry-run$/m, 'a run by hand is a dry run unless submit is chosen')
   assert.match(job, /id: upload\n {8}if: steps\.secrets\.outputs\.ready == 'true' && inputs\.app_store != 'submit-only'$/m, 'submit-only uploads nothing')

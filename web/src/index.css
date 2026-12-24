@@ -2025,6 +2025,22 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   .title-phone-row { align-items: baseline; padding-block: calc((var(--title-phone-row, 2.75rem) - 1lh) / 2); }
 }
 
+/* The time stands in the When slot from 40 rem (calm-precise-desktop D2, task-list-presentation
+   "Time column"): the column's value moves to the row's end, after the date slot, so every title
+   starts right after its checkbox. Below 40 rem it leads the row as before. A detailed row keeps
+   its column. */
+[data-when-time], [data-row-cell][data-when-only] { display: none; }
+@container row (width >= 40rem) {
+  [data-row-props] [data-when-time] { display: inline-flex; }
+  [data-row-props] [data-row-cell][data-when-only] { display: inline-flex; }
+  /* The time joins the date in the When slot; what else the column holds (a slot's start, the part of the day, a deadline) moves to the row's end. */
+  li:has([data-when-time]) > [data-row-time], li > [data-row-time]:empty { display: none; }
+  li:not([data-row-layout="detailed"]) > [data-row-time] { order: 1; width: auto; margin-inline-start: 0.75rem; }
+  li:not([data-row-layout="detailed"]) > [data-row-time] ~ :not([data-row-open]) { order: 2; }
+  /* One line per task: a long title ends in an ellipsis; "Show whole titles" still wins. */
+  li:not([data-row-layout="detailed"]) [data-row-title] { -webkit-line-clamp: 1; line-clamp: 1; }
+}
+
 /* Detailed rows (OpenSpec change row-layouts, design D2): the title, the parent and a
    details line, stacked at every width; the property column and the phone's one-line
    row are for one-line rows only. Outside the layers, after the column's rules, so

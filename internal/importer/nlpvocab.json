@@ -2123,5 +2123,189 @@
     ],
     "am": [],
     "pm": []
+  },
+  "sv": {
+    "dayMonthOrder": "DM",
+    "dayWords": {
+      "idag": 0,
+      "i dag": 0,
+      "ikvall": 0,
+      "i kvall": 0,
+      "imorgon": 1,
+      "i morgon": 1,
+      "imorn": 1,
+      "i morn": 1,
+      "overmorgon": 2,
+      "i overmorgon": 2
+    },
+    "weekdays": [
+      [
+        "mandag",
+        "mandagen",
+        "man"
+      ],
+      [
+        "tisdag",
+        "tisdagen",
+        "tis"
+      ],
+      [
+        "onsdag",
+        "onsdagen",
+        "ons"
+      ],
+      [
+        "torsdag",
+        "torsdagen",
+        "tors",
+        "tor"
+      ],
+      [
+        "fredag",
+        "fredagen",
+        "fre"
+      ],
+      [
+        "lordag",
+        "lordagen",
+        "lor"
+      ],
+      [
+        "sondag",
+        "sondagen",
+        "son"
+      ]
+    ],
+    "months": [
+      {
+        "names": [
+          "januari"
+        ],
+        "abbr": [
+          "jan"
+        ]
+      },
+      {
+        "names": [
+          "februari"
+        ],
+        "abbr": [
+          "feb"
+        ]
+      },
+      {
+        "names": [
+          "mars"
+        ],
+        "abbr": [
+          "mar"
+        ]
+      },
+      {
+        "names": [
+          "april"
+        ],
+        "abbr": [
+          "apr"
+        ]
+      },
+      {
+        "names": [
+          "maj"
+        ],
+        "abbr": []
+      },
+      {
+        "names": [
+          "juni"
+        ],
+        "abbr": [
+          "jun"
+        ]
+      },
+      {
+        "names": [
+          "juli"
+        ],
+        "abbr": [
+          "jul"
+        ]
+      },
+      {
+        "names": [
+          "augusti"
+        ],
+        "abbr": [
+          "aug"
+        ]
+      },
+      {
+        "names": [
+          "september"
+        ],
+        "abbr": [
+          "sep",
+          "sept"
+        ]
+      },
+      {
+        "names": [
+          "oktober"
+        ],
+        "abbr": [
+          "okt"
+        ]
+      },
+      {
+        "names": [
+          "november"
+        ],
+        "abbr": [
+          "nov"
+        ]
+      },
+      {
+        "names": [
+          "december"
+        ],
+        "abbr": [
+          "dec"
+        ]
+      }
+    ],
+    "units": {
+      "day": [
+        "dag",
+        "dagar"
+      ],
+      "week": [
+        "vecka",
+        "veckor"
+      ],
+      "month": [
+        "manad",
+        "manader"
+      ]
+    },
+    "ofWords": [],
+    "atWords": [
+      "kl",
+      "kl.",
+      "klockan"
+    ],
+    "hourWords": [],
+    "am": [
+      "pa morgonen",
+      "pa formiddagen",
+      "pa natten",
+      "fm",
+      "f.m."
+    ],
+    "pm": [
+      "pa eftermiddagen",
+      "pa kvallen",
+      "em",
+      "e.m."
+    ]
   }
 }

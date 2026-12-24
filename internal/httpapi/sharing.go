@@ -390,6 +390,11 @@ func (s *Server) annotateProjects(ctx context.Context, entity string, list ...op
 		return nil
 	}
 	if entity == "task" {
+		if opsync.Reached(ctx) {
+			if err := s.sync.LimitTaskReferences(ctx, userFrom(ctx).ID, list); err != nil {
+				return err
+			}
+		}
 		for _, e := range list {
 			foldFieldsInPlace(e)
 			// Every task representation carries origin, null when unset

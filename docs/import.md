@@ -127,9 +127,9 @@ TickTick exports habits separately, as an Excel workbook with one sheet per habi
 | TickTick | Becomes |
 | --- | --- |
 | `Habit Name` | the habit's name; a habit already imported from TickTick is skipped |
-| `Quote` | the description |
+| `Quote` | the description (`null` is none) |
 | `Frequency` `every day`, or a rule OpenTodo can express | the habit's schedule |
-| `Frequency` with a number of days per week or month | a target, for example 3 a week |
+| `Frequency` with a number of days per week or month, such as `every week 3 days` | a target, for example 3 a week |
 | another `Frequency` | every day, with a warning |
 | `Goal` above 1 a day, for example `8 Glass/day` | an amount habit (8 glass); `Count` is no unit |
 | `Habit Status` `ARCHIVED` | a graduated habit, with its history |
@@ -139,6 +139,8 @@ TickTick exports habits separately, as an Excel workbook with one sheet per habi
 | a log row not completed | a skipped day; for an amount habit with check-ins, a partial day |
 | `Total check-ins` | the day's amount of an amount habit |
 | `Mood`, `Habit Log` | the day's note |
+
+TickTick leaves two settings out of the export: how much one check-in counts (200 ml of a 2000 ml goal) and an end after a number of days, so neither is imported.
 
 The habit's next date is today, or the next scheduled day when today is already logged. Days after today are left out. Undo removes the habits with their log.
 

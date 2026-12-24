@@ -62,6 +62,12 @@ import app.opentodo.kit.Tokens
  */
 class ProjectPickActivity : ComponentActivity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var changed = false
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (changed) WidgetStore.redrawAfterSheet(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -125,6 +131,7 @@ class ProjectPickActivity : ComponentActivity() {
                                     selected = selectedTheme,
                                     onSelect = { next ->
                                         selectedTheme = next
+                                        changed = true
                                         prefs.setWidgetTheme(widgetId, next)
                                         if (chosen != null || projects.isEmpty()) {
                                             ProjectWidget.draw(this@ProjectPickActivity, manager, intArrayOf(widgetId))
@@ -191,6 +198,7 @@ class ProjectPickActivity : ComponentActivity() {
                                                         kit.ripple,
                                                         role = Role.Button,
                                                         onClick = {
+                                                            changed = true
                                                             prefs.setWidgetProject(widgetId, project.id)
                                                             prefs.setWidgetTheme(widgetId, selectedTheme)
                                                             ProjectWidget.draw(this@ProjectPickActivity, manager, intArrayOf(widgetId))

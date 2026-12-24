@@ -49,6 +49,9 @@ func collectionRoutes(t *testing.T, table map[string]routePolicy) map[string]any
 			}
 		}
 		list := map[string]any{plural: "array"}
+		if entity == "task" {
+			list["task_state"] = "object?"
+		}
 		for f, typ := range row {
 			list[plural+"[]."+f] = typ
 		}

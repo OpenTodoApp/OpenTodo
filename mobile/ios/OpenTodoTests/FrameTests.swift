@@ -689,3 +689,20 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertTrue(frame.view.layer.needsLayout())
     }
 }
+
+/// duo-side-bar: the bar or the rail goes where Apple's iPhone Duo guidance puts bars.
+final class FrameSideTests: XCTestCase {
+    func testTheSystemsEdgeWins() {
+        XCTAssertEqual(FrameSide.of(edge: .trailing, rtl: false, tablet: false, phone: true, portrait: true), .right, "the outer display")
+        XCTAssertEqual(FrameSide.of(edge: .trailing, rtl: false, tablet: true, phone: true, portrait: false), .right, "the inner display sideways")
+        XCTAssertEqual(FrameSide.of(edge: .leading, rtl: false, tablet: false, phone: true, portrait: true), .left, "an app on the left in split view")
+        XCTAssertEqual(FrameSide.of(edge: .trailing, rtl: true, tablet: false, phone: true, portrait: true), .left)
+    }
+
+    func testWithoutAnEdgeNothingMovesButTheInnerDisplayUpright() {
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: false, phone: true, portrait: true), .bottom, "an iPhone")
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: false, portrait: true), .left, "an iPad upright")
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: true, portrait: false), .left, "a large iPhone sideways")
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: true, portrait: true), .bottom, "the inner display upright")
+    }
+}
