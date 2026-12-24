@@ -407,16 +407,19 @@ public struct ShellWidgetWorkspaceInbox: Codable, Equatable, Sendable, ContractV
     public var count: Int
     public var tasks: [ShellWidgetInboxRow]
     public var todayCount: Int?
+    /// Completions Statistics counts today in this workspace, omitted while locked.
+    public var doneToday: Int?
     public var todayTasks: [ShellWidgetTodayRow]?
     public var upcoming: ShellWidgetUpcoming?
     /// Saved lists evaluated within this workspace, omitted while locked.
     public var views: [ShellWidgetProject]?
 
-    public init(workspaceId: String, count: Int, tasks: [ShellWidgetInboxRow], todayCount: Int? = nil, todayTasks: [ShellWidgetTodayRow]? = nil, upcoming: ShellWidgetUpcoming? = nil, views: [ShellWidgetProject]? = nil) {
+    public init(workspaceId: String, count: Int, tasks: [ShellWidgetInboxRow], todayCount: Int? = nil, doneToday: Int? = nil, todayTasks: [ShellWidgetTodayRow]? = nil, upcoming: ShellWidgetUpcoming? = nil, views: [ShellWidgetProject]? = nil) {
         self.workspaceId = workspaceId
         self.count = count
         self.tasks = tasks
         self.todayCount = todayCount
+        self.doneToday = doneToday
         self.todayTasks = todayTasks
         self.upcoming = upcoming
         self.views = views

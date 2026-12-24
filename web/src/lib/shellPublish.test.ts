@@ -734,6 +734,29 @@ describe('workspace-scoped widget publication (android-view-widget)', () => {
     ])
   })
 
+  it('publishes the Statistics count for each workspace without exposing progress while locked', () => {
+    const today = '2026-10-22'
+    const now = new Date(2026, 9, 22, 12).getTime()
+    const projects = [{ id: 'shared', name: 'Launch', workspace_id: 'w-work' } as Project]
+    const memberships = [{ projectId: 'shared' }]
+    const tasks = [
+      task('personal', { completed_at: now }),
+      task('work', { workspace_id: 'w-work', completed_at: now }),
+      task('mine', { project_id: 'shared', completed_by: 'me', completed_at: now }),
+      task('theirs', { project_id: 'shared', completed_by: 'other', completed_at: now }),
+      task('skipped', { completed_at: now, skipped: true }),
+      task('sample', { completed_at: now, sample: true }),
+      task('yesterday', { completed_at: now - 24 * HOUR }),
+    ]
+    const partition = new Partition(wsState.defaultId, wsState.list.map(w => w.id), projects, tasks)
+    const slices = (locked: boolean) => shellWorkspaceInboxes([], tasks, locked, {
+      workspaces: wsState, projects, memberships, schedule: { today, now, me: 'me', partition },
+    })
+    expect(slices(false).map(s => s.doneToday)).toEqual([1, 2])
+    expect(shellCompleted(tasks, projects, memberships, 'me', today, false).today).toBe(3)
+    expect(slices(true).every(s => !('doneToday' in s))).toBe(true)
+  })
+
   it('uses the account’s All workspaces exclusions even while one workspace is open', () => {
     const prefs = { all_workspaces_hidden: '["w-work","gone"]' }
     expect(shellWorkspaces(wsState, false, prefs)).toEqual([

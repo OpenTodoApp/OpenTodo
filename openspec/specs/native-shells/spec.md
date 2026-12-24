@@ -1318,14 +1318,41 @@ The Android shell SHALL provide a resizable View widget with independent, device
 #### Scenario: Choosing workspace and view when placing or reconfiguring the widget
 
 - **WHEN** a person places a View widget, reconfigures it from the launcher or taps its header
-- **THEN** the themed configuration sheet offers All workspaces or any combination of individual workspaces
-- **AND** they can select one or more of Today, Upcoming, Inbox, published projects and saved lists in those workspaces
+- **THEN** the themed configuration sheet offers an independent choice of All workspaces or specific workspaces for each selected Today, Upcoming and Inbox view
+- **AND** they can select one or more of Today, Upcoming, Inbox, published projects and saved lists grouped by their own workspace
 - **AND** saving updates just that widget immediately, while dismissing the sheet leaves its choices unchanged
+
+#### Scenario: Independent choices
+
+- **WHEN** a person chooses Today in Home, Inbox in Work and Upcoming in All workspaces
+- **THEN** changing the Inbox selection leaves Today and Upcoming unchanged
+- **AND** the combined list includes only rows from the respective selections even offline
+- **AND** a view with no selected workspace cannot be saved as All implicitly
+
+#### Scenario: Project and saved list choices
+
+- **WHEN** a person selects a project or saved list under a workspace
+- **THEN** it uses that workspace without another workspace picker and remains independent of the built-in views
+
+#### Scenario: Opening a workspace selection
+
+- **WHEN** a person taps the workspace summary on a selected Today, Upcoming or Inbox row
+- **THEN** the workspaces expand under that row, one row at a time, and the other views keep their selections
+- **AND** choosing All workspaces replaces only that row’s specific choices
+
+#### Scenario: Progress in the View widget header
+
+- **WHEN** the widget knows its combined open count
+- **THEN** its header shows that count inside the Today widget’s ring
+- **AND** the arc uses today’s published completions across the included workspaces, counting each workspace once and reflecting pending ticks offline until sync converges
+- **AND** without reliable completion data the track shows the count without an arc or completion summary
+- **AND** without a reliable open count the header omits the ring
+- **AND** the ring and heading both reopen this widget’s picker
 
 #### Scenario: An existing widget
 
-- **WHEN** the widget has an earlier single workspace or view choice
-- **THEN** it keeps that selection without needing to be set up again
+- **WHEN** the widget has a previous single choice or one workspace selection shared by several views
+- **THEN** it keeps that selection for each view without needing to be set up again
 
 #### Scenario: Overlapping views
 
@@ -1354,12 +1381,13 @@ The widget SHALL select and count rows within each chosen workspace before limit
 #### Scenario: All follows the account setting
 
 - **WHEN** a workspace is excluded from All workspaces and the app publishes again
-- **THEN** an All workspaces widget leaves out that workspace, including its Inbox, projects and saved lists, regardless of the workspace open in the app
+- **THEN** each view following All workspaces leaves out that workspace regardless of the workspace open in the app
+- **AND** an explicit choice of that workspace in a different view is unaffected
 
 #### Scenario: Selecting a hidden workspace explicitly
 
 - **WHEN** a person chooses two specific workspaces, one excluded from All workspaces
-- **THEN** the widget includes both and excludes every other workspace
+- **THEN** that view includes both and excludes every other workspace
 
 #### Scenario: Select a workspace absent from the publication
 

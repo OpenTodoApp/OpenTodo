@@ -42,13 +42,20 @@ class WidgetTest {
         server = FakeServer()
         Prefs(context).server = server.origin
         shell("appops set ${context.packageName} SYSTEM_ALERT_WINDOW allow")
-        val grant = shell("appwidget grantbind --package ${context.packageName} --user ${android.os.Process.myUserHandle().hashCode()}")
-        val manager = AppWidgetManager.getInstance(context)
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             host = AppWidgetHost(context, HOST_ID)
             host.startListening()
+        }
+        bind(TodayWidget::class.java)
+    }
+
+    private fun bind(provider: Class<*>) {
+        val grant = shell("appwidget grantbind --package ${context.packageName} --user ${android.os.Process.myUserHandle().hashCode()}")
+        val manager = AppWidgetManager.getInstance(context)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            if (widgetId != 0) host.deleteAppWidgetId(widgetId)
             widgetId = host.allocateAppWidgetId()
-            assertTrue("bind allowed (grantbind said: \"$grant\")", manager.bindAppWidgetIdIfAllowed(widgetId, ComponentName(context, TodayWidget::class.java)))
+            assertTrue("bind allowed (grantbind said: \"$grant\")", manager.bindAppWidgetIdIfAllowed(widgetId, ComponentName(context, provider)))
             view = host.createView(context, widgetId, manager.getAppWidgetInfo(widgetId))
         }
     }
@@ -118,6 +125,39 @@ class WidgetTest {
         assertTrue(lines().isEmpty())
     }
 
+    @Test fun viewRingUpdatesAndClearsProgressWhenThePublicationChanges() {
+        bind(ViewWidget::class.java)
+        val prefs = Prefs(context)
+        prefs.setWidgetView(widgetId, ViewWidgetConfig(mapOf("/today" to null, "/inbox" to setOf("w"))).toJson())
+        fun publish(done: String, count: Int = 1) = WidgetStore.publish(context, """{
+            "workspaces":[{"id":"w","name":"Work"}],
+            "workspaceInboxes":[{"workspaceId":"w","doneToday":$done,
+                "todayCount":$count,"todayTasks":[{"id":"a"}],"count":1,"tasks":[{"id":"a"}]}]
+        }""")
+        fun progress(done: Int) = context.getString(R.string.widget_ring_done, done, 3)
+        publish("2")
+        waitForWidget("one task across two lists") {
+            text(R.id.ring_count) == "1" && text(R.id.updated).startsWith(progress(2))
+        }
+        prefs.widgetPending = WidgetPending.toJson(mapOf("a" to System.currentTimeMillis()))
+        WidgetStore.redraw(context)
+        waitForWidget("one pending tick") {
+            text(R.id.ring_count) == "0" && text(R.id.updated).startsWith(progress(3))
+        }
+        prefs.widgetPending = null
+        publish("null")
+        waitForWidget("a count without progress") {
+            visible(R.id.ring_box) && !visible(R.id.ring) && text(R.id.ring_count) == "1" && !text(R.id.updated).contains(progress(3))
+        }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            assertTrue(view.findViewById<View>(R.id.ring_box).hasOnClickListeners())
+        }
+        publish("2")
+        waitForWidget("progress restored") { visible(R.id.ring) && text(R.id.updated).startsWith(progress(2)) }
+        publish("2", count = 60)
+        waitForWidget("no combined total for truncated lists") { !visible(R.id.ring_box) }
+    }
+
     @Test fun mixedViewHighlightsOnlyOverdueDates() {
         val prefs = Prefs(context)
         prefs.setWidgetView(widgetId, ViewWidgetConfig(views = setOf("/today", "/upcoming")).toJson())
@@ -137,6 +177,13 @@ class WidgetTest {
             assertEquals(context.getColor(R.color.widget_muted), date.currentTextColor)
             factory.getViewAt(0).reapply(context, row)
             assertEquals(context.getColor(R.color.overdue), date.currentTextColor)
+
+            prefs.setWidgetTheme(widgetId, WidgetTheme.DARK)
+            factory.onDataSetChanged()
+            factory.getViewAt(1).reapply(context, row)
+            assertEquals(WidgetTheme.DARK_PALETTE.muted, date.currentTextColor)
+            factory.getViewAt(0).reapply(context, row)
+            assertEquals(WidgetTheme.DARK_PALETTE.overdue, date.currentTextColor)
         }
     }
 

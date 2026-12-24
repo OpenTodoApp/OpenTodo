@@ -13,25 +13,25 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -43,18 +43,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import app.opentodo.kit.DIALOG_DP
+import app.opentodo.kit.DIALOG_FROM_DP
 import app.opentodo.kit.Glyph
 import app.opentodo.kit.GlyphIcon
 import app.opentodo.kit.Kit
@@ -63,10 +69,18 @@ import app.opentodo.kit.ProvideKit
 import app.opentodo.kit.Sheet
 import app.opentodo.kit.ThemeStore
 import app.opentodo.kit.Tokens
+import app.opentodo.surfaces.list.Chevron
 
 /** The View widget's themed configuration sheet. Refreshes from the web app's widget publication. */
 class ViewConfigActivity : ComponentActivity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    private var changed = false
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (changed) WidgetStore.redrawAfterSheet(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,6 +126,7 @@ class ViewConfigActivity : ComponentActivity() {
                             model = model,
                             onDismiss = { finish() },
                             onSave = { cfg ->
+                                changed = true
                                 prefs.setWidgetView(widgetId, cfg.toJson())
                                 ViewWidget.draw(this@ViewConfigActivity, manager, intArrayOf(widgetId))
                                 setResult(RESULT_OK, result())
@@ -145,21 +160,19 @@ internal fun ViewConfigSheet(
     onSave: (ViewWidgetConfig) -> Unit,
 ) {
     val kit = Kit.current
-    var workspaceIds by rememberSaveable { mutableStateOf(initial.scopes.values.distinct().singleOrNull()) }
-    var views by rememberSaveable { mutableStateOf(initial.views.toSet()) }
+    var scopes by rememberSaveable { mutableStateOf(initial.scopes) }
+    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+    val draft = ViewWidgetConfig(scopes)
     val workspaces = remember(model) { model?.pickableWorkspaces().orEmpty() }
-    val choices = remember(model, workspaceIds) { ViewChoice.choices(model?.forWorkspaces(workspaceIds)) }
-    // A refresh or a change of workspace can remove a list while the sheet is open.
-    val selected = views.intersect(choices.map { it.path }.toSet())
-    val scope = workspaceIds?.intersect(workspaces.map { it.id }.toSet())
-    val canSave = scope?.isEmpty() != true && selected.isNotEmpty()
+    val choices = remember(model) { ViewChoice.choices(model) }
+    val groups = remember(choices) { choices.groupBy { it.project?.workspaceId } }
+    val save = draft.forSave(choices, model)
 
-    // Keep chips under the finger when a workspace change shortens the list.
-    val density = LocalDensity.current
-    var bodyHeight by remember { mutableStateOf(0.dp) }
-
+    val wide = LocalConfiguration.current.screenWidthDp >= DIALOG_FROM_DP
     Sheet(
         onDismiss = onDismiss,
+        dialogWidth = if (wide) DIALOG_DP else null,
+        modifier = if (wide) Modifier.navigationBarsPadding().padding(bottom = 24.dp) else Modifier.statusBarsPadding().padding(top = 12.dp),
         header = {
             Row(
                 Modifier
@@ -169,20 +182,20 @@ internal fun ViewConfigSheet(
             ) {
                 BasicText(
                     text = stringResource(R.string.widget_view_choose),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).semantics { heading() },
                     style = kit.text(Tokens.Type.TITLE, "textStrong"),
                 )
                 Box(
                     Modifier
-                        .alpha(if (canSave) 1f else 0.4f)
+                        .alpha(if (save != null) 1f else 0.4f)
                         .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
                         .background(kit.color("accent"))
                         .clickable(
                             remember { MutableInteractionSource() },
                             kit.ripple,
-                            enabled = canSave,
+                            enabled = save != null,
                             role = Role.Button,
-                            onClick = { onSave(ViewWidgetConfig(scope, selected)) },
+                            onClick = { save?.let(onSave) },
                         )
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                 ) {
@@ -191,119 +204,120 @@ internal fun ViewConfigSheet(
             }
         },
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = bodyHeight, max = 520.dp)
-                .onSizeChanged { bodyHeight = with(density) { it.height.toDp().coerceAtMost(520.dp) } }
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 18.dp),
-        ) {
-            BasicText(
-                text = stringResource(R.string.widget_view_workspace),
-                style = kit.text(Tokens.Type.META, "muted"),
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                ChoiceChip(
-                    label = stringResource(R.string.widget_view_all_workspaces),
-                    selected = workspaceIds == null,
-                    onClick = { workspaceIds = null },
+        LazyColumn(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            for ((owner, group) in groups) item(key = owner.orEmpty()) {
+                val heading = model?.workspaceName(owner)
+                if (heading != null) BasicText(
+                    heading,
+                    modifier = Modifier.padding(top = 18.dp, bottom = 8.dp).semantics { heading() },
+                    style = kit.text(Tokens.Type.META, "muted"),
                 )
-                for (ws in workspaces) {
-                    ChoiceChip(
-                        label = ws.name ?: ws.id,
-                        selected = ws.id in workspaceIds.orEmpty(),
-                        onClick = { workspaceIds = workspaceIds.orEmpty().toggle(ws.id) },
-                    )
+                val shape = RoundedCornerShape(Tokens.Radius.SURFACE.dp)
+                Column(Modifier.fillMaxWidth().clip(shape).background(kit.color("raised")).border(1.dp, kit.color("borderSoft"), shape)) {
+                    group.forEachIndexed { index, choice ->
+                        if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(kit.color("borderSoft")))
+                        val selected = choice.selected(draft, model)
+                        val path = choice.path
+                        val canScope = choice.project == null && workspaces.isNotEmpty()
+                        val open = selected && canScope && expanded == path
+                        val label = choice.project?.name ?: stringResource(choice.label)
+                        val icon = when (path) {
+                            "/today" -> Glyph.SUN
+                            "/upcoming" -> Glyph.CALENDAR
+                            "/inbox" -> Glyph.INBOX
+                            else -> if (path.startsWith("/views/")) Glyph.SUBTASKS else Glyph.FOLDER
+                        }
+                        val ids = scopes[path]
+                        ViewChoiceRow(label, icon, selected, onClick = {
+                            scopes = draft.withView(choice, !selected).scopes
+                            if (canScope) expanded = if (selected) null else path
+                        }) {
+                            if (selected && canScope) {
+                                WorkspaceSummary(label, workspaces, ids, open) { expanded = if (open) null else path }
+                            }
+                        }
+                        if (open) {
+                            ViewChoiceRow(stringResource(R.string.widget_view_all_workspaces), null, ids == null, onClick = {
+                                scopes = draft.toggleWorkspace(path, null).scopes
+                            })
+                            for (ws in workspaces) {
+                                ViewChoiceRow(ws.name ?: continue, null, ws.id in ids.orEmpty(), onClick = {
+                                    scopes = draft.toggleWorkspace(path, ws.id).scopes
+                                })
+                            }
+                        }
+                    }
                 }
             }
-
-            Spacer(Modifier.height(16.dp))
-            BasicText(
-                text = stringResource(R.string.widget_project_views),
-                style = kit.text(Tokens.Type.META, "muted"),
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-            val cardShape = RoundedCornerShape(Tokens.Radius.SURFACE.dp)
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(cardShape)
-                    .background(kit.color("raised"))
-                    .border(1.dp, kit.color("borderSoft"), cardShape),
-            ) {
-                choices.forEachIndexed { index, choice ->
-                    if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(kit.color("borderSoft")))
-                    val project = choice.project
-                    val name = project?.name ?: stringResource(choice.label)
-                    val workspace = if (project != null && choices.any { it != choice && it.project?.name == name })
-                        model?.workspaceName(project.workspaceId) else null
-                    ViewChoiceRow(
-                        label = if (workspace == null) name else "$name · $workspace",
-                        icon = project?.let { if (it.id.startsWith(WidgetModel.VIEW_PREFIX)) Glyph.SUBTASKS else Glyph.FOLDER },
-                        selected = choice.path in views,
-                        onClick = { views = views.toggle(choice.path) },
-                    )
-                }
-            }
+            item { Spacer(Modifier.height(18.dp)) }
         }
     }
 }
 
-private fun Set<String>.toggle(id: String): Set<String> = if (id in this) this - id else this + id
-
 @Composable
-private fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun RowScope.WorkspaceSummary(
+    label: String,
+    workspaces: List<WidgetModel.Workspace>,
+    ids: Set<String>?,
+    open: Boolean,
+    onClick: () -> Unit,
+) {
     val kit = Kit.current
-    val shape = CircleShape
-    Box(
-        Modifier
-            .clip(shape)
-            .background(kit.color(if (selected) "accentSoft" else "raised"))
-            .border(1.dp, kit.color(if (selected) "accent" else "borderSoft"), shape)
-            .toggleable(selected, remember { MutableInteractionSource() }, kit.ripple, role = Role.Checkbox) { onClick() }
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+    val names = workspaces.filter { it.id in ids.orEmpty() }.mapNotNull { it.name }
+    val summary = when {
+        ids == null -> stringResource(R.string.widget_view_all_workspaces)
+        names.isEmpty() -> stringResource(R.string.widget_view_workspace)
+        names.size > 2 -> "${names.first()} +${names.size - 1}"
+        else -> names.joinToString(", ")
+    }
+    val description = stringResource(R.string.widget_view_workspace) + " · " + label + " · " + names.joinToString(", ").ifEmpty { summary }
+    val color = if (ids != null && names.isEmpty()) "danger" else "accentText"
+    Row(
+        Modifier.weight(1.6f).heightIn(min = Tokens.Size.PHONE_ROW.dp)
+            .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+            .padding(start = 4.dp),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         BasicText(
-            text = label,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = kit.text(Tokens.Type.H3, if (selected) "accentSoftText" else "text"),
+            summary, Modifier.weight(1f, fill = false), style = kit.text(Tokens.Type.META, color).copy(textAlign = TextAlign.End),
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
+        Chevron(kit.color(color), Modifier.size(18.dp).rotate(if (open) -90f else 90f))
     }
 }
 
 @Composable
-private fun ViewChoiceRow(label: String, icon: Glyph?, selected: Boolean, onClick: () -> Unit) {
+private fun ViewChoiceRow(
+    label: String,
+    icon: Glyph?,
+    selected: Boolean,
+    onClick: () -> Unit,
+    trailing: @Composable RowScope.() -> Unit = {},
+) {
     val kit = Kit.current
     Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = Tokens.Size.PHONE_ROW.dp)
-            .background(kit.color(if (selected) "selectedRow" else "raised"))
+        Modifier.fillMaxWidth()
+            .background(kit.color(if (icon == null) "surface" else "raised"))
             .toggleable(selected, remember { MutableInteractionSource() }, kit.ripple, role = Role.Checkbox) { onClick() }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .heightIn(min = Tokens.Size.PHONE_ROW.dp)
+            .padding(start = if (icon == null) 44.dp else 14.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            GlyphIcon(icon, kit.color(if (selected) "accentText" else "muted"), Modifier.size(16.dp))
-            Spacer(Modifier.width(8.dp))
+            GlyphIcon(icon, kit.color(if (selected) "accentText" else "muted"), Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
         }
         BasicText(
-            text = label,
-            maxLines = 1,
+            label,
+            modifier = Modifier.weight(1f).padding(vertical = 10.dp),
+            style = kit.text(Tokens.Type.BODY, "textStrong"),
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-            style = kit.text(Tokens.Type.BODY, if (selected) "accentText" else "textStrong"),
         )
-        Spacer(Modifier.width(8.dp))
+        trailing()
+        Spacer(Modifier.width(14.dp))
         val shape = RoundedCornerShape(Tokens.Radius.CHIP.dp)
         val mark = kit.color("onAccent")
         Canvas(

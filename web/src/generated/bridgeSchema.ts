@@ -2553,6 +2553,9 @@ export const DEFS: Record<string, Node> = {
       "todayCount": {
         "type": "integer"
       },
+      "doneToday": {
+        "type": "integer"
+      },
       "todayTasks": {
         "type": "array",
         "items": {

@@ -817,6 +817,8 @@ export interface ShellWidgetWorkspaceInbox {
   count: number
   tasks: ShellWidgetInboxRow[]
   todayCount?: number
+  /** Completions Statistics counts today in this workspace, omitted while locked. */
+  doneToday?: number
   todayTasks?: ShellWidgetTodayRow[]
   upcoming?: ShellWidgetUpcoming
   /** Saved lists evaluated within this workspace, omitted while locked. */

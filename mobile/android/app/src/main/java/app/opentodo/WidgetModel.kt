@@ -85,7 +85,7 @@ data class WidgetModel(
     /** Lists already scoped and ordered by the web app, before each list's row limit. */
     data class WorkspaceInbox(val workspaceId: String, val count: Int, val rows: List<Row>, val more: Int,
         val todayCount: Int? = null, val todayRows: List<Row> = emptyList(), val upcoming: Upcoming? = null,
-        val views: List<Project> = emptyList())
+        val views: List<Project> = emptyList(), val doneToday: Int? = null)
 
     /** One line of a list: a group heading, a day heading (Upcoming) or a task (android-widget-list D1). */
     sealed interface Item {
@@ -175,11 +175,14 @@ data class WidgetModel(
     fun workspaceName(workspaceId: String?): String? =
         if (locked || workspaceId.isNullOrEmpty()) null else workspaces?.firstOrNull { it.id == workspaceId }?.name
 
+    /** All follows the account setting. An explicit choice can include a hidden workspace. */
+    fun includedWorkspaceIds(ids: Set<String>?): Set<String> =
+        workspaces?.filter { if (ids == null) !it.hidden else it.id in ids }?.map { it.id }?.toSet() ?: ids.orEmpty()
+
     /** The View widget combines the web app's slices. Only an old, unscoped publication uses the global lists. */
     fun forWorkspaces(ids: Set<String>?): WidgetModel {
         if (ids == null && workspaces == null && workspaceInboxes == null) return this
-        val included = workspaces?.filter { if (ids == null) !it.hidden else it.id in ids }?.map { it.id }?.toSet()
-            ?: ids.orEmpty()
+        val included = includedWorkspaceIds(ids)
         val slices = workspaceInboxes.orEmpty().filter { it.workspaceId in included }
         // Preserve the web app's order across workspaces. Use the global publication only as a
         // sort key, so a busy workspace cannot displace another workspace's rows at the cap.
@@ -382,7 +385,8 @@ data class WidgetModel(
                     out += WorkspaceInbox(wsId, inbox.count, inbox.rows, inbox.more,
                         if (wi.has("todayCount")) wi.optInt("todayCount") else null, todayRows(wi.optJSONArray("todayTasks"), locked),
                         wi.optJSONObject("upcoming")?.let { upcoming(it, locked) },
-                        if (locked) emptyList() else listsOf("views", VIEW_PREFIX, wi, wsId).orEmpty())
+                        if (locked) emptyList() else listsOf("views", VIEW_PREFIX, wi, wsId).orEmpty(),
+                        if (locked) null else wi.optInt("doneToday", -1).takeIf { it >= 0 })
                     if (out.size == 50) break
                 }
                 out

@@ -392,6 +392,7 @@ data class ShellWidgetWorkspaceInbox(
     val count: Long,
     val tasks: List<ShellWidgetInboxRow>,
     val todayCount: Long? = null,
+    val doneToday: Long? = null,
     val todayTasks: List<ShellWidgetTodayRow>? = null,
     val upcoming: ShellWidgetUpcoming? = null,
     val views: List<ShellWidgetProject>? = null,
@@ -401,6 +402,7 @@ data class ShellWidgetWorkspaceInbox(
         put("count", count)
         put("tasks", org.json.JSONArray().also { a -> tasks.forEach { a.put(it.toJson()) } })
         todayCount?.let { put("todayCount", it) }
+        doneToday?.let { put("doneToday", it) }
         todayTasks?.let { put("todayTasks", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         upcoming?.let { put("upcoming", it.toJson()) }
         views?.let { put("views", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
@@ -413,6 +415,7 @@ data class ShellWidgetWorkspaceInbox(
             count = ContractJson.long(ContractJson.need(o, "count", "ShellWidgetWorkspaceInbox.count"), "ShellWidgetWorkspaceInbox.count"),
             tasks = ContractJson.list(ContractJson.need(o, "tasks", "ShellWidgetWorkspaceInbox.tasks"), "ShellWidgetWorkspaceInbox.tasks", 50) { v, a -> ShellWidgetInboxRow.fromJson(ContractJson.obj(v, a)) },
             todayCount = o.opt("todayCount")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellWidgetWorkspaceInbox.todayCount") },
+            doneToday = o.opt("doneToday")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellWidgetWorkspaceInbox.doneToday") },
             todayTasks = o.opt("todayTasks")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetWorkspaceInbox.todayTasks", 50) { v, a -> ShellWidgetTodayRow.fromJson(ContractJson.obj(v, a)) } },
             upcoming = o.opt("upcoming")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetUpcoming.fromJson(ContractJson.obj(it, "ShellWidgetWorkspaceInbox.upcoming")) },
             views = o.opt("views")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetWorkspaceInbox.views", 50) { v, a -> ShellWidgetProject.fromJson(ContractJson.obj(v, a)) } },
