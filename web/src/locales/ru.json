@@ -7340,7 +7340,6 @@
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, one {# месяц назад} few {# месяца назад} many {# месяцев назад} other {# месяца назад}}",
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {ещё # крайний срок} few {ещё # крайних срока} many {ещё # крайних сроков} other {ещё # крайних срока}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {Ещё # файл не добавлен: в одну отправку входит не более 10.} few {Ещё # файла не добавлены: в одну отправку входит не более 10.} many {Ещё # файлов не добавлено: в одну отправку входит не более 10.} other {Ещё # файла не добавлено: в одну отправку входит не более 10.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {ещё # привычка} few {ещё # привычки} many {ещё # привычек} other {ещё # привычки}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {ещё # совпадение, продолжайте вводить} few {ещё # совпадения, продолжайте вводить} many {ещё # совпадений, продолжайте вводить} other {ещё # совпадения, продолжайте вводить}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {ещё # рутина} few {ещё # рутины} many {ещё # рутин} other {ещё # рутины}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {ещё # задача} few {ещё # задачи} many {ещё # задач} other {ещё # задачи}}",

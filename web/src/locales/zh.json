@@ -6860,7 +6860,6 @@
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, other {# 个月前}}",
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, other {还有 # 个最后期限}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, other {另有 # 个文件被略过：单次分享最多支持 10 个文件。}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, other {另外 # 个习惯}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, other {还有 # 个匹配项，请继续输入}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, other {另外 # 个例行流程}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, other {还有 # 个任务}}",

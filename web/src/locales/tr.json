@@ -7346,7 +7346,6 @@
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, one {# ay önce} other {# ay önce}}",
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {# son teslim tarihi daha} other {# son teslim tarihi daha}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {# dosya daha dışarıda bırakıldı: bir paylaşımda en fazla 10 dosya olabilir.} other {# dosya daha dışarıda bırakıldı: bir paylaşımda en fazla 10 dosya olabilir.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {# alışkanlık daha} other {# alışkanlık daha}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {# eşleşme daha, yazmaya devam edin} other {# eşleşme daha, yazmaya devam edin}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {# rutin daha} other {# rutin daha}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {# görev daha} other {# görev daha}}",

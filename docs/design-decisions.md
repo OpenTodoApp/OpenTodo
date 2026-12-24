@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-24 | On a wide list, Today's habits are one-line pills (small ring, whole name, no border, wrapping), the measure in the tooltip; they replace the two-line cards and the "+N" fold. Rows in columns and the phone's one row everywhere were not chosen. | `today-habits-pills` |
 | 2026-12-23 | The docked task panel's header centres on itself: the checkbox, the title's first line and the actions (Focus, the task menu, Close: 32 px buttons with 20 px icons) share one line in the middle of a 48 px header, and Close's icon box ends on the same padding the checkbox starts on. It is not lined up with the header of the list beside it (its title line and hairline), because that page changes from view to view; a panel header taller than it needs, with more room above its title than below, was not chosen. | task panel header alignment |
 | 2026-12-23 | A label's optional icon replaces its dot in the sidebar and on its page, and shows before the name on its chips; icon-only chips on the phone and an icon kept out of the chips were rejected. | `label-icons`, #3495 |
 | 2026-12-19 | Notes are a home, then pages (Atlante): the list opens on Today, tasks from notes and pinned cards; a note is a page with one toolbar (Insert at its end) and a margin. The docked note beside the list was dropped; the prototype's "Collections" are called Projects, the app's own word. | `notes-atlas` |

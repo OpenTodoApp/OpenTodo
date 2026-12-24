@@ -7963,7 +7963,6 @@
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {# en deadline} other {# flere deadlines}}",
   "{n, plural, one {# more feature} other {# more features}}": "{n, plural, one {# funktion mere} other {# funktioner til}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {# mere fil blev udeladt: en aktie tager højst 10.} other {# flere filer blev udeladt: en andel tager højst 10.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {# mere vane} other {# flere vaner}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {# flere kampe, fortsæt med at skrive} other {# mere match, fortsæt at skrive}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {# mere rutine} other {# flere rutiner}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {# flere opgaver} other {# flere opgaver}}",
