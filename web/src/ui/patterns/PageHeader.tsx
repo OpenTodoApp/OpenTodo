@@ -203,7 +203,7 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
         {toolsEnd}
       </div>}
       {/* A day page's briefing: one quiet line under the row (calm-precise-desktop D2). */}
-      {ownRow && day && briefing && <div className="-mt-0.5 truncate pb-2 text-meta text-muted [&_*]:[color:inherit] [&_*]:[font-weight:inherit]" data-page-briefing>{briefing}</div>}
+      {ownRow && day && briefing && <div className="mt-1 truncate pb-2 text-meta text-muted [&_*]:[color:inherit] [&_*]:[font-weight:inherit]" data-page-briefing>{briefing}</div>}
       {children && <div className={`flex flex-wrap items-center gap-2 ${phoneDay ? 'mt-2' : 'py-2'}`} data-page-secondary>{children}</div>}
     </header>
   )
