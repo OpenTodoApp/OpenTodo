@@ -315,12 +315,14 @@ docker buildx imagetools inspect ghcr.io/opentodoapp/opentodo:<version> --format
 docker buildx imagetools inspect ghcr.io/opentodoapp/opentodo:<version> --format '{{ json .Provenance }}'
 ```
 
-Every file on a GitHub release (server and `ot` binaries, the extension and agent skill zips, the site bundle) has a build provenance attestation. Verify a download with the GitHub CLI, and compare it with `SHA256SUMS`:
+Every download on a GitHub release (server and `ot` binaries, the extension and agent skill zips, the site bundle) has a build provenance attestation. Verify a download with the GitHub CLI, and compare it with `SHA256SUMS`:
 
 ```bash
 gh attestation verify opentodo-linux-amd64 --repo OpenTodoApp/OpenTodo
 sha256sum --check --ignore-missing SHA256SUMS
 ```
+
+Releases after 1.28.0 also carry the attestation itself, `opentodo-v<version>.intoto.jsonl`, so a download can be verified without asking GitHub for it: add `--bundle opentodo-v<version>.intoto.jsonl` to the command.
 
 Before an image is published, CI starts it the way Coolify does (health check, owner setup, closed sign-up, data surviving a recreate) and scans it for known vulnerabilities; a critical one with a fixed version stops the release.
 
