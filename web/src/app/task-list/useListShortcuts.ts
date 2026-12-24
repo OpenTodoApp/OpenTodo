@@ -13,7 +13,7 @@ import { toggleTracking } from '../../lib/timeEntries'
 import type { Priority, Task } from '../../lib/types'
 import type { Tree } from '../../lib/tree'
 import { act } from '../actionError'
-import { runBulk, trashTicked } from '../bulk/BulkActions'
+import { openDateForTasks, runBulk, trashTicked } from '../bulk/BulkActions'
 import { panelTaskId, setPanelTaskId as setOpenId, sidePanelDocks, taskSplitDocks } from '../panel'
 import { closeSidePanelFrom } from '../sidePanel'
 import { navigate } from '../router'
@@ -249,6 +249,17 @@ export function useListShortcuts(c: ShortcutContext) {
       if (ticked.length) { ui.openActions('assign'); return }
       if (!row || !writable || !c.userId) return false
       ui.setAssignFor(row.task.id)
+    },
+    // Date and project keys (date-and-move-keys): the actions menu's own date dialog and Move picker.
+    'list.date': () => {
+      if (ticked.length) { openDateForTasks(ticked); return }
+      if (!row || !writable) return false
+      openDateForTasks([row.task.id])
+    },
+    'list.move': () => {
+      if (ticked.length) { ui.openActions('move'); return }
+      if (!row || !writable) return false
+      ui.openActions('move')
     },
     'list.delete': () => {
       if (ticked.length) { act(trashTicked(ticked)); return }

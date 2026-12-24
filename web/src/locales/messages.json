@@ -8057,6 +8057,9 @@
   "Give every item one home: a project, a date, Waiting or Someday.": [
     "web/src/lib/method/vocabulary.json"
   ],
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Give your agent the endpoint and the token:": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
@@ -11298,6 +11301,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Move the selected task, or the focused sidebar project, one place up within its list (it stays selected)": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": [
     "web/src/lib/shortcuts.ts"
   ],
   "Move the selection down": [
