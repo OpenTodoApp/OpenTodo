@@ -1,0 +1,1 @@
+- **The iPhone build no longer waits for the release approval.** The TestFlight workflow builds the app first, without any secret, and only signs and uploads it once the release is approved, so an approval is no longer lost when no Mac with the newest Xcode is free. Nothing changes for people running a server.
