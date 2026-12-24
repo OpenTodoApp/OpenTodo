@@ -1,1 +1,2 @@
 - **Capture by voice reads like quick add.** A task you dictate on the Apple Watch understands "priority two", "hashtag home" and spoken times, and drops "remind me to" at the start. The subject of a mail you write to your Email to task address is read as a quick-add line: `Rotate tires Monday p2` arrives due Monday with priority 2 (replies and forwards keep their subject as the title).
+- **Add task from the quick settings on Android.** A new **Add task** tile for the phone's quick settings opens quick add from any app.

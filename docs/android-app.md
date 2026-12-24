@@ -174,7 +174,7 @@ Whatever the app saves opens Android's save dialog, where you choose the folder:
 
 The app opens on its icon over the app's background colour, light or dark with the phone, and keeps that until the page is ready, so no blank screen comes between them. A server that takes longer than five seconds gets the page as far as it has loaded; one that can't be reached gets the usual message.
 
-Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server).
+Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server). The same **Add task** is also a tile for the phone's quick settings: pull down the quick settings, tap the pencil to edit them and drag **Add task** in, then a tap opens quick add from any app (after unlocking).
 
 ### Complete a task from an NFC tag
 

@@ -17,8 +17,8 @@ Web tasks run `npm test` and `npm run build` in `web/`; server tasks `go test ./
 
 ## 3. Android tile
 
-- [ ] 3.1 `AddTaskTileService` and its manifest entry with label and icon in every shipped language. Verified by a Robolectric test that a click starts the "Add task" shortcut intent, and by `make i18n-check`.
-- [ ] 3.2 Docs: `docs/android-app.md` names the tile next to the icon shortcuts. Verified by `make docs-check`.
+- [x] 3.1 `AddTaskTileService` and its manifest entry, with the label of the icon's "Add task" (already in every shipped language) and the add icon. Verified by `AddTaskTileTest` (the tile opens the shortcut's address, only the system binds it) and the Android build in CI.
+- [x] 3.2 Docs: `docs/android-app.md` names the tile next to the icon shortcuts. Verified by `make docs-check`.
 
 ## 4. Watch double tap
 
