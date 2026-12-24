@@ -8622,6 +8622,12 @@
             "state": "translated",
             "value": "Afegida a OpenTodo."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Har lagts till i OpenTodo."
+          }
         }
       }
     },
@@ -8686,6 +8692,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desada en aquest dispositiu. OpenTodo l’afegirà la propera vegada que l’obris."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparad på den här enheten. OpenTodo lägger till den nästa gång du öppnar appen."
           }
         }
       }
@@ -8752,6 +8764,12 @@
             "state": "translated",
             "value": "Desada en aquest dispositiu. OpenTodo l’afegirà quan el desbloquegis."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparad på den här enheten. OpenTodo lägger till den när du låser upp appen."
+          }
         }
       }
     },
@@ -8816,6 +8834,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Què vols afegir?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad vill du lägga till?"
           }
         }
       }
@@ -8882,6 +8906,12 @@
             "state": "translated",
             "value": "Hi ha massa tasques en espera. Obre OpenTodo i torna-ho a provar."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "För många uppgifter väntar. Öppna OpenTodo och försök igen."
+          }
         }
       }
     },
@@ -8947,6 +8977,12 @@
             "state": "translated",
             "value": "Desbloqueja el dispositiu una vegada i torna-ho a provar."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås upp enheten en gång och försök igen."
+          }
         }
       }
     },
@@ -9011,6 +9047,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Obre l’afegiment ràpid."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnar snabbinmatning."
           }
         }
       }
