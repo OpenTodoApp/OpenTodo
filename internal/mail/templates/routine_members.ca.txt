@@ -1,15 +1,14 @@
-# TODO translate
 {{.Subject}}
 
 {{.Text}}
 
 --
-This message was sent by the routine "{{.Routine}}" of a project you are a member of on OpenTodo at {{.Origin}}.
+Aquest missatge l’ha enviat la rutina «{{.Routine}}» d’un projecte del qual ets membre a OpenTodo a {{.Origin}}.
 
-See this run:
+Mira aquesta execució:
 
 {{.Link}}
 
-You get this message because the routine has an Email project members step and you are a member with the verified address {{.Email}}. To get no more emails from this routine, open:
+Reps aquest missatge perquè la rutina té un pas «Envia un correu als membres del projecte» i ets membre amb l’adreça verificada {{.Email}}. Per no rebre més correus d’aquesta rutina, obre:
 
 {{.Stop}}

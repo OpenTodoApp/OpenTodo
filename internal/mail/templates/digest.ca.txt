@@ -1,27 +1,26 @@
-# TODO translate
-Your week in OpenTodo: {{.Completed}} completed
+La teva setmana a OpenTodo: {{.Completed}} completades
 
-This is your weekly digest from OpenTodo at {{.Origin}}.
+Aquest és el teu resum setmanal d’OpenTodo a {{.Origin}}.
 
-Last week ({{.Week}})
-  Completed: {{.Completed}}
-  Created: {{.Created}}
-  Completed late: {{.Late}}
-  Slipped: {{.Slipped}}
+La setmana passada ({{.Week}})
+  Completades: {{.Completed}}
+  Creades: {{.Created}}
+  Completades amb retard: {{.Late}}
+  Endarrerides: {{.Slipped}}
 
-Still open from earlier
+Encara obertes d’abans
 {{.Overdue}}
 
-Due in the next seven days
+Previstes per als propers set dies
 {{.Ahead}}
 
-Projects without a next action
+Projectes sense acció següent
 {{.Idle}}
 
-Last review: {{.LastReview}}
+Última revisió: {{.LastReview}}
 
-Start your weekly review:
+Comença la revisió setmanal:
 
 {{.Link}}
 
-You get this message because you turned on the weekly digest for {{.Email}} in Settings, Notifications. You can turn it off there at any time.
+Reps aquest missatge perquè has activat el resum setmanal per a {{.Email}} a Configuració › Notificacions. El pots desactivar allà quan vulguis.
