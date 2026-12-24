@@ -331,6 +331,8 @@ struct TaskRows: View {
     let list: URL?
     let publication: WidgetPublication.Publication?
     let now: Date
+    /// The muted details at the end of the line; the Today list's small size has room for the title only.
+    var details: Bool = true
 
     private var canComplete: Bool { publication?.canComplete ?? false }
     private var today: String { publication?.logicalToday(now: now) ?? WidgetPublication.day(now, calendar: .current) }
@@ -377,20 +379,25 @@ struct TaskRows: View {
         return HStack(spacing: 6) {
             Text(task.title ?? "Task").lineLimit(1).font(.caption)
             Spacer(minLength: 4)
-            if task.overdue { Image(systemName: "exclamationmark.circle").font(.caption2).foregroundStyle(PriorityColour.overdue) }
-            if let time = task.time { Text(time).font(.caption2).foregroundStyle(.secondary) }
-            if let deadline {
-                Label(deadline.shown, systemImage: "hourglass").labelStyle(.compact)
-                    .foregroundStyle(deadline.late ? PriorityColour.overdue : Color.secondary)
-            }
-            if let sub = task.subtasks {
-                // Numbers, never a catalog key: a String, not a literal.
-                let count = "\(sub.done)/\(sub.total)"
-                Label(count, systemImage: "checklist").labelStyle(.compact).foregroundStyle(.secondary)
-            }
+            if details { detailViews(task, deadline: deadline) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label(task, deadline: deadline)))
+    }
+
+    @ViewBuilder
+    private func detailViews(_ task: WidgetPublication.Task, deadline: (shown: String, countdown: String, late: Bool)?) -> some View {
+        if task.overdue { Image(systemName: "exclamationmark.circle").font(.caption2).foregroundStyle(PriorityColour.overdue) }
+        if let time = task.time { Text(time).font(.caption2).foregroundStyle(.secondary) }
+        if let deadline {
+            Label(deadline.shown, systemImage: "hourglass").labelStyle(.compact)
+                .foregroundStyle(deadline.late ? PriorityColour.overdue : Color.secondary)
+        }
+        if let sub = task.subtasks {
+            // Numbers, never a catalog key: a String, not a literal.
+            let count = "\(sub.done)/\(sub.total)"
+            Label(count, systemImage: "checklist").labelStyle(.compact).foregroundStyle(.secondary)
+        }
     }
 
     /// The deadline as the app's row writes it (lib/dates describeDeadline, deadline-dates D1): the countdown, or
@@ -584,6 +591,65 @@ struct InboxWidget: Widget {
     }
 }
 
+// MARK: Today list (today-list-widget)
+
+/// The Today list widget (today-list-widget D1): today's and overdue tasks as a plain list with the
+/// completion circles, in every size, like a reminders list; the ring stays the Today widget's.
+/// Same publication, rows and taps as the Today widget's large size.
+struct TodayListWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: TodayEntry
+
+    private var day: TodayDay { TodayDay(entry: entry) }
+
+    /// The lines that fit under the header (D2), the last one taken by "+N more" when tasks are left over.
+    private var capacity: Int { family == .systemLarge ? 13 : 5 }
+
+    private var shown: [WidgetPublication.Task] {
+        Array(day.rows.prefix(day.open > capacity ? capacity - 1 : capacity))
+    }
+
+    private var more: Int { max(0, day.open - shown.count) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Today").font(.headline).lineLimit(1)
+                Spacer(minLength: 4)
+                if entry.publication != nil {
+                    Text(day.open, format: .number).font(.headline.weight(.bold)).monospacedDigit().foregroundStyle(WidgetLook.accent)
+                }
+            }
+            if entry.publication == nil {
+                Text("Open OpenTodo to fill this widget.").font(.caption).foregroundStyle(.secondary)
+            } else if shown.isEmpty {
+                Text(day.locked && day.open > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing left for today.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                TaskRows(tasks: shown, list: WidgetPublication.todayLink, publication: entry.publication, now: entry.date, details: family != .systemSmall)
+                if more > 0 {
+                    Text("+\(more) more").font(.caption2).foregroundStyle(.secondary).padding(.leading, 30)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .modifier(WidgetBackground())
+        .tint(WidgetLook.accent)
+        .widgetURL(WidgetPublication.todayLink)
+    }
+}
+
+struct TodayListWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: WidgetPublication.todayListKind, provider: TodayProvider()) { entry in
+            TodayListWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Today list")
+        .description("Today's and overdue tasks to tick off")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
 // MARK: Project widget (ios-project-widget, widget-saved-view)
 
 /// A project or saved view the Project widget can show, from the last publication: picked in the
@@ -743,6 +809,7 @@ struct ProjectWidget: Widget {
 struct OpenTodoWidgets: WidgetBundle {
     var body: some Widget {
         TodayWidget()
+        TodayListWidget()
         FocusActivityWidget()
         CompletedWidget()
         InboxWidget()
