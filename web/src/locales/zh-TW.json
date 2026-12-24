@@ -7966,7 +7966,6 @@
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, other {還有 # 個截止日期}}",
   "{n, plural, one {# more feature} other {# more features}}": "{n, plural, other {還有 # 個功能}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, other {還有 # 個檔案未包含：一次分享最多 10 個。}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, other {還有 # 個習慣}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, other {還有 # 筆符合結果，請繼續輸入}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, other {還有 # 個例行程序}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, other {還有 # 個任務}}",

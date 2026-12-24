@@ -6905,7 +6905,6 @@
   "{n, plural, one {# minute} other {# minutes}}": "{n, plural, one {# minuut} other {# minuten}}",
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, one {# maand geleden} other {# maanden geleden}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {# bestand extra weggelaten: een gedeelde link neemt maximaal 10 mee.} other {# bestanden extra weggelaten: een gedeelde link neemt maximaal 10 mee.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {nog # gewoonte} other {nog # gewoonten}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {# extra treffer, blijf typen} other {# meer treffers, blijf typen}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {# extra routine} other {# meer routines}}",
   "{n, plural, one {# more with a time} other {# more with a time}}": "{n, plural, one {# meer met een tijdstip} other {# meer met een tijdstip}}",

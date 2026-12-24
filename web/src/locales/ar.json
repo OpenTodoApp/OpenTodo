@@ -7455,7 +7455,6 @@
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, one {قبل شهر واحد} two {قبل شهرين} few {قبل # أشهر} many {قبل # شهرًا} other {قبل # شهر}}",
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {موعد نهائي آخر} two {موعدان نهائيان آخران} few {# مواعيد نهائية أخرى} other {# موعد نهائي آخر}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {تُرك ملف آخر: تأخذ المشاركة 10 على الأكثر.} two {تُرك ملفان آخران: تأخذ المشاركة 10 على الأكثر.} few {تُركت # ملفات أخرى: تأخذ المشاركة 10 على الأكثر.} other {تُرك # ملف آخر: تأخذ المشاركة 10 على الأكثر.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {عادة أخرى} two {عادتان أخريان} few {# عادات أخرى} other {# عادة أخرى}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {تطابق واحد آخر، تابع الكتابة} two {تطابقان آخران، تابع الكتابة} few {# تطابقات أخرى، تابع الكتابة} other {# تطابق آخر، تابع الكتابة}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {روتين آخر} two {روتينان آخران} few {# روتينات أخرى} other {# روتين آخر}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {مهمة أخرى} two {مهمتان أخريان} few {# مهام أخرى} other {# مهمة أخرى}}",

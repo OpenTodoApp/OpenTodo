@@ -7664,7 +7664,6 @@
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, one {před # měsícem} few {před # měsíci} many {před # měsíce} other {před # měsíci}}",
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {# další lhůta} few {# další lhůty} many {# další lhůty} other {# dalších lhůt}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {# další soubor vynechán: sdílení pojme nejvýš 10.} few {# další soubory vynechány: sdílení pojme nejvýš 10.} many {# dalšího souboru vynecháno: sdílení pojme nejvýš 10.} other {# dalších souborů vynecháno: sdílení pojme nejvýš 10.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {# další návyk} few {# další návyky} many {# dalšího návyku} other {# dalších návyků}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {# další shoda, piš dál} few {# další shody, piš dál} many {# další shody, piš dál} other {# dalších shod, piš dál}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {# další rutina} few {# další rutiny} many {# další rutiny} other {# dalších rutin}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {# další úkol} few {# další úkoly} many {# dalšího úkolu} other {# dalších úkolů}}",
