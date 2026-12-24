@@ -1344,7 +1344,7 @@ const workflowTrust = {
   'nightly.yml': { secrets: ['GITHUB_TOKEN'], write: ['alert:issues'] },
   'packages.yml': { secrets: ['AUR_SSH_KEY', 'CHOCOLATEY_API_KEY', 'PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE', 'WINGET_TOKEN'], environments: ['release'] },
   'post-reply.yml': { secrets: ['BOT_PRIVATE_KEY'] },
-  'promote-stable.yml': { secrets: ['GITHUB_TOKEN'], write: ['*:packages'], environments: ['promote'] },
+  'promote-stable.yml': { secrets: ['GITHUB_TOKEN'], write: ['promote:packages'], environments: ['promote'] },
   'scorecard.yml': { write: ['analysis:id-token', 'analysis:security-events'] },
   'security.yml': { write: ['codeql:security-events', 'gosec:security-events', 'govulncheck:security-events'] },
   'storybook-pages.yml': { write: ['deploy:id-token', 'deploy:pages'], environments: ['github-pages'] },
