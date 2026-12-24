@@ -1,0 +1,11 @@
+Nytt svar på din förfrågan: {{.Title}}
+
+Teamet på {{.Origin}} har svarat på din förfrågan ”{{.Title}}”:
+
+{{.Text}}
+
+Öppna förfrågans sida för att svara:
+
+{{.Link}}
+
+Länken går inte ut. Svar på det här meddelandet läses inte.

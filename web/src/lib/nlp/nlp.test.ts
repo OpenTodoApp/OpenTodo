@@ -163,8 +163,8 @@ describe('attribute tokens', () => {
 describe('vocabularies', () => {
   const codes = Object.keys(VOCABULARIES)
 
-  it('bundles en, de, fr, it, es, pt, nl, tr, pl, ru, lv and ca', () => {
-    expect(codes.sort()).toEqual(['ca', 'de', 'en', 'es', 'fr', 'it', 'lv', 'nl', 'pl', 'pt', 'ru', 'tr'])
+  it('bundles en, de, fr, it, es, pt, nl, tr, pl, ru, lv, ca and sv', () => {
+    expect(codes.sort()).toEqual(['ca', 'de', 'en', 'es', 'fr', 'it', 'lv', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr'])
   })
 
   it('every vocabulary defines the same keys and table shapes', () => {

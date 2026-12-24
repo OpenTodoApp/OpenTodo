@@ -1,0 +1,2 @@
+- TickTick habit import reads targets written "every week 3 days" and leaves a "null" quote out of the description (#3574).
+- Android: the Project widget's title and a widget's header follow a pick in the widget's sheet on more home screens (#3304).

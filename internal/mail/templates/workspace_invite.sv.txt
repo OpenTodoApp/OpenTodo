@@ -1,0 +1,9 @@
+{{.Inviter}} har bjudit in dig till en arbetsyta
+
+Det här är en inbjudan till en delad arbetsyta i OpenTodo.
+
+{{.Inviter}} har bjudit in {{.Email}} att gå med i en arbetsyta som {{.Role}} på OpenTodo-servern på {{.Origin}}. Medlemmar i en arbetsyta kan dela projekt med varandra. Öppna den här länken för att gå med:
+
+{{.Link}}
+
+Länken går ut om {{.Expiry}}. Om du inte känner {{.Inviter}} kan du bortse från det här meddelandet.

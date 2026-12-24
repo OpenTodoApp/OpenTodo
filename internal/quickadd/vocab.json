@@ -4826,5 +4826,419 @@
    "a l'hora prevista",
    "a l'hora"
   ]
+ },
+ "sv": {
+  "code": "sv",
+  "dayMonthOrder": "DM",
+  "dayWords": {
+   "idag": 0,
+   "i dag": 0,
+   "ikvall": 0,
+   "i kvall": 0,
+   "imorgon": 1,
+   "i morgon": 1,
+   "imorn": 1,
+   "i morn": 1,
+   "overmorgon": 2,
+   "i overmorgon": 2
+  },
+  "weekdays": [
+   [
+    "mandag",
+    "mandagen",
+    "man"
+   ],
+   [
+    "tisdag",
+    "tisdagen",
+    "tis"
+   ],
+   [
+    "onsdag",
+    "onsdagen",
+    "ons"
+   ],
+   [
+    "torsdag",
+    "torsdagen",
+    "tors",
+    "tor"
+   ],
+   [
+    "fredag",
+    "fredagen",
+    "fre"
+   ],
+   [
+    "lordag",
+    "lordagen",
+    "lor"
+   ],
+   [
+    "sondag",
+    "sondagen",
+    "son"
+   ]
+  ],
+  "months": [
+   {
+    "names": [
+     "januari"
+    ],
+    "abbr": [
+     "jan"
+    ]
+   },
+   {
+    "names": [
+     "februari"
+    ],
+    "abbr": [
+     "feb"
+    ]
+   },
+   {
+    "names": [
+     "mars"
+    ],
+    "abbr": [
+     "mar"
+    ]
+   },
+   {
+    "names": [
+     "april"
+    ],
+    "abbr": [
+     "apr"
+    ]
+   },
+   {
+    "names": [
+     "maj"
+    ],
+    "abbr": []
+   },
+   {
+    "names": [
+     "juni"
+    ],
+    "abbr": [
+     "jun"
+    ]
+   },
+   {
+    "names": [
+     "juli"
+    ],
+    "abbr": [
+     "jul"
+    ]
+   },
+   {
+    "names": [
+     "augusti"
+    ],
+    "abbr": [
+     "aug"
+    ]
+   },
+   {
+    "names": [
+     "september"
+    ],
+    "abbr": [
+     "sep",
+     "sept"
+    ]
+   },
+   {
+    "names": [
+     "oktober"
+    ],
+    "abbr": [
+     "okt"
+    ]
+   },
+   {
+    "names": [
+     "november"
+    ],
+    "abbr": [
+     "nov"
+    ]
+   },
+   {
+    "names": [
+     "december"
+    ],
+    "abbr": [
+     "dec"
+    ]
+   }
+  ],
+  "before": [
+   "pa",
+   "i",
+   "senast",
+   "den"
+  ],
+  "deadlineWords": [
+   "deadline"
+  ],
+  "byWords": [
+   "senast"
+  ],
+  "startOnWords": [
+   "start",
+   "startar"
+  ],
+  "somedayWords": [
+   "nagon gang",
+   "nan gang"
+  ],
+  "sectorPhrases": {
+   "this-week": [
+    "denna vecka",
+    "den har veckan",
+    "i veckan",
+    "nagon gang i veckan",
+    "nagon gang denna vecka"
+   ],
+   "next-week": [
+    "nagon gang nasta vecka"
+   ],
+   "this-month": [
+    "denna manad",
+    "den har manaden",
+    "nagon gang denna manad",
+    "nagon gang den har manaden"
+   ],
+   "next-month": [
+    "nagon gang nasta manad"
+   ],
+   "this-quarter": [
+    "detta kvartal",
+    "det har kvartalet",
+    "nagon gang detta kvartal"
+   ],
+   "next-quarter": [
+    "nasta kvartal",
+    "kommande kvartal",
+    "nagon gang nasta kvartal"
+   ]
+  },
+  "eveningWords": [
+   "ikvall",
+   "i kvall"
+  ],
+  "morningWords": [
+   "i formiddag"
+  ],
+  "afternoonWords": [
+   "i eftermiddag"
+  ],
+  "partWords": {
+   "morning": [
+    "morgon",
+    "formiddag",
+    "bitti"
+   ],
+   "afternoon": [
+    "eftermiddag"
+   ],
+   "evening": [
+    "kvall"
+   ]
+  },
+  "nextBefore": [
+   "nasta",
+   "nastkommande"
+  ],
+  "nextAfter": [],
+  "thisBefore": [
+   "denna",
+   "detta",
+   "kommande"
+  ],
+  "inWords": [
+   "om"
+  ],
+  "oneWords": [
+   "en",
+   "ett"
+  ],
+  "units": {
+   "minute": [
+    "minut",
+    "minuter",
+    "min"
+   ],
+   "hour": [
+    "timme",
+    "timmar",
+    "tim"
+   ],
+   "day": [
+    "dag",
+    "dagar"
+   ],
+   "week": [
+    "vecka",
+    "veckor"
+   ],
+   "month": [
+    "manad",
+    "manader"
+   ],
+   "year": [
+    "ar"
+   ]
+  },
+  "ofWords": [],
+  "atWords": [
+   "kl",
+   "kl.",
+   "klockan"
+  ],
+  "hourWords": [],
+  "hourSuffixH": false,
+  "timeWords": {
+   "midnatt": "00:00"
+  },
+  "am": [
+   "pa morgonen",
+   "pa formiddagen",
+   "pa natten",
+   "fm",
+   "f.m."
+  ],
+  "pm": [
+   "pa eftermiddagen",
+   "pa kvallen",
+   "em",
+   "e.m."
+  ],
+  "halfWords": [
+   "halv"
+  ],
+  "guardedAbbreviations": [
+   "man",
+   "son",
+   "tor"
+  ],
+  "every": [
+   "varje"
+  ],
+  "everyOne": {
+   "dagligen": "day",
+   "veckovis": "week",
+   "manadsvis": "month",
+   "arligen": "year",
+   "pa vardagar": "weekday",
+   "alla vardagar": "weekday"
+  },
+  "weekdayAll": [
+   "vardag",
+   "vardagar",
+   "arbetsdag",
+   "arbetsdagar"
+  ],
+  "ordinals": {
+   "forsta": 1,
+   "andra": 2,
+   "tredje": 3,
+   "fjarde": 4,
+   "sista": -1
+  },
+  "ordinalArticles": [
+   "den"
+  ],
+  "ordinalOf": [
+   "i"
+  ],
+  "ofMonthWords": [
+   "i manaden",
+   "i varje manad",
+   "varje manad"
+  ],
+  "ordinalsBeforeWeekday": {},
+  "andWords": [
+   "och"
+  ],
+  "afterCompletion": [
+   "efter slutforande",
+   "efter avslut"
+  ],
+  "untilWords": [
+   "till och med",
+   "t.o.m.",
+   "fram till",
+   "till"
+  ],
+  "timesWords": {
+   "before": [],
+   "after": [
+    "ganger",
+    "gang"
+   ]
+  },
+  "everyOther": [
+   "varannan",
+   "vartannat"
+  ],
+  "everyOtherAround": {
+   "before": [],
+   "after": []
+  },
+  "weekOnWords": [
+   "pa"
+  ],
+  "cardinalMonthDays": true,
+  "repeatWords": [
+   "och upprepa",
+   "upprepa",
+   "upprepas",
+   "och sedan",
+   "sedan",
+   "och"
+  ],
+  "startWords": [
+   "fran och med",
+   "fr.o.m.",
+   "fran",
+   "med start",
+   "med start pa",
+   "som borjar",
+   "borjar"
+  ],
+  "monthTextBefore": [
+   "sedan",
+   "fran",
+   "for",
+   "om",
+   "efter",
+   "fore",
+   "innan"
+  ],
+  "remindWords": [
+   "paminn mig",
+   "paminnelse"
+  ],
+  "beforeWords": [
+   "innan",
+   "fore",
+   "i forvag",
+   "tidigare"
+  ],
+  "afterWords": [
+   "efter",
+   "efterat",
+   "senare"
+  ],
+  "dueTimeWords": [
+   "vid planerad tid",
+   "pa planerad tid"
+  ]
  }
 }
