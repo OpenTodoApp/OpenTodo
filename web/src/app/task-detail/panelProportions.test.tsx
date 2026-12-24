@@ -21,13 +21,19 @@ describe('panel proportions', () => {
     await waitFor(() => !!container.querySelector('[data-panel-check]'))
     const box = container.querySelector('[data-panel-check]')!
     // The panel's title is the title step (16 px, 24 px lines): the box is one line tall.
-    expect(box.className).toMatch(/\bh-6\b/)
+    expect(box.className).toContain('h-(--text-title--line-height)')
     expect(box.className).toContain('self-start')
     expect(box.className).toContain('items-center')
     expect(container.querySelector('[data-task-title]')!.className).toContain('text-title')
     expect(container.querySelector('[data-task-title]')!.className).not.toContain('text-h3')
     // The head pads like the body (px-4), so the circle and the facet icons share their left edge.
     expect(box.parentElement!.className).toContain('px-4')
+    // The checkbox and the actions stand on one line: boxes of the first line's height.
+    const actions = container.querySelector('[data-panel-actions]')!
+    for (const cls of ['h-(--text-title--line-height)', 'self-start', 'items-center']) {
+      expect(box.className).toContain(cls)
+      expect(actions.className).toContain(cls)
+    }
     await unmount()
   })
 
@@ -43,7 +49,7 @@ describe('panel proportions', () => {
     // The circle is centred in a box of the line's height inside the target, where it was.
     const line = button.firstElementChild!
     expect(line.className).toContain('items-center')
-    expect(line.className).toMatch(/pointer-coarse:h-6\b/)
+    expect(line.className).toContain('pointer-coarse:h-(--text-title--line-height)')
     expect(line.firstElementChild!.className).toContain('size-[18px]')
     // With a mouse nothing changes: a 24 px button centred on the line.
     expect(button.className).toContain('pointer-fine:size-6')
