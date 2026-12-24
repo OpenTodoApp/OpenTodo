@@ -1,13 +1,12 @@
-# TODO translate
 {{.Subject}}
 
 {{.Text}}
 
 --
-This message was sent by your routine "{{.Routine}}" on OpenTodo at {{.Origin}}.
+Aquest missatge l’ha enviat la teva rutina «{{.Routine}}» d’OpenTodo a {{.Origin}}.
 
-See this run:
+Mira aquesta execució:
 
 {{.Link}}
 
-You get this message because your routine has an Email me step and sends it to {{.Email}}. To stop it, turn the routine off or remove the step on the Routines page.
+Reps aquest missatge perquè la teva rutina té un pas «Envia’m un correu» que l’envia a {{.Email}}. Per aturar-lo, desactiva la rutina o treu el pas a la pàgina Rutines.

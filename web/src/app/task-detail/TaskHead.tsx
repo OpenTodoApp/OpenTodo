@@ -30,10 +30,10 @@ export function TaskHead({ m, readOnly, completeLocked = readOnly, projects, siz
   const page = size === 'page'
   return (
     <>
-      <span className={`flex shrink-0 items-center self-start pointer-coarse:items-start ${page ? 'h-7' : 'h-6'}`} data-panel-check>
+      <span className={`flex shrink-0 items-center self-start pointer-coarse:items-start ${page ? 'h-(--text-h1--line-height)' : 'h-(--text-title--line-height)'}`} data-panel-check>
         <button type="button" aria-label={done ? t('Reopen task') : t('Complete task')} aria-pressed={done} disabled={completeLocked} onClick={() => m.toggle(task)} data-panel-complete
           className="touch-target inline-flex shrink-0 items-center justify-center rounded-full pointer-coarse:items-start pointer-fine:-m-0.5 pointer-fine:size-6">
-          <span className={`flex items-center ${page ? 'pointer-coarse:h-7' : 'pointer-coarse:h-6'}`}>
+          <span className={`flex items-center ${page ? 'pointer-coarse:h-(--text-h1--line-height)' : 'pointer-coarse:h-(--text-title--line-height)'}`}>
             <span className={`flex size-[18px] items-center justify-center rounded-full border-2 transition ${done ? 'border-accent bg-accent text-on-accent' : `${PRIORITY_RING[task.priority] ?? 'border-p4'} hover:bg-success-soft`}`}>
               {done && <Icon name="check" size="xs" />}
             </span>

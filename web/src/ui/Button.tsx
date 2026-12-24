@@ -46,7 +46,7 @@ function useBusy(onClick: BaseProps['onClick'], busyProp?: boolean) {
 }
 
 const SPINNER = 'animate-spin motion-reduce:animate-none'
-const iconSize = (size: ButtonSize): 'sm' | 'md' => (size === 'lg' ? 'md' : 'sm')
+const iconSizeFor = (size: ButtonSize): 'sm' | 'md' => (size === 'lg' ? 'md' : 'sm')
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'secondary', size = 'md', icon, iconEnd, busy: busyProp, onClick, className, children, type = 'button', ...rest },
@@ -62,9 +62,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       onClick={handle}
       {...rest}
     >
-      {busy ? <Icon name="loader-circle" size={iconSize(size)} className={SPINNER} /> : icon && <Icon name={icon} size={iconSize(size)} />}
+      {busy ? <Icon name="loader-circle" size={iconSizeFor(size)} className={SPINNER} /> : icon && <Icon name={icon} size={iconSizeFor(size)} />}
       {children}
-      {iconEnd && <Icon name={iconEnd} size={iconSize(size)} />}
+      {iconEnd && <Icon name={iconEnd} size={iconSizeFor(size)} />}
     </button>
   )
 })
@@ -77,10 +77,12 @@ export interface IconButtonProps extends BaseProps {
   shortcut?: string
   /** Off when the control sits where a tooltip cannot open (inside another tooltip's trigger). */
   tooltip?: boolean
+  /** The icon's size when it is not the button's own: a 20 px icon in a small button, beside a menu's 20 px glyph. */
+  iconSize?: 'sm' | 'md'
 }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { icon, label, shortcut, tooltip = true, variant = 'ghost', size = 'md', busy: busyProp, onClick, className, type = 'button', ...rest },
+  { icon, label, shortcut, tooltip = true, iconSize, variant = 'ghost', size = 'md', busy: busyProp, onClick, className, type = 'button', ...rest },
   ref,
 ) {
   const { busy, handle } = useBusy(onClick, busyProp)
@@ -95,7 +97,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       onClick={handle}
       {...rest}
     >
-      <Icon name={busy ? 'loader-circle' : icon} size={iconSize(size)} className={busy ? SPINNER : undefined} />
+      <Icon name={busy ? 'loader-circle' : icon} size={iconSize ?? iconSizeFor(size)} className={busy ? SPINNER : undefined} />
     </button>
   )
   return tooltip ? <Tooltip label={label} shortcut={shortcut}>{button}</Tooltip> : button
@@ -127,9 +129,9 @@ export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(functio
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       {...rest}
     >
-      {icon && <Icon name={icon} size={iconSize(size)} />}
+      {icon && <Icon name={icon} size={iconSizeFor(size)} />}
       {children}
-      {iconEnd && <Icon name={iconEnd} size={iconSize(size)} />}
+      {iconEnd && <Icon name={iconEnd} size={iconSizeFor(size)} />}
       {external && !iconOnly && <Icon name="external-link" size="xs" />}
     </a>
   )

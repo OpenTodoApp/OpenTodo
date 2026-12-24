@@ -1,10 +1,9 @@
-# TODO translate
-Confirm your request
+Confirma la sol·licitud
 
-This is a request confirmation from OpenTodo.
+Aquesta és una confirmació de sol·licitud d’OpenTodo.
 
-Someone sent a request with this address through a form on {{.Origin}}. To send it to the team, open this link:
+Algú ha enviat una sol·licitud amb aquesta adreça des d’un formulari de {{.Origin}}. Per enviar-la a l’equip, obre aquest enllaç:
 
 {{.Link}}
 
-The link expires in {{.Expiry}}. If you did not send it, you can ignore this message: nothing reaches the team.
+L’enllaç caduca d’aquí a {{.Expiry}}. Si no l’has enviada tu, pots ignorar aquest missatge: no arribarà res a l’equip.

@@ -1,8 +1,7 @@
-# TODO translate
-Your OpenTodo sign-up
+El teu registre a OpenTodo
 
-This is a sign-up message from OpenTodo.
+Aquest és un missatge de registre d’OpenTodo.
 
-Someone tried to sign up at {{.Origin}} with {{.Email}}, but this address already has an account. To sign in, go to the server's address above. If you forgot your password, use "Forgot password?" on the sign-in screen.
+Algú ha intentat registrar-se a {{.Origin}} amb {{.Email}}, però aquesta adreça ja té un compte. Per iniciar la sessió, ves a l’adreça del servidor que apareix més amunt. Si has oblidat la contrasenya, fes servir «Has oblidat la contrasenya?» a la pantalla d’inici de sessió.
 
-If this was not you, you can ignore this message: nothing has changed.
+Si no has estat tu, pots ignorar aquest missatge: no ha canviat res.

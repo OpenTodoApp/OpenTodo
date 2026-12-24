@@ -1,39 +1,30 @@
 {
   "extName": {
-    "message": "OpenTodo Capture",
-    "description": "TODO translate. The extension name in the browser’s extension list."
+    "message": "OpenTodo Capture"
   },
   "extDescription": {
-    "message": "Add the page, a link, an image, a mail or selected text to your own OpenTodo server. It talks only to the server you enter.",
-    "description": "TODO translate. The description in the browser’s extension list."
+    "message": "Afegeix la pàgina, un enllaç, una imatge, un correu o el text seleccionat al teu OpenTodo. Només es comunica amb el teu servidor."
   },
   "actionTitle": {
-    "message": "Add to OpenTodo",
-    "description": "TODO translate. Toolbar button tooltip and the page context-menu entry."
+    "message": "Afegeix a OpenTodo"
   },
   "commandDescription": {
-    "message": "Add the current page to OpenTodo",
-    "description": "TODO translate. Keyboard shortcut description in the browser’s shortcut settings."
+    "message": "Afegeix la pàgina actual a OpenTodo"
   },
   "menuScreenshot": {
-    "message": "Add screenshot to OpenTodo",
-    "description": "TODO translate. Context-menu entry that captures a screenshot."
+    "message": "Afegeix una captura de pantalla a OpenTodo"
   },
   "menuClip": {
-    "message": "Clip to note in OpenTodo",
-    "description": "TODO translate. Context-menu entry that clips the page or the selected text into a note."
+    "message": "Retalla en una nota d’OpenTodo"
   },
   "optionsTitle": {
-    "message": "OpenTodo Capture settings",
-    "description": "TODO translate. Options page title."
+    "message": "Configuració d’OpenTodo Capture"
   },
   "optionsIntro": {
-    "message": "Enter the address of your OpenTodo server. The extension stores only this address and, in Quick save mode, the token you paste below; it talks to no other address.",
-    "description": "TODO translate. Options page introduction."
+    "message": "Escriu l’adreça del teu servidor OpenTodo. L’extensió només desa aquesta adreça i, en el mode Desat directe, el token que enganxis a sota; no es comunica amb cap altra adreça."
   },
   "pendingNote": {
-    "message": "Set your server to continue adding \"$TITLE$\".",
-    "description": "TODO translate. Shown on first run; $TITLE$ is the page being captured.",
+    "message": "Configura el servidor per continuar afegint «$TITLE$».",
     "placeholders": {
       "title": {
         "content": "$1",
@@ -42,28 +33,22 @@
     }
   },
   "thisPage": {
-    "message": "this page",
-    "description": "TODO translate. Fallback for a page without title or address."
+    "message": "aquesta pàgina"
   },
   "serverLabel": {
-    "message": "Server URL",
-    "description": "TODO translate. Label of the server address field."
+    "message": "URL del servidor"
   },
   "save": {
-    "message": "Save",
-    "description": "TODO translate. Save button."
+    "message": "Desa"
   },
   "screenshotsHeading": {
-    "message": "Screenshots",
-    "description": "TODO translate. Heading of the screenshots part."
+    "message": "Captures de pantalla"
   },
   "screenshotsIntro": {
-    "message": "\"Add screenshot to OpenTodo\" captures the visible part of a page and hands the image to your server's capture popup, where nothing is saved until you press Save. Handing it over needs access to your server's address, and only that address; the browser asks when you save it.",
-    "description": "TODO translate. Explains screenshot capture."
+    "message": "«Afegeix una captura de pantalla a OpenTodo» captura la part visible d’una pàgina i passa la imatge a la finestra de captura del teu servidor, on no es desa res fins que prems Desa. Per passar-la necessita accés a l’adreça del teu servidor, i només a aquesta; el navegador t’ho demana quan la deses."
   },
   "screenshotsAllowed": {
-    "message": "Screenshots: allowed for $ORIGIN$.",
-    "description": "TODO translate. $ORIGIN$ is the server address.",
+    "message": "Captures de pantalla: permeses per a $ORIGIN$.",
     "placeholders": {
       "origin": {
         "content": "$1",
@@ -72,20 +57,16 @@
     }
   },
   "screenshotsNotAllowed": {
-    "message": "Screenshots: not allowed yet. The extension needs access to your server only to hand a screenshot to the capture popup.",
-    "description": "TODO translate. Screenshot access not granted yet."
+    "message": "Captures de pantalla: encara no permeses. L’extensió només necessita accés al teu servidor per passar una captura de pantalla a la finestra de captura."
   },
   "allowScreenshots": {
-    "message": "Allow screenshots",
-    "description": "TODO translate. Button that asks for access to the server address."
+    "message": "Permet les captures de pantalla"
   },
   "invalidAddress": {
-    "message": "Enter an http:// or https:// address, for example https://todo.example.com",
-    "description": "TODO translate. Error for an address that is not http(s)."
+    "message": "Escriu una adreça http:// o https://, per exemple https://todo.example.com"
   },
   "saved": {
-    "message": "Saved. Captures go to $ORIGIN$.",
-    "description": "TODO translate. $ORIGIN$ is the server address.",
+    "message": "Desat. Les captures van a $ORIGIN$.",
     "placeholders": {
       "origin": {
         "content": "$1",
@@ -94,28 +75,22 @@
     }
   },
   "popupLine": {
-    "message": "Task",
-    "description": "TODO translate. Label of the quick-add line in the popup."
+    "message": "Tasca"
   },
   "popupProject": {
-    "message": "Project",
-    "description": "TODO translate. Label of the project picker."
+    "message": "Projecte"
   },
   "popupInbox": {
-    "message": "Inbox",
-    "description": "TODO translate. The project picker’s choice for no project."
+    "message": "Entrada"
   },
   "popupLabels": {
-    "message": "Labels",
-    "description": "TODO translate. Label of the label picker."
+    "message": "Etiquetes"
   },
   "popupAddLabel": {
-    "message": "Add a label",
-    "description": "TODO translate. First entry of the label picker."
+    "message": "Afegeix una etiqueta"
   },
   "popupRemoveLabel": {
-    "message": "Remove label $NAME$",
-    "description": "TODO translate. Accessible name of the button that removes a label; $NAME$ is the label.",
+    "message": "Treu l’etiqueta $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -124,52 +99,40 @@
     }
   },
   "popupOrigin": {
-    "message": "From",
-    "description": "TODO translate. Label of the task’s origin (the page it comes from)."
+    "message": "Des de"
   },
   "popupRemoveOrigin": {
-    "message": "Remove the link",
-    "description": "TODO translate. Accessible name of the button that removes the page link."
+    "message": "Treu l’enllaç"
   },
   "popupOptions": {
-    "message": "Settings",
-    "description": "TODO translate. Link from the popup to the options page."
+    "message": "Configuració"
   },
   "popupOpenCapture": {
-    "message": "Open capture screen",
-    "description": "TODO translate. Button that opens the server’s capture screen instead."
+    "message": "Obre la pantalla de captura"
   },
   "popupSaving": {
-    "message": "Saving…",
-    "description": "TODO translate. Status while the task is being saved."
+    "message": "S’està desant…"
   },
   "popupSaved": {
-    "message": "Saved",
-    "description": "TODO translate. Status once the task was saved."
+    "message": "Desada"
   },
   "popupOpenTask": {
-    "message": "Open the task",
-    "description": "TODO translate. Link to the saved task."
+    "message": "Obre la tasca"
   },
   "popupUnreachable": {
-    "message": "The server could not be reached. Your text is still here.",
-    "description": "TODO translate. The server did not answer a save."
+    "message": "No s’ha pogut connectar amb el servidor. El teu text encara és aquí."
   },
   "popupTokenRefused": {
-    "message": "The token no longer works. Check it in the settings.",
-    "description": "TODO translate. The token was refused by the server."
+    "message": "El token ja no funciona. Revisa’l a la configuració."
   },
   "popupEncrypted": {
-    "message": "This account is end-to-end encrypted: save from the capture screen, which encrypts on your device.",
-    "description": "TODO translate. Quick save on an end-to-end encrypted account."
+    "message": "Aquest compte té xifratge d’extrem a extrem: desa des de la pantalla de captura, que xifra al teu dispositiu."
   },
   "popupRateLimited": {
-    "message": "Too many requests. Try again in a minute.",
-    "description": "TODO translate. Too many requests."
+    "message": "Massa sol·licituds. Torna-ho a provar d’aquí a un minut."
   },
   "popupFailed": {
-    "message": "The task could not be saved: $MESSAGE$",
-    "description": "TODO translate. A save failed; $MESSAGE$ is the server’s reason.",
+    "message": "No s’ha pogut desar la tasca: $MESSAGE$",
     "placeholders": {
       "message": {
         "content": "$1",
@@ -178,60 +141,46 @@
     }
   },
   "popupNoServer": {
-    "message": "Set your server address in the settings first; Save takes you there.",
-    "description": "TODO translate. The popup before a server address is set."
+    "message": "Primer indica l’adreça del servidor a la configuració; Desa t’hi porta."
   },
   "modeHeading": {
-    "message": "How Save works",
-    "description": "TODO translate. Options page heading of the save modes."
+    "message": "Com funciona Desa"
   },
   "modeCapture": {
-    "message": "Capture screen",
-    "description": "TODO translate. The Capture screen mode."
+    "message": "Pantalla de captura"
   },
   "modeCaptureHelp": {
-    "message": "Save opens your server’s capture screen, where you check the task and save it. The extension holds no token and sends nothing itself.",
-    "description": "TODO translate. What the Capture screen mode does."
+    "message": "Desa obre la pantalla de captura del teu servidor, on revises la tasca i la deses. L’extensió no guarda cap token ni envia res pel seu compte."
   },
   "modeQuick": {
-    "message": "Quick save",
-    "description": "TODO translate. The Quick save mode."
+    "message": "Desat directe"
   },
   "modeQuickHelp": {
-    "message": "Save creates the task at once through your server’s API, with the token below. The extension sends the line, the selected text and the page address to your server, and to no one else.",
-    "description": "TODO translate. What the Quick save mode does."
+    "message": "Desa crea la tasca a l’instant a través de l’API del teu servidor, amb el token de sota. L’extensió envia la línia, el text seleccionat i l’adreça de la pàgina al teu servidor, i a ningú més."
   },
   "modeNeedsToken": {
-    "message": "Quick save needs a full-access token: until then Save opens the capture screen.",
-    "description": "TODO translate. Quick save chosen without a token that can save."
+    "message": "El desat directe necessita un token d’accés complet: mentrestant, Desa obre la pantalla de captura."
   },
   "tokenLabel": {
-    "message": "API token",
-    "description": "TODO translate. Label of the token field."
+    "message": "Token d’API"
   },
   "tokenHelp": {
-    "message": "Create a full-access token in OpenTodo under Settings, Integrations, API tokens, and name it after this browser so you can revoke it on its own. It stays on this device: browsers never synchronise it.",
-    "description": "TODO translate. Help under the token field."
+    "message": "Crea un token d’accés complet a OpenTodo, a Configuració › Integracions › Tokens d’API, i posa-li el nom d’aquest navegador per poder-lo revocar per separat. Es queda en aquest dispositiu: els navegadors no el sincronitzen mai."
   },
   "tokenSave": {
-    "message": "Check and save token",
-    "description": "TODO translate. Button that checks and saves the token."
+    "message": "Comprova i desa el token"
   },
   "tokenForget": {
-    "message": "Forget token",
-    "description": "TODO translate. Button that removes the token."
+    "message": "Oblida el token"
   },
   "tokenForgotten": {
-    "message": "The token was removed from this browser.",
-    "description": "TODO translate. Status after the token was removed."
+    "message": "S’ha tret el token d’aquest navegador."
   },
   "tokenChecking": {
-    "message": "Checking the token…",
-    "description": "TODO translate. Status while the token is checked."
+    "message": "S’està comprovant el token…"
   },
   "tokenOk": {
-    "message": "Token of $NAME$ ($SCOPE$): Quick save is ready.",
-    "description": "TODO translate. The token works; $NAME$ is the account, $SCOPE$ its scope.",
+    "message": "Token de $NAME$ ($SCOPE$): el desat directe està a punt.",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -244,16 +193,13 @@
     }
   },
   "tokenRead": {
-    "message": "This read-only token can preview a line but not save: Save keeps opening the capture screen.",
-    "description": "TODO translate. A read token was given."
+    "message": "Aquest token de només lectura pot previsualitzar una línia però no desar-la: Desa continua obrint la pantalla de captura."
   },
   "tokenAgent": {
-    "message": "This token is for AI assistants and cannot save here; create a full-access token instead.",
-    "description": "TODO translate. An AI assistant token was given."
+    "message": "Aquest token és per a assistents d’IA i aquí no pot desar; crea’n un d’accés complet."
   },
   "tokenRejected": {
-    "message": "The server refused the token: $MESSAGE$",
-    "description": "TODO translate. The server refused the token; $MESSAGE$ is its reason.",
+    "message": "El servidor ha rebutjat el token: $MESSAGE$",
     "placeholders": {
       "message": {
         "content": "$1",
@@ -262,19 +208,15 @@
     }
   },
   "tokenUnreachable": {
-    "message": "The server could not be reached.",
-    "description": "TODO translate. The server did not answer the token check."
+    "message": "No s’ha pogut connectar amb el servidor."
   },
   "tokenNoServer": {
-    "message": "Save the server address first.",
-    "description": "TODO translate. A token was given before a server address."
+    "message": "Primer desa l’adreça del servidor."
   },
   "tokenHttp": {
-    "message": "Tokens travel only over https. Use an https address (or localhost); the capture screen keeps working.",
-    "description": "TODO translate. A token for a plain http address."
+    "message": "Els tokens només viatgen per https. Fes servir una adreça https (o localhost); la pantalla de captura continua funcionant."
   },
   "tokenAccess": {
-    "message": "Quick save needs access to your server’s address; the browser did not grant it.",
-    "description": "TODO translate. The browser did not grant access to the server address."
+    "message": "El desat directe necessita accés a l’adreça del teu servidor; el navegador no l’ha concedit."
   }
 }
