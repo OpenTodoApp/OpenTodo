@@ -1,0 +1,1 @@
+- **Connecting Codex or another app on your computer finishes.** After you pressed Allow, the browser stayed in OpenTodo and the app waited until it timed out; the browser now returns to the app (#3514).

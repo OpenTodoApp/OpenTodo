@@ -12,12 +12,12 @@ afterEach(() => { vi.unstubAllGlobals(); setConsentQuery(null) })
 const dialog = () => document.querySelector<HTMLElement>('[data-testid="oauth-consent"]')
 const query = 'client_id=c1&redirect_uri=https%3A%2F%2Foauth-redirect.googleusercontent.com%2Fr%2Fx&response_type=code'
 
-function serve(scope: 'read' | 'agent', posts: unknown[]) {
+function serve(scope: 'read' | 'agent', posts: unknown[], redirect = 'https://oauth-redirect.googleusercontent.com/r/x?code=abc') {
   mockFetch((method, path, init) => {
     if (path !== '/api/v1/me/mcp-consent') return undefined
     if (method === 'POST') {
       posts.push(JSON.parse(String(init?.body)))
-      return { redirect: 'https://oauth-redirect.googleusercontent.com/r/x?code=abc' }
+      return { redirect }
     }
     return { client: { id: 'c1', name: 'Gemini', dynamic: true }, scope, redirectHost: 'oauth-redirect.googleusercontent.com' }
   })
@@ -57,6 +57,53 @@ describe('OAuthConsent', () => {
     await waitFor(() => assign.mock.calls.length === 1, 'the redirect')
     expect(posts).toEqual([{ query, allow: true }])
     expect(assign).toHaveBeenCalledWith('https://oauth-redirect.googleusercontent.com/r/x?code=abc')
+  })
+
+  async function answerWith(redirect: string, button: 'allow' | 'deny') {
+    serve('read', [], redirect)
+    const assign = vi.fn()
+    const onDone = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
+    await render(<OAuthConsent query={query} onDone={onDone} />)
+    await waitFor(() => dialog() !== null, 'the consent dialog')
+    await click(dialog()!.querySelector(`[data-oauth-${button}]`)!)
+    await waitFor(() => assign.mock.calls.length + onDone.mock.calls.length > 0, 'the answer')
+    return { assign, onDone }
+  }
+
+  it.each([
+    ['allow', 'http://127.0.0.1:54321/callback?code=abc&state=s'],
+    ['allow', 'http://[::1]:54321/callback?code=abc&state=s'],
+    ['allow', 'http://127.0.0.1/callback?code=abc'],
+    ['allow', 'http://127.0.0.1:54321?code=abc'],
+    ['deny', 'http://127.0.0.1:54321/callback?error=access_denied&state=s'],
+  ] as const)('returns to an app on this computer after %s: %s (mcp-oauth-loopback-redirects)', async (button, redirect) => {
+    const { assign, onDone } = await answerWith(redirect, button)
+    expect(assign.mock.calls).toEqual([[redirect]])
+    expect(onDone).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    'http://127.0.0.1.evil.example/callback?code=abc',
+    'http://127.0.0.1@evil.example/callback?code=abc',
+    'http://127.0.0.1:80@evil.example/callback?code=abc',
+    'http://user@127.0.0.1:54321/callback?code=abc',
+    'http://localhost:54321/callback?code=abc',
+    'http://127.0.0.2:54321/callback?code=abc',
+    'http://127.1:54321/callback?code=abc',
+    'http://2130706433:54321/callback?code=abc',
+    'http://[::2]:54321/callback?code=abc',
+    'http://192.168.1.10:54321/callback?code=abc',
+    'http://127.0.0.1:54321/callback?code=abc#x',
+    'http://127.0.0.1:54321\\callback?code=abc',
+    'http://evil.example/?http://127.0.0.1',
+    'javascript:alert(1)',
+    '//127.0.0.1/callback',
+    '',
+  ])('does not follow any other address: %s', async (redirect) => {
+    const { assign, onDone } = await answerWith(redirect, 'allow')
+    expect(assign).not.toHaveBeenCalled()
+    expect(onDone).toHaveBeenCalledTimes(1)
   })
 
   it('offers the workspaces when there are two or more, and Allow needs one chosen (token-workspaces D5)', async () => {

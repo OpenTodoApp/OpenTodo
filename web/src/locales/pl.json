@@ -8403,5 +8403,7 @@
   "More actions…": "Więcej akcji…",
   "Copy as text": "Kopiuj jako tekst",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Skopiowano # zadanie} few {Skopiowano # zadania} many {Skopiowano # zadań} other {Skopiowano # zadania}}",
-  "Subtotal": "Suma częściowa"
+  "Subtotal": "Suma częściowa",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Ustaw datę wybranego zadania lub zaznaczonych zadań (wpisz fri, 3/11 lub wybierz dzień; Enter)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Przenieś wybrane zadanie lub zaznaczone zadania do projektu (pisz, aby znaleźć, Enter)"
 }

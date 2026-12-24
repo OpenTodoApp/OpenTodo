@@ -8403,5 +8403,7 @@
   "More actions…": "Plus d’actions…",
   "Copy as text": "Copier en texte",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# tâche copiée} other {# tâches copiées}}",
-  "Subtotal": "Sous-total"
+  "Subtotal": "Sous-total",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Donner une date à la tâche sélectionnée ou aux tâches cochées (tape fri, 3/11 ou choisis un jour ; Entrée)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Déplacer la tâche sélectionnée ou les tâches cochées vers un projet (tape pour chercher, Entrée)"
 }

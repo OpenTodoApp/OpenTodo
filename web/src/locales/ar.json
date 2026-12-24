@@ -8403,5 +8403,7 @@
   "More actions…": "مزيد من الإجراءات…",
   "Copy as text": "نسخ كنص",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {نُسخت مهمة واحدة} other {نُسخت # مهام}}",
-  "Subtotal": "المجموع الفرعي"
+  "Subtotal": "المجموع الفرعي",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "حدّد تاريخًا للمهمة المحددة أو للمهام المؤشَّر عليها (اكتب fri أو 3/11 أو اختر يومًا؛ Enter)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "انقل المهمة المحددة أو المهام المؤشَّر عليها إلى مشروع (اكتب للبحث، Enter)"
 }
