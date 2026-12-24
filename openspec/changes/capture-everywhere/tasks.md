@@ -23,11 +23,11 @@ Web tasks run `npm test` and `npm run build` in `web/`; server tasks `go test ./
 ## 4. Watch double tap
 
 - [ ] 4.1 `.handGestureShortcut(.primaryAction)` on the new-task field behind `if #available(watchOS 11, *)`. Verified by the watch target building in `make ios` and a device run on TestFlight.
-- [ ] 4.2 Docs: `docs/ios-app.md#apple-watch` mentions double tap. Verified by `make docs-check`.
+- [x] 4.2 Docs: `docs/ios-app.md#apple-watch` mentions double tap. Verified by `make docs-check`.
 
 ## 5. Voice note to tasks
 
-- [ ] 5.1 "Turn into tasks" in a voice note's menu, shown with an available assistant and written words, opening the skill with the words in the composer. Verified by a happy-dom test (shown/hidden cases, composer text) and `make i18n-check` for the label.
+- [x] 5.1 "Turn this into tasks" among the open note's assistant commands, shown with the assistant on the server, sending one reviewed turn with the capture skill. Verified by `noteAssistant.test.ts` (shown/hidden, the turn) and `make i18n-check`.
 - [ ] 5.2 Docs: `docs/voice-notes.md` and `docs/assistant-capture.md`. Verified by `make docs-check`.
 
 ## 6. Email subject

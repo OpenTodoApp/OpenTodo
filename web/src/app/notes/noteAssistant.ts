@@ -36,11 +36,16 @@ export function tidyVoiceNote(noteId: string): void {
   openAssistantWith({ text: TIDY_PROMPT, note: noteId, send: true, review: true })
 }
 
+/** Turn the open note into tasks (capture-everywhere D5): the capture skill on the note's words, a voice note's included. */
+export const TASKS_PROMPT = 'Turn the open note into tasks: one task per action it mentions, in its words and language, with a date, project or priority only where the note says so. Leave the note as it is.'
+
 export function noteAssistantCommands(noteId: string): NoteCommand[] {
   if (!offered()) return []
   const ask = (text: string, pasted?: string) => () => openAssistantWith({ text, note: noteId, send: true, review: true, ...(pasted ? { pasted } : {}) })
   const out: NoteCommand[] = [
     { id: 'note:propose-labels', label: t('Propose labels'), icon: 'tag', keywords: 'assistant ai labels tags suggest note', run: ask(LABELS_PROMPT) },
+    { id: 'note:to-tasks', label: t('Turn this into tasks'), icon: 'list-checks', keywords: 'assistant ai tasks actions voice note capture extract todo',
+      run: () => openAssistantWith({ text: TASKS_PROMPT, skill: 'capture', note: noteId, send: true, review: true }) },
   ]
   const selected = noteSelectionOf(noteId)
   if (selected) {

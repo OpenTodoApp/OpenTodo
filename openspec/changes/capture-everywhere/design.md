@@ -39,7 +39,7 @@ A `TileService` whose click calls `startActivityAndCollapse` with the same inten
 
 ### D5. Voice note to tasks reuses the assistant's skill
 
-A menu item on a voice note calls the same opener as the command palette's "Talk it into tasks", with the note's words in the composer instead of the microphone. Shown only when `assistantAvailable` and the note has words. No new screen; one menu row is added, within the interface budget.
+One more command among the open note's assistant commands (`noteAssistantCommands`, next to Propose labels), shown on the same terms: the assistant on the server, enabled, available and consented. It sends one reviewed turn about the note with the `capture` skill, the way Tidy the words does for a voice note, so the note's words, written down from the recording, are the material. No new screen and no new string: the label reuses the skill's name "Turn this into tasks". Any note gets it, not only voice notes, because a typed list of things to do is the same case.
 
 ### D6. Email subject read only for written messages
 
