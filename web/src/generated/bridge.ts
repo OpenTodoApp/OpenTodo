@@ -379,6 +379,8 @@ export interface ShellQuickAddLine {
   dismissed?: ShellQuickAddRange[]
   /** The section the sheet was opened for (native-lists-polish D4): the task goes in it unless the line names another project. */
   section?: string
+  /** The text was dictated outside the page (Siri, the watch; capture-everywhere D2): the web app reads it as speech, dropping a leading request phrase and turning spoken forms into tokens. */
+  spoken?: boolean
 }
 
 /** Words of the line the parse understood, tinted in the field; `kind` is the attribute (due, project, label, priority…). */

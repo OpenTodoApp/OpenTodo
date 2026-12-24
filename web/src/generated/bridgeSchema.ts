@@ -1195,6 +1195,9 @@ export const DEFS: Record<string, Node> = {
       "section": {
         "type": "string",
         "maxLength": 200
+      },
+      "spoken": {
+        "type": "boolean"
       }
     },
     "required": [

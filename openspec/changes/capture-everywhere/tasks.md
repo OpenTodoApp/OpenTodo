@@ -4,15 +4,15 @@ Web tasks run `npm test` and `npm run build` in `web/`; server tasks `go test ./
 
 ## 1. The spoken line (web and contract)
 
-- [ ] 1.1 `web/src/lib/voice/spoken/`: a `leading` list of request phrases per language, removed at the start of a spoken line when words follow. Verified by `spoken.test.ts` ("remind me to call Marco" → "call Marco", "remind me to" alone unchanged, Italian and German cases).
-- [ ] 1.2 Contract: `ShellQuickAddLine.spoken?: boolean` (and the capture entry's `spoken` in `apple-shortcuts`' fixture), generated for Swift and Kotlin. Verified by `make bridge-contract` and the fixture tests.
-- [ ] 1.3 The `quick-add` intent and capture filing run `normalizeSpoken` with the account's languages, projects and labels when `spoken` is set. Verified by a surfaces test: "rotate tires on Monday priority two" with `spoken` → due Monday, p2; the same without `spoken` → title unchanged.
-- [ ] 1.4 Docs: `docs/quick-add.md#voice` and `docs/ios-app.md` say Siri and the watch understand the spoken forms. Verified by `make docs-check`.
+- [x] 1.1 `web/src/lib/voice/spoken/`: a `leading` list of request phrases per language, removed at the start of a spoken line when words follow. Verified by `spoken.test.ts` ("remind me to call Marco" → "call Marco", "remind me to" alone unchanged, Italian and German cases).
+- [x] 1.2 Contract: `ShellQuickAddLine.spoken?: boolean` (and the capture entry's `spoken` in `apple-shortcuts`' fixture), generated for Swift and Kotlin. Verified by `make bridge-contract` and the fixture tests.
+- [x] 1.3 The `quick-add` intent and capture filing run `normalizeSpoken` with the account's languages, projects and labels when `spoken` is set. Verified by a surfaces test: "rotate tires on Monday priority two" with `spoken` → due Monday, p2; the same without `spoken` → title unchanged.
+- [x] 1.4 Docs: `docs/quick-add.md#voice` and `docs/ios-app.md` say Siri and the watch understand the spoken forms. Verified by `make docs-check`.
 
 ## 2. Siri Add task and the control (finish `apple-shortcuts`)
 
 - [ ] 2.1 Do `apple-shortcuts` tasks 1.1–1.4, 2.1–2.3 and 3.1–3.3 with the entry's `spoken: true` set by the Add task intent. Verified by the tests named in those tasks.
-- [ ] 2.2 `WatchLink.received` sends `spoken: true` for `.add`. Verified by `WatchLinkTests`.
+- [x] 2.2 `WatchLink.received` sends `spoken: true` for `.add`. Verified by `WatchLinkTests`.
 - [ ] 2.3 Device run on TestFlight: Siri on a locked phone, offline, and from CarPlay; record the CarPlay result in `mobile/README.md` (it decides phase 2's first step).
 
 ## 3. Android tile

@@ -1175,6 +1175,7 @@ data class ShellQuickAddLine(
     val route: String,
     val dismissed: List<ShellQuickAddRange>? = null,
     val section: String? = null,
+    val spoken: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("text", text)
@@ -1182,6 +1183,7 @@ data class ShellQuickAddLine(
         put("route", route)
         dismissed?.let { put("dismissed", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         section?.let { put("section", it) }
+        spoken?.let { put("spoken", it) }
     }
 
     companion object {
@@ -1192,6 +1194,7 @@ data class ShellQuickAddLine(
             route = ContractJson.str(ContractJson.need(o, "route", "ShellQuickAddLine.route"), "ShellQuickAddLine.route", 1, 2000),
             dismissed = o.opt("dismissed")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellQuickAddLine.dismissed", 50) { v, a -> ShellQuickAddRange.fromJson(ContractJson.obj(v, a)) } },
             section = o.opt("section")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellQuickAddLine.section", 0, 200) },
+            spoken = o.opt("spoken")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellQuickAddLine.spoken") },
         )
 
         fun parse(json: String): ShellQuickAddLine = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddLine"))

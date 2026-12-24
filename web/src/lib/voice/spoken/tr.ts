@@ -17,4 +17,5 @@ export const tr: SpokenTable = {
   minutes: ['dakika', 'dk'],
   and: ['ve'],
   durationBefore: ['için', 'icin'],
+  leading: ['yeni görev'],
 }
