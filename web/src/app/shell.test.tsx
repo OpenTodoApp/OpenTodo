@@ -4,6 +4,7 @@
 // returning to the view it was opened from.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { db } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
@@ -152,3 +153,6 @@ describe('task page order (task-panel-notes-below 2.1, GitHub issue 444)', () =>
     await r.unmount()
   })
 })
+
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page') })

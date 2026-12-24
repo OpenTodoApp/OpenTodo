@@ -13,7 +13,7 @@ This change advances no ROADMAP.md item: it is an enhancement of the existing sc
 - **Quiet group headers.** Group bars lose their fill and their count pill: the label in the muted tone, the count as a plain figure, a hairline under it.
 - **Search in sight.** From 768 px with a fine pointer the sidebar shows a search field with ⌘K under the workspace control, and New task beside the workspace control.
 - **Reminders in a line at the foot of the column.** From 768 px with a fine pointer a reminder shows in one line at the bottom of the content column, with Done and 1 hour and their keys, instead of a toast over the list.
-- **Tasks open beside the list.** The side panel becomes the default way to open a task from 1024 px; the docked panel shows the task's facts in a column on its right (Do, Reminder, Project, then what is set, then Add details).
+- **Tasks open beside the list.** The side panel becomes the default way to open a task from 1024 px; the docked panel shows the task's facet lines in a column on its right.
 
 ## Out of Scope
 

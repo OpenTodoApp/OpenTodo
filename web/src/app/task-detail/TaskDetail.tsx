@@ -169,12 +169,17 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
           with the body instead of hanging below the window and scrolling the whole page
           (GitHub issue 395). */}
       <div className="ui-scroller relative min-w-0 flex-1 overflow-y-auto" data-panel-body>
-        <div className="min-w-0 space-y-4 p-4">
-          <TaskRelations m={m} onOpen={onOpen} readOnly={viewer} />
+        {/* A docked panel at least 30 rem wide keeps the facts in a column on its right (calm-precise-desktop D2,
+            web-app "Task panel layout"); narrower, they come first, above the rest (index.css, data-panel-columns). */}
+        <div className="grid min-w-0 gap-4 p-4" data-panel-columns={docked && !floating ? '' : undefined}>
+          <div className="min-w-0 empty:hidden" data-panel-relations><TaskRelations m={m} onOpen={onOpen} readOnly={viewer} /></div>
           {/* The properties first and the notes in full after the attachments, so long notes
               never push the facts out of view (task-panel-notes-below, GitHub issue 444). */}
-          <Facets task={task} userId={userId} readOnly={readOnly} projects={projects} labelMap={labelMap}
-            parent={m.parent ?? undefined} childCount={m.children.length} onOpen={onOpen} />
+          <div className="min-w-0" data-panel-facts>
+            <Facets task={task} userId={userId} readOnly={readOnly} projects={projects} labelMap={labelMap}
+              parent={m.parent ?? undefined} childCount={m.children.length} onOpen={onOpen} />
+          </div>
+          <div className="min-w-0 space-y-4" data-panel-main>
           {/* Custom field values of the task's project (custom-fields). */}
           <FieldsGroup task={task} readOnly={locked} />
           {/* Billable and the billing text, for people with Billing on (billable-tasks). */}
@@ -186,6 +191,7 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
           <TaskNotes task={task} readOnly={locked} />
           {/* An import's origin without a link, quietly at the foot (import-origin-quiet D1); Remove origin is in the header menu. */}
           {originAtFoot(originOf(task)) && <p className="text-meta text-faint" data-origin-foot>{originText(originOf(task)!)}</p>}
+          </div>
         </div>
         <TaskTimeline task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} />
       </div>

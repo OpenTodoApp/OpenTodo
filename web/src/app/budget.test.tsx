@@ -5,6 +5,7 @@
 // fixtures; the last one (primary sidebar items) arrives with task 4.1.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { db } from '../lib/db'
 import { setDateTime } from '../lib/dates'
 import { createComment } from '../lib/comments'
@@ -463,3 +464,5 @@ describe('on a phone (390 px)', () => {
   })
 })
 
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page') })
