@@ -516,7 +516,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <ListScreen route={route.view === 'invite' || route.view === 'project-invite' || route.view === 'workspace-invite' || route.view === 'reset' || route.view === 'confirm-email' || route.view === 'forgot' || route.view === 'verify' || route.view === 'public' || route.view === 'share' || route.view === 'display' ? { view: 'inbox' } : route} user={user} phoneUi={phoneUi} onMenu={openDrawer} />
           )}
           </PhoneOr></PanelBoundary>}
-        </div>
+        </div><div className="hidden shrink-0 md:pointer-fine:block" data-reminder-slot /* the reminder line (calm-precise-desktop D2) */ />
         {vim && (
           <PanelBoundary>
             <Suspense fallback={null}>
