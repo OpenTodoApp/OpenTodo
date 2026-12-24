@@ -10,3 +10,5 @@
 "Complete a task in ${applicationName}" = "Completa una tasca a ${applicationName}";
 "Reschedule a task in ${applicationName}" = "Replanifica una tasca a ${applicationName}";
 "Find tasks in ${applicationName}" = "Cerca tasques a ${applicationName}";
+"Add a task in ${applicationName}" = "Afegeix una tasca a ${applicationName}";
+"Add a task to ${applicationName}" = "Crea una tasca a ${applicationName}";

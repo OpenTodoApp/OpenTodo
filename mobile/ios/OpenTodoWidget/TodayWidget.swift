@@ -294,7 +294,7 @@ struct TodayLockRectangular: View {
             if let next = day.next, !day.locked {
                 HStack(spacing: 4) {
                     if let wait = day.wait { Text(wait).fontWeight(.semibold).widgetAccentableIfAvailable() }
-                    Text(next.title ?? String(localized: "Task")).lineLimit(1)
+                    Text(next.title ?? String(localized: "Task")).lineLimit(1).privacySensitive()
                 }
                 .font(.headline)
                 if !day.dots.isEmpty { DayLineView(dots: day.dots, now: day.now) }
@@ -318,7 +318,7 @@ struct TodayLockInline: View {
     }
 
     var body: some View {
-        Text(Self.words(day))
+        Text(Self.words(day)).privacySensitive(!day.locked && day.next != nil)
     }
 }
 
@@ -748,6 +748,10 @@ struct OpenTodoWidgets: WidgetBundle {
         InboxWidget()
         if #available(iOS 17.0, *) {
             ProjectWidget()
+        }
+        AddWidget()
+        if #available(iOS 18.0, *) {
+            AddTaskControl()
         }
     }
 }

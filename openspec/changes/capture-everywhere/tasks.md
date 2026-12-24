@@ -11,7 +11,7 @@ Web tasks run `npm test` and `npm run build` in `web/`; server tasks `go test ./
 
 ## 2. Siri Add task and the control (finish `apple-shortcuts`)
 
-- [ ] 2.1 Do `apple-shortcuts` tasks 1.1–1.4, 2.1–2.3 and 3.1–3.3 with the entry's `spoken: true` set by the Add task intent. Verified by the tests named in those tasks.
+- [x] 2.1 Do `apple-shortcuts` tasks 1.1–1.4, 2.1–2.3 and 3.1–3.3; the web app reads every capture as a spoken line, so the entry needs no flag. Verified by the tests named in those tasks.
 - [x] 2.2 `WatchLink.received` sends `spoken: true` for `.add`. Verified by `WatchLinkTests`.
 - [ ] 2.3 Device run on TestFlight: Siri on a locked phone, offline, and from CarPlay; record the CarPlay result in `mobile/README.md` (it decides phase 2's first step).
 

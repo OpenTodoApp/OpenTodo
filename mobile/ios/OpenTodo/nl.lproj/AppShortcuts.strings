@@ -10,3 +10,5 @@
 "Complete a task in ${applicationName}" = "Rond een taak af in ${applicationName}";
 "Reschedule a task in ${applicationName}" = "Verplaats een taak in ${applicationName}";
 "Find tasks in ${applicationName}" = "Zoek taken in ${applicationName}";
+"Add a task in ${applicationName}" = "Voeg een taak toe in ${applicationName}";
+"Add a task to ${applicationName}" = "Voeg een taak toe aan ${applicationName}";

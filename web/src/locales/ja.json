@@ -8406,5 +8406,6 @@
   "A subtask stays in its parent’s project": "サブタスクは親タスクのプロジェクトに残ります",
   "Stays in the project of the task above": "上のタスクのプロジェクトに残ります",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "選択中のタスク、またはチェックしたタスクに日付を設定（fri、3/11 と入力するか日を選んで Enter）",
-  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "選択中のタスク、またはチェックしたタスクをプロジェクトに移動（入力して検索、Enter）"
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "選択中のタスク、またはチェックしたタスクをプロジェクトに移動（入力して検索、Enter）",
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, other {Siri で追加した # 件のタスクがまだ登録されておらず、削除されます。}}"
 }

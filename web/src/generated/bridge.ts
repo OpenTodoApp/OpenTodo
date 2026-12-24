@@ -609,7 +609,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "row-details"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "row-details" | "capture"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -633,6 +633,26 @@ export interface ShellQuickAddRequest {
 
 /** The answer of `quickAddNotification`. */
 export type ShellQuickAddState = "on" | "off" | "denied"
+
+/** Where a capture was made (apple-shortcuts D1). */
+export type ShellCaptureSource = "siri" | "shortcut" | "widget" | "control"
+
+/** A line added outside the web view (Siri, Shortcuts) that waits in the shell for the web app to file it (apple-shortcuts D1): `id` becomes the task's id. */
+export interface ShellCapture {
+  /** A UUID. */
+  id: string
+  /** The line as said, trimmed; read with quick-add syntax. */
+  text: string
+  /** When it was added, milliseconds since the epoch: a date in the line counts from here. */
+  createdAt: number
+  source: ShellCaptureSource
+}
+
+/** The answer of `readCaptures`: every capture that waits, oldest first. */
+export type ShellCaptures = ShellCapture[]
+
+/** The argument of `ackCaptures`: the captures that are tasks now, which the shell forgets. */
+export type ShellCaptureIds = string[]
 
 // theme: The account's theme for the native surfaces (native-kit D2): the colour roles of both sides as the web app resolved them, and the shape and type the theme sets. Sent as the `theme` event when the channel opens and on every change.
 
@@ -808,6 +828,7 @@ export interface BridgeMethods {
   withdrawReminders: ShellReminderWithdrawals
   setSystemBars: ShellSystemBars
   quickAddNotification: ShellQuickAddRequest
+  ackCaptures: ShellCaptureIds
   publishWidget: ShellWidgetData
 }
 
@@ -935,6 +956,10 @@ export const SINCE = {
   ShellSystemBars: 0,
   ShellQuickAddRequest: 0,
   ShellQuickAddState: 0,
+  ShellCaptureSource: 2,
+  ShellCapture: 2,
+  ShellCaptures: 2,
+  ShellCaptureIds: 2,
   ShellRoles: 1,
   ShellRadius: 1,
   ShellDensity: 1,

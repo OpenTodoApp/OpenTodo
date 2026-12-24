@@ -4,7 +4,7 @@
     "ShellCapability": {
       "description": "A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called.",
       "type": "string",
-      "enum": ["reminders", "share", "widgets", "biometric", "links", "obsidian-links", "system-bars", "microphone", "geofences", "files", "haptics", "completion-sound", "alarm-settings", "urgent-alarms", "background", "pull-refresh", "first-paint", "push", "app-links", "scroll-top", "focus", "quick-add-notification", "badge", "surfaces", "frame", "root-back", "app-lock", "withdraw-reminders", "list-reorder", "list-move", "row-details"],
+      "enum": ["reminders", "share", "widgets", "biometric", "links", "obsidian-links", "system-bars", "microphone", "geofences", "files", "haptics", "completion-sound", "alarm-settings", "urgent-alarms", "background", "pull-refresh", "first-paint", "push", "app-links", "scroll-top", "focus", "quick-add-notification", "badge", "surfaces", "frame", "root-back", "app-lock", "withdraw-reminders", "list-reorder", "list-move", "row-details", "capture"],
       "x-since": 0
     },
     "ShellPermission": {
@@ -46,10 +46,44 @@
       "type": "string",
       "enum": ["on", "off", "denied"],
       "x-since": 0
+    },
+    "ShellCaptureSource": {
+      "description": "Where a capture was made (apple-shortcuts D1).",
+      "type": "string",
+      "enum": ["siri", "shortcut", "widget", "control"],
+      "x-since": 2
+    },
+    "ShellCapture": {
+      "description": "A line added outside the web view (Siri, Shortcuts) that waits in the shell for the web app to file it (apple-shortcuts D1): `id` becomes the task's id.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "description": "A UUID." },
+        "text": { "type": "string", "maxLength": 500, "description": "The line as said, trimmed; read with quick-add syntax." },
+        "createdAt": { "type": "integer", "description": "When it was added, milliseconds since the epoch: a date in the line counts from here." },
+        "source": { "$ref": "#/$defs/ShellCaptureSource" }
+      },
+      "required": ["id", "text", "createdAt", "source"],
+      "additionalProperties": false,
+      "x-since": 2
+    },
+    "ShellCaptures": {
+      "description": "The answer of `readCaptures`: every capture that waits, oldest first.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/ShellCapture" },
+      "maxItems": 50,
+      "x-since": 2
+    },
+    "ShellCaptureIds": {
+      "description": "The argument of `ackCaptures`: the captures that are tasks now, which the shell forgets.",
+      "type": "array",
+      "items": { "type": "string", "maxLength": 64 },
+      "maxItems": 50,
+      "x-since": 2
     }
   },
   "x-methods": {
     "setSystemBars": "ShellSystemBars",
-    "quickAddNotification": "ShellQuickAddRequest"
+    "quickAddNotification": "ShellQuickAddRequest",
+    "ackCaptures": "ShellCaptureIds"
   }
 }

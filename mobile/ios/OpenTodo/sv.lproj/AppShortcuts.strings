@@ -10,3 +10,5 @@
 "Complete a task in ${applicationName}" = "Slutför en uppgift i ${applicationName}";
 "Reschedule a task in ${applicationName}" = "Boka om en uppgift i ${applicationName}";
 "Find tasks in ${applicationName}" = "Hitta uppgifter i ${applicationName}";
+"Add a task in ${applicationName}" = "Lägg till en uppgift i ${applicationName}";
+"Add a task to ${applicationName}" = "Ny uppgift i ${applicationName}";
