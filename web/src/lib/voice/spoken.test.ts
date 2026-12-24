@@ -160,3 +160,9 @@ describe('stripRequest', () => {
     for (const t of Object.values(SPOKEN_TABLES)) expect(Array.isArray(t.leading)).toBe(true)
   })
 })
+
+describe('a reminder phrase is not a request (capture-everywhere D2)', () => {
+  it('keeps "remind me at 9" for quick add', () => {
+    expect(stripRequest('remind me at 9 to call Ana', ['en'])).toBe('remind me at 9 to call Ana')
+  })
+})

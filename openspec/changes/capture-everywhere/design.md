@@ -43,7 +43,7 @@ A menu item on a voice note calls the same opener as the command palette's "Talk
 
 ### D6. Email subject read only for written messages
 
-A forwarded or replied subject describes someone else's mail, and its dates are not the user's ("Fwd: Meeting tomorrow" read on Friday would be wrong). Only a subject without a prefix is parsed. The context builder of `handleQuickAddParse` moves to a function both use, so the email path reads lines exactly like the parse route; the shared vectors keep the Go parser pinned to the web one. Reminders, assignees and links are not taken because they need a second write (reminders) or a member lookup the email job does not do; their words stay in the title.
+A forwarded or replied subject describes someone else's mail, and its dates are not the user's ("Fwd: Meeting tomorrow" read on Friday would be wrong). Only a subject without a prefix is parsed. The context builder of `handleQuickAddParse` moves to a function both use, so the email path reads lines exactly like the parse route; the shared vectors keep the Go parser pinned to the web one. A subject with a reminder, time spent, a sector or an assignee is not read at all, because those need a second entity or a member lookup the email job does not make; an unknown label goes back into the title, because the email job creates no labels. The context builder now lives in `internal/quickadd/account`, used by both the parse route and the email processor.
 
 ## Risks / Trade-offs
 

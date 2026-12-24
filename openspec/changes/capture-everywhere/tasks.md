@@ -32,8 +32,8 @@ Web tasks run `npm test` and `npm run build` in `web/`; server tasks `go test ./
 
 ## 6. Email subject
 
-- [ ] 6.1 Move the account context builder out of `handleQuickAddParse` and use it in the email job; parse a prefix-free subject and write the parsed fields in the task's batch. Verified by `go test ./internal/email/... ./internal/httpapi/...` with cases: written subject with date and priority, forwarded subject unchanged, encrypted account keeps `#home` in the title.
-- [ ] 6.2 Docs: `docs/email.md` (the "not applied yet" line becomes the rule). Verified by `make docs-check`.
+- [x] 6.1 Move the account context builder out of `handleQuickAddParse` and use it in the email job; parse a prefix-free subject and write the parsed fields in the task's batch. Verified by `go test ./internal/email/... ./internal/httpapi/...` with cases: written subject with date and priority, forwarded subject unchanged, encrypted account keeps `#home` in the title.
+- [x] 6.2 Docs: `docs/email.md` (the "not applied yet" line becomes the rule). Verified by `make docs-check`.
 
 ## 7. Wrap up
 

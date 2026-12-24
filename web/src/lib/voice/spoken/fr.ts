@@ -18,5 +18,5 @@ export const fr: SpokenTable = {
   minutes: ['minute', 'minutes', 'min'],
   and: ['et'],
   durationBefore: ['pendant'],
-  leading: ['rappelle-moi de', 'rappelle moi de', 'rappelle-moi', 'rappelle moi', 'ajoute une tâche', 'nouvelle tâche'],
+  leading: ['rappelle-moi de', 'rappelle moi de', 'ajoute une tâche', 'nouvelle tâche'],
 }
