@@ -129,3 +129,22 @@ describe('normalised transcripts parse like typed text', () => {
     expect(r.due).toEqual({ date: '2026-10-11', time: '09:30' })
   })
 })
+
+describe('Ukrainian spoken capture', () => {
+  const context = { today: '2026-10-09', now: '08:00', languages: ['uk'], dayMonthOrder: 'DM' as const, projects }
+  it.each([
+    ['Зателефонувати завтра о дев’ятій', 'Зателефонувати завтра о 9'],
+    ['Зателефонувати завтра о дев’ятій тридцять', 'Зателефонувати завтра о 9:30'],
+    ['Зателефонувати за три дні', 'Зателефонувати за 3 дні'],
+    ['Зателефонувати через три дні', 'Зателефонувати через 3 дні'],
+    ['Зателефонувати пріоритет три', 'Зателефонувати p3'],
+    ['Купити три яблука', 'Купити три яблука'],
+    ['Зателефонувати хештег home', 'Зателефонувати #home'],
+  ])('%s → %s', (spoken, typed) => expect(n(spoken, ['uk'])).toBe(typed))
+
+  it('parses a dictated task with a time', () => {
+    const result = parse(n('Зателефонувати завтра о дев’ятій тридцять', ['uk']), context)
+    expect(result.title).toBe('Зателефонувати')
+    expect(result.due).toEqual({ date: '2026-10-10', time: '09:30' })
+  })
+})

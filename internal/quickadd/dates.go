@@ -300,8 +300,22 @@ func countAt(tokens []token, i int, v *Vocab) (n, count int, ok bool) {
 		c, _ := strconv.Atoi(t.norm)
 		return 1, c, true
 	}
+	if n, c, ok := lookupAt(tokens, i, v.CountWords); ok && c > 0 {
+		return n, c, true
+	}
 	if one := phraseAt(tokens, i, v.OneWords); one > 0 {
 		return one, 1, true
+	}
+	return 0, 0, false
+}
+
+// relativeCountAt accepts an omitted one after a relative-date prefix.
+func relativeCountAt(tokens []token, i int, v *Vocab) (n, count int, ok bool) {
+	if n, count, ok = countAt(tokens, i, v); ok {
+		return
+	}
+	if phraseAt(tokens, i, v.ImplicitOneUnits) > 0 {
+		return 0, 1, true
 	}
 	return 0, 0, false
 }
@@ -635,7 +649,7 @@ func inPeriodAt(tokens []token, j int, v *Vocab, ctx *dateCtx) (string, int, boo
 	if inN == 0 {
 		return "", 0, false
 	}
-	cn, count, ok := countAt(tokens, j+inN, v)
+	cn, count, ok := relativeCountAt(tokens, j+inN, v)
 	if !ok {
 		return "", 0, false
 	}
@@ -924,7 +938,7 @@ func inTimeAt(tokens []token, i int, v *Vocab, ctx *dateCtx) *timeMatch {
 	if inN == 0 {
 		return nil
 	}
-	cn, count, ok := countAt(tokens, i+inN, v)
+	cn, count, ok := relativeCountAt(tokens, i+inN, v)
 	if !ok {
 		return nil
 	}

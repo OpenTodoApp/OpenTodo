@@ -1,6 +1,6 @@
 ---
 title: Quick add syntax
-summary: "Every word quick add understands: dates, times, projects, labels, priorities, estimates, twelve languages and voice capture."
+summary: "Every word quick add understands: dates, times, projects, labels, priorities, estimates, multiple languages and voice capture."
 audience: user
 section: Reference
 specs: [natural-language-capture, voice-capture, manual-ordering, task-list-presentation, task-assignment]
@@ -162,7 +162,7 @@ When a line has two dates, the first one counts and the second stays in the titl
 
 ## Languages
 
-Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian, Latvian and Catalan**, and **Simplified Chinese** is read without spaces between words: its reader is downloaded only when Chinese is among your languages. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
+Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian, Latvian, Catalan and Ukrainian**, and **Simplified Chinese** is read without spaces between words: its reader is downloaded only when Chinese is among your languages. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
 
 | | Examples |
 | --- | --- |
@@ -177,6 +177,7 @@ Vocabulary is bundled for **English, German, French, Italian, Spanish, Portugues
 | Simplified Chinese | `明天下午3点开会`, `后天`, `周五上午9点半`, `下周五`, `这周六`, `3月5日`, `3天后`, `每天`, `每周一三五`, `每个工作日`, `每两周`, `每月15号`, `周五前`, `截止下周五`, `今晚`, `有空的时候` |
 | Latvian | `šodien`, `rīt plkst. 15:30`, `parīt`, `pirmdien`, `nākamajā pirmdienā`, `pēc 3 dienām`, `12. novembrī`, `katru pirmdienu`, `katru 2. nedēļu pirmdienā`, `ik pēc 3 dienām`, `līdz pirmdienai`, `atgādini man 30 minūtes pirms` |
 | Catalan | `avui`, `demà a les 15:30`, `demà passat`, `el proper dilluns`, `dimarts que ve`, `d’aquí a 3 dies`, `12 de novembre`, `3 d’octubre`, `a les 14 h`, `migdia`, `cada dilluns i dijous`, `cada primer dilluns del mes`, `més endavant`, `recorda-m’ho 30 minuts abans` |
+| Ukrainian | `сьогодні`, `завтра о 15:30`, `післязавтра`, `позавтра`, `у п’ятницю`, `за три дні`, `через 3 дні`, `за тиждень`, `12 листопада`, `кожні три дні`, `щопонеділка`, `раз на два тижні`, `нагадати за тридцять хвилин до` |
 
 In Chinese, `下周五` is Friday of next week and `这周一` stays text once it has passed; an hour from 1 to 6 without `上午` or `下午` is the afternoon (`三点开会` is 15:00); `周五前` makes Friday the deadline.
 
@@ -239,7 +240,8 @@ Quick add can also be dictated. Voice capture is **off by default** and is switc
 
 With voice capture on, press the microphone button in quick add or `Shift+V` anywhere outside a text field (plain `v` already toggles list and board in a project). Words appear in the box as they are recognised; when you stop talking, press the button again or press `Esc`, the final transcript is inserted at the caret and parsed exactly like typed text, chips included. **Nothing is saved until you press Enter**, so you can correct the line by hand first. To speak several tasks at once, a whole brain dump, use **Talk it into tasks** in the command palette instead: the [assistant](assistant-capture.md) turns it into a batch of tasks to review.
 
-Spoken forms of the tokens are turned into their typed forms first, in the active quick-add languages (English is always on):
+Spoken forms of the tokens are turned into their typed forms first, in the active quick-add languages (English is always on). Ukrainian examples: `завтра о дев’ятій тридцять`, `за три дні`, `пріоритет три`, `хештег робота`. Actual speech recognition depends on the selected browser or configured server engine:
+
 
 | Said | Becomes |
 | --- | --- |

@@ -16620,6 +16620,837 @@
     "recurrence": null,
     "reminders": []
    }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати через три дні",
+   "line": "Зателефонувати через три дні",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати за три дні",
+   "line": "Зателефонувати за три дні",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати через 3 дні",
+   "line": "Зателефонувати через 3 дні",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати за 3 дні",
+   "line": "Зателефонувати за 3 дні",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати через три доби",
+   "line": "Зателефонувати через три доби",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати післязавтра",
+   "line": "Зателефонувати післязавтра",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-11"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати позавтра",
+   "line": "Зателефонувати позавтра",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-11"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати через тиждень",
+   "line": "Зателефонувати через тиждень",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-16"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати за тиждень",
+   "line": "Зателефонувати за тиждень",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-16"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати у п’ятницю",
+   "line": "Зателефонувати у п’ятницю",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-16"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати у п'ятницю",
+   "line": "Зателефонувати у п'ятницю",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-16"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати у пʼятницю",
+   "line": "Зателефонувати у пʼятницю",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-16"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати завтра о 15:30",
+   "line": "Зателефонувати завтра о 15:30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-10",
+     "time": "15:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати 12 листопада",
+   "line": "Зателефонувати 12 листопада",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-11-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати 12/11",
+   "line": "Зателефонувати 12/11",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-11-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати за двадцять три дні",
+   "line": "Зателефонувати за двадцять три дні",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-11-01"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати через дві години",
+   "line": "Зателефонувати через дві години",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-09",
+     "time": "12:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати кожні три дні",
+   "line": "Зателефонувати кожні три дні",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 3 days",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати кожні 3 дні",
+   "line": "Зателефонувати кожні 3 дні",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 3 days",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати раз на два тижні",
+   "line": "Зателефонувати раз на два тижні",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати щопонеділка",
+   "line": "Зателефонувати щопонеділка",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати кожного понеділка",
+   "line": "Зателефонувати кожного понеділка",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати щодня",
+   "line": "Зателефонувати щодня",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every day",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати завтра о пів на 4",
+   "line": "Зателефонувати завтра о пів на 4",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-10",
+     "time": "03:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати до понеділка",
+   "line": "Зателефонувати до понеділка",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": "2026-10-12"
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати завтра нагадати за тридцять хвилин до",
+   "line": "Зателефонувати завтра нагадати за тридцять хвилин до",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": -30
+     }
+    ]
+   }
+  },
+  {
+   "name": "Ukrainian: Купити три яблука",
+   "line": "Купити три яблука",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Купити три яблука",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Прочитати \"завтра\"",
+   "line": "Прочитати \"завтра\"",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Прочитати завтра",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати завтра",
+   "line": "Зателефонувати завтра",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати завтра",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати завтра пообіді",
+   "line": "Зателефонувати завтра пообіді",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": [],
+    "dayParts": true
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "dayPart": "afternoon",
+    "evening": false
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати за місяць",
+   "line": "Зателефонувати за місяць",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-11-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати через годину",
+   "line": "Зателефонувати через годину",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-09",
+     "time": "11:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ukrainian: Зателефонувати через хвилину",
+   "line": "Зателефонувати через хвилину",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "uk"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Зателефонувати",
+    "due": {
+     "date": "2026-10-09",
+     "time": "10:01"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
   }
  ]
 }
