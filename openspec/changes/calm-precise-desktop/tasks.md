@@ -11,7 +11,7 @@
 
 ## 3. Shell
 
-- [ ] 3.1 Search field with ⌘K and New task in the sidebar (Sidebar structure); verify `npm test -- Sidebar` and `make shots SCREENS=inbox`
+- [x] 3.1 Search field with ⌘K and New task in the sidebar (Sidebar structure); verify `npm test -- Sidebar` and `make shots SCREENS=inbox`
 - [ ] 3.2 Reminders in the list's footer line with D and H (Notices are toasts); verify a unit test that a fired reminder renders in the footer and `H` snoozes it
 - [ ] 3.3 `task_open` empty means `panel`; the docked panel's facts column (Task opening preference, Task panel layout); verify `npm test -- taskOpen` and `make shots SCREENS=inbox:task-detail`
 
