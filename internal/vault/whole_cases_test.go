@@ -148,4 +148,50 @@ var wholeCases = []vxDef{
 			r.sync(vxOpts{name: "changed-in-app"})
 			r.sync(vxOpts{name: "idle"})
 		}},
+	{name: "whole-deletions", desc: "a whole vault: a task trashed in the app loses its line and nothing else of the note; an edited line goes to the conflicts; a restored task goes to OpenTodo.md; a line deleted from a note without a last line end trashes its task at once; more than 20 lines to take out stop the sync until allowed",
+		run: func(r *vxRec) {
+			r.write("Work/Plan.md", "# Plan\n\n- [ ] Draft\n  text under it\n- [ ] Review\n- [ ] Parent\n  - [ ] Child\n- [ ] Call Anna\n\nThe end, without a line end")
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			idOf := func(p, title string) string {
+				for l := range strings.SplitSeq(r.read(p), "\n") {
+					if strings.Contains(l, title) {
+						_, rest, _ := strings.Cut(l, markID+" ")
+						return strings.Fields(rest)[0]
+					}
+				}
+				r.t.Fatalf("no line %q", title)
+				return ""
+			}
+			draft, review := idOf("Work/Plan.md", "Draft"), idOf("Work/Plan.md", "Review")
+			r.put("task", draft, map[string]any{"deleted_at": r.now})
+			r.sync(vxOpts{name: "trashed-in-app"})
+			r.replace("Work/Plan.md", "- [ ] Review", "- [x] Review")
+			r.put("task", review, map[string]any{"deleted_at": r.now})
+			r.sync(vxOpts{name: "trashed-while-edited"})
+			r.put("task", idOf("Work/Plan.md", "Parent"), map[string]any{"deleted_at": r.now})
+			r.put("task", idOf("Work/Plan.md", "Child"), map[string]any{"deleted_at": r.now})
+			r.sync(vxOpts{name: "parent-and-child"})
+			r.put("task", draft, map[string]any{"deleted_at": nil})
+			r.sync(vxOpts{name: "restored-in-app"})
+			var keep []string
+			for l := range strings.SplitSeq(r.read("Work/Plan.md"), "\n") {
+				if !strings.Contains(l, "Call Anna") {
+					keep = append(keep, l)
+				}
+			}
+			r.write("Work/Plan.md", strings.Join(keep, "\n"))
+			r.sync(vxOpts{name: "deleted-in-note"})
+			var b strings.Builder
+			for i := 1; i <= 21; i++ {
+				fmt.Fprintf(&b, "- [ ] Chore %d\n", i)
+			}
+			r.write("Chores/List.md", b.String())
+			r.sync(vxOpts{name: "chores"})
+			for i := 1; i <= 21; i++ {
+				r.put("task", idOf("Chores/List.md", fmt.Sprintf("Chore %d ", i)), map[string]any{"deleted_at": r.now})
+			}
+			r.sync(vxOpts{name: "dry", dryRun: true})
+			r.sync(vxOpts{name: "brake"})
+			r.sync(vxOpts{name: "allowed", allowTrash: true})
+		}},
 }

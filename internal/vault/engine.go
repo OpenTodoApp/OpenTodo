@@ -264,15 +264,17 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		if err := e.planAll(true); err != nil {
 			return nil, err
 		}
-		if n := trashCount(e.ops); st.Whole && !o.AllowTrash && n > MaxTrash {
-			e.rep.warn("the sync would trash %d tasks whose lines are gone; it stops until you allow it", n)
+		if st.Whole && !o.AllowTrash {
+			if te := e.trashBrake(); te != nil {
+				e.rep.warn("%s; it stops until you allow it", strings.TrimSuffix(te.Error(), "; nothing was changed"))
+			}
 		}
 		e.rep.Cursor = e.startCursor
 		return e.rep, nil
 	}
 	if st.Whole && !o.AllowTrash {
-		if n := trashCount(e.ops); n > MaxTrash {
-			return nil, &TrashError{N: n}
+		if te := e.trashBrake(); te != nil {
+			return nil, te
 		}
 	}
 	if !o.ReadOnly && len(e.ops) > 0 {
@@ -550,7 +552,10 @@ func (e *engine) halfSaved() []string {
 		if !ok || fs.Hash == empty || (fs.Hash != "" && fs.Hash == hashOf(b)) {
 			continue
 		}
-		if len(b) != 0 && !cutShort(b, fs) {
+		// A whole vault holds only emptied notes: it keeps no prefixes of
+		// the person's notes, and a note without a last line end that got
+		// shorter would otherwise wait out the hold.
+		if len(b) != 0 && (e.st.Whole || !cutShort(b, fs)) {
 			continue
 		}
 		// An empty file is held unless every task it lost is in another file

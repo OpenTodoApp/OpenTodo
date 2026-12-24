@@ -85,7 +85,7 @@ To keep every task line of your vault in sync where it is, with your folders as 
 
 Only task lines change: a new line gets `🆔 <id>` at its end, and a line whose task changed in OpenTodo is written again. The text around them, your front matter and your notes stay as they are, and each note is copied to `.opentodo/backup/` before its first change. Tasks made in OpenTodo go to `OpenTodo.md`. Your templates folder, excluded files, code blocks and quotes are never read, and the Tasks plugin's global filter is respected. The rules are those of [a whole vault](vault.md#a-whole-obsidian-vault).
 
-If more than 20 task lines disappear at once, nothing is changed and the settings tab says so; **Move them to the Trash** trashes their tasks, or put the lines back.
+A task deleted in OpenTodo loses its line. If more than 20 task lines disappear at once, nothing is changed and the settings tab says so; **Move them to the Trash** trashes their tasks, or put the lines back. The same goes for more than 20 tasks deleted in OpenTodo at once: **Take them out** removes their lines.
 
 ## How it differs from `ot vault`
 

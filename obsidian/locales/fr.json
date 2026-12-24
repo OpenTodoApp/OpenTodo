@@ -94,6 +94,7 @@
   "Syncing…": "Synchronisation…",
   "Take over syncing here": "Reprendre la synchronisation ici",
   "Take over syncing here?": "Reprendre la synchronisation ici ?",
+  "Take them out": "Les retirer",
   "That passphrase or recovery key is not correct.": "Cette phrase secrète ou cette clé de récupération est incorrecte.",
   "The address you open OpenTodo at.": "L’adresse à laquelle tu ouvres OpenTodo.",
   "The files and the folder’s state stay. This device stops syncing them and gives up the folder, so another device or ot vault can sync it.": "Les fichiers et l’état du dossier restent. Cet appareil cesse de les synchroniser et libère le dossier, pour qu’un autre appareil ou ot vault puisse le synchroniser.",
@@ -155,6 +156,7 @@
   "{n, plural, one {# task is still waiting and is discarded} other {# tasks are still waiting and are discarded}}. The token, the cached projects and labels and any remembered key are removed from this device.": "{n, plural, one {# tâche est encore en attente et sera abandonnée} other {# tâches sont encore en attente et seront abandonnées}}. Le jeton, les projets et étiquettes en cache et toute clé mémorisée sont supprimés de cet appareil.",
   "{n, plural, one {# task sent to OpenTodo} other {# tasks sent to OpenTodo}}": "{n, plural, one {# tâche envoyée vers OpenTodo} other {# tâches envoyées vers OpenTodo}}",
   "{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.": "{n} lignes de tâche ont disparu de vos notes : cette synchronisation déplacerait donc {n} tâches dans la corbeille. Rien n’a été modifié.",
+  "{n} tasks deleted in OpenTodo still have lines in your notes, so this sync would take those {n} lines out. Nothing was changed.": "{n} tâches supprimées dans OpenTodo ont encore des lignes dans tes notes, donc cette synchronisation retirerait ces {n} lignes. Rien n’a été modifié.",
   "{server} does not look like an OpenTodo server.": "{server} ne ressemble pas à un serveur OpenTodo.",
   "{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is.": "{tasks, plural, one {# ligne de tâche} other {# lignes de tâche}} de vos notes deviennent des tâches, et {projects, plural, one {# dossier devient un projet} other {# dossiers deviennent des projets}}. Chaque ligne reste à sa place."
 }
