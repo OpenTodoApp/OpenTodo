@@ -38,6 +38,7 @@ enum class ShellCapability(val wire: String) {
     LIST_REORDER("list-reorder"),
     LIST_MOVE("list-move"),
     ROW_DETAILS("row-details"),
+    CAPTURE("capture"),
     ;
 
     companion object {
@@ -140,3 +141,63 @@ enum class ShellQuickAddState(val wire: String) {
             ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
     }
 }
+
+/** Where a capture was made (apple-shortcuts D1). */
+enum class ShellCaptureSource(val wire: String) {
+    SIRI("siri"),
+    SHORTCUT("shortcut"),
+    WIDGET("widget"),
+    CONTROL("control"),
+    ;
+
+    companion object {
+        /** The case for [wire], or null for a value this build does not know. */
+        fun fromWire(wire: String): ShellCaptureSource? = entries.firstOrNull { it.wire == wire }
+
+        internal fun parse(v: Any?, at: String): ShellCaptureSource =
+            ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
+    }
+}
+
+/** A line added outside the web view (Siri, Shortcuts) that waits in the shell for the web app to file it (apple-shortcuts D1): `id` becomes the task's id. */
+data class ShellCapture(
+    val id: String,
+    val text: String,
+    val createdAt: Long,
+    val source: ShellCaptureSource,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("text", text)
+        put("createdAt", createdAt)
+        put("source", source.wire)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellCapture = ShellCapture(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellCapture.id"), "ShellCapture.id", 0, 64),
+            text = ContractJson.str(ContractJson.need(o, "text", "ShellCapture.text"), "ShellCapture.text", 0, 500),
+            createdAt = ContractJson.long(ContractJson.need(o, "createdAt", "ShellCapture.createdAt"), "ShellCapture.createdAt"),
+            source = ShellCaptureSource.parse(ContractJson.need(o, "source", "ShellCapture.source"), "ShellCapture.source"),
+        )
+
+        fun parse(json: String): ShellCapture = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellCapture"))
+    }
+}
+
+/** The answer of `readCaptures`: every capture that waits, oldest first. */
+typealias ShellCaptures = List<ShellCapture>
+
+internal fun ShellCapturesParse(v: Any?, at: String): ShellCaptures = ContractJson.list(v, at, 50) { v, a -> ShellCapture.fromJson(ContractJson.obj(v, a)) }
+
+/** Reads the JSON text of a [ShellCaptures]; throws [ContractException] on a wrong value. */
+fun parseShellCaptures(json: String): ShellCaptures = ShellCapturesParse(ContractJson.parse(json), "ShellCaptures")
+
+/** The argument of `ackCaptures`: the captures that are tasks now, which the shell forgets. */
+typealias ShellCaptureIds = List<String>
+
+internal fun ShellCaptureIdsParse(v: Any?, at: String): ShellCaptureIds = ContractJson.list(v, at, 50) { v, a -> ContractJson.str(v, a, 0, 64) }
+
+/** Reads the JSON text of a [ShellCaptureIds]; throws [ContractException] on a wrong value. */
+fun parseShellCaptureIds(json: String): ShellCaptureIds = ShellCaptureIdsParse(ContractJson.parse(json), "ShellCaptureIds")

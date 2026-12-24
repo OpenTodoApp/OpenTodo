@@ -10,3 +10,5 @@
 "Complete a task in ${applicationName}" = "在${applicationName}中完成任务";
 "Reschedule a task in ${applicationName}" = "在${applicationName}中重新安排任务";
 "Find tasks in ${applicationName}" = "在${applicationName}中查找任务";
+"Add a task in ${applicationName}" = "在${applicationName}中添加任务";
+"Add a task to ${applicationName}" = "添加任务到${applicationName}";

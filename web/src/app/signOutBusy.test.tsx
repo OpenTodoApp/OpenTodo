@@ -51,4 +51,23 @@ describe('sign-out feedback', () => {
     assign.mockRestore()
     await unmount()
   })
+
+  it('says how many lines from Siri would be deleted, only when some wait (apple-shortcuts D1)', async () => {
+    const queue = (n: number) => {
+      window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.27.0', capabilities: ['capture'],
+        readCaptures: () => JSON.stringify(Array.from({ length: n }, (_, i) => ({ id: `c${i}`, text: 'Buy milk', createdAt: 1, source: 'siri' }))) }
+    }
+    const shown = async () => {
+      const { unmount } = await render(<SignOutDialog onConfirm={() => undefined} onCancel={() => undefined} />)
+      await flush()
+      const text = document.querySelector('[data-testid="confirm-dialog"]')!.textContent
+      await unmount()
+      return text
+    }
+    queue(2)
+    expect(await shown()).toContain('2 tasks from Siri have not been added yet and will be deleted.')
+    queue(0)
+    expect(await shown()).not.toContain('Siri')
+    delete window.opentodoShell
+  })
 })

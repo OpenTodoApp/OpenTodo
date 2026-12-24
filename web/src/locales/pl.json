@@ -8406,5 +8406,6 @@
   "A subtask stays in its parent’s project": "Podzadanie zostaje w projekcie zadania nadrzędnego",
   "Stays in the project of the task above": "Zostaje w projekcie zadania powyżej",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Ustaw datę wybranego zadania lub zaznaczonych zadań (wpisz fri, 3/11 lub wybierz dzień; Enter)",
-  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Przenieś wybrane zadanie lub zaznaczone zadania do projektu (pisz, aby znaleźć, Enter)"
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Przenieś wybrane zadanie lub zaznaczone zadania do projektu (pisz, aby znaleźć, Enter)",
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {# zadanie z Siri nie zostało jeszcze dodane i zostanie usunięte.} few {# zadania z Siri nie zostały jeszcze dodane i zostaną usunięte.} many {# zadań z Siri nie zostało jeszcze dodanych i zostanie usuniętych.} other {# zadania z Siri nie zostało jeszcze dodane i zostanie usunięte.}}"
 }

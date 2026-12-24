@@ -8406,5 +8406,6 @@
   "A subtask stays in its parent’s project": "En deluppgift stannar i sin överordnade uppgifts projekt",
   "Stays in the project of the task above": "Stannar i projektet för uppgiften ovanför",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Ge den valda uppgiften eller de bockade uppgifterna ett datum (skriv fri, 3/11 eller välj en dag; Enter)",
-  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Flytta den valda uppgiften eller de bockade uppgifterna till ett projekt (skriv för att söka, Enter)"
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Flytta den valda uppgiften eller de bockade uppgifterna till ett projekt (skriv för att söka, Enter)",
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {# uppgift från Siri har inte lagts till än och tas bort.} other {# uppgifter från Siri har inte lagts till än och tas bort.}}"
 }
