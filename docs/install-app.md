@@ -16,7 +16,7 @@ OpenTodo is a web app you can install. Once installed it has its own icon, opens
 
 On a phone the bottom bar switches between Today, Inbox, Upcoming, Search and More (the sidebar; on a top-level page, swipe from the left edge), **+** adds a task from anywhere, a task opens as a full-screen page you leave with Back, an edge swipe (it follows your finger) or a swipe down on its header, a board shows one column at a time (swipe sideways or tap a dot), and Week is a day-by-day list.
 
-Before you start, open your OpenTodo address in the browser and sign in once. Installing needs a secure address (one starting with `https://`); if your browser offers no install option at all, ask whoever runs your server to set that up.
+Before you start, open your OpenTodo address in the browser and sign in once. Installing needs a secure address (one starting with `https://`); if your browser offers no install option at all, see [Install and offline on an http address](install-https.md).
 
 ## iPhone and iPad
 
@@ -47,6 +47,7 @@ Open [display mode](display-mode.md) and make it the device's start view. For a 
 ## Keep using it offline
 
 The installed app keeps a full copy of your tasks on the device. You can open it on a plane, add and complete tasks, and it syncs when you're online again. The sidebar's end shows when sync needs a look. More in [Offline and sync](offline-and-sync.md).
+
 
 ## Updates
 
