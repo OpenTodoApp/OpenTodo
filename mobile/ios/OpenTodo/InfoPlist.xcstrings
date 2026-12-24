@@ -64,6 +64,12 @@
             "state": "translated",
             "value": "Afegeix una tasca"
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить задачу"
+          }
         }
       }
     },
@@ -130,6 +136,12 @@
             "state": "translated",
             "value": "Canvia de servidor"
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сменить сервер"
+          }
         }
       }
     },
@@ -188,6 +200,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo fa sonar els recordatoris urgents com a alarmes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo включает ваши срочные напоминания как будильники."
           }
         }
       }
@@ -248,6 +266,12 @@
             "state": "translated",
             "value": "OpenTodo fa servir Face ID per desbloquejar les tasques xifrades en aquest iPhone."
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo использует Face ID, чтобы разблокировать ваши зашифрованные задачи на этом iPhone."
+          }
         }
       }
     },
@@ -307,6 +331,12 @@
             "state": "translated",
             "value": "OpenTodo només fa servir la teva ubicació quan tries «Fes servir la meva ubicació» en una tasca."
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo использует ваше местоположение, только когда вы выбираете «Использовать моё местоположение» для задачи."
+          }
         }
       }
     },
@@ -365,6 +395,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo desa a la fototeca les imatges que tries."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo сохраняет выбранные вами изображения в вашу медиатеку."
           }
         }
       }
@@ -432,6 +468,12 @@
             "state": "translated",
             "value": "Avui"
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня"
+          }
         }
       }
     },
@@ -497,6 +539,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nota de veu"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голосовая заметка"
           }
         }
       }
