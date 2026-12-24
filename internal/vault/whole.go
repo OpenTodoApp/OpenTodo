@@ -872,8 +872,11 @@ func trashCount(ops []Op) int {
 }
 
 // trashBrake is the TrashError a whole-vault sync stops with, nil within
-// MaxTrash.
+// MaxTrash, when allowed and outside a whole vault.
 func (e *engine) trashBrake(trial Store) *TrashError {
+	if !e.st.Whole || e.o.AllowTrash {
+		return nil
+	}
 	te := &TrashError{N: trashCount(e.ops), Lines: e.appTrashedLines(trial)}
 	if te.N+te.Lines > MaxTrash {
 		return te

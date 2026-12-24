@@ -264,18 +264,14 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		if err := e.planAll(true); err != nil {
 			return nil, err
 		}
-		if st.Whole && !o.AllowTrash {
-			if te := e.trashBrake(trial); te != nil {
-				e.rep.warn("%s; it stops until you allow it", strings.TrimSuffix(te.Error(), "; nothing was changed"))
-			}
+		if te := e.trashBrake(trial); te != nil {
+			e.rep.warn("%s; it stops until you allow it", strings.TrimSuffix(te.Error(), "; nothing was changed"))
 		}
 		e.rep.Cursor = e.startCursor
 		return e.rep, nil
 	}
-	if st.Whole && !o.AllowTrash {
-		if te := e.trashBrake(trial); te != nil {
-			return nil, te
-		}
+	if te := e.trashBrake(trial); te != nil {
+		return nil, te
 	}
 	if !o.ReadOnly && len(e.ops) > 0 {
 		if testHookBeforePush != nil {
