@@ -6725,7 +6725,6 @@
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, one {vor # Monat} other {vor # Monaten}}",
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {# weitere Frist} other {# weitere Fristen}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {# weitere Datei wurde weggelassen: Eine Freigabe nimmt höchstens 10 auf.} other {# weitere Dateien wurden weggelassen: Eine Freigabe nimmt höchstens 10 auf.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {# weitere Gewohnheit} other {# weitere Gewohnheiten}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {# weiterer Treffer, tippe weiter} other {# weitere Treffer, tippe weiter}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {# weitere Routine} other {# weitere Routinen}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {# weitere Aufgabe} other {# weitere Aufgaben}}",

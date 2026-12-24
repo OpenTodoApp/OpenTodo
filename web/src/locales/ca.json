@@ -7965,7 +7965,6 @@
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {# data de venciment més} other {# dates de venciment més}}",
   "{n, plural, one {# more feature} other {# more features}}": "{n, plural, one {# funció més} other {# funcions més}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {S’ha deixat fora # fitxer més: es poden compartir com a màxim 10 fitxers alhora.} other {S’han deixat fora # fitxers més: es poden compartir com a màxim 10 fitxers alhora.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {# hàbit més} other {# hàbits més}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {# coincidència més, continua escrivint} other {# coincidències més, continua escrivint}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {# rutina més} other {# rutines més}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {# tasca més} other {# tasques més}}",

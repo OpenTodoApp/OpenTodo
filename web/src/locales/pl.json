@@ -7340,7 +7340,6 @@
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, one {# miesiąc temu} few {# miesiące temu} many {# miesięcy temu} other {# miesiąca temu}}",
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {jeszcze # termin} few {jeszcze # terminy} many {jeszcze # terminów} other {jeszcze # terminu}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {Pominięto jeszcze # plik: udostępnienie obejmuje najwyżej 10.} few {Pominięto jeszcze # pliki: udostępnienie obejmuje najwyżej 10.} many {Pominięto jeszcze # plików: udostępnienie obejmuje najwyżej 10.} other {Pominięto jeszcze # pliku: udostępnienie obejmuje najwyżej 10.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {jeszcze # nawyk} few {jeszcze # nawyki} many {jeszcze # nawyków} other {jeszcze # nawyku}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {Pasuje jeszcze #, pisz dalej} few {Pasują jeszcze #, pisz dalej} many {Pasuje jeszcze #, pisz dalej} other {Pasuje jeszcze #, pisz dalej}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {jeszcze # rutyna} few {jeszcze # rutyny} many {jeszcze # rutyn} other {jeszcze # rutyny}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {jeszcze # zadanie} few {jeszcze # zadania} many {jeszcze # zadań} other {jeszcze # zadania}}",

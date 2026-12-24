@@ -94,6 +94,7 @@
   "Syncing…": "Eşitleniyor…",
   "Take over syncing here": "Eşitlemeyi burada devral",
   "Take over syncing here?": "Eşitleme burada devralınsın mı?",
+  "Take them out": "Kaldır",
   "That passphrase or recovery key is not correct.": "Bu parola ifadesi veya kurtarma anahtarı doğru değil.",
   "The address you open OpenTodo at.": "OpenTodo’yu açtığınız adres.",
   "The files and the folder’s state stay. This device stops syncing them and gives up the folder, so another device or ot vault can sync it.": "Dosyalar ve klasörün durumu kalır. Bu cihaz onları eşitlemeyi durdurur ve klasörü bırakır; böylece başka bir cihaz veya ot vault eşitleyebilir.",
@@ -155,6 +156,7 @@
   "{n, plural, one {# task is still waiting and is discarded} other {# tasks are still waiting and are discarded}}. The token, the cached projects and labels and any remembered key are removed from this device.": "{n, plural, one {# görev hâlâ bekliyor ve atılacak} other {# görev hâlâ bekliyor ve atılacak}}. Belirteç, önbelleğe alınan projeler ile etiketler ve hatırlanan anahtarlar bu cihazdan kaldırılır.",
   "{n, plural, one {# task sent to OpenTodo} other {# tasks sent to OpenTodo}}": "{n, plural, one {# görev} other {# görev}} OpenTodo’ya gönderildi",
   "{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.": "Notlarınızdan {n} görev satırı kaldırılmış; bu eşitleme {n} görevi çöp kutusuna taşır. Hiçbir şey değiştirilmedi.",
+  "{n} tasks deleted in OpenTodo still have lines in your notes, so this sync would take those {n} lines out. Nothing was changed.": "OpenTodo'da silinen {n} görevin notlarında hâlâ satırı var, bu yüzden bu eşitleme bu {n} satırı kaldırır. Hiçbir şey değiştirilmedi.",
   "{server} does not look like an OpenTodo server.": "{server} bir OpenTodo sunucusuna benzemiyor.",
   "{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is.": "Notlarınızdaki {tasks, plural, one {# görev satırı} other {# görev satırı}} görev olur ve {projects, plural, one {# klasör proje olur} other {# klasör proje olur}}. Her satır olduğu yerde kalır."
 }

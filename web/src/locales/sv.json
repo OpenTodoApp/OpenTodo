@@ -7877,7 +7877,6 @@
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {# deadline till} other {# deadlines till}}",
   "{n, plural, one {# more feature} other {# more features}}": "{n, plural, one {# funktion till} other {# funktioner till}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {# fil till utelämnades: en delning tar högst 10.} other {# filer till utelämnades: en delning tar högst 10.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {# vana till} other {# vanor till}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {# till matchar, fortsätt skriva} other {# till matchar, fortsätt skriva}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {# rutin till} other {# rutiner till}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {# uppgift till} other {# uppgifter till}}",

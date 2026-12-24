@@ -18,8 +18,8 @@ import esbuild from 'esbuild'
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url))
 
-/** The budget of main.js, minified: 250 KB in obsidian-plugin, 400 KB with the vault engine (obsidian-vault-sync, design "Size"), 420 KB with the Russian catalogue (407.7 KB on 2026-12-23). */
-export const BUDGET_BYTES = 420 * 1024
+/** The budget of main.js, minified: 250 KB in obsidian-plugin, 400 KB with the vault engine (obsidian-vault-sync, design "Size"), 408 KB with the whole vault's deletions (obsidian-whole-vault-deletions, design "Size"), 416 KB with the Russian catalogue (#3513; 414.9 KB on 2026-12-24). */
+export const BUDGET_BYTES = 416 * 1024
 
 /** Modules Obsidian provides at run time. */
 const EXTERNAL = ['obsidian', 'electron', '@codemirror/*', '@lezer/*', ...builtinModules, ...builtinModules.map((m) => `node:${m}`)]

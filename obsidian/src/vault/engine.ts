@@ -12,8 +12,8 @@ import { merge } from './merge'
 import { plan } from './plan'
 import { checkOwner, loadState, LEASE_MS, randomDevice, saveState, STATE_DIR, takeOver } from './state'
 import * as S from './store'
-import { changedInApp, excluded, loadWholeConfig, MAX_TRASH, mergeWhole, planWhole, trashCount, type WholeConfig } from './whole'
-import { LimitError, TaskNotesError, TrashError, type Event, type FileState, type Options, type Reply, type Report, type Request, type State } from './types'
+import { changedInApp, excluded, loadWholeConfig, mergeWhole, planWhole, trashBrake, type WholeConfig } from './whole'
+import { LimitError, TaskNotesError, type Event, type FileState, type Options, type Reply, type Report, type Request, type State } from './types'
 import { isCiphertext, View } from './view'
 import { localDateTime } from './zone'
 
@@ -425,7 +425,8 @@ export class Engine {
       const fs = own(this.st.files, p) ? this.st.files[p] : undefined
       const text = this.disk.get(p)!
       if (!fs || fs.hash === empty || (fs.hash !== '' && fs.hash === hashOf(text))) continue
-      if (text !== '' && !cutShort(text, fs)) continue
+      // A whole vault holds only emptied notes (engine.go halfSaved).
+      if (text !== '' && (this.st.whole || !cutShort(text, fs))) continue
       // An empty file is held unless every task it lost is in another file (a
       // move); a file cut short only when it lost a task line that is in no
       // other file (engine.go halfSaved).
@@ -570,14 +571,14 @@ export async function sync(o: Options): Promise<Report> {
     if (e.ops.length > 0) e.rep.planned = e.ops
     e.app = trial
     await (st.whole ? planWhole(e, true) : plan(e, true))
-    const gone = trashCount(e.ops)
-    if (st.whole && !o.allowTrash && gone > MAX_TRASH) e.warn(`the sync would trash ${gone} tasks whose lines are gone; it stops until you allow it`)
+    const te = st.whole && !o.allowTrash ? trashBrake(e, trial) : null
+    if (te) e.warn(`${te.message.replace(/; nothing was changed$/, '')}; it stops until you allow it`)
     e.rep.cursor = e.startCursor
     return e.rep
   }
   if (st.whole && !o.allowTrash) {
-    const n = trashCount(e.ops)
-    if (n > MAX_TRASH) throw new TrashError(n)
+    const te = trashBrake(e, trial)
+    if (te) throw te
   }
   if (!o.readOnly && e.ops.length > 0) await e.push(e.ops)
   for (const op of e.ops) {

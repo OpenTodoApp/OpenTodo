@@ -110,7 +110,9 @@ The [Obsidian plugin](obsidian.md#sync-the-whole-vault) does the same with **The
 - **A line's own fields sync.** Title, done, dates, priority, repeat, tags and the other fields of a line go both ways. The text under a line, its heading and, once it is a task, its nesting stay the note's own.
 - **Tasks made in the app** go to `OpenTodo.md` in their project's folder, or at the top of the vault. A task moved to another project in the app keeps its line, which gets `[project:: …]`. Moving a note to another folder moves its tasks.
 - **Not read:** hidden folders, your templates folder (Templates and Templater), files Obsidian excludes, code blocks and quotes. With the Tasks plugin's global filter (for example `#task`), only lines that have it are tasks; it stays on the line and is not a label.
-- **Removed lines** trash their tasks as above. A sync that would trash more than 20 tasks at once stops and changes nothing; run `ot vault sync --allow-trash` if that is what you meant. A deleted note counts as its lines removed, and a line that comes back (the note restored, a code block closed) brings its task back from the Trash.
+- **Removed lines** trash their tasks on the next sync; a removed line of a completed task only leaves the note. A deleted note counts as its lines removed, and a line that comes back (the note restored, a code block closed) brings its task back from the Trash.
+- **Tasks deleted in the app** lose their line, and nothing else of the note changes. A line you edited meanwhile is kept in `.opentodo/conflicts/<note>`. A task restored from the Trash goes to `OpenTodo.md`.
+- **More than 20 at once:** a sync that would trash more than 20 tasks, or take out more than 20 lines, stops and changes nothing; run `ot vault sync --allow-trash` if that is what you meant.
 
 A copied note's lines become new tasks. When a line and its task both changed, the app's version is written and the line as it was is kept in `.opentodo/conflicts/<note>`. A whole vault syncs no `Notes/` folder and no TaskNotes folder. A note over 1 MB or with more than 5,000 task lines is skipped with a warning. A renamed folder makes a new project.
 
