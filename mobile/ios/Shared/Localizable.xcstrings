@@ -57,6 +57,12 @@
             "state": "translated",
             "value": "%@ o %@"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a les %@"
+          }
         }
       }
     },
@@ -115,6 +121,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@，已完成"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, feta"
           }
         }
       }
@@ -175,6 +187,12 @@
             "state": "translated",
             "value": "%lld z %lld zrobione dziś"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de %lld fetes avui"
+          }
         }
       }
     },
@@ -233,6 +251,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld z %lld zrobione · %lld do zrobienia"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de %lld fetes · %lld per fer"
           }
         }
       }
@@ -293,6 +317,12 @@
             "state": "translated",
             "value": "ukończono %lld z %lld podzadań"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de %lld subtasques completades"
+          }
         }
       }
     },
@@ -351,6 +381,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 项任务"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tasques"
           }
         }
       }
@@ -411,6 +447,12 @@
             "state": "translated",
             "value": "%lld dziś"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld avui"
+          }
         }
       }
     },
@@ -470,6 +512,12 @@
             "state": "translated",
             "value": "%lld dziś · %lld po terminie"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld avui · %lld endarrerides"
+          }
         }
       }
     },
@@ -525,6 +573,12 @@
           }
         },
         "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d"
+          }
+        },
+        "ca": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld d"
@@ -588,6 +642,12 @@
             "state": "translated",
             "value": "%lld d po terminie"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d de retard"
+          }
         }
       }
     },
@@ -646,6 +706,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 项任务"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 tasca"
           }
         }
       }
@@ -706,6 +772,12 @@
             "state": "translated",
             "value": "项目或已保存视图中的未完成任务"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les tasques obertes d’un projecte o d’una vista desada"
+          }
         }
       }
     },
@@ -764,6 +836,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "添加任务"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afegeix una tasca"
           }
         }
       }
@@ -824,6 +902,12 @@
             "state": "translated",
             "value": "休息结束"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descans acabat"
+          }
         }
       }
     },
@@ -882,6 +966,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anuluj"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel·la"
           }
         }
       }
@@ -942,6 +1032,12 @@
             "state": "translated",
             "value": "Zmienić serwer?"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vols canviar de servidor?"
+          }
         }
       }
     },
@@ -1000,6 +1096,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zmiany, które nie dotarły do serwera, zostaną utracone. Twoje zadania pozostaną na serwerze."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es perden els canvis que encara no han arribat al servidor. Les teves tasques es queden al servidor."
           }
         }
       }
@@ -1060,6 +1162,12 @@
             "state": "translated",
             "value": "完成：%@"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa: %@"
+          }
         }
       }
     },
@@ -1118,6 +1226,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "完成任务"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa una tasca"
           }
         }
       }
@@ -1178,6 +1292,12 @@
             "state": "translated",
             "value": "完成任务"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa la tasca"
+          }
         }
       }
     },
@@ -1236,6 +1356,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已完成"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completades"
           }
         }
       }
@@ -1296,6 +1422,12 @@
             "state": "translated",
             "value": "已完成 %@。"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ completada."
+          }
         }
       }
     },
@@ -1354,6 +1486,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "每天完成：%@"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completades per dia: %@"
           }
         }
       }
@@ -1414,6 +1552,12 @@
             "state": "translated",
             "value": "Połącz"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecta"
+          }
         }
       }
     },
@@ -1472,6 +1616,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "日期"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data"
           }
         }
       }
@@ -1532,6 +1682,12 @@
             "state": "translated",
             "value": "Termin %@, %@"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data de venciment %@, %@"
+          }
         }
       }
     },
@@ -1590,6 +1746,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zamknij"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarta"
           }
         }
       }
@@ -1650,6 +1812,12 @@
             "state": "translated",
             "value": "Zrobione"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fet"
+          }
         }
       }
     },
@@ -1708,6 +1876,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "到期"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prevista"
           }
         }
       }
@@ -1768,6 +1942,12 @@
             "state": "translated",
             "value": "查找任务"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca tasques"
+          }
         }
       }
     },
@@ -1826,6 +2006,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "专注时段"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessió de focus"
           }
         }
       }
@@ -1886,6 +2072,12 @@
             "state": "translated",
             "value": "家"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa"
+          }
         }
       }
     },
@@ -1945,6 +2137,12 @@
             "state": "translated",
             "value": "本周完成了多少任务"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantes tasques has completat aquesta setmana"
+          }
         }
       }
     },
@@ -2003,6 +2201,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skrzynka"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada"
           }
         }
       }
@@ -2069,6 +2273,12 @@
             "state": "translated",
             "value": "收件箱"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada"
+          }
         }
       }
     },
@@ -2127,6 +2337,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已锁定。在 iPhone 上打开 OpenTodo 查看任务。"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquejat. Obre OpenTodo a l’iPhone per veure les teves tasques."
           }
         }
       }
@@ -2187,6 +2403,12 @@
             "state": "translated",
             "value": "Zablokowane. Otwórz OpenTodo, aby zobaczyć zadania."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquejat. Obre OpenTodo per veure les teves tasques."
+          }
         }
       }
     },
@@ -2245,6 +2467,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已锁定：仅显示今天的数量"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquejat: només el recompte d’avui"
           }
         }
       }
@@ -2305,6 +2533,12 @@
             "state": "translated",
             "value": "长休息"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descans llarg"
+          }
         }
       }
     },
@@ -2363,6 +2597,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已将 %@ 移至 %@。"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’ha mogut %@ a %@."
           }
         }
       }
@@ -2423,6 +2663,12 @@
             "state": "translated",
             "value": "新建笔记"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota nova"
+          }
         }
       }
     },
@@ -2481,6 +2727,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "新建语音笔记"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota de veu nova"
           }
         }
       }
@@ -2541,6 +2793,12 @@
             "state": "translated",
             "value": "Następne"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Següent"
+          }
         }
       }
     },
@@ -2599,6 +2857,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brak odpowiedzi z tego adresu. Sprawdź adres i połączenie."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta adreça no respon. Revisa l’adreça i la connexió."
           }
         }
       }
@@ -2659,6 +2923,12 @@
             "state": "translated",
             "value": "Brak połączenia z twoim serwerem."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hi ha connexió amb el teu servidor."
+          }
         }
       }
     },
@@ -2717,6 +2987,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有匹配的未完成任务。"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hi ha cap tasca oberta que coincideixi."
           }
         }
       }
@@ -2777,6 +3053,12 @@
             "state": "translated",
             "value": "Skrzynka jest pusta."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hi ha res a l’Entrada."
+          }
         }
       }
     },
@@ -2835,6 +3117,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Na dziś nic nie zostało."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No queda res per avui."
           }
         }
       }
@@ -2895,6 +3183,12 @@
             "state": "translated",
             "value": "这里已经没有任务了。"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No queda res aquí."
+          }
         }
       }
     },
@@ -2953,6 +3247,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otwórz OpenTodo raz, aby widzieć tu dzisiejszy dzień."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obre OpenTodo una vegada per veure aquí el dia d’avui."
           }
         }
       }
@@ -3013,6 +3313,12 @@
             "state": "translated",
             "value": "Otwórz OpenTodo, aby wypełnić ten widżet."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obre OpenTodo per omplir aquest widget."
+          }
         }
       }
     },
@@ -3071,6 +3377,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otwórz Dziś"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obre Avui"
           }
         }
       }
@@ -3131,6 +3443,12 @@
             "state": "translated",
             "value": "打开菜单"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obre el menú"
+          }
         }
       }
     },
@@ -3189,6 +3507,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otwórz szybkie dodawanie"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obre l’afegiment ràpid"
           }
         }
       }
@@ -3249,6 +3573,12 @@
             "state": "translated",
             "value": "OpenTodo 没有响应。请打开它后重试。"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo no ha respost. Obre’l i torna-ho a provar."
+          }
         }
       }
     },
@@ -3307,6 +3637,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Przypomnienie OpenTodo"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatori d’OpenTodo"
           }
         }
       }
@@ -3367,6 +3703,12 @@
             "state": "translated",
             "value": "OpenTodo działa na twoim własnym serwerze. Wpisz adres, którego używasz w przeglądarce."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo funciona al teu propi servidor. Escriu l’adreça que fas servir al navegador."
+          }
         }
       }
     },
@@ -3425,6 +3767,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Po terminie"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endarrerida"
           }
         }
       }
@@ -3485,6 +3833,12 @@
             "state": "translated",
             "value": "暂停"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa"
+          }
         }
       }
     },
@@ -3543,6 +3897,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已暂停"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pausa"
           }
         }
       }
@@ -3603,6 +3963,12 @@
             "state": "translated",
             "value": "选择要显示的项目或已保存的视图。"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tria el projecte o la vista desada que vols mostrar."
+          }
         }
       }
     },
@@ -3661,6 +4027,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "主要位置"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destinacions principals"
           }
         }
       }
@@ -3721,6 +4093,12 @@
             "state": "translated",
             "value": "Priorytet %lld"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prioritat %lld"
+          }
         }
       }
     },
@@ -3779,6 +4157,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "项目"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projecte"
           }
         }
       }
@@ -3839,6 +4223,12 @@
             "state": "translated",
             "value": "项目"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projectes"
+          }
         }
       }
     },
@@ -3897,6 +4287,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usuń serwer i jego dane"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treu el servidor i les seves dades"
           }
         }
       }
@@ -3957,6 +4353,12 @@
             "state": "translated",
             "value": "重新安排任务"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replanifica una tasca"
+          }
         }
       }
     },
@@ -4015,6 +4417,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "继续"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprèn"
           }
         }
       }
@@ -4075,6 +4483,12 @@
             "state": "translated",
             "value": "已保存的视图"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista desada"
+          }
         }
       }
     },
@@ -4133,6 +4547,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "说出一个任务，包括日期和时间。"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digues una tasca, amb el seu dia i hora"
           }
         }
       }
@@ -4193,6 +4613,12 @@
             "state": "translated",
             "value": "搜索"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca"
+          }
         }
       }
     },
@@ -4251,6 +4677,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adres serwera"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adreça del servidor"
           }
         }
       }
@@ -4311,6 +4743,12 @@
             "state": "translated",
             "value": "专注时段已完成"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessió acabada"
+          }
         }
       }
     },
@@ -4369,6 +4807,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "短休息"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descans curt"
           }
         }
       }
@@ -4429,6 +4873,12 @@
             "state": "translated",
             "value": "Zaloguj się tutaj"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia la sessió aquí"
+          }
         }
       }
     },
@@ -4487,6 +4937,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Odłóż o 10 min"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajorna 10 min"
           }
         }
       }
@@ -4547,6 +5003,12 @@
             "state": "translated",
             "value": "停止"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atura"
+          }
         }
       }
     },
@@ -4605,6 +5067,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zadanie"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasca"
           }
         }
       }
@@ -4665,6 +5133,12 @@
             "state": "translated",
             "value": "Ten adres nie odpowiada jak serwer OpenTodo."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta adreça no respon com un servidor OpenTodo."
+          }
         }
       }
     },
@@ -4723,6 +5197,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tego adresu nie można użyć."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta adreça no es pot fer servir."
           }
         }
       }
@@ -4783,6 +5263,12 @@
             "state": "translated",
             "value": "Certyfikat tego serwera nie jest zaufany."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es confia en el certificat d’aquest servidor."
+          }
         }
       }
     },
@@ -4841,6 +5327,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "该任务已不存在。"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta tasca ja no existeix."
           }
         }
       }
@@ -4901,6 +5393,12 @@
             "state": "translated",
             "value": "Nie udało się wczytać aplikacji."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No s’ha pogut carregar l’aplicació."
+          }
         }
       }
     },
@@ -4959,6 +5457,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "To urządzenie nie ufa certyfikatowi tego serwera."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest dispositiu no confia en el certificat d’aquest servidor."
           }
         }
       }
@@ -5019,6 +5523,12 @@
             "state": "translated",
             "value": "Ten adres odpowiada stroną internetową, a nie jak serwer OpenTodo. Jeśli twój serwer jest za stroną logowania, zaloguj się tutaj; w przeciwnym razie sprawdź adres."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta adreça respon amb una pàgina web, no com un servidor OpenTodo. Si el teu servidor és darrere d’una pàgina d’inici de sessió, inicia-hi la sessió aquí; si no, revisa l’adreça."
+          }
         }
       }
     },
@@ -5077,6 +5587,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "To połączenie nie jest szyfrowane."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta connexió no està xifrada."
           }
         }
       }
@@ -5137,6 +5653,12 @@
             "state": "translated",
             "value": "Tak wygląda przypomnienie."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Així es veu un recordatori."
+          }
         }
       }
     },
@@ -5195,6 +5717,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此列表来自 %@。"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta llista és de %@."
           }
         }
       }
@@ -5255,6 +5783,12 @@
             "state": "translated",
             "value": "此项目已不存在。长按以选择其他项目。"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest projecte ja no existeix. Mantén premut per triar-ne un altre."
+          }
         }
       }
     },
@@ -5313,6 +5847,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ten serwer jest za stroną logowania. Zaloguj się tutaj; aplikacja połączy się, gdy tylko przejdziesz dalej."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest servidor és darrere d’una pàgina d’inici de sessió. Inicia-hi la sessió aquí; l’aplicació es connecta tan bon punt hagis entrat."
           }
         }
       }
@@ -5373,6 +5913,12 @@
             "state": "translated",
             "value": "Z tym serwerem trzeba łączyć się przez https."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cal connectar amb aquest servidor per https."
+          }
         }
       }
     },
@@ -5431,6 +5977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dziś"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avui"
           }
         }
       }
@@ -5491,6 +6043,12 @@
             "state": "translated",
             "value": "Dzisiejsze i zaległe zadania z twojego własnego serwera."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasques d’avui i endarrerides del teu propi servidor."
+          }
         }
       }
     },
@@ -5549,6 +6107,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "长按以选择项目。"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén premut per triar un projecte."
           }
         }
       }
@@ -5609,6 +6173,12 @@
             "state": "translated",
             "value": "Spróbuj ponownie"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna-ho a provar"
+          }
         }
       }
     },
@@ -5667,6 +6237,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "请先解锁 OpenTodo。"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primer desbloqueja OpenTodo."
           }
         }
       }
@@ -5727,6 +6303,12 @@
             "state": "translated",
             "value": "解锁设备即可查看今天。"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloqueja el dispositiu per veure el dia d’avui."
+          }
         }
       }
     },
@@ -5785,6 +6367,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "即将到来"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planificat"
           }
         }
       }
@@ -5851,6 +6439,12 @@
             "state": "translated",
             "value": "即将到来"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planificat"
+          }
         }
       }
     },
@@ -5909,6 +6503,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zaktualizowano %@"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualitzat %@"
           }
         }
       }
@@ -5969,6 +6569,12 @@
             "state": "translated",
             "value": "Użyj %@"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fes servir %@"
+          }
         }
       }
     },
@@ -6027,6 +6633,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Co na dziś"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Què hi ha avui"
           }
         }
       }
@@ -6087,6 +6699,12 @@
             "state": "translated",
             "value": "关键词"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paraules"
+          }
         }
       }
     },
@@ -6145,6 +6763,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "工作"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feina"
           }
         }
       }
@@ -6205,6 +6829,12 @@
             "state": "translated",
             "value": "工作 · %lld / %lld"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feina · %lld de %lld"
+          }
         }
       }
     },
@@ -6263,6 +6893,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的下一项任务和今天的数量。"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La teva propera tasca i el recompte d’avui."
           }
         }
       }
@@ -6323,6 +6959,12 @@
             "state": "translated",
             "value": "Twoje zadania bez projektu i daty"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les teves tasques sense projecte ni data"
+          }
         }
       }
     },
@@ -6381,6 +7023,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "zrobione dziś"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fetes avui"
           }
         }
       }
@@ -6441,6 +7089,12 @@
             "state": "translated",
             "value": "za %lld godz. %lld min"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en %lld h %lld min"
+          }
         }
       }
     },
@@ -6500,6 +7154,12 @@
             "state": "translated",
             "value": "za %lld min"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en %lld min"
+          }
         }
       }
     },
@@ -6558,6 +7218,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "do zrobienia"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "per fer"
           }
         }
       }

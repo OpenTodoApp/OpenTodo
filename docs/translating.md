@@ -9,7 +9,7 @@ order: 32
 ---
 # Translating OpenTodo
 
-The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish and Polish, and in Russian, Japanese, Arabic, Czech, Swedish, Traditional Chinese (Taiwan), Catalan and Danish as community translations. People pick the language in **Settings → Account → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
+The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish, Polish and Catalan, and in Russian, Japanese, Arabic, Czech, Swedish, Traditional Chinese (Taiwan) and Danish as community translations. People pick the language in **Settings → Account → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
 
 ## How text is written
 
@@ -100,13 +100,13 @@ Every listed language has a reviewer who reads each catalog change. A language w
 | 简体中文 | `zh` | maintained | peilf |
 | Nederlands | `nl` | maintained, reviewed in [#1077](https://github.com/OpenTodoApp/OpenTodo/pull/1077) | jschreuder |
 | Polski | `pl` | maintained | nkkfs |
+| Català | `ca` | maintained, machine draft reviewed by a native speaker | pacoculebras |
 | Русский | `ru` | community, reviewed by a native speaker | alexeyseo |
 | 日本語 | `ja` | community, machine draft | wanted: a native speaker, see [issue #884](https://github.com/OpenTodoApp/OpenTodo/issues/884) |
 | العربية | `ar` | community, machine draft, right to left | wanted: open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?template=translation.yml) to review it |
 | Čeština | `cs` | community, reviewed by a native speaker | hlinaCZ |
 | Svenska | `sv` | community, AI-assisted draft reviewed line by line by a native speaker | droidgren |
 | 繁體中文（台灣） | `zh-TW` | community, machine draft | [jwcsdy2001](https://github.com/jwcsdy2001) |
-| Català | `ca` | community, machine draft reviewed by a native speaker | pacoculebras |
 | Dansk | `da` | community, AI-assisted draft reviewed line by line by its native Danish maintainer | simzdk |
 
 ## Writing a quick-add vocabulary

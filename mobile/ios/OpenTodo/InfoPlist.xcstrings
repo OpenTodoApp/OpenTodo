@@ -58,6 +58,12 @@
             "state": "translated",
             "value": "添加任务"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afegeix una tasca"
+          }
         }
       }
     },
@@ -118,6 +124,12 @@
             "state": "translated",
             "value": "更换服务器"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canvia de servidor"
+          }
         }
       }
     },
@@ -170,6 +182,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo 会将你的紧急提醒以闹钟方式响铃。"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo fa sonar els recordatoris urgents com a alarmes."
           }
         }
       }
@@ -224,6 +242,12 @@
             "state": "translated",
             "value": "OpenTodo gebruikt Face ID om je versleutelde taken op deze iPhone te ontgrendelen."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo fa servir Face ID per desbloquejar les tasques xifrades en aquest iPhone."
+          }
         }
       }
     },
@@ -277,6 +301,12 @@
             "state": "translated",
             "value": "仅当你为任务选择“使用我的位置”时，OpenTodo 才会使用你的位置。"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo només fa servir la teva ubicació quan tries «Fes servir la meva ubicació» en una tasca."
+          }
         }
       }
     },
@@ -329,6 +359,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo bewaart de afbeeldingen die je kiest in je fotobibliotheek."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo desa a la fototeca les imatges que tries."
           }
         }
       }
@@ -390,6 +426,12 @@
             "state": "translated",
             "value": "今天"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avui"
+          }
         }
       }
     },
@@ -449,6 +491,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "语音笔记"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota de veu"
           }
         }
       }
