@@ -143,6 +143,9 @@ adhoc)
     /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $build" "$b/Info.plist"
   done < <(bundles "$app")
   /usr/libexec/PlistBuddy -c "Set :ApplicationProperties:CFBundleVersion $build" "$archive/Info.plist"
+  for d in "$archive"/dSYMs/*.dSYM/Contents/Info.plist; do
+    [ -f "$d" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $build" "$d"
+  done
   # What Xcode adds when it signs: the application identifier and the team.
   sign() { # <bundle> <entitlements>
     local id e

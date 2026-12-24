@@ -81,6 +81,7 @@ jobs:
     timeout-minutes: 60
     outputs:
       sha256: ${{ steps.pack.outputs.sha256 }}
+      commit: ${{ steps.version.outputs.commit }}
     steps:
       # Before anything else: the ref must be a release tag (vMAJOR.MINOR.PATCH, a release
       # candidate allowed for a hand run), checked out below as refs/tags/<tag>, so a branch or a
@@ -88,15 +89,9 @@ jobs:
       - name: Release tag only
         env:
           REF: ${{ inputs.ref }}
-          MODE: ${{ inputs.app_store }}
-          BUILD_NUMBER: ${{ inputs.build_number }}
         run: |
           if ! printf '%s' "$REF" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$'; then
             echo "::error::ref must be a release tag such as v1.2.0, got: $REF"
-            exit 1
-          fi
-          if [ "$MODE" = "submit-only" ] && { [ -z "$BUILD_NUMBER" ] || printf '%s' "$REF" | grep -q -- '-rc\.'; }; then
-            echo "::error::submit-only needs a final tag and the build_number of a build already in App Store Connect"
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -108,8 +103,8 @@ jobs:
         with:
           package-manager-cache: false
           node-version: 24
-      # This workflow's own copy of scripts/release (its exact commit, the trust of this file) runs
-      # the Xcode steps on the tag's checkout, so a tag from before the split can still be built.
+      # This workflow's own copy of scripts/release runs the Xcode steps on the tag's checkout, so a
+      # tag from before the split can still be built (compatibility, not a security boundary).
       - name: Release scripts of this workflow's commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -129,7 +124,7 @@ jobs:
             echo "::error::$REF is version $asked, but git describe found $described ($version): run it for $described, or remove the extra tag"
             exit 1
           fi
-          { echo "version=$version"; echo "code=$code"; } >> "$GITHUB_OUTPUT"
+          { echo "version=$version"; echo "code=$code"; echo "commit=$(git rev-parse HEAD)"; } >> "$GITHUB_OUTPUT"
       - name: Newest Xcode
         run: release-tools/scripts/release/ios-testflight.sh xcode
       - name: Archive, unsigned
@@ -141,7 +136,7 @@ jobs:
         id: pack
         run: |
           cd "$RUNNER_TEMP"
-          ditto -c -k --keepParent OpenTodo.xcarchive OpenTodo.xcarchive.zip
+          ditto -c -k --norsrc --noextattr --keepParent OpenTodo.xcarchive OpenTodo.xcarchive.zip
           sum=$(shasum -a 256 OpenTodo.xcarchive.zip | cut -d' ' -f1)
           echo "sha256=$sum" >> "$GITHUB_OUTPUT"
           echo "OpenTodo.xcarchive.zip $sum"
@@ -149,7 +144,7 @@ jobs:
         with:
           name: ios-archive-unsigned
           path: ${{ runner.temp }}/OpenTodo.xcarchive.zip
-          retention-days: 3
+          retention-days: 30  # an approval can wait that long
           if-no-files-found: error
 
   ios-testflight:
@@ -158,7 +153,7 @@ jobs:
     # submit-only uploads nothing, so it needs no archive: ios-build is skipped then.
     if: ${{ !cancelled() && (needs.ios-build.result == 'success' || (needs.ios-build.result == 'skipped' && inputs.app_store == 'submit-only')) }}
     runs-on: ${{ vars.IOS_SIGNING_RUNNER || 'macos-26' }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     environment: release
     env:
       # The Xcode steps: this workflow's ios-testflight.sh on the tag's checkout.
@@ -202,6 +197,30 @@ jobs:
           ref: refs/tags/${{ inputs.ref }}
           # The version comes from the last tag (git describe), so the history and tags are needed.
           fetch-depth: 0
+          persist-credentials: false
+      # The tag may not move between the build and the approval: the archive, the entitlements and
+      # the CHANGELOG come from the one commit ios-build archived.
+      - name: The commit ios-build archived
+        if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
+        env:
+          BUILT: ${{ needs.ios-build.outputs.commit }}
+        run: |
+          head=$(git rev-parse HEAD)
+          if [ -z "$BUILT" ] || [ "$head" != "$BUILT" ]; then
+            echo "::error::the tag is now $head, but ios-build archived ${BUILT:-nothing}: run the workflow again"
+            exit 1
+          fi
+      # This workflow's own copy of scripts/release: the Xcode steps run it on the tag's checkout,
+      # and the submission runs its appstore.mjs, so an older tag can still be signed and submitted
+      # (compatibility, not a security boundary: the tag's own scripts run in this job too).
+      - name: Release scripts of this workflow's commit
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-tools
+          sparse-checkout: scripts/release
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.secrets.outputs.ready == 'true'
         with:
@@ -230,16 +249,6 @@ jobs:
           app_id=$(node scripts/release/appstore.mjs app-id)
           echo "version $version, build $build (version code $code), app $app_id"
           { echo "version=$version"; echo "build=$build"; echo "app_id=$app_id"; } >> "$GITHUB_OUTPUT"
-      # This workflow's own copy of scripts/release (its exact commit, the trust of this file): the
-      # Xcode steps run it on the tag's checkout, and the submission runs its appstore.mjs.
-      - name: Release scripts of this workflow's commit
-        if: steps.secrets.outputs.ready == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: release-tools
-          sparse-checkout: scripts/release
-          persist-credentials: false
       - name: Newest Xcode
         if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
         run: release-tools/scripts/release/ios-testflight.sh xcode
@@ -260,8 +269,13 @@ jobs:
             echo "::error::the archive's SHA-256 is $sum, but ios-build packed ${EXPECTED:-nothing}"
             exit 1
           fi
-          ditto -x -k "$zip" "$RUNNER_TEMP"
-          [ -d "$ARCHIVE" ] || { echo "::error::no OpenTodo.xcarchive in the artifact"; exit 1; }
+          out="$RUNNER_TEMP/unsigned/x"
+          ditto -x -k "$zip" "$out"
+          if [ "$(ls -A "$out")" != "OpenTodo.xcarchive" ]; then
+            echo "::error::the artifact holds more than OpenTodo.xcarchive: $(ls -A "$out" | tr '\n' ' ')"
+            exit 1
+          fi
+          mv "$out/OpenTodo.xcarchive" "$ARCHIVE"
       - name: Build number, then signed ad hoc with the entitlements
         if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
         env:
