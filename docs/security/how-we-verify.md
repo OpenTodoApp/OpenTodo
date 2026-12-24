@@ -238,6 +238,8 @@ Downgrades are not supported. A rollback to a binary from before a security fix 
 | Dependabot | Weekly, with a cooldown | Opens pull requests |
 | OpenSSF Scorecard | `.github/workflows/scorecard.yml`, every push to `main` and weekly, uploaded to code scanning and published to [scorecard.dev](https://scorecard.dev/viewer/?uri=github.com/OpenTodoApp/OpenTodo) | No. It scores the supply-chain practices above; a drop is read, not enforced |
 
+OpenTodo holds the [OpenSSF Best Practices badge](https://www.bestpractices.dev/projects/18642) (passing level).
+
 CI also pins every GitHub Action to a full commit SHA and every base image to a digest. Release artefacts are signed and attested. `scripts/repo-checks.test.mjs` checks all of this.
 
 ## Fuzzing

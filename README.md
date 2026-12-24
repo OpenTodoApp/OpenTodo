@@ -24,6 +24,8 @@
   <a href="https://github.com/OpenTodoApp/OpenTodo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/OpenTodoApp/OpenTodo?sort=semver"></a>
   <a href="https://github.com/OpenTodoApp/OpenTodo/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/OpenTodoApp/OpenTodo?logo=github"></a>
   <a href="https://discord.gg/mmSsuCRduD"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white"></a>
+  <a href="https://www.bestpractices.dev/projects/18642"><img alt="OpenSSF Best Practices" src="https://www.bestpractices.dev/projects/18642/badge"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/OpenTodoApp/OpenTodo"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/OpenTodoApp/OpenTodo/badge"></a>
 </p>
 
 <p align="center">
