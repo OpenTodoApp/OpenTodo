@@ -8305,6 +8305,7 @@
   "What is it for?": "Ne için kullanacaksınız?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, yalnızca temellerle. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, {features} ile. Her şeyi daha sonra Ayarlar’dan değiştirebilirsiniz.",
+  "Apps such as OpenTodoFamily find this server from a code.": "OpenTodoFamily gibi uygulamalar bu sunucuyu bir kodla bulur.",
   "Apps such as OpenTodo Family find this server from a code.": "OpenTodo Family gibi uygulamalar bu sunucuyu bir kodla bulur.",
   "Show code": "Kodu göster",
   "Scan the code with the app, or type the address.": "Kodu uygulamayla tarayın veya adresi yazın.",
@@ -8404,6 +8405,8 @@
   "Copy as text": "Metin olarak kopyala",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# görev kopyalandı} other {# görev kopyalandı}}",
   "Subtotal": "Ara toplam",
+  "A subtask stays in its parent’s project": "Bir alt görev, üst görevinin projesinde kalır",
+  "Stays in the project of the task above": "Üstteki görevin projesinde kalır",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Seçili göreve veya işaretli görevlere tarih ver (fri, 3/11 yaz ya da bir gün seç; Enter)",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Seçili görevi veya işaretli görevleri bir projeye taşı (bulmak için yaz, Enter)"
 }

@@ -667,6 +667,7 @@
   "Apply without asking was turned off because an AI assistant changed this routine": "»Anvend uden at spørge« blev slået fra, fordi en AI-assistent ændrede denne rutine",
   "Apps such as Claude or ChatGPT that use your tasks, and what they may do.": "Apps som Claude eller ChatGPT, der bruger dine opgaver, og hvad de kan gøre.",
   "Apps such as DAVx⁵ sync right after a change, through their own push service.": "Apps som DAVx⁵ synkroniseres lige efter en ændring via deres egen push-service.",
+  "Apps such as OpenTodoFamily find this server from a code.": "Apps som OpenTodoFamily finder denne server via en kode.",
   "Apps such as OpenTodo Family find this server from a code.": "Apps som OpenTodo Family finder denne server via en kode.",
   "Apps that sign in with OAuth": "Apps, der logger ind med OAuth",
   "Archive": "Arkivér",
@@ -8404,6 +8405,8 @@
   "Copy as text": "Kopiér som tekst",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# opgave kopieret} other {# opgaver kopieret}}",
   "Subtotal": "Subtotal",
+  "A subtask stays in its parent’s project": "En underopgave bliver i sin overordnede opgaves projekt",
+  "Stays in the project of the task above": "Bliver i projektet for opgaven ovenover",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Giv den valgte opgave eller de afkrydsede opgaver en dato (skriv fri, 3/11 eller vælg en dag; Enter)",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Flyt den valgte opgave eller de afkrydsede opgaver til et projekt (skriv for at finde, Enter)"
 }

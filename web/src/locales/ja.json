@@ -8305,6 +8305,7 @@
   "What is it for?": "何に使いますか？",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}、基本のみ。すべて後から設定で変更できます。",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}、{features}付き。すべて後から設定で変更できます。",
+  "Apps such as OpenTodoFamily find this server from a code.": "OpenTodoFamily などのアプリは、コードからこのサーバーを見つけます。",
   "Apps such as OpenTodo Family find this server from a code.": "OpenTodo Family などのアプリは、コードからこのサーバーを見つけます。",
   "Show code": "コードを表示",
   "Scan the code with the app, or type the address.": "アプリでコードを読み取るか、アドレスを入力してください。",
@@ -8404,6 +8405,8 @@
   "Copy as text": "テキストとしてコピー",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {# 件のタスクをコピーしました}}",
   "Subtotal": "小計",
+  "A subtask stays in its parent’s project": "サブタスクは親タスクのプロジェクトに残ります",
+  "Stays in the project of the task above": "上のタスクのプロジェクトに残ります",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "選択中のタスク、またはチェックしたタスクに日付を設定（fri、3/11 と入力するか日を選んで Enter）",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "選択中のタスク、またはチェックしたタスクをプロジェクトに移動（入力して検索、Enter）"
 }

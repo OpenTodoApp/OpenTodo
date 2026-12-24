@@ -1041,21 +1041,14 @@ function remember(position: number): number {
   return position
 }
 
-/** A new subtask lives in its parent's project; a plain title gets default priority and no due date. */
-export async function createSubtask(parentId: string, input: string | Omit<Parameters<typeof createTask>[0], 'project_id' | 'parent_id'>): Promise<string> {
+/**
+ * A new subtask lives in its parent's project, with default priority and no due date
+ * unless its line set them (subtask-line-tokens D4): a title, or what the line understood.
+ */
+export async function createSubtask(parentId: string, input: string | NewTaskInput): Promise<string> {
   const parent = await db.tasks.get(parentId)
   if (!parent || parent.deleted_at) throw new Error(LOCAL_ERRORS.parentTaskNotFound)
   return createTask({ ...(typeof input === 'string' ? { title: input } : input), project_id: parent.project_id, parent_id: parentId })
-}
-
-/**
- * A subtask typed in an Add subtask field (#3326): the line read with quick-add syntax
- * (dates, priority, labels the account has, repeat, estimate), in its parent's project
- * whatever `#name` it holds. The reader is a lazy chunk, loaded on the first add.
- */
-export async function createSubtaskFromLine(parentId: string, line: string): Promise<string> {
-  const [input] = await (await import('./noteTasks')).lineInputs([line], { projects: false })
-  return createSubtask(parentId, input)
 }
 
 /** Every non-deleted task; the tree helpers take the whole set so cycles are handled. */

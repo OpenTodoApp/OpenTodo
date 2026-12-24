@@ -8305,6 +8305,7 @@
   "What is it for?": "¿Para qué lo usarás?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, solo con lo básico. Puedes cambiarlo todo más tarde en Ajustes.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, con {features}. Puedes cambiarlo todo más tarde en Ajustes.",
+  "Apps such as OpenTodoFamily find this server from a code.": "Apps como OpenTodoFamily encuentran este servidor con un código.",
   "Apps such as OpenTodo Family find this server from a code.": "Apps como OpenTodo Family encuentran este servidor con un código.",
   "Show code": "Mostrar código",
   "Scan the code with the app, or type the address.": "Escanea el código con la app o escribe la dirección.",
@@ -8404,6 +8405,8 @@
   "Copy as text": "Copiar como texto",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# tarea copiada} other {# tareas copiadas}}",
   "Subtotal": "Subtotal",
+  "A subtask stays in its parent’s project": "Una subtarea se queda en el proyecto de su tarea principal",
+  "Stays in the project of the task above": "Se queda en el proyecto de la tarea de arriba",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Pon fecha a la tarea seleccionada o a las tareas marcadas (escribe fri, 3/11 o elige un día; Intro)",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Mueve la tarea seleccionada o las tareas marcadas a un proyecto (escribe para buscar, Intro)"
 }
