@@ -352,7 +352,7 @@ An iCalendar file (RFC 5545) holds tasks as `VTODO` components. Nextcloud Tasks 
 | `SUMMARY`, `DESCRIPTION` | the title and the description |
 | `RELATED-TO;RELTYPE=PARENT` (or `RELATED-TO` without `RELTYPE`) | a subtask of the task with that `UID`, wherever that task is in the file; a parent that is not in the file makes it a top-level task, with a warning |
 | `RELATED-TO;RELTYPE=DEPENDS-ON` | blocked by that task |
-| `PRIORITY` 1–3 / 4–6 / 7–9 / 0 | p1 / p2 / p3 / p4 |
+| `PRIORITY` 1–4 / 5 / 6–9 / 0 | p1 / p2 / p3 / p4 |
 | `DUE` | the due date, with its time in the import's time zone when it has one |
 | `DTSTART` and a different `DUE` | the due date (`DTSTART`) and the deadline (the date of `DUE`), as over CalDAV |
 | `DTSTART` alone | the start date |
