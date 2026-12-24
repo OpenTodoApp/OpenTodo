@@ -22443,7 +22443,8 @@
     "web/src/app/task-detail/RotationEditor.tsx"
   ],
   "Turn this into tasks": [
-    "web/src/app/assistant/useAssistantConversation.ts"
+    "web/src/app/assistant/useAssistantConversation.ts",
+    "web/src/app/notes/noteAssistant.ts"
   ],
   "Turn this off to assign tasks: Apply without asking only adds and sets fields": [
     "web/src/lib/rules/ai.ts"
@@ -27818,6 +27819,9 @@
   ],
   "{n, plural, one {# task created} other {# tasks created}}": [
     "web/src/lib/rules/inbox.ts"
+  ],
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": [
+    "web/src/app/SignOutDialog.tsx"
   ],
   "{n, plural, one {# task hidden by the filter} other {# tasks hidden by the filter}}": [
     "web/src/app/calendar/CapacityLine.tsx"
