@@ -2033,9 +2033,10 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 @container row (width >= 40rem) {
   [data-row-props] [data-when-time] { display: inline-flex; }
   [data-row-props] [data-row-cell][data-when-only] { display: inline-flex; }
-  /* The time joins the date in the When slot; what else the column holds (a slot's start, the part of the day, a deadline) moves to the row's end. */
-  li:has([data-when-time]) > [data-row-time], li > [data-row-time]:empty { display: none; }
-  li:not([data-row-layout="detailed"]) > [data-row-time] { order: 1; width: auto; margin-inline-start: 0.75rem; }
+  /* The time joins the date in the When slot; what else the column holds (a slot's start, the part of the day, a deadline) moves to the
+     row's end, in a box of one width on every row of the list (empty where the time went to the date), so the slots line up. */
+  li:has([data-when-time]) > [data-row-time] { visibility: hidden; }
+  li:not([data-row-layout="detailed"]) > [data-row-time] { order: 1; justify-content: flex-end; margin-inline-start: 0.75rem; }
   li:not([data-row-layout="detailed"]) > [data-row-time] ~ :not([data-row-open]) { order: 2; }
   /* One line per task: a long title ends in an ellipsis; "Show whole titles" still wins. */
   li:not([data-row-layout="detailed"]) [data-row-title] { -webkit-line-clamp: 1; line-clamp: 1; }
