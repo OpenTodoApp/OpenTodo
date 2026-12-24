@@ -8395,7 +8395,7 @@
   "The host did not answer like {service}.": "Värden svarade inte som {service}.",
   "Up to 5. Nothing is ever written back.": "Upp till 5. Inget skrivs någonsin tillbaka.",
   "Issues assigned to you in GitHub, Jira, Linear and more become tasks.": "Ärenden som tilldelats dig i GitHub, Jira, Linear med flera blir uppgifter.",
-  "People can connect GitHub, Jira, Linear and more; the server polls them.": "Man kan ansluta GitHub, Jira, Linear med flera; servern hämtar dem.",
+  "People can connect GitHub, Jira, Linear and more; the server polls them.": "Man kan ansluta GitHub, Jira, Linear med flera; servern hämtar ärendena regelbundet.",
   "Back from Someday": "Tillbaka från Senare",
   "Bring back from Someday": "Ta tillbaka från Senare",
   "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": "{n, plural, one {# förekomst överhoppad} other {# förekomster överhoppade}}",
@@ -8403,9 +8403,9 @@
   "Copy as text": "Kopiera som text",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# uppgift kopierad} other {# uppgifter kopierade}}",
   "Subtotal": "Delsumma",
-  "A subtask stays in its parent’s project": "En deluppgift stannar i sin överordnade uppgifts projekt",
-  "Stays in the project of the task above": "Stannar i projektet för uppgiften ovanför",
-  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Ge den valda uppgiften eller de bockade uppgifterna ett datum (skriv fri, 3/11 eller välj en dag; Enter)",
+  "A subtask stays in its parent’s project": "En deluppgift ligger kvar i den överordnade uppgiftens projekt",
+  "Stays in the project of the task above": "Stannar i samma projekt som uppgiften ovanför",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Ge den valda uppgiften eller de bockade uppgifterna ett datum (skriv fre, 3/11 eller välj en dag; Enter)",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Flytta den valda uppgiften eller de bockade uppgifterna till ett projekt (skriv för att söka, Enter)",
   "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {# uppgift från Siri har inte lagts till än och tas bort.} other {# uppgifter från Siri har inte lagts till än och tas bort.}}"
 }
