@@ -117,6 +117,12 @@ describe('every view opens a task as its page', () => {
     await r.unmount()
   })
 
+  it('the page scrolls with the same thin scrollbar as the sidebar (consistent-scrollbars)', async () => {
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    expect(r.container.querySelector('[data-main-scroller]')!.classList.contains('ui-scroller')).toBe(true)
+    await r.unmount()
+  })
+
   it('a task deleted while its page is open says so', async () => {
     // A project: the Inbox keeps its task beside the list from 1024 px instead (inbox-split).
     const pid = await createProject({ name: 'Home' })
