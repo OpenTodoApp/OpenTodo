@@ -61,7 +61,7 @@ class ViewWidgetTest {
             val config = ViewWidgetConfig(ids, paths)
             assertEquals(config, ViewWidgetConfig.parse(config.toJson()))
         }
-        assertEquals(emptySet<String>(), ViewWidgetConfig.parse("""{"workspaceIds":[null, 4, ""]}""").workspaceIds)
+        assertEquals(emptySet<String>(), ViewWidgetConfig.parse("""{"workspaceIds":[null, 4, ""]}""").scopes["/today"])
         assertEquals(ViewWidgetConfig(), ViewWidgetConfig.parse(null))
         assertEquals(ViewWidgetConfig(), ViewWidgetConfig.parse("{bad"))
     }
@@ -146,6 +146,68 @@ class ViewWidgetTest {
             {"workspaceId":"club","count":1,"tasks":[{"id":"c"}],"todayCount":1,"todayTasks":[{"id":"three"}]}
         ]}"""
 
+    @Test fun eachListUsesItsOwnWorkspacesBeforeCombiningAndCounting() {
+        val model = WidgetModel.parse(scoped)!!
+        val config = ViewWidgetConfig(mapOf(
+            "/today" to null, "/upcoming" to setOf("work"), "/inbox" to setOf("home", "work"),
+            "/views/focus" to setOf("work"), "/project/garden" to setOf("home"),
+        ))
+        assertEquals(config, ViewWidgetConfig.parse(config.toJson()))
+        val list = ViewContent.resolve(config, model, emptySet())
+        assertEquals(listOf("one", "three", "soon", "a", "b", "two", "unique"), list.taskIds())
+        assertEquals(7, list.count)
+        assertEquals("/views/focus", list.lines[5].source.path)
+        val pending = ViewContent.resolve(config, model, setOf("one", "b"))
+        assertEquals(listOf("three", "soon", "a", "two", "unique"), pending.taskIds())
+        assertEquals(5, pending.count)
+    }
+
+    @Test fun sharedChoicesMigrateAndMissingScopesNeverWiden() {
+        val model = WidgetModel.parse(scoped)!!
+        val old = ViewWidgetConfig.parse("""{"workspaceIds":["work"],"views":["/today","/inbox","/project/garden"]}""")
+        assertEquals(setOf("work"), old.scopes["/today"])
+        assertEquals(setOf("work"), old.scopes["/inbox"])
+        assertEquals(listOf("two", "b"), ViewContent.resolve(old, model, emptySet()).taskIds())
+        val stale = ViewWidgetConfig.parse("""{"scopes":{"/today":["gone"],"/inbox":["home"],"/upcoming":[],"/project/launch":["home"]}}""")
+        val list = ViewContent.resolve(stale, model, emptySet())
+        assertEquals(listOf("a"), list.taskIds())
+        assertNull(list.count)
+        assertTrue(ViewContent.resolve(ViewWidgetConfig.parse("""{"scopes":{"/today":false}}"""), model, emptySet()).lines.isEmpty())
+    }
+
+    @Test fun editingOneViewDoesNotChangeTheOthersOrTheOriginalWidget() {
+        val model = WidgetModel.parse(scoped)!!
+        val choices = ViewChoice.choices(model)
+        val inbox = choices.single { it.path == "/inbox" }
+        val focus = choices.single { it.path == "/views/focus" }
+        val initial = ViewWidgetConfig(setOf("home"))
+        val edited = initial.withView(inbox, true).toggleWorkspace("/inbox", "work")
+            .toggleWorkspace("/inbox", "club").withView(focus, true)
+        assertEquals(mapOf("/today" to setOf("home")), initial.scopes)
+        assertEquals(setOf("work", "club"), edited.scopes["/inbox"])
+        assertEquals(setOf("work"), edited.scopes["/views/focus"])
+        val all = edited.toggleWorkspace("/inbox", null)
+        assertEquals(mapOf("/today" to setOf("home"), "/inbox" to null, "/views/focus" to setOf("work")), all.scopes)
+        val empty = all.toggleWorkspace("/inbox", "work").toggleWorkspace("/inbox", "work")
+        assertNull(empty.forSave(choices, model))
+        assertEquals(initial, empty.withView(inbox, false).withView(focus, false).forSave(choices, model))
+    }
+
+    @Test fun savingAfterRefreshKeepsValidScopesAndNeverSubstitutesAll() {
+        val model = WidgetModel.parse(scoped)!!
+        val choices = ViewChoice.choices(model)
+        val draft = ViewWidgetConfig(mapOf(
+            "/today" to null, "/inbox" to setOf("work", "gone"), "/views/focus" to setOf("work"),
+            "/project/archived" to setOf("home"),
+        ))
+        val saved = draft.forSave(choices, model)!!
+        assertEquals(mapOf("/today" to null, "/inbox" to setOf("work"), "/views/focus" to setOf("work")), saved.scopes)
+        assertNull(draft.forSave(choices, model.copy(locked = true)))
+        assertNull(draft.forSave(choices, model.copy(workspaces = model.workspaces!!.filter { it.id != "work" })))
+        assertNull(ViewWidgetConfig(mapOf("/inbox" to emptySet())).forSave(choices, model))
+        assertNull(ViewWidgetConfig(emptyMap()).forSave(choices, model))
+    }
+
     @Test fun allFollowsThePreferenceWhileExplicitChoicesIncludeHiddenWorkspaces() {
         val model = WidgetModel.parse(scoped)!!
         val config = ViewWidgetConfig(null, setOf("/today", "/inbox", "/project/launch", "/views/focus"))
@@ -153,7 +215,7 @@ class ViewWidgetTest {
         assertEquals(listOf("one", "three", "a", "c"), all.taskIds())
         assertEquals(4, all.count)
         assertEquals(listOf("garden"), model.forWorkspaces(null).pickable().map { it.id })
-        val fixed = config.copy(workspaceIds = setOf("work", "home"))
+        val fixed = ViewWidgetConfig(setOf("work", "home"), config.views)
         val result = ViewContent.resolve(fixed, model, emptySet())
         assertEquals(listOf("one", "two", "a", "b", "unique"), result.taskIds())
         assertEquals(5, result.count)
@@ -161,8 +223,8 @@ class ViewWidgetTest {
         val changed = WidgetModel.parse(scoped.replace("\"hidden\":true", "\"hidden\":false"))!!
         assertEquals(7, ViewContent.resolve(config, changed, emptySet()).count)
         assertEquals(result, ViewContent.resolve(fixed, changed, emptySet()))
-        assertTrue(ViewContent.resolve(fixed.copy(workspaceIds = emptySet()), model, emptySet()).lines.isEmpty())
-        assertEquals(listOf("one", "a"), ViewContent.resolve(fixed.copy(workspaceIds = setOf("home", "gone")), model, emptySet()).taskIds())
+        assertTrue(ViewContent.resolve(ViewWidgetConfig(emptySet(), fixed.views), model, emptySet()).lines.isEmpty())
+        assertEquals(listOf("one", "a"), ViewContent.resolve(ViewWidgetConfig(setOf("home", "gone"), fixed.views), model, emptySet()).taskIds())
     }
 
     @Test fun overlapUsesOneTaskAndRetainsUpcomingDatesAndScopedTicks() {
@@ -188,7 +250,7 @@ class ViewWidgetTest {
         val reordered = model.copy(rows = listOf(global.copy(id = "two"), global, global.copy(id = "one")))
         val config = ViewWidgetConfig(setOf("work", "home", "club"))
         assertEquals(listOf("two", "one", "three"), ViewContent.resolve(config, reordered, emptySet()).taskIds())
-        val upcoming = ViewContent.resolve(config.copy(views = setOf("/upcoming")), model, emptySet())
+        val upcoming = ViewContent.resolve(ViewWidgetConfig(setOf("home", "work", "club"), setOf("/upcoming")), model, emptySet())
         assertEquals(listOf("2026-04-04", "2026-04-05", "2026-04-06"), upcoming.lines.mapNotNull { (it.item as? WidgetModel.Item.Day)?.date })
     }
 
@@ -198,7 +260,7 @@ class ViewWidgetTest {
         val today = ViewContent.resolve(config, model, setOf("one"))
         assertEquals(125, today.count)
         assertEquals(WidgetModel.Item.More(124), today.lines.last().item)
-        val mixed = ViewContent.resolve(config.copy(views = setOf("/today", "/project/garden")), model, emptySet())
+        val mixed = ViewContent.resolve(ViewWidgetConfig(setOf("home", "work"), setOf("/today", "/project/garden")), model, emptySet())
         assertNull(mixed.count)
         assertEquals("/today", mixed.lines.single { it.item is WidgetModel.Item.More }.source.path)
         assertEquals(listOf("one", "two"), mixed.taskIds())
@@ -212,7 +274,7 @@ class ViewWidgetTest {
         assertNull(result.count)
         val explicit = ViewWidgetConfig(setOf("work"))
         assertEquals(1, ViewContent.resolve(explicit, locked, emptySet()).count)
-        val mixed = explicit.copy(views = setOf("/today", "/project/launch"))
+        val mixed = ViewWidgetConfig(setOf("work"), setOf("/today", "/project/launch"))
         assertNull(ViewContent.resolve(mixed, locked, emptySet()).count)
         assertTrue(locked.pickableWorkspaces().isEmpty())
         assertTrue(locked.forWorkspaces(setOf("work")).pickable().isEmpty())

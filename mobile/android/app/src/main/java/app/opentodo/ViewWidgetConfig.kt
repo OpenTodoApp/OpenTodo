@@ -4,29 +4,69 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Device-local choices. A null scope follows All workspaces. An empty set never means All. */
-internal data class ViewWidgetConfig(
-    val workspaceIds: Set<String>? = null,
-    val views: Set<String> = setOf("/today"),
-) {
-    fun toJson(): String = JSONObject().apply {
-        if (workspaceIds != null) put("workspaceIds", JSONArray(workspaceIds))
-        put("views", JSONArray(views))
-    }.toString()
+/** Each selected path follows All (null) or a fixed set of workspaces. Empty never means All. */
+internal data class ViewWidgetConfig(val scopes: Map<String, Set<String>?>) {
+    constructor(workspaceIds: Set<String>? = null, views: Set<String> = setOf("/today")) :
+        this(views.associateWith { workspaceIds })
+
+    val views get() = scopes.keys
+
+    fun withView(choice: ViewChoice, enabled: Boolean): ViewWidgetConfig {
+        if (!enabled) return ViewWidgetConfig(scopes - choice.path)
+        val owner = choice.project?.workspaceId
+        return ViewWidgetConfig(scopes + (choice.path to owner?.let { setOf(it) }))
+    }
+
+    /** All is exclusive. Removing the last explicit workspace leaves the choice incomplete. */
+    fun toggleWorkspace(path: String, id: String?): ViewWidgetConfig {
+        val ids = scopes[path].orEmpty()
+        val next = when {
+            id == null -> null
+            id in ids -> ids - id
+            else -> ids + id
+        }
+        return ViewWidgetConfig(scopes + (path to next))
+    }
+
+    /** A publication may change while editing. A lost selection must never silently become All. */
+    fun forSave(choices: List<ViewChoice>, model: WidgetModel?): ViewWidgetConfig? {
+        if (model?.locked == true) return null
+        val available = model?.pickableWorkspaces().orEmpty().map { it.id }.toSet()
+        val selected = choices.filter { it.selected(this, model) }
+        if (selected.isEmpty()) return null
+        return ViewWidgetConfig(selected.associate { choice ->
+            val owner = choice.project?.workspaceId
+            val ids = if (owner != null && owner in available) setOf(owner) else scopes[choice.path]?.intersect(available)
+            if (ids?.isEmpty() == true) return null
+            choice.path to ids
+        })
+    }
+
+    fun toJson(): String = JSONObject().put("scopes", JSONObject().apply {
+        for ((path, ids) in scopes) put(path, if (ids == null) JSONObject.NULL else JSONArray(ids))
+    }).toString()
 
     companion object {
+        private fun strings(a: JSONArray?): Set<String> {
+            if (a == null) return emptySet()
+            return (0 until a.length()).mapNotNull { (a.opt(it) as? String)?.takeIf(String::isNotBlank) }.toSet()
+        }
+
         fun parse(json: String?): ViewWidgetConfig {
             if (json.isNullOrEmpty()) return ViewWidgetConfig()
             val o = try { JSONObject(json) } catch (_: Exception) { return ViewWidgetConfig() }
-            fun strings(key: String): Set<String> {
-                val a = o.optJSONArray(key) ?: return emptySet()
-                return (0 until a.length()).mapNotNull { (a.opt(it) as? String)?.takeIf(String::isNotBlank) }.toSet()
+            if (o.has("scopes")) {
+                val scopes = o.optJSONObject("scopes") ?: return ViewWidgetConfig(emptyMap())
+                return ViewWidgetConfig(scopes.keys().asSequence().associateWith { path ->
+                    if (scopes.isNull(path)) null else strings(scopes.optJSONArray(path))
+                })
             }
 
+            // Older widgets used one workspace choice for every selected path.
             // A widget saved by the single-choice picker has workspaceId, view and optionally projectId.
-            val ids = if (o.has("workspaceIds")) strings("workspaceIds")
+            val ids = if (o.has("workspaceIds")) strings(o.optJSONArray("workspaceIds"))
                 else (o.opt("workspaceId") as? String)?.takeIf(String::isNotBlank)?.let { setOf(it) }
-            val paths = if (o.has("views")) strings("views") else when (o.optString("view")) {
+            val paths = if (o.has("views")) strings(o.optJSONArray("views")) else when (o.optString("view")) {
                 "upcoming" -> setOf("/upcoming")
                 "inbox" -> setOf("/inbox")
                 "project" -> setOfNotNull((o.opt("projectId") as? String)?.takeIf(String::isNotBlank)?.let(WidgetAction::projectPath))
@@ -41,6 +81,15 @@ internal data class ViewWidgetConfig(
 internal data class ViewChoice(val path: String, val label: Int, val project: WidgetModel.Project? = null) {
     fun name(context: Context): String = project?.name ?: context.getString(label)
 
+    /** Legacy selections can have a shared restriction. Never follow a list into a different scope. */
+    fun selected(config: ViewWidgetConfig, publication: WidgetModel?): Boolean {
+        if (path !in config.views) return false
+        if (project == null) return true
+        val ids = config.scopes[path]
+        if (ids != null) return project.workspaceId in ids
+        return publication?.workspaces.orEmpty().none { it.id == project.workspaceId && it.hidden }
+    }
+
     companion object {
         private val builtins = listOf(
             ViewChoice("/today", R.string.widget_today),
@@ -48,8 +97,16 @@ internal data class ViewChoice(val path: String, val label: Int, val project: Wi
             ViewChoice("/inbox", R.string.widget_inbox),
         )
 
-        fun choices(scoped: WidgetModel?): List<ViewChoice> = builtins + scoped?.pickable().orEmpty().map {
-            ViewChoice(WidgetAction.projectPath(it.id), R.string.widget_project, it)
+        fun choices(publication: WidgetModel?): List<ViewChoice> {
+            if (publication == null || publication.locked) return builtins
+            // A scoped publication has saved lists per workspace. Its global views may contain other tasks.
+            val ids = publication.workspaces?.map { it.id }?.toSet()
+            val lists = if (ids == null && publication.workspaceInboxes == null) publication.pickable()
+            else (publication.projects.orEmpty() + publication.workspaceInboxes.orEmpty().flatMap { it.views })
+                .filter { it.name != null && it.workspaceId in ids.orEmpty() }
+            return builtins + lists.map {
+                ViewChoice(WidgetAction.projectPath(it.id), R.string.widget_project, it)
+            }
         }
     }
 }
@@ -60,18 +117,25 @@ internal data class ViewLine(val source: ViewChoice, val item: WidgetModel.Item)
 internal data class ViewContent(val selected: List<ViewChoice>, val lines: List<ViewLine>, val count: Int?) {
     companion object {
         fun resolve(config: ViewWidgetConfig, publication: WidgetModel?, pending: Set<String>): ViewContent {
-            val model = publication?.forWorkspaces(config.workspaceIds)
-            val selected = ViewChoice.choices(model).filter { it.path in config.views }
-            if (model == null || selected.isEmpty()) return ViewContent(selected, emptyList(), null)
+            val selected = ViewChoice.choices(publication).filter { it.selected(config, publication) }
+            if (publication == null || selected.isEmpty()) return ViewContent(selected, emptyList(), null)
 
             val lines = mutableListOf<ViewLine>()
             val seen = mutableSetOf<Pair<String, String?>>()
             var total = 0
             var truncated = false
+            var unknown = publication.locked && config.scopes.values.singleOrNull() == null
             for (source in selected) {
+                val model = if (source.project == null) publication.forWorkspaces(config.scopes[source.path]) else publication
                 val (items, count) = when (source.path) {
-                    "/today" -> model.items(pending) to model.visibleCount(pending)
-                    "/upcoming" -> model.upcomingItems(pending) to model.upcomingCount(pending)
+                    "/today" -> {
+                        if (model.workspaceInboxes?.none { it.todayCount != null } == true) unknown = true
+                        model.items(pending) to model.visibleCount(pending)
+                    }
+                    "/upcoming" -> {
+                        if (model.workspaceInboxes?.none { it.upcoming != null } == true) unknown = true
+                        model.upcomingItems(pending) to model.upcomingCount(pending)
+                    }
                     "/inbox" -> model.inboxItems(pending) to model.inboxCount(pending)
                     else -> {
                         val project = requireNotNull(source.project)
@@ -95,14 +159,7 @@ internal data class ViewContent(val selected: List<ViewChoice>, val lines: List<
                     lines += ViewLine(source, item)
                 }
             }
-            val unknown = when {
-                model.locked && (config.views.size > 1 || config.workspaceIds == null) -> true
-                selected.size > 1 && truncated -> true // Unpublished matches may overlap.
-                model.workspaceInboxes == null -> false
-                "/today" in config.views && model.workspaceInboxes.none { it.todayCount != null } -> true
-                "/upcoming" in config.views && model.workspaceInboxes.none { it.upcoming != null } -> true
-                else -> false
-            }
+            if (selected.size > 1 && truncated) unknown = true // Unpublished matches may overlap.
             return ViewContent(selected, lines, if (unknown) null else total)
         }
     }

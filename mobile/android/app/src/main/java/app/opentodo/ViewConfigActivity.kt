@@ -145,8 +145,8 @@ internal fun ViewConfigSheet(
     onSave: (ViewWidgetConfig) -> Unit,
 ) {
     val kit = Kit.current
-    var workspaceIds by rememberSaveable { mutableStateOf(initial.workspaceIds) }
-    var views by rememberSaveable { mutableStateOf(initial.views) }
+    var workspaceIds by rememberSaveable { mutableStateOf(initial.scopes.values.distinct().singleOrNull()) }
+    var views by rememberSaveable { mutableStateOf(initial.views.toSet()) }
     val workspaces = remember(model) { model?.pickableWorkspaces().orEmpty() }
     val choices = remember(model, workspaceIds) { ViewChoice.choices(model?.forWorkspaces(workspaceIds)) }
     // A refresh or a change of workspace can remove a list while the sheet is open.

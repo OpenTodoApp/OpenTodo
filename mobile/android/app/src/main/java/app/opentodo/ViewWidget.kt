@@ -25,7 +25,8 @@ class ViewWidget : AppWidgetProvider() {
                 if (names.size > 2) "${names.first()} +${names.size - 1}" else names.joinToString(", ")
 
             val title = summary(content.selected.map { it.name(context) }).ifEmpty { context.getString(R.string.widget_view) }
-            val names = model?.pickableWorkspaces().orEmpty().filter { it.id in config.workspaceIds.orEmpty() }.mapNotNull { it.name }
+            val shared = content.selected.map { config.scopes[it.path] }.distinct().singleOrNull() ?: return title
+            val names = model?.pickableWorkspaces().orEmpty().filter { it.id in shared }.mapNotNull { it.name }
             return if (names.isEmpty() || content.selected.singleOrNull()?.project != null) title else "${summary(names)} · $title"
         }
 
