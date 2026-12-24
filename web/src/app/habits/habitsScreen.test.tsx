@@ -18,7 +18,7 @@ import { TaskListView } from '../TaskListView'
 import { RecurrenceField } from '../RecurrenceField'
 import { HabitFormDialog } from './HabitForm'
 import HabitsScreen from './HabitsScreen'
-import { stripGrid, stripHabits } from './TodayStrip'
+import { stripHabits } from './TodayStrip'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', createdAt: 0 } as User
 const originalMedia = window.matchMedia
@@ -169,42 +169,21 @@ describe('the Today strip', () => {
     expect(location.pathname).toBe('/habits')
     await r.unmount()
   })
-  it('Wide cards fit their content and wrap, so every habit shows; stacked ones share a phone row, the rest in "+N" (#2682, today-habits-cards D3)', () => {
-    // A laptop's 950 px list and a 500 px one: every habit shows, no "+N".
-    expect(stripGrid(950, 16, 3)).toEqual({ cols: 0, shown: 3, stacked: false })
-    expect(stripGrid(950, 16, 12)).toEqual({ cols: 0, shown: 12, stacked: false })
-    expect(stripGrid(500, 16, 4)).toEqual({ cols: 0, shown: 4, stacked: false })
-    // A 358 px and a 328 px phone list: three stacked cards and "+N"; 200% text: one and "+N".
-    expect(stripGrid(358, 16, 7)).toEqual({ cols: 3, shown: 3, stacked: true })
-    expect(stripGrid(328, 16, 9)).toEqual({ cols: 3, shown: 3, stacked: true })
-    expect(stripGrid(358, 32, 7)).toEqual({ cols: 1, shown: 1, stacked: true })
-    // Never only "+N": one column still shows a habit beside it.
-    expect(stripGrid(120, 16, 3).shown).toBe(1)
-    expect(stripGrid(358, 16, 4)).toEqual({ cols: 4, shown: 4, stacked: true })
-  })
-
-  it('"+N" counts the folded habits still to do, and goes once they are all kept (today-habits-left)', async () => {
-    const ids: string[] = []
-    for (const title of ['A', 'B', 'C', 'D', 'E']) ids.push(await habit(title, 'every day', '2026-11-11'))
-    // A 358 px phone list: three stacked cards, D and E folded.
+  it('Pills wrap, so every habit shows on a narrow list too, with no "+N" (today-habits-pills D3)', async () => {
+    for (const title of ['A', 'B', 'C', 'D', 'E']) await habit(title, 'every day', '2026-11-11')
     const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(358)
     try {
       const r = await render(<TaskListView route={{ view: 'today' }} />)
-      const more = () => document.querySelector<HTMLElement>('[data-strip-more]')
-      await waitFor(() => more()?.textContent === '+2', '+2')
-      await completeTask(ids[3], { today: '2026-11-11' })
-      await waitFor(() => more()?.textContent === '+1', '+1')
-      expect(more()!.getAttribute('aria-label')).toBe('1 more habit')
-      await completeTask(ids[4], { today: '2026-11-11' })
-      await waitFor(() => more() === null, 'no "+N"')
-      expect(document.querySelectorAll('[data-strip-chip]')).toHaveLength(3)
+      await waitFor(() => document.querySelectorAll('[data-strip-chip]').length === 5, 'five pills')
+      expect(document.querySelector('[data-strip-more]')).toBeNull()
+      expect(document.querySelector('[data-strip]')!.className).toContain('flex-wrap')
       await r.unmount()
     } finally {
       width.mockRestore()
     }
   })
 
-  it('A card shows the measure and keeps the mark of the day: tinted when kept, an amount filled by its share (today-habits-cards D1)', async () => {
+  it('A pill reads its measure and keeps the mark of the day: tinted when kept, an amount filled by its share (today-habits-pills D1, D2)', async () => {
     const read = await habit('Read', 'every day', '2026-11-08')
     for (const d of ['08', '09', '10', '11']) await completeTask(read, { today: `2026-11-${d}` })
     const water = await habit('Water', 'every day', '2026-11-11', { habit_amount: 8, habit_unit: 'glasses' })
@@ -214,10 +193,9 @@ describe('the Today strip', () => {
     expect(card(read).hasAttribute('data-kept-card')).toBe(true)
     expect(card(read).querySelector('[data-ring="done"]')).not.toBeNull()
     expect(card(read).querySelector('[data-strip-measure]')!.textContent).toBe('4 of last 4')
-    // The measure is never cut, and a long title wraps to two lines before it is (#2682).
-    expect(card(read).querySelector('[data-strip-measure]')!.className).toContain('whitespace-nowrap')
-    expect(card(read).querySelector('[data-strip-measure]')!.className).not.toContain('truncate')
-    expect(card(read).querySelector('[data-strip-open] > span')!.className).toContain('line-clamp-2')
+    // The measure is the tooltip and is read, not drawn (D2); the title is one line (D1).
+    expect(card(read).querySelector('[data-strip-measure]')!.closest('.sr-only')).not.toBeNull()
+    expect(card(read).querySelector('[data-strip-open]')!.className).toContain('truncate')
     expect(card(read).querySelector('[data-strip-check]')!.getAttribute('aria-pressed')).toBe('true')
     // An amount habit's mark adds a step and is no toggle.
     const add = card(water).querySelector<HTMLElement>('[data-strip-check]')!
