@@ -13,6 +13,14 @@ name: iOS TestFlight
 # run by hand (it logs what it would write); `skip` uploads only; `submit-only` uploads nothing and
 # submits the build named by `build_number`, already in App Store Connect.
 #
+# Two jobs, so the `release` approval never waits on a scarce runner. ios-build has no environment
+# and no secret: on the xcode-27 label (the only one with the iOS 27 SDK, often short of capacity) it
+# builds the tag's archive unsigned and keeps it as this run's artifact with its SHA-256; it can be
+# re-run until it gets a runner without asking anyone. ios-testflight, behind the approval, takes
+# that artifact, checks the hash, and does the rest on the runner in the repository variable
+# IOS_SIGNING_RUNNER (macos-26 when unset: plenty of capacity; set it to xcode-27 to sign where
+# the archive was built). It never builds code itself.
+#
 # Signing needs no Mac and nothing stored: the archive is built unsigned and signed ad hoc, then
 # scripts/release/appstore.mjs makes an Apple Distribution certificate from a key generated on the
 # runner and one App Store profile per bundle ID through the App Store Connect API, the export
@@ -63,12 +71,94 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The tag's archive, unsigned, built before anyone is asked to approve anything. No environment,
+  # no secret: the build number is the version code here, and the signing job writes the next
+  # free one into every bundle before it signs.
+  ios-build:
+    name: iOS (archive, unsigned)
+    if: inputs.app_store != 'submit-only'
+    runs-on: xcode-27  # the iOS 27 SDK: the app fills an iPhone Duo's inner screen
+    timeout-minutes: 60
+    outputs:
+      sha256: ${{ steps.pack.outputs.sha256 }}
+      commit: ${{ steps.version.outputs.commit }}
+    steps:
+      # Before anything else: the ref must be a release tag (vMAJOR.MINOR.PATCH, a release
+      # candidate allowed for a hand run), checked out below as refs/tags/<tag>, so a branch or a
+      # pull request's head named like a tag cannot be uploaded with the release key.
+      - name: Release tag only
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          if ! printf '%s' "$REF" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$'; then
+            echo "::error::ref must be a release tag such as v1.2.0, got: $REF"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 24
+      # This workflow's own copy of scripts/release runs the Xcode steps on the tag's checkout, so a
+      # tag from before the split can still be built (compatibility, not a security boundary).
+      - name: Release scripts of this workflow's commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-tools
+          sparse-checkout: scripts/release
+          persist-credentials: false
+      - name: Version
+        id: version
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          described=$(git describe --tags --abbrev=0)
+          read -r version code <<< "$(node scripts/release/appstore.mjs version "$described")"
+          read -r asked _ <<< "$(node scripts/release/appstore.mjs version "$REF")"
+          if [ "$asked" != "$version" ]; then
+            echo "::error::$REF is version $asked, but git describe found $described ($version): run it for $described, or remove the extra tag"
+            exit 1
+          fi
+          { echo "version=$version"; echo "code=$code"; echo "commit=$(git rev-parse HEAD)"; } >> "$GITHUB_OUTPUT"
+      - name: Newest Xcode
+        run: release-tools/scripts/release/ios-testflight.sh xcode
+      - name: Archive, unsigned
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          CODE: ${{ steps.version.outputs.code }}
+        run: OPENTODO_ROOT="$GITHUB_WORKSPACE" release-tools/scripts/release/ios-testflight.sh build "$RUNNER_TEMP/OpenTodo.xcarchive" "$VERSION" "$CODE"
+      - name: Pack the archive and its SHA-256
+        id: pack
+        run: |
+          cd "$RUNNER_TEMP"
+          ditto -c -k --norsrc --noextattr --keepParent OpenTodo.xcarchive OpenTodo.xcarchive.zip
+          sum=$(shasum -a 256 OpenTodo.xcarchive.zip | cut -d' ' -f1)
+          echo "sha256=$sum" >> "$GITHUB_OUTPUT"
+          echo "OpenTodo.xcarchive.zip $sum"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-archive-unsigned
+          path: ${{ runner.temp }}/OpenTodo.xcarchive.zip
+          retention-days: 30  # an approval can wait that long
+          if-no-files-found: error
+
   ios-testflight:
     name: iOS (TestFlight upload)
-    runs-on: xcode-27  # the iOS 27 SDK: the app fills an iPhone Duo's inner screen
-    timeout-minutes: 100
+    needs: ios-build
+    # submit-only uploads nothing, so it needs no archive: ios-build is skipped then.
+    if: ${{ !cancelled() && (needs.ios-build.result == 'success' || (needs.ios-build.result == 'skipped' && inputs.app_store == 'submit-only')) }}
+    runs-on: ${{ vars.IOS_SIGNING_RUNNER || 'macos-26' }}
+    timeout-minutes: 90
     environment: release
     env:
+      # The Xcode steps: this workflow's ios-testflight.sh on the tag's checkout.
+      TOOLS: release-tools/scripts/release
+      OPENTODO_ROOT: ${{ github.workspace }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -107,6 +197,30 @@ jobs:
           ref: refs/tags/${{ inputs.ref }}
           # The version comes from the last tag (git describe), so the history and tags are needed.
           fetch-depth: 0
+          persist-credentials: false
+      # The tag may not move between the build and the approval: the archive, the entitlements and
+      # the CHANGELOG come from the one commit ios-build archived.
+      - name: The commit ios-build archived
+        if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
+        env:
+          BUILT: ${{ needs.ios-build.outputs.commit }}
+        run: |
+          head=$(git rev-parse HEAD)
+          if [ -z "$BUILT" ] || [ "$head" != "$BUILT" ]; then
+            echo "::error::the tag is now $head, but ios-build archived ${BUILT:-nothing}: run the workflow again"
+            exit 1
+          fi
+      # This workflow's own copy of scripts/release: the Xcode steps run it on the tag's checkout,
+      # and the submission runs its appstore.mjs, so an older tag can still be signed and submitted
+      # (compatibility, not a security boundary: the tag's own scripts run in this job too).
+      - name: Release scripts of this workflow's commit
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-tools
+          sparse-checkout: scripts/release
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.secrets.outputs.ready == 'true'
         with:
@@ -137,22 +251,46 @@ jobs:
           { echo "version=$version"; echo "build=$build"; echo "app_id=$app_id"; } >> "$GITHUB_OUTPUT"
       - name: Newest Xcode
         if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
-        run: scripts/release/ios-testflight.sh xcode
-      - name: Archive, unsigned, then signed ad hoc with the entitlements
+        run: release-tools/scripts/release/ios-testflight.sh xcode
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
+        with:
+          name: ios-archive-unsigned
+          path: ${{ runner.temp }}/unsigned
+      # Only the archive ios-build made in this run, byte for byte.
+      - name: The unsigned archive, checked against its SHA-256
+        if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
+        env:
+          EXPECTED: ${{ needs.ios-build.outputs.sha256 }}
+        run: |
+          zip="$RUNNER_TEMP/unsigned/OpenTodo.xcarchive.zip"
+          sum=$(shasum -a 256 "$zip" | cut -d' ' -f1)
+          if [ -z "$EXPECTED" ] || [ "$sum" != "$EXPECTED" ]; then
+            echo "::error::the archive's SHA-256 is $sum, but ios-build packed ${EXPECTED:-nothing}"
+            exit 1
+          fi
+          out="$RUNNER_TEMP/unsigned/x"
+          ditto -x -k "$zip" "$out"
+          if [ "$(ls -A "$out")" != "OpenTodo.xcarchive" ]; then
+            echo "::error::the artifact holds more than OpenTodo.xcarchive: $(ls -A "$out" | tr '\n' ' ')"
+            exit 1
+          fi
+          mv "$out/OpenTodo.xcarchive" "$ARCHIVE"
+      - name: Build number, then signed ad hoc with the entitlements
         if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
         env:
           VERSION: ${{ steps.version.outputs.version }}
           BUILD: ${{ steps.version.outputs.build }}
-        run: scripts/release/ios-testflight.sh archive "$ARCHIVE" "$VERSION" "$BUILD" "$APPLE_TEAM_ID"
+        run: '"$TOOLS"/ios-testflight.sh adhoc "$ARCHIVE" "$VERSION" "$BUILD" "$APPLE_TEAM_ID"'
       - name: This run's distribution certificate and App Store profiles
         if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
         run: |
-          scripts/release/ios-testflight.sh csr "$SIGNING"
+          "$TOOLS"/ios-testflight.sh csr "$SIGNING"
           node scripts/release/appstore.mjs sign "$SIGNING"
-          scripts/release/ios-testflight.sh keychain "$SIGNING"
+          "$TOOLS"/ios-testflight.sh keychain "$SIGNING"
       - name: Export for the App Store, then check its signature
         if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
-        run: scripts/release/ios-testflight.sh export "$ARCHIVE" "$SIGNING" "$RUNNER_TEMP/export"
+        run: '"$TOOLS"/ios-testflight.sh export "$ARCHIVE" "$SIGNING" "$RUNNER_TEMP/export"'
       - name: Upload to TestFlight
         id: upload
         if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
@@ -163,7 +301,7 @@ jobs:
         run: |
           export ASC_KEY_FILE="$RUNNER_TEMP/asc-keys/AuthKey_$ASC_KEY_ID.p8"
           node scripts/release/appstore.mjs key-file "$ASC_KEY_FILE"
-          scripts/release/ios-testflight.sh upload "$RUNNER_TEMP"/export/*.ipa "$APP_ID" "$VERSION" "$BUILD"
+          "$TOOLS"/ios-testflight.sh upload "$RUNNER_TEMP"/export/*.ipa "$APP_ID" "$VERSION" "$BUILD"
       - name: What to test
         if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
         env:
@@ -176,16 +314,9 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           BUILD: ${{ steps.version.outputs.build }}
         run: node scripts/release/appstore.mjs processed "$VERSION" "$BUILD"
-      # The submission runs this workflow's own copy of scripts/release (its exact commit, the
-      # trust of this file), so a tag from before `submit` existed can still be submitted. The
-      # What's New text is the tag's own CHANGELOG.md (ios-distribution D10).
-      - name: Release scripts of this workflow's commit
-        if: steps.secrets.outputs.ready == 'true' && !contains(inputs.ref, '-rc.') && (inputs.app_store == 'submit' || inputs.app_store == 'dry-run' || inputs.app_store == 'submit-only')
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: release-tools
-          sparse-checkout: scripts/release
+      # The submission runs this workflow's own copy of scripts/release (checked out above), so a
+      # tag from before `submit` existed can still be submitted. The What's New text is the tag's
+      # own CHANGELOG.md (ios-distribution D10).
       # A final tag only (vX.Y.Z, checked above); a build still processing is left for a run again.
       - name: Submit for App Store review (a final tag)
         id: submit
@@ -205,7 +336,7 @@ jobs:
         run: |
           status=0
           if [ "$UPLOADED" != "true" ] && [ -f "$SIGNING/state.json" ]; then node scripts/release/appstore.mjs cleanup "$SIGNING" || status=$?; fi
-          scripts/release/ios-testflight.sh cleanup "$SIGNING" || status=$?
+          "$TOOLS"/ios-testflight.sh cleanup "$SIGNING" || status=$?
           rm -rf "$RUNNER_TEMP/asc-keys"
           exit $status
       - name: Summary
