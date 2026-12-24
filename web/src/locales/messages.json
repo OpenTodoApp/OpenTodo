@@ -17149,7 +17149,8 @@
     "web/src/app/completed/CompletedBar.tsx",
     "web/src/app/palette/modes.ts",
     "web/src/app/routines/pickers.tsx",
-    "web/src/phone/components/PhonePageHeader.tsx"
+    "web/src/phone/components/PhonePageHeader.tsx",
+    "web/src/ui/patterns/Sidebar.tsx"
   ],
   "Search Help for “{query}”": [
     "web/src/app/palette/registry.ts"
