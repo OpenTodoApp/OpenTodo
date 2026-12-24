@@ -5,6 +5,7 @@
 // notices are toasts, and the rituals Focus and Close the day have no add button.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { db } from '../lib/db'
 import { createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
@@ -111,3 +112,6 @@ describe('the rituals keep nothing else on screen', () => {
     await r.unmount()
   })
 })
+
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page') })

@@ -146,10 +146,13 @@ export function setUpcomingStartsWithToday(on: boolean): Promise<void> {
 /** How a task opens from a list (OpenSpec change task-side-panel, D1): its page, or a side panel beside the list. */
 export type TaskOpenPref = 'page' | 'panel' | 'dialog'
 
-/** The stored choice; empty or unknown (a newer client) reads as 'page' without rewriting the row. */
+/**
+ * The stored choice. Empty reads as 'panel', the default (calm-precise-desktop D6); an unknown
+ * value (a newer client) reads as 'page'. Neither rewrites the row.
+ */
 export function readTaskOpen(row: Partial<UserPrefs> | null | undefined): TaskOpenPref {
   const v = row?.task_open
-  return v === 'panel' || v === 'dialog' ? v : 'page'
+  return !v ? 'panel' : v === 'panel' || v === 'dialog' ? v : 'page'
 }
 
 /** Chooses how tasks open; an ordinary op, so it works offline and reaches the account's other devices. */
