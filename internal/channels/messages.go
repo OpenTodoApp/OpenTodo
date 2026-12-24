@@ -230,6 +230,20 @@ var texts = map[string]map[string]string{
 		txtPageDoneBy: "{name} ukończył(a) zadanie na jego stronie", txtPageReopenedBy: "{name} ponownie otworzył(a) zadanie na jego stronie",
 		txtTestTitle: "Test z OpenTodo", txtTestBody: "Ten kanał działa.", txtGuest: "Gość",
 	},
+	"sv": {
+		txtCompleted: "En uppgift som tilldelats dig har slutförts", txtReopened: "En uppgift som tilldelats dig har öppnats igen",
+		txtCompletedBy: "{name} slutförde den här uppgiften", txtReopenedBy: "{name} öppnade den här uppgiften igen",
+		txtTurn: "Det är din tur på en uppgift", txtTurnWith: "Det är din tur",
+		txtRoutine:       "En rutin har skickat dig ett meddelande",
+		txtRoutineFailed: "En rutin misslyckades", txtRoutineFailedWith: "Den slutfördes inte. Öppna körningen för att se varför.",
+		txtReminder: "En påminnelse är aktuell", txtAssigned: "En uppgift har tilldelats dig", txtMentioned: "Du har nämnts",
+		txtUnblocked: "En uppgift som tilldelats dig är redo att påbörjas", txtPageReplied: "En gäst svarade på en uppgiftssida",
+		txtPageDone: "En gäst slutförde en uppgiftssida", txtPageReopened: "En gäst öppnade en uppgiftssida igen",
+		txtReminderWith: "Påminnelse", txtAssignedBy: "{name} tilldelade dig den här uppgiften", txtMentionedBy: "{name} nämnde dig",
+		txtUnblockedWith: "Redo att påbörjas", txtPageRepliedBy: "{name} svarade på uppgiftssidan",
+		txtPageDoneBy: "{name} slutförde uppgiften på dess sida", txtPageReopenedBy: "{name} öppnade uppgiften igen på dess sida",
+		txtTestTitle: "Test från OpenTodo", txtTestBody: "Den här kanalen fungerar.", txtGuest: "En gäst",
+	},
 }
 
 func text(lang, key, name string) string {

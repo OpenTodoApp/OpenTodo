@@ -1,0 +1,9 @@
+Bekräfta ditt OpenTodo-konto
+
+Det här är en bekräftelse av en registrering från OpenTodo.
+
+Någon har registrerat sig på {{.Origin}} med {{.Email}}. Öppna den här länken och tryck på knappen på sidan för att skapa kontot:
+
+{{.Link}}
+
+Länken går ut om {{.Expiry}}. Om du inte har registrerat dig kan du bortse från det här meddelandet: inget konto skapas.

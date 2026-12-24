@@ -547,6 +547,7 @@ func TestDigestWordsForLateTasks(t *testing.T) {
 		"zh": "更早仍未完成", "nl": "Nog open van eerder", "tr": "Önceden açık kalanlar", "pl": "Nadal otwarte z wcześniej",
 		"ca": "Encara obertes d’abans",
 		"ru": "Ещё открыто с прошлых недель",
+		"sv": "Fortfarande öppna sedan tidigare",
 	}
 	// The old headings, matched as whole lines where the word also names a measurement.
 	old := map[string]*regexp.Regexp{
@@ -557,6 +558,7 @@ func TestDigestWordsForLateTasks(t *testing.T) {
 		"pl": regexp.MustCompile(`(?i)zaległ|przetermin`),
 		"ca": regexp.MustCompile(`(?i)vençud|(?m)^Endarrerides$`),
 		"ru": regexp.MustCompile(`(?i)просроч`),
+		"sv": regexp.MustCompile(`(?i)försen|förfall`),
 	}
 	for _, lang := range Languages {
 		m := Message{Kind: KindDigest, To: "ana@example.com", Lang: lang, Origin: "https://todo.example.com",

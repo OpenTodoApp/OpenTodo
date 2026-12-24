@@ -69,6 +69,12 @@
             "state": "translated",
             "value": "%@ в %@"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kl. %@"
+          }
         }
       }
     },
@@ -139,6 +145,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, выполнено"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, klar"
           }
         }
       }
@@ -211,6 +223,12 @@
             "state": "translated",
             "value": "сегодня выполнено %lld из %lld"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld av %lld klara idag"
+          }
         }
       }
     },
@@ -281,6 +299,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "выполнено %lld из %lld · осталось %lld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld av %lld klara · %lld kvar"
           }
         }
       }
@@ -353,6 +377,12 @@
             "state": "translated",
             "value": "выполнено %lld из %lld подзадач"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld av %lld deluppgifter slutförda"
+          }
         }
       }
     },
@@ -423,6 +453,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Задач: %lld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld uppgifter"
           }
         }
       }
@@ -495,6 +531,12 @@
             "state": "translated",
             "value": "сегодня %lld"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld idag"
+          }
         }
       }
     },
@@ -565,6 +607,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "сегодня %lld · просрочено %lld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld idag · %lld försenade"
           }
         }
       }
@@ -637,6 +685,12 @@
             "state": "translated",
             "value": "%lld дн."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d"
+          }
         }
       }
     },
@@ -707,6 +761,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld дн. сверх"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d över"
           }
         }
       }
@@ -779,6 +839,12 @@
             "state": "translated",
             "value": "1 задача"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 uppgift"
+          }
         }
       }
     },
@@ -849,6 +915,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Открытые задачи проекта или сохранённого представления"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De öppna uppgifterna i ett projekt eller en sparad vy"
           }
         }
       }
@@ -921,6 +993,12 @@
             "state": "translated",
             "value": "Добавить задачу"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till uppgift"
+          }
         }
       }
     },
@@ -991,6 +1069,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перерыв окончен"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausen är slut"
           }
         }
       }
@@ -1063,6 +1147,12 @@
             "state": "translated",
             "value": "Отмена"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avbryt"
+          }
         }
       }
     },
@@ -1133,6 +1223,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сменить сервер?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byta server?"
           }
         }
       }
@@ -1205,6 +1301,12 @@
             "state": "translated",
             "value": "Несинхронизированные изменения пропадут. Задачи останутся на сервере."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändringar som inte har nått servern går förlorade. Dina uppgifter finns kvar på servern."
+          }
         }
       }
     },
@@ -1275,6 +1377,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выполнить %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutför %@"
           }
         }
       }
@@ -1347,6 +1455,12 @@
             "state": "translated",
             "value": "Выполнить задачу"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutför en uppgift"
+          }
         }
       }
     },
@@ -1417,6 +1531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выполнить задачу"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutför uppgift"
           }
         }
       }
@@ -1489,6 +1609,12 @@
             "state": "translated",
             "value": "Выполненные"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutförda"
+          }
         }
       }
     },
@@ -1559,6 +1685,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выполнено: %@."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutförde %@."
           }
         }
       }
@@ -1631,6 +1763,12 @@
             "state": "translated",
             "value": "Выполнено по дням: %@"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutförda per dag: %@"
+          }
         }
       }
     },
@@ -1701,6 +1839,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подключиться"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anslut"
           }
         }
       }
@@ -1773,6 +1917,12 @@
             "state": "translated",
             "value": "Дата"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum"
+          }
         }
       }
     },
@@ -1843,6 +1993,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Крайний срок %@, %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deadline %@, %@"
           }
         }
       }
@@ -1915,6 +2071,12 @@
             "state": "translated",
             "value": "Закрыть"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stäng"
+          }
         }
       }
     },
@@ -1985,6 +2147,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выполнено"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klar"
           }
         }
       }
@@ -2057,6 +2225,12 @@
             "state": "translated",
             "value": "Срок"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planerat datum"
+          }
         }
       }
     },
@@ -2127,6 +2301,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Найти задачи"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hitta uppgifter"
           }
         }
       }
@@ -2199,6 +2379,12 @@
             "state": "translated",
             "value": "Сеанс фокуса"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fokuspass"
+          }
         }
       }
     },
@@ -2269,6 +2455,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Главная"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hemma"
           }
         }
       }
@@ -2341,6 +2533,12 @@
             "state": "translated",
             "value": "Сколько задач вы выполнили за неделю"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hur många uppgifter du har slutfört den här veckan"
+          }
         }
       }
     },
@@ -2411,6 +2609,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Входящие"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inkorg"
           }
         }
       }
@@ -2489,6 +2693,12 @@
             "state": "translated",
             "value": "Входящие"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inkorg"
+          }
         }
       }
     },
@@ -2559,6 +2769,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Заблокировано. Откройте OpenTodo на iPhone, чтобы увидеть задачи."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låst. Öppna OpenTodo på din iPhone för att se dina uppgifter."
           }
         }
       }
@@ -2631,6 +2847,12 @@
             "state": "translated",
             "value": "Заблокировано. Откройте OpenTodo, чтобы увидеть задачи."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låst. Öppna OpenTodo för att se dina uppgifter."
+          }
         }
       }
     },
@@ -2701,6 +2923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Заблокировано: только число за сегодня"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låst: bara dagens antal"
           }
         }
       }
@@ -2773,6 +3001,12 @@
             "state": "translated",
             "value": "Длинный перерыв"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lång paus"
+          }
         }
       }
     },
@@ -2843,6 +3077,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ перемещено в %@."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flyttade %@ till %@."
           }
         }
       }
@@ -2915,6 +3155,12 @@
             "state": "translated",
             "value": "Новая заметка"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny anteckning"
+          }
         }
       }
     },
@@ -2985,6 +3231,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Новая голосовая заметка"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny röstanteckning"
           }
         }
       }
@@ -3057,6 +3309,12 @@
             "state": "translated",
             "value": "Далее"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nästa"
+          }
         }
       }
     },
@@ -3127,6 +3385,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Адрес не отвечает. Проверьте адрес и соединение."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget svar från den adressen. Kontrollera adressen och din anslutning."
           }
         }
       }
@@ -3199,6 +3463,12 @@
             "state": "translated",
             "value": "Нет связи с сервером."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen anslutning till din server."
+          }
         }
       }
     },
@@ -3269,6 +3539,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подходящих открытых задач нет."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hittar ingen matchande öppen uppgift."
           }
         }
       }
@@ -3341,6 +3617,12 @@
             "state": "translated",
             "value": "Во «Входящих» пусто."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget i Inkorgen."
+          }
         }
       }
     },
@@ -3411,6 +3693,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "На сегодня всё сделано."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget kvar för idag."
           }
         }
       }
@@ -3483,6 +3771,12 @@
             "state": "translated",
             "value": "Здесь ничего не осталось."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget kvar här."
+          }
         }
       }
     },
@@ -3553,6 +3847,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Откройте OpenTodo один раз, чтобы увидеть здесь сегодняшние задачи."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna OpenTodo en gång för att se dagen här."
           }
         }
       }
@@ -3625,6 +3925,12 @@
             "state": "translated",
             "value": "Откройте OpenTodo, чтобы заполнить виджет."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna OpenTodo för att fylla den här widgeten."
+          }
         }
       }
     },
@@ -3695,6 +4001,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Открыть «Сегодня»"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Idag"
           }
         }
       }
@@ -3767,6 +4079,12 @@
             "state": "translated",
             "value": "Открыть меню"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna meny"
+          }
         }
       }
     },
@@ -3837,6 +4155,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Открыть быстрое добавление"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna snabbinmatning"
           }
         }
       }
@@ -3909,6 +4233,12 @@
             "state": "translated",
             "value": "OpenTodo не ответил. Откройте его и попробуйте снова."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo svarade inte. Öppna appen och försök igen."
+          }
         }
       }
     },
@@ -3979,6 +4309,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Напоминание OpenTodo"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Påminnelse från OpenTodo"
           }
         }
       }
@@ -4051,6 +4387,12 @@
             "state": "translated",
             "value": "OpenTodo работает на вашем сервере. Введите адрес, по которому вы заходите в браузере."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo körs på din egen server. Ange adressen som du använder i webbläsaren."
+          }
         }
       }
     },
@@ -4121,6 +4463,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Просрочено"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Försenade"
           }
         }
       }
@@ -4193,6 +4541,12 @@
             "state": "translated",
             "value": "Пауза"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa"
+          }
         }
       }
     },
@@ -4263,6 +4617,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "На паузе"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausad"
           }
         }
       }
@@ -4335,6 +4695,12 @@
             "state": "translated",
             "value": "Выберите проект или сохранённое представление."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj projektet eller den sparade vyn som ska visas."
+          }
         }
       }
     },
@@ -4405,6 +4771,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Основные разделы"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huvudnavigering"
           }
         }
       }
@@ -4477,6 +4849,12 @@
             "state": "translated",
             "value": "Приоритет %lld"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prioritet %lld"
+          }
         }
       }
     },
@@ -4547,6 +4925,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проект"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt"
           }
         }
       }
@@ -4619,6 +5003,12 @@
             "state": "translated",
             "value": "Проекты"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt"
+          }
         }
       }
     },
@@ -4689,6 +5079,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Удалить сервер и его данные"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort servern och dess data"
           }
         }
       }
@@ -4761,6 +5157,12 @@
             "state": "translated",
             "value": "Перенести задачу"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boka om en uppgift"
+          }
         }
       }
     },
@@ -4831,6 +5233,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Продолжить"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortsätt"
           }
         }
       }
@@ -4903,6 +5311,12 @@
             "state": "translated",
             "value": "Сохранённое представление"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparad vy"
+          }
         }
       }
     },
@@ -4973,6 +5387,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скажите задачу с днём и временем."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Säg en uppgift med dag och tid."
           }
         }
       }
@@ -5045,6 +5465,12 @@
             "state": "translated",
             "value": "Поиск"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sök"
+          }
         }
       }
     },
@@ -5115,6 +5541,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Адрес сервера"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveradress"
           }
         }
       }
@@ -5187,6 +5619,12 @@
             "state": "translated",
             "value": "Сеанс завершён"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passet är klart"
+          }
         }
       }
     },
@@ -5257,6 +5695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Короткий перерыв"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kort paus"
           }
         }
       }
@@ -5329,6 +5773,12 @@
             "state": "translated",
             "value": "Войти здесь"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logga in här"
+          }
         }
       }
     },
@@ -5399,6 +5849,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отложить на 10 мин"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snooza 10 min"
           }
         }
       }
@@ -5471,6 +5927,12 @@
             "state": "translated",
             "value": "Остановить"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppa"
+          }
         }
       }
     },
@@ -5541,6 +6003,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Задача"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppgift"
           }
         }
       }
@@ -5613,6 +6081,12 @@
             "state": "translated",
             "value": "Этот адрес не отвечает как сервер OpenTodo."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den adressen svarar inte som en OpenTodo-server."
+          }
         }
       }
     },
@@ -5683,6 +6157,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этот адрес не подходит."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det är ingen användbar adress."
           }
         }
       }
@@ -5755,6 +6235,12 @@
             "state": "translated",
             "value": "Сертификату этого сервера не доверяют."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den serverns certifikat är inte betrott."
+          }
         }
       }
     },
@@ -5825,6 +6311,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этой задачи больше нет."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den uppgiften finns inte längre."
           }
         }
       }
@@ -5897,6 +6389,12 @@
             "state": "translated",
             "value": "Не удалось загрузить приложение."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appen kunde inte läsas in."
+          }
         }
       }
     },
@@ -5967,6 +6465,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Устройство не доверяет сертификату этого сервера."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här enheten litar inte på den serverns certifikat."
           }
         }
       }
@@ -6039,6 +6543,12 @@
             "state": "translated",
             "value": "По этому адресу веб-страница, а не сервер OpenTodo. Если ваш сервер закрыт страницей входа, войдите здесь; иначе проверьте адрес."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här adressen svarar med en webbsida, inte som en OpenTodo-server. Om din server ligger bakom en inloggningssida loggar du in på den här; annars kontrollerar du adressen."
+          }
         }
       }
     },
@@ -6109,6 +6619,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Это соединение не зашифровано."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här anslutningen är inte krypterad."
           }
         }
       }
@@ -6181,6 +6697,12 @@
             "state": "translated",
             "value": "Так выглядит напоминание."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Så här ser en påminnelse ut."
+          }
         }
       }
     },
@@ -6251,6 +6773,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этот список из %@."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här listan är från %@."
           }
         }
       }
@@ -6323,6 +6851,12 @@
             "state": "translated",
             "value": "Этого проекта больше нет. Нажмите и удерживайте, чтобы выбрать другой."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projektet finns inte längre. Håll fingret på widgeten för att välja ett annat."
+          }
         }
       }
     },
@@ -6393,6 +6927,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер закрыт страницей входа. Войдите здесь — приложение подключится, как только вы пройдёте вход."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här servern ligger bakom en inloggningssida. Logga in på den här; appen ansluter så snart du är igenom."
           }
         }
       }
@@ -6465,6 +7005,12 @@
             "state": "translated",
             "value": "К этому серверу нужно подключаться по https."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här servern måste nås via https."
+          }
         }
       }
     },
@@ -6535,6 +7081,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сегодня"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idag"
           }
         }
       }
@@ -6607,6 +7159,12 @@
             "state": "translated",
             "value": "Сегодняшние и просроченные задачи с вашего сервера."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagens och försenade uppgifter från din egen server."
+          }
         }
       }
     },
@@ -6677,6 +7235,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нажмите и удерживайте, чтобы выбрать проект."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Håll fingret på widgeten för att välja ett projekt."
           }
         }
       }
@@ -6749,6 +7313,12 @@
             "state": "translated",
             "value": "Попробовать снова"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Försök igen"
+          }
         }
       }
     },
@@ -6819,6 +7389,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сначала разблокируйте OpenTodo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås upp OpenTodo först."
           }
         }
       }
@@ -6891,6 +7467,12 @@
             "state": "translated",
             "value": "Разблокируйте, чтобы увидеть сегодняшние задачи."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås upp för att se dagen."
+          }
         }
       }
     },
@@ -6961,6 +7543,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Предстоящие"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommande"
           }
         }
       }
@@ -7039,6 +7627,12 @@
             "state": "translated",
             "value": "Предстоящие"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommande"
+          }
         }
       }
     },
@@ -7109,6 +7703,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обновлено %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppdaterad %@"
           }
         }
       }
@@ -7181,6 +7781,12 @@
             "state": "translated",
             "value": "Использовать %@"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd %@"
+          }
         }
       }
     },
@@ -7251,6 +7857,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Что сегодня"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad som händer idag"
           }
         }
       }
@@ -7323,6 +7935,12 @@
             "state": "translated",
             "value": "Слова"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sökord"
+          }
         }
       }
     },
@@ -7393,6 +8011,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Работа"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbete"
           }
         }
       }
@@ -7465,6 +8089,12 @@
             "state": "translated",
             "value": "Работа · %lld из %lld"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbete · %lld av %lld"
+          }
         }
       }
     },
@@ -7535,6 +8165,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Следующая задача и число на сегодня."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din nästa uppgift och antalet uppgifter idag."
           }
         }
       }
@@ -7607,6 +8243,12 @@
             "state": "translated",
             "value": "Ваши задачи без проекта и даты"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dina uppgifter utan projekt eller datum"
+          }
         }
       }
     },
@@ -7677,6 +8319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "выполнено сегодня"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "klara idag"
           }
         }
       }
@@ -7749,6 +8397,12 @@
             "state": "translated",
             "value": "через %lld ч %lld мин"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "om %lld tim %lld min"
+          }
         }
       }
     },
@@ -7820,6 +8474,12 @@
             "state": "translated",
             "value": "через %lld мин"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "om %lld min"
+          }
         }
       }
     },
@@ -7890,6 +8550,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "к выполнению"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kvar"
           }
         }
       }

@@ -70,6 +70,12 @@
             "state": "translated",
             "value": "Добавить задачу"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till uppgift"
+          }
         }
       }
     },
@@ -142,6 +148,12 @@
             "state": "translated",
             "value": "Сменить сервер"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byt server"
+          }
         }
       }
     },
@@ -206,6 +218,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo включает ваши срочные напоминания как будильники."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo ringer dina brådskande påminnelser som larm."
           }
         }
       }
@@ -272,6 +290,12 @@
             "state": "translated",
             "value": "OpenTodo использует Face ID, чтобы разблокировать ваши зашифрованные задачи на этом iPhone."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo använder Face ID för att låsa upp dina krypterade uppgifter på den här iPhonen."
+          }
         }
       }
     },
@@ -337,6 +361,12 @@
             "state": "translated",
             "value": "OpenTodo использует ваше местоположение, только когда вы выбираете «Использовать моё местоположение» для задачи."
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo använder din plats bara när du väljer Använd min plats för en uppgift."
+          }
         }
       }
     },
@@ -401,6 +431,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo сохраняет выбранные вами изображения в вашу медиатеку."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo sparar bilderna du väljer i ditt bildbibliotek."
           }
         }
       }
@@ -474,6 +510,12 @@
             "state": "translated",
             "value": "Сегодня"
           }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idag"
+          }
         }
       }
     },
@@ -545,6 +587,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Голосовая заметка"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Röstanteckning"
           }
         }
       }

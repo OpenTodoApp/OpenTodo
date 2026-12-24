@@ -1,0 +1,9 @@
+{{.Inviter}} har bjudit in dig till OpenTodo
+
+Det här är en inbjudan till OpenTodo.
+
+{{.Inviter}} har bjudit in {{.Email}} till OpenTodo-servern på {{.Origin}}. Öppna den här länken för att skapa ditt konto:
+
+{{.Link}}
+
+Länken går ut om {{.Expiry}}. Om du inte känner {{.Inviter}} kan du bortse från det här meddelandet.

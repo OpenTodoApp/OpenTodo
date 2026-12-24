@@ -1,0 +1,9 @@
+Förfrågan mottagen
+
+Det här är en bekräftelse från OpenTodo.
+
+Teamet på {{.Origin}} har tagit emot din förfrågan ”{{.Title}}”. Följ den och svara teamet på dess sida:
+
+{{.Link}}
+
+Länken går inte ut. Behåll den för dig själv: alla som har den kan läsa förfrågan och svara.
