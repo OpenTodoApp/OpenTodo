@@ -308,10 +308,11 @@ export const OVERLAYS = {
     await trigger.click()
     return { overlay: p.getByRole('dialog', { name: 'Notifications' }), trigger, kind: 'popover' }
   },
-  // Search and commands (search-and-command-palette 1.3), from the header button.
+  // Search and commands (search-and-command-palette 1.3), from the header button, or from 768 px
+  // with a fine pointer the sidebar's Search field that takes its place (calm-precise-desktop D2).
   async 'command-palette'(p) {
     await openSidebar(p)
-    const trigger = p.locator('[data-palette-button]')
+    const trigger = p.locator('[data-palette-button]:visible, [data-palette-field]:visible').first()
     await trigger.click()
     const overlay = p.getByRole('dialog', { name: 'Search and commands' })
     await overlay.getByRole('option').first().waitFor()
