@@ -111,8 +111,10 @@ function projectPath(v: View, id: string): string {
   return parts.join('/')
 }
 
+const named = (v: View, id: string, name: string) => eqFold(goTrim(v.text('project', id, 'name')), goTrim(name))
+
 function childNamed(v: View, parent: string, name: string): string {
-  const found = S.ids(v.s, 'project').filter((id) => v.projectLive(id) && v.parentOf(id) === parent && eqFold(goTrim(v.text('project', id, 'name')), goTrim(name)))
+  const found = S.ids(v.s, 'project').filter((id) => v.projectLive(id) && v.parentOf(id) === parent && named(v, id, name))
   sortByPosition(v.s, 'project', found)
   return found[0] ?? ''
 }
@@ -123,7 +125,7 @@ function projectByPath(v: View, text: string): [string, boolean] {
   let cur = ''
   for (const part of t.split('/')) if ((cur = childNamed(v, cur, part)) === '') break
   if (cur !== '') return [cur, true]
-  const found = S.ids(v.s, 'project').filter((id) => v.projectLive(id) && eqFold(goTrim(v.text('project', id, 'name')), t))
+  const found = S.ids(v.s, 'project').filter((id) => v.projectLive(id) && named(v, id, t))
   return found.length === 1 ? [found[0], true] : ['', false]
 }
 
