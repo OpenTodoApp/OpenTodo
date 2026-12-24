@@ -10,6 +10,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.format.DateFormat
 import android.view.View
 import android.widget.RemoteViews
@@ -56,6 +58,18 @@ object WidgetStore {
         prefs.clearWidgetThemes()
         redraw(context)
     }
+
+    /**
+     * Draws every widget again once a picker sheet has closed (#3304). Some home screens (Pixel
+     * launcher on Android 17) put back the widget's earlier header when the sheet over them closes,
+     * though the list kept the new data; a second draw after the sheet is gone settles it.
+     */
+    fun redrawAfterSheet(context: Context) {
+        val app = context.applicationContext
+        Handler(Looper.getMainLooper()).postDelayed({ redraw(app) }, SHEET_REDRAW_MS)
+    }
+
+    const val SHEET_REDRAW_MS = 400L
 
     fun redraw(context: Context) {
         val m = AppWidgetManager.getInstance(context)

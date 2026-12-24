@@ -313,3 +313,33 @@ func TestTickTickHabitsUntrusted(t *testing.T) {
 		t.Errorf("XFD1 → %d", c)
 	}
 }
+
+// TickTick's own spellings from a real export (#3574): a target written
+// "every week 3 days", several reminder times, a custom count unit and a
+// "null" quote.
+func TestTickTickHabitsExportSpellings(t *testing.T) {
+	sheet := func(info string) xlsxSheet {
+		return xlsxSheet{Name: "H", Rows: []xlsxRow{{N: 1, Cells: []string{"Basic Information\n" + info}}}}
+	}
+	for _, c := range []struct {
+		info, rule, period string
+		target             int
+		amount             float64
+		unit, quote        string
+		reminder           bool
+	}{
+		{"Habit Name: A\nQuote: \nHabit Status: NORMAL\nGoal: 1 Count/day\nReminder: \nFrequency: every week 3 days", "every day", "week", 3, 0, "", "", false},
+		{"Habit Name: B\nQuote: null\nGoal: 1 Count/day\nReminder: 10:30 12:30 \nFrequency: every 5 days", "every 5 days", "", 0, 0, "", "", true},
+		{"Habit Name: C\nQuote: null\nGoal: 4 click/day\nReminder: 10:30 \nFrequency: every day", "every day", "", 0, 4, "click", "", true},
+		{"Habit Name: D\nQuote: Keep going\nFrequency: every month 10 days", "every day", "month", 10, 0, "", "Keep going", false},
+	} {
+		row, reminder, ok := tickTickHabitSheet(sheet(c.info), time.UTC)
+		if !ok || row.Err != "" {
+			t.Fatalf("%q: ok %v, %+v", c.info, ok, row)
+		}
+		h := row.Habit
+		if row.Recurrence != c.rule || h.Period != c.period || h.Target != c.target || h.Amount != c.amount || h.Unit != c.unit || row.Description != c.quote || reminder != c.reminder || len(row.Warnings) != 0 {
+			t.Errorf("%q: rule %q target %d/%q amount %v %q quote %q reminder %v warnings %v", c.info, row.Recurrence, h.Target, h.Period, h.Amount, h.Unit, row.Description, reminder, row.Warnings)
+		}
+	}
+}

@@ -45,6 +45,12 @@ import app.opentodo.kit.Tokens
  */
 class WidgetThemeActivity : ComponentActivity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var changed = false
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (changed) WidgetStore.redrawAfterSheet(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -103,6 +109,7 @@ class WidgetThemeActivity : ComponentActivity() {
                                     selected = selected,
                                     onSelect = { next ->
                                         selected = next
+                                        changed = true
                                         prefs.setWidgetTheme(widgetId, next)
                                         WidgetStore.redraw(this@WidgetThemeActivity)
                                         setResult(RESULT_OK, result)
