@@ -1365,7 +1365,8 @@ jobs:
   # One job publishes the GitHub release for a v* tag, after everything it ships
   # has built and every gate passed: server and `ot` binaries for every platform,
   # the extension zips (Chrome and Firefox), the agent skill zip, the site bundle and SHA256SUMS, with a
-  # build provenance attestation for each (`gh attestation verify`). Notes come from
+  # build provenance attestation for each (`gh attestation verify`), also attached as
+  # opentodo-<tag>.intoto.jsonl. Notes come from
   # the tag's section in CHANGELOG.md. A failed site bundle keeps the release unpublished.
   release:
     name: GitHub release
@@ -1392,9 +1393,17 @@ jobs:
         # app's build chunks reached v0.20.0 through a catch-all name pattern).
         run: scripts/release/collect-assets.sh artifacts release
       - name: Build provenance for every asset
+        id: provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-checksums: release/SHA256SUMS
+      - name: Provenance as a release asset
+        # The same Sigstore bundle GitHub stores, attached for offline checks
+        # (`gh attestation verify --bundle`) and for tools that read release assets
+        # (OpenSSF Scorecard's Signed-Releases looks for *.intoto.jsonl).
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: cp "$BUNDLE" "release/opentodo-${GITHUB_REF_NAME}.intoto.jsonl"
       - name: Release notes from CHANGELOG.md
         run: ./scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > notes.md && cat notes.md
       - name: Publish
