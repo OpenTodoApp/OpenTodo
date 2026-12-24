@@ -158,7 +158,7 @@ describe('section style', () => {
       await r.rerender(<SectionHeader section={section} count={0} completed={1} layout="list" editable first last />)
       expect(header(r.container).hasAttribute('data-hue')).toBe(false)
       expect(header(r.container).className).not.toContain('ui-group-tint')
-      expect(header(r.container).className).toContain('bg-raised')
+      expect(header(r.container).className).toContain('border-b')
       expect(r.container.querySelector('[data-reveal-completed]')!.className).toContain('text-accent')
     }
     await r.unmount()

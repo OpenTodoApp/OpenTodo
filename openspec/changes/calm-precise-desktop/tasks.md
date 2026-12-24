@@ -5,9 +5,9 @@
 
 ## 2. Rows and headers
 
-- [ ] 2.1 One-line rows from 40 rem and the time in the When slot (`task-list-presentation` One row anatomy, Time column); verify with the row tests (`npm test -- TaskRow`) and `make shots SCREENS=today,inbox,project,upcoming`
-- [ ] 2.2 Quiet group headers (Group headers); verify `npm test -- GroupHeader` and the shots above
-- [ ] 2.3 The compact header on Today and Upcoming from 768 px, the briefing as one line (Page template); verify `make shots SCREENS=today,upcoming` at 1280 and 390 px
+- [x] 2.1 One-line rows from 40 rem and the time in the When slot (`task-list-presentation` One row anatomy, Time column); verify with the row tests (`npm test -- TaskRow`) and `make shots SCREENS=today,inbox,project,upcoming`
+- [x] 2.2 Quiet group headers (Group headers); verify `npm test -- GroupHeader` and the shots above
+- [x] 2.3 The compact header on Today and Upcoming from 768 px, the briefing as one line (Page template); verify `make shots SCREENS=today,upcoming` at 1280 and 390 px
 
 ## 3. Shell
 

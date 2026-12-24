@@ -33,7 +33,8 @@ function filled(task: SlotFields, omitLabel: string | undefined, dateShown?: (ta
   if (task.project_id) out.push('project')
   if (task.labels?.some((l) => l !== omitLabel)) out.push('labels')
   if (task.estimate_minutes) out.push('estimate')
-  if ((task.due || task.sector || task.start || task.evening || task.day_part) && (!dateShown || dateShown(task))) out.push('date')
+  // A due time stands in the date slot from 40 rem (calm-precise-desktop D2), also under a heading that names the day.
+  if (task.due?.time || ((task.due || task.sector || task.start || task.evening || task.day_part) && (!dateShown || dateShown(task)))) out.push('date')
   if (task.assignee_id) out.push('assignee')
   if (rowOrigin(originOf(task))) out.push('origin')
   return out
