@@ -1354,6 +1354,15 @@ export async function setTaskCompleted(id: string, completed: boolean): Promise<
     await mutate('task', id, { completed_at: null, ...(isRequest(task) ? { request_status: 'open' } : {}), ...(task?.skipped ? { skipped: false } : {}) })
     return
   }
+  // An overdue habit's completion is its check-in for today (#3564), as in completeUndoable.
+  const task = await db.tasks.get(id)
+  if (task?.habit && !task.completed_at) {
+    const { isOverdueToday, planOverdueCheckIn } = await import('./habitActions')
+    const now = Date.now()
+    const today = logicalToday()
+    const overdue = isOverdueToday(task, today) ? planOverdueCheckIn(task, await lineageRows(id), false, now, today) : null
+    if (overdue) return void await mutateMany([...overdue, ...await trackingStops(id, now)])
+  }
   await completeTask(id)
 }
 

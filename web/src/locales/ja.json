@@ -6346,6 +6346,7 @@
   "moved to {project}": "{project} に移動しました",
   "moved|version": "移動",
   "moves to Someday": "いつかへ移動",
+  "moves to the Trash": "ゴミ箱へ移動",
   "moves to {time}": "{time} に移動",
   "must start with \"every\"": "\"every\" で始める必要があります",
   "names of members and groups of shared projects and workspaces": "共有プロジェクトとワークスペースのメンバーとグループの名前",

@@ -11337,6 +11337,7 @@
     "web/src/app/bulk/BulkActions.tsx"
   ],
   "Move to the Trash": [
+    "web/src/app/rules/RuleFields.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
   "Move to the Trash, then the next task": [
@@ -25639,6 +25640,9 @@
   ],
   "moves to Someday": [
     "web/src/lib/rules/index.ts"
+  ],
+  "moves to the Trash": [
+    "web/src/lib/rules/summary.ts"
   ],
   "moves to {time}": [
     "web/src/app/calendar/DayColumn.tsx"

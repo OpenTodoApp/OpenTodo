@@ -1,6 +1,7 @@
 // A past day's menu (OpenSpec change habits-home, design D6): Done, Tiny, Skipped
 // and Clear on a scheduled day before the current occurrence, in the thread and the
-// month grid. The current state is marked; Clear is offered only when a record exists.
+// month grid. The current state is marked, and picking it again clears the day (#3509),
+// as the week board's mark does; Clear is offered only when a record exists.
 // Note (habit-notes) opens the day's note.
 import type { ReactNode } from 'react'
 import type { DayCell } from '../../lib/habits'
@@ -18,7 +19,7 @@ export function DayMenu({ cell, label, onPick, onNote, trigger, triggerClassName
   triggerClassName?: string
 }) {
   const item = (id: Exclude<DayChoice, 'clear'>, text: string, state: string): ActionItem =>
-    ({ kind: 'check', id, label: text, checked: cell.state === state, onSelect: () => onPick(id) })
+    ({ kind: 'check', id, label: text, checked: cell.state === state, onSelect: () => onPick(cell.state === state ? 'clear' : id) })
   const items: ActionItem[] = [
     item('done', t('Done'), 'done'),
     item('tiny', t('Tiny version'), 'tiny'),

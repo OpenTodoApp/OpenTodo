@@ -555,7 +555,7 @@ export function monthName(iso: string, style: 'long' | 'short' = 'long', withYea
  * - compact: `14 Oct` / `Oct 14` (a year is added outside the current year)
  * - numeric: `14/10/2026` / `10/14/2026`
  * - long: `Wed 14 Oct` / `Wed, Oct 14` (the reminder list)
- * - heading: `Wednesday 14 Oct` / `Wednesday, Oct 14` (date group headings)
+ * - heading: `Wednesday 14 Oct` / `Wednesday, Oct 14` (date group headings; a year is added outside the current year, #3548)
  * - full: `Wednesday 14 October` / `Wednesday, October 14` (the display's date, display-mode)
  * - dayMonth: `14 October` / `October 14` (a day named without its weekday: a habit's month grid)
  * With `iso` every style shows `2026-10-14`, after the weekday for long and heading.
@@ -571,16 +571,16 @@ export function formatDate(iso: string, style: DateStyle, p: ResolvedDateTime = 
       case 'numeric': return fmt({ year: 'numeric', month: '2-digit', day: '2-digit' }).format(dt)
       case 'compact': return fmt(otherYear ? { year: 'numeric', month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric' }).format(dt)
       case 'long': return fmt(otherYear ? { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' }).format(dt)
-      case 'heading': return fmt({ weekday: 'long', month: 'short', day: 'numeric' }).format(dt)
+      case 'heading': return fmt(otherYear ? { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' } : { weekday: 'long', month: 'short', day: 'numeric' }).format(dt)
       case 'full': return fmt({ weekday: 'long', month: 'long', day: 'numeric' }).format(dt)
       case 'dayMonth': return fmt({ month: 'long', day: 'numeric' }).format(dt)
     }
   }
   const day = dt.getDate()
   const year = dt.getFullYear()
-  // full and dayMonth name the month in full and leave the year out, as heading does.
+  // full and dayMonth name the month in full and leave the year out.
   const longMonth = style === 'full' || style === 'dayMonth'
-  const noYear = style === 'heading' || longMonth
+  const noYear = longMonth
   if (style === 'numeric') {
     return p.date === 'DM' ? `${pad(day)}/${pad(dt.getMonth() + 1)}/${year}` : `${pad(dt.getMonth() + 1)}/${pad(day)}/${year}`
   }

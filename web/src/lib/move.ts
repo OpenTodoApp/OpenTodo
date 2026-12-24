@@ -54,6 +54,11 @@ function taskSiblings(ctx: TaskContext, parent: string | null, section: string |
   return ctx.tree.roots.map((n) => n.item).filter((t) => effectiveSection(t, ctx.sections) === section)
 }
 
+/** A parent's live subtasks, open and completed, for placing a dropped subtask among them. */
+function withCompletedChildren(ctx: TaskContext, parent: string): Task[] {
+  return ctx.all.filter((t) => t.parent_id === parent && !t.deleted_at)
+}
+
 function toChanges(entity: Entity, plan: PositionChange[], extra: Record<string, unknown> = {}, movedId?: string): Change[] {
   return plan.map((c) => ({ entity, entityId: c.id, patch: c.id === movedId ? { ...extra, position: c.position } : { position: c.position } }))
 }
@@ -103,7 +108,11 @@ export async function planTaskMove(id: string, target: TaskTarget): Promise<Chan
     }
     if (section !== current) patch.section_id = section
   }
-  const plan = planMove(taskSiblings(ctx, parent, section), id, target.at)
+  // A subtask lands between its neighbours as the task panel shows them, completed ones
+  // included (#3532): placed only among the open ones, a drop right after a completed
+  // subtask could take a position above it.
+  const siblings = parent !== null ? withCompletedChildren(ctx, parent) : taskSiblings(ctx, parent, section)
+  const plan = planMove(siblings, id, target.at)
   if (plan === null) return null
   if (plan.length === 0 && Object.keys(patch).length === 0) return null
   return toChanges('task', plan, patch, id)
