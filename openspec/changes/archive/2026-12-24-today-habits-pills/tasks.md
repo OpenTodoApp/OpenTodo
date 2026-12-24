@@ -10,4 +10,4 @@
 
 - [x] 2.1 `docs/habits.md` "Habits in Today", a row in `docs/design-decisions.md`; `make docs`, `make docs-check`.
 - [x] 2.2 Changelog fragment `changelog.d/Changed/today-habits-pills.md`.
-- [ ] 2.3 Shots at 1280 and 390 px, light and dark, before and after.
+- [x] 2.3 Shots at 1280 and 390 px, light and dark, before and after.

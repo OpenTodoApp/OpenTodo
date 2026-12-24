@@ -94,6 +94,7 @@
   "Syncing…": "Synchronizowanie…",
   "Take over syncing here": "Przejmij synchronizację tutaj",
   "Take over syncing here?": "Przejąć synchronizację tutaj?",
+  "Take them out": "Usuń je",
   "That passphrase or recovery key is not correct.": "To hasło szyfrujące albo klucz odzyskiwania jest nieprawidłowy.",
   "The address you open OpenTodo at.": "Adres, pod którym otwierasz OpenTodo.",
   "The files and the folder’s state stay. This device stops syncing them and gives up the folder, so another device or ot vault can sync it.": "Pliki i stan folderu pozostają. To urządzenie przestaje je synchronizować i zwalnia folder, aby mogło go synchronizować inne urządzenie albo ot vault.",
@@ -155,6 +156,7 @@
   "{n, plural, one {# task is still waiting and is discarded} other {# tasks are still waiting and are discarded}}. The token, the cached projects and labels and any remembered key are removed from this device.": "{n, plural, one {# zadanie nadal czeka i zostanie odrzucone} few {# zadania nadal czekają i zostaną odrzucone} many {# zadań nadal czeka i zostanie odrzuconych} other {# zadania nadal czeka i zostanie odrzucone}}. Token, zapamiętane projekty i etykiety oraz zapamiętany klucz zostaną usunięte z tego urządzenia.",
   "{n, plural, one {# task sent to OpenTodo} other {# tasks sent to OpenTodo}}": "{n, plural, one {Wysłano # zadanie do OpenTodo} few {Wysłano # zadania do OpenTodo} many {Wysłano # zadań do OpenTodo} other {Wysłano # zadania do OpenTodo}}",
   "{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.": "Z twoich notatek zniknęło {n} wierszy zadań, więc ta synchronizacja przeniosłaby {n} zadań do kosza. Nic nie zostało zmienione.",
+  "{n} tasks deleted in OpenTodo still have lines in your notes, so this sync would take those {n} lines out. Nothing was changed.": "{n} zadań usuniętych w OpenTodo nadal ma wiersze w twoich notatkach, więc ta synchronizacja usunęłaby te wiersze ({n}). Nic nie zostało zmienione.",
   "{server} does not look like an OpenTodo server.": "{server} nie wygląda na serwer OpenTodo.",
   "{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is.": "{tasks, plural, one {# wiersz zadania} few {# wiersze zadań} many {# wierszy zadań} other {# wiersza zadania}} w twoich notatkach staje się zadaniami, a {projects, plural, one {# folder staje się projektem} few {# foldery stają się projektami} many {# folderów staje się projektami} other {# folderu staje się projektami}}. Każdy wiersz zostaje na swoim miejscu."
 }

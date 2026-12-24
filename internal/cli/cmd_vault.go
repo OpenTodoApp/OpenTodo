@@ -179,7 +179,7 @@ func vaultErr(dir string, err error) error {
 	case err == nil:
 		return nil
 	case errors.As(err, &te):
-		return &exitError{code: ExitUsage, jsonCode: "vault_trash", msg: te.Error() + ". Run `ot vault sync --allow-trash " + dir + "` to trash them"}
+		return &exitError{code: ExitUsage, jsonCode: "vault_trash", msg: te.Error() + ". Run `ot vault sync --allow-trash " + dir + "` to go ahead"}
 	case errors.As(err, &oe):
 		return &exitError{code: ExitUsage, jsonCode: "vault_owned", msg: oe.Error() + ". Nothing was sent. Run `ot vault sync --take-over " + dir + "` to sync it on this machine instead"}
 	case errors.As(err, &le):
@@ -303,7 +303,7 @@ func (a *App) syncVault(ctx context.Context, g *globalFlags, dir string, takeOve
 func vaultSync(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	set := a.flagSet("vault sync", g)
 	takeOver := set.Bool("take-over", false, takeOverHelp)
-	allowTrash := set.Bool("allow-trash", false, "in a whole vault, trash the tasks of more than 20 removed lines in one sync")
+	allowTrash := set.Bool("allow-trash", false, "in a whole vault, trash or take out more than 20 tasks' lines in one sync")
 	dir, err := a.vaultParse(g, set, "vault sync", args, false)
 	if err != nil {
 		return a.helpOr("vault", err)

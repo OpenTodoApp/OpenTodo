@@ -158,10 +158,12 @@ export interface State {
   gone?: Record<string, boolean>
 }
 
-/** A whole-vault sync that would trash more than MAX_TRASH tasks (whole.go TrashError); nothing was changed. */
+/** A whole-vault sync that would trash n tasks whose lines are gone and take out the lines of tasks trashed in the app, more than MAX_TRASH together (whole.go TrashError); nothing was changed. */
 export class TrashError extends Error {
-  constructor(public n: number) {
-    super(`the sync would trash ${n} tasks whose lines are gone; nothing was changed`)
+  constructor(public n: number, public lines = 0) {
+    super(lines === 0 ? `the sync would trash ${n} tasks whose lines are gone; nothing was changed`
+      : n === 0 ? `the sync would take out ${lines} lines of tasks trashed in the app; nothing was changed`
+        : `the sync would trash ${n} tasks whose lines are gone and take out ${lines} lines of tasks trashed in the app; nothing was changed`)
   }
 }
 

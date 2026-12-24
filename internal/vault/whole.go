@@ -9,6 +9,7 @@ package vault
 // tasks made in the app that have no line yet.
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -27,16 +28,25 @@ import (
 // without a folder.
 const WholeFile = "OpenTodo.md"
 
-// MaxTrash is how many tasks a whole-vault sync trashes without asking: more
-// stop the sync with a TrashError (a folder moved away, a vault half copied).
+// MaxTrash is how many tasks a whole-vault sync trashes, and how many lines
+// of tasks trashed in the app it cuts, without asking: more stop the sync
+// with a TrashError (a folder moved away, a vault half copied).
 const MaxTrash = 20
 
-// TrashError is a whole-vault sync stopped because it would trash more than
-// MaxTrash tasks; nothing was written or pushed. Options.AllowTrash runs it.
-type TrashError struct{ N int }
+// TrashError is a whole-vault sync stopped because it would trash N tasks
+// whose lines are gone and cut Lines lines of tasks trashed in the app, more
+// than MaxTrash together; nothing was written or pushed. Options.AllowTrash
+// runs it.
+type TrashError struct{ N, Lines int }
 
 func (e *TrashError) Error() string {
-	return fmt.Sprintf("the sync would trash %d tasks whose lines are gone; nothing was changed", e.N)
+	switch {
+	case e.Lines == 0:
+		return fmt.Sprintf("the sync would trash %d tasks whose lines are gone; nothing was changed", e.N)
+	case e.N == 0:
+		return fmt.Sprintf("the sync would take out %d lines of tasks trashed in the app; nothing was changed", e.Lines)
+	}
+	return fmt.Sprintf("the sync would trash %d tasks whose lines are gone and take out %d lines of tasks trashed in the app; nothing was changed", e.N, e.Lines)
 }
 
 // BackupDir holds the copy of each note taken before the whole vault first
@@ -682,6 +692,7 @@ func (e *engine) patchNote(v, bv *view, labels, printed map[string]string, p, te
 	fresh := e.freshLines[p]
 	seen := map[string]int{}
 	claimed := map[string]bool{}
+	cut := map[int]bool{}
 	changed := false
 	for i, raw := range lines {
 		if !keep[i] {
@@ -706,6 +717,15 @@ func (e *engine) patchNote(v, bv *view, labels, printed map[string]string, p, te
 		}
 		claimed[id] = true
 		r := e.app.Get("task", id)
+		if !isFresh && e.trashedInApp(id) && printed[id] == p {
+			// Trashed or purged in the app since the last sync: the line goes
+			// (an edited one is in the conflicts, written by mergeTask).
+			cut[i] = true
+			delete(printed, id)
+			e.rep.event("removed", p, id, "took %q out of %s: it is in the app's trash", cur.Title, p)
+			changed = true
+			continue
+		}
 		if id == "" || !r.Live() || printed[id] != p {
 			continue
 		}
@@ -744,7 +764,46 @@ func (e *engine) patchNote(v, bv *view, labels, printed map[string]string, p, te
 		lines[i] = PrintLine(want) + block + cr
 		changed = true
 	}
+	if len(cut) > 0 {
+		last := cut[len(lines)-1]
+		kept := lines[:0]
+		for i, l := range lines {
+			if !cut[i] {
+				kept = append(kept, l)
+			}
+		}
+		// A cut last line without a line end takes the line end before
+		// it, \r too.
+		if last && len(kept) > 0 {
+			kept[len(kept)-1] = strings.TrimSuffix(kept[len(kept)-1], "\r")
+		}
+		lines = kept
+	}
 	return strings.Join(lines, "\n"), changed
+}
+
+// trashedInApp reports a task trashed or purged in the app since the last
+// sync, not by this vault for a removed line: its line is cut from its note.
+func (e *engine) trashedInApp(id string) bool {
+	return e.trashedIn(e.app, id)
+}
+
+func (e *engine) trashedIn(app Store, id string) bool {
+	return id != "" && e.base.Get("task", id).Live() && !app.Get("task", id).Live() && !e.st.Gone[id]
+}
+
+// appTrashedLines counts the lines a whole-vault sync would cut for tasks
+// trashed in the app, for the trash brake: on the app with this sync's ops
+// (trial: a reseed after a server restore brings tasks back) and where the
+// lines are now (a renamed note).
+func (e *engine) appTrashedLines(trial Store) int {
+	n := 0
+	for id, p := range e.wholePrinted() {
+		if b, ok := e.disk[p]; ok && !e.pending[p] && e.trashedIn(trial, id) && bytes.Contains(b, []byte(markID+" "+id)) {
+			n++
+		}
+	}
+	return n
 }
 
 // blockRefRe is an Obsidian block id at the end of a title.
@@ -810,4 +869,17 @@ func trashCount(ops []Op) int {
 		}
 	}
 	return n
+}
+
+// trashBrake is the TrashError a whole-vault sync stops with, nil within
+// MaxTrash, when allowed and outside a whole vault.
+func (e *engine) trashBrake(trial Store) *TrashError {
+	if !e.st.Whole || e.o.AllowTrash {
+		return nil
+	}
+	te := &TrashError{N: trashCount(e.ops), Lines: e.appTrashedLines(trial)}
+	if te.N+te.Lines > MaxTrash {
+		return te
+	}
+	return nil
 }

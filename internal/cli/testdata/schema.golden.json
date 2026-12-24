@@ -3146,7 +3146,7 @@
         {
           "name": "allow-trash",
           "type": "bool",
-          "description": "in a whole vault, trash the tasks of more than 20 removed lines in one sync"
+          "description": "in a whole vault, trash or take out more than 20 tasks' lines in one sync"
         }
       ],
       "writes": true,
@@ -3340,7 +3340,7 @@
     {
       "code": "vault_trash",
       "exit": 2,
-      "meaning": "a whole vault would trash the tasks of more than 20 removed lines; nothing was changed: --allow-trash trashes them"
+      "meaning": "a whole vault would trash the tasks of more than 20 removed lines, or take out more than 20 lines of tasks trashed in the app; nothing was changed: --allow-trash goes ahead"
     },
     {
       "code": "issues_disabled",

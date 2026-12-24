@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"regexp"
@@ -11,10 +10,10 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
-	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/mail"
 	"github.com/OpenTodoApp/opentodo/internal/origin"
 	"github.com/OpenTodoApp/opentodo/internal/quickadd"
+	"github.com/OpenTodoApp/opentodo/internal/quickadd/account"
 	"github.com/OpenTodoApp/opentodo/internal/sector"
 	"github.com/OpenTodoApp/opentodo/internal/templatelib"
 )
@@ -152,64 +151,8 @@ type parseAccountData struct {
 }
 
 func (s *Server) parseAccount(ctx context.Context, uid, acceptLanguage string) (parseAccountData, error) {
-	a := parseAccountData{labels: map[string]string{}, names: map[string]string{}, loc: time.UTC}
-	prefs, err := s.sync.Get(ctx, uid, "user_prefs", "me")
-	if err != nil {
-		return a, err
-	}
-	var langs []string
-	if l := idOf(prefs["language"]); l != "" && l != "system" {
-		langs = append(langs, l)
-	}
-	langs = append(langs, mail.AcceptLanguage(acceptLanguage)...)
-	a.ctx.Languages = quickadd.ActiveLanguages(langs)
-	a.lang = a.ctx.Languages[0]
-	a.timeFormat = idOf(prefs["time_format"])
-	switch idOf(prefs["date_format"]) {
-	case "day-month":
-		a.ctx.DayMonthOrder = "DM"
-	case "month-day":
-		a.ctx.DayMonthOrder = "MD"
-	}
-	// The Day parts preference is the default of the request's day_parts.
-	a.ctx.DayParts = idOf(prefs["day_parts"]) == "on"
-	// The Energy levels preference turns the `~deep` tokens on (task-energy D3).
-	a.ctx.Energy = idOf(prefs["energy"]) == "on"
-	// The Time sectors switch turns the sector phrases on (time-sectors D8).
-	a.ctx.Sectors = idOf(prefs["time_sectors"]) == "on"
-	if ws, ok := map[string]int{"mon": 1, "sun": 0, "sat": 6}[idOf(prefs["week_start"])]; ok {
-		a.ctx.WeekStart = &ws
-	}
-	// The zone the account's devices last reported: the email digest keeps one.
-	if st, err := s.digestStore().Get(ctx, uid); err == nil && st.TimeZone != "" {
-		if l, err := time.LoadLocation(st.TimeZone); err == nil {
-			a.loc = l
-		}
-	}
-	projects, err := s.sync.List(ctx, uid, "project", false)
-	if err != nil {
-		return a, err
-	}
-	for _, p := range projects {
-		name := idOf(p["name"])
-		if name == "" || e2ee.IsCiphertext(name) {
-			continue // an encrypted name cannot be matched on the server
-		}
-		var archived bool
-		_ = json.Unmarshal(p["archived"], &archived)
-		a.ctx.Projects = append(a.ctx.Projects, quickadd.Project{ID: idOf(p["id"]), Name: name, Archived: archived, ParentID: idOf(p["parent_id"])})
-		a.names[idOf(p["id"])] = name
-	}
-	labels, err := s.sync.List(ctx, uid, "label", false)
-	if err != nil {
-		return a, err
-	}
-	for _, l := range labels {
-		if name := idOf(l["name"]); name != "" && !e2ee.IsCiphertext(name) {
-			a.labels[strings.ToLower(name)] = idOf(l["id"])
-		}
-	}
-	return a, nil
+	d, err := account.Load(ctx, s.sync, s.digestStore(), uid, acceptLanguage)
+	return parseAccountData{ctx: d.Ctx, labels: d.Labels, names: d.Names, lang: d.Lang, loc: d.Loc, timeFormat: d.TimeFormat}, err
 }
 
 // parseLine is the route's answer for one line in a known context: the handler

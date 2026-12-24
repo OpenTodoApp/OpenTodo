@@ -10,8 +10,10 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/digest"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/origin"
+	"github.com/OpenTodoApp/opentodo/internal/quickadd/account"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -46,6 +48,8 @@ type Processor struct {
 	log    *slog.Logger
 	now    func() time.Time
 	cap    int
+	// account reads the parse context of a written subject (capture-everywhere D6).
+	account func(ctx context.Context, userID string) (account.Data, error)
 }
 
 // NewProcessor wires a Processor for the address local@domain.
@@ -53,7 +57,11 @@ func NewProcessor(store *Store, sync *opsync.Service, local, domain string, log 
 	if log == nil {
 		log = slog.Default()
 	}
-	return &Processor{store: store, sync: sync, local: local, domain: domain, log: log, now: time.Now, cap: HourlyCap}
+	p := &Processor{store: store, sync: sync, local: local, domain: domain, log: log, now: time.Now, cap: HourlyCap}
+	p.account = func(ctx context.Context, userID string) (account.Data, error) {
+		return account.Load(ctx, p.sync, digest.NewStore(p.sync.DB(), p.now), userID, "")
+	}
+	return p
 }
 
 // Process handles one message. A non-nil error is transient (database): the
@@ -100,8 +108,27 @@ func (p *Processor) Process(ctx context.Context, raw []byte) (Outcome, error) {
 	} else if n >= p.cap {
 		return RateLimited, nil
 	}
-	ops := taskOps(in.UserID, msg, now, p.sync.ServerTSAt(now.UnixMilli()))
-	res, err := p.sync.ApplyStrict(ctx, in.UserID, ops)
+	// A subject the user wrote is a quick-add line (capture-everywhere D6). A
+	// failed read keeps the subject as the title: the task still arrives.
+	var extra []subjectField
+	plain := msg.Title
+	if line := writtenSubject(msg.Subject); line != "" {
+		if a, err := p.account(ctx, in.UserID); err == nil {
+			if title, fields, ok := readSubject(line, a, now); ok {
+				msg.Title, extra = title, fields
+			}
+		} else {
+			p.log.Debug("email: subject not read", "user", in.UserID, "err", err)
+		}
+	}
+	ts := p.sync.ServerTSAt(now.UnixMilli())
+	res, err := p.sync.ApplyStrict(ctx, in.UserID, taskOps(in.UserID, msg, now, ts, extra...))
+	if errors.Is(err, opsync.ErrInvalidOp) && len(extra) > 0 {
+		// What the subject named was refused (a project the user may only read):
+		// the message still arrives, in the Inbox with its subject as the title.
+		msg.Title = plain
+		res, err = p.sync.ApplyStrict(ctx, in.UserID, taskOps(in.UserID, msg, now, ts))
+	}
 	if errors.Is(err, opsync.ErrInvalidOp) {
 		return Malformed, nil // never retried: the same message would fail again
 	}
@@ -129,7 +156,7 @@ func TaskID(userID, messageID string) string {
 }
 
 // taskOps builds the ops of a new Inbox task: title, description, priority 4,
-// no due date, no project.
+// no due date, no project, then the fields a written subject sets (they win).
 //
 // End-to-end encryption (OpenSpec `e2ee`): the server holds no key, so for an
 // encrypted account these values are plaintext like any REST write. The mail
@@ -137,15 +164,12 @@ func TaskID(userID, messageID string) string {
 // syncs re-writes title and description as ciphertext (encrypt-on-sight) and
 // POST /api/v1/encryption/purge-history removes the plaintext ops afterwards.
 // See docs/e2ee.md, "Server-side integrations".
-func taskOps(userID string, msg *Parsed, now time.Time, ts int64) []opsync.Op {
+func taskOps(userID string, msg *Parsed, now time.Time, ts int64, extra ...subjectField) []opsync.Op {
 	id := TaskID(userID, msg.MessageID)
 	ms := now.UnixMilli()
 	str := func(s string) json.RawMessage { b, _ := json.Marshal(s); return b }
 	num := json.RawMessage(strconv.FormatInt(ms, 10))
-	fields := []struct {
-		name  string
-		value json.RawMessage
-	}{
+	fields := []subjectField{
 		{"title", str(msg.Title)},
 		{"description", str(msg.Description)},
 		{"priority", json.RawMessage("4")},
@@ -161,10 +185,14 @@ func taskOps(userID string, msg *Parsed, now time.Time, ts int64) []opsync.Op {
 	// one over the origin id limit, gives a task without an origin.
 	if o := (origin.Origin{Kind: origin.KindEmail, ID: msg.HeaderMessageID}); msg.HeaderMessageID != "" && o.Validate() == nil {
 		raw, _ := json.Marshal(o)
-		fields = append(fields, struct {
-			name  string
-			value json.RawMessage
-		}{"origin", raw})
+		fields = append(fields, subjectField{"origin", raw})
+	}
+	for _, f := range extra {
+		if i := slices.IndexFunc(fields, func(g subjectField) bool { return g.name == f.name }); i >= 0 {
+			fields[i].value = f.value
+			continue
+		}
+		fields = append(fields, f)
 	}
 	ops := make([]opsync.Op, len(fields))
 	for i, f := range fields {
