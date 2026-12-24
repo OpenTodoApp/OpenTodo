@@ -392,6 +392,14 @@
           },
           "maxItems": 50
         },
+        "views": {
+          "description": "The saved list views the Project widget may show instead of a project (widget-saved-view), in the sidebar's order, each in its own order; a tap opens /views/<id>. Absent from an older web app.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetProject"
+          },
+          "maxItems": 50
+        },
         "deadlineDates": {
           "const": true,
           "description": "The account shows deadlines as dates (deadline-dates D1); absent when off."

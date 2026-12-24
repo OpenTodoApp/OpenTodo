@@ -61,7 +61,8 @@ final class AppModel: ObservableObject {
     /// `opentodo://task/<id>`, `opentodo://reminder/<id>?action=done|snooze|dismiss`,
     /// `opentodo://focus[?action=pause|resume]` from the Focus Live Activity,
     /// `opentodo://share?files=1` from the share extension, `opentodo://add` and
-    /// `opentodo://today` from the icon's quick actions, `opentodo://inbox` from the Inbox widget. Any app may open these, so the
+    /// `opentodo://today` from the icon's quick actions, `opentodo://inbox` from the Inbox widget,
+    /// `opentodo://project/<id>` and `opentodo://view/<id>` from the Project widget. Any app may open these, so the
     /// values are treated as data and never pasted into a path.
     func handle(url: URL) {
         // ios-app-banner: Safari's banner on a task's page hands over that page's address.
@@ -90,13 +91,19 @@ final class AppModel: ObservableObject {
             // The Completed widget opens Statistics, as on Android.
             pendingPath = "/stats"
         case "today":
-            pendingPath = "/today"
+            pendingPath = Self.path("/today", task: query)
         case "voice-note":
             // The icon's Voice note (notes-on-the-go): the notes page with the recording sheet up.
             pendingPath = "/notes?record=1"
         case "inbox":
             // The Inbox widget opens the Inbox (inbox-widget D1).
-            pendingPath = "/inbox"
+            pendingPath = Self.path("/inbox", task: query)
+        case "project" where !id.isEmpty:
+            // The Project widget opens its project (ios-project-widget D1); the id is re-encoded as one segment.
+            if let segment = WidgetPublication.segment(id) { pendingPath = Self.path("/project/" + segment, task: query) }
+        case "view" where !id.isEmpty:
+            // …or the saved view chosen in its place (widget-saved-view).
+            if let segment = WidgetPublication.segment(id) { pendingPath = Self.path("/views/" + segment, task: query) }
         default:
             break
         }
@@ -182,6 +189,13 @@ final class AppModel: ObservableObject {
     /// Values are percent-encoded to unreserved characters only, so a `+`, an `&` or a
     /// non-ASCII letter cannot turn into a separator or a space on the other side.
     private static let unreserved = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+
+    /// The page at `list`, with the link's `task` open over it when it names one (a widget's row,
+    /// task-back-returns D2): Back returns to the list.
+    private static func path(_ list: String, task query: [URLQueryItem]) -> String {
+        guard let id = query.first(where: { $0.name == "task" })?.value, let encoded = WidgetPublication.segment(id) else { return list }
+        return list + "?task=" + encoded
+    }
 
     private func path(_ items: [URLQueryItem]) -> String {
         let query = items.map { item in

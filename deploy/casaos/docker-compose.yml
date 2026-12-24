@@ -13,7 +13,7 @@ services:
         source: /DATA/AppData/$AppID/data
         target: /data
   opentodo:
-    image: ghcr.io/opentodoapp/opentodo:1.24.0
+    image: ghcr.io/opentodoapp/opentodo:1.28.0
     container_name: opentodo
     depends_on:
       opentodo-init:
@@ -84,20 +84,20 @@ x-casaos:
     en_US: |
       OpenTodo is an open-source, local-first task manager you host yourself. Projects, labels, due dates, reminders and sharing work in the browser and as an installable app, and every device syncs through this one small container.
 
-      The first person to open it creates the owner account; after that the owner invites people. Installing the app on a phone, working offline, push notifications, passkeys and end-to-end encryption need an https address (a reverse proxy with a certificate); everything else works on the plain address.
+      The first person to open it creates the owner account, with the setup code from the app's log; after that the owner invites people. Installing the app on a phone, working offline, push notifications, passkeys and end-to-end encryption need an https address (a reverse proxy with a certificate); everything else works on the plain address.
   tips:
     before_install:
-      en_US: The first account created on the first visit becomes the owner; there is no default password. If this server can be reached from the internet, set OPENTODO_SETUP_TOKEN (16 characters or more) before installing, so nobody else can claim it.
+      en_US: The first account created becomes the owner; it needs the one-time setup code printed in the app's log, or OPENTODO_SETUP_TOKEN (16 characters or more) if you set one. There is no default password.
   author: OpenTodo
   developer: OpenTodo
   category: Productivity
   architectures:
     - amd64
     - arm64
-  version: "1.24.0"
-  update_at: "2026-12-18"
+  version: "1.28.0"
+  update_at: "2026-12-23"
   release_notes:
-    en_US: "OpenTodo 1.24.0, the first version in this app store. Changes: https://github.com/OpenTodoApp/OpenTodo/blob/main/CHANGELOG.md"
+    en_US: "OpenTodo 1.28.0, the first version in this app store. Changes: https://github.com/OpenTodoApp/OpenTodo/blob/main/CHANGELOG.md"
   website: https://open-todo.app
   repo: https://github.com/OpenTodoApp/OpenTodo
   support: https://github.com/OpenTodoApp/OpenTodo/issues

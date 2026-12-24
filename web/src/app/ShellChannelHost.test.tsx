@@ -9,6 +9,7 @@ import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
 import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
 import { navigate } from './router'
+import { leaveTaskPage, taskTrail } from './taskTrail'
 import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
 import { pushOverlay } from '../ui'
@@ -270,6 +271,24 @@ describe('the channel host', () => {
     await r.unmount()
   })
 
+  it('a task a native list opens remembers the list, so its Back returns there and not to the project (task-back-returns)', async () => {
+    asShell(['surfaces', 'frame'])
+    navigate({ view: 'today' } as never)
+    const list = location.pathname
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 'n1', kind: 'intent', name: 'navigate', args: { route: '/task/a' } })
+    await waitFor(() => location.pathname === '/task/a', 'task a')
+    expect(taskTrail()?.from).toBe(list)
+    // The tablet's detail pane: the next task takes the first one's place over the same list.
+    fromShell({ id: 'n2', kind: 'intent', name: 'navigate', args: { route: '/task/b', replace: true } })
+    await waitFor(() => location.pathname === '/task/b', 'task b')
+    expect(taskTrail()?.from).toBe(list)
+    leaveTaskPage('b', () => { throw new Error('the list was forgotten') })
+    await waitFor(() => location.pathname === list, 'back on the list')
+    await r.unmount()
+  })
+
   it('serves the today view and applies a task intent once, even sent twice (native-today-android)', async () => {
     asShell()
     const id = await createTask({ title: 'Call Ada', due: { date: DAY, time: '09:30' } })
@@ -329,6 +348,18 @@ describe('the channel host', () => {
     await act(async () => { reportSelecting(null) })
     await waitFor(() => covered().length === 4, 'selection')
     expect(covered()).toEqual([true, false, true, false])
+    // A field of the list page the person types in (a Rename, a new section): covered while it has focus (native-list-menus D3).
+    const page = document.createElement('div')
+    page.setAttribute('data-page-body', 'list')
+    const field = document.createElement('input')
+    page.append(field)
+    document.body.append(page)
+    await act(async () => { field.focus() })
+    await waitFor(() => covered().length === 5, 'typing')
+    await act(async () => { field.blur() })
+    await waitFor(() => covered().length === 6, 'done typing')
+    expect(covered()).toEqual([true, false, true, false, true, false])
+    page.remove()
     await r.unmount()
   })
 })

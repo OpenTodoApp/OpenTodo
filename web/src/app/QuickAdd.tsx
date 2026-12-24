@@ -20,7 +20,8 @@ import { ParseChips, type ParseChipsProps } from './ParseChips'
 import { QuickAddTint } from './QuickAddTint'
 import { composing, composingEnter } from '../lib/composeKey'
 import { t, preferredLanguages } from '../lib/i18n'
-import { chipRange, type FieldKind, fieldRows, type FieldRow, type QuickAddProject, startToken } from './quickadd/fields'
+import { chipRange, type FieldKind, fieldRows, type FieldRow, type QuickAddProject } from './quickadd/fields'
+import { useStartedToken } from './quickadd/startedToken'
 import { FieldRows, QuickAddFooter } from './quickadd/FieldRows'
 import { SheetBar } from './quickadd/SheetBar'
 import { LineDatePicker, LineDatePopover, useLineDate } from './quickadd/LineDatePicker'
@@ -30,6 +31,7 @@ import { usePasteOffer } from './quickadd/PasteOffer'
 import { addOpenKey, NotesLine, useNotesField } from './quickadd/NotesLine'
 import { VoiceButton, VoiceNotice } from './quickadd/VoiceParts'
 import type { NextChoice } from '../lib/method/rules'
+import type { Due } from '../lib/types'
 import { usePastedFiles } from './quickadd/PendingFiles'
 import { useInitialQuickAddDraft, useSyncQuickAddDraft } from './quickadd/draft'
 
@@ -155,6 +157,8 @@ export function useParseContext(settings: QuickAddSettings, projects: readonly P
       members,
       // The calendar's Add a task on <day>: a time alone falls on that day (#3116).
       ...(day ? { day } : {}),
+      // "Keep dates in the title" (#3432): the due date's words stay in the title.
+      ...(settings.keepDates ? { keepDates: true } : {}),
     }
   }, [settings, projects, dtPrefs, resolved, dayParts, energy, sectors, signedIn, projectId, members, day])
 }
@@ -216,7 +220,9 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   draftKey?: string
   /** The day a time alone falls on (the calendar's Add a task on <day>, #3116). */
   day?: string
-}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, initialDismissed, formId, hideHint, autoFocus, label, voiceShortcut, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true, draftKey, day }, ref) {
+  /** The sheet: the list's day for a task (Today's today, Upcoming's tomorrow), shown as a set date chip until the line names a date or a start; its × calls `drop`. */
+  impliedDue?: { due: Due; drop: () => void } | null
+}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, initialDismissed, formId, hideHint, autoFocus, label, voiceShortcut, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true, draftKey, day, impliedDue }, ref) {
   // The `q` badge is printed only while "Show shortcut hints" is on (keyboard-shortcuts).
   const hints = useShortcutHints()
   const initialDraft = useInitialQuickAddDraft(draftKey, initialValue)
@@ -281,11 +287,12 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   }
 
   const caretTo = (at: number, end = at) => caretIn(inputRef, at, end)
+  const token = useStartedToken(valueRef, change, caretTo) // a field's token nothing is picked for is taken back (unpicked-field-token)
 
   /** Edits a field through the line (D2): a set field's words are selected, an unset one's token is started; `from`, a field button, gets the suggestions next to it (floating-surfaces D4). */
   function edit(target: FieldRow | FieldKind, from?: HTMLElement) {
     const r = typeof target === 'string' ? { kind: target } : target
-    setRow(null); lineReminder.hide()
+    token.drop(); setRow(null); lineReminder.hide()
     if (r.kind === 'when' && webCalendar) lineDate.show() // the calendar opens; a set date's words are still selected below
     else lineDate.hide()
     if (r.kind === 'when' && webCalendar && !r.chip) return caretTo(valueRef.current.length)
@@ -294,8 +301,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
       caretTo(start, end)
       return
     }
-    const next = startToken(valueRef.current, r.kind)
-    change(next.value)
+    const next = token.start(r.kind)
     if (r.kind === 'project' || r.kind === 'label' || r.kind === 'energy' || r.kind === 'priority' || r.kind === 'assignee') suggest.openAt(next.caret, from)
     else caretTo(next.caret)
   }
@@ -306,9 +312,9 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   }
 
   async function add(open: boolean, title?: string) { // `title`: a picked ticked item (reusable-suggest) in place of the typed title, tokens kept
-    const line = value.trim()
-    if (!line || (parsed && !parsed.title && !title)) return // only attributes typed so far; wait for a title
-    const snapshot = parsed
+    const text = token.unpicked() ?? value, line = text.trim() // a started token nothing was picked for is not saved
+    const snapshot = text === value ? parsed : parseLine(text, context(), dismissed, !!logDone).parsed
+    if (!line || (snapshot && !snapshot.title && !title)) return // only attributes typed so far; wait for a title
     const description = notesField.notes?.trim()
     const send = pasted.take() // the pasted files go with the task (quick-add-files D1)
     // Clear first so the next entry can be typed while labels are being created.
@@ -321,7 +327,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
     const typed: QuickAddInput = snapshot ? await toTaskInput(snapshot, { labels, createLabel: createLabelByName }) : { title: line }
     const parsedInput = title ? { ...typed, title } : typed
     const input = description ? { ...parsedInput, description } : parsedInput
-    await send(input, (i) => (open && onAddAndOpen ? onAddAndOpen(i) : onAdd(i)), () => { if (!valueRef.current) change(value) })
+    await send(input, (i) => (open && onAddAndOpen ? onAddAndOpen(i) : onAdd(i)), () => { if (!valueRef.current) change(text) })
   }
 
   // A pasted list (paste-to-tasks D1): offered as one task per line, or pasted as one line.
@@ -390,12 +396,12 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
           value={value}
           onChange={(e) => change(e.target.value)}
           onScroll={(e) => { if (tints.current) tints.current.scrollTop = e.currentTarget.scrollTop }}
-          {...suggest.fieldProps}
+          {...token.fieldProps(suggest.fieldProps)}
           onPaste={(e) => { if (!pasted.onPaste(e)) paste.onPaste(e) }}
           onKeyDown={(e) => {
             if (composingEnter(e)) { e.preventDefault(); return }
             if (composing(e)) return
-            if (lineDate.escape(e) || lineReminder.escape(e)) return
+            if (lineDate.escape(e) || lineReminder.escape(e) || token.escape(e)) return
             if (suggest.onKeyDown(e)) return
             if (onAddAndOpen && addOpenKey(e)) { e.preventDefault(); void add(true); return } // in a list's line and the command bar alike (#3138)
             if (palette && fieldKeys(e)) return
@@ -457,7 +463,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
       {layout === 'sheet' && (
         <div id="quick-add-preview" role="status" aria-live="polite">
           {misses.length > 0 && <div className="flex flex-wrap gap-1.5 px-3 pb-2 text-meta"><ParseChips chips={[]} misses={misses} projects={projects} labels={labels} onDismiss={dismiss} onMiss={(m) => suggest.openAt(m.span.end)} /></div>}
-          <SheetBar chips={chips} projects={projects} labels={labels} line={lineInfo} onDismiss={dismiss} onStart={edit} canSend={!!value.trim() && !emptyTitle} energy={energyOn && settings.enabled}
+          <SheetBar chips={chips} implied={chips.some((c) => c.kind === 'due' || c.kind === 'start') ? null : impliedDue} projects={projects} labels={labels} line={lineInfo} onDismiss={dismiss} onStart={edit} canSend={!!value.trim() && !emptyTitle} energy={energyOn && settings.enabled}
             notes={notesAllowed ? { open: notesField.notes !== null, start: notesField.open } : undefined} date={settings.enabled ? lineDate : undefined} reminder={settings.enabled ? lineReminder : undefined} />
         </div>
       )}

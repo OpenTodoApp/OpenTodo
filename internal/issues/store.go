@@ -1,5 +1,5 @@
 // Package issues is issue import (OpenSpec change issue-import): a user's
-// connections to GitHub or GitLab, the provider clients built on
+// connections to GitHub, GitLab and the other issue trackers in providers.go, the provider clients built on
 // internal/outbound, the mapping of issues to task operations and the poller.
 // The HTTP, CLI, MCP and scheduler layers only call into it.
 //
@@ -38,12 +38,6 @@ const (
 	// ReconcileEvery is how often a poll also lists every open matching issue
 	// to find linked issues that no longer match (counted as unlinked).
 	ReconcileEvery = 24 * time.Hour
-)
-
-// Providers.
-const (
-	GitHub = "github"
-	GitLab = "gitlab"
 )
 
 // Scopes of a filter.
@@ -117,8 +111,9 @@ func (f Filter) Normalize() Filter {
 	return f
 }
 
-// Validate checks a normalized filter.
-func (f Filter) Validate() error {
+// Validate checks a normalized filter for a provider: the shape of each
+// repositories entry and, for providers without labels, no label filter.
+func (f Filter) Validate(provider string) error {
 	switch f.Scope {
 	case ScopeAssigned:
 	case ScopeRepositories:
@@ -132,9 +127,12 @@ func (f Filter) Validate() error {
 		return &FieldError{"repositories", fmt.Sprintf("list at most %d repositories or projects", MaxRepositories)}
 	}
 	for _, r := range f.Repositories {
-		if len(r) > 255 || !strings.Contains(r, "/") || strings.HasPrefix(r, "/") || strings.HasSuffix(r, "/") || strings.ContainsAny(r, " ?#") {
-			return &FieldError{"repositories", fmt.Sprintf("%q is not an owner/name or group/project path", r)}
+		if err := CheckRepository(provider, r); err != nil {
+			return err
 		}
+	}
+	if len(f.Labels) > 0 && !HasLabels(provider) {
+		return &FieldError{"labels", "this provider has no labels; leave the label filter empty"}
 	}
 	if len(f.Labels) > MaxLabels {
 		return &FieldError{"labels", fmt.Sprintf("list at most %d labels", MaxLabels)}

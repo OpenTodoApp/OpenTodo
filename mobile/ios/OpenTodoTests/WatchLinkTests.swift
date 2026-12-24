@@ -145,6 +145,17 @@ final class WatchLinkTests: XCTestCase {
         XCTAssertNil(WatchRequest(["other": 1]))
     }
 
+    // watch-countdown-add
+
+    func testTheCountdownOnlyWithinTheHour() {
+        XCTAssertEqual(DayDial.countdown(19)?.minutes, 19)
+        XCTAssertEqual(DayDial.countdown(19)?.fraction ?? 0, 41.0 / 60, accuracy: 0.001)
+        XCTAssertEqual(DayDial.countdown(0)?.fraction, 1)
+        XCTAssertEqual(DayDial.countdown(59)?.fraction ?? 0, 0.02, accuracy: 0.001)
+        XCTAssertNil(DayDial.countdown(60))
+        XCTAssertNil(DayDial.countdown(-1))
+    }
+
     // widget-ring-dial
 
     func testTheDialReadsTimesAndPicksTheNextTask() {

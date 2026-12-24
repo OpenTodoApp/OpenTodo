@@ -9,7 +9,7 @@ order: 32
 ---
 # Translating OpenTodo
 
-The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish and Polish, and in Russian, Japanese, Arabic, Czech and Swedish as community translations. People pick the language in **Settings → Account → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
+The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish and Polish, and in Russian, Japanese, Arabic, Czech, Swedish, Traditional Chinese (Taiwan), Catalan and Danish as community translations. People pick the language in **Settings → Account → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
 
 ## How text is written
 
@@ -100,11 +100,14 @@ Every listed language has a reviewer who reads each catalog change. A language w
 | 简体中文 | `zh` | maintained | peilf |
 | Nederlands | `nl` | maintained, reviewed in [#1077](https://github.com/OpenTodoApp/OpenTodo/pull/1077) | jschreuder |
 | Polski | `pl` | maintained | nkkfs |
-| Русский | `ru` | community, machine draft | wanted: open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?template=translation.yml) to review it |
+| Русский | `ru` | community, reviewed by a native speaker | alexeyseo |
 | 日本語 | `ja` | community, machine draft | wanted: a native speaker, see [issue #884](https://github.com/OpenTodoApp/OpenTodo/issues/884) |
 | العربية | `ar` | community, machine draft, right to left | wanted: open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?template=translation.yml) to review it |
 | Čeština | `cs` | community, reviewed by a native speaker | hlinaCZ |
 | Svenska | `sv` | community, AI-assisted draft reviewed line by line by a native speaker | droidgren |
+| 繁體中文（台灣） | `zh-TW` | community, machine draft | [jwcsdy2001](https://github.com/jwcsdy2001) |
+| Català | `ca` | community, machine draft reviewed by a native speaker | pacoculebras |
+| Dansk | `da` | community, AI-assisted draft reviewed line by line by its native Danish maintainer | simzdk |
 
 ## Writing a quick-add vocabulary
 
@@ -121,7 +124,7 @@ Arabic is laid out right to left: the app mirrors itself, so a translation never
 
 ## Glossary
 
-Use these terms consistently; they match the quick-add vocabulary and the server's email templates. German and Dutch use *du*/*je*, French *tu*, Spanish *tú*, Italian *tu*, Portuguese (Brazil) *você*, Simplified Chinese 你, Russian *вы*, Polish *ty*, Czech *ty*, Swedish *du*, Japanese です/ます for sentences, with plain nouns and verbs on buttons (保存, 完了), and Arabic the imperative with أنت. peilf reviews the Simplified Chinese catalog.
+Use these terms consistently; they match the quick-add vocabulary and the server's email templates. German and Dutch use *du*/*je*, French *tu*, Spanish *tú*, Italian *tu*, Portuguese (Brazil) *você*, Simplified Chinese 你, Russian *вы*, Polish *ty*, Czech *ty*, Swedish *du*, Catalan *tu* (buttons in the imperative: *Desa*, *Tanca*), Japanese です/ます for sentences, with plain nouns and verbs on buttons (保存, 完了), and Arabic the imperative with أنت. peilf reviews the Simplified Chinese catalog.
 
 | English | Deutsch | Français | Español | Italiano | Português | 简体中文 | Nederlands | Русский | Polski | Türkçe | 日本語 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -147,3 +150,32 @@ Use these terms consistently; they match the quick-add vocabulary and the server
 | Passkey | Passkey | clé d’accès | llave de acceso | passkey | chave de acesso | 通行密钥 | Passkey | ключ доступа | klucz dostępu | Geçiş anahtarı | パスキー |
 | Two-factor authentication | Zwei-Faktor-Authentifizierung | authentification à deux facteurs | autenticación en dos pasos | autenticazione a due fattori | autenticação de dois fatores | 双重验证 | Tweestapsverificatie | двухфакторная аутентификация | uwierzytelnianie dwuskładnikowe | İki faktörlü kimlik doğrulama | 2要素認証 |
 | Weekly review | Wochenrückblick | revue hebdomadaire | revisión semanal | revisione settimanale | revisão semanal | 每周回顾 | Wekelijkse terugblik | Еженедельный обзор | przegląd tygodnia | Haftalık gözden geçirme | 週次レビュー |
+
+Danish (Dansk) is a community language; its terms, reviewed by simzdk, are these:
+
+| English | Dansk |
+| --- | --- |
+| Task | Opgave |
+| Subtask | Delopgave |
+| Project | Projekt |
+| Section | Sektion |
+| Label | Etiket |
+| Inbox | Indbakke |
+| Today | I dag |
+| Upcoming | Kommende |
+| Anytime | Uden dato |
+| Someday | En dag |
+| This Evening | I aften |
+| Completed | Udført |
+| Trash | Papirkurv |
+| Due date | Forfaldsdato |
+| Deadline | Deadline |
+| Reminder | Påmindelse |
+| Quick add | Kvik tilføj |
+| Settings | Indstillinger |
+| Owner, admin, editor, viewer | Ejer, administrator, redaktør, læser |
+| Passkey | Adgangsnøgle |
+| Two-factor authentication | Tofaktorgodkendelse |
+| Weekly review | Ugentlig gennemgang |
+
+Danish addresses the user with *du*, capitalizes headings and button labels sentence-style (first word only), and keeps *deadline*, *note* and brand names in English. A password is *adgangskode*, a passkey *adgangsnøgle* (plural *adgangsnøgler*). The catalog was prepared with AI assistance and reviewed line by line by its native Danish maintainer, simzdk.

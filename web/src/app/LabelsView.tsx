@@ -1,7 +1,6 @@
 // Labels: the overview (`g l`), the sidebar rows, the label menu and the edit panel
 // (OpenSpec change labels-and-menus, group 5). Every write goes through lib/labels,
 // so it works offline and converges like any other edit.
-import { keysOf } from '../lib/shortcuts'
 import { type FormEvent, type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useLabels, useProjects } from '../lib/localData'
 import { beginDrag } from '../lib/dnd'
@@ -15,10 +14,10 @@ import { useOpenTasks } from '../lib/liveTasks'
 import { labelCounts, patchLabelCounts } from '../lib/sidebarCounts'
 import { Derived } from '../lib/taskDelta'
 import type { Label } from '../lib/types'
-import { Badge, Button, DESKTOP_HEADER_QUERY, IconButton, useMediaQuery, PageBody, PageHeader, ReadAs, ActionMenu, useConfirm, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../ui'
+import { Badge, ReadAs, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec } from '../ui'
 import { Icon, Tooltip } from '../ui'
-import { EmptyState } from '../ui'
 import { hueFor } from '../ui'
+import { ProjectMark } from './ProjectMark'
 import { useRowMenuShortcut } from './menus/useRowMenuShortcut'
 import { navigate, type Route } from './router'
 import { t } from '../lib/i18n'
@@ -129,12 +128,15 @@ export function labelMenuGroups(label: Label, labels: Label[], a: { rename: () =
   // Merging asks first and names its impact, but it is not a deletion: the normal colour.
   const merge: ActionItem[] = others.length ? [{ kind: 'picker', id: 'merge', label: t('Merge into'), icon: 'merge', description: a.duplicate ? duplicateNote() : undefined, picker: {
     title: t('Merge into'), placeholder: t('Find a label…'), source: others, getKey: (l: Label) => l.id, getLabel: (l: Label) => l.name,
-    rankContext: 'label-merge', renderLeading: (l: Label) => <span data-hue={hueFor(l.color)} className="inline-block h-2.5 w-2.5 rounded-full bg-hue-solid" />,
+    rankContext: 'label-merge', renderLeading: (l: Label) => <ProjectMark project={l} />,
     onPick: (target: Label) => mergeConfirm(label, target),
   } }] : []
   return objectMenu({
-    // A label always has a colour and has no icon (menus-one-order).
-    head: [renameItem(a.rename, { key: a.keys?.rename }), appearanceItem({ colour: { value: label.color, pick: (hex) => { if (hex) act(updateLabel(label.id, { color: hex })) } } }), ...(a.pin ? [pinItem(a.pin.checked, a.pin.toggle)] : [])],
+    // A label always has a colour; its icon is optional (menus-one-order, label-icons).
+    head: [renameItem(a.rename, { key: a.keys?.rename }), appearanceItem({
+      colour: { value: label.color, pick: (hex) => { if (hex) act(updateLabel(label.id, { color: hex })) } },
+      icon: { value: label.icon, noneMark: <LabelDot color={label.color} />, pick: (icon) => act(updateLabel(label.id, { icon })) },
+    }), ...(a.pin ? [pinItem(a.pin.checked, a.pin.toggle)] : [])],
     moves: moveItems(a.move, { first, last }, { keys: a.keys?.move }),
     groups: [{ items: a.more ?? [] }],
     end: [...merge, { kind: 'confirm', id: 'delete', label: t('Delete label'), icon: 'trash-2', tone: 'danger', confirm: deleteConfirm(label) }],
@@ -252,7 +254,7 @@ export function LabelRow({ label, labels, count, duplicate, route, drop, onDragS
         ) : (
           <button data-label-open onClick={onOpen ?? (() => navigate({ view: 'label', id: label.id }))} onDoubleClick={startRename} onKeyDown={onKeyDown}
             className={`flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1.5 text-start text-body ${active ? 'font-medium text-strong' : 'text-muted'}`}>
-            <span data-hue={hueFor(label.color)} className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-hue-solid" />
+            <ProjectMark project={label} />
             <span className="flex-1 truncate">{label.name}</span>
             {duplicate && <Badge hue="yellow" title={duplicateNote()}>{t('duplicate')}</Badge>}
             {count && quiet ? <span className="sr-only" data-open-count={count}>{`, ${t('{n, plural, one {# open task} other {# open tasks}}', { n: count })}`}</span> : null}
@@ -317,40 +319,7 @@ export function duplicatePair(labels: Label[]): [Label, Label] | null {
   return null
 }
 
-/** The `g l` overview (labels-and-menus 5.3): a list you manage. */
-export function LabelsView({ route }: { route: Route }) {
-  const { labels, counts, duplicates } = useLabelData()
-  const [adding, setAdding] = useState(false)
-  const [swapped, setSwapped] = useState(false)
-  const confirm = useConfirm()
-  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
-  const { drop, start } = useLabelDrag()
-  const pair = useMemo(() => duplicatePair(labels), [labels])
-  const [source, target] = pair ? (swapped ? [pair[1], pair[0]] : pair) : [null, null]
-  return (
-    <PageBody width="list">
-      {/* A phone has one add in its bar, never a button row under the title (header-diet). */}
-      <PageHeader title={t('Labels')} meta={labels.length} help="labels" barActions={!desktop}
-        actions={desktop ? <Button variant="primary" size="sm" icon="plus" onClick={() => setAdding(true)}>{t('New label')}</Button>
-          : <IconButton icon="plus" size="sm" label={t('New label')} className="touch-target" onClick={() => setAdding(true)} />} />
-      {adding && <NewLabelForm onDone={() => setAdding(false)} className="mb-3 max-w-xs" />}
-      {source && target && (
-        <div role="note" className="mb-3 flex flex-wrap items-center gap-2 rounded-control bg-warning-soft px-3 py-2 text-meta text-on-warning-soft" data-testid="duplicate-banner">
-          <span className="flex-1">
-            {t('{size} labels share a name. Merge “{name}” into “{name2}”?', { size: duplicates.size, name: source.name, name2: target.name })}
-          </span>
-          <Button variant="ghost" size="sm" className="text-meta" onClick={() => setSwapped((v) => !v)} aria-label={t('Swap which label is kept')}>{t('Swap')}</Button>
-          <Button size="sm" icon="merge" className="text-meta" onClick={() => confirm.ask(mergeConfirm(source, target))}> {t('Merge…')}</Button>
-        </div>
-      )}
-      <div className="space-y-0.5">
-        {labels.map((l) => <LabelRow key={l.id} label={l} labels={labels} count={counts.get(l.id)} duplicate={duplicates.has(l.id)} route={route} drop={drop} onDragStart={start} />)}
-      </div>
-      {labels.length === 0 && !adding && (
-        <EmptyState icon="tag" title={t('No labels yet')} body={<>{t.rich('Labels group tasks across projects. Add one to a selected task with {kbd}, or create one here.', { kbd: <Kbd hint k={keysOf('list.labels')} /> })}</>}
-          control={<Button variant="primary" size="sm" icon="plus" className="text-meta" onClick={() => setAdding(true)}> {t('New label')}</Button>} />
-      )}
-      {confirm.element}
-    </PageBody>
-  )
+/** "No icon" in a label's icon picker: its colour dot. */
+function LabelDot({ color }: { color: string }) {
+  return <span data-hue={hueFor(color)} className="block size-2.5 rounded-full bg-hue-solid" />
 }

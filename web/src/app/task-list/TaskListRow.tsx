@@ -1,7 +1,7 @@
 import { type FormEvent, memo, use, useEffect, useMemo, useRef, useState } from 'react'
 import { t } from '../../lib/i18n'
 import { resolveLabels } from '../../lib/labels'
-import { createSubtask } from '../../lib/ops'
+import { createSubtaskFromLine } from '../../lib/ops'
 import type { Label, Task } from '../../lib/types'
 import { Icon } from '../../ui'
 import { act } from '../actionError'
@@ -111,6 +111,17 @@ export const TaskListRow = memo(function TaskListRow({ task, labelMap, draggable
 })
 
 /**
+ * Focuses the add line where it is drawn. The browser's own scroll on focus measured a long
+ * list before its rows far away had their height (content-visibility), and sent the list to
+ * its bottom after each entry (GitHub issue #3200); the line is shown once laid out instead.
+ */
+function focusInPlace(el: HTMLElement | null): void {
+  if (!el) return
+  el.focus({ preventScroll: true })
+  requestAnimationFrame(() => { if (el.isConnected && document.activeElement === el) el.scrollIntoView?.({ block: 'nearest' }) })
+}
+
+/**
  * An inline add line in a tree list: stays focused for the next entry, Escape (or
  * leaving it empty) closes it. `add` writes one task from the typed title; `onClose`
  * hears whether Escape asked for the close, so the line can take its focus back.
@@ -119,7 +130,7 @@ export function AddLine({ depth, timeColumn = false, placeholder, label, add, on
   const [value, setValue] = useState('')
   const ref = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
-    ref.current?.focus()
+    focusInPlace(ref.current)
   }, [])
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -127,7 +138,7 @@ export function AddLine({ depth, timeColumn = false, placeholder, label, add, on
     if (!title) return
     setValue('')
     await add(title)
-    ref.current?.focus()
+    focusInPlace(ref.current)
   }
   return (
     // Laid out like a row being edited in place (issue 1980): the row's padding, the "+" in
@@ -156,7 +167,7 @@ export function AddLine({ depth, timeColumn = false, placeholder, label, add, on
 
 /** Inline "Add subtask" line under a row; each entry is the parent's last subtask. */
 export function SubtaskInput({ parent, depth, timeColumn, onClose }: { parent: Task; depth: number; timeColumn?: boolean; onClose: (escape: boolean) => void }) {
-  return <AddLine depth={depth} timeColumn={timeColumn} onClose={onClose} label={t('Add a subtask')} add={(title) => createSubtask(parent.id, title)}
+  return <AddLine depth={depth} timeColumn={timeColumn} onClose={onClose} label={t('Add a subtask')} add={(title) => createSubtaskFromLine(parent.id, title)}
     placeholder={parent.title ? t('Add a subtask to {title}…', { title: parent.title }) : t('Add a subtask to this task…')} />
 }
 

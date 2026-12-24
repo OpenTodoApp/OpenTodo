@@ -3,6 +3,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { currentUserPrefsRow, getTask, touchReminders } from '../lib/localData'
 import { reminderSoundOn } from '../lib/reminderSoundPref'
+import { useReminderCardsShown } from '../lib/reminderCardsPref'
 import { hlcSeed } from '../lib/hlc'
 import { pushEnabledHere, swRegistration } from '../lib/push'
 import { dismissReminder, snoozeReminder } from '../lib/reminders'
@@ -43,6 +44,8 @@ export function ReminderToasts() {
   const compact = useMediaQuery(COMPACT_REMINDER_QUERY)
   /** The reminder whose Snooze until… fields are open. */
   const [until, setUntil] = useState<string | null>(null)
+  // Reminders in the app (reminders-in-app-switch D1): off on this device, no card shows; push and system notifications still arrive.
+  const cardsShown = useReminderCardsShown()
 
   useEffect(() => {
     const w = startReminderWatcher((list) => {
@@ -82,7 +85,7 @@ export function ReminderToasts() {
     seenCount.current = due.length
   }, [due])
 
-  if (due.length === 0) return null
+  if (due.length === 0 || !cardsShown) return null
 
   const act = async (d: DueReminder, what: SnoozeChoice | number | 'dismiss' | 'done') => {
     answered.current = true

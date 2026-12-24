@@ -12,6 +12,7 @@ import type { Review } from './assistant'
 import { DEFAULT_GRID_PREFS, GRID_PREFS_META_KEY, normalizeGridPrefs } from './calendar'
 import { ensureEventsFor } from './calendarFeeds'
 import { db, getMeta } from './db'
+import { readWorkspaceState, tasksIn } from './workspaces'
 import { addDaysISO, currentDayStart, daysBetweenISO, formatDate, instantToLocalDue, localDueOf, logicalDay, viewerZone } from './dates'
 import { freeTime, type FreeDay } from './freeTime'
 import { t } from './i18n'
@@ -345,7 +346,9 @@ export interface BlockStats { completed: number; overdue: number; inbox: number;
 
 export function useBlockStats(block: Extract<AssistantBlock, { kind: 'stats' }>, today: string): BlockStats | undefined {
   return useLiveQuery(async () => {
-    const [tasks, projects, memberships, me, prefs] = await Promise.all([db.tasks.toArray(), db.projects.toArray(), membershipMap(), currentUserId(), db.userPrefs.get('me')])
+    const [every, projects, memberships, me, prefs, state] = await Promise.all([db.tasks.toArray(), db.projects.toArray(), membershipMap(), currentUserId(), db.userPrefs.get('me'), readWorkspaceState()])
+    // The current workspace's, as Statistics counts them (#3209).
+    const tasks = tasksIn(state, projects, every)
     // Counted as Statistics counts them: the user's live rows, each completion on its logical day.
     const counted = countedTasks({ tasks, projects, shared: new Set(memberships.keys()), me })
     const dayStart = currentDayStart()

@@ -1,6 +1,7 @@
 // Per-device quick-add preferences. Stored only in this browser's localStorage and
 // never synced (natural-language-capture: "Per-device parsing toggle").
 import { activeLanguages, VOCABULARIES, type DayMonthOrder } from './vocab'
+import { loadChinese } from './segment'
 import { createStoredValue, jsonCodec, writeJSON } from '../deviceStorage'
 
 export interface QuickAddSettings {
@@ -8,6 +9,8 @@ export interface QuickAddSettings {
   enabled: boolean
   /** Explicit language list, or null to follow the browser's preferred languages. */
   languages: string[] | null
+  /** A recognised due date stays in the title as typed (#3432); the task still gets the date. */
+  keepDates?: boolean
 }
 
 export const DEFAULT_QUICK_ADD_SETTINGS: QuickAddSettings = { enabled: true, languages: null }
@@ -21,6 +24,7 @@ const stored = createStoredValue(KEY, jsonCodec<QuickAddSettings>(DEFAULT_QUICK_
   const s: QuickAddSettings = {
     enabled: typeof o.enabled === 'boolean' ? o.enabled : true,
     languages: Array.isArray(o.languages) ? o.languages.filter((l): l is string => typeof l === 'string' && l in VOCABULARIES) : null,
+    ...(o.keepDates === true ? { keepDates: true } : {}),
   }
   // The device-level numeric order of earlier versions is ignored and dropped
   // from the key (settings-refresh D6): numeric dates follow the date format.
@@ -42,8 +46,10 @@ export const onQuickAddSettingsChange: (fn: () => void) => () => void = stored.s
  * chosen) followed by the browser's languages. English is always active.
  */
 export function resolveLanguages(s: QuickAddSettings, browser: readonly string[], language?: string | null): string[] {
-  if (s.languages !== null) return activeLanguages(s.languages)
-  return activeLanguages(language && language !== 'system' ? [language, ...browser] : browser)
+  const out = activeLanguages(s.languages !== null ? s.languages : language && language !== 'system' ? [language, ...browser] : browser)
+  // Chinese reads through a segmenter loaded only for those who use it (#3288): start it now, before the first keystroke.
+  if (out.includes('zh')) void loadChinese()
+  return out
 }
 
 /** What decided the numeric date order. */

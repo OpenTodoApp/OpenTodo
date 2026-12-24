@@ -57,9 +57,9 @@ export function WeekAgenda({ days, today, frames, taskMap, hueOf, projectionHue,
         className={`ui-block title-phone-row flex min-h-11 w-full items-center gap-2 px-2 py-1 text-start text-body ${past || task.completed_at ? 'ui-block--past' : ''} ${selectedId === task.id ? 'ring-1 ring-accent' : ''}`}
         data-hue={hueOf(task)}>
         <span className="w-14 shrink-0 text-meta tabular-nums">{time ?? t('all day')}</span>
-        <span className={`title-phone min-w-0 flex-1 ${task.completed_at ? 'line-through' : ''}`}>{task.title || t('Untitled')}</span>
+        <span className={`title-phone min-w-0 flex-1 ${task.completed_at && !task.skipped ? 'line-through' : ''}`}>{task.title || t('Untitled')}</span>
         {position && <span data-span-position className="shrink-0 text-meta tabular-nums text-muted">{position}</span>}
-        {task.completed_at ? <span className="sr-only">{t('(completed)')}</span> : null}
+        {task.completed_at ? <span className="sr-only">{task.skipped ? t('Skipped') : t('(completed)')}</span> : null}
         {task.deadline === date && !task.completed_at && <><DeadlineDiamond past={past} /><span className="sr-only">, {deadlineMark(task, date)}</span></>}
         {task.estimate_minutes ? <span className="shrink-0 text-hint tabular-nums">{formatMinutes(task.estimate_minutes)}</span> : null}
       </button>
@@ -148,7 +148,7 @@ function AgendaSlot({ view, past, onOpen }: { view: SlotView; past: boolean; onO
                 onClick={() => act(completeWithUndo(task.id, !task.completed_at))}>
                 <Icon name={task.completed_at ? 'check' : 'circle'} size="sm" />
               </button>
-              <button type="button" className={`min-h-11 min-w-0 flex-1 text-start ${task.completed_at ? 'text-faint line-through' : ''}`} onClick={() => onOpen(task.id)}><span className="title-phone">{task.title || t('Untitled')}</span></button>
+              <button type="button" className={`min-h-11 min-w-0 flex-1 text-start ${task.completed_at ? (task.skipped ? 'text-faint' : 'text-faint line-through') : ''}`} onClick={() => onOpen(task.id)}><span className="title-phone">{task.title || t('Untitled')}</span></button>
               {task.estimate_minutes ? <span className="shrink-0 text-hint tabular-nums text-muted max-md:mt-3.5">{formatMinutes(task.estimate_minutes)}</span> : null}
             </li>
           ))}

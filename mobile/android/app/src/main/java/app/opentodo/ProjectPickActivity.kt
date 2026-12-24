@@ -42,6 +42,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -166,7 +168,16 @@ class ProjectPickActivity : ComponentActivity() {
                                             .border(1.dp, kit.color("borderSoft"), cardShape),
                                     ) {
                                         projects.forEachIndexed { idx, project ->
-                                            if (idx > 0) {
+                                            // Saved views follow the projects under their own heading (widget-saved-view).
+                                            val view = project.id.startsWith(WidgetModel.VIEW_PREFIX)
+                                            if (view && (idx == 0 || !projects[idx - 1].id.startsWith(WidgetModel.VIEW_PREFIX))) {
+                                                if (idx > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(kit.color("borderSoft")))
+                                                BasicText(
+                                                    text = stringResource(R.string.widget_project_views),
+                                                    modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp).semantics { heading() },
+                                                    style = kit.text(Tokens.Type.META, "muted"),
+                                                )
+                                            } else if (idx > 0) {
                                                 Box(Modifier.fillMaxWidth().height(1.dp).background(kit.color("borderSoft")))
                                             }
                                             val selected = project.id == chosen

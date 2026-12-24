@@ -109,14 +109,17 @@ func TestPurgeLookupsUseIndexes(t *testing.T) {
 // import filled (#2347): purging stays linear in the number of items. It times
 // 500 and 2,000 tasks on this machine and compares: linear work takes about 4
 // times as long, work that grows with the square about 16 times (each purged
-// task scanning every task of its scope took hours on a real import).
+// task scanning every task of its scope took hours on a real import). A busy
+// machine can slow one run down, so a ratio over the limit is measured again
+// and the fastest run of each size counts.
 func TestEmptyLargeTrashScales(t *testing.T) {
 	if testing.Short() || raceDetector {
 		t.Skip("scale test")
 	}
 	ctx := context.Background()
 	const small, large = 500, 2000
-	const maxRatio = 8.0
+	const maxRatio = 6.0
+	const tries = 3
 	for _, c := range []struct {
 		name  string
 		purge func(s *Service) (PurgeResult, error)
@@ -127,13 +130,12 @@ func TestEmptyLargeTrashScales(t *testing.T) {
 			return s.RetentionPass(ctx, 30)
 		}},
 	} {
-		took := map[int]time.Duration{}
-		for _, n := range []int{small, large} {
+		measure := func(n int) time.Duration {
 			s := newTestService(t)
 			seedImportedTrash(t, s, "u1", n)
 			start := time.Now()
 			res, err := c.purge(s)
-			took[n] = time.Since(start)
+			took := time.Since(start)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -146,9 +148,15 @@ func TestEmptyLargeTrashScales(t *testing.T) {
 			if markers := countRows(t, s, `SELECT COUNT(*) FROM purges WHERE entity = 'task'`); markers != n {
 				t.Fatalf("%s: %d task markers, want %d", c.name, markers, n)
 			}
+			return took
 		}
-		ratio := float64(took[large]) / float64(took[small])
-		t.Logf("%s: %d tasks %v, %d tasks %v, ratio %.1f", c.name, small, took[small], large, took[large], ratio)
+		smallTook, largeTook := measure(small), measure(large)
+		ratio := float64(largeTook) / float64(smallTook)
+		for try := 1; ratio > maxRatio && try < tries; try++ {
+			smallTook, largeTook = min(smallTook, measure(small)), min(largeTook, measure(large))
+			ratio = float64(largeTook) / float64(smallTook)
+		}
+		t.Logf("%s: %d tasks %v, %d tasks %v, ratio %.1f", c.name, small, smallTook, large, largeTook, ratio)
 		if ratio > maxRatio {
 			t.Errorf("%s: %d tasks took %.1f times as long as %d, want at most %.0f (linear is about 4)", c.name, large, ratio, small, maxRatio)
 		}

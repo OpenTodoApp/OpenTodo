@@ -28,13 +28,13 @@ environment:
     note: Reverse proxies whose X-Forwarded-For is trusted for the visitor's address, such as cloudflare or 192.0.2.0/24. Leave empty unless every request comes through them.
 category: files
 name: OpenTodo
-version: "1.24.0"
+version: "1.28.0"
 tagline: A to-do app that runs on your own server
 description: >-
   OpenTodo is an open-source, local-first task manager. Plan your day, keep projects in order, set reminders and share lists with your family or your team, from your phone and your computer.
 
 
-  There is no default password: the first person to open OpenTodo creates the owner account, and after that the owner invites people. Open it right after installing to create yours.
+  There is no default password: the first person to open OpenTodo creates the owner account with the setup code from the app's log, and after that the owner invites people. Open it right after installing to create yours.
 
 
   Projects, labels, due dates, reminders, boards, comments and attachments are included, along with CalDAV for calendar and task apps, calendar feeds, an API with tokens, and import from other task apps. Your tasks are stored in one SQLite database in the app's data folder.

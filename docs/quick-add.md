@@ -1,6 +1,6 @@
 ---
 title: Quick add syntax
-summary: "Every word quick add understands: dates, times, projects, labels, priorities, estimates, ten languages and voice capture."
+summary: "Every word quick add understands: dates, times, projects, labels, priorities, estimates, twelve languages and voice capture."
 audience: user
 section: Reference
 specs: [natural-language-capture, voice-capture, manual-ordering, task-list-presentation, task-assignment]
@@ -23,13 +23,15 @@ On a phone, a section's **+** and a board column's **Add a task** open the Add t
 
 ## Preview chips
 
-As you type, each thing OpenTodo recognises shows up as a chip under the input and is tinted in the line itself (underlined in high contrast), and the title preview (`→ Meeting with Sarah`) shows what will be saved. Nothing is hidden: if there is no chip, the text stays in the title. The same line works in the list, the phone's add sheet and the [command bar](#in-the-command-bar)'s Add mode, and gives the same task everywhere. The command bar lists what it understood as one row per field, with the token that sets each one; the phone's sheet shows plain chips, a date button that opens a small calendar, and buttons (priority, label, estimate, project) that start a token for you. Beside a list's add field, the priority, project and label buttons do the same: each starts its token and lists the choices under the button. A priority or project the line already sets has its words selected, and the label button always starts another label. To pick a day rather than type it, open the calendar: the calendar button beside a list's add field (it opens under the button and stays open while you type in the box; a click or Tab away from the box closes it), the **When** row in the command bar, or the date button on the phone. The picked day goes into the line as words (`tomorrow 17:00`, `Fri 28 Nov`), replacing any date already there, so it works exactly like a typed one.
+As you type, each thing OpenTodo recognises shows up as a chip under the input and is tinted in the line itself (underlined in high contrast), and the title preview (`→ Meeting with Sarah`) shows what will be saved. Nothing is hidden: if there is no chip, the text stays in the title. The same line works in the list, the phone's add sheet and the [command bar](#in-the-command-bar)'s Add mode, and gives the same task everywhere. The command bar lists what it understood as one row per field, with the token that sets each one; the phone's sheet shows plain chips, a date button that opens a small calendar, and buttons (priority, label, estimate, project) that start a token for you. Beside a list's add field, the priority, project and label buttons do the same: each starts its token and lists the choices under the button. A priority or project the line already sets has its words selected, and the label button always starts another label. If you pick nothing (you press <kbd>Esc</kbd>, leave the box, use another button or add the task), the started token is taken out of the line again. To pick a day rather than type it, open the calendar: the calendar button beside a list's add field (it opens under the button and stays open while you type in the box; a click or Tab away from the box closes it), the **When** row in the command bar, or the date button on the phone. The picked day goes into the line as words (`tomorrow 17:00`, `Fri 28 Nov`), replacing any date already there, so it works exactly like a typed one.
 
 | To… | Do this |
 | --- | --- |
 | Keep a word literally ("may" is not May 1st) | Click the `×` on its chip, **or** press Backspace at the end of the line: the first press highlights the last chip, the second dismisses it. The text itself is not changed. |
 | Never parse some text | Put it in double quotes: `Watch "Next Friday" tomorrow` → title *Watch Next Friday*, due tomorrow. The quotes are removed from the title. |
 | Turn parsing off on this device | Settings → Capture → Quick add → **Parse natural language**. Quick add then saves the line exactly as typed. |
+| Add a subtask with a date | Type it in **Add subtask** as here: `Book hotel tomorrow p1`. It stays in its parent's project. |
+| Keep the date in the title | Settings → Capture → Quick add → **Keep dates in titles**: `22 December Fix the car` keeps its whole title and is still due on 22 December. |
 
 A dismissed chip stays dismissed while you keep typing; it comes back only if you edit that word. Backspace highlights a chip only when its text ends the line after a phrase, or after a space following a token or a link; otherwise it deletes a character.
 
@@ -43,7 +45,7 @@ To write the task's [notes](notes-and-subtasks.md#write-notes) while you add it,
 
 In the [command bar](search.md#four-modes)'s Add mode (<kbd>Shift</kbd>+<kbd>Q</kbd> anywhere, <kbd>q</kbd> on screens without a quick add, or <kbd>+</kbd> in the box), what quick add understood is a row per field: **When**, **Project**, **Label**, **Priority** and **Estimate**, plus **Assignee**, **Start**, **Deadline**, **Repeats**, **Reminder** and **Time spent** when you type them. Each row shows its value, or how to set it (`#`, `@`, `p1`, `+30m`). Click a row, or move to it with <kbd>↓</kbd> and press <kbd>Tab</kbd>: a set field's words are selected so you can type over them, and an empty field gets its token at the end of the line. The `×` on a row keeps its words as text. <kbd>Enter</kbd> adds the task and keeps the box open for the next one; <kbd>Shift</kbd>+<kbd>Enter</kbd> or <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> adds it and opens it.
 
-On a phone, the add sheet shows plain chips for what it understood, then a row of buttons. The date button opens the quick dates, the month and a few times: a tap writes the date into the line in words (`tomorrow 17:00`, `Fri 28 Nov`), replacing a date the line already has, and **Clear** takes it out again, so the line always shows what will be saved. The priority, label, estimate and project buttons start a token for you, and the notes button opens the notes field. The sheet stays open after you add a task, with the box empty and the keyboard up, so you can type the next one straight away; tap outside it or swipe it down when you are done.
+On a phone, the add sheet shows plain chips for what it understood, then a row of buttons. In Today and Upcoming it shows the day the task goes on as a date chip from the start (today, or tomorrow), and its box says so; type another date to replace it, or tap the chip's × to add that task without a date. The date button opens the quick dates, the month and a few times: a tap writes the date into the line in words (`tomorrow 17:00`, `Fri 28 Nov`), replacing a date the line already has, and **Clear** takes it out again, so the line always shows what will be saved. The priority, label, estimate and project buttons start a token for you, and the notes button opens the notes field. The sheet stays open after you add a task, with the box empty and the keyboard up, so you can type the next one straight away; tap outside it or swipe it down when you are done.
 
 ## Tokens (any language)
 
@@ -61,7 +63,7 @@ The same works when you edit a title in the task panel: type ` tomorrow p1` afte
 
 Type `#` or `@` and a list of your projects or labels opens under the field, narrowed as you type; arrows move, <kbd>Enter</kbd> or <kbd>Tab</kbd> picks, <kbd>Esc</kbd> closes it. When nothing has that name, the last entry creates it. That entry is never highlighted on its own: reach it with <kbd>↓</kbd> or click it. When it is the only entry, <kbd>Enter</kbd> adds the task and the `#name` stays in the title. `&` lists the members of the shared project the task goes to, the same way, and never creates anyone.
 
-Without the `+`, `45min` and `2h` also work, except that `2h` is left alone when French, Spanish or Portuguese is active, because those languages write times as `15h`.
+Without the `+`, `45min` and `2h` also work, except that `2h` is left alone when French, Spanish, Portuguese or Catalan is active, because those languages write times as `15h`.
 
 ### Time spent
 
@@ -160,7 +162,7 @@ When a line has two dates, the first one counts and the second stays in the titl
 
 ## Languages
 
-Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian and Latvian**. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
+Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian, Latvian and Catalan**, and **Simplified Chinese** is read without spaces between words: its reader is downloaded only when Chinese is among your languages. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
 
 | | Examples |
 | --- | --- |
@@ -172,7 +174,11 @@ Vocabulary is bundled for **English, German, French, Italian, Spanish, Portugues
 | Dutch | `vandaag`, `morgen om 15 uur`, `overmorgen`, `op vrijdag`, `volgende woensdag`, `komende vrijdag`, `over 3 dagen`, `volgende week`, `3 maart`, `ma 1 mrt`, `om 15:30`, `om half 4`, `om 8 uur 's avonds` |
 | Polish | `dziś`, `jutro o 9:30`, `pojutrze`, `w piątek`, `w środę o 15:00`, `w przyszły poniedziałek`, `za 3 dni`, `za 2 tygodnie`, `12 listopada`, `pon. 2 lis`, `o 17:00` |
 | Russian | `сегодня`, `завтра в 15:00`, `послезавтра`, `в пятницу`, `в следующую среду`, `через 3 дня`, `на следующей неделе`, `12 ноября`, `ср. 14 окт`, `в 3 часа дня` |
+| Simplified Chinese | `明天下午3点开会`, `后天`, `周五上午9点半`, `下周五`, `这周六`, `3月5日`, `3天后`, `每天`, `每周一三五`, `每个工作日`, `每两周`, `每月15号`, `周五前`, `截止下周五`, `今晚`, `有空的时候` |
 | Latvian | `šodien`, `rīt plkst. 15:30`, `parīt`, `pirmdien`, `nākamajā pirmdienā`, `pēc 3 dienām`, `12. novembrī`, `katru pirmdienu`, `katru 2. nedēļu pirmdienā`, `ik pēc 3 dienām`, `līdz pirmdienai`, `atgādini man 30 minūtes pirms` |
+| Catalan | `avui`, `demà a les 15:30`, `demà passat`, `el proper dilluns`, `dimarts que ve`, `d’aquí a 3 dies`, `12 de novembre`, `3 d’octubre`, `a les 14 h`, `migdia`, `cada dilluns i dijous`, `cada primer dilluns del mes`, `més endavant`, `recorda-m’ho 30 minuts abans` |
+
+In Chinese, `下周五` is Friday of next week and `这周一` stays text once it has passed; an hour from 1 to 6 without `上午` or `下午` is the afternoon (`三点开会` is 15:00); `周五前` makes Friday the deadline.
 
 Ordinal weekdays work in every language, with the ordinal words or a number with its suffix (`2nd`, `2.`, `2º`, `2e`): `am zweiten Montag`, `dritten Freitag im November`, `le 2e lundi de novembre`, `secondo lunedì`, `tercer viernes de noviembre`, `segunda segunda-feira`, `última sexta`. In Portuguese, `segunda` and `quarta` count as *second* and *fourth* only right before a weekday; alone they are Monday and Wednesday.
 
@@ -231,7 +237,7 @@ Quick add can also be dictated. Voice capture is **off by default** and is switc
 
 **Who recognises speech.** By default your browser does, and some browsers send the audio to their vendor. If the server owner connected a [speech service](self-hosting/speech-to-text.md), **Recognition** offers **This server's speech service** too. Each phrase is then recorded in the browser and sent once through your server to that service, which returns the text. Neither keeps the audio or the text. The statement you confirm names the service's host.
 
-With voice capture on, press the microphone button in quick add or `Shift+V` anywhere outside a text field (plain `v` already toggles list and board in a project). Words appear in the box as they are recognised; when you stop talking, press the button again or press `Esc`, the final transcript is inserted at the caret and parsed exactly like typed text, chips included. **Nothing is saved until you press Enter**, so you can correct the line by hand first. To speak several tasks at once, a whole brain dump, use **Ramble into tasks** in the command palette instead: the [assistant](assistant-capture.md) turns it into a batch of tasks to review.
+With voice capture on, press the microphone button in quick add or `Shift+V` anywhere outside a text field (plain `v` already toggles list and board in a project). Words appear in the box as they are recognised; when you stop talking, press the button again or press `Esc`, the final transcript is inserted at the caret and parsed exactly like typed text, chips included. **Nothing is saved until you press Enter**, so you can correct the line by hand first. To speak several tasks at once, a whole brain dump, use **Talk it into tasks** in the command palette instead: the [assistant](assistant-capture.md) turns it into a batch of tasks to review.
 
 Spoken forms of the tokens are turned into their typed forms first, in the active quick-add languages (English is always on):
 

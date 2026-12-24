@@ -53,9 +53,11 @@ final class FrameHostView: UIView {
     var tablet: (rail: CGFloat, panel: CGFloat?)? {
         didSet { setNeedsLayout() }
     }
-    /// The sidebar is open as a drawer over the page.
+    /// The sidebar is open as a drawer over the page. Only a change lays out again: `layoutSubviews`
+    /// asks the frame to update, and an update that sets the same value must not ask for another
+    /// layout (a layout loop froze the iPad while it waited for the sidebar's view).
     var drawerOpen = false {
-        didSet { setNeedsLayout() }
+        didSet { if drawerOpen != oldValue { setNeedsLayout() } }
     }
     /// A tap outside the drawer or the panel; it dims nothing, as on the web.
     let scrim = UIControl()
@@ -576,13 +578,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         guard tablet else {
             detail = false
             if view.tablet != nil { view.tablet = nil }
-            view.drawerOpen = false
+            if view.drawerOpen { view.drawerOpen = false }
             sidebarHost?.view.isHidden = true
             railHost?.view.isHidden = true
             return
         }
         detail = true
-        tabletUi.rail = false
+        if tabletUi.rail { tabletUi.rail = false }
         railHost?.view.isHidden = false
     }
 

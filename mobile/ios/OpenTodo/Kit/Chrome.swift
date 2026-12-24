@@ -8,8 +8,9 @@ func playHaptic(_ kind: String) {
     Haptics.play(Haptics.kind(kind))
 }
 
-/// The light at the top of a phone list (phone-modern-look D3): two soft washes behind the
-/// title, the accent from the top start and info from the top end, fading out before the rows.
+/// The light at the top of a phone list (phone-modern-look D3, glow-and-widget-colours D1): two soft
+/// washes behind the title, the accent at the start and info at the end. It rises from the canvas
+/// under the status bar (`Gestures.Header.glowMask`) and fades out before the rows.
 struct PageGlow: View {
     /// A list's own colour (a project's, a label's) for the first wash; the accent when nil.
     var hue: Color?
@@ -28,10 +29,18 @@ struct PageGlow: View {
                 c.fill(Path(ellipseIn: CGRect(x: -radius, y: -radius, width: radius * 2, height: radius * 2)),
                        with: .radialGradient(gradient, center: .zero, startRadius: 0, endRadius: radius))
             }
-            wash(hue ?? kit.color("accent"), Gestures.Header.glowAccent, 0.12, 0, 0.7, 0.6)
-            wash(kit.color("info"), Gestures.Header.glowInfo, 0.95, 0.08, 0.6, 0.5)
+            wash(hue ?? kit.color("accent"), Gestures.Header.glowAccent, 0.14, 0.39, 0.75, 0.41)
+            wash(kit.color("info"), Gestures.Header.glowInfo, 0.92, 0.43, 0.6, 0.36)
         }
         .frame(height: Gestures.Header.glowHeight)
+        .mask {
+            let m = Gestures.Header.glowMask
+            LinearGradient(stops: [
+                .init(color: .clear, location: 0), .init(color: .clear, location: m[0]),
+                .init(color: .black, location: m[1]), .init(color: .black, location: m[2]),
+                .init(color: .clear, location: m[3]),
+            ], startPoint: .top, endPoint: .bottom)
+        }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

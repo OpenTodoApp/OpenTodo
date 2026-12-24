@@ -220,7 +220,7 @@ export function TaskTimeline({ task, userId, readOnly, onOpen, composerHost, pag
         <ol className="space-y-4" aria-label={t('Activity')}>
           {entries.map((e) => e.thread ? thread(e.thread) : (
             <li key={e.key} data-entry={e.key}>
-              <RunItem run={e.run!} name={activity.name} project={activity.project} task={activity.taskTitle} onOpenComment={setFocusComment} />
+              <RunItem run={e.run!} name={activity.name} self={activity.self} project={activity.project} task={activity.taskTitle} onOpenComment={setFocusComment} />
             </li>
           ))}
         </ol>

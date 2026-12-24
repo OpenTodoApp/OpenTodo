@@ -150,6 +150,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [Running on Render](self-hosting/render.md) | Deploy to Render Blueprint, the paid instance and disk it needs, the setup token, custom domains, updates and backups |
 | [Running on Synology](self-hosting/synology.md) | Container Manager project, the data folder and its owner, https with DSM's reverse proxy and Let's Encrypt, updates and backups |
 | [Running on Caliber Node](self-hosting/caliber-node.md) | A "Bring your own app" with the released image, the https address, updates by pulling `stable` again, backups |
+| [Running on Cloudron](self-hosting/cloudron.md) | The App Store package, the first account, sign-in with Cloudron, tested updates and backups, where to get help |
 | [Running on PikaPods](self-hosting/pikapods.md) | A managed pod: cost, the owner screen and setup code, invitations, keeping your own backups, moving to your own server |
 | [Public demo instance](self-hosting/demo.md) | `OPENTODO_DEMO=true`: a private sandbox per visitor, limits, expiry and the nightly reset, what is switched off, Docker and Coolify |
 | [Outgoing email](self-hosting/outgoing-email.md) | Optional SMTP for password resets, verified sign-up and invitations; Settings or `OPENTODO_SMTP_*`, providers, troubleshooting |
@@ -177,7 +178,7 @@ The full list of environment variables is in the [configuration reference](self-
 | [Show Focus elsewhere](focus-elsewhere.md) | The running Focus session for a panel, a Home Assistant card, `ot time status` or an AI assistant: the route, what it shows, and why breaks and pauses read as nothing running |
 | [n8n](n8n.md) | The community nodes: install, the token, task, project, label and comment operations, the signed trigger, example workflows, AI agents and limits |
 | [Calendar sync](calendar-sync.md) | Two-way sync with your own calendar: tasks as events in iCloud, Fastmail, Nextcloud, Google Calendar, Outlook and Microsoft 365 or any CalDAV calendar, and changes back; the Google and Microsoft client setup, conflicts, limits |
-| [Issue import](issue-import.md) | GitHub and GitLab issues assigned to you as tasks that follow the issue: tokens, filters, what follows, limits |
+| [Issue import](issue-import.md) | Issues from GitHub, GitLab, Jira, Linear, Trello and other trackers assigned to you as tasks that follow them: tokens, filters, what follows, limits |
 | [AI assistants (MCP)](mcp.md) | Enabling the MCP endpoint, read-only and assistant tokens, read and write tools, limits, prompt-injection safety |
 | [OAuth clients for AI assistants](mcp-oauth.md) | Connecting an app that requires OAuth instead of a token (Google Gemini), scopes, refresh and revocation |
 | [Delegate tasks to an A2A agent](a2a.md) | Connecting a remote agent to an agent account, what is sent and not sent (encrypted projects never), results as comments, stopping a delegation, limits and audit |

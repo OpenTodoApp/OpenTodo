@@ -63,7 +63,7 @@ git tag -a v0.15.0 -m "OpenTodo 0.15.0"
 git push origin v0.15.0
 ```
 
-Only organization admins can create `v*` tags: a ruleset protects them. A tag with a suffix (`v0.15.0-rc.1`) is a release candidate: it is published as a pre-release, moves neither `stable` nor the `0.15` (or, from 1.0, the `1`) tag, publishes neither the Helm chart nor the Claude and Obsidian plugins, and is never submitted to a store (Google Play, TestFlight, F-Droid, the Home Assistant add-on). Its release notes are its `CHANGELOG.md` section ([Release candidates](#release-candidates)).
+Only organization admins can create `v*` tags: a ruleset protects them. The signing jobs stop a tag whose commit is not on `main` (`scripts/release/check-tag-origin.sh`), so a fix for a patch release is merged to `main` first. A tag with a suffix (`v0.15.0-rc.1`) is a release candidate: it is published as a pre-release, moves neither `stable` nor the `0.15` (or, from 1.0, the `1`) tag, publishes neither the Helm chart nor the Claude and Obsidian plugins, and is never submitted to a store (Google Play, TestFlight, F-Droid, the Home Assistant add-on). Its release notes are its `CHANGELOG.md` section ([Release candidates](#release-candidates)).
 
 A pushed tag never moves. If the tag's run fails before anything is published, fix the problem on `main` and release the next patch (or the next `-rc.N`) from the fixed commit. Do not delete the tag and push it again on another commit: mirrors, caches, F-Droid's bot and anyone who fetched the tag would keep the old commit under the same name.
 
@@ -91,11 +91,13 @@ Only when every gate passes:
 - for a final tag, the `packages` job (`.github/workflows/packages.yml`) publishes `ot` to the package managers as `opentodo-cli`, from the release's own binaries and `SHA256SUMS` (manifests by `scripts/release/packages.mjs`), then installs it from each channel and compares `ot version --json`. The six `.deb`, `.rpm` and `.apk` files are assets of every release (the `linux-packages` job). Each channel warns and is skipped without its secrets, in the `release` environment:
   - `PACKAGES_APP_ID`, `PACKAGES_APP_KEY`: a GitHub App owned by OpenTodoApp, installed only on `OpenTodoApp/homebrew-tap`, `OpenTodoApp/scoop-bucket` and `OpenTodoApp/packages`, with **Contents: read and write**. It pushes the formula, the Scoop manifest and the Linux repository.
   - `PACKAGES_SIGNING_KEY`, `PACKAGES_SIGNING_PASSPHRASE`: the OpenPGP key of the APT and RPM repository (ASCII-armoured private key), used for nothing else. Its public key is published as `https://opentodoapp.github.io/packages/opentodo.asc`.
-  - `AUR_SSH_KEY`: the private SSH key of the AUR account that maintains `opentodo-cli-bin`.
+  - `AUR_SSH_KEY`: the private SSH key of the AUR account that maintains `opentodo-cli-bin`. Paused since 2026-12-20: the AUR takes no new accounts, so the job always skips (`packages.yml` says how to turn it back on). Leave `aur` out of `PACKAGE_CHANNELS` meanwhile.
   - `WINGET_TOKEN`: a classic token (`public_repo`) of the GitHub account that owns the fork `<account>/winget-pkgs`; the job opens the pull request in `microsoft/winget-pkgs` from it.
   - `CHOCOLATEY_API_KEY`: the API key of the Chocolatey account that owns `opentodo-cli`.
 
-  winget and Chocolatey publish after their own review (a few days; the check reports them as pending until then). To publish a channel again, or only check what each serves: **Actions → Package managers → Run workflow** with the tag (and **publish** off to only check). A run again changes nothing a channel already has. The check also runs every night against the latest release.
+  - `PACKAGE_CHANNELS`, a repository **variable** (not a secret): the channels that are set up, separated by spaces, from `homebrew scoop linux-repo aur winget chocolatey`. The nightly check and a check by hand read it to know which channels to install from, so they never wait for the `release` environment's approval; after a publish, each publish job says whether it had its secrets instead. Add a channel here when its secrets are added.
+
+  A publish waits for one approval of the `release` environment, for all the publish jobs together. winget and Chocolatey publish after their own review (a few days; the check reports them as pending until then). To publish a channel again, or only check what each serves: **Actions → Package managers → Run workflow** with the tag (and **publish** off to only check). A run again changes nothing a channel already has. The check also runs every night against the latest release.
 
 **Promote stable.** The release moves `stable` by itself. Check that `ghcr.io/opentodoapp/opentodo:stable` now has the release's digest (`docker buildx imagetools inspect`). Run **Actions → Promote stable** with the version only when it did not (a failed or re-run image job), or to roll back to an older release: it repoints `stable` without rebuilding.
 

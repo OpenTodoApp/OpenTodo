@@ -65,3 +65,11 @@ describe('a start typed in Today', () => {
     expect(withListDefaults({ title: 'Essay', start: 'someday' }, TODAY).due).toBeTruthy()
   })
 })
+
+// The sheet's chip of Today's day removed: the task takes no date from Today; a typed one still counts.
+describe('undated in Today', () => {
+  it('takes no due date from Today, and keeps a typed one', () => {
+    expect(withListDefaults({ title: 'Call Anna' }, TODAY, undefined, undefined, true).due).toBeNull()
+    expect(withListDefaults({ title: 'Call Anna', due: { date: '2026-10-23' } }, TODAY, undefined, undefined, true).due).toEqual({ date: '2026-10-23' })
+  })
+})

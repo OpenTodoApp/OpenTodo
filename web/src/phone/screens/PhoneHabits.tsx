@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { addDaysISO } from '../../lib/dates'
 import { dayProgress, dayStateOf } from '../../lib/habitDay'
-import { editableDay, habitGoal, habitStats, habitTarget, threadDays, type DayState, type HabitOptions } from '../../lib/habits'
+import { editableDay, habitGoal, habitStats, habitTarget, shownState, threadDays, type DayState, type HabitOptions } from '../../lib/habits'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { noteDatesOf } from '../../lib/habitNotes'
 import { targetThread } from '../../lib/habitTargets'
@@ -26,7 +26,7 @@ function pastItems(series: Task, date: string, state: DayState): ActionItem[] {
   const check = (id: 'done' | 'tiny' | 'skipped', label: string): ActionItem => ({ kind: 'check', id, label, checked: state === id, onSelect: () => pick(id) })
   return [
     check('done', t('Done')), check('tiny', t('Tiny version')), check('skipped', t('Skipped')),
-    ...(state !== 'missed' && state !== 'rest' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear'), icon: 'x' as const, onSelect: () => pick('clear') }] : []),
+    ...(state !== 'missed' && state !== 'rest' && state !== 'pending' && state !== 'upcoming' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear', { context: 'value' }), icon: 'x' as const, onSelect: () => pick('clear') }] : []),
     ...(habitGoal(series) > 0 ? [{ kind: 'action' as const, id: 'set', label: t('Set amount…'), icon: 'pencil' as const, onSelect: () => openSetAmount(series.id, date) }] : []),
     { kind: 'action', id: 'note', label: t('Note…'), icon: 'pencil', onSelect: () => openDayNote(series.id, date) },
   ]
@@ -40,7 +40,9 @@ function PhoneHabitRow({ series, rows, day, today, opts, hue }: { series: Task; 
   const days = useMemo(() => threadDays(series, rows, today, opts), [series, rows, today, opts])
   const stats = useMemo(() => habitStats(series, rows, today, opts), [series, rows, today, opts])
   const check: CheckState = checkStateOf(series, rows, today, opts)
-  const state = past ? dayStateOf(series, rows, day, today, opts) : days.at(-1)?.state ?? 'blank'
+  // As the day reads (overdue-habit-past-days): an overdue habit's open day reads missed, its today due.
+  const raw = past ? dayStateOf(series, rows, day, today, opts) : days.at(-1)?.state ?? 'blank'
+  const state = shownState({ date: day, state: raw }, today)
   const goal = habitGoal(series)
   const amount = past ? days.find((d) => d.date === day)?.amount : stats?.amount
   const share = goal > 0 ? Math.min(1, (amount ?? 0) / goal) : undefined

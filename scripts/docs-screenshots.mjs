@@ -467,7 +467,7 @@ const shots = [
     for (const id of p.notesHome) {
       const row = p.locator(`[data-note-key="note:${id}"]`); await row.waitFor()
       await row.locator('[data-note-menu]').click(); await p.locator('[data-note-pin="pin"]').click()
-      await p.locator(`[data-notes-group="pinned"]`).waitFor()
+      await p.locator(`[data-note-card="note:${id}"]`).waitFor()
     }
     await p.mouse.move(900, 700); await settle(p, 500)
   }, async after(p) {
@@ -496,8 +496,9 @@ const shots = [
     p.outlineNote = await p.evaluate(async (d) => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Trip to Lisbon', description: d }) })).json()).id, body)
     const row = p.locator(`[data-note-key="note:${p.outlineNote}"]`); await row.waitFor(); await row.click()
     await p.locator('[data-note-form] .notes-editor').waitFor(); await settle(p, 600)
-    const opener = p.locator('[data-note-form] [data-outline-open], [data-note-form] [data-note-outline="column"]').first(); await opener.waitFor()
-    if (await p.locator('[data-note-form] [data-outline-open]').count()) await p.locator('[data-note-form] [data-outline-open]').click()
+    // notes-atlas: the outline sits in the note's margin beside the text; a narrow page keeps the menu button.
+    const opener = p.locator('[data-details-place="margin"] section, [data-note-form] [data-outline-open]').first(); await opener.waitFor()
+    if (!(await p.locator('[data-details-place="margin"]').count())) await p.locator('[data-note-form] [data-outline-open]').click()
     await p.mouse.move(600, 700); await settle(p, 500)
   }, async after(p) {
     await p.keyboard.press('Escape'); await p.keyboard.press('Escape')
@@ -582,7 +583,8 @@ const shots = [
     await p.keyboard.press('Control+End'); await p.keyboard.press('Enter'); await p.keyboard.type('Ask for the second quote')
     await p.locator('[data-note-title-field]').first().click()
     await settle(p, 2500)
-    await p.locator('[data-note-versions]').click()
+    // notes-atlas: Version history in the margin, or the Versions button where there is no margin.
+    await p.locator('[data-margin-versions], [data-note-versions]').first().click()
     await p.locator('[data-version]').nth(1).click()
     await p.locator('[data-version-diff] ins').first().waitFor()
     await settle(p, 500)
@@ -619,7 +621,7 @@ const shots = [
       await p.getByRole('switch', { name: /daily notes/i }).first().click(); await settle(p, 500)
     }
   } },
-  // The Insert bar and Details (notes-studio): a note with headings, a callout and a link, Details open beside it; removed after.
+  // The note page (notes-atlas): a note with headings, a callout and a link, its margin beside it; removed after.
   { name: 'note-insert-and-details', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
     p.studioNotes = await p.evaluate(async () => {
@@ -632,11 +634,9 @@ const shots = [
     await settle(p, 1500)
     await p.locator(`[data-note-key="note:${p.studioNotes[1]}"] [data-note-open]`).click()
     await p.locator('[data-notes-insert]').waitFor()
-    await p.locator('[data-note-details-toggle]').click()
-    await p.locator('[data-note-details]').waitFor()
+    await p.locator('[data-details-place="margin"], [data-note-details]').first().waitFor().catch(() => {})
     await settle(p, 800)
   }, async after(p) {
-    await p.locator('[data-note-details-toggle]').click().catch(() => {})
     for (const id of p.studioNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
   } },
   // Several notes at once (notes-bulk-actions): three new notes ticked, the Actions menu open; removed after.
@@ -780,7 +780,7 @@ const shots = [
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
     // Exact: the sidebar's brand line ("OpenTodo 1.12.0, new notes") also holds the words.
     await p.getByRole('button', { name: 'New note', exact: true }).first().click(); await settle(p, 800)
-    const title = p.locator('input[data-note-title-field]')
+    const title = p.locator('[data-note-title-field]')
     await title.waitFor(); await title.fill('Kitchen meeting'); await title.press('Enter')
     const editor = p.locator('[data-note-form] .notes-editor[contenteditable="true"]'); await editor.waitFor(); await editor.click()
     await p.keyboard.type('Agenda for Thursday. Next: [[quotes', { delay: 15 })

@@ -45,13 +45,14 @@ One image, `ghcr.io/opentodoapp/opentodo` (linux/amd64 and linux/arm64), or one 
 | Render | [Running on Render](render.md) |
 | Railway | [Running on Railway](railway.md) |
 | Caliber Node | [Running on Caliber Node](caliber-node.md) |
+| Cloudron | [Running on Cloudron](cloudron.md) |
 | PikaPods (managed hosting) | [Running on PikaPods](pikapods.md) |
 
 The binary runs anywhere with `OPENTODO_DATA_DIR=/var/lib/opentodo ./opentodo`; see [Single binary](../../README.md#single-binary). Verify the image or the download before you run it: [Verifying the image and downloads](docker.md#verifying-the-image-and-downloads).
 
-### With OpenTodoFamily
+### With OpenTodo Family
 
-[OpenTodoFamily](https://github.com/OpenTodoApp/OpenTodoFamily) is a separate app for the people you live with, kept in a workspace of this server. No OpenTodo yet? Its Compose file starts both, with nothing to set: [Install OpenTodoFamily](https://github.com/OpenTodoApp/OpenTodoFamily/blob/main/docs/install.md). Already running OpenTodo? Start OpenTodoFamily beside it and, in its setup, choose **Scan the code from OpenTodo**: OpenTodo shows the code in **Settings → Account → Security → Connect an app**, with the address to copy where the camera can't read it ([Connect an app](../account-security.md#connect-an-app)).
+[OpenTodo Family](https://github.com/OpenTodoApp/OpenTodoFamily) is a separate app for the people you live with, kept in a workspace of this server. No OpenTodo yet? Its Compose file starts both, with nothing to set: [Install OpenTodo Family](https://github.com/OpenTodoApp/OpenTodoFamily/blob/main/docs/install.md). Already running OpenTodo? Start OpenTodo Family beside it and, in its setup, choose **Scan the code from OpenTodo**: OpenTodo shows the code in **Settings → Account → Security → Connect an app**, with the address to copy where the camera can't read it ([Connect an app](../account-security.md#connect-an-app)).
 
 ### The binary as a service
 
@@ -91,7 +92,7 @@ Then `sudo systemctl daemon-reload && sudo systemctl enable --now opentodo`, and
 
 ## 2. First run
 
-1. Open the server's address. **The first visitor becomes the owner.** On a server reachable from the internet, set `OPENTODO_SETUP_TOKEN` or `OPENTODO_SETUP_CODE=required` before the first start ([The setup code](docker.md#the-setup-code)).
+1. Open the server's address and create the owner account. From another machine, the setup screen asks for the one-time setup code the server printed in its log, or for `OPENTODO_SETUP_TOKEN` if you set one ([The setup code](docker.md#the-setup-code)).
 2. Keep sign-up closed and add people with invitations ([Managing users](docker.md#managing-users)).
 3. Optional, at any time:
    - [Outgoing email](outgoing-email.md) for password resets and invitations
@@ -219,7 +220,7 @@ Point your uptime monitor at `/healthz`. It needs no credentials and reveals onl
 ## 7. Hardening
 
 - [ ] `OPENTODO_BASE_URL` is the public https address.
-- [ ] The first account was created by you; `OPENTODO_SETUP_TOKEN` or `OPENTODO_SETUP_CODE=required` was set before the first start on a public address.
+- [ ] The first account was created by you, with the setup code or `OPENTODO_SETUP_TOKEN`; `OPENTODO_SETUP_CODE=off` is not set on a public address.
 - [ ] Sign-up is closed (`OPENTODO_ALLOW_SIGNUP` unset); people join by invitation.
 - [ ] Two-factor authentication is required for the owner, or for every account: **Settings → People → Access policies** ([Two-factor authentication](docker.md#two-factor-authentication)).
 - [ ] Single sign-on, if you have a provider, with a break-glass owner password ([Single sign-on](sso.md)).

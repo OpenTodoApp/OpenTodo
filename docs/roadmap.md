@@ -26,7 +26,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `signed-web-app` | The installed app checks every update against a file list signed at release, so a compromised server cannot serve changed code; report-only first | In progress (28 of 40) |
 | `external-security-review` | A threat model and disclosure policy; an independent security review is optional, depending on funding | In progress (38 of 44) |
 | `caldav-verified` | CalDAV verified on real clients | In progress (6 of 16) |
-| `ot-package-managers` | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts | In progress (18 of 27) |
+| `ot-package-managers` | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts | In progress (19 of 28) |
 | `play-production` | Google Play production, F-Droid and reproducible builds: reproducible builds, the F-Droid metadata and the Play upload are in; the store listings wait for the owner's Play Console and F-Droid steps | In progress (15 of 18) |
 | `ios-shell` | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock | In progress (25 of 34) |
 | `ios-distribution` | The iPhone app in TestFlight and the App Store | In progress (16 of 29) |
@@ -46,6 +46,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `ios-quick-look` | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first | In progress (4 of 5) |
 | `ios-web-location` | "Use my location" in a task's location editor works in the iPhone app | In progress (5 of 6) |
 | `home-assistant-zones` | Home Assistant's zones as saved locations, kept in step by Home Assistant; built, the integration's side follows | In progress (6 of 8) |
+| `address-search-key` | A new location's address is looked up as you type and fills its coordinates; results near you first; address search through Geoapify with the owner's own API key | In progress (7 of 8) |
 | `click-selects-title` | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; the device setting went, and the account's "Click a task to" (`click-default`) keeps Open details | Shipped in 1.18 |
 | `day-manual-order` | Arrange a day by hand in Today (any grouping) and Upcoming, one order for both; a day's tasks by part of the day under Due date | Shipped in 1.8 |
 | `new-project-top-level` | New project in the sidebar starts at the top level, whatever project is on screen | In progress (2 of 3) |
@@ -130,6 +131,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `completed-view-review` | Completed for reviews: narrow to projects, group by project, search, and done rows without a strikethrough | Shipped in 1.5 |
 | `quick-add-links` | A link typed or pasted into quick add becomes a link attachment, with a chip like a date's | Shipped in 1.7 |
 | `row-link` | A task's first link opens from the end of its row, without opening the task | Shipped in 1.17 |
+| `caldav-web-url` | A web link in a CalDAV task's URL field becomes its origin, shown and opened from the row | Shipped in 1.25 |
 | `completed-in-place` | A project list can keep its shown completed tasks in place: under their parent, in their section, by position | In progress (5 of 7) |
 | `detailed-row-notes` | Detailed rows show the first two lines of a task's notes; Notes joins Show on rows | In progress (3 of 5) |
 | `quick-add-assignee` | `&name` in quick add assigns the task to a member of its shared project, with suggestions and a chip; `ot add --natural` too | Shipped in 1.16 |
@@ -176,6 +178,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `simplified-chinese` | Simplified Chinese (简体中文) | Shipped in 0.23 |
 | `japanese` | Japanese (日本語) as a community language, reviewed by a native speaker | In progress (8 of 9) |
 | `arabic-rtl` | Arabic (العربية) as a community language, and the app laid out right to left | In progress (16 of 17) |
+| `catalan` | Catalan (Català) as a community language, with quick add in Catalan | Shipped in 1.22 |
 | `priority-names` | Rename the four priorities | Shipped in 1.4 |
 
 ## 1.0 "Trust"
@@ -286,6 +289,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `project-icons-in-ui` | Project icons appear at existing project marks across the app and beside tinted project group names | Shipped in 1.5 |
 | `task-group-separators` | Wide One line and Detailed lists show a faint separator between top-level task groups | Shipped in 1.6 |
 | `p3-completion-outline` | Open P3 tasks use an empty blue completion circle | Shipped in 1.7 |
+| `priority-row-details` | Choose whether One line and Detailed rows show priority details while keeping the priority circle and accessible announcement | Shipped in 1.25 |
 | `settings-calm` | Settings has fewer, calmer pages: Layout, Language and region on one page, Calendars with tabs, Server Defaults, one theme list at a time, one `Invite someone` action, and heavy settings behind a toggle or a `Configure…` dialog | In progress (5 of 22) |
 | `close-the-day-wizard` | Close the day takes the weekly review's stepper and step card, an Undo on every step and after the close, ticks on What got done that reopen, and a compact row menu | Shipped in 1.13 |
 | `date-dialog-calendar` | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | Shipped in 1.13 |
@@ -368,7 +372,12 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-tablet-ios` | The same native set on iPad | In progress (3 of 9) |
 | `watch-companion-ios` | An Apple Watch app with complications | In progress (4 of 7) |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
+| `native-list-reorder` | Drag to reorder in the native Upcoming, Inbox, projects and labels, written as the web list's drop | In progress (5 of 7) |
+| `native-row-menu` | A native row's hold menu: Today, Tomorrow, Move up/down and More actions… with the web row's menu | In progress (4 of 6) |
+| `native-list-move` | Drag a task to another day, part of the day, project group or section in the native lists, written as the web list's drop | In progress (7 of 9) |
+| `native-list-menus` | More options opens the web list's whole menu over a native list; Today's Display options; a section's menu and Add a section | In progress (6 of 8) |
 | `native-default` | Native screens on by default in the Android and iOS apps; the switch stays as the way back | Shipped in 1.24 |
+| `native-row-details` | Native rows follow Show on rows (start, estimate, energy, assignee, origin) and the row layout: Detailed rows show every fact and the start of the notes | In progress (5 of 7) |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (4 of 5) |
 
 <!-- roadmap:end -->

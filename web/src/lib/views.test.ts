@@ -515,12 +515,12 @@ describe('runView', () => {
 
 describe('display options (views-and-display)', () => {
   it('a view without the fields reads as a list of open matches showing every property', () => {
-    expect(displayOptions(view({ id: 'v', query: '@work' }))).toEqual({ layout: 'list', showCompleted: false, hidden: ['workspace'], cardNotes: false, nested: false })
+    expect(displayOptions(view({ id: 'v', query: '@work' }))).toEqual({ layout: 'list', showCompleted: false, hidden: ['workspace'], cardNotes: false, nested: false, undatedFirst: false })
   })
 
   it('unknown values from a newer client fall back without being rewritten', () => {
     const v = view({ id: 'v', query: '@work', layout: 'gallery', hidden_props: ['mood', 'estimate', 'date'], show_completed: 'yes' as never })
-    expect(displayOptions(v)).toEqual({ layout: 'list', showCompleted: false, hidden: ['date', 'estimate', 'workspace'], cardNotes: false, nested: false })
+    expect(displayOptions(v)).toEqual({ layout: 'list', showCompleted: false, hidden: ['date', 'estimate', 'workspace'], cardNotes: false, nested: false, undatedFirst: false })
     expect(v.layout).toBe('gallery')
   })
 
@@ -658,12 +658,24 @@ describe('start view', () => {
     expect(await getMeta(START_VIEW_KEY, null)).toBe('from-a-later-version')
   })
 
+  // OpenSpec start-view-project (GitHub issue #3226).
+  it('opens a project start view, and falls back with a notice once it is deleted', async () => {
+    const pid = await createProject({ name: 'Groceries' })
+    await setStartView(`project:${pid}`)
+    expect(await resolveStartView()).toEqual({ kind: 'last', list: { view: 'project', id: pid } })
+    await deleteProject(pid)
+    expect(await resolveStartView()).toEqual({ kind: 'builtin', view: 'inbox', removed: true })
+    expect(await getMeta(START_VIEW_KEY, null)).toBe('inbox')
+  })
+
   it('knows which stored values this version can show in Settings', () => {
     expect(isKnownStartView('projects', [])).toBe(true)
     expect(isKnownStartView('last', [])).toBe(true)
     expect(isKnownStartView('display:/display/today', [])).toBe(true)
     expect(isKnownStartView('view:v1', ['v1'])).toBe(true)
     expect(isKnownStartView('view:v2', ['v1'])).toBe(false)
+    expect(isKnownStartView('project:p1', [], ['p1'])).toBe(true)
+    expect(isKnownStartView('project:p2', [], ['p1'])).toBe(false)
     expect(isKnownStartView('from-a-later-version', [])).toBe(false)
   })
 

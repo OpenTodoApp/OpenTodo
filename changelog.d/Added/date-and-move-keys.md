@@ -1,0 +1,1 @@
+- **`t` dates and `Shift+M` moves the selected task.** In a list or board, `t` opens the date dialog (type `fri` or pick a day) and `Shift+M` opens Move to project, for the selected task or every ticked one, as Todoist's `T` and `V` do. The calendar and timeline keep `t` for today.

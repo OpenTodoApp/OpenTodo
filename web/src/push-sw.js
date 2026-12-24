@@ -45,11 +45,13 @@
     it: { reminder: 'Promemoria', today: 'Oggi', tomorrow: 'Domani', tiny: 'Basta {tiny}', generic: 'Hai un promemoria', done: 'Fatto', snooze: 'Posticipa di 10 min', dismiss: 'Ignora', test: 'Notifica di prova: le notifiche push funzionano su questo dispositivo.', assigned: '{name} ti ha assegnato un’attività', completed: '{name} ha completato un’attività', reopened: '{name} ha riaperto un’attività', someone: 'Qualcuno', mentioned: 'Menzioni', unblocked: 'Può iniziare', page: 'Risposte sulle pagine dell’attività', routine: 'Avvisi delle routine' },
     pt: { reminder: 'Lembrete', today: 'Hoje', tomorrow: 'Amanhã', tiny: '{tiny} já basta', generic: 'Você tem um lembrete', done: 'Concluído', snooze: 'Adiar 10 min', dismiss: 'Dispensar', test: 'Notificação de teste: as notificações push funcionam neste dispositivo.', assigned: '{name} atribuiu uma tarefa a você', completed: '{name} concluiu uma tarefa', reopened: '{name} reabriu uma tarefa', someone: 'Alguém', mentioned: 'Menções', unblocked: 'Pronta para começar', page: 'Respostas em páginas de tarefa', routine: 'Avisos de rotinas' },
     zh: { reminder: '提醒', today: '今天', tomorrow: '明天', tiny: '{tiny}就够了', generic: '你有一条提醒', done: '完成', snooze: '延后 10 分钟', dismiss: '忽略', test: '测试通知：推送在此设备上正常工作。', assigned: '{name} 给你分配了一项任务', completed: '{name} 完成了一项任务', reopened: '{name} 重新打开了一项任务', someone: '某人', mentioned: '提及', unblocked: '可随时开始', page: '任务页面回复', routine: '例行流程通知' },
+    'zh-TW': { reminder: '提醒', today: '今天', tomorrow: '明天', tiny: '{tiny} 就夠了', generic: '你有一則提醒', done: '完成', snooze: '稍後提醒 10 分鐘', dismiss: '關閉', test: '測試通知：此裝置的推播功能正常。', assigned: '{name} 指派了一個任務給你', completed: '{name} 完成了一個任務', reopened: '{name} 重新開啟了一個任務', someone: '某人', mentioned: '提及', unblocked: '準備開始', page: '任務頁面回覆', routine: '例行程序通知' },
     nl: { reminder: 'Herinnering', today: 'Vandaag', tomorrow: 'Morgen', tiny: '{tiny} is genoeg', generic: 'Je hebt een herinnering', done: 'Voltooid', snooze: '10 min. later', dismiss: 'Sluiten', test: 'Testmelding: push werkt op dit apparaat.', assigned: '{name} heeft je een taak toegewezen', completed: '{name} heeft een taak voltooid', reopened: '{name} heeft een taak opnieuw geopend', someone: 'Iemand', mentioned: 'Vermeldingen', unblocked: 'Klaar om te beginnen', page: 'Reacties op taakpagina’s', routine: 'Routinemeldingen' },
     tr: { reminder: 'Hatırlatıcı', today: 'Bugün', tomorrow: 'Yarın', tiny: '{tiny} yeterli', generic: 'Bir hatırlatıcınız var', done: 'Tamamlandı', snooze: '10 dk ertele', dismiss: 'Kapat', test: 'Test bildirimi: bu cihazda anlık bildirimler çalışıyor.', assigned: '{name} sana bir görev atadı', completed: '{name} bir görevi tamamladı', reopened: '{name} bir görevi yeniden açtı', someone: 'Biri', mentioned: 'Bahsetmeler', unblocked: 'Başlamaya hazır', page: 'Görev sayfası yanıtları', routine: 'Rutin bildirimleri' },
     pl: { reminder: 'Przypomnienie', today: 'Dziś', tomorrow: 'Jutro', tiny: '{tiny} wystarczy', generic: 'Masz przypomnienie', done: 'Zrobione', snooze: 'Odłóż o 10 min', dismiss: 'Zamknij', test: 'Powiadomienie testowe: powiadomienia push działają na tym urządzeniu.', assigned: '{name} przypisał(a) ci zadanie', completed: '{name} ukończył(a) zadanie', reopened: '{name} ponownie otworzył(a) zadanie', someone: 'Ktoś', mentioned: 'Wzmianki', unblocked: 'Gotowe do rozpoczęcia', page: 'Odpowiedzi na stronach zadań', routine: 'Komunikaty rutyn' },
     ja: { reminder: 'リマインダー', today: '今日', tomorrow: '明日', tiny: '{tiny}で十分', generic: 'リマインダーがあります', done: '完了', snooze: '10分後に再通知', dismiss: '閉じる', test: 'テスト通知：この端末でプッシュが動作しています。', assigned: '{name} があなたにタスクを割り当てました', completed: '{name} がタスクを完了しました', reopened: '{name} がタスクを再開しました', someone: '誰か', mentioned: 'メンション', unblocked: '開始可能', page: 'タスクのページへの返信', routine: 'ルーティンのお知らせ' },
     ar: { reminder: 'تذكير', today: 'اليوم', tomorrow: 'غدًا', tiny: '{tiny} يكفي', generic: 'لديك تذكير', done: 'منجزة', snooze: 'تأجيل 10 د', dismiss: 'إخفاء', test: 'إشعار اختبار: الإشعارات الفورية تعمل على هذا الجهاز.', assigned: 'كلّفك {name} بمهمة', completed: 'أكمل {name} مهمة', reopened: 'أعاد {name} فتح مهمة', someone: 'شخص ما', mentioned: 'الإشارات', unblocked: 'جاهزة للبدء', page: 'ردود صفحة المهمة', routine: 'تنبيهات الروتين' },
+    ca: { reminder: 'Recordatori', today: 'Avui', tomorrow: 'Demà', tiny: 'N’hi ha prou amb {tiny}', generic: 'Tens un recordatori', done: 'Fet', snooze: 'Ajorna 10 min', dismiss: 'Descarta', test: 'Notificació de prova: les notificacions push funcionen en aquest dispositiu.', assigned: '{name} t’ha assignat una tasca', completed: '{name} ha completat una tasca', reopened: '{name} ha reobert una tasca', someone: 'Algú', mentioned: 'Mencions', unblocked: 'A punt per començar', page: 'Respostes a les pàgines de tasques', routine: 'Avisos de rutines' },
   }
   self.__opentodoText = OWN_TEXT
   const TEXT = {}
@@ -82,9 +84,13 @@
         const c = Intl.getCanonicalLocales(tag)[0]
         if (!c) continue
         const parts = c.toLowerCase().split('-')
-        // Chinese only from a Simplified tag, like isSimplifiedChineseTag.
+        // Chinese only from a tag of its script, like the app's locale.ts; an explicit
+        // Hans tag is Simplified even in Taiwan, Hong Kong or Macau.
         const simplified = !parts.includes('hant') && (parts.includes('hans') || parts.length === 1 || parts[1] === 'cn' || parts[1] === 'sg')
-        if (parts[0] === l && (l !== 'zh' || simplified)) return c
+        const region = parts[1] && parts[1].length === 4 ? parts[2] : parts[1]
+        const traditional = !parts.includes('hans') && (parts.includes('hant') || region === 'tw' || region === 'hk' || region === 'mo')
+        if (parts[0] === 'zh' && ((l === 'zh' && simplified) || (l === 'zh-TW' && traditional))) return c
+        if (parts[0] === l && l !== 'zh' && l !== 'zh-TW') return c
       } catch {
         // An invalid tag is skipped.
       }

@@ -28,8 +28,8 @@ Deadlines also bring tasks into [Today and Upcoming](views.md#plan-your-day-with
 **Start**, in the panel's **When** editor, says when a task becomes relevant:
 
 - **No start date**, the default: the task is in your lists as usual. **Clear** in the editor brings a task back to it.
-- **A start date** defers the task until that day: it disappears from Today, Upcoming, Anytime and the counts, and its project lists it under **Later** (folded in its section, if any) with a **Starts 21 Oct** chip (a [multi-day task](tasks-that-span-days.md) stays in its section). Subtasks go with it. A deferred task without a project leaves the Inbox; undated, it is in Upcoming on its start day ([where planned tasks go](today-and-upcoming.md#where-planned-tasks-go)). On its start day it appears in Today with a **Started** chip and stays there until you deal with it. The start date can't be after the due date.
-- **A start time**, under the start date, keeps the task out of Today on that day until then: **Starts 21 Oct 09:00**.
+- **A start date** defers the task until that day: it disappears from Today, Anytime and the counts, and its project lists it under **Later** with a **Starts 21 Oct** chip (a [multi-day task](tasks-that-span-days.md) stays in its section). Subtasks follow. Without a project it leaves the Inbox; undated, it is in Upcoming on its start day ([where planned tasks go](today-and-upcoming.md#where-planned-tasks-go)). On its start day it appears in Today with a **Started** chip and stays until you deal with it. It can't be after the due date.
+- **A start time**, under the start date, keeps the task out of Today until then: **Starts 21 Oct 09:00**. Due that day, it still shows unless Today's **Wait for start times** is on.
 - **Someday** parks the task: it moves to the [Someday view](views.md#park-ideas-in-someday) and its project's Later group, and its due date is cleared (a repeating task stops repeating). Giving it a due date or a start date brings it back.
 
 A due date or a deadline that has come always shows the task in Today, even if it is deferred or parked. See also [time sectors](time-sectors.md).

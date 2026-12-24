@@ -505,7 +505,7 @@ data class ShellRowAction(
     }
 }
 
-/** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour. */
+/** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels; then start, estimate, energy, assignee and origin for a shell that lists `row-details`): its words, their tone, and a project's colour. */
 data class ShellRowFact(
     val kind: String,
     val text: String,
@@ -532,7 +532,7 @@ data class ShellRowFact(
     }
 }
 
-/** A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). */
+/** A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). For a shell that lists `row-details` (native-row-details): the facts follow Show on rows (start, estimate, energy, assignee and origin too, more than five of them), `detailed` while the list's rows are Detailed (every fact shown, over two lines), and `notes` the plain-text start of the task's notes in Detailed rows. */
 data class ShellRowView(
     val id: String,
     val title: String,
@@ -542,6 +542,8 @@ data class ShellRowView(
     val contextual: Boolean? = null,
     val fold: ShellRowFold? = null,
     val facts: List<ShellRowFact>,
+    val detailed: Boolean? = null,
+    val notes: String? = null,
     val actions: List<ShellRowAction>,
     val route: String,
     val a11y: String,
@@ -555,6 +557,8 @@ data class ShellRowView(
         contextual?.let { put("contextual", it) }
         fold?.let { put("fold", it.toJson()) }
         put("facts", org.json.JSONArray().also { a -> facts.forEach { a.put(it.toJson()) } })
+        detailed?.let { put("detailed", it) }
+        notes?.let { put("notes", it) }
         put("actions", org.json.JSONArray().also { a -> actions.forEach { a.put(it.toJson()) } })
         put("route", route)
         put("a11y", a11y)
@@ -570,7 +574,9 @@ data class ShellRowView(
             depth = o.opt("depth")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellRowView.depth") },
             contextual = o.opt("contextual")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.contextual") },
             fold = o.opt("fold")?.takeIf { it != JSONObject.NULL }?.let { ShellRowFold.fromJson(ContractJson.obj(it, "ShellRowView.fold")) },
-            facts = ContractJson.list(ContractJson.need(o, "facts", "ShellRowView.facts"), "ShellRowView.facts", 5) { v, a -> ShellRowFact.fromJson(ContractJson.obj(v, a)) },
+            facts = ContractJson.list(ContractJson.need(o, "facts", "ShellRowView.facts"), "ShellRowView.facts", 12) { v, a -> ShellRowFact.fromJson(ContractJson.obj(v, a)) },
+            detailed = o.opt("detailed")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.detailed") },
+            notes = o.opt("notes")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellRowView.notes", 0, 300) },
             actions = ContractJson.list(ContractJson.need(o, "actions", "ShellRowView.actions"), "ShellRowView.actions", 12) { v, a -> ShellRowAction.fromJson(ContractJson.obj(v, a)) },
             route = ContractJson.str(ContractJson.need(o, "route", "ShellRowView.route"), "ShellRowView.route", 0, 2000),
             a11y = ContractJson.str(ContractJson.need(o, "a11y", "ShellRowView.a11y"), "ShellRowView.a11y", 0, 3000),
@@ -604,7 +610,7 @@ data class ShellRowFold(
     }
 }
 
-/** A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule) and its tone. */
+/** A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule), its tone, and its menu (`menu`, native-list-menus D2: an ellipsis button at the heading's end named by the action's `label`, whose tap sends the action's `task`). */
 data class ShellListSection(
     val id: String,
     val title: String? = null,
@@ -614,12 +620,14 @@ data class ShellListSection(
     val more: Long? = null,
     val folded: Boolean? = null,
     val reorderable: Boolean,
+    val across: Boolean? = null,
     val actions: List<ShellRowAction>? = null,
     val actionsLabel: String? = null,
     val tone: ShellListTone? = null,
     val hint: String? = null,
     val events: List<ShellListEvent>? = null,
     val add: String? = null,
+    val menu: ShellRowAction? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -630,12 +638,14 @@ data class ShellListSection(
         more?.let { put("more", it) }
         folded?.let { put("folded", it) }
         put("reorderable", reorderable)
+        across?.let { put("across", it) }
         actions?.let { put("actions", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         actionsLabel?.let { put("actionsLabel", it) }
         tone?.let { put("tone", it.wire) }
         hint?.let { put("hint", it) }
         events?.let { put("events", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         add?.let { put("add", it) }
+        menu?.let { put("menu", it.toJson()) }
     }
 
     companion object {
@@ -649,12 +659,14 @@ data class ShellListSection(
             more = o.opt("more")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellListSection.more") },
             folded = o.opt("folded")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListSection.folded") },
             reorderable = ContractJson.bool(ContractJson.need(o, "reorderable", "ShellListSection.reorderable"), "ShellListSection.reorderable"),
+            across = o.opt("across")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListSection.across") },
             actions = o.opt("actions")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListSection.actions", 6) { v, a -> ShellRowAction.fromJson(ContractJson.obj(v, a)) } },
             actionsLabel = o.opt("actionsLabel")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.actionsLabel", 0, 60) },
             tone = o.opt("tone")?.takeIf { it != JSONObject.NULL }?.let { ShellListTone.fromWire(ContractJson.str(it, "ShellListSection.tone")) },
             hint = o.opt("hint")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.hint", 0, 300) },
             events = o.opt("events")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListSection.events", 6) { v, a -> ShellListEvent.fromJson(ContractJson.obj(v, a)) } },
             add = o.opt("add")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.add", 0, 300) },
+            menu = o.opt("menu")?.takeIf { it != JSONObject.NULL }?.let { ShellRowAction.fromJson(ContractJson.obj(it, "ShellListSection.menu")) },
         )
 
         fun parse(json: String): ShellListSection = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListSection"))

@@ -204,6 +204,8 @@ type Registry struct {
 	log      *slog.Logger
 	// today is the calendar date of server-side completions (REST parity).
 	today0 func() string
+	// userToday is Options.UserToday (nil: today0).
+	userToday func(ctx context.Context, uid string) string
 	// mark, set on the per-call copy of a relayed read, replaces loaded
 	// ciphertext by markers (relay.go).
 	mark *marker
@@ -230,6 +232,9 @@ type Options struct {
 	// LocalToday is "today" for completing recurring tasks when the caller
 	// passes no time zone (nil: the server's local date, as REST does).
 	LocalToday func() string
+	// UserToday is "today" for completing a user's recurring tasks: their own
+	// date in the zone their devices report (#3501). Nil: LocalToday.
+	UserToday func(ctx context.Context, uid string) string
 	// Exclusions are the projects kept away from AI assistants (nil: none).
 	Exclusions *Exclusions
 	// UserZone is the user's time zone, in which relative, deadline and
@@ -239,9 +244,17 @@ type Options struct {
 	Events EventSource
 }
 
+// userDay is "today" for the caller's recurring tasks (#3501).
+func (r *Registry) userDay(ctx context.Context, uid string) string {
+	if r.userToday != nil {
+		return r.userToday(ctx, uid)
+	}
+	return r.today0()
+}
+
 // New wires a Registry.
 func New(syncSvc *opsync.Service, opts Options) *Registry {
-	r := &Registry{sync: syncSvc, now: opts.Now, audit: opts.Audit, limits: opts.Limits, extraOps: opts.ExtraOps, log: opts.Log, today0: opts.LocalToday, exclusions: opts.Exclusions, userZone: opts.UserZone, events: opts.Events}
+	r := &Registry{sync: syncSvc, now: opts.Now, audit: opts.Audit, limits: opts.Limits, extraOps: opts.ExtraOps, log: opts.Log, today0: opts.LocalToday, userToday: opts.UserToday, exclusions: opts.Exclusions, userZone: opts.UserZone, events: opts.Events}
 	if r.now == nil {
 		r.now = time.Now
 	}

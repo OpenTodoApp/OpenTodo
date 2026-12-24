@@ -407,3 +407,27 @@ func (m Multi) TaskCompleted(ctx context.Context, e Completed) {
 
 // TaskCompleted implements CompletedSink.
 func (Nop) TaskCompleted(context.Context, Completed) {}
+
+// ReminderSettled is emitted once per reminder that was snoozed or dismissed in
+// a committed batch after a push for it went out (GitHub issue #3427): the
+// notification it left on the user's other devices is stale. UserID owns the
+// reminder (its personal scope).
+type ReminderSettled struct {
+	UserID string `json:"userId"`
+	TaskID string `json:"taskId"`
+	At     int64  `json:"at"`
+}
+
+// ReminderSettledSink is implemented by sinks that withdraw a settled
+// reminder's notification; separate from Sink so existing sinks keep compiling.
+type ReminderSettledSink interface {
+	ReminderSettled(ctx context.Context, e ReminderSettled)
+}
+
+// ReminderSettled fans the event out to every sink that implements ReminderSettledSink.
+func (m Multi) ReminderSettled(ctx context.Context, e ReminderSettled) {
+	fan(m, func(s ReminderSettledSink) { s.ReminderSettled(ctx, e) })
+}
+
+// ReminderSettled implements ReminderSettledSink.
+func (Nop) ReminderSettled(context.Context, ReminderSettled) {}

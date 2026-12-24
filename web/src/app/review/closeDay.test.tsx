@@ -13,6 +13,7 @@ import { canReopenDay, carryOverOf, closeDay, reopenDay } from '../../lib/review
 import { SHORTCUTS } from '../../lib/shortcuts'
 import { undoBatch } from '../../lib/undo'
 import { setOthersTasksShown } from '../../lib/userPrefs'
+import { storeWorkspaces, switchTo } from '../../lib/workspaces'
 import type { Task, User } from '../../lib/types'
 import { click, flush, key, render, type, waitFor } from '../../ui/test-utils'
 import { hideBulkToast } from '../bulk/toastStore'
@@ -96,6 +97,18 @@ describe('Close the day is reachable', () => {
     expect(row.querySelector('[data-reopen-day]')).not.toBeNull()
     await click([...row.querySelectorAll('button')].find((b) => b.textContent?.includes('Close again'))!)
     await waitFor(() => location.pathname === '/review/close')
+    await r.unmount()
+  })
+  it('Reviews off in the workspace: Today has no Close the day row and no yesterday\'s line', async () => {
+    await storeWorkspaces([{ id: 'w-p', name: 'Personal', icon: '', color: '', default: true, role: 'owner', ownerId: 'u1', members: [], groups: [], features: { reviews: false } }])
+    await switchTo('w-p')
+    await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', closed_at: NOW.getTime() - 86_400_000, tomorrow_note: 'Start with the slides', _clock: {} })
+    await createTask({ title: 'Task 1', due: { date: TODAY } })
+    const r = await shell({ view: 'today' })
+    await waitFor(() => document.querySelectorAll('[data-task-id]').length === 1)
+    await flush()
+    expect(document.querySelector('[data-close-day]')).toBeNull()
+    expect(document.querySelector('[data-yesterday-line]')).toBeNull()
     await r.unmount()
   })
 })
@@ -792,7 +805,7 @@ describe('Undo in Close the day', () => {
     // The row stays, so it can be ticked again; the figures follow; the toast offers Undo too.
     expect(doneRows()).toEqual(['Not really done'])
     await waitFor(() => figure('done') === undefined || figure('done') === '0')
-    await waitFor(() => toast().includes('Task reopened'), 'the reopen toast')
+    await waitFor(() => toast().includes('“Not really done” reopened'), 'the reopen toast')
     await click(undoButton()!)
     await waitFor(async () => !!(await task(id)).completed_at && !undoButton())
     await click(toggle())

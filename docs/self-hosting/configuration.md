@@ -43,8 +43,8 @@ A test reads the code and fails when a variable is read but missing here, or lis
 | Variable | Default | Example | Explained in |
 | --- | --- | --- | --- |
 | `OPENTODO_SETUP_TOKEN` | unset | a secret of 16+ characters | [The setup code](docker.md#the-setup-code) |
-| `OPENTODO_SETUP_TOKEN_FILE` | unset | a file holding the setup token, read when the first account is created, so a companion such as OpenTodoFamily can write it after start; not with `OPENTODO_SETUP_TOKEN` | [The setup code](docker.md#the-setup-code) |
-| `OPENTODO_SETUP_CODE` | `off` | `required` | [The setup code](docker.md#the-setup-code) |
+| `OPENTODO_SETUP_TOKEN_FILE` | unset | a file holding the setup token, read when the first account is created, so a companion such as OpenTodo Family can write it after start; not with `OPENTODO_SETUP_TOKEN` | [The setup code](docker.md#the-setup-code) |
+| `OPENTODO_SETUP_CODE` | `required` | `off` | [The setup code](docker.md#the-setup-code) |
 | `OPENTODO_ALLOW_SIGNUP` | `false` | `true` | [Docker](docker.md#the-setup-code) |
 | `OPENTODO_SESSION_DAYS` | `90` | `30` | [Account security](../account-security.md) |
 | `OPENTODO_OIDC_ISSUER` | unset (locks) | `https://auth.example.com/application/o/opentodo/` | [Single sign-on](sso.md#configuration-through-the-environment) |

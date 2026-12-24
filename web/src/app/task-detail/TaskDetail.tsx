@@ -168,7 +168,7 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
       {/* Relative, so absolutely placed descendants (screen-reader labels) scroll and clip
           with the body instead of hanging below the window and scrolling the whole page
           (GitHub issue 395). */}
-      <div className="relative min-w-0 flex-1 overflow-y-auto" data-panel-body>
+      <div className="ui-scroller relative min-w-0 flex-1 overflow-y-auto" data-panel-body>
         <div className="min-w-0 space-y-4 p-4">
           <TaskRelations m={m} onOpen={onOpen} readOnly={viewer} />
           {/* The properties first and the notes in full after the attachments, so long notes

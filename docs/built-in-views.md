@@ -11,7 +11,7 @@ order: 21
 
 <picture><source srcset="images/sidebar-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/sidebar-light.webp" alt="The sidebar with Inbox, Today, Upcoming and Calendar at the top, counts only next to Inbox and Today, then the Projects, Labels and Filters groups and one footer row with your name."></picture>
 
-Each view works offline, from your device's tasks. Today and Upcoming have [a page of their own](today-and-upcoming.md); [Display options](arrange-built-in-views.md) arrange them and the Inbox. For your own views, see [Saved views](saved-views.md).
+Each view works offline, from your device's tasks. Today and Upcoming have [a page of their own](today-and-upcoming.md); [Display options](arrange-built-in-views.md) arrange them, the Inbox and **Nest subtasks** on Anytime, Someday and Assigned to me. For your own views, see [Saved views](saved-views.md).
 
 ## What each view shows
 
@@ -27,7 +27,7 @@ Each view works offline, from your device's tasks. Today and Upcoming have [a pa
 | **Waiting** | Tasks [waiting](method/places.md) on someone or something | <kbd>g</kbd> <kbd>Shift+W</kbd> |
 | **Assigned to me** | Open tasks assigned to you, across projects | <kbd>g</kbd> <kbd>a</kbd> |
 | **Calendar** | Your dated tasks by Day, Week, Month, Quarter or Plan, as you last left it | <kbd>g</kbd> <kbd>d</kbd>, <kbd>g</kbd> <kbd>w</kbd>, <kbd>g</kbd> <kbd>m</kbd> |
-| **Completed** | What you finished, newest first, by day or project; narrow it in **Display options** or **Search** | <kbd>g</kbd> <kbd>c</kbd> |
+| **Completed** | What you finished, by day, day and project, week, month or project; narrow it with its chips, **Display options**, **Search** | <kbd>g</kbd> <kbd>c</kbd> |
 | **New view** | Any search you can describe | <kbd>g</kbd> <kbd>f</kbd> |
 | **Trash** | Deleted tasks and projects | <kbd>g</kbd> <kbd>x</kbd> |
 | **Updates** | What changed in your shared projects | <kbd>g</kbd> <kbd>h</kbd> |
@@ -36,13 +36,13 @@ Each view works offline, from your device's tasks. Today and Upcoming have [a pa
 
 Today, Upcoming, Anytime and Someday leave out tasks [assigned to someone else](roles-and-assignments.md#assign-tasks).
 
-The sidebar keeps Inbox, Today, Upcoming, Anytime, Calendar and **Views** at the top. Waiting, Someday and Assigned to me are on the **Views** page; the rest are in **More**. Inbox and Today show open-task counts.
+The sidebar keeps Inbox, Today, Upcoming, Anytime, Calendar and **Views**. Waiting, Someday and Assigned to me are on the **Views** page; the rest are in **More**. Inbox and Today show open-task counts.
 
 Each project can also be shown three ways: as a **List**, as a **Board** with a column per section, or as a **Timeline** of its dates with arrows between tasks that wait for each other. Press <kbd>v</kbd> to cycle through them; see [Sections and boards](sections-and-boards.md).
 
 ## Anytime, for when you have time
 
-Anytime lists every open task that has no due date, no deadline and no start date, grouped by project; [quick add](quick-add.md) here adds an undated one. A task leaves it as soon as it gets a date, from any device.
+Anytime lists every open task with no date or start, grouped by project; [quick add](quick-add.md) here adds an undated one. A task leaves it as soon as it gets a date, from any device.
 
 **First task per project** in its menu shows only each project's [next action](method/do.md), by context. This device remembers the choice.
 

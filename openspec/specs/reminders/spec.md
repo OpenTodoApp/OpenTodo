@@ -709,7 +709,7 @@ A relative reminder of an open repeating task with a calendar rule (a habit incl
 - **THEN** no repeat fires on Wednesday; the next occurrence's reminder follows the new due date as before
 
 ### Requirement: Completed tasks withdraw their reminder notifications
-When a task is completed, on any device and by any member who can complete it, the server SHALL push a withdrawal carrying only the task id (and, for a completed occurrence of a repeating task, its series id) to the subscriptions that take reminders of every user who has a reminder on that task that is not deleted, not a location reminder, and was pushed in the last seven days; for a completed occurrence, of every user with such a reminder on its series, delivered or not. The web app's service worker SHALL close the reminder notifications it shows for that task or series and SHALL show nothing. Other notifications about the task SHALL stay. A subscription of a push service whose browser revokes subscriptions after pushes that show nothing (Safari's) SHALL NOT be sent a withdrawal. A skipped occurrence, a task created already completed, a reopening and a deletion SHALL send none.
+When a task is completed, on any device and by any member who can complete it, the server SHALL push a withdrawal carrying only the task id (and, for a completed occurrence of a repeating task, its series id) to the subscriptions that take reminders of every user who has a reminder on that task that is not deleted, not a location reminder, and was pushed in the last seven days; for a completed occurrence, of every user with such a reminder on its series, delivered or not. The web app's service worker SHALL close the reminder notifications it shows for that task or series and SHALL show nothing. Other notifications about the task SHALL stay. A subscription of a push service whose browser revokes subscriptions after pushes that show nothing (Safari's) SHALL NOT be sent a withdrawal. A skipped occurrence, a task created already completed, a reopening and a deletion SHALL send none. A reminder that was pushed and is then dismissed, or snoozed (its delivery cleared as a snooze re-arms it), on any device or through the API, SHALL send the same withdrawal, carrying only its task id, to its owner's subscriptions that take reminders, with the same exceptions for location reminders and Safari's push service (GitHub issue #3427); the change converges like any reminder op, and a device offline when the withdrawal is pushed gets it from its push service when it is back.
 
 #### Scenario: Completed on the phone
 - **WHEN** a reminder for "Call the dentist" was pushed to a user's phone and laptop, and the user completes the task on the phone
@@ -730,6 +730,10 @@ When a task is completed, on any device and by any member who can complete it, t
 #### Scenario: Safari
 - **WHEN** the user's Mac receives pushes through Safari and the task is completed elsewhere
 - **THEN** no withdrawal is sent to it and its notification stays until dismissed
+
+#### Scenario: Snoozed on the phone
+- **WHEN** a reminder for "Call the dentist" was pushed to a user's phone and laptop, and the user snoozes it on the phone
+- **THEN** the laptop's notification for "Call the dentist" closes, and the reminder fires again after the snooze
 
 ### Requirement: Repeating reminders
 A time reminder (relative, absolute or deadline) MAY repeat every 15 to 1,440 minutes. The interval SHALL be a field of the reminder, none unless set, written as a field-level operation applied locally first, so it can be set offline and converges by per-field last-writer-wins like every reminder field. Once the reminder's firing time has passed it SHALL fire again at that time plus each whole interval, until its task is completed or deleted, the reminder is deleted, or its interval is removed. The repeat firings SHALL be derived on each device and on the server from the firing time and the interval and SHALL never be written; a delivery or a dismissal at or after a repeat firing SHALL answer that firing only. A snooze SHALL make the interval count from the snoozed time. Setting or changing the interval SHALL NOT move the firing time or clear its delivered or dismissed state. An absolute reminder of a repeating task and location reminders SHALL NOT repeat. When a reminder also repeats on missed occurrence days, the later of the two firings SHALL apply. Away periods, archived or trashed projects and graduated habits SHALL hold a repeat firing as they hold any firing. The reminder editor in the task panel SHALL offer the interval as one Repeat choice, and a repeating reminder SHALL show a repeat mark naming its interval.
@@ -784,3 +788,14 @@ Settings → Notifications → Reminders SHALL offer **Reminder sound**, an acco
 #### Scenario: Two devices disagree
 - **WHEN** device A turns Reminder sound off and device B, both offline, turns it on later, and both sync
 - **THEN** every device shows it on
+
+### Requirement: Reminders in the app per device
+Settings → Notifications → Reminders SHALL offer a switch, Reminders in the app, on by default and stored on the device only. While it is off, the device SHALL show no in-app reminder card. Push notifications and the system notification a hidden tab shows on a device without push SHALL NOT be affected, and reminders SHALL keep firing on the account's other devices as before.
+
+#### Scenario: Off on the desktop, push on the phone
+- **WHEN** the user turns Reminders in the app off on the desktop and a reminder fires while the app is open there
+- **THEN** no card appears on the desktop, and the phone still gets the push notification
+
+#### Scenario: On again
+- **WHEN** the user turns the switch back on while a reminder is due and not dismissed
+- **THEN** its card appears

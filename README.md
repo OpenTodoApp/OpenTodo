@@ -24,6 +24,8 @@
   <a href="https://github.com/OpenTodoApp/OpenTodo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/OpenTodoApp/OpenTodo?sort=semver"></a>
   <a href="https://github.com/OpenTodoApp/OpenTodo/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/OpenTodoApp/OpenTodo?logo=github"></a>
   <a href="https://discord.gg/mmSsuCRduD"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white"></a>
+  <a href="https://www.bestpractices.dev/projects/18642"><img alt="OpenSSF Best Practices" src="https://www.bestpractices.dev/projects/18642/badge"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/OpenTodoApp/OpenTodo"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/OpenTodoApp/OpenTodo/badge"></a>
 </p>
 
 <p align="center">
@@ -47,7 +49,7 @@
 
 The [iPhone and iPad](docs/ios-app.md) and [Android](docs/android-app.md) apps connect to your OpenTodo server and add reminders on the phone, the share sheet, widgets and Face ID or fingerprint unlock. On a computer, [install the web app](docs/install-app.md) from your server.
 
-**Ways to run it:** [PikaPods](https://www.pikapods.com/apps/opentodo) (hosted, no server needed) · [InstaPods](https://app.instapods.com/signup?r=opentodo) (hosted, your own pod) · [Docker](docs/self-hosting/docker.md) · [Umbrel](docs/self-hosting/umbrel.md) (coming soon) · [Unraid](docs/self-hosting/unraid.md) · [Home Assistant](docs/self-hosting/home-assistant-addon.md) · [Kubernetes (Helm)](docs/self-hosting/kubernetes.md) · [Single binary](#single-binary) · [all 21 platforms](docs/self-hosting/README.md#1-install)
+**Ways to run it:** [PikaPods](https://www.pikapods.com/apps/opentodo) (hosted, no server needed) · [InstaPods](https://app.instapods.com/signup?r=opentodo) (hosted, your own pod) · [Docker](docs/self-hosting/docker.md) · [Umbrel](docs/self-hosting/umbrel.md) (coming soon) · [Unraid](docs/self-hosting/unraid.md) · [Home Assistant](docs/self-hosting/home-assistant-addon.md) · [Cloudron](docs/self-hosting/cloudron.md) · [Kubernetes (Helm)](docs/self-hosting/kubernetes.md) · [Single binary](#single-binary) · [all 22 platforms](docs/self-hosting/README.md#1-install)
 
 ## Why OpenTodo
 
@@ -98,13 +100,17 @@ Write notes beside your tasks: a quick Stream of thoughts, voice notes, pages yo
 
 **[Explore all features →](https://open-todo.app/features/)**
 
-## OpenTodo Family
+## The OpenTodo ecosystem
+
+Three apps you host yourself. Family needs an OpenTodo server; Read runs on its own.
 
 <a href="https://github.com/OpenTodoApp/OpenTodoFamily"><img src="https://raw.githubusercontent.com/OpenTodoApp/OpenTodoFamily/main/brand/icon-light.svg" width="64" align="left" alt=""></a>
 
 **[OpenTodo Family](https://github.com/OpenTodoApp/OpenTodoFamily)** is a simple app for the people you live with, on a workspace of your own OpenTodo server. Today shows what is yours and what anyone could take, the shopping list sorts itself by aisle, lists can be shared or kept private, and a tablet in the kitchen shows when a chore is done. Everything stays in OpenTodo, so a chore taken there is in that person's Today here.
 
 It is early work: [try the demo](https://demo-family.open-todo.app), where nothing leaves your browser, or [install it](https://github.com/OpenTodoApp/OpenTodoFamily/blob/main/docs/install.md).
+
+**[OpenTodo Read](https://github.com/OpenTodoApp/OpenTodoRead)** is a reader for what you follow: feeds, blogs, newsletters and podcasts, fetched by your own server and read as a list or a newspaper. Five a day can be chosen for you, by what you usually open or by an AI you bring. With OpenTodo, what you put off to read can become a task. Early work too: [try the demo](https://demo-read.open-todo.app) or [install it](https://github.com/OpenTodoApp/OpenTodoRead/blob/main/docs/install.md).
 
 ## Companion apps
 
@@ -117,6 +123,8 @@ People who use OpenTodo every day build their own apps on its API. These are mad
 | [Odot](https://open-todo.app/get/community/odot/) | An offline-first Android app, by driftywinds | Android |
 | [Buddy for OpenTodo](https://open-todo.app/get/community/buddy/) | A keyboard-first desktop companion, by GibaJr | macOS, Windows, Linux |
 | [otclip](https://open-todo.app/get/community/otclip/) | OpenTodo in your terminal, by Jesse Collins | Linux, macOS, Windows |
+| [OpenTodo for Vicinae and Raycast](https://open-todo.app/get/community/vicinae-raycast/) | Your tasks in the keyboard launcher, by RayBB | macOS, Linux, Windows |
+| [techo5-opentodo](https://open-todo.app/get/community/techo5/) | Today's tasks on an Echo Show running TECHO5, by tioan | Echo Show |
 
 Built something for OpenTodo? [Propose it](https://github.com/OpenTodoApp/OpenTodoWebsite/issues/new?title=Community%20project%3A%20&labels=community) or show it on [Discord](https://discord.gg/mmSsuCRduD). From the project itself: the [browser extension](docs/capture.md), the [Obsidian plugin](docs/obsidian.md), [Home Assistant](https://github.com/OpenTodoApp/opentodo-homeassistant), [n8n](https://github.com/OpenTodoApp/n8n-nodes-opentodo) and the [`ot` command line](docs/cli.md).
 
@@ -151,7 +159,7 @@ cd OpenTodo
 docker compose up -d
 ```
 
-Data is kept in the `opentodo-data` volume. On a server reachable from the internet, finish setup right after starting it, or set `OPENTODO_SETUP_CODE=required` ([the setup code](docs/self-hosting/docker.md#the-setup-code)). Behind a reverse proxy, set `OPENTODO_BASE_URL=https://todo.example.com`.
+Data is kept in the `opentodo-data` volume. To create the owner account from another machine, enter the one-time setup code the server prints in its log (`docker compose logs opentodo`, [the setup code](docs/self-hosting/docker.md#the-setup-code)). Behind a reverse proxy, set `OPENTODO_BASE_URL=https://todo.example.com`.
 
 The image is published for `linux/amd64` and `linux/arm64`. `:stable` is the latest release, `:1` follows every 1.x release, a minor tag such as `:1.13` gets that line's fixes only, a full version such as `:1.13.3` pins one release, and `:latest` follows the main branch. Upgrades from any release since 0.1.0 work directly, and nothing you rely on breaks within 1.x ([stability](docs/stability.md)). More in [Running with Docker](docs/self-hosting/docker.md).
 

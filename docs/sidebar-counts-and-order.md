@@ -36,7 +36,7 @@ A folded project counts its sub-projects too; unfolded, each shows its own. A pr
 
 Switch one of them on to show it next to Inbox and Today; it takes its place in the list. Review keeps its dot while a review is due. Focus and Review are left out while the workspace has their feature off.
 
-On a phone the tab bar shows Inbox, Today and Upcoming in this same order, with Search last. The drawer lists the other destinations in that order and does not repeat the three. With nothing reordered, the bar is Inbox, Today, Upcoming, Search, and the drawer lists Anytime, Calendar and Views. The order is the same in every [How you work](method/set-up.md) choice. When two devices change the order offline, the one written last wins, whole.
+On a phone the tab bar shows Inbox, Today and Upcoming in this same order, with Projects last; Search is at the top-left of the screen. The drawer lists the other destinations in that order and does not repeat the three. With nothing reordered, the bar is Inbox, Today, Upcoming, Projects, and the drawer lists Anytime, Calendar and Views. The order is the same in every [How you work](method/set-up.md) choice. When two devices change the order offline, the one written last wins, whole.
 
 ## Fold the sidebar to icons
 

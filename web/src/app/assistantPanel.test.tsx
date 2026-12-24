@@ -32,7 +32,7 @@ describe('AssistantPanelBody', () => {
 
   it('shows the encrypted-account explanation and no consent or composer', () => {
     const html = body({ status: { ...status, available: false, reason: 'encryption_enabled', consented: false } })
-    expect(html).toContain(ENCRYPTED_MESSAGE.replace('’', '’'))
+    expect(html).toContain(ENCRYPTED_MESSAGE)
     expect(html).not.toContain('data-assistant-consent')
     expect(html).not.toContain('textarea')
   })

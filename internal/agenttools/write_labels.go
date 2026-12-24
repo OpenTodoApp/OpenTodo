@@ -17,12 +17,13 @@ import (
 func init() {
 	register(tool{def: func(Caller) Definition {
 		return writeDef("update_labels", "Update labels",
-			fmt.Sprintf("Rename, recolour or move up to %d of the user's labels. A rename changes the label everywhere it is used; a name already taken by another label of the same workspace is refused.", PerCall),
+			fmt.Sprintf("Rename, recolour, give an icon to or move up to %d of the user's labels. A rename changes the label everywhere it is used; a name already taken by another label of the same workspace is refused.", PerCall),
 			object([]string{"updates"}, map[string]any{
 				"updates": map[string]any{"type": "array", "minItems": 1, "maxItems": PerCall, "items": object([]string{"id"}, map[string]any{
 					"id":       map[string]any{"type": "string", "description": "Label id (see list_projects or a task's labels)."},
 					"name":     map[string]any{"type": "string", "minLength": 1, "maxLength": 100, "description": "New name."},
 					"color":    colorProp,
+					"icon":     iconProp,
 					"position": positionProp,
 				})},
 			}), false, true, []string{"name"}, false)
@@ -58,7 +59,7 @@ func (r *Registry) planUpdateLabels(ctx context.Context, c Caller, a args, overl
 	seen := map[string]bool{}
 	for i, it := range list {
 		p := fmt.Sprintf("updates[%d].", i)
-		if err := it.only(p, "id", "name", "color", "position"); err != nil {
+		if err := it.only(p, "id", "name", "color", "icon", "position"); err != nil {
 			return Plan{}, err
 		}
 		id, err := it.str("id")
@@ -92,13 +93,18 @@ func (r *Registry) planUpdateLabels(ctx context.Context, c Caller, a args, overl
 			}
 			patch["color"] = col
 		}
+		if v, has, err := it.icon(p); err != nil {
+			return Plan{}, err
+		} else if has {
+			patch["icon"] = v
+		}
 		if v, has, err := it.position(p); err != nil {
 			return Plan{}, err
 		} else if has {
 			patch["position"] = v
 		}
 		if len(patch) == 0 {
-			return Plan{}, argErr(p + "nothing to change: give name, color or position")
+			return Plan{}, argErr(p + "nothing to change: give name, color, icon or position")
 		}
 		if err := checkPatch(p, "label", id, patch); err != nil {
 			return Plan{}, err

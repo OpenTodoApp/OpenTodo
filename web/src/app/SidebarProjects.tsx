@@ -26,6 +26,7 @@ import { taskDrop } from './taskDrop'
 import { requestTemplateDialog } from './TemplateDialogHost'
 import { openTasksLabel } from './useSidebarCounts'
 import type { SidebarFind } from './useSidebarFind'
+import { withSharingOffer } from './parentSharing'
 
 /** Indentation per level in the sidebar (16 px, ux-feedback-2 D6); capped so a deep tree still fits a 360 px screen. */
 const INDENT_REM = 1
@@ -145,7 +146,7 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
         if (!d || !row) return
         const entry = dropTarget({ id: row.id, parent: row.parent, expanded: row.children.length > 0 && !collapsedRef.current.has(row.id) }, d.zone)
         if (entry.parent_id) void toggleCollapsedProject(entry.parent_id, false)
-        act(moveProjectTo(n.id, entry))
+        act(withSharingOffer(n.id, () => moveProjectTo(n.id, entry)))
       },
       onEnd: () => { show(null); setMovingProject(false) },
     })

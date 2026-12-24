@@ -111,7 +111,7 @@ export function LineDatePicker({ id, due, onPick, onKeyDown, today = logicalToda
             aria-label={`${c.label}, ${formatDate(c.date as string, 'long', resolved)}`} className={`${lineOption(c.date === date)} ${cell}`}
             onClick={() => setDate(c.date as string)}>{c.label}</button>
         ))}
-        {date && <button type="button" className={`${lineOption(false)} ${cell}`} onClick={() => onPick(null)} data-line-date-clear>{t('Clear')}</button>}
+        {date && <button type="button" className={`${lineOption(false)} ${cell}`} onClick={() => onPick(null)} data-line-date-clear>{t('Clear', { context: 'value' })}</button>}
       </div>
       <CalendarGrid value={date} prefs={resolved} onPick={setDate} today={today} compact />
       <div role="radiogroup" aria-label={t('Time')} className={floating ? TIMES_GRID : `items-center ${ROW_SCROLL}`} data-scroll-x={floating ? undefined : ''}>

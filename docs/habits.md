@@ -35,18 +35,18 @@ Three tiles open the screen: **Today**, **Last 7 days** and your longest **Strea
 
 ## Habits in Today
 
-While Habits is on, Today starts with a card per habit due today: its ring, title and, when wide, a measure such as **5 of last 7**. The ring checks in (again undoes), the card opens the habit; kept cards take its colour. **+N** opens the rest and counts the ones still to do. They take no [Today limit](today-limit.md) slot.
+While Habits is on, Today starts with a card per habit due today: its ring, title and, when wide, a measure such as **5 of last 7**. The ring checks in (again undoes), the card opens it (right-click for actions); kept cards take its colour. **+N** opens the rest and counts the ones still to do. They take no [Today limit](today-limit.md) slot.
 
 ## A habit's page
 
-A habit opens a page of its own: **Check in**, its streak, best, strength and last 30 days, the month, **By weekday**, its last 53 weeks, its note and tiny version, and **Check-ins**. Its menu has **Edit**, **Graduate**, **Open as a task**, **Stop tracking as a habit** and **Delete**.
+A habit's page shows **Check in**, its streak, best, strength, last 30 days and total kept days, the month, **By weekday**, its year, its note, tiny version and **Check-ins with a note**. Its menu: **Edit**, **Graduate**, **Open as a task**, **Stop tracking as a habit** and **Delete**.
 
 ## Notes
 
 - **The habit's note** is its task note: why you keep it. Days don't copy it.
 - **How did it go?** After a check-in, one line opens under it. `Enter` keeps it as that day's note; `Escape` writes nothing. On a touch screen it is **Add a note** first.
 - **A past day**: choose it in the month history, then **Note**.
-- A day with a note has a small mark, read out as "with a note"; **Check-ins** lists them newest first.
+- A day with a note has a small mark, read as "with a note"; **Check-ins with a note** lists them newest first.
 
 A day's note is an ordinary task note: formatted, [linked](note-links.md), searchable and editable offline.
 

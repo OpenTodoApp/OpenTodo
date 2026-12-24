@@ -1,0 +1,40 @@
+{
+  "description": "The list view (native-lists-android D1): the Inbox in Detailed rows: a task with notes, a start, an estimate, its energy, an assignee and an origin; a plain one.",
+  "view": "list",
+  "data": "{\"view\":\"list\",\"title\":\"Inbox\",\"words\":{\"undo\":\"Undo\",\"menu\":\"More actions\",\"more\":\"{count} more\",\"syncing\":\"Syncing…\",\"drawer\":\"Open menu\",\"nothing\":\"Nothing planned\"},\"native\":true,\"menu\":[{\"id\":\"select\",\"label\":\"Select\",\"icon\":\"check-square\",\"task\":{\"action\":\"sheet\",\"ids\":[],\"sheet\":\"select\",\"view\":\"inbox\"}},{\"id\":\"more\",\"label\":\"More options\",\"icon\":\"ellipsis\",\"task\":{\"action\":\"menu\",\"ids\":[]}}],\"tiles\":[],\"cards\":[],\"sections\":[{\"id\":\"all\",\"rows\":[{\"id\":\"report\",\"title\":\"Write the quarterly report\",\"done\":false,\"priority\":4,\"facts\":[{\"kind\":\"due\",\"text\":\"Today\",\"tone\":\"accent\"},{\"kind\":\"deadline\",\"text\":\"8d\"},{\"kind\":\"start\",\"text\":\"Started Oct 20\"},{\"kind\":\"estimate\",\"text\":\"1h 30m\"},{\"kind\":\"energy\",\"text\":\"Deep\"},{\"kind\":\"assignee\",\"text\":\"You\"},{\"kind\":\"origin\",\"text\":\"Email\"}],\"actions\":[{\"id\":\"complete\",\"label\":\"Complete\",\"icon\":\"check\",\"task\":{\"action\":\"complete\",\"ids\":[\"report\"]}},{\"id\":\"schedule\",\"label\":\"Schedule…\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"sheet\",\"ids\":[\"report\"],\"sheet\":\"date\"}},{\"id\":\"tomorrow\",\"label\":\"Tomorrow\",\"icon\":\"sunrise\",\"task\":{\"action\":\"reschedule\",\"ids\":[\"report\"],\"date\":\"2026-10-23\"}},{\"id\":\"priority:1\",\"label\":\"Priority 1\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"report\"],\"priority\":1}},{\"id\":\"priority:2\",\"label\":\"Priority 2\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"report\"],\"priority\":2}},{\"id\":\"priority:3\",\"label\":\"Priority 3\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"report\"],\"priority\":3}},{\"id\":\"move\",\"label\":\"Move to project\",\"icon\":\"folder-input\",\"task\":{\"action\":\"sheet\",\"ids\":[\"report\"],\"sheet\":\"move\"}},{\"id\":\"more\",\"label\":\"More actions…\",\"icon\":\"more-horizontal\",\"task\":{\"action\":\"row-menu\",\"ids\":[\"report\"]}},{\"id\":\"delete\",\"label\":\"Move to Trash\",\"icon\":\"trash\",\"destructive\":true,\"task\":{\"action\":\"delete\",\"ids\":[\"report\"]}}],\"detailed\":true,\"notes\":\"Outline · numbers from finance · notes from the offsite in Lisbon\",\"route\":\"/task/report\",\"a11y\":\"Write the quarterly report, Today, Deadline Fri, Oct 30, 8d, Started Oct 20, Estimate 1h 30m, Deep energy, You, Email\"},{\"id\":\"plain\",\"title\":\"Water the plants\",\"done\":false,\"priority\":4,\"facts\":[{\"kind\":\"due\",\"text\":\"Today\",\"tone\":\"accent\"}],\"actions\":[{\"id\":\"complete\",\"label\":\"Complete\",\"icon\":\"check\",\"task\":{\"action\":\"complete\",\"ids\":[\"plain\"]}},{\"id\":\"schedule\",\"label\":\"Schedule…\",\"icon\":\"calendar-days\",\"task\":{\"action\":\"sheet\",\"ids\":[\"plain\"],\"sheet\":\"date\"}},{\"id\":\"tomorrow\",\"label\":\"Tomorrow\",\"icon\":\"sunrise\",\"task\":{\"action\":\"reschedule\",\"ids\":[\"plain\"],\"date\":\"2026-10-23\"}},{\"id\":\"priority:1\",\"label\":\"Priority 1\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":1}},{\"id\":\"priority:2\",\"label\":\"Priority 2\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":2}},{\"id\":\"priority:3\",\"label\":\"Priority 3\",\"icon\":\"flag\",\"task\":{\"action\":\"priority\",\"ids\":[\"plain\"],\"priority\":3}},{\"id\":\"move\",\"label\":\"Move to project\",\"icon\":\"folder-input\",\"task\":{\"action\":\"sheet\",\"ids\":[\"plain\"],\"sheet\":\"move\"}},{\"id\":\"more\",\"label\":\"More actions…\",\"icon\":\"more-horizontal\",\"task\":{\"action\":\"row-menu\",\"ids\":[\"plain\"]}},{\"id\":\"delete\",\"label\":\"Move to Trash\",\"icon\":\"trash\",\"destructive\":true,\"task\":{\"action\":\"delete\",\"ids\":[\"plain\"]}}],\"detailed\":true,\"route\":\"/task/plain\",\"a11y\":\"Water the plants, Today\"}],\"reorderable\":false}],\"locked\":false}",
+  "expect": {
+    "native": true,
+    "hue": null,
+    "strip": [],
+    "cards": [],
+    "sections": [
+      {
+        "id": "all",
+        "title": null,
+        "rows": 2,
+        "folded": false,
+        "events": 0,
+        "add": null
+      }
+    ],
+    "primary": null,
+    "mark": null,
+    "menu": [
+      "select",
+      "more"
+    ],
+    "folds": [],
+    "detailed": [
+      {
+        "id": "report",
+        "notes": "Outline · numbers from finance · notes from the offsite in Lisbon",
+        "facts": 7
+      },
+      {
+        "id": "plain",
+        "notes": null,
+        "facts": 1
+      }
+    ]
+  }
+}

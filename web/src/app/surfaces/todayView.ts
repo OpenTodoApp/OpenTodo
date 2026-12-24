@@ -13,7 +13,7 @@ import { briefingHead } from '../Briefing'
 import { routePath } from '../router'
 import { formatMinutes } from '../../lib/duration'
 import { minutesUntil } from '../../phone/components/TodayGlance'
-import { eventsItem, intent, listWords, sectionOf, type RowInput } from './listParts'
+import { eventsItem, intent, listWords, moreItem, sectionOf, type RowInput } from './listParts'
 
 
 /** One event of the Today agenda, its time already in the person's format ("All day", "09:00–10:00"). */
@@ -33,6 +33,8 @@ export interface TodayInput extends RowInput {
   collapsedGroups: ReadonlySet<string>
   /** The day order's groups take a reorder (day-manual-order); Today grouped by project keeps its own. */
   reorderable: (group: ListGroup) => boolean
+  /** The groups a row of another such group is dragged into (native-list-move): days' parts, or projects' groups. */
+  across?: (group: ListGroup) => boolean
   /** Null while the tiles are hidden on this device (phone-today-tiles-option D1). */
   glance: Glance | null
   /** The minute the glance was taken at, for Up next's "in 47m" (absent: no such note). */
@@ -49,6 +51,8 @@ export interface TodayInput extends RowInput {
   habitsKept?: { done: number; total: number }
   /** The day was closed, at this time in the person's format (CloseDayRow). */
   closedAt?: string
+  /** Whether the workspace has Reviews on; off, no Close the day card (CloseDayRow). Absent reads as on. */
+  closeDay?: boolean
   locked: boolean
 }
 
@@ -70,13 +74,16 @@ function tilesOf(g: Glance, input: TodayInput): ShellListTile[] {
   return tiles
 }
 
-/** The parts that stay web (design D4), in the phone's order (the briefing, the events, the habits, then Close the day after the list), each left out exactly when the phone leaves it out. */
+/** The parts that stay web (design D4), in the phone's order (the briefing, the events, the habits, then Close the day after the list, the habits too once all are kept), each left out exactly when the phone leaves it out. */
 function cardsOf(input: TodayInput): ShellListCard[] {
   const cards: ShellListCard[] = []
   if (input.briefing) cards.push({ kind: 'briefing', title: briefingHead(input.briefing) })
   for (const e of (input.events ?? []).slice(0, EVENT_CARDS)) cards.push({ kind: 'event', title: e.title, summary: e.when })
   const kept = input.habitsKept
-  if (input.habits && (!kept || kept.total > 0)) cards.push({ kind: 'habits', title: t('Habits'), ...(kept ? { summary: t('{done} of {total}', kept) } : {}), route: routePath({ view: 'habits' }) })
+  // Every habit kept: the card waits at the end, under Done today and above Close the day (habits-kept-below, #3422).
+  const allKept = !!kept && kept.total > 0 && kept.done >= kept.total
+  if (input.habits && (!kept || kept.total > 0)) cards.push({ kind: 'habits', title: t('Habits'), ...(kept ? { summary: t('{done} of {total}', kept) } : {}), ...(allKept ? { end: true } : {}), route: routePath({ view: 'habits' }) })
+  if (input.closeDay === false) return cards
   const close = routePath({ view: 'review', step: 'close' })
   cards.push(input.closedAt
     ? { kind: 'close-day', title: t('Close again'), summary: t('Day closed, {time}', { time: input.closedAt }), end: true, route: close }
@@ -96,7 +103,13 @@ export function todayView(input: TodayInput): ShellListView {
   return {
     ...base,
     // Selection is web (design D5): the web Today in selection mode, over which the frame shows the page.
-    menu: [{ id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: 'today' }) }, ...eventsItem('today', input.eventsShown)],
+    // Display options as the other lists offer them, then the web Today's whole menu (native-list-menus D1).
+    menu: [
+      { id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: 'today' }) },
+      { id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: 'today' }) },
+      ...eventsItem('today', input.eventsShown),
+      moreItem(),
+    ],
     tiles: input.glance ? tilesOf(input.glance, input) : [],
     cards: cardsOf(input),
     sections,

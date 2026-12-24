@@ -12,7 +12,7 @@ import { projectName, useLinkIndex, type Reference } from '../../lib/noteLinks'
 import { noteText, updatedOf } from '../../lib/noteList'
 import { tasksFromNote } from '../../lib/noteOrigins'
 import type { Note } from '../../lib/types'
-import { Dialog, SegmentedControl, Skeleton } from '../../ui'
+import { Dialog, Icon, SegmentedControl, Skeleton } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { ReferenceRow } from '../LinkedReferences'
 import { useNoteVersions, useVersionAuthor } from './NoteVersionsDialog'
@@ -20,7 +20,7 @@ import { useNoteVersions, useVersionAuthor } from './NoteVersionsDialog'
 const NoteVersionsDialog = lazy(() => import('./NoteVersionsDialog'))
 
 type Tab = 'outline' | 'links' | 'versions' | 'info'
-export type DetailsPlace = 'column' | 'over' | 'sheet'
+export type DetailsPlace = 'column' | 'over' | 'sheet' | 'margin'
 
 /** The headings of the note's Markdown, levels 1 to 3, outside code fences. */
 export function headingsOf(markdown: string): { level: 1 | 2 | 3; text: string }[] {
@@ -54,12 +54,12 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="px-2 py-1.5 text-meta text-muted">{children}</p>
 }
 
-function Group({ heading, rows }: { heading: string; rows: readonly Reference[] }) {
+function Group({ heading, rows, bare = false }: { heading: string; rows: readonly Reference[]; /** The margin leaves out each row's project, for room (notes-atlas D3). */ bare?: boolean }) {
   if (rows.length === 0) return null
   return (
     <section aria-label={heading} className="space-y-1">
       <h3 className="linked-refs__head">{heading}<span className="text-faint tabular-nums">{rows.length}</span></h3>
-      <ul className="space-y-0.5">{rows.map((r) => <ReferenceRow key={`${r.kind}:${r.id}`} r={r} project={r.kind === 'project' ? null : projectName(r.projectId)} />)}</ul>
+      <ul className="space-y-0.5">{rows.map((r) => <ReferenceRow key={`${r.kind}:${r.id}`} r={r} project={r.kind === 'project' || bare ? null : projectName(r.projectId)} />)}</ul>
     </section>
   )
 }
@@ -154,7 +154,62 @@ function Body({ note, editable }: { note: Note; editable: boolean }) {
   )
 }
 
+/**
+ * The note page's margin (notes-atlas D3): what the Details tabs hold, stacked and
+ * always in view beside the text, each part under a small heading: On this page,
+ * Connected, History.
+ */
+/** The margin asks the server for versions only when the user does (notes-atlas D3): one button opens the versions dialog. */
+function MarginVersions({ note, editable }: { note: Note; editable: boolean }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <section aria-label={t('Versions')}>
+      <button type="button" className="flex w-full items-center gap-2 rounded-control py-1 text-start text-muted hover:text-strong" onClick={() => setOpen(true)} data-margin-versions>
+        <Icon name="history" size="sm" />{t('Version history')}
+      </button>
+      {open && <Suspense fallback={null}><NoteVersionsDialog note={note} editable={editable} onClose={() => setOpen(false)} /></Suspense>}
+    </section>
+  )
+}
+
+function Margin({ note, editable }: { note: Note; editable: boolean }) {
+  const headings = useMemo(() => headingsOf(note.description ?? ''), [note.description])
+  const live = useLinkIndex()
+  const version = live?.version
+  const links = useMemo(() => {
+    void version
+    return live ? { to: live.index.links('note', note.id), from: live.index.references('note', note.id) } : null
+  }, [live, version, note.id])
+  return (
+    <aside aria-label={t('Details')} className="note-margin" data-details-place="margin" data-note-details={note.id}>
+      {headings.length > 0 && (
+        <section aria-label={t('On this page')} className="space-y-1">
+          <h3 className="note-margin__head">{t('On this page')}</h3>
+          <ol className="note-margin__outline">
+            {headings.map((h, i) => (
+              <li key={i}><button type="button" onClick={() => goToHeading(note.id, i)} className={`w-full truncate py-1 text-start hover:text-strong ${INDENT[h.level]}`}>{h.text || t('Untitled heading')}</button></li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {links && links.to.length + links.from.length > 0 && (
+        <section aria-label={t('Connections')} className="space-y-3">
+          <h3 className="note-margin__head">{t('Connections')}</h3>
+          <Group heading={t('Links')} rows={links.to} bare />
+          <Group heading={t('Linked from')} rows={links.from} bare />
+        </section>
+      )}
+      <MarginVersions note={note} editable={editable} />
+      <section aria-label={t('Info')} className="space-y-1">
+        <h3 className="note-margin__head">{t('Info')}</h3>
+        <Info note={note} />
+      </section>
+    </aside>
+  )
+}
+
 export default function NoteDetails({ note, editable, place, onClose }: { note: Note; editable: boolean; place: DetailsPlace; onClose: () => void }) {
+  if (place === 'margin') return <Margin note={note} editable={editable} />
   if (place === 'column') {
     return (
       <aside aria-label={t('Details')} className="note-details" data-details-place="column">

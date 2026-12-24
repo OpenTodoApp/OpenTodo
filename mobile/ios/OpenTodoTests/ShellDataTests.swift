@@ -656,7 +656,10 @@ final class WidgetPublicationTests: XCTestCase {
                 },
                 today: want["today"] as? String,
                 dayStart: want["dayStart"] as? Int,
-                deadlineDates: decoded.deadlineDates)
+                deadlineDates: decoded.deadlineDates,
+                // The Project widget's lists are checked in testTheProjectWidgetFindsAProjectOrASavedView.
+                projects: decoded.projects,
+                views: decoded.views)
             // widget-rows-like-app D2: deadlines as dates only when the web app says so.
             XCTAssertEqual(decoded.deadlineDates ?? false, try XCTUnwrap(want["deadlineDates"] as? Bool, name), name)
             XCTAssertEqual(decoded, expected, name)
@@ -839,6 +842,35 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertEqual(WidgetPublication.hidden(), ["idea"])
         XCTAssertTrue(WidgetPublication.publish(#"{"updatedAt":2,"locked":false,"count":0,"overdue":0,"tasks":[],"actions":["complete","complete-on"],"inbox":{"count":1,"tasks":[{"id":"ask","title":"Ask","priority":4}]}}"#))
         XCTAssertTrue(WidgetPublication.loadPending().isEmpty)
+    }
+
+    /// ios-project-widget D1, widget-saved-view: projects then saved views, each found by the widget's
+    /// choice (a view's with `view:`), its rows ticked like the Today rows, and a bad list left out.
+    func testTheProjectWidgetFindsAProjectOrASavedView() throws {
+        let json = #"{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"actions":["complete","complete-on"],"projects":[{"id":"garden","name":"Garden","count":4,"tasks":[{"id":"seeds","title":"Seeds","priority":2,"due":"2026-10-25","time":"09:30"}]},{"name":"no id"},7],"views":[{"id":"v/1","name":"Picked today","count":1,"tasks":[{"id":"pick","title":"Pick","priority":4}]}]}"#
+        let publication = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(json.utf8))
+        XCTAssertEqual(publication.pickable.map(\.choice), ["garden", "view:v/1"])
+        XCTAssertEqual(publication.pickable.map(\.isView), [false, true])
+        let garden = try XCTUnwrap(publication.list("garden"))
+        XCTAssertEqual(garden.count, 4)
+        XCTAssertEqual(garden.tasks, [.init(id: "seeds", title: "Seeds", time: "09:30", priority: 2, overdue: false, due: "2026-10-25")])
+        XCTAssertEqual(publication.list("view:v/1")?.name, "Picked today")
+        XCTAssertNil(publication.list("v/1"))
+        XCTAssertNil(publication.list(nil))
+        XCTAssertEqual(WidgetPublication.listLink("garden")?.absoluteString, "opentodo://project/garden")
+        XCTAssertEqual(WidgetPublication.listLink("view:v/1")?.absoluteString, "opentodo://view/v%2F1")
+        // A tick on a project's row hides it and names its occurrence.
+        XCTAssertTrue(WidgetPublication.publish(json))
+        addTeardownBlock { self.clearWidget() }
+        XCTAssertTrue(WidgetPublication.complete(taskID: "seeds"))
+        XCTAssertEqual(WidgetPublication.loadQueue(), ["seeds@2026-10-25"])
+        XCTAssertEqual(publication.visibleCount(garden, hidden: WidgetPublication.hidden()), 3)
+        // Locked: nothing to pick.
+        let locked = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(#"{"updatedAt":1,"locked":true,"count":0,"overdue":0,"tasks":[],"projects":[{"id":"garden","count":4}]}"#.utf8))
+        XCTAssertTrue(locked.pickable.isEmpty)
+        XCTAssertEqual(locked.list("garden")?.count, 4)
+        // A value that is not a list never costs the publication.
+        XCTAssertNotNil(try? JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(#"{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"projects":"nonsense"}"#.utf8)))
     }
 
     /// Locked: the Inbox's count without rows, and no tick.
@@ -1612,16 +1644,30 @@ final class WidgetSafetyTests: XCTestCase {
     }
 
     func testATaskLinkIsEncodedAndNeverCrashes() {
-        XCTAssertEqual(WidgetPublication.taskLink("abc")?.absoluteString, "opentodo://task/abc")
-        XCTAssertEqual(WidgetPublication.taskLink("a b?c")?.absoluteString, "opentodo://task/a%20b%3Fc")
-        XCTAssertEqual(WidgetPublication.taskLink("../x")?.absoluteString, "opentodo://task/..%2Fx")
-        XCTAssertNil(WidgetPublication.taskLink(""))
+        let link = { WidgetPublication.taskLink($0, in: WidgetPublication.todayLink)?.absoluteString }
+        XCTAssertEqual(link("abc"), "opentodo://today?task=abc")
+        XCTAssertEqual(link("a b?c&d"), "opentodo://today?task=a%20b%3Fc%26d")
+        XCTAssertEqual(link("../x"), "opentodo://today?task=..%2Fx")
+        XCTAssertNil(link(""))
     }
 
+    /// task-back-returns D2: the task opens over the widget's own list, so Back returns there.
     @MainActor
-    func testAWidgetLinkOpensThatTask() throws {
+    func testAWidgetRowOpensItsTaskOverTheWidgetsList() throws {
         let model = AppModel()
-        model.handle(url: try XCTUnwrap(WidgetPublication.taskLink("a b")))
+        for (list, path) in [
+            (WidgetPublication.todayLink, "/today?task=a%20b"),
+            (WidgetPublication.inboxLink, "/inbox?task=a%20b"),
+            (WidgetPublication.listLink("garden"), "/project/garden?task=a%20b"),
+            (WidgetPublication.listLink("view:v/1"), "/views/v%2F1?task=a%20b"),
+        ] {
+            model.handle(url: try XCTUnwrap(WidgetPublication.taskLink("a b", in: list)))
+            XCTAssertEqual(model.pendingPath, path)
+        }
+        model.handle(url: try XCTUnwrap(WidgetPublication.todayLink))
+        XCTAssertEqual(model.pendingPath, "/today")
+        // A link kept from before (a reminder, another app) still opens the task.
+        model.handle(url: try XCTUnwrap(URL(string: "opentodo://task/a%20b")))
         XCTAssertEqual(model.pendingPath, "/?task=a%20b")
     }
 }

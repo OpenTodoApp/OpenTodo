@@ -25,7 +25,7 @@ func (s *Server) registerOccurrenceActionRoutes(mux *routes) {
 
 // occurrenceFixed are the fields a PATCH of one occurrence may not set: the
 // record's identity, its rule and its state (complete and skip have routes).
-var occurrenceFixed = []string{"id", "series_id", "occurrence_date", "recurrence", "completed_at", "completed_by", "skipped", "deleted_at", "created_at", "habit", "parent_id"}
+var occurrenceFixed = []string{"id", "series_id", "occurrence_date", "recurrence", "completed_at", "completed_by", "created_by", "skipped", "deleted_at", "created_at", "habit", "parent_id"}
 
 func (s *Server) occurrenceAction(kind string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -91,7 +91,7 @@ func (s *Server) occurrenceAction(kind string) http.HandlerFunc {
 			s.internal(w, err)
 			return
 		}
-		plan, err := opsync.PlanActOn(id, series, date, action, tasks, now, localToday(s.now()))
+		plan, err := opsync.PlanActOn(id, series, date, action, tasks, now, s.seriesToday(ctx, uid))
 		switch {
 		case errors.Is(err, opsync.ErrNotRecurring):
 			writeError(w, http.StatusBadRequest, "not_recurring", "the task is not an open recurring task")

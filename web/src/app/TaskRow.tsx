@@ -69,11 +69,11 @@ import { dayPartName, dayPartOf, dayPartWord, type DayPart } from '../lib/dayPar
 import { energyChipLabel, energyName, energyOf, type Energy } from '../lib/energy'
 import { requestStatusName, requestStatusOf, type RequestStatus } from '../lib/requests'
 import { sectorLabel } from '../lib/sectorNames'
-import { formatSpan, spanOf, type Span } from '../lib/span'
+import { formatSpan, spanOf } from '../lib/span'
 import { usePendingDone } from '../lib/pendingDone'
 import { DOUBLE_CLICK_MS, type RowClickIntent } from './rowClick'
 import { shortAddresses } from '../lib/shortAddress'
-import { startClock } from '../lib/startClock'
+import { startWords } from '../lib/startWords'
 
 /** The details of an expanded row (row-expand D3), loaded on the first expand. */
 const RowDetails = lazy(() => import('./task-list/RowDetails'))
@@ -363,7 +363,7 @@ export function PriorityMark({ priority, text = false }: { priority: number; tex
  * estimate, the assignee and the other facts, and the labels on one line, as many as
  * fit, then "+n".
  */
-function DetailedMeta({ m, priority, projectMark, labels }: { m: MetaValues; priority: number | null; projectMark: ReactNode; labels: ReactNode }) {
+function DetailedMeta({ m, priority, projectMark, labels, collapseEmpty }: { m: MetaValues; priority: number | null; projectMark: ReactNode; labels: ReactNode; collapseEmpty: boolean }) {
   const more = m.badges.slice(MAX_FIELD_BADGES)
   const facts = [
     (m.date || m.hint) && (
@@ -392,6 +392,7 @@ function DetailedMeta({ m, priority, projectMark, labels }: { m: MetaValues; pri
     ...m.badges.slice(0, MAX_FIELD_BADGES).map((b) => <FieldBadgeText key={b.def.id} b={b} />),
     more.length > 0 && <ToneText key="more" data-field-more="" label={t('{count} more fields: {join}', { count: more.length, join: more.map(badgeText).join(', ') })}>+{more.length}</ToneText>,
   ].filter(Boolean)
+  if (collapseEmpty && !m.breadcrumb && facts.length === 0 && !labels) return null
   return (
     <div className="mt-0.5 flex min-w-0 flex-col gap-0.5" data-row-meta="detailed">
       {m.breadcrumb && <ToneText icon="corner-down-right" label={t('In {breadcrumb}', { breadcrumb: m.breadcrumb })} data-breadcrumb="" className="min-w-0">{m.breadcrumb}</ToneText>}
@@ -633,6 +634,12 @@ export interface CompactRowProps {
   position?: { n: number; of: number }
 }
 
+/**
+ * An event from a popover the row opened (the Schedule picker, a menu) bubbles through React's
+ * tree to the row although it happened outside the row: it is the popover's, not the row's (#3293).
+ */
+const outsideRow = (e: React.SyntheticEvent) => !(e.currentTarget as Node).contains(e.target as Node)
+
 /** The row's own controls: a click on one of them is theirs, not the row's (row-and-cursor D1). */
 const ROW_CONTROL = 'button, a, input, label, select, textarea, [role="button"], [role="menuitem"], [contenteditable="true"]'
 
@@ -662,6 +669,7 @@ function useRowClicks(selectOnClick: boolean | undefined, selected: boolean | un
     open(e, 'edit')
   }
   const doubleClick = (e: React.MouseEvent<HTMLLIElement>) => {
+    if (outsideRow(e)) return
     const el = e.target as Element
     if (el.closest('[data-inline-title]')) { if (e.timeStamp - opened.current > DOUBLE_CLICK_MS) return }
     else {
@@ -707,20 +715,6 @@ function CompactRow({ task, date, time, today, selected, readOnly = false, proje
 }
 
 /**
- * The start chip's words: Someday, "Starts 3 Nov" or "Started 3 Nov"; a span
- * (multi-day-tasks D5) shows its range in the date's place, so the chip reads
- * "until 5 Nov" once it has begun and nothing before.
- */
-function startWords(start: string, time: string | null, span: Span | null, p: ResolvedDateTime): string | null {
-  if (span) return start > logicalToday() ? null : t('until {date}', { date: formatDate(span.last, 'compact', p) })
-  if (start === 'someday') return t('Someday')
-  // A start time (start-time D3) follows the date, and keeps the task waiting until then.
-  const date = time ? `${formatDate(start, 'compact', p)} ${formatTime(time, p)}` : formatDate(start, 'compact', p)
-  const ahead = start > logicalToday() || (!!time && `${start}T${time}` > startClock())
-  return ahead ? t('Starts {date}', { date }) : t('Started {date}', { date })
-}
-
-/**
  * A list row's title (task-list-width D1, D3): two lines, then an ellipsis. The whole
  * title is the open control's name, and its tooltip while it is cut; its own component,
  * so a change of "cut" re-renders the title only. With full titles on (full-task-titles)
@@ -756,11 +750,13 @@ function useShortTitle(title: string, undecryptable: boolean) {
 }
 
 /** The marks beside a list row's title in one run on its first baseline (sidebar-brand-and-row-grid D3): smaller than the title, 12 px icons. */
-function RowMarks({ priority, m, counts }: { priority: number | null; m: MetaValues; counts: RowCount[] }) {
-  if (!priority && !m.repeat && counts.length === 0) return null
+function RowMarks({ priority, hiddenPriority, m, counts }: { priority: number | null; hiddenPriority: number | null; m: MetaValues; counts: RowCount[] }) {
+  const spoken = hiddenPriority && <span className="sr-only">{priorityAccessibleName(hiddenPriority)}</span>
+  if (!priority && !m.repeat && counts.length === 0) return spoken
   return (
     <span data-row-marks="" className="row-marks">
       {priority && <PriorityMark priority={priority} />}
+      {spoken}
       {m.repeat && <ToneText tone="faint" icon="repeat" data-repeat="" data-recurring={m.recurring ? '' : undefined} label={m.repeatLabel ?? m.repeat} className="shrink-0">{null}</ToneText>}
       {counts.length > 0 && <RowCounts counts={counts} />}
     </span>
@@ -894,7 +890,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const priority = !done && task.priority < 4 ? task.priority : null
   const projectMark = projectName && project?.color && !card ? <ProjectMark project={project} size="xs" /> : null
   const meta = card ? (metaItems(m) > 0 || m.project) && <CardMeta m={m} />
-    : detailed ? <DetailedMeta m={m} priority={priority} projectMark={projectMark}
+    : detailed ? <DetailedMeta m={m} priority={hides('priority_details') ? null : priority} projectMark={projectMark} collapseEmpty={priority !== null && hides('priority_details')}
       labels={m.labels && <LabelChips labels={labels} omit={omitLabel} fit />} />
     : (metaItems({ ...m, repeat: null }) > 0 || m.project) && <RowLine m={m} projectMark={projectMark} projectColumn={showProject && !hides('project')} slotsOff={slotsOff} />
   // Expanded rows (row-expand D2): a list row may show its details under it; never a card, the row edited in place or a departing row.
@@ -927,8 +923,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const { clickRow, doubleClick, recordPress, cancelPress } = useRowClicks(selectOnClick, selected, onOpenPage, selectMode)
   // The swipe takes the press first (rowSwipe), then the drag owner — or, with no drag, the row's own touch hold (task-row-context-menu).
   const handlePointerDown = (e: React.PointerEvent<HTMLLIElement>) => {
-    recordPress(e)
-    if (swipe) swiping.onPointerDown(e)
+    if (outsideRow(e)) return
+    recordPress(e); if (swipe) swiping.onPointerDown(e)
     holdForRow(e, onPointerDown, onRowMenu)
   }
 
@@ -960,7 +956,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       // The row's empty area selects, or opens on touch. Drags and swipes swallow their click.
       onClick={inline || departing ? undefined : (e) => {
         const hit = (e.target as Element).closest(ROW_CONTROL)
-        if (hit && e.currentTarget.contains(hit)) return
+        if (outsideRow(e) || (hit && e.currentTarget.contains(hit))) return
         if (onTick && !readOnly && (selectMode || e.shiftKey || e.ctrlKey || e.metaKey)) { onTick(e.shiftKey); return }
         clickRow(e, selectOnClick ? onOpen : () => onOpen())
       }}
@@ -1019,7 +1015,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         <div className={card ? '' : 'flex min-w-0 items-baseline gap-2'} data-row-head>
         <RowTitle title={task.title} shown={shortTitle.text} tone={checked ? (logbook ? 'text-muted' : 'text-faint line-through') : contextual || held || blockedBy > 0 || (waitsFor && !done) ? 'text-muted' : ''} waiting={!!waitsFor && !done}
           undecryptable={undecryptable} unencrypted={unencrypted} measure={!inline && !departing} />
-        {!card && <RowMarks priority={detailed ? null : priority} m={m} counts={counts} />}
+        {!card && <RowMarks priority={detailed || hides('priority_details') ? null : priority} hiddenPriority={hides('priority_details') ? priority : null} m={m} counts={counts} />}
         </div>
         {task.description && (card ? notes : detailed && !hides('notes')) && <Suspense fallback={null}><CardNotes task={task} /></Suspense>}
         {meta}

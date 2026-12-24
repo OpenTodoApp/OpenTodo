@@ -7,8 +7,8 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createField, setFieldValue } from '../lib/fields'
-import { createProject, createTask, resetDeviceId, updateTask } from '../lib/ops'
-import { loadListColumns, saveViewMode } from '../lib/sections'
+import { createProject, createTask, resetDeviceId, setTaskCompleted, updateTask } from '../lib/ops'
+import { createSection, loadListColumns, saveShowCompleted, saveViewMode } from '../lib/sections'
 import { click, flush, render, mockFetch, noPublicLinks, spokenText, visibleText, minWidthPx, waitFor } from '../ui/test-utils'
 import { TaskListView } from './TaskListView'
 
@@ -138,6 +138,93 @@ describe('columns layout', () => {
     await waitFor(() => badgesOf(r.container, id).length === 3)
     expect(r.container.querySelector('[role="table"]')).toBeNull()
     expect(document.querySelector('[data-columns-toggle]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('Total row: sums open Number columns in the cells\' locale format, skips non-numbers, hides when empty', async () => {
+    const pid = await createProject({ name: 'Bills' })
+    const minimum = await createField(pid, { name: 'Minimum payment', type: 'number' })
+    const hours = await createField(pid, { name: 'Hours', type: 'number' })
+    const status = await createField(pid, { name: 'Status', type: 'choice', options: 'Due\nPaid' })
+    const card = await createTask({ title: 'Visa', project_id: pid })
+    const rent = await createTask({ title: 'Rent', project_id: pid })
+    await setFieldValue(card, minimum, 1200)
+    await setFieldValue(rent, minimum, 35.5)
+    await setFieldValue(rent, status, 'Due')
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    await columnsOn(r.container)
+    await waitFor(() => !!r.container.querySelector('[data-columns-total]'))
+    const total = r.container.querySelector('[data-columns-total]')!
+    expect([...total.querySelectorAll('[role="cell"]')].map((e) => e.textContent)).toEqual(['Total', '1,235.5', '', ''])
+    const amount = total.querySelector(`[data-total="${minimum}"]`)!
+    expect(amount.className).toContain('tabular-nums')
+    expect(total.className).toContain('text-muted')
+    // A Number column with no value keeps its empty cell; hidden entirely when no task has a value.
+    expect(total.querySelector(`[data-total="${hours}"]`)?.textContent).toBe('')
+    await r.unmount()
+
+    // A value that does not match the Number type is skipped; the valid one still sums.
+    const other = await createProject({ name: 'Garden' })
+    const cost = await createField(other, { name: 'Cost', type: 'number' })
+    const seeds = await createTask({ title: 'Seeds', project_id: other })
+    await setFieldValue(seeds, cost, 40)
+    const soil = await createTask({ title: 'Soil', project_id: other })
+    await setFieldValue(soil, cost, 'missing')
+    const r2 = await render(<TaskListView route={{ view: 'project', id: other }} />)
+    await columnsOn(r2.container)
+    await waitFor(() => !!r2.container.querySelector('[data-columns-total]'))
+    expect(r2.container.querySelector(`[data-columns-total] [data-total="${cost}"]`)?.textContent).toBe('40')
+    await r2.unmount()
+
+    const empty = await createProject({ name: 'Empty' })
+    await createField(empty, { name: 'Cost', type: 'number' })
+    await createTask({ title: 'Nothing yet', project_id: empty })
+    const r3 = await render(<TaskListView route={{ view: 'project', id: empty }} />)
+    await columnsOn(r3.container)
+    await waitFor(() => !!r3.container.querySelector('[data-columns-row]'))
+    expect(r3.container.querySelector('[data-columns-total]')).toBeNull()
+    await r3.unmount()
+  })
+
+  it('Subtotal per section (#3498): under each section while two or more hold tasks, the total stays', async () => {
+    const pid = await createProject({ name: 'Expenses' })
+    const amount = await createField(pid, { name: 'Amount', type: 'number' })
+    const a = await createSection(pid, 'Client A')
+    const b = await createSection(pid, 'Client B')
+    for (const [title, section, v] of [['Hotel', a, 120], ['Taxi', a, 30], ['Lunch', b, 25]] as const) {
+      const id = await createTask({ title, project_id: pid, section_id: section })
+      await setFieldValue(id, amount, v)
+    }
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    await columnsOn(r.container)
+    await waitFor(() => r.container.querySelectorAll('[data-columns-subtotal]').length === 2, 'two subtotals')
+    const subs = [...r.container.querySelectorAll('[data-columns-subtotal]')].map((e) => e.querySelector(`[data-total="${amount}"]`)?.textContent)
+    expect(subs).toEqual(['150', '25'])
+    expect(r.container.querySelector(`[data-columns-total] [data-total="${amount}"]`)?.textContent).toBe('175')
+    await r.unmount()
+  })
+
+  it('Total row: counts open subtasks as shown and leaves completed tasks and their group out', async () => {
+    const pid = await createProject({ name: 'Cards' })
+    const minimum = await createField(pid, { name: 'Minimum payment', type: 'number' })
+    const parent = await createTask({ title: 'Visa', project_id: pid })
+    const child = await createTask({ title: 'Interest', project_id: pid, parent_id: parent })
+    const done = await createTask({ title: 'Old card', project_id: pid })
+    await setFieldValue(parent, minimum, 100)
+    await setFieldValue(child, minimum, 40)
+    await setFieldValue(done, minimum, 50)
+    await setTaskCompleted(done, true)
+    await saveShowCompleted(pid, true)
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    await columnsOn(r.container)
+    await waitFor(() => r.container.querySelector(`[data-columns-total] [data-total="${minimum}"]`)?.textContent === '140')
+    // The total sits under the open rows, before the Completed group.
+    const order = [...r.container.querySelectorAll('[data-columns-total], [data-completed-group]')]
+      .map((e) => (e.hasAttribute('data-columns-total') ? 'total' : 'completed'))
+    expect(order).toEqual(['total', 'completed'])
+    // Folding the parent hides its subtask from the list and from the total.
+    await click(r.container.querySelector(`[data-columns-row="${parent}"] button[aria-label="Collapse subtasks"]`)!)
+    await waitFor(() => r.container.querySelector(`[data-columns-total] [data-total="${minimum}"]`)?.textContent === '100')
     await r.unmount()
   })
 

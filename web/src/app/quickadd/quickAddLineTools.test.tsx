@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, useDatabase } from '../../lib/db'
 import { saveQuickAddSettings } from '../../lib/nlp/settings'
 import { resetDeviceId } from '../../lib/ops'
-import { click, render, type, waitFor } from '../../ui/test-utils'
+import { click, key, render, type, waitFor } from '../../ui/test-utils'
 import { QuickAdd } from '../QuickAdd'
 
 let n = 0
@@ -114,6 +114,49 @@ describe('field buttons in quick add in a list', () => {
     await click(tool('project'))
     await waitFor(() => q('[data-token-suggestions]')?.getAttribute('data-token-suggestions') === 'project', 'the projects')
     expect(field().value).toBe('Buy primer #')
+    await r.unmount()
+  })
+
+  it('nothing picked: Escape, leaving the field, another field and adding take the started token back (unpicked-field-token)', async () => {
+    const onAdd = vi.fn()
+    const r = await render(<QuickAdd layout="line" placeholder="Add a task" projects={projects} labels={labels} onAdd={onAdd} />)
+    await type(field(), 'Buy primer')
+    await click(tool('project'))
+    await waitFor(() => q('[data-token-suggestions]')?.getAttribute('data-token-suggestions') === 'project', 'the projects')
+    await key(field(), 'Escape')
+    await waitFor(() => field().value === 'Buy primer', 'the # taken back')
+    expect(q('[data-token-suggestions]')).toBeNull()
+    expect(document.activeElement).toBe(field())
+
+    await click(tool('project'))
+    await waitFor(() => field().value === 'Buy primer #', 'the token started')
+    await click(tool('priority'))
+    await waitFor(() => field().value === 'Buy primer p', 'the # replaced by p')
+
+    await act(async () => { field().blur() })
+    await waitFor(() => field().value === 'Buy primer', 'the p taken back on leaving the field')
+
+    await act(async () => { field().focus() })
+    await click(tool('label'))
+    await waitFor(() => field().value === 'Buy primer @', 'the token started')
+    await submit()
+    await waitFor(() => onAdd.mock.calls.length > 0, 'added')
+    expect(onAdd.mock.calls[0][0].title).toBe('Buy primer')
+    expect(onAdd.mock.calls[0][0].labels ?? []).toEqual([])
+    await r.unmount()
+  })
+
+  it('a token typed after the button, or typed by hand, stays', async () => {
+    const r = await render(<QuickAdd layout="line" placeholder="Add a task" projects={projects} labels={labels} onAdd={vi.fn()} />)
+    await type(field(), 'Buy primer')
+    await click(tool('project'))
+    await waitFor(() => field().value === 'Buy primer #', 'the token started')
+    await type(field(), 'Buy primer #Ho')
+    await key(field(), 'Escape')
+    expect(field().value).toBe('Buy primer #Ho')
+    await type(field(), 'Buy primer #Ho #')
+    await key(field(), 'Escape')
+    expect(field().value).toBe('Buy primer #Ho #')
     await r.unmount()
   })
 

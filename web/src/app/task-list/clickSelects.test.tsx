@@ -8,7 +8,7 @@ import { createProject, createTask, resetDeviceId } from '../../lib/ops'
 import { saveViewMode } from '../../lib/sections'
 import { setCurrentUserId } from '../../lib/sharing'
 import { setTaskOpen } from '../../lib/userPrefs'
-import { setRowClick, setServerRowClick } from '../../lib/rowClickPref'
+import { setPanelOpensPage, setRowClick, setServerRowClick } from '../../lib/rowClickPref'
 import { createView } from '../../lib/views'
 import { minWidthPx, mockFetch, noPublicLinks, render, visibleText, waitFor } from '../../ui/test-utils'
 import { FilterView } from '../FilterView'
@@ -266,6 +266,34 @@ describe('click selects before editing', () => {
     const r = await render(<KeyboardView vim={false} onVim={() => {}} />)
     expect(r.container.querySelectorAll('[role="switch"]')).toHaveLength(3)
     expect(r.container.querySelector('[data-row-click]')).toBeNull()
+    await r.unmount()
+  })
+})
+
+describe('Double-click opens the page (#3311)', () => {
+  const dbl = (el: Element) => act(async () => { el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, detail: 2 })) })
+
+  it('by default a double-click opens the page, also with the side panel', async () => {
+    await setTaskOpen('panel')
+    const { a, r } = await list()
+    await click(title(a))
+    await dbl(title(a))
+    await waitFor(() => openedTask() === a, 'the page')
+    await r.unmount()
+  })
+
+  it('switched off, a double-click and Enter keep the task in the side panel', async () => {
+    await setTaskOpen('panel')
+    await setPanelOpensPage(false)
+    const { a, b, r } = await list()
+    await dbl(title(b))
+    await waitFor(() => panel() === b, 'the panel')
+    expect(openedTask()).toBeNull()
+    await click(title(a))
+    await waitFor(() => panel() === a)
+    await key('Enter')
+    expect(openedTask()).toBeNull()
+    expect(panel()).toBe(a)
     await r.unmount()
   })
 })

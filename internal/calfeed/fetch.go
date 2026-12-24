@@ -87,6 +87,10 @@ func FetchURL(raw string) (string, error) {
 	return u.String(), nil
 }
 
+// SetClock replaces the time the fetcher keeps its window from, so a test with
+// a fixed calendar reads the same events on any day. Production never sets it.
+func (f *Fetcher) SetClock(now func() time.Time) { f.now = now }
+
 // StoreWindow is the span occurrences are kept for: two months back, a bit
 // more than a year ahead (the device asks for at most 92 days at a time).
 func StoreWindow(now time.Time) Window {

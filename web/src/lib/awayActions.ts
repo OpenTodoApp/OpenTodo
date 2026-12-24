@@ -3,7 +3,7 @@
 // written on the device first, so it works offline. Loaded with the Away dialog.
 import type { ProposedChange } from './assistantTypes'
 import { formatAway } from './away'
-import { planAway, type AwayPlan, type AwayScope } from './awayPlan'
+import { planAway, type AwayPlan, type AwayScope, type AwayWhose } from './awayPlan'
 import { logicalToday } from './dates'
 import { db, type AssistantUndo } from './db'
 import { t } from './i18n'
@@ -11,6 +11,7 @@ import { lineageRows, lineageScan } from './lineageRows'
 import { getDeviceId, mutate } from './ops'
 import { canEditTask, currentUserId, membershipMap } from './sharing'
 import type { Task } from './types'
+import { Partition, readWorkspaceState } from './workspaces'
 import { applyBatch } from './undo'
 import { USER_PREFS_ID } from './userPrefs'
 
@@ -31,7 +32,13 @@ export async function planAwayLocal(input: AwayInput, opts: { now?: number; toda
   const rows = new Map<string, Task[]>()
   for (const s of series) rows.set(s.id, await lineageRows(s.id, scanned))
   // Other people's work stays out (covers): a project with members is shared.
-  const whose = { me: await currentUserId(), shared: (projectId: string) => memberships.has(projectId) }
+  const whose: AwayWhose = { me: await currentUserId(), shared: (projectId: string) => memberships.has(projectId) }
+  // A chosen workspace covers its projects' series and those without a project (away-workspace).
+  if (!input.scope.all && input.scope.workspaces?.length) {
+    const ws = await readWorkspaceState()
+    const part = new Partition(ws.defaultId, ws.list.map((w) => w.id), await db.projects.toArray())
+    whose.workspaceOf = (tk) => part.taskRow(tk)
+  }
   return planAway(series, input.scope, input.from, input.to, (id) => rows.get(id) ?? [], (tk) => canEditTask(tk, memberships), now, today, whose)
 }
 

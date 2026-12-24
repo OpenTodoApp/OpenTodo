@@ -35,6 +35,9 @@ enum class ShellCapability(val wire: String) {
     ROOT_BACK("root-back"),
     APP_LOCK("app-lock"),
     WITHDRAW_REMINDERS("withdraw-reminders"),
+    LIST_REORDER("list-reorder"),
+    LIST_MOVE("list-move"),
+    ROW_DETAILS("row-details"),
     ;
 
     companion object {

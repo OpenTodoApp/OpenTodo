@@ -402,6 +402,24 @@ export function withCompletedBy(changes: Change[], actor: string): Change[] {
   })
 }
 
+/**
+ * Who created a task (OpenSpec change task-created-by, design D3): a task patch that
+ * writes `created_at` without `created_by`, for a task this device does not hold yet,
+ * gets the signed-in account (null when unknown) in the same batch. A patch that
+ * names it keeps it: an occurrence record or a split piece carries its series' value
+ * (`recordFields`), a copy into another project the original's. Rewriting an existing
+ * task's `created_at` adds nothing: the field never changes after creation.
+ */
+export async function withCreatedBy(changes: Change[], actor: string): Promise<Change[]> {
+  if (!changes.some((c) => c.entity === 'task' && 'created_at' in c.patch && !('created_by' in c.patch))) return changes
+  const out: Change[] = []
+  for (const c of changes) {
+    if (c.entity !== 'task' || !('created_at' in c.patch) || 'created_by' in c.patch || (await db.tasks.get(c.entityId))) out.push(c)
+    else out.push({ ...c, patch: { ...c.patch, created_by: actor || null } })
+  }
+  return out
+}
+
 /** The op field prefix of a task's custom field values (custom-fields D2). */
 export const FIELD_VALUE_PREFIX = 'fields.'
 const FIELD_ID = /^[A-Za-z0-9_-]{1,64}$/
@@ -508,6 +526,7 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
     // The author of local edits, read inside the transaction (activity log).
     const actor = ((await db.meta.get('userId'))?.value as string | undefined) ?? ''
     changes = withCompletedBy(changes, actor)
+    changes = await withCreatedBy(changes, actor)
     const ops: Op[] = []
     for (const { entity, entityId, patch } of changes) {
       for (const [field, value] of Object.entries(patch)) {
@@ -1022,11 +1041,21 @@ function remember(position: number): number {
   return position
 }
 
-/** A new subtask lives in its parent's project, with default priority and no due date. */
-export async function createSubtask(parentId: string, title: string): Promise<string> {
+/** A new subtask lives in its parent's project; a plain title gets default priority and no due date. */
+export async function createSubtask(parentId: string, input: string | Omit<Parameters<typeof createTask>[0], 'project_id' | 'parent_id'>): Promise<string> {
   const parent = await db.tasks.get(parentId)
   if (!parent || parent.deleted_at) throw new Error(LOCAL_ERRORS.parentTaskNotFound)
-  return createTask({ title, project_id: parent.project_id, parent_id: parentId })
+  return createTask({ ...(typeof input === 'string' ? { title: input } : input), project_id: parent.project_id, parent_id: parentId })
+}
+
+/**
+ * A subtask typed in an Add subtask field (#3326): the line read with quick-add syntax
+ * (dates, priority, labels the account has, repeat, estimate), in its parent's project
+ * whatever `#name` it holds. The reader is a lazy chunk, loaded on the first add.
+ */
+export async function createSubtaskFromLine(parentId: string, line: string): Promise<string> {
+  const [input] = await (await import('./noteTasks')).lineInputs([line], { projects: false })
+  return createSubtask(parentId, input)
 }
 
 /** Every non-deleted task; the tree helpers take the whole set so cycles are handled. */
@@ -1069,7 +1098,7 @@ export async function planTaskParent(id: string, parentId: string | null): Promi
  * different project, and changing a task's project clears its section (board-view).
  */
 // blocked_by stays behind: blockers live in one sharing scope (task-dependencies D5).
-const COPY_FIELDS = ['title', 'description', 'notes_doc', 'priority', 'due', 'labels', 'estimate_minutes', 'deadline', 'start', 'evening', 'span', 'day_part', 'energy', 'sector', 'recurrence', 'series_id', 'assignee_id', 'completed_at', 'completed_by', 'position', 'created_at', 'origin'] as const
+const COPY_FIELDS = ['title', 'description', 'notes_doc', 'priority', 'due', 'labels', 'estimate_minutes', 'deadline', 'start', 'evening', 'span', 'day_part', 'energy', 'sector', 'recurrence', 'series_id', 'assignee_id', 'completed_at', 'completed_by', 'position', 'created_at', 'created_by', 'origin'] as const
 
 /**
  * Copy tasks into `projectId` under new ids, keeping parent links between copied
@@ -1104,6 +1133,8 @@ function copyTasks(
     // The copy keeps who completed it (completed-date-filters D5); unknown stays null.
     if (patch.completed_at === null || patch.completed_at === undefined) delete patch.completed_by
     else patch.completed_by = patch.completed_by ?? null
+    // And who created it (task-created-by D4); unknown stays null, never the mover.
+    patch.created_by = patch.created_by ?? null
     if (typeof patch.assignee_id !== 'string') delete patch.assignee_id
     else if (!assignable.has(patch.assignee_id)) patch.assignee_id = null
     patch.project_id = projectId
@@ -1318,7 +1349,9 @@ export async function setTaskCompleted(id: string, completed: boolean): Promise<
     // Reopening an occurrence record leaves series_id, so it becomes a standalone
     // open task; reopening an ended series keeps its rule (design D6).
     // Reopening a request writes open in the same batch (desk-forms D2).
-    await mutate('task', id, { completed_at: null, ...(isRequest(await db.tasks.get(id)) ? { request_status: 'open' } : {}) })
+    // A skipped occurrence comes back open, no longer skipped.
+    const task = await db.tasks.get(id)
+    await mutate('task', id, { completed_at: null, ...(isRequest(task) ? { request_status: 'open' } : {}), ...(task?.skipped ? { skipped: false } : {}) })
     return
   }
   await completeTask(id)

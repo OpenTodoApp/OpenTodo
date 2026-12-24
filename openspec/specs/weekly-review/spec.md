@@ -286,7 +286,7 @@ More than eight completed tasks SHALL show the first eight and "and n more", whi
 
 #### Scenario: Not done after all
 - **WHEN** the step lists three completed tasks and the user unticks "Renew passport"
-- **THEN** the task is open again, the lead reads one fewer done, the row stays with an empty tick, the toast reads "Task reopened" with Undo, and What moves lists the task on Tomorrow
+- **THEN** the task is open again, the lead reads one fewer done, the row stays with an empty tick, the toast reads "“Renew passport” reopened" with Undo, and What moves lists the task on Tomorrow
 
 #### Scenario: Not done after all, not due today
 - **WHEN** the user unticks a task due next Tuesday and a task in Someday, then closes the day without choosing anything for them
@@ -731,7 +731,7 @@ Choices stay device interface state: nothing is written or synced by making or u
 - **THEN** no Undo is shown in the step card and the ordinary Undo reopens that task
 
 ### Requirement: Today's focus on Today
-Today SHALL list today's focus first, as a group "Today’s focus", in the stored order (in Bento style the order of the chosen Bento order), and a task in it SHALL not be listed again in Today's other groups. The group SHALL hold only live open tasks and SHALL be absent while the focus is empty. In Today, `f` SHALL put the selected task in today's focus or take it out, by the rules of the focus style (three tasks, or a Bento slot by estimate, opening the slot picker for an unestimated task), with a toast and Undo; quick presses SHALL each act on the focus the press before wrote. While the day was closed the night before with a line for tomorrow, Today's header SHALL show "Yesterday’s line" with that line until the day is closed again. Today's count, its sidebar count and the icon badge SHALL not change with the focus. The focus is the user's `review` row: written offline, converging per field by last-writer-wins and synced to the user's own devices only.
+Today SHALL list today's focus first, as a group "Today’s focus", in the stored order (in Bento style the order of the chosen Bento order), and a task in it SHALL not be listed again in Today's other groups. The group SHALL hold only live open tasks and SHALL be absent while the focus is empty. A repeating task or habit whose occurrence was completed, checked in or skipped today SHALL count as done for the focus: it leaves the group, and the day's summary counts it among the focus done, although its series stays open with its next date. In Today, `f` SHALL put the selected task in today's focus or take it out, by the rules of the focus style (three tasks, or a Bento slot by estimate, opening the slot picker for an unestimated task), with a toast and Undo; quick presses SHALL each act on the focus the press before wrote. While the day was closed the night before with a line for tomorrow, Today's header SHALL show "Yesterday’s line" with that line until the day is closed again. Today's count, its sidebar count and the icon badge SHALL not change with the focus. The focus is the user's `review` row: written offline, converging per field by last-writer-wins and synced to the user's own devices only.
 
 #### Scenario: Pin with f
 - **WHEN** Three tasks is the style and the user selects "Water the plants" in Today and presses `f`
@@ -748,3 +748,7 @@ Today SHALL list today's focus first, as a group "Today’s focus", in the store
 #### Scenario: Pinned on another device
 - **WHEN** the phone, offline, puts a task in today's focus and later syncs
 - **THEN** the laptop's Today lists it under "Today’s focus" without a reload
+
+#### Scenario: A habit checked in from the strip
+- **WHEN** the habit "Stretch" (every 3 days) is in today's focus and the user checks it in from Today's Habits strip
+- **THEN** "Stretch" leaves "Today’s focus", and no row is left whose checkbox would roll the series forward again

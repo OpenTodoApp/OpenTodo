@@ -114,6 +114,8 @@ export const SETTINGS_COPY = {
       focus: { label: msg('Focus'), description: msg('A Pomodoro, Flowtime or Countdown timer for one task at a time.') },
       tracking: { label: msg('Time tracking'), description: msg('Start and stop a timer on a task, or add past work by hand.') },
       locations: { label: msg('Locations'), description: msg('Give a task a place, and keep the places you use on a map.') },
+      // desk-switch-settings: the owner switch desks.enabled, for the server owner only.
+      desk: { label: msg('Desk'), description: msg('Shared projects take requests from clients through a form, without an account.'), keywords: ['desk', 'service desk', 'request form', 'requests', 'clients', 'helpdesk', 'support'] },
       formatting: { label: msg('Formatting button'), description: msg('A button beside notes and comments on a computer that shows bold, lists and links.'), keywords: ['formatting', 'toolbar', 'bold', 'italic', 'lists', 'links', 'editor'] },
     },
   },
@@ -140,7 +142,7 @@ export const SETTINGS_COPY = {
     rows: {
       device: { label: msg('Sign out here'), description: msg('Clears your tasks from this device after uploading unsynced changes.') },
       everywhere: { label: msg('Sign out everywhere'), description: msg('Every device, plus your API tokens and app passwords.') },
-      connect: { label: msg('Connect an app'), description: msg('Apps such as OpenTodoFamily find this server from a code.') },
+      connect: { label: msg('Connect an app'), description: msg('Apps such as OpenTodo Family find this server from a code.') },
     },
   },
   password: {
@@ -280,6 +282,8 @@ export const SETTINGS_COPY = {
       open: { label: msg('Open tasks'), description: msg('The side panel and the dialog need a window at least 1024 px wide; phones open the page.') },
       // click-default D1: the synced user_prefs.row_click, or the server's default.
       click: { label: msg('Click a task to') },
+      // #3311: the synced user_prefs.panel_page, shown while tasks open in the side panel.
+      page: { label: msg('Double-click opens the page'), description: msg('Also Enter on the task the panel shows. Off keeps the task in the panel.') },
     },
   },
 
@@ -496,6 +500,7 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/quick-add',
     rows: {
       parse: { label: msg('Parse natural language'), description: msg('Dates and times, {project}, {label}, {p1}–{p4} and {estimate}; "quotes" keep text as is.') },
+      keepDates: { label: msg('Keep dates in titles'), description: msg('"22 December Fix the car" is due on 22 December and keeps its whole title.') },
     },
   },
   // The Android app's quick-add notification (android-quick-add-notification D1): the shell's switch for this phone.
@@ -524,6 +529,14 @@ export const SETTINGS_COPY = {
     icon: 'bell',
     rows: {
       sound: { label: msg('Reminder sound'), description: msg('On all your devices. Urgent reminders still ring.') },
+    },
+  },
+  // Reminders as cards inside the app (reminders-in-app-switch D1): a per-device switch.
+  'reminder-cards': {
+    title: msg('In the app'),
+    icon: 'bell',
+    rows: {
+      cards: { label: msg('Reminders in the app'), description: msg('Only on this device. Push and system notifications still arrive.') },
     },
   },
   // Where new tasks are added (add-position D1): the synced user_prefs.add_position.
@@ -677,6 +690,8 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/server',
     rows: {
       click: { label: msg('Click a task to') },
+      // #3311: the synced user_prefs.panel_page, shown while tasks open in the side panel.
+      page: { label: msg('Double-click opens the page'), description: msg('Also Enter on the task the panel shows. Off keeps the task in the panel.') },
     },
   },
   // Automation rules (automation-rules D9): the owner's switch for every account.
@@ -757,17 +772,17 @@ export const SETTINGS_COPY = {
   issues: {
     title: msg('Issues'),
     icon: 'git-pull-request',
-    description: msg('Open GitHub and GitLab issues assigned to you become tasks that follow them.'),
+    description: msg('Issues assigned to you in GitHub, Jira, Linear and more become tasks.'),
     learnMore: 'settings/issues',
     rows: {
       server: {
         label: msg('On this server'),
         description: {
-          owner: msg('People can connect GitHub or GitLab; the server polls their issues.'),
+          owner: msg('People can connect GitHub, Jira, Linear and more; the server polls them.'),
           member: msg('The owner has not enabled issue connections on this server.'),
         },
       },
-      connections: { label: msg('Connections'), description: msg('Up to 5. Nothing is ever written back to GitHub or GitLab.') },
+      connections: { label: msg('Connections'), description: msg('Up to 5. Nothing is ever written back.') },
     },
     notices: {
       offline: msg('Changing issue connections needs a connection. You are seeing the last loaded state.'),

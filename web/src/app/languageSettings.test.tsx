@@ -77,7 +77,7 @@ describe('Language panel', () => {
   it('System names the language it resolves to, and every language in its own name', async () => {
     const view = await render(<LanguageView value="system" system="English" onChange={vi.fn()} />)
     const options = [...view.container.querySelectorAll('#language-select option')].map((o) => o.textContent)
-    expect(options).toEqual(['System (English)', 'English', 'Deutsch', 'Français', 'Español', 'Italiano', 'Português', '简体中文', 'Nederlands', 'Türkçe', 'Polski', 'Русский', '日本語', 'العربية', 'Čeština', 'Svenska'])
+    expect(options).toEqual(['System (English)', 'English', 'Deutsch', 'Français', 'Español', 'Italiano', 'Português', '简体中文', 'Nederlands', 'Türkçe', 'Polski', 'Русский', '日本語', 'العربية', 'Čeština', 'Svenska', '繁體中文（台灣）', 'Català', 'Dansk'])
     await view.unmount()
   })
 
@@ -87,7 +87,15 @@ describe('Language panel', () => {
     const view = await render(<LanguageView value="system" system={system} onChange={vi.fn()} />)
     const options = [...view.container.querySelectorAll('#language-select option')].map((o) => o.textContent)
     expect(options[0]).toBe('System (简体中文)')
-    expect(options).toHaveLength(16)
+    expect(options).toHaveLength(19)
+    await view.unmount()
+  })
+
+  it('System names 繁體中文（台灣） when the browser prefers Traditional Chinese', async () => {
+    for (const tag of ['zh-TW', 'zh-Hant', 'zh-HK', 'zh-MO']) expect(nativeName(resolveLanguage('system', [tag])), tag).toBe('繁體中文（台灣）')
+    const system = nativeName(resolveLanguage('system', ['zh-TW']))
+    const view = await render(<LanguageView value="system" system={system} onChange={vi.fn()} />)
+    expect(view.container.querySelector('#language-select option')?.textContent).toBe('System (繁體中文（台灣）)')
     await view.unmount()
   })
 
@@ -97,7 +105,7 @@ describe('Language panel', () => {
   it('a community language is listed after the maintained ones', async () => {
     const view = await render(<LanguageView value="system" system="English" languages={WITH_RUSSIAN} onChange={vi.fn()} />)
     const options = [...view.container.querySelectorAll('#language-select option')].map((o) => o.textContent)
-    expect(options).toEqual(['System (English)', 'English', 'Deutsch', 'Français', 'Español', 'Italiano', 'Português', '简体中文', 'Nederlands', 'Türkçe', 'Polski', 'Русский', '日本語', 'العربية', 'Čeština', 'Svenska'])
+    expect(options).toEqual(['System (English)', 'English', 'Deutsch', 'Français', 'Español', 'Italiano', 'Português', '简体中文', 'Nederlands', 'Türkçe', 'Polski', 'Русский', '日本語', 'العربية', 'Čeština', 'Svenska', '繁體中文（台灣）', 'Català', 'Dansk'])
     expect(view.container.querySelector('[data-language-community]')).toBeNull()
     await view.unmount()
   })

@@ -8,14 +8,24 @@
         "readOnlyHint": true,
         "title": "List projects"
       },
-      "description": "List the user's projects (their own and shared ones they are a member of) with the number of open tasks in each and their sections (board columns) in order. Archived projects are left out unless include_archived is true.",
+      "description": "List the user's projects (their own and shared ones they are a member of) with the number of open tasks in each and their sections (board columns) in order. Archived projects are left out unless include_archived is true. Results are paged: pass next_cursor back as cursor.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "cursor": {
+            "description": "next_cursor from a previous result, to get the following page.",
+            "type": "string"
+          },
           "include_archived": {
             "default": false,
             "description": "Also return archived projects.",
             "type": "boolean"
+          },
+          "limit": {
+            "description": "Maximum number of projects to return (default and maximum 200).",
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
           },
           "workspace": {
             "description": "Only this workspace: its id or exact name (see list_workspaces). Absent: every workspace.",
@@ -232,6 +242,31 @@
       },
       "name": "today_summary",
       "title": "Today summary"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List sections"
+      },
+      "description": "List the sections (board columns) of one project in board order, with their ids, names and flow mode. Use a section id with create_tasks or update_tasks to put a task in that column.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "description": "Project id (see list_projects).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "type": "object"
+      },
+      "name": "list_sections",
+      "title": "List sections"
     },
     {
       "annotations": {

@@ -9,7 +9,7 @@
 // An open subtask shows its do date and its labels after its title, in the list row's
 // words and tones (subtask-row-facts, GitHub issue #2791).
 import { type FormEvent, useMemo, useRef, useState } from 'react'
-import { createSubtask } from '../../lib/ops'
+import { createSubtaskFromLine } from '../../lib/ops'
 import type { Task } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import { Icon, LabelChips, MoveHandle, ProgressRing, ReadAs, Switch, ToneText } from '../../ui'
@@ -149,7 +149,7 @@ export function AddSubtask({ parent }: { parent: Task }) {
     const title = value.trim()
     if (!title) return
     setValue('')
-    await createSubtask(parent.id, title)
+    await createSubtaskFromLine(parent.id, title)
     ref.current?.focus()
   }
   // A pasted list (paste-to-tasks D7): one subtask per line, unparsed, in one batch with one Undo.

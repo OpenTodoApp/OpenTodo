@@ -13,7 +13,7 @@ import { appendTo, groupBy } from './collections'
 import type { FieldPlacement } from './fieldTree'
 import type { FilterContext } from './filter/evaluate'
 import { t } from './i18n'
-import { logbookHeading, type LogbookGroup } from './logbook'
+import { logbookHeading, periodHeading, type LogbookGroup } from './logbook'
 import { compareByPosition, compareDueThenPriority } from './ordering'
 import { effectiveSection, groupBySection } from './sections'
 import { breadcrumbOf, buildTaskTree } from './subtasks'
@@ -93,6 +93,10 @@ export interface ListGroup {
   folded?: boolean
   /** The key in the per-device collapse set that marks a folded group as open. */
   openKey?: string
+  /** Completed by day, then project (completed-by-day-and-project): the day's heading, drawn above its first project. */
+  over?: string
+  /** A project block inside a day: drawn with the project's colour on its edge. */
+  edge?: true
   /** Always-visible trailing text of the header (the logbook's "3 done"). */
   note?: string
   /** Named by the user's own content (a project): the label keeps its case (page-rhythm D2). */
@@ -135,12 +139,42 @@ export interface DaySlot {
   date?: string
   part?: DayPart | null
   byPart?: true
+  /**
+   * Today's Earlier group (#3487): its tasks can be dropped on a line of the day's groups,
+   * which also plans them for this date (today); nothing is dropped into Earlier, and its
+   * rows keep Today's default order, outside the day order.
+   */
+  late?: string
+}
+
+/** Earlier's slot, one object per day like todaySlot's. */
+const lateSlots = new Map<string, DaySlot>()
+function lateSlot(today: string): DaySlot {
+  let slot = lateSlots.get(today)
+  if (!slot) {
+    if (lateSlots.size > 10) lateSlots.clear()
+    slot = { late: today }
+    lateSlots.set(today, slot)
+  }
+  return slot
 }
 
 /** The slots are shared objects, so keepGroups sees an unchanged group as the same. */
 const SLOT_NONE: DaySlot = {}
 const PART_SLOTS: Record<DayPart | 'none', DaySlot> = { none: { part: null }, morning: { part: 'morning' }, afternoon: { part: 'afternoon' }, evening: { part: 'evening' } }
 const dateSlots = new Map<string, DaySlot>()
+/** A group of Upcoming's Today (upcoming-today-manual-order): its rows take a line that writes today and, in a part's group, that part. */
+const todaySlots = new Map<string, DaySlot>()
+function todaySlot(date: string, part?: DayPart | null): DaySlot {
+  const key = `${date}|${part === undefined ? '' : part ?? 'none'}`
+  let slot = todaySlots.get(key)
+  if (!slot) {
+    if (todaySlots.size > 50) todaySlots.clear()
+    slot = part === undefined ? { date } : { date, part }
+    todaySlots.set(key, slot)
+  }
+  return slot
+}
 function dateSlot(date: string, byPart: boolean): DaySlot {
   const key = byPart ? `${date}|part` : date
   let slot = dateSlots.get(key)
@@ -160,12 +194,12 @@ export const dayOrderMovable = (r: ListRow) => r.depth === 0 && !r.contextual
 
 /** The day order's rows on the page, in display order: the sequence a move is planned against. */
 export function dayOrderRows(groups: readonly ListGroup[]): ListRow[] {
-  return groups.filter((g) => g.daySlot).flatMap((g) => g.rows.filter(dayOrderMovable))
+  return groups.filter((g) => g.daySlot && !g.daySlot.late).flatMap((g) => g.rows.filter(dayOrderMovable))
 }
 
 /** The tasks a keyboard step moves among (D2): the task's group; in Upcoming with day parts on, its part of that day. */
 export function dayOrderSiblings(groups: readonly ListGroup[], id: string): Task[] {
-  const group = groups.find((g) => g.daySlot && g.rows.some((r) => r.task.id === id && dayOrderMovable(r)))
+  const group = groups.find((g) => g.daySlot && !g.daySlot.late && g.rows.some((r) => r.task.id === id && dayOrderMovable(r)))
   if (!group) return []
   const tasks = group.rows.filter((r) => dayOrderMovable(r) && !r.task.completed_at).map((r) => r.task)
   if (!group.daySlot?.byPart) return tasks
@@ -572,6 +606,8 @@ export interface GroupInput {
   doneToday?: readonly Task[]
   /** Today's focus (fewer-destinations D5): the pinned open tasks in their order, first on Today and not repeated below; absent when empty. */
   focus?: readonly Task[]
+  /** Today also shows a saved view (#3273, today-also-shows): its name and open tasks, in a group under the focus; not repeated below. */
+  picked?: { name: string; tasks: readonly Task[] }
   /** Upcoming starts with Today's own groups, then Tomorrow onwards (upcoming-start-with-today D2). */
   upcomingToday?: boolean
   todayContextFilter?: { me: string | null; matches: (task: Task) => boolean }
@@ -611,7 +647,7 @@ function displayOrder(d: ListDisplay | undefined, rank?: ReadonlyMap<string, num
     const asc = compareManual(rank)
     return d.sortDir === 'desc' ? (a, b) => asc(b, a) : asc
   }
-  return d && !(d.sortBy === 'position' && d.sortDir === 'asc') ? compareTasks(d.sortBy, d.sortDir, { projects, fields, score, fieldPlacement }) : null
+  return d && !(d.sortBy === 'position' && d.sortDir === 'asc') ? compareTasks(d.sortBy, d.sortDir, { projects, fields, score, fieldPlacement, undatedFirst: d.undatedFirst }) : null
 }
 
 /** Top-level nodes in the display's order; subtasks keep their manual order under their parent. */
@@ -783,7 +819,7 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
     // Grouped by a property of the top-level tasks (list-display-options D3); each brings its subtasks.
     const roots = sortedRoots(unarchivedRoots(p, p.tree.roots), order)
     const byId = new Map(roots.map((n) => [n.id, n]))
-    const groups = groupTasks(roots.map((n) => n.item), groupByKey, { today: p.today, labels: p.labels ?? [], projects: p.projects }, true)
+    const groups = groupTasks(roots.map((n) => n.item), groupByKey, { today: p.today, labels: p.labels ?? [], projects: p.projects, undatedFirst: p.display?.undatedFirst }, true)
     return [...groups.map((g): ListGroup => ({
       key: g.key, heading: g.heading, count: g.tasks.filter((task) => !task.completed_at).length, rows: flattenTree(g.tasks.map((task) => byId.get(task.id)!), isCollapsed).map(toRow),
       ...(groupByKey === 'label' && g.key !== 'none' ? { named: true as const } : {}),
@@ -980,8 +1016,17 @@ function flatGroups(p: GroupInput): ListGroup[] {
     // Grouped by project (completed-view-review D2): the project's name, "No project" for none (inbox-drop-unplaces D3).
     // Each group counts in the pill every list uses (rows-one-system D5).
     return p.logbook.groups.map((g): ListGroup => {
+      if (g.period === 'none') return { key: 'completed', heading: null, rows: g.tasks.map(row) }
+      if (g.period) return { key: `${g.period}:${g.date}`, heading: periodHeading(g.period, g.date, p.today, p.resolved), rows: g.tasks.map(row) }
       if (g.project === undefined) return { key: g.date, heading: logbookHeading(g.date, p.today, p.resolved), rows: g.tasks.map(row) }
       const id = g.project
+      if (g.day) {
+        return {
+          key: `${g.date}:${id || 'inbox'}`, heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(g.tasks), named: true, edge: true,
+          ...(g.day === 'start' ? { over: logbookHeading(g.date, p.today, p.resolved) } : {}),
+          rows: withImplied(g.tasks.map(row), { project: true }), ...(id && p.projectMap.has(id) ? { project: id } : {}),
+        }
+      }
       return {
         key: id || 'inbox', heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(g.tasks), named: true,
         rows: withImplied(g.tasks.map(row), { project: true }), ...(id && p.projectMap.has(id) ? { project: id } : {}),
@@ -1006,18 +1051,30 @@ function flatGroups(p: GroupInput): ListGroup[] {
     const order = displayOrder(p.display, p.manualOrder, p.projects, p.fields, p.score, p.fieldPlacement)
     const tasks = order ? [...p.tasks].sort(order) : p.tasks
     if (p.display.groupBy === 'none' || p.display.groupBy === 'section' || p.display.groupBy === 'day') return [{ key: 'all', heading: null, rows: tasks.map(row) }]
-    return groupTasks(tasks, p.display.groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects }, true)
+    return groupTasks(tasks, p.display.groupBy, { today: p.today, labels: p.labels ?? [], projects: p.projects, undatedFirst: p.display.undatedFirst }, true)
       .map((g) => ({ key: g.key, heading: g.heading, rows: g.tasks.map(row) }))
   }
   if (p.view === 'label' || p.view === 'assigned' || p.view === 'someday' || p.view === 'anytime') {
-    // Grouped by project: tasks without a project first, then projects in sidebar order; flat rows with breadcrumbs.
+    // Grouped by project: tasks without a project first, then projects in sidebar order; flat rows with
+    // breadcrumbs, or with Nest subtasks (builtin-view-options D5, nest-subtasks-more-views) each group's
+    // tree: a matching subtask under its parent when both are in the group, top-level rows in the view's
+    // order and subtasks in manual order; a subtask whose parent is not listed names it in its breadcrumb.
     const sort = p.view === 'label' ? displayOrder(p.display, p.manualOrder, p.projects, p.fields, p.score, p.fieldPlacement) : null
     const byProject = groupBy(sort ? [...p.tasks].sort(sort) : p.tasks, (tk) => tk.project_id ?? '')
     const order = ['', ...p.projects.slice().sort(compareByPosition).map((pr) => pr.id)]
     // The heading names the project, so its rows leave it out (rows-one-system D4).
     const implied: RowImplied = p.view === 'someday' ? { someday: true, project: true } : { project: true }
+    const nest = !!p.display?.subtasks
+    const isCollapsed = (id: string) => p.collapsed.has(id)
+    const groupRows = (list: readonly Task[]): ListRow[] => {
+      if (!nest) return list.map(row)
+      const { roots } = buildTaskTree([...list])
+      const rank = new Map(list.map((task, i) => [task.id, i]))
+      roots.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!)
+      return flattenTree(roots, isCollapsed).map(nodeRow(p))
+    }
     return order.filter((id) => byProject.has(id)).map((id) => ({
-      key: id || 'inbox', heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(byProject.get(id)!, (pid) => p.taskMap.get(pid)), rows: withImplied(byProject.get(id)!.map(row), implied), named: true as const,
+      key: id || 'inbox', heading: id ? p.projectMap.get(id)?.name ?? t('Project') : noProjectHeading(byProject.get(id)!, (pid) => p.taskMap.get(pid)), rows: withImplied(groupRows(byProject.get(id)!), implied), named: true as const,
       ...(id && p.projectMap.has(id) ? { project: id } : {}),
     }))
   }
@@ -1038,34 +1095,43 @@ function todayGroups(p: GroupInput, row: (task: Task) => ListRow, inUpcoming = f
   const slotWaiting = p.closedList?.waiting ?? []
   // Today's focus leads Today (fewer-destinations D5); its tasks leave the groups below. Not in Upcoming's Today portion.
   const focus = inUpcoming ? [] : p.focus ?? []
-  const out = slotWaiting.length || focus.length ? new Set([...slotWaiting, ...focus].map((x) => x.id)) : null
+  // A saved view's tasks follow in their own group (today-also-shows); a focus task stays in the focus.
+  const focused = new Set(focus.map((x) => x.id))
+  const picked = inUpcoming || !p.picked ? [] : p.picked.tasks.filter((x) => !focused.has(x.id))
+  const out = slotWaiting.length || focus.length || picked.length ? new Set([...slotWaiting, ...focus, ...picked].map((x) => x.id)) : null
   const listed = out ? p.tasks.filter((x) => !out.has(x.id)) : p.tasks
   const { overdue: earlier, day, morning, afternoon, evening, blocked: waiting } = groupToday(listed, p.today, p.blocked, parts)
   // Today's display options (builtin-view-options D3), also for Upcoming's Today groups (D4):
   // the order applies within Earlier, the day's groups and Blocked.
   const d = inUpcoming ? p.todayDisplay : p.display
   // Manual order is the day order (day-manual-order D1) in the day's own groups; Earlier and Blocked keep Today's default.
-  const order = dayOrder(p, d, p.manualOrder ?? new Map())
-  const outer = d?.sortBy === 'position' ? dayOrder(p, undefined) : order
+  // In Upcoming ordered by Manual order, Today's own groups are listed in the day order too (upcoming-today-manual-order D1).
+  const manualHere = inUpcoming && p.display?.sortBy === 'position' && d?.groupBy !== 'project'
+  const order = dayOrder(p, manualHere ? { ...(d ?? p.display!), sortBy: 'position', sortDir: p.display!.sortDir } : d, p.manualOrder ?? new Map())
+  const outer = d?.sortBy === 'position' ? dayOrder(p, undefined) : manualHere ? dayOrder(p, d) : order
   const rows = (list: Task[]) => dayRows(p, list, outer, !!d?.subtasks, row)
   const context = !inUpcoming && d?.subtasks ? todayContextChildren(p) : undefined
   const dayTree = (list: Task[]) => dayRows(p, list, order, !!d?.subtasks, row, context)
   const g: ListGroup[] = []
-  // In Upcoming the part headings take no drops: a drop there would change the part and leave the date (D3).
+  // In Upcoming the part headings take no drops: a drop there would change the part and leave the date (D3);
+  // a line in a group writes today and that group's part (upcoming-today-manual-order D2).
   // In Today a line in a part writes that part (day-manual-order D2).
-  const drop = (part: DayPart | 'none') => (inUpcoming ? {} : {
-    ...(parts ? { dropPart: part } : {}), daySlot: PART_SLOTS[part],
+  // With day parts off, Today's and This Evening's headings take drops too (#3487): a late task dropped there is planned for today.
+  const drop = (part: DayPart | 'none') => (inUpcoming ? { daySlot: todaySlot(p.today, part === 'none' ? null : part) } : {
+    dropPart: part, daySlot: PART_SLOTS[part],
   })
   if (focus.length) g.push({ key: 'focus', heading: t('Today’s focus'), rows: focus.map(row) })
+  if (picked.length) g.push({ key: 'picked', heading: p.picked!.name, rows: picked.map(row) })
   // Earlier and Blocked imply nothing: how late a task is stays visible on its row (calm-rows D3, page-rhythm D5).
-  if (earlier.length) g.push({ key: 'earlier', heading: t('Earlier'), rows: rows(earlier) })
+  // In Today a late task dragged to a line of the day's groups is planned for today (#3487).
+  if (earlier.length) g.push({ key: 'earlier', heading: t('Earlier'), rows: rows(earlier), ...(inUpcoming ? {} : { daySlot: lateSlot(p.today) }) })
   const groupBy = d?.groupBy ?? 'day'
   if (groupBy !== 'day') {
     // Another grouping lays out only the day's own tasks (D3); Earlier, Blocked, Waiting and Done keep their place.
     const own = new Set([...day, ...morning, ...afternoon, ...evening])
-    g.push(...chosenTodayGroups(p, listed.filter((x) => own.has(x)), groupBy, earlier.length > 0 || focus.length > 0, inUpcoming, dayTree))
+    g.push(...chosenTodayGroups(p, listed.filter((x) => own.has(x)), groupBy, earlier.length > 0 || focus.length > 0 || picked.length > 0, inUpcoming, dayTree))
   } else {
-    const others = focus.length || earlier.length || morning.length || afternoon.length || evening.length
+    const others = focus.length || picked.length || earlier.length || morning.length || afternoon.length || evening.length
     // With day parts on an empty Today group is left out, unless the list would be empty without it.
     // In Upcoming the group is named, since Tomorrow follows, and left out when empty (D2).
     if (inUpcoming ? day.length : !parts || day.length || !others) g.push({ key: 'today', heading: others || inUpcoming ? t('Today') : null, rows: withImplied(dayTree(day), { date: p.today }), ...drop('none') })
@@ -1098,11 +1164,11 @@ function chosenTodayGroups(p: GroupInput, tasks: Task[], groupBy: ListDisplay['g
       ...(named(x.key) ? { named: true as const } : {}),
       ...(groupBy === 'project' && named(x.key) ? { project: x.key } : {}),
       // A line stays within a deadline, priority or label group (day-manual-order D2, group-by-deadline D3); projects take project drops.
-      ...(groupBy !== 'project' && !inUpcoming ? { daySlot: SLOT_NONE } : {}),
+      ...(groupBy !== 'project' ? { daySlot: inUpcoming ? todaySlot(p.today) : SLOT_NONE } : {}),
     }))
   }
   if (inUpcoming ? !tasks.length : !tasks.length && afterEarlier) return []
-  return [{ key: 'day:all', heading: afterEarlier || inUpcoming ? t('Today') : null, rows: withImplied(rows(tasks), implied), ...(inUpcoming ? {} : { daySlot: SLOT_NONE }) }]
+  return [{ key: 'day:all', heading: afterEarlier || inUpcoming ? t('Today') : null, rows: withImplied(rows(tasks), implied), daySlot: inUpcoming ? todaySlot(p.today) : SLOT_NONE }]
 }
 
 /** Today's Waiting for a slot and Done today groups (today-closed-list D1, D6): folded unless opened on this device. */

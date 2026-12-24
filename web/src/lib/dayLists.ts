@@ -174,3 +174,10 @@ export function completedOn(tasks: readonly Task[], today: string): Task[] {
     .filter((t) => t.completed_at !== null && !t.deleted_at && !t.skipped && logicalDay(t.completed_at, currentDayStart()) === today)
     .sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0))
 }
+
+/** Today's list with the saved view's tasks (today-also-shows): those first, as on the page, each once. */
+export function withPicked(list: Task[], picked: readonly Task[] = []): Task[] {
+  if (!picked.length) return list
+  const ids = new Set(picked.map((x) => x.id))
+  return [...picked, ...list.filter((x) => !ids.has(x.id))]
+}

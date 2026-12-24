@@ -30,10 +30,11 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +55,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -96,14 +98,11 @@ fun QuickAddSheet(s: QuickAddSurface) {
     // part, so a keystroke redraws the field alone (native-lists-polish D8).
     val words by remember(s) { derivedStateOf { s.preview?.words } }
     val focus = remember { FocusRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
     // The sheet shows with the keyboard, not two frames before it (OnePlus 6: it sat at the bottom,
     // then jumped); without a keyboard (a hardware one) it shows after [KEYBOARD_WAIT_MS].
-    val imeUp = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val imeUp = keyboardUp()
     var waited by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        focus.requestFocus()
-        keyboard?.show()
         kotlinx.coroutines.delay(KEYBOARD_WAIT_MS)
         waited = true
     }
@@ -128,6 +127,26 @@ fun QuickAddSheet(s: QuickAddSurface) {
     s.tool?.let { t -> ToolSheet(t, onDismiss = s::closeTool, onPick = s::pick) }
 }
 
+/**
+ * Whether the keyboard is up, from the window's own insets: the frame's layers never see the
+ * keyboard's insets (the activity's root keeps them as its padding), and the root's padding
+ * changing lays the window out again, which reads them anew.
+ */
+@Composable
+private fun keyboardUp(): Boolean {
+    val view = LocalView.current
+    var up by remember(view) { mutableStateOf(imeVisible(view)) }
+    DisposableEffect(view) {
+        val listener = android.view.ViewTreeObserver.OnGlobalLayoutListener { up = imeVisible(view) }
+        view.viewTreeObserver.addOnGlobalLayoutListener(listener)
+        onDispose { view.viewTreeObserver.removeOnGlobalLayoutListener(listener) }
+    }
+    return up
+}
+
+private fun imeVisible(view: android.view.View): Boolean =
+    ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+
 /** From 600 dp the sheet is a centred dialog 560 dp wide (native-tablet-android D6); below, a sheet. */
 @Composable
 private fun dialogWidth(): Int? =
@@ -147,6 +166,28 @@ private fun Field(s: QuickAddSurface, placeholder: String?, focus: FocusRequeste
     val options = remember { KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send) }
     val actions = remember(s) { KeyboardActions(onSend = { s.send() }) }
     val empty = value.text.isEmpty()
+    // The field takes the focus and the keyboard once its own window has the focus: from 600 dp the
+    // sheet is a dialog, a window of its own that gets the focus after the activity's, and asking
+    // before that left the keyboard shut when the + of a widget opened it on a Fold (GitHub issue #3217).
+    val keyboard = LocalSoftwareKeyboardController.current
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(windowFocused) {
+        if (windowFocused) {
+            focus.requestFocus()
+            keyboard?.show()
+        }
+    }
+    // A line set from outside the field (a send empties it, a tool rewrites it): the keyboard starts
+    // over from the field's text. Some keyboards kept the sent title as the word being typed and
+    // wrote it back with the next key (GitHub issue #3348).
+    val view = LocalView.current
+    val serial = s.serial
+    var seen by remember { mutableStateOf(serial) }
+    LaunchedEffect(serial) {
+        if (serial == seen) return@LaunchedEffect
+        seen = serial
+        view.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.restartInput(view)
+    }
     Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) {
         if (empty) BasicText(placeholder ?: "", style = kit.text(Tokens.Type.PROSE, "faint"))
         BasicTextField(

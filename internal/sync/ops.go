@@ -218,6 +218,11 @@ var Schema = map[string]map[string]Field{
 		// completed-date-filters, design D5); additive. Written beside
 		// completed_at; ApplyStrict fills it in for server-side completions.
 		"completed_by": {Kind: kNullableString, Default: `null`},
+		// Account id of whoever created the task, or null when unknown (OpenSpec
+		// change task-created-by, design D1); additive. Written in the creating
+		// batch (devices, ApplyStrict's StampCreatedBy) and never changed after
+		// (checkCreatedBy). Records and split pieces copy their series' value.
+		"created_by": {Kind: kNullableString, Default: `null`},
 		// Where the task came from (OpenSpec change task-origin): one whole-value
 		// register like due, so concurrent origins never mix; additive.
 		"origin": {Kind: kOrigin, Default: `null`, Content: true},
@@ -375,9 +380,13 @@ var Schema = map[string]map[string]Field{
 	},
 	// task.labels holds label ids (a convention on the string array, not a format change).
 	"label": {
-		"name":       {Kind: kString, Default: `""`, Content: true},
-		"color":      {Kind: kString, Default: `"#64748b"`},
-		"position":   {Kind: kNumber, Default: `0`},
+		"name":     {Kind: kString, Default: `""`, Content: true},
+		"color":    {Kind: kString, Default: `"#64748b"`},
+		"position": {Kind: kNumber, Default: `0`},
+		// A name from the icon catalogue, or null for the colour dot (OpenSpec
+		// change label-icons, design D1). Not user text, so not content. Sync
+		// checks the kind only; REST and the agent tools check iconset.Valid.
+		"icon":       {Kind: kNullableString, Default: `null`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 		// Workspace of the label, null for the default (OpenSpec change workspaces).
@@ -392,6 +401,9 @@ var Schema = map[string]map[string]Field{
 		// The label page's row layout (row-layouts D1); "" follows the account's.
 		"row_layout":   {Kind: kString, Default: `""`},
 		"hidden_props": {Kind: kStringList, Default: `[]`}, // Show on rows (issue #2263), as a view's
+		// Where tasks without a value go under a date order (GitHub issue #3264): "first",
+		// or "" and anything else for last. An enumeration as a string, like sort_dir.
+		"undated": {Kind: kString, Default: `""`},
 		// The label page's own manual order (OpenSpec change view-manual-order,
 		// design D1, D2): the ids of the tasks placed by hand, in order; tasks
 		// not listed follow by position. One whole-list register like
@@ -420,6 +432,9 @@ var Schema = map[string]map[string]Field{
 		"layout":         {Kind: kString, Default: `"list"`},
 		"show_completed": {Kind: kBool, Default: `false`},
 		"hidden_props":   {Kind: kStringList, Default: `[]`},
+		// Where tasks without a value go under a date order (GitHub issue #3264):
+		// "first", or "" for last.
+		"undated": {Kind: kString, Default: `""`},
 		// The view's row layout (row-layouts D1): "line" or "detailed"; "" follows
 		// the account's choice (user_prefs.row_layout).
 		"row_layout": {Kind: kString, Default: `""`},
@@ -715,6 +730,9 @@ var Schema = map[string]map[string]Field{
 		// The project list's row layout (row-layouts D1); "" follows the account's.
 		"row_layout":   {Kind: kString, Default: `""`},
 		"hidden_props": {Kind: kStringList, Default: `[]`}, // Show on rows (issue #2263), as a view's
+		// Where tasks without a value go under a date order (GitHub issue #3264): "first",
+		// or "" and anything else for last. An enumeration as a string, like sort_dir.
+		"undated": {Kind: kString, Default: `""`},
 		// How often this user reviews the project in the weekly review's walk
 		// (OpenSpec change project-review-cadence, design D2): "week", "2weeks",
 		// "month", "quarter" or "paused"; empty, missing or unknown reads as week.
@@ -849,6 +867,20 @@ var Schema = map[string]map[string]Field{
 		// (select, then edit the title) or "open" (open the details); clients
 		// read an empty or unknown value as the server's default and keep it.
 		"row_click": {Kind: kString, Default: `""`},
+		// With tasks opening in the side panel, whether a double-click or Enter
+		// on the task the panel shows opens its page (GitHub issue #3311): ""
+		// opens it, "never" keeps the task in the panel; clients read an
+		// unknown value as "" and keep it.
+		"panel_page": {Kind: kString, Default: `""`},
+		// A saved view whose open tasks Today also lists, as a group under the
+		// focus (GitHub issue #3273, OpenSpec change today-also-shows): a view
+		// id, "" for none; clients read an unknown or deleted view as none.
+		"today_view": {Kind: kString, Default: `""`},
+		// A task due today with a start time later today waits for it before
+		// Today lists it (GitHub issue #3195, OpenSpec change
+		// start-time-due-today): "on"; "" (the default) lists it all day.
+		// Clients read an unknown value as "".
+		"start_time_hold": {Kind: kString, Default: `""`},
 		// The account's task row layout (OpenSpec change row-layouts, design
 		// D1): "line" or "detailed", the layout of every list without its own
 		// choice; clients read an empty or unknown value as "line".
@@ -1038,6 +1070,16 @@ var Schema = map[string]map[string]Field{
 		"inbox_sort_dir":     {Kind: kString, Default: `""`},
 		"inbox_row_layout":   {Kind: kString, Default: `""`},
 		"inbox_hidden_props": {Kind: kStringList, Default: `[]`},
+		// The Inbox's undated tasks under a date order, as a project's undated.
+		"inbox_undated": {Kind: kString, Default: `""`},
+		// Anytime's Nest subtasks (OpenSpec change nest-subtasks-more-views): "nested"
+		// lists a subtask under its parent in the same project group; anything else
+		// reads as flat. Settings, never content.
+		"anytime_subtasks": {Kind: kString, Default: `""`},
+		// Someday's Nest subtasks: "nested" or flat, as anytime_subtasks.
+		"someday_subtasks": {Kind: kString, Default: `""`},
+		// Assigned to me's Nest subtasks: "nested" or flat, as anytime_subtasks.
+		"assigned_subtasks": {Kind: kString, Default: `""`},
 		// The person's names for the four priority levels (OpenSpec change
 		// priority-names, design D1): one field per level so two devices
 		// renaming different levels offline both keep their edit. "" means the

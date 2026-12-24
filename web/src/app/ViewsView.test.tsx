@@ -9,7 +9,7 @@ import { createTask, resetDeviceId } from '../lib/ops'
 import { USER_PREFS_ID } from '../lib/userPrefs'
 import { click, render, type, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
-import { ViewsView } from './ViewsView'
+import { ViewsView } from './ViewsPage'
 
 beforeEach(async () => {
   await db.delete()
@@ -30,7 +30,7 @@ async function choose(id: string) {
   await click(button('New dashboard'))
   await waitFor(() => !!document.querySelector('[data-testid="new-board"]'))
   const options = [...document.querySelectorAll('[data-board-choice]')].map((e) => e.getAttribute('data-board-choice'))
-  expect(options).toEqual(['empty', 'eisenhower'])
+  expect(options).toEqual(['empty', 'eisenhower', 'week-ahead'])
   await click(document.querySelector(`[data-board-choice="${id}"] input`)!)
   await click(button('Next'))
   await waitFor(() => !!nameInput())

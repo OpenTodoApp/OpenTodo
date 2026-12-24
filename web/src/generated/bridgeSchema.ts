@@ -495,7 +495,14 @@ export const DEFS: Record<string, Node> = {
         "items": {
           "$ref": "#/$defs/ShellRowFact"
         },
-        "maxItems": 5
+        "maxItems": 12
+      },
+      "detailed": {
+        "type": "boolean"
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 300
       },
       "actions": {
         "type": "array",
@@ -584,6 +591,9 @@ export const DEFS: Record<string, Node> = {
       "reorderable": {
         "type": "boolean"
       },
+      "across": {
+        "type": "boolean"
+      },
       "actions": {
         "type": "array",
         "items": {
@@ -612,6 +622,9 @@ export const DEFS: Record<string, Node> = {
       "add": {
         "type": "string",
         "maxLength": 300
+      },
+      "menu": {
+        "$ref": "#/$defs/ShellRowAction"
       }
     },
     "required": [
@@ -1908,7 +1921,10 @@ export const DEFS: Record<string, Node> = {
       "frame",
       "root-back",
       "app-lock",
-      "withdraw-reminders"
+      "withdraw-reminders",
+      "list-reorder",
+      "list-move",
+      "row-details"
     ],
     "x-since": 0
   },
@@ -2453,6 +2469,13 @@ export const DEFS: Record<string, Node> = {
         "$ref": "#/$defs/ShellWidgetInbox"
       },
       "projects": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetProject"
+        },
+        "maxItems": 50
+      },
+      "views": {
         "type": "array",
         "items": {
           "$ref": "#/$defs/ShellWidgetProject"

@@ -325,11 +325,13 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
     public var calendar: ShellWidgetCalendar?
     public var inbox: ShellWidgetInbox?
     public var projects: [ShellWidgetProject]?
+    /// The saved list views the Project widget may show instead of a project (widget-saved-view), in the sidebar's order, each in its own order; a tap opens /views/<id>. Absent from an older web app.
+    public var views: [ShellWidgetProject]?
     /// The account shows deadlines as dates (deadline-dates D1); absent when off.
     public var deadlineDates: Bool?
     public var badge: ShellWidgetBadge?
 
-    public init(updatedAt: Int, locked: Bool, count: Int, overdue: Int, tasks: [ShellWidgetTodayRow], actions: [ShellWidgetAction]? = nil, today: String? = nil, dayStart: Int? = nil, completed: ShellWidgetCompleted? = nil, upcoming: ShellWidgetUpcoming? = nil, calendar: ShellWidgetCalendar? = nil, inbox: ShellWidgetInbox? = nil, projects: [ShellWidgetProject]? = nil, deadlineDates: Bool? = nil, badge: ShellWidgetBadge? = nil) {
+    public init(updatedAt: Int, locked: Bool, count: Int, overdue: Int, tasks: [ShellWidgetTodayRow], actions: [ShellWidgetAction]? = nil, today: String? = nil, dayStart: Int? = nil, completed: ShellWidgetCompleted? = nil, upcoming: ShellWidgetUpcoming? = nil, calendar: ShellWidgetCalendar? = nil, inbox: ShellWidgetInbox? = nil, projects: [ShellWidgetProject]? = nil, views: [ShellWidgetProject]? = nil, deadlineDates: Bool? = nil, badge: ShellWidgetBadge? = nil) {
         self.updatedAt = updatedAt
         self.locked = locked
         self.count = count
@@ -343,6 +345,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         self.calendar = calendar
         self.inbox = inbox
         self.projects = projects
+        self.views = views
         self.deadlineDates = deadlineDates
         self.badge = badge
     }
@@ -361,6 +364,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         case calendar
         case inbox
         case projects
+        case views
         case deadlineDates
         case badge
     }
@@ -380,6 +384,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         calendar = try values.decodeIfPresent(ShellWidgetCalendar.self, forKey: .calendar)
         inbox = try values.decodeIfPresent(ShellWidgetInbox.self, forKey: .inbox)
         projects = try values.decodeIfPresent([ShellWidgetProject].self, forKey: .projects)
+        views = try values.decodeIfPresent([ShellWidgetProject].self, forKey: .views)
         deadlineDates = (try? values.decodeIfPresent(Bool.self, forKey: .deadlineDates)) == true ? true : nil
         badge = try values.decodeIfPresent(ShellWidgetBadge.self, forKey: .badge)
     }
@@ -410,6 +415,12 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         }
         if let v = projects {
             guard v.count <= 50 else { throw ContractError.invalid("ShellWidgetData.projects") }
+            for item in v {
+                try item.validate()
+            }
+        }
+        if let v = views {
+            guard v.count <= 50 else { throw ContractError.invalid("ShellWidgetData.views") }
             for item in v {
                 try item.validate()
             }

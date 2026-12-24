@@ -163,8 +163,8 @@ describe('attribute tokens', () => {
 describe('vocabularies', () => {
   const codes = Object.keys(VOCABULARIES)
 
-  it('bundles en, de, fr, it, es, pt, nl, tr, pl, ru and lv', () => {
-    expect(codes.sort()).toEqual(['de', 'en', 'es', 'fr', 'it', 'lv', 'nl', 'pl', 'pt', 'ru', 'tr'])
+  it('bundles en, de, fr, it, es, pt, nl, tr, pl, ru, lv and ca', () => {
+    expect(codes.sort()).toEqual(['ca', 'de', 'en', 'es', 'fr', 'it', 'lv', 'nl', 'pl', 'pt', 'ru', 'tr'])
   })
 
   it('every vocabulary defines the same keys and table shapes', () => {
@@ -192,7 +192,7 @@ describe('vocabularies', () => {
   it('active languages follow the browser list, filtered to bundled ones, with English always on', () => {
     expect(activeLanguages(['de-CH', 'fr', 'en-US'])).toEqual(['de', 'fr', 'en'])
     expect(activeLanguages(['it'])).toEqual(['it', 'en'])
-    expect(activeLanguages(['ja', 'zh-CN'])).toEqual(['en'])
+    expect(activeLanguages(['ja', 'zh-CN'])).toEqual(['zh', 'en'])
     expect(activeLanguages([])).toEqual(['en'])
     expect(activeLanguages(['pt-BR', 'pt-PT'])).toEqual(['pt', 'en'])
   })

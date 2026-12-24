@@ -277,7 +277,7 @@ Every saved view SHALL have one action menu, the same in the sidebar, the views 
 - **THEN** its row shows its mark, "Deep work", 2 and its menu button, with no query and no Pin or Unpin button, and its menu offers "Unpin from sidebar"
 
 ### Requirement: On-drop rule
-A list view SHALL carry an optional on-drop rule of at most one choice per kind: `add_labels` and `remove_labels` (label ids), `priority` (1 to 4), `due` (`today`, `tomorrow`, `next-week`, `clear`), `start` (`someday`, `clear`), `section` (a project id and one of its sections or none) and `state` (`complete`, `reopen`). It SHALL be edited on the board, synced as one view field that works offline and converges whole by last-writer-wins, and SHALL act only on a drop.
+A list view SHALL carry an optional on-drop rule of at most one choice per kind: `add_labels` and `remove_labels` (label ids), `priority` (1 to 4), `due` (`today`, `tomorrow`, `next-week`, `clear`, or `{in_days: n}` from 0 to 365 days after today; a drop keeps the due time), `start` (`someday`, `clear`), `section` (a project id and one of its sections or none) and `state` (`complete`, `reopen`). It SHALL be edited on the board, synced as one view field that works offline and converges whole by last-writer-wins, and SHALL act only on a drop.
 
 #### Scenario: Edit a column's rule
 - **WHEN** the user opens Arrange on a board, chooses Rule on the panel "Errands" and sets "add label errand" and "due today"
@@ -290,6 +290,10 @@ A list view SHALL carry an optional on-drop rule of at most one choice per kind:
 #### Scenario: Rule names a deleted label
 - **WHEN** a rule adds the label "errand" and that label is deleted afterwards
 - **THEN** the rule editor shows the label as removed, a drop adds nothing for it, and the other parts of the rule still apply
+
+#### Scenario: Day after tomorrow
+- **WHEN** on Wednesday 2026-10-14 a task due 2026-10-22 at 09:30 is dropped on a column whose rule is `due: {in_days: 2}`
+- **THEN** it is due Friday 2026-10-16 at 09:30
 
 ### Requirement: Dropping a card applies the rule
 Dropping a card on a panel with a rule SHALL apply the rule to that task as one batch of ordinary field operations following the single-task rules (a completion rolls a recurring task forward and completes open subtasks; a date un-parks; a project change clears the section; labels are read just before being written and written whole), applied locally first, queued while offline, converging per field by last-writer-wins. A change the task already has SHALL not be written.
@@ -637,3 +641,32 @@ When the user has more than one workspace, or while the view shows it, the "Show
 #### Scenario: API
 - **WHEN** a script PATCHes `{"hidden_props":["+workspace"]}` on a list view with a bearer token
 - **THEN** the view is updated, and `{"hidden_props":["+colour"]}` is rejected with 400
+
+### Requirement: Project start view
+The start view choices in Settings SHALL include a Projects group listing the current workspace's projects that are neither deleted nor archived, in the sidebar's order with each sub-project indented under its parent. A project start view SHALL open that project when the app opens at its root, as every start view does; a deep link, a notification tap and a reload of another page SHALL keep their page. It SHALL be kept in local device state, never synced and never written as an operation. When the project is deleted or archived, the Inbox SHALL open with the notice that the start view was removed and the choice SHALL return to the Inbox. When the project belongs to another workspace than the current one, the Inbox SHALL open without a notice and the choice SHALL stay.
+
+#### Scenario: Open on a project
+- **WHEN** the user chooses the "Home" project as the start view on their laptop and opens the app again
+- **THEN** "Home" opens first on the laptop, while the phone still opens on its own start view
+
+#### Scenario: A deleted project falls back
+- **WHEN** the start view project is deleted on another device and this device syncs and opens again
+- **THEN** the Inbox opens with the notice, and Settings shows the Inbox as the start view
+
+#### Scenario: Another workspace
+- **WHEN** the start view is the "Sprint" project in Work and the app opens while Home is the current workspace
+- **THEN** the Inbox opens with no notice, and the start view is still "Sprint"
+
+### Requirement: Tasks without a date first or last in a view
+A saved view's Display options SHALL offer, under More options, **No date** with "At the bottom", the default, and "At the top", stored on the view as `undated` ("first" or empty; the views API also accepts "last") and applied like on a project page (`list-display-options` "Tasks without a date first or last") to the view's order by due date, deadline or a date field and to its grouping by due date or deadline.
+
+#### Scenario: A view with undated tasks first
+- **WHEN** the view "Errands" is grouped by due date and the user picks No date → At the top
+- **THEN** its "No date" group comes first, and the view's API record reads `"undated": "first"`
+
+### Requirement: Week ahead template
+The Week ahead template SHALL create four unpinned saved filters over the due date, each with its rule, and one pinned board of the four in this order: **Today** `due <= today` (overdue included) with due today, **Tomorrow** `tomorrow` with due tomorrow, **Rest of the week** `due > tomorrow & due <= this week` with due in two days, and **Later** `due > this week` with due next week. Each query SHALL parse under the published grammar on the client and the server.
+
+#### Scenario: Columns by due date
+- **WHEN** on Wednesday 2026-10-14, with weeks from Monday, the board shows tasks due 2026-10-12, 2026-10-14, 2026-10-15, 2026-10-17 and 2026-10-22 and one undated task
+- **THEN** the first two are in Today, then one each in Tomorrow, Rest of the week and Later, and the undated task is in none

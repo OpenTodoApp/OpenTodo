@@ -3,6 +3,7 @@ package agenttools
 import (
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -79,6 +80,32 @@ func TestLogYesterday(t *testing.T) {
 	// A new habit has no history before today: yesterday reads as blank.
 	if _, err := f.call(agent("u1"), "log_habit", map[string]any{"id": "read", "date": "2026-10-11", "state": "done"}); toolCode(err) != "invalid_input" {
 		t.Fatalf("before the first day = %v", err)
+	}
+}
+
+// An overdue habit's own day and the days after it are logged as the app sets them
+// (OpenSpec change overdue-habit-past-days): a later day writes its record alone, and
+// the habit's own day moves it to its next day without a record, never past today.
+func TestLogAnOverdueHabitsDays(t *testing.T) {
+	f := habitFixture(t)
+	f.task("u1", "stretch", "Stretch", map[string]any{"recurrence": "every day", "habit": true, "due": map[string]any{"date": "2026-10-10"}})
+	f.task("u1", opsync.OccurrenceID("stretch", "2026-10-09"), "Stretch", map[string]any{"series_id": "stretch", "occurrence_date": "2026-10-09", "due": map[string]any{"date": "2026-10-09"}, "completed_at": 1, "title": "Stretch"})
+	f.mustCall(agent("u1"), "log_habit", map[string]any{"id": "stretch", "date": "2026-10-11", "state": "done"})
+	if rec := f.get("u1", opsync.OccurrenceID("stretch", "2026-10-11")); rec == nil || opsync.IsNull(rec["completed_at"]) {
+		t.Fatalf("yesterday = %v", rec)
+	}
+	if s := f.get("u1", "stretch"); string(s["due"]) != `{"date":"2026-10-10"}` {
+		t.Fatalf("a later day moved the habit: %s", s["due"])
+	}
+	f.mustCall(agent("u1"), "log_habit", map[string]any{"id": "stretch", "date": "2026-10-10", "state": "skipped"})
+	if rec := f.get("u1", opsync.OccurrenceID("stretch", "2026-10-10")); rec == nil || string(rec["skipped"]) != "true" {
+		t.Fatalf("its own day = %v", rec)
+	}
+	if s := f.get("u1", "stretch"); string(s["due"]) != `{"date":"2026-10-12"}` {
+		t.Fatalf("series due = %s, want today", s["due"])
+	}
+	if rec := f.get("u1", opsync.OccurrenceID("stretch", "2026-10-12")); rec != nil {
+		t.Fatalf("today was recorded: %v", rec)
 	}
 }
 
@@ -294,5 +321,43 @@ func TestTargetHabitIsNeverLate(t *testing.T) {
 	record("2026-10-15")
 	if o, d := summary(); len(o) != 0 || len(d) != 0 {
 		t.Fatalf("target met: overdue %v, today %v", o, d)
+	}
+}
+
+// A habit not kept yesterday is missed, not late: today_summary lists it under
+// due_today and no task reads overdue; an ordinary task still does (#3482).
+func TestMissedHabitIsNotLate(t *testing.T) {
+	f := newFixture(t)
+	f.clock = time.Date(2026, 10, 15, 10, 0, 0, 0, time.UTC)
+	c := agent("u1")
+	f.task("u1", "water", "Water", map[string]any{"habit": true, "recurrence": "every day", "habit_amount": 8, "habit_step": 1,
+		"due": map[string]any{"date": "2026-10-14"}})
+	f.task("u1", "read", "Read", map[string]any{"habit": true, "recurrence": "every day", "due": map[string]any{"date": "2026-10-13"}})
+	f.task("u1", "bank", "Call the bank", map[string]any{"due": map[string]any{"date": "2026-10-14"}})
+	out := f.mustCall(c, "today_summary", map[string]any{"timezone": "UTC"})
+	raw, _ := json.Marshal(out)
+	var res struct {
+		Overdue  []struct{ ID string } `json:"overdue"`
+		DueToday []struct {
+			ID      string
+			Overdue bool
+		} `json:"due_today"`
+	}
+	if err := json.Unmarshal(raw, &res); err != nil {
+		t.Fatal(err)
+	}
+	var overdue, today []string
+	for _, x := range res.Overdue {
+		overdue = append(overdue, x.ID)
+	}
+	for _, x := range res.DueToday {
+		if x.Overdue {
+			t.Fatalf("%s reads overdue", x.ID)
+		}
+		today = append(today, x.ID)
+	}
+	sort.Strings(today)
+	if fmt.Sprint(overdue) != "[bank]" || fmt.Sprint(today) != "[read water]" {
+		t.Fatalf("overdue %v, today %v", overdue, today)
 	}
 }

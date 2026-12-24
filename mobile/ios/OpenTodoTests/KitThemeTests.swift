@@ -110,4 +110,29 @@ final class KitThemeTests: XCTestCase {
         XCTAssertNil(KitTheme.rgba("#zzzzzz"))
         XCTAssertNil(KitTheme.rgba("#+12345"))
     }
+
+    // glow-and-widget-colours D2: the widgets wear the account's theme, the same cases as the Android app's `WidgetLookTest`.
+
+    func testOpenTodosOwnThemeLeavesTheWidgetsTheirOwnLook() throws {
+        let t = KitTheme(store: Memory())
+        XCTAssertNil(t.widgetColours)
+        t.receive(try event("theme-default.json"))
+        XCTAssertNil(t.widgetColours)
+    }
+
+    func testAThemeOfItsOwnColoursTheWidgetsOnBothSides() throws {
+        let t = KitTheme(store: Memory())
+        let raw = try event("theme-palette.json")
+        t.receive(raw)
+        let c = try XCTUnwrap(t.widgetColours)
+        XCTAssertEqual(c.light.surface, try XCTUnwrap(role(raw, "light", "surface")) >> 8)
+        XCTAssertEqual(c.dark.accent, try XCTUnwrap(role(raw, "dark", "accent")) >> 8)
+        XCTAssertEqual(WidgetColours.parse(WidgetColours.encode(c)), c)
+    }
+
+    func testOneSideOfItsOwnIsEnoughForTheWidgets() throws {
+        let t = KitTheme(store: Memory())
+        t.receive(try event("theme-user.json"))
+        XCTAssertNotNil(t.widgetColours)
+    }
 }

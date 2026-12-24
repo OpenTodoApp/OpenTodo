@@ -88,7 +88,9 @@ final class ShellController: NSObject, ObservableObject {
         port.webView = web
         super.init()
         let theme = self.theme
-        port.channel.on("theme") { theme.receive($0) }
+        // glow-and-widget-colours D2: the widgets wear the theme, the kept one from the start and a new one when it comes.
+        WidgetColours.save(theme.widgetColours)
+        port.channel.on("theme") { if theme.receive($0) { WidgetColours.save(theme.widgetColours) } }
         WatchSessionHost.shared.link.attach(port.channel)
         if FrameController.available {
             let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]

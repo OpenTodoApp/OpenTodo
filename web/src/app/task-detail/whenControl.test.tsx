@@ -13,6 +13,8 @@ import { createTask, mutate } from '../../lib/ops'
 import { applyLanguagePreference } from '../../lib/i18n'
 import { ruleWords } from '../../lib/recurrenceWords'
 import { USER_PREFS_ID } from '../../lib/userPrefs'
+import { createSlot } from '../../lib/slots'
+import { logicalToday } from '../../lib/dates'
 import { click, key, render, type, waitFor } from '../../ui/test-utils'
 import { setupTaskDetailTests } from './taskDetail.testkit'
 import { WhenControl } from './WhenControl'
@@ -55,6 +57,20 @@ describe('WhenControl', () => {
     await unmount()
   })
 
+  // schedule-slots-desktop (GitHub issue #3171): the day's slots under the calendar, as on the phone.
+  it('Do on offers today\'s slots under the calendar and adds the task to one', async () => {
+    const id = await createTask({ title: 'Plan' })
+    const { id: slot } = await createSlot({ date: logicalToday(), start: '16:00', minutes: 120, title: 'Admin' })
+    const { container, unmount } = await mount(id)
+    const choice = () => container.querySelector<HTMLElement>(`[data-when-slots] [data-slot-choice="slot:${slot}"]`)
+    await waitFor(() => !!choice(), 'the slot choice')
+    expect(choice()!.textContent).toBe('Add to Admin 16:00')
+    await click(choice()!)
+    await waitFor(async () => !!(await db.slots.get(slot))?.task_ids?.includes(id), 'the task in the slot')
+    await waitFor(() => !choice(), 'the slot no longer offered once it holds the task')
+    await unmount()
+  })
+
   it('Do on writes the due field only, as the due editor did', async () => {
     const id = await createTask({ title: 'Plan' })
     const { seg, unmount } = await mount(id)
@@ -88,6 +104,14 @@ describe('WhenControl', () => {
     await click([...seg('start').querySelectorAll('button')].find((b) => b.textContent?.includes('Someday'))!)
     await queued(id, from)
     expect(await queuedFields(id, from)).toMatchObject({ start: 'someday', due: null })
+
+    // Someday again brings it back (#3503), one step with Undo.
+    await waitFor(() => seg('start').querySelector('[data-choice="someday"]')?.getAttribute('aria-checked') === 'true', 'Someday chosen')
+    from = await mark()
+    await click([...seg('start').querySelectorAll('button')].find((b) => b.textContent?.includes('Someday'))!)
+    await queued(id, from)
+    expect(await queuedFields(id, from)).toMatchObject({ start: null })
+    await mutate('task', id, { start: 'someday' })
 
     from = await mark()
     await click(seg('start').querySelector('[data-choice="tomorrow"]')!)

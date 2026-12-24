@@ -7,7 +7,7 @@ import { db, useDatabase } from './db'
 import { applyOps, createTask, mutate, resetDeviceId, updateTask } from './ops'
 import { compute, periodFor } from './stats'
 import { undoBatch } from './undo'
-import { closeLabel, closeTheDay, seedFocus, tomorrowsTasks, daySummary, planCarryOver, type CarryDecision, type CarryTask } from './closeDay'
+import { closeLabel, closeTheDay, decisionOf, seedFocus, tomorrowsTasks, daySummary, planCarryOver, type CarryDecision, type CarryTask } from './closeDay'
 import { areasOf, carryOverOf, closeDay, closedDayOf, reopenDay, dayClosed, yesterdaysNote, finishReview, firstUnfinished, focusTasks, markProjectReviewed, monthlyDue, reviewAgo, reviewDue, reviewSteps, walkCandidates, pausedCount, type ReviewInput } from './review'
 import { reviewDate, reviewEveryOf, reviewIsDue } from './reviewCadence'
 import type { Membership, Project, Task } from './types'
@@ -203,6 +203,16 @@ describe('rhythms (open-loops-method D5)', () => {
     expect(focusTasks(row, '2026-10-15', tasks)).toEqual([])
   })
 
+  it('Focus: a repeating task or habit done today leaves the focus, its next date notwithstanding (#3192)', async () => {
+    const series = task('h', { recurrence: 'every 3 days', habit: true, due: { date: '2026-10-17' } } as Partial<Task>)
+    const checkIn = task('h1', { series_id: 'h', completed_at: new Date(2026, 9, 14, 9).getTime() })
+    const yesterday = task('h0', { series_id: 'h', completed_at: new Date(2026, 9, 13, 9).getTime() })
+    await mutate('review', 'me', { focus_date: TODAY, focus: 'h,a' })
+    const row = await db.review.get('me')
+    expect(focusTasks(row, TODAY, [series, task('a'), yesterday]).map((x) => x.id)).toEqual(['h', 'a'])
+    expect(focusTasks(row, TODAY, [series, task('a'), yesterday, checkIn]).map((x) => x.id)).toEqual(['a'])
+  })
+
   it('Areas: a top-level project with sub-projects, and those that need attention', () => {
     const projects = [project('home', 'Home'), project('garage', 'Garage', { parent_id: 'home' }), project('garden', 'Garden', { parent_id: 'home' }), project('work', 'Work')]
     const areas = areasOf(inputOf([task('g', { project_id: 'garden', created_at: NOW - DAY })], projects))
@@ -278,6 +288,15 @@ describe('Close the day (close-the-day 2.1–2.4)', () => {
     const s = daySummary(sumInput([...open, ...done]), { focus_date: TODAY, focus: 'd1,d2,o1' })
     expect([s.planned, s.done, s.focusDone, s.focusTotal]).toEqual([8, 5, 2, 3])
     expect(s.unfinished.map((x) => x.task.id).sort()).toEqual(['o1', 'o2', 'o3'])
+  })
+
+  it('the saved view Today also shows is planned; its undated tasks are kept unless decided (today-also-shows)', () => {
+    const dated = task('dated', { due: { date: TODAY } })
+    const undated = task('undated')
+    const s = daySummary(sumInput([dated, undated]), null, 1, [undated, dated])
+    expect(s.planned).toBe(2)
+    expect(s.unfinished.map((x) => [x.task.id, !!x.reopened])).toEqual([['dated', false], ['undated', true]])
+    expect(decisionOf(new Map(), s.unfinished[1])).toEqual({ kind: 'keep' })
   })
 
   it('Nothing was planned: zero everywhere; a focus from yesterday counts nothing', () => {

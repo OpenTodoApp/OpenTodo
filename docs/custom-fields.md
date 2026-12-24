@@ -26,7 +26,7 @@ Open the project, open the **⋯** menu and choose **Fields…** (or press <kbd>
 | Link | an `http` or `https` address |
 | Checkbox | on or off |
 
-A project has at most 30 fields, each with its own name. The type of a field is fixed once it exists. In the same dialog you can rename a field, edit the options of a choice, move a field up or down (drag it, or press <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> on its handle) and delete it. **Default** sets the value new tasks start with; existing tasks keep theirs.
+A project has at most 30 fields with unique names; a field's type never changes. In the same dialog you can rename, move (drag, or <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd>) or delete a field, edit a choice's options, and set a **Default** for new tasks.
 
 Editors of a project manage its fields; viewers see the values only. The Inbox has no fields.
 
@@ -36,7 +36,7 @@ A task's panel has a **Fields** group with an editor for each field. A number or
 
 ## See values on rows, cards and columns
 
-Rows and board cards show up to three values as small badges, such as **Cost 1,200** or **Paid**, and **+2** for the rest. On a wide screen a project's display button (it names the layout) offers a **Columns** switch: one column per field, read-only, with the task panel for editing. The choice is remembered per project on that device.
+Rows and board cards show up to three values as small badges, such as **Cost 1,200** or **Paid**, and **+2** for the rest. On a wide screen a project's display button (it names the layout) offers a **Columns** switch: one column per field, read-only, with the task panel for editing. A **Total** row under Number columns sums the open tasks shown, subtasks included, and hides when empty; with two or more sections, each ends with a **Subtotal**. The choice is remembered per project on that device.
 
 ## Fields of sub-projects
 

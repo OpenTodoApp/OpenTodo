@@ -80,13 +80,17 @@ All eight are in the Shortcuts app, ready to use in your own shortcuts, and any 
 
 ## Widgets
 
-**Today** shows your day as a ring that closes as you complete tasks, from the last thing the web app published. The small size shows the ring with what is left and your next task; the medium size shows how many are done, your next task with its time and the minutes to it, and **Done**; the large size shows the ring and the tasks due today and the overdue ones, with the time and priority, and **Add task**. Tap a task to open it. On iOS 17 and later, tap **Done** or the circle beside a task to complete it: it leaves the widget at once, and the app records the completion the next time it runs (when you open it, or at its background refresh), as if you had ticked it in the app (a repeating task moves to its next date). A widget cannot start the app, so until then the task stays hidden. If the completion could not be recorded (an older server, an expired session), the task comes back half an hour later; tick it in the app. For an encrypted account the widget shows counts only, without circles, until you unlock.
+**Today** shows your day as a ring that closes as you complete tasks, from the last thing the web app published. The small size shows the ring with what is left and your next task; the medium size shows how many are done, your next task with its time and the minutes to it, and **Done**; the large size shows the ring and the tasks due today and the overdue ones, with the time and priority, and **Add task**. Tap a task to open it; **Back** returns to the widget's list. On iOS 17 and later, tap **Done** or the circle beside a task to complete it: it leaves the widget at once, and the app records the completion the next time it runs (when you open it, or at its background refresh), as if you had ticked it in the app (a repeating task moves to its next date). A widget cannot start the app, so until then the task stays hidden. If the completion could not be recorded (an older server, an expired session), the task comes back half an hour later; tick it in the app. For an encrypted account the widget shows counts only, without circles, until you unlock.
 
 On the **Lock Screen**, Today draws your day as a dial: the tasks with a time are dots on a clock face, the next one larger, with the minutes left to it beside it or under it.
 
 **Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace the same way, with the same circles; tap outside a task to open the Inbox.
 
+**Project** (iOS 17 and later) lists one [project's](projects.md) open tasks in its order, or a [saved view's](saved-views.md), with the same circles. Touch and hold the widget, then **Edit Widget**, to pick it; each Project widget keeps its own. Tap outside a task to open the project or the view.
+
 In both, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and beside the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
+
+With a [theme](themes.md) of your own, the home-screen widgets wear its surface and accent, following the phone's light or dark side (the surface from iOS 17); with OpenTodo's own theme they keep their usual look. The app passes a new theme to the widgets when you open it.
 
 Version 1.2.0 of the app never filled the widget, never scheduled reminders and offered browser push in **Settings → Notifications**. Update the app from the App Store or TestFlight and open it once; the widget fills and reminders are scheduled.
 
@@ -136,7 +140,9 @@ The web app records voice notes and can attach a photo taken with the camera. iO
 
 Today is drawn by the app too. Swipe a task to the right to complete it, or to the left to pick a day. Hold a task for its actions, or hold it and move your finger to put it elsewhere in its group. Tap it to open it, and pull the list down to sync. When the app starts, the Today you left shows at once. With VoiceOver, each task's actions are in the Actions rotor.
 
-Inbox, Upcoming and your projects are drawn the same way, with the project's colour beside its title. Upcoming's week strip jumps to a day. Going back to a list you have seen shows it at once, and when the app starts, the list you left shows at once. Boards and the other pages stay the same.
+Inbox, Upcoming and your projects are drawn the same way, with the project's colour beside its title. Upcoming's week strip jumps to a day. Hold a task and move it to change its place in its section, as in Today, or past a heading to move it to another day, part of the day, project group or section. Holding a task also shows Today, Tomorrow, **Move up** and **Move down**, and **More actions…** opens the page's full menu for it (Edit, Add subtask, Deadline, Labels, Assign, Duplicate and the rest). Going back to a list you have seen shows it at once, and when the app starts, the list you left shows at once. Boards and the other pages stay the same.
+
+**More options** at the end of a list's **•••** menu opens the page's own menu for that list (a project's, a label's, the Inbox's, Today's or Upcoming's) with everything in it. Today's menu has **Display options** too. In a project you can edit, **Add a section** is in the menu and each section has its own **•••** menu (rename, move, archive, delete and the rest).
 
 The **add button** opens the app's own quick add, with the keyboard already up. The words it understands are tinted in their chip's colour and shown as chips (tap a chip's × to keep its words as text), and the buttons below add a date, a priority, a project or a label. Send adds the task to the list you are on, with Undo, and the field stays open for the next one; pasting several lines adds them all. The **+** beside a section adds into that section, and holding the Inbox tab opens quick add over the Inbox. **More options** opens the page's own quick add with your line, for notes, voice and files. In Notes the add button still adds a note, and a locked account opens the page's quick add.
 
@@ -148,7 +154,7 @@ On an iPad, or any window 600 pt wide or more, the app shows its own sidebar bes
 
 ## Apple Watch
 
-The Apple Watch app shows Today from your iPhone: tap a task to complete it, and the **+** adds one by dictation, scribble or keyboard, as quick add on the phone would read it. Its complication draws your day as a dial: the tasks with a time as dots on the clock face, and the minutes to the next one. The watch never syncs or talks to your server itself: everything goes through the OpenTodo app on your iPhone, which answers even when it is closed. While an encrypted account is locked, the watch shows the count only.
+The Apple Watch app shows Today from your iPhone: tap a task to complete it, and the **+** adds one by dictation, scribble or keyboard, as quick add on the phone would read it. It has two complications. **Today**, in a round slot, shows one number: the minutes to your next task when it is less than an hour away, with a ring that closes as it nears, otherwise how many tasks are left today, in the day's ring, and a tick when nothing is left; in a corner, the line at the top or a wide slot it shows the minutes and the next task. **Add task** is a + that opens a new task: tap the button and say it, with its day and time ("Call Marco tomorrow at 9"). The watch never syncs or talks to your server itself: everything goes through the OpenTodo app on your iPhone, which answers even when it is closed. While an encrypted account is locked, the watch shows the count only.
 
 It comes with the iPhone app: open the **Watch** app on your iPhone, find OpenTodo and tap **Install**.
 

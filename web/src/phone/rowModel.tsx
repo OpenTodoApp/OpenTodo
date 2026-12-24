@@ -10,6 +10,7 @@ import type { ListRow } from '../lib/listGroups'
 import type { Progress } from '../lib/subtasks'
 import type { Label, Project, RowProperty, Task, Workspace } from '../lib/types'
 import { workspaceLabel } from '../lib/workspaces'
+import { ruleWords } from '../lib/recurrenceWords'
 import { ProjectMark } from '../app/ProjectMark'
 import { WorkspaceMark } from '../app/WorkspaceMark'
 import { shortAddresses } from '../lib/shortAddress'
@@ -37,6 +38,8 @@ export interface FactsOf {
   workspace?: Workspace
   /** The account shows deadlines as dates (deadline-dates) instead of the countdown. */
   deadlineDates?: boolean
+  /** Keeps every fact, not the row's first four: a native Detailed row shows them all (native-row-details D2). */
+  all?: boolean
 }
 
 /** The facts of one task, for a row that is given its project and progress (the list's rows, phone-lists D4). */
@@ -60,12 +63,13 @@ export function factsOf(task: Task, implied: ListRow['implied'], of: FactsOf): P
   }
   const sub = of.progress
   if (sub && sub.total > 0) facts.push({ id: 'subtasks', text: `${sub.done}/${sub.total}`, icon: 'list-checks' })
-  if (task.recurrence) facts.push({ id: 'repeat', text: task.recurrence, icon: 'repeat' })
+  // The rule in the interface language, as the task's details write it (#1541); the stored rule stays English.
+  if (task.recurrence) facts.push({ id: 'repeat', text: ruleWords(task.recurrence, true), icon: 'repeat' })
   if (of.project && !implied?.project && !hides('project')) facts.push({ id: 'project', text: of.project.name, mark: <ProjectMark project={of.project} /> })
   if (of.workspace) facts.push({ id: 'workspace', text: workspaceLabel(of.workspace.name, of.workspace.default), mark: <WorkspaceMark workspace={of.workspace} size={16} /> })
   const names = hides('labels') ? [] : (of.labels ?? []).filter((l) => l.id !== of.omitLabel && !l.deleted_at).map((l) => l.name)
   if (names.length) facts.push({ id: 'labels', text: names.join(', '), icon: 'tag' })
-  return facts.slice(0, MAX_ROW_FACTS)
+  return of.all ? facts : facts.slice(0, MAX_ROW_FACTS)
 }
 
 /** A task as the phone row draws it. */

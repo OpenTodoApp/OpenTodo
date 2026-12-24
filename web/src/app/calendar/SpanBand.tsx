@@ -27,7 +27,7 @@ export function withPreview(spans: readonly DaySpan[], preview: SpanPreview | nu
 /** A span's spoken name: "Lisbon trip, 3–5 Nov, day 2 of 3". */
 export function spanLabel(task: Task, span: Span, day?: string): string {
   return [task.title || t('Untitled'), formatSpan(span), day ? t('Day {n} of {m}', { n: spanDay(span, day), m: span.length }) : '',
-    task.due?.time ? t('until {time}', { time: formatTime(task.due.time) }) : '', task.completed_at ? t('(completed)') : ''].filter(Boolean).join(', ')
+    task.due?.time ? t('until {time}', { time: formatTime(task.due.time) }) : '', task.completed_at ? (task.skipped ? t('Skipped') : t('(completed)')) : ''].filter(Boolean).join(', ')
 }
 
 export interface SpanBandProps {
@@ -112,7 +112,7 @@ function SpanBar({ piece, today, variant, selected, hue, canMove, canEdit, dragg
         {pastCols > 0 && piece.last >= today && !task.completed_at && <span aria-hidden className="ui-span-past pointer-events-none absolute inset-y-0 start-0" style={{ width: `${(pastCols / piece.cols) * 100}%` }} />}
         <span className="sr-only">{spanLabel(task, span, variant === 'day' ? piece.first : undefined)}{canEdit ? '' : `, ${t('read-only')}`}</span>
         {piece.startsBefore && <Icon name="chevron-left" size="xs" className="relative shrink-0" />}
-        <span aria-hidden className={`relative min-w-0 flex-1 truncate font-medium ${task.completed_at ? 'line-through' : ''}`}>{task.title || t('Untitled')}</span>
+        <span aria-hidden className={`relative min-w-0 flex-1 truncate font-medium ${task.completed_at && !task.skipped ? 'line-through' : ''}`}>{task.title || t('Untitled')}</span>
         {position && <span aria-hidden data-span-position className="relative shrink-0 text-hint tabular-nums">{position}</span>}
         {until && <span aria-hidden data-span-until className="relative shrink-0 text-hint tabular-nums">{until}</span>}
         {piece.endsAfter && <Icon name="chevron-right" size="xs" className="relative shrink-0" />}
