@@ -35,7 +35,7 @@ export type VaultStatus =
   | { kind: 'locked' }
   | { kind: 'owned'; owner: Owner; leaseUntil: number; running: boolean }
   | { kind: 'tasknotes' }
-  | { kind: 'trash'; n: number }
+  | { kind: 'trash'; n: number; lines: number }
   | { kind: 'failed'; message: string; retryAt: number }
 
 export type Trigger = 'load' | 'files' | 'interval' | 'visible' | 'command' | 'enable' | 'take-over' | 'allow-trash'
@@ -294,7 +294,7 @@ export class VaultSync {
       if (err instanceof OwnedError) return this.set({ kind: 'owned', owner: err.owner, leaseUntil: err.leaseUntil, running: err.running })
       if (err instanceof TaskNotesError) return this.set({ kind: 'tasknotes' })
       // Nothing was changed; the person decides (whole.ts MAX_TRASH).
-      if (err instanceof TrashError) return this.set({ kind: 'trash', n: err.n })
+      if (err instanceof TrashError) return this.set({ kind: 'trash', n: err.n, lines: err.lines })
       return this.fail(failureMessage(err))
     }
   }

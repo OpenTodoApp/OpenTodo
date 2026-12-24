@@ -553,7 +553,7 @@ ot vault watch [<dir>] [--take-over]
 ot vault notes on|off [--vault <dir>]
 ```
 
-A whole vault changes only task lines in your notes. A sync that would trash more than 20 tasks at once stops with `vault_trash`, exit 2, and changes nothing; `--allow-trash` runs it. See [Markdown vault](vault.md#a-whole-obsidian-vault).
+A whole vault changes only task lines in your notes. A sync that would trash more than 20 tasks at once, or take out more than 20 lines of tasks deleted in the app, stops with `vault_trash`, exit 2, and changes nothing; `--allow-trash` runs it. See [Markdown vault](vault.md#a-whole-obsidian-vault).
 
 `ot vault notes` works offline and only changes the folder's state: `on` (the default for a new vault) writes every note on the next sync, `off` stops syncing `Notes/` and leaves its files. See [Markdown vault](vault.md#notes).
 

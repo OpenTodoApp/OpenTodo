@@ -259,7 +259,7 @@ var cmdSpecs = []cmdSpec{
 		Args: []argSpec{{Name: "dir"}},
 		Flags: []flagSpec{
 			{Name: "take-over", Type: "bool", Description: takeOverHelp},
-			{Name: "allow-trash", Type: "bool", Description: "in a whole vault, trash the tasks of more than 20 removed lines in one sync"},
+			{Name: "allow-trash", Type: "bool", Description: "in a whole vault, trash or take out more than 20 tasks' lines in one sync"},
 		},
 		Writes: true, DryRun: true, Output: ref("vault_report")},
 	{Name: "vault status", Summary: "list the vault files changed since the last sync and the conflict files, without the server",
@@ -469,7 +469,7 @@ var errorCodes = []map[string]any{
 	{"code": "calendar_read_only", "exit": ExitNotPermitted, "meaning": "the calendar does not let this account change or delete the event"},
 	{"code": "token_restricted", "exit": ExitNotPermitted, "meaning": "a token limited to chosen workspaces cannot use this route"},
 	{"code": "vault_owned", "exit": ExitUsage, "meaning": "another device syncs this vault folder; nothing was sent: --take-over syncs it here instead"},
-	{"code": "vault_trash", "exit": ExitUsage, "meaning": "a whole vault would trash the tasks of more than 20 removed lines; nothing was changed: --allow-trash trashes them"},
+	{"code": "vault_trash", "exit": ExitUsage, "meaning": "a whole vault would trash the tasks of more than 20 removed lines, or take out more than 20 lines of tasks trashed in the app; nothing was changed: --allow-trash goes ahead"},
 	{"code": "issues_disabled", "exit": ExitNotPermitted, "meaning": "the server owner has not enabled issue connections"},
 	{"code": "connection_stopped", "exit": ExitServer, "meaning": "the issue connection is stopped; replace its token, edit its host or enable it again"},
 	{"code": "provider_rate_limited", "exit": ExitServer, "meaning": "the provider's rate limit was reached; polling resumes at the time named", "retry": true},
