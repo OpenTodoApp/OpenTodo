@@ -765,11 +765,17 @@ func (e *engine) patchNote(v, bv *view, labels, printed map[string]string, p, te
 		changed = true
 	}
 	if len(cut) > 0 {
+		last := cut[len(lines)-1]
 		kept := lines[:0]
 		for i, l := range lines {
 			if !cut[i] {
 				kept = append(kept, l)
 			}
+		}
+		// A cut last line without a line end takes the line end before
+		// it, \r too.
+		if last && len(kept) > 0 {
+			kept[len(kept)-1] = strings.TrimSuffix(kept[len(kept)-1], "\r")
 		}
 		lines = kept
 	}
@@ -779,15 +785,21 @@ func (e *engine) patchNote(v, bv *view, labels, printed map[string]string, p, te
 // trashedInApp reports a task trashed or purged in the app since the last
 // sync, not by this vault for a removed line: its line is cut from its note.
 func (e *engine) trashedInApp(id string) bool {
-	return id != "" && e.base.Get("task", id).Live() && !e.app.Get("task", id).Live() && !e.st.Gone[id]
+	return e.trashedIn(e.app, id)
+}
+
+func (e *engine) trashedIn(app Store, id string) bool {
+	return id != "" && e.base.Get("task", id).Live() && !app.Get("task", id).Live() && !e.st.Gone[id]
 }
 
 // appTrashedLines counts the lines a whole-vault sync would cut for tasks
-// trashed in the app, for the trash brake.
-func (e *engine) appTrashedLines() int {
+// trashed in the app, for the trash brake: on the app with this sync's ops
+// (trial: a reseed after a server restore brings tasks back) and where the
+// lines are now (a renamed note).
+func (e *engine) appTrashedLines(trial Store) int {
 	n := 0
-	for id, p := range e.st.Printed {
-		if b, ok := e.disk[p]; ok && !e.pending[p] && e.trashedInApp(id) && bytes.Contains(b, []byte(markID+" "+id)) {
+	for id, p := range e.wholePrinted() {
+		if b, ok := e.disk[p]; ok && !e.pending[p] && e.trashedIn(trial, id) && bytes.Contains(b, []byte(markID+" "+id)) {
 			n++
 		}
 	}
@@ -861,8 +873,8 @@ func trashCount(ops []Op) int {
 
 // trashBrake is the TrashError a whole-vault sync stops with, nil within
 // MaxTrash.
-func (e *engine) trashBrake() *TrashError {
-	te := &TrashError{N: trashCount(e.ops), Lines: e.appTrashedLines()}
+func (e *engine) trashBrake(trial Store) *TrashError {
+	te := &TrashError{N: trashCount(e.ops), Lines: e.appTrashedLines(trial)}
 	if te.N+te.Lines > MaxTrash {
 		return te
 	}

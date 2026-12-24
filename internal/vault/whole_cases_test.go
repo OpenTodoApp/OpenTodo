@@ -194,4 +194,28 @@ var wholeCases = []vxDef{
 			r.sync(vxOpts{name: "brake"})
 			r.sync(vxOpts{name: "allowed", allowTrash: true})
 		}},
+	{name: "whole-deletions-edges", desc: "a whole vault: a cut last line of a CRLF note takes its line end with it; a server restored from a backup is seeded again without the brake; lines of tasks trashed in the app count for the brake in a note renamed meanwhile",
+		run: func(r *vxRec) {
+			r.write("Crlf.md", "intro\r\n- [ ] Last")
+			var b strings.Builder
+			for i := 1; i <= 21; i++ {
+				fmt.Fprintf(&b, "- [ ] Item %d\n", i)
+			}
+			r.write("Old/List.md", b.String())
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			_, rest, _ := strings.Cut(r.read("Crlf.md"), markID+" ")
+			r.put("task", strings.Fields(rest)[0], map[string]any{"deleted_at": r.now})
+			r.sync(vxOpts{name: "crlf-cut"})
+			r.sync(vxOpts{name: "restored-server", reset: true, generation: "g2"})
+			list := r.read("Old/List.md")
+			for l := range strings.SplitSeq(list, "\n") {
+				if _, rest, ok := strings.Cut(l, markID+" "); ok {
+					r.put("task", strings.Fields(rest)[0], map[string]any{"deleted_at": r.now})
+				}
+			}
+			r.write("Old/Moved.md", list)
+			r.remove("Old/List.md")
+			r.sync(vxOpts{name: "renamed"})
+			r.sync(vxOpts{name: "allowed", allowTrash: true})
+		}},
 }

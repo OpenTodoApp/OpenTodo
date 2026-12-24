@@ -328,21 +328,36 @@ function patchNote(e: Engine, v: View, bv: View, labels: Map<string, string>, pr
     lines[i] = printLine(want) + block + cr
     changed = true
   })
-  return changed ? lines.filter((_, i) => !cut.has(i)).join('\n') : null
+  if (!changed) return null
+  const kept = lines.filter((_, i) => !cut.has(i))
+  // A cut last line without a line end takes the line end before it, \r too.
+  if (cut.has(lines.length - 1) && kept.length > 0) kept[kept.length - 1] = kept[kept.length - 1].replace(/\r$/, '')
+  return kept.join('\n')
 }
 
 /** A task trashed or purged in the app since the last sync, not by this vault for a removed line (whole.go trashedInApp). */
-function trashedInApp(e: Engine, id: string): boolean {
-  return id !== '' && S.live(S.get(e.base, 'task', id)) && !S.live(S.get(e.app, 'task', id)) && !e.st.gone?.[id]
+function trashedInApp(e: Engine, id: string, app: S.Store = e.app): boolean {
+  return id !== '' && S.live(S.get(e.base, 'task', id)) && !S.live(S.get(app, 'task', id)) && !e.st.gone?.[id]
+}
+
+/** Where each task's line is now: unchanged notes' lines of the last sync and those the merge placed (whole.go wholePrinted). */
+function wholePrinted(e: Engine): Record<string, string> {
+  const printed: Record<string, string> = {}
+  for (const [id, p] of Object.entries(e.st.printed)) if ((e.disk.has(p) || e.pending.has(p) || e.kept.has(p)) && !e.changed.has(p)) printed[id] = p
+  if (e.wholePlaced) for (const [id, p] of e.wholePlaced) printed[id] = p
+  else for (const [id, p] of Object.entries(e.st.printed)) printed[id] = p
+  return printed
 }
 
 /** The TrashError a whole-vault sync stops with, null within MAX_TRASH (whole.go trashBrake). */
-export function trashBrake(e: Engine): TrashError | null {
+export function trashBrake(e: Engine, trial: S.Store): TrashError | null {
   const n = trashCount(e.ops)
   let lines = 0
-  for (const [id, p] of Object.entries(e.st.printed)) {
+  // Counted on the app with this sync's ops (a reseed after a server restore
+  // brings tasks back) and where the lines are now (a renamed note).
+  for (const [id, p] of Object.entries(wholePrinted(e))) {
     const text = e.disk.get(p)
-    if (text !== undefined && !e.pending.has(p) && trashedInApp(e, id) && text.includes(`🆔 ${id}`)) lines++
+    if (text !== undefined && !e.pending.has(p) && trashedInApp(e, id, trial) && text.includes(`🆔 ${id}`)) lines++
   }
   return n + lines > MAX_TRASH ? new TrashError(n, lines) : null
 }
@@ -361,10 +376,7 @@ export async function planWhole(e: Engine, dry: boolean): Promise<void> {
   const labels = v.labelSlugs()
   const c = e.whole!
   const folders = e.st.folders ?? {}
-  const printed: Record<string, string> = {}
-  for (const [id, p] of Object.entries(e.st.printed)) if ((e.disk.has(p) || e.pending.has(p) || e.kept.has(p)) && !e.changed.has(p)) printed[id] = p
-  if (e.wholePlaced) for (const [id, p] of e.wholePlaced) printed[id] = p
-  else for (const [id, p] of Object.entries(e.st.printed)) printed[id] = p
+  const printed = wholePrinted(e)
   const look = new Set<string>(e.parsed.keys())
   for (const [id, p] of Object.entries(printed)) if (!S.rowEqual(S.get(e.base, 'task', id), S.get(e.app, 'task', id))) look.add(p)
   const folderPID = (p: string) => {

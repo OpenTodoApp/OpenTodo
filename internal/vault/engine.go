@@ -265,7 +265,7 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 			return nil, err
 		}
 		if st.Whole && !o.AllowTrash {
-			if te := e.trashBrake(); te != nil {
+			if te := e.trashBrake(trial); te != nil {
 				e.rep.warn("%s; it stops until you allow it", strings.TrimSuffix(te.Error(), "; nothing was changed"))
 			}
 		}
@@ -273,7 +273,7 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		return e.rep, nil
 	}
 	if st.Whole && !o.AllowTrash {
-		if te := e.trashBrake(); te != nil {
+		if te := e.trashBrake(trial); te != nil {
 			return nil, te
 		}
 	}

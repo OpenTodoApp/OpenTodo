@@ -571,13 +571,13 @@ export async function sync(o: Options): Promise<Report> {
     if (e.ops.length > 0) e.rep.planned = e.ops
     e.app = trial
     await (st.whole ? planWhole(e, true) : plan(e, true))
-    const te = st.whole && !o.allowTrash ? trashBrake(e) : null
+    const te = st.whole && !o.allowTrash ? trashBrake(e, trial) : null
     if (te) e.warn(`${te.message.replace(/; nothing was changed$/, '')}; it stops until you allow it`)
     e.rep.cursor = e.startCursor
     return e.rep
   }
   if (st.whole && !o.allowTrash) {
-    const te = trashBrake(e)
+    const te = trashBrake(e, trial)
     if (te) throw te
   }
   if (!o.readOnly && e.ops.length > 0) await e.push(e.ops)
