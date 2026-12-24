@@ -5,6 +5,7 @@
 // following synced changes, and gone once the task is completed.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { db } from '../lib/db'
 import { completeTask, createTask, resetDeviceId, updateTask } from '../lib/ops'
 import { click, render, spokenText, waitFor } from '../ui/test-utils'
@@ -125,3 +126,6 @@ describe('Month and Plan', () => {
     await r.unmount()
   })
 })
+
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page') })
