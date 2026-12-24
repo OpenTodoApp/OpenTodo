@@ -232,47 +232,47 @@ While Habits is on, the app SHALL offer a **Habits** screen as the home of the s
 - **THEN** the shortcut does nothing, the space switch has no Habits option, and the address shows that Habits is off with a link to Features
 
 ### Requirement: Habits strip in Today
-While Habits is on, Today SHALL show its habits as cards above its first task group, except on a phone, where they are one row (phone-ui "Habits as one row on Today") and the rest of this requirement applies to the wide list only, under a quiet "Habits" link that opens the Habits screen, without a group heading, count or fold. A card SHALL stand for each habit whose current occurrence is due on the logical today or earlier and is not done, in part-of-the-day order. A habit done today SHALL stay until the day ends, its card tinted with its hue. A card SHALL show the habit's day mark in its hue, as on the Habits screen: an empty ring while due, filled with a check when kept, half filled for the tiny version, and filled by its share of the day's amount for an amount habit. It SHALL also show the title and, on a wide list, the measure with its span ("5 of last 7", "Back on track", "2 of 3 this week", "3 of 8 glasses"); the titles of a row SHALL line up whether or not a card has a measure. On a narrow list the mark SHALL sit above the title and the measure SHALL be read to assistive technology only. The mark SHALL check in the habit with one Undo. On a kept habit it SHALL be a pressed toggle that takes the check-in back. On an amount habit it SHALL add a step and be named for it, the unit named only for a step of more than one ("Add one to Water", "Add 2 glasses to Water"). The rest of the card SHALL open the habit page, and both SHALL be reachable with the keyboard. On a wide list each card SHALL be as wide as its mark, title and measure need, up to about 16 rem, and the cards SHALL flow along the row in part-of-the-day order and wrap onto more rows, so every habit shows. A long title SHALL wrap to a second line before it is cut, and the measure SHALL never be cut. On a narrow list the cards SHALL share one row, each the width of one column of an even grid that larger text makes wider; the habits that do not fit SHALL fold into a narrow "+N" link at the end of the row that opens the Habits screen, N being the number of folded habits not yet kept today; at least one habit SHALL show beside it. When every folded habit is kept, the link SHALL not be shown. Those habits SHALL then not be listed among Today's task rows, and SHALL not count toward the Today limit, as before. When no habit is due or done today, the row SHALL not be shown. While Habits is not decided or off, habits SHALL be ordinary Today rows, as before. The cards SHALL render from the device's rows and tallies only, offline too.
+While Habits is on, Today SHALL show its habits as pills above its first task group, except on a phone, where they are one row (phone-ui "Habits as one row on Today") and the rest of this requirement applies to the wide list only, under a quiet "Habits" link that opens the Habits screen, without a group heading, count or fold. A pill SHALL stand for each habit whose current occurrence is due on the logical today or earlier and is not done, in part-of-the-day order. A habit done today SHALL stay until the day ends, its pill tinted with its hue. A pill SHALL be one line: the habit's day mark in its hue, small, as on the Habits screen (an empty ring while due, filled with a check when kept, half filled for the tiny version, and filled by its share of the day's amount for an amount habit), then the whole title, without a border. The measure with its span ("5 of last 7", "Back on track", "2 of 3 this week", "3 of 8 glasses") SHALL not be drawn on the pill; it SHALL be the pill's tooltip and be read to assistive technology. The mark SHALL check in the habit with one Undo. On a kept habit it SHALL be a pressed toggle that takes the check-in back. On an amount habit it SHALL add a step and be named for it, the unit named only for a step of more than one ("Add one to Water", "Add 2 glasses to Water"). The rest of the pill SHALL open the habit page, and both SHALL be reachable with the keyboard. Each pill SHALL be as wide as its mark and title need, and the pills SHALL flow along the row in part-of-the-day order and wrap onto more rows, so every habit shows; a title SHALL be cut only when it is wider than the list. Those habits SHALL then not be listed among Today's task rows, and SHALL not count toward the Today limit, as before. When no habit is due or done today, the row SHALL not be shown. While Habits is not decided or off, habits SHALL be ordinary Today rows, as before. The pills SHALL render from the device's rows and tallies only, offline too.
 
 #### Scenario: No habit shown twice
 - **WHEN** Habits is on and Read is due today
-- **THEN** Read is a card in Today's habits and not a row among Today's tasks
+- **THEN** Read is a pill in Today's habits and not a row among Today's tasks
 
 #### Scenario: A weekly habit on another day
 - **WHEN** Run repeats `every mon, wed, fri` and today is Tuesday
-- **THEN** Run has no card
+- **THEN** Run has no pill
 
 #### Scenario: Through to Habits
-- **WHEN** the user presses "Habits" above the cards
+- **WHEN** the user presses "Habits" above the pills
 - **THEN** the Habits screen opens
 
 #### Scenario: Kept today
-- **WHEN** the user presses the ring on Read's card
-- **THEN** Read is checked in with one Undo, its ring fills with a check, its card takes Read's tint and stays there until the day ends, and pressing the ring again takes the check-in back
+- **WHEN** the user presses the ring on Read's pill
+- **THEN** Read is checked in with one Undo, its ring fills with a check, its pill takes Read's tint and stays there until the day ends, and pressing the ring again takes the check-in back
 
 #### Scenario: An amount on its way
 - **WHEN** Water's goal is 8 glasses and 3 are logged today
-- **THEN** Water's ring is filled by three eighths, its card reads "3 of 8 glasses", and its ring is named "Add one to Water"
+- **THEN** Water's ring is filled by three eighths, its pill's tooltip reads "3 of 8 glasses", and its ring is named "Add one to Water"
 
 #### Scenario: A laptop
 - **WHEN** seven habits are due today and the list is 950 px wide
-- **THEN** all seven show as cards in part-of-the-day order, each as wide as its content, the ones that do not fit on the first row on a second row, and there is no "+N" link
+- **THEN** all seven show as one-line pills in part-of-the-day order, each as wide as its title, the ones that do not fit on the first row on a second row
 
 #### Scenario: A long title and a weekly count
-- **WHEN** "Lift at the gym after work and stretch" is due today, with 1 of its 4 times this week kept, on a wide list
-- **THEN** its card is about 16 rem wide, the title wraps to a second line, and the card reads "1 of 4 this week" in full
+- **WHEN** "Lift at the gym after work and stretch" is due today, with 1 of its 4 times this week kept
+- **THEN** its pill shows the whole title on one line, and its tooltip reads "1 of 4 this week"
 
 #### Scenario: Narrow screen
-- **WHEN** nine habits are due today on a 360 px screen
-- **THEN** the cards stay on one row, the mark above the title, three habits and a "+6" link that opens Habits
+- **WHEN** nine habits are due today and the list is 500 px wide
+- **THEN** all nine show as pills over a few rows, and there is no "+N" link
 
 #### Scenario: What is left
-- **WHEN** eight habits are due today on a 360 px screen, three show as cards, and three of the five folded ones are kept
-- **THEN** the link reads "+2"; when the other two are kept, the link is not shown, and taking one check-in back shows "+1" again
+- **WHEN** eight habits are due today on a 500 px wide list and three of them are kept
+- **THEN** all eight show as pills, the three kept ones tinted with their hues, and no "+N" link counts what is left
 
 #### Scenario: A phone shows one row
 - **WHEN** Habits is on and Read and Stretch are due today on a 390 px phone
-- **THEN** Today shows one row "Habits" reading "0 of 2" above its tasks, no habit cards, and Read and Stretch are not task rows
+- **THEN** Today shows one row "Habits" reading "0 of 2" above its tasks, no habit pills, and Read and Stretch are not task rows
 
 ### Requirement: New habit and Make it a habit
 While Habits is on, **New habit** on the Habits screen and in the command palette, and **Make it a habit** in a task's menu and its page, and **Edit** on a habit's page SHALL open one form with the title, how often (Every day, Days of the week, or any calendar rule typed as in the repeat editor), the tiny version, the anchor, the part of the day and the colour, and create or change the task in one batch of operations with one Undo. The Tiny version and After labels SHALL each have a "?" control that shows a one-line explanation in a tooltip on hover and on keyboard focus. The form SHALL show no other task field. A new habit SHALL have no project unless one is chosen. **Make it a habit** on a task with a calendar rule SHALL keep that rule; on a task without one it SHALL propose `every day`; a task with a rule and no due date SHALL get its first date from the rule; on a task with a completion-relative rule it SHALL ask for a calendar rule first. Everything SHALL work offline and converge as ordinary field operations.
