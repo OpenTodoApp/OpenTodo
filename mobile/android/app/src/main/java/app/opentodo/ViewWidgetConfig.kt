@@ -115,6 +115,27 @@ internal data class ViewChoice(val path: String, val label: Int, val project: Wi
 internal data class ViewLine(val source: ViewChoice, val item: WidgetModel.Item)
 
 internal data class ViewContent(val selected: List<ViewChoice>, val lines: List<ViewLine>, val count: Int?) {
+    /** Count a workspace once even when several lists include it. Never use global progress for a subset. */
+    fun doneToday(config: ViewWidgetConfig, model: WidgetModel?, pending: Set<String>, legacyDone: Int? = null): Int? {
+        if (model == null || model.locked || count == null) return null
+        val published = if (model.workspaces == null && model.workspaceInboxes == null) {
+            // Before workspace slices, Today and Upcoming covered the whole account.
+            if (config.scopes.values.any { it != null } || selected.none { it.path == "/today" || it.path == "/upcoming" }) return null
+            legacyDone ?: return null
+        } else {
+            val ids = selected.flatMapTo(mutableSetOf()) { source ->
+                source.project?.workspaceId?.let { setOf(it) } ?: model.includedWorkspaceIds(config.scopes[source.path])
+            }
+            if (ids.isEmpty()) return null
+            val slices = model.workspaceInboxes?.associateBy { it.workspaceId } ?: return null
+            ids.sumOf { slices[it]?.doneToday ?: return null }
+        }
+        if (pending.isEmpty()) return published
+        // The difference between the two deduplicated counts excludes projections and unrelated ticks.
+        val before = resolve(config, model, emptySet()).count ?: return null
+        return published + (before - count).coerceAtLeast(0)
+    }
+
     companion object {
         fun resolve(config: ViewWidgetConfig, publication: WidgetModel?, pending: Set<String>): ViewContent {
             val selected = ViewChoice.choices(publication).filter { it.selected(config, publication) }
@@ -126,14 +147,18 @@ internal data class ViewContent(val selected: List<ViewChoice>, val lines: List<
             var truncated = false
             var unknown = publication.locked && config.scopes.values.singleOrNull() == null
             for (source in selected) {
-                val model = if (source.project == null) publication.forWorkspaces(config.scopes[source.path]) else publication
+                val ids = config.scopes[source.path]
+                val model = if (source.project == null) publication.forWorkspaces(ids) else publication
+                val slices = model.workspaceInboxes
+                if (source.project == null && slices != null && publication.workspaces != null &&
+                    slices.size < publication.includedWorkspaceIds(ids).size) unknown = true
                 val (items, count) = when (source.path) {
                     "/today" -> {
-                        if (model.workspaceInboxes?.none { it.todayCount != null } == true) unknown = true
+                        if (slices != null && (slices.isEmpty() || slices.any { it.todayCount == null })) unknown = true
                         model.items(pending) to model.visibleCount(pending)
                     }
                     "/upcoming" -> {
-                        if (model.workspaceInboxes?.none { it.upcoming != null } == true) unknown = true
+                        if (slices != null && (slices.isEmpty() || slices.any { it.upcoming == null })) unknown = true
                         model.upcomingItems(pending) to model.upcomingCount(pending)
                     }
                     "/inbox" -> model.inboxItems(pending) to model.inboxCount(pending)

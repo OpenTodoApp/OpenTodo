@@ -1,5 +1,6 @@
 package app.opentodo
 
+import android.content.Context
 import android.content.res.ColorStateList
 import android.os.Build
 import android.widget.RemoteViews
@@ -252,7 +253,7 @@ enum class WidgetTheme(val wire: String) {
             text(v, R.id.count, p) { it.muted }
             text(v, R.id.updated, p) { it.muted }
             text(v, R.id.message, p) { it.muted }
-            // The Today widget's ring (widget-ring-dial D1).
+            // Today and View share the same ring.
             if (ring) {
                 text(v, R.id.ring_count, p) { it.text }
                 icon(v, R.id.ring_track, p) { it.track }
@@ -279,6 +280,16 @@ enum class WidgetTheme(val wire: String) {
             text(v, R.id.subtasks, p) { it.muted }
             text(v, R.id.project, p) { it.muted }
             if (priority !in 1..3) icon(v, R.id.check, p) { it.muted }
+        }
+
+        /** The View widget can show both overdue and future dates in the same recycled row. */
+        fun applyViewDate(v: RemoteViews, context: Context, look: WidgetLook, overdue: Boolean) {
+            val p = paint(look)
+            if (p == null && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                v.setTextColor(R.id.date, context.getColor(if (overdue) R.color.overdue else R.color.widget_muted))
+            } else {
+                text(v, R.id.date, p ?: Paint(LIGHT_PALETTE, DARK_PALETTE)) { if (overdue) it.overdue else it.muted }
+            }
         }
 
         /** Themes a Calendar widget container and its weekday header. */

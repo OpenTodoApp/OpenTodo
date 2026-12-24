@@ -120,6 +120,19 @@ class ViewWidgetTest {
         }
     }
 
+    @Test fun partialPublicationKeepsRowsButOmitsAnUnreliableRing() {
+        val model = WidgetModel.parse(sampleJson)!!
+        for (path in listOf("/today", "/upcoming")) {
+            val result = ViewContent.resolve(ViewWidgetConfig(views = setOf(path)), model, emptySet())
+            assertEquals(1, result.taskIds().size)
+            assertNull(result.count)
+        }
+        val missing = model.copy(workspaceInboxes = model.workspaceInboxes!!.take(1))
+        val inbox = ViewContent.resolve(ViewWidgetConfig(views = setOf("/inbox")), missing, emptySet())
+        assertEquals(listOf("i1"), inbox.taskIds())
+        assertNull(inbox.count)
+    }
+
     @Test fun staleProjectSelectionCannotExposeAnotherWorkspace() {
         val model = WidgetModel.parse(sampleJson)!!
         val stale = ViewWidgetConfig(setOf("w-work"), setOf("/project/p-home"))
@@ -138,12 +151,12 @@ class ViewWidgetTest {
             {"id":"launch","name":"Launch","workspaceId":"work","count":1,"tasks":[{"id":"two"}]}],
         "views":[{"id":"focus","name":"Focus","tasks":[{"id":"global"}]}],
         "workspaceInboxes":[
-            {"workspaceId":"home","count":1,"tasks":[{"id":"a"}],"todayCount":1,"todayTasks":[{"id":"one"}],
+            {"workspaceId":"home","doneToday":2,"count":1,"tasks":[{"id":"a"}],"todayCount":1,"todayTasks":[{"id":"one"}],
              "upcoming":{"count":1,"tasks":[{"id":"one","date":"2026-04-04"},{"id":"one","date":"2026-04-06","projected":true}]}},
-            {"workspaceId":"work","count":1,"tasks":[{"id":"b"}],"todayCount":1,"todayTasks":[{"id":"two"}],
+            {"workspaceId":"work","doneToday":5,"count":1,"tasks":[{"id":"b"}],"todayCount":1,"todayTasks":[{"id":"two"}],
              "views":[{"id":"focus","name":"Focus","count":2,"tasks":[{"id":"two"},{"id":"unique","due":"2026-04-07"}]}],
              "upcoming":{"count":1,"tasks":[{"id":"soon","date":"2026-04-05"}]}},
-            {"workspaceId":"club","count":1,"tasks":[{"id":"c"}],"todayCount":1,"todayTasks":[{"id":"three"}]}
+            {"workspaceId":"club","doneToday":3,"count":1,"tasks":[{"id":"c"}],"todayCount":1,"todayTasks":[{"id":"three"}]}
         ]}"""
 
     @Test fun eachListUsesItsOwnWorkspacesBeforeCombiningAndCounting() {
@@ -160,6 +173,36 @@ class ViewWidgetTest {
         val pending = ViewContent.resolve(config, model, setOf("one", "b"))
         assertEquals(listOf("three", "soon", "a", "two", "unique"), pending.taskIds())
         assertEquals(5, pending.count)
+    }
+
+    @Test fun ringCountsOnlyIncludedWorkspacesAndDistinctPendingTasks() {
+        val model = WidgetModel.parse(scoped)!!
+        fun done(config: ViewWidgetConfig, pending: Set<String> = emptySet()) =
+            ViewContent.resolve(config, model, pending).doneToday(config, model, pending)
+        // All includes Home and Club. Work is hidden until explicitly selected.
+        assertEquals(5, done(ViewWidgetConfig()))
+        assertEquals(5, done(ViewWidgetConfig(mapOf("/views/focus" to setOf("work")))))
+        val mixed = ViewWidgetConfig(mapOf(
+            "/today" to setOf("home"), "/project/garden" to setOf("home"),
+            "/upcoming" to setOf("home", "work"), "/views/focus" to setOf("work"),
+        ))
+        assertEquals(7, done(mixed))
+        assertEquals(9, done(mixed, setOf("one", "soon@2026-04-05", "three", "one@2026-04-06")))
+    }
+
+    @Test fun ringNeverFallsBackToGlobalProgressForASubsetOrWhenLocked() {
+        val config = ViewWidgetConfig(setOf("work"))
+        fun done(json: String, cfg: ViewWidgetConfig = config): Int? {
+            val model = WidgetModel.parse(json)!!
+            return ViewContent.resolve(cfg, model, emptySet()).doneToday(cfg, model, emptySet(), legacyDone = 92)
+        }
+        assertNull(done(scoped.replace("\"doneToday\":5", "\"doneToday\":-1")))
+        assertNull(done(scoped.replace("\"doneToday\":5,", "")))
+        assertNull(done(scoped.replaceFirst("{", "{\"locked\":true,")))
+        assertNull(done(scoped.replace("\"todayCount\":1", "\"todayCount\":63"), ViewWidgetConfig(null, setOf("/today", "/inbox"))))
+        assertNull(done("{}"))
+        assertNull(done("{}", ViewWidgetConfig(null, setOf("/inbox"))))
+        assertEquals(92, done("{}", ViewWidgetConfig()))
     }
 
     @Test fun sharedChoicesMigrateAndMissingScopesNeverWiden() {

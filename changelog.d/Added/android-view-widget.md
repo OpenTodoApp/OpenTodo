@@ -1,1 +1,1 @@
-- **View widget on Android.** Combine Today, Upcoming, Inbox, projects and saved lists in one home-screen widget. Choose workspaces separately for Today, Upcoming and Inbox. Tasks that match several lists appear once.
+- **View widget on Android.** Combine Today, Upcoming, Inbox, projects and saved lists in one home-screen widget. Choose workspaces separately for Today, Upcoming and Inbox. Tasks that match several lists appear once. The ring shows how many are open and tracks today’s progress across the included workspaces.

@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.text.format.DateFormat
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import java.time.LocalDate
@@ -32,9 +31,10 @@ class ViewWidget : AppWidgetProvider() {
 
         fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val prefs = Prefs(context)
-            val model = WidgetModel.parse(prefs.widget)
+            val json = prefs.widget
+            val model = WidgetModel.parse(json)
             val pending = WidgetStore.pending(context)
-            val updatedText = model?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it.updatedAt)) } ?: ""
+            val legacyDone = if (model?.workspaces == null && model?.workspaceInboxes == null) CompletedModel.parse(json)?.today else null
 
             for (id in ids) {
                 val cfg = ViewWidgetConfig.parse(prefs.widgetView(id))
@@ -53,11 +53,13 @@ class ViewWidget : AppWidgetProvider() {
                 }
 
                 val v = RemoteViews(context.packageName, R.layout.widget_view)
+                WidgetTheme.applyListContainer(v, prefs.widgetLook(id), R.id.pick, ring = true)
+                WidgetRing.header(context, v, model?.updatedAt, content.count, content.doneToday(cfg, model, pending, legacyDone), neutralTrack = true)
                 v.setTextViewText(R.id.pick, title)
-                v.setTextViewText(R.id.count, content.count?.toString() ?: "")
-                v.setTextViewText(R.id.updated, updatedText)
                 v.setTextViewText(R.id.message, context.getString(message))
-                v.setOnClickPendingIntent(R.id.header, ViewConfigActivity.pending(context, id))
+                val picker = ViewConfigActivity.pending(context, id)
+                v.setOnClickPendingIntent(R.id.header, picker)
+                v.setOnClickPendingIntent(R.id.ring_box, picker)
                 v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
                 val service = Intent(context, ViewListService::class.java)
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
@@ -99,7 +101,7 @@ internal class ViewListFactory(private val context: Context, private val widgetI
         monthDay = TodayWidget.monthDay()
         dayHeading = TodayWidget.weekdayMonthDay()
         today = model?.logicalToday() ?: LocalDate.now()
-        style = WidgetRows.Style.of(model)
+        style = WidgetRows.Style.of(model, prefs.widgetLook(widgetId))
     }
 
     override fun getCount(): Int = content.lines.size
@@ -113,7 +115,7 @@ internal class ViewListFactory(private val context: Context, private val widgetI
     }
 
     override fun getViewAt(position: Int): RemoteViews {
-        val (source, item) = content.lines.getOrNull(position) ?: return WidgetRows.heading(context, "", null)
+        val (source, item) = content.lines.getOrNull(position) ?: return WidgetRows.heading(context, "", null, style.theme)
         val mixed = content.selected.size > 1
         return when (item) {
             is WidgetModel.Item.Task -> {
@@ -125,19 +127,18 @@ internal class ViewListFactory(private val context: Context, private val widgetI
                 }
                 WidgetRows.row(context, item.row, canComplete && !item.row.projected,
                     date?.let { TodayWidget.shortDate(it, monthDay) }, if (upcoming) item.row.date else null, style, source.path).apply {
-                    // The shared layout defaults to red for Today's overdue dates. Mixed lists also show future dates.
-                    if (date != null) setTextColor(R.id.date, context.getColor(if (item.row.overdue) R.color.overdue else R.color.widget_muted))
+                    if (date != null) WidgetTheme.applyViewDate(this, context, style.theme, item.row.overdue)
                 }
             }
             is WidgetModel.Item.Heading -> WidgetRows.heading(
                 context,
                 context.getString(if (item.group == WidgetModel.Group.EARLIER) R.string.widget_earlier else R.string.widget_today),
-                null,
+                null, style.theme,
             )
             is WidgetModel.Item.Day -> WidgetRows.heading(
                 context,
                 TodayWidget.dayHeading(item.date, today, context.getString(R.string.widget_tomorrow), dayHeading, todayText = context.getString(R.string.widget_today)),
-                null,
+                null, style.theme,
             )
             is WidgetModel.Item.More -> {
                 val more = context.getString(R.string.widget_more, item.count)
@@ -147,7 +148,7 @@ internal class ViewListFactory(private val context: Context, private val widgetI
                     "/inbox" -> WidgetAction.fillOpenInbox()
                     else -> WidgetAction.fillOpenProject(requireNotNull(source.project).id)
                 }
-                WidgetRows.heading(context, if (mixed) "${source.name(context)} · $more" else more, open)
+                WidgetRows.heading(context, if (mixed) "${source.name(context)} · $more" else more, open, style.theme)
             }
         }
     }

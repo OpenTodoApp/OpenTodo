@@ -176,7 +176,7 @@ Whatever the app saves opens Android's save dialog, where you choose the folder:
 
 The app opens on its icon over the app's background colour, light or dark with the phone, and keeps that until the page is ready, so no blank screen comes between them. A server that takes longer than five seconds gets the page as far as it has loaded; one that can't be reached gets the usual message.
 
-Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server).
+Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server). The same **Add task** is also a tile for the phone's quick settings: pull down the quick settings, tap the pencil to edit them and drag **Add task** in, then a tap opens quick add from any app (after unlocking).
 
 ### Complete a task from an NFC tag
 
@@ -227,11 +227,13 @@ The app appears in Android's share menu for links, text, photos and files, also 
 
 ## Widgets
 
-Long-press the home screen, choose **Widgets** and drag a widget from OpenTodo. You can resize each one. Widgets follow the phone's light or dark theme. Where the **⋯** menu is available, use it to refresh the widget, open it in the app or choose a fixed **Theme**. On Android 12 and later, use **Background** to make the widget see-through over the wallpaper.
+Long-press the home screen, choose **Widgets** and drag a widget from OpenTodo. You can resize each one. Widgets follow the phone's light or dark theme. On Android 12 and later, widgets also use the background, text and accent colours of your [custom theme](themes.md). Where the **⋯** menu is available, use it to refresh the widget, open it in the app or choose a fixed **Theme**. On Android 12 and later, use **Background** to make the widget see-through over the wallpaper.
 
-**View** combines lists in one widget. Choose workspaces separately for **Today**, **Upcoming** and **Inbox**. For example, show today's tasks from Home alongside your Work inbox. [All workspaces](all-workspaces.md) follows **Show in All workspaces** in Settings. You can also select specific workspaces, including ones hidden from All.
+**View** combines lists in one widget. Select **Today**, **Upcoming** or **Inbox**, then tap the workspace name or arrow beside each selected view to choose its workspaces. For example, show today's tasks from Home alongside your Work inbox. [All workspaces](all-workspaces.md) follows **Show in All workspaces** in Settings. You can also select specific workspaces, including ones hidden from All.
 
-Projects and [saved lists](saved-views.md) appear under their own workspace. Pick any combination, then tap **Save**. Each matching task appears once. If some lists have more tasks than fit in the update, the widget leaves out a combined total it cannot count exactly. Tap the heading to change this widget's choices. Workspace choices appear once your server's web app supplies them.
+Projects and [saved lists](saved-views.md) appear under their own workspace. Pick any combination, then tap **Save**. Each matching task appears once. Tap the heading or ring to change this widget's choices.
+
+The number inside the ring is the number of open tasks in the combined list. The ring fills as you complete tasks today across the included workspaces. Each workspace counts once. If the lists are too long to calculate an exact total, the widget leaves out the ring. Workspace choices and progress appear when your server's web app supplies them.
 
 **Today** lists your tasks for [Today](today-and-upcoming.md) in a list that scrolls: overdue ones under **Earlier** with their date, the rest under **Today**, each with its time and project when it has them. Tap a task to open it, the circle beside it to complete it, and **+** to open quick add. A completed task leaves the widget at once; the app records the completion in the background, as if you had ticked it in the app (a repeating task moves to its next date), and syncs it when the phone is online. Without a connection the completion waits on the phone like any other change. If the completion could not be recorded (an older server, the app could not start in the background, or your session or a [login wall's](#behind-a-login-page-pangolin-authelia-and-others) session has expired), it is not applied and the task comes back after half an hour; open the app, sign in again if it asks, and tick it there. The header shows a ring that closes as you complete today's tasks, with the number left inside, how many are done and when the list was last updated.
 

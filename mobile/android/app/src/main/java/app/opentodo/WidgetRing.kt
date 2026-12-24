@@ -6,12 +6,35 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.text.format.DateFormat
+import android.view.View
+import android.widget.RemoteViews
 
 /**
- * The Today widget's ring (widget-ring-dial D1): what is done today out of what is done plus
+ * The Today and View widgets' ring (widget-ring-dial D1): what is done today out of what is done plus
  * what is still open, drawn once per update as a bitmap, since a RemoteViews has no arc.
  */
 object WidgetRing {
+    /** Older publications can show a neutral track in View, or the original plain count in Today. */
+    fun header(context: Context, v: RemoteViews, updatedAt: Long?, open: Int?, done: Int?, neutralTrack: Boolean = false) {
+        val updated = updatedAt?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it)) }.orEmpty()
+        if (open == null || (done == null && !neutralTrack)) {
+            v.setViewVisibility(R.id.ring_box, View.GONE)
+            v.setTextViewText(R.id.count, open?.toString().orEmpty())
+            v.setTextViewText(R.id.updated, updated)
+            return
+        }
+        val progress = done?.let { context.getString(R.string.widget_ring_done, it, it + open) }
+        v.setViewVisibility(R.id.ring_box, View.VISIBLE)
+        v.setImageViewBitmap(R.id.ring_track, bitmap(context, 1f))
+        v.setViewVisibility(R.id.ring, if (done == null) View.GONE else View.VISIBLE)
+        if (done != null) v.setImageViewBitmap(R.id.ring, bitmap(context, fraction(done, open)))
+        v.setTextViewText(R.id.ring_count, open.toString())
+        v.setContentDescription(R.id.ring_box, progress ?: open.toString())
+        v.setTextViewText(R.id.count, "")
+        v.setTextViewText(R.id.updated, if (progress != null) "$progress · $updated" else updated)
+    }
+
     /** The share done; a day with nothing done and nothing open is a closed ring. */
     fun fraction(done: Int, open: Int): Float {
         val d = done.coerceAtLeast(0)

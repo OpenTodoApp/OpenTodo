@@ -8,7 +8,7 @@ import { liveQuery, type Subscription } from 'dexie'
 import { badgeMode, onBadgeModeChange, shellBadge } from './appBadge'
 import { calendarTasks } from './calendar'
 import { habitsEnabled, isOpenHabit, restingHabitIds } from './habits'
-import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, viewedTask, viewerZone } from './dates'
+import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalDay, logicalToday, viewedTask, viewerZone } from './dates'
 import { reminderBody } from './reminderBody'
 import { groupToday, groupUpcoming, todayList, upcomingList, withPicked, withoutArchived } from './dayLists'
 import { monthGrid } from './month'
@@ -33,7 +33,7 @@ import { heldAway, inQuietProject, type ProjectLink } from './reminderWatcher'
 import { nextFireAt } from './repeatReminder'
 import { syncQuickAddReply } from './shellQuickAdd'
 import { currentUserId } from './sharing'
-import { compute, sharedIds } from './stats'
+import { compute, countedTasks, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
 import type { Membership } from './types'
 import type { Label, Project, Reminder, Task, UserPrefs, View } from './types'
@@ -442,6 +442,7 @@ export function shellWorkspaceInboxes(tasks: readonly Task[], all: readonly Task
   workspaces: WorkspaceState
   projects?: readonly Project[]
   progress?: ReadonlyMap<string, Progress>
+  memberships?: readonly Pick<Membership, 'projectId'>[]
   schedule?: { today: string; now: number; me?: string | null; partition: Partition; prefs?: UserPrefs; picked?: readonly Task[]; views?: readonly View[]; labels?: readonly Label[] }
 }): NonNullable<ShellWidgetData['workspaceInboxes']> {
   const byWorkspace = new Map<string, Task[]>()
@@ -450,6 +451,17 @@ export function shellWorkspaceInboxes(tasks: readonly Task[], all: readonly Task
     const group = byWorkspace.get(id)
     if (group) group.push(task)
     else byWorkspace.set(id, [task])
+  }
+  // Count across the whole account once, using the same ownership and logical day as Statistics.
+  const done = new Map<string, number>()
+  if (opts.schedule && !locked) {
+    const { partition, today, me } = opts.schedule
+    const counted = countedTasks({ tasks: all, projects: opts.projects ?? [], shared: sharedIds(opts.memberships ?? []), me: me ?? null })
+    for (const task of counted) {
+      if (task.completed_at == null || logicalDay(task.completed_at) !== today) continue
+      const id = partition.taskRow(task)
+      done.set(id, (done.get(id) ?? 0) + 1)
+    }
   }
   const views = locked ? [] : activeViews([...(opts.schedule?.views ?? [])]).filter(v => !isDashboard(v)).slice(0, PROJECT_MAX)
   return opts.workspaces.list.slice(0, 50).map((w) => {
@@ -465,6 +477,7 @@ export function shellWorkspaceInboxes(tasks: readonly Task[], all: readonly Task
     const day = shellWidget(scoped, today, now, locked, me, opts.projects, opts.progress, picked, partition)
     const lists = views.filter(v => partition.own(v.workspace_id) === w.id)
     return { ...inbox, todayCount: day.count, todayTasks: day.tasks,
+      ...(!locked ? { doneToday: done.get(w.id) ?? 0 } : {}),
       ...(lists.length ? { views: shellViews(scoped, lists, {
         today, me, workspaces: opts.workspaces.list, workspaceOf: task => partition.taskRow(task),
         labels: (opts.schedule.labels ?? []).filter(l => partition.own(l.workspace_id) === w.id),
@@ -755,7 +768,7 @@ export async function publishToday(now = Date.now()): Promise<void> {
     ...(partition ? {
       workspaces: shellWorkspaces(workspaces, locked, prefs),
       workspaceInboxes: shellWorkspaceInboxes(open, tasks, locked, {
-        display: inboxDisplay, workspaces, projects, progress, scoreOf,
+        display: inboxDisplay, workspaces, projects, memberships, progress, scoreOf,
         schedule: { today, now, me, partition, prefs, picked, views, labels: liveLabels },
       }),
     } : {}),

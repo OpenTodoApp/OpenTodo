@@ -23,6 +23,21 @@ The Android shell SHALL provide a resizable View widget with independent, device
 - **WHEN** a person selects a project or saved list under a workspace
 - **THEN** it uses that workspace without another workspace picker and remains independent of the built-in views
 
+#### Scenario: Opening a workspace selection
+
+- **WHEN** a person taps the workspace summary on a selected Today, Upcoming or Inbox row
+- **THEN** the workspaces expand under that row, one row at a time, and the other views keep their selections
+- **AND** choosing All workspaces replaces only that row’s specific choices
+
+#### Scenario: Progress in the View widget header
+
+- **WHEN** the widget knows its combined open count
+- **THEN** its header shows that count inside the Today widget’s ring
+- **AND** the arc uses today’s published completions across the included workspaces, counting each workspace once and reflecting pending ticks offline until sync converges
+- **AND** without reliable completion data the track shows the count without an arc or completion summary
+- **AND** without a reliable open count the header omits the ring
+- **AND** the ring and heading both reopen this widget’s picker
+
 #### Scenario: An existing widget
 
 - **WHEN** the widget has a previous single choice or one workspace selection shared by several views
