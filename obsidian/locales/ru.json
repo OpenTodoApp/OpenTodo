@@ -94,6 +94,7 @@
   "Syncing…": "Синхронизация…",
   "Take over syncing here": "Перехватить синхронизацию здесь",
   "Take over syncing here?": "Перехватить синхронизацию здесь?",
+  "Take them out": "Удалить их",
   "That passphrase or recovery key is not correct.": "Неверная парольная фраза или ключ восстановления.",
   "The address you open OpenTodo at.": "Адрес, по которому вы открываете OpenTodo.",
   "The files and the folder’s state stay. This device stops syncing them and gives up the folder, so another device or ot vault can sync it.": "Файлы и состояние папки остаются. Это устройство перестаёт их синхронизировать и отпускает папку, чтобы её могло синхронизировать другое устройство или ot vault.",
@@ -155,6 +156,7 @@
   "{n, plural, one {# task is still waiting and is discarded} other {# tasks are still waiting and are discarded}}. The token, the cached projects and labels and any remembered key are removed from this device.": "{n, plural, one {# задача всё ещё ждёт и будет удалена} few {# задачи всё ещё ждут и будут удалены} many {# задач всё ещё ждут и будут удалены} other {# задачи всё ещё ждут и будут удалены}}. Токен, кэш проектов и меток и запомненный ключ удаляются с этого устройства.",
   "{n, plural, one {# task sent to OpenTodo} other {# tasks sent to OpenTodo}}": "{n, plural, one {# задача отправлена в OpenTodo} few {# задачи отправлены в OpenTodo} many {# задач отправлено в OpenTodo} other {# задачи отправлено в OpenTodo}}",
   "{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.": "{n, plural, one {# строка задач пропала} few {# строки задач пропали} many {# строк задач пропало} other {# строки задач пропали}} из ваших заметок, поэтому эта синхронизация переместит {n, plural, one {# задачу} few {# задачи} many {# задач} other {# задачи}} в корзину. Ничего не изменено.",
+  "{n} tasks deleted in OpenTodo still have lines in your notes, so this sync would take those {n} lines out. Nothing was changed.": "Задачи, удалённые в OpenTodo ({n}), всё ещё есть в ваших заметках, поэтому эта синхронизация удалила бы эти строки ({n}). Ничего не изменено.",
   "{server} does not look like an OpenTodo server.": "{server} не похож на сервер OpenTodo.",
   "{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is.": "{tasks, plural, one {# строка задач в ваших заметках становится задачей} few {# строки задач в ваших заметках становятся задачами} many {# строк задач в ваших заметках становятся задачами} other {# строки задач в ваших заметках становятся задачами}}, а {projects, plural, one {# папка становится проектом} few {# папки становятся проектами} many {# папок становятся проектами} other {# папки становятся проектами}}. Каждая строка остаётся на месте."
 }
