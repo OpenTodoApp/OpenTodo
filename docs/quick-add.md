@@ -253,6 +253,8 @@ Spoken forms of the tokens are turned into their typed forms first, in the activ
 | "ping Ana in two hours" | `ping Ana in 2 hours` |
 | "um neun Uhr dreißig", "alle nove", "a las diez", "à neuf heures", "às onze" | `um 9:30`, `alle 9`, `a las 10`, `à 9 heures`, `às 11` |
 
+A line you dictate to Siri or on the Apple Watch is read the same way, and a request at its start is dropped: "remind me to call Marco tomorrow at nine" adds **call Marco**, due tomorrow at 9:00 (also *ricordami di*, *erinnere mich daran*, *rappelle-moi de*, *recuérdame que*, *lembra-me de*); "remind me at 9" stays a reminder. A line you type keeps every word.
+
 Trigger words per language: *hashtag* (all), *project / Projekt / projet / progetto / proyecto / projeto* (only before an existing project's name), *label / Etikett / étiquette / etichetta / etiqueta*, and *priority / Priorität / priorité / priorità / prioridad / prioridade* followed by one to four. Numbers are only converted next to a time, priority or duration cue, so "buy two apples" stays as it is.
 
 The recognition language follows your first quick-add language, so the interface language when you picked one (with your browser's region, for example `en-GB`), and can be changed in Settings. If the browser cannot recognise that language, OpenTodo says so once and listens in the browser's default language.
