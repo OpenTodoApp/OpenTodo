@@ -84,6 +84,8 @@ All nine are in the Shortcuts app, ready to use in your own shortcuts, and any o
 
 **Today** shows your day as a ring that closes as you complete tasks, from the last thing the web app published. The small size shows the ring with what is left and your next task; the medium size shows how many are done, your next task with its time and the minutes to it, and **Done**; the large size shows the ring and the tasks due today and the overdue ones, with the time and priority, and **Add task**. Tap a task to open it; **Back** returns to the widget's list. On iOS 17 and later, tap **Done** or the circle beside a task to complete it: it leaves the widget at once, and the app records the completion the next time it runs (when you open it, or at its background refresh), as if you had ticked it in the app (a repeating task moves to its next date). A widget cannot start the app, so until then the task stays hidden. If the completion could not be recorded (an older server, an expired session), the task comes back half an hour later; tick it in the app. For an encrypted account the widget shows counts only, without circles, until you unlock.
 
+**Today list** shows the same tasks as a plain list in every size, to tick off your day without opening the app: **Today** and how many are left at the top, then today's tasks and the overdue ones, each with the circle that completes it (iOS 17 and later), and **+N more** when they don't all fit. The small size shows titles only. Tap a task to open it, or anywhere else to open Today.
+
 On the **Lock Screen**, Today draws your day as a dial: the tasks with a time are dots on a clock face, the next one larger, with the minutes left to it beside it or under it. Titles there are hidden while the phone is locked if you turned off **Lock Screen Widgets** under **Settings → Face ID & Passcode**.
 
 **Add task** is a button that opens quick add, for the Home Screen and the Lock Screen. On iOS 18 and later there is also an **Add task** button for Control Center, the corners of the Lock Screen and the Action Button.
@@ -92,7 +94,7 @@ On the **Lock Screen**, Today draws your day as a dial: the tasks with a time ar
 
 **Project** (iOS 17 and later) lists one [project's](projects.md) open tasks in its order, or a [saved view's](saved-views.md), with the same circles. Touch and hold the widget, then **Edit Widget**, to pick it; each Project widget keeps its own. Tap outside a task to open the project or the view.
 
-In both, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and beside the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
+In these widgets, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and beside the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
 
 With a [theme](themes.md) of your own, the home-screen widgets wear its surface and accent, following the phone's light or dark side (the surface from iOS 17); with OpenTodo's own theme they keep their usual look. The app passes a new theme to the widgets when you open it.
 
