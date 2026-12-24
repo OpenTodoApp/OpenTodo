@@ -47,7 +47,7 @@ is stored as `every 2nd tuesday`.
 | last day | `every last day` | The last day of each month. |
 | ordinal weekday of the month | `every first weekday`, `every 2nd weekday`, `every last weekday` | 1st/first to 4th/fourth or last Monday–Friday of each month. |
 | ordinal weekday | `every 2nd tuesday`, `every first monday`, `every last friday` | 1st/first to 4th/fourth or last of that weekday in each month. |
-| N months on an ordinal weekday | `every 6 months on the last weekday`, `every 3 months on the 2nd tuesday` | That day in every Nth month, counted from the month of the current due date (see below). "the" is optional; `every month on the last weekday` is stored as `every last weekday`. A 1.0 device cannot read it ([older devices](#rules-older-devices-read)). |
+| N months on an ordinal weekday or the last day | `every 6 months on the last weekday`, `every 3 months on the 2nd tuesday`, `every 6 months on the last day` | That day in every Nth month, counted from the month of the current due date (see below). "the" is optional; `every month on the last weekday` is stored as `every last weekday`, `every month on the last day` as `every last day`. A 1.0 device cannot read it ([older devices](#rules-older-devices-read)). |
 | ordinal weekday of a month | `every last sunday of march`, `every 4th thursday of november`, `every 2nd monday in oct` | That weekday once a year, in that month ("of" or "in", full month names or three letters). Stored as `every last sunday of march`; a 1.0 device cannot read it ([older devices](#rules-older-devices-read)). |
 
 `every 2nd` is the 2nd day of each month; `every 2nd tuesday` is the second Tuesday;
@@ -96,7 +96,9 @@ in Someday clears its due date and so ends the repetition.
 - **Completion-relative rules**: the next occurrence is counted from the local
   date of completion. `every 3 days after completion` due Monday and completed on
   Wednesday is next due Saturday; completed on the Sunday before, it is next due
-  Wednesday.
+  Wednesday. Completing it again on the same day gives the same due date each
+  time: the date counted from the completion day stands even when an earlier
+  completion that day already wrote a record for it.
 - **Month ends**: `every month` due 31 January moves to 28 (or 29) February. The
   rule has no memory of the original day, so the following month is the 28th too;
   use `every 31st` or `every last day` to stay at the end of the month.
@@ -210,9 +212,10 @@ skipped.
 ### Exceptions
 
 A date with a record is an *exception* of its series: no projection is drawn there,
-and moving the series on (completing, skipping, This occurrence only) goes to the
-first occurrence date after the current one that is not an exception. Completing
-Wednesday early in a `every mon, wed, fri` series due Monday makes Monday's
+and moving a calendar series on (completing, skipping, This occurrence only) goes to
+the first occurrence date after the current one that is not an exception. A
+completion-relative series instead always lands on the date counted from the day it
+was completed, record or not. Completing Wednesday early in a `every mon, wed, fri` series due Monday makes Monday's
 completion move the series to Friday. Nothing is stored on the series: the
 exceptions are read from the records, so two devices that act on different dates
 offline keep both.
