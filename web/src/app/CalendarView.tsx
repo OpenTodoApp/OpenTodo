@@ -8,9 +8,9 @@ import { Button, DESKTOP_HEADER_QUERY, MenuItem, PageBody, useMediaQuery } from 
 import { CalendarLoading } from './calendar/calendarLoading'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { calendarTasks, daysFrom, DEFAULT_BLOCK_MINUTES, formatTime as toHHMM, PHONE_WEEK_DAYS, placementStart, weekDates, type GridPrefs } from '../lib/calendar'
+import { calendarTasks, dayLoad, daysFrom, DEFAULT_BLOCK_MINUTES, formatTime as toHHMM, PHONE_WEEK_DAYS, placementStart, weekDates, type GridPrefs } from '../lib/calendar'
 import { fitInFrame, frameTarget, framesByDate, useFrames, type PlacedFrame } from '../lib/frames'
-import { clampSlotMinutes, slotAt, slotKey, slotName, type SlotView } from '../lib/slots'
+import { clampSlotMinutes, slotAt, slotCapacity, slotKey, slotName, type SlotView } from '../lib/slots'
 import { calendarDays, calendarOrder, type DayData } from '../lib/calendarDays'
 import { useOnline } from '../lib/online'
 import { CalendarsToggle } from './calendar/CalendarsToggle'
@@ -34,7 +34,7 @@ import { NO_TASKS } from '../lib/liveTasks'
 import { useCalendarLiveTasks } from '../lib/allWorkspaces'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
-import { DayColumn, DayHeader, HourGutter } from './calendar/DayColumn'
+import { DayColumn, DayHeader, dayLoadProjections, HourGutter } from './calendar/DayColumn'
 import { formatTime, GridScale, type Placement, type Preview } from './calendar/grid'
 import { useGridZoom } from './calendar/useGridZoom'
 import { PlanSplit, usePlanActions, usePlanPanel, type PlanActions } from './calendar/PlanPanel'
@@ -343,7 +343,8 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
           data-calendar-scroller data-main-scroller data-scroll-x tabIndex={0} role="region" aria-label={mode === 'week' ? t('Week calendar') : t('Day calendar')} {...swipeHandlers}>
           {agenda ? (
             <WeekAgenda days={days} today={today} frames={frames} taskMap={taskMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} selectedId={selectedId} subMap={feeds.subMap} zone={zone}
-              onSelect={select} onOpen={open} onAdd={(d) => chrome.add.add({ date: d })} />
+              onSelect={select} onOpen={open} onAdd={(d) => chrome.add.add({ date: d })} dayLength={prefs.dayLength}
+              loadOf={(d) => dayLoad(shown, d.date, prefs.dayLength, meetings?.get(d.date)?.minutes ?? 0, slotCapacity([...d.slots.values()]), dayLoadProjections(d))} />
           ) : (
             <GridScale.Provider value={zoom.pxPerMin}><CalendarGrid mode={mode} days={days} today={today} nowMinutes={nowMinutes} prefs={prefs} shown={shown} meetings={meetings} frames={frames} taskMap={taskMap} rawMap={rawMap} hueOf={hueOf} projectionHue={projectionHue} deadlines={deadlines} hidden={hidden} gestures={gestures} dragSlot={dragSlot}
               subMap={feeds.subMap} zone={zone} selectedId={selectedId} expanded={expanded} setExpanded={setExpanded} drag={drag} dragTask={dragTask}

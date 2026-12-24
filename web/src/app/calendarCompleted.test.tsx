@@ -136,7 +136,7 @@ describe.each(['month', 'plan'] as const)('%s completed-task permissions', (mode
   })
 })
 
-// The Week's heads carry no capacity (rows-one-system D7).
+// Day and Month; the Week head shares the Day view's line.
 it.each(['day', 'month'] as const)('%s keeps counted meetings in capacity while showing or hiding completed work', async (mode) => {
   await db.calendarSubscriptions.put({ id: 'work', name: 'Work', color: '#2563eb', enabled: true, lastSuccessAt: Date.now() })
   await db.calendarEvents.put({
