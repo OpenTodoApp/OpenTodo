@@ -17,4 +17,4 @@
 
 ## 4. Close
 
-- [ ] 4.1 `make check`, `make ui-lint`, before/after shots in each pull request; `openspec validate --all --strict`
+- [x] 4.1 `make check`, `make ui-lint`, before/after shots in each pull request; `openspec validate --all --strict`
