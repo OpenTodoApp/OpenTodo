@@ -60,7 +60,7 @@ const row = (title: string) => [...document.querySelectorAll<HTMLElement>('li[da
 const here = () => document.activeElement ?? document.body
 
 async function list(route: ListRoute, panel = true) {
-  if (panel) await setTaskOpen('panel')
+  await setTaskOpen(panel ? 'panel' : 'page')
   const project = route.view === 'project' ? route.id : null
   const due = route.view === 'today' ? { due: { date: logicalToday() } } : {}
   const a = await createTask({ title: 'Order the tiles', project_id: project, ...due })
@@ -72,14 +72,15 @@ async function list(route: ListRoute, panel = true) {
 }
 
 describe('the preference', () => {
-  it('reads empty and unknown values as the page', () => {
-    expect(readTaskOpen(null)).toBe('page')
-    expect(readTaskOpen({ task_open: '' })).toBe('page')
+  it('reads empty as the side panel and unknown values as the page (calm-precise-desktop D6)', () => {
+    expect(readTaskOpen(null)).toBe('panel')
+    expect(readTaskOpen({ task_open: '' })).toBe('panel')
     expect(readTaskOpen({ task_open: 'sideways' })).toBe('page')
     expect(readTaskOpen({ task_open: 'panel' })).toBe('panel')
+    expect(readTaskOpen({ task_open: 'page' })).toBe('page')
   })
 
-  it('keeps the page by default: Enter opens the task page and nothing docks', async () => {
+  it('"As a page" keeps the page: Enter opens the task page and nothing docks', async () => {
     const { r } = await list({ view: 'today' }, false)
     expect(emptyPane()).toBeNull()
     await key(document.body, 'j')
