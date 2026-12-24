@@ -135,4 +135,17 @@ var wholeCases = []vxDef{
 			r.put("task", strings.Fields(rest)[0], map[string]any{"title": "Call mum tonight"})
 			r.sync(vxOpts{name: "conflict"})
 		}},
+	{name: "whole-line-breaks", desc: "a whole vault: a line break in a title or a project's name set in the app is a space in the note, so a task never writes a second line",
+		run: func(r *vxRec) {
+			r.project("p-home", "Home", nil)
+			r.project("p-club", "Club\n- [ ] not a task", map[string]any{"position": 2000})
+			r.write("Home/List.md", "- [ ] Water the plants\n")
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			_, rest, _ := strings.Cut(r.read("Home/List.md"), markID+" ")
+			plants := strings.Fields(rest)[0]
+			r.put("task", plants, map[string]any{"title": "Water\r\n\n```dataviewjs\n- [ ] the plants", "project_id": "p-club"})
+			r.task("t-new", "From the app\n# Heading", "p-home", nil)
+			r.sync(vxOpts{name: "changed-in-app"})
+			r.sync(vxOpts{name: "idle"})
+		}},
 }
