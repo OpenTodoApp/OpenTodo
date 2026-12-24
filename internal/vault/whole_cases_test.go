@@ -135,4 +135,87 @@ var wholeCases = []vxDef{
 			r.put("task", strings.Fields(rest)[0], map[string]any{"title": "Call mum tonight"})
 			r.sync(vxOpts{name: "conflict"})
 		}},
+	{name: "whole-line-breaks", desc: "a whole vault: a line break in a title or a project's name set in the app is a space in the note, so a task never writes a second line",
+		run: func(r *vxRec) {
+			r.project("p-home", "Home", nil)
+			r.project("p-club", "Club\n- [ ] not a task", map[string]any{"position": 2000})
+			r.write("Home/List.md", "- [ ] Water the plants\n")
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			_, rest, _ := strings.Cut(r.read("Home/List.md"), markID+" ")
+			plants := strings.Fields(rest)[0]
+			r.put("task", plants, map[string]any{"title": "Water\r\n\n```dataviewjs\n- [ ] the plants", "project_id": "p-club"})
+			r.task("t-new", "From the app\n# Heading", "p-home", nil)
+			r.sync(vxOpts{name: "changed-in-app"})
+			r.sync(vxOpts{name: "idle"})
+		}},
+	{name: "whole-deletions", desc: "a whole vault: a task trashed in the app loses its line and nothing else of the note; an edited line goes to the conflicts; a restored task goes to OpenTodo.md; a line deleted from a note without a last line end trashes its task at once; more than 20 lines to take out stop the sync until allowed",
+		run: func(r *vxRec) {
+			r.write("Work/Plan.md", "# Plan\n\n- [ ] Draft\n  text under it\n- [ ] Review\n- [ ] Parent\n  - [ ] Child\n- [ ] Call Anna\n\nThe end, without a line end")
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			idOf := func(p, title string) string {
+				for l := range strings.SplitSeq(r.read(p), "\n") {
+					if strings.Contains(l, title) {
+						_, rest, _ := strings.Cut(l, markID+" ")
+						return strings.Fields(rest)[0]
+					}
+				}
+				r.t.Fatalf("no line %q", title)
+				return ""
+			}
+			draft, review := idOf("Work/Plan.md", "Draft"), idOf("Work/Plan.md", "Review")
+			r.put("task", draft, map[string]any{"deleted_at": r.now})
+			r.sync(vxOpts{name: "trashed-in-app"})
+			r.replace("Work/Plan.md", "- [ ] Review", "- [x] Review")
+			r.put("task", review, map[string]any{"deleted_at": r.now})
+			r.sync(vxOpts{name: "trashed-while-edited"})
+			r.put("task", idOf("Work/Plan.md", "Parent"), map[string]any{"deleted_at": r.now})
+			r.put("task", idOf("Work/Plan.md", "Child"), map[string]any{"deleted_at": r.now})
+			r.sync(vxOpts{name: "parent-and-child"})
+			r.put("task", draft, map[string]any{"deleted_at": nil})
+			r.sync(vxOpts{name: "restored-in-app"})
+			var keep []string
+			for l := range strings.SplitSeq(r.read("Work/Plan.md"), "\n") {
+				if !strings.Contains(l, "Call Anna") {
+					keep = append(keep, l)
+				}
+			}
+			r.write("Work/Plan.md", strings.Join(keep, "\n"))
+			r.sync(vxOpts{name: "deleted-in-note"})
+			var b strings.Builder
+			for i := 1; i <= 21; i++ {
+				fmt.Fprintf(&b, "- [ ] Chore %d\n", i)
+			}
+			r.write("Chores/List.md", b.String())
+			r.sync(vxOpts{name: "chores"})
+			for i := 1; i <= 21; i++ {
+				r.put("task", idOf("Chores/List.md", fmt.Sprintf("Chore %d ", i)), map[string]any{"deleted_at": r.now})
+			}
+			r.sync(vxOpts{name: "dry", dryRun: true})
+			r.sync(vxOpts{name: "brake"})
+			r.sync(vxOpts{name: "allowed", allowTrash: true})
+		}},
+	{name: "whole-deletions-edges", desc: "a whole vault: a cut last line of a CRLF note takes its line end with it; a server restored from a backup is seeded again without the brake; lines of tasks trashed in the app count for the brake in a note renamed meanwhile",
+		run: func(r *vxRec) {
+			r.write("Crlf.md", "intro\r\n- [ ] Last")
+			var b strings.Builder
+			for i := 1; i <= 21; i++ {
+				fmt.Fprintf(&b, "- [ ] Item %d\n", i)
+			}
+			r.write("Old/List.md", b.String())
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			_, rest, _ := strings.Cut(r.read("Crlf.md"), markID+" ")
+			r.put("task", strings.Fields(rest)[0], map[string]any{"deleted_at": r.now})
+			r.sync(vxOpts{name: "crlf-cut"})
+			r.sync(vxOpts{name: "restored-server", reset: true, generation: "g2"})
+			list := r.read("Old/List.md")
+			for l := range strings.SplitSeq(list, "\n") {
+				if _, rest, ok := strings.Cut(l, markID+" "); ok {
+					r.put("task", strings.Fields(rest)[0], map[string]any{"deleted_at": r.now})
+				}
+			}
+			r.write("Old/Moved.md", list)
+			r.remove("Old/List.md")
+			r.sync(vxOpts{name: "renamed"})
+			r.sync(vxOpts{name: "allowed", allowTrash: true})
+		}},
 }

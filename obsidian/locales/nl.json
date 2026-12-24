@@ -94,6 +94,7 @@
   "Syncing…": "Synchroniseren…",
   "Take over syncing here": "Synchronisatie hier overnemen",
   "Take over syncing here?": "Synchronisatie hier overnemen?",
+  "Take them out": "Weghalen",
   "That passphrase or recovery key is not correct.": "Die wachtwoordzin of herstelcode is niet correct.",
   "The address you open OpenTodo at.": "Het adres waarop je OpenTodo opent.",
   "The files and the folder’s state stay. This device stops syncing them and gives up the folder, so another device or ot vault can sync it.": "De bestanden en de status van de map blijven. Dit apparaat stopt met het synchroniseren ervan en geeft de map op, zodat een ander apparaat of ot vault hem kan synchroniseren.",
@@ -155,6 +156,7 @@
   "{n, plural, one {# task is still waiting and is discarded} other {# tasks are still waiting and are discarded}}. The token, the cached projects and labels and any remembered key are removed from this device.": "{n, plural, one {# taak wacht nog en wordt verworpen} other {# taken wachten nog en worden verworpen}}. Het token, de in het geheugen opgeslagen projecten en labels en een onthouden sleutel worden van dit apparaat verwijderd.",
   "{n, plural, one {# task sent to OpenTodo} other {# tasks sent to OpenTodo}}": "{n, plural, one {# taak naar OpenTodo verstuurd} other {# taken naar OpenTodo verstuurd}}",
   "{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.": "{n} taakregels zijn uit je notities verdwenen, dus deze synchronisatie zou {n} taken naar de prullenbak verplaatsen. Er is niets veranderd.",
+  "{n} tasks deleted in OpenTodo still have lines in your notes, so this sync would take those {n} lines out. Nothing was changed.": "{n} in OpenTodo verwijderde taken hebben nog regels in je notities, dus deze synchronisatie zou die {n} regels weghalen. Er is niets veranderd.",
   "{server} does not look like an OpenTodo server.": "{server} lijkt niet op een OpenTodo-server.",
   "{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is.": "{tasks, plural, one {# taakregel} other {# taakregels}} in je notities worden taken, en {projects, plural, one {# map wordt een project} other {# mappen worden projecten}}. Elke regel blijft waar hij staat."
 }

@@ -6346,6 +6346,7 @@
   "moved to {project}": "已移至 {project}",
   "moved|version": "已移动",
   "moves to Someday": "移至将来某天",
+  "moves to the Trash": "移到回收站",
   "moves to {time}": "移至 {time}",
   "must start with \"every\"": "必须以 \"every\" 开头",
   "names of members and groups of shared projects and workspaces": "共享项目和工作区的成员及群组名称",
@@ -6859,7 +6860,6 @@
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, other {# 个月前}}",
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, other {还有 # 个最后期限}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, other {另有 # 个文件被略过：单次分享最多支持 10 个文件。}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, other {另外 # 个习惯}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, other {还有 # 个匹配项，请继续输入}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, other {另外 # 个例行流程}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, other {还有 # 个任务}}",
@@ -8402,5 +8402,10 @@
   "More actions…": "更多操作…",
   "Copy as text": "复制为文本",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {已复制 # 个任务}}",
-  "Subtotal": "小计"
+  "Subtotal": "小计",
+  "A subtask stays in its parent’s project": "子任务保留在其父任务的项目中",
+  "Stays in the project of the task above": "保留在上方任务的项目中",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "为选中的任务或勾选的任务设置日期（输入 fri、3/11 或选择一天；Enter）",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "将选中的任务或勾选的任务移到项目（输入以查找，Enter）",
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, other {# 个来自 Siri 的任务尚未添加，将被删除。}}"
 }

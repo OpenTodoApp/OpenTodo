@@ -58,6 +58,24 @@
             "state": "translated",
             "value": "添加任务"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afegeix una tasca"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить задачу"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till uppgift"
+          }
         }
       }
     },
@@ -118,6 +136,24 @@
             "state": "translated",
             "value": "更换服务器"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canvia de servidor"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сменить сервер"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byt server"
+          }
         }
       }
     },
@@ -170,6 +206,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo 会将你的紧急提醒以闹钟方式响铃。"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo fa sonar els recordatoris urgents com a alarmes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo включает ваши срочные напоминания как будильники."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo ringer dina brådskande påminnelser som larm."
           }
         }
       }
@@ -224,6 +278,24 @@
             "state": "translated",
             "value": "OpenTodo gebruikt Face ID om je versleutelde taken op deze iPhone te ontgrendelen."
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo fa servir Face ID per desbloquejar les tasques xifrades en aquest iPhone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo использует Face ID, чтобы разблокировать ваши зашифрованные задачи на этом iPhone."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo använder Face ID för att låsa upp dina krypterade uppgifter på den här iPhonen."
+          }
         }
       }
     },
@@ -277,6 +349,24 @@
             "state": "translated",
             "value": "仅当你为任务选择“使用我的位置”时，OpenTodo 才会使用你的位置。"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo només fa servir la teva ubicació quan tries «Fes servir la meva ubicació» en una tasca."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo использует ваше местоположение, только когда вы выбираете «Использовать моё местоположение» для задачи."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo använder din plats bara när du väljer Använd min plats för en uppgift."
+          }
         }
       }
     },
@@ -329,6 +419,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo bewaart de afbeeldingen die je kiest in je fotobibliotheek."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo desa a la fototeca les imatges que tries."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo сохраняет выбранные вами изображения в вашу медиатеку."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo sparar bilderna du väljer i ditt bildbibliotek."
           }
         }
       }
@@ -390,6 +498,24 @@
             "state": "translated",
             "value": "今天"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avui"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idag"
+          }
         }
       }
     },
@@ -449,6 +575,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "语音笔记"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota de veu"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голосовая заметка"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Röstanteckning"
           }
         }
       }

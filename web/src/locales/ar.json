@@ -6875,6 +6875,7 @@
   "moved to {project}": "نُقلت إلى {project}",
   "moved|version": "منقولة",
   "moves to Someday": "تنتقل إلى يومًا ما",
+  "moves to the Trash": "ينقل إلى المهملات",
   "moves to {time}": "تنتقل إلى {time}",
   "must start with \"every\"": "يجب أن يبدأ بـ \"every\"",
   "names of members and groups of shared projects and workspaces": "أسماء الأعضاء ومجموعات المشاريع المشتركة ومساحات العمل",
@@ -7454,7 +7455,6 @@
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, one {قبل شهر واحد} two {قبل شهرين} few {قبل # أشهر} many {قبل # شهرًا} other {قبل # شهر}}",
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {موعد نهائي آخر} two {موعدان نهائيان آخران} few {# مواعيد نهائية أخرى} other {# موعد نهائي آخر}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {تُرك ملف آخر: تأخذ المشاركة 10 على الأكثر.} two {تُرك ملفان آخران: تأخذ المشاركة 10 على الأكثر.} few {تُركت # ملفات أخرى: تأخذ المشاركة 10 على الأكثر.} other {تُرك # ملف آخر: تأخذ المشاركة 10 على الأكثر.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {عادة أخرى} two {عادتان أخريان} few {# عادات أخرى} other {# عادة أخرى}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {تطابق واحد آخر، تابع الكتابة} two {تطابقان آخران، تابع الكتابة} few {# تطابقات أخرى، تابع الكتابة} other {# تطابق آخر، تابع الكتابة}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {روتين آخر} two {روتينان آخران} few {# روتينات أخرى} other {# روتين آخر}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {مهمة أخرى} two {مهمتان أخريان} few {# مهام أخرى} other {# مهمة أخرى}}",
@@ -8402,5 +8402,10 @@
   "More actions…": "مزيد من الإجراءات…",
   "Copy as text": "نسخ كنص",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {نُسخت مهمة واحدة} other {نُسخت # مهام}}",
-  "Subtotal": "المجموع الفرعي"
+  "Subtotal": "المجموع الفرعي",
+  "A subtask stays in its parent’s project": "تبقى المهمة الفرعية في مشروع مهمتها الأم",
+  "Stays in the project of the task above": "تبقى في مشروع المهمة التي فوقها",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "حدّد تاريخًا للمهمة المحددة أو للمهام المؤشَّر عليها (اكتب fri أو 3/11 أو اختر يومًا؛ Enter)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "انقل المهمة المحددة أو المهام المؤشَّر عليها إلى مشروع (اكتب للبحث، Enter)",
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {لم تُضَف بعد مهمة واحدة من Siri وستُحذف.} other {لم تُضَف بعد # مهام من Siri وستُحذف.}}"
 }

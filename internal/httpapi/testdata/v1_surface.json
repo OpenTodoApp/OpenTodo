@@ -3504,6 +3504,7 @@
       "arguments": {
         "cursor": "string?",
         "include_completed": "boolean?",
+        "include_descriptions": "boolean?",
         "limit": "integer?",
         "query": "string",
         "timezone": "string?",
@@ -7678,6 +7679,7 @@
     "GET /api/v1/tasks": {
       "policy": "signed-in",
       "response": {
+        "task_state": "object?",
         "tasks": "array",
         "tasks[].appends": "array",
         "tasks[].assignee_id": "nullable_string",
@@ -12666,6 +12668,21 @@
         "title": "string",
         "workspace_id": "nullable_string"
       }
+    },
+    "POST /api/v1/tasks/query": {
+      "policy": "signed-in",
+      "request": {
+        "query": "string",
+        "show_completed": "boolean?",
+        "workspace_id": "string|null?"
+      },
+      "response": {
+        "tasks": "array",
+        "warnings": "array"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "POST /api/v1/tasks/{id}/attachments": {
       "policy": "signed-in",

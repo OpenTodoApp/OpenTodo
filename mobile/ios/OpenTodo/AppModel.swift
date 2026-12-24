@@ -47,6 +47,9 @@ final class AppModel: ObservableObject {
         WidgetPublication.publish("{\"updatedAt\":0,\"locked\":false,\"count\":0,\"overdue\":0,\"tasks\":[],\"badge\":{\"counts\":{}}}")
         Reminders.showBadge()
         ShareInbox.clear()
+        // The lines from Siri were for the old server's account (apple-shortcuts D1).
+        CaptureQueue.clear()
+        prefs.capturesRead = false
         BiometricKeyStore.forget()
         FocusLive.shared.clear()
         prefs.serverOrigin = nil

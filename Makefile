@@ -130,9 +130,11 @@ ios:
 ## The first half of the TestFlight upload (ios-distribution D9): a Release archive built
 ## unsigned and signed ad hoc with each target's entitlements, which the TestFlight job then
 ## signs for the App Store (scripts/release/ios-testflight.sh). APPLE_TEAM_ID names the team in
-## the entitlements; a placeholder otherwise. CI runs it on every iOS change.
+## the entitlements; a placeholder otherwise. CI runs it on every iOS change, with a re-upload build
+## number (.1) so the rewrite the signing job does before it signs is checked too.
 ios-archive:
-	scripts/release/ios-testflight.sh archive mobile/ios/build/OpenTodo.xcarchive $(IOS_VERSION) $(IOS_BUILD) $(APPLE_TEAM_ID)
+	scripts/release/ios-testflight.sh build mobile/ios/build/OpenTodo.xcarchive $(IOS_VERSION) $(IOS_BUILD)
+	scripts/release/ios-testflight.sh adhoc mobile/ios/build/OpenTodo.xcarchive $(IOS_VERSION) $(IOS_BUILD).1 $(APPLE_TEAM_ID)
 
 build: web server
 
@@ -292,7 +294,7 @@ modernize:
 ## `make gosec` prints the rest; CI (.github/workflows/security.yml) runs gosec-sarif
 ## and sends the findings to code scanning, where those on main are the baseline and a
 ## pull request that adds one is flagged.
-GOSEC_VERSION := v2.29.0
+GOSEC_VERSION := v2.30.0
 GOSEC := GOTOOLCHAIN=$$(go env GOVERSION) go run github.com/securego/gosec/v2/cmd/gosec@$(GOSEC_VERSION) -exclude=G101,G304 -exclude-generated
 gosec:
 	$(GOSEC) -quiet ./...

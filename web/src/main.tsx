@@ -41,6 +41,8 @@ if (has('reminders')) void import('./app/shellExactNotice').then((m) => m.watchE
 if (has('background')) { const search = location.search; void import('./lib/shellBackground').then((m) => m.startBackgroundRun({ search })) }
 // In a native shell, reminders and the widgets' Today list are handed over as they change.
 if (shell()) void import('./lib/shellPublish').then((m) => m.startShellPublishers())
+// Lines added with Siri or a Shortcut become tasks (apple-shortcuts D1).
+if (has('capture')) void import('./lib/shellCaptures').then((m) => m.startCaptures())
 // status-bar-scroll-top: the iPhone app's status bar tap scrolls the frontmost scroller to the top.
 if (has('scroll-top')) void import('./ui/scrollTop').then((m) => m.listenForScrollTop())
 // The Android app's push subscription follows the registration its UnifiedPush app gave (shell-push D6); a background run does it before it ends.

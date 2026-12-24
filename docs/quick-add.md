@@ -23,14 +23,14 @@ On a phone, a section's **+** and a board column's **Add a task** open the Add t
 
 ## Preview chips
 
-As you type, each thing OpenTodo recognises shows up as a chip under the input and is tinted in the line itself (underlined in high contrast), and the title preview (`→ Meeting with Sarah`) shows what will be saved. Nothing is hidden: if there is no chip, the text stays in the title. The same line works in the list, the phone's add sheet and the [command bar](#in-the-command-bar)'s Add mode, and gives the same task everywhere. The command bar lists what it understood as one row per field, with the token that sets each one; the phone's sheet shows plain chips, a date button that opens a small calendar, and buttons (priority, label, estimate, project) that start a token for you. Beside a list's add field, the priority, project and label buttons do the same: each starts its token and lists the choices under the button. A priority or project the line already sets has its words selected, and the label button always starts another label. To pick a day rather than type it, open the calendar: the calendar button beside a list's add field (it opens under the button and stays open while you type in the box; a click or Tab away from the box closes it), the **When** row in the command bar, or the date button on the phone. The picked day goes into the line as words (`tomorrow 17:00`, `Fri 28 Nov`), replacing any date already there, so it works exactly like a typed one.
+As you type, each thing OpenTodo recognises shows up as a chip under the input and is tinted in the line itself (underlined in high contrast), and the title preview (`→ Meeting with Sarah`) shows what will be saved. Nothing is hidden: if there is no chip, the text stays in the title. The same line works in the list, the phone's add sheet and the [command bar](#in-the-command-bar)'s Add mode, and gives the same task everywhere. The command bar lists what it understood as one row per field, with the token that sets each one; the phone's sheet shows plain chips, a date button that opens a small calendar, and buttons (priority, label, estimate, project) that start a token for you. Beside a list's add field, the priority, project and label buttons do the same: each starts its token and lists the choices under the button. A priority or project the line already sets has its words selected, and the label button always starts another label. If you pick nothing (you press <kbd>Esc</kbd>, leave the box, use another button or add the task), the started token is taken out of the line again. To pick a day rather than type it, open the calendar: the calendar button beside a list's add field (it opens under the button and stays open while you type in the box; a click or Tab away from the box closes it), the **When** row in the command bar, or the date button on the phone. The picked day goes into the line as words (`tomorrow 17:00`, `Fri 28 Nov`), replacing any date already there, so it works exactly like a typed one.
 
 | To… | Do this |
 | --- | --- |
 | Keep a word literally ("may" is not May 1st) | Click the `×` on its chip, **or** press Backspace at the end of the line: the first press highlights the last chip, the second dismisses it. The text itself is not changed. |
 | Never parse some text | Put it in double quotes: `Watch "Next Friday" tomorrow` → title *Watch Next Friday*, due tomorrow. The quotes are removed from the title. |
 | Turn parsing off on this device | Settings → Capture → Quick add → **Parse natural language**. Quick add then saves the line exactly as typed. |
-| Add a subtask with a date | Type it in **Add subtask** as here: `Book hotel tomorrow p1`. It stays in its parent's project. |
+| Add a subtask with a date | Type it in **Add subtask** or **Add task below** as here, with the same chips: `Book hotel tomorrow p1`. It stays in its parent's project. |
 | Keep the date in the title | Settings → Capture → Quick add → **Keep dates in titles**: `22 December Fix the car` keeps its whole title and is still due on 22 December. |
 
 A dismissed chip stays dismissed while you keep typing; it comes back only if you edit that word. Backspace highlights a chip only when its text ends the line after a phrase, or after a space following a token or a link; otherwise it deletes a character.
@@ -105,8 +105,9 @@ Words like `on` and `due` in front of a date are removed with it (`Pay bill on F
 | Dutch | `deadline` | `uiterlijk` |
 | Polish | `termin`, `deadline` | `do` |
 | Russian | `крайний срок`, `дедлайн` | `до`, `к` |
+| Swedish | `deadline` | `senast` |
 
-**Start.** Put `start` (or `starts`) right before a date to set when the task [starts](tasks-and-projects.md#when-a-task-starts) instead of its due date, with a time after the date for its start time: `Write report start friday 9am` → *Write report*, no due date, starts Friday at 09:00. A time alone starts today (`start at 9am`). It combines with a due date and a deadline (`Essay start monday due friday deadline 20 october`). Without a date or a time after it the word is just text (`Start the car`), and a repeating line's `starting` still gives the rule its first date. `ot add --natural` and routines set the start date; the start time is set from the app's quick add. German `Beginn`, `beginnt`, `Start`; French `début`, `commence`; Spanish `inicio`, `empieza`, `comienza`; Italian `inizio`, `inizia`; Portuguese `início`, `começa`; Dutch `start`, `begint`; Polish `start`, `początek`; Russian `начало`, `старт`.
+**Start.** Put `start` (or `starts`) right before a date to set when the task [starts](tasks-and-projects.md#when-a-task-starts) instead of its due date, with a time after the date for its start time: `Write report start friday 9am` → *Write report*, no due date, starts Friday at 09:00. A time alone starts today (`start at 9am`). It combines with a due date and a deadline (`Essay start monday due friday deadline 20 october`). Without a date or a time after it the word is just text (`Start the car`), and a repeating line's `starting` still gives the rule its first date. `ot add --natural` and routines set the start date; the start time is set from the app's quick add. German `Beginn`, `beginnt`, `Start`; French `début`, `commence`; Spanish `inicio`, `empieza`, `comienza`; Italian `inizio`, `inizia`; Portuguese `início`, `começa`; Dutch `start`, `begint`; Polish `start`, `początek`; Russian `начало`, `старт`; Swedish `start`, `startar`.
 
 **Someday and tonight.** `someday` parks the task in [Someday](tasks-and-projects.md#when-a-task-starts): `Learn to sail someday @hobby` → *Learn to sail*, parked. If the line also has a date, the word stays in the title (`Plan someday trip friday` is due Friday). `tonight` and `this evening` make the task due today and mark it for **This Evening**, a group below the day's tasks in Today; a time still sets the due time (`Call Ana tonight at 8pm`). Before this, `tonight` only meant today; the date is the same, the task now also shows the moon. Each gets its own chip.
 
@@ -121,6 +122,7 @@ Words like `on` and `due` in front of a date are removed with it (`Pay bill on F
 | Dutch | `ooit` | `vanavond` |
 | Polish | `kiedyś` | `dziś wieczorem` |
 | Russian | `когда-нибудь` | `сегодня вечером` |
+| Swedish | `någon gång`, `nån gång` | `ikväll`, `i kväll` |
 
 **Energy.** With **Energy levels** on ([Set up](method/set-up.md#energy-levels)), `~deep`, `~medium` and `~low`, or any start of them (`~d`, `~me`, `~L`), set the task's energy, in every language and in any letter case: `Draft the strategy #Work ~deep +2h` → *Draft the strategy*, in Work, 2 hours, Deep. The chip reads "Deep energy"; typing `~` suggests the three, and on a phone the lightning tool under the line starts one. The last one on the line wins. `~` followed by anything else stays in the title (`Dinner for ~6 people`), and with Energy levels off the token is not read.
 
@@ -137,6 +139,7 @@ Words like `on` and `due` in front of a date are removed with it (`Pay bill on F
 | Dutch | `deze week` | `ergens volgende week` | `deze maand` | `ergens volgende maand` | `dit kwartaal` | `volgend kwartaal` |
 | Polish | `w tym tygodniu` | `kiedyś w przyszłym tygodniu` | `w tym miesiącu` | `kiedyś w przyszłym miesiącu` | `w tym kwartale` | `w przyszłym kwartale` |
 | Russian | `на этой неделе` | `как-нибудь на следующей неделе` | `в этом месяце` | `как-нибудь в следующем месяце` | `в этом квартале` | `в следующем квартале` |
+| Swedish | `denna vecka`, `i veckan` | `någon gång nästa vecka` | `denna månad` | `någon gång nästa månad` | `detta kvartal` | `nästa kvartal` |
 
 Every "this" phrase also has its "sometime" form (`sometime this month`, `irgendwann diese Woche`, …).
 
@@ -153,6 +156,7 @@ Every "this" phrase also has its "sometime" form (`sometime this month`, `irgend
 | Dutch | `vanochtend`, `vanmorgen`, `vanmiddag` | `ochtend`, `middag`, `avond`, `'s ochtends`, `'s middags`, `'s avonds` |
 | Polish | `dziś rano`, `dziś po południu` | `rano`, `po południu`, `wieczorem` |
 | Russian | `сегодня утром`, `сегодня днём` | `утром`, `днём`, `вечером` |
+| Swedish | `i förmiddag`, `i eftermiddag` | `morgon`, `förmiddag`, `bitti`, `eftermiddag`, `kväll` |
 
 When a line has two dates, the first one counts and the second stays in the title. The same goes for a second time, deadline, project, priority or estimate.
 
@@ -162,7 +166,7 @@ When a line has two dates, the first one counts and the second stays in the titl
 
 ## Languages
 
-Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian, Latvian and Catalan**, and **Simplified Chinese** is read without spaces between words: its reader is downloaded only when Chinese is among your languages. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
+Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian, Latvian, Catalan and Swedish**, and **Simplified Chinese** is read without spaces between words: its reader is downloaded only when Chinese is among your languages. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
 
 | | Examples |
 | --- | --- |
@@ -177,12 +181,13 @@ Vocabulary is bundled for **English, German, French, Italian, Spanish, Portugues
 | Simplified Chinese | `明天下午3点开会`, `后天`, `周五上午9点半`, `下周五`, `这周六`, `3月5日`, `3天后`, `每天`, `每周一三五`, `每个工作日`, `每两周`, `每月15号`, `周五前`, `截止下周五`, `今晚`, `有空的时候` |
 | Latvian | `šodien`, `rīt plkst. 15:30`, `parīt`, `pirmdien`, `nākamajā pirmdienā`, `pēc 3 dienām`, `12. novembrī`, `katru pirmdienu`, `katru 2. nedēļu pirmdienā`, `ik pēc 3 dienām`, `līdz pirmdienai`, `atgādini man 30 minūtes pirms` |
 | Catalan | `avui`, `demà a les 15:30`, `demà passat`, `el proper dilluns`, `dimarts que ve`, `d’aquí a 3 dies`, `12 de novembre`, `3 d’octubre`, `a les 14 h`, `migdia`, `cada dilluns i dijous`, `cada primer dilluns del mes`, `més endavant`, `recorda-m’ho 30 minuts abans` |
+| Swedish | `idag`, `imorgon kl 15`, `i övermorgon`, `på fredag`, `nästa måndag`, `om 3 dagar`, `om en vecka`, `15 mars`, `kl. 9.30`, `kl halv 4`, `varje fredag`, `varannan vecka`, `den 25 varje månad`, `påminn mig 30 min innan` |
 
 In Chinese, `下周五` is Friday of next week and `这周一` stays text once it has passed; an hour from 1 to 6 without `上午` or `下午` is the afternoon (`三点开会` is 15:00); `周五前` makes Friday the deadline.
 
 Ordinal weekdays work in every language, with the ordinal words or a number with its suffix (`2nd`, `2.`, `2º`, `2e`): `am zweiten Montag`, `dritten Freitag im November`, `le 2e lundi de novembre`, `secondo lunedì`, `tercer viernes de noviembre`, `segunda segunda-feira`, `última sexta`. In Portuguese, `segunda` and `quarta` count as *second* and *fourth* only right before a weekday; alone they are Monday and Wednesday.
 
-Accents are optional (`manana`, `nachsten`, `fevrier` work too). Two-letter German abbreviations need their dot (`Mi.`, `Do.`) so ordinary words like *do* and *so* are not mistaken for weekdays. Two-letter Dutch abbreviations (`ma`, `di`, `wo`, `do`, `vr`, `za`, `zo`) count only next to a date: after `op`, `elke` or `volgende`, or before a day and month or a time (`op ma`, `ma 1 mrt`, `ma om 9 uur`), so `Bel ma` stays *Bel ma*. A weekday right before a full date names that date in every language (`Monday, March 3`). Polish and Russian weekdays and months are read in the forms people type: `w środę`, `do piątku`, `12 listopada`; `в среду`, `до пятницы`, `12 ноября`. In Dutch, `half 4` is half past three: `om half 4` is 03:30 and `om half 4 's middags` 15:30; `'s ochtends`, `'s middags`, `'s avonds` and `'s nachts` after a time work like *am* and *pm* (`om 8 uur 's avonds` is 20:00).
+Accents are optional (`manana`, `nachsten`, `fevrier` work too). Two-letter German abbreviations need their dot (`Mi.`, `Do.`) so ordinary words like *do* and *so* are not mistaken for weekdays. Two-letter Dutch abbreviations (`ma`, `di`, `wo`, `do`, `vr`, `za`, `zo`) count only next to a date: after `op`, `elke` or `volgende`, or before a day and month or a time (`op ma`, `ma 1 mrt`, `ma om 9 uur`), so `Bel ma` stays *Bel ma*. A weekday right before a full date names that date in every language (`Monday, March 3`). Polish and Russian weekdays and months are read in the forms people type: `w środę`, `do piątku`, `12 listopada`; `в среду`, `до пятницы`, `12 ноября`. In Dutch, `half 4` is half past three: `om half 4` is 03:30 and `om half 4 's middags` 15:30; `'s ochtends`, `'s middags`, `'s avonds` and `'s nachts` after a time work like *am* and *pm* (`om 8 uur 's avonds` is 20:00). Swedish works the same way: `kl halv 4` is 03:30, and `på morgonen`, `på kvällen`, `fm` and `em` after a time work like *am* and *pm* (`kl 7 på kvällen` is 19:00). The Swedish abbreviations `mån`, `sön` and `tor` count only next to a date, as the Dutch ones do, since without accents they are the words *man*, *son* and the name *Tor*. Swedish ordinal numbers with a colon (`15:e`) are not read yet: write `den 15`.
 
 ## Views and defaults
 
@@ -252,6 +257,8 @@ Spoken forms of the tokens are turned into their typed forms first, in the activ
 | "write report for thirty minutes", "one hour and fifteen minutes" | `write report +30m`, `+75m` |
 | "ping Ana in two hours" | `ping Ana in 2 hours` |
 | "um neun Uhr dreißig", "alle nove", "a las diez", "à neuf heures", "às onze" | `um 9:30`, `alle 9`, `a las 10`, `à 9 heures`, `às 11` |
+
+A line you dictate to Siri or on the Apple Watch is read the same way, and a request at its start is dropped: "remind me to call Marco tomorrow at nine" adds **call Marco**, due tomorrow at 9:00 (also *ricordami di*, *erinnere mich daran*, *rappelle-moi de*, *recuérdame que*, *lembra-me de*); "remind me at 9" stays a reminder. A line you type keeps every word.
 
 Trigger words per language: *hashtag* (all), *project / Projekt / projet / progetto / proyecto / projeto* (only before an existing project's name), *label / Etikett / étiquette / etichetta / etiqueta*, and *priority / Priorität / priorité / priorità / prioridad / prioridade* followed by one to four. Numbers are only converted next to a time, priority or duration cue, so "buy two apples" stays as it is.
 

@@ -369,7 +369,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
           { kind: 'action', id: 'tomorrow', label: t('Tomorrow'), icon: 'calendar-days', onSelect: run({ kind: 'due', pick: 'tomorrow' }) },
           { kind: 'action', id: 'next-week', label: t('Next week'), icon: 'calendar-range', onSelect: run({ kind: 'due', pick: 'next-week' }) },
           { kind: 'action', id: 'no-date', label: t('No date'), icon: 'x', onSelect: run({ kind: 'due', pick: null }) },
-          { kind: 'action', id: 'pick-date', label: t('Pick a date…'), icon: 'calendar-days', onSelect: a.pickDate },
+          { kind: 'action', id: 'pick-date', label: t('Pick a date…'), icon: 'calendar-days', shortcut: keysOf('list.date'), onSelect: a.pickDate },
         ] },
       ] as ActionItem[]),
       ...(parked ? [{ kind: 'action', id: 'unpark', label: t('Bring back from Someday'), icon: 'archive', shortcut: keysOf('list.park'), onSelect: () => { act(unparkWithUndo(ids[0])) } } as ActionItem] : []),
@@ -387,7 +387,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
     ] },
     { items: [
       ...(n === 1 ? [...addItems(ids[0], a.reorder, d.edges), ...reorderItem(ids[0], a.reorder, d.edges), ...nestItems(ids[0], a.reorder, d.edges), ...(a.reorder?.contextActions?.(d.tasks[0]) ?? [])] : []),
-      { kind: 'picker', id: 'move', label: t('Move to project'), icon: 'folder-input', picker: {
+      { kind: 'picker', id: 'move', label: t('Move to project'), icon: 'folder-input', shortcut: keysOf('list.move'), picker: {
         title: t('Move to project'), placeholder: t('Find a project…'),
         // Every workspace's projects, grouped, the current one first, as in the task's project picker (move-menu-every-workspace).
         source: d.workspaces ? projectsByWorkspace(d.workspaces, d.everyProject ?? d.projects, { memberships: d.memberships }) : projectSource(d.projects, { memberships: d.memberships }),
@@ -564,6 +564,9 @@ export function BulkActionsMenu({ ids, open, onOpenChange, trigger, triggerClass
  */
 type BulkDialog = { kind: 'review'; title: string; plan: ReviewPlan } | { kind: 'date'; ids: readonly string[] }
 const bulkDialog = createStore<BulkDialog | null>('bulkDialog', null)
+
+/** "Date for N tasks" for `ids`, as Pick a date… opens it; `t` in a list (date-and-move-keys). */
+export function openDateForTasks(ids: readonly string[]): void { bulkDialog.set({ kind: 'date', ids }) }
 
 /** Renders the menu's follow-up dialog when one is asked. Mounted once by the Shell. */
 export function BulkDialogHost() {

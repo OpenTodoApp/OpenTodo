@@ -757,6 +757,8 @@ export interface RuleActions extends Omit<OnDropRule, 'due'> {
   comment?: { text: string }
   notify?: true
   webhook?: { webhook_id: string }
+  /** A routine's Change tasks step only (ruleval.ParseStepActions): move the tasks to the Trash. */
+  trash?: true
 }
 
 /** One run of an automation rule (GET /api/v1/rules/{id}/runs); titles are never stored. */

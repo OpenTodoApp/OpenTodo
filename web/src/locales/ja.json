@@ -6346,6 +6346,7 @@
   "moved to {project}": "{project} に移動しました",
   "moved|version": "移動",
   "moves to Someday": "いつかへ移動",
+  "moves to the Trash": "ゴミ箱へ移動",
   "moves to {time}": "{time} に移動",
   "must start with \"every\"": "\"every\" で始める必要があります",
   "names of members and groups of shared projects and workspaces": "共有プロジェクトとワークスペースのメンバーとグループの名前",
@@ -6859,7 +6860,6 @@
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, other {#か月前}}",
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, other {ほかに締め切り#件}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, other {さらに#件のファイルが含まれませんでした：1回の共有は最大10件です。}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, other {ほかに習慣#件}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, other {ほかに#件一致、入力を続けてください}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, other {ほかにルーティン#件}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, other {ほかにタスク#件}}",
@@ -8402,5 +8402,10 @@
   "More actions…": "その他の操作…",
   "Copy as text": "テキストとしてコピー",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {# 件のタスクをコピーしました}}",
-  "Subtotal": "小計"
+  "Subtotal": "小計",
+  "A subtask stays in its parent’s project": "サブタスクは親タスクのプロジェクトに残ります",
+  "Stays in the project of the task above": "上のタスクのプロジェクトに残ります",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "選択中のタスク、またはチェックしたタスクに日付を設定（fri、3/11 と入力するか日を選んで Enter）",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "選択中のタスク、またはチェックしたタスクをプロジェクトに移動（入力して検索、Enter）",
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, other {Siri で追加した # 件のタスクがまだ登録されておらず、削除されます。}}"
 }

@@ -74,9 +74,11 @@ The app appears in the share sheet of other apps. A link, some text or files ope
 
 Ask Siri **"What's on today in OpenTodo"**: it answers with today's count, the overdue count and up to five tasks with their times, from the list the app last published, without opening the app or asking the server. While your phone is locked, or for an encrypted account that was locked at the time, it gives the counts only. A list from an earlier day comes with its date. **"Open Today in OpenTodo"** and **"Open quick add in OpenTodo"** open the app there. **"New note in OpenTodo"** opens a new note, and **"Record a voice note in OpenTodo"** opens the recording sheet.
 
+**"Add a task in OpenTodo"** asks what to add and saves it without opening the app or unlocking the phone. Say it as you would type it in [quick add](quick-add.md): "call the dentist Friday at ten, priority two". Siri answers **Added to OpenTodo** once the task is there. When the app cannot file it in a few seconds (no connection, or an encrypted account that is locked), Siri says it is saved on the device, and the app adds it the next time you open it or unlock it. Until then your words wait on the phone, protected by iOS but not by your encryption passphrase. "Tomorrow" still means the day after you said it. Up to 50 tasks can wait; signing out or changing the server deletes them, and the sign-out question says how many there are. Open the app once after updating it before you ask Siri; if Siri keeps saying that OpenTodo didn't answer, update your server.
+
 Siri also acts on the tasks you have. **"Complete a task in OpenTodo"** and **"Reschedule a task in OpenTodo"** ask which task, offering today's tasks and matching what you say, and Reschedule asks for the day. **"Find tasks in OpenTodo"** reads out up to five open tasks by their words, project or due day. The app answers these itself from what is on your phone, also offline, so the change syncs as any other. An encrypted account has to be unlocked first; if the app takes too long to answer, Siri says so and nothing changes.
 
-All eight are in the Shortcuts app, ready to use in your own shortcuts, and any of them can go on the Action Button (**Settings → Action Button → Shortcut**). To tick a chore where it happens, make a personal automation **When NFC tag is scanned** that runs **Complete a task** with that task chosen: a tap on the tag completes it (a repeating task moves to its next date). Siri knows the phrases in each of the app's languages that it speaks itself.
+All nine are in the Shortcuts app, ready to use in your own shortcuts, and any of them can go on the Action Button (**Settings → Action Button → Shortcut**). To tick a chore where it happens, make a personal automation **When NFC tag is scanned** that runs **Complete a task** with that task chosen: a tap on the tag completes it (a repeating task moves to its next date). Siri knows the phrases in each of the app's languages that it speaks itself.
 
 ## Widgets
 
@@ -84,7 +86,9 @@ All eight are in the Shortcuts app, ready to use in your own shortcuts, and any 
 
 **Today list** shows the same tasks as a plain list in every size, to tick off your day without opening the app: **Today** and how many are left at the top, then today's tasks and the overdue ones, each with the circle that completes it (iOS 17 and later), and **+N more** when they don't all fit. The small size shows titles only. Tap a task to open it, or anywhere else to open Today.
 
-On the **Lock Screen**, Today draws your day as a dial: the tasks with a time are dots on a clock face, the next one larger, with the minutes left to it beside it or under it.
+On the **Lock Screen**, Today draws your day as a dial: the tasks with a time are dots on a clock face, the next one larger, with the minutes left to it beside it or under it. Titles there are hidden while the phone is locked if you turned off **Lock Screen Widgets** under **Settings → Face ID & Passcode**.
+
+**Add task** is a button that opens quick add, for the Home Screen and the Lock Screen. On iOS 18 and later there is also an **Add task** button for Control Center, the corners of the Lock Screen and the Action Button.
 
 **Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace the same way, with the same circles; tap outside a task to open the Inbox.
 
@@ -156,7 +160,7 @@ On an iPad, or any window 600 pt wide or more, the app shows its own sidebar bes
 
 ## Apple Watch
 
-The Apple Watch app shows Today from your iPhone: tap a task to complete it, and the **+** adds one by dictation, scribble or keyboard, as quick add on the phone would read it. It has two complications. **Today**, in a round slot, shows one number: the minutes to your next task when it is less than an hour away, with a ring that closes as it nears, otherwise how many tasks are left today, in the day's ring, and a tick when nothing is left; in a corner, the line at the top or a wide slot it shows the minutes and the next task. **Add task** is a + that opens a new task: tap the button and say it, with its day and time ("Call Marco tomorrow at 9"). The watch never syncs or talks to your server itself: everything goes through the OpenTodo app on your iPhone, which answers even when it is closed. While an encrypted account is locked, the watch shows the count only.
+The Apple Watch app shows Today from your iPhone: tap a task to complete it, and the **+** adds one by dictation, scribble or keyboard, as quick add on the phone would read it. It has two complications. **Today**, in a round slot, shows one number: the minutes to your next task when it is less than an hour away, with a ring that closes as it nears, otherwise how many tasks are left today, in the day's ring, and a tick when nothing is left; in a corner, the line at the top or a wide slot it shows the minutes and the next task. **Add task** is a + that opens a new task: tap the button, or double tap on a watch that has the gesture, and say it, with its day and time ("Call Marco tomorrow at 9"). Spoken forms work as in [quick add by voice](quick-add.md#voice): "priority two" sets the priority, and "remind me to" at the start is dropped. The watch never syncs or talks to your server itself: everything goes through the OpenTodo app on your iPhone, which answers even when it is closed. While an encrypted account is locked, the watch shows the count only.
 
 It comes with the iPhone app: open the **Watch** app on your iPhone, find OpenTodo and tap **Install**.
 

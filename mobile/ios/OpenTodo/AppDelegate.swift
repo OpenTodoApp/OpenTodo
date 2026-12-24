@@ -9,6 +9,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         Reminders.shared.registerCategory()
         Notifications.shared.start()
         BackgroundRefresh.register()
+        // The Control Center button and Siri's Open quick add (apple-shortcuts D5).
+        OpenQuickAddIntent.open = { ShortcutRoute.quickAdd(AppModel.shared) }
         // The Apple Watch companion (watch-companion-ios D1): the phone is its only way in.
         WatchSessionHost.shared.activate()
         // The Today widget's ticks wait for the app (ios-widget-complete D3). A scene-based

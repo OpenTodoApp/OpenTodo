@@ -43,7 +43,7 @@ type ViewResult struct {
 	Warnings []string
 }
 
-// ViewTasks evaluates one saved view for uid at now. The rows are read with
+// ViewTasks evaluates a list (a saved view or an unsaved query) for uid at now. The rows are read with
 // ctx, so a token's workspace limit applies. A query that no longer parses is
 // a *filter.SyntaxError.
 func ViewTasks(ctx context.Context, db *sql.DB, syncSvc *opsync.Service, now time.Time, uid string, view opsync.Entity) (ViewResult, error) {
@@ -55,6 +55,18 @@ func ViewTasks(ctx context.Context, db *sql.DB, syncSvc *opsync.Service, now tim
 	if w.encrypted {
 		return ViewResult{}, ErrViewEncrypted
 	}
+	// Saved lists without a workspace use the default. A preview without
+	// a workspace searches every row the request can read.
+	ws := view.String("workspace_id")
+	if ws == "" && view.String("id") != "" {
+		ws = w.partition().Default
+	}
+	if ws != "" {
+		w = w.inWorkspace(ws)
+		if w == nil {
+			return ViewResult{}, ErrWorkspaceGone
+		}
+	}
 	query := view.String("query")
 	if strings.TrimSpace(query) == "" {
 		return ViewResult{}, ErrViewNoQuery
@@ -65,17 +77,6 @@ func ViewTasks(ctx context.Context, db *sql.DB, syncSvc *opsync.Service, now tim
 	}
 	if ast == nil {
 		return ViewResult{}, ErrViewNoQuery
-	}
-	// The view's workspace, the default one for a view without one; an
-	// account without workspaces reads everything.
-	ws := view.String("workspace_id")
-	if ws == "" {
-		ws = w.partition().Default
-	}
-	if ws != "" {
-		if b := w.inWorkspace(ws); b != nil {
-			w = b
-		}
 	}
 	// Completed tasks: Show reads the query as (query) & (open | completed),
 	// unless it names a state itself (views-and-display D4).

@@ -2,12 +2,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect, useState } from 'react'
 import { Badge, Dialog, Icon, IconButton, SegmentedControl } from '../../ui'
 import type { FacetPart } from '../../lib/facets'
-import { useLabels, useProjects, useTask } from '../../lib/localData'
+import { useAllTaskRows, useLabels, useProjects, useTask } from '../../lib/localData'
 import { setDayParts } from '../../lib/dayParts'
-import { updateTask } from '../../lib/ops'
+import { createTask, updateTask } from '../../lib/ops'
 import { seedInbox, seedTracking, seeded, TOMORROW, withSeed } from '../stories/fixtures'
 import { Facets } from './Facets'
 import { FacetLine } from './FacetLine'
+import { TaskDetail } from './TaskDetail'
 import { TimeTab } from './TimeTab'
 
 // The task panel's anatomy (OpenSpec change task-panel-facets, web-app "Task panel
@@ -24,15 +25,18 @@ const label = (id: string, name: string, color: string) => ({ id, name, color, p
 function Header({ title, done = false, readOnly = false, priority = 4 }: { title: string; done?: boolean; readOnly?: boolean; priority?: 1 | 2 | 3 | 4 }) {
   const ring = { 1: 'border-p1 bg-p1/55', 2: 'border-p2 bg-p2/25', 3: 'border-p3', 4: 'border-p4' }[priority]
   return (
-    <div data-panel-header className="flex items-start gap-2 border-b border-default px-4 py-2">
-      <span className="flex h-6 shrink-0 items-center">
+    <div data-panel-header className="flex items-start gap-2 border-b border-default px-4 py-3">
+      <span className="flex h-(--text-title--line-height) shrink-0 items-center">
         <button type="button" aria-label={done ? 'Reopen task' : 'Complete task'} aria-pressed={done} disabled={readOnly} className="touch-target inline-flex shrink-0 items-center justify-center rounded-full">
           <span className={`flex size-[18px] items-center justify-center rounded-full border-2 ${done ? 'bg-faint border-input text-on-accent' : ring}`}>{done && <Icon name="check" size="xs" />}</span>
         </button>
       </span>
       <input className={`min-w-0 flex-1 bg-transparent text-title font-semibold text-strong focus:outline-none ${done ? 'text-faint line-through' : ''}`} defaultValue={title} readOnly={readOnly} aria-label="Title" />
-      <IconButton icon="ellipsis" label="Task actions" />
-      <IconButton icon="x" label="Close" />
+      <div className="-me-1.5 pointer-coarse:-me-3 flex h-(--text-title--line-height) shrink-0 items-center gap-1 self-start">
+        <IconButton icon="clock" label="Start focus" size="sm" iconSize="md" />
+        <IconButton icon="ellipsis" label="Task actions" size="sm" iconSize="md" />
+        <IconButton icon="x" label="Close" size="sm" iconSize="md" />
+      </div>
     </div>
   )
 }
@@ -273,4 +277,41 @@ function SeededTimeTab() {
 export const Time: StoryObj = {
   ...withSeed(seedTracking),
   render: () => <SeededTimeTab />,
+}
+
+/**
+ * The real panel (`TaskDetail`) on seeded tasks, so the visual check sees its header as it ships:
+ * the checkbox, the title's first line and the actions on one line in the middle of the header,
+ * Close's icon box on the padding's edge, for a short title, a title over two lines and a subtask
+ * under its path.
+ */
+function SeededPanel({ pick }: { pick: 'task' | 'long' | 'subtask' }) {
+  const projects = useProjects()
+  const labels = useLabels()
+  const child = useAllTaskRows().find((row) => row.parent_id)
+  const id = pick === 'subtask' ? child?.id : pick === 'long' ? seeded.longTitle : seeded.inboxTask
+  if (!id) return null
+  return (
+    <div className="-m-4 flex h-[30rem] w-full max-w-[26rem] flex-col border-e border-default">
+      <TaskDetail variant="dialog" taskId={id} projects={projects} labelMap={new Map(labels.map((l) => [l.id, l]))} onClose={noop} />
+    </div>
+  )
+}
+
+export const RealHeader: StoryObj = {
+  ...withSeed(seedInbox),
+  render: () => <SeededPanel pick="task" />,
+}
+
+export const RealHeaderLongTitle: StoryObj = {
+  ...withSeed(async () => {
+    await seedInbox()
+    seeded.longTitle = await createTask({ title: 'Email the cutting board company about the warped board and the replacement' })
+  }),
+  render: () => <SeededPanel pick="long" />,
+}
+
+export const RealHeaderSubtask: StoryObj = {
+  ...withSeed(seedInbox),
+  render: () => <SeededPanel pick="subtask" />,
 }

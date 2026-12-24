@@ -447,4 +447,13 @@ var vxCases = []vxDef{
 			r.write("Home.md", r.read("Home.md")+"- [ ] Created ➕ 2026-10-30\n")
 			r.sync(vxOpts{name: "edits"})
 		}},
+	{name: "line-breaks", desc: "a line break in a task's title is a space in the file, and reading the file back changes nothing",
+		run: func(r *vxRec) {
+			home(r)
+			r.put("task", "t-rent", map[string]any{"title": "Pay rent\n\n- [ ] not a task"})
+			r.sync(vxOpts{name: "init", init: true, device: "vault:vectors"})
+			r.replace("Home.md", "- [ ] Water the plants", "- [x] Water the plants")
+			r.sync(vxOpts{name: "file changed"})
+			r.sync(vxOpts{name: "idle"})
+		}},
 }

@@ -106,6 +106,17 @@ export async function completeUndoable(id: string, completed: boolean, opts: { n
   const task = tasks[0]
   if (!task) return { entry: null, label: '' }
   const now = opts.now ?? Date.now()
+  // Completing an overdue habit from a list, the panel or a key is its check-in (#3564):
+  // today gets the record, not the day it fell behind on. Loaded only for a habit.
+  if (completed && task.habit && !task.completed_at) {
+    const { isOverdueToday, planOverdueCheckIn } = await import('./habitActions')
+    const today = opts.today ?? logicalToday()
+    const overdue = isOverdueToday(task, today) ? planOverdueCheckIn(task, await lineageRows(id), false, now, today) : null
+    if (overdue) {
+      const result = await apply([...overdue, ...await trackingStops(id, now)], tickLabel(task, completed))
+      return { ...result, completed: !!result.entry }
+    }
+  }
   const changes = completed ? planComplete([task], all, now, opts.today ?? logicalToday(), await membershipMap(), await keepsSubtasksNow()) : planReopen([task])
   // Completing ends the person's running entry on the task in the same step (time-tracking "Complete stops tracking").
   if (completed && !task.completed_at) changes.push(...await trackingStops(id, now))

@@ -139,6 +139,7 @@ targets:
       - path: Shared/Contract
       - path: OpenTodo/WidgetPublication.swift
       - path: Shared/Watch/DayDial.swift
+      - path: Shared/QuickAddIntent.swift
       - path: OpenTodo/FocusActivity.swift
       - path: OpenTodo/Store.swift
       - path: OpenTodo/JSON.swift

@@ -33,7 +33,10 @@ export function vaultStatusText(s: VaultStatus, self: string): string {
         ? tr('Synced by {label}, whose lease runs until {time}. This device does not sync the folder.', { label: s.owner.label, time: time(s.leaseUntil) })
         : tr('Synced by {label}, last renewed until {time}. This device does not sync the folder unless you take over.', { label: s.owner.label, time: time(s.leaseUntil) })
     case 'tasknotes': return tr('This folder has a TaskNotes folder linked; keep syncing it with ot vault.')
-    case 'trash': return tr('{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.', { n: s.n })
+    case 'trash': return [
+      s.n > 0 ? tr('{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.', { n: s.n }) : '',
+      s.lines > 0 ? tr('{n} tasks deleted in OpenTodo still have lines in your notes, so this sync would take those {n} lines out. Nothing was changed.', { n: s.lines }) : '',
+    ].filter(Boolean).join(' ')
     case 'failed': return tr('The last sync failed: {reason} Next try at {time}.', { reason: s.message, time: time(s.retryAt) })
   }
 }
@@ -76,7 +79,11 @@ export class VaultSection {
     status.settingEl.addClass('opentodo-vault-status')
     status.addButton((b) => b.setButtonText(tr('Sync now')).setDisabled(vs.status.kind === 'syncing').onClick(() => void vs.run('command')))
     if (vs.status.kind === 'owned') status.addButton((b) => warning(b.setButtonText(tr('Take over syncing here')).onClick(() => void this.takeOver())))
-    if (vs.status.kind === 'trash') status.addButton((b) => warning(b.setButtonText(tr('Move them to the Trash')).onClick(() => void vs.allowTrash())))
+    const st = vs.status
+    if (st.kind === 'trash') {
+      const label = st.n === 0 ? tr('Take them out') : tr('Move them to the Trash')
+      status.addButton((b) => warning(b.setButtonText(label).onClick(() => void vs.allowTrash())))
+    }
     if (vs.status.kind === 'locked') status.addButton((b) => b.setButtonText(tr('Unlock OpenTodo')).setCta().onClick(() => this.plugin.unlock()))
     if (this.message) el.createEl('p', { cls: 'setting-item-description mod-warning', text: this.message })
     new Setting(el).setName(tr('Turn off')).setDesc(tr('The files and the folder’s state stay. This device stops syncing them and gives up the folder, so another device or ot vault can sync it.'))

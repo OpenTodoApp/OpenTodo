@@ -1,8 +1,7 @@
-# TODO translate
-Your OpenTodo email is being changed
+S’està canviant el teu correu d’OpenTodo
 
-This is a security notice from OpenTodo.
+Aquest és un avís de seguretat d’OpenTodo.
 
-Someone signed in to the account {{.Email}} at {{.Origin}} asked to change its sign-in email. The change happens only when the link sent to the new address is opened.
+Algú amb la sessió iniciada al compte {{.Email}} a {{.Origin}} ha demanat canviar-ne el correu d’inici de sessió. El canvi només es fa quan s’obre l’enllaç enviat a la nova adreça.
 
-If this was you, there is nothing to do. If it was not, sign in, change your password and sign out everywhere, or ask the owner of the server for help.
+Si has estat tu, no cal que facis res. Si no, inicia la sessió, canvia la contrasenya i tanca la sessió a tot arreu, o demana ajuda al propietari del servidor.

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"maps"
+	"slices"
 	stdsync "sync"
 )
 
@@ -82,32 +83,19 @@ func (s *Service) partition(ctx context.Context, r *reach, userID string) (*Part
 // deleted projects and tasks included.
 func (s *Service) buildPartition(ctx context.Context, userID string) (*Partition, error) {
 	base := context.WithoutCancel(context.WithValue(ctx, reachKey{}, nil))
-	p := &Partition{Known: map[string]bool{}, Projects: map[string]PartitionProject{}, Tasks: map[string]PartitionTask{}}
 	ws, err := s.workspacesAll(base, userID)
 	if err != nil {
 		return nil, err
-	}
-	for _, w := range ws {
-		p.Known[w.ID] = true
-		if w.Default {
-			p.Default = w.ID
-		}
 	}
 	projects, err := s.listEntitiesAll(base, userID, "project", true, nil, nil)
 	if err != nil {
 		return nil, err
 	}
-	for _, e := range projects {
-		p.Projects[e.String("id")] = PartitionProject{WorkspaceID: e.String("workspace_id"), ParentID: e.String("parent_id")}
-	}
 	tasks, err := s.listEntitiesAll(base, userID, "task", true, nil, nil)
 	if err != nil {
 		return nil, err
 	}
-	for _, e := range tasks {
-		p.Tasks[e.String("id")] = PartitionTask{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id"), ParentID: e.String("parent_id")}
-	}
-	return p, nil
+	return NewPartition(ws, projects, tasks), nil
 }
 
 // reachReadable are entities every reach may read but never write (D2).
@@ -182,6 +170,39 @@ func (s *Service) filterReach(ctx context.Context, userID, entity string, list [
 		}
 	}
 	return out, nil
+}
+
+// LimitTaskReferences removes links to tasks outside a REST caller's reach.
+// A personal task can depend on a task in another personal workspace. Only
+// edit the response rows, never the stored dependencies.
+func (s *Service) LimitTaskReferences(ctx context.Context, userID string, rows []Entity) error {
+	r := reachOf(ctx)
+	if r == nil || len(rows) == 0 {
+		return nil
+	}
+	p, err := s.partition(ctx, r, userID)
+	if err != nil {
+		return err
+	}
+	hidden := func(id string) bool {
+		_, known := p.Tasks[id]
+		return !known || !r.in[p.Task(id)]
+	}
+	for _, row := range rows {
+		for _, key := range []string{"parent_id", "series_id"} {
+			if id := row.String(key); id != "" && hidden(id) {
+				delete(row, key)
+			}
+		}
+		if raw := row["blocked_by"]; !IsNull(raw) {
+			var ids []string
+			if err := json.Unmarshal(raw, &ids); err != nil {
+				return err
+			}
+			row["blocked_by"] = JSONOf(slices.DeleteFunc(ids, hidden))
+		}
+	}
+	return nil
 }
 
 // reachIDs are the ids of one kind ctx may read, deleted ones too.

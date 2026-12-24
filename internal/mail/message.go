@@ -81,7 +81,7 @@ type RequestVars struct {
 }
 
 // Languages are the supported message languages, English first.
-var Languages = []string{"en", "de", "fr", "es", "it", "pt", "zh", "nl", "tr", "pl"}
+var Languages = []string{"en", "de", "fr", "es", "it", "pt", "zh", "nl", "tr", "pl", "ca", "ru", "sv"}
 
 // Vars are the only values a template sees: the server origin, the link and its
 // expiry, the recipient address, the inviter's display name and a project
@@ -200,6 +200,9 @@ var units = map[string][2][2]string{ // lang → {hours {one, many}, days {one, 
 	"nl": {{"uur", "uren"}, {"dag", "dagen"}},
 	"tr": {{"saat", "saat"}, {"gün", "gün"}},
 	"pl": {{"godz.", "godz."}, {"dzień", "dni"}},
+	"ca": {{"hora", "hores"}, {"dia", "dies"}},
+	"ru": {{"ч", "ч"}, {"дн.", "дн."}},
+	"sv": {{"timme", "timmar"}, {"dag", "dagar"}},
 }
 
 // formatExpiry writes a duration in hours up to two days and in whole days beyond.
@@ -229,10 +232,13 @@ var roleNames = map[string]map[string]string{
 	"zh": {"admin": "管理员", "editor": "编辑者", "viewer": "查看者", "member": "成员"},
 	"nl": {"admin": "beheerder", "editor": "bewerker", "viewer": "lezer", "member": "lid"},
 	"tr": {"admin": "yönetici", "editor": "düzenleyici", "viewer": "izleyici", "member": "üye"},
+	"ca": {"admin": "administrador", "editor": "editor", "viewer": "lector", "member": "membre"},
+	"ru": {"admin": "администратор", "editor": "редактор", "viewer": "читатель", "member": "участник"},
+	"sv": {"admin": "admin", "editor": "redigerare", "viewer": "läsare", "member": "medlem"},
 }
 
 // someone stands in for an inviter without a display name (the address is never shown).
-var someone = map[string]string{"en": "Someone", "de": "Jemand", "fr": "Quelqu'un", "es": "Alguien", "it": "Qualcuno", "pt": "Alguém", "zh": "有人", "nl": "Iemand", "tr": "Birisi", "pl": "Ktoś"}
+var someone = map[string]string{"en": "Someone", "de": "Jemand", "fr": "Quelqu'un", "es": "Alguien", "it": "Qualcuno", "pt": "Alguém", "zh": "有人", "nl": "Iemand", "tr": "Birisi", "pl": "Ktoś", "ca": "Algú", "ru": "Кто-то", "sv": "Någon"}
 
 // langTag is the shipped language of one lowercase Accept-Language tag, as the
 // web app resolves it (web/src/lib/i18n/locale.ts resolveLanguage): the primary

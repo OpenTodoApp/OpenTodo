@@ -6219,6 +6219,7 @@
   "moved to {project}": "die Aufgabe nach {project} verschoben",
   "moved|version": "verschoben",
   "moves to Someday": "verschiebt nach Irgendwann",
+  "moves to the Trash": "verschiebt in den Papierkorb",
   "moves to {time}": "wird auf {time} verschoben",
   "must start with \"every\"": "muss mit „every“ beginnen",
   "names of members and groups of shared projects and workspaces": "Namen von Mitgliedern und Gruppen geteilter Projekte und Arbeitsbereiche",
@@ -6724,7 +6725,6 @@
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, one {vor # Monat} other {vor # Monaten}}",
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {# weitere Frist} other {# weitere Fristen}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {# weitere Datei wurde weggelassen: Eine Freigabe nimmt höchstens 10 auf.} other {# weitere Dateien wurden weggelassen: Eine Freigabe nimmt höchstens 10 auf.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {# weitere Gewohnheit} other {# weitere Gewohnheiten}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {# weiterer Treffer, tippe weiter} other {# weitere Treffer, tippe weiter}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {# weitere Routine} other {# weitere Routinen}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {# weitere Aufgabe} other {# weitere Aufgaben}}",
@@ -8402,5 +8402,10 @@
   "More actions…": "Weitere Aktionen…",
   "Copy as text": "Als Text kopieren",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# Aufgabe kopiert} other {# Aufgaben kopiert}}",
-  "Subtotal": "Zwischensumme"
+  "Subtotal": "Zwischensumme",
+  "A subtask stays in its parent’s project": "Eine Unteraufgabe bleibt im Projekt ihrer Aufgabe",
+  "Stays in the project of the task above": "Bleibt im Projekt der Aufgabe darüber",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Der ausgewählten Aufgabe oder den angehakten Aufgaben ein Datum geben (fri, 3/11 eingeben oder einen Tag wählen; Enter)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Die ausgewählte Aufgabe oder die angehakten Aufgaben in ein Projekt verschieben (zum Suchen tippen, Enter)",
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {# Aufgabe von Siri wurde noch nicht hinzugefügt und wird gelöscht.} other {# Aufgaben von Siri wurden noch nicht hinzugefügt und werden gelöscht.}}"
 }

@@ -6785,6 +6785,7 @@
   "moved to {project}": "{project} projesine taşındı",
   "moved|version": "taşındı",
   "moves to Someday": "Bir Gün’e taşır",
+  "moves to the Trash": "Çöp Kutusu’na taşır",
   "moves to {time}": "{time} zamanına taşır",
   "must start with \"every\"": "\"every\" ile başlamalıdır",
   "names of members and groups of shared projects and workspaces": "paylaşılan projelerin ve çalışma alanlarının üye ve grup adları",
@@ -7345,7 +7346,6 @@
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, one {# ay önce} other {# ay önce}}",
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {# son teslim tarihi daha} other {# son teslim tarihi daha}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {# dosya daha dışarıda bırakıldı: bir paylaşımda en fazla 10 dosya olabilir.} other {# dosya daha dışarıda bırakıldı: bir paylaşımda en fazla 10 dosya olabilir.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {# alışkanlık daha} other {# alışkanlık daha}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {# eşleşme daha, yazmaya devam edin} other {# eşleşme daha, yazmaya devam edin}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {# rutin daha} other {# rutin daha}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {# görev daha} other {# görev daha}}",
@@ -8402,5 +8402,10 @@
   "More actions…": "Diğer işlemler…",
   "Copy as text": "Metin olarak kopyala",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# görev kopyalandı} other {# görev kopyalandı}}",
-  "Subtotal": "Ara toplam"
+  "Subtotal": "Ara toplam",
+  "A subtask stays in its parent’s project": "Bir alt görev, üst görevinin projesinde kalır",
+  "Stays in the project of the task above": "Üstteki görevin projesinde kalır",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Seçili göreve veya işaretli görevlere tarih ver (fri, 3/11 yaz ya da bir gün seç; Enter)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Seçili görevi veya işaretli görevleri bir projeye taşı (bulmak için yaz, Enter)",
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {Siri’den gelen # görev henüz eklenmedi ve silinecek.} other {Siri’den gelen # görev henüz eklenmedi ve silinecek.}}"
 }

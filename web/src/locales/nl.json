@@ -6395,6 +6395,7 @@
   "moved to {project}": "verplaatst naar {project}",
   "moved|version": "verplaatst",
   "moves to Someday": "verplaatst naar Ooit",
+  "moves to the Trash": "verplaatst naar de prullenbak",
   "moves to {time}": "wordt naar {time} verplaatst",
   "must start with \"every\"": "moet beginnen met “every”",
   "names of members and groups of shared projects and workspaces": "namen van leden en groepen van gedeelde projecten en werkruimtes",
@@ -6904,7 +6905,6 @@
   "{n, plural, one {# minute} other {# minutes}}": "{n, plural, one {# minuut} other {# minuten}}",
   "{n, plural, one {# month ago} other {# months ago}}": "{n, plural, one {# maand geleden} other {# maanden geleden}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {# bestand extra weggelaten: een gedeelde link neemt maximaal 10 mee.} other {# bestanden extra weggelaten: een gedeelde link neemt maximaal 10 mee.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {nog # gewoonte} other {nog # gewoonten}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {# extra treffer, blijf typen} other {# meer treffers, blijf typen}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {# extra routine} other {# meer routines}}",
   "{n, plural, one {# more with a time} other {# more with a time}}": "{n, plural, one {# meer met een tijdstip} other {# meer met een tijdstip}}",
@@ -8402,5 +8402,10 @@
   "More actions…": "Meer acties…",
   "Copy as text": "Kopiëren als tekst",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# taak gekopieerd} other {# taken gekopieerd}}",
-  "Subtotal": "Subtotaal"
+  "Subtotal": "Subtotaal",
+  "A subtask stays in its parent’s project": "Een subtaak blijft in het project van de bovenliggende taak",
+  "Stays in the project of the task above": "Blijft in het project van de taak erboven",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Geef de geselecteerde taak of de aangevinkte taken een datum (typ fri, 3/11 of kies een dag; Enter)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Verplaats de geselecteerde taak of de aangevinkte taken naar een project (typ om te zoeken, Enter)",
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {# taak van Siri is nog niet toegevoegd en wordt verwijderd.} other {# taken van Siri zijn nog niet toegevoegd en worden verwijderd.}}"
 }

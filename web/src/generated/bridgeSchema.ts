@@ -1195,6 +1195,9 @@ export const DEFS: Record<string, Node> = {
       "section": {
         "type": "string",
         "maxLength": 200
+      },
+      "spoken": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -1924,7 +1927,8 @@ export const DEFS: Record<string, Node> = {
       "withdraw-reminders",
       "list-reorder",
       "list-move",
-      "row-details"
+      "row-details",
+      "capture"
     ],
     "x-since": 0
   },
@@ -1990,6 +1994,60 @@ export const DEFS: Record<string, Node> = {
       "denied"
     ],
     "x-since": 0
+  },
+  "ShellCaptureSource": {
+    "type": "string",
+    "enum": [
+      "siri",
+      "shortcut",
+      "widget",
+      "control"
+    ],
+    "x-since": 2
+  },
+  "ShellCapture": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "createdAt": {
+        "type": "integer"
+      },
+      "source": {
+        "$ref": "#/$defs/ShellCaptureSource"
+      }
+    },
+    "required": [
+      "id",
+      "text",
+      "createdAt",
+      "source"
+    ],
+    "additionalProperties": false,
+    "x-since": 2
+  },
+  "ShellCaptures": {
+    "type": "array",
+    "items": {
+      "$ref": "#/$defs/ShellCapture"
+    },
+    "maxItems": 50,
+    "x-since": 2
+  },
+  "ShellCaptureIds": {
+    "type": "array",
+    "items": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "maxItems": 50,
+    "x-since": 2
   },
   "ShellRoles": {
     "type": "object",
@@ -2509,6 +2567,7 @@ export const METHODS: Record<string, string> = {
   "withdrawReminders": "ShellReminderWithdrawals",
   "setSystemBars": "ShellSystemBars",
   "quickAddNotification": "ShellQuickAddRequest",
+  "ackCaptures": "ShellCaptureIds",
   "publishWidget": "ShellWidgetData"
 }
 

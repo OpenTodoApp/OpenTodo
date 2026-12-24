@@ -1,8 +1,7 @@
-# TODO translate
-Request resolved: {{.Title}}
+Sol·licitud resolta: {{.Title}}
 
-The team at {{.Origin}} marked your request "{{.Title}}" as resolved. If something is missing, answer on its page within 14 days and it opens again:
+L’equip de {{.Origin}} ha marcat com a resolta la teva sol·licitud «{{.Title}}». Si hi falta alguna cosa, respon a la seva pàgina en un termini de 14 dies i es tornarà a obrir:
 
 {{.Link}}
 
-The link does not expire.
+L’enllaç no caduca.

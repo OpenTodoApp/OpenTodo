@@ -1,0 +1,14 @@
+/* Siri phrases of the App Shortcuts (apple-shortcuts D4). Every phrase names the app with
+   ${applicationName}. A String Catalog needs iOS 17, so these are .strings files. */
+
+"Open Today in ${applicationName}" = "Öppna Idag i ${applicationName}";
+"Open quick add in ${applicationName}" = "Öppna snabbinmatning i ${applicationName}";
+"What do I have today in ${applicationName}" = "Vad har jag idag i ${applicationName}";
+"What's on today in ${applicationName}" = "Vad händer idag i ${applicationName}";
+"New note in ${applicationName}" = "Ny anteckning i ${applicationName}";
+"Record a voice note in ${applicationName}" = "Spela in en röstanteckning i ${applicationName}";
+"Complete a task in ${applicationName}" = "Slutför en uppgift i ${applicationName}";
+"Reschedule a task in ${applicationName}" = "Boka om en uppgift i ${applicationName}";
+"Find tasks in ${applicationName}" = "Hitta uppgifter i ${applicationName}";
+"Add a task in ${applicationName}" = "Lägg till en uppgift i ${applicationName}";
+"Add a task to ${applicationName}" = "Ny uppgift i ${applicationName}";

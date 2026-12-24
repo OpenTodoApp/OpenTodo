@@ -36,7 +36,7 @@ func searchFixture(t *testing.T, fillers int) *fixture {
 // searchJSON is search_tasks' answer over a snapshot.
 func searchJSON(t *testing.T, snap *snapshot, needle string, includeCompleted bool) string {
 	t.Helper()
-	list, _, err := page(snap.searchItems(needle, "", includeCompleted, time.UTC, "2030-01-10"), "", MaxItems)
+	list, _, err := page(snap.searchItems(needle, "", includeCompleted, true, time.UTC, "2030-01-10"), "", MaxItems)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,5 +106,28 @@ func TestSearchReadsEveryTaskWhenNeeded(t *testing.T) {
 	out := f.mustCall(agent("u1"), "search_tasks", map[string]any{"query": "zephyr"})
 	if n := len(out["tasks"].([]taskOut)); n != 4 {
 		t.Errorf("search over every task found %d, want 4", n)
+	}
+}
+
+// include_descriptions (#3536): false still finds a match by its description but leaves it out.
+func TestSearchWithoutDescriptions(t *testing.T) {
+	f := searchFixture(t, 0)
+	described := func(args map[string]any) (found bool, desc *string) {
+		out := f.mustCall(agent("u1"), "search_tasks", args)
+		for _, tk := range out["tasks"].([]taskOut) {
+			if tk.ID == "z3" {
+				return true, tk.Untrusted.Description
+			}
+		}
+		return false, nil
+	}
+	if found, d := described(map[string]any{"query": "zephyr"}); !found || d == nil || *d != "about ZEPHYR winds" {
+		t.Errorf("by default the match carries its description: found %v, %v", found, d)
+	}
+	if found, d := described(map[string]any{"query": "zephyr", "include_descriptions": false}); !found || d != nil {
+		t.Errorf("include_descriptions false: found %v, description %v, want found without it", found, d)
+	}
+	if _, err := f.call(agent("u1"), "search_tasks", map[string]any{"query": "zephyr", "include_descriptions": "no"}); err == nil {
+		t.Error("a non-boolean include_descriptions must be refused")
 	}
 }

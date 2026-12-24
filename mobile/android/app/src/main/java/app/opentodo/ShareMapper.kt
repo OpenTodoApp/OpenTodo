@@ -12,6 +12,13 @@ object ShareMapper {
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     /** `/share?title=…&text=…&url=…`, with `files=1` when files follow as the `opentodo-files` message. */
+    /** Whether [url] is the capture screen a share opens (`/share`), which the web app draws without its shell. */
+    fun isCapturePage(url: String): Boolean = try {
+        java.net.URI(url).path?.trimEnd('/') == "/share"
+    } catch (e: java.net.URISyntaxException) {
+        false
+    }
+
     fun path(subject: String?, text: String?, withFiles: Boolean): String {
         val params = ArrayList<String>()
         val t = text?.trim()?.take(MAX_TEXT).orEmpty()

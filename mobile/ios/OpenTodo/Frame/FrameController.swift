@@ -102,16 +102,46 @@ final class FrameHostView: UIView {
     /// The room the tab bar keeps at the bottom: the bar and the home indicator's area.
     var room: CGFloat { FrameBar.room + (window?.safeAreaInsets.bottom ?? safeAreaInsets.bottom) }
 
+    /// Where the bar or the rail is drawn now (duo-side-bar), worked out at each layout.
+    private(set) var side: FrameSide = .bottom
+
+    /// The edge the system keeps for bars, from iOS 27.1 (an iPhone Duo); none before.
+    var systemEdge: FrameSystemEdge {
+        if #available(iOS 27.1, *) {
+            switch traitCollection.verticalBarEdge {
+            case .leading: return .leading
+            case .trailing: return .trailing
+            default: return .none
+            }
+        }
+        return .none
+    }
+
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        setNeedsLayout()
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
+        side = FrameSide.of(edge: systemEdge, rtl: effectiveUserInterfaceLayoutDirection == .rightToLeft, tablet: tablet != nil,
+                            phone: traitCollection.userInterfaceIdiom == .phone, portrait: bounds.height > bounds.width)
         // Bounds and centre, not frames: the layers move by their transforms.
-        let side = tablet?.rail ?? 0
-        let content = CGRect(x: side, y: 0, width: max(bounds.width - side, 0), height: bounds.height)
-        // A task shows in a panel that floats 12 pt in from the trailing side, the top and the bottom.
+        let railRoom = tablet?.rail ?? 0
+        // The phone's bar on the side takes a strip of its own there (duo-side-bar).
+        let strip = tablet == nil && side.vertical ? FrameBar.strip + (side == .left ? safeAreaInsets.left : safeAreaInsets.right) : 0
+        // The tablet's rail along the bottom keeps a band as tall as the left rail is wide.
+        let band = tablet != nil && side == .bottom ? FrameRail.width + 12 + max(12, safeAreaInsets.bottom) : 0
+        let lead = side == .left ? railRoom + strip : 0
+        let trail = side == .right ? railRoom + strip : 0
+        let content = CGRect(x: lead, y: 0, width: max(bounds.width - lead - trail, 0), height: max(bounds.height - band, 0))
+        // A task shows in a panel that floats 12 pt in from the trailing side, the top and the bottom,
+        // beside the rail when the rail is on the right.
         let inset = FrameRail.panelInset
         let pageRect = tablet?.panel.map { w in
-            let top = max(inset, safeAreaInsets.top), bottom = max(inset, safeAreaInsets.bottom)
-            return CGRect(x: bounds.width - max(inset, safeAreaInsets.right) - w, y: top, width: w, height: max(bounds.height - top - bottom, 0))
+            let top = max(inset, safeAreaInsets.top), bottom = band > 0 ? band : max(inset, safeAreaInsets.bottom)
+            let right = side == .right ? railRoom : max(inset, safeAreaInsets.right)
+            return CGRect(x: bounds.width - right - w, y: top, width: w, height: max(bounds.height - top - bottom, 0))
         } ?? content
         let panel = tablet?.panel != nil
         func place(_ v: UIView, _ r: CGRect) {
@@ -132,14 +162,29 @@ final class FrameHostView: UIView {
             sidebar.isHidden = tablet == nil || !drawerOpen
             place(sidebar, CGRect(x: 0, y: 0, width: CGFloat(TabletLayout.sidebar) + safeAreaInsets.left, height: bounds.height))
         }
-        if let rail {
-            rail.isHidden = tablet == nil
-            let size = rail.sizeThatFits(CGSize(width: FrameRail.width, height: bounds.height))
-            place(rail, CGRect(x: max(12, safeAreaInsets.left), y: (bounds.height - size.height) / 2, width: FrameRail.width, height: size.height))
+        if let railView = rail {
+            railView.isHidden = tablet == nil
+            switch side {
+            case .bottom:
+                let size = railView.sizeThatFits(CGSize(width: bounds.width, height: FrameRail.width))
+                place(railView, CGRect(x: (bounds.width - size.width) / 2, y: bounds.height - max(12, safeAreaInsets.bottom) - FrameRail.width,
+                                       width: size.width, height: FrameRail.width))
+            case .left, .right:
+                let size = railView.sizeThatFits(CGSize(width: FrameRail.width, height: bounds.height))
+                let x = side == .left ? max(12, safeAreaInsets.left) : bounds.width - max(12, safeAreaInsets.right) - FrameRail.width
+                place(railView, CGRect(x: x, y: (bounds.height - size.height) / 2, width: FrameRail.width, height: size.height))
+            }
         }
         if let bar {
-            let height = room
-            bar.frame = CGRect(x: 0, y: bounds.height - height, width: bounds.width, height: height)
+            switch side {
+            case .bottom:
+                let height = room
+                bar.frame = CGRect(x: 0, y: bounds.height - height, width: bounds.width, height: height)
+            case .left:
+                bar.frame = CGRect(x: 0, y: 0, width: strip, height: bounds.height)
+            case .right:
+                bar.frame = CGRect(x: bounds.width - strip, y: 0, width: strip, height: bounds.height)
+            }
         }
         // Front to back by the order touches reach them: on a phone the list over the page; on a
         // tablet the panel over the scrim over the list, then the rail, then the drawer (with the
@@ -531,6 +576,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// The window's size changed: across 600 or 900 pt the layout changes (D1); else the room may have.
     private func laidOut() {
+        // The bar or the rail turned (duo-side-bar): lay out again once SwiftUI has drawn it so.
+        if ui.side != view.side {
+            ui.side = view.side
+            view.setNeedsLayout()
+        }
         let width = Double(view.bounds.width)
         let wide = hosted && TabletLayout.tablet(setting: settings.nativeScreens, width: width, onServerPage: onServerPage)
         if wide != tablet || (wide && sidebar.view == nil) || tablet != detail {
@@ -613,7 +663,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private func sendFrame(force: Bool) {
         guard channel.connected else { return }
         // On a tablet there is no tab bar: no room at the bottom, and the page leaves out its own sidebar (D3).
-        let frame = ShellFrame(setting: settings.nativeScreens, hosted: hosted, insetBottom: hosted && !tablet ? Int(view.room.rounded(.up)) : 0,
+        // A bar on the side (duo-side-bar) narrows the page instead.
+        let bottomBar = hosted && !tablet && view.side == .bottom
+        let frame = ShellFrame(setting: settings.nativeScreens, hosted: hosted, insetBottom: bottomBar ? Int(view.room.rounded(.up)) : 0,
                                sidebar: tablet ? true : nil)
         guard force || frame != lastFrame, let data = try? ContractRaw(encoding: frame) else { return }
         lastFrame = frame

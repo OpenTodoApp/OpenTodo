@@ -160,7 +160,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
           <PageHeader title={t('Settings')} titleRef={headingRef} titleTabIndex={-1} help="settings" sticky={false} />
         </div>
         <div className="lg:-mt-page-gap lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-          <aside ref={paneRef} className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-3 lg:py-3" aria-label={t('Settings')} data-settings-pane>
+          <aside ref={paneRef} className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-3 lg:py-3 ui-scroller" aria-label={t('Settings')} data-settings-pane>
             <SettingsList user={user} compact
               query={searchQuery} onQueryChange={onSearchChange} hits={rankedHits}
               activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} onOpenResult={openRanked}
@@ -210,7 +210,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
       </div>
       <div className="lg:-mt-page-gap lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         {twoColumn && (
-          <aside ref={paneRef} className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-4 lg:py-5" aria-label={t('Settings')} data-settings-pane>
+          <aside ref={paneRef} className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-4 lg:py-5 ui-scroller" aria-label={t('Settings')} data-settings-pane>
             <SettingsList user={user} current={shown.id} page={sub?.id} inPage={!!sub} compact
               query={searchQuery} onQueryChange={onSearchChange} hits={rankedHits}
               activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} onOpenResult={openRanked}

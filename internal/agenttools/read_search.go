@@ -26,6 +26,13 @@ func (r *Registry) searchTasks(ctx context.Context, userID string, a args) (map[
 	if err != nil {
 		return nil, err
 	}
+	// include_descriptions (#3536): true unless asked otherwise, so older clients get what they did.
+	withDescriptions := true
+	if a.present("include_descriptions") {
+		if withDescriptions, err = a.boolean("include_descriptions"); err != nil {
+			return nil, err
+		}
+	}
 	loc, err := a.location()
 	if err != nil {
 		return nil, err
@@ -52,7 +59,7 @@ func (r *Registry) searchTasks(ctx context.Context, userID string, a args) (map[
 		return nil, err
 	}
 	today := r.today(loc)
-	items := snap.searchItems(needle, ws, includeCompleted, loc, today)
+	items := snap.searchItems(needle, ws, includeCompleted, withDescriptions, loc, today)
 	list, next, err := page(items, cursor, limit)
 	if err != nil {
 		return nil, err
@@ -61,7 +68,7 @@ func (r *Registry) searchTasks(ctx context.Context, userID string, a args) (map[
 }
 
 // searchItems renders the snapshot's tasks that match a search.
-func (snap *snapshot) searchItems(needle, ws string, includeCompleted bool, loc *time.Location, today string) []keyed[taskOut] {
+func (snap *snapshot) searchItems(needle, ws string, includeCompleted, withDescriptions bool, loc *time.Location, today string) []keyed[taskOut] {
 	items := []keyed[taskOut]{}
 	labels := searchLabels(snap.labelList, needle)
 	for _, t := range snap.tasks {
@@ -74,7 +81,7 @@ func (snap *snapshot) searchItems(needle, ws string, includeCompleted bool, loc 
 		if !textMatches(t.String("title"), needle) && !textMatches(t.String("description"), needle) && !hasAny(stringList(t, "labels"), labels) {
 			continue
 		}
-		items = append(items, keyed[taskOut]{key: taskKey(t, loc), id: str(t, "id"), v: snap.render(t, loc, today, true)})
+		items = append(items, keyed[taskOut]{key: taskKey(t, loc), id: str(t, "id"), v: snap.render(t, loc, today, withDescriptions)})
 	}
 	return items
 }

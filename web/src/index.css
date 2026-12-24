@@ -2025,6 +2025,23 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   .title-phone-row { align-items: baseline; padding-block: calc((var(--title-phone-row, 2.75rem) - 1lh) / 2); }
 }
 
+/* The time stands in the When slot from 40 rem (calm-precise-desktop D2, task-list-presentation
+   "Time column"): the column's value moves to the row's end, after the date slot, so every title
+   starts right after its checkbox. Below 40 rem it leads the row as before. A detailed row keeps
+   its column. */
+[data-when-time], [data-row-cell][data-when-only] { display: none; }
+@container row (width >= 40rem) {
+  [data-row-props] [data-when-time] { display: inline-flex; }
+  [data-row-props] [data-row-cell][data-when-only] { display: inline-flex; }
+  /* The time joins the date in the When slot; what else the column holds (a slot's start, the part of the day, a deadline) moves to the
+     row's end, in a box of one width on every row of the list (empty where the time went to the date), so the slots line up. */
+  li:has([data-when-time]) > [data-row-time] { visibility: hidden; }
+  li:not([data-row-layout="detailed"]) > [data-row-time] { order: 1; justify-content: flex-end; margin-inline-start: 0.75rem; }
+  li:not([data-row-layout="detailed"]) > [data-row-time] ~ :not([data-row-open]) { order: 2; }
+  /* One line per task: a long title ends in an ellipsis; "Show whole titles" still wins. */
+  li:not([data-row-layout="detailed"]) [data-row-title] { -webkit-line-clamp: 1; line-clamp: 1; }
+}
+
 /* Detailed rows (OpenSpec change row-layouts, design D2): the title, the parent and a
    details line, stacked at every width; the property column and the phone's one-line
    row are for one-line rows only. Outside the layers, after the column's rules, so
@@ -2038,8 +2055,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   }
 }
 
-/* A side scroller (OpenSpec change sidebar-compact-desktop): a thin scrollbar in the
-   border colour, a little stronger while the pointer or focus is inside, and a soft
+/* A scroller (OpenSpec change sidebar-compact-desktop): a thin scrollbar in the border
+   colour, a little stronger while the pointer is inside (the sidebar's also while the focus
+   is: a page or panel almost always holds the focus, so there it would never rest), and a soft
    fade at an edge only while content is hidden past it (useScrollEdges sets the
    attributes). The fade leaves the scrollbar's column alone. */
 @layer components {
@@ -2050,7 +2068,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   --fade-bottom: 0px;
   --fade: linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent);
 }
-.ui-scroller:focus-within { scrollbar-color: var(--ot-border-input) transparent; }
+[data-sidebar-scroll].ui-scroller:focus-within { scrollbar-color: var(--ot-border-input) transparent; }
 @media (hover: hover) { .ui-scroller:hover { scrollbar-color: var(--ot-border-input) transparent; } }
 /* The sidebar keeps one width whatever it holds (sidebar-edge-toggle D1): its scroller reserves
    the scrollbar's room, so a space that overflows and one that fits lay out the same; the icon
@@ -2694,4 +2712,15 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   --ot-muted: rgb(255 255 255 / 0.9);
   --ot-hover: rgb(255 255 255 / 0.16);
   color: #fff;
+}
+
+/* The docked task's facts column (calm-precise-desktop D2, web-app "Task panel layout"): a
+   panel at least 30 rem wide puts the facts in a column on its right, on the canvas tone with
+   a hairline, and the title's notes, subtasks and the rest on the left. */
+[data-detail-variant="panel"] [data-panel-body] { container: task-panel / inline-size; }
+@container task-panel (width >= 30rem) {
+  [data-panel-columns] { grid-template-columns: minmax(0, 1fr) 11rem; grid-template-rows: auto 1fr; column-gap: 1.25rem; row-gap: 0; }
+  [data-panel-columns] > [data-panel-relations] { grid-column: 1; grid-row: 1; margin-block-end: 1rem; }
+  [data-panel-columns] > [data-panel-main] { grid-column: 1; grid-row: 2; }
+  [data-panel-columns] > [data-panel-facts] { grid-column: 2; grid-row: 1 / 3; align-self: start; padding-inline-start: 1rem; border-inline-start: 1px solid var(--ot-border-soft); }
 }

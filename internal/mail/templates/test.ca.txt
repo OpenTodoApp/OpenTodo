@@ -1,6 +1,5 @@
-# TODO translate
-OpenTodo test message
+Missatge de prova d’OpenTodo
 
-This is a test message from the OpenTodo server at {{.Origin}}.
+Aquest és un missatge de prova del servidor OpenTodo de {{.Origin}}.
 
-Outgoing email works: password resets, sign-up confirmations and invitations can now be sent by email. No action is needed.
+El correu sortint funciona: ara es poden enviar per correu els restabliments de contrasenya, les confirmacions de registre i les invitacions. No cal que facis res.

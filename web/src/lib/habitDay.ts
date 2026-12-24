@@ -1,7 +1,7 @@
 // A day across every habit (OpenSpec change habits-complete, design D2, D9): how many
 // of the habits due on a date are kept, for the Habits screen's lead line and the
 // phone's day strip. Pure, from the device's rows, offline too.
-import { habitDays, isGraduated, type DayState, type HabitOptions } from './habits'
+import { habitDays, isGraduated, shownState, type DayState, type HabitOptions } from './habits'
 import type { Task } from './types'
 
 /** A day's state that counts as due: what the person was expected to do that day. A skip is a rest, not due. */
@@ -20,7 +20,8 @@ export function dayProgress(habits: readonly Task[], rowsOf: (t: Task) => readon
   let due = 0
   for (const x of habits) {
     if (isGraduated(x)) continue
-    const s = dayStateOf(x, rowsOf(x), date, today, opts)
+    // As the day reads (overdue-habit-past-days): an overdue habit is due today and was due on its open days.
+    const s = shownState({ date, state: dayStateOf(x, rowsOf(x), date, today, opts) }, today)
     if (!DUE.has(s)) continue
     due++
     if (s === 'done' || s === 'tiny') kept++
