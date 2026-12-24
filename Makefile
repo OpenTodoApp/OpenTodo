@@ -292,7 +292,7 @@ modernize:
 ## `make gosec` prints the rest; CI (.github/workflows/security.yml) runs gosec-sarif
 ## and sends the findings to code scanning, where those on main are the baseline and a
 ## pull request that adds one is flagged.
-GOSEC_VERSION := v2.29.0
+GOSEC_VERSION := v2.30.0
 GOSEC := GOTOOLCHAIN=$$(go env GOVERSION) go run github.com/securego/gosec/v2/cmd/gosec@$(GOSEC_VERSION) -exclude=G101,G304 -exclude-generated
 gosec:
 	$(GOSEC) -quiet ./...
