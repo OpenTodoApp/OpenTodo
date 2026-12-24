@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-24 | On iPhone Duo the iOS frame puts its tab bar and rail on the edge iOS keeps for bars (right on the outer display and the inner one held sideways), and the rail along the bottom of the inner display held upright, as Apple's guidance; keeping the rail on the right when upright was rejected. | `duo-side-bar`, #3581 |
 | 2026-12-24 | On a computer (from 768 px) every page has the one compact header: title, a quiet lead, then Filter, Display and the page menu. Today's large title was dropped; the briefing is one line. "Calma ovunque" (a centred column with a second line under each task) and "Un foglio solo" (the task opening in place) were not chosen. | `calm-precise-desktop` |
 | 2026-12-24 | From 40 rem a task is one line; the time stands in the When slot at the end, so every title starts after its checkbox. Group headers are a muted label, a plain count and a hairline, without a fill. | `calm-precise-desktop` |
 | 2026-12-24 | On a computer a fired reminder is one line at the foot of the list with Done (D) and In 1 hour (H), not a toast over the list. | `calm-precise-desktop` |
