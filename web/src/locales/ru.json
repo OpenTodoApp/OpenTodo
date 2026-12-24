@@ -8402,5 +8402,7 @@
   "More actions…": "Другие действия…",
   "Copy as text": "Копировать как текст",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Скопирована # задача} few {Скопированы # задачи} many {Скопировано # задач} other {Скопировано # задачи}}",
-  "Subtotal": "Промежуточный итог"
+  "Subtotal": "Промежуточный итог",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Задать дату выбранной задаче или отмеченным задачам (введите fri, 3/11 или выберите день; Enter)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Переместить выбранную задачу или отмеченные задачи в проект (введите для поиска, Enter)"
 }
