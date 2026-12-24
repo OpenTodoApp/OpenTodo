@@ -6,7 +6,7 @@
 import { useCallback, useMemo } from 'react'
 import { heatmapStart } from '../../lib/dashboard'
 import { addDaysISO, monthName, weekdayName } from '../../lib/dates'
-import { habitDays, type DayState, type HabitOptions } from '../../lib/habits'
+import { habitDays, shownState, type DayState, type HabitOptions } from '../../lib/habits'
 import { noteDatesOf } from '../../lib/habitNotes'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
@@ -30,7 +30,7 @@ export function HabitYear({ series, rows, today, opts }: { series: Task; rows: r
   const { weeks, states, kept, of } = useMemo(() => {
     const start = heatmapStart(today, weekStart)
     const days = habitDays(series, rows, start, today, today, opts)
-    const states = new Map(days.map((d) => [d.date, d.state]))
+    const states = new Map(days.map((d) => [d.date, shownState(d, today)]))
     const weeks: (HeatDay | null)[][] = []
     for (let c = 0; c < 53; c++) {
       const col: (HeatDay | null)[] = []
