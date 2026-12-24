@@ -24,6 +24,8 @@
   <a href="https://github.com/OpenTodoApp/OpenTodo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/OpenTodoApp/OpenTodo?sort=semver"></a>
   <a href="https://github.com/OpenTodoApp/OpenTodo/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/OpenTodoApp/OpenTodo?logo=github"></a>
   <a href="https://discord.gg/mmSsuCRduD"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white"></a>
+  <a href="https://www.bestpractices.dev/projects/18642"><img alt="OpenSSF Best Practices" src="https://www.bestpractices.dev/projects/18642/badge"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/OpenTodoApp/OpenTodo"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/OpenTodoApp/OpenTodo/badge"></a>
 </p>
 
 <p align="center">
@@ -98,13 +100,17 @@ Write notes beside your tasks: a quick Stream of thoughts, voice notes, pages yo
 
 **[Explore all features →](https://open-todo.app/features/)**
 
-## OpenTodo Family
+## The OpenTodo ecosystem
+
+Three apps you host yourself. Family needs an OpenTodo server; Read runs on its own.
 
 <a href="https://github.com/OpenTodoApp/OpenTodoFamily"><img src="https://raw.githubusercontent.com/OpenTodoApp/OpenTodoFamily/main/brand/icon-light.svg" width="64" align="left" alt=""></a>
 
 **[OpenTodo Family](https://github.com/OpenTodoApp/OpenTodoFamily)** is a simple app for the people you live with, on a workspace of your own OpenTodo server. Today shows what is yours and what anyone could take, the shopping list sorts itself by aisle, lists can be shared or kept private, and a tablet in the kitchen shows when a chore is done. Everything stays in OpenTodo, so a chore taken there is in that person's Today here.
 
 It is early work: [try the demo](https://demo-family.open-todo.app), where nothing leaves your browser, or [install it](https://github.com/OpenTodoApp/OpenTodoFamily/blob/main/docs/install.md).
+
+**[OpenTodo Read](https://github.com/OpenTodoApp/OpenTodoRead)** is a reader for what you follow: feeds, blogs, newsletters and podcasts, fetched by your own server and read as a list or a newspaper. Five a day can be chosen for you, by what you usually open or by an AI you bring. With OpenTodo, what you put off to read can become a task. Early work too: [try the demo](https://demo-read.open-todo.app) or [install it](https://github.com/OpenTodoApp/OpenTodoRead/blob/main/docs/install.md).
 
 ## Companion apps
 

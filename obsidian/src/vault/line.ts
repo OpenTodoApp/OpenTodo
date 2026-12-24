@@ -113,7 +113,7 @@ const skipSpace = (s: string) => s.replace(/^[ \t]+/, '')
 const isSpace = (ch: string | undefined) => ch !== undefined && SPACE.test(ch)
 
 /** Not digits only, so `#42` in "PR #42" stays text, as in Obsidian. */
-function isTag(name: string): boolean {
+export function isTag(name: string): boolean {
   for (const ch of name) if (!DIGIT.test(ch)) return true
   return false
 }

@@ -2282,6 +2282,7 @@
   "Heading 1": "Nagłówek 1",
   "Heading 2": "Nagłówek 2",
   "Heading 3": "Nagłówek 3",
+  "Normal text": "Zwykły tekst",
   "Health": "Kondycja",
   "Health and appointments": "Zdrowie i wizyty",
   "Health|icon category": "Zdrowie",
@@ -8303,7 +8304,7 @@
   "What is it for?": "Do czego go użyjesz?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, tylko z podstawami. Wszystko zmienisz później w Ustawieniach.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, z: {features}. Wszystko zmienisz później w Ustawieniach.",
-  "Apps such as OpenTodoFamily find this server from a code.": "Aplikacje takie jak OpenTodoFamily znajdują ten serwer po kodzie.",
+  "Apps such as OpenTodo Family find this server from a code.": "Aplikacje takie jak OpenTodo Family znajdują ten serwer po kodzie.",
   "Show code": "Pokaż kod",
   "Scan the code with the app, or type the address.": "Zeskanuj kod aplikacją lub wpisz adres.",
   "QR code of this server’s address": "Kod QR z adresem tego serwera",
@@ -8403,5 +8404,7 @@
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Skopiowano # zadanie} few {Skopiowano # zadania} many {Skopiowano # zadań} other {Skopiowano # zadania}}",
   "Subtotal": "Suma częściowa",
   "A subtask stays in its parent’s project": "Podzadanie zostaje w projekcie zadania nadrzędnego",
-  "Stays in the project of the task above": "Zostaje w projekcie zadania powyżej"
+  "Stays in the project of the task above": "Zostaje w projekcie zadania powyżej",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Ustaw datę wybranego zadania lub zaznaczonych zadań (wpisz fri, 3/11 lub wybierz dzień; Enter)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Przenieś wybrane zadanie lub zaznaczone zadania do projektu (pisz, aby znaleźć, Enter)"
 }

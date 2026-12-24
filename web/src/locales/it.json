@@ -2226,6 +2226,7 @@
   "Heading 1": "Titolo 1",
   "Heading 2": "Titolo 2",
   "Heading 3": "Titolo 3",
+  "Normal text": "Testo normale",
   "Health": "Stato",
   "Health and appointments": "Salute e appuntamenti",
   "Health|icon category": "Salute",
@@ -8303,7 +8304,7 @@
   "What is it for?": "A cosa ti serve?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, solo con le basi. Puoi cambiare tutto più tardi nelle Impostazioni.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, con {features}. Puoi cambiare tutto più tardi nelle Impostazioni.",
-  "Apps such as OpenTodoFamily find this server from a code.": "App come OpenTodoFamily trovano questo server da un codice.",
+  "Apps such as OpenTodo Family find this server from a code.": "App come OpenTodo Family trovano questo server da un codice.",
   "Show code": "Mostra il codice",
   "Scan the code with the app, or type the address.": "Inquadra il codice con l’app, o scrivi l’indirizzo.",
   "QR code of this server’s address": "Codice QR con l’indirizzo di questo server",
@@ -8403,5 +8404,7 @@
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# attività copiata} other {# attività copiate}}",
   "Subtotal": "Subtotale",
   "A subtask stays in its parent’s project": "Una sottoattività resta nel progetto della sua attività principale",
-  "Stays in the project of the task above": "Resta nel progetto dell’attività sopra"
+  "Stays in the project of the task above": "Resta nel progetto dell’attività sopra",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Dai una data all’attività selezionata o a quelle spuntate (digita fri, 3/11 o scegli un giorno; Invio)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Sposta l’attività selezionata o quelle spuntate in un progetto (digita per cercare, Invio)"
 }

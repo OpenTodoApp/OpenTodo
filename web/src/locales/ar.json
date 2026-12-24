@@ -2290,6 +2290,7 @@
   "Heading 1": "عنوان 1",
   "Heading 2": "عنوان 2",
   "Heading 3": "عنوان 3",
+  "Normal text": "نص عادي",
   "Health": "الصحة",
   "Health and appointments": "الصحة والمواعيد",
   "Health|icon category": "الصحة",
@@ -8303,7 +8304,7 @@
   "What is it for?": "لأي غرض ستستخدمه؟",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}، بالأساسيات فقط. يمكن تغيير كل شيء لاحقًا في الإعدادات.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}، مع {features}. يمكن تغيير كل شيء لاحقًا في الإعدادات.",
-  "Apps such as OpenTodoFamily find this server from a code.": "تجد تطبيقات مثل OpenTodoFamily هذا الخادم من خلال رمز.",
+  "Apps such as OpenTodo Family find this server from a code.": "تجد تطبيقات مثل OpenTodo Family هذا الخادم من خلال رمز.",
   "Show code": "عرض الرمز",
   "Scan the code with the app, or type the address.": "امسح الرمز بالتطبيق، أو اكتب العنوان.",
   "QR code of this server’s address": "رمز QR لعنوان هذا الخادم",
@@ -8403,5 +8404,7 @@
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {نُسخت مهمة واحدة} other {نُسخت # مهام}}",
   "Subtotal": "المجموع الفرعي",
   "A subtask stays in its parent’s project": "تبقى المهمة الفرعية في مشروع مهمتها الأم",
-  "Stays in the project of the task above": "تبقى في مشروع المهمة التي فوقها"
+  "Stays in the project of the task above": "تبقى في مشروع المهمة التي فوقها",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "حدّد تاريخًا للمهمة المحددة أو للمهام المؤشَّر عليها (اكتب fri أو 3/11 أو اختر يومًا؛ Enter)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "انقل المهمة المحددة أو المهام المؤشَّر عليها إلى مشروع (اكتب للبحث، Enter)"
 }

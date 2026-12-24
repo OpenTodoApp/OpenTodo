@@ -2280,6 +2280,7 @@
   "Heading 1": "Заголовок 1",
   "Heading 2": "Заголовок 2",
   "Heading 3": "Заголовок 3",
+  "Normal text": "Обычный текст",
   "Health": "Состояние",
   "Health and appointments": "Здоровье и приёмы",
   "Health|icon category": "Здоровье",
@@ -8303,7 +8304,7 @@
   "What is it for?": "Для чего он вам?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, только основы. Всё можно изменить позже в Настройках.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, с функциями: {features}. Всё можно изменить позже в Настройках.",
-  "Apps such as OpenTodoFamily find this server from a code.": "Приложения вроде OpenTodoFamily находят этот сервер по коду.",
+  "Apps such as OpenTodo Family find this server from a code.": "Приложения вроде OpenTodo Family находят этот сервер по коду.",
   "Show code": "Показать код",
   "Scan the code with the app, or type the address.": "Отсканируйте код в приложении или введите адрес.",
   "QR code of this server’s address": "QR-код с адресом этого сервера",
@@ -8403,5 +8404,7 @@
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Скопирована # задача} few {Скопированы # задачи} many {Скопировано # задач} other {Скопировано # задачи}}",
   "Subtotal": "Промежуточный итог",
   "A subtask stays in its parent’s project": "Подзадача остаётся в проекте родительской задачи",
-  "Stays in the project of the task above": "Остаётся в проекте задачи выше"
+  "Stays in the project of the task above": "Остаётся в проекте задачи выше",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Задать дату выбранной задаче или отмеченным задачам (введите fri, 3/11 или выберите день; Enter)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Переместить выбранную задачу или отмеченные задачи в проект (введите для поиска, Enter)"
 }

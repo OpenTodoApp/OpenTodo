@@ -9,6 +9,9 @@ import type OpenTodoPlugin from './main'
 import { currentLanguage, tr } from './strings'
 import { DEFAULT_FOLDER, NeedsAdoptError, type VaultStatus } from './vaultSync'
 
+/** The dropdown's value for the whole vault (OpenSpec change obsidian-whole-vault). */
+export const WHOLE = '\u0000whole'
+
 const time = (ms: number) => new Date(ms).toLocaleTimeString(currentLanguage(), { hour: '2-digit', minute: '2-digit' })
 
 /** The status line of the vault sync. */
@@ -30,6 +33,7 @@ export function vaultStatusText(s: VaultStatus, self: string): string {
         ? tr('Synced by {label}, whose lease runs until {time}. This device does not sync the folder.', { label: s.owner.label, time: time(s.leaseUntil) })
         : tr('Synced by {label}, last renewed until {time}. This device does not sync the folder unless you take over.', { label: s.owner.label, time: time(s.leaseUntil) })
     case 'tasknotes': return tr('This folder has a TaskNotes folder linked; keep syncing it with ot vault.')
+    case 'trash': return tr('{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.', { n: s.n })
     case 'failed': return tr('The last sync failed: {reason} Next try at {time}.', { reason: s.message, time: time(s.retryAt) })
   }
 }
@@ -40,6 +44,7 @@ export function folderChoices(app: App): { path: string; label: string }[] {
   const paths = (vault.getAllFolders?.(false) ?? []).map((f) => f.path).filter((p) => p !== '/' && p !== '' && !p.split('/').some((x) => x.startsWith('.'))).sort()
   const out = paths.map((p) => ({ path: p, label: p }))
   if (!paths.includes(DEFAULT_FOLDER)) out.unshift({ path: DEFAULT_FOLDER, label: tr('{folder} (a new folder)', { folder: DEFAULT_FOLDER }) })
+  out.push({ path: WHOLE, label: tr('The whole vault: folders become projects') })
   return out
 }
 
@@ -67,10 +72,11 @@ export class VaultSection {
       if (this.message) el.createEl('p', { cls: 'setting-item-description mod-warning', text: this.message })
       return
     }
-    const status = new Setting(el).setName(tr('Folder {folder}', { folder: folder || '/' })).setDesc(vaultStatusText(vs.status, this.plugin.owner().label))
+    const status = new Setting(el).setName(folder === '' ? tr('The whole vault') : tr('Folder {folder}', { folder })).setDesc(vaultStatusText(vs.status, this.plugin.owner().label))
     status.settingEl.addClass('opentodo-vault-status')
     status.addButton((b) => b.setButtonText(tr('Sync now')).setDisabled(vs.status.kind === 'syncing').onClick(() => void vs.run('command')))
     if (vs.status.kind === 'owned') status.addButton((b) => warning(b.setButtonText(tr('Take over syncing here')).onClick(() => void this.takeOver())))
+    if (vs.status.kind === 'trash') status.addButton((b) => warning(b.setButtonText(tr('Move them to the Trash')).onClick(() => void vs.allowTrash())))
     if (vs.status.kind === 'locked') status.addButton((b) => b.setButtonText(tr('Unlock OpenTodo')).setCta().onClick(() => this.plugin.unlock()))
     if (this.message) el.createEl('p', { cls: 'setting-item-description mod-warning', text: this.message })
     new Setting(el).setName(tr('Turn off')).setDesc(tr('The files and the folder’s state stay. This device stops syncing them and gives up the folder, so another device or ot vault can sync it.'))
@@ -83,12 +89,31 @@ export class VaultSection {
 
   async turnOn(): Promise<void> {
     const vs = this.plugin.vault
-    const folder = this.choice
+    const whole = this.choice === WHOLE
+    const folder = whole ? '' : this.choice
     this.message = ''
     let adopt = false
     try {
       const { state, notes } = await vs.check(folder)
-      if (!state && notes > 0) {
+      if (whole && !state) {
+        this.busy = true
+        this.redraw()
+        const p = await vs.previewWhole().finally(() => {
+          this.busy = false
+        })
+        const ok = await confirm(this.app, {
+          title: tr('Sync the whole vault?'),
+          body: [
+            tr('{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is.', { tasks: p.tasks, projects: p.projects }),
+            tr('Only task lines change: {notes, plural, one {# note gets} other {# notes get}} an id at the end of each task line, and tasks made in OpenTodo go to OpenTodo.md. A copy of each note is kept in .opentodo/backup before its first change.', { notes: p.notes }),
+          ],
+          ok: tr('Sync the whole vault'),
+        })
+        if (!ok) {
+          this.redraw()
+          return
+        }
+      } else if (!state && notes > 0) {
         const ok = await confirm(this.app, {
           title: tr('Use the notes in {folder}?', { folder }),
           body: [tr('{n, plural, one {# Markdown file} other {# Markdown files}} in this folder become projects in OpenTodo, and their task lines become tasks. Other text in them stays as it is.', { n: notes })],
@@ -107,7 +132,7 @@ export class VaultSection {
       }
       this.busy = true
       this.redraw()
-      const s = await vs.enable(folder, adopt)
+      const s = await vs.enable(folder, adopt, whole)
       if (s.kind === 'failed') this.message = s.message
       else if (s.kind === 'disconnected') this.message = tr('Connect OpenTodo first.')
     } catch (err) {

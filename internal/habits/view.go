@@ -270,7 +270,16 @@ func PlanLog(id string, row opsync.Entity, tasks []opsync.Entity, date, state, n
 	}
 	due := dueDate(row)
 	if due != "" && (date == due || (date == today && due < today)) && state != LogClear {
-		return planCurrent(id, row, tasks, state, note, now, today)
+		// An overdue habit's own day is acted on as on that day, so the series moves to
+		// its next day without a record and never passes today unrecorded
+		// (overdue-habit-past-days); a target habit's series keeps the planner's today.
+		at := today
+		if date == due && due < today {
+			if _, _, isTarget := Target(row); !isTarget {
+				at = date
+			}
+		}
+		return planCurrent(id, row, tasks, state, note, now, at)
 	}
 	days := Days(id, row, tasks, date, date, today)
 	if len(days) != 1 || !Editable(days[0], today) {

@@ -6,6 +6,30 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.28.0] - 2026-12-23
+
+**Your whole Obsidian vault, in sync.** The Obsidian plugin and `ot vault` can now sync every task of a vault: folders become projects, `- [ ]` lines stay where they are, and only task lines ever change, after a preview and a backup. A new server also asks for its setup code by default, and formulas and diagrams pass one more filter before they are shown.
+
+**Upgrade notes.** No database migration. A new server, one with no owner yet, now asks for the setup code it prints in its log (`docker compose logs opentodo`) when the owner account is created from another machine; set `OPENTODO_SETUP_CODE=off` for the old behaviour. Servers that already have an owner are not affected. Whole-vault sync needs the 1.28 Obsidian plugin or `ot`.
+
+### Added
+
+- **Sync the tasks of your whole Obsidian vault.** Pick "The whole vault" in the Obsidian plugin's Folder sync, or run `ot vault init --whole`: your folders become projects, every `- [ ]` line in your notes becomes a task and stays where it is, and only task lines ever change. A preview comes first, each note is backed up before its first change, and a sync that would trash more than 20 tasks waits for your yes.
+
+### Changed
+
+- **OpenTodo Family has its name in two words.** Settings and the guides now call the companion app for the people you live with OpenTodo Family, as its own site does.
+- **A new server asks for its setup code by default.** Creating the owner account from another machine now needs the one-time code the server prints in its log (`docker compose logs opentodo`), so nobody can claim a fresh server before you. Servers that already have an owner are not affected; `OPENTODO_SETUP_CODE=off` brings back the previous behaviour.
+
+### Fixed
+
+- **Short Re-plan ghost blocks keep their title visible.** On 15- and 30-minute proposals in narrow columns, a slightly longer title wrapped onto a clipped second line; it now truncates on one line beside the time.
+
+### Security
+
+- **Formulas and diagrams pass one more filter before they are shown.** What KaTeX and Mermaid draw is checked again against a short list of allowed markup; nothing changes in how they look.
+- **Stricter checks around releases.** A release is now built only from a commit on `main`, with no cached build inputs and no package install scripts for the web app; CI also analyses its own workflows and fails on a known vulnerability in the web app's packages. Nothing changes for people running a server.
+
 ## [1.27.0] - 2026-12-23
 
 **Issues from nine more services, labels with icons, and the triage round.** Issue import now reads Jira, Linear, Trello, Gitea and Forgejo, Redmine, OpenProject, Nextcloud Deck, Azure DevOps and ClickUp. Labels can have an icon, tasks copy as text, and the Columns layout adds a subtotal per section. Late tasks drag into Today, Back on a task returns to where you opened it, a missed habit is no longer late, and the Russian catalog has been reviewed.
@@ -3031,7 +3055,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.27.0...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.28.0...HEAD
+[1.28.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.27.0...v1.28.0
 [1.27.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.2...v1.26.0
 [1.25.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.1...v1.25.2

@@ -1,0 +1,1 @@
+- **The page and the side panel scroll with the same thin scrollbar as the sidebar.** They showed the browser's wide default scrollbar next to the sidebar's thin one.

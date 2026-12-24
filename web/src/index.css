@@ -1752,13 +1752,15 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
 [data-phone-rows] [data-phone-row] { border-radius: 0; }
 /* The keyboard's cursor row, on a phone with a keyboard. */
 [data-phone-row][aria-current="true"] { box-shadow: inset 3px 0 0 var(--ot-accent); }
-/* The light at the top of a phone list (phone-modern-look D3): two soft washes of the accent behind the title,
-   fading out before the first rows. Decoration only, under the content and never in a print. */
+/* The light at the top of a phone list (phone-modern-look D3, glow-and-widget-colours D1): two soft washes of the accent
+   and info behind the title. It starts under the status bar's backdrop and rises from the canvas, so the backdrop's edge
+   never shows, and it fades out before the first rows. Decoration only, under the content and never in a print. */
 .phone-glow {
-  position: absolute; inset-inline: 0; top: 0; height: 22rem; z-index: -1; pointer-events: none;
+  position: absolute; inset-inline: 0; top: var(--safe-top); height: 20rem; z-index: -1; pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent 0, black 5rem, black 55%, transparent 100%);
   background:
-    radial-gradient(70% 60% at 12% 0%, color-mix(in oklab, var(--glow-a, var(--ot-accent)) 22%, transparent), transparent 70%),
-    radial-gradient(60% 50% at 95% 8%, color-mix(in oklab, var(--glow-b, var(--ot-info)) 14%, transparent), transparent 70%);
+    radial-gradient(75% 45% at 14% 32%, color-mix(in oklab, var(--glow-a, var(--ot-accent)) 20%, transparent), transparent 70%),
+    radial-gradient(60% 40% at 92% 36%, color-mix(in oklab, var(--glow-b, var(--ot-info)) 12%, transparent), transparent 70%);
 }
 @media print { .phone-glow { display: none; } }
 /* phone-delight D1: the Done today ring moves to its new value. D8: an empty list sits in the middle of the free height,
@@ -2036,8 +2038,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   }
 }
 
-/* A side scroller (OpenSpec change sidebar-compact-desktop): a thin scrollbar in the
-   border colour, a little stronger while the pointer or focus is inside, and a soft
+/* A scroller (OpenSpec change sidebar-compact-desktop): a thin scrollbar in the border
+   colour, a little stronger while the pointer is inside (the sidebar's also while the focus
+   is: a page or panel almost always holds the focus, so there it would never rest), and a soft
    fade at an edge only while content is hidden past it (useScrollEdges sets the
    attributes). The fade leaves the scrollbar's column alone. */
 @layer components {
@@ -2048,7 +2051,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   --fade-bottom: 0px;
   --fade: linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent);
 }
-.ui-scroller:focus-within { scrollbar-color: var(--ot-border-input) transparent; }
+[data-sidebar-scroll].ui-scroller:focus-within { scrollbar-color: var(--ot-border-input) transparent; }
 @media (hover: hover) { .ui-scroller:hover { scrollbar-color: var(--ot-border-input) transparent; } }
 /* The sidebar keeps one width whatever it holds (sidebar-edge-toggle D1): its scroller reserves
    the scrollbar's room, so a space that overflows and one that fits lay out the same; the icon

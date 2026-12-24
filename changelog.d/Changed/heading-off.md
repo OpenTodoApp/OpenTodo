@@ -1,0 +1,1 @@
+- **A heading in a note comes off with a second tap.** Choosing Heading 1, 2 or 3 again on a heading of that level makes the line normal text, and the formatting row's More menu and the `/` menu offer **Normal text** on a heading or a code block, so a phone gets out of a heading without a keyboard.

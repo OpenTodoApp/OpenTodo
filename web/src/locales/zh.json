@@ -2202,6 +2202,7 @@
   "Heading 1": "标题 1",
   "Heading 2": "标题 2",
   "Heading 3": "标题 3",
+  "Normal text": "正文",
   "Health": "健康度",
   "Health and appointments": "健康与预约",
   "Health|icon category": "健康",
@@ -8303,7 +8304,7 @@
   "What is it for?": "你打算用它做什么？",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}，仅基础功能。之后都可以在设置中更改。",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}，包含 {features}。之后都可以在设置中更改。",
-  "Apps such as OpenTodoFamily find this server from a code.": "OpenTodoFamily 等应用可通过代码找到此服务器。",
+  "Apps such as OpenTodo Family find this server from a code.": "OpenTodo Family 等应用可通过代码找到此服务器。",
   "Show code": "显示代码",
   "Scan the code with the app, or type the address.": "用应用扫描代码，或输入地址。",
   "QR code of this server’s address": "此服务器地址的二维码",
@@ -8403,5 +8404,7 @@
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {已复制 # 个任务}}",
   "Subtotal": "小计",
   "A subtask stays in its parent’s project": "子任务保留在其父任务的项目中",
-  "Stays in the project of the task above": "保留在上方任务的项目中"
+  "Stays in the project of the task above": "保留在上方任务的项目中",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "为选中的任务或勾选的任务设置日期（输入 fri、3/11 或选择一天；Enter）",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "将选中的任务或勾选的任务移到项目（输入以查找，Enter）"
 }

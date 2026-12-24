@@ -1,6 +1,7 @@
 package vault
 
 import (
+	"bytes"
 	"fmt"
 	"path"
 	"regexp"
@@ -385,7 +386,7 @@ func (e *engine) placeTasks(m *mergeRun) error {
 		d.Walk(func(b *Block, parent, n *Node) {
 			id := n.Line.ID
 			switch {
-			case id != "" && taken[id]:
+			case id != "" && (taken[id] || e.copiedLine(p, id)):
 				e.rep.warn("%s: the task %s appears twice; the second line becomes a new task", p, short(id))
 				id = ""
 			case id != "" && e.tn != nil && e.tn.ids[id]:
@@ -423,7 +424,7 @@ func (e *engine) placeTasks(m *mergeRun) error {
 				pl.parent = parent.Line.ID
 				key = p + "\x00child\x00" + parent.Line.ID
 			}
-			if len(n.NoteText()) > MaxNoteBytes && walkErr == nil {
+			if !e.st.Whole && len(n.NoteText()) > MaxNoteBytes && walkErr == nil {
 				walkErr = &LimitError{Msg: fmt.Sprintf("%s: the note of %q is larger than 64 KB, the limit for a note", p, n.Line.Title)}
 			}
 			m.placed[n.Line.ID] = pl
@@ -503,6 +504,10 @@ func rawLines(n *Node, indent string) []string {
 // conflict appends a file line to the file's conflict file (D7).
 func (e *engine) conflict(p, raw, what string) {
 	cp := strings.TrimSuffix(p, ".md") + ".conflict.md"
+	if e.st.Whole {
+		// A whole vault adds no note: its conflicts are kept beside its state.
+		cp = StateDir + "/conflicts/" + p
+	}
 	when := e.o.Now().In(e.o.Loc).Format("2006-01-02 15:04")
 	e.conf[cp] = append(e.conf[cp], fmt.Sprintf("## %s, %s", what, when), "", strings.TrimLeft(raw, " \t"), "")
 	e.rep.Conflicts++
@@ -543,6 +548,12 @@ func (e *engine) removedLines(m *mergeRun) {
 				return
 			}
 			e.body("task", id)["deleted_at"] = e.nowMS()
+			if e.st.Whole {
+				if e.st.Gone == nil {
+					e.st.Gone = map[string]bool{}
+				}
+				e.st.Gone[id] = true
+			}
 			e.rep.Trashed++
 			e.rep.event("trashed", p, id, "trashed %q", m.av.text("task", id, "title"))
 			for _, c := range children[id] {
@@ -551,6 +562,21 @@ func (e *engine) removedLines(m *mergeRun) {
 		}
 		trash(id)
 	}
+}
+
+// copiedLine reports whether, in a whole vault, the line with id in note p is
+// a copy: the id's line is still in another note, which this run did not
+// read again. The copy becomes a new task.
+func (e *engine) copiedLine(p, id string) bool {
+	q := e.st.Printed[id]
+	if !e.st.Whole || q == "" || q == p {
+		return false
+	}
+	if _, read := e.parsed[q]; read {
+		return false
+	}
+	b, onDisk := e.disk[q]
+	return onDisk && bytes.Contains(b, []byte(markID+" "+id))
 }
 
 // appIDRe is the form of every id the app makes (internal/ids).

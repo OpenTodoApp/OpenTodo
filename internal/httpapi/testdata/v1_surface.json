@@ -987,7 +987,8 @@
           "dir": "required"
         },
         "flags": {
-          "adopt": "bool"
+          "adopt": "bool",
+          "whole": "bool"
         },
         "output": {
           "(type)": "ref:vault_report"
@@ -1017,6 +1018,7 @@
           "dir": "optional"
         },
         "flags": {
+          "allow-trash": "bool",
           "take-over": "bool"
         },
         "output": {
@@ -1089,6 +1091,7 @@
       "unreachable": "4",
       "usage": "2",
       "vault_owned": "2",
+      "vault_trash": "2",
       "writes_disabled_by_owner": "5",
       "writes_disabled_by_user": "5"
     },

@@ -2403,6 +2403,7 @@
   "Heading 1": "Rubrik 1",
   "Heading 2": "Rubrik 2",
   "Heading 3": "Rubrik 3",
+  "Normal text": "Normal text",
   "Health": "Hälsa",
   "Health and appointments": "Hälsa och bokade besök",
   "Health|icon category": "Hälsa",
@@ -8303,7 +8304,7 @@
   "What is it for?": "Vad ska det användas till?",
   "{mode}, with just the basics. Everything can change later in Settings.": "{mode}, med bara grunderna. Allt kan ändras senare i Inställningar.",
   "{mode}, with {features}. Everything can change later in Settings.": "{mode}, med {features}. Allt kan ändras senare i Inställningar.",
-  "Apps such as OpenTodoFamily find this server from a code.": "Appar som OpenTodoFamily hittar den här servern med en kod.",
+  "Apps such as OpenTodo Family find this server from a code.": "Appar som OpenTodo Family hittar den här servern med en kod.",
   "Show code": "Visa kod",
   "Scan the code with the app, or type the address.": "Skanna koden med appen, eller skriv adressen.",
   "QR code of this server’s address": "QR-kod med adressen till den här servern",
@@ -8403,5 +8404,7 @@
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# uppgift kopierad} other {# uppgifter kopierade}}",
   "Subtotal": "Delsumma",
   "A subtask stays in its parent’s project": "En deluppgift stannar i sin överordnade uppgifts projekt",
-  "Stays in the project of the task above": "Stannar i projektet för uppgiften ovanför"
+  "Stays in the project of the task above": "Stannar i projektet för uppgiften ovanför",
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Ge den valda uppgiften eller de bockade uppgifterna ett datum (skriv fri, 3/11 eller välj en dag; Enter)",
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Flytta den valda uppgiften eller de bockade uppgifterna till ett projekt (skriv för att söka, Enter)"
 }
