@@ -827,6 +827,24 @@
             "state": "translated",
             "value": "还有 %lld 项"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld més"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld ещё"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld till"
+          }
         }
       }
     },
@@ -7206,6 +7224,24 @@
             "state": "translated",
             "value": "今天清单"
           }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llista d’avui"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Список на сегодня"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lista för idag"
+          }
         }
       }
     },
@@ -7341,6 +7377,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "今天和逾期的任务，直接勾选"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasques d’avui i endarrerides per marcar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задачи на сегодня и просроченные, чтобы отметить"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagens och försenade uppgifter att bocka av"
           }
         }
       }
