@@ -3504,6 +3504,7 @@
       "arguments": {
         "cursor": "string?",
         "include_completed": "boolean?",
+        "include_descriptions": "boolean?",
         "limit": "integer?",
         "query": "string",
         "timezone": "string?",

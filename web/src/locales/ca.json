@@ -7357,6 +7357,7 @@
   "moved to {project}": "ha mogut a {project}",
   "moved|version": "moguda",
   "moves to Someday": "mou a Més endavant",
+  "moves to the Trash": "mou a la Paperera",
   "moves to {time}": "es mou a les {time}",
   "must start with \"every\"": "ha de començar per «every»",
   "names of members and groups of shared projects and workspaces": "noms de membres i grups dels projectes i espais de treball compartits",
@@ -8403,6 +8404,8 @@
   "Copy as text": "Copia com a text",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# tasca copiada} other {# tasques copiades}}",
   "Subtotal": "Subtotal",
+  "A subtask stays in its parent’s project": "Una subtasca es queda al projecte de la seva tasca principal",
+  "Stays in the project of the task above": "Es queda al projecte de la tasca de dalt",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Posa una data a la tasca seleccionada o a les tasques marcades (escriu fri, 3/11 o tria un dia; Retorn)",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Mou la tasca seleccionada o les tasques marcades a un projecte (escriu per cercar, Retorn)"
 }

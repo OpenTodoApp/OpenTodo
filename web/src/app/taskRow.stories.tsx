@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { InlineEditor } from './task-list/InlineEditor'
-import { AddLine } from './task-list/TaskListRow'
+import { AddLine } from './task-list/AddLine'
+import SubtaskInput from './task-list/SubtaskInput'
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react'
 import { setDateTime } from '../lib/dates'
 import { applyFullTitles } from '../lib/fullTitles'
@@ -583,10 +584,25 @@ export const AddingBelow: StoryObj = {
     <List>
       <TaskRow {...base} task={task({ id: 't1', title: 'Renew passport' })} />
       <TaskRow {...base} selected task={task({ id: 't2', title: 'Call the bank about the card limit' })} />
-      <li><AddLine depth={0} label="Add task below" placeholder="Add a task below Call the bank about the card limit…" add={async () => {}} onClose={noop} /></li>
+      <li><AddLine depth={0} label="Add task below" projectId={null} projectFixed="Stays in the project of the task above" placeholder="Add a task below Call the bank about the card limit…" add={async () => {}} onClose={noop} /></li>
       <TaskRow {...base} task={task({ id: 't3', title: 'Plan the autumn trip' })} />
     </List>
   ),
+}
+
+/** The add-subtask line (`a`) under its parent: what it understands is tinted, with a chip each under it (subtask-line-tokens). */
+export const AddingSubtask: StoryObj = {
+  render: () => {
+    const parent = task({ id: 't2', title: 'Plan the autumn trip' })
+    return (
+      <List>
+        <TaskRow {...base} task={task({ id: 't1', title: 'Renew passport' })} />
+        <TaskRow {...base} selected task={parent} />
+        <li><SubtaskInput parent={parent} depth={1} onClose={noop} /></li>
+        <TaskRow {...base} task={task({ id: 't3', title: 'Call the bank about the card limit' })} />
+      </List>
+    )
+  },
 }
 
 /** The title-only editor opened from a row menu, with touch-sized controls. */

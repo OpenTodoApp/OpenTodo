@@ -36,7 +36,10 @@ describe('makeLocation and parsing', () => {
   })
 
   it('opens the maps app on a phone and openstreetmap.org on a computer', () => {
-    expect(openInMapsHref(45.4642, 9.19, true)).toBe('geo:45.4642,9.19?q=45.4642,9.19')
+    expect(openInMapsHref(45.4642, 9.19, true, false)).toBe('geo:45.4642,9.19?q=45.4642,9.19')
+    // An iPhone or iPad has no geo: handler (#3553): Apple Maps.
+    expect(openInMapsHref(45.4642, 9.19, true, true)).toBe('https://maps.apple.com/?ll=45.4642,9.19&q=45.4642,9.19')
+    expect(openInMapsHref(45.4642, 9.19, false, true)).toBe('https://www.openstreetmap.org/?mlat=45.4642&mlon=9.19#map=17/45.4642/9.19')
     expect(openInMapsHref(45.4642, 9.19, false)).toBe('https://www.openstreetmap.org/?mlat=45.4642&mlon=9.19#map=17/45.4642/9.19')
   })
 })

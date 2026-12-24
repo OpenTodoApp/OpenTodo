@@ -127,6 +127,7 @@ export function actionParts(a: RuleActions | null | undefined, names: RuleNames)
   if (a.comment) parts.push(t('adds a comment'))
   if (a.notify) parts.push(t('notifies me'))
   if (a.webhook) parts.push(t('sends a webhook'))
+  if (a.trash) parts.push(t('moves to the Trash'))
   return parts
 }
 

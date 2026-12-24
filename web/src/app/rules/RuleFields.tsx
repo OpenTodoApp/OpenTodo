@@ -348,8 +348,10 @@ function withAction<K extends keyof RuleActions>(a: RuleActions, key: K, value: 
 }
 
 /** The actions: the column rule's controls plus the automation keys. */
-export function ActionFields({ value, onChange, names, encrypted, webhooks, sharedProjects }: {
+export function ActionFields({ value, onChange, names, encrypted, webhooks, sharedProjects, trash = false }: {
   value: RuleActions; onChange: (v: RuleActions) => void; names: Names; encrypted: boolean; webhooks: readonly Webhook[] | null; sharedProjects: Set<string>
+  /** Offer Move to the Trash: a routine's Change tasks step (#3562), never an automation rule. */
+  trash?: boolean
 }) {
   const set = <K extends keyof RuleActions>(key: K, v: RuleActions[K] | undefined) => onChange(withAction(value, key, v))
   const projectId = value.section?.project_id ?? null
@@ -395,6 +397,7 @@ export function ActionFields({ value, onChange, names, encrypted, webhooks, shar
         : <AnySectionSelect projects={names.projects.filter((p) => !sharedProjects.has(p.id))} sections={names.sections}
           onChange={(s) => set('section', s)} />}
       <Choice label={t('Status')} value={value.state} options={RULE_STATE} names={STATE_LABEL} onChange={(v) => set('state', v)} />
+      {trash && <Switch label={t('Move to the Trash')} checked={!!value.trash} onChange={(on) => set('trash', on ? true : undefined)} />}
       <Field label={t('Comment')} description={encrypted ? t('Not available with end-to-end encryption: the server cannot encrypt a comment.') : t('Optional')}>
         <textarea className="ui-input min-h-16 w-full" maxLength={2000} disabled={encrypted} value={value.comment?.text ?? ''}
           onChange={(e) => set('comment', e.target.value ? { text: e.target.value } : undefined)} />

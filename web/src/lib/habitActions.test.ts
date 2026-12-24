@@ -17,6 +17,7 @@ import { planCompletion } from './recurring'
 import { parseRule } from './recurrence'
 import { withoutArchived, todayList } from './dayLists'
 import { undoBatch } from './undo'
+import { completeUndoable } from './undoActions'
 import type { Op, Task } from './types'
 
 let n = 0
@@ -396,6 +397,28 @@ describe('checking in an overdue habit (#2798)', () => {
     expect((await db.tasks.get(occurrenceId(id, '2026-10-12')))?.completed_at).not.toBeNull()
     expect(await db.tasks.get(occurrenceId(id, TODAY))).toBeUndefined()
     expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-19')
+  })
+})
+
+describe('completing an overdue habit as a task (#3564)', () => {
+  const TODAY = '2026-12-24' // a Thursday
+
+  it('records today, not the day it fell behind on, with one Undo', async () => {
+    const id = await habit('Stretch', 'every day', '2026-12-22')
+    const r = await completeUndoable(id, true, { today: TODAY })
+    expect((await db.tasks.get(occurrenceId(id, TODAY)))?.completed_at).not.toBeNull()
+    expect(await db.tasks.get(occurrenceId(id, '2026-12-22'))).toBeUndefined()
+    expect((await db.tasks.get(id))!.due?.date).toBe('2026-12-25')
+    await undoBatch(r.entry!.id)
+    const gone = await db.tasks.get(occurrenceId(id, TODAY))
+    expect(!gone || !!gone.deleted_at).toBe(true)
+    expect((await db.tasks.get(id))!.due?.date).toBe('2026-12-22')
+  })
+
+  it('a plain repeating task still completes its late occurrence', async () => {
+    const id = await createTask({ title: 'Water plants', due: { date: '2026-12-22' }, recurrence: 'every day' })
+    await completeUndoable(id, true, { today: TODAY })
+    expect((await db.tasks.get(occurrenceId(id, '2026-12-22')))?.completed_at).not.toBeNull()
   })
 })
 

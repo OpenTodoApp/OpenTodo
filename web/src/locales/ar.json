@@ -6875,6 +6875,7 @@
   "moved to {project}": "نُقلت إلى {project}",
   "moved|version": "منقولة",
   "moves to Someday": "تنتقل إلى يومًا ما",
+  "moves to the Trash": "ينقل إلى المهملات",
   "moves to {time}": "تنتقل إلى {time}",
   "must start with \"every\"": "يجب أن يبدأ بـ \"every\"",
   "names of members and groups of shared projects and workspaces": "أسماء الأعضاء ومجموعات المشاريع المشتركة ومساحات العمل",
@@ -8403,6 +8404,8 @@
   "Copy as text": "نسخ كنص",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {نُسخت مهمة واحدة} other {نُسخت # مهام}}",
   "Subtotal": "المجموع الفرعي",
+  "A subtask stays in its parent’s project": "تبقى المهمة الفرعية في مشروع مهمتها الأم",
+  "Stays in the project of the task above": "تبقى في مشروع المهمة التي فوقها",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "حدّد تاريخًا للمهمة المحددة أو للمهام المؤشَّر عليها (اكتب fri أو 3/11 أو اختر يومًا؛ Enter)",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "انقل المهمة المحددة أو المهام المؤشَّر عليها إلى مشروع (اكتب للبحث، Enter)"
 }

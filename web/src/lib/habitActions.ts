@@ -294,20 +294,37 @@ export async function checkIn(seriesId: string, tiny = false, opts: { now?: numb
   // A check-in answers today, or the next occurrence early on a day the habit is not
   // due: never a later one, so repeated taps cannot walk the series ahead (#3177).
   if (series && !habitTarget(series) && answeredAhead(series, await lineageRows(seriesId), today)) return null
-  // An overdue habit's check-in is for today (#2798): today gets the record, and the
-  // series moves on as it would from its oldest open day, which stays unkept.
-  const rule = series && habitRule(series)
-  if (series && rule && series.due && series.due.date < today && scheduled(rule, series.due.date, today)) {
-    const rows = await lineageRows(seriesId)
-    const now = opts.now ?? Date.now()
-    const plan = planActOn(series, null, { kind: 'complete', tiny }, rows, now, today)
-    const record = planPastDay(series, rows, today, tiny ? 'tiny' : 'done', now, today)
-    if (plan && !plan.end && record) {
-      const r = await apply([...record, ...plan.changes.filter((c) => c.entityId !== plan.recordId)], t('Checked in'))
-      return r ? { ...r, recordId: record[0].entityId } : null
-    }
+  // An overdue habit's check-in is for today (#2798).
+  const overdue = series && isOverdueToday(series, today) ? planOverdueCheckIn(series, await lineageRows(seriesId), tiny, opts.now ?? Date.now(), today) : null
+  if (overdue) {
+    const r = await apply(overdue, t('Checked in'))
+    return r ? { ...r, recordId: overdue[0].entityId } : null
   }
   return actOnOccurrenceUndoable(seriesId, null, { kind: 'complete', ...(tiny ? { tiny: true } : {}) }, opts)
+}
+
+/**
+ * Whether completing `series` today is an overdue habit's check-in (checking-in an
+ * overdue habit): an open habit without a target or an amount, due before `today`,
+ * and scheduled on `today`. Cheap, from the row alone.
+ */
+export function isOverdueToday(series: Task, today: string): boolean {
+  if (!series.habit || series.completed_at || series.deleted_at || habitTarget(series) || habitGoal(series) > 0) return false
+  const rule = habitRule(series)
+  return !!rule && !!series.due && series.due.date < today && scheduled(rule, series.due.date, today)
+}
+
+/**
+ * An overdue habit's check-in (#2798): today gets the record, and the series moves
+ * on as it would from its oldest open day, which stays unkept. The record's change
+ * comes first. Null when it does not apply; the caller then completes as usual.
+ */
+export function planOverdueCheckIn(series: Task, rows: readonly Task[], tiny: boolean, now: number, today: string): Change[] | null {
+  if (!isOverdueToday(series, today)) return null
+  const plan = planActOn(series, null, { kind: 'complete', tiny }, rows, now, today)
+  const record = planPastDay(series, rows, today, tiny ? 'tiny' : 'done', now, today)
+  if (!plan || plan.end || !record) return null
+  return [...record, ...plan.changes.filter((c) => c.entityId !== plan.recordId)]
 }
 
 /** Add to, subtract from or set a day's amount (habit-targets D2) with an Undo offer. */

@@ -6346,6 +6346,7 @@
   "moved to {project}": "已移至 {project}",
   "moved|version": "已移动",
   "moves to Someday": "移至将来某天",
+  "moves to the Trash": "移到回收站",
   "moves to {time}": "移至 {time}",
   "must start with \"every\"": "必须以 \"every\" 开头",
   "names of members and groups of shared projects and workspaces": "共享项目和工作区的成员及群组名称",
@@ -8403,6 +8404,8 @@
   "Copy as text": "复制为文本",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {已复制 # 个任务}}",
   "Subtotal": "小计",
+  "A subtask stays in its parent’s project": "子任务保留在其父任务的项目中",
+  "Stays in the project of the task above": "保留在上方任务的项目中",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "为选中的任务或勾选的任务设置日期（输入 fri、3/11 或选择一天；Enter）",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "将选中的任务或勾选的任务移到项目（输入以查找，Enter）"
 }

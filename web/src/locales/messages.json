@@ -646,6 +646,10 @@
   "A star on GitHub helps other people find it.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "A subtask stays in its parent’s project": [
+    "web/src/app/task-detail/Subtasks.tsx",
+    "web/src/app/task-list/SubtaskInput.tsx"
+  ],
   "A system works only while you trust it, and you trust it by reviewing it.": [
     "web/src/lib/method/vocabulary.json"
   ],
@@ -1129,6 +1133,7 @@
   ],
   "Add a subtask": [
     "web/src/app/task-detail/Subtasks.tsx",
+    "web/src/app/task-list/SubtaskInput.tsx",
     "web/src/app/task-list/TaskListRow.tsx"
   ],
   "Add a subtask to the selected task": [
@@ -1138,13 +1143,13 @@
     "web/src/app/task-list/TaskListRow.tsx"
   ],
   "Add a subtask to this task…": [
-    "web/src/app/task-list/TaskListRow.tsx"
+    "web/src/app/task-list/SubtaskInput.tsx"
   ],
   "Add a subtask to {title}": [
     "web/src/app/task-list/TaskListRow.tsx"
   ],
   "Add a subtask to {title}…": [
-    "web/src/app/task-list/TaskListRow.tsx"
+    "web/src/app/task-list/SubtaskInput.tsx"
   ],
   "Add a task": [
     "web/src/app/BoardView.tsx",
@@ -11343,6 +11348,7 @@
     "web/src/app/bulk/BulkActions.tsx"
   ],
   "Move to the Trash": [
+    "web/src/app/rules/RuleFields.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
   "Move to the Trash, then the next task": [
@@ -18882,6 +18888,9 @@
   "Stays in Today": [
     "web/src/app/review/CarryOver.tsx"
   ],
+  "Stays in the project of the task above": [
+    "web/src/app/task-list/SiblingInput.tsx"
+  ],
   "Stays on this device.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -25645,6 +25654,9 @@
   ],
   "moves to Someday": [
     "web/src/lib/rules/index.ts"
+  ],
+  "moves to the Trash": [
+    "web/src/lib/rules/summary.ts"
   ],
   "moves to {time}": [
     "web/src/app/calendar/DayColumn.tsx"

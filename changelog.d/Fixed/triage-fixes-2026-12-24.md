@@ -1,0 +1,7 @@
+- **Ticking an overdue habit in a list counts it for today.** Completing a late habit from its row, the task panel or `x` recorded the day it fell behind on and left today missed; it now checks in today, as the habit's own button does.
+- **Choosing a past day's ticked state again unticks it.** On a habit's page, picking Done on a day already done cleared nothing and said "Day changed"; it now clears the day.
+- **Routines can move tasks to the Trash from the editor.** The Change tasks step offers Move to the Trash, as the guide says.
+- **A subtask dropped just below a completed one stays there.** It could jump above it when the subtasks were added together.
+- **Sharing into the Android app with Native screens on opens the capture screen again.** The app showed the Inbox and took no touch until it was closed.
+- **Web push reaches Safari on a server with a private name.** On an address such as `https://todo.internal`, Apple refused every push; the server now sends the project's address as its contact there.
+- **Open in maps works on iPhone and iPad.** It opens Apple Maps; before, nothing happened.

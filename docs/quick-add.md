@@ -30,7 +30,7 @@ As you type, each thing OpenTodo recognises shows up as a chip under the input a
 | Keep a word literally ("may" is not May 1st) | Click the `×` on its chip, **or** press Backspace at the end of the line: the first press highlights the last chip, the second dismisses it. The text itself is not changed. |
 | Never parse some text | Put it in double quotes: `Watch "Next Friday" tomorrow` → title *Watch Next Friday*, due tomorrow. The quotes are removed from the title. |
 | Turn parsing off on this device | Settings → Capture → Quick add → **Parse natural language**. Quick add then saves the line exactly as typed. |
-| Add a subtask with a date | Type it in **Add subtask** as here: `Book hotel tomorrow p1`. It stays in its parent's project. |
+| Add a subtask with a date | Type it in **Add subtask** or **Add task below** as here, with the same chips: `Book hotel tomorrow p1`. It stays in its parent's project. |
 | Keep the date in the title | Settings → Capture → Quick add → **Keep dates in titles**: `22 December Fix the car` keeps its whole title and is still due on 22 December. |
 
 A dismissed chip stays dismissed while you keep typing; it comes back only if you edit that word. Backspace highlights a chip only when its text ends the line after a phrase, or after a space following a token or a link; otherwise it deletes a character.

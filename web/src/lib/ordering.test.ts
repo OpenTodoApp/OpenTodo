@@ -201,6 +201,18 @@ describe('moving tasks through mutate()', () => {
     expect(await order((t) => t.section_id === 'doing')).toEqual(['d1', 't', 'd2'])
   })
 
+  it('a subtask dropped before the next open one stays below a completed one (#3532)', async () => {
+    await seed([
+      ...taskOps('parent', 1000),
+      ...taskOps('one', 100, { parent_id: 'parent', completed_at: 5 }), ...taskOps('two', 101, { parent_id: 'parent' }), ...taskOps('three', 102, { parent_id: 'parent' }),
+    ])
+    const shown = async () => (await db.tasks.toArray()).filter((t) => t.parent_id === 'parent').sort(compareByPosition).map((t) => t.title)
+    expect(await moveTask('three', { parent_id: 'parent', at: { before: 'two' } })).toBe(true)
+    expect(await shown()).toEqual(['one', 'three', 'two'])
+    expect(await moveTask('two', { parent_id: 'parent', at: { after: 'one' } })).toBe(true)
+    expect(await shown()).toEqual(['one', 'two', 'three'])
+  })
+
   it('reorders subtasks within their parent and re-parents by drop', async () => {
     await seed([
       ...taskOps('parent', 1000), ...taskOps('other', 2000),
