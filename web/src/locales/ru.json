@@ -8413,5 +8413,8 @@
   "<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>": "<b>{actors}</b> — изменения в <b2>{list}</b2>: {n, plural, one {# задача} few {# задачи} many {# задач} other {# задачи}}",
   "A shared project changed": "Общий проект изменён",
   "{name} changed this project": "{name} изменил(а) этот проект",
-  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android может ограничивать OpenTodo в фоне, поэтому напоминания, заданные на других устройствах, могут приходить с опозданием. Установите для OpenTodo использование батареи «Без ограничений»."
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android может ограничивать OpenTodo в фоне, поэтому напоминания, заданные на других устройствах, могут приходить с опозданием. Установите для OpenTodo использование батареи «Без ограничений».",
+  "Go to start view": "Перейти к начальному виду",
+  "Go to your start view: the screen this device opens on launch": "Перейти к начальному виду: экран, который это устройство открывает при запуске",
+  "{done}. Next: {when}": "{done}. Следующий раз: {when}"
 }
