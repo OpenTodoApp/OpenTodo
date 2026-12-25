@@ -266,7 +266,9 @@ describe('Week on a phone (ux-overhaul, time-blocking "Week on a phone")', () =>
     await createTask({ title: 'Loose one', due: { date: '2026-10-15' } })
     const r = await render(<CalendarView mode="week" />)
     await waitFor(() => !!r.container.querySelector('[data-week-agenda]') && r.container.querySelectorAll('[data-agenda-task]').length === 2)
-    expect(r.container.querySelectorAll('[data-agenda-day]')).toHaveLength(7)
+    // The empty days fold into one line per run (calm-calendar): the 15th has tasks, the days around it do not.
+    expect([...r.container.querySelectorAll('[data-week-agenda] > section')].map((e) => e.getAttribute('data-agenda-empty') ?? e.getAttribute('data-agenda-day')))
+      .toEqual(['2026-10-11 2026-10-12 2026-10-13 2026-10-14', '2026-10-15', '2026-10-16 2026-10-17'])
     expect(r.container.querySelector('[data-drop-day]')).toBeNull()
     const rows = [...r.container.querySelectorAll('[data-agenda-day="2026-10-15"] [data-agenda-task]')].map((b) => b.textContent)
     expect(rows[0]).toContain('all day')
