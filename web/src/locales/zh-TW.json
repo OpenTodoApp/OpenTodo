@@ -8414,5 +8414,8 @@
   "<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>": "<b>{actors}</b> 變更了 <b2>{list}</b2> 中的 {n, plural, other {# 項任務}}",
   "A shared project changed": "共享專案有變更",
   "{name} changed this project": "{name} 變更了此專案",
-  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android 可能在背景限制 OpenTodo，在其他裝置設定的提醒可能會延遲送達。請將 OpenTodo 的電池用量設為「不受限制」。"
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android 可能在背景限制 OpenTodo，在其他裝置設定的提醒可能會延遲送達。請將 OpenTodo 的電池用量設為「不受限制」。",
+  "Go to start view": "前往起始檢視",
+  "Go to your start view: the screen this device opens on launch": "前往起始檢視：此裝置啟動時開啟的畫面",
+  "{done}. Next: {when}": "{done}。下次：{when}"
 }
