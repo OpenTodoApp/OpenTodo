@@ -688,7 +688,7 @@ enum WidgetPublication {
 /// rows (widget-rows-like-app D2) are read leniently, so a wrong type leaves that one out, never the
 /// whole publication.
 extension WidgetPublication.Publication {
-    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates, badge, projects, views }
+    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates, badge, projects, views, calendar }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -706,7 +706,9 @@ extension WidgetPublication.Publication {
                   badge: try? c.decodeIfPresent(WidgetPublication.Badge.self, forKey: .badge),
                   // The Project widget's lists never cost the publication (ios-project-widget D1).
                   projects: try? c.decodeIfPresent(WidgetPublication.TaskLists.self, forKey: .projects),
-                  views: try? c.decodeIfPresent(WidgetPublication.TaskLists.self, forKey: .views))
+                  views: try? c.decodeIfPresent(WidgetPublication.TaskLists.self, forKey: .views),
+                  // The Calendar widget's days never cost the publication (calendar-widget-titles D1).
+                  calendar: try? c.decodeIfPresent(WidgetPublication.Month.self, forKey: .calendar))
     }
 }
 
