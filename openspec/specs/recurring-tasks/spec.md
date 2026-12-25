@@ -99,7 +99,7 @@ For a rule without `after completion`, the next occurrence SHALL be the first da
 - **THEN** its due date becomes Saturday 2026-12-19, not 2026-12-12
 
 ### Requirement: Completion-relative rules
-For a rule with `after completion`, the next occurrence SHALL be computed from the local calendar date on which the task was completed, not from the previous due date, and the due time SHALL be preserved.
+For a rule with `after completion`, the next occurrence SHALL be computed from the local calendar date on which the task was completed, not from the previous due date, and the due time SHALL be preserved. That date SHALL stand even when a record already holds it, so completing the task again on the same day SHALL give the same due date each time; the exception jump of "Exceptions come from the records" applies to calendar rules. Every device and the server SHALL compute the same date offline from the rule and the completion day, so concurrent completions converge.
 
 #### Scenario: Every 3 days after completion
 - **WHEN** a task with `every 3 days after completion` due Monday is completed on Wednesday
@@ -108,6 +108,10 @@ For a rule with `after completion`, the next occurrence SHALL be computed from t
 #### Scenario: Completed early
 - **WHEN** the same task is completed on the Sunday before its Monday due date
 - **THEN** its due date becomes the following Wednesday
+
+#### Scenario: Completed again the same day
+- **WHEN** a task with `every 3 days after completion` due Monday is completed on Monday, and then completed again several times that same Monday
+- **THEN** its due date is Thursday after every completion, never a later date
 
 ### Requirement: End conditions
 A rule MAY end on a date (`until YYYY-MM-DD`) or after a number of completed occurrences (`for N times`). When the computed next occurrence is after the end date, or the number of completed occurrences of the series has reached N, completing the task SHALL complete it like a non-recurring task. Skipped occurrences SHALL not count towards N. The count SHALL be derived from the completed occurrence records so that it converges without a separate counter. An open occurrence record SHALL use up one of the remaining occurrences while it is open, so the current occurrence and the projections never exceed `N` minus the done and open records; completing an open record leaves that total unchanged. Every occurrence, records included, SHALL be on or before the `until` date.

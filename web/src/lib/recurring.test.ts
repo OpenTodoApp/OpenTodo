@@ -99,6 +99,14 @@ describe('completeTask on a recurring task', () => {
     expect((await db.tasks.get(id))?.due).toEqual({ date: '2026-10-17' })
   })
 
+  it('completion-relative rules keep the same due date when completed again the same day (#3589)', async () => {
+    const id = await createTask({ title: 'Mow', due: { date: '2026-10-12' }, recurrence: 'every 3 days after completion' })
+    for (let i = 0; i < 4; i++) {
+      await completeTask(id, { today: '2026-10-12' })
+      expect((await db.tasks.get(id))?.due).toEqual({ date: '2026-10-15' })
+    }
+  })
+
   it('with a 04:00 day start, completing at 01:30 counts "after completion" from the logical day (day-boundary D5)', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 9, 15, 1, 30))

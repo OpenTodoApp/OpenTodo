@@ -29,7 +29,7 @@ To hear about assignments with OpenTodo closed, see [Assignment notifications](a
 
 ## Reminders inside the app
 
-While OpenTodo is open, a reminder appears in the corner of the screen when it's due, with **Snooze** (10 minutes, 1 hour, tomorrow 09:00, **Until…**) and **Dismiss**. It needs no permission or connection. Press <kbd>Esc</kbd> to dismiss it.
+While OpenTodo is open, a due reminder appears at the foot of the page (in the corner on a touch screen) with **Snooze** and **Dismiss**. It needs no permission or connection. Press <kbd>Esc</kbd> to dismiss it.
 
 If the OpenTodo tab is in the background and your browser allows notifications for it, you get a system notification instead.
 
