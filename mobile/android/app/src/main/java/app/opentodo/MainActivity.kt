@@ -595,6 +595,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             intent?.action == Intent.ACTION_VIEW && intent.data?.scheme == "opentodo-open" -> {
                 // Pause and Resume only with the token of the Focus notification (any app can open this).
                 val path = Focus.authorize(this, intent.data?.schemeSpecificPart.orEmpty(), intent)
+                // Add task: the native sheet where native screens are on, as the + opens it (#3596).
+                val cold = web.url == null
+                if (path == ReminderSchedule.QUICK_ADD_PATH && frame?.addFromOutside(cold) == true) { if (cold) load("$base/"); return }
                 load(base + if (path.startsWith("/") && !path.startsWith("//")) path else "/")
             }
             web.url == null -> load("$base/")

@@ -28,7 +28,7 @@ Repeating tasks show a ↻ symbol on the row. To stop repeating, select the **×
 
 ## Complete, skip or split off one occurrence
 
-Completing a repeating task records that occurrence and moves the task to its next date. **Skip** (<kbd>Shift</kbd>+<kbd>S</kbd>) moves on without recording a completion; **This occurrence only** (<kbd>Shift</kbd>+<kbd>O</kbd>) splits the current occurrence off as a normal task while the series moves on. See [Repeat rules](repeat-rules.md#complete-skip-or-split-off-one-occurrence).
+Completing a repeating task records that occurrence and moves the task to its next date. **Skip** (<kbd>Shift</kbd>+<kbd>K</kbd>) moves on without recording a completion; **This occurrence only** (<kbd>Shift</kbd>+<kbd>O</kbd>) splits the current occurrence off as a normal task while the series moves on. See [Repeat rules](repeat-rules.md#complete-skip-or-split-off-one-occurrence).
 
 ## Track a habit
 
