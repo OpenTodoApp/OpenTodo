@@ -55,6 +55,8 @@ export interface ShellCounts {
   tabs?: ShellTab[]
   /** The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked. */
   encrypted?: boolean
+  /** The tab bar's four places as the person chose them (tab-bar-places D6), in order; absent: the bar is `tabs`, then Projects. A tap or hold on one comes back as the `item` intent. */
+  bar?: ShellBarItem[]
 }
 
 /** The `navigated` event: the page's route, its title for the native frame and whether Back stays in the app; for the frame (native-chrome-android D3) also the route's depth, the history step that reached it, and whether it has drawn. Sent when the route changes, and again with `painted` once it has drawn. */
@@ -71,6 +73,8 @@ export interface ShellNavigated {
   launch?: boolean
   /** The route is a list the `list` view draws (native-lists-android D5): Inbox, Upcoming, a project in its List layout, a label. Absent: it is not. */
   list?: boolean
+  /** The id of the tab bar's place whose screen this is (tab-bar-places D6), from `counts.bar`; absent: none is. */
+  barItem?: string
 }
 
 /** How a route was reached: a new history entry (push), a step back through history (pop), or the current entry replaced (replace). */
@@ -82,6 +86,22 @@ export type ShellTab = "inbox" | "today" | "upcoming" | "search" | "projects"
 /** The `tab` intent: the person tapped a tab of the native bar, or held it (`hold`), and the web app does what its own tab does. */
 export interface ShellTabPress {
   tab: ShellTab
+  hold?: boolean
+}
+
+/** The icon of a tab bar place (tab-bar-places D5): the built-in places, and one for every saved view and one for every project. */
+export type ShellBarIcon = "inbox" | "today" | "upcoming" | "anytime" | "calendar" | "projects" | "notes" | "habits" | "view" | "project"
+
+/** A place of the tab bar (tab-bar-places D6): its id, as the `item` intent and `navigated.barItem` name it, its icon (absent or unknown: a generic one) and its name, the tab's spoken name. */
+export interface ShellBarItem {
+  id: string
+  icon?: ShellBarIcon
+  name: string
+}
+
+/** The `item` intent: the person tapped a place of `counts.bar`, or held it (`hold`), and the web app does what its own tab does. */
+export interface ShellBarPress {
+  id: string
   hold?: boolean
 }
 
@@ -845,7 +865,7 @@ export interface BridgeMethods {
 }
 
 /** The version of this contract (mobile/contract/VERSION), which a shell reports as `schema`. */
-export const CONTRACT_VERSION = 2
+export const CONTRACT_VERSION = 3
 
 /** The views of the version 2 channel: the arguments of a query or subscription and the data of its answer and pushes. */
 export interface ChannelViews {
@@ -862,6 +882,7 @@ export interface ChannelIntents {
   "navigate": { args: ShellNavigate; data: ShellIntentResult }
   "back": { args: undefined; data: ShellIntentResult }
   "tab": { args: ShellTabPress; data: ShellIntentResult }
+  "item": { args: ShellBarPress; data: ShellIntentResult }
   "open-drawer": { args: undefined; data: ShellIntentResult }
   "open-quick-add": { args: undefined; data: ShellIntentResult }
   "sync": { args: undefined; data: ShellIntentResult }
@@ -903,6 +924,9 @@ export const SINCE = {
   ShellNavStep: 1,
   ShellTab: 1,
   ShellTabPress: 1,
+  ShellBarIcon: 3,
+  ShellBarItem: 3,
+  ShellBarPress: 3,
   ShellNavigate: 1,
   ShellChrome: 1,
   ShellFrame: 1,

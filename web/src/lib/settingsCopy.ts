@@ -272,6 +272,12 @@ export const SETTINGS_COPY = {
       destinations: { label: msg('Sidebar destinations'), description: msg("Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.") },
     },
   },
+  // The phone tab bar's four places (tab-bar-places D1): the synced user_prefs.tab_bar.
+  'tab-bar': {
+    title: msg('Tab bar'),
+    icon: 'rows-2',
+    learnMore: 'settings/appearance',
+  },
   // How a task opens from a list (task-side-panel D1): the synced user_prefs.task_open.
   'task-details': {
     title: msg('Task details'),

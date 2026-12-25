@@ -1214,6 +1214,8 @@ export interface UserPrefs extends UserPrefsFields {
   sidebar_counts?: string
   /** Primary destination order (sidebar-polish D3): comma-separated destination ids; unknown ids are ignored and kept. */
   sidebar_order?: string
+  /** The phone tab bar's four places (tab-bar-places D2); empty is the default bar. */
+  tab_bar?: string
   /** Countdown presets (focus-everywhere D5): comma-separated minutes (5-180, at most four); '' or unreadable reads as 10,20,40. */
   focus_presets?: string
   /** Background noise (focus-everywhere D6): off | white | pink | brown; '' and anything else read as off. */

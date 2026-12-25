@@ -36,7 +36,13 @@ A folded project counts its sub-projects too; unfolded, each shows its own. A pr
 
 Switch one of them on to show it next to Inbox and Today; it takes its place in the list. Review keeps its dot while a review is due. Focus and Review are left out while the workspace has their feature off.
 
-On a phone the tab bar shows Inbox, Today and Upcoming in this same order, with Projects last; Search is at the top-left of the screen. The drawer lists the other destinations in that order and does not repeat the three. With nothing reordered, the bar is Inbox, Today, Upcoming, Projects, and the drawer lists Anytime, Calendar and Views. The order is the same in every [How you work](method/set-up.md) choice. When two devices change the order offline, the one written last wins, whole.
+Unless you [choose its places](#choose-the-tab-bars-places), on a phone the tab bar shows Inbox, Today and Upcoming in this same order, with Projects last; Search is at the top-left of the screen. The drawer lists the other destinations in that order and does not repeat the three. With nothing reordered, the bar is Inbox, Today, Upcoming, Projects, and the drawer lists Anytime, Calendar and Views. The order is the same in every [How you work](method/set-up.md) choice. When two devices change the order offline, the one written last wins, whole.
+
+## Choose the tab bar's places
+
+On a phone or a touch tablet, **Settings → Appearance → Layout → Tab bar** lists the bar's four places. Pick another place in any of them: Inbox, Today, Upcoming, Anytime, Calendar, Projects, Notes or Habits, a saved view, or a project. Choosing a place that is already in the bar swaps the two. **Move up** and **Move down** in a place's menu change the order, and **Reset** brings back the bar above. The drawer then lists what the bar does not hold. The choice follows your account to every device, and the iPhone and Android apps draw the same bar.
+
+If a place goes away (a view is deleted, a project archived or a feature turned off), the bar shows the first of Inbox, Today, Upcoming and Projects it lacks until you choose again. Holding **Inbox** or **Today** still adds a task or shows the next one, wherever they sit.
 
 ## Fold the sidebar to icons
 

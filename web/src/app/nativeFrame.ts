@@ -26,7 +26,8 @@ const listeners = new Set<() => void>()
 
 /** What the hosted chrome needs from the shell: set by the Shell while it is mounted. */
 export interface FrameActions {
-  tab(id: ShellTab, hold: boolean): void
+  /** A tab of the native bar, or a place of the person's bar (`item`, tab-bar-places D6), by its id. */
+  tab(id: ShellTab | string, hold: boolean): void
   openDrawer(): void
   openQuickAdd(): void
 }
