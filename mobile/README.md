@@ -38,7 +38,7 @@ The release build is reproducible (OpenSpec change `play-production`): the same 
 
 | Tool | Version | Pinned in |
 | --- | --- | --- |
-| JDK | Microsoft Build of OpenJDK 21.0.13, signature checked (F-Droid: its build server's default, Debian's OpenJDK 21) | `java-version` in `.github/workflows/ci.yml` and `android-repro.yml` |
+| JDK | Microsoft Build of OpenJDK 21.0.13.1 (setup-java calls it `21.0.13+1`), signature checked (F-Droid: its build server's default, Debian's OpenJDK 21) | `java-version` in `.github/workflows/ci.yml` and `android-repro.yml` |
 | Gradle | 9.9.4 | `distributionUrl` and `distributionSha256Sum` in `android/gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin | 9.5.3 (Kotlin 2.4.21) | `android/build.gradle.kts` |
 | Build tools | 36.0.0 | `buildToolsVersion` in `android/app/build.gradle.kts`; the SDK step in CI |
