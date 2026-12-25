@@ -264,10 +264,10 @@ class Bridge(
             if (surfaces && hasScreen) caps += "list-move"
             // native-row-details: the native rows draw Detailed rows, their notes and every fact.
             if (surfaces && hasScreen) caps += "row-details"
-            // android-urgent-alarms D4: the same rule; before Android 12 there is nothing to allow.
-            if (alarmSettings(hasScreen, sdkInt)) caps += listOf("alarm-settings", "urgent-alarms")
             // android-reminders-on-time: the notice and its Allow live in the visible app's Settings.
             if (hasScreen) caps += "battery-settings"
+            // android-urgent-alarms D4: the same rule; before Android 12 there is nothing to allow.
+            if (alarmSettings(hasScreen, sdkInt)) caps += listOf("alarm-settings", "urgent-alarms")
             if (hasScreen && biometric) caps += "biometric"
             // android-app-lock D1: only where the phone has a screen lock to fall back to.
             if (hasScreen && appLock) caps += "app-lock"
