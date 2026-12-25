@@ -136,7 +136,8 @@ export function WeekAgenda({ days, today, frames, taskMap, hueOf, projectionHue,
 
 /**
  * Empty days in a row as one quiet line: "Mon 21 – Tue 22 · Nothing planned." (one day alone: its full name).
- * Activating it opens quick add on its first day; it is announced with every date it covers.
+ * Activating it opens quick add on its first day; it is announced as shown, then with every date it covers
+ * (the shown text first, so the spoken name contains it: label-content-name-mismatch).
  */
 function EmptyRun({ dates, today, loading, onAdd }: { dates: string[]; today: string; loading: boolean; onAdd: (date: string) => void }) {
   const short = (d: string) => `${formatDateParts(d, { weekday: 'short' })} ${Number(d.slice(8))}`
@@ -145,7 +146,7 @@ function EmptyRun({ dates, today, loading, onAdd }: { dates: string[]; today: st
   const nothing = t('Nothing planned.')
   return (
     <section data-agenda-empty={dates.join(' ')} {...(dates.length === 1 ? { 'data-agenda-day': dates[0] } : {})}>
-      <button type="button" onClick={() => onAdd(dates[0])} aria-label={`${dates.map(long).join(', ')}: ${nothing} ${t('Add a task')}`}
+      <button type="button" onClick={() => onAdd(dates[0])} aria-label={`${label} · ${nothing} ${dates.length > 1 ? `${dates.map(long).join(', ')}. ` : ''}${t('Add a task')}`}
         className="flex min-h-11 w-full items-center gap-2 rounded-control px-2 text-start text-meta hover:bg-sunken">
         <span className={dates.includes(today) ? 'text-accent' : 'text-muted'}>{label}</span>
         <span className={`text-faint${loading ? ' invisible' : ''}`}>· {nothing}</span>

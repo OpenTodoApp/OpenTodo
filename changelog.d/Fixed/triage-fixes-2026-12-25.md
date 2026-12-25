@@ -4,3 +4,4 @@
 - **A reusable list suggests its ticked items again on Android and iOS** with native screens on (#3602).
 - **Moving the cursor beside the side panel is quick again.** The panel shows the task once the move is drawn (#3629).
 - **The guides name Shift+K for Skip.**
+- **Screen readers read a phone week's empty days as shown**, then with each date they cover.
