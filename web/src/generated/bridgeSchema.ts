@@ -194,6 +194,10 @@ export const DEFS: Record<string, Node> = {
       "launch": {
         "type": "boolean"
       },
+      "webSwipes": {
+        "type": "boolean",
+        "x-since": 3
+      },
       "list": {
         "type": "boolean"
       }

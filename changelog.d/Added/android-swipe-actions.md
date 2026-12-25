@@ -1,0 +1,1 @@
+- **Choose your swipe actions.** In Settings → Appearance, set up to three actions per side for task rows on this device. Swipe partway to choose or all the way for the first action.
