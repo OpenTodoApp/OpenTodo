@@ -47,6 +47,17 @@
     <string name="shortcut_voice_note">Nota de veu</string>
     <string name="shortcut_voice_note_long">Nota de veu nova</string>
     <string name="widget_quick_add_description">Obre OpenTodo per afegir una tasca</string>
+    <string name="quick_add_preset_title">Preajust d’afegiment ràpid</string>
+    <string name="quick_add_preset_workspace">Espai de treball</string>
+    <string name="quick_add_preset_project">Projecte</string>
+    <string name="quick_add_preset_labels">Etiquetes</string>
+    <string name="quick_add_preset_priority">Prioritat</string>
+    <string name="quick_add_preset_due">Data prevista</string>
+    <string name="quick_add_preset_current">Espai de treball actual</string>
+    <string name="quick_add_preset_none">Cap</string>
+    <string name="quick_add_preset_default">Predeterminat</string>
+    <string name="quick_add_preset_save">Desa</string>
+    <string name="quick_add_preset_unlock">Desbloqueja OpenTodo per triar espais de treball, projectes o etiquetes.</string>
     <string name="widget_updated">Actualitzat %1$s</string>
     <string name="widget_open_app">Obre OpenTodo una vegada per omplir aquest widget.</string>
     <string name="widget_locked">Bloquejat. Tasques: %1$d, endarrerides: %2$d</string>
