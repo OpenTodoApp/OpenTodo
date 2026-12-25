@@ -85,6 +85,7 @@
   "Show hidden events": "Afficher les événements masqués",
   "Stays on this device.": "Reste sur cet appareil.",
   "Stream": "Flux",
+  "Tab bar": "Barre d’onglets",
   "Task made": "Tâche créée",
   "Tasks from this note": "Tâches issues de cette note",
   "Text size": "Taille du texte",
@@ -8413,5 +8414,8 @@
   "<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>": "<b>{actors}</b> a modifié {n, plural, one {une tâche} other {# tâches}} dans <b2>{list}</b2>",
   "A shared project changed": "Un projet partagé a été modifié",
   "{name} changed this project": "{name} a modifié ce projet",
-  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android peut freiner OpenTodo en arrière-plan : les rappels créés sur d'autres appareils peuvent arriver en retard. Réglez l'utilisation de la batterie d'OpenTodo sur Non restreinte."
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android peut freiner OpenTodo en arrière-plan : les rappels créés sur d'autres appareils peuvent arriver en retard. Réglez l'utilisation de la batterie d'OpenTodo sur Non restreinte.",
+  "Go to start view": "Aller à la vue de démarrage",
+  "Go to your start view: the screen this device opens on launch": "Aller à votre vue de démarrage : l’écran que cet appareil ouvre au lancement",
+  "{done}. Next: {when}": "{done}. Prochaine : {when}"
 }

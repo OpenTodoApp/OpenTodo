@@ -1864,6 +1864,7 @@
   ],
   "Already first": [
     "web/src/app/AppearanceSection.tsx",
+    "web/src/app/TabBarSettings.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/ui/MoveHandle.tsx"
   ],
@@ -1881,6 +1882,7 @@
   ],
   "Already last": [
     "web/src/app/AppearanceSection.tsx",
+    "web/src/app/TabBarSettings.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/ui/MoveHandle.tsx"
   ],
@@ -2145,6 +2147,7 @@
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/method/MethodListView.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/tabBarPlaces.ts",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -3097,6 +3100,7 @@
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/sidebarDestinations.tsx",
     "web/src/app/surfaces/listView.ts",
+    "web/src/app/tabBarPlaces.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/lib/features.ts",
     "web/src/lib/settingsCopy.ts",
@@ -8217,6 +8221,9 @@
     "web/src/app/LinkCard.tsx",
     "web/src/app/ProjectInviteScreen.tsx"
   ],
+  "Go to start view": [
+    "web/src/app/palette/registry.ts"
+  ],
   "Go to the Assistant page: the conversation and its skills (when the assistant is on)": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -8245,6 +8252,9 @@
     "web/src/app/vim/commands.ts"
   ],
   "Go to the weekly Review": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Go to your start view: the screen this device opens on launch": [
     "web/src/lib/shortcuts.ts"
   ],
   "Go to {page}": [
@@ -8483,6 +8493,7 @@
     "web/src/app/habits/TodayStrip.tsx",
     "web/src/app/review/ReviewHabits.tsx",
     "web/src/app/surfaces/todayView.ts",
+    "web/src/app/tabBarPlaces.ts",
     "web/src/lib/features.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts",
@@ -9324,7 +9335,7 @@
     "web/src/lib/method/vocabulary.json"
   ],
   "Inbox|tab": [
-    "web/src/app/TabBar.tsx"
+    "web/src/app/tabBarPlaces.ts"
   ],
   "Include habits": [
     "web/src/lib/settingsCopy.ts"
@@ -11010,7 +11021,8 @@
     "web/src/app/ViewsView.tsx"
   ],
   "Menu for {name}": [
-    "web/src/app/AppearanceSection.tsx"
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/TabBarSettings.tsx"
   ],
   "Merge": [
     "web/src/app/LabelsView.tsx"
@@ -11242,6 +11254,7 @@
   ],
   "Move down": [
     "web/src/app/AppearanceSection.tsx",
+    "web/src/app/TabBarSettings.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/locations/PlacesView.tsx",
@@ -11394,6 +11407,7 @@
   ],
   "Move up": [
     "web/src/app/AppearanceSection.tsx",
+    "web/src/app/TabBarSettings.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/locations/PlacesView.tsx",
@@ -12921,6 +12935,7 @@
     "web/src/app/quickadd/NotesLine.tsx",
     "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/settingsSections.ts",
+    "web/src/app/tabBarPlaces.ts",
     "web/src/app/task-detail/TaskNotes.tsx",
     "web/src/app/themes/EditorSections.tsx",
     "web/src/app/views/rowPropertyLabels.ts",
@@ -15148,6 +15163,7 @@
     "web/src/app/routines/Starters.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/surfaces/useListView.ts",
+    "web/src/app/tabBarPlaces.ts",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
@@ -15305,7 +15321,7 @@
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/ProjectsView.tsx",
     "web/src/app/SidebarProjects.tsx",
-    "web/src/app/TabBar.tsx",
+    "web/src/app/TabBarSettings.tsx",
     "web/src/app/TokenSuggest.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/calendar/PlanPanel.tsx",
@@ -15318,6 +15334,7 @@
     "web/src/app/routines/Starters.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/surfaces/sidebarView.ts",
+    "web/src/app/tabBarPlaces.ts",
     "web/src/lib/review.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts",
@@ -16366,6 +16383,7 @@
   ],
   "Reset": [
     "web/src/app/PrioritiesSettings.tsx",
+    "web/src/app/TabBarSettings.tsx",
     "web/src/app/focus/FocusSettings.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
@@ -17055,10 +17073,12 @@
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Saved view": [
-    "web/src/app/palette/index.ts"
+    "web/src/app/palette/index.ts",
+    "web/src/app/tabBarPlaces.ts"
   ],
   "Saved views": [
     "web/src/app/PreferencesPanels.tsx",
+    "web/src/app/TabBarSettings.tsx",
     "web/src/app/ViewsPage.tsx",
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/calendar/PlanPanel.tsx",
@@ -18811,7 +18831,8 @@
     "web/src/app/WelcomeNote.tsx"
   ],
   "Start view": [
-    "web/src/lib/settingsCopy.ts"
+    "web/src/lib/settingsCopy.ts",
+    "web/src/lib/shortcuts.ts"
   ],
   "Start view and briefing": [
     "web/src/app/settingsSections.ts"
@@ -19270,6 +19291,10 @@
   ],
   "TLS on port 465, STARTTLS on others. Plain is only for a relay without a password.": [
     "web/src/app/OutgoingEmailPanel.tsx"
+  ],
+  "Tab bar": [
+    "web/src/app/TabBarSettings.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Table": [
     "web/src/app/EditorChrome.tsx",
@@ -22033,6 +22058,7 @@
     "web/src/app/sidebarDestinations.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/useTodayView.ts",
+    "web/src/app/tabBarPlaces.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/task-list/dayOrderDrop.ts",
@@ -23061,7 +23087,7 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Upcoming|tab": [
-    "web/src/app/TabBar.tsx"
+    "web/src/app/tabBarPlaces.ts"
   ],
   "Update a project": [
     "web/src/lib/rules/sentence.ts"
@@ -27180,6 +27206,9 @@
     "web/src/app/TaskRow.tsx",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
+  "{done}. Next: {when}": [
+    "web/src/lib/undoActions.ts"
+  ],
   "{d} d ago": [
     "web/src/app/task-detail/RelativeTime.tsx",
     "web/src/lib/dates.ts"
@@ -28296,6 +28325,7 @@
   "{name} moved to position {n} of {count}": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/LabelsView.tsx",
+    "web/src/app/TabBarSettings.tsx",
     "web/src/app/task-detail/RotationEditor.tsx",
     "web/src/app/task-detail/subtaskOrder.ts"
   ],

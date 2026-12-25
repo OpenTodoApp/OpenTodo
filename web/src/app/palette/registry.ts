@@ -22,6 +22,7 @@ import type { ListState } from '../listActions'
 import { startFocusOn } from '../focus/startFocus'
 import { projectMenuGroups, type MoveTarget } from '../ProjectHeader'
 import { navigate, type Route } from '../router'
+import { openStartView } from '../startView'
 import { sectionMenuGroups } from '../Sections'
 import { projectFlowPicker } from '../menus/flowMenu'
 import { reviewEveryPicker, setMaintenance, setNoNextAction } from '../menus/reviewMenu'
@@ -124,6 +125,9 @@ interface Command {
   menuLabel?: string
   run: () => unknown
 }
+
+/** Go to start view (start-view-key-next-date D2): opened as a launch and the Tasks space open it. */
+const goStart = (): Command => ({ id: 'go:start', label: t('Go to start view'), icon: 'house', shortcut: keysOf('go.start'), keywords: 'start home launch default view', run: () => openStartView() })
 
 // The "Go to" commands; their shortcut column is the registry's `go.*` rows (keyboard-shortcuts "Registry drives the guide and the palette").
 type RouteCommand = { label: string; route: Route; icon: IconName; shortcut?: string; keywords?: string }
@@ -500,7 +504,7 @@ export function commands(ctx: PaletteContext): Command[] {
     { id: 'app:shortcuts', label: t('Keyboard shortcuts'), icon: 'list', shortcut: keysOf('global.help'), run: () => ctx.showShortcuts() },
     { id: 'app:sidebar-find', label: t('Find in the sidebar'), icon: 'search', shortcut: keysOf('go.find'), keywords: t('project label view'), run: () => sidebarFind.request('open') },
     { id: 'app:vim', label: ctx.vimEnabled ? t('Turn off Vim keybindings') : t('Turn on Vim keybindings'), icon: 'settings', run: () => setVimEnabled(!ctx.vimEnabled) },
-    ...noteCommands(ctx),
+    goStart(), ...noteCommands(ctx),
     ...(ctx.habits ? [
       { id: 'go:habits', label: t('Go to Habits'), icon: 'leaf' as const, shortcut: keysOf('go.habits'), keywords: 'habits streak routine daily tracker', run: () => navigate({ view: 'habits' }) },
       { id: 'habit:new', label: t('New habit'), icon: 'leaf' as const, keywords: 'habit create start tracker daily', run: () => openHabitForm() },

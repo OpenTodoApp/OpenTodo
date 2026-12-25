@@ -14,6 +14,7 @@ import app.opentodo.contract.ShellNavigate
 import app.opentodo.contract.ShellNavigated
 import app.opentodo.contract.ShellTab
 import app.opentodo.contract.ShellTabPress
+import app.opentodo.contract.ShellBarPress
 import app.opentodo.contract.ShellFileChunk
 import app.opentodo.contract.ShellFocus
 import app.opentodo.contract.ShellGeofencePayload
@@ -192,6 +193,7 @@ class ContractFixtureTest {
                     when (m.name) {
                         "tab" -> ShellTabPress.fromJson(m.args!!).let { assertEquals(ShellTab.INBOX, it.tab); assertEquals(true, it.hold) }
                         "navigate" -> assertEquals("/upcoming", ShellNavigate.fromJson(m.args!!).route)
+                        "item" -> assertEquals("view:v1", ShellBarPress.fromJson(m.args!!).id)
                     }
                 }
                 m.kind == ShellChannelKind.EVENT -> assertTrue(raw, m.name in Contract.PAGE_EVENTS + Contract.SHELL_EVENTS)

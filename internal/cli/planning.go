@@ -376,8 +376,24 @@ func filterSector(tasks []task, want, today string) []task {
 }
 
 // filterPlanning keeps the tasks of one planning filter; available is needed only for "available".
-func filterPlanning(tasks, all []task, which string, available func(task) bool) []task {
+func filterPlanning(tasks, all []task, which string, available func(task) bool, today string) []task {
 	blocked := blockedRule(all)
+	byID := make(map[string]task, len(all))
+	for _, t := range all {
+		byID[t.ID] = t
+	}
+	// A subtask follows its parent in Anytime (anytime-follows-parent).
+	above := func(id string) (inbox.Above, bool) {
+		t, ok := byID[id]
+		if !ok {
+			return inbox.Above{}, false
+		}
+		a := inbox.Above{Planned: plannedOf(t), Blocked: t.CompletedAt == nil && blocked(t)}
+		if t.ParentID != nil {
+			a.ParentID = *t.ParentID
+		}
+		return a, true
+	}
 	out := tasks[:0]
 	for _, t := range tasks {
 		keep := false
@@ -385,7 +401,7 @@ func filterPlanning(tasks, all []task, which string, available func(task) bool) 
 		case "someday":
 			keep = inbox.Someday(plannedOf(t))
 		case "anytime":
-			keep = inbox.Anytime(plannedOf(t))
+			keep = inbox.Anytime(plannedOf(t)) && (t.ParentID == nil || !inbox.HeldBack(*t.ParentID, today, above))
 		case "blocked":
 			keep = t.CompletedAt == nil && blocked(t)
 		case "available":

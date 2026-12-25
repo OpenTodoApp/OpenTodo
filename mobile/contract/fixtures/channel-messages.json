@@ -1,6 +1,6 @@
 {
   "description": "Version 2 channel messages (bridge-contract D4 to D7). from says who sends it; the receiver validates the envelope, then reads args or data with the definition CHANNEL names for name. Fields a side does not know are ignored; an error code it does not know reads as absent, and the request still failed.",
-  "version": 2,
+  "version": 3,
   "messages": [
     {
       "from": "shell",
@@ -26,6 +26,11 @@
       "from": "page",
       "message": "{\"v\":2,\"id\":\"s-1\",\"kind\":\"push\",\"name\":\"counts\",\"seq\":1,\"data\":{\"inbox\":0,\"today\":2,\"nextTimedToday\":{\"id\":\"a\",\"time\":\"18:00\"},\"locked\":false}}",
       "carries": "a later value of s-1; seq grows by one per push"
+    },
+    {
+      "from": "page",
+      "message": "{\"v\":2,\"id\":\"s-1\",\"kind\":\"push\",\"name\":\"counts\",\"seq\":2,\"data\":{\"inbox\":0,\"today\":1,\"nextTimedToday\":{\"id\":\"a\",\"time\":\"18:00\"},\"locked\":false,\"bar\":[{\"id\":\"inbox\",\"icon\":\"inbox\",\"name\":\"Inbox\"},{\"id\":\"today\",\"icon\":\"today\",\"name\":\"Today\"},{\"id\":\"calendar\",\"icon\":\"calendar\",\"name\":\"Calendar\"},{\"id\":\"view:v1\",\"icon\":\"view\",\"name\":\"Next few days\"}]}}",
+      "carries": "the person chose the bar: four places, each with its id, icon and name"
     },
     {
       "from": "shell",
@@ -116,6 +121,11 @@
       "from": "shell",
       "message": "{\"v\":2,\"id\":\"i-5\",\"kind\":\"intent\",\"name\":\"open-quick-add\"}",
       "carries": "the open-quick-add intent"
+    },
+    {
+      "from": "shell",
+      "message": "{\"v\":2,\"id\":\"i-6\",\"kind\":\"intent\",\"name\":\"item\",\"args\":{\"id\":\"view:v1\"}}",
+      "carries": "the item intent: ShellBarPress, a tap on a place of counts.bar"
     },
     {
       "from": "page",

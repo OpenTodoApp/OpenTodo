@@ -159,6 +159,14 @@ export const DEFS: Record<string, Node> = {
       },
       "encrypted": {
         "type": "boolean"
+      },
+      "bar": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellBarItem"
+        },
+        "maxItems": 4,
+        "x-since": 3
       }
     },
     "required": [
@@ -196,6 +204,11 @@ export const DEFS: Record<string, Node> = {
       },
       "list": {
         "type": "boolean"
+      },
+      "barItem": {
+        "type": "string",
+        "maxLength": 200,
+        "x-since": 3
       }
     },
     "required": [
@@ -240,6 +253,63 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 1
+  },
+  "ShellBarIcon": {
+    "type": "string",
+    "enum": [
+      "inbox",
+      "today",
+      "upcoming",
+      "anytime",
+      "calendar",
+      "projects",
+      "notes",
+      "habits",
+      "view",
+      "project"
+    ],
+    "x-since": 3
+  },
+  "ShellBarItem": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "icon": {
+        "$ref": "#/$defs/ShellBarIcon"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "id",
+      "name"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellBarPress": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "hold": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
   },
   "ShellNavigate": {
     "type": "object",
@@ -2665,6 +2735,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
     "tab": {
       "since": 1,
       "args": "ShellTabPress",
+      "data": "ShellIntentResult"
+    },
+    "item": {
+      "since": 3,
+      "args": "ShellBarPress",
       "data": "ShellIntentResult"
     },
     "open-drawer": {

@@ -926,6 +926,12 @@ var Schema = map[string]map[string]Field{
 		// order; clients ignore and keep ids they do not know. Separate from
 		// sidebar_destinations, which keeps meaning "promoted".
 		"sidebar_order": {Kind: kString, Default: `""`},
+		// The phone tab bar's four places (OpenSpec change tab-bar-places, design
+		// D2): a comma-separated list of inbox, today, upcoming, anytime,
+		// calendar, projects, notes, habits, view:<id> or project:<id>. Empty is
+		// the default bar; clients show an unknown or unavailable entry as the
+		// first default place the bar lacks, and keep the stored value.
+		"tab_bar": {Kind: kString, Default: `""`},
 		// Countdown presets (OpenSpec change focus-everywhere, design D5): a
 		// comma-separated list of up to four whole minutes (5-180) shown as
 		// chips in the Countdown dialog; clients read an empty or unreadable

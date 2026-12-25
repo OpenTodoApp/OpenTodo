@@ -906,7 +906,7 @@ Over bridge version 2 the web app SHALL send the shell the resolved colour roles
 - **THEN** the role is not sent to that shell, and the shell draws with the roles it knows
 
 ### Requirement: Hosted pages and navigation messages
-A shell that draws a native frame SHALL list the capability `frame` and SHALL tell the web app over bridge version 2 that it draws the tab bar and Back, with the space its bar takes at the bottom. The web app, hosted this way, SHALL report every route change with the page's title, its depth (0 for a destination of the tab bar or the menu, more for deeper pages), how it was reached (a new page, a step back or a replacement), whether it can go back and whether the page has drawn, and what the tab bar shows: the bar at all, minimised by the page's scroll, and the add button. The shell SHALL be able to ask the web app to open a route, go back, act on a tap or hold of a tab, open the menu drawer and open quick add. Only the shell decides where Back goes. The web app SHALL NOT change its history on its own while hosted, except by following a link the person tapped, which it reports. Titles follow the encrypted-account rule. These messages carry no task data and add no synced data.
+A shell that draws a native frame SHALL list the capability `frame` and SHALL tell the web app over bridge version 2 that it draws the tab bar and Back, with the space its bar takes at the bottom. The web app, hosted this way, SHALL report every route change with the page's title, its depth (0 for a destination of the tab bar or the menu, more for deeper pages), how it was reached (a new page, a step back or a replacement), whether it can go back and whether the page has drawn, and what the tab bar shows: the bar at all, minimised by the page's scroll, the add button, and, to a shell that knows them, the bar's places (each an id, an icon from a fixed set and a name) and the place whose screen is open. The shell SHALL be able to ask the web app to open a route, go back, act on a tap or hold of a tab or of any place the bar holds, open the menu drawer and open quick add. Only the shell decides where Back goes. The web app SHALL NOT change its history on its own while hosted, except by following a link the person tapped, which it reports. Titles follow the encrypted-account rule. These messages carry no task data and add no synced data.
 
 #### Scenario: A link inside a page
 - **WHEN** the person taps a project's name inside a hosted task page
@@ -919,6 +919,10 @@ A shell that draws a native frame SHALL list the capability `frame` and SHALL te
 #### Scenario: Locked account
 - **WHEN** an encrypted account, locked or not, has a task page open
 - **THEN** the report carries no title, so the task's title never reaches the shell
+
+#### Scenario: An older shell
+- **WHEN** the person chose Calendar as a place and opens an app whose shell predates the bar's places
+- **THEN** the shell gets no places and keeps drawing Inbox, Today, Upcoming and Projects, which work as before
 
 ### Requirement: The shell keeps the last screen for a quick start
 A shell with the native frame SHALL keep an image of the last root screen and the last tab counts on the device, and SHALL draw them on a cold start until the web app reports that its page has drawn. For an encrypted account, the shell SHALL NOT keep or show such an image while the account is locked, and SHALL delete it on sign-out, server change and lock. The image never leaves the device and is never synced.

@@ -36,6 +36,8 @@ import app.opentodo.kit.RowFact
 import app.opentodo.kit.RowModel
 import app.opentodo.kit.TaskRow
 import app.opentodo.kit.Tokens
+import app.opentodo.contract.ShellBarIcon
+import app.opentodo.contract.ShellBarItem
 import app.opentodo.contract.ShellTab
 import app.opentodo.frame.FrameTabBar
 import app.opentodo.frame.FrameTabletRail
@@ -150,6 +152,16 @@ val KIT_GALLERY: List<GalleryState> = listOf(
             FrameTabBar(galleryBar(), reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
             FrameTabBar(galleryBar().apply { minimised = true }, reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
             FrameTabBar(galleryBar().apply { add = false; current = ShellTab.UPCOMING; tabs = listOf(ShellTab.UPCOMING, ShellTab.TODAY, ShellTab.INBOX) }, reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
+            // tab-bar-places: the person's places, a saved view open.
+            FrameTabBar(galleryBar().apply {
+                bar = listOf(
+                    ShellBarItem(id = "today", icon = ShellBarIcon.TODAY, name = "Today"),
+                    ShellBarItem(id = "calendar", icon = ShellBarIcon.CALENDAR, name = "Calendar"),
+                    ShellBarItem(id = "view:v1", icon = ShellBarIcon.VIEW, name = "Next few days"),
+                    ShellBarItem(id = "notes", icon = ShellBarIcon.NOTES, name = "Notes"),
+                )
+                barItem = "view:v1"
+            }, reduceMotion = false, onTap = {}, onHold = {}, onAdd = {})
         }
     },
     // calm-mobile 4.2: the tablet's rail, Today current with counts, and an older web app's (Search among the tabs).

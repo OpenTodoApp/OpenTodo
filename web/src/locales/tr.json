@@ -85,6 +85,7 @@
   "Show hidden events": "Gizli etkinlikleri göster",
   "Stays on this device.": "Bu cihazda kalır.",
   "Stream": "Akış",
+  "Tab bar": "Sekme çubuğu",
   "Task made": "Görev oluşturuldu",
   "Tasks from this note": "Bu nottan görevler",
   "Text size": "Metin boyutu",
@@ -8413,5 +8414,8 @@
   "<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>": "<b>{actors}</b>, <b2>{list}</b2> içinde {n, plural, one {bir görevi} other {# görevi}} değiştirdi",
   "A shared project changed": "Paylaşılan bir proje değişti",
   "{name} changed this project": "{name} bu projeyi değiştirdi",
-  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android, OpenTodo'yu arka planda kısıtlayabilir; bu yüzden diğer cihazlarda ayarlanan hatırlatıcılar geç gelebilir. OpenTodo'nun pil kullanımını Kısıtlanmamış olarak ayarlayın."
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android, OpenTodo'yu arka planda kısıtlayabilir; bu yüzden diğer cihazlarda ayarlanan hatırlatıcılar geç gelebilir. OpenTodo'nun pil kullanımını Kısıtlanmamış olarak ayarlayın.",
+  "Go to start view": "Başlangıç görünümüne git",
+  "Go to your start view: the screen this device opens on launch": "Başlangıç görünümüne git: bu cihazın açılışta gösterdiği ekran",
+  "{done}. Next: {when}": "{done}. Sonraki: {when}"
 }

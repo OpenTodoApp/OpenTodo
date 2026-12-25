@@ -378,7 +378,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         let bar = AnyView(ProvideKit(model: kit) { [ui] in
             FrameTabBar(ui: ui, onTap: { [weak self] in self?.tab($0, hold: false) },
                         onHold: { [weak self] in self?.hold($0) },
-                        onAdd: { [weak self] in self?.add() })
+                        onAdd: { [weak self] in self?.add() },
+                        onItem: { [weak self] in self?.item($0) })
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .ignoresSafeArea(.keyboard)
         })
@@ -413,7 +414,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         // A pick in the drawer closes it.
         sidebar.opening = { [weak self] _ in self?.capture(force: true); self?.closeDrawer() }
         let rail = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [ui] in
-            FrameTabletRail(ui: ui, onMenu: { [weak self] in self?.openDrawer() }, onTap: { [weak self] in self?.tab($0, hold: false) }, onAdd: { [weak self] in self?.add() })
+            FrameTabletRail(ui: ui, onMenu: { [weak self] in self?.openDrawer() }, onTap: { [weak self] in self?.tab($0, hold: false) }, onAdd: { [weak self] in self?.add() },
+                            onItem: { [weak self] in self?.item($0) })
         }))
         rail.view.backgroundColor = .clear
         rail.view.isHidden = true
@@ -715,6 +717,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 self.ui.inbox = c.inbox
                 self.ui.today = c.today
                 self.ui.tabs = c.tabs ?? FrameUi.defaultTabs
+                self.ui.bar = c.bar
             }
         } else if !on, let id = countsSub {
             channel.unsubscribe(id)
@@ -746,6 +749,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             ui.inbox = last.inbox
             ui.today = last.today
             ui.tabs = last.tabs ?? FrameUi.defaultTabs
+            ui.bar = last.bar
         }
         // The native list itself, from its kept view: it takes touches at once, and its intents
         // wait in the channel for the page (native-today-ios D4); a list's view is kept with its route.
@@ -879,6 +883,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         channel.intent("tab", args: args) { _ in }
     }
 
+    /// A tap on a place that is not a built-in tab (tab-bar-places D6): the web app opens it (`item`).
+    func item(_ id: String) {
+        capture(force: true)
+        guard channel.connected, let args = try? ContractRaw(encoding: ShellBarPress(id: id)) else { return }
+        channel.intent("item", args: args) { _ in }
+    }
+
     /// The add button: the native sheet over the screen where it adds a task, else the web app's own (D4).
     func add() {
         guard chrome.addTask == true, channel.connected else { return intent("open-quick-add") }
@@ -911,6 +922,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         coldRoute = nil
         topLaunch = n.launch
         ui.current = FrameUi.tabOf(n.route)
+        ui.barItem = n.barItem
         coldList = nil
         topList = n.list == true
         if depth == 0 { paneList = (topList || FrameUi.tabOf(n.route) == .today) ? n.route : nil }

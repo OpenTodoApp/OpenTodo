@@ -154,7 +154,7 @@ ot list --completed            # most recently completed first
 ot list --all --limit 20       # open and completed
 ot list --completed-after 2026-10-05 --completed-before 2026-10-12   # completed that week
 ot list --someday              # parked in Someday
-ot list --anytime              # no due date, deadline or start
+ot list --anytime              # no due date, deadline or start, parent available
 ot list --blocked --project Home   # waiting for an open task
 ot list --available                # what can be done now: not blocked, not waiting for an earlier step
 ot list --sector this-week         # planned for this week without a date; carried: periods that ended
