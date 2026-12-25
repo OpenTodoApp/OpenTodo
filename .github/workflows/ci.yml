@@ -838,7 +838,7 @@ jobs:
   # checked by scripts/android-store-check.sh on every run.
   # Tags also prove the build reproducible (play-production D5): a second build in a
   # fresh checkout, compared with the first by scripts/android-repro.sh. The JDK is
-  # pinned to the exact Temurin release named in mobile/README.md (D4).
+  # pinned to the exact release named in mobile/README.md (D4).
   android:
     name: Android app (test, lint, build)
     runs-on: ubuntu-latest
@@ -849,8 +849,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21.0.13+9
+          # Microsoft's build, its signature checked: Eclipse Temurin's pipeline was broken into on 2026-12-24.
+          distribution: microsoft
+          java-version: 21.0.13+1 # 21.0.13.1
+          verify-signature: true
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-37.1 build-tools;36.0.0"
@@ -979,8 +981,10 @@ jobs:
         run: scripts/release/check-tag-origin.sh
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21.0.13+9
+          # Microsoft's build, its signature checked: Eclipse Temurin's pipeline was broken into on 2026-12-24.
+          distribution: microsoft
+          java-version: 21.0.13+1 # 21.0.13.1
+          verify-signature: true
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-37.1 build-tools;36.0.0"
@@ -1444,8 +1448,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21.0.13+9
+          # Microsoft's build, its signature checked: Eclipse Temurin's pipeline was broken into on 2026-12-24.
+          distribution: microsoft
+          java-version: 21.0.13+1 # 21.0.13.1
+          verify-signature: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
