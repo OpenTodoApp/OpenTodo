@@ -17,7 +17,7 @@ The calendar shows dated tasks by day, week, [month](months-and-year.md), [quart
 
 ## Open the calendar
 
-Choose **Calendar** in the sidebar, then **Day**, **Week** or **Month** in its header, or **Quarter** or **Plan** in its **More actions** menu (on a phone, **Today** is in the top bar), or press <kbd>g</kbd> <kbd>d</kbd>, <kbd>g</kbd> <kbd>w</kbd>, <kbd>g</kbd> <kbd>m</kbd>, <kbd>g</kbd> <kbd>q</kbd> or <kbd>g</kbd> <kbd>Shift+C</kbd>. Each device remembers the last one.
+Choose **Calendar** in the sidebar, then **Day**, **Week** or **Month** in its header, or **Quarter** or **Plan** in **More actions**, or press <kbd>g</kbd> <kbd>d</kbd>, <kbd>g</kbd> <kbd>w</kbd>, <kbd>g</kbd> <kbd>m</kbd>, <kbd>g</kbd> <kbd>q</kbd> or <kbd>g</kbd> <kbd>Shift+C</kbd>. Each device remembers the last one.
 
 - Tasks with a date **and** a time are blocks in their project's colour, as tall as the estimate.
 - A timed task without an estimate gets a 30-minute block with a dashed edge.
