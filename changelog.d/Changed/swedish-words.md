@@ -1,0 +1,1 @@
+- **Clearer words in Swedish.** Someday is now *Senare*, Unscheduled *Ej schemalagd*, Estimate *Tidsuppskattning* and Desk *Servicedesk*, and a project in maintenance is *på sparlåga*.
