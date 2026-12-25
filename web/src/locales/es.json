@@ -8413,5 +8413,8 @@
   "<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>": "<b>{actors}</b> modificó {n, plural, one {una tarea} other {# tareas}} en <b2>{list}</b2>",
   "A shared project changed": "Se modificó un proyecto compartido",
   "{name} changed this project": "{name} modificó este proyecto",
-  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android puede frenar OpenTodo en segundo plano y los recordatorios creados en otros dispositivos pueden llegar tarde. Pon el uso de batería de OpenTodo en Sin restricciones."
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android puede frenar OpenTodo en segundo plano y los recordatorios creados en otros dispositivos pueden llegar tarde. Pon el uso de batería de OpenTodo en Sin restricciones.",
+  "Go to start view": "Ir a la vista inicial",
+  "Go to your start view: the screen this device opens on launch": "Ir a tu vista inicial: la pantalla que abre este dispositivo al iniciarse",
+  "{done}. Next: {when}": "{done}. Siguiente: {when}"
 }

@@ -8413,5 +8413,8 @@
   "<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>": "<b>{actors}</b> – změny v <b2>{list}</b2>: {n, plural, one {# úkol} few {# úkoly} many {# úkolu} other {# úkolů}}",
   "A shared project changed": "Sdílený projekt se změnil",
   "{name} changed this project": "{name} změnil(a) tento projekt",
-  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android může OpenTodo na pozadí brzdit, takže připomenutí nastavená na jiných zařízeních mohou přijít pozdě. Nastavte využití baterie OpenTodo na Neomezeno."
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android může OpenTodo na pozadí brzdit, takže připomenutí nastavená na jiných zařízeních mohou přijít pozdě. Nastavte využití baterie OpenTodo na Neomezeno.",
+  "Go to start view": "Přejít na úvodní zobrazení",
+  "Go to your start view: the screen this device opens on launch": "Přejít na úvodní zobrazení: obrazovku, kterou toto zařízení otevře po spuštění",
+  "{done}. Next: {when}": "{done}. Další: {when}"
 }

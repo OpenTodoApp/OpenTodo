@@ -38,7 +38,7 @@ Rules are stored in English, whichever language you typed them in. Every detail 
 
 ## Complete, skip or split off one occurrence
 
-When you complete a repeating task, that occurrence is recorded in **Completed**, and the task moves to its next date. If it was overdue, it jumps to the next date from today, so missed occurrences don't pile up.
+When you complete a repeating task, that occurrence is recorded in **Completed**, and the task moves to its next date. If it was overdue, it jumps to the next date from today, so missed occurrences don't pile up. The message that confirms it names the next date, for example “Bins out” completed. Next: 4 Jan.
 
 The task's panel lists the days you completed it under **Completed**, newest first: the last five, and **Show all** for the rest. Skipped occurrences are not in it.
 

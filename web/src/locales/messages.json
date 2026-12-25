@@ -8217,6 +8217,9 @@
     "web/src/app/LinkCard.tsx",
     "web/src/app/ProjectInviteScreen.tsx"
   ],
+  "Go to start view": [
+    "web/src/app/palette/registry.ts"
+  ],
   "Go to the Assistant page: the conversation and its skills (when the assistant is on)": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -8245,6 +8248,9 @@
     "web/src/app/vim/commands.ts"
   ],
   "Go to the weekly Review": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Go to your start view: the screen this device opens on launch": [
     "web/src/lib/shortcuts.ts"
   ],
   "Go to {page}": [
@@ -18811,7 +18817,8 @@
     "web/src/app/WelcomeNote.tsx"
   ],
   "Start view": [
-    "web/src/lib/settingsCopy.ts"
+    "web/src/lib/settingsCopy.ts",
+    "web/src/lib/shortcuts.ts"
   ],
   "Start view and briefing": [
     "web/src/app/settingsSections.ts"
@@ -27179,6 +27186,9 @@
   "{done} of {total} subtasks completed": [
     "web/src/app/TaskRow.tsx",
     "web/src/app/task-detail/Subtasks.tsx"
+  ],
+  "{done}. Next: {when}": [
+    "web/src/lib/undoActions.ts"
   ],
   "{d} d ago": [
     "web/src/app/task-detail/RelativeTime.tsx",

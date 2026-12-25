@@ -85,6 +85,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>g</kbd> then <kbd>Shift+P</kbd> | Go to All projects: every project with its health, find a project, archived projects |
 | <kbd>g</kbd> then <kbd>f</kbd> | Open New view: build a query, then save it as a view |
 | <kbd>g</kbd> then <kbd>v</kbd> | Go to Views: built-in views, saved views and dashboards |
+| <kbd>g</kbd> then <kbd>Shift+V</kbd> | Go to your start view: the screen this device opens on launch |
 | <kbd>g</kbd> then <kbd>d</kbd> | Go to the Calendar as Day (the sidebar opens it as last used) |
 | <kbd>g</kbd> then <kbd>w</kbd> | Go to the Calendar as Week |
 | <kbd>g</kbd> then <kbd>m</kbd> | Go to the Calendar as Month |
