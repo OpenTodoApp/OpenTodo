@@ -8407,5 +8407,10 @@
   "Stays in the project of the task above": "上のタスクのプロジェクトに残ります",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "選択中のタスク、またはチェックしたタスクに日付を設定（fri、3/11 と入力するか日を選んで Enter）",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "選択中のタスク、またはチェックしたタスクをプロジェクトに移動（入力して検索、Enter）",
-  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, other {Siri で追加した # 件のタスクがまだ登録されておらず、削除されます。}}"
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, other {Siri で追加した # 件のタスクがまだ登録されておらず、削除されます。}}",
+  "Notify me of changes": "変更を通知する",
+  "{name} and {n, plural, one {# other} other {# others}}": "{name} ほか {n, plural, other {#人}}",
+  "<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>": "<b>{actors}</b> が <b2>{list}</b2> の {n, plural, other {#件のタスク}}を変更しました",
+  "A shared project changed": "共有プロジェクトが変更されました",
+  "{name} changed this project": "{name} がこのプロジェクトを変更しました"
 }

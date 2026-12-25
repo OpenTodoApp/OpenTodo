@@ -94,6 +94,10 @@ type Service struct {
 	senders   chan struct{}
 	cooldowns statusCooldowns
 	inflight  sync.WaitGroup // the background sends, waited for in tests
+	// lists gathers shared list changes for listDelay before one push
+	// (shared-list-alerts D5); tests shorten listDelay.
+	lists     listWindows
+	listDelay time.Duration
 }
 
 // DueReminder is a firing as the scheduler hands it to other consumers. Title
@@ -135,7 +139,7 @@ func (s *Service) awayQuiet(ctx context.Context, uid string, now time.Time) (boo
 // New wires a Service. Keys are created on first need, not here.
 func New(db *sql.DB, syncSvc *opsync.Service, dataDir string, o Options) *Service {
 	s := &Service{db: db, sync: syncSvc, dataDir: dataDir, subject: o.Subject, client: o.Client, allowHTTP: o.AllowHTTP, now: o.Now, log: o.Log,
-		userBudget: UserSendBudget, senders: make(chan struct{}, notifySenders)}
+		userBudget: UserSendBudget, senders: make(chan struct{}, notifySenders), listDelay: listWindow}
 	if s.subject == "" || !publicSubject(s.subject) {
 		s.subject = DefaultSubject
 	}

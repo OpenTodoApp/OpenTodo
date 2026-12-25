@@ -746,6 +746,10 @@ var Schema = map[string]map[string]Field{
 		// GitHub issue #3102): the project's List also shows the open tasks of
 		// every sub-project at any depth. Personal like the row; missing reads as off.
 		"sub_projects": {Kind: kBool, Default: `false`},
+		// Notify me of changes (OpenSpec change shared-list-alerts, design D1):
+		// the server tells this user when someone else changes the tasks of this
+		// shared project. Personal like the row; missing reads as off.
+		"notify_changes": {Kind: kBool, Default: `false`},
 	},
 	// user_prefs: one user's date and time preferences (OpenSpec change
 	// `date-time-preferences`, design D1). Clients write a single row with the

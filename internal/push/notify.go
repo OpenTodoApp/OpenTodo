@@ -167,6 +167,21 @@ func (s *Service) notifyTask(ctx context.Context, uid string, wants func(Notify)
 // sendTask pushes p to every enabled subscription of uid that wants it, unless
 // the user is away.
 func (s *Service) sendTask(ctx context.Context, uid string, wants func(Notify) bool, p TaskPayload, c content) {
+	s.sendToDevices(ctx, uid, wants, func(withContent bool) any {
+		q := p
+		if withContent {
+			q.Title = readable(c.title)
+			q.Text = readable(c.text)
+		}
+		return q
+	}, topicFor(p.TaskID))
+}
+
+// sendToDevices pushes the payload build makes to every enabled subscription
+// of uid that wants it, unless the user is away. build is told whether the
+// device may get names and texts: it opted in to titles and the account is
+// not end-to-end encrypted (push-categories D4).
+func (s *Service) sendToDevices(ctx context.Context, uid string, wants func(Notify) bool, build func(withContent bool) any, topic string) {
 	now := s.now()
 	subs, err := s.ListByUser(ctx, uid)
 	if err != nil {
@@ -187,21 +202,17 @@ func (s *Service) sendTask(ctx context.Context, uid string, wants func(Notify) b
 	}
 	// An encrypted account's names and texts never leave the server, even when
 	// one reached it readable (push-categories D4).
-	if sealed, err := e2ee.NewStore(s.db).Enabled(ctx, uid); err != nil || sealed {
-		c = content{}
+	sealed, err := e2ee.NewStore(s.db).Enabled(ctx, uid)
+	if err != nil {
+		sealed = true
 	}
 	var wg gosync.WaitGroup
 	for _, sub := range targets {
-		q := p
-		if sub.IncludeContent {
-			q.Title = readable(c.title)
-			q.Text = readable(c.text)
-		}
-		b, _ := json.Marshal(q)
+		b, _ := json.Marshal(build(sub.IncludeContent && !sealed))
 		wg.Add(1)
 		go func(sub *Subscription) {
 			defer wg.Done()
-			if res, err := s.Send(ctx, sub, b, topicFor(p.TaskID)); res == Failed {
+			if res, err := s.Send(ctx, sub, b, topic); res == Failed {
 				s.log.Warn("push send failed", "subscription", sub.ID, "err", err)
 			}
 		}(sub)
