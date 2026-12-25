@@ -109,12 +109,22 @@ private struct TabBarStates: View {
         return ui
     }
 
+    private static func places() -> FrameUi {
+        let ui = Self.ui(current: nil, add: true)
+        ui.bar = [ShellBarItem(id: "today", icon: .today, name: "Today"), ShellBarItem(id: "calendar", icon: .calendar, name: "Calendar"),
+                  ShellBarItem(id: "view:v1", icon: .view, name: "Next few days"), ShellBarItem(id: "notes", icon: .notes, name: "Notes")]
+        ui.barItem = "view:v1"
+        return ui
+    }
+
     var body: some View {
         VStack(spacing: 12) {
             FrameTabBar(ui: Self.ui(current: .today, add: true), onTap: { _ in }, onHold: { _ in }, onAdd: {})
             FrameTabBar(ui: Self.ui(current: nil, add: false), onTap: { _ in }, onHold: { _ in }, onAdd: {})
             FrameTabBar(ui: Self.ui(current: .upcoming, add: true, tabs: [.upcoming, .today, .inbox]), onTap: { _ in }, onHold: { _ in }, onAdd: {})
             FrameTabBar(ui: Self.ui(current: .inbox, add: true, minimised: true), onTap: { _ in }, onHold: { _ in }, onAdd: {})
+            // tab-bar-places: the person's places, a saved view open.
+            FrameTabBar(ui: Self.places(), onTap: { _ in }, onHold: { _ in }, onAdd: {})
         }
     }
 }

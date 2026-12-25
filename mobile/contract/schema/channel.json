@@ -166,6 +166,13 @@
         "encrypted": {
           "description": "The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked.",
           "type": "boolean"
+        },
+        "bar": {
+          "description": "The tab bar's four places as the person chose them (tab-bar-places D6), in order; absent: the bar is `tabs`, then Projects. A tap or hold on one comes back as the `item` intent.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ShellBarItem" },
+          "maxItems": 4,
+          "x-since": 3
         }
       },
       "required": [
@@ -208,6 +215,12 @@
         "list": {
           "description": "The route is a list the `list` view draws (native-lists-android D5): Inbox, Upcoming, a project in its List layout, a label. Absent: it is not.",
           "type": "boolean"
+        },
+        "barItem": {
+          "description": "The id of the tab bar's place whose screen this is (tab-bar-places D6), from `counts.bar`; absent: none is.",
+          "type": "string",
+          "maxLength": 200,
+          "x-since": 3
         }
       },
       "required": [
@@ -239,6 +252,35 @@
       "required": ["tab"],
       "additionalProperties": false,
       "x-since": 1
+    },
+    "ShellBarIcon": {
+      "description": "The icon of a tab bar place (tab-bar-places D5): the built-in places, and one for every saved view and one for every project.",
+      "type": "string",
+      "enum": ["inbox", "today", "upcoming", "anytime", "calendar", "projects", "notes", "habits", "view", "project"],
+      "x-since": 3
+    },
+    "ShellBarItem": {
+      "description": "A place of the tab bar (tab-bar-places D6): its id, as the `item` intent and `navigated.barItem` name it, its icon (absent or unknown: a generic one) and its name, the tab's spoken name.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "icon": { "$ref": "#/$defs/ShellBarIcon" },
+        "name": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "x-since": 3
+    },
+    "ShellBarPress": {
+      "description": "The `item` intent: the person tapped a place of `counts.bar`, or held it (`hold`), and the web app does what its own tab does.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "hold": { "type": "boolean" }
+      },
+      "required": ["id"],
+      "additionalProperties": false,
+      "x-since": 3
     },
     "ShellNavigate": {
       "description": "The `navigate` intent: open a route of the web app, a path as `navigated` reports it.",
@@ -820,6 +862,7 @@
       "navigate": { "since": 1, "args": "ShellNavigate", "data": "ShellIntentResult" },
       "back": { "since": 1, "data": "ShellIntentResult" },
       "tab": { "since": 1, "args": "ShellTabPress", "data": "ShellIntentResult" },
+      "item": { "since": 3, "args": "ShellBarPress", "data": "ShellIntentResult" },
       "open-drawer": { "since": 1, "data": "ShellIntentResult" },
       "open-quick-add": { "since": 1, "data": "ShellIntentResult" },
       "sync": { "since": 1, "data": "ShellIntentResult" },

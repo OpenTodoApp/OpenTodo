@@ -127,6 +127,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
     keywords: 'promote more group order reorder move count badge',
     rowAnchors: { destinations: 'sidebar-destinations', counts: 'sidebar-counts' },
   },
+  'tab-bar': { section: 'appearance', page: 'layout', keywords: 'tab bar bottom bar navigation phone calendar view' },
   'task-details': { section: 'appearance', page: 'layout', keywords: 'task details' },
   // General
   'start-view': { section: 'general', page: 'start', keywords: 'launch open on' },
