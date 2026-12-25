@@ -31,8 +31,10 @@ export async function completeWithUndo(id: string, completed: boolean): Promise<
   if (!r.entry) return
   // A third run of a repeating task offers Track as a habit once (start-guide-discovery D3); Undo stays.
   const series = r.completed ? await habitTipFor(id).catch(() => null) : null
-  if (!series) return showUndoToast(r.label, r.entry.id)
-  showBulkToast(r.label, r.entry.id, { ttl: TIP_TOAST_MS, action: { label: t('Track as a habit'), run: () => act(trackHabitFromTip(series)) } })
+  // A repeating task that moved on names its next date (start-view-key-next-date D3); the history keeps the plain name.
+  const label = r.toast ?? r.label
+  if (!series) return showUndoToast(label, r.entry.id)
+  showBulkToast(label, r.entry.id, { ttl: TIP_TOAST_MS, action: { label: t('Track as a habit'), run: () => act(trackHabitFromTip(series)) } })
   void markTipOffered('habit').catch(() => undefined)
 }
 

@@ -1,0 +1,1 @@
+- **A calendar app's high and low priorities arrive as high and low.** `PRIORITY` 4 over CalDAV or in an `.ics` file is now priority 1 and 6 is priority 3, as the iCalendar standard defines them; both used to become priority 2.

@@ -9,11 +9,20 @@ import { db, getMeta, setMeta } from './db'
 import { getDeviceId } from './ops'
 import { has, shell, type ShellPushError, type ShellPushState, type ShellPushSubscription } from './shell'
 import { shellNotificationsEnabled, shellTitlesEnabled } from './shellPublish'
+import { NOTIFY_DEFAULT } from './push'
+import type { PushNotify } from './types'
 
 /** The device's "Deliver instantly through UnifiedPush" switch. */
 export const META_SHELL_PUSH_ON = 'shell:pushOn'
 /** What the server holds for this device: the subscription's id, its endpoint and whether it carries titles. */
 export const META_SHELL_PUSH = 'shell:push'
+/** The kinds this device gets by push (android-push-kinds D1): a browser's choices, reminders only until changed. */
+export const META_SHELL_PUSH_NOTIFY = 'shell:pushNotify'
+
+/** The device's kinds, the defaults filling in what an older store leaves out. */
+export async function shellPushNotify(): Promise<PushNotify> {
+  return { ...NOTIFY_DEFAULT, ...(await getMeta<Partial<PushNotify>>(META_SHELL_PUSH_NOTIFY, NOTIFY_DEFAULT)) }
+}
 
 interface Remembered {
   subscriptionId: string
@@ -93,19 +102,21 @@ export interface ShellPushView {
   /** A UnifiedPush app is installed. */
   available: boolean
   enabled: boolean
+  /** The kinds this device gets by push (android-push-kinds D1); absent where they are not read. */
+  notify?: PushNotify
 }
 
 /** The row's state. Never throws; an unreachable server keeps the row, a server without push hides it. */
 export async function shellPushState(): Promise<ShellPushView> {
-  const none: ShellPushView = { offered: false, available: false, enabled: false }
+  const none: ShellPushView = { offered: false, available: false, enabled: false, notify: NOTIFY_DEFAULT }
   if (!has('push') || shell()?.platform !== 'android') return none
   try {
     await api.pushKey()
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return none
   }
-  const [state, on] = await Promise.all([pushState(), getMeta<boolean>(META_SHELL_PUSH_ON, false)])
-  return { offered: true, available: !!state?.available, enabled: on && !!state?.registered }
+  const [state, on, notify] = await Promise.all([pushState(), getMeta<boolean>(META_SHELL_PUSH_ON, false), shellPushNotify()])
+  return { offered: true, available: !!state?.available, enabled: on && !!state?.registered, notify }
 }
 
 /** Why push delivery could not be turned on: the shell's reason, or the server could not be reached. */
@@ -115,8 +126,8 @@ const serverReason = (err: unknown): ShellPushReason => (err instanceof ApiError
 
 /** Subscribes the device on the server, remembers the row, and removes the row it replaces. */
 async function register(sub: ShellPushSubscription, old: Remembered | null): Promise<void> {
-  const includeContent = await shellTitlesEnabled()
-  const res = await api.pushSubscribe({ deviceId: await getDeviceId(), endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth }, includeContent })
+  const [includeContent, notify] = await Promise.all([shellTitlesEnabled(), shellPushNotify()])
+  const res = await api.pushSubscribe({ deviceId: await getDeviceId(), endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth }, includeContent, notify })
   const subscriptionId = res.subscription.id
   await setMeta(META_SHELL_PUSH, { subscriptionId, endpoint: sub.endpoint, includeContent } satisfies Remembered)
   // The server keeps one row per device and replaces it in place; a row with another id is the old one.
@@ -171,6 +182,24 @@ export async function syncShellPush(): Promise<void> {
   if (old && old.endpoint === state.endpoint && old.includeContent === titles) return
   // Offline: the next run tries again; the phone's own schedule covers the time between.
   await register({ endpoint: state.endpoint, p256dh: state.p256dh, auth: state.auth }, old).catch(() => undefined)
+}
+
+/**
+ * Changes the kinds this device gets by push (android-push-kinds D1): the subscription is
+ * posted again with them. Offline nothing is saved and the error is thrown, so the switch
+ * shows what the server holds.
+ */
+export async function setShellPushNotify(notify: PushNotify): Promise<void> {
+  const before = await shellPushNotify()
+  await setMeta(META_SHELL_PUSH_NOTIFY, notify)
+  const state = await pushState()
+  if (!(await getMeta<boolean>(META_SHELL_PUSH_ON, false)) || !state?.registered || !state.endpoint || !state.p256dh || !state.auth) return
+  try {
+    await register({ endpoint: state.endpoint, p256dh: state.p256dh, auth: state.auth }, await getMeta<Remembered | null>(META_SHELL_PUSH, null))
+  } catch (err) {
+    await setMeta(META_SHELL_PUSH_NOTIFY, before)
+    throw err
+  }
 }
 
 /** Turns push delivery off: the server's row, the shell's registration and its keys (also at sign-out). */

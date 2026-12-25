@@ -213,3 +213,74 @@ func (n *InApp) NextSweep(ctx context.Context) (time.Time, bool, error) {
 	}
 	return time.UnixMilli(at.Int64).Add(Retention), true, nil
 }
+
+// List alert bounds (shared-list-alerts D4): the names and the distinct tasks
+// one bell entry keeps; its count stops at maxListTasks.
+const (
+	maxListActors = 5
+	maxListTasks  = 50
+)
+
+// ListAlert is the payload of a list_changed notification: one per recipient
+// and project while unread. Actors and ActorNames are newest first; TaskIDs
+// are distinct, oldest first, and Count is len(TaskIDs).
+type ListAlert struct {
+	ProjectID   string   `json:"projectId"`
+	ProjectName string   `json:"projectName"`
+	Actors      []string `json:"actorIds"`
+	ActorNames  []string `json:"actorNames"`
+	TaskIDs     []string `json:"taskIds"`
+	Count       int      `json:"count"`
+	At          int64    `json:"at"`
+}
+
+// merge adds e to a: its actor first, its new tasks last, within the bounds.
+func (a ListAlert) merge(e ListChanged) ListAlert {
+	a.ProjectID, a.At = e.ProjectID, e.At
+	if e.ProjectName != "" {
+		a.ProjectName = e.ProjectName
+	}
+	actors, names := []string{e.ActorID}, []string{e.ActorName}
+	for i, id := range a.Actors {
+		if id != e.ActorID && len(actors) < maxListActors && i < len(a.ActorNames) {
+			actors, names = append(actors, id), append(names, a.ActorNames[i])
+		}
+	}
+	a.Actors, a.ActorNames = actors, names
+	seen := make(map[string]bool, len(a.TaskIDs))
+	for _, id := range a.TaskIDs {
+		seen[id] = true
+	}
+	for _, id := range e.TaskIDs {
+		if !seen[id] && len(a.TaskIDs) < maxListTasks {
+			seen[id] = true
+			a.TaskIDs = append(a.TaskIDs, id)
+		}
+	}
+	a.Count = len(a.TaskIDs)
+	return a
+}
+
+// ListChanged stores a list_changed notification, or adds to the recipient's
+// unread one of the same project, which moves to the top (shared-list-alerts D4).
+func (n *InApp) ListChanged(ctx context.Context, e ListChanged) {
+	var id, payload string
+	err := n.db.QueryRowContext(ctx, `SELECT id, payload FROM notifications WHERE user_id = ? AND kind = ? AND read_at IS NULL
+		AND json_extract(payload, '$.projectId') = ? ORDER BY created_at DESC LIMIT 1`,
+		e.RecipientID, KindListChanged, e.ProjectID).Scan(&id, &payload)
+	if errors.Is(err, sql.ErrNoRows) {
+		n.insert(ctx, e.RecipientID, KindListChanged, ListAlert{}.merge(e))
+		return
+	}
+	if err == nil {
+		var old ListAlert
+		_ = json.Unmarshal([]byte(payload), &old)
+		var b []byte
+		if b, err = json.Marshal(old.merge(e)); err == nil {
+			_, err = n.db.ExecContext(ctx, `UPDATE notifications SET payload = ?, created_at = ? WHERE id = ?`, string(b), n.now().UnixMilli(), id)
+		}
+	}
+	if err != nil {
+		n.log.Error("store notification", "kind", KindListChanged, "err", err)
+	}
+}

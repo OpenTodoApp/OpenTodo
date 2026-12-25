@@ -1,0 +1,1 @@
+- **The time field of quick add follows your Time format.** With 24-hour set, its date picker could still show a 12-hour clock, the browser's own.

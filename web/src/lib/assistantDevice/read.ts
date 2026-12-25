@@ -10,6 +10,7 @@ import { ArgError, ToolError, bool, date, int, limit, only, str, zone, type Args
 import { isOpen, list, num, str as field, type Row, type Snapshot } from './data'
 import { labelFilterMatches, labelSearchMatches } from './labelMatch'
 import { keptIds, type KeptRow } from '../subtasks'
+import { heldBack, type Above } from '../heldBack'
 
 /** Today's date in a zone. */
 export function todayIn(tz: string, now: number): string {
@@ -30,6 +31,11 @@ function blockedNow(snap: Snapshot, t: Row): boolean {
     const b = snap.byId.get(id)
     return !!b && isOpen(b)
   })
+}
+
+/** A task out of Anytime because a task above it is not available (anytime-follows-parent). */
+function heldBackRow(snap: Snapshot, t: Row, today: string): boolean {
+  return heldBack({ parent_id: field(t, 'parent_id') || null }, (id) => snap.byId.get(id) as Above | undefined, today, (id) => { const b = snap.byId.get(id); return !!b && blockedNow(snap, b) })
 }
 
 function inboxRule(snap: Snapshot): (t: Row) => boolean {
@@ -166,7 +172,8 @@ export function listTasks(snap: Snapshot, a: Args, now: number, maxItems: number
       case 'today': if (!d || day > today || !open) return false; break
       case 'upcoming': if (!d || day <= today || !open) return false; break
       case 'someday': if (!open || start !== 'someday') return false; break
-      case 'anytime': if (!open || d || t.deadline || start) return false; break
+      // As the app's Anytime: no sector either, and out while a task above is not available (anytime-follows-parent).
+      case 'anytime': if (!open || d || t.deadline || start || t.sector || heldBackRow(snap, t, today)) return false; break
     }
     if (blocked !== null && blockedNow(snap, t) !== blocked) return false
     if (!open && !completed) return false

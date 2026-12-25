@@ -21,7 +21,7 @@ A task's sector is one period:
 - a month: `2026-11`;
 - a quarter: `2026-Q4`.
 
-A task with a sector and no do-on date is planned. It leaves the Inbox and [Anytime](built-in-views.md#anytime-for-when-you-have-time), is never overdue, and is in Today only when its deadline is.
+A task with a sector and no do-on date is planned. It leaves the Inbox and [Anytime](built-in-views.md#anytime-for-when-you-have-time) (its subtasks too, until the period begins), is never overdue, and is in Today only when its deadline is.
 
 The stored value never changes by itself. "This week" is worked out on each device from today's date and your first day of the week, so the same task reads **This week** on Wednesday and **From week 45** after the week has ended. A sector whose period has ended is **carried over**: it is shown quietly, never in the overdue colour, and nothing is rewritten. Everyone who shares a project sees the same period, whatever day their week starts on.
 

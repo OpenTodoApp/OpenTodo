@@ -1,0 +1,1 @@
+- **Turning on whole-vault sync in the Obsidian plugin works.** Confirming **Sync the whole vault** went back to the folder picker without a message and synced nothing, because Obsidian does not keep the empty folder name the plugin stored (#3595).

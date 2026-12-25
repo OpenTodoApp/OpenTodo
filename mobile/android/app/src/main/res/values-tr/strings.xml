@@ -37,6 +37,17 @@
     <string name="location_left">Bu hatırlatıcının konumundan ayrıldınız</string>
     <string name="test_title">Bildirimler çalışıyor</string>
     <string name="test_text">Hatırlatıcılar bu şekilde görünecek.</string>
+    <string name="activity_channel">Başkalarının etkinliği</string>
+    <string name="activity_assigned">%1$s sana bir görev atadı</string>
+    <string name="activity_completed">%1$s bir görevi tamamladı</string>
+    <string name="activity_reopened">%1$s bir görevi yeniden açtı</string>
+    <string name="activity_mentioned">Bahsetmeler</string>
+    <string name="activity_unblocked">Başlamaya hazır</string>
+    <string name="activity_page">Görev sayfası yanıtları</string>
+    <string name="activity_routine">Rutin bildirimleri</string>
+    <string name="activity_changes">Paylaşılan bir proje değişti</string>
+    <string name="activity_changes_by">%1$s bu projeyi değiştirdi</string>
+    <string name="activity_someone">Biri</string>
     <string name="biometric_enable_title">Parmak izi veya yüz ile kilidi aç</string>
     <string name="biometric_unlock_title">OpenTodo kilidini aç</string>
     <string name="biometric_use_passphrase">Parola ifadesini kullan</string>

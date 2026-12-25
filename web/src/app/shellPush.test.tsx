@@ -8,10 +8,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, getMeta, setMeta } from '../lib/db'
 import { getDeviceId, resetDeviceId } from '../lib/ops'
-import { unsubscribeOnSignOut } from '../lib/push'
+import { NOTIFY_DEFAULT, unsubscribeOnSignOut } from '../lib/push'
 import type { OpenTodoShell } from '../lib/shell'
 import { BACKGROUND_PUSH_MS, startBackgroundRun } from '../lib/shellBackground'
-import { META_SHELL_PUSH, META_SHELL_PUSH_ON, disableShellPush, enableShellPush, shellPushState, syncShellPush } from '../lib/shellPush'
+import { META_SHELL_PUSH, META_SHELL_PUSH_ON, disableShellPush, enableShellPush, setShellPushNotify, shellPushNotify, shellPushState, syncShellPush } from '../lib/shellPush'
 import { setShellNotifications, setShellTitles } from '../lib/shellPublish'
 import { click, render, waitFor } from '../ui/test-utils'
 import { ShellNotifications, ShellNotificationsView, shellPushErrorText } from './ShellNotifications'
@@ -84,10 +84,10 @@ describe('push delivery through the Android app', () => {
     const s = server()
     expect(await enableShellPush()).toEqual({ ok: true })
     expect(p.asked).toEqual(['vapid-key'])
-    expect(s.posted).toEqual([{ deviceId: await getDeviceId(), endpoint: SUB.endpoint, keys: { p256dh: SUB.p256dh, auth: SUB.auth }, includeContent: true }])
+    expect(s.posted).toEqual([{ deviceId: await getDeviceId(), endpoint: SUB.endpoint, keys: { p256dh: SUB.p256dh, auth: SUB.auth }, includeContent: true, notify: NOTIFY_DEFAULT }])
     expect(await remembered()).toEqual({ subscriptionId: 's-1', endpoint: SUB.endpoint, includeContent: true })
     expect(await on()).toBe(true)
-    expect(await shellPushState()).toEqual({ offered: true, available: true, enabled: true })
+    expect(await shellPushState()).toEqual({ offered: true, available: true, enabled: true, notify: NOTIFY_DEFAULT })
     // Unchanged: a later start asks the server nothing more.
     await syncShellPush()
     expect(s.posted).toHaveLength(1)
@@ -104,6 +104,22 @@ describe('push delivery through the Android app', () => {
     await waitFor(() => s.posted.length === 2, 'the subscription follows the titles option')
     expect(s.posted[1]).toMatchObject({ endpoint: SUB.endpoint, includeContent: true })
     await waitFor(async () => (await remembered())?.includeContent === true, 'the option is remembered')
+  })
+
+  // android-push-kinds D1: the browser's kinds, posted with the subscription.
+  it('changing the kinds posts the subscription again with them; offline it keeps what the server holds', async () => {
+    phone()
+    const s = server()
+    await enableShellPush()
+    const kinds = { ...NOTIFY_DEFAULT, assigned: true, mentioned: true }
+    await setShellPushNotify(kinds)
+    expect(s.posted[1]).toMatchObject({ endpoint: SUB.endpoint, notify: kinds })
+    expect(await shellPushNotify()).toEqual(kinds)
+    expect((await shellPushState()).notify).toEqual(kinds)
+    s.offline = true
+    await expect(setShellPushNotify({ ...kinds, status: true })).rejects.toThrow()
+    expect(await shellPushNotify()).toEqual(kinds)
+    expect(s.posted).toHaveLength(2)
   })
 
   it('a rotated endpoint replaces the row: the new one is posted and the old one deleted', async () => {
@@ -164,7 +180,7 @@ describe('push delivery through the Android app', () => {
     expect(s.deleted).toEqual(['s-1'])
     expect(await on()).toBe(false)
     expect(await remembered()).toBeNull()
-    expect(await shellPushState()).toEqual({ offered: true, available: true, enabled: false })
+    expect(await shellPushState()).toEqual({ offered: true, available: true, enabled: false, notify: NOTIFY_DEFAULT })
   })
 
   it('an answer of the shell that cannot be read changes nothing', async () => {
@@ -206,7 +222,7 @@ describe('push delivery through the Android app', () => {
   it('a server without push hides the row', async () => {
     phone()
     server({ push: false })
-    expect(await shellPushState()).toEqual({ offered: false, available: false, enabled: false })
+    expect(await shellPushState()).toEqual({ offered: false, available: false, enabled: false, notify: NOTIFY_DEFAULT })
   })
 
   it('is not offered on an iPhone or without the capability', async () => {
@@ -225,7 +241,7 @@ describe('push delivery through the Android app', () => {
     expect(p.asked).toEqual([])
     expect(await on()).toBe(false)
     // The row stays: only a server that says it has no push hides it.
-    expect(await shellPushState()).toEqual({ offered: true, available: true, enabled: false })
+    expect(await shellPushState()).toEqual({ offered: true, available: true, enabled: false, notify: NOTIFY_DEFAULT })
     // The connection drops between the key and the subscription: the shell's registration is undone.
     s.offline = false
     const fetched = globalThis.fetch
@@ -272,6 +288,15 @@ describe('the push row in Settings → Notifications', () => {
     // With the device's notifications off, push delivery cannot be turned on.
     const quiet = dom(view({ offered: true, available: true, enabled: false }, { state: { enabled: false, includeContent: true, permission: null } }))
     expect(pushSwitch(quiet)?.hasAttribute('disabled')).toBe(true)
+  })
+
+  it('shows the kinds while push delivery is on, without reminders', () => {
+    const text = (push: Parameters<typeof view>[0]) => { const el = document.createElement('div'); el.innerHTML = view(push, { onNotify: () => {} }); return el.textContent ?? '' }
+    const kinds = { ...NOTIFY_DEFAULT, assigned: true }
+    const on = text({ offered: true, available: true, enabled: true, notify: kinds })
+    for (const label of ['Assigned to me', 'Mentions', 'Ready to start', 'Completed or reopened', 'Task page replies', 'Routine notices']) expect(on).toContain(label)
+    expect(text({ offered: true, available: true, enabled: false, notify: kinds })).not.toContain('Assigned to me')
+    expect(text({ offered: true, available: true, enabled: true })).not.toContain('Assigned to me')
   })
 
   it('says why enabling failed, and nothing when the user cancelled', () => {

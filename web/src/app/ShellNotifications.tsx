@@ -7,7 +7,9 @@ import { Badge, Button, Notice, SettingRow, SettingsSection, Switch } from '../u
 import { t } from '../lib/i18n'
 import { batteryRestricted, has, openAlarmSettings, openBatterySettings, shell, testNotification, type ShellPermission } from '../lib/shell'
 import { publishReminders, setShellNotifications, setShellTitles, shellNotificationsEnabled, shellTitlesEnabled } from '../lib/shellPublish'
-import { disableShellPush, enableShellPush, shellPushState, type ShellPushReason, type ShellPushView } from '../lib/shellPush'
+import { disableShellPush, enableShellPush, setShellPushNotify, shellPushState, type ShellPushReason, type ShellPushView } from '../lib/shellPush'
+import { CHANNEL_EVENTS } from '../lib/notificationChannels'
+import type { PushNotify } from '../lib/types'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { useAction } from '../lib/useAction'
 
@@ -74,6 +76,14 @@ export function ShellNotifications() {
     }
     await readPush()
   })
+  // The kinds this device gets by push (android-push-kinds D1); a failure shows what the server holds.
+  const notify = (n: PushNotify) => run(async () => {
+    try {
+      await setShellPushNotify(n)
+    } finally {
+      await readPush()
+    }
+  })
   const includeContent = (on: boolean) => state && run(async () => {
     await setShellTitles(on)
     setState({ ...state, includeContent: on })
@@ -87,13 +97,13 @@ export function ShellNotifications() {
         ? t('The app could not show a notification. Allow notifications for OpenTodo in the iPhone\'s Settings.')
         : t('The app could not show a notification. Allow notifications for OpenTodo in Android\'s settings.') })
   })
-  return <ShellNotificationsView state={state} busy={busy} message={message} ios={ios} push={push} onPush={(on) => void deliverByPush(on)} onAllowAlarms={has('alarm-settings') ? () => void openAlarmSettings() : undefined}
+  return <ShellNotificationsView state={state} busy={busy} message={message} ios={ios} push={push} onPush={(on) => void deliverByPush(on)} onNotify={(n) => void notify(n)} onAllowAlarms={has('alarm-settings') ? () => void openAlarmSettings() : undefined}
     batteryRestricted={battery} onAllowBattery={() => void openBatterySettings()}
     onEnable={(on) => void enable(on)} onIncludeContent={(on) => void includeContent(on)} onTest={() => void test()} />
 }
 
 /** Presentational part, rendered without effects for tests and stories. */
-export function ShellNotificationsView({ state: s, busy, message, ios = false, push = null, onPush, onAllowAlarms, batteryRestricted: restricted = false, onAllowBattery, onEnable, onIncludeContent, onTest }: {
+export function ShellNotificationsView({ state: s, busy, message, ios = false, push = null, onPush, onNotify, onAllowAlarms, batteryRestricted: restricted = false, onAllowBattery, onEnable, onIncludeContent, onTest }: {
   state: ShellNotificationsState | null
   busy: boolean
   message: { kind: 'error' | 'info'; text: string } | null
@@ -102,6 +112,8 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
   /** Delivery through UnifiedPush (shell-push); the row shows only when it is offered. */
   push?: ShellPushView | null
   onPush?: (on: boolean) => void
+  /** Changes the kinds this device gets by push (android-push-kinds); reminders stay on. */
+  onNotify?: (notify: PushNotify) => void
   /** Opens the system page for exact alarms; absent in a shell that cannot. */
   onAllowAlarms?: () => void
   /** android-reminders-on-time: Android restricts the app in the background (only a shell with `battery-settings` says so). */
@@ -144,6 +156,12 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
             ? <SettingRow {...rowCopy('notifications', 'shellPush')}
                 control={<Switch checked={push.enabled} disabled={busy || !s.enabled} onChange={(on) => onPush?.(on)} label={rowCopy('notifications', 'shellPush').label} hideLabel />} />
             : <SettingRow {...rowCopy('notifications', 'shellPush')} description={noticeCopy('notifications', 'noUnifiedPush')} />)}
+          {push?.enabled && push.notify && onNotify && CHANNEL_EVENTS.filter((c) => c !== 'reminder').map((c) => {
+            const copy = rowCopy('notifications', c)
+            const kinds = push.notify!
+            return <SettingRow key={c} {...copy}
+              control={<Switch checked={kinds[c]} disabled={busy} onChange={(on) => onNotify({ ...kinds, [c]: on })} label={copy.label} hideLabel />} />
+          })}
           <div className="py-3">
             <Button size="sm" disabled={busy || !s.enabled} onClick={onTest}>{t('Send a test notification')}</Button>
           </div>

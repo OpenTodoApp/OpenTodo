@@ -70,7 +70,8 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
   const otherWorkspaces = useOtherWorkspaces()
   const mode = useMethodMode()
   const prefs = useUserPrefsRow()
-  const reviewEvery = useProjectPrefsRow(active ? project.id : null)?.review_every
+  const projectPrefs = useProjectPrefsRow(active ? project.id : null)
+  const reviewEvery = projectPrefs?.review_every
   const connected = useConnected('project', active ? project.id : undefined)
   const assistantAvailable = !!useAssistantStatus()?.available
   const occupant = usePanelOccupantKey()
@@ -98,7 +99,7 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
     ...(o.page?.after ?? []),
   ] }
   // Every role gets the copies (project-templates D6); editing items follow the role inside projectMenuGroups.
-  const groups: ActionGroup[] = projectMenuGroups(project, { role, shared: !!membership, targets, subCount, shownSubs, openTasks: o.page?.openTasks, pinned, workspaces: otherWorkspaces, mode, reviewEvery, billing: billingOn(prefs), moves: o.moves, groups: [...(o.page?.extra ?? []), panels] },
+  const groups: ActionGroup[] = projectMenuGroups(project, { role, shared: !!membership, notifyChanges: !!projectPrefs?.notify_changes, targets, subCount, shownSubs, openTasks: o.page?.openTasks, pinned, workspaces: otherWorkspaces, mode, reviewEvery, billing: billingOn(prefs), moves: o.moves, groups: [...(o.page?.extra ?? []), panels] },
     { rename: o.rename, duplicate: () => setDialog('duplicate'), saveTemplate: () => setDialog('template'), fields: () => setDialog('fields'), desk: () => setDialog('desk'), pin: () => setFavourite('project', project.id, !pinned), left })
   const dialogs: ReactNode = <PanelBoundary><Suspense fallback={null}>
     {sharing && <ShareDialog project={project} userId={o.userId ?? ''} cached={membership ?? undefined} section={sharing === 'public' ? 'public' : undefined}

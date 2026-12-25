@@ -202,6 +202,9 @@
   "; {n} unestimated (counted as 0)": [
     "web/src/app/calendar/CapacityLine.tsx"
   ],
+  "<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>": [
+    "web/src/app/NotificationBell.tsx"
+  ],
   "<b>{actor}</b> assigned you <b2>{task}</b2>": [
     "web/src/app/NotificationBell.tsx"
   ],
@@ -606,6 +609,9 @@
   ],
   "A shared project can have at most {n} routines": [
     "web/src/lib/rules/store.ts"
+  ],
+  "A shared project changed": [
+    "web/src/push-sw.js"
   ],
   "A short summary written by AI": [
     "web/src/lib/rules/sentence.ts"
@@ -8211,6 +8217,9 @@
     "web/src/app/LinkCard.tsx",
     "web/src/app/ProjectInviteScreen.tsx"
   ],
+  "Go to start view": [
+    "web/src/app/palette/registry.ts"
+  ],
   "Go to the Assistant page: the conversation and its skills (when the assistant is on)": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -8239,6 +8248,9 @@
     "web/src/app/vim/commands.ts"
   ],
   "Go to the weekly Review": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Go to your start view: the screen this device opens on launch": [
     "web/src/lib/shortcuts.ts"
   ],
   "Go to {page}": [
@@ -13189,6 +13201,9 @@
   ],
   "Notify me about the task {task}": [
     "web/src/lib/rules/proposal.ts"
+  ],
+  "Notify me of changes": [
+    "web/src/app/menus/projectMenu.tsx"
   ],
   "Notify me: {text}": [
     "web/src/lib/rules/proposal.ts",
@@ -18802,7 +18817,8 @@
     "web/src/app/WelcomeNote.tsx"
   ],
   "Start view": [
-    "web/src/lib/settingsCopy.ts"
+    "web/src/lib/settingsCopy.ts",
+    "web/src/lib/shortcuts.ts"
   ],
   "Start view and briefing": [
     "web/src/app/settingsSections.ts"
@@ -22008,6 +22024,7 @@
     "web/src/app/auditFormat.ts",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/MonthsSpanView.tsx",
+    "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/focus/FocusPicker.tsx",
@@ -24622,6 +24639,7 @@
   ],
   "a shared project": [
     "web/src/app/FeedView.tsx",
+    "web/src/app/NotificationBell.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/SharedRoutine.tsx"
   ],
@@ -27169,6 +27187,9 @@
     "web/src/app/TaskRow.tsx",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
+  "{done}. Next: {when}": [
+    "web/src/lib/undoActions.ts"
+  ],
   "{d} d ago": [
     "web/src/app/task-detail/RelativeTime.tsx",
     "web/src/lib/dates.ts"
@@ -28209,6 +28230,9 @@
   "{name} activity": [
     "web/src/app/WorkspaceActivity.tsx"
   ],
+  "{name} and {n, plural, one {# other} other {# others}}": [
+    "web/src/app/NotificationBell.tsx"
+  ],
   "{name} answered about <task>{title}</task>": [
     "web/src/app/Briefing.tsx"
   ],
@@ -28217,6 +28241,9 @@
   ],
   "{name} can sign in again.": [
     "web/src/app/UsersPanel.tsx"
+  ],
+  "{name} changed this project": [
+    "web/src/push-sw.js"
   ],
   "{name} cleared": [
     "web/src/lib/assistant.ts"

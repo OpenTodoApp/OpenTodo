@@ -167,6 +167,8 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'go.projects', keys: ['g Shift+P'], label: 'All projects', description: 'Go to All projects: every project with its health, find a project, archived projects', section: 'go', scope: 'global' },
   { id: 'go.filter', keys: ['g f'], label: 'New view', description: 'Open New view: build a query, then save it as a view', section: 'go', scope: 'global' },
   { id: 'go.views', keys: ['g v'], label: 'Views', description: 'Go to Views: built-in views, saved views and dashboards', section: 'go', scope: 'global' },
+  // The start view (start-view-key-next-date D1): `g v` is Views, so the start view takes the shifted V.
+  { id: 'go.start', keys: ['g Shift+V'], label: 'Start view', description: 'Go to your start view: the screen this device opens on launch', section: 'go', scope: 'global' },
   { id: 'go.day', keys: ['g d'], label: 'Day', description: 'Go to the Calendar as Day (the sidebar opens it as last used)', section: 'go', scope: 'global' },
   { id: 'go.week', keys: ['g w'], label: 'Week', description: 'Go to the Calendar as Week', section: 'go', scope: 'global' },
   { id: 'go.month', keys: ['g m'], label: 'Month', description: 'Go to the Calendar as Month', section: 'go', scope: 'global' },
@@ -571,7 +573,7 @@ export const SEQUENCE_STEPS: Shortcut[] = [
 export type SpotlightGroup = 'views' | 'calendar' | 'method' | 'arrange' | 'group' | 'order' | 'tools'
 const SPOTLIGHT_GROUPS: Record<string, SpotlightGroup> = {
   'go.inbox': 'views', 'go.today': 'views', 'go.upcoming': 'views', 'go.anytime': 'views', 'go.someday': 'views', 'go.assigned': 'views',
-  'go.completed': 'views', 'go.labels': 'views', 'go.projects': 'views', 'go.filter': 'views', 'go.views': 'views', 'go.trash': 'views', 'go.feed': 'views',
+  'go.completed': 'views', 'go.labels': 'views', 'go.projects': 'views', 'go.filter': 'views', 'go.views': 'views', 'go.start': 'views', 'go.trash': 'views', 'go.feed': 'views',
   'go.day': 'calendar', 'go.week': 'calendar', 'go.month': 'calendar', 'go.quarter': 'calendar', 'go.plan': 'calendar',
   'go.triage': 'method', 'go.review': 'method', 'go.waiting': 'method',
   'go.close': 'method', 'go.focus': 'method', 'go.stats': 'method', 'go.notes': 'views', 'go.habits': 'method', 'go.dailyNote': 'views', 'go.resurface': 'views',

@@ -2789,11 +2789,28 @@ export interface RoutinePausedSharedPayload {
   actorName?: undefined
 }
 
+/**
+ * Someone else changed the tasks of a shared list the user follows (OpenSpec change
+ * shared-list-alerts, D4): one entry per list while unread. Names newest first; the
+ * task ids are distinct and `count` is their number (it stops at 50).
+ */
+export interface ListAlertPayload {
+  projectId: string
+  projectName: string
+  actorIds: string[]
+  actorNames: string[]
+  taskIds: string[]
+  count: number
+  at: number
+  taskId?: undefined
+  actorName?: undefined
+}
+
 export interface AppNotification {
   id: string
   kind: string
   /** AssignedPayload for kind `assigned`, MentionedPayload for `mentioned`, UnblockedPayload for `unblocked`, PagePayload for `page_replied` and `page_completed`, MemberInvitationPayload for `member_invitation`, RoutinePayload for `routine`. */
-  payload: AssignedPayload | MentionedPayload | UnblockedPayload | PagePayload | MemberInvitationPayload | RoutinePayload | RoutineAlertPayload | RoutinePausedSharedPayload
+  payload: AssignedPayload | MentionedPayload | UnblockedPayload | PagePayload | MemberInvitationPayload | RoutinePayload | RoutineAlertPayload | RoutinePausedSharedPayload | ListAlertPayload
   createdAt: number
   readAt: number | null
   readPending?: boolean

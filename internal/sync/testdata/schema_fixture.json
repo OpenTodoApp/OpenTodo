@@ -200,6 +200,7 @@
       "feed_seen_at",
       "group_by",
       "hidden_props",
+      "notify_changes",
       "review_every",
       "reviewed_at",
       "row_layout",

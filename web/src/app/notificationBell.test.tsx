@@ -63,6 +63,23 @@ describe('NotificationBell', () => {
     await r.unmount()
   })
 
+  it('words a shared list\'s changes with who and how many tasks (shared-list-alerts D4)', async () => {
+    const base = { projectId: 'p', projectName: 'Groceries', at: 1 }
+    await db.notifications.put({ id: 'l1', kind: 'list_changed', createdAt: 1_760_000_000_000, readAt: null,
+      payload: { ...base, actorIds: ['ben', 'carla'], actorNames: ['Ben', 'Carla'], taskIds: ['t1', 't2', 't3'], count: 3 } })
+    await db.notifications.put({ id: 'l2', kind: 'list_changed', createdAt: 1_760_000_000_001, readAt: null,
+      payload: { ...base, projectName: 'Chores', actorIds: ['ben'], actorNames: ['Ben'], taskIds: ['t9'], count: 1 } })
+    await db.notifications.put({ id: 'l3', kind: 'list_changed', createdAt: 1_760_000_000_002, readAt: null,
+      payload: { ...base, projectName: 'Trip', actorIds: ['a', 'b', 'c'], actorNames: ['Ana', 'Ben', 'Carla'], taskIds: ['x', 'y'], count: 2 } })
+    const r = await render(<NotificationBell />)
+    await waitFor(() => !!document.querySelector('[data-unread]'))
+    await click(document.querySelector('[data-notifications]')!)
+    await waitFor(() => document.querySelectorAll('[data-kind="list_changed"]').length === 3)
+    const texts = [...document.querySelectorAll('[data-kind="list_changed"]')].map((e) => e.textContent)
+    expect(texts).toEqual(['Ana and 2 others changed 2 tasks in Trip', 'Ben changed a task in Chores', 'Ben and Carla changed 3 tasks in Groceries'])
+    await r.unmount()
+  })
+
   const put = (id: string, readAt: number | null = null, taskId = id) => db.notifications.put({
     id, kind: 'assigned', createdAt: 1_760_000_000_000 + id.length, readAt,
     payload: { assigneeId: 'bob', actorId: 'alice', actorName: 'Alice', taskId, taskTitle: `Task ${id}`, projectId: null, projectName: '', at: 1 },
