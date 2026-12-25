@@ -409,6 +409,7 @@ class WidgetModelTest {
         val json = withProjects(project("garden", pRow("a"))).removeSuffix("}") + ""","views":[${project("v1", pRow("b"), name = "Picked today")}]}"""
         val m = WidgetModel.parse(json)!!
         assertEquals(listOf("garden", "view:v1"), m.pickable().map { it.id })
+        assertEquals(listOf("garden"), m.pickableProjects(null).map { it.id })
         assertEquals("Picked today", m.project("view:v1")?.name)
         assertEquals("b", m.row("b", null)?.id)
         assertEquals("/views/v1", WidgetAction.projectPath("view:v1"))

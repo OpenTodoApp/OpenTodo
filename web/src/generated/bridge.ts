@@ -365,6 +365,17 @@ export interface ShellListRef {
   route: string
 }
 
+/** A configured widget or launcher shortcut's relative quick-add address, including its stored workspace, project and label IDs. */
+export interface ShellQuickAddPresetRequest {
+  path: string
+}
+
+/** The editable quick-add line after switching to the requested workspace. Preparing a draft never saves a task. */
+export interface ShellQuickAddPresetDraft {
+  status: ShellIntentStatus
+  text: string
+}
+
 /** A part of a quick-add line, by character offsets (UTF-16, as the field counts them). */
 export interface ShellQuickAddRange {
   start: number
@@ -795,8 +806,23 @@ export interface ShellWidgetInbox {
 export interface ShellWidgetProject {
   id: string
   name?: string
+  workspaceId?: string
   count: number
   tasks: ShellWidgetProjectRow[]
+}
+
+/** One workspace for Quick add presets (android-quick-add-presets D1). Locked: id only, no name. */
+export interface ShellWidgetWorkspace {
+  id: string
+  name?: string
+  default?: boolean
+}
+
+/** One label for Quick add presets (android-quick-add-presets D1). Locked: id only, no name. */
+export interface ShellWidgetLabel {
+  id: string
+  name?: string
+  workspaceId?: string
 }
 
 /** The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge. */
@@ -826,6 +852,8 @@ export interface ShellWidgetData {
   projects?: ShellWidgetProject[]
   /** The saved list views the Project widget may show instead of a project (widget-saved-view), in the sidebar's order, each in its own order; a tap opens /views/<id>. Absent from an older web app. */
   views?: ShellWidgetProject[]
+  workspaces?: ShellWidgetWorkspace[]
+  labels?: ShellWidgetLabel[]
   /** The account shows deadlines as dates (deadline-dates D1); absent when off. */
   deadlineDates?: true
   badge?: ShellWidgetBadge
@@ -845,7 +873,7 @@ export interface BridgeMethods {
 }
 
 /** The version of this contract (mobile/contract/VERSION), which a shell reports as `schema`. */
-export const CONTRACT_VERSION = 2
+export const CONTRACT_VERSION = 3
 
 /** The views of the version 2 channel: the arguments of a query or subscription and the data of its answer and pushes. */
 export interface ChannelViews {
@@ -867,6 +895,7 @@ export interface ChannelIntents {
   "sync": { args: undefined; data: ShellIntentResult }
   "task": { args: ShellTaskIntent; data: ShellIntentResult }
   "undo": { args: ShellUndo; data: ShellIntentResult }
+  "quick-add-preset": { args: ShellQuickAddPresetRequest; data: ShellQuickAddPresetDraft }
   "quick-add": { args: ShellQuickAdd; data: ShellIntentResult }
   "shortcut": { args: ShellShortcut; data: ShellIntentResult }
 }
@@ -931,6 +960,8 @@ export const SINCE = {
   ShellFoundTask: 1,
   ShellFound: 1,
   ShellListRef: 1,
+  ShellQuickAddPresetRequest: 3,
+  ShellQuickAddPresetDraft: 3,
   ShellQuickAddRange: 1,
   ShellQuickAddLine: 1,
   ShellQuickAddSpan: 1,
@@ -990,6 +1021,8 @@ export const SINCE = {
   ShellWidgetCalendarItem: 2,
   ShellWidgetInbox: 0,
   ShellWidgetProject: 0,
+  ShellWidgetWorkspace: 3,
+  ShellWidgetLabel: 3,
   ShellWidgetBadge: 0,
   ShellWidgetAction: 0,
   ShellWidgetData: 0,
