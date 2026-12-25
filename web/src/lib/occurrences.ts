@@ -90,12 +90,16 @@ export function walkOccurrences(
  * The first occurrence after `due` that is not an exception date, as completing the
  * current one with `taken` occurrences already used does; null when the end
  * condition comes first (series-exceptions M4; Go: recurrence.Rule.NextFree).
+ * A completion-relative rule counts from the completion day alone: jumping over a
+ * record on that date by another interval would move the due date further ahead
+ * every time the task is completed again the same day (#3589), so its next date
+ * stands even when a record already holds it.
  */
 export function nextFree(rule: Rule, due: string | null, today: string, completedOn: string, taken: number, except: ReadonlySet<string>): string | null {
   let next = followingOccurrence(rule, due, today, completedOn, taken)
-  for (let i = 0; next !== null && except.has(next); i++) {
+  for (let i = 0; next !== null && !rule.afterCompletion && except.has(next); i++) {
     if (i === 3700) return null
-    next = followingOccurrence(rule, next, today, rule.afterCompletion ? next : today, taken)
+    next = followingOccurrence(rule, next, today, today, taken)
   }
   return next
 }

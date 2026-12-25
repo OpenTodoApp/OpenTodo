@@ -36,6 +36,7 @@
  {"name": "count reached with an open record", "rule": "every day for 3 times", "due": "2026-10-12", "today": "2026-10-12", "taken": 2, "exceptions": ["2026-10-13"], "next": null},
  {"name": "a skip is never counted", "rule": "every day for 3 times", "due": "2026-10-12", "today": "2026-10-12", "taken": -1, "exceptions": ["2026-10-13"], "next": "2026-10-14"},
  {"name": "until passed by the jump", "rule": "every day until 2026-10-13", "due": "2026-10-12", "today": "2026-10-12", "taken": 0, "exceptions": ["2026-10-13"], "next": null},
- {"name": "no exceptions", "rule": "every 2 weeks", "due": "2026-10-12", "today": "2026-10-12", "taken": 0, "exceptions": [], "next": "2026-10-26"}
+ {"name": "no exceptions", "rule": "every 2 weeks", "due": "2026-10-12", "today": "2026-10-12", "taken": 0, "exceptions": [], "next": "2026-10-26"},
+ {"name": "completion-relative, completed again the same day", "rule": "every 3 days after completion", "due": "2026-10-15", "today": "2026-10-12", "taken": 1, "exceptions": ["2026-10-12", "2026-10-15"], "next": "2026-10-15"}
  ]
 }
