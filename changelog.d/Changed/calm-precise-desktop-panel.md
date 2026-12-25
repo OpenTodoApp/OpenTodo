@@ -1,1 +1,0 @@
-- **Tasks open beside the list by default.** On a computer a task now opens in the side panel unless you chose "As a page" in Settings → Appearance; a wide panel keeps the task's facts in a column on its right.

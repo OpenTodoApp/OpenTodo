@@ -1,0 +1,6 @@
+• Add task tile in the quick settings: quick add from any app.
+• A reminder typed in the quick-add notification is kept.
+• Sharing into the app with Native screens on opens capture again.
+• Widgets wear your own theme's colours.
+• The Project widget's title follows your pick on more home screens.
+• Catalan, Russian and Swedish in the app and its widgets.
