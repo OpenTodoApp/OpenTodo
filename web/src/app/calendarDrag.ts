@@ -4,7 +4,9 @@
 // Hit testing finds the day column or unscheduled lane under the pointer through
 // data attributes; the pure slot math in lib/calendar turns pixels into minutes.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { dropStart, resizeEstimate, resizeStart } from '../lib/calendar'
+import { DAY_MINUTES, dropStart, resizeEstimate, resizeStart } from '../lib/calendar'
+import { visualToWall, wallToVisual } from '../lib/dayAxis'
+import { addDaysISO } from '../lib/dates'
 import { registerShortcutScope } from './shortcuts/dispatch'
 import { tick } from './motion'
 
@@ -70,7 +72,7 @@ export interface StartOptions {
  * `onDrop` receives the final target; the caller turns it into one `updateTask` call.
  * `scroller` is the scrollable grid container, scrolled when the pointer nears its edge.
  */
-export function useCalendarDrag(opts: { pxPerMinute: number; scroller: React.RefObject<HTMLElement | null>; onDrop: (taskId: string, target: DropTarget) => void }) {
+export function useCalendarDrag(opts: { pxPerMinute: number; axisStart?: number; scroller: React.RefObject<HTMLElement | null>; onDrop: (taskId: string, target: DropTarget) => void }) {
   const [drag, setDragState] = useState<DragState | null>(null)
   /** The latest target, read on drop (state updaters must stay free of side effects). */
   const targetRef = useRef<DropTarget | null>(null)
@@ -85,13 +87,22 @@ export function useCalendarDrag(opts: { pxPerMinute: number; scroller: React.Ref
   const suppressClick = useRef(false)
 
   const targetAt = useCallback((x: number, y: number, p: Pending): DropTarget | null => {
-    const { pxPerMinute } = optsRef.current
+    const { pxPerMinute, axisStart = 0 } = optsRef.current
     if (p.kind === 'resize' || p.kind === 'resize-start') {
-      const col = document.querySelector<HTMLElement>(`[data-drop-day="${p.blockDate}"]`)
+      const colDate = axisStart > 0 && (p.kind === 'resize' ? p.blockStart : p.blockEnd - 1) < axisStart
+        ? addDaysISO(p.blockDate, -1)
+        : p.blockDate
+      const col = document.querySelector<HTMLElement>(`[data-drop-day="${colDate}"]`)
       if (!col) return null
       const offset = y - col.getBoundingClientRect().top
-      if (p.kind === 'resize') return { type: 'resize', start: p.blockStart, estimate: resizeEstimate(p.blockStart, offset, pxPerMinute) }
-      return { type: 'resize-start', date: p.blockDate, ...resizeStart(p.blockEnd, offset, pxPerMinute) }
+      if (p.kind === 'resize') {
+        const vStart = wallToVisual(p.blockStart, axisStart)
+        return { type: 'resize', start: p.blockStart, estimate: resizeEstimate(vStart, offset, pxPerMinute) }
+      }
+      const vEnd = p.blockEnd <= axisStart && axisStart > 0 ? p.blockEnd + (DAY_MINUTES - axisStart) : p.blockEnd - axisStart
+      const r = resizeStart(vEnd, offset, pxPerMinute)
+      const wall = visualToWall(colDate, r.start, axisStart)
+      return { type: 'resize-start', date: wall.date, start: wall.minutes, estimate: r.estimate }
     }
     // The whole head of a day, around its lane (its name, all-day strip and empty room), is
     // the lane's drop target too: a date-only task dropped there keeps no time (GitHub issue 3072).
@@ -106,7 +117,9 @@ export function useCalendarDrag(opts: { pxPerMinute: number; scroller: React.Ref
     if (lane) return { type: 'lane', date: lane }
     const date = el.dataset.dropDay
     if (!date) return null
-    return { type: 'slot', date, start: dropStart(y - el.getBoundingClientRect().top, p.grabOffset, pxPerMinute) }
+    const vStart = dropStart(y - el.getBoundingClientRect().top, p.grabOffset, pxPerMinute)
+    const wall = visualToWall(date, vStart, axisStart)
+    return { type: 'slot', date: wall.date, start: wall.minutes }
   }, [])
 
   const end = useCallback((commit: boolean) => {

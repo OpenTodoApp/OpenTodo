@@ -1,0 +1,1 @@
+- **Calendar, Grid ends, Re-plan, and sidebar Schedule follow "My day starts at" past midnight.** Day and Week columns start at your day start and continue through the early-morning hours marked `+1`, Grid ends can extend past `24:00` up to that hour, Re-plan and the sidebar Schedule include the same logical day, and stored dates and times stay unchanged.

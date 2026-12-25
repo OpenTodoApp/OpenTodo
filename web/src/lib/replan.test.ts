@@ -160,3 +160,29 @@ describe('replanChanges', () => {
     expect(afterDeadline({ deadline: null }, TODAY)).toBe(false)
   })
 })
+
+describe('day_start logical day in replan', () => {
+  it('excludes today early-morning tasks before day_start and includes next-day early tasks', () => {
+    const yesterdayLate = task('y-late', null, { due: { date: '2026-10-13', time: '22:00' } })
+    const earlyToday = task('early-today', null, { due: { date: TODAY, time: '01:30' } })
+    const lateTonight = task('late-tonight', null, { due: { date: '2026-10-15', time: '01:30' } })
+    const morningToday = task('morning-today', '07:00')
+
+    // At 08:45 AM with day_start = 05:00 (300): only 07:00 is today's missed block.
+    const morning = missedBlocks(input('08:45', [yesterdayLate, earlyToday, lateTonight, morningToday], { axisStart: 300 }))
+    expect(morning.map((m) => m.id)).toEqual(['morning-today'])
+
+    // At 02:30 AM next calendar day (26:30 logical): 2026-10-15 01:30 is today's missed block (25:30).
+    const afterMidnight = missedBlocks(input(26 * 60 + 30, [yesterdayLate, earlyToday, lateTonight], { axisStart: 300 }))
+    expect(afterMidnight.map((m) => [m.id, m.start])).toEqual([['late-tonight', 25 * 60 + 30]])
+  })
+
+  it('packs missed blocks into post-midnight Grid ends and writes the next calendar date', () => {
+    const missed = task('m1', '22:00', { estimate_minutes: 60 })
+    const tomorrowEarly = task('early', null, { due: { date: '2026-10-15', time: '01:00' }, estimate_minutes: 30 })
+    const r = replan(input(24 * 60 + 30, [missed, tomorrowEarly], { axisStart: 300, endHour: 27 }))
+    expect(r.moves.map((m) => [m.id, m.to])).toEqual([['m1', 25 * 60 + 30]])
+    const applied = replanChanges(r, { today: TODAY, choice: 'leave', stored: new Map([[missed.id, missed.due]]), live: new Map([[missed.id, missed]]), memberships: new Map() })
+    expect(applied.changes).toEqual([{ entity: 'task', entityId: 'm1', patch: { due: { date: '2026-10-15', time: '01:30' } } }])
+  })
+})

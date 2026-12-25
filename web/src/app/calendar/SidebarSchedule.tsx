@@ -5,11 +5,13 @@
 // remembered on the device; it never scrolls on its own (interface budget), so it lists
 // a few items and links the rest to the Day calendar.
 import { useMemo, useState } from 'react'
-import { blockFor, calendarTasks, formatTime as toHHMM } from '../../lib/calendar'
+import { blockFor, calendarTasks, DAY_MINUTES, eventBlocks, formatTime as toHHMM } from '../../lib/calendar'
 import { CALENDAR_COLOR_BY_KEY } from '../../lib/colorBy'
-import { currentDateTime, formatTime as formatWallTime, viewedTask } from '../../lib/dates'
+import { addDaysISO, currentDateTime, formatTime as formatWallTime, viewedTask } from '../../lib/dates'
 import { t } from '../../lib/i18n'
-import { useLiveProjects } from '../../lib/liveData'
+import { useLiveProjects, useVisibleCalendarEvents } from '../../lib/liveData'
+import { useUserPrefsRow } from '../../lib/localData'
+import { readDayStart } from '../../lib/userPrefs'
 import { NO_TASKS } from '../../lib/liveTasks'
 import { useCalendarLiveTasks } from '../../lib/allWorkspaces'
 import { readString, writeString } from '../../lib/deviceStorage'
@@ -43,7 +45,7 @@ export function scheduleAhead(tasks: readonly Task[], events: readonly { id: str
     .sort((a, b) => a.start - b.start || (a.kind === b.kind ? 0 : a.kind === 'task' ? -1 : 1))
 }
 
-const time = (minutes: number) => formatWallTime(toHHMM(minutes))
+const time = (minutes: number) => formatWallTime(toHHMM(minutes % DAY_MINUTES))
 
 export function SidebarSchedule() {
   const [open, setOpenState] = useState(() => readString(OPEN_KEY) === '1')
@@ -64,19 +66,28 @@ function ScheduleBody() {
   const today = useToday()
   const zone = useViewerZone()
   const now = useNowMinutes()
+  const axisStart = readDayStart(useUserPrefsRow())
   const projects = useLiveProjects()
   const rawTasks = useCalendarLiveTasks() ?? NO_TASKS
   const cal = useTodayCalendar(true, false, today, zone)
+  const { events: visibleCalEvents } = useVisibleCalendarEvents()
   const { hueOf } = useColorBy(CALENDAR_COLOR_BY_KEY)
   const items = useMemo(() => {
-    const tasks = calendarTasks(rawTasks.map((tk) => viewedTask(tk, zone)), projects, today, today)
-    return scheduleAhead(tasks, cal.timed, now)
-  }, [rawTasks, zone, projects, today, cal.timed, now])
+    const viewed = rawTasks.map((tk) => viewedTask(tk, zone))
+    const todayItems = scheduleAhead(calendarTasks(viewed, projects, today, today), cal.timed, now)
+    if (axisStart === 0) return todayItems
+    const tomorrow = addDaysISO(today, 1)
+    const next = scheduleAhead(calendarTasks(viewed, projects, tomorrow, tomorrow), eventBlocks(visibleCalEvents, tomorrow, zone), 0)
+    return [
+      ...todayItems.filter((i) => i.end > axisStart),
+      ...next.filter((i) => i.start < axisStart).map((i) => ({ ...i, start: i.start + DAY_MINUTES, end: i.end + DAY_MINUTES })),
+    ]
+  }, [rawTasks, zone, projects, today, axisStart, cal.timed, visibleCalEvents, now])
   const shown = items.slice(0, SCHEDULE_ROWS)
   const later = items.length - shown.length
   return (
     <div className="space-y-1 px-1 pb-1" data-schedule-body>
-      <p className="px-1 text-meta text-muted tabular-nums" data-schedule-now>{t('Now {time}', { time: time(Math.min(now, 24 * 60 - 1)) })}</p>
+      <p className="px-1 text-meta text-muted tabular-nums" data-schedule-now>{t('Now {time}', { time: time(now) })}</p>
       {shown.length === 0
         ? <p className="px-1 text-meta text-faint" data-schedule-empty>{t('Nothing else scheduled today.')}</p>
         : <ul className="space-y-0.5">{shown.map((i) => <li key={i.id}><ScheduleRow item={i} now={now} hue={i.kind === 'task' ? hueOf(i.task) : undefined} subName={i.kind === 'event' ? cal.subMap.get(i.event.subscriptionId)?.name : undefined} zone={zone} cal={cal} /></li>)}</ul>}
@@ -99,7 +110,13 @@ function ScheduleRow({ item, now, hue, subName, zone, cal }: {
 }) {
   const current = item.start <= now
   // A 12-hour time ("10:00 PM", "10:00 p. m.") needs a wider column; it never wraps (#3351).
-  const when = <span data-schedule-time className={`${currentDateTime().hour12 ? 'w-[4.5rem]' : 'w-11'} shrink-0 whitespace-nowrap tabular-nums text-faint`}>{time(item.start)}</span>
+  const nextDay = item.start >= DAY_MINUTES
+  const width = currentDateTime().hour12 ? (nextDay ? 'w-[5.5rem]' : 'w-[4.5rem]') : (nextDay ? 'w-14' : 'w-11')
+  const when = (
+    <span data-schedule-time className={`${width} shrink-0 whitespace-nowrap tabular-nums text-faint`}>
+      {time(item.start)}{nextDay ? <span className="ms-0.5 text-hint text-faint">+1</span> : null}
+    </span>
+  )
   const mark = current ? t('Now') : undefined
   if (item.kind === 'event') {
     const ev = item.event

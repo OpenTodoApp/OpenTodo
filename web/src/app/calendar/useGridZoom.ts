@@ -28,7 +28,7 @@ function gridTop(el: HTMLElement): number {
  * The grid's zoom. `grid` is whether the time grid is shown (not the phone's week agenda);
  * when it or `view` changes, or the start hour, the view scrolls to the start hour.
  */
-export function useGridZoom(scroller: React.RefObject<HTMLElement | null>, prefs: GridPrefs, grid: boolean, view: string) {
+export function useGridZoom(scroller: React.RefObject<HTMLElement | null>, prefs: GridPrefs, grid: boolean, view: string, axisStartMin = 0) {
   const enabled = grid
   const [hour, setHour] = useState(prefs.hourHeight)
   const hourRef = useRef(hour)
@@ -63,11 +63,12 @@ export function useGridZoom(scroller: React.RefObject<HTMLElement | null>, prefs
     }, SAVE_AFTER_MS)
   }, [scroller])
 
-  // Start at the grid start hour; the hours before and after stay reachable by scrolling.
+  // Start at the grid start hour on the rotated axis; hours before and after stay reachable by scrolling.
   // Only the time grid: the phone agenda is a list of days and starts at its first day.
   useLayoutEffect(() => {
-    if (scroller.current) scroller.current.scrollTop = grid ? Math.max(0, (prefs.startHour * hourRef.current) - 8) : 0
-  }, [prefs.startHour, grid, view, scroller])
+    const startFromTop = Math.max(0, prefs.startHour - axisStartMin / 60)
+    if (scroller.current) scroller.current.scrollTop = grid ? Math.max(0, (startFromTop * hourRef.current) - 8) : 0
+  }, [prefs.startHour, axisStartMin, grid, view, scroller])
 
   // After the grid is drawn at the new height: the anchored minute back under the pointer.
   useLayoutEffect(() => {

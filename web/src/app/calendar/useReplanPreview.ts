@@ -5,7 +5,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { covers, type EventsWindow } from '../../lib/calendarFeeds'
 import { NEUTRAL_HUE } from '../../lib/colorBy'
-import type { GridPrefs } from '../../lib/calendar'
+import { DAY_MINUTES, type GridPrefs } from '../../lib/calendar'
+import { addDaysISO } from '../../lib/dates'
 import { useMembershipMap } from '../../lib/liveData'
 import { t } from '../../lib/i18n'
 import { missedBlocks, replan, type ReplanProposal, type UnfitChoice } from '../../lib/replan'
@@ -52,6 +53,8 @@ export function useReplanPreview(c: {
   win: EventsWindow | null
   online: boolean
   zone?: string
+  /** Minutes after midnight where each logical day column starts (user_prefs.day_start). */
+  axisStart?: number
   /** The live tasks have been read (before that nothing is known to be behind). */
   loaded: boolean
   goTo: (date: string) => void
@@ -62,8 +65,9 @@ export function useReplanPreview(c: {
   const showsToday = c.dates.includes(c.today)
   const [open, setOpen] = useState(false)
   const [choice, setChoice] = useState<UnfitChoice>('leave')
-  const base = useMemo(() => ({ today: c.today, now: c.nowMinutes, tasks: c.tasks, projects: c.projects, memberships, me, runningTaskId }),
-    [c.today, c.nowMinutes, c.tasks, c.projects, memberships, me, runningTaskId])
+  const axisStart = c.axisStart ?? 0
+  const base = useMemo(() => ({ today: c.today, now: c.nowMinutes, tasks: c.tasks, projects: c.projects, memberships, me, runningTaskId, axisStart }),
+    [c.today, c.nowMinutes, c.tasks, c.projects, memberships, me, runningTaskId, axisStart])
   const missed = useMemo(() => (showsToday ? missedBlocks(base).length : 0), [showsToday, base])
   const proposal = useMemo(() => (open && showsToday ? replan({ ...base, endHour: c.prefs.endHour, events: c.events, obstacles: c.obstacles, zone: c.zone }) : null),
     [open, showsToday, base, c.prefs.endHour, c.events, c.obstacles, c.zone])
@@ -101,14 +105,25 @@ export function useReplanPreview(c: {
 
   const { hueOf } = c
   const taskById = useMemo(() => new Map(c.tasks.map((tk) => [tk.id, tk])), [c.tasks])
-  const ghosts = useMemo<ReplanGhosts | null>(() => proposal && {
-    movesTo: new Map(proposal.moves.map((m) => [m.id, m.to])),
-    ghosts: proposal.moves.map((m) => {
+  const tomorrow = addDaysISO(c.today, 1)
+  const ghostsByDate = useMemo(() => {
+    if (!proposal) return null
+    const map = new Map<string, ReplanGhosts>()
+    const todayMoves = new Map(proposal.moves.map((m) => [m.id, m.to]))
+    const horizon = DAY_MINUTES + axisStart
+    const todayList = proposal.moves.filter((m) => m.to >= axisStart && m.to < horizon).map((m) => {
       const tk = taskById.get(m.id)
-      return { id: `replan-ghost:${m.id}`, start: m.to, length: m.length, title: tk?.title ?? '', hue: tk ? hueOf(tk) : NEUTRAL_HUE }
-    }),
-  }, [proposal, taskById, hueOf])
-  const ghostsFor = useCallback((date: string) => (date === c.today ? ghosts : null), [ghosts, c.today])
+      return { id: `replan-ghost:${m.id}`, start: m.to - axisStart, length: m.length, title: tk?.title ?? '', hue: tk ? hueOf(tk) : NEUTRAL_HUE }
+    })
+    map.set(c.today, { movesTo: todayMoves, ghosts: todayList })
+    const nextList = proposal.moves.filter((m) => m.to >= horizon).map((m) => {
+      const tk = taskById.get(m.id)
+      return { id: `replan-ghost:${m.id}`, start: m.to - horizon, length: m.length, title: tk?.title ?? '', hue: tk ? hueOf(tk) : NEUTRAL_HUE }
+    })
+    if (nextList.length > 0) map.set(tomorrow, { movesTo: new Map(), ghosts: nextList })
+    return map
+  }, [proposal, taskById, hueOf, c.today, tomorrow, axisStart])
+  const ghostsFor = useCallback((date: string) => ghostsByDate?.get(date) ?? null, [ghostsByDate])
 
   const calendarsUnavailable = c.eventsUsed && !c.online && !covers(c.win, { from: c.today, to: c.today })
   return { missed, proposal, choice, setChoice, calendarsUnavailable, start, apply, cancel, ghostsFor }
