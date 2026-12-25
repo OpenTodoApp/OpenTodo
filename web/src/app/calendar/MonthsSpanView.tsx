@@ -18,7 +18,7 @@ import type { YearDay } from '../../lib/yearView'
 import { MonthCells, tipText } from './MonthDensityCells'
 import { QuarterCells } from './QuarterCells'
 import { useRangeCounts, useRangeEvents } from './useRangeDensity'
-import { CalendarRangeSwitch } from '../CalendarRange'
+import { CalendarRangeMenuItems, CalendarRangeSwitch } from '../CalendarRange'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { CalendarPageHeader } from './useCalendarChrome'
 import { useCalendarGo } from './scope'
@@ -137,7 +137,7 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
 
   return (
     <PageBody width="full" className={`flex flex-col ${span.page}`} data-calendar-page={mode}>
-      <CalendarPageHeader chrome={chrome} title={title} meta={meta} overflow={span.menuToggle ? <><CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />{chrome.overflow}</> : chrome.overflow}
+      <CalendarPageHeader chrome={chrome} title={title} meta={meta} overflow={<><CalendarRangeMenuItems mode={mode} date={focused} />{span.menuToggle && <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />}{chrome.overflow}</>}
         actions={<>
           <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />
           <span className="flex items-center" role="group" aria-label={t('Range')}>

@@ -7,7 +7,7 @@
 
 ## 2. Computer
 
-- [ ] 2.1 The calm header: Day, Week, Month in the switch, Quarter and Plan in the page menu (A calm calendar header); verify `npx vitest run src/app/calendarView.test.tsx` and `make shots SCREENS=week,month` at 1280 px
+- [x] 2.1 The calm header: Day, Week, Month in the switch, Quarter and Plan in the page menu (A calm calendar header); verify `npx vitest run src/app/calendarView.test.tsx` and `make shots SCREENS=week,month` at 1280 px
 - [ ] 2.2 The all-day row only when used, three rows and "+N more", every day a drop target during a drag (Unscheduled lane on a touch screen); verify `npx vitest run src/app/calendarLaneFold.test.tsx src/app/calendarView.test.tsx`
 - [ ] 2.3 Blocks: circle, one line under an hour, events as outlines; hour lines, accent now line, weekend tint (Tasks as calendar blocks, Events drawn in Day and Week); verify `npx vitest run src/app/calendarEventsAllViews.test.tsx src/app/calendarCompleted.test.tsx` and the calendar stories' baselines
 - [ ] 2.4 Projections quieter in the Week, none in Month cells (Projected occurrences in the calendar); verify `npx vitest run src/app/calendarProjections.test.tsx`
