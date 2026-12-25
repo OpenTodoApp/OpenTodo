@@ -37,7 +37,7 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 ### Changed
 
 - **A calmer list on a computer.** From 768 px Today and Upcoming have the same compact header as every other page, with the briefing as one quiet line under it; each task is one line, its time at the end of the row so every title starts after its checkbox; group headers lose their grey bar.
-- **Tasks open beside the list by default.** On a computer a task now opens in the side panel unless you chose "As a page" in Settings → Appearance; a wide panel keeps the task's facts in a column on its right.
+- **Tasks open beside the list by default.** On a computer a task now opens in the side panel unless you chose "As a page" in Settings → Appearance; until you pick a task the list keeps the whole width, and a wide panel keeps the task's facts in a column on its right.
 - **Reminders no longer cover the list on a computer.** From 768 px with a mouse or trackpad a reminder is one line at the foot of the page with Done (D) and 1 hour (H); the other snoozes are in its menu.
 - **Search is a field in the sidebar on a computer.** From 768 px with a mouse or trackpad the sidebar shows a Search field with its shortcut under the workspace, instead of a small magnifier.
 - **The tab bar goes on the side on iPhone Duo.** With Native screens on, the iOS app follows Apple's guidance for iPhone Duo: the tabs and Add stand on the right edge of the outer display and of the inner display held sideways (the left edge in split view on the left), and lie along the bottom of the inner display held upright.
