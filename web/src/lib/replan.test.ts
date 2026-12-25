@@ -176,4 +176,13 @@ describe('day_start logical day in replan', () => {
     const afterMidnight = missedBlocks(input(26 * 60 + 30, [yesterdayLate, earlyToday, lateTonight], { axisStart: 300 }))
     expect(afterMidnight.map((m) => [m.id, m.start])).toEqual([['late-tonight', 25 * 60 + 30]])
   })
+
+  it('packs missed blocks into post-midnight Grid ends and writes the next calendar date', () => {
+    const missed = task('m1', '22:00', { estimate_minutes: 60 })
+    const tomorrowEarly = task('early', null, { due: { date: '2026-10-15', time: '01:00' }, estimate_minutes: 30 })
+    const r = replan(input(24 * 60 + 30, [missed, tomorrowEarly], { axisStart: 300, endHour: 27 }))
+    expect(r.moves.map((m) => [m.id, m.to])).toEqual([['m1', 25 * 60 + 30]])
+    const applied = replanChanges(r, { today: TODAY, choice: 'leave', stored: new Map([[missed.id, missed.due]]), live: new Map([[missed.id, missed]]), memberships: new Map() })
+    expect(applied.changes).toEqual([{ entity: 'task', entityId: 'm1', patch: { due: { date: '2026-10-15', time: '01:30' } } }])
+  })
 })

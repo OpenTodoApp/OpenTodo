@@ -33,9 +33,7 @@ export function CalendarSettingsView({ prefs, dayStartHour = 0, hasCalendars = f
           {HOURS.slice(0, 24).map((h) => <option key={h} value={h}>{hour(h)}</option>)}
         </Select>
       } />
-      <SettingRow {...rowCopy('calendar', 'gridEnd')}
-        description={dayStartHour === 0 ? t('Set "My day starts at" in Date & time to extend past 24:00.') : undefined}
-        htmlFor="grid-end" control={
+      <SettingRow {...rowCopy('calendar', 'gridEnd')} htmlFor="grid-end" control={
         <Select id="grid-end" className="sm:w-36" aria-label={t('Grid end hour')} value={prefs.endHour} onChange={(e) => onSave({ endHour: Number(e.target.value) })}>
           {HOURS.filter((h) => h > prefs.startHour && h <= maxEnd).map((h) => <option key={h} value={h}>{hour(h)}</option>)}
         </Select>

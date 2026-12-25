@@ -71,13 +71,8 @@ export function HourGutter() {
         const info = axisHourInfo(h, axisStart)
         const label = h === 0 && axisStart === 0 ? '' : info.minutes === 0 ? formatHour(info.hour) : `${String(info.hour).padStart(2, '0')}:${String(info.minutes).padStart(2, '0')}`
         return (
-          <div
-            key={h}
-            className={`absolute inset-e-1.5 whitespace-nowrap text-hint tabular-nums text-faint ${h === 0 ? 'translate-y-0 pt-0.5' : '-translate-y-1/2'}`}
-            data-hour-label
-            style={{ top: h * 60 * pxPerMin }}
-          >
-            {label}{info.nextDay && label ? <span className="ms-0.5 text-[9px] text-faint/80">+1</span> : null}
+          <div key={h} className={`absolute inset-e-1.5 whitespace-nowrap text-hint tabular-nums text-faint ${h === 0 ? 'translate-y-0 pt-0.5' : '-translate-y-1/2'}`} data-hour-label style={{ top: h * 60 * pxPerMin }}>
+            {label}{info.nextDay && label ? <span className="ms-0.5 text-hint text-faint">+1</span> : null}
           </div>
         )
       })}

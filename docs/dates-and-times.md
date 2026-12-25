@@ -26,20 +26,21 @@ Click the date on a task's **When** line. Type in the field, which previews what
 
 ## When a day ends
 
-For the app, a new day begins at midnight. If you often work past midnight, set **Settings → Account → Language and region → Date and time → My day starts at** to a time up to 06:00. With 04:00, at 01:30 on Thursday it is still Wednesday:
+For the app, a day begins at midnight. If you work past midnight, set **Settings → Account → Language and region → Date and time → My day starts at** up to 06:00. At 04:00, 01:30 Thursday still counts as Wednesday:
 
-- **Today** still lists Wednesday's tasks, nothing moves to **Earlier**, and Thursday's tasks are **Tomorrow** in **Upcoming**.
-- A task you complete now counts for Wednesday in **Completed**, [Statistics](statistics.md), and a habit keeps its streak.
-- `today`, `tomorrow` and `overdue` in quick add and [filters](filters.md) mean the day you are living in.
+- **Today** keeps Wednesday's tasks; **Upcoming** puts Thursday as **Tomorrow**.
+- **Day**/**Week** columns run `04:00`–`04:00 (+1)`; **Grid ends** and sidebar **Schedule** extend past midnight with `+1`.
+- Completions count for Wednesday in **Completed**, [Statistics](statistics.md), and habits.
+- `today`, `tomorrow`, and `overdue` in quick add and [filters](filters.md) follow your current day.
 
-At 04:00 the views move on by themselves. Nothing stored changes: due dates stay calendar days, and reminders and times fixed to a zone still happen at their real moment.
+At 04:00 views roll over automatically. Stored dates stay calendar days, and reminders/fixed-zone times fire at their real moment.
 
 ## Fix a time to a time zone
 
-Once a due has a time, the end of its time line says how the time is meant: **Floating** (the same clock time wherever you are) or a city such as **New York** (one moment worldwide). Choose it to:
+With a due time set, the end of its line shows **Floating** (same clock time anywhere) or a city like **New York** (one moment worldwide). Choose it to:
 
-- **Fix to my zone:** tie the time to your current time zone, for things that happen at a fixed moment. Press <kbd>z</kbd> with the panel open to do the same, and again to release it.
-- **Fix to another time zone:** search any city or zone, for example a call at 15:00 in New York. The panel previews how that reads for you before you choose **Fix to New York**. Your zone comes first, then recent ones.
-- **Make floating:** release a fixed time to the clock time you currently see.
+- **Fix to my zone:** tie to your current zone (or press <kbd>z</kbd>).
+- **Fix to another time zone:** search any city; previews your local time first.
+- **Make floating:** release back to your current clock time.
 
-In the panel, a time fixed to another zone reads and is typed in that zone's clock, with yours beside it ("21:00 your time"). Lists and other devices show it converted to local time, with the original time and city as a hint. Without a time nothing about zones is shown: a due date alone always stays floating.
+Fixed times show in that zone's clock with yours beside it ("21:00 your time"). Lists show local time with the original as a hint; date-only dues stay floating.

@@ -45,7 +45,7 @@ export function scheduleAhead(tasks: readonly Task[], events: readonly { id: str
     .sort((a, b) => a.start - b.start || (a.kind === b.kind ? 0 : a.kind === 'task' ? -1 : 1))
 }
 
-const time = (minutes: number) => formatWallTime(toHHMM(((minutes % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES))
+const time = (minutes: number) => formatWallTime(toHHMM(minutes % DAY_MINUTES))
 
 export function SidebarSchedule() {
   const [open, setOpenState] = useState(() => readString(OPEN_KEY) === '1')
@@ -67,7 +67,6 @@ function ScheduleBody() {
   const zone = useViewerZone()
   const now = useNowMinutes()
   const axisStart = readDayStart(useUserPrefsRow())
-  const tomorrow = addDaysISO(today, 1)
   const projects = useLiveProjects()
   const rawTasks = useCalendarLiveTasks() ?? NO_TASKS
   const cal = useTodayCalendar(true, false, today, zone)
@@ -75,32 +74,15 @@ function ScheduleBody() {
   const { hueOf } = useColorBy(CALENDAR_COLOR_BY_KEY)
   const items = useMemo(() => {
     const viewed = rawTasks.map((tk) => viewedTask(tk, zone))
-    const todayTasks = calendarTasks(viewed, projects, today, today)
-    const list: ScheduleItem[] = []
-    for (const task of todayTasks) {
-      const b = blockFor(task)
-      if (b && (axisStart === 0 || b.end > axisStart)) list.push({ kind: 'task', id: task.id, start: b.start, end: b.end, task })
-    }
-    for (const e of cal.timed) {
-      if (axisStart === 0 || e.end > axisStart) list.push({ kind: 'event', id: e.id, start: e.start, end: e.end, event: e.event })
-    }
-    // Include tomorrow's early-morning slice [0, axisStart) shifted past 24:00 so post-midnight
-    // tasks and events show up in the logical day's Schedule.
-    if (axisStart > 0) {
-      const nextTasks = calendarTasks(viewed, projects, tomorrow, tomorrow)
-      for (const task of nextTasks) {
-        const b = blockFor(task)
-        if (b && b.start < axisStart) list.push({ kind: 'task', id: task.id, start: DAY_MINUTES + b.start, end: DAY_MINUTES + b.end, task })
-      }
-      const nextCal = eventBlocks(visibleCalEvents, tomorrow, zone)
-      for (const e of nextCal) {
-        if (e.start < axisStart) list.push({ kind: 'event', id: e.id, start: DAY_MINUTES + e.start, end: DAY_MINUTES + e.end, event: e.event })
-      }
-    }
-    return list
-      .filter((i) => i.end > now)
-      .sort((a, b) => a.start - b.start || (a.kind === b.kind ? 0 : a.kind === 'task' ? -1 : 1))
-  }, [rawTasks, zone, projects, today, tomorrow, axisStart, cal.timed, visibleCalEvents, now])
+    const todayItems = scheduleAhead(calendarTasks(viewed, projects, today, today), cal.timed, now)
+    if (axisStart === 0) return todayItems
+    const tomorrow = addDaysISO(today, 1)
+    const next = scheduleAhead(calendarTasks(viewed, projects, tomorrow, tomorrow), eventBlocks(visibleCalEvents, tomorrow, zone), 0)
+    return [
+      ...todayItems.filter((i) => i.end > axisStart),
+      ...next.filter((i) => i.start < axisStart).map((i) => ({ ...i, start: i.start + DAY_MINUTES, end: i.end + DAY_MINUTES })),
+    ]
+  }, [rawTasks, zone, projects, today, axisStart, cal.timed, visibleCalEvents, now])
   const shown = items.slice(0, SCHEDULE_ROWS)
   const later = items.length - shown.length
   return (
@@ -132,7 +114,7 @@ function ScheduleRow({ item, now, hue, subName, zone, cal }: {
   const width = currentDateTime().hour12 ? (nextDay ? 'w-[5.5rem]' : 'w-[4.5rem]') : (nextDay ? 'w-14' : 'w-11')
   const when = (
     <span data-schedule-time className={`${width} shrink-0 whitespace-nowrap tabular-nums text-faint`}>
-      {time(item.start)}{nextDay ? <span className="ms-0.5 text-[9px] text-faint/80">+1</span> : null}
+      {time(item.start)}{nextDay ? <span className="ms-0.5 text-hint text-faint">+1</span> : null}
     </span>
   )
   const mark = current ? t('Now') : undefined
