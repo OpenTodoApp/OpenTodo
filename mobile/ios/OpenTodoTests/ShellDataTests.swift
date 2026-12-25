@@ -659,7 +659,14 @@ final class WidgetPublicationTests: XCTestCase {
                 deadlineDates: decoded.deadlineDates,
                 // The Project widget's lists are checked in testTheProjectWidgetFindsAProjectOrASavedView.
                 projects: decoded.projects,
-                views: decoded.views)
+                views: decoded.views,
+                // The Calendar widget's days are checked in testTheCalendarWidgetListsTheTitlesOfEachDay.
+                calendar: decoded.calendar)
+            // calendar-widget-titles D1: the fixture's days, first day of the week and day view as Android reads them.
+            if let calendar = want["calendar"] as? [String: Any] {
+                XCTAssertEqual(decoded.calendar?.weekStart, calendar["weekStart"] as? Int, name)
+                XCTAssertEqual(decoded.calendar?.days, decoded.locked ? [:] : (calendar["days"] as? [String: Int]) ?? [:], name)
+            }
             // widget-rows-like-app D2: deadlines as dates only when the web app says so.
             XCTAssertEqual(decoded.deadlineDates ?? false, try XCTUnwrap(want["deadlineDates"] as? Bool, name), name)
             XCTAssertEqual(decoded, expected, name)
