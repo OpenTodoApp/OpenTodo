@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import type { ShellSidebarView } from '../../generated/bridge'
 import { useEncryption } from '../../lib/e2ee'
 import { useFeatures } from '../../lib/features'
-import { useMembershipMap, useProjects, useUserPrefsRow } from '../../lib/localData'
+import { useMembershipMap, useProjects, useUserPrefsRow, useWorkspaceState } from '../../lib/localData'
 import { buildProjectTree, useCollapsedProjects, visibleProjects } from '../../lib/projects'
 import { useCurrentUserId } from '../../lib/sharing'
 import { useUnreadCounts } from '../../lib/feed'
@@ -37,6 +37,8 @@ export function useSidebarView(): { view: ShellSidebarView | null; setGroupOpen:
   const views = useViews()
   const favourites = useFavourites()
   const { moreOpen, setMoreOpen, groupOpen, setGroupOpen } = useSidebarGroups()
+  const { list: wsList, current: wsCurrent, all: wsAll } = useWorkspaceState()
+  const workspaces = useMemo(() => ({ list: wsList, current: wsCurrent, all: !!wsAll }), [wsList, wsCurrent, wsAll])
   const { counts, viewCounts, today } = useSidebarCounts({ userId, tree, collapsed, views, labels, allProjects })
   // `drawer: false`: beside a native sidebar there is no tab bar, so Inbox, Today and Upcoming stay in it.
   const { primary, rest } = useDestinations({ route, collapsed: false, drawer: false, hints: false, prefsRow, today, counts, shared: memberMap.size > 0, unreadTotal: unread.total, on })
@@ -47,7 +49,7 @@ export function useSidebarView(): { view: ShellSidebarView | null; setGroupOpen:
     favourites: favourites.filter((f) => f.kind !== 'note'),
     tree, collapsed, projectCounts: counts.byProject, labels, labelCounts, views, viewCounts,
     open: { more: moreOpen, projects: groupOpen.projects, labels: groupOpen.labels, filters: groupOpen.filters },
-    route: routePath(route), locked,
-  }), [ready, primary, rest, favourites, tree, collapsed, counts.byProject, labels, labelCounts, views, viewCounts, moreOpen, groupOpen, route, locked])
+    route: routePath(route), locked, workspaces,
+  }), [ready, primary, rest, favourites, tree, collapsed, counts.byProject, labels, labelCounts, views, viewCounts, moreOpen, groupOpen, route, locked, workspaces])
   return { view, setGroupOpen, setMoreOpen }
 }

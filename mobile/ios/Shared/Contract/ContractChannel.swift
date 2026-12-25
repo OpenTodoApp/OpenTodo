@@ -324,12 +324,18 @@ public struct ShellFrame: Codable, Equatable, Sendable, ContractValidating {
     public var insetBottom: Int?
     /// The frame draws the sidebar beside the page (native-tablet-android D1): the page leaves out its own sidebar, its drawer and its rail, as `hosted` leaves out the tab bar.
     public var sidebar: Bool?
+    /// The room the frame's rail keeps over the page at its start edge, in CSS pixels: the page is drawn under the rail to the window's edge and lays its content out beside it, as beside its own rail.
+    public var insetStart: Int?
+    /// The same room at the page's end edge, where a rail lies on that side.
+    public var insetEnd: Int?
 
-    public init(setting: Bool, hosted: Bool, insetBottom: Int? = nil, sidebar: Bool? = nil) {
+    public init(setting: Bool, hosted: Bool, insetBottom: Int? = nil, sidebar: Bool? = nil, insetStart: Int? = nil, insetEnd: Int? = nil) {
         self.setting = setting
         self.hosted = hosted
         self.insetBottom = insetBottom
         self.sidebar = sidebar
+        self.insetStart = insetStart
+        self.insetEnd = insetEnd
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.

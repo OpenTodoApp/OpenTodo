@@ -74,6 +74,16 @@ async function leaveAll(route: Route): Promise<void> {
 
 export { workspaceLabel }
 
+/** The route an entry of the workspaces group opens: the native frame sends it back, and the web app switches there. */
+export const workspaceSwitchPath = (id: string): string => `/workspaces/${encodeURIComponent(id)}`
+
+/** The workspace a `workspaceSwitchPath` names, or null for any other route. */
+export function workspaceOfSwitchPath(path: string): string | null {
+  const m = /^\/workspaces\/([^/?#]+)$/.exec(path)
+  if (!m) return null
+  try { return decodeURIComponent(m[1]!) } catch { return null }
+}
+
 /**
  * The shell's part: an address, a notification or a palette result naming an
  * entity of another workspace switches the device there first (workspaces

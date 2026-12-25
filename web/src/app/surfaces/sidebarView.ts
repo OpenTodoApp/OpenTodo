@@ -5,10 +5,12 @@ import type { ShellSidebarEntry, ShellSidebarGroup, ShellSidebarView } from '../
 import type { Favourite } from '../../lib/favourites'
 import { t } from '../../lib/i18n'
 import type { ProjectNode, ProjectTree } from '../../lib/projects'
-import type { Label, View } from '../../lib/types'
+import type { Label, View, Workspace } from '../../lib/types'
+import { ALL_WORKSPACES, workspaceLabel } from '../../lib/workspaces'
 import { BUILTIN_VIEW_ICON, builtinViewName } from '../builtinViews'
 import { routePath, type Route } from '../router'
 import { openTasksLabel } from '../useSidebarCounts'
+import { workspaceSwitchPath } from '../workspaceNav'
 import { hueHex } from './listParts'
 
 /** A destination as `useDestinations` gives it. */
@@ -34,6 +36,25 @@ export interface SidebarInput {
   route: string
   /** An encrypted account that is locked: destinations and counts only (umbrella D6). */
   locked: boolean
+  /** The account's workspaces and the one the device is in (`all`: All workspaces), for the switcher (#3537). */
+  workspaces?: { list: readonly Pick<Workspace, 'id' | 'name' | 'color' | 'default'>[]; current: string; all: boolean }
+}
+
+/**
+ * The web sidebar header's switcher as a group (#3537): titled with the current workspace, it lists
+ * All workspaces and the other workspaces, each opening `workspaceSwitchPath`. Only with two or more.
+ */
+function workspaceGroup(w: NonNullable<SidebarInput['workspaces']>): ShellSidebarGroup | null {
+  if (w.list.length < 2) return null
+  const current = w.all ? undefined : w.list.find((x) => x.id === w.current)
+  const name = w.all ? t('All workspaces') : current ? workspaceLabel(current.name, current.default) : t('Personal')
+  const entries: ShellSidebarEntry[] = []
+  if (!w.all) entries.push(entry(`ws:${ALL_WORKSPACES}`, workspaceSwitchPath(ALL_WORKSPACES), t('All workspaces'), { icon: 'layers' }))
+  for (const x of w.list) {
+    if (!w.all && x.id === w.current) continue
+    entries.push(entry(`ws:${x.id}`, workspaceSwitchPath(x.id), workspaceLabel(x.name, x.default), x.color ? { hue: hueHex(x.color) } : { icon: 'circle' }))
+  }
+  return { id: 'workspaces', title: t('Workspace: {name}', { name }), entries }
 }
 
 const MAX_ENTRIES = 2000
@@ -95,6 +116,8 @@ export function sidebarView(i: SidebarInput): ShellSidebarView {
   ]
   if (i.locked) return { destinations, groups: [], menu, locked: true }
   const groups: ShellSidebarGroup[] = []
+  const ws = i.workspaces && workspaceGroup(i.workspaces)
+  if (ws) groups.push(ws)
   if (i.more.length) groups.push({ id: 'more', title: t('More'), folded: !i.open.more, entries: i.more.map(destination) })
   const favs = i.favourites.map((f) => favouriteEntry(f, i)).filter((e): e is ShellSidebarEntry => e !== null)
   if (favs.length) groups.push({ id: 'favourites', title: t('Favourites'), entries: favs })

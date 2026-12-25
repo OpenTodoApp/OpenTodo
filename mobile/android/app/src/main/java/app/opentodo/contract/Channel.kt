@@ -351,12 +351,16 @@ data class ShellFrame(
     val hosted: Boolean,
     val insetBottom: Long? = null,
     val sidebar: Boolean? = null,
+    val insetStart: Long? = null,
+    val insetEnd: Long? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("setting", setting)
         put("hosted", hosted)
         insetBottom?.let { put("insetBottom", it) }
         sidebar?.let { put("sidebar", it) }
+        insetStart?.let { put("insetStart", it) }
+        insetEnd?.let { put("insetEnd", it) }
     }
 
     companion object {
@@ -366,6 +370,8 @@ data class ShellFrame(
             hosted = ContractJson.bool(ContractJson.need(o, "hosted", "ShellFrame.hosted"), "ShellFrame.hosted"),
             insetBottom = o.opt("insetBottom")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellFrame.insetBottom") },
             sidebar = o.opt("sidebar")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellFrame.sidebar") },
+            insetStart = o.opt("insetStart")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellFrame.insetStart") },
+            insetEnd = o.opt("insetEnd")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellFrame.insetEnd") },
         )
 
         fun parse(json: String): ShellFrame = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellFrame"))

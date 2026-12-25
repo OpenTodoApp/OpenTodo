@@ -708,6 +708,19 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertEqual(frame.view.listInsets, .zero)
     }
 
+    /// #3622: on a tablet a web page is drawn under the rail to the window's edge, with the rail's room as its inset.
+    func testATabletPageReachesTheEdgeUnderTheRail() {
+        frame.view.frame = CGRect(x: 0, y: 0, width: 1024, height: 768)
+        frame.view.tablet = (FrameRail.room, nil)
+        frame.view.layoutIfNeeded()
+        XCTAssertEqual(frame.view.page.bounds.width, 1024)
+        XCTAssertEqual(frame.view.pageInsets.left, FrameRail.room)
+        frame.view.tablet = (FrameRail.room, 480)
+        frame.view.layoutIfNeeded()
+        XCTAssertEqual(frame.view.page.bounds.width, 480, "a task's panel keeps its own width")
+        XCTAssertEqual(frame.view.pageInsets, .zero)
+    }
+
     func testTheSameDrawerStateAsksForNoLayout() {
         frame.view.layoutIfNeeded()
         frame.view.drawerOpen = false

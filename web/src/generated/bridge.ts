@@ -110,6 +110,10 @@ export interface ShellFrame {
   insetBottom?: number
   /** The frame draws the sidebar beside the page (native-tablet-android D1): the page leaves out its own sidebar, its drawer and its rail, as `hosted` leaves out the tab bar. */
   sidebar?: boolean
+  /** The room the frame's rail keeps over the page at its start edge, in CSS pixels: the page is drawn under the rail to the window's edge and lays its content out beside it, as beside its own rail. */
+  insetStart?: number
+  /** The same room at the page's end edge, where a rail lies on that side. */
+  insetEnd?: number
 }
 
 /** A word's colour in a native list, as the web app draws it: the accent (today), danger (late) or muted. */

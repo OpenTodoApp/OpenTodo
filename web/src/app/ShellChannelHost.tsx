@@ -23,6 +23,7 @@ import type { ListFeed } from './surfaces/ListViewHost'
 import type { SidebarFeed } from './surfaces/SidebarViewHost'
 import type { QuickAddFeed } from './surfaces/QuickAddHost'
 import { findTasks } from './surfaces/findQuery'
+import { switchWorkspace, workspaceOfSwitchPath } from './workspaceNav'
 import { useOverlayDepth } from '../ui'
 import { logWinRequest } from './signals'
 import { syncNow } from '../lib/sync'
@@ -408,13 +409,23 @@ export function frame(ch: ShellChannel, available: boolean): () => void {
   setFrameState({ available: true, setting: false, hosted: false, insetBottom: 0 })
   const off = ch.on('frame', (d) => {
     const f = d as unknown as ShellFrame | undefined
-    if (f) setFrameState({ available: true, setting: f.setting === true, hosted: f.hosted === true, insetBottom: Math.max(0, f.insetBottom ?? 0), ...(f.sidebar === true ? { sidebar: true } : {}) })
+    if (!f) return
+    const room = (n: number | undefined) => Math.min(Math.max(0, n ?? 0), 400)
+    setFrameState({ available: true, setting: f.setting === true, hosted: f.hosted === true, insetBottom: Math.max(0, f.insetBottom ?? 0), ...(f.sidebar === true ? { sidebar: true } : {}),
+      ...(room(f.insetStart) ? { insetStart: room(f.insetStart) } : {}), ...(room(f.insetEnd) ? { insetEnd: room(f.insetEnd) } : {}) })
   })
   const offOut = setFrameOut({ chrome: (c) => ch.event('chrome', { ...c }), setting: (on) => ch.event('frame-setting', { on }) })
   // Only the frame decides where Back goes: one step back through the page's history (D3).
   ch.intent('back', async () => { history.back(); return done() })
   // A second task in the tablet's detail pane takes the first one's place (native-tablet-android D3).
-  ch.intent('navigate', async (args) => { const a = args as unknown as ShellNavigate; openRoute(parseRoute(a.route), a.replace === true); return done() })
+  ch.intent('navigate', async (args) => {
+    const a = args as unknown as ShellNavigate
+    // The native sidebar's workspace entries (#3537): switch as the web switcher does.
+    const ws = workspaceOfSwitchPath(a.route)
+    if (ws !== null) { await switchWorkspace(ws, parseRoute(location.pathname), true); return done() }
+    openRoute(parseRoute(a.route), a.replace === true)
+    return done()
+  })
   const act = async (fn: (a: NonNullable<ReturnType<typeof frameActions>>) => void) => {
     const a = frameActions()
     if (!a) return { error: 'not-found' as const, message: 'no hosted chrome' }
