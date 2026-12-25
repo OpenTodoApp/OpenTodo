@@ -45,7 +45,7 @@ export function CalendarRangeSwitch({ mode, date }: { mode: CalendarRangeMode; d
       <span className="flex rounded-control bg-sunken p-0.5 text-meta dark:bg-raised" role="group" aria-label={t('Calendar range')} onKeyDown={arrows}>
         {shown.map((m) => (
           <button key={m.mode} type="button" aria-pressed={mode === m.mode} data-calendar-range-part={m.mode} onClick={() => go(m.mode, date)}
-            className={`min-h-11 rounded-control px-3 ${mode === m.mode ? 'bg-surface font-medium text-strong shadow-sm' : 'text-muted'}`}>
+            className={`min-h-11 rounded-control px-3 ${mode === m.mode ? 'bg-surface font-medium text-strong' : 'text-muted'}`}>
             {m.label}
           </button>
         ))}
