@@ -1,2 +1,0 @@
-- **Upcoming names the year of dates in later years.** A day heading outside this year reads, for example, "Wednesday 3 Feb 2027".
-- **Assistants can search tasks without their notes.** `search_tasks` takes `include_descriptions: false` to leave the descriptions out of the results.
