@@ -16,7 +16,7 @@ import type { Project, Task } from '../../lib/types'
 const open = (task: Task) => !task.completed_at && listed(task)
 const NO_NODES: ProjectNode[] = []
 const NO_TASKS: Task[] = []
-const NO_PARENTS = { parentOf: () => undefined, hasChildren: () => false }
+const NO_PARENTS = { parentOf: () => undefined, hasChildren: () => false, taskOf: () => undefined, blocked: () => false, blocksAParent: () => false }
 
 /** Every project's open tasks, in the snapshot's order (by id). */
 const openByProject = perList<Map<string, Task[]>>((tasks) => {
