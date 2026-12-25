@@ -104,6 +104,9 @@ final class FrameHostView: UIView {
 
     /// Where the bar or the rail is drawn now (duo-side-bar), worked out at each layout.
     private(set) var side: FrameSide = .bottom
+    /// The room the rail or a side bar keeps over the native list: the list is drawn under them,
+    /// edge to edge, so its glow reaches the window's edge, and its rows keep clear of them.
+    private(set) var listInsets = UIEdgeInsets.zero
 
     /// The edge the system keeps for bars, from iOS 27.1 (an iPhone Duo); none before.
     var systemEdge: FrameSystemEdge {
@@ -154,7 +157,8 @@ final class FrameHostView: UIView {
             v.layer.cornerCurve = .continuous
             v.clipsToBounds = panel
         }
-        if let list { place(list, content) }
+        listInsets = UIEdgeInsets(top: 0, left: lead, bottom: band, right: trail)
+        if let list { place(list, bounds) }
         if let sheet { place(sheet, bounds) }
         scrim.isHidden = tablet == nil || !(drawerOpen || panel)
         place(scrim, bounds)
@@ -576,6 +580,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// The window's size changed: across 600 or 900 pt the layout changes (D1); else the room may have.
     private func laidOut() {
+        // Only a change: the list's SwiftUI view lays out again, never this host view.
+        let insets = view.listInsets
+        let edges = EdgeInsets(top: 0, leading: insets.left, bottom: insets.bottom, trailing: insets.right)
+        if layer.insets != edges { layer.insets = edges }
         // The bar or the rail turned (duo-side-bar): lay out again once SwiftUI has drawn it so.
         if ui.side != view.side {
             ui.side = view.side
@@ -591,9 +599,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     }
 
     /// A key a native view left, on a tablet: the web app's shortcuts get it as a browser's keydown,
-    /// so the registry stays the one list of shortcuts (D4).
+    /// so the registry stays the one list of shortcuts (D4). A native field being typed in (the quick-add line, a search) keeps its keys: a press the frame
+    /// took here would never reach the text system, and a hardware keyboard would type nothing.
     private func forward(_ press: UIPress) -> Bool {
-        guard tablet, channel.connected, let key = press.key, let name = Self.keyName(key) else { return false }
+        guard tablet, channel.connected, !quickAdd.shown, !Self.nativeTyping(in: view, page: webView) else { return false }
+        guard let key = press.key, let name = Self.keyName(key) else { return false }
         let m = key.modifierFlags
         let init_: [String: Any] = ["key": name, "bubbles": true, "cancelable": true,
                                     "ctrlKey": m.contains(.control), "metaKey": m.contains(.command),
@@ -601,6 +611,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         guard let json = try? JSONSerialization.data(withJSONObject: init_), let arg = String(data: json, encoding: .utf8) else { return false }
         webView.evaluateJavaScript("document.dispatchEvent(new KeyboardEvent('keydown', \(arg)))", completionHandler: nil)
         return true
+    }
+
+    /// Whether the first responder is a native text field in `root` (not the page's own).
+    static func nativeTyping(in root: UIView, page: UIView) -> Bool {
+        if root === page { return false }
+        if root.isFirstResponder { return root is UIKeyInput }
+        return root.subviews.contains { nativeTyping(in: $0, page: page) }
     }
 
     /// The browser's `key` for a hardware key, or nil for one the page has no use for.
@@ -627,6 +644,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private func layoutTablet() {
         guard tablet else {
             detail = false
+            if layer.tablet { layer.tablet = false }
             if view.tablet != nil { view.tablet = nil }
             if view.drawerOpen { view.drawerOpen = false }
             sidebarHost?.view.isHidden = true
@@ -634,6 +652,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             return
         }
         detail = true
+        if !layer.tablet { layer.tablet = true }
         if tabletUi.rail { tabletUi.rail = false }
         railHost?.view.isHidden = false
     }
@@ -1209,6 +1228,10 @@ private final class DisplayFrames: NSObject {
 @MainActor
 final class ListLayer: ObservableObject {
     @Published var current: ListSurface?
+    /// The room the rail keeps over the list (`FrameHostView.listInsets`).
+    @Published var insets = EdgeInsets()
+    /// The tablet layout: the rail has the menu, so the list's header leaves its own out.
+    @Published var tablet = false
 }
 
 /// The layer's content: the current list's screen, keyed by its surface, so each list keeps its own scroll.
@@ -1218,7 +1241,21 @@ struct ListLayerView: View {
 
     var body: some View {
         if let s = layer.current {
-            ListScreen(surface: s, bottom: bottom).id(ObjectIdentifier(s))
+            ListScreen(surface: s, bottom: bottom, drawer: !layer.tablet).id(ObjectIdentifier(s))
+                .modifier(RoomForRail(insets: layer.insets))
+        }
+    }
+}
+
+/// The rail's room as safe area: the rows keep clear of it, the list's background fills it.
+private struct RoomForRail: ViewModifier {
+    let insets: EdgeInsets
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17, *) {
+            content.safeAreaPadding(insets)
+        } else {
+            content.padding(insets)
         }
     }
 }
