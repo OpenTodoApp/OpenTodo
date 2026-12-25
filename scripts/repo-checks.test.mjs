@@ -349,6 +349,7 @@ test('the full matrix runs on tags, nightly and by hand; pull requests run the f
   // ci-pr-visual: a pull request that changes `ui` paths compares the screenshots; the workbench's accessibility waits for the queue.
   for (const id of ['ui-storybook', 'ui-visual']) assert.match(jobs[id], /^ {4}if: needs\.changes\.outputs\.ui == 'true'$/m, `${id} runs on every event that changes the interface, pull requests included`)
   assert.match(jobs['ui-a11y'], /^ {4}if: github\.event_name != 'pull_request' && needs\.changes\.outputs\.ui == 'true'$/m, 'ui-a11y runs in the merge queue, not on pull requests')
+  for (const id of ['ui-storybook', 'ui-visual']) assert.ok(needsOf(jobs.result).includes(id), `CI result, the required check, must need ${id}`)
   assert.doesNotMatch(jobs.changes, /DRAFT/, 'a draft is no longer a tier of its own')
   for (const id of ['layout', 'cli']) assert.match(jobs[id], /fromJSON\(needs\.changes\.outputs\.full != 'true' && /, `${id} runs its full matrix only when full`)
   assert.doesNotMatch(ci, /fromJSON\(github\.event_name == 'pull_request'/, 'no matrix keys off the event alone')
