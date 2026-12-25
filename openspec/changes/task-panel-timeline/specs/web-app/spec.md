@@ -116,7 +116,7 @@ While the panel is open:
 - Focus SHALL stay on the list when the panel follows the cursor, after a key and after a click on a row alike; the panel takes focus only when the user moves into it.
 - Following the cursor SHALL cost the list what moving the cursor costs without the panel: one render of the list and of the two rows whose selection changed per move, at any list size.
 - Enter on the row whose task is shown SHALL open the task page.
-- With no task shown the panel SHALL read "No task selected" and "Select a task to see its details here." (the Inbox keeps its own sentence, `inbox-triage` "Inbox list and detail"), with the same Close and resize handle. A list with no rows SHALL show no empty pane.
+- With no task shown the panel SHALL read "No task selected" and "Select a task to see its details here." (the Inbox keeps its own sentence, `inbox-triage` "Inbox list and detail"), with the same Close and resize handle. A list with no rows SHALL show no empty pane. For a user who never chose how tasks open (the empty preference, which reads as the side panel), the panel SHALL take no room while it shows no task: the list keeps the whole width, and the panel appears beside it when a task is shown.
 
 The panel SHALL never close by itself. Escape on the list and a click on the empty part of the list clear the cursor and leave the panel as it is. Completing the shown task and ticking rows leave it too. Going to another list leaves the panel open, showing "No task selected" until a task is chosen there. A task that is deleted leaves the empty pane in its place. Only the panel's Close button, or Escape while focus is inside the panel, SHALL close it.
 
@@ -207,6 +207,10 @@ The calendar's Day, Week, Month and Plan, in Calendar and in a project's Calenda
 #### Scenario: Following a large list
 - **WHEN** the panel is open beside a project of 2,000 tasks and the user presses `j` three times
 - **THEN** each press shows the next task in the panel, draws the list once and re-renders two rows
+
+#### Scenario: The default panel waits for a task
+- **WHEN** a user who never chose how tasks open views Today at 1500 px with nothing selected, then clicks a task's row
+- **THEN** the list takes the whole width with no "No task selected" pane, and after the click the task shows in the panel beside the list
 
 ## ADDED Requirements
 

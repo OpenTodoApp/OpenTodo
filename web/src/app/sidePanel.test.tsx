@@ -92,6 +92,21 @@ describe('the preference', () => {
 })
 
 describe('the side panel', () => {
+  it('by default takes no room until a task is chosen, then docks it (calm-panel-room)', async () => {
+    viewport(1500)
+    const a = await createTask({ title: 'Order the tiles', due: { date: logicalToday() } })
+    await createTask({ title: 'Call the plumber', due: { date: logicalToday() } })
+    const r = await render(<><TaskListView route={{ view: 'today' }} /><PanelHost user={{ id: 'me' }} /></>)
+    await waitFor(() => document.querySelectorAll('li[data-task-id]').length === 2, 'two rows')
+    await flush()
+    expect((await db.userPrefs.get('me'))?.task_open ?? '').toBe('')
+    expect(emptyPane()).toBeNull()
+    expect(docked()).toBeNull()
+    await click(row('Order the tiles').querySelector<HTMLElement>('[data-row-open]')!)
+    await waitFor(() => docked() === a, 'the chosen task beside the list')
+    await r.unmount()
+  })
+
   it('shows "No task selected", then follows the cursor', async () => {
     const { a, b, r } = await list({ view: 'today' })
     // The choice is an ordinary op on the user's prefs row, so it syncs (D1).
