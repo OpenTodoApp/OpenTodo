@@ -1,0 +1,1 @@
+- **The Android app is built with a Java whose signature is checked.** Eclipse Temurin's build and download systems were broken into on 24 December 2026 and its downloads are offline, so the app's builds now use Microsoft's build of OpenJDK 21.0.13 and stop when its signature does not match. No released app was built after the break-in. Nothing to do.
