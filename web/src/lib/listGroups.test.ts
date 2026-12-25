@@ -73,7 +73,7 @@ describe('tasksForView', () => {
   it('a task reassigned to someone else leaves the personal views at once, and comes back when it is given back', () => {
     const shared = project('p', 1)
     const mine = task({ title: 'Mine', project_id: 'p', assignee_id: 'me', due: { date: TODAY } })
-    const ctx = { parentOf: () => undefined, hasChildren: () => false }
+    const ctx = { parentOf: () => undefined, hasChildren: () => false, taskOf: () => undefined, blocked: () => false, blocksAParent: () => false }
     for (const view of ['today', 'anytime'] as const) {
       const row = view === 'anytime' ? { ...mine, due: null } : mine
       const away = { ...row, assignee_id: 'other' }
@@ -83,6 +83,40 @@ describe('tasksForView', () => {
       expect(gone, view).toEqual([])
       expect(patchViewTasks(gone!, [{ id: row.id, before: away, after: row }], { view }, [shared], TODAY, ctx, 'me')?.map((t) => t.title), view).toEqual(['Mine'])
     }
+  })
+
+  // anytime-follows-parent: a subtask is out of Anytime while a task above it is not available.
+  it('Anytime leaves out the subtasks of a parent in Someday, deferred, in a sector ahead or blocked', () => {
+    const blocker = task({ title: 'Blocker', due: { date: TODAY } })
+    const parents = {
+      someday: task({ title: 'Someday', start: 'someday' }),
+      deferred: task({ title: 'Deferred', start: '2026-10-20' }),
+      ahead: task({ title: 'Ahead', sector: '2026-11' }),
+      current: task({ title: 'Current', sector: '2026-10' }),
+      blocked: task({ title: 'Blocked', blocked_by: [blocker.id] }),
+      free: task({ title: 'Free' }),
+    }
+    const subs = Object.values(parents).map((p) => task({ title: `${p.title} sub`, parent_id: p.id }))
+    const grand = task({ title: 'Grand sub', parent_id: subs[0].id })
+    const titles = tasksForView({ view: 'anytime' }, [blocker, ...Object.values(parents), ...subs, grand], [], TODAY).map((t) => t.title).sort()
+    expect(titles).toEqual(['Blocked', 'Current sub', 'Free', 'Free sub'])
+  })
+
+  it('Anytime follows a parent change in full, and a blocker of a parent too', () => {
+    const blocker = task({ title: 'Blocker', due: { date: TODAY } })
+    const parent = task({ title: 'Parent', blocked_by: [blocker.id] })
+    const sub = task({ title: 'Sub', parent_id: parent.id })
+    const leaf = task({ title: 'Leaf' })
+    const all = [blocker, parent, sub, leaf]
+    const byId = new Map(all.map((t) => [t.id, t]))
+    const ctx = { parentOf: () => undefined, hasChildren: (id: string) => id === parent.id, taskOf: (id: string) => byId.get(id),
+      blocked: (id: string) => id === parent.id, blocksAParent: (id: string) => id === blocker.id }
+    const before = tasksForView({ view: 'anytime' }, all, [], TODAY)
+    expect(before.map((t) => t.title).sort()).toEqual(['Leaf', 'Parent'])
+    expect(patchViewTasks(before, [{ id: parent.id, before: parent, after: { ...parent, start: 'someday' } }], { view: 'anytime' }, [], TODAY, ctx)).toBeNull()
+    expect(patchViewTasks(before, [{ id: blocker.id, before: blocker, after: { ...blocker, completed_at: 1 } }], { view: 'anytime' }, [], TODAY, ctx)).toBeNull()
+    const moved = { ...leaf, parent_id: parent.id }
+    expect(patchViewTasks(before, [{ id: leaf.id, before: leaf, after: moved }], { view: 'anytime' }, [], TODAY, ctx)?.map((t) => t.title)).toEqual(['Parent'])
   })
 
   // Issue 1979 (others-tasks-toggle D2): Show tasks assigned to others.
@@ -107,7 +141,7 @@ describe('tasksForView', () => {
     const shared = project('p', 1)
     const mine = task({ title: 'Mine', project_id: 'p', assignee_id: 'me', due: { date: TODAY } })
     const away = { ...mine, assignee_id: 'other' }
-    const ctx = { parentOf: () => undefined, hasChildren: () => false }
+    const ctx = { parentOf: () => undefined, hasChildren: () => false, taskOf: () => undefined, blocked: () => false, blocksAParent: () => false }
     const before = tasksForView({ view: 'today' }, [mine], [shared], TODAY, 'me', false, true)
     expect(patchViewTasks(before, [{ id: mine.id, before: mine, after: away }], { view: 'today' }, [shared], TODAY, ctx, 'me', false, true)?.map((t) => t.title)).toEqual(['Mine'])
   })
