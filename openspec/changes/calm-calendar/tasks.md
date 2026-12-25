@@ -11,7 +11,7 @@
 - [ ] 2.2 The all-day row only when used, three rows and "+N more", every day a drop target during a drag (Unscheduled lane on a touch screen); verify `npx vitest run src/app/calendarLaneFold.test.tsx src/app/calendarView.test.tsx`
 - [ ] 2.3 Blocks: circle, one line under an hour, events as outlines; hour lines, accent now line, weekend tint (Tasks as calendar blocks, Events drawn in Day and Week); verify `npx vitest run src/app/calendarEventsAllViews.test.tsx src/app/calendarCompleted.test.tsx` and the calendar stories' baselines
 - [ ] 2.4 Projections quieter in the Week, none in Month cells (Projected occurrences in the calendar); verify `npx vitest run src/app/calendarProjections.test.tsx`
-- [ ] 2.5 Month cells as quiet lines (Cell contents); verify `npx vitest run src/app/monthView.test.tsx` and `make shots SCREENS=month`
+- [x] 2.5 Month cells as quiet lines (Cell contents); verify `npx vitest run src/app/monthView.test.tsx` and `make shots SCREENS=month`
 
 ## 3. Phone
 
