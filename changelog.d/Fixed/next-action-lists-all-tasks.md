@@ -1,0 +1,1 @@
+- **The next-action field lists every open task.** ↓ in the empty field, or focusing it on a touch screen, no longer stops at 8.
