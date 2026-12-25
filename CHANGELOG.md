@@ -53,6 +53,8 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 
 ### Fixed
 
+- **Typing with a hardware keyboard in the iPad's quick add works again.** With Native screens on, the iPad app passed every key to the page behind, so a Bluetooth or Magic Keyboard typed nothing into the add dialog (#3623).
+- **The iPad's sidebar and lists look as they should.** The sidebar has its icons back, wider margins and an edge over the page; a list's colour reaches the screen's edge under the rail instead of stopping beside it, and the list's header no longer repeats the rail's menu button; the add dialog has more room and a shadow (#3622, #3623).
 - **The page and the side panel scroll with the same thin scrollbar as the sidebar.** They showed the browser's wide default scrollbar next to the sidebar's thin one.
 - **A reminder typed in Android's quick-add notification is kept.** "Buy milk tomorrow at 10 remind me 30 minutes before" saved the task without its reminder.
 - **Connecting Codex or another app on your computer finishes.** After you pressed Allow, the browser stayed in OpenTodo and the app waited until it timed out; the browser now returns to the app (#3514).
