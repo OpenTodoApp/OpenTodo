@@ -125,10 +125,12 @@ function DeskWeek() {
             {Array.from({ length: HOURS }, (_, k) => <div key={k} className="h-[44px] border-t border-soft" />)}
             {of(d).filter((i) => i.start != null).map((i) => {
               const short = (i.min ?? 30) < 60
+              // Past and done blocks are quieter by their title's colour, not by opacity, which took their times under AA contrast.
+              const quiet = d < TODAY || isDone(i)
               return (
-                <div key={i.id} className={`absolute end-1 start-[3px] overflow-hidden rounded-[7px] px-[7px] py-1 ${d < TODAY || isDone(i) ? 'opacity-60' : ''}`}
+                <div key={i.id} className="absolute end-1 start-[3px] overflow-hidden rounded-[7px] px-[7px] py-1"
                   style={{ top: ((i.start! - H0 * 60) / 60) * HP + 1, height: ((i.min ?? 30) / 60) * HP - 3, background: i.event ? 'var(--color-surface)' : soft(i.hue), border: i.event ? `1px solid ${i.hue}` : '1px solid transparent' }}>
-                  <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-strong">
+                  <div className={`flex items-center gap-1.5 text-[12.5px] font-medium ${quiet ? 'text-muted' : 'text-strong'}`}>
                     {!i.event && <Circle hue={i.hue} done={isDone(i)} onToggle={() => toggle(i)} />}
                     <span className={`min-w-0 flex-1 truncate ${isDone(i) ? 'line-through' : ''}`}>{i.title}</span>
                     {short && <span className="shrink-0 text-[11.5px] font-normal text-muted">{hhmm(i.start!)}</span>}
