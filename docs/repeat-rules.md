@@ -44,7 +44,7 @@ The task's panel lists the days you completed it under **Completed**, newest fir
 
 The buttons under the rule handle the exceptions:
 
-- **Skip** (<kbd>Shift</kbd>+<kbd>S</kbd>) moves to the next date without recording a completion. Use it when this week's run is cancelled.
+- **Skip** (<kbd>Shift</kbd>+<kbd>K</kbd>) moves to the next date without recording a completion. Use it when this week's run is cancelled.
 - **This occurrence only** (<kbd>Shift</kbd>+<kbd>O</kbd>) splits the current occurrence off as a normal task you can change freely, while the series moves on. Use it when this week's meeting is on Thursday instead.
 
 Changing the title, notes, project, priority, labels or time of a repeating task changes the whole series.

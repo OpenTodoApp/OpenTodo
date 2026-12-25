@@ -252,7 +252,9 @@ export function countAt(tokens: readonly Token[], i: number, v: Vocabulary): { n
   if (!t || t.quoted) return null
   if (/^\d{1,3}$/.test(t.norm)) return { n: 1, count: Number(t.norm) }
   const one = phraseAt(tokens, i, v.oneWords, `${v.code}:one`)
-  return one ? { n: one, count: 1 } : null
+  if (one) return { n: one, count: 1 }
+  for (const [word, count] of Object.entries(v.countWords)) if (normalize(word) === t.norm) return { n: 1, count }
+  return null
 }
 
 type Unit = 'hour' | 'day' | 'week' | 'month'

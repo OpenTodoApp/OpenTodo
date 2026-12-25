@@ -10,7 +10,7 @@ import { Button, Dialog, Icon, type IconName } from '../../ui'
 import { act } from '../../app/actionError'
 import { useDateTimeFormat } from '../../app/DateTimePrefsProvider'
 import { TimeOfDay } from '../../app/task-detail/WhenControl'
-import { calendarEditWithUndo, parkWithUndo, setDueWithUndo } from '../../app/undoable'
+import { calendarEditWithUndo, parkWithUndo, setDueWithUndo, unparkWithUndo } from '../../app/undoable'
 import { useSlotChoices } from '../../app/task-list/slotChoices'
 import { useToday, useViewerZone } from '../../app/useViews'
 import { PhoneDatePanel, type DateChoice } from '../components/PhoneDateSheet'
@@ -38,16 +38,20 @@ export function TaskDateSheet({ task, schedule = false, readOnly = false, onClos
   if (schedule) choices.push({ id: 'someday', label: t('Someday'), icon: 'moon', hint: '', date: 'someday' })
   const slots = useSlotChoices(task)
 
-  // A day keeps the task's time; Someday parks it. Either closes the sheet, as a choice in a menu does.
+  const parked = task.start === 'someday'
+  // A day keeps the task's time; Someday parks it, or brings a parked task back (#3606).
+  // Either closes the sheet, as a choice in a menu does.
   const pick = (date: string | 'someday') => {
-    if (date === 'someday') act(parkWithUndo(task.id))
+    if (date === 'someday') act(parked ? unparkWithUndo(task.id) : parkWithUndo(task.id))
     else {
       const due = dueFromView(task.due, { date, ...(view?.time ? { time: view.time } : {}) }, zone)
       act(schedule ? calendarEditWithUndo(task.id, { due }) : setDueWithUndo(task.id, due))
     }
     onClose()
   }
-  const clear = task.due ? () => { act(setDueWithUndo(task.id, null)); onClose() } : undefined
+  // Clear takes the date away, or takes a parked task out of Someday with no date (#3606).
+  const clear = task.due ? () => { act(setDueWithUndo(task.id, null)); onClose() }
+    : parked ? () => { act(unparkWithUndo(task.id)); onClose() } : undefined
 
   return (
     <Dialog title={t('Do on')} placement="bottom" onClose={onClose} testId="phone-date-sheet"

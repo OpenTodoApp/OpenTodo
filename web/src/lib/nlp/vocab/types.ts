@@ -74,6 +74,8 @@ export interface Vocabulary {
   inWords: string[]
   /** Words meaning one, for "in a week". */
   oneWords: string[]
+  /** Counts written as words, two to twelve ("in two weeks", "dans deux semaines", #3625); a language without them reads digits only. */
+  countWords: Record<string, number>
   /** Units for "in N <unit>" and "next <unit>"; minute and year only in reminder and recurrence phrases. */
   units: { minute: string[]; hour: string[]; day: string[]; week: string[]; month: string[]; year: string[] }
   /** "of" between day and month ("3 of February", "3 de febrero"). */

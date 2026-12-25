@@ -56,6 +56,7 @@ type Vocab struct {
 	ThisBefore     []string          `json:"thisBefore"`
 	InWords        []string          `json:"inWords"`
 	OneWords       []string          `json:"oneWords"`
+	CountWords     map[string]int    `json:"countWords,omitempty"`
 	Units          Units             `json:"units"`
 	OfWords        []string          `json:"ofWords"`
 	AtWords        []string          `json:"atWords"`

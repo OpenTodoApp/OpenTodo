@@ -7,7 +7,7 @@ import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
-import { applyOps, createProject, createTask, resetDeviceId } from '../lib/ops'
+import { applyOps, createProject, createTask, resetDeviceId, updateProject } from '../lib/ops'
 import type { User } from '../lib/types'
 import { click, key, render, minWidthPx, type, waitFor } from '../ui/test-utils'
 import { createNote } from '../lib/noteOps'
@@ -389,6 +389,23 @@ describe('hosted in the native frame', () => {
     }
     await act(async () => { navigate({ view: 'notes' }) })
     await waitFor(() => chrome.at(-1)?.add === true)
+    off()
+    await r.unmount()
+  })
+
+  it('keeps the native sheet out of a reusable list, whose add suggests its ticked items (#3602)', async () => {
+    const shop = await createProject({ name: 'Shopping' })
+    await updateProject(shop, { reusable: true })
+    const work = await createProject({ name: 'Work' })
+    const chrome: { addTask?: boolean }[] = []
+    const off = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await act(async () => { navigate({ view: 'project', id: work }) })
+    await waitFor(() => chrome.at(-1)?.addTask === true, 'the native sheet on a list')
+    await act(async () => { navigate({ view: 'project', id: shop }) })
+    await waitFor(() => chrome.at(-1)?.addTask === false, 'the web sheet on a reusable list')
+    await act(async () => { navigate({ view: 'today' }) })
     off()
     await r.unmount()
   })
