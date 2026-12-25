@@ -944,7 +944,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         siteBar.visibility = if (foreign) View.VISIBLE else View.GONE
         // The capture screen of a share is the page's own, without the shell (#3527): the frame
         // and a launch's native list step aside, or they would cover it and wait for a shell.
-        frame?.serverPage(!foreign && !ShareMapper.isCapturePage(url))
+        frame?.serverPage(!foreign)
         if (foreign) siteHost.text = getString(R.string.site_bar_host, SignInFlow.hostOf(url))
     }
 
