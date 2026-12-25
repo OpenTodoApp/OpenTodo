@@ -615,8 +615,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// Whether the first responder is a native text field in `root` (not the page's own).
     static func nativeTyping(in root: UIView, page: UIView) -> Bool {
-        guard let r = FirstResponder.current as? UIView, r is UIKeyInput else { return false }
-        return r.isDescendant(of: root) && !r.isDescendant(of: page)
+        if root === page { return false }
+        if root.isFirstResponder { return root is UIKeyInput }
+        return root.subviews.contains { nativeTyping(in: $0, page: page) }
     }
 
     /// The browser's `key` for a hardware key, or nil for one the page has no use for.
@@ -1221,24 +1222,6 @@ private final class DisplayFrames: NSObject {
         link = nil
         block()
     }
-}
-
-/// The window's first responder: the one that answers an action sent to no one.
-@MainActor
-enum FirstResponder {
-    private static weak var found: UIResponder?
-
-    static var current: UIResponder? {
-        found = nil
-        UIApplication.shared.sendAction(#selector(UIResponder.otFindFirstResponder), to: nil, from: nil, for: nil)
-        return found
-    }
-
-    fileprivate static func set(_ r: UIResponder) { found = r }
-}
-
-extension UIResponder {
-    @objc fileprivate func otFindFirstResponder() { FirstResponder.set(self) }
 }
 
 /// The list the frame's layer draws (native-lists-ios D1).
