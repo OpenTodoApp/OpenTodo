@@ -8407,5 +8407,6 @@
   "Stays in the project of the task above": "Resta nel progetto dell’attività sopra",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Dai una data all’attività selezionata o a quelle spuntate (digita fri, 3/11 o scegli un giorno; Invio)",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Sposta l’attività selezionata o quelle spuntate in un progetto (digita per cercare, Invio)",
-  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {# attività dettata a Siri non è ancora stata aggiunta e verrà eliminata.} other {# attività dettate a Siri non sono ancora state aggiunte e verranno eliminate.}}"
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {# attività dettata a Siri non è ancora stata aggiunta e verrà eliminata.} other {# attività dettate a Siri non sono ancora state aggiunte e verranno eliminate.}}",
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android può frenare OpenTodo in background, quindi i promemoria impostati su altri dispositivi possono arrivare in ritardo. Imposta l'uso della batteria di OpenTodo su Senza restrizioni."
 }

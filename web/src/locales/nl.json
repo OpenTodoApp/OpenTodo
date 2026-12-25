@@ -8407,5 +8407,6 @@
   "Stays in the project of the task above": "Blijft in het project van de taak erboven",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Geef de geselecteerde taak of de aangevinkte taken een datum (typ fri, 3/11 of kies een dag; Enter)",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Verplaats de geselecteerde taak of de aangevinkte taken naar een project (typ om te zoeken, Enter)",
-  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {# taak van Siri is nog niet toegevoegd en wordt verwijderd.} other {# taken van Siri zijn nog niet toegevoegd en worden verwijderd.}}"
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {# taak van Siri is nog niet toegevoegd en wordt verwijderd.} other {# taken van Siri zijn nog niet toegevoegd en worden verwijderd.}}",
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android kan OpenTodo op de achtergrond afremmen, waardoor herinneringen van andere apparaten te laat kunnen komen. Zet het batterijgebruik van OpenTodo op Onbeperkt."
 }

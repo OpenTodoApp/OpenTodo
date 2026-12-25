@@ -8407,5 +8407,6 @@
   "Stays in the project of the task above": "留在上方任務的專案中",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "為選取的任務或勾選的任務設定日期（輸入 fri、3/11 或選擇一天；Enter）",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "將選取的任務或勾選的任務移到專案（輸入以尋找，Enter）",
-  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, other {# 個來自 Siri 的工作尚未加入，將被刪除。}}"
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, other {# 個來自 Siri 的工作尚未加入，將被刪除。}}",
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android 可能在背景限制 OpenTodo，在其他裝置設定的提醒可能會延遲送達。請將 OpenTodo 的電池用量設為「不受限制」。"
 }

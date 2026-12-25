@@ -113,7 +113,9 @@ The page itself (`/` and the app's files under `/assets/`) still goes through th
 
 ## Reminders
 
-Reminders arrive as notifications with the task's name, without setting anything up. Android asks to allow notifications when your first reminder is there, not when the app starts; answer no and the switch in **Settings → Notifications** (**Notifications through the app**) goes off, where you can turn it on again and turn task names off. The app schedules the next seven days of reminders on the phone itself and refreshes them about once an hour, so a reminder you add on your computer reaches the phone too.
+Reminders arrive as notifications with the task's name, without setting anything up. Android asks to allow notifications when your first reminder is there, not when the app starts; answer no and the switch in **Settings → Notifications** (**Notifications through the app**) goes off, where you can turn it on again and turn task names off. The app schedules the next seven days of reminders on the phone itself and refreshes them about once an hour, so a reminder you add on your computer reaches the phone too. It also refreshes them about ten minutes before each reminder and right after one rings, so a reminder you move or complete on your computer stops ringing on the phone.
+
+Android holds back apps you seldom open: if you plan on a computer and use the phone mostly for reminders, it can run the hourly refresh only once a day. While Android does that, **Settings → Notifications** says reminders set on other devices can arrive late, with **Allow**, which opens OpenTodo's app info: under **App battery usage** (or **Battery**) choose **Unrestricted**. The notice goes when you come back, and doesn't show while **Deliver instantly through UnifiedPush** is on.
 
 On Android 14 and later a new app may not set exact alarms. The app then says once that reminders can be a few minutes late, with **Allow**, which opens Android's **Alarms & reminders** page for OpenTodo; the same notice stays in **Settings → Notifications** until you allow it. Details in [Notifications](push-notifications.md#in-the-android-app).
 

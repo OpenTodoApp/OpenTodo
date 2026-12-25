@@ -43,6 +43,8 @@ class Bridge(
          * urgent reminder still lacks (exact alarms, then full-screen notifications), each once.
          */
         fun allowUrgentAlarms() {}
+        /** android-reminders-on-time: the app's own system page, where the user lets it run unrestricted. */
+        fun openBatterySettings() {}
         /** The microphone for dictation. The default refuses, so a host without a screen never grants it. */
         fun requestMicrophone(done: (Boolean) -> Unit) { done(false) }
         fun biometricStore(key: ByteArray, done: (Boolean) -> Unit)
@@ -179,6 +181,9 @@ class Bridge(
             // Without a screen there is no page to open, and the visible app has no run to end.
             "openAlarmSettings" -> if (host != null) main.post { host.openAlarmSettings() }
             "allowUrgentAlarms" -> if (host != null) main.post { host.allowUrgentAlarms() }
+            // android-reminders-on-time: whether Android holds the app back in the background; only the visible app opens the page.
+            "batteryRestricted" -> answer(batteryRestricted(context))
+            "openBatterySettings" -> if (host != null) main.post { host.openBatterySettings() }
             // android-quick-add-notification D4: an optional JSON of what the run saved, `{"added": [ids]}`.
             "backgroundDone" -> if (host == null) backgroundDone?.invoke(args.optString(0, "").ifEmpty { null })
             // shell-reveal-on-paint D2: only the visible app has a launch screen to end.
@@ -261,6 +266,8 @@ class Bridge(
             if (surfaces && hasScreen) caps += "row-details"
             // android-urgent-alarms D4: the same rule; before Android 12 there is nothing to allow.
             if (alarmSettings(hasScreen, sdkInt)) caps += listOf("alarm-settings", "urgent-alarms")
+            // android-reminders-on-time: the notice and its Allow live in the visible app's Settings.
+            if (hasScreen) caps += "battery-settings"
             if (hasScreen && biometric) caps += "biometric"
             // android-app-lock D1: only where the phone has a screen lock to fall back to.
             if (hasScreen && appLock) caps += "app-lock"
@@ -282,6 +289,10 @@ class Bridge(
 
         /** `alarm-settings`: a screen to open the page from, and Android 12+ (before it exact alarms need no permission). */
         fun alarmSettings(hasScreen: Boolean, sdkInt: Int): Boolean = hasScreen && sdkInt >= Build.VERSION_CODES.S
+
+        /** Whether Android restricts the app in the background: not exempt from battery optimisation (android-reminders-on-time). */
+        fun batteryRestricted(context: Context): Boolean =
+            context.getSystemService(android.os.PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == false
 
         /** What scheduleReminders answers: `denied` without notifications, `exact-denied` when the alarms are inexact. */
         fun reminderAnswer(notifications: Boolean, exact: Boolean): String =
@@ -351,6 +362,8 @@ class Bridge(
                 haptic: function (kind) { send('haptic', [String(kind)]) },
                 playCompletionSound: function () { send('playCompletionSound', []) },
                 openAlarmSettings: function () { send('openAlarmSettings', []) },
+                batteryRestricted: function () { return call('batteryRestricted', []) },
+                openBatterySettings: function () { send('openBatterySettings', []) },
                 allowUrgentAlarms: function () { send('allowUrgentAlarms', []) },
                 backgroundDone: function (json) { send('backgroundDone', json == null ? [] : [String(json)]) },
                 painted: function () { send('painted', []) },

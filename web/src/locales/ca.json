@@ -8407,5 +8407,6 @@
   "Stays in the project of the task above": "Es queda al projecte de la tasca de dalt",
   "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": "Posa una data a la tasca seleccionada o a les tasques marcades (escriu fri, 3/11 o tria un dia; Retorn)",
   "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": "Mou la tasca seleccionada o les tasques marcades a un projecte (escriu per cercar, Retorn)",
-  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {# tasca de Siri encara no s’ha afegit i se suprimirà.} other {# tasques de Siri encara no s’han afegit i se suprimiran.}}"
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": "{n, plural, one {# tasca de Siri encara no s’ha afegit i se suprimirà.} other {# tasques de Siri encara no s’han afegit i se suprimiran.}}",
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android pot frenar OpenTodo en segon pla, i els recordatoris creats en altres dispositius poden arribar tard. Posa l'ús de la bateria d'OpenTodo a Sense restriccions."
 }
