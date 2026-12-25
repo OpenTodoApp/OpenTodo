@@ -86,6 +86,8 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   const habits = widgetHabitsStored()
   // A local receipt ends the tap, even offline. The shell can retry just the sync.
   const pending = (!action || habits.length > 0) && (await db.outbox.count().catch(() => 1)) > 0
+  // A slow sync can restart the widget publisher's debounce just before the WebView closes.
+  if (habits.length && has('widgets')) await import('./shellPublish').then((m) => m.publishToday()).catch(() => undefined)
   backgroundDone({
     added: [...notificationAddsSaved()],
     ...(habits.length ? { habits } : {}),

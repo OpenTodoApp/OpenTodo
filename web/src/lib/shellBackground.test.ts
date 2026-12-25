@@ -3,7 +3,8 @@
 // native-shells "A background run ends when the app is done", design D4).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { db } from './db'
+import { bumpLocalEpoch, db } from './db'
+import { publishEncryption } from './e2ee'
 import { resetModuleState } from './moduleState'
 import type { OpenTodoShell } from './shell'
 import { addReminder } from './reminders'
@@ -12,6 +13,7 @@ import { addDaysISO, logicalToday } from './dates'
 import { occurrenceId } from './ids'
 import { createTask, mutate } from './ops'
 import { handleShellUrl } from './shellActions'
+import { publishToday } from './shellPublish'
 import { applyWidgetHabit } from './shellWidgetHabit'
 import { BACKGROUND_LIMIT_MS, BACKGROUND_NO_SYNC_MS, backgroundSettled, startBackgroundRun, type BackgroundState } from './shellBackground'
 
@@ -119,6 +121,8 @@ describe('startBackgroundRun', () => {
   })
 
   it('stores the tick when the first sync brings the habit into a cold background run', async () => {
+    const publish = vi.fn()
+    window.opentodoShell!.publishWidget = publish
     const date = logicalToday()
     const id = '1c5fdd0f-2c39-4ebd-a76c-d45cb3b22cf8'
     const search = `?habit=${id}@${date}:check`
@@ -130,6 +134,27 @@ describe('startBackgroundRun', () => {
     await Promise.all([startBackgroundRun({ ...clock(), search }), handleShellUrl(() => false, location, history, sync)])
     expect(JSON.parse(done.mock.calls[0][0])).toMatchObject({ habits: [{ id, date, op: 'check' }] })
     expect(await db.tasks.where('series_id').equals(id).toArray()).toMatchObject([{ occurrence_date: date, completed_at: expect.any(Number) }])
+    // The usual debounced publication may still be waiting when the WebView closes.
+    expect(publish).toHaveBeenCalledBefore(done)
+    expect(JSON.parse(publish.mock.lastCall![0]).habits).toMatchObject([{ id, checked: true }])
+  })
+
+  it('respects a lock or sign-out during the final widget read', async () => {
+    const { id } = (await createHabit({ title: 'Private', rule: 'every day', tiny: '', anchor: '', part: null }))!
+    const publish = vi.fn()
+    window.opentodoShell!.publishWidget = publish
+    try {
+      const locking = publishToday()
+      publishEncryption({ enabled: true, unlocked: false })
+      await locking
+      expect(JSON.parse(publish.mock.lastCall![0]).habits).toEqual([{ id, checked: false, streak: 0 }])
+      const leaving = publishToday()
+      bumpLocalEpoch()
+      await leaving
+      expect(publish).toHaveBeenCalledTimes(1)
+    } finally {
+      publishEncryption({ enabled: false, unlocked: false })
+    }
   })
 
   it('checking a cleared day from the widget restores that day without ticking tomorrow', async () => {

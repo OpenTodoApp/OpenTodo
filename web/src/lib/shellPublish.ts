@@ -11,7 +11,7 @@ import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday,
 import { reminderBody } from './reminderBody'
 import { groupToday, groupUpcoming, todayList, upcomingList, withPicked, withoutArchived } from './dayLists'
 import { monthGrid } from './month'
-import { db, getMeta, setMeta } from './db'
+import { db, getMeta, localEpoch, setMeta } from './db'
 import { blockedMap } from './dependencies'
 import { inboxTasks } from './inbox'
 import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
@@ -692,9 +692,12 @@ function upcomingOptions(tasks: readonly Task[], open: readonly Task[], projects
 }
 
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
-async function publishToday(now = Date.now()): Promise<void> {
-  const enc = encryptionSnapshot()
+export async function publishToday(now = Date.now()): Promise<void> {
+  const epoch = localEpoch()
   const [tasks, memberships, me, projects, tallies, workspaces, prefs, projectPrefs, views, labels] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), db.habitTallies.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.views.toArray(), db.labels.toArray()])
+  // The account can sign out or lock while the widget data is being read.
+  if (epoch !== localEpoch()) return
+  const enc = encryptionSnapshot()
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
