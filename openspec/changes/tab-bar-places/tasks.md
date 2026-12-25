@@ -7,13 +7,13 @@
 
 - [x] 2.1 The tab bar and the touch tablet's rail draw the places, with counts, holds and the current place — `npx vitest run src/app/tabBarPlaces.test.tsx`
 - [x] 2.2 The drawer leaves out the destinations the bar holds — same test
-- [ ] 2.3 Settings → Appearance → Layout → Tab bar, with its story — test and `make shots` at 390 px light and dark
+- [x] 2.3 Settings → Appearance → Layout → Tab bar, with its story — test and `make shots` at 390 px light and dark
 
 ## 3. Native
 
 - [x] 3.1 Contract version 3: `ShellBarItem`, `ShellBarIcon`, `counts.bar`, `navigated.barItem`, the `item` intent — `make bridge-contract`, bridge fixtures
-- [ ] 3.2 Android frame: bar and rail from the places, the `item` intent, new icons — `FrameUiTest`, CI Android build
-- [ ] 3.3 iOS frame: the same — CI iOS build
+- [x] 3.2 Android frame: bar and rail from the places, the `item` intent, new icons — `FrameUiTest`, CI Android build
+- [x] 3.3 iOS frame: the same — CI iOS build
 
 ## 4. Records
 
