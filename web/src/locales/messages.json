@@ -2022,6 +2022,9 @@
   "Android device": [
     "web/src/app/SecurityPanel.tsx"
   ],
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": [
+    "web/src/app/ShellNotifications.tsx"
+  ],
   "Android refused notifications for OpenTodo. Allow them in Android's settings (Apps → OpenTodo → Notifications); reminders still appear inside the app.": [
     "web/src/app/ShellNotifications.tsx"
   ],
