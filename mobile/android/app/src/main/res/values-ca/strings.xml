@@ -127,6 +127,10 @@
     <string name="widget_theme_system">Sistema</string>
     <string name="widget_theme_light">Clar</string>
     <string name="widget_theme_dark">Fosc</string>
+    <string name="widget_background_label">Fons</string>
+    <string name="widget_completed_label">Tasques completades</string>
+    <string name="widget_completed_hide">Amaga</string>
+    <string name="widget_completed_show">Mostra</string>
     <string name="widget_menu">Opcions del widget</string>
     <string name="widget_menu_refresh">Actualitza</string>
     <string name="widget_menu_refreshing">S’està actualitzant el widget…</string>

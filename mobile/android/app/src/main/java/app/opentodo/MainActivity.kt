@@ -1135,6 +1135,14 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         openSettings(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, 31) // inexact alarms stay when neither page opens
     }
 
+    /**
+     * android-reminders-on-time: the app's details page, where Android 12+ keeps App battery usage
+     * (Unrestricted); the direct exemption dialog is reserved by Google Play, so it is never used.
+     */
+    override fun openBatterySettings() {
+        openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, 1)
+    }
+
     /** The system page [action] for this app (from API [minSdk]), else the app's own settings page; whether one opened. */
     private fun openSettings(action: String, minSdk: Int): Boolean {
         if (Build.VERSION.SDK_INT < minSdk) return false

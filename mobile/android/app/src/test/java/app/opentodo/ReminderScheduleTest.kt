@@ -161,4 +161,15 @@ class ReminderScheduleTest {
         assertEquals(false, ReminderSchedule.wasShown("not json", "r1", now))
         assertTrue(ReminderSchedule.wasShown(ReminderSchedule.markShown("not json", "r1", now, now), "r1", now))
     }
+
+    /** android-reminders-on-time: one refresh ten minutes before the earliest reminder far enough away. */
+    @Test fun checkAtIsTenMinutesBeforeTheNextReminderFarEnoughAway() {
+        val min = 60_000L
+        fun r(id: String, at: Long) = ShellReminder(id, "t$id", at, null)
+        assertEquals(null, ReminderSchedule.checkAt(emptyList(), now))
+        // Five minutes away: a refresh now would only arm it again.
+        assertEquals(null, ReminderSchedule.checkAt(listOf(r("a", now + 5 * min)), now))
+        assertEquals(null, ReminderSchedule.checkAt(listOf(r("a", now + 11 * min)), now))
+        assertEquals(now + 50 * min, ReminderSchedule.checkAt(listOf(r("a", now + 5 * min), r("b", now + 2 * hour), r("c", now + 60 * min)), now))
+    }
 }
