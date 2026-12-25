@@ -216,12 +216,26 @@ enum class WidgetTheme(val wire: String) {
          * calendar-widget-titles D3: a title chip in a Calendar day, tinted faintly with its project's
          * colour (the widget's track without one); a completed one is struck through and faded.
          */
-        fun applyCalendarChip(cell: RemoteViews, id: Int, color: Int?, done: Boolean) {
-            if (color != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val tint = ColorStateList.valueOf((0x38 shl 24) or (color and 0xFFFFFF))
-                cell.setColorStateList(id, "setBackgroundTintList", tint, tint)
+        fun applyCalendarChip(cell: RemoteViews, id: Int, color: Int?, done: Boolean, look: WidgetLook) {
+            val p = paint(look)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                when {
+                    color != null -> {
+                        val tint = ColorStateList.valueOf((0x4D shl 24) or (color and 0xFFFFFF))
+                        cell.setColorStateList(id, "setBackgroundTintList", tint, tint)
+                    }
+                    // Without a project colour, the theme's track: the layout's follows the system, not a forced theme.
+                    p != null -> cell.setColorStateList(id, "setBackgroundTintList", ColorStateList.valueOf(p.day.track), ColorStateList.valueOf((p.night ?: p.day).track))
+                }
             }
+            if (p != null) text(cell, id, p) { it.text }
             cell.setFloat(id, "setAlpha", if (done) 0.55f else 1f)
+        }
+
+        /** The "+N" under a Calendar day's titles, in the theme's muted text. */
+        fun applyCalendarMore(cell: RemoteViews, look: WidgetLook) {
+            val p = paint(look) ?: return
+            text(cell, R.id.more, p) { it.muted }
         }
 
         /** Themes a list widget container (Today, Upcoming, Inbox, Project, View, Habits). */

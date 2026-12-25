@@ -18,12 +18,12 @@
         android:layout_gravity="center_horizontal"
         android:gravity="center"
         android:minWidth="18dp"
-        android:minHeight="18dp"
+        android:minHeight="20dp"
         android:importantForAccessibility="no"
         android:textColor="@color/widget_text"
         android:background="@drawable/widget_today_ring"
         android:textStyle="bold"
-        android:textSize="11sp" />
+        android:textSize="12sp" />
 
     <TextView
         android:id="@+id/chip1"
@@ -37,7 +37,7 @@
         android:paddingStart="2dp"
         android:paddingEnd="2dp"
         android:textColor="@color/widget_text"
-        android:textSize="8.5sp"
+        android:textSize="9sp"
         android:visibility="gone" />
 
     <TextView
@@ -52,7 +52,7 @@
         android:paddingStart="2dp"
         android:paddingEnd="2dp"
         android:textColor="@color/widget_text"
-        android:textSize="8.5sp"
+        android:textSize="9sp"
         android:visibility="gone" />
 
     <TextView
@@ -67,7 +67,7 @@
         android:paddingStart="2dp"
         android:paddingEnd="2dp"
         android:textColor="@color/widget_text"
-        android:textSize="8.5sp"
+        android:textSize="9sp"
         android:visibility="gone" />
 
     <TextView
@@ -79,7 +79,7 @@
         android:maxLines="1"
         android:paddingStart="2dp"
         android:textColor="@color/widget_muted"
-        android:textSize="8.5sp"
+        android:textSize="9sp"
         android:visibility="gone" />
 
     <!-- Kept so the dot's theming and visibility apply to both kinds of cell; never shown here. -->

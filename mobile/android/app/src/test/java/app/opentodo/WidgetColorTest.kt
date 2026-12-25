@@ -76,7 +76,7 @@ class WidgetColorTest {
     }
 
     @Test fun widgetTextNeverHardCoded() {
-        for (name in listOf("widget_today.xml", "widget_today_row.xml", "widget_today_heading.xml", "widget_quick_add.xml", "widget_upcoming.xml", "widget_inbox.xml", "widget_project.xml", "widget_calendar.xml", "widget_calendar_day.xml", "widget_calendar_other.xml", "widget_calendar_today.xml", "widget_calendar_day_titles.xml", "widget_calendar_today_titles.xml")) {
+        for (name in listOf("widget_today.xml", "widget_today_row.xml", "widget_today_heading.xml", "widget_quick_add.xml", "widget_upcoming.xml", "widget_inbox.xml", "widget_project.xml", "widget_calendar.xml", "widget_calendar_day.xml", "widget_calendar_other.xml", "widget_calendar_today.xml", "widget_calendar_day_titles.xml", "widget_calendar_other_titles.xml", "widget_calendar_today_titles.xml")) {
             val layout = File(res, "layout/$name").readText()
             assertTrue(name, Regex("""textColor="(?!@color/widget_|@color/overdue")""").find(layout) == null)
         }

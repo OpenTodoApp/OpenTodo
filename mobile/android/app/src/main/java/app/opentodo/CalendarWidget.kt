@@ -121,7 +121,8 @@ class CalendarWidget : AppWidgetProvider() {
                         val titled = perCell > 0 && inMonth
                         val layout = when {
                             titled && isToday -> R.layout.widget_calendar_today_titles
-                            titled -> R.layout.widget_calendar_day_titles
+                            // A grid with titles draws every day at the top of its cell, so the numbers line up.
+                            perCell > 0 -> if (inMonth) R.layout.widget_calendar_day_titles else R.layout.widget_calendar_other_titles
                             isToday -> R.layout.widget_calendar_today
                             inMonth -> R.layout.widget_calendar_day
                             else -> R.layout.widget_calendar_other
@@ -137,12 +138,13 @@ class CalendarWidget : AppWidgetProvider() {
                                 if (item == null) { cell.setViewVisibility(chipId, View.GONE); continue }
                                 cell.setViewVisibility(chipId, View.VISIBLE)
                                 cell.setTextViewText(chipId, chipText(item))
-                                WidgetTheme.applyCalendarChip(cell, chipId, item.color, item.done)
+                                WidgetTheme.applyCalendarChip(cell, chipId, item.color, item.done, theme)
                                 // A title opens its task over the day (ReminderSchedule.taskPath), distinct by its address.
                                 cell.setOnClickPendingIntent(chipId, WidgetStore.open(context, ReminderSchedule.taskPath(item.id, model.dayPath(date)), 131))
                             }
                             cell.setViewVisibility(R.id.more, if (more > 0) View.VISIBLE else View.GONE)
                             if (more > 0) cell.setTextViewText(R.id.more, "+$more")
+                            WidgetTheme.applyCalendarMore(cell, theme)
                             cell.setViewVisibility(R.id.day_dot, View.GONE)
                         } else cell.setViewVisibility(R.id.day_dot, if (n > 0) View.VISIBLE else View.INVISIBLE)
                         val label = if (date == today) context.getString(R.string.widget_today) + ", " + spoken.format(date) else spoken.format(date)
