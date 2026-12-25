@@ -6,6 +6,10 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Bundle
+import android.os.ParcelFileDescriptor
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
@@ -162,4 +166,62 @@ class UpcomingCalendarWidgetTest {
     }
 
     companion object { private const val HOST_ID = 4243 }
+
+    /** The calendar's visible chips, as their titles. */
+    private fun chips(): List<String> {
+        val out = ArrayList<String>()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            fun walk(v: View) {
+                if (v is TextView && v.id in listOf(R.id.chip1, R.id.chip2, R.id.chip3) && v.visibility == View.VISIBLE) out += v.text.toString()
+                if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+            }
+            walk(calendar)
+        }
+        return out
+    }
+
+    /**
+     * calendar-widget-titles D3: a tall Calendar widget lists the first titles of each day of the
+     * month and "+N"; the pictures (light and dark) go with the kit gallery's.
+     */
+    @Test fun calendarListsTitlesInTheMonth() {
+        val today = LocalDate.now()
+        // Two other days of this month.
+        val a = today.withDayOfMonth(if (today.dayOfMonth > 15) 3 else 20)
+        val b = a.plusDays(4)
+        val manager = AppWidgetManager.getInstance(context)
+        manager.updateAppWidgetOptions(calendarId, Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 340); putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 340)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 420); putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 420)
+        })
+        WidgetStore.publish(context, """{"updatedAt":${System.currentTimeMillis()},"locked":false,"count":0,"overdue":0,"tasks":[],
+            "calendar":{"weekStart":1,"dayView":true,"days":{"$today":3,"$a":2,"$b":1},
+              "items":{"$today":[{"id":"1","title":"Dentist","color":"#2A6CB0"},{"id":"2","title":"Order seeds","color":"#3F8F5A"},{"id":"3","title":"Call Ana"}],
+                       "$a":[{"id":"4","title":"Book hotel","color":"#C2410C"},{"id":"5","title":"Pack","color":"#C2410C"}],
+                       "$b":[{"id":"6","title":"Gym","color":"#7C3AED"}]}}}""")
+        waitForWidget("the titles") { "Dentist" in chips() }
+        assertEquals(listOf("Dentist", "Order seeds"), chips().filter { it == "Dentist" || it == "Order seeds" || it == "Call Ana" })
+        for (theme in listOf(WidgetTheme.LIGHT, WidgetTheme.DARK)) {
+            Prefs(context).setWidgetTheme(calendarId, theme)
+            WidgetStore.redraw(context)
+            Thread.sleep(1_000)
+            var png = ByteArray(0)
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                val d = context.resources.displayMetrics.density
+                val w = (340 * d).toInt()
+                val h = (420 * d).toInt()
+                calendar.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                calendar.layout(0, 0, w, h)
+                val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                bitmap.eraseColor(if (theme == WidgetTheme.DARK) 0xFF101418.toInt() else 0xFFE8EEF2.toInt())
+                calendar.draw(Canvas(bitmap))
+                png = java.io.ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+            }
+            val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+            ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand("mkdir -p /data/local/tmp/kit-gallery")).use { it.readBytes() }
+            val (out, input) = ui.executeShellCommandRw("dd of=/data/local/tmp/kit-gallery/widget-calendar-${theme.wire}.png")
+            ParcelFileDescriptor.AutoCloseOutputStream(input).use { it.write(png) }
+            ParcelFileDescriptor.AutoCloseInputStream(out).use { it.readBytes() }
+        }
+    }
 }
