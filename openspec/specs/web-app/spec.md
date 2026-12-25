@@ -1098,7 +1098,7 @@ While the panel is open:
 - Focus SHALL stay on the list when the panel follows the cursor, after a key and after a click on a row alike; the panel takes focus only when the user moves into it.
 - Following the cursor SHALL cost the list what moving the cursor costs without the panel: one render of the list and of the two rows whose selection changed per move, at any list size.
 - Enter on the row whose task is shown SHALL open the task page.
-- With no task shown the panel SHALL read "No task selected" and "Select a task to see its details here." (the Inbox keeps its own sentence, `inbox-triage` "Inbox list and detail"), with the same Close and resize handle. A list with no rows SHALL show no empty pane.
+- With no task shown the panel SHALL read "No task selected" and "Select a task to see its details here." (the Inbox keeps its own sentence, `inbox-triage` "Inbox list and detail"), with the same Close and resize handle. A list with no rows SHALL show no empty pane. For a user who never chose how tasks open (the empty preference, which reads as the side panel), the panel SHALL take no room while it shows no task: the list keeps the whole width, and the panel appears beside it when a task is shown.
 
 The panel SHALL never close by itself. Escape on the list and a click on the empty part of the list clear the cursor and leave the panel as it is. Completing the shown task and ticking rows leave it too. Going to another list leaves the panel open, showing "No task selected" until a task is chosen there. A task that is deleted leaves the empty pane in its place. Only the panel's Close button, or Escape while focus is inside the panel, SHALL close it.
 
@@ -1189,6 +1189,10 @@ The calendar's Day, Week, Month and Plan, in Calendar and in a project's Calenda
 #### Scenario: Following a large list
 - **WHEN** the panel is open beside a project of 2,000 tasks and the user presses `j` three times
 - **THEN** each press shows the next task in the panel, draws the list once and re-renders two rows
+
+#### Scenario: The default panel waits for a task
+- **WHEN** a user who never chose how tasks open views Today at 1500 px with nothing selected, then clicks a task's row
+- **THEN** the list takes the whole width with no "No task selected" pane, and after the click the task shows in the panel beside the list
 
 ### Requirement: The panel slot stays in place while it fills
 When the open panel shows "No task selected" and a task is chosen, the panel SHALL stay on screen at its width at every moment until the task shows, so the list beside it never widens and narrows again. Showing that task SHALL NOT replay the panel's slide-in, which belongs to opening from closed. This holds after going to another list, on a first selection, and while the task is still being read from the device. It changes no data, so it needs no network.
@@ -1661,3 +1665,12 @@ The actions menu of one task's row (right-click, the row's More actions and the 
 #### Scenario: Several tasks or a viewer
 - **WHEN** three rows are ticked and the user right-clicks one of them, or a viewer of a shared project opens a row's menu
 - **THEN** neither Deadline… nor Blocked by… is offered
+
+### Requirement: The side panel follows the cursor after its paint
+
+While the side panel shows the cursor's task, a cursor move SHALL be painted before the panel shows the new task, and a cursor that has moved on before then SHALL NOT show the tasks it passed in the panel.
+
+#### Scenario: Holding j
+
+- **WHEN** someone holds j in a list beside the side panel and lets go on the tenth task
+- **THEN** each move is painted at once and the panel shows the tenth task

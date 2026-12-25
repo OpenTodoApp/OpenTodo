@@ -12,6 +12,7 @@ struct QuickAddSheet: View {
     var body: some View {
         if surface.shown {
             GeometryReader { g in
+            let dialog = Self.dialogWidth(g.size.width) != nil
             ZStack(alignment: .bottom) {
                 // From 600 pt a centred dialog 560 pt wide (native-tablet-ios D5); below, a sheet.
                 Sheet(onDismiss: { surface.close() }, dialogWidth: Self.dialogWidth(g.size.width), header: { EmptyView() }) {
@@ -24,9 +25,10 @@ struct QuickAddSheet: View {
                                 .frame(maxWidth: 480)
                                 .padding(.horizontal, 12).padding(.vertical, 4)
                         }
-                        field
-                        QuickAddChips(surface: surface)
-                        QuickAddTools(surface: surface)
+                        // The dialog has room: the line and the chips on one margin, as the web dialog.
+                        field.padding(.top, dialog ? 8 : 0).padding(.horizontal, dialog ? 4 : 0)
+                        QuickAddChips(surface: surface, gutter: dialog ? 20 : 12)
+                        QuickAddTools(surface: surface).padding(.bottom, dialog ? 4 : 0)
                     }
                 }
                 if let t = surface.tool {
@@ -170,6 +172,7 @@ struct TintField: UIViewRepresentable {
 /// The chips, the misses, the dashed dates and the placeholders; one row that scrolls sideways.
 struct QuickAddChips: View {
     @ObservedObject var surface: QuickAddSurface
+    var gutter: CGFloat = 12
     @Environment(\.kit) private var kit
 
     var body: some View {
@@ -204,7 +207,7 @@ struct QuickAddChips: View {
                         }
                     }
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, gutter)
             }
             .padding(.bottom, 10)
             .accessibilityElement(children: .contain)

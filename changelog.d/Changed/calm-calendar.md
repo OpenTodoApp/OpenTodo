@@ -1,0 +1,1 @@
+- **A calmer calendar.** The switch holds Day, Week and Month; Quarter and Plan are in the More actions menu, with the same shortcuts. Month cells show each task as a quiet line with a coloured dot and today's date in a filled circle. On a phone, days in a row with nothing planned fold into one line in the Week; tap it to add a task.

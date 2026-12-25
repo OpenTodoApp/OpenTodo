@@ -47,6 +47,7 @@ export const pt: Vocabulary = {
   thisBefore: ['esta', 'este', 'nesta', 'neste'],
   inWords: ['em', 'daqui a'],
   oneWords: ['um', 'uma'],
+  countWords: { dois: 2, duas: 2, 'três': 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12 },
   units: {
     minute: ['minuto', 'minutos', 'min'],
     hour: ['hora', 'horas'],

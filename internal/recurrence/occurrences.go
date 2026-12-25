@@ -74,19 +74,19 @@ func (r Rule) OccurrencesExcept(due, today string, taken int, from, to string, e
 // NextFree is Following jumping over exception dates (OpenSpec change
 // series-exceptions, M4): the first occurrence after the current one that is not
 // in except, or ok=false when the end condition comes first. taken counts the
-// done and open occurrence records other than the current one. Pinned by the
-// "next" cases of web/src/lib/occurrences.vectors.json (web nextFree).
+// done and open occurrence records other than the current one. A
+// completion-relative rule counts from the completion day alone: jumping over a
+// record on that date by another interval would move the due date further ahead
+// every time the task is completed again the same day (#3589), so its next date
+// stands even when a record already holds it. Pinned by the "next" cases of
+// web/src/lib/occurrences.vectors.json (web nextFree).
 func (r Rule) NextFree(due, today, completedOn string, taken int, except map[string]bool) (next string, ok bool, err error) {
 	next, ok, err = r.Following(due, today, completedOn, taken)
-	for i := 0; err == nil && ok && except[next]; i++ {
+	for i := 0; err == nil && ok && !r.afterCompletion && except[next]; i++ {
 		if i == maxJumps {
 			return "", false, nil
 		}
-		on := today
-		if r.afterCompletion {
-			on = next
-		}
-		next, ok, err = r.Following(next, today, on, taken)
+		next, ok, err = r.Following(next, today, today, taken)
 	}
 	if err != nil || !ok {
 		return "", false, err

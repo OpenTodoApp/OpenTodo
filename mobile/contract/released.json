@@ -121,7 +121,36 @@
       "withdraw-reminders",
       "list-reorder",
       "list-move",
-      "row-details"
+      "row-details",
+      "capture"
+    ]
+  },
+  "ShellCapture": {
+    "fields": {
+      "id": "string",
+      "text": "string",
+      "createdAt": "integer",
+      "source": "ShellCaptureSource"
+    },
+    "required": [
+      "createdAt",
+      "id",
+      "source",
+      "text"
+    ]
+  },
+  "ShellCaptureIds": {
+    "type": "string[]"
+  },
+  "ShellCaptures": {
+    "type": "ShellCapture[]"
+  },
+  "ShellCaptureSource": {
+    "enum": [
+      "siri",
+      "shortcut",
+      "widget",
+      "control"
     ]
   },
   "ShellChannelError": {
@@ -679,7 +708,8 @@
       "caret": "integer",
       "route": "string",
       "dismissed": "ShellQuickAddRange[]",
-      "section": "string"
+      "section": "string",
+      "spoken": "boolean"
     },
     "required": [
       "route",

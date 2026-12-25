@@ -41,6 +41,17 @@ object ReminderSchedule {
         return out.sortedBy { it.fireAt }.take(MAX)
     }
 
+    /** android-reminders-on-time: how long before the next reminder the schedule is refreshed. */
+    const val CHECK_LEAD_MS = 10L * 60 * 1000
+
+    /**
+     * When to refresh before the next reminder (android-reminders-on-time): [CHECK_LEAD_MS] before
+     * the earliest one that fires more than a minute after that, or null when there is none (a
+     * refresh that soon would only arm the same reminder again).
+     */
+    fun checkAt(list: List<ShellReminder>, now: Long): Long? =
+        list.asSequence().map { it.fireAt - CHECK_LEAD_MS }.filter { it > now + GRACE_MS }.minOrNull()
+
     fun toJson(list: List<ShellReminder>): String {
         val arr = JSONArray()
         for (r in list) arr.put(org.json.JSONObject().apply {

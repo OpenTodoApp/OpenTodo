@@ -681,6 +681,33 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertFalse(frame.view.layer.needsLayout())
     }
 
+    /// #3623: a native field being typed in keeps a hardware keyboard's keys; the page's own field does not count.
+    func testANativeFieldKeepsTheKeyboard() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1024, height: 768))
+        let root = UIView(frame: window.bounds), page = UIView(frame: window.bounds)
+        let native = UITextField(), inPage = UITextField()
+        window.addSubview(root)
+        root.addSubview(page)
+        root.addSubview(native)
+        page.addSubview(inPage)
+        window.makeKeyAndVisible()
+        XCTAssertTrue(native.becomeFirstResponder())
+        XCTAssertTrue(FrameController.nativeTyping(in: root, page: page))
+        XCTAssertTrue(inPage.becomeFirstResponder())
+        XCTAssertFalse(FrameController.nativeTyping(in: root, page: page))
+        inPage.resignFirstResponder()
+        XCTAssertFalse(FrameController.nativeTyping(in: root, page: page))
+        window.isHidden = true
+    }
+
+    /// The native list is drawn edge to edge; on a phone nothing keeps room over it.
+    func testTheListFillsTheFrame() {
+        frame.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        frame.view.layoutIfNeeded()
+        XCTAssertEqual(frame.view.list?.bounds.size, frame.view.bounds.size)
+        XCTAssertEqual(frame.view.listInsets, .zero)
+    }
+
     func testTheSameDrawerStateAsksForNoLayout() {
         frame.view.layoutIfNeeded()
         frame.view.drawerOpen = false

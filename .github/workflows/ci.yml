@@ -5,8 +5,9 @@ on:
     branches: [main, master]
     tags: ["v*"]
   # A pull request runs the fast tier (ci-pr-fast-tier, ci-pr-shorter-chain): the checks, web,
-  # server, image and the small packages; the browser, workbench, accessibility, phone, binary
-  # and site bundle jobs wait for the queue.
+  # server, image and the small packages, and the visual comparison when it changes the
+  # interface (ci-pr-visual); the browser, accessibility, phone, binary and site bundle jobs
+  # wait for the queue.
   pull_request:
     types: [opened, synchronize, reopened]
   # The merge queue: the whole path tier, the heavy jobs included, on the
@@ -48,7 +49,8 @@ jobs:
   # and the docs website. The merge queue runs the whole path tier for what it changes;
   # a pull request, draft or not, and a push to main run it without the browser,
   # workbench, accessibility and phone jobs, which the queue runs before anything lands;
-  # a pull request also skips the binary and site bundle jobs (ci-pr-shorter-chain).
+  # a pull request that changes `ui` paths does run the visual comparison (ci-pr-visual),
+  # and skips the binary and site bundle jobs (ci-pr-shorter-chain).
   # Release tags, the nightly schedule and a run by hand run every job and every matrix
   # leg (`full`, every output true). The interface audit runs nightly (ux-audit.yml).
   changes:
@@ -128,9 +130,10 @@ jobs:
           echo "full=false" >> "$GITHUB_OUTPUT"
           git diff --name-only "$BASE"...HEAD > changed.txt
           cat changed.txt
-          # The fast tier: the checks, web, server, image and the small packages. The
-          # browser, workbench, accessibility and phone jobs run in the merge queue.
-          ./scripts/ci-changes.sh < changed.txt | sed -E 's/^(ui|layout|a11y|mobile|ios)=true$/\1=false/' >> "$GITHUB_OUTPUT"
+          # The fast tier: the checks, web, server, image and the small packages, and the
+          # visual comparison when `ui` paths changed (ci-pr-visual). The browser,
+          # accessibility and phone jobs run in the merge queue.
+          ./scripts/ci-changes.sh < changed.txt | sed -E 's/^(layout|a11y|mobile|ios)=true$/\1=false/' >> "$GITHUB_OUTPUT"
 
   # The web app is built in its own job (ci-speed): the server, layout and binary
   # jobs need only web-dist, so they start while the unit tests still run. On a pull
@@ -601,7 +604,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [changes, ui-storybook]
-    if: needs.changes.outputs.ui == 'true'
+    # Not on pull requests, which run the visual comparison only (ci-pr-visual).
+    if: github.event_name != 'pull_request' && needs.changes.outputs.ui == 'true'
     # Split in two like the visual comparison (ci-speed); every part must pass.
     strategy:
       fail-fast: false
@@ -838,7 +842,7 @@ jobs:
   # checked by scripts/android-store-check.sh on every run.
   # Tags also prove the build reproducible (play-production D5): a second build in a
   # fresh checkout, compared with the first by scripts/android-repro.sh. The JDK is
-  # pinned to the exact Temurin release named in mobile/README.md (D4).
+  # pinned to the exact release named in mobile/README.md (D4).
   android:
     name: Android app (test, lint, build)
     runs-on: ubuntu-latest
@@ -849,8 +853,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21.0.13+9
+          # Microsoft's build, its signature checked: Eclipse Temurin's pipeline was broken into on 2026-12-24.
+          distribution: microsoft
+          java-version: 21.0.13+1 # 21.0.13.1
+          verify-signature: true
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-37.1 build-tools;36.0.0"
@@ -979,8 +985,10 @@ jobs:
         run: scripts/release/check-tag-origin.sh
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21.0.13+9
+          # Microsoft's build, its signature checked: Eclipse Temurin's pipeline was broken into on 2026-12-24.
+          distribution: microsoft
+          java-version: 21.0.13+1 # 21.0.13.1
+          verify-signature: true
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-37.1 build-tools;36.0.0"
@@ -1444,8 +1452,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21.0.13+9
+          # Microsoft's build, its signature checked: Eclipse Temurin's pipeline was broken into on 2026-12-24.
+          distribution: microsoft
+          java-version: 21.0.13+1 # 21.0.13.1
+          verify-signature: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false

@@ -124,6 +124,19 @@ const row = (p, title) => p.getByRole('button', { name: new RegExp('^' + esc(tit
 const detail = (p) => p.locator('[data-detail-for]')
 const sidebar = (p) => p.locator('aside').first()
 async function go(p, base, path, ready) { await p.goto(base + path); if (ready) await ready(); await settle(p, 800) }
+/**
+ * How tasks open (user_prefs.task_open): a scene drawn for the task page sets 'page' first and puts the
+ * default ('', the side panel) back after. A docked panel narrows the list, whose header then folds its
+ * display options and Share into the project menu.
+ */
+async function taskOpen(p, base, value) {
+  await p.goto(base + '/inbox')
+  await p.evaluate(async (v) => {
+    const ts = Date.now()
+    await fetch('/api/v1/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ device: 'docs', cursor: 0, ops: [{ id: `docs-task_open-${ts}`, entity: 'user_prefs', entityId: 'me', field: 'task_open', value: v, ts, device: 'docs' }] }) })
+  }, value)
+}
 async function unfold(p, button) { if ((await button.getAttribute('aria-expanded')) === 'false') { await button.click(); await settle(p, 300) } }
 async function openProject(p, name) {
   const link = sidebar(p).getByRole('button', { name: new RegExp('^' + esc(name) + '\\b') }).first()
@@ -889,7 +902,7 @@ const shots = [
     await p.mouse.move(0, 0); await p.locator('body').evaluate(() => (document.activeElement)?.blur()); await settle(p, 800)
   }, async after(p) { await chooseProjectLayout(p, 'List').catch(() => {}) } },
   // Board polish (board-polish): the Q4 launch board with Review folded and the notes preview on; both are put back.
-  { name: 'board-fold-notes', server: D, async run(p) {
+  { name: 'board-fold-notes', server: D, page: true, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Q4 launch')
     await chooseProjectLayout(p, 'Board'); await p.locator('[data-board]').waitFor()
     await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="Show notes on cards"]').click()
@@ -948,7 +961,7 @@ const shots = [
     await p.locator('main').getByRole('button', { name: /^Menu for view Deep work/ }).first().click(); await settle(p, 500)
   }, async after(p) { await p.keyboard.press('Escape') } },
   // A project grouped by priority with its display options open (list-display-options); the choice syncs, so the scene puts it back.
-  { name: 'group-and-order', server: D, async run(p) {
+  { name: 'group-and-order', server: D, page: true, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation')
     await p.locator('main [data-display-trigger]').first().click(); await p.locator('[data-display-panel]').waitFor()
     await p.locator('[data-display-panel] select[aria-label="Group by"]').selectOption('priority')
@@ -958,7 +971,7 @@ const shots = [
     await p.keyboard.press('Escape')
   } },
   // A project ordered by urgency (urgency-sort) with the first row's breakdown open, as Enter on its score opens it; the order syncs, so the scene puts it back.
-  { name: 'urgency-order', server: D, async run(p) {
+  { name: 'urgency-order', server: D, page: true, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation')
     await p.locator('main [data-display-trigger]').first().click(); await p.locator('[data-display-panel]').waitFor()
     await p.locator('[data-display-panel] select[aria-label="Order by"]').selectOption('urgency')
@@ -988,7 +1001,7 @@ const shots = [
     }
     await p.mouse.move(900, 600); await settle(p, 500)
   } },
-  { name: 'priorities', server: D, async run(p) {
+  { name: 'priorities', server: D, page: true, async run(p) {
     await go(p, demoBase, '/settings/general/priorities', () => p.locator('[data-priority-name="1"]').waitFor())
     for (const [n, name] of [[1, 'Must'], [2, 'Should'], [3, 'Could']]) await p.locator(`[data-priority-name="${n}"]`).fill(name)
     await settle(p, 400)
@@ -1007,7 +1020,7 @@ const shots = [
     await p.locator('[data-priority-names-reset]').click(); await settle(p, 400)
   } },
   // Detailed rows (row-layouts): the project's own choice in Display options; the choice syncs, so the scene puts it back.
-  { name: 'row-layouts', server: D, async run(p) {
+  { name: 'row-layouts', server: D, page: true, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation')
     await p.locator('main [data-display-trigger]').first().click(); await p.locator('[data-display-panel]').waitFor()
     await p.locator('[data-display-row-layout] [data-row-layout="detailed"]').click()
@@ -1064,13 +1077,13 @@ const shots = [
     } else await go(p, demoBase, eisenhowerPath, () => p.locator('section[aria-label="Urgent and important"]').waitFor())
     await settle(p, 800)
   } },
-  { name: 'repeat', server: D, async run(p) {
+  { name: 'repeat', server: D, page: true, async run(p) {
     // Dated tasks are not in the Inbox (inbox-means-unplaced): Run club is in Today.
     await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor()); await openTask(p, 'Run club')
     await detail(p).getByRole('button', { name: /^Repeat: every/ }).click(); const editor = p.getByRole('dialog', { name: 'When' }); await editor.waitFor(); await settle(p, 400)
     return clipOf(p, editor, 16)
   }, async after(p) { await p.keyboard.press('Escape') } },
-  { name: 'reminders', server: D, async run(p) {
+  { name: 'reminders', server: D, page: true, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen')
     await detail(p).getByRole('button', { name: /^Reminder: / }).first().click(); const editor = p.getByRole('dialog', { name: 'When' }); await editor.waitFor()
     await editor.getByRole('tab', { name: /^Reminders/ }).click(); await settle(p, 400)
@@ -1279,7 +1292,7 @@ const shots = [
     return { x: b.x, y: b.y, width: b.width, height: b.height }
   }, async after(p) { await p.keyboard.press('Escape') } },
   // The time-zone popover of a timed due (task-detail-redesign 5.4).
-  { name: 'time-zone', server: D, async run(p) {
+  { name: 'time-zone', server: D, page: true, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Home renovation'); await openTask(p, 'Get three quotes for the kitchen')
     await detail(p).getByRole('button', { name: /^Do: / }).first().click(); await p.getByRole('dialog', { name: 'When' }).waitFor()
     // The zone is quiet text at the end of the time line, "Floating" or the city (when-picker D3).
@@ -1288,7 +1301,7 @@ const shots = [
     return clipOf(p, d, 16)
   }, async after(p) { await p.keyboard.press('Escape') } },
   // A task's location editor (task-locations): coordinates typed into the field, set as the location.
-  { name: 'locations', server: D, async run(p) {
+  { name: 'locations', server: D, page: true, async run(p) {
     await go(p, demoBase, '/today', () => p.getByRole('heading', { name: 'Earlier' }).waitFor()); await openTask(p, 'Pick up groceries')
     const d = p.getByRole('dialog', { name: 'Location' })
     const part = detail(p).getByRole('button', { name: /^Location: .*45\.4642/ }).first()
@@ -1333,7 +1346,7 @@ const shots = [
     await p.goto(plainBase); await p.getByRole('button', { name: 'Sign in', exact: true }).first().waitFor(); await settle(p)
     return clipOf(p, p.locator('div[class*="rounded"]').filter({ has: p.locator('form') }).first(), 32)
   } },
-  { name: 'share-dialog', server: P, async run(p, { home }) {
+  { name: 'share-dialog', server: P, page: true, async run(p, { home }) {
     await go(p, plainBase, `/project/${home.id}`, () => row(p, 'Pick paint colours').waitFor())
     await p.getByRole('button', { name: /^Share/ }).first().click(); const d = p.getByRole('dialog', { name: /Share/ }); await d.waitFor()
     await d.getByRole('textbox').first().fill('chen@example.com').catch(() => {}); await settle(p, 500)
@@ -1646,7 +1659,9 @@ for (const shot of shots) {
     const ctx = await context(theme, { ...opts, storageState, ...(shot.permissions ? { permissions: shot.permissions } : {}) })
     const p = await ctx.newPage()
     if (MORNING.has(shot.name)) await p.clock.setFixedTime(morning())
+    const pageBase = shot.page ? (shot.server === D ? demoBase : plainBase) : null
     try {
+      if (pageBase) await taskOpen(p, pageBase, 'page')
       const clip = await shot.run(p, { ctx, home: plain?.home, ...extra })
       const png = await p.screenshot(clip ? { clip } : {})
       if (shot.store) { const wrote = await writeIfChanged(enc, `${STORE}/${shot.store}.png`, png); console.log(`  ${STORE}/${shot.store}.png${wrote ? '' : ' (unchanged)'}`) } else await save(shot.name, theme, png, shot.card)
@@ -1655,6 +1670,7 @@ for (const shot of shots) {
       failed++
       console.error(`  ${shot.name}-${theme}: ${err.message.split('\n')[0]}`)
     }
+    if (pageBase) await taskOpen(p, pageBase, '').catch(() => {})
     await ctx.close()
   }
 }

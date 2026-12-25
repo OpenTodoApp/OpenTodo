@@ -303,6 +303,9 @@ func countAt(tokens []token, i int, v *Vocab) (n, count int, ok bool) {
 	if one := phraseAt(tokens, i, v.OneWords); one > 0 {
 		return one, 1, true
 	}
+	if c, found := v.CountWords[t.norm]; found && !t.quoted {
+		return 1, c, true
+	}
 	return 0, 0, false
 }
 

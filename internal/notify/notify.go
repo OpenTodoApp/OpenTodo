@@ -431,3 +431,44 @@ func (m Multi) ReminderSettled(ctx context.Context, e ReminderSettled) {
 
 // ReminderSettled implements ReminderSettledSink.
 func (Nop) ReminderSettled(context.Context, ReminderSettled) {}
+
+// KindListChanged: someone else changed the tasks of a shared project the
+// recipient follows with "Notify me of changes" (OpenSpec change
+// shared-list-alerts, design D3).
+const KindListChanged = "list_changed"
+
+// ListChanged is emitted once per recipient and project in a committed batch
+// that changed the project's tasks. TaskIDs are the distinct tasks the batch
+// changed there, in batch order. The bell keeps one unread entry per project
+// (InApp merges into it: ActorNames and Count are the merged values); a sink
+// that sends gathers events itself (design D4, D5).
+type ListChanged struct {
+	RecipientID string   `json:"-"`
+	ProjectID   string   `json:"projectId"`
+	ProjectName string   `json:"projectName"`
+	ActorID     string   `json:"actorId"`
+	ActorName   string   `json:"actorName"`
+	TaskIDs     []string `json:"taskIds"`
+	// TaskTitles are the titles of the first TaskIDs, at most MaxListTitles,
+	// as people see them (e2ee.Display): for a push that may carry them. The
+	// bell does not store them; devices show their own.
+	TaskTitles []string `json:"-"`
+	At         int64    `json:"at"` // Unix ms, server time of the batch
+}
+
+// MaxListTitles bounds the task titles a ListChanged carries.
+const MaxListTitles = 5
+
+// ListSink is implemented by sinks that handle shared list changes; like
+// MentionSink it is separate from Sink so existing sinks keep compiling.
+type ListSink interface {
+	ListChanged(ctx context.Context, e ListChanged)
+}
+
+// ListChanged fans the event out to every sink that implements ListSink.
+func (m Multi) ListChanged(ctx context.Context, e ListChanged) {
+	fan(m, func(s ListSink) { s.ListChanged(ctx, e) })
+}
+
+// ListChanged implements ListSink.
+func (Nop) ListChanged(context.Context, ListChanged) {}

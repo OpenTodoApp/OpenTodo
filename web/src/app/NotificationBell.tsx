@@ -1,14 +1,14 @@
 import { Button, Popover } from '../ui'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { getProject, useNotificationsRead, useTask } from '../lib/localData'
+import { getProject, useNotificationsRead, useProjectsOfEveryWorkspace, useTask } from '../lib/localData'
 import { markAllNotificationsRead, markNotificationRead, markTaskNotificationsRead } from '../lib/notifications'
 import { act } from './actionError'
-import type { AppNotification, MemberInvitationPayload, MentionedPayload, PagePayload, RoutinePayload } from '../lib/types'
+import type { AppNotification, ListAlertPayload, MemberInvitationPayload, MentionedPayload, PagePayload, RoutinePayload } from '../lib/types'
 import { navigate, routePath, type Route } from './router'
 import { notificationsOpen } from './signals'
 import { openTaskPage } from './taskTrail'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
-import { t } from '../lib/i18n'
+import { formatList, t } from '../lib/i18n'
 import { currentKey, UNDECRYPTABLE } from '../lib/e2ee'
 import { decryptValue } from '../lib/crypto'
 import { InvitationAnswer, InvitationText } from './InvitationAnswer'
@@ -55,6 +55,19 @@ function PageNotification({ kind, payload }: { kind: string; payload: PagePayloa
     : <span className="block" data-kind="page_completed">{t.rich('<b>{task}</b> was marked done through its task page', { task, b })}</span>
 }
 
+/**
+ * Changes to a shared list the user follows (shared-list-alerts D4): who, how many tasks
+ * and the list, named as this device has it (an encrypted account's server sends none).
+ */
+function ListAlertText({ payload: p }: { payload: ListAlertPayload }) {
+  const project = useProjectsOfEveryWorkspace().find((x) => x.id === p.projectId)
+  const names = p.actorNames.map((n) => n || t('Someone'))
+  const actors = names.length === 0 ? t('Someone') : names.length <= 2 ? formatList(names) : t('{name} and {n, plural, one {# other} other {# others}}', { name: names[0], n: names.length - 1 })
+  const list = project?.name || p.projectName || t('a shared project')
+  const b = (chunks: ReactNode) => <strong>{chunks}</strong>
+  return <span className="block" data-kind="list_changed">{t.rich('<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>', { actors, n: p.count, list, b, b2: b })}</span>
+}
+
 const NONE: AppNotification[] = []
 
 /**
@@ -93,6 +106,13 @@ export function NotificationBell({ compact = false }: { compact?: boolean } = {}
       setOpen(false)
       await markNotificationRead(n.id)
       return navigate({ view: 'rules', id: n.payload.ruleId })
+    }
+    // A shared list's changes open the list, or the task when only one changed (shared-list-alerts D4).
+    if (n.kind === 'list_changed' && 'taskIds' in n.payload) {
+      setOpen(false)
+      await markNotificationRead(n.id)
+      const only = n.payload.count === 1 ? n.payload.taskIds[0] : undefined
+      return only ? openTaskPage(only, { from: routePath({ view: 'project', id: n.payload.projectId }) }) : navigate({ view: 'project', id: n.payload.projectId })
     }
     if (!n.payload.taskId) return
     setOpen(false)
@@ -133,15 +153,17 @@ export function NotificationBell({ compact = false }: { compact?: boolean } = {}
                   className={`flex w-full items-start gap-2 px-3 py-2 text-start hover:bg-canvas dark:hover:bg-raised ${n.readAt === null ? '' : 'text-faint'}`}>
                   <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.readAt === null ? 'bg-accent' : 'bg-transparent'}`} />
                   <span className="user-text min-w-0 flex-1">
-                    {(n.kind === 'page_replied' || n.kind === 'page_completed') && 'pageId' in n.payload ? (
+                    {n.kind === 'list_changed' && 'taskIds' in n.payload ? (
+                      <ListAlertText payload={n.payload} />
+                    ) : (n.kind === 'page_replied' || n.kind === 'page_completed') && 'pageId' in n.payload ? (
                       <PageNotification kind={n.kind} payload={n.payload} />
-                    ) : n.kind === 'routine_failed' && 'count' in n.payload ? (
+                    ) : n.kind === 'routine_failed' && 'step' in n.payload ? (
                       <span className="block" data-kind="routine_failed">{n.payload.count > 1
                         ? t.rich('<b>{routine}</b> failed ({n} times today)', { routine: n.payload.ruleName || t('A routine'), n: n.payload.count, b: (chunks) => <strong>{chunks}</strong> })
                         : n.payload.step > 0
                           ? t.rich('<b>{routine}</b> failed at step {n}', { routine: n.payload.ruleName || t('A routine'), n: n.payload.step, b: (chunks) => <strong>{chunks}</strong> })
                           : t.rich('<b>{routine}</b> failed', { routine: n.payload.ruleName || t('A routine'), b: (chunks) => <strong>{chunks}</strong> })}</span>
-                    ) : n.kind === 'routine_proposal' && 'count' in n.payload ? (
+                    ) : n.kind === 'routine_proposal' && 'step' in n.payload ? (
                       <span className="block" data-kind="routine_proposal">{t.rich('<b>{routine}</b> has a proposal waiting ({n, plural, one {# change} other {# changes}})', { routine: n.payload.ruleName || t('A routine'), n: n.payload.count, b: (chunks) => <strong>{chunks}</strong> })}</span>
                     ) : n.kind === 'routine_paused_shared' && 'runAsName' in n.payload ? (
                       <span className="block" data-kind="routine_paused_shared">{(n.payload.reason === 'run_as_viewer'
@@ -162,7 +184,7 @@ export function NotificationBell({ compact = false }: { compact?: boolean } = {}
                       <span className="block">{t.rich('<b>{actor}</b> assigned you <b2>{task}</b2>', { actor: n.payload.actorName || t('Someone'), task: ('taskTitle' in n.payload && n.payload.taskTitle) || t('a task'), b: (chunks) => <strong>{chunks}</strong>, b2: (chunks) => <strong>{chunks}</strong> })}</span>
                     )}
                     <span className="block text-meta text-faint">
-                      {n.payload.projectName ? `${n.payload.projectName} · ` : ''}{dt.formatInstant(n.createdAt, 'datetime')}
+                      {n.payload.projectName && n.kind !== 'list_changed' ? `${n.payload.projectName} · ` : ''}{dt.formatInstant(n.createdAt, 'datetime')}
                     </span>
                   </span>
                 </button>

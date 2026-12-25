@@ -24,7 +24,7 @@ import { useCalendarEvents } from './calendar/eventActions'
 import { eventGhost, type GridEvent } from './calendar/eventGrid'
 import { estimateWithUndo, rescheduleWithUndo, setDueWithUndo, spanWithUndo } from './undoable'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
-import { CalendarRangeSwitch } from './CalendarRange'
+import { CalendarRangeMenuItems, CalendarRangeSwitch } from './CalendarRange'
 import { placement as placementSignal } from './signals'
 import { useWide } from '../ui'
 import { setPanelTaskId, usePanelTaskId } from './panel'
@@ -311,6 +311,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
       : <CalendarStatus placing={tap.tapping ? null : placing /* the tap bar says it (phone-split-planning D3) */} placingTask={placingTask} placingSlot={placingSlot ? slotName(placingSlot.slot) : undefined} status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} subs={feeds.subs} />
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
   const overflow = <>
+    <CalendarRangeMenuItems mode={mode} date={date} />
     <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />
     <CalendarCompletedToggle shown={showCompleted} />
     <MenuItem label={planOpen ? t('Hide the planning list') : t('Plan from a list')} icon="list" description={t('Drag tasks onto a time, or press s on one')} onSelect={() => chrome.plan(planOpen, togglePlan)} />

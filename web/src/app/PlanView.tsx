@@ -25,7 +25,7 @@ import { canEditTasks, roleOf } from '../lib/sharing'
 import type { Task } from '../lib/types'
 import { t } from '../lib/i18n'
 import { act, reportActionError } from './actionError'
-import { CalendarRangeSwitch } from './CalendarRange'
+import { CalendarRangeMenuItems, CalendarRangeSwitch } from './CalendarRange'
 import { CalendarPageHeader, useCalendarChrome, useCalendarSidePanel } from './calendar/useCalendarChrome'
 import { useCalendarGo } from './calendar/scope'
 import { CalendarCompletedToggle } from './calendar/CalendarCompletedToggle'
@@ -236,6 +236,7 @@ export function PlanView({ date }: { date?: string }) {
   // The active filter is one chip in the lead line (design D4).
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
   const overflow = <>
+    <CalendarRangeMenuItems mode="plan" date={date} />
     <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />
     <CalendarCompletedToggle shown={showCompleted} />
     {PLAN_SPANS.map((n) => (

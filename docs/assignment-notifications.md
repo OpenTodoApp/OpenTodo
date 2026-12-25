@@ -27,6 +27,10 @@ Each device decides which notifications it gets by push, so the laptop can show 
 
 **Reminders** is on until you turn it off, the others are off until you turn them on. Turning **Reminders** off on a device doesn't stop them elsewhere: they still show inside the app and on your other devices. Clicking a notification opens the task, or a routine's run.
 
+## Changes to a shared project
+
+In a shared project's menu, turn on **Notify me of changes**. When someone else adds, edits, completes or deletes a task there, or comments on one, the [bell](notifications.md#the-bell) shows one entry for the project, such as "Anna changed 3 tasks in Groceries", until you read it. Every device with push notifications on gets it too, a couple of minutes after the first change, with everything gathered by then: there is no switch for it here. Moving tasks around doesn't count. It's off until you turn it on, and other members don't see it.
+
 ## When you get one
 
 Everything but reminders:
@@ -41,4 +45,4 @@ The task's title is in the notification when that device has the task, or when *
 
 ## On your phone
 
-The iPhone and Android apps show reminders only, as one kind of notification, and don't offer these switches yet. Add a [delivery channel](notification-channels.md) with the same kinds to get the others in ntfy, Pushover, Gotify or through a webhook.
+In the Android app, once **Deliver instantly through UnifiedPush** is on in Settings → Notifications, the same switches appear under it and these notifications show in their own Android category, **Activity from others**, which you can silence apart from reminders. The iPhone app shows reminders only for now. Add a [delivery channel](notification-channels.md) with the same kinds to get the others in ntfy, Pushover, Gotify or through a webhook.

@@ -116,7 +116,11 @@ class BridgeFixtureTest {
         else {
             val days = calendar.getJSONObject("days")
             val expectedDays = days.keys().asSequence().associateWith { days.getInt(it) }
-            assertEquals(name, CalendarModel(want.getLong("updatedAt"), want.getBoolean("locked"), calendar.getInt("weekStart"), calendar.getBoolean("dayView"), expectedDays, nullableString(want, "today"), want.getInt("dayStart")), got)
+            assertEquals(name, CalendarModel(want.getLong("updatedAt"), want.getBoolean("locked"), calendar.getInt("weekStart"), calendar.getBoolean("dayView"), expectedDays, nullableString(want, "today"), want.getInt("dayStart")), got?.copy(items = emptyMap(), done = emptyMap()))
+            // calendar-widget-titles D1: every published day's titles are read, ids and titles as sent.
+            val sent = org.json.JSONObject(payload).getJSONObject("calendar").optJSONObject("items")
+            val sentTitles = sent?.keys()?.asSequence()?.associateWith { d -> sent.getJSONArray(d).let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("title") } } }.orEmpty()
+            assertEquals(name, sentTitles, got?.items?.mapValues { (_, list) -> list.map { it.title } })
         }
     }
 

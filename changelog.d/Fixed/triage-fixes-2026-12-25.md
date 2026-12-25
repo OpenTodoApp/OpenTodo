@@ -1,0 +1,7 @@
+- **Quick add reads counts written as words.** "dans deux semaines", "in two weeks" and "alle zwei Wochen" work as their digits do (#3625).
+- **Clear takes a task out of Someday.** The date sheet and Do on offer it, and Someday picked again brings the task back too (#3606).
+- **Android: Add task from the app icon or the quick settings tile opens the native sheet** with the keyboard up, where native screens are on (#3596).
+- **A reusable list suggests its ticked items again on Android and iOS** with native screens on (#3602).
+- **Moving the cursor beside the side panel is quick again.** The panel shows the task once the move is drawn (#3629).
+- **The guides name Shift+K for Skip.**
+- **Screen readers read a phone week's empty days as shown**, then with each date they cover.
