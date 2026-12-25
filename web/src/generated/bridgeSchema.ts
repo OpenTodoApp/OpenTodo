@@ -2396,6 +2396,22 @@ export const DEFS: Record<string, Node> = {
         "additionalProperties": {
           "type": "integer"
         }
+      },
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetCalendarItem"
+          },
+          "maxItems": 3
+        }
+      },
+      "done": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer"
+        }
       }
     },
     "required": [
@@ -2404,6 +2420,33 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 0
+  },
+  "ShellWidgetCalendarItem": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9A-Fa-f]{6}$"
+      },
+      "done": {
+        "type": "boolean",
+        "const": true
+      }
+    },
+    "required": [
+      "id",
+      "title"
+    ],
+    "additionalProperties": false,
+    "x-since": 2
   },
   "ShellWidgetInbox": {
     "type": "object",

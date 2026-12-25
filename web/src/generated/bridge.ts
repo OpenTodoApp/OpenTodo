@@ -771,6 +771,18 @@ export interface ShellWidgetCalendar {
   weekStart: number
   dayView: boolean
   days?: Record<string, number>
+  /** calendar-widget-titles: per date of this month's and next month's grids, the first open tasks (at most 3: timed ones first by time, then by priority, then by title), then that day's completed ones up to 3 in all. Absent from an older web app and while locked. */
+  items?: Record<string, ShellWidgetCalendarItem[]>
+  /** calendar-widget-titles: per date up to today, the tasks completed on it that Month shows with Show completed on. */
+  done?: Record<string, number>
+}
+
+/** One task in a Calendar widget day (calendar-widget-titles): its id (a tap opens it), its title, its project's colour as `#RRGGBB` when the project has one, and `done` when it was completed that day. */
+export interface ShellWidgetCalendarItem {
+  id: string
+  title: string
+  color?: string
+  done?: true
 }
 
 /** The Inbox widget (inbox-widget D1): the Inbox in its order, subtasks after their parent, at most 50. Locked: the count and no rows. */
@@ -975,6 +987,7 @@ export const SINCE = {
   ShellWidgetCompleted: 0,
   ShellWidgetUpcoming: 0,
   ShellWidgetCalendar: 0,
+  ShellWidgetCalendarItem: 2,
   ShellWidgetInbox: 0,
   ShellWidgetProject: 0,
   ShellWidgetBadge: 0,

@@ -250,11 +250,15 @@ data class ShellWidgetCalendar(
     val weekStart: Long,
     val dayView: Boolean,
     val days: Map<String, Long>? = null,
+    val items: Map<String, List<ShellWidgetCalendarItem>>? = null,
+    val done: Map<String, Long>? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("weekStart", weekStart)
         put("dayView", dayView)
         days?.let { put("days", org.json.JSONObject().also { o -> it.forEach { (k, x) -> o.put(k, x) } }) }
+        items?.let { put("items", org.json.JSONObject().also { o -> it.forEach { (k, x) -> o.put(k, org.json.JSONArray().also { a -> x.forEach { a.put(it.toJson()) } }) } }) }
+        done?.let { put("done", org.json.JSONObject().also { o -> it.forEach { (k, x) -> o.put(k, x) } }) }
     }
 
     companion object {
@@ -263,9 +267,38 @@ data class ShellWidgetCalendar(
             weekStart = ContractJson.long(ContractJson.need(o, "weekStart", "ShellWidgetCalendar.weekStart"), "ShellWidgetCalendar.weekStart"),
             dayView = ContractJson.bool(ContractJson.need(o, "dayView", "ShellWidgetCalendar.dayView"), "ShellWidgetCalendar.dayView"),
             days = o.opt("days")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.map(it, "ShellWidgetCalendar.days") { v, a -> ContractJson.long(v, a) } },
+            items = o.opt("items")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.map(it, "ShellWidgetCalendar.items") { v, a -> ContractJson.list(v, a, 3) { v, a -> ShellWidgetCalendarItem.fromJson(ContractJson.obj(v, a)) } } },
+            done = o.opt("done")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.map(it, "ShellWidgetCalendar.done") { v, a -> ContractJson.long(v, a) } },
         )
 
         fun parse(json: String): ShellWidgetCalendar = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetCalendar"))
+    }
+}
+
+/** One task in a Calendar widget day (calendar-widget-titles): its id (a tap opens it), its title, its project's colour as `#RRGGBB` when the project has one, and `done` when it was completed that day. */
+data class ShellWidgetCalendarItem(
+    val id: String,
+    val title: String,
+    val color: String? = null,
+    val done: Boolean? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("title", title)
+        color?.let { put("color", it) }
+        done?.let { put("done", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellWidgetCalendarItem = ShellWidgetCalendarItem(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetCalendarItem.id"), "ShellWidgetCalendarItem.id", 0, 100),
+            title = ContractJson.str(ContractJson.need(o, "title", "ShellWidgetCalendarItem.title"), "ShellWidgetCalendarItem.title", 0, 200),
+            color = o.opt("color")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetCalendarItem.color", 0, Int.MAX_VALUE, Regex("^#[0-9A-Fa-f]{6}\$")) },
+            done = o.opt("done")?.let { if (ContractJson.same(it, true)) true else null },
+        )
+
+        fun parse(json: String): ShellWidgetCalendarItem = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetCalendarItem"))
     }
 }
 

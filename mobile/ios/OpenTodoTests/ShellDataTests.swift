@@ -897,6 +897,42 @@ final class WidgetPublicationTests: XCTestCase {
         addTeardownBlock { self.clearWidget() }
     }
 
+    /// The Calendar widget's days (calendar-widget-titles D1, D3), as Android's CalendarModel:
+    /// titles per day, completed ones only when shown, "+N", and a bad part left out alone.
+    func testTheCalendarWidgetListsTheTitlesOfEachDay() throws {
+        let head = #""updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[]"#
+        let json = ##"{\##(head),"calendar":{"weekStart":0,"dayView":true,"days":{"2026-12-24":4,"bad":2},"items":{"2026-12-24":[{"id":"a","title":"Cenone","color":"#2A6CB0"},{"id":"b","title":"Regali"},{"id":"c","title":"Vino","done":true}],"bad":[{"id":"x","title":"y"}],"2026-12-25":[{"id":"","title":"no id"},7,{"id":"d","title":"Pranzo","color":"red"}]},"done":{"2026-12-24":2}}}"##
+        let month = try XCTUnwrap(JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(json.utf8)).calendar)
+        XCTAssertEqual(month.weekStart, 0)
+        XCTAssertEqual(month.days, ["2026-12-24": 4])
+        XCTAssertEqual(Set(month.items.keys), ["2026-12-24", "2026-12-25"])
+        XCTAssertEqual(month.items["2026-12-24"]?.first?.color, 0x2A6CB0)
+        XCTAssertNil(month.items["2026-12-25"]?.first?.color)
+        XCTAssertEqual(month.cell("2026-12-24", max: 2, showDone: false).shown.map(\.title), ["Cenone", "Regali"])
+        XCTAssertEqual(month.cell("2026-12-24", max: 2, showDone: false).more, 2)
+        XCTAssertEqual(month.cell("2026-12-24", max: 3, showDone: true).shown.map(\.id), ["a", "b", "c"])
+        XCTAssertEqual(month.cell("2026-12-24", max: 3, showDone: true).more, 3)
+        // A calendar that is not one never breaks the other widgets.
+        for bad in [#""calendar":"nonsense""#, #""calendar":[1]"#, #""calendar":{"items":7}"#] {
+            let publication = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data("{\(head),\(bad)}".utf8))
+            XCTAssertEqual(publication.calendar?.items, [:], bad)
+        }
+    }
+
+    /// A tap on a Calendar day opens the day, or Upcoming without the day view; a title opens its task over it.
+    @MainActor
+    func testTheCalendarWidgetOpensTheDay() throws {
+        let model = AppModel()
+        model.handle(url: try XCTUnwrap(WidgetPublication.dayLink("2026-12-24", dayView: true)))
+        XCTAssertEqual(model.pendingPath, "/day/2026-12-24")
+        model.handle(url: try XCTUnwrap(WidgetPublication.dayLink("2026-12-24", dayView: true, task: "t/1")))
+        XCTAssertEqual(model.pendingPath, "/day/2026-12-24?task=t%2F1")
+        model.handle(url: try XCTUnwrap(WidgetPublication.dayLink("2026-12-24", dayView: false)))
+        XCTAssertEqual(model.pendingPath, "/upcoming")
+        model.handle(url: try XCTUnwrap(URL(string: "opentodo://day/../settings")))
+        XCTAssertEqual(model.pendingPath, "/upcoming")
+    }
+
     /// A tap on the Inbox widget opens the Inbox.
     @MainActor
     func testTheInboxWidgetOpensTheInbox() throws {
