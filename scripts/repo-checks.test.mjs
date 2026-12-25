@@ -625,7 +625,8 @@ function androidToolchainProblems({ wrapper, rootGradle, appGradle, ci, readme }
   const tools = appGradle.match(/^\s*buildToolsVersion = "(\d+\.\d+\.\d+)"$/m)?.[1]
   if (!tools) problems.push('app/build.gradle.kts: no buildToolsVersion')
   const javas = [...ci.matchAll(/^\s+java-version: (\S+)$/gm)].map((m) => m[1])
-  if (javas.length === 0 || javas.some((j) => !/^21\.\d+\.\d+\+\d+$/.test(j))) problems.push(`CI: setup-java must pin an exact JDK 21 (found ${javas.join(', ') || 'none'})`)
+  if (javas.length === 0 || javas.some((j) => !/^21\.\d+\.\d+(\+\d+)?$/.test(j))) problems.push(`CI: setup-java must pin an exact JDK 21 (found ${javas.join(', ') || 'none'})`)
+  if ([...ci.matchAll(/^\s+verify-signature: true$/gm)].length !== javas.length) problems.push('CI: setup-java must check the signature of the JDK (verify-signature: true)')
   if (new Set(javas).size > 1) problems.push(`CI: one JDK everywhere (found ${[...new Set(javas)].join(', ')})`)
   if (tools && !ci.includes(`build-tools;${tools}`)) problems.push(`CI: the SDK step installs another build-tools than ${tools}`)
   for (const [what, v] of [['Gradle', gradle], ['the Android Gradle Plugin', agp], ['build tools', tools], ['the JDK', javas[0]]]) {
@@ -650,6 +651,7 @@ test('a Gradle wrapper without its checksum is refused', () => {
   const t = androidToolchain()
   const wrapper = t.wrapper.replace(/^distributionSha256Sum=.*\n/m, '')
   assert.deepEqual(androidToolchainProblems({ ...t, wrapper }), ['gradle-wrapper.properties: no distributionSha256Sum'])
+  assert.match(androidToolchainProblems({ ...t, ci: t.ci.replace(/verify-signature: true/, 'verify-signature: false') }).join('\n'), /check the signature/)
   assert.match(androidToolchainProblems({ ...t, ci: t.ci.replace(/java-version: 21\.\S+/, 'java-version: 21') }).join('\n'), /exact JDK 21/)
 })
 
