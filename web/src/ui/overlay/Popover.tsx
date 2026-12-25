@@ -34,6 +34,11 @@ export interface PopoverProps {
    * sheet. For a menu that must not cover the page (a breadcrumb's folded parents).
    */
   anchored?: boolean
+  /**
+   * Stay a bottom sheet from 640 px up too: a panel above a trigger at the screen's
+   * bottom edge would sit under the on-screen keyboard (GitHub issue 3537).
+   */
+  sheet?: boolean
   /** A step inside the panel (a menu's picker or step): the sheet's title row starts with Back, so the step needs no header of its own. */
   onBack?: () => void
   /** Extra classes for the content (padding). */
@@ -58,9 +63,9 @@ export function Popover(p: PopoverProps) {
   return <PopoverPanel {...p} />
 }
 
-function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', role = 'dialog', modal = true, width = 'sm:w-56', className = '', anchored = false, onBack, children }: PopoverProps) {
+function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', role = 'dialog', modal = true, width = 'sm:w-56', className = '', anchored = false, sheet = false, onBack, children }: PopoverProps) {
   const wide = useWide()
-  const docked = wide || anchored
+  const docked = !sheet && (wide || anchored)
   const panel = useRef<HTMLDivElement>(null)
   // Below 640 px a popover is a bottom sheet over the page: the page behind it is inert.
   useOverlay({ panel, onClose, modal, trigger: anchor, blocking: !docked })
