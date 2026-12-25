@@ -5,8 +5,9 @@ on:
     branches: [main, master]
     tags: ["v*"]
   # A pull request runs the fast tier (ci-pr-fast-tier, ci-pr-shorter-chain): the checks, web,
-  # server, image and the small packages; the browser, workbench, accessibility, phone, binary
-  # and site bundle jobs wait for the queue.
+  # server, image and the small packages, and the visual comparison when it changes the
+  # interface (ci-pr-visual); the browser, accessibility, phone, binary and site bundle jobs
+  # wait for the queue.
   pull_request:
     types: [opened, synchronize, reopened]
   # The merge queue: the whole path tier, the heavy jobs included, on the
@@ -48,7 +49,8 @@ jobs:
   # and the docs website. The merge queue runs the whole path tier for what it changes;
   # a pull request, draft or not, and a push to main run it without the browser,
   # workbench, accessibility and phone jobs, which the queue runs before anything lands;
-  # a pull request also skips the binary and site bundle jobs (ci-pr-shorter-chain).
+  # a pull request that changes `ui` paths does run the visual comparison (ci-pr-visual),
+  # and skips the binary and site bundle jobs (ci-pr-shorter-chain).
   # Release tags, the nightly schedule and a run by hand run every job and every matrix
   # leg (`full`, every output true). The interface audit runs nightly (ux-audit.yml).
   changes:
@@ -128,9 +130,10 @@ jobs:
           echo "full=false" >> "$GITHUB_OUTPUT"
           git diff --name-only "$BASE"...HEAD > changed.txt
           cat changed.txt
-          # The fast tier: the checks, web, server, image and the small packages. The
-          # browser, workbench, accessibility and phone jobs run in the merge queue.
-          ./scripts/ci-changes.sh < changed.txt | sed -E 's/^(ui|layout|a11y|mobile|ios)=true$/\1=false/' >> "$GITHUB_OUTPUT"
+          # The fast tier: the checks, web, server, image and the small packages, and the
+          # visual comparison when `ui` paths changed (ci-pr-visual). The browser,
+          # accessibility and phone jobs run in the merge queue.
+          ./scripts/ci-changes.sh < changed.txt | sed -E 's/^(layout|a11y|mobile|ios)=true$/\1=false/' >> "$GITHUB_OUTPUT"
 
   # The web app is built in its own job (ci-speed): the server, layout and binary
   # jobs need only web-dist, so they start while the unit tests still run. On a pull
@@ -601,7 +604,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [changes, ui-storybook]
-    if: needs.changes.outputs.ui == 'true'
+    # Not on pull requests, which run the visual comparison only (ci-pr-visual).
+    if: github.event_name != 'pull_request' && needs.changes.outputs.ui == 'true'
     # Split in two like the visual comparison (ci-speed); every part must pass.
     strategy:
       fail-fast: false
