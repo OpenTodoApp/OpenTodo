@@ -1,1 +1,0 @@
-- **A calmer list on a computer.** From 768 px Today and Upcoming have the same compact header as every other page, with the briefing as one quiet line under it; each task is one line, its time at the end of the row so every title starts after its checkbox; group headers lose their grey bar.

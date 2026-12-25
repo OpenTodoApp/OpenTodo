@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.29.0",
+   "date": "2026-12-25",
+   "body": "Add a task with Siri, from an Add task button on the iPhone's Home Screen, Lock Screen and Control Center, from Android's quick settings, or with a double tap on the Apple Watch. A new Today list widget on iPhone lets you tick today's tasks off right on the Home Screen. On a computer each task is one line, tasks open beside the list, and reminders sit at the foot of the page. Catalan, Russian and Swedish now cover every surface, from emails to the phone apps."
+  },
+  {
    "version": "1.28.0",
    "date": "2026-12-23",
    "body": "The Obsidian plugin can now sync the tasks of your whole vault: folders become projects, task lines stay where they are, and only task lines ever change. A preview comes first, each note is backed up before its first change, and a sync that would trash more than 20 tasks waits for your yes. A new server asks for the setup code in its log before the owner account is created. Formulas and diagrams pass one more filter before they are shown."
