@@ -37,6 +37,17 @@
     <string name="location_left">Hai lasciato il luogo di questo promemoria</string>
     <string name="test_title">Le notifiche funzionano</string>
     <string name="test_text">I promemoria appariranno così.</string>
+    <string name="activity_channel">Novità dagli altri</string>
+    <string name="activity_assigned">%1$s ti ha assegnato un’attività</string>
+    <string name="activity_completed">%1$s ha completato un’attività</string>
+    <string name="activity_reopened">%1$s ha riaperto un’attività</string>
+    <string name="activity_mentioned">Menzioni</string>
+    <string name="activity_unblocked">Può iniziare</string>
+    <string name="activity_page">Risposte sulle pagine dell’attività</string>
+    <string name="activity_routine">Avvisi delle routine</string>
+    <string name="activity_changes">Un progetto condiviso è stato modificato</string>
+    <string name="activity_changes_by">%1$s ha modificato questo progetto</string>
+    <string name="activity_someone">Qualcuno</string>
     <string name="biometric_enable_title">Sblocca con impronta o volto</string>
     <string name="biometric_unlock_title">Sblocca OpenTodo</string>
     <string name="biometric_use_passphrase">Usa la passphrase</string>

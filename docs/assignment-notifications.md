@@ -45,4 +45,4 @@ The task's title is in the notification when that device has the task, or when *
 
 ## On your phone
 
-The iPhone and Android apps show reminders only, as one kind of notification, and don't offer these switches yet. Add a [delivery channel](notification-channels.md) with the same kinds to get the others in ntfy, Pushover, Gotify or through a webhook.
+In the Android app, once **Deliver instantly through UnifiedPush** is on in Settings → Notifications, the same switches appear under it and these notifications show in their own Android category, **Activity from others**, which you can silence apart from reminders. The iPhone app shows reminders only for now. Add a [delivery channel](notification-channels.md) with the same kinds to get the others in ntfy, Pushover, Gotify or through a webhook.
