@@ -20,7 +20,7 @@ import type { CalendarEvent, Task } from '../lib/types'
 import { EventRow } from './CalendarEvents'
 import { CalendarsToggle } from './calendar/CalendarsToggle'
 import { CalendarStatus } from './calendar/CalendarStatus'
-import { CalendarRangeSwitch } from './CalendarRange'
+import { CalendarRangeMenuItems, CalendarRangeSwitch } from './CalendarRange'
 import { useCalendarShowCompleted, useGridPrefs } from '../lib/liveData'
 import { CalendarCompletedToggle } from './calendar/CalendarCompletedToggle'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
@@ -311,6 +311,7 @@ export function MonthView({ date }: { date?: string }) {
       <CalendarPageHeader chrome={chrome} title={title} meta={meta}
         actions={<MonthRange anchor={anchor} date={date} today={today} goTo={goTo} calendars={<CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />} />}
         overflow={<>
+          <CalendarRangeMenuItems mode="month" date={date} />
           <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />
           <CalendarCompletedToggle shown={showCompleted} />
           {!narrow && <MonthsShownItems count={preferred} />}

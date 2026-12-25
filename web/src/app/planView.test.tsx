@@ -12,7 +12,8 @@ import { GRID_PREFS_META_KEY } from '../lib/calendar'
 import { db, getMeta, setMeta } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { click, flush, key, render, type, minWidthPx, waitFor } from '../ui/test-utils'
-import { CalendarRangeSwitch } from './CalendarRange'
+import { Menu } from '../ui'
+import { CalendarRangeMenuItems, CalendarRangeSwitch } from './CalendarRange'
 import { resetPanel } from './panel'
 import { openedTask, resetTaskPage } from './taskPage.testkit'
 import { PlanView } from './PlanView'
@@ -78,14 +79,22 @@ describe('plan route and mode', () => {
     expect(localStorage.getItem('ot.calendar.mode')).toBe('plan')
     expect(parseRoute('/calendar')).toEqual({ view: 'plan' })
     const sw = r.container.querySelector('[role="group"][aria-label="Calendar range"]')!
-    expect(sw.querySelector('[aria-pressed="true"]')!.textContent).toBe('Plan')
+    expect(sw.querySelector('[aria-pressed="true"]')).toBeNull()
     await click([...sw.querySelectorAll('button')].find((b) => b.textContent === 'Day')!)
     expect(location.pathname).toBe('/day/2026-11-05')
     await r.unmount()
     const w = await render(<CalendarRangeSwitch mode="week" date="2026-11-18" />)
-    await click([...w.container.querySelectorAll('button')].find((b) => b.textContent === 'Plan')!)
-    expect(location.pathname).toBe('/plan/2026-11-18')
+    expect([...w.container.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Day', 'Week', 'Month'])
     await w.unmount()
+    // Plan and Quarter are checked items of the page's menu from 768 px (calm-calendar, A calm calendar header).
+    const m = await render(<Menu kind="menu" label="More actions" trigger="More"><CalendarRangeMenuItems mode="plan" date="2026-11-18" /></Menu>)
+    await click(m.container.querySelector('button')!)
+    await waitFor(() => !!document.querySelector('[data-calendar-range-item="quarter"]'), 'the range items')
+    expect(document.querySelector('[data-calendar-range-item="plan"]')!.getAttribute('aria-checked')).toBe('true')
+    expect(document.querySelector('[data-calendar-range-item="quarter"]')!.getAttribute('aria-checked')).toBe('false')
+    await click(document.querySelector<HTMLElement>('[data-calendar-range-item="quarter"]')!)
+    expect(location.pathname).toBe('/quarter/2026-11-18')
+    await m.unmount()
   })
 })
 

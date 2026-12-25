@@ -80,6 +80,10 @@ export interface OpenTodoShell {
   playCompletionSound?(): void
   /** shell-reminders-on D3: opens the system page where exact alarms are allowed (Android, the visible app). */
   openAlarmSettings?(): void
+  /** android-reminders-on-time: whether Android restricts the app in the background (not exempt from battery optimisation). */
+  batteryRestricted?(): Promise<boolean> | boolean
+  /** android-reminders-on-time: opens the app's system page, where the user lets it run unrestricted (the visible app). */
+  openBatterySettings?(): void
   /**
    * android-urgent-alarms D4: the user turned Urgent on; the shell opens the system page
    * for what an urgent reminder still lacks (exact alarms, full-screen), each once per device.
@@ -338,6 +342,28 @@ export function openAlarmSettings(): boolean {
   const s = shell()
   if (!s || !has('alarm-settings') || !s.openAlarmSettings) return false
   s.openAlarmSettings()
+  return true
+}
+
+/**
+ * Whether Android holds the app back in the background, in a shell that lists `battery-settings`
+ * (android-reminders-on-time); false elsewhere and when the shell does not answer.
+ */
+export async function batteryRestricted(): Promise<boolean> {
+  const s = shell()
+  if (!s || !has('battery-settings') || !s.batteryRestricted) return false
+  try {
+    return (await s.batteryRestricted()) === true
+  } catch {
+    return false
+  }
+}
+
+/** Opens the app's system page in a shell that lists `battery-settings`; false elsewhere. */
+export function openBatterySettings(): boolean {
+  const s = shell()
+  if (!s || !has('battery-settings') || !s.openBatterySettings) return false
+  s.openBatterySettings()
   return true
 }
 

@@ -128,6 +128,10 @@
     <string name="widget_theme_system">Sistema</string>
     <string name="widget_theme_light">Claro</string>
     <string name="widget_theme_dark">Escuro</string>
+    <string name="widget_background_label">Fundo</string>
+    <string name="widget_completed_label">Tarefas concluídas</string>
+    <string name="widget_completed_hide">Ocultar</string>
+    <string name="widget_completed_show">Mostrar</string>
     <string name="widget_menu">Opções do widget</string>
     <string name="widget_menu_refresh">Atualizar</string>
     <string name="widget_menu_refreshing">Atualizando widget…</string>

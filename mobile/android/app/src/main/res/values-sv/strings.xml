@@ -128,6 +128,10 @@
     <string name="widget_theme_system">System</string>
     <string name="widget_theme_light">Ljust</string>
     <string name="widget_theme_dark">Mörkt</string>
+    <string name="widget_background_label">Bakgrund</string>
+    <string name="widget_completed_label">Slutförda uppgifter</string>
+    <string name="widget_completed_hide">Dölj</string>
+    <string name="widget_completed_show">Visa</string>
     <string name="widget_menu">Widgetalternativ</string>
     <string name="widget_menu_refresh">Uppdatera</string>
     <string name="widget_menu_refreshing">Uppdaterar widgeten…</string>

@@ -127,6 +127,10 @@
     <string name="widget_theme_system">跟随系统</string>
     <string name="widget_theme_light">浅色</string>
     <string name="widget_theme_dark">深色</string>
+    <string name="widget_background_label">背景</string>
+    <string name="widget_completed_label">已完成的任务</string>
+    <string name="widget_completed_hide">隐藏</string>
+    <string name="widget_completed_show">显示</string>
     <string name="widget_menu">小组件选项</string>
     <string name="widget_menu_refresh">刷新</string>
     <string name="widget_menu_refreshing">正在刷新小组件…</string>

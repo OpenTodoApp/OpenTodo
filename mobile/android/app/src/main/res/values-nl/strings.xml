@@ -128,6 +128,10 @@
     <string name="widget_theme_system">Systeem</string>
     <string name="widget_theme_light">Licht</string>
     <string name="widget_theme_dark">Donker</string>
+    <string name="widget_background_label">Achtergrond</string>
+    <string name="widget_completed_label">Voltooide taken</string>
+    <string name="widget_completed_hide">Verbergen</string>
+    <string name="widget_completed_show">Tonen</string>
     <string name="widget_menu">Widgetopties</string>
     <string name="widget_menu_refresh">Vernieuwen</string>
     <string name="widget_menu_refreshing">Widget wordt vernieuwd…</string>

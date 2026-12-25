@@ -24,6 +24,8 @@ export const NotificationsOn: StoryObj = { render: () => notifications(on, { kin
 export const NotificationsRefused: StoryObj = { render: () => notifications({ enabled: false, includeContent: false, permission: 'denied' }) }
 export const NotificationsLateAlarms: StoryObj = { render: () => notifications({ ...on, permission: 'exact-denied' }) }
 // shell-push: delivery through the user's UnifiedPush app, in the Android app only.
+// android-reminders-on-time: Android holds the app back in the background.
+export const NotificationsBatteryRestricted: StoryObj = { render: () => <ShellNotificationsView state={on} busy={false} message={null} push={{ offered: true, available: true, enabled: false }} onPush={noop} batteryRestricted onAllowBattery={noop} onEnable={noop} onIncludeContent={noop} onTest={noop} /> }
 export const NotificationsPushOff: StoryObj = { render: () => notifications(on, null, { offered: true, available: true, enabled: false }) }
 export const NotificationsPushOn: StoryObj = { render: () => notifications(on, null, { offered: true, available: true, enabled: true }) }
 export const NotificationsPushNoApp: StoryObj = { render: () => notifications(on, null, { offered: true, available: false, enabled: false }) }

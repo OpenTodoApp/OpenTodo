@@ -534,7 +534,7 @@ describe('the Calendar widget (android-upcoming-calendar-widgets D1)', () => {
   it('counts open tasks per day of the six grids (this month and the next five), a span on each of its days', () => {
     // Monday first: October 2026's grid starts on 28 September, March 2027's ends on 11 April.
     const c = shellCalendar(tasks, projects, today, false, 1, true)
-    expect(c).toEqual({
+    expect({ weekStart: c.weekStart, dayView: c.dayView, days: c.days }).toEqual({
       weekStart: 1, dayView: true,
       days: { '2026-09-28': 1, '2026-10-03': 2, '2026-10-30': 1, '2026-10-31': 1, '2026-11-01': 1, '2026-11-02': 1, '2026-12-31': 1, '2027-03-31': 1, '2027-04-11': 1 },
     })
@@ -548,6 +548,33 @@ describe('the Calendar widget (android-upcoming-calendar-widgets D1)', () => {
 
   it('locked: how to draw and open the days, no days', () => {
     expect(shellCalendar(tasks, projects, today, true, 0, false)).toEqual({ weekStart: 0, dayView: false })
+  })
+
+  // calendar-widget-titles D1: titles for this month's and next month's grids, three a day at most.
+  it('lists the first titles of each day of two months, timed first, then the completed ones', () => {
+    const colored = [...projects, { id: 'home', archived: false, color: '#2a6' }]
+    const open = [
+      task('late', { title: 'Late', due: { date: '2026-10-03' }, priority: 4 }),
+      task('urgent', { title: 'Urgent', due: { date: '2026-10-03' }, priority: 1, project_id: 'home' }),
+      task('nine', { title: 'Nine', due: { date: '2026-10-03', time: '09:00' } }),
+      task('eight', { title: 'Eight', due: { date: '2026-10-03', time: '08:00' } }),
+      task('next', { title: 'Next month', due: { date: '2026-11-20' } }),
+      task('far', { title: 'Too far', due: { date: '2026-12-31' } }),
+    ]
+    const done = [
+      task('did', { title: 'Did it', due: { date: '2026-10-01' }, completed_at: NOW }),
+      task('future', { title: 'Done early', due: { date: '2026-10-25' }, completed_at: NOW }),
+    ]
+    const c = shellCalendar(open, colored as never, today, false, 1, true, done)
+    expect(c.items?.['2026-10-03']).toEqual([{ id: 'eight', title: 'Eight' }, { id: 'nine', title: 'Nine' }, { id: 'urgent', title: 'Urgent', color: '#22AA66' }])
+    expect(c.items?.['2026-11-20']).toEqual([{ id: 'next', title: 'Next month' }])
+    expect(c.items?.['2026-12-31']).toBeUndefined()
+    // Completed ones only up to today, after the open ones.
+    expect(c.items?.['2026-10-01']).toEqual([{ id: 'did', title: 'Did it', done: true }])
+    expect(c.done).toEqual({ '2026-10-01': 1 })
+    expect(c.days?.['2026-10-03']).toBe(4)
+    // Locked: no titles.
+    expect(shellCalendar(open, colored as never, today, true, 1, true, done).items).toBeUndefined()
   })
 })
 
