@@ -103,10 +103,10 @@ describe('the calendar on a phone', () => {
     await r.unmount()
   })
 
-  it('is unchanged from 768 px: the switch of five and the Calendars button', async () => {
+  it('from 768 px shows the switch of three and the Calendars button', async () => {
     const r = await render(<CalendarView mode="week" date="2026-10-14" />)
     const header = r.container.querySelector('[data-page-header]')!
-    expect([...header.querySelectorAll('[role="group"][aria-label="Calendar range"] button')].map((b) => b.textContent)).toEqual(['Day', 'Week', 'Month', 'Quarter', 'Plan'])
+    expect([...header.querySelectorAll('[role="group"][aria-label="Calendar range"] button')].map((b) => b.textContent)).toEqual(['Day', 'Week', 'Month'])
     expect(header.querySelector('[data-calendar-range]')).toBeNull()
     await r.unmount()
   })

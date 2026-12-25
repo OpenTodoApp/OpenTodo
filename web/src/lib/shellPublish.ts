@@ -184,6 +184,17 @@ export function widgetTasks(tasks: readonly Task[], projects: readonly Pick<Proj
 }
 
 /**
+ * calendar-widget-titles D1: the completed tasks the Calendar widget may show, as Month
+ * shows them with Show completed on: not deleted, not skipped, outside archived and trashed
+ * projects. The widget hides them unless its own Show completed is on.
+ */
+export function widgetCompleted(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived' | 'deleted_at'>[]): Task[] {
+  const trashed = new Set(projects.filter((p) => p.deleted_at).map((p) => p.id))
+  const done = tasks.filter((task) => !task.deleted_at && !!task.completed_at && !(task.skipped ?? false) && !(task.project_id && trashed.has(task.project_id)))
+  return withoutArchived(done, projects)
+}
+
+/**
  * Upcoming's own options, as the account and this device chose them in the app, for the
  * Upcoming widget (upcoming-widget-options D1, D2). Each absent reads as the app's default.
  */
@@ -433,7 +444,7 @@ function monthStart(iso: string, months: number): string {
  * occurrences Month adds. Days without tasks are left out. Locked: no days, only how to
  * draw and open them.
  */
-export function shellCalendar(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], today: string, locked: boolean, weekStart: number, dayView: boolean): NonNullable<ShellWidgetData['calendar']> {
+export function shellCalendar(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], today: string, locked: boolean, weekStart: number, dayView: boolean, completed: readonly Task[] = []): NonNullable<ShellWidgetData['calendar']> {
   if (locked) return { weekStart, dayView }
   const from = monthGrid(monthStart(today, 0), weekStart)[0][0]
   const to = monthGrid(monthStart(today, CALENDAR_MONTHS - 1), weekStart)[5][6]
@@ -447,7 +458,66 @@ export function shellCalendar(tasks: readonly Task[], projects: readonly Pick<Pr
   }
   const days: Record<string, number> = {}
   for (const date of [...counts.keys()].sort()) days[date] = counts.get(date)!
-  return { weekStart, dayView, days }
+  return { weekStart, dayView, days, ...calendarTitles(tasks, projects, completed, today, weekStart) }
+}
+
+/** The days the Calendar widget shows titles for: this month's grid and next month's (calendar-widget-titles D2). */
+const TITLE_MONTHS = 2
+/** Titles per day: what a cell of the smallest widget shows, with "+N" for the rest. */
+const TITLES_PER_DAY = 3
+
+/** A project's colour as `#RRGGBB`, or undefined for none or one the widget cannot draw. */
+function widgetColour(color: string | undefined): string | undefined {
+  if (!color) return undefined
+  if (/^#[0-9a-f]{6}$/i.test(color)) return color.toUpperCase()
+  if (/^#[0-9a-f]{3}$/i.test(color)) return ('#' + [...color.slice(1)].map((c) => c + c).join('')).toUpperCase()
+  return undefined
+}
+
+/**
+ * calendar-widget-titles D1: per date of this month's and next month's grids, the first
+ * open tasks on it (timed ones first by time, then by priority, then by title), then the
+ * day's completed ones, at most three in all; and per date up to today, how many completed
+ * tasks Month shows there with Show completed on. A span lists its task on each of its days.
+ */
+function calendarTitles(open: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], completed: readonly Task[], today: string, weekStart: number): Pick<NonNullable<ShellWidgetData['calendar']>, 'items' | 'done'> {
+  const from = monthGrid(monthStart(today, 0), weekStart)[0][0]
+  const to = monthGrid(monthStart(today, TITLE_MONTHS - 1), weekStart)[5][6]
+  const colours = new Map((projects as readonly Pick<Project, 'id' | 'archived' | 'color'>[]).map((p) => [p.id, widgetColour(p.color)]))
+  const byDay = (list: readonly Task[], last: string) => {
+    const map = new Map<string, Task[]>()
+    for (const task of list) {
+      const span = spanOf(task)
+      const clip = span && spanClip(span, from, last)
+      const put = (date: string) => { if (date >= from && date <= last) map.set(date, [...(map.get(date) ?? []), task]) }
+      if (clip) for (let d = clip.first; d <= clip.last; d = addDaysISO(d, 1)) put(d)
+      else { const due = viewedTask(task).due; if (due) put(due.date) }
+    }
+    return map
+  }
+  const order = (a: Task, b: Task) => {
+    const ta = viewedTask(a).due?.time, tb = viewedTask(b).due?.time
+    if (ta && tb && ta !== tb) return ta < tb ? -1 : 1
+    if (!!ta !== !!tb) return ta ? -1 : 1
+    if (a.priority !== b.priority) return (a.priority || 9) - (b.priority || 9)
+    return a.title.localeCompare(b.title)
+  }
+  const item = (task: Task, done: boolean) => {
+    const color = task.project_id ? colours.get(task.project_id) : undefined
+    return { id: task.id, title: task.title.slice(0, 200), ...(color ? { color } : {}), ...(done ? { done: true as const } : {}) }
+  }
+  const openDays = byDay(calendarTasks(open, projects, from, to), to)
+  const doneDays = byDay(calendarTasks(completed, projects, from, today < to ? today : to, true), today < to ? today : to)
+  const items: NonNullable<NonNullable<ShellWidgetData['calendar']>['items']> = {}
+  const done: Record<string, number> = {}
+  for (const date of [...new Set([...openDays.keys(), ...doneDays.keys()])].sort()) {
+    const o = [...(openDays.get(date) ?? [])].sort(order).slice(0, TITLES_PER_DAY).map((t) => item(t, false))
+    const d = [...(doneDays.get(date) ?? [])].sort(order)
+    if (d.length) done[date] = d.length
+    const row = [...o, ...d.slice(0, TITLES_PER_DAY - o.length).map((t) => item(t, true))]
+    if (row.length) items[date] = row
+  }
+  return { items, done }
 }
 
 /**
@@ -593,7 +663,7 @@ async function publishToday(now = Date.now()): Promise<void> {
     dayStart: currentDayStart(),
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
     upcoming: shellUpcoming(open, today, locked, me, projects, progress, upcomingOptions(tasks, open, projects, prefs, today)),
-    calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView),
+    calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView, widgetCompleted(tasks, projects)),
     // The current workspace's Inbox (workspaces: the Inbox is per workspace), in its own order
     // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
     inbox: shellInbox(open, tasks, locked, {

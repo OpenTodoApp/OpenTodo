@@ -360,6 +360,10 @@ final class ListSurfaceTests: XCTestCase {
         XCTAssertEqual(TabletLayout.sidebarWidth(1180), TabletLayout.sidebar)
         XCTAssertEqual(TabletLayout.listWidth(900), 400)
         XCTAssertEqual(TabletLayout.listWidth(1100), 440)
+        XCTAssertEqual(SidebarScreen.symbol("inbox"), "FrameInbox", "the rail's own drawing")
+        XCTAssertEqual(SidebarScreen.symbol("hash"), "number")
+        XCTAssertNil(SidebarScreen.symbol("not-an-icon"))
+        XCTAssertNil(SidebarScreen.symbol(nil))
         XCTAssertNil(QuickAddSheet.dialogWidth(599))
         XCTAssertEqual(QuickAddSheet.dialogWidth(600), 560)
     }

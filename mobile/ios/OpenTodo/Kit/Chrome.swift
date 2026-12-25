@@ -147,6 +147,9 @@ struct Sheet<Header: View, Content: View>: View {
                 .padding(.top, 8)
                 .frame(maxWidth: width)
                 .background(RoundedRectangle(cornerRadius: Tokens.Radius.popover).fill(kit.color("surface")))
+                .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.popover))
+                .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.popover).stroke(kit.color("border"), lineWidth: 1))
+                .shadow(color: .black.opacity(kit.dark ? 0.5 : 0.16), radius: 24, x: 0, y: 8)
                 .padding(.horizontal, 16)
                 .padding(.top, g.size.height * Self.dialogTop)
             }

@@ -139,6 +139,10 @@
     <string name="widget_theme_system">Sistem</string>
     <string name="widget_theme_light">Açık</string>
     <string name="widget_theme_dark">Koyu</string>
+    <string name="widget_background_label">Arka plan</string>
+    <string name="widget_completed_label">Tamamlanan görevler</string>
+    <string name="widget_completed_hide">Gizle</string>
+    <string name="widget_completed_show">Göster</string>
     <string name="widget_menu">Widget seçenekleri</string>
     <string name="widget_menu_refresh">Yenile</string>
     <string name="widget_menu_refreshing">Widget yenileniyor…</string>

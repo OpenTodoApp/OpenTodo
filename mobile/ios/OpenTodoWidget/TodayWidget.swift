@@ -815,6 +815,7 @@ struct OpenTodoWidgets: WidgetBundle {
         InboxWidget()
         if #available(iOS 17.0, *) {
             ProjectWidget()
+            CalendarWidget()
         }
         AddWidget()
         if #available(iOS 18.0, *) {

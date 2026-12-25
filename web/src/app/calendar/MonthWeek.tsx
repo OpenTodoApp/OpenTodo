@@ -105,8 +105,8 @@ export function MonthWeek({ week, own, c }: {
                 short within the cell, never past it: in the last column it made the grid
                 scroll sideways (a Sunday "today" at 768 px). */}
             <div aria-hidden className="mb-0.5 flex min-w-0 flex-wrap items-center justify-between gap-x-1">
-              {/* The chosen day is a filled circle, ink or, on today, accent; today otherwise is accent text (phone-month-glance D3). */}
-              <span data-month-number={isFocused ? 'chosen' : undefined} className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-meta tabular-nums ${isFocused ? (isToday ? 'bg-accent font-semibold text-on-accent' : 'ui-chosen-day') : isToday ? 'font-semibold text-accent' : ''}`}>{Number(d.slice(8))}</span>
+              {/* From 640 px today is an accent-filled circle (calm-calendar). On a phone the chosen day is a filled circle, ink or, on today, accent; today otherwise is accent text (phone-month-glance D3). */}
+              <span data-month-number={isFocused ? 'chosen' : undefined} className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-meta tabular-nums ${isToday && (isFocused || !c.narrow) ? 'bg-accent font-semibold text-on-accent' : isFocused ? 'ui-chosen-day' : isToday ? 'font-semibold text-accent' : ''}`}>{Number(d.slice(8))}</span>
               {/* A day with events on a phone: a small hatched mark beside its number, the events listed under the grid. */}
               {c.narrow && eventCount > 0 && <span data-month-event-mark className="ui-event-mark" />}
               {!c.narrow && load.planned > 0 && <CapacityLine load={load} dayLength={c.dayLength} sayOver={false} title={formatLoad(load, c.dayLength)} className="min-w-0 max-w-full truncate" />}

@@ -139,6 +139,10 @@
     <string name="widget_theme_system">Sistema</string>
     <string name="widget_theme_light">Chiaro</string>
     <string name="widget_theme_dark">Scuro</string>
+    <string name="widget_background_label">Sfondo</string>
+    <string name="widget_completed_label">Attività completate</string>
+    <string name="widget_completed_hide">Nascondi</string>
+    <string name="widget_completed_show">Mostra</string>
     <string name="widget_menu">Opzioni widget</string>
     <string name="widget_menu_refresh">Aggiorna</string>
     <string name="widget_menu_refreshing">Aggiornamento widget…</string>

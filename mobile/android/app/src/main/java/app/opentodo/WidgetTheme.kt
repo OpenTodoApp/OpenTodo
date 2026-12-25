@@ -183,9 +183,59 @@ enum class WidgetTheme(val wire: String) {
 
         /** Applies the widget's surface to a freshly inflated [RemoteViews]; null when the layout's own colours stay. */
         private fun applySurface(v: RemoteViews, rootId: Int, look: WidgetLook): Paint? {
-            val p = paint(look) ?: return null
-            surface(v, rootId, p)
+            val p = paint(look)
+            if (p != null) surface(v, rootId, p)
+            translucent(v, rootId, look, p)
             return p
+        }
+
+        /** The widgets' own surfaces, under a background that is not the account theme's. */
+        private const val SURFACE_LIGHT = 0xFFFFFFFF.toInt()
+        private const val SURFACE_DARK = 0xFF1E2226.toInt()
+
+        /** [argb] at [percent] of its opacity. */
+        internal fun withOpacity(argb: Int, percent: Int): Int =
+            (((argb ushr 24) * percent.coerceIn(0, 100) / 100) shl 24) or (argb and 0xFFFFFF)
+
+        /**
+         * calendar-widget-titles D4: a background less solid than the shape's, as a tint whose alpha the
+         * shape's own multiplies (SRC_IN). Android 12 and up, where a tint can follow day and night; text
+         * stays as it is, fully opaque. 100 % changes nothing.
+         */
+        private fun translucent(v: RemoteViews, rootId: Int, look: WidgetLook, p: Paint?) {
+            if (look.opacity >= 100 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+            val day = withOpacity(p?.day?.background ?: if (look.theme == DARK) SURFACE_DARK else SURFACE_LIGHT, look.opacity)
+            val night = when {
+                p != null && p.night == null -> day
+                else -> withOpacity(p?.night?.background ?: if (look.theme == LIGHT) SURFACE_LIGHT else SURFACE_DARK, look.opacity)
+            }
+            v.setColorStateList(rootId, "setBackgroundTintList", ColorStateList.valueOf(day), ColorStateList.valueOf(night))
+        }
+
+        /**
+         * calendar-widget-titles D3: a title chip in a Calendar day, tinted faintly with its project's
+         * colour (the widget's track without one); a completed one is struck through and faded.
+         */
+        fun applyCalendarChip(cell: RemoteViews, id: Int, color: Int?, done: Boolean, look: WidgetLook) {
+            val p = paint(look)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                when {
+                    color != null -> {
+                        val tint = ColorStateList.valueOf((0x4D shl 24) or (color and 0xFFFFFF))
+                        cell.setColorStateList(id, "setBackgroundTintList", tint, tint)
+                    }
+                    // Without a project colour, the theme's track: the layout's follows the system, not a forced theme.
+                    p != null -> cell.setColorStateList(id, "setBackgroundTintList", ColorStateList.valueOf(p.day.track), ColorStateList.valueOf((p.night ?: p.day).track))
+                }
+            }
+            if (p != null) text(cell, id, p) { it.text }
+            cell.setFloat(id, "setAlpha", if (done) 0.55f else 1f)
+        }
+
+        /** The "+N" under a Calendar day's titles, in the theme's muted text. */
+        fun applyCalendarMore(cell: RemoteViews, look: WidgetLook) {
+            val p = paint(look) ?: return
+            text(cell, R.id.more, p) { it.muted }
         }
 
         /** Themes a list widget container (Today, Upcoming, Inbox, Project, View, Habits). */
@@ -283,7 +333,7 @@ data class AppColours(val light: WidgetTheme.Palette, val dark: WidgetTheme.Pale
  * A widget's look (glow-and-widget-colours D2): its own side ([WidgetTheme]) and the colours of the
  * account's theme, when it has one other than OpenTodo's.
  */
-data class WidgetLook(val theme: WidgetTheme, val app: AppColours? = null) {
+data class WidgetLook(val theme: WidgetTheme, val app: AppColours? = null, val opacity: Int = 100) {
     companion object {
         val DEFAULT = WidgetLook(WidgetTheme.SYSTEM)
     }
@@ -352,3 +402,66 @@ fun WidgetThemeSelector(
         Spacer(Modifier.height(2.dp))
     }
 }
+
+/**
+ * calendar-widget-titles D4: a labelled segmented choice in a widget's sheet, as the theme selector
+ * draws it; [options] are a value and its label each.
+ */
+@Composable
+fun <T> WidgetSegmented(
+    label: String,
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val kit = Kit.current
+    val accent = kit.color("accent")
+    val outerShape = RoundedCornerShape(Tokens.Radius.SURFACE.dp)
+    val itemShape = RoundedCornerShape(Tokens.Radius.CONTROL.dp)
+    Column(modifier.fillMaxWidth()) {
+        BasicText(
+            text = label,
+            style = kit.text(Tokens.Type.META, "muted"),
+            modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
+        )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(outerShape)
+                .background(kit.color("sunken"))
+                .border(1.dp, kit.color("borderSoft"), outerShape)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            for ((value, text) in options) {
+                val active = value == selected
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(38.dp)
+                        .clip(itemShape)
+                        .background(if (active) accent else Color.Transparent)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = kit.ripple,
+                            role = Role.RadioButton,
+                            onClick = { onSelect(value) },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText(
+                        text = text,
+                        style = kit.text(Tokens.Type.H3, if (active) "onAccent" else "text"),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(2.dp))
+    }
+}
+
+/** calendar-widget-titles D4: the background choices, solid to clear. */
+val WIDGET_OPACITIES = listOf(100, 75, 50, 25, 0)

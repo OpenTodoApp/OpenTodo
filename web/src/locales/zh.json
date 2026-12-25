@@ -8412,5 +8412,6 @@
   "{name} and {n, plural, one {# other} other {# others}}": "{name} 和另外 {n, plural, other {# 人}}",
   "<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>": "<b>{actors}</b> 更改了 <b2>{list}</b2> 中的 {n, plural, other {# 项任务}}",
   "A shared project changed": "共享项目有更改",
-  "{name} changed this project": "{name} 更改了此项目"
+  "{name} changed this project": "{name} 更改了此项目",
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android 可能会在后台限制 OpenTodo，在其他设备上设置的提醒可能会延迟送达。请将 OpenTodo 的电池用量设为“无限制”。"
 }

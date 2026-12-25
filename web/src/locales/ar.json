@@ -8412,5 +8412,6 @@
   "{name} and {n, plural, one {# other} other {# others}}": "{name} و{n, plural, zero {لا أحد آخر} one {شخص آخر} two {شخصان آخران} few {# أشخاص آخرين} many {# شخصًا آخر} other {# شخص آخر}}",
   "<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>": "<b>{actors}</b> — تغييرات في <b2>{list}</b2>: {n, plural, zero {لا مهام} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}",
   "A shared project changed": "تغيّر مشروع مشترك",
-  "{name} changed this project": "غيّر {name} هذا المشروع"
+  "{name} changed this project": "غيّر {name} هذا المشروع",
+  "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "قد يقيّد Android عمل OpenTodo في الخلفية، فتصل التذكيرات المضبوطة على أجهزة أخرى متأخرة. اضبط استخدام البطارية لـ OpenTodo على «غير مقيَّد»."
 }

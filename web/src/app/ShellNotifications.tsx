@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react'
 import { Badge, Button, Notice, SettingRow, SettingsSection, Switch } from '../ui'
 import { t } from '../lib/i18n'
-import { has, openAlarmSettings, shell, testNotification, type ShellPermission } from '../lib/shell'
+import { batteryRestricted, has, openAlarmSettings, openBatterySettings, shell, testNotification, type ShellPermission } from '../lib/shell'
 import { publishReminders, setShellNotifications, setShellTitles, shellNotificationsEnabled, shellTitlesEnabled } from '../lib/shellPublish'
 import { disableShellPush, enableShellPush, setShellPushNotify, shellPushState, type ShellPushReason, type ShellPushView } from '../lib/shellPush'
 import { CHANNEL_EVENTS } from '../lib/notificationChannels'
@@ -40,6 +40,9 @@ export function ShellNotifications() {
   // Delivery through UnifiedPush (shell-push): only where the shell lists `push`.
   const [push, setPush] = useState<ShellPushView | null>(null)
   const readPush = () => (has('push') ? shellPushState().then(setPush, () => undefined) : Promise.resolve())
+  // android-reminders-on-time: whether Android holds the app back in the background, read again on return.
+  const [battery, setBattery] = useState(false)
+  const readBattery = () => void batteryRestricted().then(setBattery)
 
   useEffect(() => {
     // What the phone allows now (shell-reminders-on D3): the notice shows while exact alarms are refused,
@@ -48,7 +51,8 @@ export function ShellNotifications() {
       .then(([permission, enabled, includeContent]) => setState({ enabled, includeContent, permission: enabled ? permission : null }))
     read()
     void readPush()
-    const onVisible = () => { if (document.visibilityState === 'visible') { read(); void readPush() } }
+    readBattery()
+    const onVisible = () => { if (document.visibilityState === 'visible') { read(); void readPush(); readBattery() } }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
@@ -94,11 +98,12 @@ export function ShellNotifications() {
         : t('The app could not show a notification. Allow notifications for OpenTodo in Android\'s settings.') })
   })
   return <ShellNotificationsView state={state} busy={busy} message={message} ios={ios} push={push} onPush={(on) => void deliverByPush(on)} onNotify={(n) => void notify(n)} onAllowAlarms={has('alarm-settings') ? () => void openAlarmSettings() : undefined}
+    batteryRestricted={battery} onAllowBattery={() => void openBatterySettings()}
     onEnable={(on) => void enable(on)} onIncludeContent={(on) => void includeContent(on)} onTest={() => void test()} />
 }
 
 /** Presentational part, rendered without effects for tests and stories. */
-export function ShellNotificationsView({ state: s, busy, message, ios = false, push = null, onPush, onNotify, onAllowAlarms, onEnable, onIncludeContent, onTest }: {
+export function ShellNotificationsView({ state: s, busy, message, ios = false, push = null, onPush, onNotify, onAllowAlarms, batteryRestricted: restricted = false, onAllowBattery, onEnable, onIncludeContent, onTest }: {
   state: ShellNotificationsState | null
   busy: boolean
   message: { kind: 'error' | 'info'; text: string } | null
@@ -111,6 +116,10 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
   onNotify?: (notify: PushNotify) => void
   /** Opens the system page for exact alarms; absent in a shell that cannot. */
   onAllowAlarms?: () => void
+  /** android-reminders-on-time: Android restricts the app in the background (only a shell with `battery-settings` says so). */
+  batteryRestricted?: boolean
+  /** Opens the app's system page, where it can run unrestricted. */
+  onAllowBattery?: () => void
   onEnable: (on: boolean) => void
   onIncludeContent: (on: boolean) => void
   onTest: () => void
@@ -133,6 +142,12 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
             <Notice tone="warning">
               {t('Exact alarms are not allowed for OpenTodo, so reminders may arrive a few minutes late. Allow "Alarms & reminders" for the app in Android\'s settings.')}
               {onAllowAlarms && <div className="pt-2"><Button size="sm" onClick={onAllowAlarms}>{t('Allow')}</Button></div>}
+            </Notice>
+          )}
+          {restricted && s.enabled && !push?.enabled && (
+            <Notice tone="warning">
+              {t('Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo\'s battery use to Unrestricted.')}
+              {onAllowBattery && <div className="pt-2"><Button size="sm" onClick={onAllowBattery}>{t('Allow')}</Button></div>}
             </Notice>
           )}
           <SettingRow {...rowCopy('notifications', 'shellTitles')}

@@ -140,6 +140,10 @@
     <string name="widget_theme_system">Системная</string>
     <string name="widget_theme_light">Светлая</string>
     <string name="widget_theme_dark">Тёмная</string>
+    <string name="widget_background_label">Фон</string>
+    <string name="widget_completed_label">Выполненные задачи</string>
+    <string name="widget_completed_hide">Скрыть</string>
+    <string name="widget_completed_show">Показать</string>
     <string name="widget_menu">Настройки виджета</string>
     <string name="widget_menu_refresh">Обновить</string>
     <string name="widget_menu_refreshing">Обновление виджета…</string>

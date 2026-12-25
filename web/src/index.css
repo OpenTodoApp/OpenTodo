@@ -1381,6 +1381,12 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
   color: var(--ot-muted);
 }
 .ui-block-dot { @apply inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-hue-solid; }
+/* A Month cell's row (calm-calendar, Cell contents): one quiet line with no fill, a round
+   mark in the hue (a square one for an event), the time faint; days before today faint. */
+.ui-month-line { border-radius: var(--radius-chip); color: var(--ot-text-strong); }
+@media (hover: hover) { .ui-month-line:hover { background: var(--ot-sunken); } }
+.ui-month-line--past { color: var(--ot-faint); }
+.ui-month-square { @apply inline-block h-1.5 w-1.5 shrink-0 rounded-[1px] bg-hue-solid; }
 /* A frame's band behind the Day and Week blocks (calendar-frames D3): a tint lighter
    than a block's fill, a hairline top in the hue, no other edge; dimmed on past days. */
 .ui-frame-band {
