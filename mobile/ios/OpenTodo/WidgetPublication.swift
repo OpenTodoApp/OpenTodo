@@ -340,11 +340,6 @@ enum WidgetPublication {
         init(from decoder: Decoder) throws { value = try? T(from: decoder) }
     }
 
-    /// `YYYY-MM-DD`, as the web app writes a day.
-    static func isDay(_ s: String) -> Bool {
-        s.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) != nil
-    }
-
     /// What a tap on a Calendar day opens: the day, or Upcoming when the day view is off; with
     /// `task`, that task over it.
     static func dayLink(_ day: String, dayView: Bool, task: String? = nil) -> URL? {
