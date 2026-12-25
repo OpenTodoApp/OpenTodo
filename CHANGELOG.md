@@ -18,6 +18,7 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 - **Diagrams in notes cannot load anything from outside, however their style is written.** The filter on a diagram's style missed addresses written with CSS escapes or left open at the end. The app's content policy already blocked them.
 - **Each release carries its build provenance as a file.** `opentodo-v<version>.intoto.jsonl` sits next to the downloads, so `gh attestation verify --bundle` checks them without fetching the attestation from GitHub ([Verifying the image and downloads](docs/self-hosting/docker.md#verifying-the-image-and-downloads)).
 - **A task never writes more than its own line into your vault.** A line break in a task's title or a project's name, which anyone in a shared project could set, added lines of their choosing to your Markdown files and Obsidian notes, and the next sync could take them for new tasks. It is now a space, in `ot vault` and in the Obsidian plugin.
+- **The Android app is built with a Java whose signature is checked.** Eclipse Temurin's build and download systems were broken into on 24 December 2026 and its downloads are offline, so the app's builds now use Microsoft's build of OpenJDK 21.0.13 and stop when its signature does not match. No released app was built after the break-in. Nothing to do.
 
 ### Added
 
