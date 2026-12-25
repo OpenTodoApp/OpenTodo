@@ -33,7 +33,7 @@ A viewer of a shared project reads the facts as text, with the checkbox and **De
 
 ## Open tasks beside the list
 
-Under **Settings → Appearance → Task details**, **In a dialog** opens tasks over the page; **In a side panel** gives every list a panel with the task's facts, subtasks, attachments, notes and activity:
+On a computer a task opens **In a side panel** beside the list by default: a panel with the task's facts, subtasks, attachments, notes and activity. Until you pick a task the list keeps the whole width. Under **Settings → Appearance → Task details** you can choose **As a page** instead, or **In a dialog** over the page. Once you choose **In a side panel** there yourself, every list keeps the panel:
 
 - It follows the selection: click a task or move to it with <kbd>j</kbd> / <kbd>k</kbd>. Editing another row keeps it. <kbd>Enter</kbd> on the task shown opens its page.
 - It never closes by itself. Its **×** or <kbd>Esc</kbd> inside it closes it; it stays closed until you click a task or press <kbd>Enter</kbd> on one.
