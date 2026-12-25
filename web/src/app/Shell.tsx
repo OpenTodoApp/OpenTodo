@@ -19,12 +19,10 @@ import { canonicalPath, navigate, offersQuickAdd, useRoute, type Route } from '.
 import { useProjectViewMode } from '../lib/liveData'
 import type { ListRoute } from './task-list/useListModel'
 import { SIDEBAR_COLLAPSED_REM, SIDEBAR_DEFAULT_REM, SIDEBAR_MAX_REM, SIDEBAR_MIN_REM, setSidebarCollapsed, setSidebarWidth } from './sidebarLayout'
-import { LabelsView } from './LabelsView'
-import { ViewsView } from './ViewsView'
 import { Sidebar } from './Sidebar'
 import { SidebarEdgeToggle } from './SidebarEdgeToggle'
 import { preloadLayouts, TaskListView } from './TaskListView'
-import { AskScreen } from './assistant/AskEntry'
+import { preloadSubtaskInput } from './task-list/TaskListRow'
 import { ReminderToasts } from './ReminderToasts'
 import { WorkspaceHost } from './NewWorkspaceDialog'
 import { AppLinkConfirm } from './AppLinkConfirm'
@@ -71,9 +69,14 @@ import { BreakReminder } from './focus/BreakReminder'
 import { SkipLink, usePageFocus } from './pageFocus'
 import { useDuplicateCollapse } from '../lib/duplicateCollapse'
 import { inlineDelta, inlineKey } from '../lib/direction'
+import { setOwnName } from '../lib/avatars'
 
 // A page of a feature the workspace has off (workspace-feature-switches D4), loaded when one is opened.
 const FeatureOff = lazy(() => import('./FeatureOff'))
+// The Labels, Views and Ask pages are reached from the sidebar or a key, rarely first: their own chunks keep the first load lighter.
+const LabelsView = lazy(() => import('./LabelsPage').then((m) => ({ default: m.LabelsView })))
+const ViewsView = lazy(() => import('./ViewsPage').then((m) => ({ default: m.ViewsView })))
+const AskScreen = lazy(() => import('./assistant/AskEntry').then((m) => ({ default: m.AskScreen })))
 // Optional Vim layer (vim-keybindings): its own chunk, fetched only while the
 // per-device switch is on, so the default bundle carries just this boundary.
 const VimLayer = lazy(() => import('./vim/VimLayer'))
@@ -206,7 +209,7 @@ const ProjectsView = preloadable(() => import('./ProjectsView').then((m) => ({ d
 const TrashView = preloadable(() => import('./TrashView').then((m) => ({ default: m.TrashView })))
 const FeedView = preloadable(() => import('./FeedView').then((m) => ({ default: m.FeedView })))
 const ShortcutHelp = preloadable(() => import('./ShortcutHelp').then((m) => ({ default: m.ShortcutHelp })))
-const preloadScreens = () => Promise.all([loadSavedView(), FilterView.preload(), PlacesView.preload(), ProjectsView.preload(), TrashView.preload(), FeedView.preload(), ShortcutHelp.preload(), preloadProjectMenu(), preloadLayouts(), preloadTaskDetail(), preloadTaskPage()])
+const preloadScreens = () => Promise.all([loadSavedView(), FilterView.preload(), PlacesView.preload(), ProjectsView.preload(), TrashView.preload(), FeedView.preload(), ShortcutHelp.preload(), preloadProjectMenu(), preloadLayouts(), preloadTaskDetail(), preloadTaskPage(), preloadSubtaskInput()])
 const ImportScreen = lazy(() => import('./ImportScreen').then((m) => ({ default: m.ImportScreen })))
 
 /** Shown while a screen's chunk is fetched: the page's rows, as the other screens do. */
@@ -376,8 +379,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     return () => window.removeEventListener('online', onOnline)
   }, [])
 
-  // Assignment rules (task-assignment) need the account id offline too.
-  useEffect(() => { void setCurrentUserId(user.id) }, [user.id])
+  // Assignment rules (task-assignment) need the account id offline too; avatars its name, so "You" keeps the initials.
+  useEffect(() => { void setCurrentUserId(user.id); setOwnName(user.id, user.name || user.email) }, [user.id, user.name, user.email])
 
   const palette = useCommandBar()
   const [showHelp, setShowHelp] = useState(false)
@@ -467,7 +470,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
         {/* Below 768 px the add button's footprint is reserved at the end of every page that shows it, so it never covers the last row
             (phone-v2 D2, phone-fab-scroll-room; a page with its own scroller: `.page-fill` in index.css); the room under the selection bar is in index.css (no-layout-jump). */}
         <div ref={content} id="content" data-main-scroller data-add-room={addRoom || undefined} style={scrollerRoom(phoneChrome && phoneUi, addRoom)}
-          className={`relative min-h-0 flex-1 overflow-y-auto scroll-pb-(--list-scroll-pad) ${addRoom && !phoneChrome ? 'max-md:pb-(--add-room)' : ''} ${sidebarOpen ? 'max-md:overflow-hidden' : ''}`}>
+          className={`ui-scroller relative min-h-0 flex-1 overflow-y-auto scroll-pb-(--list-scroll-pad) ${addRoom && !phoneChrome ? 'max-md:pb-(--add-room)' : ''} ${sidebarOpen ? 'max-md:overflow-hidden' : ''}`}>
           {/* One screen failing (a render bug, a chunk gone after an upgrade) leaves the shell usable (client-sync-robustness). */}
           {noneShown ? <AllWorkspacesEmpty /> : <PanelBoundary resetKey={route}><PhoneOr on={phoneUi} onMenu={openDrawer}>
           {!on(ROUTE_FEATURES[route.view]) ? <Suspense fallback={null}><FeatureOff id={ROUTE_FEATURES[route.view]!} /></Suspense> : route.view === 'help' ? (
@@ -477,7 +480,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
           ) : route.view === 'theme-editor' ? <Suspense fallback={null}><ThemeEditorPage id={route.id} /></Suspense> : route.view === 'import' ? (
             <Suspense fallback={SCREEN_LOADING}><ImportScreen /></Suspense>
           ) : route.view === 'labels' ? (
-            <LabelsView route={route} />
+            <Suspense fallback={SCREEN_LOADING}><LabelsView route={route} /></Suspense>
           ) : route.view === 'places' ? (
             <Suspense fallback={SCREEN_LOADING}><PlacesView /></Suspense>
           ) : route.view === 'rules' ? (
@@ -487,7 +490,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
           ) : route.view === 'filter' ? (
             <Suspense fallback={SCREEN_LOADING}><FilterView key={route.q ?? ''} initialQuery={route.q} /></Suspense>
           ) : route.view === 'views' ? (
-            <ViewsView />
+            <Suspense fallback={SCREEN_LOADING}><ViewsView /></Suspense>
           ) : route.view === 'view' ? (
             <SavedViewRoute id={route.id} />
           ) : route.view === 'trash' ? (
@@ -511,7 +514,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
           ) : route.view === 'feed' ? <Suspense fallback={SCREEN_LOADING}><FeedView /></Suspense> : route.view === 'workspace-activity' ? (
             <Suspense fallback={SCREEN_LOADING}><WorkspaceActivity id={route.id} /></Suspense>
           ) : route.view === 'ask' ? (
-            <AskScreen role={user.role} name={user.name} />
+            <Suspense fallback={SCREEN_LOADING}><AskScreen role={user.role} name={user.name} /></Suspense>
           ) : route.view === 'day' || route.view === 'week' ? (
             <Suspense fallback={SCREEN_LOADING}><CalendarView mode={route.view} date={route.date} /></Suspense>
           ) : route.view === 'month' || route.view === 'quarter' || route.view === 'plan' ? (
@@ -521,7 +524,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <ListScreen route={route.view === 'invite' || route.view === 'project-invite' || route.view === 'workspace-invite' || route.view === 'reset' || route.view === 'confirm-email' || route.view === 'forgot' || route.view === 'verify' || route.view === 'public' || route.view === 'share' || route.view === 'display' ? { view: 'inbox' } : route} user={user} phoneUi={phoneUi} onMenu={openDrawer} />
           )}
           </PhoneOr></PanelBoundary>}
-        </div>
+        </div><div className="hidden shrink-0 md:pointer-fine:block" data-reminder-slot /* the reminder line (calm-precise-desktop D2) */ />
         {vim && (
           <PanelBoundary>
             <Suspense fallback={null}>

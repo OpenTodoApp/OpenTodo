@@ -34,10 +34,12 @@ var (
 	viewRowLayouts = []string{"", "line", "detailed"}
 	// viewSubtasks: Nest subtasks in the List layout, or the flat list (GitHub issue 1108).
 	viewSubtasks = []string{"", "nested"}
-	viewEnumSets = map[string][]string{"kind": viewKinds, "group_by": viewGroupBy, "sort_dir": viewSortDir, "layout": viewLayouts, "row_layout": viewRowLayouts, "subtasks": viewSubtasks}
+	// viewUndated: tasks without a value first or last under a date order (GitHub issue 3264).
+	viewUndated  = []string{"", "first", "last"}
+	viewEnumSets = map[string][]string{"kind": viewKinds, "group_by": viewGroupBy, "sort_dir": viewSortDir, "layout": viewLayouts, "row_layout": viewRowLayouts, "subtasks": viewSubtasks, "undated": viewUndated}
 	// viewRowProps are the row properties a view can hide (views-and-display D3), and
 	// "+workspace", which shows the opt-in Workspace property (row-workspace-chip D1).
-	viewRowProps = []string{"date", "project", "labels", "estimate", "assignee", "deadline", "start", "origin", "energy", "notes", "+workspace"}
+	viewRowProps = []string{"date", "project", "labels", "estimate", "assignee", "deadline", "start", "origin", "energy", "notes", "priority_details", "+workspace"}
 	// viewDefaults are written on create for every field the caller leaves out.
 	viewDefaults = map[string]json.RawMessage{
 		"kind":     json.RawMessage(`"list"`),
@@ -279,9 +281,41 @@ func (s *Server) handleViewTasks(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_input", "a dashboard has no tasks of its own; ask each of its panels")
 		return
 	}
-	res, err := rules.ViewTasks(r.Context(), s.sync.DB(), s.sync, s.now(), uid, view)
+	s.writeViewTasks(w, r, view)
+}
+
+// handleTaskQuery previews a list without writing a view or putting filter text in a URL.
+func (s *Server) handleTaskQuery(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Query         string  `json:"query"`
+		WorkspaceID   *string `json:"workspace_id,omitempty"`
+		ShowCompleted bool    `json:"show_completed,omitempty"`
+	}
+	if err := readJSON(r, &body); err != nil {
+		badBody(w, err)
+		return
+	}
+	if strings.TrimSpace(body.Query) == "" || (body.WorkspaceID != nil && strings.TrimSpace(*body.WorkspaceID) == "") {
+		writeError(w, http.StatusBadRequest, "invalid_input", "give a query and omit workspace_id or give a workspace id")
+		return
+	}
+	view := opsync.Entity{"query": opsync.JSONOf(body.Query)}
+	if body.WorkspaceID != nil {
+		view["workspace_id"] = opsync.JSONOf(*body.WorkspaceID)
+	}
+	if body.ShowCompleted {
+		view["show_completed"] = opsync.JSONOf(true)
+	}
+	s.writeViewTasks(w, r, view)
+}
+
+func (s *Server) writeViewTasks(w http.ResponseWriter, r *http.Request, view opsync.Entity) {
+	res, err := rules.ViewTasks(r.Context(), s.sync.DB(), s.sync, s.now(), userFrom(r.Context()).ID, view)
 	var syntax *filter.SyntaxError
 	switch {
+	case errors.Is(err, rules.ErrWorkspaceGone):
+		writeError(w, http.StatusNotFound, "not_found", "workspace not found")
+		return
 	case errors.Is(err, rules.ErrViewEncrypted):
 		writeError(w, http.StatusConflict, "encryption_enabled", "the server cannot read the query of a view on an end-to-end encrypted account")
 		return

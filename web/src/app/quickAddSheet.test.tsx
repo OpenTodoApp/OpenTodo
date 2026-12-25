@@ -49,6 +49,9 @@ describe('the add button', () => {
     await click(button)
     await waitFor(() => !!sheet() && !!field())
     await waitFor(() => document.activeElement === field(), 'the field focused')
+    // The hint and a set date chip say where the task goes, as the list's own quick add does on a wide screen.
+    expect(field()!.placeholder).toBe('Add a task for tomorrow…')
+    expect(document.querySelector('[data-sheet-implied]')!.textContent).toContain('Tomorrow')
     // Keyboard-safe: the sheet is bottom-anchored on the visual viewport, and the list stays behind it.
     expect((sheet() as HTMLElement).style.bottom).toContain('--vv-bottom')
     expect(document.querySelector('[data-phone-list="upcoming"]')).toBeTruthy()
@@ -111,8 +114,8 @@ describe('the add button', () => {
 })
 
 describe('chips and tools (palette-quick-add D7; natural-language-capture "Quick add tools on a phone")', () => {
-  async function openSheet() {
-    navigate({ view: 'today' })
+  async function openSheet(view: 'today' | 'inbox' = 'today') {
+    navigate({ view })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!document.querySelector('[data-add-button]'), 'the add button')
     await click(document.querySelector<HTMLButtonElement>('[data-add-button]')!)
@@ -211,7 +214,7 @@ describe('chips and tools (palette-quick-add D7; natural-language-capture "Quick
 
   it('Today, Tomorrow and Next week as dashed chips while the line has no date; a tap writes it and they go', async () => {
     pinDay('2026-11-04') // a Wednesday: the three days differ whatever the first day of the week
-    const r = await openSheet()
+    const r = await openSheet('inbox')
     await type(field()!, 'Call Anna')
     const chips = () => [...document.querySelectorAll<HTMLElement>('[data-sheet-date]')].map((c) => c.dataset.sheetDate)
     expect(chips()).toEqual(['today', 'tomorrow', 'next-week'])
@@ -225,11 +228,79 @@ describe('chips and tools (palette-quick-add D7; natural-language-capture "Quick
 
   it('leaves out Next week on the last day of the week, where it is Tomorrow', async () => {
     pinDay(addDaysISO(weekStartOf('2026-11-04'), 6))
-    const r = await openSheet()
+    const r = await openSheet('inbox')
     await type(field()!, 'Call Anna')
     const chips = [...document.querySelectorAll<HTMLElement>('[data-sheet-date]')].map((c) => c.dataset.sheetDate)
     expect(chips).toEqual(['today', 'tomorrow'])
     await r.unmount()
+  })
+
+  // The list's day as a set chip: Today's sheet says the task goes on today before it is sent.
+  describe("the list's day", () => {
+    const implied = () => document.querySelector<HTMLElement>('[data-sheet-implied]')
+    const dateChips = () => document.querySelectorAll('[data-sheet-date]').length
+
+    it('shows Today as a set date chip with the wide hint, and the task is due today', async () => {
+      const r = await openSheet()
+      expect(field()!.placeholder).toBe('Add a task for today…')
+      expect(implied()!.textContent).toContain('Today')
+      expect(implied()!.dataset.sheetChip).toBe('due')
+      expect(dateChips()).toBe(0)
+      // One size for set and dashed chips: they differ in fill and border only.
+      const size = (e: Element) => e.className.split(' ').filter((c) => c === 'touch-target' || c.startsWith('h-')).join(' ')
+      expect(size(implied()!)).toBe(size(document.querySelector('[data-sheet-placeholder="project"]')!))
+      await type(field()!, 'Call Anna')
+      await click(document.querySelector('[data-sheet-send]')!)
+      await waitFor(async () => (await db.tasks.count()) === 1, 'the task')
+      expect((await db.tasks.toArray()).map((t) => [t.title, t.due?.date])).toEqual([['Call Anna', todayISO()]])
+      await r.unmount()
+    })
+
+    it('its × leaves this task undated and brings the date chips back; the next task has the day again', async () => {
+      const r = await openSheet()
+      await type(field()!, 'Call Anna')
+      await click(implied()!.querySelector('button[aria-label="No date"]')!)
+      await waitFor(() => !implied(), 'the chip removed')
+      expect(field()!.placeholder).toBe('Add a task…')
+      expect(dateChips()).toBe(3)
+      expect(document.activeElement).toBe(field())
+      await click(document.querySelector('[data-sheet-send]')!)
+      await waitFor(async () => (await db.tasks.count()) === 1, 'the task')
+      expect((await db.tasks.toArray()).map((t) => [t.title, t.due ?? null])).toEqual([['Call Anna', null]])
+      await waitFor(() => !!implied(), 'the day back for the next task')
+      expect(dateChips()).toBe(0)
+      await r.unmount()
+    })
+
+    it('a typed date takes its place; removing the typed date brings the day back', async () => {
+      const r = await openSheet()
+      await type(field()!, 'Call Anna tomorrow')
+      await waitFor(() => !implied(), 'the typed date in its place')
+      expect(document.querySelectorAll('[data-sheet-chip="due"]')).toHaveLength(1)
+      expect(document.querySelector('[data-sheet-chip="due"]')!.textContent).toContain('Tomorrow')
+      await click(document.querySelector('[data-sheet-chip="due"] button')!)
+      await waitFor(() => !!implied(), 'the day back')
+      await r.unmount()
+    })
+
+    it("the date tool shows the day, and its Clear removes it", async () => {
+      const r = await openSheet()
+      await type(field()!, 'Call Anna')
+      await click(document.querySelector('[data-sheet-tool="when"]')!)
+      await waitFor(() => !!document.querySelector('[data-line-date-picker]'), 'the picker')
+      expect(document.querySelector('[data-choice="today"]')!.getAttribute('aria-checked')).toBe('true')
+      await click(document.querySelector('[data-line-date-clear]')!)
+      await waitFor(() => !implied(), 'the day removed')
+      expect(field()!.value).toBe('Call Anna')
+      await r.unmount()
+    })
+
+    it('the Inbox has no day: no set date chip and the short hint', async () => {
+      const r = await openSheet('inbox')
+      expect(implied()).toBeNull()
+      expect(field()!.placeholder).toBe('Add a task…')
+      await r.unmount()
+    })
   })
 
   it('a pick replaces the line date rather than adding a second; Clear removes it', async () => {
@@ -247,7 +318,9 @@ describe('chips and tools (palette-quick-add D7; natural-language-capture "Quick
     expect(document.querySelectorAll('[data-sheet-chip="due"]')).toHaveLength(1)
     await click(document.querySelector('[data-line-date-clear]')!)
     await waitFor(() => field()!.value === 'Call the plumber', 'the date removed')
-    expect(document.querySelector('[data-sheet-chip="due"]')).toBeNull()
+    // No typed date is left: Today's own day shows again.
+    expect(document.querySelector('[data-sheet-chip="due"]:not([data-sheet-implied])')).toBeNull()
+    expect(document.querySelector('[data-sheet-implied]')).toBeTruthy()
     await r.unmount()
   })
 })

@@ -1,0 +1,1 @@
+- **Catalan everywhere.** Català is now a maintained language: emails and the weekly digest, notification-channel messages, the browser extension and the Android and iOS apps (widgets and Siri phrases included) speak Catalan too.

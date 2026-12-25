@@ -56,7 +56,7 @@ export async function createLabel(input: { name: string; color?: string }): Prom
 }
 
 /** Rename or recolour: one op per changed field, no task is written. */
-export async function updateLabel(id: string, patch: Partial<Pick<Label, 'name' | 'color' | 'position'>>): Promise<void> {
+export async function updateLabel(id: string, patch: Partial<Pick<Label, 'name' | 'color' | 'icon' | 'position'>>): Promise<void> {
   if (patch.name !== undefined) {
     patch = { ...patch, name: patch.name.trim() }
     if (!patch.name) throw new Error(t('Label name must not be empty'))

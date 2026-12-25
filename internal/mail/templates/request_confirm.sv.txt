@@ -1,0 +1,9 @@
+Bekräfta din förfrågan
+
+Det här är en bekräftelse av en förfrågan från OpenTodo.
+
+Någon har skickat en förfrågan med den här adressen via ett formulär på {{.Origin}}. Öppna den här länken för att skicka den till teamet:
+
+{{.Link}}
+
+Länken går ut om {{.Expiry}}. Om du inte har skickat den kan du bortse från det här meddelandet: ingenting når teamet.

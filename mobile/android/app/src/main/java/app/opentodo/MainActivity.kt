@@ -60,6 +60,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.view.OneShotPreDrawListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import org.json.JSONArray
 import org.json.JSONObject
@@ -252,6 +253,14 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
+        // The root's padding is the one place the bars and the keyboard are kept. The keyboard's
+        // animation is dispatched apart from the insets above and would reach the frame's Compose
+        // layers anyway: from Android 15 (edge to edge) they then counted the keyboard and the
+        // status bar a second time, so the quick-add sheet grew by the keyboard's height and a
+        // list's header slid down after typing (1.24.0). Stopped here, no child sees them.
+        ViewCompat.setWindowInsetsAnimationCallback(findViewById(R.id.root), object : WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_STOP) {
+            override fun onProgress(insets: WindowInsetsCompat, running: MutableList<WindowInsetsAnimationCompat>) = insets
+        })
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             private var leftSwipe = false
 
@@ -943,7 +952,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         val foreign = o != null && o != origin
         if (foreign) cameFromSignIn = true
         siteBar.visibility = if (foreign) View.VISIBLE else View.GONE
-        frame?.serverPage(!foreign)
+        // The capture screen of a share is the page's own, without the shell (#3527): the frame
+        // and a launch's native list step aside, or they would cover it and wait for a shell.
+        frame?.serverPage(!foreign && !ShareMapper.isCapturePage(url))
         if (foreign) siteHost.text = getString(R.string.site_bar_host, SignInFlow.hostOf(url))
     }
 

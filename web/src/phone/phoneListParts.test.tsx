@@ -15,6 +15,7 @@ import { addDaysISO, logicalToday } from '../lib/dates'
 import { removeItem } from '../lib/deviceStorage'
 import { projectFilterKey, saveQueryFilter } from '../lib/deviceFilters'
 import { setAway } from '../lib/awayActions'
+import { checkIn, uncheckToday } from '../lib/habitActions'
 import { createLabel } from '../lib/labels'
 import { createPlace, getPlace, locationFromPlace } from '../lib/locations'
 import { resetLinkIndex } from '../lib/noteLinks'
@@ -114,6 +115,28 @@ describe('Today in the phone list', () => {
     expect(before(row, inList('[data-phone-row]')!)).toBe(true)
     row.click()
     await waitFor(() => location.pathname === routePath({ view: 'habits' }), 'the Habits screen')
+    await r.unmount()
+  })
+
+  it('moves the habits row under Done today once every habit is kept, and back on top when one is taken back (habits-kept-below, #3422)', async () => {
+    const stretch = await createTask({ title: 'Stretch', due: { date: today }, recurrence: 'every day' })
+    await updateTask(stretch, { habit: true })
+    const task = await createTask({ title: 'Write the notes', due: { date: today } })
+    const done = await createTask({ title: 'Call the bank', due: { date: today } })
+    await setTaskCompleted(done, true)
+    await setDoneTodayShown(true)
+    const r = await open({ view: 'today' })
+    await waitFor(() => !!inList('[data-habits-row]') && rowIds().includes(task), 'the habits row')
+    expect(before(inList('[data-habits-row]')!, inList('[data-phone-row]')!)).toBe(true)
+    await checkIn(stretch)
+    await waitFor(() => inList('[data-habits-row]')?.textContent === 'Habits1 of 1', 'the habit kept')
+    const row = inList('[data-habits-row]')!
+    expect(before(inList('[data-group="done"]')!, row)).toBe(true)
+    expect(before(row, inList('[data-close-day]')!)).toBe(true)
+    expect(document.querySelectorAll('[data-habits-row]')).toHaveLength(1)
+    await uncheckToday(stretch)
+    await waitFor(() => inList('[data-habits-row]')?.textContent === 'Habits0 of 1', 'the habit due again')
+    expect(before(inList('[data-habits-row]')!, inList('[data-phone-row]')!)).toBe(true)
     await r.unmount()
   })
 
@@ -606,9 +629,10 @@ describe('the page menu of the phone list, for the lists phoneLists.test.tsx lea
     // Completed selects nothing, and its display options are a control of the bar.
     // Its search is a control of the bar too (rows-one-system D5).
     ['Completed', { view: 'completed' }, ['Help', 'Print…'], ['Display options', 'Search completed tasks', ...BAR].sort()],
-    ['Anytime', { view: 'anytime' }, ['First task per project', ...MENU], BAR],
-    ['Someday', { view: 'someday' }, MENU, BAR],
-    ['Assigned to me', { view: 'assigned' }, MENU, BAR],
+    // Nest subtasks is the only display option these views offer, and it lives in Display options.
+    ['Anytime', { view: 'anytime' }, ['Display options', 'First task per project', ...MENU], BAR],
+    ['Someday', { view: 'someday' }, ['Display options', ...MENU], BAR],
+    ['Assigned to me', { view: 'assigned' }, ['Display options', ...MENU], BAR],
   ]
   for (const [name, route, menu, bar] of ROUTES) {
     it(`${name} offers every item of its menu, and its controls in the bar`, async () => {

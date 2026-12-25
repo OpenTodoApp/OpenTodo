@@ -1,0 +1,9 @@
+{{.Inviter}} t’ha convidat a un projecte compartit
+
+Aquesta és una invitació a un projecte compartit a OpenTodo.
+
+{{.Inviter}} ha convidat {{.Email}} a unir-se a un projecte com a {{.Role}} al servidor OpenTodo de {{.Origin}}. Per unir-t’hi, obre aquest enllaç:
+
+{{.Link}}
+
+L’enllaç caduca d’aquí a {{.Expiry}}. Si no coneixes {{.Inviter}}, pots ignorar aquest missatge.

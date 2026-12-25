@@ -128,12 +128,14 @@
       "deleted_at",
       "group_by",
       "hidden_props",
+      "icon",
       "manual_order",
       "name",
       "position",
       "row_layout",
       "sort_by",
       "sort_dir",
+      "undated",
       "workspace_id"
     ],
     "memory": [
@@ -203,7 +205,8 @@
       "row_layout",
       "sort_by",
       "sort_dir",
-      "sub_projects"
+      "sub_projects",
+      "undated"
     ],
     "reminder": [
       "created_at",
@@ -282,6 +285,7 @@
       "completed_at",
       "completed_by",
       "created_at",
+      "created_by",
       "day_part",
       "deadline",
       "deleted_at",
@@ -353,7 +357,9 @@
     "user_prefs": [
       "add_position",
       "all_workspaces_hidden",
+      "anytime_subtasks",
       "app_link_schemes",
+      "assigned_subtasks",
       "away",
       "bento_order",
       "billing",
@@ -397,11 +403,13 @@
       "inbox_row_layout",
       "inbox_sort_by",
       "inbox_sort_dir",
+      "inbox_undated",
       "language",
       "maps",
       "method_mode",
       "notes_per_day",
       "objectives",
+      "panel_page",
       "priority_circle_style",
       "priority_name_1",
       "priority_name_2",
@@ -420,7 +428,9 @@
       "sidebar_counts",
       "sidebar_destinations",
       "sidebar_order",
+      "someday_subtasks",
       "start_checklist",
+      "start_time_hold",
       "task_open",
       "theme_accent",
       "theme_accent_custom",
@@ -441,6 +451,7 @@
       "today_sort_by",
       "today_sort_dir",
       "today_subtasks",
+      "today_view",
       "unlinked_mentions",
       "upcoming_events",
       "upcoming_hidden_props",
@@ -475,6 +486,7 @@
       "sort_by",
       "sort_dir",
       "subtasks",
+      "undated",
       "workspace_id"
     ]
   },

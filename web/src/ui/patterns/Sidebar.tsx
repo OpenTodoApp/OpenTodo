@@ -6,6 +6,7 @@ import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactN
 import { t } from '../../lib/i18n'
 import { IconButton } from '../Button'
 import { Icon, type IconName } from '../Icon'
+import { Kbd } from '../Kbd'
 import { Tooltip } from '../Tooltip'
 
 // The row tones (sidebar-v2 D4, precision-shell D5): quiet at rest, default on hover and
@@ -168,7 +169,8 @@ export interface SidebarHeaderProps {
 
 /**
  * The sidebar's first row (sidebar-v2 D1, sidebar-room D1, D3): a slot on the left, then
- * search and commands and, at the row's end, Add task; in the icon rail the workspace's
+ * search and commands and, at the row's end, Add task; from 768 px with a fine pointer search
+ * is a field with its keys under the row instead (calm-precise-desktop D2); in the icon rail the workspace's
  * picture, search and Add task stacked in the same order, so each keeps its place.
  */
 export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd, addLabel, addShortcut, addSlot = false, onSearch, searchLabel, searchShortcut, nav }: SidebarHeaderProps) {
@@ -185,12 +187,13 @@ export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd,
       </div>
     )
   }
-  return (
+  return (<>
     <div data-sidebar-header className="mb-2 flex min-h-9 items-center gap-1 px-1 pointer-fine:mb-1 pointer-fine:min-h-8">
       <div className="me-1 flex min-w-0 flex-1 items-center gap-2">{left}</div>
       {nav}
+      {/* From 768 px with a fine pointer search is a field under the row (calm-precise-desktop D2); elsewhere a button in it. */}
       {search && (
-        <IconButton icon="search" label={searchLabel!} shortcut={searchShortcut} size="sm" onClick={search}
+        <IconButton icon="search" label={searchLabel!} shortcut={searchShortcut} size="sm" onClick={search} className="md:pointer-fine:hidden"
           aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-palette-button />
       )}
       {add && (
@@ -199,7 +202,22 @@ export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd,
       )}
       {!add && addSlot && <span aria-hidden="true" className="ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm invisible" data-add-slot />}
     </div>
-  )
+      {search && (
+        <button type="button" onClick={search} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-palette-field
+          className="mb-2 hidden h-8 w-full items-center gap-2 rounded-control border border-soft bg-surface px-2.5 text-start text-body text-faint hover:border-strong hover:text-muted md:pointer-fine:flex">
+          <Icon name="search" size="sm" />
+          <span className="min-w-0 flex-1 truncate">{t('Search')}</span>
+          {searchShortcut && <Kbd k={ownKeys(searchShortcut)} only />}
+        </button>
+      )}
+  </>)
+}
+
+/** One platform's keys of a shortcut listed as "Ctrl+K / ⌘+K": ⌘ on Apple devices, the first elsewhere. */
+function ownKeys(keys: string): string {
+  const all = keys.split(' / ')
+  const apple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)
+  return (apple && all.find((k) => k.includes('⌘'))) || all[0]
 }
 
 /** A group header's action at rest (All, New, Find, a menu's trigger): 24 px square at least, so a fine pointer meets the target size (ux-fixes-phone). */

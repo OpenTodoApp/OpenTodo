@@ -1,0 +1,2 @@
+- **Add a task with Siri.** On iPhone and iPad, say "Add a task in OpenTodo" and then the task, "call the dentist Friday at ten": it is saved without opening the app or unlocking the phone, also offline. It works from the Shortcuts app and the Action Button too. Update both the app and the server.
+- **An Add task button on the iPhone's Home Screen, Lock Screen and in Control Center.** Each opens quick add; the Control Center button needs iOS 18.

@@ -140,6 +140,15 @@ final class FrameBarTests: XCTestCase {
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("frame"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true, surfaces: false, frame: true).contains("frame"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: false, frame: true).contains("frame"))
+        // native-list-reorder: lists that send their route with `reorder` come with the frame.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("list-reorder"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("list-reorder"))
+        // native-list-move: rows carried across sections, with the same frame.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("list-move"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("list-move"))
+        // native-row-details: rows with every fact and the notes come with the frame.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("row-details"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("row-details"))
     }
 }
 
@@ -657,5 +666,43 @@ final class FrameControllerTests: XCTestCase {
         settings.nativeScreens = true
         XCTAssertFalse(frame.coldStart())
         XCTAssertFalse(frame.coldShowing)
+    }
+
+    /// An iPad-wide window waits for the sidebar's view with the phone's layout: a layout must not
+    /// ask for another one, or the main thread lays out forever and the app takes no touch.
+    func testAWideWindowWaitingForTheSidebarLaysOutOnce() {
+        settings.nativeScreens = true
+        page("ready")
+        frame.view.frame = CGRect(x: 0, y: 0, width: 1024, height: 768)
+        frame.view.layoutIfNeeded()
+        XCTAssertFalse(frame.tablet, "no sidebar view yet")
+        XCTAssertFalse(frame.view.layer.needsLayout())
+        frame.view.layoutIfNeeded()
+        XCTAssertFalse(frame.view.layer.needsLayout())
+    }
+
+    func testTheSameDrawerStateAsksForNoLayout() {
+        frame.view.layoutIfNeeded()
+        frame.view.drawerOpen = false
+        XCTAssertFalse(frame.view.layer.needsLayout())
+        frame.view.drawerOpen = true
+        XCTAssertTrue(frame.view.layer.needsLayout())
+    }
+}
+
+/// duo-side-bar: the bar or the rail goes where Apple's iPhone Duo guidance puts bars.
+final class FrameSideTests: XCTestCase {
+    func testTheSystemsEdgeWins() {
+        XCTAssertEqual(FrameSide.of(edge: .trailing, rtl: false, tablet: false, phone: true, portrait: true), .right, "the outer display")
+        XCTAssertEqual(FrameSide.of(edge: .trailing, rtl: false, tablet: true, phone: true, portrait: false), .right, "the inner display sideways")
+        XCTAssertEqual(FrameSide.of(edge: .leading, rtl: false, tablet: false, phone: true, portrait: true), .left, "an app on the left in split view")
+        XCTAssertEqual(FrameSide.of(edge: .trailing, rtl: true, tablet: false, phone: true, portrait: true), .left)
+    }
+
+    func testWithoutAnEdgeNothingMovesButTheInnerDisplayUpright() {
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: false, phone: true, portrait: true), .bottom, "an iPhone")
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: false, portrait: true), .left, "an iPad upright")
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: true, portrait: false), .left, "a large iPhone sideways")
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: true, portrait: true), .bottom, "the inner display upright")
     }
 }

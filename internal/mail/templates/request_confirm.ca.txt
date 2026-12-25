@@ -1,0 +1,9 @@
+Confirma la sol·licitud
+
+Aquesta és una confirmació de sol·licitud d’OpenTodo.
+
+Algú ha enviat una sol·licitud amb aquesta adreça des d’un formulari de {{.Origin}}. Per enviar-la a l’equip, obre aquest enllaç:
+
+{{.Link}}
+
+L’enllaç caduca d’aquí a {{.Expiry}}. Si no l’has enviada tu, pots ignorar aquest missatge: no arribarà res a l’equip.

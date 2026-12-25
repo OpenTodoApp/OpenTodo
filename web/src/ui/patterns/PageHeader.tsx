@@ -1,10 +1,9 @@
 // The page template (OpenSpec change ux-overhaul, design-system "Page template
 // primitives", app-shell "Page template"): every view renders a PageHeader inside a
-// PageBody that fills the content surface (precision-shell D3). Two heads
-// (precision-shell D1): a day page (Today, Upcoming) has one row with the title at the
-// display step, the date line beside it and the actions at its end, then an optional
-// briefing; every other page has one compact 40 px row (`page-row`): the title at the
-// header step, the lead line beside it, the actions, the overflow menu and Help. The
+// PageBody that fills the content surface (precision-shell D3). From 768 px every page
+// has one compact 40 px row (`page-row`, calm-precise-desktop D2): the title at the
+// header step, the lead line beside it, the actions, the overflow menu and Help; a day
+// page (Today, Upcoming) adds its briefing as one quiet line under that row. The
 // header stays visible while the content scrolls. Below 768 px the shell's bar takes
 // the title and the actions, except on a day page, whose title, date and briefing stay
 // in the page under the bar and scroll with it (precision-phone D1). A header narrower
@@ -14,8 +13,9 @@
 // Every page shares one rhythm (page-rhythm-tokens): the `page-gutter` at the sides,
 // `page-top` above the header row and `page-gap` between the header and the content,
 // spacing tokens in index.css that PageBody and this header apply, so no view sets its own.
-import { createContext, use, useEffect, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+import { createContext, use, useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { openHelp } from '../../lib/helpRequest'
+import { takePageMenuRequest, usePageMenuRequest } from '../../lib/surfaceRequests'
 import { Menu } from '../overlay/Menu'
 import { MenuItem, MenuTailContext, type MenuTail } from '../Menu'
 import { IconButton, LinkButton } from '../Button'
@@ -98,9 +98,9 @@ export interface PageHeaderProps {
   children?: ReactNode
   icon?: IconName
   testId?: string
-  /** The head (precision-shell D1): `day` (Today, Upcoming) puts the title at the display step under a top row; `tool` (default) is one compact row. */
+  /** The head: `day` (Today, Upcoming) keeps the display title on a phone and adds the briefing line; from 768 px every head is one compact row (calm-precise-desktop D2). */
   kind?: 'day' | 'tool'
-  /** A day page's briefing under the title: one or two sentences at the prose step. */
+  /** A day page's briefing: under the title at the prose step on a phone, one quiet line under the row from 768 px. */
   briefing?: ReactNode
   /** The page shows its title itself (a note's title field, notes-foglio D3): on a phone the large title is left for screen readers only, and the bar takes it once scrolled. */
   titleInBody?: boolean
@@ -153,7 +153,8 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   // The header's own width decides how much its row holds (tablet-header-room D1).
   const [room, measuredNarrow] = useNarrow<HTMLElement>()
   const narrow = ownRow && measuredNarrow
-  const toolTitle = day ? '' : ` ${TOOL_TITLE}`
+  // From 768 px a day page has the tool page's row (calm-precise-desktop D2); only the phone keeps the day head.
+  const toolTitle = phoneDay ? '' : ` ${TOOL_TITLE}`
   // The bar takes the title, Back, the overflow menu, the page menu and Help; the
   // page's own actions stay in the page as a wrapping row, so nothing is clipped at 360 px,
   // unless the page fitted them into the bar's two slots (phone-v2 D1).
@@ -171,18 +172,18 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
     </LinkButton>
   )
   const heading = typeof title === 'string'
-    ? <TruncatedText as={H} text={title} elRef={titleRef} tabIndex={titleTabIndex} className={`min-w-0 ${TITLE[day ? 'day' : 'tool']} outline-none${toolTitle}`} data-page-title="" />
-    : <H ref={titleRef} tabIndex={titleTabIndex} className={`flex min-w-0 items-center ${TITLE[day ? 'day' : 'tool']} outline-none${toolTitle}`} data-page-title>{title}</H>
+    ? <TruncatedText as={H} text={title} elRef={titleRef} tabIndex={titleTabIndex} className={`min-w-0 ${TITLE[phoneDay ? 'day' : 'tool']} outline-none${toolTitle}`} data-page-title="" />
+    : <H ref={titleRef} tabIndex={titleTabIndex} className={`flex min-w-0 items-center ${TITLE[phoneDay ? 'day' : 'tool']} outline-none${toolTitle}`} data-page-title>{title}</H>
   // The lead line: beside a day page's title at the prose step, beside a tool page's title at the metadata step;
   // there it takes the room that is left (basis 0), so a narrow head wraps its actions under the title, never sideways.
   // A lead holding a button (the calendar's "2 blocks behind · Re-plan") is never cut: it keeps its width and the tools wrap instead.
-  const lead = (ownRow || phoneDay) && meta && (day ? <div className="min-w-0 text-prose text-muted" data-page-lead data-page-meta>{meta}</div> : <LeadLine>{meta}</LeadLine>)
+  const lead = (ownRow || phoneDay) && meta && (phoneDay ? <div className="min-w-0 text-prose text-muted" data-page-lead data-page-meta>{meta}</div> : <LeadLine>{meta}</LeadLine>)
   // At most the row's width: actions longer than a line (the calendar's range, view switch and
   // menus in German or French at 768 px) wrap inside it instead of pushing the page sideways.
   const toolsEnd = <div className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1" data-page-actions><PageActions actions={actions} overflow={overflow} menu={menu} help={help} helpInMenu={narrow} /></div>
   return (
     <header ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-testid={testId}
-      className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (day ? 'mb-page-gap pb-1' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
+      className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (phoneDay ? 'mb-page-gap pb-1' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
       {/* The phone's day head scrolls with the list; the bar above it stays (precision-phone D1). */}
       {phoneDay && <>
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
@@ -193,21 +194,7 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
         {briefing && <div className="mt-2 text-prose text-muted" data-page-briefing>{briefing}</div>}
       </>}
       {!ownRow && actions && !barActions && <div className="flex flex-wrap items-center gap-1 pt-2" data-page-actions>{actions}</div>}
-      {/* One row: the title, the date line beside it, then the actions at the end (sidebar-edge-toggle: no top row of its own). */}
-      {ownRow && day && <>
-        <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-3 gap-y-1" data-page-header-row>
-          {backLink}
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-            {icon && <span className="flex h-6 w-6 shrink-0 items-center justify-center self-center text-muted" aria-hidden="true"><Icon name={icon} size="md" /></span>}
-            {leading}
-            {heading}
-            {lead}
-          </div>
-          {toolsEnd}
-        </div>
-        {briefing && <div className="mt-2 max-w-[72ch] text-prose text-muted" data-page-briefing>{briefing}</div>}
-      </>}
-      {ownRow && !day && <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1" data-page-header-row>
+      {ownRow && <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1" data-page-header-row>
         {backLink}
         {icon && <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><Icon name={icon} /></span>}
         {leading}
@@ -215,7 +202,9 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
         {lead}
         {toolsEnd}
       </div>}
-      {children && <div className={`flex flex-wrap items-center gap-2 ${day ? 'mt-2' : 'py-2'}`} data-page-secondary>{children}</div>}
+      {/* A day page's briefing: one quiet line under the row (calm-precise-desktop D2). */}
+      {ownRow && day && briefing && <div className="mt-1 truncate pb-2 text-meta text-muted [&_*]:[color:inherit] [&_*]:[font-weight:inherit]" data-page-briefing>{briefing}</div>}
+      {children && <div className={`flex flex-wrap items-center gap-2 ${phoneDay ? 'mt-2' : 'py-2'}`} data-page-secondary>{children}</div>}
     </header>
   )
 }
@@ -231,6 +220,9 @@ export function PageBarTitle({ children }: { children: ReactNode }) {
   return <h1 className="flex min-w-0 flex-1 items-center text-h3 font-semibold text-strong" data-phone-title>{children}</h1>
 }
 
+/** How long a native list's request for the page's menu waits for a header to take it. */
+const PAGE_MENU_ASK_MS = 2000
+
 /**
  * The right side of a page header or of the phone bar: actions, the overflow menu, Help.
  * `helpInMenu` (the phone bar, phone-header-room; a narrow header, tablet-header-room): Help is the last item of the page's
@@ -242,16 +234,28 @@ export function PageActions({ actions, overflow, menu, help, helpInMenu = false 
     render: (trigger) => <MenuItem label={t('Help')} icon="circle-help" data-help-screen={help} onSelect={() => openHelp(help, trigger)} />,
     claim: () => { setHeld((n) => n + 1); return () => setHeld((n) => n - 1) },
   } : null), [help, helpInMenu])
+  // A native list's More options (native-list-menus D1) opens this page's menu: the page's own, else the overflow.
+  const menus = useRef<HTMLSpanElement>(null)
+  const asked = usePageMenuRequest()
+  useEffect(() => {
+    if (asked === null) return
+    const trigger = menus.current?.querySelector<HTMLButtonElement>('button[aria-haspopup]')
+    if (!trigger) return
+    takePageMenuRequest()
+    if (Date.now() - asked < PAGE_MENU_ASK_MS) trigger.click()
+  }, [asked, menu, overflow])
   return (
     <>
       {actions}
       <MenuTailContext.Provider value={tail}>
-        {menu}
-        {overflow && (
-          <Menu kind="menu" label={t('More actions')} trigger={<Icon name="ellipsis" size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" width="sm:w-60">
-            {overflow}
-          </Menu>
-        )}
+        <span ref={menus} className="contents" data-page-menus>
+          {menu}
+          {overflow && (
+            <Menu kind="menu" label={t('More actions')} trigger={<Icon name="ellipsis" size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" width="sm:w-60">
+              {overflow}
+            </Menu>
+          )}
+        </span>
       </MenuTailContext.Provider>
       {help && !(tail && held > 0) && <IconButton icon="circle-help" label={t('Help')} size="sm" data-help-screen={help} aria-haspopup="dialog" onClick={(e) => openHelp(help, e.currentTarget)} />}
     </>

@@ -76,6 +76,7 @@
     <string name="widget_project_pick">Escolha um projeto</string>
     <string name="widget_project_pick_label">Escolher projeto, agora %1$s</string>
     <string name="widget_project_unlock">Desbloqueie o OpenTodo para escolher um projeto.</string>
+    <string name="widget_project_views">Visualizações</string>
     <string name="widget_tomorrow">Amanhã</string>
     <string name="widget_calendar">Calendário</string>
     <string name="widget_calendar_description">O mês, com os dias que têm tarefas</string>

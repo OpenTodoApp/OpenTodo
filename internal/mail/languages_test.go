@@ -37,7 +37,7 @@ func TestListedLanguagesHaveEveryTemplateTranslated(t *testing.T) {
 // TestUnlistedLanguageRendersEnglish: a language with templates on disk but not
 // in Languages (a scaffold, a community language) is sent in English.
 func TestUnlistedLanguageRendersEnglish(t *testing.T) {
-	m := Message{Kind: KindTest, To: "bob@example.com", Lang: "sv", Origin: "https://todo.example.com"}
+	m := Message{Kind: KindTest, To: "bob@example.com", Lang: "fi", Origin: "https://todo.example.com"}
 	subj, _, err := Render(m, m.Origin)
 	if err != nil {
 		t.Fatal(err)

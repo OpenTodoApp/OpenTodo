@@ -432,7 +432,7 @@ The detail panel of a recurring series, of a projection and of an occurrence rec
 - **THEN** no scope control is shown
 
 ### Requirement: Occurrences through the API and CLI
-`POST /api/v1/tasks/{id}/occurrences/{date}/complete`, `POST /api/v1/tasks/{id}/occurrences/{date}/skip` and `PATCH /api/v1/tasks/{id}/occurrences/{date}` SHALL complete, skip, or move and edit one occurrence as the app does, through the op log, and answer the record. They SHALL require a signed-in session or a token allowed to write tasks, and refuse read and agent tokens. They SHALL answer 400 `not_an_occurrence` for a date the series does not produce and has no record for, a date before the current occurrence, or a completion-relative series; 400 `not_recurring` for a task without a rule; 403 for a viewer; 404 for a task the caller cannot see. The occurrence list SHALL report records as `open`, `done` or `skipped` with their id. `ot task occurrence <id> <date> complete|skip|edit` SHALL do the same from the CLI.
+`POST /api/v1/tasks/{id}/occurrences/{date}/complete`, `POST /api/v1/tasks/{id}/occurrences/{date}/skip` and `PATCH /api/v1/tasks/{id}/occurrences/{date}` SHALL complete, skip, or move and edit one occurrence as the app does, through the op log, and answer the record. They SHALL require a signed-in session or a token allowed to write tasks, and refuse read and agent tokens. They SHALL answer 400 `not_an_occurrence` for a date the series does not produce and has no record for, a date before the current occurrence, or a completion-relative series; 400 `not_recurring` for a task without a rule; 403 for a viewer; 404 for a task the caller cannot see. The occurrence list SHALL report records as `open`, `done` or `skipped` with their id. `ot task occurrence <id> <date> complete|skip|edit` SHALL do the same from the CLI. Today, from which a late series moves on and before which an occurrence is refused, SHALL be the user's logical today in the zone their devices last reported, as the app counts it, for these routes, the occurrence list, a split, a REST, CalDAV, public-page or assistant completion of a series; without a reported zone it SHALL be the server's local date (GitHub issue #3501).
 
 #### Scenario: Skip from a script
 - **WHEN** a script with a full token posts to `/api/v1/tasks/<report>/occurrences/2026-10-19/skip`
@@ -445,6 +445,10 @@ The detail panel of a recurring series, of a projection and of an occurrence rec
 #### Scenario: Not an occurrence
 - **WHEN** a script completes 2026-10-20, a Tuesday, of a series with `every monday`
 - **THEN** the answer is 400 `not_an_occurrence` and nothing is written
+
+#### Scenario: Today is the user's
+- **WHEN** a device of a user at UTC−5 has synced, and at 21:30 their time on 22 December (the 23rd in UTC on the server) a script skips the occurrence of 21 December of a daily task
+- **THEN** the series is due 22 December, the user's today, not 24 December
 
 ### Requirement: Split a series from an occurrence
 For a series with a calendar rule, an editor SHALL be able to change it from an occurrence after the current one onward ("This and following"). The first such change SHALL write, in one batch offered with one Undo: the series' rule with its end replaced by `until` the day before that occurrence date; a new series, the piece, whose id is derived from the series id and that date, carrying the series' fields with the change applied, the additive `split_from` value `{series, date}`, the habit flag, the series' end condition, and a due date on the first occurrence of its rule from that date that is not an exception; copies of the series' relative reminders with derived ids; and the change on the series' open occurrence records dated on or after that date that still hold the previous value. Occurrences before that date, and done or skipped records on or after it, SHALL be unchanged. The split SHALL work offline; two devices splitting the same series at the same date SHALL converge on one piece whose fields follow per-field last-writer-wins. "This and following" SHALL NOT be offered on the current occurrence (an All-occurrences edit does the same there) nor for a completion-relative rule.
@@ -704,3 +708,22 @@ A task SHALL have the additive field `reopen_subtasks` (a boolean, false by defa
 #### Scenario: Without the option
 - **WHEN** the same review does not reopen its subtasks and is completed
 - **THEN** the subtasks stay completed, as before
+
+### Requirement: The last day every N months
+The rule grammar SHALL also read `every N months on [the] last day`, stored as `every N months on the last day`; with N = 1, or as `every month on the last day`, it SHALL be stored as the monthly rule (`every last day`). The rule SHALL repeat on the last day of every Nth month counted from the month of the current due date, also when catching up, so a February occurrence does not move the later ones off the month's end; a task without a due date SHALL get the nearest last day of a month. Another ordinal with `day` (`on the 1st day`) SHALL be refused: a numbered day is `every 15th`. It SHALL be a calendar pattern, never completion-relative, and SHALL take `until` and `for N times`. CalDAV SHALL serve it as `FREQ=MONTHLY;INTERVAL=N;BYMONTHDAY=-1` and read that back as the same rule. The rule SHALL be shown in the interface language like the other rules, and the Go and TypeScript calculators SHALL agree on shared vectors.
+
+#### Scenario: Every 6 months on the last day
+- **WHEN** a task due 28 February 2027 has `every 6 months on the last day` and is completed on time
+- **THEN** it is next due 31 August 2027, not 28 August
+
+#### Scenario: Catching up keeps the months
+- **WHEN** a task with `every 6 months on the last day` due 30 June 2026 is completed on 10 February 2027
+- **THEN** it is next due 30 June 2027
+
+#### Scenario: Monthly spelled with an interval
+- **WHEN** the user enters `every month on the last day`
+- **THEN** the stored rule is `every last day`
+
+#### Scenario: Read in the interface language
+- **WHEN** the rule `every 6 months on the last day` is shown in German
+- **THEN** it reads "Alle 6 Monate am letzten Tag"

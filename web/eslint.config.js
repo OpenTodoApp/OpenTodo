@@ -30,7 +30,7 @@ const uiApart = { regex: '(^|/)app(/|$)', message: 'src/ui must not import from 
 const PHONE_MAY_IMPORT = [
   // Shared hooks and models.
   'router', 'undoable', 'motion', 'actionError', 'signals', 'taskTrail', 'panel', 'PanelHost', 'useViews', 'DateTimePrefsProvider', 'shortcuts',
-  'task-list/useListModel', 'task-list/useClosedList', 'task-list/RowSwipe', 'calendar/TodayAgenda',
+  'task-list/useListModel', 'task-list/useClosedList', 'task-list/RowSwipe', 'task-list/slotChoices', 'calendar/TodayAgenda',
   'task-detail/useTaskDetail', 'task-detail/useTaskFacts', 'task-detail/usePropertiesModel', 'task-detail/occurrenceView', 'task-detail/taskPageProps',
   // Editors and sections shown unchanged.
   'task-detail/Facets', 'task-detail/AddFactMenu', 'task-detail/TaskActionsMenu', 'task-detail/TaskNotes', 'task-detail/Subtasks', 'task-detail/FieldsGroup',

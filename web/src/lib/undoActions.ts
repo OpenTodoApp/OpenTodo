@@ -18,7 +18,7 @@ import { planRule, ruleParts, type RuleNames } from './rules'
 import type { Due, Membership, Project, Task, View } from './types'
 import { applyBatch } from './undo'
 import type { ProposedChange } from './assistantTypes'
-import { compileView } from './views'
+import { compileView, overdueInToday } from './views'
 import { currentLanguage, t } from './i18n'
 import { uuid } from './ids'
 import { linkChanges } from './linkAttachment'
@@ -29,7 +29,7 @@ import { dayPartFields, dayPartName, dayPartOf, doOnPatch, type DayPart, type Do
 import { energyName, type Energy } from './energy'
 import { isRequest, isRequestStatus, requestStatusName, type RequestStatus } from './requests'
 import { sectorPatch } from './sectorWrites'
-import { planDayDrop } from './dayDrop'
+import { dayDropPatch, planDayDrop } from './dayDrop'
 import { planSortProjects, planTaskMove, planTaskStep, planTasksMove, type Step, type TaskTarget } from './move'
 import { planDeleteSection, planMoveSection, planTaskToSection } from './sections'
 import { planDeleteLabel, planMergeLabels } from './labels'
@@ -37,12 +37,25 @@ import { replanChanges, type ReplanProposal, type UnfitChoice } from './replan'
 import { keepWorkspaceFor, Partition, readWorkspaceState, workspaceIdFor } from './workspaces'
 import { resettable } from './moduleState'
 import type { NextChoice } from './method/rules'
+import { shortAddresses } from './shortAddress'
 
 export interface UndoableResult {
   /** The undo entry (null when nothing changed). */
   entry: AssistantUndo | null
   /** What the toast says. */
   label: string
+}
+
+/** A title or name inside a step's name: cut to 50 characters, ending in "…", as the assistant names the same change. */
+const clip = (s: string) => (s.length > 50 ? s.slice(0, 49) + '…' : s)
+
+/**
+ * The step of one task's tick, named after the task (toast-names-task): its title as its row
+ * shows it, cut so the verb stays in sight; a title this device cannot decrypt is never shown.
+ */
+function tickLabel(task: Task, completed: boolean): string {
+  const title = (!task._e2ee?.raw?.title && clip(shortAddresses(task.title.trim()).text)) || t('Untitled')
+  return completed ? t('“{title}” completed', { title }) : t('“{title}” reopened', { title })
 }
 
 /** Apply changes as one step of undo history, labelled for the toast. */
@@ -93,10 +106,21 @@ export async function completeUndoable(id: string, completed: boolean, opts: { n
   const task = tasks[0]
   if (!task) return { entry: null, label: '' }
   const now = opts.now ?? Date.now()
+  // Completing an overdue habit from a list, the panel or a key is its check-in (#3564):
+  // today gets the record, not the day it fell behind on. Loaded only for a habit.
+  if (completed && task.habit && !task.completed_at) {
+    const { isOverdueToday, planOverdueCheckIn } = await import('./habitActions')
+    const today = opts.today ?? logicalToday()
+    const overdue = isOverdueToday(task, today) ? planOverdueCheckIn(task, await lineageRows(id), false, now, today) : null
+    if (overdue) {
+      const result = await apply([...overdue, ...await trackingStops(id, now)], tickLabel(task, completed))
+      return { ...result, completed: !!result.entry }
+    }
+  }
   const changes = completed ? planComplete([task], all, now, opts.today ?? logicalToday(), await membershipMap(), await keepsSubtasksNow()) : planReopen([task])
   // Completing ends the person's running entry on the task in the same step (time-tracking "Complete stops tracking").
   if (completed && !task.completed_at) changes.push(...await trackingStops(id, now))
-  const result = await apply(changes, completed ? t('Task completed') : t('Task reopened'))
+  const result = await apply(changes, tickLabel(task, completed))
   return { ...result, completed: completed && !task.completed_at && !!result.entry }
 }
 
@@ -222,8 +246,6 @@ export async function calendarEditUndoable(id: string, patch: Partial<Task>): Pr
 
 /** Rename one task, as one step of undo history named with both titles (OpenSpec change undo-rename). */
 export async function titleUndoable(id: string, title: string): Promise<UndoableResult> {
-  // Each title clipped to 50 characters, as the assistant names the same change.
-  const clip = (s: string) => (s.length > 50 ? s.slice(0, 49) + '…' : s)
   const from = (await db.tasks.get(id))?.title ?? ''
   return plainEditUndoable(id, { title }, t('Renamed “{from}” → “{to}”', { from: clip(from), to: clip(title) }))
 }
@@ -240,7 +262,7 @@ export async function parentUndoable(id: string, parentId: string | null): Promi
   if (!change) return { entry: null, label: '' }
   const parent = parentId ? await db.tasks.get(parentId) : null
   const title = parent?.title ?? ''
-  return apply([change], parent ? t('Subtask of “{task}”', { task: title.length > 50 ? title.slice(0, 49) + '…' : title }) : t('Task updated'))
+  return apply([change], parent ? t('Subtask of “{task}”', { task: clip(title) }) : t('Task updated'))
 }
 
 /**
@@ -257,7 +279,6 @@ export async function projectEditUndoable(id: string, patch: Partial<Pick<Projec
 
 /** Rename one project, as one step named with both names, as a task's rename is (undo-project-appearance). */
 export async function projectRenameUndoable(id: string, name: string): Promise<UndoableResult> {
-  const clip = (s: string) => (s.length > 50 ? s.slice(0, 49) + '…' : s)
   const from = (await db.projects.get(id))?.name ?? ''
   return projectEditUndoable(id, { name }, t('Renamed “{from}” → “{to}”', { from: clip(from), to: clip(name) }))
 }
@@ -468,8 +489,8 @@ export async function dropUndoable(target: string, ids: readonly string[]): Prom
   // Today's part headings (day-parts D4).
   if (target.startsWith('part:')) {
     const part = target.slice('part:'.length)
-    if (part === 'none') return dayPartUndoable(ids, null)
-    return part === 'morning' || part === 'afternoon' || part === 'evening' ? dayPartUndoable(ids, part) : null
+    if (part === 'none') return partDropUndoable(ids, null)
+    return part === 'morning' || part === 'afternoon' || part === 'evening' ? partDropUndoable(ids, part) : null
   }
   // A desk board's status columns (desk-forms D2).
   if (target.startsWith('request:')) {
@@ -714,6 +735,22 @@ export async function parkUndoable(id: string): Promise<UndoableResult> {
   return apply([{ entity: 'task', entityId: id, patch: withStartTime(task, patch) }], t('Moved to Someday'))
 }
 
+/**
+ * Bring a parked task back from Someday (#3503): the start cleared, as N and the palette
+ * do, as one step with Undo. A task that is not parked writes nothing.
+ */
+export async function unparkUndoable(id: string): Promise<UndoableResult> {
+  const { tasks } = await readTicked([id])
+  const task = tasks[0]
+  if (!task || task.start !== 'someday') return { entry: null, label: '' }
+  // A repeating task is written through updateTask, so the change carries to its series, as parking it is.
+  if (task.recurrence) {
+    await updateTask(id, { start: null })
+    return { entry: null, label: '' }
+  }
+  return apply([{ entity: 'task', entityId: id, patch: withStartTime(task, { start: null }) }], t('Back from Someday'))
+}
+
 /** The toast after a part is set: "Moved to Morning", "Moved to Any time". */
 const movedTo = (part: DayPart | null) => (part ? t('Moved to {part}', { part: dayPartName(part) }) : t('Moved to Any time'))
 
@@ -729,6 +766,28 @@ export async function dayPartUndoable(ids: readonly string[], part: DayPart | nu
     .map((task) => ({ entity: 'task', entityId: task.id, patch: { ...fields } }))
   if (!changes.length) return { entry: null, label: '' }
   return apply(changes, movedTo(part))
+}
+
+/**
+ * A drop on a heading of Today's day groups (day-parts D4): the part, and for a late
+ * task also today's date, as a drop on today's day group plans it (#3487). One batch with
+ * Undo; a series whose today is already taken by one of its records is refused as a day drop is.
+ */
+export async function partDropUndoable(ids: readonly string[], part: DayPart | null, today = logicalToday()): Promise<UndoableResult> {
+  const { tasks, all } = await readTicked(ids)
+  const fields = dayPartFields(part)
+  let dated = false
+  const changes = tasks.flatMap((task): Change[] => {
+    if (task.completed_at) return []
+    const patch: Partial<Task> = {}
+    const late = overdueInToday(task, today) ? dayDropPatch(task, today, today) : null
+    if (late) { Object.assign(patch, late); dated = true }
+    if (dayPartOf(task) !== part || (task.day_part ?? null) !== fields.day_part) Object.assign(patch, fields)
+    return Object.keys(patch).length ? [{ entity: 'task', entityId: task.id, patch }] : []
+  })
+  if (!changes.length) return { entry: null, label: '' }
+  const label = part === null && dated ? t('Scheduled for today') : movedTo(part)
+  return dated ? applyDates(changes, all, () => label) : apply(changes, label)
 }
 
 /** Set the status of the requests among `ids` (a board column, the status menu): one step with Undo, named after the status. */

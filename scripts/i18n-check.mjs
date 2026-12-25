@@ -46,7 +46,7 @@ export function maintainedInGuide(root = repo) {
   if (!existsSync(path)) return []
   const text = readFileSync(path, 'utf8')
   const section = text.slice(text.indexOf('## Maintainers')).split(/\n## /)[0]
-  return [...section.matchAll(/^\|[^|\n]*\|([^|\n]*)\|/gm)].flatMap((m) => [...m[1].matchAll(/`([a-z]{2,3})`/g)].map((c) => c[1]))
+  return [...section.matchAll(/^\|[^|\n]*\|([^|\n]*)\|/gm)].flatMap((m) => [...m[1].matchAll(/`([a-z]{2,3}(?:-[A-Za-z]+)?)`/g)].map((c) => c[1]))
 }
 
 /**
@@ -198,7 +198,7 @@ export async function check(root = repo) {
   const guide = maintainedInGuide(root)
   const summary = []
   const dir = join(root, 'web/src/locales')
-  const catalogs = Object.fromEntries(readdirSync(dir).filter((f) => /^[a-z]{2,3}\.json$/.test(f)).sort().map((f) => [f.slice(0, -5), JSON.parse(readFileSync(join(dir, f), 'utf8'))]))
+  const catalogs = Object.fromEntries(readdirSync(dir).filter((f) => /^[a-z]{2,3}(?:-[A-Za-z]+)?\.json$/.test(f)).sort().map((f) => [f.slice(0, -5), JSON.parse(readFileSync(join(dir, f), 'utf8'))]))
   problems.push(...copiedProblems(Object.fromEntries(Object.entries(catalogs).filter(([lang]) => shipped.includes(lang)))))
   for (const [lang, catalog] of Object.entries(catalogs)) {
     const found = checkCatalog(lang, catalog, messages, fmt)

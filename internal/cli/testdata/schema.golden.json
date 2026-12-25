@@ -1003,6 +1003,106 @@
       }
     },
     {
+      "name": "label add",
+      "aliases": [
+        "label create"
+      ],
+      "summary": "create a label and print its id",
+      "args": [
+        {
+          "name": "name",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [
+        {
+          "name": "color",
+          "type": "string",
+          "description": "colour as #rrggbb"
+        }
+      ],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/label"
+      }
+    },
+    {
+      "name": "label list",
+      "aliases": [
+        "label ls"
+      ],
+      "summary": "list labels",
+      "args": [],
+      "flags": [],
+      "writes": false,
+      "destructive": false,
+      "dry_run": false,
+      "idempotency_key": false,
+      "output_schema": {
+        "items": {
+          "$ref": "#/schemas/label"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "name": "label rename",
+      "summary": "rename a label",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        },
+        {
+          "name": "new-name",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/label"
+      }
+    },
+    {
+      "name": "label rm",
+      "aliases": [
+        "label delete"
+      ],
+      "summary": "delete a label (soft delete)",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        }
+      ],
+      "flags": [
+        {
+          "name": "yes",
+          "short": "y",
+          "type": "bool",
+          "description": "confirm a destructive command (required off a terminal and with --json)"
+        }
+      ],
+      "writes": true,
+      "destructive": true,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/label"
+      }
+    },
+    {
       "name": "list",
       "summary": "list tasks (default: all open tasks)",
       "args": [],
@@ -2967,6 +3067,11 @@
           "name": "adopt",
           "type": "bool",
           "description": "accept a folder that already holds .md files; they become projects on the first sync"
+        },
+        {
+          "name": "whole",
+          "type": "bool",
+          "description": "sync a whole Obsidian vault: its folders become projects, task lines stay in their notes and only task lines change"
         }
       ],
       "writes": true,
@@ -3037,6 +3142,11 @@
           "name": "take-over",
           "type": "bool",
           "description": "sync a folder another device owns from this machine: a new vault device, and a first sync that keeps the server's values and lists differing lines in conflict files"
+        },
+        {
+          "name": "allow-trash",
+          "type": "bool",
+          "description": "in a whole vault, trash or take out more than 20 tasks' lines in one sync"
         }
       ],
       "writes": true,
@@ -3226,6 +3336,11 @@
       "code": "vault_owned",
       "exit": 2,
       "meaning": "another device syncs this vault folder; nothing was sent: --take-over syncs it here instead"
+    },
+    {
+      "code": "vault_trash",
+      "exit": 2,
+      "meaning": "a whole vault would trash the tasks of more than 20 removed lines, or take out more than 20 lines of tasks trashed in the app; nothing was changed: --allow-trash goes ahead"
     },
     {
       "code": "issues_disabled",
@@ -4219,7 +4334,16 @@
         "provider": {
           "enum": [
             "github",
-            "gitlab"
+            "gitlab",
+            "gitea",
+            "jira",
+            "linear",
+            "trello",
+            "redmine",
+            "openproject",
+            "deck",
+            "azure",
+            "clickup"
           ]
         },
         "host": {
@@ -5481,6 +5605,13 @@
             "null"
           ],
           "description": "account id of whoever completed the task, when known"
+        },
+        "created_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "account id of whoever created the task, when known"
         },
         "deleted_at": {
           "type": [

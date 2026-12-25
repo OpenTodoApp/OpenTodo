@@ -1,5 +1,5 @@
-# Review owners for sensitive paths (OpenSpec ci-release-gates). With branch
-# protection requiring code owner review, changes here wait for the maintainer.
+# Owners of sensitive paths (OpenSpec ci-release-gates): GitHub requests their review.
+# Merging is governed by AGENTS.md ("Merging by sensitivity") and the CI gates.
 # Later lines win, so the catch-all comes first.
 *                               @pixari
 

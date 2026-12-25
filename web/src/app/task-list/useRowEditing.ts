@@ -8,6 +8,7 @@ import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../../ui'
 import type { RowMenuItems } from '../bulk/BulkActions'
 import { panelTaskId, setPanelTaskId, sidePanelDocks, taskSplitDocks, watchPanelTaskId } from '../panel'
 import { openTaskPage } from '../taskTrail'
+import { panelOpensPage } from '../../lib/rowClickPref'
 
 /**
  * D3: an edit or a row's More on another row than the task beside the list (the side panel,
@@ -61,7 +62,7 @@ export function useRowMenuItems(editable: boolean, editTitle: (id: string) => vo
   const wide = useMediaQuery(DESKTOP_HEADER_QUERY)
   const openDetails = useCallback((id: string) => {
     setSelectedId(id)
-    if (taskSplitDocks() && (!sidePanelDocks() || panelTaskId() === id)) openTaskPage(id)
+    if (taskSplitDocks() && (!sidePanelDocks() || (panelTaskId() === id && panelOpensPage()))) openTaskPage(id)
     else setPanelTaskId(id)
   }, [setSelectedId])
   const showDetails = useCallback((id: string) => {

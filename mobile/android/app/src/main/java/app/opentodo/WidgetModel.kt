@@ -30,6 +30,8 @@ data class WidgetModel(
     val deadlineDates: Boolean = false,
     /** The sidebar's projects with their first rows (android-project-widget D1); null when the web app publishes none. */
     val projects: List<Project>? = null,
+    /** The saved list views with their first rows (widget-saved-view), ids prefixed [VIEW_PREFIX]; empty from an older web app. */
+    val views: List<Project> = emptyList(),
 ) {
     data class Row(
         val id: String,
@@ -140,10 +142,10 @@ data class WidgetModel(
     }
 
     /** The project a Project widget chose (android-project-widget D2); null when none is chosen or the publication no longer lists it. */
-    fun project(id: String?): Project? = if (id == null) null else projects?.firstOrNull { it.id == id }
+    fun project(id: String?): Project? = if (id == null) null else projects?.firstOrNull { it.id == id } ?: views.firstOrNull { it.id == id }
 
-    /** The projects the picker offers (D3): every published one with its name; none while locked. */
-    fun pickable(): List<Project> = if (locked) emptyList() else projects.orEmpty().filter { it.name != null }
+    /** The projects the picker offers (D3), then the saved views (widget-saved-view): every published one with its name; none while locked. */
+    fun pickable(): List<Project> = if (locked) emptyList() else (projects.orEmpty() + views).filter { it.name != null }
 
     /** A project's header count once the [pending] completions are hidden. */
     fun projectCount(project: Project, pending: Set<String>): Int {
@@ -163,6 +165,7 @@ data class WidgetModel(
     fun row(taskId: String, date: String?): Row? =
         if (date == null) rows.firstOrNull { it.id == taskId } ?: inbox?.rows?.firstOrNull { it.id == taskId }
             ?: projects?.firstNotNullOfOrNull { p -> p.rows.firstOrNull { it.id == taskId } }
+            ?: views.firstNotNullOfOrNull { p -> p.rows.firstOrNull { it.id == taskId } }
         else upcoming?.rows?.firstOrNull { it.id == taskId && it.date == date }
 
     fun lists(taskId: String, date: String?): Boolean = row(taskId, date) != null
@@ -178,6 +181,8 @@ data class WidgetModel(
         const val MAX_ROWS = 50
         /** At most 50 projects of at most 20 rows (shellPublish.ts PROJECT_MAX, PROJECT_ROWS). */
         const val MAX_PROJECTS = 50
+        /** A saved view's id in the Project widget's choice, so it opens at /views/<id> (widget-saved-view). */
+        const val VIEW_PREFIX = "view:"
         const val MAX_PROJECT_ROWS = 20
         private val TIME = Regex("""\d\d:\d\d""")
         private val DATE = Regex("""\d{4}-\d\d-\d\d""")
@@ -255,7 +260,7 @@ data class WidgetModel(
                 Inbox(inCount, shown, (inCount - shown.size).coerceAtLeast(0))
             }
             // android-project-widget D1: each project's rows carry their due date (the occurrence a tick names) and time.
-            val projects = o.optJSONArray("projects")?.let { list ->
+            fun listsOf(key: String, prefix: String) = o.optJSONArray(key)?.let { list ->
                 val out = ArrayList<Project>()
                 for (n in 0 until list.length()) {
                     val p = list.optJSONObject(n) ?: continue
@@ -279,11 +284,13 @@ data class WidgetModel(
                     }
                     val shown = pRows.filter { it.id.isNotEmpty() }.take(MAX_PROJECT_ROWS)
                     val pCount = p.optInt("count", shown.size).coerceAtLeast(0)
-                    out += Project(id, if (locked) null else text(p, "name", 100), pCount, shown, (pCount - shown.size).coerceAtLeast(0))
+                    out += Project(prefix + id, if (locked) null else text(p, "name", 100), pCount, shown, (pCount - shown.size).coerceAtLeast(0))
                     if (out.size == MAX_PROJECTS) break
                 }
                 out
             }
+            val projects = listsOf("projects", "")
+            val views = listsOf("views", VIEW_PREFIX).orEmpty()
             return WidgetModel(
                 updatedAt = o.optLong("updatedAt", 0),
                 locked = locked,
@@ -299,6 +306,7 @@ data class WidgetModel(
                 inbox = inbox,
                 deadlineDates = o.optBoolean("deadlineDates", false),
                 projects = projects,
+                views = views,
             )
         }
 
@@ -362,6 +370,7 @@ object WidgetPending {
     fun prune(pending: Map<String, Long>, published: WidgetModel?, now: Long): Map<String, Long> {
         val listed = (published?.rows?.map { it.id }.orEmpty() + published?.inbox?.rows?.map { it.id }.orEmpty() +
             published?.projects?.flatMap { p -> p.rows.map { it.id } }.orEmpty() +
+            published?.views?.flatMap { p -> p.rows.map { it.id } }.orEmpty() +
             published?.upcoming?.rows?.map { key(it.id, it.date) }.orEmpty()).toSet()
         return pending.filter { (id, at) -> id in listed && now - at in 0 until HIDE_MS }
     }

@@ -25,7 +25,7 @@ A task SHALL have an optional `start`, which is null (default), a floating calen
 - **THEN** after sync the task is still in Someday with the new title on every device
 
 ### Requirement: Deferred tasks
-A task whose start is a date after the viewer's local date SHALL be deferred: absent from Today, Upcoming, Anytime and the sidebar counts, and listed in its project view under **Later** with a "Starts" chip, except a task drawn as a span (below) showing the date: in a list grouped by section, in its own section after that section's active tasks, under a Later heading that is folded by default and shows its count, its open state remembered per device; otherwise in one Later group after the other tasks. In the project view a subtask SHALL be listed with its top-level task (OpenSpec `subtasks` "Subtasks in a project's Later group"): the subtasks of a deferred top-level task are in its Later under it, and a deferred subtask of an active parent stays under that parent. A deferred task without a project is not an Inbox task (OpenSpec `project-organization`); when it also has no do-on date it SHALL be listed in Upcoming under its start date with the "Starts" chip, and when it has a do-on date after today, under that date, so it is always reachable. A deferred task drawn as a span (OpenSpec `multi-day-tasks`) SHALL be listed in Upcoming once, under its start date, with its range chip, and in its project view SHALL stay among its section's active tasks (or the list's, without sections) with its range chip, never under Later; it is still absent from Today, Anytime and the sidebar counts until its first day. A task due or with a deadline today or earlier SHALL be in Today regardless of its start. Deferral SHALL be computed on the device from local data and SHALL change on the start day without any write.
+A task whose start is a date after the viewer's local date SHALL be deferred: absent from Today, Upcoming, Anytime and the sidebar counts, and listed in its project view under **Later** with a "Starts" chip, except a task drawn as a span (below) showing the date: in a list grouped by section, in its own section after that section's active tasks, under a Later heading that is folded by default and shows its count, its open state remembered per device; otherwise in one Later group after the other tasks. In the project view a subtask SHALL be listed with its top-level task (OpenSpec `subtasks` "Subtasks in a project's Later group"): the subtasks of a deferred top-level task are in its Later under it, and a deferred subtask of an active parent stays under that parent. A deferred task with a do-on date after today SHALL be listed in Upcoming under that date, with a project or without, since Upcoming is a list by date; a task with a project stays in its project's Later as well. A deferred task without a project is not an Inbox task (OpenSpec `project-organization`); when it also has no do-on date it SHALL be listed in Upcoming under its start date with the "Starts" chip, so it is always reachable. A deferred task drawn as a span (OpenSpec `multi-day-tasks`) SHALL be listed in Upcoming once, under its start date, with its range chip, and in its project view SHALL stay among its section's active tasks (or the list's, without sections) with its range chip, never under Later; it is still absent from Today, Anytime and the sidebar counts until its first day. A task due or with a deadline today or earlier SHALL be in Today regardless of its start. Deferral SHALL be computed on the device from local data and SHALL change on the start day without any write.
 
 #### Scenario: Deferred until next week
 - **WHEN** today is 2026-10-14 and an open task without a project has the start `2026-10-21` and no due date
@@ -33,7 +33,7 @@ A task whose start is a date after the viewer's local date SHALL be deferred: ab
 
 #### Scenario: Deferred with a later due date
 - **WHEN** a task is due 2026-10-24 with the start `2026-10-21` and today is 2026-10-14
-- **THEN** Upcoming does not list it, and its project view shows it under Later
+- **THEN** Upcoming lists it under 24 October, and its project view shows it under Later
 
 #### Scenario: Deferred without a project, done on its start day
 - **WHEN** today is 2026-12-09 and an open task without a project has the start `2026-12-10` and the do-on date `2026-12-10`
@@ -200,7 +200,7 @@ The Start segment of the When popover SHALL offer the quick choices Today, Tomor
 - **THEN** the segment reads "No start date" above the quick choices, and no choice is selected
 
 ### Requirement: Start time
-A task with a start date MAY have a `start_time`: null (default, the whole start day) or a floating wall time `HH:MM` from 00:00 to 23:59. It SHALL be an additive task field: validated like other fields, settable offline, synced as a field operation, converging by per-field last-writer-wins, included in the export and the REST representation, and stored and forwarded untouched by a client without it. It SHALL be read only while the start is a date. On its start day a task with a start time SHALL be deferred, as in "Deferred tasks", until the viewer's local time reaches it, and then active, as in "Started tasks in Today"; the change SHALL happen on the device without a write or a reload, within a minute of the time, offline too. A task due or with a deadline today or earlier SHALL be in Today regardless of its start time. The Start segment of the When popover SHALL offer the time in the same time field as the due time, below the start date and only while the start is a date. The When line and the row's start chip SHALL show the time after the start date. Clearing the start or parking the task from the app SHALL clear the start time in the same batch; moving the start date SHALL keep it.
+A task with a start date MAY have a `start_time`: null (default, the whole start day) or a floating wall time `HH:MM` from 00:00 to 23:59. It SHALL be an additive task field: validated like other fields, settable offline, synced as a field operation, converging by per-field last-writer-wins, included in the export and the REST representation, and stored and forwarded untouched by a client without it. It SHALL be read only while the start is a date. On its start day a task with a start time SHALL be deferred, as in "Deferred tasks", until the viewer's local time reaches it, and then active, as in "Started tasks in Today"; the change SHALL happen on the device without a write or a reload, within a minute of the time, offline too. A task due or with a deadline before today SHALL be in Today regardless of its start time; a task due or with a deadline today SHALL be in Today all day, unless the account turned on **Wait for start times** in Today’s Display options (`user_prefs.start_time_hold` `on`, synced, off by default): then one whose start is today at a time still ahead SHALL stay out of Today until that time. The Start segment of the When popover SHALL offer the time in the same time field as the due time, below the start date and only while the start is a date. The When line and the row's start chip SHALL show the time after the start date. Clearing the start or parking the task from the app SHALL clear the start time in the same batch; moving the start date SHALL keep it.
 
 #### Scenario: Waits for its time
 - **WHEN** it is 08:30 on 2026-10-21 and an open task with a project has the start `2026-10-21` and the start time `09:00`
@@ -229,3 +229,19 @@ A task with a start date MAY have a `start_time`: null (default, the whole start
 #### Scenario: Older client
 - **WHEN** a device running a client that predates the field receives a task with a start time and edits its title
 - **THEN** after sync the task keeps its start time on every device, and the older client lists it from the start of its start day
+
+#### Scenario: Due today, starts later today
+- **WHEN** it is 08:30 on 2026-10-21 and an open task is due `2026-10-21` with the start `2026-10-21` and the start time `23:59`
+- **THEN** it is absent from Today and the counts until 23:59, and then in Today
+
+#### Scenario: Overdue ignores the start time
+- **WHEN** it is 08:30 on 2026-10-21 and an open task is due `2026-10-20` with the start `2026-10-21` and the start time `23:59`
+- **THEN** it is in Today
+
+#### Scenario: Due today, option off
+- **WHEN** it is 08:30, Wait for start times is off, and a task is due today with the start today at 09:00
+- **THEN** Today lists it
+
+#### Scenario: Due today, option on
+- **WHEN** the same task is shown with Wait for start times on
+- **THEN** Today leaves it out until 09:00

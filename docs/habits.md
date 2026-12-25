@@ -1,6 +1,6 @@
 ---
 title: Habits
-summary: "A calm place for habits: a row each with the last seven days, cards in Today, a page per habit with its notes and its year, a reminder, a forgiving measure and a tiny version for hard days."
+summary: "A calm place for habits: a row each with the last seven days, pills in Today, a page per habit with its notes and its year, a reminder, a forgiving measure and a tiny version for hard days."
 audience: user
 section: Guides
 specs: [habits]
@@ -11,13 +11,13 @@ order: 51
 
 <picture><source srcset="images/habits-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/habits-light.webp" alt="The Habits screen: Run, Stretch and Read by part of the day, each with its last seven days, how many were kept and a check button."></picture>
 
-A habit is a repeating task you want to keep, such as reading every evening. Habits get their own screen, cards at the top of Today, a page each, notes, and [numbers that forgive a bad day](habit-days.md).
+A habit is a repeating task you want to keep, such as reading every evening. Habits get their own screen, pills at the top of Today, a page each, notes, and [numbers that forgive a bad day](habit-days.md).
 
 ## Turn Habits on or off
 
 **Settings → Features → Habits** turns habits on or off for your account, on every device. Until you choose, **Track as a habit** under a task's repeat rule also turns them on.
 
-**Off means off**: no Habits screen, cards in Today or habit control anywhere, and habits show as plain repeating tasks. Nothing is deleted, and completing a habit still records the day.
+**Off means off**: no Habits screen, pills in Today or habit control anywhere, and habits show as plain repeating tasks. Nothing is deleted, and completing a habit still records the day.
 
 ## Open Habits from the space switch
 
@@ -35,18 +35,18 @@ Three tiles open the screen: **Today**, **Last 7 days** and your longest **Strea
 
 ## Habits in Today
 
-While Habits is on, Today starts with a card per habit due today: its ring, title and, when wide, a measure such as **5 of last 7**. The ring checks in (again undoes), the card opens the habit; kept cards take its colour. **+N** opens the rest and counts the ones still to do. They take no [Today limit](today-limit.md) slot.
+While Habits is on, Today starts with a pill per habit due today: a ring and its name, on one line. The ring checks in (again undoes), the pill opens it (right-click for actions); kept pills take its colour. Hover for its measure, such as **5 of last 7**. A phone shows one **Habits** row. They take no [Today limit](today-limit.md) slot.
 
 ## A habit's page
 
-A habit opens a page of its own: **Check in**, its streak, best, strength and last 30 days, the month, **By weekday**, its last 53 weeks, its note and tiny version, and **Check-ins**. Its menu has **Edit**, **Graduate**, **Open as a task**, **Stop tracking as a habit** and **Delete**.
+A habit's page shows **Check in**, its streak, best, strength, last 30 days and total kept days, the month, **By weekday**, its year, its note, tiny version and **Check-ins with a note**. Its menu: **Edit**, **Graduate**, **Open as a task**, **Stop tracking as a habit** and **Delete**.
 
 ## Notes
 
 - **The habit's note** is its task note: why you keep it. Days don't copy it.
 - **How did it go?** After a check-in, one line opens under it. `Enter` keeps it as that day's note; `Escape` writes nothing. On a touch screen it is **Add a note** first.
 - **A past day**: choose it in the month history, then **Note**.
-- A day with a note has a small mark, read out as "with a note"; **Check-ins** lists them newest first.
+- A day with a note has a small mark, read as "with a note"; **Check-ins with a note** lists them newest first.
 
 A day's note is an ordinary task note: formatted, [linked](note-links.md), searchable and editable offline.
 

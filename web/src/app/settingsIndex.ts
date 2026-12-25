@@ -85,7 +85,9 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       focus: 'feature-focus',
       tracking: 'feature-time-tracking',
       locations: 'feature-locations',
+      desk: 'feature-desk',
     },
+    rowVisible: { desk: owner },
   },
   'features-plan': { section: 'features', page: 'all', keywords: 'planning calendar routines reviews objectives goals sectors workspace turn on' },
   'features-work': { section: 'features', page: 'all', keywords: 'focus timer time tracking energy billing locations workspace turn on' },
@@ -149,6 +151,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   // Notifications
   'default-reminders': { section: 'notifications', page: 'reminders', keywords: 'reminder default automatic alarm due time all-day before' },
   'reminder-sound': { section: 'notifications', page: 'reminders', keywords: 'sound silent quiet mute vibrate notification' },
+  'reminder-cards': { section: 'notifications', page: 'reminders', keywords: 'in-app popup card toast corner snooze dismiss notification device' },
   notifications: { section: 'notifications', page: 'push', keywords: 'reminders push' },
   'location-reminders': { section: 'notifications', page: 'push', keywords: 'location place geofence arrive leave gps background phone android iphone' },
   'app-badge': { section: 'notifications', page: 'push', keywords: 'badge count icon home screen today' },

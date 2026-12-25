@@ -3,6 +3,7 @@
 // (OpenSpec change deadlines, tasks 2.2 and 2.3).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { db, useDatabase } from '../lib/db'
 import { setDateTime } from '../lib/dates'
 import { createTask, resetDeviceId } from '../lib/ops'
@@ -125,3 +126,6 @@ describe('d on a list row (3.2)', () => {
     expect(document.activeElement).toBe(other)
   })
 })
+
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page') })

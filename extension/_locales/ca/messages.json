@@ -1,0 +1,222 @@
+{
+  "extName": {
+    "message": "OpenTodo Capture"
+  },
+  "extDescription": {
+    "message": "Afegeix la pàgina, un enllaç, una imatge, un correu o el text seleccionat al teu OpenTodo. Només es comunica amb el teu servidor."
+  },
+  "actionTitle": {
+    "message": "Afegeix a OpenTodo"
+  },
+  "commandDescription": {
+    "message": "Afegeix la pàgina actual a OpenTodo"
+  },
+  "menuScreenshot": {
+    "message": "Afegeix una captura de pantalla a OpenTodo"
+  },
+  "menuClip": {
+    "message": "Retalla en una nota d’OpenTodo"
+  },
+  "optionsTitle": {
+    "message": "Configuració d’OpenTodo Capture"
+  },
+  "optionsIntro": {
+    "message": "Escriu l’adreça del teu servidor OpenTodo. L’extensió només desa aquesta adreça i, en el mode Desat directe, el token que enganxis a sota; no es comunica amb cap altra adreça."
+  },
+  "pendingNote": {
+    "message": "Configura el servidor per continuar afegint «$TITLE$».",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Example page"
+      }
+    }
+  },
+  "thisPage": {
+    "message": "aquesta pàgina"
+  },
+  "serverLabel": {
+    "message": "URL del servidor"
+  },
+  "save": {
+    "message": "Desa"
+  },
+  "screenshotsHeading": {
+    "message": "Captures de pantalla"
+  },
+  "screenshotsIntro": {
+    "message": "«Afegeix una captura de pantalla a OpenTodo» captura la part visible d’una pàgina i passa la imatge a la finestra de captura del teu servidor, on no es desa res fins que prems Desa. Per passar-la necessita accés a l’adreça del teu servidor, i només a aquesta; el navegador t’ho demana quan la deses."
+  },
+  "screenshotsAllowed": {
+    "message": "Captures de pantalla: permeses per a $ORIGIN$.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://todo.example.com"
+      }
+    }
+  },
+  "screenshotsNotAllowed": {
+    "message": "Captures de pantalla: encara no permeses. L’extensió només necessita accés al teu servidor per passar una captura de pantalla a la finestra de captura."
+  },
+  "allowScreenshots": {
+    "message": "Permet les captures de pantalla"
+  },
+  "invalidAddress": {
+    "message": "Escriu una adreça http:// o https://, per exemple https://todo.example.com"
+  },
+  "saved": {
+    "message": "Desat. Les captures van a $ORIGIN$.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://todo.example.com"
+      }
+    }
+  },
+  "popupLine": {
+    "message": "Tasca"
+  },
+  "popupProject": {
+    "message": "Projecte"
+  },
+  "popupInbox": {
+    "message": "Entrada"
+  },
+  "popupLabels": {
+    "message": "Etiquetes"
+  },
+  "popupAddLabel": {
+    "message": "Afegeix una etiqueta"
+  },
+  "popupRemoveLabel": {
+    "message": "Treu l’etiqueta $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "call"
+      }
+    }
+  },
+  "popupOrigin": {
+    "message": "Des de"
+  },
+  "popupRemoveOrigin": {
+    "message": "Treu l’enllaç"
+  },
+  "popupOptions": {
+    "message": "Configuració"
+  },
+  "popupOpenCapture": {
+    "message": "Obre la pantalla de captura"
+  },
+  "popupSaving": {
+    "message": "S’està desant…"
+  },
+  "popupSaved": {
+    "message": "Desada"
+  },
+  "popupOpenTask": {
+    "message": "Obre la tasca"
+  },
+  "popupUnreachable": {
+    "message": "No s’ha pogut connectar amb el servidor. El teu text encara és aquí."
+  },
+  "popupTokenRefused": {
+    "message": "El token ja no funciona. Revisa’l a la configuració."
+  },
+  "popupEncrypted": {
+    "message": "Aquest compte té xifratge d’extrem a extrem: desa des de la pantalla de captura, que xifra al teu dispositiu."
+  },
+  "popupRateLimited": {
+    "message": "Massa sol·licituds. Torna-ho a provar d’aquí a un minut."
+  },
+  "popupFailed": {
+    "message": "No s’ha pogut desar la tasca: $MESSAGE$",
+    "placeholders": {
+      "message": {
+        "content": "$1",
+        "example": "title: required"
+      }
+    }
+  },
+  "popupNoServer": {
+    "message": "Primer indica l’adreça del servidor a la configuració; Desa t’hi porta."
+  },
+  "modeHeading": {
+    "message": "Com funciona Desa"
+  },
+  "modeCapture": {
+    "message": "Pantalla de captura"
+  },
+  "modeCaptureHelp": {
+    "message": "Desa obre la pantalla de captura del teu servidor, on revises la tasca i la deses. L’extensió no guarda cap token ni envia res pel seu compte."
+  },
+  "modeQuick": {
+    "message": "Desat directe"
+  },
+  "modeQuickHelp": {
+    "message": "Desa crea la tasca a l’instant a través de l’API del teu servidor, amb el token de sota. L’extensió envia la línia, el text seleccionat i l’adreça de la pàgina al teu servidor, i a ningú més."
+  },
+  "modeNeedsToken": {
+    "message": "El desat directe necessita un token d’accés complet: mentrestant, Desa obre la pantalla de captura."
+  },
+  "tokenLabel": {
+    "message": "Token d’API"
+  },
+  "tokenHelp": {
+    "message": "Crea un token d’accés complet a OpenTodo, a Configuració › Integracions › Tokens d’API, i posa-li el nom d’aquest navegador per poder-lo revocar per separat. Es queda en aquest dispositiu: els navegadors no el sincronitzen mai."
+  },
+  "tokenSave": {
+    "message": "Comprova i desa el token"
+  },
+  "tokenForget": {
+    "message": "Oblida el token"
+  },
+  "tokenForgotten": {
+    "message": "S’ha tret el token d’aquest navegador."
+  },
+  "tokenChecking": {
+    "message": "S’està comprovant el token…"
+  },
+  "tokenOk": {
+    "message": "Token de $NAME$ ($SCOPE$): el desat directe està a punt.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alex"
+      },
+      "scope": {
+        "content": "$2",
+        "example": "full"
+      }
+    }
+  },
+  "tokenRead": {
+    "message": "Aquest token de només lectura pot previsualitzar una línia però no desar-la: Desa continua obrint la pantalla de captura."
+  },
+  "tokenAgent": {
+    "message": "Aquest token és per a assistents d’IA i aquí no pot desar; crea’n un d’accés complet."
+  },
+  "tokenRejected": {
+    "message": "El servidor ha rebutjat el token: $MESSAGE$",
+    "placeholders": {
+      "message": {
+        "content": "$1",
+        "example": "authentication required"
+      }
+    }
+  },
+  "tokenUnreachable": {
+    "message": "No s’ha pogut connectar amb el servidor."
+  },
+  "tokenNoServer": {
+    "message": "Primer desa l’adreça del servidor."
+  },
+  "tokenHttp": {
+    "message": "Els tokens només viatgen per https. Fes servir una adreça https (o localhost); la pantalla de captura continua funcionant."
+  },
+  "tokenAccess": {
+    "message": "El desat directe necessita accés a l’adreça del teu servidor; el navegador no l’ha concedit."
+  }
+}

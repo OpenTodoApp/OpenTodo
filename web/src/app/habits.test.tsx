@@ -5,6 +5,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
+import { setDateTime } from '../lib/dates'
 import { occurrenceId } from '../lib/ids'
 import { completeTask, createProject, createTask, resetDeviceId, updateTask } from '../lib/ops'
 import { skipOccurrence } from '../lib/undoActions'
@@ -53,7 +54,12 @@ const cell = (root: ParentNode, d: string) => root.querySelector<HTMLElement>(`[
 const heading = (root: ParentNode) => root.querySelector('[data-habit-history] p')!.textContent
 
 describe('HabitHistory', () => {
+  // Day names follow the date format (here day-month, as the other habit tests use).
+  const dateFormat = (date_format: 'system' | 'day-month') => setDateTime({ date_format, time_format: 'system', week_start: 'system' })
+  afterEach(() => dateFormat('system'))
+
   it('marks October at a glance and labels each day with its state', async () => {
+    dateFormat('day-month')
     const { series, records } = october()
     const r = await render(<HabitHistory series={series} records={records} today="2026-10-14" />)
     expect(heading(r.container)).toBe('October 2026')
@@ -206,6 +212,23 @@ describe('rows and views', () => {
     await setHabitsOn(false)
     await waitFor(() => !!r.container.querySelector(`[data-task-id="${id}"]`), 'the row while off')
     expect(r.container.querySelector('[data-today-habits]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('Today moves the strip after the list, above Close the day, once every habit is kept (habits-kept-below, #3422)', async () => {
+    const id = await createTask({ title: 'Meditate', due: { date: '2026-10-14' }, recurrence: 'every day' })
+    await updateTask(id, { habit: true })
+    const plain = await createTask({ title: 'Call Ana', due: { date: '2026-10-14' } })
+    const r = await render(<TaskListView route={{ view: 'today' }} />)
+    const after = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING)
+    await waitFor(() => !!r.container.querySelector(`[data-strip-chip="${id}"]`) && !!r.container.querySelector(`[data-task-id="${plain}"]`), 'the strip')
+    const strip = () => r.container.querySelector('[data-today-habits]')!
+    expect(after(r.container.querySelector(`[data-task-id="${plain}"]`)!, strip())).toBe(true)
+    await click(r.container.querySelector<HTMLElement>('[data-strip-check]')!)
+    await waitFor(() => !!r.container.querySelector('[data-kept-card]'), 'the habit kept')
+    expect(r.container.querySelectorAll('[data-today-habits]')).toHaveLength(1)
+    expect(after(strip(), r.container.querySelector(`[data-task-id="${plain}"]`)!)).toBe(true)
+    expect(after(r.container.querySelector('[data-close-day]')!, strip())).toBe(true)
     await r.unmount()
   })
 

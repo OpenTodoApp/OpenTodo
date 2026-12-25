@@ -1,1 +1,0 @@
-- **A reusable list's card on the phone's Projects tab shows its open tasks.** As an area's card does, it no longer shows "done of total" and a progress bar for a list that is restocked rather than finished.

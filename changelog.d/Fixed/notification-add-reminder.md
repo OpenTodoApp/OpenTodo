@@ -1,0 +1,1 @@
+- **A reminder typed in Android's quick-add notification is kept.** "Buy milk tomorrow at 10 remind me 30 minutes before" saved the task without its reminder.

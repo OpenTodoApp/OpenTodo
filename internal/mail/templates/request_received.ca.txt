@@ -1,0 +1,9 @@
+Sol·licitud rebuda
+
+Aquesta és una confirmació d’OpenTodo.
+
+L’equip de {{.Origin}} ha rebut la teva sol·licitud «{{.Title}}». Segueix-la i respon a l’equip a la seva pàgina:
+
+{{.Link}}
+
+L’enllaç no caduca. No el comparteixis: qualsevol persona que el tingui pot llegir la sol·licitud i respondre.

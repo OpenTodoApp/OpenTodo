@@ -26,7 +26,7 @@ body:
     attributes:
       label: OpenTodo version
       description: Shown by `opentodo version`, or `version` in `GET /api/v1/auth/status`.
-      placeholder: v1.24.0
+      placeholder: v1.28.0
     validations:
       required: true
   - type: dropdown

@@ -32,6 +32,12 @@ final class Prefs {
         }
     }
 
+    /// A page of this server has asked for the captures (apple-shortcuts D2): its web app files what Siri queues.
+    var capturesRead: Bool {
+        get { defaults.bool(forKey: "shell.capturesRead") }
+        set { defaults.set(newValue, forKey: "shell.capturesRead") }
+    }
+
     /// Native screens (native-default D1): the frame draws the tab bar and Back. On unless the person turned it off.
     var nativeScreens: Bool {
         get { defaults.object(forKey: "frame.nativeScreens") as? Bool ?? true }

@@ -1005,9 +1005,10 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor ul:has(> li.task-item):not(:has(> li:not(.task-item))) { @apply ps-0; }
 .notes-editor li.task-item { @apply relative list-none ps-6; }
 .notes-editor li.task-item::before {
-  @apply absolute inset-s-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-chip border border-input text-hint leading-none text-on-accent;
+  @apply absolute inset-s-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-chip border border-input text-hint text-on-accent;
   content: "";
-  /* Centred on the first line at any body size. */
+  /* Use the list item's line height, including when its text wraps. */
+  line-height: inherit;
   top: calc(0.5lh - 0.4375rem);
 }
 .notes-editor li.task-item[data-checked="true"]::before {
@@ -1215,8 +1216,9 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-graph__centre { @apply absolute bottom-3 inset-s-3 flex max-w-[calc(100%-5rem)] items-center gap-2 rounded-control border border-default bg-surface py-0.5 ps-2.5 pe-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
 /* A note's Insert bar (notes-studio D2): the blocks by name over the text, clear of the
    corner's buttons at its end; one line that never scrolls (what does not fit waits in More). */
-.notes-insert { @apply -ms-1 mb-2 flex items-center gap-0.5 overflow-hidden border-b border-soft px-1 pb-1.5; margin-inline-end: var(--notes-corner, 0px); scrollbar-width: none; }
-.notes-insert__item { @apply inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-control px-2 text-meta text-muted hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
+.notes-insert { @apply relative ms-auto inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-control border border-soft px-2.5 max-sm:px-0 text-meta font-medium text-default hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
+/* A phone's note page keeps its one toolbar within the width (reflow, M18). */
+[data-note-page] .editor-toolbar { @apply max-sm:gap-0; }
 .notes-insert__tile { @apply flex min-h-11 w-full items-center gap-2 rounded-card border border-soft px-3 text-start text-body text-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
 /* A docked note's Details beside its text (notes-studio D3): sticky in the panel's scroller. */
 .note-details { @apply sticky top-0 max-h-[calc(100dvh-8rem)] w-72 shrink-0 overflow-y-auto border-s border-soft px-3 pt-3 pb-6; }
@@ -1287,6 +1289,33 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-outline__item[aria-current="location"] { box-shadow: inset 2px 0 0 var(--ot-accent); }
 .note-outline__item[aria-current="location"]:dir(rtl) { box-shadow: inset -2px 0 0 var(--ot-accent); }
 .note-column { @apply mx-auto w-full max-w-[40rem]; }
+/* notes-atlas D1, D3: the note as a page; the text in a reading column, the margin beside it on a wide screen. */
+.note-page { @apply flex items-start gap-10; }
+.note-page__text { @apply mx-auto w-full min-w-0 max-w-[42rem] flex-1 pb-16; }
+.note-page__text:has(.notes-frame[data-outline="column"]) { max-width: 55.5rem; padding-inline-start: 13.5rem; }
+.note-margin { @apply sticky top-4 w-60 shrink-0 space-y-6 pt-2 text-body; max-height: calc(100dvh - 6rem); overflow-y: auto; }
+.note-margin__head { @apply text-meta font-semibold text-faint; }
+.note-margin__outline { @apply border-s-2 border-soft ps-3 text-muted; }
+/* Stream (notes-atlas D5): each note a card with room around it; a day's heading sits apart.
+   A drawn formula or code block is cut with the card, never scrolled inside it. */
+.stream-list { @apply flex flex-col gap-2.5; }
+.stream-list > [data-stream-day] { @apply pt-3 first:pt-0; }
+.stream-entry { @apply rounded-card border border-soft bg-surface px-4 py-3 transition-colors hover:border-default; }
+.stream-entry [data-stream-text] :is(pre, .katex-display, .md-drawing) { overflow: hidden; }
+.stream-entry [data-stream-text] svg { max-width: 100%; height: auto; }
+/* Notes home (notes-atlas D2): Today and From your notes side by side, pinned notes as cards. */
+.notes-home { @apply mb-8 space-y-8; }
+.notes-home__now { @apply grid gap-4; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.notes-home__now:empty { display: none; }
+.notes-home__title { @apply text-meta font-semibold text-faint; }
+.notes-home__today { @apply flex flex-col gap-3 rounded-card border border-soft bg-surface p-4; }
+.notes-home__tasks { @apply flex flex-col gap-2 rounded-card border border-soft bg-surface p-4; }
+.notes-home__add { @apply w-full rounded-control border border-default bg-canvas px-3 py-2 text-body text-default placeholder:text-faint; }
+.notes-home__add:focus-visible { @apply outline-none ring-2 ring-accent; }
+.notes-home__cards { @apply grid gap-4; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.notes-card { @apply flex h-full min-h-[9.5rem] w-full flex-col gap-2 rounded-card border border-soft bg-surface p-4 text-start transition-colors hover:border-default hover:bg-hover; }
+.notes-card:focus-visible { @apply outline-none ring-2 ring-accent; }
+.notes-card__chip { @apply inline-flex items-center gap-1 rounded-chip bg-sunken px-2 py-0.5 text-meta text-muted; }
 .note-column:has(.notes-frame[data-outline="column"]) { max-width: 53.5rem; padding-inline-start: 13.5rem; }
 [data-task-notes-block]:has(.notes-frame[data-outline="column"]) { padding-inline-start: 13.5rem; }
 }
@@ -1524,6 +1553,14 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    share the surface's padding. Only a form page keeps its fields at 42 rem from the
    left edge; its header still spans the surface. */
 .page-frame[data-page-body="form"] > :not([data-page-header]) { max-width: 42rem; }
+/* A list of rows on a very wide surface (wide-screen-list D1, GitHub issue #3260): past
+   100 rem of surface the page keeps to 64 rem from the same left edge, so a row's date
+   and project stay near its title; the space on the right stays empty. Below 100 rem,
+   laptops and 1080p screens, nothing changes. Board, timeline and Columns keep the surface. */
+[data-list-room] { container: list-room / inline-size; }
+@container list-room (width >= 100rem) {
+  .page-frame[data-page-read] { max-width: 64rem; }
+}
 /* The selected row (inline-task-editing D5, precision-rows D4): a 2 px leading accent
    bar on the neutral selected-row surface, no ring. Hovering another row gives it the
    lighter hover surface; hovering the selected row adds nothing. */
@@ -1715,13 +1752,15 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
 [data-phone-rows] [data-phone-row] { border-radius: 0; }
 /* The keyboard's cursor row, on a phone with a keyboard. */
 [data-phone-row][aria-current="true"] { box-shadow: inset 3px 0 0 var(--ot-accent); }
-/* The light at the top of a phone list (phone-modern-look D3): two soft washes of the accent behind the title,
-   fading out before the first rows. Decoration only, under the content and never in a print. */
+/* The light at the top of a phone list (phone-modern-look D3, glow-and-widget-colours D1): two soft washes of the accent
+   and info behind the title. It starts under the status bar's backdrop and rises from the canvas, so the backdrop's edge
+   never shows, and it fades out before the first rows. Decoration only, under the content and never in a print. */
 .phone-glow {
-  position: absolute; inset-inline: 0; top: 0; height: 22rem; z-index: -1; pointer-events: none;
+  position: absolute; inset-inline: 0; top: var(--safe-top); height: 20rem; z-index: -1; pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent 0, black 5rem, black 55%, transparent 100%);
   background:
-    radial-gradient(70% 60% at 12% 0%, color-mix(in oklab, var(--glow-a, var(--ot-accent)) 22%, transparent), transparent 70%),
-    radial-gradient(60% 50% at 95% 8%, color-mix(in oklab, var(--glow-b, var(--ot-info)) 14%, transparent), transparent 70%);
+    radial-gradient(75% 45% at 14% 32%, color-mix(in oklab, var(--glow-a, var(--ot-accent)) 20%, transparent), transparent 70%),
+    radial-gradient(60% 40% at 92% 36%, color-mix(in oklab, var(--glow-b, var(--ot-info)) 12%, transparent), transparent 70%);
 }
 @media print { .phone-glow { display: none; } }
 /* phone-delight D1: the Done today ring moves to its new value. D8: an empty list sits in the middle of the free height,
@@ -1986,6 +2025,23 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   .title-phone-row { align-items: baseline; padding-block: calc((var(--title-phone-row, 2.75rem) - 1lh) / 2); }
 }
 
+/* The time stands in the When slot from 40 rem (calm-precise-desktop D2, task-list-presentation
+   "Time column"): the column's value moves to the row's end, after the date slot, so every title
+   starts right after its checkbox. Below 40 rem it leads the row as before. A detailed row keeps
+   its column. */
+[data-when-time], [data-row-cell][data-when-only] { display: none; }
+@container row (width >= 40rem) {
+  [data-row-props] [data-when-time] { display: inline-flex; }
+  [data-row-props] [data-row-cell][data-when-only] { display: inline-flex; }
+  /* The time joins the date in the When slot; what else the column holds (a slot's start, the part of the day, a deadline) moves to the
+     row's end, in a box of one width on every row of the list (empty where the time went to the date), so the slots line up. */
+  li:has([data-when-time]) > [data-row-time] { visibility: hidden; }
+  li:not([data-row-layout="detailed"]) > [data-row-time] { order: 1; justify-content: flex-end; margin-inline-start: 0.75rem; }
+  li:not([data-row-layout="detailed"]) > [data-row-time] ~ :not([data-row-open]) { order: 2; }
+  /* One line per task: a long title ends in an ellipsis; "Show whole titles" still wins. */
+  li:not([data-row-layout="detailed"]) [data-row-title] { -webkit-line-clamp: 1; line-clamp: 1; }
+}
+
 /* Detailed rows (OpenSpec change row-layouts, design D2): the title, the parent and a
    details line, stacked at every width; the property column and the phone's one-line
    row are for one-line rows only. Outside the layers, after the column's rules, so
@@ -1999,8 +2055,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   }
 }
 
-/* A side scroller (OpenSpec change sidebar-compact-desktop): a thin scrollbar in the
-   border colour, a little stronger while the pointer or focus is inside, and a soft
+/* A scroller (OpenSpec change sidebar-compact-desktop): a thin scrollbar in the border
+   colour, a little stronger while the pointer is inside (the sidebar's also while the focus
+   is: a page or panel almost always holds the focus, so there it would never rest), and a soft
    fade at an edge only while content is hidden past it (useScrollEdges sets the
    attributes). The fade leaves the scrollbar's column alone. */
 @layer components {
@@ -2011,7 +2068,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   --fade-bottom: 0px;
   --fade: linear-gradient(to bottom, transparent, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent);
 }
-.ui-scroller:focus-within { scrollbar-color: var(--ot-border-input) transparent; }
+[data-sidebar-scroll].ui-scroller:focus-within { scrollbar-color: var(--ot-border-input) transparent; }
 @media (hover: hover) { .ui-scroller:hover { scrollbar-color: var(--ot-border-input) transparent; } }
 /* The sidebar keeps one width whatever it holds (sidebar-edge-toggle D1): its scroller reserves
    the scrollbar's room, so a space that overflows and one that fits lay out the same; the icon
@@ -2398,11 +2455,14 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
 :root[data-task-split] {
   --panel-w: clamp(22rem, var(--task-panel-w, clamp(26rem, 42vw, 44rem)), max(22rem, min(64rem, 100vw - 38rem)));
 }
-/* The Notes page's docked note (note-pane-width D1, D2): room to write, about half of the
-   content by default, or the width chosen with its own handle (`--note-panel-w`, this
-   device only), within the docked task's bounds. */
-:root[data-note-split] {
-  --panel-w: clamp(22rem, var(--note-panel-w, clamp(30rem, 46vw, 48rem)), max(22rem, min(64rem, 100vw - 38rem)));
+/* The calendar's planning list (plan-list-resizable, GitHub issue #3234): the docked panel's
+   width, or the width chosen with its own handle (`--plan-panel-w`, this device only), within
+   the docked task's bounds. */
+:root[data-plan-docked] {
+  --panel-w: clamp(22rem, var(--plan-panel-w, 26rem), max(22rem, min(64rem, 100vw - 38rem)));
+}
+@media (min-width: 90rem) {
+  :root[data-plan-docked] { --panel-w: clamp(22rem, var(--plan-panel-w, 30rem), max(22rem, min(64rem, 100vw - 38rem))); }
 }
 /* The panel's resize handle: a hairline that takes the accent on hover, focus and drag. */
 .panel-resize::after {
@@ -2652,4 +2712,15 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   --ot-muted: rgb(255 255 255 / 0.9);
   --ot-hover: rgb(255 255 255 / 0.16);
   color: #fff;
+}
+
+/* The docked task's facts column (calm-precise-desktop D2, web-app "Task panel layout"): a
+   panel at least 30 rem wide puts the facts in a column on its right, on the canvas tone with
+   a hairline, and the title's notes, subtasks and the rest on the left. */
+[data-detail-variant="panel"] [data-panel-body] { container: task-panel / inline-size; }
+@container task-panel (width >= 30rem) {
+  [data-panel-columns] { grid-template-columns: minmax(0, 1fr) 11rem; grid-template-rows: auto 1fr; column-gap: 1.25rem; row-gap: 0; }
+  [data-panel-columns] > [data-panel-relations] { grid-column: 1; grid-row: 1; margin-block-end: 1rem; }
+  [data-panel-columns] > [data-panel-main] { grid-column: 1; grid-row: 2; }
+  [data-panel-columns] > [data-panel-facts] { grid-column: 2; grid-row: 1 / 3; align-self: start; padding-inline-start: 1rem; border-inline-start: 1px solid var(--ot-border-soft); }
 }

@@ -118,7 +118,10 @@
       "frame",
       "root-back",
       "app-lock",
-      "withdraw-reminders"
+      "withdraw-reminders",
+      "list-reorder",
+      "list-move",
+      "row-details"
     ]
   },
   "ShellChannelError": {
@@ -446,12 +449,14 @@
       "more": "integer",
       "folded": "boolean",
       "reorderable": "boolean",
+      "across": "boolean",
       "actions": "ShellRowAction[]",
       "actionsLabel": "string",
       "tone": "ShellListTone",
       "hint": "string",
       "events": "ShellListEvent[]",
-      "add": "string"
+      "add": "string",
+      "menu": "ShellRowAction"
     },
     "required": [
       "id",
@@ -922,6 +927,8 @@
       "contextual": "boolean",
       "fold": "ShellRowFold",
       "facts": "ShellRowFact[]",
+      "detailed": "boolean",
+      "notes": "string",
       "actions": "ShellRowAction[]",
       "route": "string",
       "a11y": "string"
@@ -1140,6 +1147,7 @@
       "calendar": "ShellWidgetCalendar",
       "inbox": "ShellWidgetInbox",
       "projects": "ShellWidgetProject[]",
+      "views": "ShellWidgetProject[]",
       "deadlineDates": "const true",
       "badge": "ShellWidgetBadge"
     },

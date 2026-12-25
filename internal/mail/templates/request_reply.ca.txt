@@ -1,0 +1,11 @@
+Nova resposta a la teva sol·licitud: {{.Title}}
+
+L’equip de {{.Origin}} ha respost a la teva sol·licitud «{{.Title}}»:
+
+{{.Text}}
+
+Per respondre, obre la pàgina de la sol·licitud:
+
+{{.Link}}
+
+L’enllaç no caduca. Les respostes a aquest missatge no es llegeixen.

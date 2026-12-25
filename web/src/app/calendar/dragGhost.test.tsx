@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setDateTime } from '../../lib/dates'
 import { render } from '../../ui/test-utils'
-import { DragGhost, GHOST_TIME_LINE_FROM } from './DayColumn'
+import { DragGhost, GHOST_TIME_LINE_FROM, ReplanGhost } from './DayColumn'
 import { PX_PER_MIN } from './grid'
 
 const LONG = 'Prepare the quarterly report for the whole team'
@@ -50,6 +50,30 @@ describe('DragGhost', () => {
   it('names no length while a block is moved', async () => {
     const { r, time } = await ghost(60, false)
     expect(time).toBe('09:00–10:00')
+    await r.unmount()
+  })
+})
+
+describe('ReplanGhost', () => {
+  it('keeps short ghosts on one truncated row so titles never wrap out of sight', async () => {
+    const r = await render(<ReplanGhost ghost={{ id: 'replan-ghost:1', start: 7 * 60 + 45, length: 15, title: 'Eat Custard Apple', hue: 'green' }} />)
+    const el = r.container.querySelector<HTMLElement>('[data-replan-ghost="replan-ghost:1"]')!
+    expect(el.className).toContain('flex')
+    expect(el.className).toContain('items-center')
+    const spans = el.querySelectorAll('span')
+    expect(spans[0].textContent).toBe('07:45')
+    expect(spans[0].className).toContain('shrink-0')
+    expect(spans[1].textContent).toBe('Eat Custard Apple')
+    expect(spans[1].className).toContain('truncate')
+    expect(spans[1].className).toContain('min-w-0')
+    await r.unmount()
+  })
+
+  it('keeps taller ghosts on the standard wrapping layout', async () => {
+    const r = await render(<ReplanGhost ghost={{ id: 'replan-ghost:2', start: 10 * 60, length: 60, title: LONG, hue: 'blue' }} />)
+    const el = r.container.querySelector<HTMLElement>('[data-replan-ghost="replan-ghost:2"]')!
+    expect(el.className).not.toContain('flex items-center')
+    expect(el.textContent).toBe(`10:00 ${LONG}`)
     await r.unmount()
   })
 })

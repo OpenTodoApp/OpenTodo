@@ -566,9 +566,9 @@ describe('service worker texts in the stored language (app-localization D9)', ()
   })
 
   it('a language with an empty entry shows English (more-languages D4)', () => {
-    const self = worker(source.replace('const OWN_TEXT = {', 'const OWN_TEXT = {\n    sv: {},'))
+    const self = worker(source.replace('const OWN_TEXT = {', 'const OWN_TEXT = {\n    fi: {},'))
     const of = self.__opentodoTextOf as (prefs: { language: string }) => Texts
-    expect(of({ language: 'sv' })).toEqual(KEYS)
+    expect(of({ language: 'fi' })).toEqual(KEYS)
   })
 
   it('a pushed reminder is German when the synced language is German', async () => {
@@ -582,6 +582,19 @@ describe('service worker texts in the stored language (app-localization D9)', ()
     await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: Date.now() - 1000 }))
     expect(sw.shown[0].options.body).toBe('Heute 15:00')
     expect((sw.shown[0].options.actions as { title: string }[]).map((a) => a.title)).toEqual(['Erledigt', '10 Min. später', 'Verwerfen'])
+  })
+
+  it('a pushed reminder is Traditional Chinese when the synced language is zh-TW', async () => {
+    const taskId = await createTask({ title: '繳房租', due: { date: todayISO(), time: '15:00' } })
+    const reminderId = await addReminder(taskId, { kind: 'absolute', fire_at: Date.now() - 1000 })
+    await setUserPref('language', 'zh-TW')
+    await setUserPref('time_format', '24h')
+    db.close()
+    await db.open()
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'reminder', reminderId, taskId, fireAt: Date.now() - 1000 }))
+    expect(sw.shown[0].options.body).toBe('今天 15:00')
+    expect((sw.shown[0].options.actions as { title: string }[]).map((a) => a.title)).toEqual(['完成', '稍後提醒 10 分鐘', '關閉'])
   })
 
   it('without a preferences row the texts stay English', async () => {

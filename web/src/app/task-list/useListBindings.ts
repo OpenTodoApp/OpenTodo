@@ -8,7 +8,7 @@ import type { ListColumn, ListRow } from '../../lib/listGroups'
 import type { Task } from '../../lib/types'
 import { act } from '../actionError'
 import { registerListState } from '../listActions'
-import { panelTaskId, registerPanelHandlers, setPanelTaskId as setOpenId, taskSplitDocks, watchPanelTaskId } from '../panel'
+import { panelTaskId, registerPanelHandlers, setPanelTaskId as setOpenId, sidePanelDocks, taskSplitDocks, watchPanelTaskId } from '../panel'
 import { openTaskPage } from '../taskTrail'
 import type { useSelection } from '../selection'
 import { openTask, selectTask } from '../signals'
@@ -17,6 +17,7 @@ import { gripSelect } from './RowSwipe'
 import type { RowActions } from './TaskListRow'
 import type { ListRoute } from './useListModel'
 import type { ListUi } from './useListShortcuts'
+import { panelOpensPage } from '../../lib/rowClickPref'
 
 /**
  * The ids a row's actions menu acts on (task-row-context-menu): the ticked selection
@@ -220,11 +221,15 @@ export function useListBindings(c: BindingContext): RowActions {
       live.current.releaseDock?.()
       const docked = taskSplitDocks()
       // On the Inbox's split the task is already beside the list: Enter or Space on its row opens its page (inbox-split D1).
-      if (e?.detail === 0 && docked && panelTaskId() === id) { openTaskPage(id); return }
+      if (e?.detail === 0 && docked && panelTaskId() === id) { if (!sidePanelDocks() || panelOpensPage()) openTaskPage(id); return }
       setSelectedId(id)
       if (intent !== 'select' || docked) setOpenId(id)
     },
-    openPage: (id) => openTaskPage(id),
+    // A double-click opens the page, or with the side panel set to keep tasks, shows it there (#3311).
+    openPage: (id) => {
+      if (sidePanelDocks() && !panelOpensPage()) { setSelectedId(id); setOpenId(id); return }
+      openTaskPage(id)
+    },
     editTitle: (id) => live.current.editTitle(id),
     tick: (id, range) => {
       const sel = live.current.selection

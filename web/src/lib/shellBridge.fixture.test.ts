@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { shellGeofences } from './geofences'
-import { allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, CLOSE_PHONE_DRAWER_EVENT, ROOT_BACK_EVENT, ROOT_LEFT_SWIPE_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, type OpenTodoShell, type ShellCapability, type ShellGeofencePayload, type ShellHaptic } from './shell'
+import { ackCaptures, allowUrgentAlarms, announcePainted, appLock, backgroundDone, CLOSE_PHONE_DRAWER_EVENT, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, ROOT_LEFT_SWIPE_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, readCaptures, type OpenTodoShell, type ShellCapability, type ShellCapture, type ShellGeofencePayload, type ShellHaptic } from './shell'
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
@@ -736,6 +736,8 @@ function listFixtures(): Record<string, unknown> {
       // native-lists-polish: the header's button, the project's dot, the menu and the rows' folds.
       primary: v.primary?.label ?? null, mark: v.mark ?? null, menu: v.menu.map((a) => a.id),
       folds: v.sections.flatMap((s) => s.rows.filter((r) => r.fold).map((r) => ({ id: r.id, open: r.fold!.open }))),
+      // native-row-details: the Detailed rows, their notes and how many facts they show.
+      detailed: v.sections.flatMap((s) => s.rows.filter((r) => r.detailed).map((r) => ({ id: r.id, notes: r.notes ?? null, facts: r.facts.length }))),
     },
   })
   const section = (id: string, name: string) => ({ id, name, project_id: 'home' }) as unknown as NonNullable<ListGroup['section']>
@@ -754,6 +756,13 @@ function listFixtures(): Record<string, unknown> {
     'list-inbox.json': view('the Inbox with a task and a folded parent: Process in the header.', listView(base('inbox', '/inbox', 'Inbox', [
       { key: 'all', heading: null, rows: [{ ...row(byId('plain')), hasChildren: true, collapsed: true }] },
     ], { folds: true, displayOptions: true, primary: { label: 'Process', icon: 'inbox', route: '/triage' } }))),
+    // native-row-details: a shell that lists `row-details`, the Inbox in Detailed: the notes' start under the title, every fact.
+    'list-detailed.json': view('the Inbox in Detailed rows: a task with notes, a start, an estimate, its energy, an assignee and an origin; a plain one.', listView(base('inbox', '/inbox', 'Inbox', [
+      { key: 'all', heading: null, rows: [row(task('report', {
+        title: 'Write the quarterly report', due: { date: TODAY }, deadline: '2026-10-30', start: '2026-10-20', estimate_minutes: 90, energy: 'deep', assignee_id: 'u1',
+        origin: { kind: 'email', title: 'Q4 numbers' }, description: '## Outline\n- numbers from **finance**\n- notes from the offsite in Lisbon',
+      } as Partial<Task>)), row(byId('plain'))] },
+    ], { details: { layout: 'detailed', assignee: (t) => (t.assignee_id === 'u1' ? 'You' : null) }, dateTime: { order: 'DM', hour12: false, weekStart: 1 } as unknown as ListInput['dateTime'] }))),
     'list-board.json': view('a project shown as a board: the title alone, not native; the page shows.', notNative('Zuhause')),
   }
 }
@@ -968,13 +977,42 @@ async function appLockCalls() {
   }
 }
 
+/**
+ * apple-shortcuts D1, D3: the queue a shell answers readCaptures with, the ids the web app hands
+ * back once they are tasks, and sign-out, which forgets the rest.
+ */
+async function captureQueue() {
+  const queue: ShellCapture[] = [
+    { id: '3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b', text: 'Remind me to call the dentist Friday at 10', createdAt: NOW - 3 * HOUR, source: 'siri' },
+    { id: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d', text: 'Überweisung «Miete» ☎ 50% & more?', createdAt: NOW - 2 * HOUR, source: 'shortcut' },
+    { id: 'c0ffee00-1234-4abc-8def-0123456789ab', text: 'Buy milk', createdAt: NOW - HOUR, source: 'siri' },
+  ]
+  const acks: string[] = []
+  let forgotten = 0
+  window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.27.0', capabilities: ['capture'], readCaptures: () => JSON.stringify(queue), ackCaptures: (json: string) => void acks.push(json), forgetCaptures: () => void forgotten++ }
+  const read = await readCaptures()
+  ackCaptures(read.slice(0, 2).map((c) => c.id))
+  forgetShellData()
+  delete window.opentodoShell
+  return {
+    description: 'Lines added with Siri or a Shortcut (apple-shortcuts): a shell that lists the capability answers readCaptures with queue, every line that waits, oldest first, at most limits.entries of at most limits.text characters. The web app makes each a task with the same id and hands the ids to ackCaptures as ack; the shell then keeps left. forgetCaptures, at sign-out, empties the queue. An id the shell does not know changes nothing.',
+    capability: 'capture' satisfies ShellCapability,
+    method: 'readCaptures',
+    limits: { entries: 50, text: 500 },
+    queue: JSON.stringify(read),
+    ack: acks[0],
+    left: read.slice(2).map((c) => c.id),
+    forgotten,
+  }
+}
+
 afterEach(() => {
   delete window.opentodoShell
 })
 
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
-    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()) }
+    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()) }
     for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
@@ -986,8 +1024,12 @@ describe('Android bridge fixtures', () => {
     }
   })
 
-  it('follow the bridge contract (mobile/contract/schema)', () => {
+  it('follow the bridge contract (mobile/contract/schema)', async () => {
     const json = (s: string) => JSON.parse(s) as unknown
+    const captures = await captureQueue()
+    expect(validate('ShellCaptures', json(captures.queue))).toBeNull()
+    expect(validate('ShellCaptureIds', json(captures.ack))).toBeNull()
+    expect(captures.forgotten).toBe(1)
     for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures() }) as [string, { method?: string; payload?: string }][]) {
       const def = f.method && METHODS[f.method]
       if (def && f.payload !== undefined) expect(validate(def, json(f.payload)), name).toBeNull()

@@ -290,10 +290,11 @@ await settle(page, 400); await shot(page, 'comments')
 await page.keyboard.press('Escape')
 await go(page, `/project/${launch.id}`, () => row(page, 'Launch email sequence').waitFor())
 await openTask(page, 'Launch email sequence')
-// History is a tab of the task detail since task-detail-redesign (a toggle button before).
-const hist = detail(page).getByRole('tab', { name: /History/ }).or(detail(page).getByRole('button', { name: /History/ })).first()
-await hist.scrollIntoViewIfNeeded(); await hist.click(); await settle(page, 800)
-await hist.scrollIntoViewIfNeeded(); await shot(page, 'history')
+// Version history is a dialog from the task's actions menu (task-panel-timeline D4).
+await detail(page).getByRole('button', { name: 'Task actions' }).first().click()
+await page.locator('[data-open-history]').click()
+await page.locator('[data-task-dialog="history"]').waitFor(); await settle(page, 800)
+await shot(page, 'history')
 await page.keyboard.press('Escape')
 
 // Share dialog with roles
@@ -380,7 +381,7 @@ for (const [section, heading, name] of [
   ['account/security', 'Two-factor authentication', 'settings-security'], ['account/encryption', 'End-to-end encryption', 'settings-encryption'],
   ['general/keyboard', 'Keyboard', 'settings-keyboard'], ['people/users', 'Users', 'settings-users'], ['people/sso', 'Single sign-on', 'settings-sso'],
   ['integrations/caldav', 'Calendar apps (CalDAV)', 'settings-caldav'], ['integrations/webhooks', 'Webhooks', 'settings-webhooks'],
-  ['capture/email', 'Email to task', 'settings-email'], ['server/backups', 'Backups', 'settings-backups'], ['integrations/mcp', 'AI assistants', 'settings-ai'],
+  ['capture/email', 'Email to task', 'settings-email'], ['server/backups', 'Backups', 'settings-backups'], ['ai/apps', 'AI apps', 'settings-ai'],
 ]) {
   if (!want(name)) continue
   try {

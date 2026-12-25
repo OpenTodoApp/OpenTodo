@@ -1,0 +1,1 @@
+- **A Today list widget on iPhone.** Beside the Today widget with its ring, a new **Today list** widget lists today's and overdue tasks in the small, medium and large sizes, with a circle to tick each one off right on the widget (iOS 17 and later).

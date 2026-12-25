@@ -27,6 +27,7 @@ type sharedCalendar struct {
 func newSharedCalendar(t *testing.T) *sharedCalendar {
 	se := newShareEnv(t)
 	feedsOn(t, se.alice)
+	calendarDay(se.alice)
 	yes := true
 	if err := se.alice.hooks.SeedAllowPrivate(context.Background(), &yes); err != nil {
 		t.Fatal(err)

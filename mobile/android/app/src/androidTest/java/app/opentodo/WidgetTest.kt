@@ -166,8 +166,8 @@ class WidgetTest {
     /** A tap on a row starts the app from the activity template (no broadcast trampoline), at the task. */
     @Test fun aRowTapOpensTheTaskInTheApp() {
         WidgetStore.publish(context, """{"updatedAt":1,"locked":false,"count":1,"actions":["complete"],"tasks":[{"id":"t/1","title":"Pay rent"}]}""")
-        tap(WidgetAction.fillOpen("t/1"))
-        assertEquals(ReminderSchedule.taskPath("t/1"), server.waitForPath("/?task="))
+        tap(WidgetAction.fillOpen("t/1", "/today"))
+        assertEquals(ReminderSchedule.taskPath("t/1", "/today"), server.waitForPath("/today?task="))
         // Opening completes nothing and queues no run.
         assertTrue(WorkManager.getInstance(context).getWorkInfosForUniqueWork("widget").get().isEmpty())
         assertEquals(listOf("Pay rent"), lines().map { it.text })
@@ -191,6 +191,27 @@ class WidgetTest {
         WidgetStore.clear(context)
         waitForWidget("the empty widget") { text(R.id.message) == context.getString(R.string.widget_open_app) }
         assertTrue(lines().isEmpty())
+    }
+
+    /** #3224: the ring sits whole inside the header row, also when the row is no taller than the ring. */
+    @Test fun theRingIsNotCutOff() {
+        WidgetStore.publish(context, """{"updatedAt":1,"locked":false,"count":2,"actions":["complete"],"completed":{"today":24,"days":[]},
+            "tasks":[{"id":"a","title":"Put empty milk bottles out"},{"id":"b","title":"Test"}]}""")
+        waitForWidget("the ring") { visible(R.id.ring_box) }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val dm = context.resources.displayMetrics
+            view.measure(View.MeasureSpec.makeMeasureSpec((360 * dm.density).toInt(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec((300 * dm.density).toInt(), View.MeasureSpec.EXACTLY))
+            view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+            val ring = view.findViewById<View>(R.id.ring_box)
+            val row = ring.parent as View
+            assertTrue("ring ${ring.top}..${ring.bottom} inside row 0..${row.height}", ring.top >= 0 && ring.bottom <= row.height)
+        }
+    }
+
+    private fun visible(id: Int): Boolean {
+        var v = false
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { v = view.findViewById<View>(id)?.visibility == View.VISIBLE }
+        return v
     }
 
     companion object { private const val HOST_ID = 4242 }

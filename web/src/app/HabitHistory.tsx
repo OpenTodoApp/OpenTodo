@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Icon, IconButton, type IconName } from '../ui'
 import { addDaysISO, daysInMonth, logicalToday, weekday, weekdayLabel, monthName } from '../lib/dates'
-import { editableDay, monthGrid, type DayState, type HabitOptions } from '../lib/habits'
+import { editableDay, monthGrid, shownState, type DayState, type HabitOptions } from '../lib/habits'
 import { noteDatesOf } from '../lib/habitNotes'
 import type { DayChoice } from '../lib/habitActions'
 import type { Task } from '../lib/types'
@@ -153,7 +153,7 @@ export function HabitHistory({ series, records, today = logicalToday(), onPick, 
                 role="gridcell"
                 data-date={c.date}
                 data-state={c.state}
-                aria-label={dayLabel(c.date, c.state, notes.has(c.date))}
+                aria-label={dayLabel(c.date, shownState(c, today), notes.has(c.date))}
                 data-note={notes.has(c.date) || undefined}
                 aria-current={c.today ? 'date' : undefined}
                 aria-selected={c.date === focus}
@@ -163,13 +163,13 @@ export function HabitHistory({ series, records, today = logicalToday(), onPick, 
                   if ((e.key === 'Enter' || e.key === ' ') && e.currentTarget.querySelector('button')) { e.preventDefault(); e.currentTarget.querySelector('button')!.click() }
                 }}
                 className={`relative flex ${box} items-center justify-center rounded-chip focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus
-                  ${cellOf(c.state)} ${c.today ? 'ring-1 ring-focus' : ''}`}
+                  ${cellOf(shownState(c, today))} ${c.today ? 'ring-1 ring-focus' : ''}`}
               >
                 {onPick && editableDay(c, today)
-                  ? <DayMenu cell={c} label={dayLabel(c.date, c.state, notes.has(c.date))} onPick={(choice) => onPick(c.date, choice)}
+                  ? <DayMenu cell={c} label={dayLabel(c.date, shownState(c, today), notes.has(c.date))} onPick={(choice) => onPick(c.date, choice)}
                     onNote={onNote ? () => onNote(c.date) : undefined}
-                    trigger={<Glyph state={c.state} date={c.date} />} triggerClassName={`flex ${hued ? 'h-full w-full' : 'h-6 w-6'} items-center justify-center rounded-chip`} />
-                  : <Glyph state={c.state} date={c.date} />}
+                    trigger={<Glyph state={shownState(c, today)} date={c.date} />} triggerClassName={`flex ${hued ? 'h-full w-full' : 'h-6 w-6'} items-center justify-center rounded-chip`} />
+                  : <Glyph state={shownState(c, today)} date={c.date} />}
                 {notes.has(c.date) && <span aria-hidden="true" className="pointer-events-none absolute -bottom-0.5 inset-e-0 h-1.5 w-1.5 rounded-full border border-surface bg-accent" />}
               </span>
             ) : <span key={`blank-${w}-${i}`} role="gridcell" aria-hidden="true" className={box} />)}

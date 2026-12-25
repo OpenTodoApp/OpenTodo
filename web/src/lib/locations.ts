@@ -135,11 +135,22 @@ export function parseCoordinates(text: string): Geo | null {
 /**
  * "Open in maps": a `geo:` link on phones (their maps app) and the position on
  * openstreetmap.org on computers ("Setting a location", scenario "Open in maps").
+ * iPhones and iPads have no `geo:` handler and the iOS app refuses the scheme
+ * (#3553): there it is an Apple Maps address, which opens the Maps app.
  */
-export function openInMapsHref(lat: number, lon: number, phone: boolean): string {
+export function openInMapsHref(lat: number, lon: number, phone: boolean, apple = applePhone()): string {
   const a = round6(lat)
   const o = round6(lon)
+  if (phone && apple) return `https://maps.apple.com/?ll=${a},${o}&q=${a},${o}`
   return phone ? `geo:${a},${o}?q=${a},${o}` : `https://www.openstreetmap.org/?mlat=${a}&mlon=${o}#map=17/${a}/${o}`
+}
+
+/** Whether this is an iPhone or iPad: the iOS app, or a browser on one (an iPad asks as a Mac with touch). */
+function applePhone(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const w = globalThis as { opentodoShell?: { platform?: string } }
+  if (w.opentodoShell?.platform === 'ios') return true
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 }
 
 // ---- writes ----

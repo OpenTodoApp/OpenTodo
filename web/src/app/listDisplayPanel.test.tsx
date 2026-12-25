@@ -36,6 +36,29 @@ async function choose(label: string, value: string) {
 }
 
 describe('Display options on a project page', () => {
+  it('shares the Priority details choice between row layouts', async () => {
+    const pid = await createProject({ name: 'Home' })
+    const id = await createTask({ title: 'Call plumber', project_id: pid, priority: 1 })
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    const mark = () => document.querySelector(`[data-task-id="${id}"] [data-priority-mark]`)
+    const priority = () => document.querySelector('[data-prop="priority_details"]')!
+    await waitFor(() => mark() !== null, 'the default priority bars')
+    await click(document.querySelector('[data-display-trigger]')!)
+    await waitFor(() => !!priority(), 'the Priority details choice')
+    expect(priority().getAttribute('aria-pressed')).toBe('true')
+    await click(priority())
+    await waitFor(() => mark() === null, 'the hidden bars')
+    expect(await db.prefs.get(pid)).toMatchObject({ hidden_props: ['priority_details'] })
+
+    await click(document.querySelector('[data-row-layout="detailed"]')!)
+    await waitFor(async () => (await db.prefs.get(pid))?.row_layout === 'detailed', 'the Detailed layout')
+    expect(priority().getAttribute('aria-pressed')).toBe('false')
+    expect(mark()).toBeNull()
+    await click(priority())
+    await waitFor(() => !!mark()?.closest('[data-row-details]'), 'the restored Detailed priority')
+    await r.unmount()
+  })
+
   it('groups by priority and orders by title from the panel, stored for this project', async () => {
     const pid = await createProject({ name: 'Home' })
     await createTask({ title: 'Wash car', project_id: pid, priority: 2 })

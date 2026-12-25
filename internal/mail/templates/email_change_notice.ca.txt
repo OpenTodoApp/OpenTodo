@@ -1,0 +1,7 @@
+S’està canviant el teu correu d’OpenTodo
+
+Aquest és un avís de seguretat d’OpenTodo.
+
+Algú amb la sessió iniciada al compte {{.Email}} a {{.Origin}} ha demanat canviar-ne el correu d’inici de sessió. El canvi només es fa quan s’obre l’enllaç enviat a la nova adreça.
+
+Si has estat tu, no cal que facis res. Si no, inicia la sessió, canvia la contrasenya i tanca la sessió a tot arreu, o demana ajuda al propietari del servidor.

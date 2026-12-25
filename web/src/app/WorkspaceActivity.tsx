@@ -5,7 +5,7 @@
 // this device for the workspace. Offline it shows the retained events; online
 // it pages the server and merges without duplicates. It marks nothing seen.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { describeEvent, guestActorLabel, isPending, mergeOlder, usePendingOpIds } from '../lib/activity'
+import { activityLine, describeCommentOn, describeEvent, guestActorLabel, isOwnEvent, isPending, mergeOlder, usePendingOpIds } from '../lib/activity'
 import { isNetworkError } from '../lib/api'
 import { dayOf, groupByDay } from '../lib/feed'
 import { t } from '../lib/i18n'
@@ -145,16 +145,15 @@ export default function WorkspaceActivity({ id }: { id: string }) {
             <ol className="divide-y divide-(--ot-border)" aria-label={t('Activity')}>
               {g.events.map((e) => {
                 const task = e.taskId ? titles.get(e.taskId) || e.taskTitle || t('a task') : null
+                const link = task && e.entity !== 'project'
+                  ? <button type="button" className="text-default underline decoration-dotted" onClick={() => open(e)}>{task}</button> : null
                 return (
                   <li key={e.id} data-event={e.kind} data-actor={e.actor} className="flex items-baseline gap-2 px-2 py-1.5 text-body">
                     <span className="user-text min-w-0 flex-1">
-                      <strong className="font-medium text-default">{guestActorLabel(e) ?? name(e.actor)}</strong>{' '}
-                      <span className="text-muted">{describeEvent(e, name, (pid) => projectName(pid))}</span>
-                      {task && e.entity !== 'project' && (
-                        <> {e.entity === 'comment' ? t('on', { context: 'comment' }) : '·'}{' '}
-                          <button type="button" className="text-default underline decoration-dotted" onClick={() => open(e)}>{task}</button>
-                        </>
-                      )}
+                      <span className="text-muted">{activityLine(isOwnEvent(e.actor, e, me), guestActorLabel(e) ?? name(e.actor),
+                        link && e.entity === 'comment' ? describeCommentOn(e, link) : describeEvent(e, name, (pid) => projectName(pid), undefined, undefined, (id) => id === me),
+                        (s) => <strong className="font-medium text-default">{s}</strong>)}</span>
+                      {link && e.entity !== 'comment' && <> · {link}</>}
                       {isPending(e, pending) && <Tooltip label={t('Not yet synced')}><span className="ms-1 rounded-chip text-meta italic text-warning" tabIndex={0}>{t('(pending)')}</span></Tooltip>}
                       <span className="mt-0.5 block truncate text-meta text-faint">{projectName(e.projectId, e.projectName)}</span>
                     </span>

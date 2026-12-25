@@ -1,0 +1,1 @@
+- **Quick add takes back a token you picked nothing for.** Project, Priority or Label left a bare `#`, `p` or `@` in the line, and in the title, when you closed the list without a choice.

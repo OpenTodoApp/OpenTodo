@@ -1,0 +1,76 @@
+// A native row's details (OpenSpec change native-row-details): a shell that lists `row-details`
+// gets the rest of Show on rows after the phone row's facts, and in Detailed every fact and the
+// start of the notes; an older shell gets the phone row's facts only, as before.
+import { describe, expect, it } from 'vitest'
+import { validate } from '../../generated/bridgeSchema'
+import type { ListRow } from '../../lib/listGroups'
+import type { Project, RowProperty, Task } from '../../lib/types'
+import { rowView, type RowDetails, type RowInput } from './listParts'
+
+const TODAY = '2026-10-14'
+const work = { id: 'p1', name: 'Work', color: 'blue' } as Project
+const dateTime = { order: 'MD', hour12: false, weekStart: 1 } as unknown as RowInput['dateTime']
+const input = (patch: Partial<RowInput> = {}): RowInput => ({
+  today: TODAY, zone: 'UTC', dateTime, projectMap: new Map([[work.id, work]]), labelMap: new Map(), progress: new Map(), showProject: true, ...patch,
+})
+const details = (layout: RowDetails['layout']): RowDetails => ({ layout, assignee: (task) => (task.assignee_id === 'u1' ? 'You' : null) })
+const row = (patch: Partial<Task>): ListRow => ({
+  task: { id: 't', title: 'Write the report', priority: 4, project_id: work.id, due: { date: TODAY }, ...patch } as Task,
+  depth: 0, parent: null, hasChildren: false, collapsed: false, breadcrumb: null,
+})
+const full = row({
+  estimate_minutes: 90, energy: 'deep', assignee_id: 'u1', start: '2026-10-01',
+  origin: { kind: 'email', title: 'Q4 numbers' } as Task['origin'],
+  description: '# Outline\n- numbers from **finance**\n- notes from Lisbon',
+})
+const kinds = (v: ReturnType<typeof rowView>) => v.facts.map((f) => f.kind)
+
+describe('a native row', () => {
+  it('sends an older shell the phone row’s facts only', () => {
+    const v = rowView(full, input())
+    expect(kinds(v)).toEqual(['due', 'project'])
+    expect(v.detailed).toBeUndefined()
+    expect(v.notes).toBeUndefined()
+    expect(validate('ShellRowView', v)).toBeNull()
+  })
+
+  it('adds start, estimate, energy, assignee and origin after them (native-row-details D1)', () => {
+    const v = rowView(full, input({ details: details('line') }))
+    expect(kinds(v)).toEqual(['due', 'project', 'start', 'estimate', 'energy', 'assignee', 'origin'])
+    expect(v.facts.slice(3).map((f) => f.text)).toEqual(['1h 30m', 'Deep', 'You', 'Email'])
+    expect(v.a11y).toContain('Estimate 1h 30m')
+    expect(v.a11y).toContain('Deep energy')
+    // One line: no notes, no Detailed.
+    expect(v.detailed).toBeUndefined()
+    expect(v.notes).toBeUndefined()
+    expect(validate('ShellRowView', v)).toBeNull()
+  })
+
+  it('leaves out what Show on rows hides', () => {
+    const hidden: RowProperty[] = ['start', 'estimate', 'energy', 'assignee', 'origin', 'notes']
+    const v = rowView(full, input({ details: details('detailed'), hidden }))
+    expect(kinds(v)).toEqual(['due', 'project'])
+    expect(v.notes).toBeUndefined()
+  })
+
+  it('in Detailed sends the start of the notes as plain text (native-row-details D2)', () => {
+    const v = rowView(full, input({ details: details('detailed') }))
+    expect(v.detailed).toBe(true)
+    expect(v.notes).toBe('Outline · numbers from finance · notes from Lisbon')
+    expect(validate('ShellRowView', v)).toBeNull()
+  })
+
+  it('sends no notes it cannot decrypt', () => {
+    const locked = row({ description: 'enc:v1:abc' })
+    expect(rowView(locked, input({ details: details('detailed') })).notes).toBeUndefined()
+    const raw = row({ description: 'Secret', _e2ee: { raw: { description: 'enc:v1:abc' } } } as Partial<Task>)
+    expect(rowView(raw, input({ details: details('detailed') })).notes).toBeUndefined()
+  })
+
+  it('keeps every fact in Detailed, beyond the phone row’s four', () => {
+    const many = row({ ...full.task, deadline: '2026-10-20', recurrence: 'every week', labels: [] })
+    const v = rowView({ ...many }, input({ details: details('detailed'), progress: new Map([['t', { done: 1, total: 2 }]]) }))
+    expect(kinds(v)).toEqual(['due', 'deadline', 'subtasks', 'repeat', 'project', 'start', 'estimate', 'energy', 'assignee', 'origin'])
+    expect(validate('ShellRowView', v)).toBeNull()
+  })
+})

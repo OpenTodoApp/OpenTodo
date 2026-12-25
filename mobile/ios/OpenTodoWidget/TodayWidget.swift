@@ -132,12 +132,12 @@ struct TodayWidgetView: View {
 
     var body: some View {
         switch family {
-        case .systemSmall: small.modifier(WidgetBackground()).tint(CalmaAccent.color)
-        case .systemLarge: large.modifier(WidgetBackground()).tint(CalmaAccent.color)
+        case .systemSmall: small.modifier(WidgetBackground()).tint(WidgetLook.accent)
+        case .systemLarge: large.modifier(WidgetBackground()).tint(WidgetLook.accent)
         case .accessoryCircular: TodayLockCircular(day: day)
         case .accessoryRectangular: TodayLockRectangular(day: day)
         case .accessoryInline: TodayLockInline(day: day)
-        default: medium.modifier(WidgetBackground()).tint(CalmaAccent.color)
+        default: medium.modifier(WidgetBackground()).tint(WidgetLook.accent)
         }
     }
 
@@ -170,13 +170,13 @@ struct TodayWidgetView: View {
             }
             .frame(maxHeight: .infinity)
             if let next = day.next {
-                (Text(next.time.map { "\($0) " } ?? "").foregroundColor(CalmaAccent.color).fontWeight(.semibold) + Text(next.title ?? String(localized: "Task")))
+                (Text(next.time.map { "\($0) " } ?? "").foregroundColor(WidgetLook.accent).fontWeight(.semibold) + Text(next.title ?? String(localized: "Task")))
                     .font(.caption).lineLimit(1)
             } else if let empty {
                 empty.font(.caption2).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.center)
             }
         }
-        .widgetURL(URL(string: "opentodo://today"))
+        .widgetURL(WidgetPublication.todayLink)
     }
 
     private var medium: some View {
@@ -204,7 +204,7 @@ struct TodayWidgetView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .widgetURL(day.next?.link ?? URL(string: "opentodo://today"))
+        .widgetURL(day.next?.link(in: WidgetPublication.todayLink) ?? WidgetPublication.todayLink)
     }
 
     private func nextLine(_ next: WidgetPublication.Task) -> String? {
@@ -222,7 +222,7 @@ struct TodayWidgetView: View {
         if #available(iOS 17.0, *), entry.publication?.canComplete == true {
             Button(intent: CompleteTaskIntent(taskID: next.id)) {
                 Text("Done").font(.footnote.weight(.semibold)).padding(.horizontal, 14).padding(.vertical, 6)
-                    .background(Capsule().fill(CalmaAccent.color)).foregroundStyle(CalmaAccent.on)
+                    .background(Capsule().fill(WidgetLook.accent)).foregroundStyle(WidgetLook.onAccent)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Complete \(next.title ?? String(localized: "Task"))"))
@@ -247,7 +247,7 @@ struct TodayWidgetView: View {
             if let empty {
                 empty.font(.caption).foregroundStyle(.secondary)
             } else {
-                TaskRows(tasks: Array(day.rows.prefix(9)), publication: entry.publication, now: entry.date)
+                TaskRows(tasks: Array(day.rows.prefix(9)), list: WidgetPublication.todayLink, publication: entry.publication, now: entry.date)
             }
             Spacer(minLength: 0)
             Link(destination: URL(string: "opentodo://add")!) {
@@ -282,7 +282,7 @@ struct TodayLockCircular: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(TodayLockInline.words(day)))
-        .widgetURL(URL(string: "opentodo://today"))
+        .widgetURL(WidgetPublication.todayLink)
     }
 }
 
@@ -294,7 +294,7 @@ struct TodayLockRectangular: View {
             if let next = day.next, !day.locked {
                 HStack(spacing: 4) {
                     if let wait = day.wait { Text(wait).fontWeight(.semibold).widgetAccentableIfAvailable() }
-                    Text(next.title ?? String(localized: "Task")).lineLimit(1)
+                    Text(next.title ?? String(localized: "Task")).lineLimit(1).privacySensitive()
                 }
                 .font(.headline)
                 if !day.dots.isEmpty { DayLineView(dots: day.dots, now: day.now) }
@@ -304,7 +304,7 @@ struct TodayLockRectangular: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .widgetURL(day.next?.link ?? URL(string: "opentodo://today"))
+        .widgetURL(day.next?.link(in: WidgetPublication.todayLink) ?? WidgetPublication.todayLink)
     }
 }
 
@@ -318,7 +318,7 @@ struct TodayLockInline: View {
     }
 
     var body: some View {
-        Text(Self.words(day))
+        Text(Self.words(day)).privacySensitive(!day.locked && day.next != nil)
     }
 }
 
@@ -327,8 +327,12 @@ struct TodayLockInline: View {
 /// deadline, subtasks done of all). One line each, closely spaced, so the medium size holds five.
 struct TaskRows: View {
     let tasks: [WidgetPublication.Task]
+    /// The widget's own list, which a row's task opens over (task-back-returns D2).
+    let list: URL?
     let publication: WidgetPublication.Publication?
     let now: Date
+    /// The muted details at the end of the line; the Today list's small size has room for the title only.
+    var details: Bool = true
 
     private var canComplete: Bool { publication?.canComplete ?? false }
     private var today: String { publication?.logicalToday(now: now) ?? WidgetPublication.day(now, calendar: .current) }
@@ -340,7 +344,7 @@ struct TaskRows: View {
                     circle(task)
                     // No force unwrap: the id is the server's data, and a widget that crashes
                     // shows nothing at all. A row without a usable link is shown, not tappable.
-                    if let link = task.link {
+                    if let link = task.link(in: list) {
                         Link(destination: link) { row(task) }
                     } else {
                         row(task)
@@ -375,20 +379,25 @@ struct TaskRows: View {
         return HStack(spacing: 6) {
             Text(task.title ?? "Task").lineLimit(1).font(.caption)
             Spacer(minLength: 4)
-            if task.overdue { Image(systemName: "exclamationmark.circle").font(.caption2).foregroundStyle(PriorityColour.overdue) }
-            if let time = task.time { Text(time).font(.caption2).foregroundStyle(.secondary) }
-            if let deadline {
-                Label(deadline.shown, systemImage: "hourglass").labelStyle(.compact)
-                    .foregroundStyle(deadline.late ? PriorityColour.overdue : Color.secondary)
-            }
-            if let sub = task.subtasks {
-                // Numbers, never a catalog key: a String, not a literal.
-                let count = "\(sub.done)/\(sub.total)"
-                Label(count, systemImage: "checklist").labelStyle(.compact).foregroundStyle(.secondary)
-            }
+            if details { detailViews(task, deadline: deadline) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label(task, deadline: deadline)))
+    }
+
+    @ViewBuilder
+    private func detailViews(_ task: WidgetPublication.Task, deadline: (shown: String, countdown: String, late: Bool)?) -> some View {
+        if task.overdue { Image(systemName: "exclamationmark.circle").font(.caption2).foregroundStyle(PriorityColour.overdue) }
+        if let time = task.time { Text(time).font(.caption2).foregroundStyle(.secondary) }
+        if let deadline {
+            Label(deadline.shown, systemImage: "hourglass").labelStyle(.compact)
+                .foregroundStyle(deadline.late ? PriorityColour.overdue : Color.secondary)
+        }
+        if let sub = task.subtasks {
+            // Numbers, never a catalog key: a String, not a literal.
+            let count = "\(sub.done)/\(sub.total)"
+            Label(count, systemImage: "checklist").labelStyle(.compact).foregroundStyle(.secondary)
+        }
     }
 
     /// The deadline as the app's row writes it (lib/dates describeDeadline, deadline-dates D1): the countdown, or
@@ -486,14 +495,37 @@ private extension LabelStyle where Self == CompactLabelStyle {
     static var compact: CompactLabelStyle { CompactLabelStyle() }
 }
 
-/// iOS 17 paints the widget's own background; iOS 16 still shows the system's.
+/// iOS 17 paints the widget's own background; iOS 16 still shows the system's. With a theme of the
+/// account's own, the theme's surface (glow-and-widget-colours D2).
 struct WidgetBackground: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 17.0, *) {
-            content.containerBackground(.fill.tertiary, for: .widget)
+            if let surface = WidgetLook.surface {
+                content.containerBackground(surface, for: .widget)
+            } else {
+                content.containerBackground(.fill.tertiary, for: .widget)
+            }
         } else {
             content.padding()
         }
+    }
+}
+
+/// The widgets' colours: the account's theme when it has one of its own (`WidgetColours`), each side
+/// following the phone's light or dark; otherwise the widgets' own Calma accent and the system's fill.
+enum WidgetLook {
+    private static var colours: WidgetColours.Pair? { WidgetColours.load() }
+
+    static var accent: Color { colours.map { dynamic($0.light.accent, $0.dark.accent) } ?? CalmaAccent.color }
+    static var onAccent: Color { colours.map { dynamic($0.light.onAccent, $0.dark.onAccent) } ?? CalmaAccent.on }
+    static var surface: Color? { colours.map { dynamic($0.light.surface, $0.dark.surface) } }
+
+    private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(UIColor { $0.userInterfaceStyle == .dark ? rgb(dark) : rgb(light) })
+    }
+
+    private static func rgb(_ hex: UInt32) -> UIColor {
+        UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
     }
 }
 
@@ -538,13 +570,13 @@ struct InboxWidgetView: View {
                 Text(entry.publication?.locked == true && count > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing in the Inbox.")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
-                TaskRows(tasks: rows, publication: entry.publication, now: entry.date)
+                TaskRows(tasks: rows, list: WidgetPublication.inboxLink, publication: entry.publication, now: entry.date)
             }
             Spacer(minLength: 0)
             if !updated.isEmpty { Text(updated).font(.caption2).foregroundStyle(.tertiary) }
         }
         .modifier(WidgetBackground())
-        .widgetURL(URL(string: "opentodo://inbox"))
+        .widgetURL(WidgetPublication.inboxLink)
     }
 }
 
@@ -559,12 +591,234 @@ struct InboxWidget: Widget {
     }
 }
 
+// MARK: Today list (today-list-widget)
+
+/// The Today list widget (today-list-widget D1): today's and overdue tasks as a plain list with the
+/// completion circles, in every size, like a reminders list; the ring stays the Today widget's.
+/// Same publication, rows and taps as the Today widget's large size.
+struct TodayListWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: TodayEntry
+
+    private var day: TodayDay { TodayDay(entry: entry) }
+
+    /// The lines that fit under the header (D2), the last one taken by "+N more" when tasks are left over.
+    private var capacity: Int { family == .systemLarge ? 13 : 5 }
+
+    private var shown: [WidgetPublication.Task] {
+        Array(day.rows.prefix(day.open > capacity ? capacity - 1 : capacity))
+    }
+
+    private var more: Int { max(0, day.open - shown.count) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Today").font(.headline).lineLimit(1)
+                Spacer(minLength: 4)
+                if entry.publication != nil {
+                    Text(day.open, format: .number).font(.headline.weight(.bold)).monospacedDigit().foregroundStyle(WidgetLook.accent)
+                }
+            }
+            if entry.publication == nil {
+                Text("Open OpenTodo to fill this widget.").font(.caption).foregroundStyle(.secondary)
+            } else if shown.isEmpty {
+                Text(day.locked && day.open > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing left for today.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                TaskRows(tasks: shown, list: WidgetPublication.todayLink, publication: entry.publication, now: entry.date, details: family != .systemSmall)
+                if more > 0 {
+                    Text("+\(more) more").font(.caption2).foregroundStyle(.secondary).padding(.leading, 30)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .modifier(WidgetBackground())
+        .tint(WidgetLook.accent)
+        .widgetURL(WidgetPublication.todayLink)
+    }
+}
+
+struct TodayListWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: WidgetPublication.todayListKind, provider: TodayProvider()) { entry in
+            TodayListWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Today list")
+        .description("Today's and overdue tasks to tick off")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+// MARK: Project widget (ios-project-widget, widget-saved-view)
+
+/// A project or saved view the Project widget can show, from the last publication: picked in the
+/// widget's settings, never fetched. A saved view's id carries the `view:` prefix.
+@available(iOS 17.0, *)
+struct WidgetListEntity: AppEntity {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Project"
+    static let defaultQuery = WidgetListQuery()
+
+    let id: String
+    let name: String
+    let isView: Bool
+
+    var displayRepresentation: DisplayRepresentation {
+        let kind: LocalizedStringResource = isView ? "Saved view" : "Project"
+        return DisplayRepresentation(title: "\(name)", subtitle: kind)
+    }
+}
+
+@available(iOS 17.0, *)
+struct WidgetListQuery: EntityQuery {
+    private func all() -> [WidgetListEntity] {
+        (WidgetPublication.load()?.pickable ?? []).map { WidgetListEntity(id: $0.choice, name: $0.name, isView: $0.isView) }
+    }
+
+    func entities(for identifiers: [WidgetListEntity.ID]) async throws -> [WidgetListEntity] {
+        all().filter { identifiers.contains($0.id) }
+    }
+
+    func suggestedEntities() async throws -> [WidgetListEntity] { all() }
+}
+
+/// The Project widget's settings: the project, or saved view, it shows (each widget its own).
+@available(iOS 17.0, *)
+struct ProjectWidgetIntent: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Project"
+    static let description = IntentDescription("Pick the project or saved view to show.")
+
+    @Parameter(title: "Project")
+    var list: WidgetListEntity?
+
+    init() {}
+}
+
+struct ProjectEntry: TimelineEntry {
+    let date: Date
+    let publication: WidgetPublication.Publication?
+    /// The widget's choice: a project's id, or a saved view's with `view:`; nil before one is picked.
+    let choice: String?
+    var hidden: Set<String> = []
+}
+
+@available(iOS 17.0, *)
+struct ProjectProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> ProjectEntry {
+        let list = WidgetPublication.TaskList(id: "home", name: String(localized: "Home"), count: 3, tasks: [
+            .init(id: "1", title: "Fix the gate", time: nil, priority: 2, overdue: false),
+            .init(id: "2", title: "Order seeds", time: nil, priority: 4, overdue: false),
+            .init(id: "3", title: "Book the plumber", time: "09:00", priority: 4, overdue: false),
+        ])
+        return ProjectEntry(date: Date(), publication: WidgetPublication.Publication(
+            updatedAt: Date().timeIntervalSince1970 * 1000, locked: false, count: 0, overdue: 0, tasks: [],
+            projects: WidgetPublication.TaskLists([list])), choice: "home")
+    }
+
+    private func entry(_ configuration: ProjectWidgetIntent, at date: Date) -> ProjectEntry {
+        ProjectEntry(date: date, publication: WidgetPublication.load(), choice: configuration.list?.id, hidden: WidgetPublication.hidden(now: date))
+    }
+
+    func snapshot(for configuration: ProjectWidgetIntent, in context: Context) async -> ProjectEntry {
+        entry(configuration, at: Date())
+    }
+
+    func timeline(for configuration: ProjectWidgetIntent, in context: Context) async -> Timeline<ProjectEntry> {
+        // Reloaded whenever the app publishes or a row is ticked; a later entry shows a hidden row again.
+        let now = Date()
+        var entries = [entry(configuration, at: now)]
+        if let back = WidgetPublication.nextReturn(after: now) { entries.append(entry(configuration, at: back)) }
+        return Timeline(entries: entries, policy: .atEnd)
+    }
+}
+
+/// The Project widget (ios-project-widget D1): one project's open tasks, or a saved view's
+/// (widget-saved-view), in its own order with the Today widget's circles and row links; a tap
+/// elsewhere opens the project or the view. As Android's Project widget.
+struct ProjectWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: ProjectEntry
+
+    private var list: WidgetPublication.TaskList? { entry.publication?.list(entry.choice) }
+
+    private var rows: [WidgetPublication.Task] {
+        guard let list, let publication = entry.publication else { return [] }
+        return Array(publication.visibleRows(list, hidden: entry.hidden).prefix(family == .systemLarge ? 11 : 5))
+    }
+
+    private var count: Int {
+        guard let list, let publication = entry.publication else { return 0 }
+        return publication.visibleCount(list, hidden: entry.hidden)
+    }
+
+    /// The chosen project or view; Today without one.
+    private var link: URL? {
+        entry.choice.flatMap { list != nil ? WidgetPublication.listLink($0) : nil } ?? WidgetPublication.todayLink
+    }
+
+    private var updated: String {
+        guard let at = entry.publication?.updatedAt, at > 0 else { return "" }
+        let date = Date(timeIntervalSince1970: at / 1000)
+        return String(localized: "Updated \(date.formatted(date: .omitted, time: .shortened))")
+    }
+
+    private var title: String {
+        if let name = list?.name { return name }
+        return String(localized: "Project")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(title).font(.headline).lineLimit(1)
+                Spacer()
+                if list != nil { Text(count, format: .number).font(.subheadline).foregroundStyle(.secondary) }
+            }
+            if entry.publication == nil {
+                Text("Open OpenTodo to fill this widget.").font(.caption).foregroundStyle(.secondary)
+            } else if list == nil {
+                Text(entry.choice == nil ? "Touch and hold to pick a project." : "This project is no longer there. Touch and hold to pick another.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else if rows.isEmpty {
+                Text(entry.publication?.locked == true && count > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing left here.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                TaskRows(tasks: rows, list: link, publication: entry.publication, now: entry.date)
+            }
+            Spacer(minLength: 0)
+            if !updated.isEmpty { Text(updated).font(.caption2).foregroundStyle(.tertiary) }
+        }
+        .modifier(WidgetBackground())
+        .widgetURL(link)
+    }
+}
+
+@available(iOS 17.0, *)
+struct ProjectWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: WidgetPublication.projectKind, intent: ProjectWidgetIntent.self, provider: ProjectProvider()) { entry in
+            ProjectWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Project")
+        .description("A project's or saved view's open tasks")
+        .supportedFamilies([.systemMedium, .systemLarge])
+    }
+}
+
 @main
 struct OpenTodoWidgets: WidgetBundle {
     var body: some Widget {
         TodayWidget()
+        TodayListWidget()
         FocusActivityWidget()
         CompletedWidget()
         InboxWidget()
+        if #available(iOS 17.0, *) {
+            ProjectWidget()
+        }
+        AddWidget()
+        if #available(iOS 18.0, *) {
+            AddTaskControl()
+        }
     }
 }

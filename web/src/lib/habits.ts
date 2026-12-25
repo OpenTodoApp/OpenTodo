@@ -145,7 +145,7 @@ export function scheduled(rule: Rule, dueDate: string | null, date: string): boo
   const [y, m, d] = civil(z)
   if (rule.until && date > rule.until) return false
   // `every 6 months on the last weekday` takes its months from the due date, like an interval.
-  if ((rule.kind === 'workday' || rule.kind === 'nthWeekday') && (rule.interval ?? 0) > 1 && !(dueDate && monthlyInPhase(rule, dayOf(dueDate), z))) return false
+  if ((rule.kind === 'lastDay' || rule.kind === 'workday' || rule.kind === 'nthWeekday') && (rule.interval ?? 0) > 1 && !(dueDate && monthlyInPhase(rule, dayOf(dueDate), z))) return false
   switch (rule.kind) {
     case 'weekday':
       return (rule.days & (1 << isoWeekday(z))) !== 0
@@ -469,7 +469,7 @@ function addDays(iso: string, n: number): string {
   return isoOf(dayOf(iso) + n)
 }
 
-/** Done and tiny days over the habit's lineage: "Kept for 94 days" (habits-home D7). */
+/** Kept days (done, tiny or partial) over the habit's lineage: "Kept for 94 days" (habits-home D7). */
 export function keptDays(series: Task, tasks: Iterable<Task>, opts?: HabitOptions): number {
   const m = measureOf(series, tasks, opts)
   if (!m) return 0
@@ -595,11 +595,25 @@ export function threadDays(series: Task, tasks: Iterable<Task>, today: string, o
 }
 
 /**
+ * How a day reads on screen (overdue-habit-past-days): an overdue habit's open days
+ * before today read as missed, as any past day without a record does, and today,
+ * which lies after its own day, reads as due, the check-in's. Only the drawing, the
+ * name and the day's count change; the day's state, and so the numbers, stay.
+ */
+export function shownState(cell: Pick<DayCell, 'date' | 'state'>, today: string): DayState {
+  if ((cell.state === 'pending' || cell.state === 'upcoming') && cell.date < today) return 'missed'
+  return cell.state === 'upcoming' && cell.date === today ? 'pending' : cell.state
+}
+
+/**
  * Whether a day can be set to Done, Tiny, Skipped or Cleared (habits-home D6): a
  * scheduled day of the habit's history before its current occurrence, up to the
- * logical today. Later days and days before its first scheduled date cannot.
+ * logical today. Later days and days before its first scheduled date cannot. An
+ * overdue habit's own day and the scheduled days after it are over too: they can
+ * be set until yesterday (overdue-habit-past-days), today stays the check-in's.
  */
 export function editableDay(cell: Pick<DayCell, 'date' | 'state'>, today: string): boolean {
+  if ((cell.state === 'pending' || cell.state === 'upcoming') && cell.date < today) return true
   return cell.date <= today && (cell.state === 'done' || cell.state === 'tiny' || cell.state === 'partial' || cell.state === 'skipped' || cell.state === 'missed' || cell.state === 'rest')
 }
 

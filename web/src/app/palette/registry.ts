@@ -7,7 +7,7 @@ import { openTaskDialog } from '../task-detail/taskDialogs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { logicalToday } from '../../lib/dates'
 import { createLabel } from '../../lib/labels'
-import { createProject, detachOccurrence, unparkTask } from '../../lib/ops'
+import { createProject, detachOccurrence } from '../../lib/ops'
 import { reorderLabel, updateLabel } from '../../lib/labels'
 import { renameSection, reorderSection } from '../../lib/sections'
 import { syncNow } from '../../lib/sync'
@@ -38,7 +38,7 @@ import { ALL_WORKSPACES } from '../../lib/workspaces'
 import { viewMenuGroups } from '../ViewsView'
 import type { Entry, Step } from './entries'
 import { runBulk } from '../bulk/BulkActions'
-import { deleteWithUndo, moveWithUndo, parkWithUndo, withUndoToast } from '../undoable'
+import { deleteWithUndo, moveWithUndo, parkWithUndo, unparkWithUndo, withUndoToast } from '../undoable'
 import { keysOf } from '../../lib/shortcuts'
 import { runGroupDue } from '../task-list/EarlierActions'
 import { hueName } from '../../lib/colourNames'
@@ -331,7 +331,7 @@ export function commands(ctx: PaletteContext): Command[] {
         { id: 'task:location', label: t('Set the location of {title}', { title }), icon: 'map-pin', keywords: 'place address map where', run: () => { locationFocus.request(tk.id); list.open(tk.id) } },
         { id: 'task:defer', label: t('Defer {title}', { title }), icon: 'calendar-days', shortcut: keysOf('list.defer'), keywords: 'start later', run: () => { deferFocus.request(tk.id); list.open(tk.id) } },
         tk.start === 'someday'
-          ? { id: 'task:unpark', label: t('Bring back {title} from Someday', { title }), icon: 'archive', shortcut: keysOf('list.park'), run: () => unparkTask(tk.id) }
+          ? { id: 'task:unpark', label: t('Bring back {title} from Someday', { title }), icon: 'archive', shortcut: keysOf('list.park'), run: () => unparkWithUndo(tk.id) }
           : { id: 'task:park', label: t('Park {title} in Someday', { title }), icon: 'archive', shortcut: keysOf('list.park'), run: () => parkWithUndo(tk.id) },
         { id: 'task:evening', label: tk.evening ? t('Remove {title} from This Evening', { title }) : t('Mark {title} for This Evening', { title }), icon: 'moon', shortcut: keysOf('list.evening'), run: () => eveningUndoable(tk.id, !tk.evening) },
         // Day parts (day-parts D4): the parts the task is not in, while the account uses them.
@@ -512,9 +512,9 @@ export function commands(ctx: PaletteContext): Command[] {
     { id: 'today:limit', label: t('Limit Today…'), icon: 'list-checks', keywords: 'today limit slots closed list wip cap',
       run: () => navigate({ view: 'settings', section: 'general', page: 'start', anchor: 'today-limit' }) },
   )
-  // Ramble into tasks (voice-ramble D1): the assistant with the capture skill and the microphone; no default key.
+  // Talk it into tasks (voice-ramble D1, talk-it-into-tasks): the assistant with the capture skill and the microphone; no default key.
   if (assistantStatus()?.available) {
-    out.push({ id: 'assistant:ramble', label: t('Ramble into tasks'), icon: 'mic', keywords: 'voice speak dictate brain dump photo whiteboard notes capture assistant',
+    out.push({ id: 'assistant:ramble', label: t('Talk it into tasks'), icon: 'mic', keywords: 'voice speak talk ramble dictate brain dump photo whiteboard notes capture assistant',
       run: () => openAssistantWith({ skill: 'capture', listen: true }) })
   }
   // Describe it (routines-describe-it D1): offered when the person can make an assistant turn; otherwise a

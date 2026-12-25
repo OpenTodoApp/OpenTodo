@@ -1,0 +1,9 @@
+Confirma el teu compte d’OpenTodo
+
+Aquesta és una confirmació de registre d’OpenTodo.
+
+Algú s’ha registrat a {{.Origin}} amb {{.Email}}. Per crear el compte, obre aquest enllaç i prem el botó de la pàgina:
+
+{{.Link}}
+
+L’enllaç caduca d’aquí a {{.Expiry}}. Si no t’hi has registrat tu, pots ignorar aquest missatge: no es crearà cap compte.

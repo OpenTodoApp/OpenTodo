@@ -1,0 +1,7 @@
+E-postadressen för ditt OpenTodo-konto håller på att ändras
+
+Det här är ett säkerhetsmeddelande från OpenTodo.
+
+Någon som är inloggad på kontot {{.Email}} på {{.Origin}} har bett om att få ändra dess e-postadress för inloggning. Ändringen sker först när länken som skickats till den nya adressen öppnas.
+
+Om det var du behöver du inte göra något. Om det inte var du: logga in, byt lösenord och logga ut överallt, eller be serverns ägare om hjälp.

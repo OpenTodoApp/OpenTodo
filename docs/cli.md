@@ -29,9 +29,12 @@ Install `ot` on the machine you type on with your package manager. The package i
 | Windows (Chocolatey) | `choco install opentodo-cli` |
 | Debian, Ubuntu | the APT repository below, then `sudo apt install opentodo-cli` |
 | Fedora, RHEL, openSUSE | the RPM repository below, then `sudo dnf install opentodo-cli` (or `zypper install`) |
-| Arch Linux | `opentodo-cli-bin` from the AUR, for example `yay -S opentodo-cli-bin` |
+| Arch Linux | `ot-linux-amd64` or `ot-linux-arm64` from the release assets below |
 
-Homebrew, the Linux packages and the AUR package also install the bash, zsh and fish completion, so [Tab works](#shell-completion) at once. A release reaches every channel the day it is published, except winget and Chocolatey, which review each version first (usually within a few days). If a command says it cannot find `opentodo-cli`, your release hasn't reached that channel yet: use a release asset below.
+Homebrew and the Linux packages also install the bash, zsh and fish completion, so [Tab works](#shell-completion) at once. A release reaches every channel the day it is published, except winget and Chocolatey, which review each version first (usually within a few days). If a command says it cannot find `opentodo-cli`, your release hasn't reached that channel yet: use a release asset below.
+
+Both repositories are signed with the same key, whose fingerprint is `7DE3 6EE2 D829 C661 4390 EB9F 2E3D 0FAD 3372 4E87`.
+To check the key you downloaded: `curl -fsSL https://opentodoapp.github.io/packages/opentodo.asc | gpg --show-keys`.
 
 **APT (Debian, Ubuntu).** Add the repository's signing key and the repository once:
 
@@ -305,6 +308,17 @@ In a [reusable list](reusable-lists.md), `ot add Milk --project Groceries` reope
 
 Projects are referenced by name (case-insensitive), full id or unique id prefix. `ot project list` shows every workspace's projects with a WORKSPACE column and each project's FLOW (`parallel`, `sequential` or `area`, see [Sequential projects and areas](project-flows.md)), and STATUS `archived` or `maintenance` ([Review intervals and maintenance](review-intervals.md)); `--workspace` narrows it to one. `--parent` makes a [sub-project](projects.md#sub-projects): it takes an open project, follows that project's workspace and goes last among its sub-projects; a project can't move under itself or one of its own sub-projects. `--json` output carries `parent_id`.
 
+## Labels
+
+```bash
+ot label list                            # name and colour; --json for scripts
+ot label add reading [--color "#3b82f6"]  # prints the new label's id
+ot label rename reading "to read"
+ot label rm "to read" [--yes]
+```
+
+Labels are referenced by name (case-insensitive, a leading `@` is ignored), full id or unique id prefix. `ot label rm` deletes the label (a soft delete, like the app's labels page); `--dry-run` shows the request first. `--label` on `ot add` and `ot edit` still creates a label that doesn't exist yet.
+
 ## Notes
 
 [Notes](notes.md) from the shell: standalone notes, the notes of tasks and the notes of projects, read and written as Markdown.
@@ -532,11 +546,14 @@ The note tools work through the bridge too: `create_note`, `update_note` and `ap
 
 ```bash
 ot vault init ~/Notes/Tasks [--adopt]
-ot vault sync [<dir>] [--dry-run] [--read-only] [--take-over] [--json]
+ot vault init ~/Notes --whole        # a whole Obsidian vault: folders are projects
+ot vault sync [<dir>] [--dry-run] [--read-only] [--take-over] [--allow-trash] [--json]
 ot vault status [<dir>] [--json]
 ot vault watch [<dir>] [--take-over]
 ot vault notes on|off [--vault <dir>]
 ```
+
+A whole vault changes only task lines in your notes. A sync that would trash more than 20 tasks at once, or take out more than 20 lines of tasks deleted in the app, stops with `vault_trash`, exit 2, and changes nothing; `--allow-trash` runs it. See [Markdown vault](vault.md#a-whole-obsidian-vault).
 
 `ot vault notes` works offline and only changes the folder's state: `on` (the default for a new vault) writes every note on the next sync, `off` stops syncing `Notes/` and leaves its files. See [Markdown vault](vault.md#notes).
 
@@ -591,7 +608,7 @@ ot schema | jq '.schemas.task'
 
 ### Non-interactive by default
 
-Without a terminal on stdin and stdout, `ot` never prompts and colour is off (also with `NO_COLOR`). The destructive commands `ot rm`, `ot project rm`, `ot token revoke` and `ot auth logout` then need `--yes`, and so do they with `--json` even on a terminal; without it they exit 2 with code `confirmation_required` before sending any request. On a terminal without `--json` they ask. `ot login` reads the password from stdin when stdin is not a terminal.
+Without a terminal on stdin and stdout, `ot` never prompts and colour is off (also with `NO_COLOR`). The destructive commands `ot rm`, `ot project rm`, `ot label rm`, `ot token revoke` and `ot auth logout` then need `--yes`, and so do they with `--json` even on a terminal; without it they exit 2 with code `confirmation_required` before sending any request. On a terminal without `--json` they ask. `ot login` reads the password from stdin when stdin is not a terminal.
 
 ### Dry run
 

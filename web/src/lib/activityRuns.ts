@@ -4,6 +4,7 @@
 // task, each within the window of the previous one. Comment events stay single.
 import type { ActivityEvent, ActivityKind } from './types'
 import { t, msg, formatList } from './i18n'
+import { activitySentence } from './activity'
 
 export const RUN_WINDOW_MS = 10 * 60_000
 
@@ -57,6 +58,18 @@ export function groupRuns(events: readonly ActivityEvent[], opts: { windowMs?: n
 // its own ("renamed the task"); noun parts are gathered into "changed the …".
 type Part = { order: number; verb?: string; noun?: string }
 
+// The nouns in "changed the …", in the `activity` context so a language can give each
+// its article ("das Fälligkeitsdatum und die Priorität"); the plain words stay for
+// other views. A literal t() per noun, so the extractor sees each context key.
+const NOUN_TEXT: Record<string, () => string> = {
+  'due date': () => t('due date', { context: 'activity' }), project: () => t('project', { context: 'activity' }),
+  priority: () => t('priority', { context: 'activity' }), assignee: () => t('assignee', { context: 'activity' }),
+  labels: () => t('labels', { context: 'activity' }), notes: () => t('notes', { context: 'activity' }),
+  estimate: () => t('estimate', { context: 'activity' }), 'repeat rule': () => t('repeat rule', { context: 'activity' }),
+  'parent task': () => t('parent task', { context: 'activity' }), section: () => t('section', { context: 'activity' }),
+  order: () => t('order', { context: 'activity' }),
+}
+
 const FIELD_NOUNS: Record<string, [number, string]> = {
   due: [3, msg('due date')], project_id: [4, msg('project')], priority: [5, msg('priority')], assignee_id: [6, msg('assignee')], labels: [7, msg('labels')],
   description: [8, msg('notes')], notes_doc: [8, msg('notes')], estimate_minutes: [8, msg('estimate')], recurrence: [8, msg('repeat rule')],
@@ -89,11 +102,12 @@ function partsOf(ev: ActivityEvent): Part[] {
 /**
  * The run's sentence, e.g. "You renamed the task and changed the due date and
  * priority". At most three changes are named; the rest read "and N more".
+ * `self` when the reader made the run (isOwnEvent), for languages that conjugate.
  */
-export function summarizeRun(run: ActivityRun, actorName: string): string {
+export function summarizeRun(run: ActivityRun, actorName: string, self = false): string {
   if (run.type === 'comment') {
     const kind = run.events[0].kind
-    return t('{actor} {action}', { actor: actorName, action: kind === 'commented' ? t('commented') : kind === 'comment_edited' ? t('edited a comment') : t('deleted a comment') })
+    return activitySentence(self, actorName, kind === 'commented' ? t('commented') : kind === 'comment_edited' ? t('edited a comment') : t('deleted a comment'))
   }
   const seen = new Set<string>()
   const parts = run.events.flatMap(partsOf).filter((p) => {
@@ -105,10 +119,10 @@ export function summarizeRun(run: ActivityRun, actorName: string): string {
   const shown = parts.slice(0, 3)
   const more = parts.length - shown.length
   const verbs = shown.filter((p) => p.verb).map((p) => t(p.verb!))
-  const nouns = shown.filter((p) => p.noun).map((p) => t(p.noun!))
+  const nouns = shown.filter((p) => p.noun).map((p) => NOUN_TEXT[p.noun!]?.() ?? t(p.noun!))
   const clauses = [...verbs]
   if (nouns.length) clauses.push(t('changed the {fields}', { fields: formatList(nouns) }))
   let text = formatList(clauses)
   if (more > 0) text = t('{text} and {n} more', { text, n: more })
-  return t('{actor} {action}', { actor: actorName, action: text })
+  return activitySentence(self, actorName, text)
 }

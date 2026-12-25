@@ -11,6 +11,7 @@ import { db, useDatabase } from '../lib/db'
 import { setDateTime } from '../lib/dates'
 import { setListDisplay } from '../lib/listDisplay'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
+import { createView } from '../lib/views'
 import { click, key, mockFetch, noPublicLinks, render, waitFor } from '../ui/test-utils'
 import { bulkToast, hideBulkToast } from './bulk/toastStore'
 import { resetCollapsedGroups } from './collapsedGroups'
@@ -99,6 +100,34 @@ describe('Today', () => {
     expect(titles()).toEqual(['Late', 'Report', 'Agenda', 'Plants'])
     await waitFor(() => document.activeElement?.getAttribute('data-row-layout') !== null && document.activeElement?.getAttribute('role') === 'radio', 'focus on Rows')
     expect(await prefs()).toMatchObject({ today_group_by: '', today_sort_by: '' })
+  })
+
+  it('Also show lists a saved view’s tasks in their own group, and stores the choice for the account (today-also-shows)', async () => {
+    const view = await createView({ name: 'Picked today', query: 'p1' })
+    await createTask({ title: 'Undated pick', priority: 1 })
+    await createTask({ title: 'Dated pick', priority: 1, due: { date: TODAY } })
+    await createTask({ title: 'Report', due: { date: TODAY } })
+    await show('today')
+    await waitFor(() => titles().length === 2, 'rows')
+    await openPanel()
+    expect(options('Also show')).toEqual(['Nothing', 'Picked today'])
+    await choose('Also show', view)
+    await waitFor(() => headings().join() === 'Picked today,Today', 'the view’s group first')
+    expect(titles()).toEqual(['Dated pick', 'Undated pick', 'Report'])
+    expect((await prefs()).today_view).toBe(view)
+    await choose('Also show', '')
+    await waitFor(() => titles().join() === 'Dated pick,Report', 'back to the dates')
+  })
+
+  it('Wait for start times is off by default and stored for the account when switched on (#3195)', async () => {
+    await createTask({ title: 'Report', due: { date: TODAY } })
+    await show('today')
+    await waitFor(() => titles().length === 1, 'rows')
+    await openPanel()
+    const sw = () => panel()!.querySelector('[data-display-start-hold] [role="switch"]')!
+    expect(sw().getAttribute('aria-checked')).toBe('false')
+    await click(sw())
+    await waitFor(async () => (await prefs()).start_time_hold === 'on', 'stored')
   })
 
   it('r g p then r g t: by priority, then by time of day, with the panel\'s words; r o m is Manual order (day-manual-order)', async () => {

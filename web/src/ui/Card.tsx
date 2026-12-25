@@ -1,6 +1,7 @@
 // Card and Badge (OpenSpec change ui-primitives, design D9 / "Surfaces and data display").
 import type { HTMLAttributes, ReactNode } from 'react'
 import { hueFor, type HueName } from './tokens/palette'
+import { Icon, type IconName } from './Icon'
 import { Tooltip } from './Tooltip'
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
@@ -25,11 +26,13 @@ export interface BadgeProps {
   color?: string | null
   /** soft: tinted background with readable text; solid: a coloured dot before the text. */
   tone?: 'soft' | 'solid'
+  /** A 12 px icon before the text, kept on the text's line when the text truncates. */
+  icon?: IconName
   className?: string
   title?: string
 }
 
-export function Badge({ children, hue, color, tone = 'soft', className, title }: BadgeProps) {
+export function Badge({ children, icon, hue, color, tone = 'soft', className, title }: BadgeProps) {
   const name = hue ?? (color ? hueFor(color) : 'slate')
   const badge = (
     <span
@@ -38,6 +41,7 @@ export function Badge({ children, hue, color, tone = 'soft', className, title }:
       className={`inline-flex max-w-full items-center gap-1.5 rounded-chip px-2 py-0.5 text-meta font-medium ${tone === 'soft' ? 'bg-hue-soft text-hue' : 'border border-default text-default'}${className ? ` ${className}` : ''}`}
     >
       {tone === 'solid' && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-hue-solid" />}
+      {icon && <Icon name={icon} size="xs" />}
       <span className="truncate">{children}</span>
     </span>
   )

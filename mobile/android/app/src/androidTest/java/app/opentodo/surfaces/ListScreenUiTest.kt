@@ -154,7 +154,7 @@ class ListScreenUiTest {
         compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Call the plumber ☎, Today", substring = true))
         val row = compose.onNodeWithContentDescription("Call the plumber ☎, Today", substring = true).fetchSemanticsNode()
         val labels = row.config[SemanticsActions.CustomActions].map { it.label }
-        assertEquals(listOf("Complete", "Schedule…", "Priority 2", "Priority 3", "No priority", "Move to project", "Move to Trash"), labels)
+        assertEquals(listOf("Complete", "Schedule…", "Tomorrow", "Priority 2", "Priority 3", "No priority", "Move up", "Move down", "Move to project", "More actions…", "Move to Trash"), labels)
         // A custom action sends what the view prepared, as the menu does.
         compose.runOnIdle { row.config[SemanticsActions.CustomActions].first { it.label == "Schedule…" }.action() }
         compose.waitForIdle()

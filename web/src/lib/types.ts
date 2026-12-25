@@ -179,6 +179,13 @@ export interface Task extends TaskFields {
    */
   completed_by?: string | null
   /**
+   * Account id of whoever created the task, or null when unknown (OpenSpec change
+   * `task-created-by`): written in the creating batch, never changed after; an
+   * occurrence record or a split piece carries its series' value. Optional on rows
+   * stored before the field; read it with `?? null`.
+   */
+  created_by?: string | null
+  /**
    * Custom field values keyed by definition id (OpenSpec `custom-fields`, design D2).
    * Each entry is its own op `fields.<id>` on the wire, so entries converge one by one;
    * `applyOps` folds them in here and `mutateMany` unfolds a partial `fields` patch.
@@ -553,6 +560,8 @@ export interface Label extends LabelFields {
   id: string
   name: string
   color: string
+  /** A name from the icon catalogue, or null/absent for the colour dot (OpenSpec change label-icons). */
+  icon?: string | null
   position: number
   created_at: number
   deleted_at: number | null
@@ -606,9 +615,9 @@ export const SORT_DIR_OPTIONS: readonly SortDir[] = ['asc', 'desc']
 export type ViewLayout = 'list' | 'board'
 export const VIEW_LAYOUTS: readonly ViewLayout[] = ['list', 'board']
 /** What a row can show beside its title (views-and-display D3), in the display panel's order. */
-export type RowProperty = 'date' | 'project' | 'labels' | 'estimate' | 'assignee' | 'deadline' | 'start' | 'origin' | 'energy' | 'notes' | 'workspace'
+export type RowProperty = 'date' | 'project' | 'labels' | 'estimate' | 'assignee' | 'deadline' | 'start' | 'origin' | 'energy' | 'notes' | 'priority_details' | 'workspace'
 /** The properties every page's Show on rows offers, shown until hidden. */
-export const ROW_PROPERTIES: readonly RowProperty[] = ['date', 'project', 'labels', 'estimate', 'assignee', 'deadline', 'start', 'origin', 'energy', 'notes']
+export const ROW_PROPERTIES: readonly RowProperty[] = ['date', 'project', 'labels', 'estimate', 'assignee', 'deadline', 'start', 'origin', 'energy', 'notes', 'priority_details']
 /**
  * A view's opt-in properties (row-workspace-chip D1): hidden until shown, stored in
  * hidden_props as `+name` while shown. Only views offer them.
@@ -658,6 +667,8 @@ export interface View extends ViewFields {
   row_layout?: string
   /** List layout only: 'nested' shows a match under its matching parent (GitHub issue 1108); else the flat list. */
   subtasks?: string
+  /** 'first' puts tasks without a date first under a date order or grouping (GitHub issue #3264); else last. */
+  undated?: string
   created_at: number
   deleted_at: number | null
   /** Workspace id (OpenSpec change `workspaces`), null or absent for the default workspace. Read with `Partition` from lib/workspaces.ts. */
@@ -680,7 +691,8 @@ export interface OnDropRule {
   add_labels?: string[]
   remove_labels?: string[]
   priority?: Priority
-  due?: (typeof RULE_DUE)[number]
+  /** A word, or a number of days from today (a "Rest of the week" column: date-board). */
+  due?: (typeof RULE_DUE)[number] | { in_days: number }
   start?: (typeof RULE_START)[number]
   section?: { project_id: string; section_id: string | null }
   state?: (typeof RULE_STATE)[number]
@@ -745,6 +757,8 @@ export interface RuleActions extends Omit<OnDropRule, 'due'> {
   comment?: { text: string }
   notify?: true
   webhook?: { webhook_id: string }
+  /** A routine's Change tasks step only (ruleval.ParseStepActions): move the tasks to the Trash. */
+  trash?: true
 }
 
 /** One run of an automation rule (GET /api/v1/rules/{id}/runs); titles are never stored. */
@@ -1176,6 +1190,12 @@ export interface UserPrefs extends UserPrefsFields {
   task_open?: string
   /** Click a task to (click-default D1): 'select' or 'open'; '' and anything else follow the server's default. */
   row_click?: string
+  /** #3311: "never" keeps a double-clicked or Enter-ed task in the side panel instead of opening its page. */
+  panel_page?: string
+  /** #3273: a saved view whose open tasks Today also lists under the focus; '' or an unknown view is none. */
+  today_view?: string
+  /** #3195: 'on' keeps a task due today out of Today until its start time; '' and anything else list it all day. */
+  start_time_hold?: string
   /** The account's task row layout (row-layouts D1): 'line' or 'detailed'; '' and anything else read as 'line'. */
   row_layout?: string
   /** Today's agenda of calendar events (today-agenda D1): 'shown' shows it; '' and anything else read as hidden. */
@@ -1729,10 +1749,13 @@ export interface IssueRun {
   partial: boolean
 }
 
+/** The issue trackers a connection can read (issue-providers). */
+export type IssueProvider = 'github' | 'gitlab' | 'gitea' | 'jira' | 'linear' | 'trello' | 'redmine' | 'openproject' | 'deck' | 'azure' | 'clickup'
+
 /** One issue connection as the server reports it: never the token, only token_set. */
 export interface IssueConnection {
   id: string
-  provider: 'github' | 'gitlab'
+  provider: IssueProvider
   host: string
   name: string
   project_id: string | null
@@ -1758,7 +1781,7 @@ export interface IssueConnection {
 
 /** The body of creating or changing an issue connection; `token` only when typed. */
 export interface IssueConnectionInput {
-  provider?: 'github' | 'gitlab'
+  provider?: IssueProvider
   host?: string
   token?: string
   name?: string

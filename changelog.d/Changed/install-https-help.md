@@ -1,0 +1,1 @@
+- **Installing the app explains `http://` addresses.** A new page, Install and offline on an http address, says why the browser offers no install and no offline use on a plain `http://` address at home, and how to give the server an `https://` one.

@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -340,4 +341,39 @@ func TestVaultNotesCommand(t *testing.T) {
 	if !strings.Contains(readFile(t, filepath.Join(dir, "Notes", "Recipes.md")), "opentodo-id:") {
 		t.Error("Recipes.md lost its id after off and on")
 	}
+}
+
+// A whole Obsidian vault (OpenSpec change obsidian-whole-vault): init --whole
+// takes a folder full of notes, folders become projects, lines get ids in
+// place; a sync that would trash more than 20 tasks exits 2 until --allow-trash.
+func TestVaultWhole(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	dir := t.TempDir()
+	meeting := filepath.Join(dir, "Work", "Meeting.md")
+	writeFile(t, meeting, "# Call\n\n- [ ] Send the offer\nNotes stay.\n")
+	var chores strings.Builder
+	for i := 1; i <= 21; i++ {
+		fmt.Fprintf(&chores, "- [ ] Chore %d\n", i)
+	}
+	writeFile(t, filepath.Join(dir, "Chores.md"), chores.String())
+	out := h.mustRun("vault", "init", dir, "--whole")
+	if !strings.Contains(out, "is a whole vault: 1 folders are projects and 22 tasks have a line") {
+		t.Fatalf("init output %q", out)
+	}
+	got := readFile(t, meeting)
+	if !strings.HasPrefix(got, "# Call\n\n- [ ] Send the offer 🆔 ") || !strings.HasSuffix(got, "\nNotes stay.\n") {
+		t.Fatalf("Meeting.md:\n%s", got)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "Work.md")); err == nil {
+		t.Fatal("a whole vault wrote a project file")
+	}
+	if code, _, errb := h.run("vault", "notes", "on", "--vault", dir); code != ExitUsage || !strings.Contains(errb, "whole vault") {
+		t.Fatalf("notes on: %d %q", code, errb)
+	}
+	writeFile(t, filepath.Join(dir, "Chores.md"), "All done.\n")
+	if code, _, errb := h.run("vault", "sync", dir); code != ExitUsage || !strings.Contains(errb, "--allow-trash") {
+		t.Fatalf("brake: %d %q", code, errb)
+	}
+	h.mustRun("vault", "sync", dir, "--allow-trash")
 }

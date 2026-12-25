@@ -91,4 +91,50 @@ describe('the vault in the plugin', () => {
     await until(() => notices.length > 1)
     expect(notices[1].message).toBe('The vault is up to date.')
   })
+  it('the whole vault: a preview first, then lines get ids where they are, and a sync that would trash many tasks waits for a yes', async () => {
+    const h = await seeded()
+    h.app.folders.add('Daily')
+    h.app.folders.add('Chores')
+    h.app.files.set('Daily/2026-11-02.md', '# Monday\n\n- [ ] Call the bank\nSome prose.\n')
+    const chores = Array.from({ length: 25 }, (_, i) => `- [ ] Chore ${i + 1}`).join('\n') + '\n'
+    h.app.files.set('Chores/List.md', chores)
+    const tab = tabOf(h)
+    const el = tab.containerEl
+    const select = [...el.querySelectorAll('select')].at(-1) as HTMLSelectElement
+    const whole = [...select.options].find((o) => o.textContent === 'The whole vault: folders become projects')!
+    select.value = whole.value
+    select.dispatchEvent(new Event('change'))
+    button(el, 'Turn on')!.click()
+    await until(() => document.querySelector('.opentodo-confirm') !== null)
+    const modal = document.querySelector('.opentodo-confirm') as HTMLElement
+    expect(modal.textContent).toContain('26 task lines in your notes become tasks, and 2 folders become projects')
+    expect(h.app.files.get('Daily/2026-11-02.md')).toBe('# Monday\n\n- [ ] Call the bank\nSome prose.\n')
+    button(modal, 'Sync the whole vault')!.click()
+    await until(() => h.plugin.vault.status.kind === 'synced')
+    expect(h.plugin.vault.folder()).toBe('')
+    expect(h.app.files.get('Daily/2026-11-02.md')).toMatch(/^# Monday\n\n- \[ \] Call the bank 🆔 [0-9a-f-]+\nSome prose\.\n$/)
+    expect(h.app.files.get('OpenTodo.md')).toContain('- [ ] Water the plants [project:: Home] 🆔 t-1')
+    expect(h.app.files.get('.opentodo/backup/Daily/2026-11-02.md')).toBe('# Monday\n\n- [ ] Call the bank\nSome prose.\n')
+
+    h.app.files.set('Chores/List.md', 'Done with chores.\n')
+    await h.plugin.vault.run('command')
+    expect(h.plugin.vault.status).toEqual({ kind: 'trash', n: 25, lines: 0 })
+    tab.display()
+    expect(el.textContent).toContain('25 task lines are gone from your notes')
+    button(el, 'Move them to the Trash')!.click()
+    await until(() => h.plugin.vault.status.kind === 'synced')
+    expect(h.server.tasks().filter((t) => String(t.title).startsWith('Chore') && t.deleted_at).length).toBe(25)
+
+    // Deleted in OpenTodo: the lines go, past 20 only once allowed.
+    h.app.files.set('Chores/Again.md', Array.from({ length: 25 }, (_, i) => `- [ ] Errand ${i + 1}`).join('\n'))
+    await h.plugin.vault.run('command')
+    for (const t of h.server.tasks().filter((t) => String(t.title).startsWith('Errand'))) h.server.put('task', String(t.id), { deleted_at: Date.now() }, Date.now() + 1000)
+    await h.plugin.vault.run('command')
+    expect(h.plugin.vault.status).toEqual({ kind: 'trash', n: 0, lines: 25 })
+    tab.display()
+    expect(el.textContent).toContain('25 tasks deleted in OpenTodo still have lines in your notes')
+    button(el, 'Take them out')!.click()
+    await until(() => h.plugin.vault.status.kind === 'synced')
+    expect(h.app.files.get('Chores/Again.md')).toBe('')
+  })
 })

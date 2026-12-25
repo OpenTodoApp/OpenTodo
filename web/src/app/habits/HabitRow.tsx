@@ -21,6 +21,7 @@ import { TargetBar } from './TargetBar'
 import { openSetAmount } from './amountStore'
 import { CheckInNote } from './CheckInNote'
 import { openDayNote } from './dayNoteStore'
+import { openHabitForm } from './habitFormStore'
 
 /** Where the current occurrence stands today: kept today, due (today or earlier), or later. */
 export type CheckState = 'kept' | 'due' | 'later'
@@ -59,6 +60,15 @@ export function checkInItems(series: Task, state: CheckState, today: string): Ac
     { kind: 'action', id: 'done', label: t('Check in'), icon: 'check', shortcut: 'Space', onSelect: () => checkInWithUndo(series.id, false) },
     { kind: 'action', id: 'tiny', label: series.habit_tiny ? t('Log the tiny version: {tiny}', { tiny: series.habit_tiny }) : t('Log the tiny version'), icon: 'circle', shortcut: 'Shift+Space', onSelect: () => checkInWithUndo(series.id, true) },
     ...(state === 'due' && !habitTarget(series) ? [{ kind: 'action' as const, id: 'skip', label: t('Skip this day'), icon: 'arrow-right' as const, onSelect: () => skipWithUndo(series.id) }] : []),
+  ]
+}
+
+/** The habit's full actions, shared by the board and Today's cards. */
+export function habitActionItems(series: Task, state: CheckState, today: string): ActionItem[] {
+  return [
+    ...checkInItems(series, state, today),
+    { kind: 'action', id: 'open', label: t('Open'), icon: 'panel-right', onSelect: () => openHabit(series.id) },
+    { kind: 'action', id: 'edit', label: t('Edit…'), icon: 'pencil', onSelect: () => openHabitForm({ taskId: series.id }) },
   ]
 }
 

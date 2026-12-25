@@ -1,0 +1,1 @@
+- **Today's habits are one-line pills.** On a wide screen each habit is a small ring and its whole name, without a border, wrapping onto more lines instead of folding into "+N"; hover a pill for its measure. The phone keeps its one Habits row.

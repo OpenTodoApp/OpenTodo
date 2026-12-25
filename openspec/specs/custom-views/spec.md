@@ -277,7 +277,7 @@ Every saved view SHALL have one action menu, the same in the sidebar, the views 
 - **THEN** its row shows its mark, "Deep work", 2 and its menu button, with no query and no Pin or Unpin button, and its menu offers "Unpin from sidebar"
 
 ### Requirement: On-drop rule
-A list view SHALL carry an optional on-drop rule of at most one choice per kind: `add_labels` and `remove_labels` (label ids), `priority` (1 to 4), `due` (`today`, `tomorrow`, `next-week`, `clear`), `start` (`someday`, `clear`), `section` (a project id and one of its sections or none) and `state` (`complete`, `reopen`). It SHALL be edited on the board, synced as one view field that works offline and converges whole by last-writer-wins, and SHALL act only on a drop.
+A list view SHALL carry an optional on-drop rule of at most one choice per kind: `add_labels` and `remove_labels` (label ids), `priority` (1 to 4), `due` (`today`, `tomorrow`, `next-week`, `clear`, or `{in_days: n}` from 0 to 365 days after today; a drop keeps the due time), `start` (`someday`, `clear`), `section` (a project id and one of its sections or none) and `state` (`complete`, `reopen`). It SHALL be edited on the board, synced as one view field that works offline and converges whole by last-writer-wins, and SHALL act only on a drop.
 
 #### Scenario: Edit a column's rule
 - **WHEN** the user opens Arrange on a board, chooses Rule on the panel "Errands" and sets "add label errand" and "due today"
@@ -290,6 +290,10 @@ A list view SHALL carry an optional on-drop rule of at most one choice per kind:
 #### Scenario: Rule names a deleted label
 - **WHEN** a rule adds the label "errand" and that label is deleted afterwards
 - **THEN** the rule editor shows the label as removed, a drop adds nothing for it, and the other parts of the rule still apply
+
+#### Scenario: Day after tomorrow
+- **WHEN** on Wednesday 2026-10-14 a task due 2026-10-22 at 09:30 is dropped on a column whose rule is `due: {in_days: 2}`
+- **THEN** it is due Friday 2026-10-16 at 09:30
 
 ### Requirement: Dropping a card applies the rule
 Dropping a card on a panel with a rule SHALL apply the rule to that task as one batch of ordinary field operations following the single-task rules (a completion rolls a recurring task forward and completes open subtasks; a date un-parks; a project change clears the section; labels are read just before being written and written whole), applied locally first, queued while offline, converging per field by last-writer-wins. A change the task already has SHALL not be written.
@@ -567,7 +571,7 @@ The Views page SHALL list, before the saved views, the built-in views Waiting, S
 - **THEN** it lists Waiting and Someday, and no Assigned to me
 
 ### Requirement: A view's tasks over the API
-The API SHALL expose `GET /api/v1/views/{id}/tasks`, answering the tasks a list view matches at the time of the request as `{tasks, warnings}`: each task in the shape of `GET /api/v1/tasks`, ordered by the view's `sort_by` and `sort_dir` with the app's ties (due, priority, position, id) and the view's manual order for `position`, and `warnings` naming unknown labels, projects, fields and workspaces. The server SHALL evaluate the query with the same rules as a device: open tasks only unless the query names a state or the view shows completed matches, tasks of the view's workspace (the default workspace when the view has none), and never tasks of archived projects or graduated habits; "today" is the user's logical today in the time zone their devices last reported. The route SHALL be read-only, writing no operation; a device's change is reflected once it has synced. It SHALL require authentication, SHALL answer 404 `not_found` for an unknown or deleted view, 400 `invalid_input` for a dashboard or a query that no longer parses, 409 `encryption_enabled` for an end-to-end encrypted account, and 403 `token_restricted` for a token limited to workspaces.
+The API SHALL expose `GET /api/v1/views/{id}/tasks`, answering the tasks a list view matches at the time of the request as `{tasks, warnings}`: each task in the shape of `GET /api/v1/tasks`, ordered by the view's `sort_by` and `sort_dir` with the app's ties (due, priority, position, id) and the view's manual order for `position`, and `warnings` naming unknown labels, projects, fields and workspaces. The server SHALL evaluate the query with the same rules as a device: open tasks only unless the query names a state or the view shows completed matches, tasks of the view's workspace (the default workspace when the view has none), and never tasks of archived projects or graduated habits; "today" is the user's logical today in the time zone their devices last reported. The route SHALL be read-only, writing no operation; a device's change is reflected once it has synced. It SHALL require authentication, SHALL answer 404 `not_found` for an unknown or deleted view, 400 `invalid_input` for a dashboard or a query that no longer parses, and 409 `encryption_enabled` for an end-to-end encrypted account. A workspace-limited token SHALL read only its own workspaces, including member names used to match a query. An out-of-scope view SHALL answer 404. Offline changes take effect after sync.
 
 #### Scenario: A companion app shows a view
 - **WHEN** a client with a bearer token asks for the tasks of a view `@errands` sorted by due date ascending
@@ -588,6 +592,14 @@ The API SHALL expose `GET /api/v1/views/{id}/tasks`, answering the tasks a list 
 #### Scenario: Encrypted account
 - **WHEN** an end-to-end encrypted account's client asks for a view's tasks
 - **THEN** the response is 409 `encryption_enabled`, since the server cannot read the query
+
+#### Scenario: A restricted token reads a list
+- **WHEN** a token for Work requests a list in Work and another in Home
+- **THEN** the first returns only Work matches and the second answers 404
+
+#### Scenario: The saved list's workspace is unavailable
+- **WHEN** a client evaluates a saved list whose explicit workspace has been deleted or is outside the token's reach
+- **THEN** the server answers 404 without widening the list to other workspaces
 
 ### Requirement: Group by workspace
 A list view and the New view page SHALL offer **Workspace** under Group by when the account has more than one workspace, or when the view is already grouped by it. Grouped by workspace, each task SHALL be listed under the workspace it belongs to by the workspace rules (its project's workspace, else its parent task's, else its own), one group per workspace that holds a result, headed with the workspace's name and in the order the workspaces are listed; on the Board layout each group SHALL be a column. A drag between workspace groups SHALL change only the task's place in the view's own order, never its workspace. The grouping SHALL be stored as the view's `group_by` `workspace`, written as an operation that works offline and converges per field by last-writer-wins; a client that does not know it SHALL show the view grouped by project without rewriting it. `/api/v1/views` SHALL accept `"group_by":"workspace"` on create and patch with the same authentication and error rules as every other option.
@@ -637,3 +649,70 @@ When the user has more than one workspace, or while the view shows it, the "Show
 #### Scenario: API
 - **WHEN** a script PATCHes `{"hidden_props":["+workspace"]}` on a list view with a bearer token
 - **THEN** the view is updated, and `{"hidden_props":["+colour"]}` is rejected with 400
+
+### Requirement: Project start view
+The start view choices in Settings SHALL include a Projects group listing the current workspace's projects that are neither deleted nor archived, in the sidebar's order with each sub-project indented under its parent. A project start view SHALL open that project when the app opens at its root, as every start view does; a deep link, a notification tap and a reload of another page SHALL keep their page. It SHALL be kept in local device state, never synced and never written as an operation. When the project is deleted or archived, the Inbox SHALL open with the notice that the start view was removed and the choice SHALL return to the Inbox. When the project belongs to another workspace than the current one, the Inbox SHALL open without a notice and the choice SHALL stay.
+
+#### Scenario: Open on a project
+- **WHEN** the user chooses the "Home" project as the start view on their laptop and opens the app again
+- **THEN** "Home" opens first on the laptop, while the phone still opens on its own start view
+
+#### Scenario: A deleted project falls back
+- **WHEN** the start view project is deleted on another device and this device syncs and opens again
+- **THEN** the Inbox opens with the notice, and Settings shows the Inbox as the start view
+
+#### Scenario: Another workspace
+- **WHEN** the start view is the "Sprint" project in Work and the app opens while Home is the current workspace
+- **THEN** the Inbox opens with no notice, and the start view is still "Sprint"
+
+### Requirement: Tasks without a date first or last in a view
+A saved view's Display options SHALL offer, under More options, **No date** with "At the bottom", the default, and "At the top", stored on the view as `undated` ("first" or empty; the views API also accepts "last") and applied like on a project page (`list-display-options` "Tasks without a date first or last") to the view's order by due date, deadline or a date field and to its grouping by due date or deadline.
+
+#### Scenario: A view with undated tasks first
+- **WHEN** the view "Errands" is grouped by due date and the user picks No date → At the top
+- **THEN** its "No date" group comes first, and the view's API record reads `"undated": "first"`
+
+### Requirement: Week ahead template
+The Week ahead template SHALL create four unpinned saved filters over the due date, each with its rule, and one pinned board of the four in this order: **Today** `due <= today` (overdue included) with due today, **Tomorrow** `tomorrow` with due tomorrow, **Rest of the week** `due > tomorrow & due <= this week` with due in two days, and **Later** `due > this week` with due next week. Each query SHALL parse under the published grammar on the client and the server.
+
+#### Scenario: Columns by due date
+- **WHEN** on Wednesday 2026-10-14, with weeks from Monday, the board shows tasks due 2026-10-12, 2026-10-14, 2026-10-15, 2026-10-17 and 2026-10-22 and one undated task
+- **THEN** the first two are in Today, then one each in Tomorrow, Rest of the week and Later, and the undated task is in none
+
+### Requirement: Evaluate an unsaved task query
+Authenticated clients SHALL be able to POST a non-empty `query` to `/api/v1/tasks/query`, optionally with `workspace_id` and `show_completed`. The response SHALL match a list with the same settings, including warnings and default sort. Omitting the workspace searches every visible workspace. A token SHALL see only its allowed workspaces, including in name lookups. The read creates no operations or view. Changes made offline converge into the results when synced.
+
+#### Scenario: A preview matches the saved list
+- **WHEN** a read token previews `available & p1` for Work
+- **THEN** tasks and warnings match those of a saved list in Work with that query
+
+#### Scenario: No credentials
+- **WHEN** an anonymous client requests a preview
+- **THEN** the server answers 401
+
+#### Scenario: Invalid preview
+- **WHEN** the query is blank or malformed
+- **THEN** the server answers 400 and writes nothing
+
+#### Scenario: Private data
+- **WHEN** the workspace is unknown or outside the token's reach
+- **THEN** the server answers 404 without resolving the filter
+
+### Requirement: Task placement and availability over REST
+Authenticated reads of `GET /api/v1/tasks` SHALL accept an optional `workspace_id` selecting the effective workspace and `include_state=true` requesting `task_state` keyed by returned task ID. State SHALL describe workspace, availability, dependency blocking, sequence waiting and the count of tasks blocked, using visible rows and the user's logical day. The server SHALL use its existing workspace, flow and dependency rules. Task responses SHALL omit dependency, parent and series links to tasks outside a token's workspace limit. This read writes no operations. Offline edits become visible after sync and devices converge through the usual operations.
+
+#### Scenario: Inherited workspace
+- **WHEN** a client asks for Work's tasks
+- **THEN** the list includes Work's Inbox tasks, their subtasks and tasks of nested Work projects
+
+#### Scenario: Dependencies outside a project filter
+- **WHEN** a client requests state for a project and an open prerequisite is visible in another project
+- **THEN** the dependent task is blocked and unavailable
+
+#### Scenario: A prerequisite in another readable workspace
+- **WHEN** a token can read Work and Personal and a Work task has only one blocker, an open Personal task
+- **THEN** the Work task is blocked without a workspace filter and available with `workspace_id` set to Work, provided it is otherwise ready
+
+#### Scenario: Hidden dependency
+- **WHEN** a token limited to Work reads a Work task that depends on a personal task outside Work
+- **THEN** the personal task ID is absent from the returned dependencies and the hidden task does not affect the reported availability

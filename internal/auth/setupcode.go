@@ -94,8 +94,9 @@ func (s *Service) PrepareSetupCode(ctx context.Context) (string, error) {
 	return c[0:4] + "-" + c[4:8] + "-" + c[8:12] + "-" + c[12:16], nil
 }
 
-// SetSetupCodeRequired turns the setup code on (OPENTODO_SETUP_CODE=required,
-// OpenSpec change auth-hardening, D6); it is off by default.
+// SetSetupCodeRequired turns the setup code on or off (OPENTODO_SETUP_CODE,
+// OpenSpec changes auth-hardening D6 and setup-code-by-default). The config
+// turns it on unless OPENTODO_SETUP_CODE=off.
 func (s *Service) SetSetupCodeRequired(on bool) { s.setupCodeOn = on }
 
 // SetupCodeRequired reports whether a first registration that does not come

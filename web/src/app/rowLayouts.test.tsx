@@ -53,6 +53,27 @@ describe('the priority mark', () => {
   })
 })
 
+describe('hidden priority details', () => {
+  it.each(['line', 'detailed'] as const)('keeps one accessible priority and the same circle in %s', async (layout) => {
+    setPriorityNames(['Must', '', '', ''])
+    const shown = task({ id: 'shown', title: 'Visible priority', priority: 1 })
+    const hidden = task({ id: 'hidden', title: 'Hidden priority', priority: 1 })
+    const r = await render(<ul>
+      <TaskRow task={shown} selected={false} showProject={false} onToggle={noop} onOpen={noop} layout={layout} />
+      <TaskRow task={hidden} selected={false} showProject={false} onToggle={noop} onOpen={noop} layout={layout} hidden={['priority_details']} />
+    </ul>)
+    const row = r.container.querySelector('[data-task-id="hidden"]')!
+    expect(r.container.querySelector('[data-task-id="shown"] [data-priority-mark]')).not.toBeNull()
+    expect(row.querySelector('[data-priority-mark]')).toBeNull()
+    expect(row.querySelector('[data-row-details]')).toBeNull()
+    expect(visibleText(row)).not.toContain('Must')
+    expect(spokenText(row).match(/Must, priority 1/g)).toHaveLength(1)
+    expect(row.querySelector('[data-check-mark]')?.className)
+      .toBe(r.container.querySelector('[data-task-id="shown"] [data-check-mark]')?.className)
+    await r.unmount()
+  })
+})
+
 describe('the circle (priority-ring-fill, issue #1674)', () => {
   it('fills a P1 circle more than a P2 one, and leaves P3, P4 and a completed P1 empty of the priority', async () => {
     const r = await render(<ul>

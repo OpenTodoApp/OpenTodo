@@ -6,6 +6,7 @@
 import 'fake-indexeddb/auto'
 import { act, useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { db } from '../lib/db'
 import { getTask } from '../lib/localData'
 import { createTask, resetDeviceId } from '../lib/ops'
@@ -214,6 +215,23 @@ describe('the planning list is remembered', () => {
     await r.unmount()
   })
 
+  // plan-list-resizable (GitHub issue #3234): docked, the list has its own handle and width.
+  it('the planning list has its own resize handle', async () => {
+    const r = await render(<><Calendar /><PanelHost /></>)
+    await openPlanList()
+    const handle = planList()!.querySelector<HTMLElement>('[data-panel-resize]')!
+    expect(handle.getAttribute('aria-label')).toBe('Resize the planning list')
+    expect(document.documentElement.hasAttribute('data-plan-docked')).toBe(true)
+    await key(handle, 'ArrowLeft')
+    expect(Number(localStorage.getItem('opentodo.planPanel.width'))).toBeGreaterThan(0)
+    expect(localStorage.getItem('opentodo.taskPanel.width')).toBeNull()
+
+    await key(document.body, 'Escape')
+    await waitFor(() => panelOccupant() === null)
+    expect(document.documentElement.hasAttribute('data-plan-docked')).toBe(false)
+    await r.unmount()
+  })
+
   it('does not open by itself on a phone', async () => {
     const r = await render(<><Calendar /><PanelHost /></>)
     await openPlanList()
@@ -351,3 +369,6 @@ describe('tap to place from the planning list', () => {
     await r.unmount()
   })
 })
+
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page') })

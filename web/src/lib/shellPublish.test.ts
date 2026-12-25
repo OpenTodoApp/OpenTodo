@@ -3,9 +3,9 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, widgetTasks } from './shellPublish'
+import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellViews, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, widgetTasks } from './shellPublish'
 import { progressMap } from './subtasks'
-import type { Reminder, Task, Workspace } from './types'
+import type { Label, Project, Reminder, Task, View, Workspace } from './types'
 import type { WorkspaceState } from './workspaces'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
@@ -136,8 +136,8 @@ describe('the widgets\' Today list', () => {
     task('done', { due: { date: today }, completed_at: NOW }),
   ]
 
-  // From @sibbl's #2913 (#2910): a target habit's series date is never a missed day.
-  it.each(['week', 'month'] as const)('keeps a %s target habit out of the overdue rows', (period) => {
+  // From @sibbl's #2913 (#2910), widened by #3482: a habit's series date is never a missed day.
+  it.each(['week', 'month'] as const)('keeps habits out of the overdue rows (%s target)', (period) => {
     const due = { date: '2026-12-06', time: '09:00' }
     const rows = [
       task('run', { habit: true, recurrence: 'every day', habit_period: period, habit_target: 1, due }),
@@ -149,8 +149,9 @@ describe('the widgets\' Today list', () => {
     const run = w.tasks.find((r) => r.id === 'run')
     expect(run).toMatchObject({ overdue: false, due: due.date, time: '09:00' })
     expect(run).not.toHaveProperty('date')
-    expect(w.overdue).toBe(2)
-    expect(shellWidget(rows, '2026-12-13', now, true)).toMatchObject({ count: 3, overdue: 2, tasks: [] })
+    expect(w.tasks.find((r) => r.id === 'scheduled')).toMatchObject({ overdue: false })
+    expect(w.overdue).toBe(1)
+    expect(shellWidget(rows, '2026-12-13', now, true)).toMatchObject({ count: 3, overdue: 1, tasks: [] })
   })
 
   it('lists today and overdue open tasks with title, time and priority', () => {
@@ -455,6 +456,13 @@ describe('the Project widget (android-project-widget D1)', () => {
     ])
   })
 
+  it('follows each project\'s Display options order, subtasks still after their parent (#3230)', () => {
+    const displays = new Map([['garden', { sortBy: 'due' as const, sortDir: 'asc' as const }]])
+    expect(shellProjects(tasks, projects, false, progressMap(tasks), displays)[0].tasks.map((x) => x.id)).toEqual(['plan', 'measure', 'seeds'])
+    const desc = new Map([['garden', { sortBy: 'position' as const, sortDir: 'desc' as const }]])
+    expect(shellProjects(tasks, projects, false, progressMap(tasks), desc)[0].tasks.map((x) => x.id)).toEqual(['plan', 'measure', 'seeds'])
+  })
+
   it('caps the projects at 50 and the rows at 20, counting every open task', () => {
     const many = Array.from({ length: 60 }, (_, n) => project(`p${String(n).padStart(2, '0')}`, n))
     const rows = Array.from({ length: 25 }, (_, n) => task(`t${n}`, { project_id: 'p00', position: n } as Partial<Task>))
@@ -578,5 +586,35 @@ describe('external links in a shell', () => {
     expect(window.open('https://sso.example/login', '_blank')).toBeNull()
     expect(openExternal).toHaveBeenCalledWith('https://sso.example/login')
     off()
+  })
+})
+
+// widget-saved-view (GitHub issue #3272): saved list views for the Project widget.
+describe('the Project widget\'s saved views (widget-saved-view)', () => {
+  const view = (id: string, query: string, position: number, extra: Partial<View> = {}) =>
+    ({ id, name: `View ${id}`, query, kind: 'list', position, created_at: 0, deleted_at: null, panels: [], ...extra }) as unknown as View
+  const label = { id: 'l-today', name: 'today', color: '#000', position: 0, created_at: 0, deleted_at: null } as unknown as Label
+  const tasks = [
+    task('picked', { labels: ['l-today'], priority: 1 } as Partial<Task>),
+    task('other', { labels: [] } as Partial<Task>),
+    task('done', { labels: ['l-today'], completed_at: NOW } as Partial<Task>),
+  ]
+  const ctx = { today: '2026-10-22', labels: [label], projects: [] as Project[] }
+
+  it('lists list views in the sidebar\'s order with their open matches; dashboards, deleted and broken views are left out', () => {
+    const views = [view('b', '@today', 1), view('a', 'p1', 0), view('dash', '', 2, { kind: 'dashboard' }), view('gone', '@today', 3, { deleted_at: NOW }), view('bad', '((', 4)]
+    const out = shellViews(tasks, views, ctx, false)
+    expect(out.map((v) => [v.id, v.name, v.count, v.tasks.map((x) => x.id)])).toEqual([['a', 'View a', 1, ['picked']], ['b', 'View b', 1, ['picked']]])
+  })
+
+  it('the Today widget leads with the saved view Today also shows (today-also-shows)', () => {
+    const dated = task('dated', { due: { date: '2026-10-22' } } as Partial<Task>)
+    const undated = task('undated')
+    const w = shellWidget([dated, undated], '2026-10-22', NOW, false, null, [], undefined, [undated, dated])
+    expect([w.count, w.tasks.map((x) => x.id)]).toEqual([2, ['undated', 'dated']])
+  })
+
+  it('locked: ids and counts only', () => {
+    expect(shellViews(tasks, [view('b', '@today', 0)], ctx, true)).toEqual([{ id: 'b', count: 1, tasks: [] }])
   })
 })

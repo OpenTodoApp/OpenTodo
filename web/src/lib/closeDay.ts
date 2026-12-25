@@ -9,7 +9,7 @@ import { db, type AssistantUndo } from './db'
 import { msg, t, translatedMap } from './i18n'
 import type { MethodInput } from './method/rules'
 import { keepsSubtasksNow, type Change } from './ops'
-import { carryOverOf, FOCUS_MAX, REVIEW_ID, storedFocus, TOMORROW_NOTE_MAX, type CarryOverItem, type CarryOverRecord, type FocusBefore } from './review'
+import { carryOverOf, FOCUS_MAX, REVIEW_ID, repeatsDoneOn, storedFocus, TOMORROW_NOTE_MAX, type CarryOverItem, type CarryOverRecord, type FocusBefore } from './review'
 import { canEditTasks, membershipMap, roleOf } from './sharing'
 import { compute, countedTasks, sharedIds } from './stats'
 import type { Membership, Review, Task } from './types'
@@ -48,12 +48,20 @@ export interface DaySummary {
  * local rows. `done` is Statistics' per-day count for today, so the two never
  * disagree; deleted tasks and skipped habit occurrences count nowhere.
  */
-export function daySummary(input: MethodInput, review: Pick<Review, 'focus' | 'focus_date'> | null | undefined, weekStart = 1): DaySummary {
+export function daySummary(input: MethodInput, review: Pick<Review, 'focus' | 'focus_date'> | null | undefined, weekStart = 1, picked: readonly Task[] = []): DaySummary {
   const { today } = input
   const memberships = input.memberships as Map<string, Membership>
   const archived = new Set(input.projects.filter((p) => p.archived || p.deleted_at).map((p) => p.id))
   const live = input.tasks.filter((x) => !x.deleted_at && !x.skipped && !(x.project_id && archived.has(x.project_id)))
-  const unfinished = todayList(live, today, input.me).map((task) => ({ task, editable: canEditTasks(roleOf(task.project_id, memberships)) }))
+  const listed = todayList(live, today, input.me)
+  const own = new Set(listed.map((x) => x.id))
+  const unfinished: CarryTask[] = listed.map((task) => ({ task, editable: canEditTasks(roleOf(task.project_id, memberships)) }))
+  // The saved view Today also shows (today-also-shows): its tasks count as planned, and one Today
+  // does not list by date stays as it is unless a decision is chosen for it, as a reopened row.
+  for (const task of picked) {
+    if (own.has(task.id) || task.deleted_at || task.completed_at || task.skipped || (task.project_id && archived.has(task.project_id))) continue
+    unfinished.push({ task, editable: canEditTasks(roleOf(task.project_id, memberships)), reopened: true })
+  }
   const statsInput = { tasks: input.tasks, projects: input.projects, shared: sharedIds([...memberships.values()]), me: input.me, today }
   const stats = compute(statsInput, { start: today, end: today }, weekStart)
   const done = stats.perDay.find((d) => d.date === today)?.count ?? 0
@@ -63,7 +71,8 @@ export function daySummary(input: MethodInput, review: Pick<Review, 'focus' | 'f
     .sort((a, b) => (a.completed_at ?? 0) - (b.completed_at ?? 0))
   const byId = new Map(input.tasks.filter((x) => !x.deleted_at).map((x) => [x.id, x]))
   const focus = storedFocus(review, today).map((id) => byId.get(id)).filter((x): x is Task => !!x)
-  return { planned: unfinished.length + done, done, completed, focusDone: focus.filter((x) => x.completed_at).length, focusTotal: focus.length, unfinished }
+  const repeats = repeatsDoneOn(input.tasks, today)
+  return { planned: unfinished.length + done, done, completed, focusDone: focus.filter((x) => x.completed_at || repeats.has(x.id)).length, focusTotal: focus.length, unfinished }
 }
 
 /** One carry-over decision: device state until the day is closed (close-the-day-redesign D5). */

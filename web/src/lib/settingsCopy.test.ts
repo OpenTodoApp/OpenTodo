@@ -98,7 +98,7 @@ export function catalogProblems(entries: Entry[], catalogs: Record<string, Recor
 
 const sources = import.meta.glob<string>(['../app/**/*.tsx', '!../app/**/*.test.tsx', '../ui/patterns/Settings.stories.tsx'], { query: '?raw', import: 'default', eager: true })
 const catalogs = import.meta.glob<Record<string, string>>(['../locales/*.json', '!../locales/messages.json'], { import: 'default', eager: true })
-const shipped = Object.fromEntries(Object.entries(catalogs).map(([p, c]) => [p.replace(/^.*\/(\w+)\.json$/, '$1'), c]))
+const shipped = Object.fromEntries(Object.entries(catalogs).map(([p, c]) => [p.replace(/^.*\/([\w-]+)\.json$/, '$1'), c]))
 
 describe('settings copy table', () => {
   it('holds the cards of every settings page', () => {
@@ -140,7 +140,7 @@ describe('settings copy in the sources', () => {
 
 describe('settings copy in the catalogs', () => {
   it('checks every shipped catalog', () => {
-    expect(Object.keys(shipped).sort()).toEqual(['ar', 'cs', 'de', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'zh'])
+    expect(Object.keys(shipped).sort()).toEqual(['ar', 'ca', 'cs', 'da', 'de', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'zh', 'zh-TW'])
   })
 
   it('keeps each translation of a line within 120 characters', () => {

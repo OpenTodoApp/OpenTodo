@@ -6,10 +6,10 @@
 // capabilities both sides know. The bridge comes from the platform port.
 import { resettable } from './moduleState'
 import { platform } from './platform'
-import type { ShellCapability, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
+import type { ShellCapability, ShellCapture, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
 
 // The payload types come from the bridge contract (mobile/contract/schema, bridge-contract D2).
-export type { ShellCapability, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
+export type { ShellCapability, ShellCapture, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
 
 /** What a widget row may carry besides its own fields: its deadline and subtask progress. */
 export type ShellWidgetDetails = Pick<import('../generated/bridge').ShellWidgetTodayRow, 'deadline' | 'subtasks'>
@@ -118,6 +118,34 @@ export interface OpenTodoShell {
    * Answers the state after it, `on` or `off`.
    */
   appLock?(state?: 'on' | 'off'): Promise<string> | string
+  /** apple-shortcuts D3: the lines added outside the web view that wait to become tasks, a JSON `ShellCaptures`. */
+  readCaptures?(): Promise<string> | string
+  /** apple-shortcuts D3: a JSON `ShellCaptureIds`, the captures that are tasks now; the shell forgets them. */
+  ackCaptures?(json: string): void
+  /** apple-shortcuts D1: sign-out; the shell forgets every capture. */
+  forgetCaptures?(): void
+}
+
+/** The most captures a shell keeps, and the longest line of one (apple-shortcuts D1). */
+const MAX_CAPTURES = 50
+const MAX_CAPTURE_TEXT = 500
+
+/** The captures that wait in a shell that lists `capture`; none elsewhere or when the answer cannot be read. */
+export async function readCaptures(): Promise<ShellCapture[]> {
+  const s = shell()
+  if (!s || !has('capture') || !s.readCaptures) return []
+  try {
+    const list: unknown = JSON.parse(await s.readCaptures())
+    if (!Array.isArray(list)) return []
+    return list.filter((c): c is ShellCapture => !!c && typeof c.id === 'string' && typeof c.text === 'string' && c.text.length <= MAX_CAPTURE_TEXT && Number.isFinite(c.createdAt)).slice(0, MAX_CAPTURES)
+  } catch {
+    return []
+  }
+}
+
+/** Tells the shell these captures are tasks now. */
+export function ackCaptures(ids: string[]): void {
+  if (ids.length && has('capture')) shell()?.ackCaptures?.(JSON.stringify(ids))
 }
 
 /** The app lock on this phone (`app-lock`); null outside a shell that lists it. */
@@ -258,7 +286,7 @@ export function biometricForget(): void {
   if (s && has('biometric')) s.biometricForget?.()
 }
 
-/** Sign-out: the shell drops the schedule, the widget data, the icon badge, the key behind the biometrics and the quick-add notification. */
+/** Sign-out: the shell drops the schedule, the widget data, the icon badge, the key behind the biometrics, the quick-add notification and the captures. */
 export function forgetShellData(): void {
   const s = shell()
   if (!s) return
@@ -273,6 +301,7 @@ export function forgetShellData(): void {
   if (has('push')) s.pushUnsubscribe?.()
   if (has('focus')) publishFocus(NO_FOCUS, true)
   if (has('quick-add-notification')) void quickAddNotification({ on: false, reply: false }).catch(() => undefined)
+  if (has('capture')) s.forgetCaptures?.()
 }
 
 let focusSent: string | null = null

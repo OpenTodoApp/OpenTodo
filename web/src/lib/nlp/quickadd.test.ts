@@ -165,6 +165,13 @@ describe('quick-add settings', () => {
     expect(loadQuickAddSettings()).toEqual(DEFAULT_QUICK_ADD_SETTINGS)
   })
 
+  it('keeps "Keep dates in the title" (#3432)', () => {
+    saveQuickAddSettings({ ...DEFAULT_QUICK_ADD_SETTINGS, keepDates: true })
+    expect(loadQuickAddSettings().keepDates).toBe(true)
+    saveQuickAddSettings(DEFAULT_QUICK_ADD_SETTINGS)
+    expect(loadQuickAddSettings().keepDates).toBeUndefined()
+  })
+
   it('round-trips through localStorage and sanitises bad data', () => {
     saveQuickAddSettings({ enabled: false, languages: ['de', 'fr'] })
     expect(loadQuickAddSettings()).toEqual({ enabled: false, languages: ['de', 'fr'] })
@@ -258,4 +265,13 @@ describe('renamed priority levels (priority-names D4)', () => {
     expect(call.priority).toBeNull()
     expect(call.title).toBe('Must call Ana')
   })
+})
+
+describe('Keep dates in the title (#3432)', () => {
+  it('keeps the due date words in the title and still sets the date', () => {
+    const r = parse('22 December Fix the car p1 #Work', { ...ctx, keepDates: true })
+    expect(r).toMatchObject({ title: '22 December Fix the car', due: { date: '2026-12-22' }, priority: 1, projectId: 'w' })
+    expect(parse('22 December Fix the car', ctx).title).toBe('Fix the car')
+  })
+
 })

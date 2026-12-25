@@ -10,13 +10,13 @@ import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { compareByPosition } from '../lib/ordering'
 import type { Task, User } from '../lib/types'
 import { key, render, type, waitFor } from '../ui/test-utils'
-import { addItems, type ListReorder } from './bulk/BulkActions'
+import { addItems, nestItems, type ListReorder } from './bulk/BulkActions'
 import { resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
 import { belowLine } from './task-list/belowLine'
 import SiblingInput from './task-list/SiblingInput'
-import { SubtaskInput } from './task-list/TaskListRow'
+import SubtaskInput from './task-list/SubtaskInput'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', createdAt: 0 } as User
 
@@ -122,6 +122,29 @@ describe('add below (issue 1036)', () => {
     await r.unmount()
   })
 
+  // Issue 3200: the browser's scroll on focus sent a long list to its bottom after each entry.
+  it('focuses the line without the browser\'s scroll on focus, after each entry too', async () => {
+    const t = await outline()
+    navigate({ view: 'project', id: t.project })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(t.c), 'the outline')
+    const real = HTMLElement.prototype.focus
+    const calls: { el: HTMLElement; options?: FocusOptions; stack?: string }[] = []
+    HTMLElement.prototype.focus = function (this: HTMLElement, options?: FocusOptions) { calls.push({ el: this, options, stack: new Error().stack }); real.call(this, options) }
+    try {
+      await openMenuItem(t.e, 'add-below')
+      await typeLine('Paint')
+      await waitFor(() => line()?.closest('li')?.previousElementSibling?.textContent?.includes('Paint') ?? false, 'the line under Paint')
+      // Ours, on opening and after the entry; React's own focus restore after moving the field is left alone.
+      const ours = calls.filter((c) => c.el === line() && !c.stack?.split('\n')[2]?.includes('node_modules'))
+      expect(ours.length).toBeGreaterThanOrEqual(2)
+      expect(ours.every((c) => c.options?.preventScroll === true)).toBe(true)
+    } finally {
+      HTMLElement.prototype.focus = real
+      await r.unmount()
+    }
+  })
+
   it('a long title wraps in the line and Enter adds it whole, a line break as a space (issue 1549)', async () => {
     const t = await outline()
     navigate({ view: 'project', id: t.project })
@@ -132,10 +155,10 @@ describe('add below (issue 1036)', () => {
     const field = line()!
     expect(field.getAttribute('rows')).toBe('1')
     expect(field.parentElement!.querySelector('[data-line-field-copy]')).not.toBeNull()
-    await type(field, 'Ask the hotel whether the late check-in\non Friday still works')
-    expect(field.value).toBe('Ask the hotel whether the late check-in on Friday still works')
+    await type(field, 'Ask the hotel whether the late check-in\nfor the whole group still works')
+    expect(field.value).toBe('Ask the hotel whether the late check-in for the whole group still works')
     await key(field, 'Enter')
-    await waitFor(async () => (await titles(null)).join() === 'A,E,Ask the hotel whether the late check-in on Friday still works', 'the task after E')
+    await waitFor(async () => (await titles(null)).join() === 'A,E,Ask the hotel whether the late check-in for the whole group still works', 'the task after E')
     await r.unmount()
   })
 
@@ -172,6 +195,21 @@ describe('the items', () => {
     expect(addItems('a', r, null)).toEqual([])
     expect(addItems('a', { ...r, add: undefined }, edges)).toEqual([])
     expect(addItems(undefined, r, edges)).toEqual([])
+  })
+
+  it('offer Make subtask and Move out where Tab and Shift+Tab would act (native-list-move, #3373)', () => {
+    const into = vi.fn(), out = vi.fn()
+    const nest = { of: (id: string) => ({ under: id === 'b' ? { id: 'a', title: 'Plan the trip' } : null, parent: id === 'c' ? { id: 'b', title: 'Book' } : null }), into, out }
+    const r: ListReorder = { move: vi.fn(), edges: async () => edges, nest }
+    const items = nestItems('b', r, edges)
+    expect(items.map((i) => i.id)).toEqual(['indent'])
+    expect(items[0].kind === 'action' && items[0].label).toBe('Make subtask of “Plan the trip”')
+    if (items[0].kind === 'action') void items[0].onSelect?.()
+    expect(into).toHaveBeenCalledWith('b', 'a')
+    expect(nestItems('c', r, edges).map((i) => i.id)).toEqual(['outdent'])
+    // A task that cannot move, or a list that is no tree: nothing.
+    expect(nestItems('b', r, null)).toEqual([])
+    expect(nestItems('b', { ...r, nest: undefined }, edges)).toEqual([])
   })
 
   it('the line sits after the last added task and its subtasks', () => {
@@ -215,5 +253,41 @@ describe('the line\'s layout', () => {
       }
       await r.unmount()
     }
+  })
+})
+
+// OpenSpec change subtask-line-tokens: both lines read the line as quick add does.
+describe('the lines read tokens', () => {
+  it('a subtask line sets the date and a new label; the parent\'s project stays', async () => {
+    const { project, a } = await outline()
+    const parent = (await db.tasks.get(a))!
+    const r = await render(<SubtaskInput parent={parent} depth={1} onClose={() => {}} />)
+    const field = line()!
+    await type(field, 'Buy tape tomorrow @errands')
+    await waitFor(() => document.querySelectorAll('[data-add-line] [data-line-chips] [data-chip]').length === 2)
+    await key(field, 'Enter')
+    await waitFor(async () => (await titles(a)).includes('Buy tape'))
+    const sub = (await db.tasks.toArray()).find((t) => t.title === 'Buy tape')!
+    expect(sub.project_id).toBe(project)
+    expect(sub.due?.date).toBe('2026-10-22')
+    const labels = await db.labels.toArray()
+    expect(sub.labels).toEqual([labels.find((l) => l.name === 'errands')!.id])
+    await r.unmount()
+  })
+
+  it('"Add task below" sets the priority and date, in the anchor\'s place; a #name gets a note and stays in the title', async () => {
+    const { a, e } = await outline()
+    const anchor = (await db.tasks.get(a))!
+    const r = await render(<SiblingInput anchor={anchor} after={a} depth={0} onAdded={() => {}} onClose={() => {}} />)
+    const field = line()!
+    await type(field, 'Paint walls saturday p2 #Garden')
+    await waitFor(() => document.querySelector('[data-add-line] [data-project-fixed]')?.textContent === 'Stays in the project of the task above', 'the note on #Garden')
+    await key(field, 'Enter')
+    await waitFor(async () => (await titles(null)).join() === 'A,Paint walls #Garden,E', 'placed after A')
+    const added = (await db.tasks.toArray()).find((t) => t.title === 'Paint walls #Garden')!
+    expect(added.priority).toBe(2)
+    expect(added.due?.date).toBe('2026-10-24')
+    expect(added.project_id).toBe((await db.tasks.get(e))!.project_id)
+    await r.unmount()
   })
 })

@@ -24,6 +24,7 @@ import { closedAtNow, dayClosed, TOMORROW_NOTE_MAX } from '../../lib/review'
 import { canUndoBatch, useUndoneBatches } from '../../lib/undoHistory'
 import { canEditTask } from '../../lib/sharing'
 import type { Membership, Project, Task } from '../../lib/types'
+import { useTodayView } from '../task-list/useTodayView'
 import { completeUndoable } from '../../lib/undoActions'
 import { Button, DESKTOP_HEADER_QUERY, Dialog, Icon, Input, PageBody, PageHeader, Skeleton, Tooltip, TruncatedText, useMediaQuery, type IconName } from '../../ui'
 import { act } from '../actionError'
@@ -72,12 +73,16 @@ function useClosingDay(initialDay?: string) {
 /** The close shown in Done for today: its figures, its time and the batch its Undo reverses. */
 interface Closed { figures: DayDoneFigures; at: number; undoId: string | null }
 
+const NO_PICKED: readonly Task[] = []
+
 /** `initialStep` opens another step first, `initialDay` fixes the day (the stories). */
 export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: CloseStepId; initialDay?: string } = {}) {
   const weekStart = useDateTimeFormat().resolved.weekStart
   const { live, input, day } = useClosingDay(initialDay)
   const review = useReviewRow()
-  const summary = useMemo(() => (input ? daySummary(input, review, weekStart) : null), [input, review, weekStart])
+  // The saved view Today also shows (today-also-shows) is part of the day.
+  const picked = useTodayView(!!input, input?.tasks ?? NO_PICKED, input?.today ?? '')?.tasks
+  const summary = useMemo(() => (input ? daySummary(input, review, weekStart, picked) : null), [input, review, weekStart, picked])
   const [step, setStep] = useState<CloseStepId>(initialStep)
   const [seen, setSeen] = useState<Set<CloseStepId>>(() => new Set(CLOSE_STEP_IDS.slice(0, CLOSE_STEP_IDS.indexOf(initialStep) + 1)))
   const [decisions, setDecisions] = useState<Map<string, CarryDecision>>(() => new Map())
