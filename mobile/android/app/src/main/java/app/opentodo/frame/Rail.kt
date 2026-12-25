@@ -50,9 +50,9 @@ const val RAIL_ROOM_DP = 84
  * from before calm-mobile the tabs end with Search, so the rail has no Search of its own.
  */
 @Composable
-fun FrameTabletRail(ui: FrameUi, onMenu: () -> Unit, onTap: (ShellTab) -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier) {
+fun FrameTabletRail(ui: FrameUi, onMenu: () -> Unit, onTap: (ShellTab) -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier, onItem: (String) -> Unit = {}) {
     val kit = Kit.current
-    val tabs = FrameUi.order(ui.tabs, ui.projects)
+    val entries = ui.entries()
     val barName = stringResource(R.string.frame_tabs)
     Column(
         modifier.width(60.dp)
@@ -69,12 +69,14 @@ fun FrameTabletRail(ui: FrameUi, onMenu: () -> Unit, onTap: (ShellTab) -> Unit, 
         RailButton(R.drawable.ic_frame_menu, stringResource(R.string.frame_open_menu), "frame-rail-menu", tint = kit.color("muted"), onClick = onMenu)
         if (ui.projects) RailButton(R.drawable.ic_frame_search, stringResource(R.string.frame_search), "frame-rail-search", tint = kit.color("muted")) { onTap(ShellTab.SEARCH) }
         Box(Modifier.padding(vertical = 2.dp).width(24.dp).height(1.dp).background(kit.color("borderSoft")))
-        for (tab in tabs) {
-            val active = tab == ui.current
-            val count = FrameUi.countOf(tab, ui.current, ui.inbox, ui.today)
-            val label = stringResource(labelOf(tab))
+        for (e in entries) {
+            val count = ui.countOf(e)
+            val label = labelOf(e)
             val name = if (count > 0) "$label, ${pluralStringResource(R.plurals.frame_tasks, count.toInt(), count.toInt())}" else label
-            RailButton(iconOf(tab), name, "frame-rail-${tab.wire}", tint = kit.color(if (active) "accent" else "muted"), tab = true, active = active, dot = count > 0) { onTap(tab) }
+            RailButton(e.icon, name, "frame-rail-${e.id}", tint = kit.color(if (e.active) "accent" else "muted"), tab = true, active = e.active, dot = count > 0) {
+                val tab = e.tab
+                if (tab != null) onTap(tab) else onItem(e.id)
+            }
         }
         Box(Modifier.padding(vertical = 2.dp).width(24.dp).height(1.dp).background(kit.color("borderSoft")))
         RailButton(R.drawable.ic_frame_add, stringResource(R.string.frame_add_task), "frame-rail-add", tint = kit.color("onAccent"), fill = kit.color("accent"), onClick = onAdd)

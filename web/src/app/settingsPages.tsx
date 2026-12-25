@@ -16,6 +16,7 @@ import { DateTimeSection } from './DateTimeSettings'
 import { AssistantsPanel } from './AssistantsPanel'
 import { AgentAccountsPage } from './AgentAccountsSection'
 import { AppearanceSection, SidebarSection, TaskDetailsSection } from './AppearanceSection'
+import { TabBarSection } from './TabBarSettings'
 import { BackupsPanel } from './BackupsPanel'
 import { AddPositionSection, QuickAddSettingsSection } from './QuickAddSettings'
 import { QuickAddNotificationSection } from './QuickAddNotificationSettings'
@@ -115,7 +116,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'account/language': () => <><LanguageSection /><DateTimeSection /><CalendarSettingsSection /></>,
   // The phone UI's switch sits with how the app looks; it shows only on a phone (phone-ui-trial D3).
   'appearance/theme': ({ user }) => <AppearanceSection author={user.name || user.email} />,
-  'appearance/layout': () => <><SidebarSection /><TaskDetailsSection /></>,
+  'appearance/layout': () => <><SidebarSection /><TabBarSection /><TaskDetailsSection /></>,
   // Default reminders touch no server feature, so they stay usable on the demo (default-reminders D8).
   'notifications/reminders': () => <><DefaultRemindersSection /><ReminderSoundSection /><ReminderCardsSection /></>,
   'notifications/push': ({ demo }) => <><DemoDisabled on={demo}><NotificationsSettings /></DemoDisabled><Suspense fallback={null}><LocationRemindersSection /></Suspense><AppBadgeSection /><RoutineRunsSection /></>,

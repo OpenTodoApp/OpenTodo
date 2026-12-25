@@ -23,6 +23,7 @@ import app.opentodo.contract.ShellCounts
 import app.opentodo.contract.ShellFrame
 import app.opentodo.contract.ShellNavigated
 import app.opentodo.contract.ShellTab
+import app.opentodo.contract.ShellBarPress
 import app.opentodo.contract.ShellTabPress
 import androidx.compose.ui.unit.dp
 import app.opentodo.kit.ProvideKit
@@ -307,7 +308,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             ProvideKit(b.theme) { SidebarScreen(sidebar, rail = false, addLabel = androidx.compose.ui.res.stringResource(app.opentodo.R.string.frame_add_task), onAdd = { closeDrawer(); add() }) }
         }
         railLayer.setContent {
-            ProvideKit(b.theme) { FrameTabletRail(ui, onMenu = { openDrawer() }, onTap = { tab(it, hold = false) }, onAdd = { add() }) }
+            ProvideKit(b.theme) { FrameTabletRail(ui, onMenu = { openDrawer() }, onTap = { tab(it, hold = false) }, onAdd = { add() }, onItem = { item(it) }) }
         }
         addLayer.setContent { ProvideKit(b.theme) { QuickAddSheet(quickAdd) } }
         todayLayer.setContent {
@@ -315,7 +316,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         }
         bar.setContent {
             ProvideKit(b.theme) {
-                FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { hold(it) }, onAdd = { add() })
+                FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { hold(it) }, onAdd = { add() }, onItem = { item(it) })
             }
         }
     }
@@ -363,6 +364,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
                     ui.inbox = c.inbox
                     ui.today = c.today
                     ui.tabs = c.tabs ?: FrameUi.DEFAULT_TABS
+                    ui.bar = c.bar
                 }
             }
         } else if (!on) countsSub?.let { ch.unsubscribe(it); countsSub = null; counts = null }
@@ -397,7 +399,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
                 todayLayer.setContent { ProvideKit(coldTheme) { current?.let { c -> key(c) { ListScreen(c, TAB_BAR_ROOM_DP.dp) } } } }
                 todayLayer.visibility = View.VISIBLE
                 chrome = ShellChrome(shown = true, minimised = false, add = true)
-                last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS }
+                last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS; ui.bar = it.bar }
                 showChrome()
                 return true
             }
@@ -412,7 +414,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // On the main looper, not the page: nothing about the page can keep the picture up longer.
         main.postDelayed(coldMax, COLD_MAX_MS)
         chrome = ShellChrome(shown = true, minimised = false, add = true)
-        last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS }
+        last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS; ui.bar = it.bar }
         showChrome()
         return true
     }
@@ -510,6 +512,12 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         channel()?.intent("tab", ShellTabPress(tab = t, hold = if (hold) true else null).toJson()) {}
     }
 
+    /** A place of the person's bar that is not a built-in tab (tab-bar-places D6): the web app opens it. */
+    private fun item(id: String) {
+        capture(force = true)
+        channel()?.intent("item", ShellBarPress(id = id).toJson()) {}
+    }
+
     /** The add button: the native sheet over the list on screen where it adds a task, else the web app's own (D4). */
     internal fun add() {
         if (chrome.addTask == true && channel() != null) openQuickAdd(stack.top?.route ?: "/") else intent("open-quick-add")
@@ -571,6 +579,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // An older web app says nothing: its screen is kept as before.
         topLaunch = n.launch
         ui.current = FrameUi.tabOf(n.route)
+        ui.barItem = n.barItem
         coldList = null
         topList = n.list == true
         if (topList) listRoutes.add(n.route)

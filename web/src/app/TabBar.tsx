@@ -9,18 +9,17 @@
 // page (precision-phone D3). The room the shell keeps under the content follows the
 // bar's real height (`--tab-bar-h`, issue #1908). The bar and the add button stay in
 // place while the page scrolls (calm-steady-bar).
-import { Icon, type IconName } from '../ui'
+import { Icon } from '../ui'
 import { forwardRef, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
-import { tabBarDestinations } from '../lib/appearance'
 import { t } from '../lib/i18n'
-import { useUserPrefsRow } from '../lib/localData'
 import { playHaptic } from '../lib/haptics'
 import { useOpenTasks } from '../lib/liveTasks'
 import { logicalToday } from '../lib/dates'
 import { requestQuickAddSheet } from './QuickAddSheet'
 import { nextTimedToday, useTabCounts } from './tabCounts'
 import { openTaskPage } from './taskTrail'
-import { navigate, projectsTabRoute, type Route } from './router'
+import { navigate, type Route } from './router'
+import { currentPlace, placeRoute, useTabBarPlaces } from './tabBarPlaces'
 import { TAB_FRAME, TAB_HEIGHT, tabBarFrame } from './phoneFrame'
 import { type FrameChrome, reportChrome, setFrameActions } from './nativeFrame'
 
@@ -49,20 +48,6 @@ function useTabBarRoom(bar: { current: HTMLElement | null }): void {
   }, [bar])
 }
 
-/**
- * The tabs. Inbox and Upcoming take the `tab` context (GitHub issue #2267): a language whose
- * full name is too long for a phone's tab gives the bar the short word its phone apps use
- * there (French "Réception", Spanish "Entrada"), and keeps the full name everywhere else.
- */
-const TABS: { id: string; label: () => string; icon: IconName; route?: Route }[] = [
-  { id: 'inbox', label: () => t('Inbox', { context: 'tab' }), icon: 'inbox', route: { view: 'inbox' } },
-  { id: 'today', label: () => t('Today'), icon: 'sun', route: { view: 'today' } },
-  { id: 'upcoming', label: () => t('Upcoming', { context: 'tab' }), icon: 'calendar-days', route: { view: 'upcoming' } },
-  { id: 'projects', label: () => t('Projects'), icon: 'folder', route: { view: 'projects' } },
-  // A native frame from before calm-mobile ends its bar with Search: its tap still opens it.
-  { id: 'search', label: () => t('Search'), icon: 'search' },
-]
-const TAB_BY_ID = Object.fromEntries(TABS.map((item) => [item.id, item]))
 
 /** How long a press on a tab is held before it does the tab's hold (phone-delight D7). */
 export const TAB_HOLD_MS = 450
@@ -99,7 +84,8 @@ function useTabHold() {
 export function useTabActions(onSearch: () => void): { tap: (id: string) => void; holds: Record<string, (() => void) | undefined> } {
   const open = useOpenTasks()
   return {
-    tap: (id) => { if (id === 'projects') navigate(projectsTabRoute()); else { const route = TAB_BY_ID[id]?.route; if (route) navigate(route); else onSearch() } },
+    // A place of the bar (tab-bar-places): its screen; Search, from a native frame before calm-mobile, the palette.
+    tap: (id) => { const route = placeRoute(id); if (route) navigate(route); else onSearch() },
     holds: {
       today: () => { const next = nextTimedToday(open, logicalToday(), new Date()); if (next) openTaskPage(next.id, { from: '/today', label: t('Today') }); else navigate({ view: 'today' }) },
       inbox: () => { navigate({ view: 'inbox' }); setTimeout(() => requestQuickAddSheet(), 0) },
@@ -108,8 +94,9 @@ export function useTabActions(onSearch: () => void): { tap: (id: string) => void
 }
 
 export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onSearch: () => void; withAdd?: boolean }) {
-  // The three lists in the person's order, then Projects (calm-mobile); Search is in the page's bar.
-  const tabs = [...tabBarDestinations(useUserPrefsRow()).map((id) => TAB_BY_ID[id]), TAB_BY_ID.projects]
+  // The person's four places, else the three lists in their order, then Projects (tab-bar-places); Search is in the page's bar.
+  const tabs = useTabBarPlaces()
+  const current = currentPlace(tabs, route)
   const nav = useRef<HTMLElement>(null)
   useTabBarRoom(nav)
   const counts = useTabCounts()
@@ -122,7 +109,7 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
     <nav ref={nav} aria-label={t('Primary destinations')} data-tab-bar
       className={tabBarFrame(withAdd)}>
       {tabs.map((item) => {
-        const active = !!item.route && (route.view === item.route.view || (item.id === 'projects' && route.view === 'project'))
+        const active = item.id === current
         const onClick = () => { if (hold.held.current) { hold.held.current = false; return } tapTab(item.id) }
         // The current tab's screen lists its tasks: no count there (phone-calm D8).
         const count = active ? 0 : item.id === 'inbox' ? counts.inbox : item.id === 'today' ? counts.today : 0
@@ -135,7 +122,7 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
               {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="absolute -top-0.5 -end-1 h-1.5 w-1.5 rounded-full bg-accent" />}
             </span>
             {/* The tabs are icons (calm-mobile D2): the word stays the tab's name for assistive technology. */}
-            <span data-tab-label className="sr-only">{item.label()}</span>
+            <span data-tab-label className="sr-only">{item.label}</span>
             {count > 0 && <span className="sr-only">{`, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}`}</span>}
           </button>
         )
@@ -151,7 +138,8 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
  * pill on the leading edge. The tabs are the tab bar's, in the person's order.
  */
 export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; onMenu: () => void; onSearch: () => void; onAdd: () => void }) {
-  const tabs = [...tabBarDestinations(useUserPrefsRow()).map((id) => TAB_BY_ID[id]), TAB_BY_ID.projects]
+  const tabs = useTabBarPlaces()
+  const current = currentPlace(tabs, route)
   const counts = useTabCounts()
   const button = 'flex size-12 items-center justify-center rounded-full press-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
   return (
@@ -161,14 +149,14 @@ export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; o
       <button type="button" onClick={onSearch} aria-label={t('Search')} aria-haspopup="dialog" data-rail-search className={`${button} text-muted`}><Icon name="search" size="md" /></button>
       <span aria-hidden className="my-1 w-6 border-t border-soft" />
       {tabs.map((item) => {
-        const active = !!item.route && (route.view === item.route.view || (item.id === 'projects' && route.view === 'project'))
+        const active = item.id === current
         const count = active ? 0 : item.id === 'inbox' ? counts.inbox : item.id === 'today' ? counts.today : 0
         return (
-          <button key={item.id} type="button" onClick={() => item.route && navigate(item.id === 'projects' ? projectsTabRoute() : item.route)} data-rail-tab={item.id} aria-current={active ? 'page' : undefined}
+          <button key={item.id} type="button" onClick={() => { const r = placeRoute(item.id); if (r) navigate(r) }} data-rail-tab={item.id} aria-current={active ? 'page' : undefined}
             className={`${button} relative ${active ? 'bg-raised text-accent shadow-2 dark:bg-surface' : 'text-muted'}`}>
             <Icon name={item.icon} size="md" />
             {count > 0 && <span aria-hidden data-dot className="absolute top-2.5 end-2.5 h-1.5 w-1.5 rounded-full bg-accent" />}
-            <span className="sr-only">{item.label()}{count > 0 ? `, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}` : ''}</span>
+            <span className="sr-only">{item.label}{count > 0 ? `, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}` : ''}</span>
           </button>
         )
       })}

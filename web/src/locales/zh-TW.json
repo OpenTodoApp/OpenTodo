@@ -5480,6 +5480,7 @@
   "System follows your device's light or dark setting.": "系統會依你的裝置的淺色或深色設定。",
   "TLS": "TLS",
   "TLS on port 465, STARTTLS on others. Plain is only for a relay without a password.": "連接埠 465 使用 TLS，其他使用 STARTTLS。僅在無密碼的轉寄站才使用純文字。",
+  "Tab bar": "標籤列",
   "Table": "表格",
   "Take a break": "休息一下",
   "Take a break now, or end the break": "現在休息，或結束休息",

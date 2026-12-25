@@ -135,6 +135,24 @@ final class FrameBarTests: XCTestCase {
         XCTAssertEqual(FrameTabBar.icon(.projects), "FrameProjects")
     }
 
+    /// tab-bar-places D6: the person's places replace the built-in tabs; a built-in one keeps its tab.
+    func testThePersonsPlaces() {
+        let ui = FrameUi()
+        ui.today = 5
+        ui.bar = [ShellBarItem(id: "today", icon: .today, name: "Today"), ShellBarItem(id: "calendar", icon: .calendar, name: "Calendar"),
+                  ShellBarItem(id: "view:v1", icon: .view, name: "Next few days"), ShellBarItem(id: "project:p1", name: "Home")]
+        ui.barItem = "view:v1"
+        let e = ui.entries
+        XCTAssertEqual(e.map(\.id), ["today", "calendar", "view:v1", "project:p1"])
+        XCTAssertEqual(e.map(\.tab), [.today, nil, nil, nil])
+        XCTAssertEqual(e.map(\.icon), ["FrameToday", "FrameCalendar", "FrameView", "FrameView"])
+        XCTAssertEqual(e.filter(\.active).map(\.id), ["view:v1"])
+        XCTAssertEqual(e[0].spokenName(count: ui.count(of: e[0])), "Today, 5 tasks")
+        XCTAssertEqual(e[2].spokenName(count: ui.count(of: e[2])), "Next few days")
+        ui.bar = nil
+        XCTAssertEqual(ui.entries.map(\.id), ["inbox", "today", "upcoming", "projects"])
+    }
+
     func testTheFrameIsListedOnlyWhereItIsOffered() {
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("frame"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("frame"))
