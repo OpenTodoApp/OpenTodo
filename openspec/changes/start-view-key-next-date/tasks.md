@@ -12,4 +12,4 @@
 
 - [x] 3.1 Catalog entries for the new strings in every shipped language. Verify: `make i18n-check`.
 - [x] 3.2 `docs/repeat-rules.md`; keyboard guide regenerated. Verify: `make docs`, `make docs-check`.
-- [ ] 3.3 Changelog fragment `changelog.d/Added/start-view-key-next-date.md`; `npm test`, `npm run build` in web/.
+- [x] 3.3 Changelog fragment `changelog.d/Added/start-view-key-next-date.md`; `npm test`, `npm run build` in web/.

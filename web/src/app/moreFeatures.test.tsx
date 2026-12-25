@@ -82,7 +82,8 @@ describe('the habit tip on the completion toast', () => {
     await completeTask(run, { today: '2026-12-02' })
     await completeWithUndo(run, true)
     const toast = bulkToast()!
-    expect(toast.label).toBe('“Run” completed')
+    // The toast names the next date (start-view-key-next-date D3).
+    expect(toast.label).toMatch(/^“Run” completed\. Next: /)
     expect(toast.undoId).not.toBeNull()
     expect(toast.action?.label).toBe('Track as a habit')
     toast.action!.run()
