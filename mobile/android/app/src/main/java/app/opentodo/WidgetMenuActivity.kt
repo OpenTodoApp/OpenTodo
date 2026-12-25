@@ -11,8 +11,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
+import android.view.View
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
@@ -69,6 +71,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.core.view.WindowCompat
+import androidx.core.view.doOnPreDraw
 import app.opentodo.kit.Kit
 import app.opentodo.kit.KitTheme
 import app.opentodo.kit.ProvideKit
@@ -137,7 +140,13 @@ object WidgetMenu {
 class WidgetMenuActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        noTransition(open = true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
         val widgetId = intent?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
             ?: AppWidgetManager.INVALID_APPWIDGET_ID
         val title = intent?.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotBlank() }
@@ -161,67 +170,59 @@ class WidgetMenuActivity : ComponentActivity() {
             override fun save(json: String) { prefs.theme = json }
         })
 
-        setContentView(
-            ComposeView(this).apply {
-                setContent {
-                    ProvideKit(theme) {
-                        WidgetMenuPopover(
-                            title = title,
-                            subtitle = updatedText,
-                            actions = WidgetMenu.actions(configureComponent != null),
-                            anchor = anchorBounds,
-                            onDismiss = { finish() },
-                            onAction = { action ->
-                                when (action) {
-                                    WidgetMenu.Action.REFRESH -> {
-                                        if (prefs.server != null) {
-                                            HiddenRun.enqueueOnce(applicationContext, refreshPath)
-                                            Toast.makeText(applicationContext, R.string.widget_menu_refreshing, Toast.LENGTH_SHORT).show()
-                                        } else {
-                                            startActivity(WidgetStore.openIntent(this@WidgetMenuActivity, openPath).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                        }
-                                        finish()
-                                    }
-                                    WidgetMenu.Action.CONFIGURE -> {
-                                        configureComponent?.let { cmp ->
-                                            startActivity(
-                                                Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
-                                                    .setComponent(cmp)
-                                                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                            )
-                                        }
-                                        finish()
-                                    }
-                                    WidgetMenu.Action.OPEN -> {
-                                        startActivity(
-                                            WidgetStore.openIntent(this@WidgetMenuActivity, openPath)
-                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                        )
-                                        finish()
-                                    }
-                                }
-                            },
-                        )
-                    }
+        val menu = ComposeView(this)
+        fun dismiss(action: WidgetMenu.Action? = null) {
+            if (menu.visibility != View.VISIBLE) return
+            menu.visibility = View.INVISIBLE
+            val destination = when (action) {
+                WidgetMenu.Action.REFRESH -> if (prefs.server != null) {
+                    HiddenRun.enqueueOnce(applicationContext, refreshPath)
+                    Toast.makeText(applicationContext, R.string.widget_menu_refreshing, Toast.LENGTH_SHORT).show()
+                    null
+                } else WidgetStore.openIntent(this, openPath)
+                WidgetMenu.Action.CONFIGURE -> configureComponent?.let {
+                    Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
+                        .setComponent(it)
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                 }
-            },
-        )
+                WidgetMenu.Action.OPEN -> WidgetStore.openIntent(this, openPath)
+                null -> null
+            }
+            // Android can animate the entire task back to the launcher despite the activity
+            // overrides. Give it a transparent last frame, including when opening another screen.
+            val close = Runnable {
+                if (isFinishing || isDestroyed) return@Runnable
+                destination?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                finish()
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && menu.isHardwareAccelerated) {
+                menu.viewTreeObserver.registerFrameCommitCallback(close)
+            } else {
+                menu.doOnPreDraw { it.post(close) }
+            }
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = dismiss()
+        })
+        menu.setContent {
+            ProvideKit(theme) {
+                WidgetMenuPopover(
+                    title = title,
+                    subtitle = updatedText,
+                    actions = WidgetMenu.actions(configureComponent != null),
+                    anchor = anchorBounds,
+                    onDismiss = { dismiss() },
+                    onAction = ::dismiss,
+                )
+            }
+        }
+        setContentView(menu)
     }
 
     override fun finish() {
         super.finish()
-        noTransition(open = false)
-    }
-
-    private fun noTransition(open: Boolean) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            overrideActivityTransition(
-                if (open) OVERRIDE_TRANSITION_OPEN else OVERRIDE_TRANSITION_CLOSE,
-                0,
-                0,
-            )
-        } else {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             @Suppress("DEPRECATION")
             overridePendingTransition(0, 0)
         }
