@@ -42,7 +42,7 @@ Open a task and select **+ Add reminder** under **Reminders**: at the due time, 
 
 ## When a reminder goes off
 
-While OpenTodo is open, a reminder shows when it is due, as a line at the foot of the page on a computer or in the corner on a touch screen, with snooze and dismiss buttons, without a connection and without any permission. To get reminders when the app is closed, turn on notifications for each device in **Settings → Notifications**. See [Task reminders](task-reminders.md#when-a-reminder-goes-off).
+While OpenTodo is open, a due reminder shows at the foot of the page (in the corner on a touch screen), without a connection and without any permission. To get reminders when the app is closed, turn on notifications for each device in **Settings → Notifications**. See [Task reminders](task-reminders.md#when-a-reminder-goes-off).
 
 ## Shared projects
 

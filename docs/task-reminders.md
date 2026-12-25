@@ -28,7 +28,7 @@ To add the same reminder to every task that gets a date, set a [default reminder
 
 ## When a reminder goes off
 
-While OpenTodo is open, a reminder shows as soon as it is due. On a computer (from 768 px wide, with a mouse or trackpad) it is one line at the foot of the page with **Done** (<kbd>D</kbd>), **1 hour** (<kbd>H</kbd>), a menu with **Snooze 10 min**, **Tomorrow 09:00** and **Until…**, and **Dismiss** (<kbd>Esc</kbd>). On a phone or a touch screen it pops up in the corner with **Done**, **Snooze**, which opens the choices, and **Dismiss**. This works without a connection and without any permission.
+While OpenTodo is open, a due reminder shows: on a computer, one line at the foot of the page with **Done** (<kbd>D</kbd>), **1 hour** (<kbd>H</kbd>), more snoozes in its menu, and **Dismiss**; on a touch screen, a pop-up in the corner. No connection or permission needed.
 
 To get reminders when the app is closed, turn on notifications for each device in **Settings → Notifications**. On an iPhone this needs the installed app. See [Notifications](notifications.md).
 
