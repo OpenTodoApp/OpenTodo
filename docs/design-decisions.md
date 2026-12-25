@@ -13,6 +13,8 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-25 | The calendar keeps its views and gets quieter ("A · Ordinata"): Day, Week and Month in the switch with Quarter and Plan in the page menu; an all-day row only when a day uses it; hour lines only; a task block carries its completion circle, an event is an outline in its calendar's colour. "Striscia e lista" (mini month and a list beside the grid) and "Mese e agenda" (the chosen day always in a side list) were not chosen. | `calm-calendar` |
+| 2026-12-25 | On a phone the calendar's empty days fold into one quiet line, and the Month marks a day with dots under its number. | `calm-calendar` |
 | 2026-12-24 | On iPhone Duo the iOS frame puts its tab bar and rail on the edge iOS keeps for bars (right on the outer display and the inner one held sideways), and the rail along the bottom of the inner display held upright, as Apple's guidance; keeping the rail on the right when upright was rejected. | `duo-side-bar`, #3581 |
 | 2026-12-24 | On a computer (from 768 px) every page has the one compact header: title, a quiet lead, then Filter, Display and the page menu. Today's large title was dropped; the briefing is one line. "Calma ovunque" (a centred column with a second line under each task) and "Un foglio solo" (the task opening in place) were not chosen. | `calm-precise-desktop` |
 | 2026-12-24 | From 40 rem a task is one line; the time stands in the When slot at the end, so every title starts after its checkbox. Group headers are a muted label, a plain count and a hairline, without a fill. | `calm-precise-desktop` |

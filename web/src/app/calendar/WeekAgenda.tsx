@@ -65,59 +65,93 @@ export function WeekAgenda({ days, today, frames, taskMap, hueOf, projectionHue,
       </button>
     </li>
   )
+  // Days with nothing to show fold into one quiet line per run (calm-calendar, Empty days on the phone's Week).
+  const isEmpty = (d: DayData) => d.lane.length === 0 && d.layout.blocks.length === 0 && d.slots.size === 0 && !(deadlines?.get(d.date)?.length)
+    && !dayProjections(d).length && !d.spans.length && d.events.size === 0 && d.allDay.length === 0 && !(frames?.get(d.date)?.length)
+  const runs: DayData[][] = []
+  for (const d of days) {
+    const last = runs.at(-1)
+    if (isEmpty(d) && last && isEmpty(last[0])) last.push(d)
+    else runs.push([d])
+  }
+  const day = (d: DayData) => {
+    const dd = Number(d.date.slice(8))
+    const name = formatDateParts(d.date, { weekday: 'long' })
+    // Projected occurrences are listed after the day's tasks, timed ones first (series-occurrences D3).
+    // Spans are listed on each day they cover, with their place (multi-day-tasks D8).
+    const spanRows = d.spans.map((x) => {
+      const position = t('Day {n} of {m}', { n: spanDay(x.span, d.date), m: x.span.length })
+      return x.kind === 'task'
+        ? row(taskMap.get(x.id) ?? x.task, null, d.date < today, d.date, position)
+        : <li key={x.id}><ProjectedItem p={x.projection} hue={projectionHue?.(x.projection)} variant="large" /></li>
+    })
+    const projected = dayProjections(d).sort((a, b) => (a.time ?? '99') < (b.time ?? '99') ? -1 : (a.time ?? '99') > (b.time ?? '99') ? 1 : 0)
+    const blocks = d.layout.blocks.map((b) => ({ b, t: taskMap.get(b.id) })).filter((x): x is { b: typeof x.b; t: Task } => !!x.t)
+    const dayFrames = [...(frames?.get(d.date) ?? [])].sort((a, b) => a.start - b.start)
+    const dayDeadlines = deadlines?.get(d.date) ?? []
+    // Each frame heading goes before the first timed task that starts at or after its start.
+    const timed = [...dayFrames.map((f) => ({ at: f.start, order: 0, node: <FrameHeading key={`frame:${f.frame.id}`} occ={f} /> })),
+      ...blocks.map(({ b, t: item }) => ({ at: b.start, order: 1, node: row(item, formatTime(b.start), d.date < today, d.date) })),
+      ...[...d.slots.values()].map((v) => ({ at: v.start, order: 1, node: <AgendaSlot key={v.key} view={v} past={d.date < today} onOpen={onOpen} /> })),
+      ...[...d.events.values()].map((b) => ({ at: b.start, order: 2, node: <li key={b.id}><EventRow ev={b.event} start={b.start} end={b.end} sub={subMap?.get(b.event.subscriptionId)} zone={zone} variant="agenda" /></li> }))]
+      .sort((a, b) => a.at - b.at || a.order - b.order)
+    return (
+      <section key={d.date} data-agenda-day={d.date} aria-labelledby={`agenda-${d.date}`}>
+        <div className="flex items-baseline justify-between gap-2 border-b border-default px-2 pb-1">
+          <h2 id={`agenda-${d.date}`} className={`text-body font-semibold ${d.date === today ? 'text-accent' : 'text-strong'}`}>{name} {dd}</h2>
+          {d.date === today && <span className="text-meta text-accent">{t('Today')}</span>}
+        </div>
+        {d.lane.length === 0 && blocks.length === 0 && d.slots.size === 0 && !dayDeadlines.length && !projected.length && !spanRows.length && d.events.size === 0 && d.allDay.length === 0
+          // A day with only frames keeps its heading, its frames and the way to add (precision-polish D5).
+          ? (
+            <>
+              {dayFrames.length > 0 && <ul className="mt-1 space-y-0.5">{dayFrames.map((f) => <FrameHeading key={f.frame.id} occ={f} />)}</ul>}
+              <div className="mt-1 flex items-center justify-between gap-2 px-1" data-agenda-empty={d.date}>
+                <span className={`text-meta text-faint${loading ? ' invisible' : ''}`}>{t('Nothing planned.')}</span>
+                <Button variant="ghost" size="sm" icon="plus" onClick={() => onAdd(d.date)}>{t('Add a task')}</Button>
+              </div>
+            </>
+          )
+          : (
+            <ul className={draw ? 'mt-1' : 'mt-1 space-y-0.5'} data-phone-rows={draw ? '' : undefined}>
+              {spanRows}
+              {d.allDay.map((ev) => <li key={`event:${ev.id}`}><EventRow ev={ev} sub={subMap?.get(ev.subscriptionId)} zone={zone} variant="agenda" /></li>)}
+              {d.lane.map((tk) => row(tk, null, d.date < today, d.date))}
+              {timed.map((x) => x.node)}
+              {dayDeadlines.map((tk) => <li key={`deadline:${tk.id}`} className="min-h-11 flex items-center"><DeadlineMarker task={tk} date={d.date} today={today} variant="row" onOpen={onOpen} /></li>)}
+              {projected.map((p) => <li key={p.id}><ProjectedItem p={p} hue={projectionHue?.(p)} variant="large" /></li>)}
+            </ul>
+          )}
+      </section>
+    )
+  }
   return (
     <div className="space-y-3 px-1 py-2" data-week-agenda>
-      {days.map((d) => {
-        const dd = Number(d.date.slice(8))
-        const name = formatDateParts(d.date, { weekday: 'long' })
-        // Projected occurrences are listed after the day's tasks, timed ones first (series-occurrences D3).
-        // Spans are listed on each day they cover, with their place (multi-day-tasks D8).
-        const spanRows = d.spans.map((x) => {
-          const position = t('Day {n} of {m}', { n: spanDay(x.span, d.date), m: x.span.length })
-          return x.kind === 'task'
-            ? row(taskMap.get(x.id) ?? x.task, null, d.date < today, d.date, position)
-            : <li key={x.id}><ProjectedItem p={x.projection} hue={projectionHue?.(x.projection)} variant="large" /></li>
-        })
-        const projected = dayProjections(d).sort((a, b) => (a.time ?? '99') < (b.time ?? '99') ? -1 : (a.time ?? '99') > (b.time ?? '99') ? 1 : 0)
-        const blocks = d.layout.blocks.map((b) => ({ b, t: taskMap.get(b.id) })).filter((x): x is { b: typeof x.b; t: Task } => !!x.t)
-        const dayFrames = [...(frames?.get(d.date) ?? [])].sort((a, b) => a.start - b.start)
-        const dayDeadlines = deadlines?.get(d.date) ?? []
-        // Each frame heading goes before the first timed task that starts at or after its start.
-        const timed = [...dayFrames.map((f) => ({ at: f.start, order: 0, node: <FrameHeading key={`frame:${f.frame.id}`} occ={f} /> })),
-          ...blocks.map(({ b, t: item }) => ({ at: b.start, order: 1, node: row(item, formatTime(b.start), d.date < today, d.date) })),
-          ...[...d.slots.values()].map((v) => ({ at: v.start, order: 1, node: <AgendaSlot key={v.key} view={v} past={d.date < today} onOpen={onOpen} /> })),
-          ...[...d.events.values()].map((b) => ({ at: b.start, order: 2, node: <li key={b.id}><EventRow ev={b.event} start={b.start} end={b.end} sub={subMap?.get(b.event.subscriptionId)} zone={zone} variant="agenda" /></li> }))]
-          .sort((a, b) => a.at - b.at || a.order - b.order)
-        return (
-          <section key={d.date} data-agenda-day={d.date} aria-labelledby={`agenda-${d.date}`}>
-            <div className="flex items-baseline justify-between gap-2 border-b border-default px-2 pb-1">
-              <h2 id={`agenda-${d.date}`} className={`text-body font-semibold ${d.date === today ? 'text-accent' : 'text-strong'}`}>{name} {dd}</h2>
-            </div>
-            {d.lane.length === 0 && blocks.length === 0 && d.slots.size === 0 && !dayDeadlines.length && !projected.length && !spanRows.length && d.events.size === 0 && d.allDay.length === 0
-              // One quiet line per empty day, as on Plan (precision-polish D5): seven filled buttons outweighed the days that have tasks.
-              ? (
-                <>
-                  {dayFrames.length > 0 && <ul className="mt-1 space-y-0.5">{dayFrames.map((f) => <FrameHeading key={f.frame.id} occ={f} />)}</ul>}
-                  <div className="mt-1 flex items-center justify-between gap-2 px-1" data-agenda-empty>
-                    <span className={`text-meta text-faint${loading ? ' invisible' : ''}`}>{t('Nothing planned.')}</span>
-                    <Button variant="ghost" size="sm" icon="plus" onClick={() => onAdd(d.date)}>{t('Add a task')}</Button>
-                  </div>
-                </>
-              )
-              : (
-                <ul className={draw ? 'mt-1' : 'mt-1 space-y-0.5'} data-phone-rows={draw ? '' : undefined}>
-                  {spanRows}
-                  {d.allDay.map((ev) => <li key={`event:${ev.id}`}><EventRow ev={ev} sub={subMap?.get(ev.subscriptionId)} zone={zone} variant="agenda" /></li>)}
-                  {d.lane.map((tk) => row(tk, null, d.date < today, d.date))}
-                  {timed.map((x) => x.node)}
-                  {dayDeadlines.map((tk) => <li key={`deadline:${tk.id}`} className="min-h-11 flex items-center"><DeadlineMarker task={tk} date={d.date} today={today} variant="row" onOpen={onOpen} /></li>)}
-                  {projected.map((p) => <li key={p.id}><ProjectedItem p={p} hue={projectionHue?.(p)} variant="large" /></li>)}
-                </ul>
-              )}
-          </section>
-        )
-      })}
+      {runs.map((run) => run.length > 1 || isEmpty(run[0])
+        ? <EmptyRun key={run[0].date} dates={run.map((d) => d.date)} today={today} loading={loading} onAdd={onAdd} />
+        : day(run[0]))}
     </div>
+  )
+}
+
+/**
+ * Empty days in a row as one quiet line: "Mon 21 – Tue 22 · Nothing planned." (one day alone: its full name).
+ * Activating it opens quick add on its first day; it is announced with every date it covers.
+ */
+function EmptyRun({ dates, today, loading, onAdd }: { dates: string[]; today: string; loading: boolean; onAdd: (date: string) => void }) {
+  const short = (d: string) => `${formatDateParts(d, { weekday: 'short' })} ${Number(d.slice(8))}`
+  const long = (d: string) => `${formatDateParts(d, { weekday: 'long' })} ${Number(d.slice(8))}`
+  const label = dates.length === 1 ? long(dates[0]) : `${short(dates[0])} – ${short(dates[dates.length - 1])}`
+  const nothing = t('Nothing planned.')
+  return (
+    <section data-agenda-empty={dates.join(' ')} {...(dates.length === 1 ? { 'data-agenda-day': dates[0] } : {})}>
+      <button type="button" onClick={() => onAdd(dates[0])} aria-label={`${dates.map(long).join(', ')}: ${nothing} ${t('Add a task')}`}
+        className="flex min-h-11 w-full items-center gap-2 rounded-control px-2 text-start text-meta hover:bg-sunken">
+        <span className={dates.includes(today) ? 'text-accent' : 'text-muted'}>{label}</span>
+        <span className={`text-faint${loading ? ' invisible' : ''}`}>· {nothing}</span>
+        <Icon name="plus" size="xs" className="ms-auto text-faint" />
+      </button>
+    </section>
   )
 }
 

@@ -98,15 +98,19 @@ describe('month grid', () => {
     await r.unmount()
   })
 
-  it('fills rows in the project hue and dims the ones of days before today (surfaces-v2)', async () => {
+  it('draws rows as quiet lines with a mark in the project hue and dims the ones of days before today (calm-calendar)', async () => {
     const old = await createTask({ title: 'Old', due: { date: '2026-11-10' } })
     const soon = await createTask({ title: 'Soon', due: { date: '2026-11-20' } })
     const r = await render(<MonthView />)
     await waitFor(() => r.container.querySelector(`[data-month-task="${soon}"]`) !== null)
-    expect(r.container.querySelector(`[data-month-task="${old}"]`)!.className).toContain('ui-block--past')
+    expect(r.container.querySelector(`[data-month-task="${old}"]`)!.className).toContain('ui-month-line--past')
     const row = r.container.querySelector(`[data-month-task="${soon}"]`)!
-    expect(row.className).toContain('ui-block')
-    expect(row.className).not.toContain('ui-block--past')
+    expect(row.className).toContain('ui-month-line')
+    expect(row.className).not.toContain('ui-block')
+    expect(row.className).not.toContain('ui-month-line--past')
+    expect(row.querySelector('.ui-block-dot')).not.toBeNull()
+    // Today's number is an accent-filled circle.
+    expect(cell(r.container, '2026-11-18').querySelector('[aria-hidden] > span')!.className).toContain('bg-accent')
     await r.unmount()
   })
 
