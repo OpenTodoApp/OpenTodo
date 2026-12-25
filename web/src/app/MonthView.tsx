@@ -140,7 +140,8 @@ export function MonthView({ date }: { date?: string }) {
   const viewedMap = useMemo(() => new Map(viewed.map((task) => [task.id, task])), [viewed])
   const { projections, hue: projectionHue } = useCalendarProjections({ raw: rawTasks, viewed: viewedMap, projects, keeps: chrome.keeps, hueOf: chrome.color.hueOf, today, from: days[0], to: days[days.length - 1], zone })
   // Spans (multi-day-tasks D3): bars across each week row, never rows of a cell; capacity stays on the due day.
-  const { spans, spanIds, cells } = useMonthSpans(drawnRaw, viewedMap, projections, days, zone)
+  // The Month draws no projection in its cells or bars (calm-calendar); a phone's day list still lists them.
+  const { spans, spanIds, cells } = useMonthSpans(drawnRaw, viewedMap, NO_PROJECTIONS, days, zone)
   const projected = useMemo(() => projectionsByDate(projections), [projections])
   // Slots count once toward a cell's capacity (calendar-slots D6); Month lists their tasks as usual.
   const slotRows = useSlots()
@@ -270,9 +271,9 @@ export function MonthView({ date }: { date?: string }) {
     if (!selectedId) return
     const d = viewedMap.get(selectedId)?.due?.date
     if (spanIds.has(selectedId)) return
-    const entries = d ? cellEntries(cells.get(d) ?? [], deadlines.get(d) ?? [], projected.get(d), d, zone, dayEvents.get(d)) : []
+    const entries = d ? cellEntries(cells.get(d) ?? [], deadlines.get(d) ?? [], NO_PROJECTIONS, d, zone, dayEvents.get(d)) : []
     if (d && entries.length > CELL_ROWS && !visibleRows(entries, CELL_ROWS).shown.some((e) => e.kind === 'task' && e.task.id === selectedId)) setExpanded(d)
-  }, [selectedId, viewedMap, cells, deadlines, projected, zone, spanIds, dayEvents])
+  }, [selectedId, viewedMap, cells, deadlines, zone, spanIds, dayEvents])
 
   const last = shownMonths[shownMonths.length - 1]
   const title = stacked ? formatDateRange(shownMonths[0].from, last.from, { month: 'short', year: 'numeric' }) : monthName(month, 'long', true)
@@ -294,7 +295,7 @@ export function MonthView({ date }: { date?: string }) {
   const c: MonthCells = {
     today, focused, expanded, narrow, selectedId, cells, spans, projected, shownViewed, dayLength: prefs.dayLength, meetings, slotViews,
     outside: (d) => !stacked && d.slice(0, 7) !== month, add: chrome.add,
-    entries: (d, dayProjected) => cellEntries(cells.get(d) ?? [], deadlines.get(d) ?? [], dayProjected, d, zone, dayEvents.get(d)),
+    entries: (d) => cellEntries(cells.get(d) ?? [], deadlines.get(d) ?? [], NO_PROJECTIONS, d, zone, dayEvents.get(d)),
     row, deadlineRow, events: dayEvents, eventRow: (e) => eventRow(e, 'cell'), hueOf: chrome.color.hueOf, projectionHue, stored: (id) => rawMap.get(id),
     focus: setFocused, expand: setExpanded, select: setSelectedId, open: setPanelTaskId,
   }

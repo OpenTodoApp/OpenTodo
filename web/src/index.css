@@ -1357,15 +1357,16 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .ui-span-overlay [data-span-piece] { pointer-events: auto; }
 /* While a bar is dragged the pointer reaches the days under every bar. */
 body[data-span-dragging] [data-span-piece] { pointer-events: none; }
-/* A projected occurrence of a repeating task (series-occurrences D3): a fainter fill than
-   the past, a dashed leading edge in the hue (told from a past block without colour) and
-   muted text. In high contrast the dashed edge is the marker. */
+/* A projected occurrence of a repeating task (series-occurrences D3, calm-calendar): a
+   dashed outline in the hue without a fill and faint text for a timed block; a row (the
+   all-day row, a phone list) is faint text with its repeat mark and no box at all. */
 .ui-block--projected {
-  background: color-mix(in oklab, var(--hue-soft) 40%, var(--ot-surface));
-  border-inline-start: 3px dashed var(--hue-solid);
-  color: var(--ot-muted);
+  background: transparent;
+  border: 1px dashed var(--hue-solid);
+  color: var(--ot-faint);
 }
-@media (hover: hover) { .ui-block--projected:hover { background: color-mix(in oklab, var(--hue-soft) 70%, var(--ot-surface)); } }
+.ui-block--projected.ui-block--row { border-color: transparent; }
+@media (hover: hover) { .ui-block--projected:hover { background: var(--ot-sunken); } }
 html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { background: var(--ot-surface); outline: 1px dashed var(--hue-solid); outline-offset: -1px; }
 .ui-block--late {
   background: var(--ot-danger-soft);
