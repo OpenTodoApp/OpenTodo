@@ -217,9 +217,13 @@ export function widgetHabitsStored(): readonly HabitUrlEntry[] {
   return storedHabits
 }
 
-async function storeWidgetHabits(entries: string[]): Promise<boolean> {
+async function storeWidgetHabits(entries: string[], synced: () => Promise<void>): Promise<boolean> {
+  // The first exchange can bring the habit itself, or a correction to today's record.
+  // Offline, use the saved copy. A run that already reported failure must leave the retry to Android.
+  await synced()
+  if (stopped) return false
   const { storeHabits } = await import('./shellWidgetHabit')
-  return storeHabits(entries, storedHabits)
+  return !stopped && storeHabits(entries, storedHabits)
 }
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
@@ -288,7 +292,7 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
       await counted(async () => {
         let ok = true
         for (const id of action.ids) await applyWidgetComplete(id, Date.now(), action.on?.[id]).catch(() => { ok = false })
-        if (action.habits) return await storeWidgetHabits(action.habits) && ok
+        if (action.habits) return await storeWidgetHabits(action.habits, synced) && ok
         return ok
       })
     }
@@ -296,7 +300,7 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
   else if (action.kind === 'habit') {
     // Only in a background run: any app can open the visible app at an address (android-habit-widget D3).
     if (has('background')) {
-      await counted(() => storeWidgetHabits(action.entries))
+      await counted(() => storeWidgetHabits(action.entries, synced))
     }
   }
   else if (action.kind === 'focus') await applyFocusAction(action.action)

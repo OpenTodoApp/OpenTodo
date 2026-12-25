@@ -353,6 +353,8 @@ export function allowUrgentAlarms(): boolean {
 export interface ShellRunResult {
   added: string[]
   habits?: readonly import('./shellWidgetHabit').HabitUrlEntry[]
+  /** The device still has operations to upload when this background run ends. */
+  syncPending?: true
   /** The run's notification action was not stored (it failed or did not finish): the shell runs it again (#2183). */
   failed?: true
 }
@@ -361,7 +363,7 @@ export interface ShellRunResult {
 export function backgroundDone(result?: ShellRunResult): boolean {
   const s = shell()
   if (!s || !has('background') || !s.backgroundDone) return false
-  if (result?.added.length || result?.habits?.length || result?.failed) s.backgroundDone(JSON.stringify(result))
+  if (result?.added.length || result?.habits?.length || result?.syncPending || result?.failed) s.backgroundDone(JSON.stringify(result))
   else s.backgroundDone()
   return true
 }

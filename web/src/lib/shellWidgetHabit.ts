@@ -79,20 +79,19 @@ export async function applyWidgetHabit(id: string, date: string, op: HabitAction
     }
     return
   }
-  if (op === 'tiny') {
-    if (goal > 0) return
-    if (day?.state === 'done') await uncheckToday(id, now, today)
-    if (day?.state !== 'tiny') await checkIn(id, true, { now, today })
-  } else if (op === 'check') {
-    if (goal > 0) {
-      await checkIn(id, false, { now, today })
-    } else {
-      if (day?.state === 'tiny') await uncheckToday(id, now, today)
-      if (day?.state !== 'done') await checkIn(id, false, { now, today })
-    }
-  } else if (goal > 0) {
-    if (kept || (day?.amount ?? 0) > 0) await changeAmount(id, { exact: 0 }, { now, today })
-  } else if (kept) {
-    await uncheckToday(id, now, today)
+  if (goal > 0) {
+    if (op === 'check') await checkIn(id, false, { now, today })
+    if (op === 'uncheck' && (kept || (day.amount ?? 0) > 0)) await changeAmount(id, { exact: 0 }, { now, today })
+    return
   }
+  if (op === 'uncheck') {
+    if (kept) await uncheckToday(id, now, today)
+    return
+  }
+  const choice = op === 'tiny' ? 'tiny' : 'done'
+  if (day.state === choice) return
+  // A widget names a day. After a clear or skip the series can already be on
+  // tomorrow. A normal check-in would complete that later occurrence early.
+  if (kept || (series.due && series.due.date > date)) await setPastDay(id, date, choice, now, today)
+  else await checkIn(id, op === 'tiny', { now, today })
 }

@@ -357,23 +357,24 @@ describe('shell address actions', () => {
     // Background run checks in, then unchecks idempotently.
     window.opentodoShell = { bridge: 1, platform: 'android', app: '0.25.0', capabilities: ['background'] }
     history.replaceState(null, '', `/?habit=${id}@${today}:check`)
-    const checkAction = await handleShellUrl(() => false)
+    const run = () => handleShellUrl(() => false, location, history, async () => undefined)
+    const checkAction = await run()
     expect(checkAction).toEqual({ kind: 'habit', entries: [`${id}@${today}:check`] })
     expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && r.completed_at != null)).toBe(true)
 
     history.replaceState(null, '', `/?habit=${id}@${today}:uncheck`)
-    await handleShellUrl(() => false)
+    await run()
     expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && !r.deleted_at && r.completed_at != null)).toBe(false)
 
     // A delayed action cannot backdate a newly-created habit.
     history.replaceState(null, '', `/?habit=${id}@2020-01-01:check`)
-    await handleShellUrl(() => false)
+    await run()
     expect(await db.tasks.get(occurrenceId(id, '2020-01-01'))).toBeUndefined()
     const yesterday = addDaysISO(today, -1)
     await mutate('task', id, { due: { date: yesterday } })
     // Log the original date and advance the occurrence that was due when the widget was tapped.
     history.replaceState(null, '', `/?habit=${id}@${yesterday}:check`)
-    await handleShellUrl(() => false)
+    await run()
     expect((await db.tasks.get(occurrenceId(id, yesterday)))?.completed_at).toBeTruthy()
     expect((await db.tasks.get(id))?.due?.date).toBe(today)
     expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && !r.deleted_at && r.completed_at != null)).toBe(false)

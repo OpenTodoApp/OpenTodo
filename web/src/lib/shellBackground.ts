@@ -84,5 +84,12 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   const failed = wantsAction && reminderActionsApplied() === appliedAtStart
   if (failed) stopShellActions()
   const habits = widgetHabitsStored()
-  backgroundDone({ added: [...notificationAddsSaved()], ...(habits.length ? { habits } : {}), ...(failed ? { failed } : {}) })
+  // A local receipt ends the tap, even offline. The shell can retry just the sync.
+  const pending = (!action || habits.length > 0) && (await db.outbox.count().catch(() => 1)) > 0
+  backgroundDone({
+    added: [...notificationAddsSaved()],
+    ...(habits.length ? { habits } : {}),
+    ...(pending ? { syncPending: true } : {}),
+    ...(failed ? { failed } : {}),
+  })
 }
