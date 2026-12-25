@@ -15,6 +15,8 @@ export interface CalendarHeaderParts {
   overflow: ReactNode
   /** The lead line: the active filter, the status. */
   meta?: ReactNode
+  /** Below 768 px, Today in the shell's bar (calm-calendar); a project's Calendar layout keeps it in its row. */
+  today?: ReactNode
 }
 
 export interface CalendarScope {

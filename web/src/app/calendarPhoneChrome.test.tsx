@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 // The calendar's chrome on a phone (OpenSpec change phone-calendar-chrome, time-blocking
-// "Calendar chrome on a phone"): below 768 px the row under the bar holds Previous, Today,
-// Next and one button with the view's name that opens the five views as a menu; the
-// Calendars toggle is an item of the page's menu.
+// "Calendar chrome on a phone", calm-calendar): below 768 px the row under the bar holds
+// Previous, a segmented Day/Week/Month and Next; Today is in the bar, Quarter and Plan and
+// the Calendars toggle are items of the page's menu.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, setMeta } from '../lib/db'
@@ -25,10 +25,9 @@ function phone() {
 /** The shell's phone bar, as far as the page's menu goes. */
 function Bar() {
   const bar = usePageBar()
-  return bar ? <div data-phone-bar><PageActions overflow={bar.overflow} /></div> : null
+  return bar ? <div data-phone-bar><PageActions actions={bar.actions} overflow={bar.overflow} /></div> : null
 }
 
-const items = () => [...document.querySelectorAll<HTMLElement>('[role="menu"] [role^="menuitem"]')]
 const names = (root: Element) => [...root.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)
 
 beforeEach(async () => {
@@ -51,36 +50,45 @@ afterEach(() => {
 })
 
 describe('the calendar on a phone', () => {
-  it('has one row under the bar: Previous, Today, Next and the view as a menu', async () => {
+  it('has one row under the bar: Previous, Day/Week/Month and Next; Today in the bar; Quarter and Plan in the menu', async () => {
     phone()
-    const r = await render(<CalendarView mode="week" date="2026-10-14" />)
+    const r = await render(<><Bar /><CalendarView mode="week" date="2026-10-14" /></>)
     const row = r.container.querySelector('[data-page-header] [data-page-actions]')!
-    expect(names(row)).toEqual(['Previous week', 'Today', 'Next week', 'Calendar range Week'])
-    expect(row.querySelector('[role="group"][aria-label="Calendar range"]')).toBeNull()
-
-    const view = row.querySelector<HTMLElement>('[data-calendar-range]')!
-    expect(view.getAttribute('aria-haspopup')).toBe('menu')
-    await click(view)
-    await waitFor(() => items().length === 5, 'the five views')
-    expect(items().map((i) => `${i.textContent}:${i.getAttribute('role')}:${i.getAttribute('aria-checked')}`))
-      .toEqual(['Day:menuitemradio:false', 'Week:menuitemradio:true', 'Month:menuitemradio:false', 'Quarter:menuitemradio:false', 'Plan:menuitemradio:false'])
-    // By keyboard: the arrows move, Enter chooses; the anchor date is kept.
-    await key(items()[0], 'ArrowDown')
-    await key(document.activeElement!, 'ArrowDown')
-    expect(document.activeElement).toBe(items()[2])
-    await click(items()[2])
+    expect(names(row)).toEqual(['Previous week', 'Day', 'Week', 'Month', 'Next week'])
+    const group = row.querySelector('[role="group"][aria-label="Calendar range"]')!
+    expect(group.querySelector('[aria-pressed="true"]')!.textContent).toBe('Week')
+    expect(names(r.container.querySelector('[data-phone-bar]')!)).toContain('Today')
+    // By keyboard: the arrows move along the segments, Enter chooses; the anchor date is kept.
+    const day = group.querySelector<HTMLButtonElement>('button')!
+    day.focus()
+    await key(day, 'ArrowRight')
+    expect(document.activeElement!.textContent).toBe('Week')
+    await key(document.activeElement!, 'ArrowRight')
+    expect(document.activeElement!.textContent).toBe('Month')
+    await click(document.activeElement as HTMLElement)
     expect(location.pathname).toBe('/month/2026-10-14')
     await r.unmount()
   })
 
-  it('moves in time from the same row', async () => {
+  it('opens Plan from the page’s menu, with no segment pressed there', async () => {
     phone()
-    const r = await render(<MonthView date="2026-11-18" />)
+    const r = await render(<><Bar /><CalendarView mode="week" date="2026-10-14" /></>)
+    await click(r.container.querySelector('[data-phone-bar] button[aria-label="More actions"]')!)
+    await waitFor(() => document.querySelector('[data-calendar-range-item="plan"]') !== null, 'the range items')
+    expect(document.querySelector('[data-calendar-range-item="plan"]')!.getAttribute('aria-checked')).toBe('false')
+    await click(document.querySelector<HTMLElement>('[data-calendar-range-item="plan"]')!)
+    expect(location.pathname).toBe('/plan/2026-10-14')
+    await r.unmount()
+  })
+
+  it('moves in time from the row, and Today from the bar', async () => {
+    phone()
+    const r = await render(<><Bar /><MonthView date="2026-11-18" /></>)
     const row = r.container.querySelector('[data-page-header] [data-page-actions]')!
-    expect(names(row)).toEqual(['Previous month', 'Today', 'Next month', 'Calendar range Month'])
+    expect(names(row)).toEqual(['Previous month', 'Day', 'Week', 'Month', 'Next month'])
     await click(row.querySelector('button[aria-label="Next month"]')!)
     expect(location.pathname).toBe('/month/2026-12-18')
-    await click([...row.querySelectorAll('button')].find((b) => b.textContent === 'Today')!)
+    await click([...r.container.querySelectorAll('[data-phone-bar] button')].find((b) => b.textContent === 'Today')!)
     expect(location.pathname).toBe('/month')
     await r.unmount()
   })

@@ -5,7 +5,7 @@
 // offline. One keyboard grid across the months (D5); below 640 px a month is the touch
 // target (D6). QuarterView picks the span; the Year range left in fewer-destinations D6.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Button, PageBody, useAnchored, useMediaQuery } from '../../ui'
+import { PageBody, useAnchored, useMediaQuery } from '../../ui'
 import { useOnline } from '../../lib/online'
 import { CalendarsToggle } from './CalendarsToggle'
 import { CalendarStatus } from './CalendarStatus'
@@ -18,7 +18,7 @@ import type { YearDay } from '../../lib/yearView'
 import { MonthCells, tipText } from './MonthDensityCells'
 import { QuarterCells } from './QuarterCells'
 import { useRangeCounts, useRangeEvents } from './useRangeDensity'
-import { CalendarRangeMenuItems, CalendarRangeSwitch } from '../CalendarRange'
+import { CalendarRangeMenuItems, useCalendarRangeRow } from '../CalendarRange'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { CalendarPageHeader } from './useCalendarChrome'
 import { useCalendarGo } from './scope'
@@ -132,21 +132,18 @@ export function MonthsSpanView({ mode, anchor, title, months }: MonthsSpan) {
   const tipAnchor = useMemo(() => ({ current: tip?.day ?? null }), [tip])
   const tipPos = useAnchored(tipShown, tipAnchor, tipPanel, { placement: 'bottom', gap: 6, padding: 8 })
   // How fresh the calendars are, after the filter chip, as in Day and Week.
+  const range = useCalendarRangeRow({
+    mode, date: focused, inProject: !!chrome.scope, calendars: <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />,
+    prev: span.prev(), next: span.next(),
+    onPrev: () => goTo(addMonthsISO(focused, -span.step)), onNext: () => goTo(addMonthsISO(focused, span.step)), onToday: () => goTo(today),
+  })
   const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} subs={feeds.subs} />
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
 
   return (
     <PageBody width="full" className={`flex flex-col ${span.page}`} data-calendar-page={mode}>
       <CalendarPageHeader chrome={chrome} title={title} meta={meta} overflow={<><CalendarRangeMenuItems mode={mode} date={focused} />{span.menuToggle && <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />}{chrome.overflow}</>}
-        actions={<>
-          <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />
-          <span className="flex items-center" role="group" aria-label={t('Range')}>
-            <Button variant="ghost" size="sm" icon="chevron-left" aria-label={span.prev()} onClick={() => goTo(addMonthsISO(focused, -span.step))} />
-            <Button variant="ghost" size="sm" onClick={() => goTo(today)}>{t('Today')}</Button>
-            <Button variant="ghost" size="sm" icon="chevron-right" aria-label={span.next()} onClick={() => goTo(addMonthsISO(focused, span.step))} />
-          </span>
-          <CalendarRangeSwitch mode={mode} date={focused} />
-        </>} />
+        actions={range.actions} today={range.today} />
       <div ref={gridRef} {...{ [`data-${mode}-grid`]: title }} className={span.container}
         onClick={(e) => { const d = (e.target as Element).closest<HTMLElement>('[data-year-day]')?.dataset.yearDay; if (d) openDay(d) }}
         onPointerOver={(e) => { if (e.pointerType !== 'touch') showTip((e.target as Element).closest<HTMLElement>('[data-year-day]'), 400) }}

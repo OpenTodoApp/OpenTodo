@@ -4,7 +4,7 @@
 // its time and zone; `q` adds a task due on the focused day. Works offline. A device
 // may stack 2, 3 or 6 months (year-view D1); a phone always shows one. Loads on first use.
 import { use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Button, EmptyState, MenuItem, MenuSeparator, PageBody, useMediaQuery } from '../ui'
+import { EmptyState, MenuItem, MenuSeparator, PageBody, useMediaQuery } from '../ui'
 import { calendarTasks, eventsByDay, nudgeDue, type DayEvents, type EventBlock } from '../lib/calendar'
 import { MONTHS_SHOWN, monthsShown, rememberCalendarMode } from '../lib/calendarMode'
 import { addDaysISO, dueFromView, viewedTask, formatDateParts, formatDateRange, monthName } from '../lib/dates'
@@ -20,7 +20,7 @@ import type { CalendarEvent, Task } from '../lib/types'
 import { EventRow } from './CalendarEvents'
 import { CalendarsToggle } from './calendar/CalendarsToggle'
 import { CalendarStatus } from './calendar/CalendarStatus'
-import { CalendarRangeMenuItems, CalendarRangeSwitch } from './CalendarRange'
+import { CalendarRangeMenuItems, useCalendarRangeRow } from './CalendarRange'
 import { useCalendarShowCompleted, useGridPrefs } from '../lib/liveData'
 import { CalendarCompletedToggle } from './calendar/CalendarCompletedToggle'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
@@ -82,20 +82,6 @@ function MonthDayList({ focused, empty, loading, onAdd, children }: { focused: s
 }
 
 /** Previous, Today, Next and the mode switch of the Month. */
-function MonthRange({ anchor, date, today, goTo, calendars }: { anchor: string; date?: string; today: string; goTo: (d: string) => void; calendars: ReactNode }) {
-  return (
-    <>
-      {calendars}
-      <span className="flex items-center" role="group" aria-label={t('Range')}>
-        <Button variant="ghost" size="sm" icon="chevron-left" aria-label={t('Previous month')} onClick={() => goTo(addMonthsISO(anchor, -1))} />
-        <Button variant="ghost" size="sm" onClick={() => goTo(today)}>{t('Today')}</Button>
-        <Button variant="ghost" size="sm" icon="chevron-right" aria-label={t('Next month')} onClick={() => goTo(addMonthsISO(anchor, 1))} />
-      </span>
-      <CalendarRangeSwitch mode="month" date={date} />
-    </>
-  )
-}
-
 /** "Months shown" in the page's menu (year-view D1): a device choice, kept while a phone shows one month. */
 function MonthsShownItems({ count }: { count: number }) {
   return <>
@@ -303,6 +289,11 @@ export function MonthView({ date }: { date?: string }) {
   const spansOn = (d: string) => spans.flatMap((x) => (x.kind === 'task' && spanCovers(x.span, d) ? [rawMap.get(x.id) ?? x.task] : []))
   const focusedTasks = [...spansOn(focused), ...(cells.get(focused) ?? [])]
   const focusedDeadlines = deadlines.get(focused) ?? []
+  const range = useCalendarRangeRow({
+    mode: 'month', date, inProject: !!chrome.scope, calendars: <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />,
+    prev: t('Previous month'), next: t('Next month'),
+    onPrev: () => goTo(addMonthsISO(anchor, -1)), onNext: () => goTo(addMonthsISO(anchor, 1)), onToday: () => goTo(today),
+  })
   // How fresh the calendars are, after the filter chip, as in Day and Week.
   const status = <CalendarStatus status={feeds.status} online={online} fetchedAt={feeds.win?.fetchedAt} subs={feeds.subs} />
   const meta = chrome.chip ? <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{chrome.chip}{status}</span> : status
@@ -310,7 +301,7 @@ export function MonthView({ date }: { date?: string }) {
     <PageBody width="full" className="flex flex-col" data-calendar-page="month" aria-busy={liveTasks === undefined || undefined} onContextMenu={taskMenu.onContextMenu}>
       {taskMenu.element}
       <CalendarPageHeader chrome={chrome} title={title} meta={meta}
-        actions={<MonthRange anchor={anchor} date={date} today={today} goTo={goTo} calendars={<CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />} />}
+        actions={range.actions} today={range.today}
         overflow={<>
           <CalendarRangeMenuItems mode="month" date={date} />
           <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} menu />

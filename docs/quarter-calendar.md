@@ -9,7 +9,7 @@ order: 62
 ---
 # The Quarter calendar and Plan spans
 
-The Calendar's range switch is **Day | Week | Month**; **Quarter** and **Plan** are in the **More actions** menu (on a phone, all five are in the view button). Quarter is three months at a glance, the furthest the calendar looks ahead. Switching to or from it keeps the date you are looking at, and the sidebar remembers the last mode on this device.
+The Calendar's range switch is **Day | Week | Month**; **Quarter** and **Plan** are in the **More actions** menu. Quarter is three months at a glance, the furthest the calendar looks ahead. Switching to or from it keeps the date you are looking at, and the sidebar remembers the last mode on this device.
 
 ## See the quarter
 

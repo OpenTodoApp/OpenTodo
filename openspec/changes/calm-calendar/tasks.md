@@ -15,7 +15,7 @@
 
 ## 3. Phone
 
-- [ ] 3.1 The row under the bar: Previous, Day/Week/Month, Next; Today in the bar (Calendar chrome on a phone); verify `npx vitest run src/app/calendarPhoneChrome.test.tsx` and `node scripts/e2e-layout.mjs` at 360 and 390 px
+- [x] 3.1 The row under the bar: Previous, Day/Week/Month, Next; Today in the bar (Calendar chrome on a phone); verify `npx vitest run src/app/calendarPhoneChrome.test.tsx` and `node scripts/e2e-layout.mjs` at 360 and 390 px
 - [x] 3.2 Empty days in one line in the Week (Empty days on the phone's Week); verify `npx vitest run src/phone/phoneCalendar.test.tsx`
 - [ ] 3.3 Dots in the Month; the Day's date-only tasks as one line of chips (Month on narrow screens, Unscheduled lane on a touch screen); verify `make shots SCREENS=day,week,month WIDTHS=390`
 

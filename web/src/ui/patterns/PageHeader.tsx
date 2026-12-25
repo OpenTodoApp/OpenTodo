@@ -78,6 +78,8 @@ export interface PageHeaderProps {
   actions?: ReactNode
   /** Below 768 px `actions` sit in the shell's bar (two slots at most) instead of a row in the page (phone-v2 D1). */
   barActions?: boolean
+  /** Below 768 px one action for the shell's bar while `actions` stay in the page's row (the calendar's Today, calm-calendar). */
+  barAction?: ReactNode
   /** Menu items (MenuItem, MenuSeparator) of the overflow menu. */
   overflow?: ReactNode
   /** A complete menu element in place of the default overflow (a menu with picker steps). */
@@ -139,7 +141,7 @@ export function PageHeader(props: PageHeaderProps) {
   return draw && props.level !== 2 ? draw(props) : <OwnPageHeader {...props} />
 }
 
-function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = false, overflow, menu, help, back, level = 1, sticky = true, children, icon, testId, titleRef, titleTabIndex, kind = 'tool', briefing }: PageHeaderProps) {
+function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = false, barAction, overflow, menu, help, back, level = 1, sticky = true, children, icon, testId, titleRef, titleTabIndex, kind = 'tool', briefing }: PageHeaderProps) {
   const H = level === 1 ? 'h1' : 'h2'
   // The shell's phone bar shows this page's title and actions below 768 px (app-shell
   // "No desktop top bar"); the header's own row exists only above it, so the actions
@@ -160,7 +162,7 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   // unless the page fitted them into the bar's two slots (phone-v2 D1).
   useEffect(() => {
     if (ownRow) return
-    setPageBar({ title, subtitle: subtitle ?? meta, overflow, menu, help, back, actions: barActions ? actions : undefined, day: phoneDay || undefined })
+    setPageBar({ title, subtitle: subtitle ?? meta, overflow, menu, help, back, actions: barActions ? actions : barAction, day: phoneDay || undefined })
     return () => setPageBar(null)
   })
   // Everything went to the phone bar: no empty header row in the page.

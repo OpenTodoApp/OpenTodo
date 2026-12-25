@@ -24,7 +24,7 @@ import { useCalendarEvents } from './calendar/eventActions'
 import { eventGhost, type GridEvent } from './calendar/eventGrid'
 import { estimateWithUndo, rescheduleWithUndo, setDueWithUndo, spanWithUndo } from './undoable'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
-import { CalendarRangeMenuItems, CalendarRangeSwitch } from './CalendarRange'
+import { CalendarRangeMenuItems, useCalendarRangeRow } from './CalendarRange'
 import { placement as placementSignal } from './signals'
 import { useWide } from '../ui'
 import { setPanelTaskId, usePanelTaskId } from './panel'
@@ -322,20 +322,17 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
     {phone && <MenuItem label={t('Time grid')} icon="calendar-clock" checked={phoneGrid} data-phone-week-grid onSelect={() => act(saveGridPrefs({ ...prefs, phoneWeekGrid: !phoneGrid }))} />}
     {chrome.overflow}
   </>
-  const rangeActions = <>
-            <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />
-            <span className="flex items-center" role="group" aria-label={t('Range')}>
-              <Button variant="ghost" size="sm" icon="chevron-left" aria-label={mode === 'day' ? t('Previous day') : phoneGrid ? t('Previous days') : t('Previous week')} onClick={() => step(-1)} />
-              <Button variant="ghost" size="sm" onClick={() => goTo(today)}>{t('Today')}</Button>
-              <Button variant="ghost" size="sm" icon="chevron-right" aria-label={mode === 'day' ? t('Next day') : phoneGrid ? t('Next days') : t('Next week')} onClick={() => step(1)} />
-            </span>
-            <CalendarRangeSwitch mode={mode} date={date} />
-  </>
+  const range = useCalendarRangeRow({
+    mode, date, inProject: !!chrome.scope, calendars: <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />,
+    prev: mode === 'day' ? t('Previous day') : phoneGrid ? t('Previous days') : t('Previous week'),
+    next: mode === 'day' ? t('Next day') : phoneGrid ? t('Next days') : t('Next week'),
+    onPrev: () => step(-1), onNext: () => step(1), onToday: () => goTo(today),
+  })
 
   return (
     <CalendarLoading.Provider value={!loaded}><PageBody width="full" flush className="page-fill flex select-none flex-col" data-calendar-page={mode} aria-busy={!loaded || undefined} onContextMenu={taskMenu.onContextMenu}>
         {taskMenu.element}
-        <CalendarPageHeader chrome={chrome} title={title} meta={meta} actions={rangeActions} overflow={overflow} />
+        <CalendarPageHeader chrome={chrome} title={title} meta={meta} actions={range.actions} today={range.today} overflow={overflow} />
         {/* Below 900 px the open planning list shares the space under the header with the grid (phone-split-planning D2). */}
         <PlanSplit gridShown={!agenda}>
 
