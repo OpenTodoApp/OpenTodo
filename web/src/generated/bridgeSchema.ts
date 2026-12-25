@@ -370,6 +370,12 @@ export const DEFS: Record<string, Node> = {
       },
       "sidebar": {
         "type": "boolean"
+      },
+      "insetStart": {
+        "type": "integer"
+      },
+      "insetEnd": {
+        "type": "integer"
       }
     },
     "required": [

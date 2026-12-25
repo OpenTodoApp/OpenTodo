@@ -459,4 +459,15 @@ describe('hosted in the native frame', () => {
     await waitFor(() => !!document.querySelector('#sidebar'), 'the web sidebar back')
     await r.unmount()
   })
+
+  it('keeps the page clear of the frame\'s rail when it is drawn under it (#3622)', async () => {
+    width = 1024
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0, sidebar: true, insetStart: 96 })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-app-frame]'), 'the page')
+    expect((document.querySelector('[data-app-frame]') as HTMLElement).style.marginInlineStart).toBe('96px')
+    await act(async () => { setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0, sidebar: true }) })
+    expect((document.querySelector('[data-app-frame]') as HTMLElement).style.marginInlineStart).toBe('')
+    await r.unmount()
+  })
 })

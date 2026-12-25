@@ -188,6 +188,7 @@ struct SidebarScreen: View {
         "map-pin": "mappin.and.ellipse", "zap": "bolt", "trash-2": "trash", "message-circle": "message",
         "sliders-horizontal": "slider.horizontal.3", "hourglass": "hourglass", "archive": "archivebox",
         "user-check": "person.crop.circle.badge.checkmark", "notebook-pen": "note.text", "leaf": "leaf",
+        "layers": "square.3.layers.3d", "circle": "circle",
     ]
 
     private func header(_ title: String, foldable: Bool, folded: Bool, toggle: @escaping () -> Void) -> some View {
