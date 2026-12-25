@@ -37,6 +37,17 @@
     <string name="location_left">Je hebt de locatie van deze melding verlaten</string>
     <string name="test_title">Meldingen werken</string>
     <string name="test_text">Zo verschijnen meldingen.</string>
+    <string name="activity_channel">Activiteit van anderen</string>
+    <string name="activity_assigned">%1$s heeft je een taak toegewezen</string>
+    <string name="activity_completed">%1$s heeft een taak voltooid</string>
+    <string name="activity_reopened">%1$s heeft een taak opnieuw geopend</string>
+    <string name="activity_mentioned">Vermeldingen</string>
+    <string name="activity_unblocked">Klaar om te beginnen</string>
+    <string name="activity_page">Reacties op taakpagina’s</string>
+    <string name="activity_routine">Routinemeldingen</string>
+    <string name="activity_changes">Een gedeeld project is gewijzigd</string>
+    <string name="activity_changes_by">%1$s heeft dit project gewijzigd</string>
+    <string name="activity_someone">Iemand</string>
     <string name="biometric_enable_title">Ontgrendelen met vingerafdruk of gezicht</string>
     <string name="biometric_unlock_title">OpenTodo ontgrendelen</string>
     <string name="biometric_use_passphrase">Wachtwoordzin gebruiken</string>

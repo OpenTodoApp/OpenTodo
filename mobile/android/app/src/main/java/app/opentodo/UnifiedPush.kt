@@ -217,9 +217,11 @@ object UnifiedPush {
          * completed occurrence, its series, whose reminders name the series.
          */
         data class Withdraw(val taskIds: Set<String>) : Message()
+        /** What someone else did (android-push-kinds): an assignment, a mention, changes to a shared project… */
+        data class Activity(val item: ActivityPush.Item) : Message()
     }
 
-    /** The message of a decrypted payload; null for anything that is not a reminder, a withdrawal or the test. */
+    /** The message of a decrypted payload; null for a kind this app does not know. */
     fun message(plain: ByteArray, now: Long): Message? {
         val o = try { JSONObject(String(plain, Charsets.UTF_8)) } catch (e: Exception) { return null }
         return when (o.optString("type")) {
@@ -238,6 +240,7 @@ object UnifiedPush {
                 val taskId = id("taskId") ?: return null
                 Message.Withdraw(setOfNotNull(taskId, id("seriesId")))
             }
+            in ActivityPush.KINDS -> ActivityPush.parse(o)?.let { Message.Activity(it) }
             else -> null
         }
     }

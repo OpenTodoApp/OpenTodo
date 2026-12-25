@@ -4,7 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, getMeta, setMeta, useDatabase } from './db'
 import { CLOCK_OFFSET_META } from './hlc'
-import { createTask, getDeviceId, resetDeviceId } from './ops'
+import { createProject, createTask, getDeviceId, resetDeviceId } from './ops'
 import { addReminder } from './reminders'
 import { checkReminders, SHOWN_KEY, type ShownSet } from './reminderWatcher'
 import { describeDue, logicalDay, resolveDateTime, todayISO } from './dates'
@@ -443,6 +443,36 @@ describe('Done on a reminder notification (reminder-done-action)', () => {
   })
 })
 
+// shared-list-alerts D5: someone changed a shared project the user follows.
+describe('service worker shared project pushes', () => {
+  it('titles it with the local project name, lists the local titles, and a click opens the project', async () => {
+    const projectId = await createProject({ name: 'Groceries' })
+    const a = await createTask({ title: 'Milk', project_id: projectId })
+    const b = await createTask({ title: 'Bread', project_id: projectId })
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'changes', projectId, actorName: 'Ben', others: 0, count: 3, taskIds: [a, b, 'not-here'] }))
+    expect(sw.shown.map((x) => [x.title, x.options.body, x.options.tag])).toEqual([['Groceries', 'Ben: Milk, Bread +1', `project:${projectId}`]])
+    await dispatch(sw, 'notificationclick', { notification: { data: sw.shown[0].options.data, close: () => undefined } })
+    expect(sw.opened).toEqual([`/project/${projectId}`])
+  })
+
+  it('prefers the pushed name and titles, and says who changed it when no title is known', async () => {
+    const sw = loadWorker()
+    await dispatch(sw, 'push', pushEvent({ type: 'changes', projectId: 'p1', actorName: 'Ben', count: 2, taskIds: ['x', 'y'], title: 'Trip', titles: ['Book flights', 'Pack'] }))
+    await dispatch(sw, 'push', pushEvent({ type: 'changes', projectId: 'p2', count: 1, taskIds: ['z'] }))
+    expect(sw.shown.map((x) => [x.title, x.options.body])).toEqual([
+      ['Trip', 'Ben: Book flights, Pack'],
+      ['A shared project changed', 'Someone changed this project'],
+    ])
+  })
+
+  it('shows nothing while the app is in front', async () => {
+    const sw = loadWorker({ windows: [{ focused: true }] })
+    await dispatch(sw, 'push', pushEvent({ type: 'changes', projectId: 'p1', actorName: 'Ben', count: 1, taskIds: ['x'] }))
+    expect(sw.shown).toEqual([])
+  })
+})
+
 // assignee-notifications D4: an assignment or a status change by someone else.
 describe('service worker task pushes', () => {
   it('an assignment names who did it, shows the local title, and a click opens the task', async () => {
@@ -539,7 +569,7 @@ describe('service worker category pushes', () => {
 })
 
 describe('service worker texts in the stored language (app-localization D9)', () => {
-  const KEYS = { reminder: 'Reminder', today: 'Today', tomorrow: 'Tomorrow', tiny: '{tiny} is enough', generic: 'You have a reminder', done: 'Done|task', snooze: 'Snooze 10 min', dismiss: 'Dismiss', test: 'Test notification: push works on this device.', assigned: '{name} assigned you a task', completed: '{name} completed a task', reopened: '{name} reopened a task', someone: 'Someone', mentioned: 'Mentions', unblocked: 'Ready to start', page: 'Task page replies', routine: 'Routine notices' } as const
+  const KEYS = { reminder: 'Reminder', today: 'Today', tomorrow: 'Tomorrow', tiny: '{tiny} is enough', generic: 'You have a reminder', done: 'Done|task', snooze: 'Snooze 10 min', dismiss: 'Dismiss', test: 'Test notification: push works on this device.', assigned: '{name} assigned you a task', completed: '{name} completed a task', reopened: '{name} reopened a task', someone: 'Someone', mentioned: 'Mentions', unblocked: 'Ready to start', page: 'Task page replies', routine: 'Routine notices', changes: 'A shared project changed', changesBy: '{name} changed this project' } as const
   type Texts = Partial<Record<keyof typeof KEYS, string>>
   function worker(code = source): Record<string, unknown> {
     const self: Record<string, unknown> = { addEventListener: () => undefined }

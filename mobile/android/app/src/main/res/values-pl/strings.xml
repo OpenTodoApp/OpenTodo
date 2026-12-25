@@ -37,6 +37,17 @@
     <string name="location_left">Opuszczono miejsce z tego przypomnienia</string>
     <string name="test_title">Powiadomienia działają</string>
     <string name="test_text">Przypomnienia będą wyglądać tak.</string>
+    <string name="activity_channel">Aktywność innych osób</string>
+    <string name="activity_assigned">%1$s przypisał(a) ci zadanie</string>
+    <string name="activity_completed">%1$s ukończył(a) zadanie</string>
+    <string name="activity_reopened">%1$s ponownie otworzył(a) zadanie</string>
+    <string name="activity_mentioned">Wzmianki</string>
+    <string name="activity_unblocked">Gotowe do rozpoczęcia</string>
+    <string name="activity_page">Odpowiedzi na stronach zadań</string>
+    <string name="activity_routine">Komunikaty rutyn</string>
+    <string name="activity_changes">Udostępniony projekt został zmieniony</string>
+    <string name="activity_changes_by">%1$s zmienił(a) ten projekt</string>
+    <string name="activity_someone">Ktoś</string>
     <string name="biometric_enable_title">Odblokuj odciskiem palca albo twarzą</string>
     <string name="biometric_unlock_title">Odblokuj OpenTodo</string>
     <string name="biometric_use_passphrase">Użyj hasła szyfrującego</string>

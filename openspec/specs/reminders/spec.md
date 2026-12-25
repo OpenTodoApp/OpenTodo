@@ -806,3 +806,55 @@ The VAPID `sub` claim of web push SHALL be the server's origin only when it is a
 #### Scenario: A private name
 - **WHEN** a server runs with `OPENTODO_BASE_URL=https://todo.internal` and sends a reminder to Safari
 - **THEN** the push carries the project's address as its contact and Apple delivers it
+
+### Requirement: Shared list change pushes
+A change that notifies a member (OpenSpec `activity-feed` "Notify me of changes to a shared list") SHALL also be pushed to the member's devices with push enabled, with no further per-device choice: the per-list switch is the opt-in. The server SHALL gather a list's changes for one member for 2 minutes from the first one and then send one push with all of them; a later change starts a new 2 minutes. Not while the member's away period pauses reminders. The payload SHALL carry the type `changes`, the list's id, the name of the person who changed it (never an email address), how many others changed it, how many tasks changed and up to 5 of their ids; it SHALL carry the list's name and the tasks' titles only when the device opted in to "include task titles", the account is not end-to-end encrypted and the values are readable. The notification SHALL be titled with the list's name, from the payload or the device's local store, else "A shared project changed" in the device's language, SHALL read like "Anna: Milk, Bread +1" with the titles from the payload or the local store, SHALL replace an earlier notification of the same list, and SHALL open the list when clicked. While the app is in front on the device, no system notification SHALL be shown. Pushes are best effort: one that cannot be sent, or that was waiting when the server restarted, is not retried, and the bell keeps the change.
+
+#### Scenario: Several changes, one push
+- **WHEN** Ben adds Milk, Bread and Eggs to Groceries within a minute and Ana has the switch on and push enabled on her laptop with titles
+- **THEN** 2 minutes after the first change the laptop shows one notification titled "Groceries" reading "Ben: Milk, Bread, Eggs"
+
+#### Scenario: Titles not opted in
+- **WHEN** Ana's device has push enabled without "include task titles"
+- **THEN** the payload carries no list name and no titles, and the notification shows those it finds in the device's local store
+
+#### Scenario: Encrypted account
+- **WHEN** Ana's account is end-to-end encrypted and her device opted in to titles
+- **THEN** the payload carries no list name and no titles
+
+#### Scenario: Switch off
+- **WHEN** Ana's device has push enabled and the switch for Groceries is off
+- **THEN** no push is sent for Ben's changes to Groceries
+
+#### Scenario: Away
+- **WHEN** Ana's away period pauses reminders and Ben changes Groceries
+- **THEN** no push is sent, and the bell shows the change
+
+### Requirement: Activity pushes in the Android app
+While delivery through UnifiedPush is on in the Android app, Settings → Notifications SHALL offer the same per-device kinds as a browser, each off until the user turns it on: Assigned to me, Mentions, Ready to start, Completed or reopened, Task page replies and Routine notices; reminders stay on. The device's subscription SHALL carry these choices, and changing one SHALL update it on the server; offline the change is not saved and the switch returns to what the server holds. The choices are per device, stored on the device and never synced.
+
+The app SHALL show every push of these kinds it receives, and the changes of a shared project the user follows (`activity-feed` "Notify me of changes to a shared list"), as a notification on a channel of its own, apart from reminders, worded like a browser's: who acted, with the task's title, or the project's name and the changed tasks' titles, only when the push carries them. A newer push about the same task or project SHALL replace the older notification. A tap SHALL open the task, the project, or the routine's run. Any other kind of push SHALL still show nothing.
+
+#### Scenario: Assigned with the app closed
+- **WHEN** Ben assigns "Book the venue" to Ana and her Android phone delivers through UnifiedPush with "Assigned to me" on and titles included
+- **THEN** the phone shows "Ben assigned you a task" with "Book the venue", and a tap opens that task
+
+#### Scenario: Kind off
+- **WHEN** Ana's phone has "Mentions" off and Ben mentions her
+- **THEN** no push reaches the phone, and the bell shows the mention
+
+#### Scenario: A shared project's changes
+- **WHEN** Ana follows Groceries with "Notify me of changes" and Ben adds Milk and Bread
+- **THEN** her phone shows one notification titled "Groceries" reading "Ben: Milk, Bread", and a tap opens Groceries
+
+#### Scenario: Without titles
+- **WHEN** "include task titles" is off on the phone and Ben completes a task assigned to Ana
+- **THEN** the phone shows "Ben completed a task" with no title
+
+#### Scenario: Push delivery off
+- **WHEN** delivery through UnifiedPush is off on the phone
+- **THEN** Settings shows no kinds, and the phone gets reminders from its own schedule as before
+
+#### Scenario: Silenced on its own
+- **WHEN** Ana turns off the "Activity from others" channel in Android's settings
+- **THEN** reminders still ring, and activity pushes show nothing

@@ -37,6 +37,17 @@
     <string name="location_left">Du hast den Ort dieser Erinnerung verlassen</string>
     <string name="test_title">Benachrichtigungen funktionieren</string>
     <string name="test_text">So erscheinen Erinnerungen.</string>
+    <string name="activity_channel">Aktivität anderer</string>
+    <string name="activity_assigned">%1$s hat dir eine Aufgabe zugewiesen</string>
+    <string name="activity_completed">%1$s hat eine Aufgabe erledigt</string>
+    <string name="activity_reopened">%1$s hat eine Aufgabe wieder geöffnet</string>
+    <string name="activity_mentioned">Erwähnungen</string>
+    <string name="activity_unblocked">Kann beginnen</string>
+    <string name="activity_page">Antworten auf Aufgabenseiten</string>
+    <string name="activity_routine">Routinen-Hinweise</string>
+    <string name="activity_changes">Ein geteiltes Projekt wurde geändert</string>
+    <string name="activity_changes_by">%1$s hat dieses Projekt geändert</string>
+    <string name="activity_someone">Jemand</string>
     <string name="biometric_enable_title">Mit Fingerabdruck oder Gesicht entsperren</string>
     <string name="biometric_unlock_title">OpenTodo entsperren</string>
     <string name="biometric_use_passphrase">Passphrase verwenden</string>

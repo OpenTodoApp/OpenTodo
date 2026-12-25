@@ -37,6 +37,17 @@
     <string name="location_left">Has sortit del lloc d’aquest recordatori</string>
     <string name="test_title">Les notificacions funcionen</string>
     <string name="test_text">Els recordatoris es mostraran així.</string>
+    <string name="activity_channel">Activitat d’altres persones</string>
+    <string name="activity_assigned">%1$s t’ha assignat una tasca</string>
+    <string name="activity_completed">%1$s ha completat una tasca</string>
+    <string name="activity_reopened">%1$s ha reobert una tasca</string>
+    <string name="activity_mentioned">Mencions</string>
+    <string name="activity_unblocked">A punt per començar</string>
+    <string name="activity_page">Respostes a les pàgines de tasques</string>
+    <string name="activity_routine">Avisos de rutines</string>
+    <string name="activity_changes">Ha canviat un projecte compartit</string>
+    <string name="activity_changes_by">%1$s ha canviat aquest projecte</string>
+    <string name="activity_someone">Algú</string>
     <string name="biometric_enable_title">Desbloqueja amb l’empremta o la cara</string>
     <string name="biometric_unlock_title">Desbloqueja OpenTodo</string>
     <string name="biometric_use_passphrase">Fes servir la frase de pas</string>
