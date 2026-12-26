@@ -151,6 +151,31 @@ func (n *InApp) MarkInvitationRead(ctx context.Context, userID, invitationID str
 	return err
 }
 
+// HabitPartner stores a habit partner notification (habit-partners).
+func (n *InApp) HabitPartner(ctx context.Context, e HabitPartnerEvent) {
+	n.insert(ctx, e.RecipientID, e.Kind, e)
+}
+
+// MarkHabitInvitationRead marks userID's notification about a partner
+// invitation read, once it was answered.
+func (n *InApp) MarkHabitInvitationRead(ctx context.Context, userID, partnershipID string) error {
+	_, err := n.db.ExecContext(ctx, `UPDATE notifications SET read_at = ? WHERE user_id = ? AND kind = ? AND read_at IS NULL
+		AND json_extract(payload, '$.partnershipId') = ?`, n.now().UnixMilli(), userID, KindHabitInvitation, partnershipID)
+	return err
+}
+
+// ForgetHabitPartnership deletes both people's notifications about a
+// partnership that ended (habit-partners: stopping deletes every cheer).
+func (n *InApp) ForgetHabitPartnership(ctx context.Context, userIDs []string, partnershipID string) error {
+	for _, uid := range userIDs {
+		if _, err := n.db.ExecContext(ctx, `DELETE FROM notifications WHERE user_id = ? AND kind IN (?, ?, ?)
+			AND json_extract(payload, '$.partnershipId') = ?`, uid, KindHabitInvitation, KindHabitCheer, KindHabitThanks, partnershipID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // List returns the user's notifications, newest first, and the number unread.
 func (n *InApp) List(ctx context.Context, userID string) ([]Notification, int, error) {
 	out, err := store.AppendRows(ctx, n.db, []Notification{}, func(row store.Scanner) (Notification, error) {
