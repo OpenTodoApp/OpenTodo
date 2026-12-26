@@ -3,6 +3,7 @@
 // build and seal the ops, queue them, then change the lines, offer Undo and push.
 // Everything Obsidian-specific comes in through Deps, so the flow is unit tested
 // on an in-memory editor (send.test.ts).
+import { loadVocabularies } from '../../web/src/lib/nlp/vocab'
 import { applyChanges, lineAfter, linkedTasks, taskURL, undoChanges, type AfterSending, type LineChange, type LineEditor } from './after'
 import type { Lists } from './cache'
 import { MAX_LINES, readLine, selectedLines, type Draft, type ReadContext } from './capture'
@@ -116,6 +117,8 @@ export class Sender {
       return []
     }
     const ctx = readContext(account, this.d.lists, this.language(), this.now())
+    // Quick add's vocabularies other than English load on demand (lazy-quick-add-vocabularies).
+    await loadVocabularies([ctx.language.split('-')[0].toLowerCase()])
     const settings = this.d.settings()
     if (picked.length > MAX_LINES) {
       await this.d.confirm({ drafts: [], projects: sheetProjects(this.d.lists), project: settings.defaultProject, ctx, tooMany: picked.length })

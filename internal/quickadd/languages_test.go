@@ -15,8 +15,9 @@ func TestBundledLanguagesMatchWeb(t *testing.T) {
 		t.Fatal(err)
 	}
 	var web []string
-	for _, m := range regexp.MustCompile(`import \{ ([a-z]{2,3}) \} from '\./[a-z]{2,3}'`).FindAllStringSubmatch(string(src), -1) {
-		web = append(web, m[1])
+	// English is imported at the top; every other vocabulary has a loader in LOADERS.
+	for _, m := range regexp.MustCompile(`import \{ (en) \} from '\./en'|\n  ([a-z]{2,3}): \(\) => import\('\./[a-z]{2,3}'\)`).FindAllStringSubmatch(string(src), -1) {
+		web = append(web, m[1]+m[2])
 	}
 	if len(web) == 0 {
 		t.Fatal("no web vocabularies found")

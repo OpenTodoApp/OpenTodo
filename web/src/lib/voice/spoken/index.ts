@@ -7,7 +7,7 @@
 // time, priority or duration cue, so "buy two apples" stays as it is.
 import type { ProjectRef } from '../../nlp/attributes'
 import { findLabel, type LabelRef } from '../../nlp/quickadd'
-import { activeLanguages, normalize, VOCABULARIES, type Vocabulary } from '../../nlp/vocab'
+import { activeLanguages, normalize, VOCABULARIES, vocabularyLanguages, type Vocabulary } from '../../nlp/vocab'
 import { de } from './de'
 import { en } from './en'
 import { es } from './es'
@@ -75,7 +75,7 @@ interface Match {
 export function normalizeSpoken(text: string, languages: readonly string[], ctx: SpokenContext = {}): string {
   const tokens = text.trim().replace(/[.!?]+$/, '').split(/\s+/).filter(Boolean)
   const words = tokens.map(bare)
-  const langs = activeLanguages(languages).filter((c) => c in SPOKEN_TABLES).map(lang)
+  const langs = vocabularyLanguages(languages).filter((c) => c in SPOKEN_TABLES).map(lang)
   const projects = (ctx.projects ?? []).filter((p) => !p.archived && !p.deleted_at)
   const labels = ctx.labels ?? []
 
