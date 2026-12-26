@@ -8,7 +8,7 @@ GitHub issue #3660: since the side panel became the default on a computer (#3594
 
 - While j or k is held (repeated keydowns), the panel does not follow. When the key is let go it follows once, after the paint, and shows the task the cursor stopped on. A single press works as before.
 - `cursor-move` is timed as INP measures it (the press to the paint that shows the moved cursor). The old timer becomes `cursor-settle`, "the side panel has caught up", with a budget of its own: 300 ms on desktop and in the phone profile (CI measured 64 ms locally and up to 251 ms on the runner). A slower panel still turns the nightly red.
-- Phone profile `cursor-move`: 150 → 200 ms. INP counts the input delay and the presentation that the old timer left out, and the first move measured 168 ms against 135 ms with the old timer.
+- `cursor-move` budgets: desktop 50 → 75 ms, phone profile 150 → 200 ms. INP counts the input delay and the presentation that the old timer left out, and the first move measured 168 ms against 135 ms with the old timer. On the CI runner, 21 desktop moves of mostly 24 ms had a 95th percentile of 40–56 ms (the second slowest), with every move in its own interaction.
 
 No op field, no route, no environment variable.
 
