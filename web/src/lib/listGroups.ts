@@ -29,6 +29,7 @@ import { locateById, noteChanges, patchOrdered, patchSorted, type TaskChange } f
 import { heldBack, parentBlockers } from './heldBack'
 import { liveBlocked } from './dependencies'
 import { taskIndexOf } from './liveTasks'
+import { isAssignedTo } from './people'
 
 /** The list views TaskListView renders, as the router names them. */
 export type ListScope =
@@ -324,7 +325,7 @@ export function tasksForView(scope: ListScope, allTasks: readonly Task[], projec
     case 'place':
       return all.filter((task) => !task.completed_at && linkedPlaceId(task) === scope.id).sort(compareByPosition)
     case 'assigned':
-      return all.filter((task) => !task.completed_at && !!userId && task.assignee_id === userId).sort(compareDueThenPriority)
+      return all.filter((task) => !task.completed_at && isAssignedTo(task, userId)).sort(compareDueThenPriority)
   }
 }
 
@@ -394,7 +395,7 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
     case 'place':
       return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && linkedPlaceId(task) === scope.id, compareByPosition)
     case 'assigned':
-      return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && !!userId && task.assignee_id === userId, compareDueThenPriority)
+      return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && isAssignedTo(task, userId), compareDueThenPriority)
   }
 }
 

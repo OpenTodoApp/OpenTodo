@@ -38,6 +38,7 @@ import { keepWorkspaceFor, Partition, readWorkspaceState, workspaceIdFor } from 
 import { resettable } from './moduleState'
 import type { NextChoice } from './method/rules'
 import { shortAddresses } from './shortAddress'
+import { taskPeople } from './people'
 
 export interface UndoableResult {
   /** The undo entry (null when nothing changed). */
@@ -365,6 +366,31 @@ export function deadlineUndoable(id: string, deadline: string | null): Promise<U
  */
 export async function assigneeUndoable(id: string, assignee: string | null): Promise<UndoableResult> {
   return plainEditUndoable(id, { assignee_id: assignee }, await assigneeLabel(assignee, await membershipMap()))
+}
+
+/**
+ * Set a task's people (OpenSpec change multiple-assignees): the first is the assignee,
+ * the rest the co-assignees, both written in one step of undo history, named with
+ * everyone's names ("you" for the person).
+ */
+export async function peopleUndoable(id: string, people: readonly string[]): Promise<UndoableResult> {
+  const memberships = await membershipMap()
+  const me = await currentUserId()
+  const label = people.length < 2 ? await assigneeLabel(people[0] ?? null, memberships)
+    : t('Assigned to {name}', { name: people.map((p) => (p === me ? t('You') : memberName(p, memberships) ?? t('Former member'))).join(', ') })
+  return plainEditUndoable(id, { assignee_id: people[0] ?? null, co_assignees: people.slice(1) }, label)
+}
+
+/**
+ * Add a person to a task's people, or take them off when they are one (multiple-assignees,
+ * A · Checks); null clears everyone. Reads the stored row, so quick picks build on each other.
+ */
+export async function togglePersonUndoable(id: string, person: string | null): Promise<UndoableResult | null> {
+  const task = await db.tasks.get(id)
+  if (!task) return null
+  const now = taskPeople(task)
+  const next = person === null ? [] : now.includes(person) ? now.filter((x) => x !== person) : [...now, person]
+  return next.join() === now.join() ? null : peopleUndoable(id, next)
 }
 
 async function assigneeLabel(assignee: string | null, memberships: Map<string, Membership>): Promise<string> {

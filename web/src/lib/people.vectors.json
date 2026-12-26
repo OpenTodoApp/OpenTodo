@@ -1,0 +1,14 @@
+{
+  "people": [
+    {"assignee_id": null, "co_assignees": [], "want": []},
+    {"assignee_id": "a", "co_assignees": [], "want": ["a"]},
+    {"assignee_id": null, "co_assignees": ["b", "c"], "want": ["b", "c"]},
+    {"assignee_id": "a", "co_assignees": ["b", "a", "b"], "want": ["a", "b"]}
+  ],
+  "othersOnly": [
+    {"assignee_id": "a", "co_assignees": ["b"], "me": "b", "want": false},
+    {"assignee_id": "a", "co_assignees": ["b"], "me": "z", "want": true},
+    {"assignee_id": null, "co_assignees": [], "me": "z", "want": false},
+    {"assignee_id": null, "co_assignees": ["me"], "me": "me", "want": false}
+  ]
+}

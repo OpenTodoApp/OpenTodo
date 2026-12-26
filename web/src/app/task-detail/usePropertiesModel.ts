@@ -24,6 +24,7 @@ import { type Optional, usePropertyEditing } from './usePropertyEditing'
 import { messageOf } from '../../lib/errorText'
 import { useResetOnChange } from '../../lib/useResetOnChange'
 import { energyOf } from '../../lib/energy'
+import { taskPeople } from '../../lib/people'
 
 /** An error message from a failed write, shown beside its chip. */
 
@@ -105,7 +106,8 @@ export function usePropertiesModel({ task, userId, projects, labelMap, parent, o
   const sectionId = effectiveSection(task, sectionMap)
   const followsParent = !!parent && !parent.deleted_at
   const shownSection = followsParent ? effectiveSection(parent, sectionMap) : sectionId
-  const solo = !!userId && isSoloScope(projectId, memberships, userId) && (!task.assignee_id || task.assignee_id === userId)
+  const people = taskPeople(task)
+  const solo = !!userId && isSoloScope(projectId, memberships, userId) && people.every((id) => id === userId)
   const labels = resolveLabels(task.labels, labelMap)
 
   // Visible: set properties, plus the ones the Add menu revealed.
@@ -117,7 +119,7 @@ export function usePropertiesModel({ task, userId, projects, labelMap, parent, o
     estimate: task.estimate_minutes !== null,
     repeat: !!task.recurrence,
     labels: labels.length > 0,
-    assignee: !!task.assignee_id || (!!userId && !solo),
+    assignee: people.length > 0 || (!!userId && !solo),
     'blocked-by': blockers.length > 0,
     parent: !!task.parent_id,
     section: !!shownSection,
@@ -136,7 +138,8 @@ export function usePropertiesModel({ task, userId, projects, labelMap, parent, o
     solo, labels, reminders,
     local: localDueOf(task.due, zone),
     hint: zoneHint(task.due, zone),
-    assigneeName: task.assignee_id ? (task.assignee_id === userId ? t('You') : memberName(task.assignee_id, memberships) ?? t('Former member')) : null,
+    // Everyone's names, the assignee first (multiple-assignees, A · Checks).
+    assigneeName: people.length ? people.map((id) => (id === userId ? t('You') : memberName(id, memberships) ?? t('Former member'))).join(', ') : null,
     offerSection: !!projectId && sections.length > 0 && !followsParent,
   }
 }

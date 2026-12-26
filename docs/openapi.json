@@ -1020,6 +1020,13 @@
             },
             "type": "array"
           },
+          "co_assignees": {
+            "description": "The other people assigned besides assignee_id (OpenSpec change multiple-assignees, design D1): plaintext member ids written as one whole list, checked against membership at receipt like the assignee. The task's people are the union; an older client that knows only assignee_id leaves it.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "completed_at": {
             "type": [
               "number",
@@ -30194,6 +30201,7 @@
                     }
                   ],
                   "body_version": "1794906000115:server:0a1b2c3d",
+                  "co_assignees": [],
                   "created_at": 1794906000114,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "- fence\n- beds",
@@ -49072,6 +49080,7 @@
                     {
                       "appends": [],
                       "body_version": "1794906000034:server:0a1b2c3d",
+                      "co_assignees": [],
                       "created_at": 1794906000033,
                       "created_by": "00000000-0000-4000-8000-000000000001",
                       "description": "Two litres, dark green.",
@@ -49226,6 +49235,13 @@
                     "type": "string"
                   },
                   "blocked_by": {
+                    "description": "A list of ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "co_assignees": {
                     "description": "A list of ids.",
                     "items": {
                       "type": "string"
@@ -49530,6 +49546,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "1794906000034:server:0a1b2c3d",
+                  "co_assignees": [],
                   "created_at": 1794906000033,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "Two litres, dark green.",
@@ -49649,6 +49666,7 @@
                     {
                       "appends": [],
                       "body_version": "0",
+                      "co_assignees": [],
                       "created_at": 1794906000122,
                       "created_by": "00000000-0000-4000-8000-000000000001",
                       "due": {
@@ -49765,6 +49783,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "1794906000034:server:0a1b2c3d",
+                  "co_assignees": [],
                   "created_at": 1794906000033,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "Two litres, dark green.",
@@ -49875,6 +49894,13 @@
                     "type": "string"
                   },
                   "blocked_by": {
+                    "description": "A list of ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "co_assignees": {
                     "description": "A list of ids.",
                     "items": {
                       "type": "string"
@@ -50179,6 +50205,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "1794906000034:server:0a1b2c3d",
+                  "co_assignees": [],
                   "created_at": 1794906000033,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "Two litres, dark green.",
@@ -51139,6 +51166,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
+                  "co_assignees": [],
                   "completed_at": null,
                   "created_at": 1794906000140,
                   "created_by": "00000000-0000-4000-8000-000000000001",
@@ -51211,6 +51239,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
+                  "co_assignees": [],
                   "completed_at": 1794906000150,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
                   "created_at": 1794906000150,
@@ -51284,6 +51313,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
+                  "co_assignees": [],
                   "completed_at": 1794906000145,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
                   "created_at": 1794906000145,
@@ -52004,6 +52034,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
+                  "co_assignees": [],
                   "completed_at": null,
                   "created_at": 1794906000159,
                   "created_by": "00000000-0000-4000-8000-000000000001",
@@ -54899,6 +54930,7 @@
                     {
                       "appends": [],
                       "body_version": "1794906000034:server:0a1b2c3d",
+                      "co_assignees": [],
                       "created_at": 1794906000033,
                       "created_by": "00000000-0000-4000-8000-000000000001",
                       "description": "Two litres, dark green.",

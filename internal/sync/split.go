@@ -32,7 +32,7 @@ type SplitPlan struct {
 
 // carriedFields are the fields an edit carries to untouched open records
 // (series-exceptions D6; web CARRIED_FIELDS).
-var carriedFields = []string{"title", "priority", "labels", "project_id", "section_id", "estimate_minutes", "assignee_id", "location"}
+var carriedFields = []string{"title", "priority", "labels", "project_id", "section_id", "estimate_minutes", "assignee_id", "co_assignees", "location"}
 
 // PlanSplit plans splitting the series id (stored row row) from date with the
 // task fields of patch applied from there on. ErrNotRecurring, ErrNotAnOccurrence
@@ -75,6 +75,10 @@ func PlanSplit(id string, row Entity, date string, patch map[string]json.RawMess
 	plan.Series = map[string]json.RawMessage{"recurrence": JSONOf(s.rule.WithUntil(recurrence.AddDays(date, -1)).Canonical())}
 	piece := recordFields(row, id, s.dueDate(today), first, now)
 	delete(piece, "occurrence_date")
+	// The co-assignees go on with the piece (multiple-assignees).
+	if l := idList(row["co_assignees"]); len(l) > 0 {
+		piece["co_assignees"] = JSONOf(l)
+	}
 	// The people who take turns go on with the piece (chore-rotation).
 	if l := idList(row["rotation"]); len(l) > 0 {
 		piece["rotation"] = JSONOf(l)

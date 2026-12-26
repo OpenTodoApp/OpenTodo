@@ -283,6 +283,7 @@
       "billable",
       "billing_text",
       "blocked_by",
+      "co_assignees",
       "completed_at",
       "completed_by",
       "created_at",

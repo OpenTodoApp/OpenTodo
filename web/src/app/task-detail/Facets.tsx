@@ -46,6 +46,7 @@ import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/reque
 import { useTaskTracked } from '../../lib/timeEntries'
 import { trackedOver, trackedText } from '../../lib/time'
 import { showTaskDialog } from './taskDialogs'
+import { taskPeople } from '../../lib/people'
 
 export const PRIORITIES: { p: Priority; cls: string }[] = [
   // Priority colours come from the p1–p4 tokens (borders, 3:1); the labels use the
@@ -114,7 +115,7 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
     reminders: m.reminders,
     blockerTitles: m.blockers.map((b) => b.title),
     blocks: m.blocks.length,
-    assigneeName: task.assignee_id ? m.assigneeName : null,
+    assigneeName: taskPeople(task).length ? m.assigneeName : null,
     trackedText: tracking && tracked !== undefined ? trackedText(tracked, null) : null,
     trackedOver: tracking && trackedOver(tracked, task.estimate_minutes),
     requestStatus: request ? requestStatusName(request) : null,
