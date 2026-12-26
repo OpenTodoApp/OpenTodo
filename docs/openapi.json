@@ -17624,7 +17624,7 @@
     },
     "/api/v1/issues/connections": {
       "get": {
-        "description": "`{connections: [...]}`: `id`, `provider` (`github`, `gitlab`, `gitea`, `jira`, `linear`, `trello`, `redmine`, `openproject`, `deck`, `azure`, `clickup`), `host`, `name`, `project_id` (null for the Inbox), `filter` (`{scope: \"assigned\"|\"repositories\", repositories, labels}`), `map_labels`, `enabled`, `interval_minutes`, `state` (`off`, `pending`, `ok`, `failed`, `stopped`), `next_poll_at`, `last_poll_at`, `last_success_at`, `last_error`, `last_error_at`, `stopped_reason`, `account_login`, `can_read_issues`, `last_run` (`{created, completed, reopened, renamed, unlinked, partial}`), `task_count`, `token_set`. Never the token.",
+        "description": "`{connections: [...]}`: `id`, `provider` (`github`, `gitlab`, `gitea`, `jira`, `linear`, `trello`, `redmine`, `openproject`, `deck`, `azure`, `clickup`), `host`, `name`, `project_id` (null for the Inbox), `filter` (`{scope: \"assigned\"|\"repositories\"|\"all\", repositories, labels}`; `all` takes every issue of the listed repositories, whoever it is assigned to, on `github`, `gitlab` and `gitea` only), `map_labels`, `enabled`, `interval_minutes`, `state` (`off`, `pending`, `ok`, `failed`, `stopped`), `next_poll_at`, `last_poll_at`, `last_success_at`, `last_error`, `last_error_at`, `stopped_reason`, `account_login`, `can_read_issues`, `last_run` (`{created, completed, reopened, renamed, unlinked, partial}`), `task_count`, `token_set`. Never the token.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#issue-connections"
         },
