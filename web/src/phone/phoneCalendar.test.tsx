@@ -170,7 +170,9 @@ describe('the date sheet from a calendar row', () => {
     const r = await open({ view: 'week' })
     await waitFor(() => !!row(id), 'the row')
     // Another day of the week on screen: the next one, or the one before on the week's last day.
-    const days = [...document.querySelectorAll<HTMLElement>('[data-week-agenda] [data-agenda-day]')].map((el) => el.dataset.agendaDay!)
+    // Days with nothing planned are folded into one line that names them (data-agenda-empty).
+    const days = [...new Set([...document.querySelectorAll<HTMLElement>('[data-week-agenda] [data-agenda-day], [data-week-agenda] [data-agenda-empty]')]
+      .flatMap((el) => el.dataset.agendaDay ? [el.dataset.agendaDay] : el.dataset.agendaEmpty!.split(' ')))].sort()
     const other = days[days.indexOf(today) + 1] ?? days[days.indexOf(today) - 1]
     await swipe(row(id)!, [-20, -60, -110])
     const sheet = () => document.querySelector<HTMLElement>('[data-testid="phone-date-sheet"]')
