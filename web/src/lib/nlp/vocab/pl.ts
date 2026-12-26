@@ -41,6 +41,7 @@ export const pl: Vocabulary = {
     'this-quarter': ['w tym kwartale', 'kiedyś w tym kwartale'], 'next-quarter': ['w przyszłym kwartale', 'w następnym kwartale', 'kiedyś w przyszłym kwartale'],
   },
   eveningWords: ['dziś wieczorem', 'dzisiaj wieczorem'],
+  nowWords: ['teraz'],
   morningWords: ['dziś rano', 'dzisiaj rano'],
   afternoonWords: ['dziś po południu', 'dzisiaj po południu'],
   partWords: { morning: ['rano'], afternoon: ['po południu'], evening: ['wieczorem'] },

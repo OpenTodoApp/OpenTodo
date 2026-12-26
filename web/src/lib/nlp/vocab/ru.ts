@@ -41,6 +41,7 @@ export const ru: Vocabulary = {
     'next-quarter': ['в следующем квартале', 'как-нибудь в следующем квартале'],
   },
   eveningWords: ['сегодня вечером'],
+  nowWords: ['сейчас'],
   morningWords: ['сегодня утром'],
   afternoonWords: ['сегодня днём', 'сегодня после обеда'],
   partWords: { morning: ['утром'], afternoon: ['днём', 'после обеда'], evening: ['вечером'] },

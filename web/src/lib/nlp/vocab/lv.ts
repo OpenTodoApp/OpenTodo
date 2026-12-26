@@ -40,6 +40,7 @@ export const lv: Vocabulary = {
     'this-quarter': ['šajā ceturksnī'], 'next-quarter': ['nākamajā ceturksnī'],
   },
   eveningWords: ['šovakar'],
+  nowWords: ['tagad'],
   morningWords: ['šorīt'],
   afternoonWords: ['šodien pēcpusdienā'],
   partWords: { morning: ['no rīta'], afternoon: ['pēcpusdienā'], evening: ['vakarā'] },

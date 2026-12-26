@@ -189,6 +189,10 @@
    "tonight",
    "this evening"
   ],
+  "nowWords": [
+   "now",
+   "right now"
+  ],
   "morningWords": [
    "this morning"
   ],
@@ -586,6 +590,9 @@
   },
   "eveningWords": [
    "heute abend"
+  ],
+  "nowWords": [
+   "jetzt"
   ],
   "morningWords": [
    "heute morgen",
@@ -985,6 +992,9 @@
   "eveningWords": [
    "ce soir"
   ],
+  "nowWords": [
+   "maintenant"
+  ],
   "morningWords": [
    "ce matin"
   ],
@@ -1376,6 +1386,9 @@
   "eveningWords": [
    "stasera"
   ],
+  "nowWords": [
+   "adesso"
+  ],
   "morningWords": [
    "stamattina",
    "stamani",
@@ -1765,6 +1778,9 @@
   },
   "eveningWords": [
    "esta noche"
+  ],
+  "nowWords": [
+   "ahora"
   ],
   "morningWords": [
    "esta manana"
@@ -2156,6 +2172,9 @@
   },
   "eveningWords": [
    "hoje a noite"
+  ],
+  "nowWords": [
+   "agora"
   ],
   "morningWords": [
    "esta manha",
@@ -2562,6 +2581,9 @@
   },
   "eveningWords": [
    "vanavond"
+  ],
+  "nowWords": [
+   "nu"
   ],
   "morningWords": [
    "vanochtend",
@@ -2973,6 +2995,9 @@
   "eveningWords": [
    "bu aksam"
   ],
+  "nowWords": [
+   "simdi"
+  ],
   "morningWords": [
    "bu sabah"
   ],
@@ -3351,6 +3376,9 @@
   "eveningWords": [
    "dzis wieczorem",
    "dzisiaj wieczorem"
+  ],
+  "nowWords": [
+   "teraz"
   ],
   "morningWords": [
    "dzis rano",
@@ -3840,6 +3868,9 @@
   },
   "eveningWords": [
    "сегодня вечером"
+  ],
+  "nowWords": [
+   "сеичас"
   ],
   "morningWords": [
    "сегодня утром"
@@ -4344,6 +4375,9 @@
   "eveningWords": [
    "sovakar"
   ],
+  "nowWords": [
+   "tagad"
+  ],
   "morningWords": [
    "sorit"
   ],
@@ -4741,6 +4775,9 @@
   "eveningWords": [
    "aquest vespre",
    "aquesta nit"
+  ],
+  "nowWords": [
+   "ara"
   ],
   "morningWords": [
    "aquest mati"
@@ -5163,6 +5200,9 @@
   "eveningWords": [
    "ikvall",
    "i kvall"
+  ],
+  "nowWords": [
+   "nu"
   ],
   "morningWords": [
    "i formiddag"
