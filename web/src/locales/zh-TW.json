@@ -8320,6 +8320,7 @@
   "{title} could not be saved to your calendar": "{title} 無法儲存到你的行事曆",
   "{title} is already on the list": "{title} 已經在清單上",
   "{title} is back on the list": "{title} 已回到清單上",
+  "Changed to {title}": "已改為 {title}",
   "{title} is in the {slot} slot.": "{title} 在 {slot} 時段。",
   "{title} is in today’s focus.": "{title} 正在今天的焦點中。",
   "{title} is no longer in your calendar": "{title} 已不在你的行事曆中",

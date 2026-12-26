@@ -7664,6 +7664,7 @@
   "{title} calendar": "{title} takvimi",
   "{title} is already on the list": "{title} zaten listede",
   "{title} is back on the list": "{title} listeye geri döndü",
+  "Changed to {title}": "{title} olarak değiştirildi",
   "{title} is in the {slot} slot.": "{title}, {slot} aralığında.",
   "{title} is in today’s focus.": "{title} bugünün odağında.",
   "{title} left today’s focus.": "{title} bugünün odağından ayrıldı.",

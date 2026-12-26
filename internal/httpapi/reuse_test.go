@@ -196,3 +196,47 @@ func TestSectionAisleREST(t *testing.T) {
 		t.Fatalf("cleared = %v", out)
 	}
 }
+
+// TestReuseRESTQuantity (OpenSpec reusable-quantities): an add with a quantity
+// matches the item by its name; a reopened item takes the typed quantity or
+// drops its own, and an open item takes a different quantity as a write.
+func TestReuseRESTQuantity(t *testing.T) {
+	e := ownerEnv(t)
+	resp, out := e.do("POST", "/api/v1/projects", map[string]any{"name": "Groceries"})
+	e.mustStatus(resp, 201, out)
+	pid := out["id"].(string)
+	resp, out = e.do("PATCH", "/api/v1/projects/"+pid, map[string]any{"reusable": true})
+	e.mustStatus(resp, 200, out)
+
+	resp, out = e.do("POST", "/api/v1/tasks", map[string]any{"title": "Cream 3 dl", "project_id": pid, "reuse": true})
+	e.mustStatus(resp, 201, out)
+	cream := out["id"].(string)
+	// Open, a different quantity: the item takes it.
+	resp, out = e.do("POST", "/api/v1/tasks", map[string]any{"title": "cream 6 dl", "project_id": pid, "reuse": true})
+	e.mustStatus(resp, 200, out)
+	if out["id"] != cream || out["reused"] != "open" || out["title"] != "Cream 6 dl" {
+		t.Fatalf("open with a new quantity = %v", out)
+	}
+	// Open, no quantity: nothing written.
+	resp, out = e.do("POST", "/api/v1/tasks", map[string]any{"title": "Cream", "project_id": pid, "reuse": true})
+	e.mustStatus(resp, 200, out)
+	if out["title"] != "Cream 6 dl" {
+		t.Fatalf("open without a quantity = %v", out)
+	}
+	// Ticked, then added without a quantity: reopened as "Cream".
+	resp, out = e.do("PATCH", "/api/v1/tasks/"+cream, map[string]any{"completed_at": 1700000000000})
+	e.mustStatus(resp, 200, out)
+	resp, out = e.do("POST", "/api/v1/tasks", map[string]any{"title": "cream", "project_id": pid, "reuse": true})
+	e.mustStatus(resp, 200, out)
+	if out["id"] != cream || out["reused"] != "reopened" || out["title"] != "Cream" || out["completed_at"] != nil {
+		t.Fatalf("reopened without a quantity = %v", out)
+	}
+	// Ticked, then added with one: reopened with it, where it was typed.
+	resp, out = e.do("PATCH", "/api/v1/tasks/"+cream, map[string]any{"completed_at": 1700000000001})
+	e.mustStatus(resp, 200, out)
+	resp, out = e.do("POST", "/api/v1/tasks", map[string]any{"title": "2x cream", "project_id": pid, "reuse": true})
+	e.mustStatus(resp, 200, out)
+	if out["id"] != cream || out["reused"] != "reopened" || out["title"] != "2x Cream" {
+		t.Fatalf("reopened with a quantity = %v", out)
+	}
+}

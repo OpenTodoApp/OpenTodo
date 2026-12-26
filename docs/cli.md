@@ -304,7 +304,7 @@ ot project archive Garden [--undo]
 ot project rm Garden [--yes]
 ```
 
-In a [reusable list](reusable-lists.md), `ot add Milk --project Groceries` reopens a ticked-off Milk instead of adding a second one, or finds it already open; it prints the item's id and says "reopened" or "already on the list" on stderr. `--new` always adds a new task.
+In a [reusable list](reusable-lists.md), `ot add Milk --project Groceries` reopens a ticked-off Milk instead of adding a second one, or finds it already open; it prints the item's id and says "reopened" or "already on the list" on stderr. `ot add "Milk 2 l" --project Groceries` matches Milk too and gives it the [quantity](reusable-list-quantities.md). `--new` always adds a new task.
 
 Projects are referenced by name (case-insensitive), full id or unique id prefix. `ot project list` shows every workspace's projects with a WORKSPACE column and each project's FLOW (`parallel`, `sequential` or `area`, see [Sequential projects and areas](project-flows.md)), and STATUS `archived` or `maintenance` ([Review intervals and maintenance](review-intervals.md)); `--workspace` narrows it to one. `--parent` makes a [sub-project](projects.md#sub-projects): it takes an open project, follows that project's workspace and goes last among its sub-projects; a project can't move under itself or one of its own sub-projects. `--json` output carries `parent_id`.
 

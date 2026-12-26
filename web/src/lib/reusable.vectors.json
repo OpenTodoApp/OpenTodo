@@ -1,5 +1,5 @@
 {
-  "_comment": "Shared vectors of OpenSpec reusable-lists (design D2, D4): web/src/lib/reusable.test.ts and internal/reuse/reuse_test.go read this file, so the web client and the server normalize titles, choose matches and choose duplicate losers the same way. Task rows carry only the fields the rules read; a missing field has its row default.",
+  "_comment": "Shared vectors of OpenSpec reusable-lists (design D2, D4): web/src/lib/reusable.test.ts and internal/reuse/reuse_test.go read this file, so the web client and the server normalize titles, split off quantities, retitle items, choose matches and choose duplicate losers the same way. Task rows carry only the fields the rules read; a missing field has its row default.",
   "normalize": [
     { "in": "Milk", "out": "milk" },
     { "in": "  milk  ", "out": "milk" },
@@ -145,6 +145,27 @@
       "project": "p1", "title": "Mlik",
       "tasks": [{ "id": "t1", "title": "Milk", "project_id": "p1", "completed_at": 10 }],
       "want": null
+    },
+    {
+      "name": "a quantity matches the item by its name",
+      "project": "p1",
+      "title": "Cream 6 dl",
+      "tasks": [{ "id": "t1", "title": "Cream 3 dl", "project_id": "p1", "completed_at": 100 }],
+      "want": { "id": "t1", "state": "completed" }
+    },
+    {
+      "name": "an item with a quantity matches an add without one",
+      "project": "p1",
+      "title": "eggs",
+      "tasks": [{ "id": "t1", "title": "6 eggs", "project_id": "p1" }],
+      "want": { "id": "t1", "state": "open" }
+    },
+    {
+      "name": "a word that is not a unit stays in the name",
+      "project": "p1",
+      "title": "Milk 2 bottles",
+      "tasks": [{ "id": "t1", "title": "Milk", "project_id": "p1", "completed_at": 100 }],
+      "want": null
     }
   ],
   "duplicates": [
@@ -246,5 +267,41 @@
       ],
       "losers": []
     }
+  ],
+  "quantity": [
+    { "in": "Cream 6 dl", "name": "Cream", "quantity": "6 dl", "lead": false },
+    { "in": "Cream 6dl", "name": "Cream", "quantity": "6dl", "lead": false },
+    { "in": "Eggs 12", "name": "Eggs", "quantity": "12", "lead": false },
+    { "in": "Milk x2", "name": "Milk", "quantity": "x2", "lead": false },
+    { "in": "Milk × 2", "name": "Milk", "quantity": "× 2", "lead": false },
+    { "in": "2x Milk", "name": "Milk", "quantity": "2x", "lead": true },
+    { "in": "500 g flour", "name": "flour", "quantity": "500 g", "lead": true },
+    { "in": "6 eggs", "name": "eggs", "quantity": "6", "lead": true },
+    { "in": "3 lemons", "name": "lemons", "quantity": "3", "lead": true },
+    { "in": "Latte 1,5 l", "name": "Latte", "quantity": "1,5 l", "lead": false },
+    { "in": "Butter 0.25 kg.", "name": "Butter", "quantity": "0.25 kg", "lead": false },
+    { "in": "Eier 10 STÜCK", "name": "Eier", "quantity": "10 STÜCK", "lead": false },
+    { "in": "Milk  2   L", "name": "Milk", "quantity": "2 L", "lead": false },
+    { "in": "Farina 00", "name": "Farina 00", "quantity": "", "lead": false },
+    { "in": "Pizza 4 stagioni", "name": "Pizza 4 stagioni", "quantity": "", "lead": false },
+    { "in": "Milk 2 bottles", "name": "Milk 2 bottles", "quantity": "", "lead": false },
+    { "in": "2024", "name": "2024", "quantity": "", "lead": false },
+    { "in": "6 dl", "name": "6 dl", "quantity": "", "lead": false },
+    { "in": "Vitamin B12", "name": "Vitamin B12", "quantity": "", "lead": false },
+    { "in": "Milk", "name": "Milk", "quantity": "", "lead": false },
+    { "in": "½ kg cherries", "name": "cherries", "quantity": "½ kg", "lead": true },
+    { "in": "Coffee 1 2", "name": "Coffee 1", "quantity": "2", "lead": false }
+  ],
+  "retitle": [
+    { "current": "Cream 3 dl", "typed": "Cream 6 dl", "state": "completed", "out": "Cream 6 dl" },
+    { "current": "Cream 3 dl", "typed": "cream", "state": "completed", "out": "Cream" },
+    { "current": "Cream", "typed": "cream 6 dl", "state": "completed", "out": "Cream 6 dl" },
+    { "current": "Cream", "typed": "cream", "state": "completed", "out": null },
+    { "current": "Cream 6 dl", "typed": "cream 6dl", "state": "completed", "out": null },
+    { "current": "Latte 1,5 l", "typed": "latte 1.5 l", "state": "open", "out": null },
+    { "current": "Cream 3 dl", "typed": "cream", "state": "open", "out": null },
+    { "current": "Cream 3 dl", "typed": "CREAM 6 dl", "state": "open", "out": "Cream 6 dl" },
+    { "current": "Milk", "typed": "2x milk", "state": "open", "out": "2x Milk" },
+    { "current": "2x Milk", "typed": "milk 3", "state": "completed", "out": "Milk 3" }
   ]
 }

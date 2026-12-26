@@ -7658,6 +7658,7 @@
   "{title} calendar": "Календарь {title}",
   "{title} is already on the list": "{title} уже в списке",
   "{title} is back on the list": "{title} снова в списке",
+  "Changed to {title}": "Изменено на {title}",
   "{title} is in the {slot} slot.": "{title} в слоте {slot}.",
   "{title} is in today’s focus.": "{title} в фокусе дня.",
   "{title} left today’s focus.": "{title} убрано из фокуса дня.",

@@ -73,6 +73,35 @@ describe('adding to a reusable list', () => {
     await waitFor(async () => (await live(pid)).filter((x) => x.title === 'BREAD').length === 1, 'the new Bread')
   })
 
+  it('matches by name and keeps the quantity the add typed (reusable-quantities)', async () => {
+    const { pid, milk, bread } = await groceries()
+    // Ticked "Milk", added with a quantity: reopened with it.
+    expect(await addToList({ title: 'milk 2 l', project_id: pid }, create)).toBe(milk)
+    expect((await db.tasks.get(milk))!.title).toBe('Milk 2 l')
+    expect(bulkToast()!.label).toBe('Milk 2 l is back on the list')
+    // Open, a different quantity: the item takes it, undoably.
+    expect(await addToList({ title: 'Milk 3 l', project_id: pid }, create)).toBe(milk)
+    expect((await db.tasks.get(milk))!.title).toBe('Milk 3 l')
+    const toast = bulkToast()!
+    expect(toast.label).toBe('Changed to Milk 3 l')
+    await undoBatch(toast.undoId!)
+    expect((await db.tasks.get(milk))!.title).toBe('Milk 2 l')
+    // Open, no quantity: nothing written.
+    const before = await db.outbox.count()
+    expect(await addToList({ title: 'milk', project_id: pid }, create)).toBe(milk)
+    expect(await db.outbox.count()).toBe(before)
+    // Ticked with a quantity, added without one: reopened as the name alone.
+    await setTaskCompleted(milk, true)
+    await addToList({ title: 'Milk', project_id: pid }, create)
+    expect((await db.tasks.get(milk))!.title).toBe('Milk')
+    // A pasted list does the same, line by line.
+    await setTaskCompleted(milk, true)
+    await addManyToList([{ title: '2x milk', project_id: pid }, { title: 'Bread 1', project_id: pid }], async () => {})
+    expect((await db.tasks.get(milk))!.title).toBe('2x Milk')
+    expect((await db.tasks.get(bread))!.title).toBe('Bread 1')
+    expect((await live(pid)).length).toBe(2)
+  })
+
   it('creates as before outside a reusable list, for subtasks and when nothing matches', async () => {
     const { pid, bread } = await groceries()
     const other = await createProject({ name: 'Work' })

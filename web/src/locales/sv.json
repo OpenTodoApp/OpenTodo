@@ -8230,6 +8230,7 @@
   "{title} could not be saved to your calendar": "{title} kunde inte sparas i din kalender",
   "{title} is already on the list": "{title} finns redan på listan",
   "{title} is back on the list": "{title} är tillbaka på listan",
+  "Changed to {title}": "Ändrat till {title}",
   "{title} is in the {slot} slot.": "{title} ligger i facket {slot}.",
   "{title} is in today’s focus.": "{title} ligger i dagens fokus.",
   "{title} is no longer in your calendar": "{title} finns inte längre i din kalender",

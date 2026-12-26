@@ -8319,6 +8319,7 @@
   "{title} could not be saved to your calendar": "No s’ha pogut desar {title} al teu calendari",
   "{title} is already on the list": "{title} ja és a la llista",
   "{title} is back on the list": "{title} torna a ser a la llista",
+  "Changed to {title}": "Canviat a {title}",
   "{title} is in the {slot} slot.": "{title} és a l’espai {slot}.",
   "{title} is in today’s focus.": "{title} és al Focus d’avui.",
   "{title} is no longer in your calendar": "{title} ja no és al teu calendari",

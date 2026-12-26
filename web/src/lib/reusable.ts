@@ -27,6 +27,67 @@ export function normalizeTitle(s: string): string {
   return t
 }
 
+// An item's quantity (reusable-quantities D1): a number, alone or with a unit or a
+// multiplier, at the end of the title ("Cream 6 dl", "Eggs 12", "Milk x2") or at its
+// start ("2x Milk", "500 g flour"). Written with plain spaces and no \s or \d
+// shorthands beyond ASCII digits, so Go's regexp (internal/reuse) reads it the same way.
+const NUM = '(?:[1-9][0-9]*(?:[.,][0-9]+)?|0[.,][0-9]+|[½¼¾])'
+const UNIT = '(?:kg|g|gr|mg|l|lt|dl|cl|ml|oz|lb|lbs|pc|pcs|pz|pkt|pack|packs|st|stk|stück|x|×)'
+const QTY = `(?:[x×] ?${NUM}|${NUM} ?${UNIT}|${NUM})`
+const TRAILING = new RegExp(`^(.*?[^ ]) +(${QTY})$`, 'iu')
+const LEADING = new RegExp(`^(${QTY}) +(.*[^ ])$`, 'iu')
+const LETTER = /\p{L}/u
+const UNIT_ONLY = new RegExp(`^${UNIT}$`, 'iu')
+/** A name left after the quantity: it has a letter and is not a unit alone ("6 dl" stays a name). */
+const named = (s: string) => LETTER.test(s) && !UNIT_ONLY.test(s)
+
+/** A list item's title read as its name and its quantity ("" without one); `lead` when the quantity comes first. */
+export interface ItemParts { name: string; quantity: string; lead: boolean }
+
+/**
+ * Splits a title into the item's name and its quantity (reusable-quantities D1).
+ * White space is collapsed first and one trailing full stop dropped; a quantity is
+ * only split off when the name left has a letter and is not a unit alone, so "2024"
+ * or "6 dl" stay names.
+ */
+export function splitQuantity(title: string): ItemParts {
+  let s = title.replace(SPACES, ' ').trim()
+  if (s.endsWith('.')) s = s.slice(0, -1).trimEnd()
+  const end = TRAILING.exec(s)
+  if (end && named(end[1])) return { name: end[1], quantity: end[2], lead: false }
+  const start = LEADING.exec(s)
+  if (start && named(start[2])) return { name: start[2], quantity: start[1], lead: true }
+  return { name: s, quantity: '', lead: false }
+}
+
+/** The key items match on: the normalized name, without its quantity. */
+export function itemKey(title: string): string {
+  return normalizeTitle(splitQuantity(title).name)
+}
+
+const sameQuantity = (a: string, b: string) => normalizeTitle(a).replace(/ /g, '').replace(',', '.') === normalizeTitle(b).replace(/ /g, '').replace(',', '.')
+
+/**
+ * The title an item gets when an add of `typed` matches it (reusable-quantities D2),
+ * or null to keep its own: the typed quantity replaces the item's, where the add
+ * typed it; a reopened item added without one drops its old quantity; an open item
+ * keeps its own unless the add brings a different one. The item's name is kept.
+ */
+export function retitle(current: string, typed: string, state: 'open' | 'completed'): string | null {
+  const c = splitQuantity(current)
+  const t = splitQuantity(typed)
+  if (!t.quantity) return state === 'completed' && c.quantity ? c.name : null
+  if (c.quantity && sameQuantity(c.quantity, t.quantity)) return null
+  return withTypedQuantity(c.name, typed)
+}
+
+/** An item's name with the quantity `typed` carries, where it typed it ("Cream" and "cre 6 dl" give "Cream 6 dl"). */
+export function withTypedQuantity(name: string, typed: string): string {
+  const t = splitQuantity(typed)
+  if (!t.quantity) return name
+  return t.lead ? `${t.quantity} ${name}` : `${name} ${t.quantity}`
+}
+
 /** The fields the rules read; a full Task row fits. */
 export type ReusableTask = Pick<Task, 'id' | 'title' | 'project_id' | 'parent_id' | 'completed_at' | 'deleted_at'> &
   Partial<Pick<Task, 'description' | 'recurrence' | 'series_id' | 'skipped'>>
@@ -57,15 +118,15 @@ const byId = (a: ReusableTask, b: ReusableTask) => (a.id < b.id ? -1 : a.id > b.
 /**
  * The item an add of `title` to the project matches: the open match with the
  * smallest id, else the most recently completed match (ties to the smaller id),
- * else null.
+ * else null. Titles match on their name: "Cream 6 dl" matches "Cream 3 dl".
  */
 export function findMatch<T extends ReusableTask>(projectId: string, title: string, tasks: readonly T[]): ReuseMatch<T> | null {
-  const key = normalizeTitle(title)
+  const key = itemKey(title)
   if (!key) return null
   let open: T | null = null
   let done: T | null = null
   for (const t of tasks) {
-    if (!candidate(t, projectId) || normalizeTitle(t.title) !== key) continue
+    if (!candidate(t, projectId) || itemKey(t.title) !== key) continue
     if (t.completed_at == null) {
       if (!open || byId(t, open) < 0) open = t
     } else if (!done || t.completed_at > (done.completed_at ?? 0) || (t.completed_at === done.completed_at && byId(t, done) < 0)) {
@@ -87,7 +148,7 @@ export function reopenableItems<T extends ReusableTask>(projectId: string, tasks
   const done = new Map<string, T>()
   for (const t of tasks) {
     if (!candidate(t, projectId)) continue
-    const key = normalizeTitle(t.title)
+    const key = itemKey(t.title)
     if (!key) continue
     if (t.completed_at == null) { open.add(key); continue }
     const best = done.get(key)

@@ -309,9 +309,11 @@ async function targetsScene(ctx, remove = false) {
 
 // ------------------------------------------------------------------ reusable list
 // The Groceries list of the reusable-list scenes, created once on the plain instance
-// (or deleted with `remove`): four aisle sections, open items and two ticked off.
+// (or deleted with `remove`): four aisle sections, open items, some with a quantity,
+// and two ticked off.
 let groceryId = null
 let groceryShots = 0
+let groceryMilk = null
 async function groceries(ctx, remove = false) {
   const api = async (method, path, body) => {
     const r = await ctx.request.fetch(plainBase + path, { method, headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: body === undefined ? undefined : JSON.stringify(body) })
@@ -325,10 +327,11 @@ async function groceries(ctx, remove = false) {
   for (const [aisle, name, icon] of [['produce', 'Produce', 'carrot'], ['bakery', 'Bakery', 'croissant'], ['dairy', 'Dairy and eggs', 'milk'], ['drinks', 'Drinks', 'cup-soda']]) {
     sec[aisle] = (await api('POST', '/api/v1/sections', { name, project_id: g.id, aisle, icon })).id
   }
-  const items = [['Bananas', 'produce'], ['Cherry tomatoes', 'produce'], ['Sourdough loaf', 'bakery'], ['Greek yoghurt', 'dairy'], ['Eggs', 'dairy'], ['Sparkling water', 'drinks'], ['Milk', 'dairy', true], ['Butter', 'dairy', true]]
+  const items = [['Bananas', 'produce'], ['Cherry tomatoes 500 g', 'produce'], ['Sourdough loaf', 'bakery'], ['Greek yoghurt', 'dairy'], ['Eggs 12', 'dairy'], ['Sparkling water x6', 'drinks'], ['Milk 1 l', 'dairy', true], ['Butter', 'dairy', true]]
   for (const [title, aisle, done] of items) {
     const t = await api('POST', '/api/v1/tasks', { title, project_id: g.id, section_id: sec[aisle] })
-    if (done) await api('PATCH', `/api/v1/tasks/${t.id}`, { completed_at: Date.now() - (title === 'Milk' ? 3_600_000 : 7_200_000) })
+    if (done) await api('PATCH', `/api/v1/tasks/${t.id}`, { completed_at: Date.now() - (title === 'Milk 1 l' ? 3_600_000 : 7_200_000) })
+    if (title === 'Milk 1 l') groceryMilk = t.id
   }
   groceryId = g.id
   return g.id
@@ -1596,8 +1599,18 @@ const shots = [
     await go(p, plainBase, `/project/${id}`, () => p.getByRole('heading', { level: 1, name: 'Groceries' }).waitFor())
     await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="Reusable list…"]').click()
     await p.locator('[data-list-mode]').waitFor(); await p.locator('[data-list-mode]').hover(); await settle(p, 500)
-  }, async after(p, { ctx }) {
+  }, async after(p) {
     await p.keyboard.press('Escape')
+  } },
+  // Quantities (reusable-lists "Quantities on list items"): "milk 2 l" brings the
+  // ticked "Milk 1 l" back as "Milk 2 l"; ticked again after each theme.
+  { name: 'reusable-list-quantities', server: P, async run(p, { ctx }) {
+    const id = await groceries(ctx)
+    await go(p, plainBase, `/project/${id}`, () => p.getByRole('heading', { level: 1, name: 'Groceries' }).waitFor())
+    const qa = p.getByRole('combobox', { name: 'Add a task' }); await qa.click(); await qa.fill('milk 2 l'); await qa.press('Enter')
+    await p.getByText('Milk 2 l is back on the list').waitFor(); await p.mouse.move(700, 120); await settle(p, 500)
+  }, async after(p, { ctx }) {
+    await ctx.request.fetch(plainBase + `/api/v1/tasks/${groceryMilk}`, { method: 'PATCH', headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: JSON.stringify({ title: 'Milk 1 l', completed_at: Date.now() - 3_600_000 }) })
     if (++groceryShots === 2) await groceries(ctx, true)
   } },
   { name: 'assistant-settings', server: 'assistant', async run(p) {

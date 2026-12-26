@@ -8317,6 +8317,7 @@
   "{title} could not be saved to your calendar": "{title} kunne ikke gemmes i din kalender",
   "{title} is already on the list": "{title} er allerede på listen",
   "{title} is back on the list": "{title} er tilbage på listen",
+  "Changed to {title}": "Ændret til {title}",
   "{title} is in the {slot} slot.": "{title} er i {slot}-pladsen.",
   "{title} is in today’s focus.": "{title} er i fokus.",
   "{title} is no longer in your calendar": "{title} er ikke længere i din kalender",
