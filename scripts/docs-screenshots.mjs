@@ -1135,6 +1135,36 @@ const shots = [
     await habitsScene(ctx)
     await go(p, plainBase, '/habits', () => p.locator('[data-phone-habit]').first().waitFor()); await settle(p, 400)
   }, async after(p, { ctx }) { if (++habitShots % 2 === 0) await habitsScene(ctx, true) } },
+  // Habit partners (habit-partners): Run done together with Bob, both done today, with his words and a sealed note; ended after each shot.
+  { name: 'habit-partners', server: P, phone: true, async run(p, { ctx }) {
+    const caller = (c) => async (method, path, data) => {
+      const r = await c.request.fetch(plainBase + path, { method, headers: { Origin: plainBase }, data })
+      if (!r.ok()) throw new Error(`${method} ${path} → ${r.status()} ${await r.text()}`)
+      const t = await r.text(); return t ? JSON.parse(t) : null
+    }
+    const bc = await browser.newContext({ timezoneId: 'UTC', locale: 'en-GB' })
+    const ada = caller(ctx); const bob = caller(bc)
+    await bob('POST', '/api/v1/auth/login', { email: 'bob@example.com', password: PASSWORD })
+    const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
+    const habit = async (call, kept) => {
+      const h = await call('POST', '/api/v1/tasks', { title: 'Run', recurrence: 'every day', habit: true, habit_color: '#3b82f6', due: { date: day(-6) } })
+      for (const n of kept) await call('POST', `/api/v1/habits/${h.id}/log`, { state: 'done', date: day(n) })
+      await call('PATCH', `/api/v1/tasks/${h.id}`, { due: { date: day(0) } })
+      await call('POST', `/api/v1/habits/${h.id}/log`, { state: 'done', date: day(0) })
+      return h.id
+    }
+    const mine = await habit(ada, [-6, -5, -3, -2, -1]); const his = await habit(bob, [-6, -4, -3, -1])
+    await ada('POST', `/api/v1/habits/${mine}/partners`, { email: 'bob@example.com', mode: 'together' })
+    const { id } = (await bob('GET', '/api/v1/habit-partners')).partners.find((x) => x.status === 'received')
+    await bob('POST', `/api/v1/habit-partners/${id}/accept`, { habit_id: his })
+    await bob('POST', `/api/v1/habit-partners/${id}/cheers`, { text: 'Rain and you still went. Hero 🌧️' })
+    await bob('POST', `/api/v1/habit-partners/${id}/cheers`, { kind: 'sealed', text: 'Dinner is on me', after_days: 3 })
+    p.endPartners = async () => {
+      await ada('DELETE', `/api/v1/habit-partners/${id}`)
+      await ada('DELETE', `/api/v1/tasks/${mine}`); await bob('DELETE', `/api/v1/tasks/${his}`); await bc.close()
+    }
+    await go(p, plainBase, `/habits/with/${id}`, () => p.locator('[data-two-rings="joined"]').waitFor()); await settle(p, 600)
+  }, async after(p) { await p.endPartners() } },
   // Targets and amounts (habit-targets): Gym three times a week, Water eight glasses.
   { name: 'habit-targets', server: P, async run(p, { ctx }) {
     await targetsScene(ctx)
