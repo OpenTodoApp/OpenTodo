@@ -1,28 +1,60 @@
-import { ca } from './ca'
-import { de } from './de'
 import { en } from './en'
-import { es } from './es'
-import { fr } from './fr'
-import { it } from './it'
-import { lv } from './lv'
-import { nl } from './nl'
-import { pl } from './pl'
-import { pt } from './pt'
-import { ru } from './ru'
-import { sv } from './sv'
-import { tr } from './tr'
-import type { Vocabulary } from './types'
+import type { DayMonthOrder, Vocabulary } from './types'
 
 export type { DayMonthOrder, Vocabulary } from './types'
 
-/** Every bundled vocabulary, keyed by primary language subtag. */
-export const VOCABULARIES: Record<string, Vocabulary> = { en, de, fr, it, es, pt, nl, tr, pl, ru, lv, ca, sv }
+// English is always active, so it is part of the first load. Every other vocabulary is a chunk
+// of its own, loaded only for the people whose quick-add languages include it, like the Chinese
+// segmenter (#3288); the service worker keeps them all for offline use.
+const LOADERS: Record<string, () => Promise<Vocabulary>> = {
+  de: () => import('./de').then((m) => m.de),
+  fr: () => import('./fr').then((m) => m.fr),
+  it: () => import('./it').then((m) => m.it),
+  es: () => import('./es').then((m) => m.es),
+  pt: () => import('./pt').then((m) => m.pt),
+  nl: () => import('./nl').then((m) => m.nl),
+  tr: () => import('./tr').then((m) => m.tr),
+  pl: () => import('./pl').then((m) => m.pl),
+  ru: () => import('./ru').then((m) => m.ru),
+  lv: () => import('./lv').then((m) => m.lv),
+  ca: () => import('./ca').then((m) => m.ca),
+  sv: () => import('./sv').then((m) => m.sv),
+}
+
+/** The vocabularies loaded so far, keyed by primary language subtag: English from the start. */
+export const VOCABULARIES: Record<string, Vocabulary> = { en }
+
+const loading = new Map<string, Promise<void>>()
+
+/** Load the vocabularies of these languages once; quick add reads them from the next keystroke on. */
+export function loadVocabularies(languages: readonly string[]): Promise<void> {
+  return Promise.all(languages.map((code) => {
+    const load = LOADERS[code]
+    if (!load || code in VOCABULARIES) return undefined
+    let p = loading.get(code)
+    if (!p) {
+      p = load().then((v) => { VOCABULARIES[code] = v }, () => { loading.delete(code) })
+      loading.set(code, p)
+    }
+    return p
+  })).then(() => undefined)
+}
 
 /** Languages read by a segmenter loaded on demand rather than a vocabulary: Simplified Chinese (#3288). */
 export const SEGMENTED_LANGUAGES = ['zh']
 
 /** Languages with a vocabulary of their own (voice capture's choices). */
-export const VOCABULARY_LANGUAGES = Object.keys(VOCABULARIES)
+export const VOCABULARY_LANGUAGES = ['en', ...Object.keys(LOADERS)]
+
+/** Whether the language has a vocabulary, loaded or not. */
+export function hasVocabulary(code: string): boolean {
+  return VOCABULARY_LANGUAGES.includes(code)
+}
+
+/** Numeric date order of a language's vocabulary: month-day only for English, before it loads too. */
+export function languageDayMonthOrder(code: string): DayMonthOrder {
+  return VOCABULARIES[code]?.dayMonthOrder ?? (code === 'en' ? 'MD' : 'DM')
+}
 
 /** Every quick-add language. */
 export const BUNDLED_LANGUAGES = [...VOCABULARY_LANGUAGES, ...SEGMENTED_LANGUAGES]
@@ -49,15 +81,21 @@ export function activeLanguages(preferred: readonly string[]): string[] {
   const out: string[] = []
   for (const tag of preferred) {
     const code = tag.toLowerCase().split(/[-_]/)[0]
-    if ((code in VOCABULARIES || SEGMENTED_LANGUAGES.includes(code)) && !out.includes(code)) out.push(code)
+    if ((hasVocabulary(code) || SEGMENTED_LANGUAGES.includes(code)) && !out.includes(code)) out.push(code)
   }
   if (!out.includes('en')) out.push('en')
   return out
 }
 
-/** The active languages that have a vocabulary, in order: Chinese reads as English words (#3288). */
+/**
+ * The active languages whose vocabulary is loaded, in order: Chinese reads as English words (#3288).
+ * One still loading is started and joins from the next call on.
+ */
 export function vocabularyLanguages(preferred: readonly string[]): string[] {
-  return activeLanguages(preferred).filter((code) => code in VOCABULARIES)
+  const codes = activeLanguages(preferred).filter(hasVocabulary)
+  const ready = codes.filter((code) => code in VOCABULARIES)
+  if (ready.length < codes.length) void loadVocabularies(codes)
+  return ready
 }
 
 export function vocabulariesFor(languages: readonly string[]): Vocabulary[] {

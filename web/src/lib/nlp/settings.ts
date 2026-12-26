@@ -1,6 +1,6 @@
 // Per-device quick-add preferences. Stored only in this browser's localStorage and
 // never synced (natural-language-capture: "Per-device parsing toggle").
-import { activeLanguages, VOCABULARIES, type DayMonthOrder } from './vocab'
+import { activeLanguages, hasVocabulary, languageDayMonthOrder as vocabularyDayMonthOrder, loadVocabularies, type DayMonthOrder } from './vocab'
 import { loadChinese } from './segment'
 import { createStoredValue, jsonCodec, writeJSON } from '../deviceStorage'
 
@@ -23,7 +23,7 @@ const stored = createStoredValue(KEY, jsonCodec<QuickAddSettings>(DEFAULT_QUICK_
   const o = v as Partial<QuickAddSettings> & { dayMonthOrder?: unknown }
   const s: QuickAddSettings = {
     enabled: typeof o.enabled === 'boolean' ? o.enabled : true,
-    languages: Array.isArray(o.languages) ? o.languages.filter((l): l is string => typeof l === 'string' && l in VOCABULARIES) : null,
+    languages: Array.isArray(o.languages) ? o.languages.filter((l): l is string => typeof l === 'string' && hasVocabulary(l)) : null,
     ...(o.keepDates === true ? { keepDates: true } : {}),
   }
   // The device-level numeric order of earlier versions is ignored and dropped
@@ -49,6 +49,8 @@ export function resolveLanguages(s: QuickAddSettings, browser: readonly string[]
   const out = activeLanguages(s.languages !== null ? s.languages : language && language !== 'system' ? [language, ...browser] : browser)
   // Chinese reads through a segmenter loaded only for those who use it (#3288): start it now, before the first keystroke.
   if (out.includes('zh')) void loadChinese()
+  // So does every vocabulary but English (lazy-quick-add-vocabularies).
+  void loadVocabularies(out)
   return out
 }
 
@@ -79,10 +81,10 @@ export function resolveDayMonthOrder(s: QuickAddSettings, browser: readonly stri
 }
 
 function languageDayMonthOrder(s: QuickAddSettings, browser: readonly string[]): DayMonthOrder {
-  const first = (s.languages !== null ? s.languages[0] : browser.find((t) => t.toLowerCase().split(/[-_]/)[0] in VOCABULARIES)) ?? 'en'
+  const first = (s.languages !== null ? s.languages[0] : browser.find((t) => hasVocabulary(t.toLowerCase().split(/[-_]/)[0]))) ?? 'en'
   const [lang, region] = first.toLowerCase().split(/[-_]/)
   if (lang === 'en') return !region || region === 'us' ? 'MD' : 'DM'
-  return VOCABULARIES[lang]?.dayMonthOrder ?? 'MD'
+  return hasVocabulary(lang) ? vocabularyDayMonthOrder(lang) : 'MD'
 }
 
 /** `45` → `45m`, `90` → `1h30m`, `120` → `2h`. */

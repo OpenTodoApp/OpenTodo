@@ -1,7 +1,7 @@
 // Per-device voice capture preferences (OpenSpec `voice-capture`, D4/D5). Stored only
 // in this browser's localStorage, like the quick-add parsing settings: never an op,
 // never synced, so turning dictation on for a phone does not turn it on elsewhere.
-import { VOCABULARIES } from '../nlp/vocab'
+import { hasVocabulary } from '../nlp/vocab'
 import { createStoredValue, jsonCodec } from '../deviceStorage'
 
 export interface VoiceSettings {
@@ -26,7 +26,7 @@ const stored = createStoredValue('opentodo.voice', jsonCodec<VoiceSettings>(DEFA
   const v = raw as Partial<VoiceSettings>
   return {
     enabled: v.enabled === true,
-    lang: typeof v.lang === 'string' && v.lang in VOCABULARIES ? v.lang : null,
+    lang: typeof v.lang === 'string' && hasVocabulary(v.lang) ? v.lang : null,
     recognizer: v.recognizer === 'server' ? 'server' : 'browser',
   }
 }), { crossTab: true })
