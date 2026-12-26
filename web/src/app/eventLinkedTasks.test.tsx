@@ -53,7 +53,7 @@ describe('event-linked tasks', () => {
     const r = await render(<EventLine task={await task(id)} />)
     await waitFor(() => !!r.container.querySelector('[data-event-line]'))
     expect(r.container.querySelector('[data-event-line-name]')!.textContent).toContain('Meeting with Marco')
-    await click(r.container.querySelector('[data-segment="before"]')!)
+    await click(r.container.querySelector('[data-event-offset="before"]')!)
     await waitFor(async () => (await task(id)).due?.date === '2026-12-09', 'due the day before')
     await click(r.container.querySelector('[data-event-unlink]')!)
     await waitFor(async () => (await task(id)).event_link === null, 'unlinked')

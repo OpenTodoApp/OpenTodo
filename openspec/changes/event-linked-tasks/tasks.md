@@ -18,9 +18,9 @@ Verify backend tasks with `go test ./internal/... -count=1`; frontend tasks with
 - [x] 3.1 Types and helpers (`eventLink.ts`): find the event of a task, link ops, Same day / Day before, unlink. Verify with unit tests.
 - [x] 3.2 Event popover: Tasks list and Add task. Verify with a component test.
 - [x] 3.3 Task panel Event line; history label. Verify with component tests; strings in every catalog (`node scripts/i18n-check.mjs`).
-- [ ] 3.4 Shots of the popover and the panel at 1280 and 390, light and dark (the choice was made on the canvas, design D4).
+- [x] 3.4 Shots of the popover and the panel at 1280 and 390, light and dark (the choice was made on the canvas, design D4).
 
 ## 4. Docs and release
 
-- [ ] 4.1 Guide in `docs/` (calendar), `make docs`, changelog fragment `changelog.d/Added/event-linked-tasks.md`.
+- [x] 4.1 Guide in `docs/` (calendar), `make docs`, changelog fragment `changelog.d/Added/event-linked-tasks.md`.
 - [ ] 4.2 `make check`; archive the change.

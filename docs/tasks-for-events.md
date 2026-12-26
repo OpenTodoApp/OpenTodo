@@ -9,6 +9,8 @@ order: 65
 ---
 # Tasks that follow an event
 
+<picture><source srcset="images/event-tasks-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/event-tasks-light.webp" alt="The Week calendar with a meeting's details open, listing two tasks for the meeting and a field to add another."></picture>
+
 Some tasks exist because of an event: preparing the slides for Thursday's meeting, packing for a trip. Link them to the event and OpenTodo moves them when the event moves.
 
 ## Add a task for an event
