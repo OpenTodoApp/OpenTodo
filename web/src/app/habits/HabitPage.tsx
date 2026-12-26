@@ -39,6 +39,7 @@ import { DayNoteHost } from './DayNoteDialog'
 import { openDayNote } from './dayNoteStore'
 import { AmountHost } from './AmountDialog'
 import { useHabitOptions } from './useHabitOptions'
+import { HabitPartnersRow } from './partners/HabitPartnersRow'
 
 
 type Undoable = Promise<{ entry: { id: string } | null; label: string } | null>
@@ -166,6 +167,7 @@ export function HabitPage({ id }: { id: string }) {
         <div className="max-w-[72rem] space-y-4 px-1 pb-8">
           {!graduated && <LogToday task={task} state={state} />}
           <CheckInNote seriesId={task.id} title={task.title || t('Untitled')} />
+          <HabitPartnersRow task={task} />
           {graduated && (
             <div className="flex items-center gap-2" data-habit-graduated>
               <p className="min-w-0 flex-1 text-meta text-muted">{t('Graduated')} · {t('{n, plural, one {Kept for # day} other {Kept for # days}}', { n: total })}</p>

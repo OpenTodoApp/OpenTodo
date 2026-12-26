@@ -80,7 +80,7 @@ export type Route =
   /** `period`: Statistics opened on a period by address, not remembered (statistics-time-entries D7). */
   | { view: 'stats'; period?: DashboardPeriod }
   // Habits (habits-home D9): the habits screen, while Habits is on.
-  | { view: 'habits'; id?: string }
+  | { view: 'habits'; id?: string; partner?: string }
   // Goals (OpenSpec change goals): the goals screen and per-goal page, while Goals is on.
   | { view: 'goals'; id?: string }
   // Waiting (method-views): a built-in view, listed on the Views page (fewer-destinations D2).
@@ -126,7 +126,7 @@ export function offersQuickAdd(r: Route): boolean {
   // Resurface ends in its own three choices (notes-resurface D4).
   if (r.view === 'notes') return !r.id && !r.day && !r.resurface && !r.journal
   // On the Habits list the button starts a habit (phone-steady-places D1); a habit's page has none.
-  if (r.view === 'habits') return !r.id
+  if (r.view === 'habits') return !r.id && !r.partner
   return VIEW_QUICK_ADD[r.view]
 }
 
@@ -355,6 +355,8 @@ export function parseRoute(pathname: string): Route {
     }
     case 'habits':
       // /habits/<id>: a habit's own page (habits-polish D3).
+      // /habits/with/<id>: a habit partner (habit-partners).
+      if (parts[1] === 'with' && parts[2] && /^[\w-]{1,64}$/.test(parts[2])) return { view: 'habits', partner: parts[2] }
       return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'habits', id: parts[1] } : { view: 'habits' }
     case 'goals':
       return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'goals', id: parts[1] } : { view: 'goals' }
@@ -473,7 +475,7 @@ export function routePath(r: Route): string {
     case 'focus':
       return r.id ? `/focus/${encodeURIComponent(r.id)}` : '/focus'
     case 'habits':
-      return r.id ? `/habits/${r.id}` : '/habits'
+      return r.partner ? `/habits/with/${r.partner}` : r.id ? `/habits/${r.id}` : '/habits'
     case 'goals':
       return r.id ? `/goals/${r.id}` : '/goals'
     case 'notes': {
