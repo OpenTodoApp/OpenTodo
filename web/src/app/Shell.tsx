@@ -205,6 +205,7 @@ function useIdleLoad(load: () => Promise<unknown>) {
 // shortcut or a click opens them at once, with the rows skeleton until then.
 const FilterView = preloadable(() => import('./FilterView').then((m) => ({ default: m.FilterView })))
 const PlacesView = preloadable(() => import('./locations/PlacesView').then((m) => ({ default: m.PlacesView })))
+const NearbyView = lazy(() => import('./locations/NearbyView').then((m) => ({ default: m.NearbyView })))
 const ProjectsView = preloadable(() => import('./ProjectsView').then((m) => ({ default: m.ProjectsView })))
 const TrashView = preloadable(() => import('./TrashView').then((m) => ({ default: m.TrashView })))
 const FeedView = preloadable(() => import('./FeedView').then((m) => ({ default: m.FeedView })))
@@ -473,8 +474,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <Suspense fallback={SCREEN_LOADING}><ImportScreen /></Suspense>
           ) : route.view === 'labels' ? (
             <Suspense fallback={SCREEN_LOADING}><LabelsView route={route} /></Suspense>
-          ) : route.view === 'places' ? (
-            <Suspense fallback={SCREEN_LOADING}><PlacesView /></Suspense>
+          ) : route.view === 'places' || route.view === 'nearby' ? (
+            <Suspense fallback={SCREEN_LOADING}>{route.view === 'nearby' ? <NearbyView /> : <PlacesView />}</Suspense>
           ) : route.view === 'rules' ? (
             <Suspense fallback={null}>{route.id || route.create ? <RoutinePage route={route} /> : <RoutinesView route={route} />}</Suspense>
           ) : route.view === 'projects' ? (

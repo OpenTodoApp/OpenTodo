@@ -8469,5 +8469,16 @@
   "{name}, last seven days": "{name}, laatste zeven dagen",
   "{name}’s habit is not shared right now.": "De gewoonte van {name} wordt nu niet gedeeld.",
   "You are done today": "Jij bent klaar voor vandaag",
-  "Use one of mine": "Een van mij gebruiken"
+  "Use one of mine": "Een van mij gebruiken",
+  "Nearby|tasks": "In de buurt",
+  "Go to Nearby": "Ga naar In de buurt",
+  "Distance": "Afstand",
+  "Nothing within {distance}.": "Niets binnen {distance}.",
+  "Open Locations": "Locaties openen",
+  "See what you can do around you.": "Zie wat je hier in de buurt kunt doen.",
+  "The position was not shared.": "De locatie is niet gedeeld.",
+  "Update position": "Locatie bijwerken",
+  "Use my position": "Mijn locatie gebruiken",
+  "Widen to {distance}": "Uitbreiden naar {distance}",
+  "Your position stays on this device.": "Je locatie blijft op dit apparaat."
 }

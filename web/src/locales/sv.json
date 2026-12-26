@@ -8469,5 +8469,16 @@
   "This habit is in a shared project. Its members already see it.": "Vanan ligger i ett delat projekt. Medlemmarna ser den redan.",
   "You already waved today.": "Du har redan vinkat i dag.",
   "You are done today": "Du är klar för i dag",
-  "Use one of mine": "Använd en av mina"
+  "Use one of mine": "Använd en av mina",
+  "Nearby|tasks": "I närheten",
+  "Go to Nearby": "Gå till I närheten",
+  "Distance": "Avstånd",
+  "Nothing within {distance}.": "Inget inom {distance}.",
+  "Open Locations": "Öppna Platser",
+  "See what you can do around you.": "Se vad du kan göra omkring dig.",
+  "The position was not shared.": "Platsen delades inte.",
+  "Update position": "Uppdatera plats",
+  "Use my position": "Använd min plats",
+  "Widen to {distance}": "Utöka till {distance}",
+  "Your position stays on this device.": "Din plats stannar på den här enheten."
 }

@@ -8469,5 +8469,16 @@
   "This habit is in a shared project. Its members already see it.": "هذه العادة في مشروع مشترك، وأعضاؤه يرونها بالفعل.",
   "You already waved today.": "لقد لوّحت اليوم بالفعل.",
   "You are done today": "أنجزتها أنت اليوم",
-  "Use one of mine": "استخدام إحدى عاداتي"
+  "Use one of mine": "استخدام إحدى عاداتي",
+  "Nearby|tasks": "بالقرب",
+  "Go to Nearby": "الانتقال إلى بالقرب",
+  "Distance": "المسافة",
+  "Nothing within {distance}.": "لا شيء ضمن {distance}.",
+  "Open Locations": "فتح المواقع",
+  "See what you can do around you.": "اطّلع على ما يمكنك فعله من حولك.",
+  "The position was not shared.": "لم تتم مشاركة الموقع.",
+  "Update position": "تحديث الموقع",
+  "Use my position": "استخدام موقعي",
+  "Widen to {distance}": "التوسيع إلى {distance}",
+  "Your position stays on this device.": "يبقى موقعك على هذا الجهاز."
 }

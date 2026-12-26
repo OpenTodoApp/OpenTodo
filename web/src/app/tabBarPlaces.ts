@@ -29,6 +29,7 @@ const BUILTIN: Record<string, { label: () => string; icon: IconName }> = {
   projects: { label: () => t('Projects'), icon: 'folder' },
   notes: { label: () => t('Notes'), icon: 'notebook-pen' },
   habits: { label: () => t('Habits'), icon: 'leaf' },
+  nearby: { label: () => t('Nearby', { context: 'tasks' }), icon: 'locate-fixed' },
 }
 
 /** The views of the calendar's modes: Calendar is current in each of them. */
@@ -76,7 +77,7 @@ export function placeRoute(id: string): Route | null {
   if (id.startsWith('view:')) return { view: 'view', id: id.slice(5) }
   if (id.startsWith('project:')) return { view: 'project', id: id.slice(8) }
   switch (id) {
-    case 'inbox': case 'today': case 'upcoming': case 'anytime': case 'notes': case 'habits': return { view: id } as Route
+    case 'inbox': case 'today': case 'upcoming': case 'anytime': case 'notes': case 'habits': case 'nearby': return { view: id } as Route
     case 'calendar': return { view: readCalendarMode() } as Route
     case 'projects': return projectsTabRoute()
     default: return null
@@ -92,7 +93,7 @@ export function currentPlace(places: readonly { id: string }[], route: Route): s
   const ids = places.map((p) => p.id)
   const has = (id: string) => ids.includes(id) ? id : null
   switch (route.view) {
-    case 'inbox': case 'today': case 'upcoming': case 'anytime': case 'notes': case 'habits': return has(route.view)
+    case 'inbox': case 'today': case 'upcoming': case 'anytime': case 'notes': case 'habits': case 'nearby': return has(route.view)
     case 'view': return has(`view:${route.id}`)
     case 'project': return has(`project:${route.id}`) ?? has('projects')
     case 'projects': return has('projects')

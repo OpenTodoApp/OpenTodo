@@ -8469,5 +8469,16 @@
   "{name}, last seven days": "{name}，最近七天",
   "{name}’s habit is not shared right now.": "{name} 的习惯目前未共享。",
   "You are done today": "你今天已完成",
-  "Use one of mine": "用我已有的习惯"
+  "Use one of mine": "用我已有的习惯",
+  "Nearby|tasks": "附近",
+  "Go to Nearby": "前往“附近”",
+  "Distance": "距离",
+  "Nothing within {distance}.": "{distance} 内没有任务。",
+  "Open Locations": "打开“地点”",
+  "See what you can do around you.": "看看你身边可以做什么。",
+  "The position was not shared.": "未共享位置。",
+  "Update position": "更新位置",
+  "Use my position": "使用我的位置",
+  "Widen to {distance}": "扩大到 {distance}",
+  "Your position stays on this device.": "你的位置只保留在此设备上。"
 }

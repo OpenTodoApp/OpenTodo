@@ -35,6 +35,8 @@ export type Route =
   // Saved locations (task-locations, the `place` entity): /locations, and /location/<id> lists the open tasks linked to one.
   | { view: 'places' }
   | { view: 'place'; id: string }
+  // Nearby (nearby-tasks): /nearby, the open tasks around this device.
+  | { view: 'nearby' }
   // Routines (routines-editor; automation-rules before): /routines, /routines/runs
   // the Runs tab; the editor page (routines-editor-page D1) at /routines/new
   // (/routines#new before) and /routines/<id>, ?run=<run> one run on it; /rules is
@@ -104,7 +106,7 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
   inbox: true, today: true, upcoming: true, someday: true, anytime: true,
   day: true, week: true, month: true, quarter: true, plan: true,
   completed: true, assigned: true, project: true, task: true, label: true, labels: true,
-  places: true, place: true, projects: true, filter: true, views: true, view: true,
+  places: true, place: true, nearby: false, projects: true, filter: true, views: true, view: true,
   triage: false, review: true, waiting: true, focus: false, notes: true,
   rules: false, settings: false, 'theme-editor': false, import: false, help: false,
   invite: false, 'project-invite': false, 'workspace-invite': false, reset: false,
@@ -250,6 +252,8 @@ export function parseRoute(pathname: string): Route {
       return { view: 'labels' }
     case 'locations':
       return { view: 'places' }
+    case 'nearby':
+      return { view: 'nearby' }
     case 'rules':
     case 'routines':
     {
@@ -415,6 +419,8 @@ export function routePath(r: Route): string {
       return `/location/${r.id}`
     case 'places':
       return '/locations'
+    case 'nearby':
+      return '/nearby'
     case 'rules':
       if (r.describe) return '/routines/describe'
       if (r.starters) return r.starter ? `/routines/starters/${encodeURIComponent(r.starter)}` : '/routines/starters'

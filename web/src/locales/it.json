@@ -8469,5 +8469,16 @@
   "{name}, last seven days": "{name}, ultimi sette giorni",
   "{name}’s habit is not shared right now.": "L’abitudine di {name} al momento non è condivisa.",
   "You are done today": "Tu hai fatto, oggi",
-  "Use one of mine": "Usa una delle mie"
+  "Use one of mine": "Usa una delle mie",
+  "Nearby|tasks": "Qui vicino",
+  "Go to Nearby": "Vai a Qui vicino",
+  "Distance": "Distanza",
+  "Nothing within {distance}.": "Niente entro {distance}.",
+  "Open Locations": "Apri Luoghi",
+  "See what you can do around you.": "Guarda cosa puoi fare qui intorno.",
+  "The position was not shared.": "La posizione non è stata condivisa.",
+  "Update position": "Aggiorna posizione",
+  "Use my position": "Usa la mia posizione",
+  "Widen to {distance}": "Allarga a {distance}",
+  "Your position stays on this device.": "La tua posizione resta su questo dispositivo."
 }

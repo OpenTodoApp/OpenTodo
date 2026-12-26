@@ -8469,5 +8469,16 @@
   "This habit is in a shared project. Its members already see it.": "此習慣在共享專案中，專案成員已經能看到它。",
   "You already waved today.": "你今天已經揮過手了。",
   "You are done today": "你今天已完成",
-  "Use one of mine": "用我已有的習慣"
+  "Use one of mine": "用我已有的習慣",
+  "Nearby|tasks": "附近",
+  "Go to Nearby": "前往附近",
+  "Distance": "距離",
+  "Nothing within {distance}.": "{distance} 內沒有任務。",
+  "Open Locations": "開啟地點",
+  "See what you can do around you.": "看看你身邊可以做什麼。",
+  "The position was not shared.": "未分享位置。",
+  "Update position": "更新位置",
+  "Use my position": "使用我的位置",
+  "Widen to {distance}": "擴大到 {distance}",
+  "Your position stays on this device.": "你的位置只保留在這部裝置上。"
 }

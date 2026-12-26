@@ -8469,5 +8469,16 @@
   "This habit is in a shared project. Its members already see it.": "Tento návyk je ve sdíleném projektu. Jeho členové ho už vidí.",
   "You already waved today.": "Dnes už jste zamávali.",
   "You are done today": "Dnes máte splněno",
-  "Use one of mine": "Použít jeden z mých"
+  "Use one of mine": "Použít jeden z mých",
+  "Nearby|tasks": "Poblíž",
+  "Go to Nearby": "Přejít na Poblíž",
+  "Distance": "Vzdálenost",
+  "Nothing within {distance}.": "Nic do {distance}.",
+  "Open Locations": "Otevřít Místa",
+  "See what you can do around you.": "Podívejte se, co můžete udělat ve svém okolí.",
+  "The position was not shared.": "Poloha nebyla sdílena.",
+  "Update position": "Aktualizovat polohu",
+  "Use my position": "Použít moji polohu",
+  "Widen to {distance}": "Rozšířit na {distance}",
+  "Your position stays on this device.": "Vaše poloha zůstává v tomto zařízení."
 }

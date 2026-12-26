@@ -8469,5 +8469,16 @@
   "This habit is in a shared project. Its members already see it.": "この習慣は共有プロジェクトにあります。メンバーはすでに見られます。",
   "You already waved today.": "今日はもう手を振りました。",
   "You are done today": "あなたは今日達成",
-  "Use one of mine": "自分の習慣を使う"
+  "Use one of mine": "自分の習慣を使う",
+  "Nearby|tasks": "近く",
+  "Go to Nearby": "近くへ移動",
+  "Distance": "距離",
+  "Nothing within {distance}.": "{distance} 以内には何もありません。",
+  "Open Locations": "場所を開く",
+  "See what you can do around you.": "周りでできることを見てみましょう。",
+  "The position was not shared.": "位置情報が共有されませんでした。",
+  "Update position": "位置情報を更新",
+  "Use my position": "現在地を使う",
+  "Widen to {distance}": "{distance} に広げる",
+  "Your position stays on this device.": "位置情報はこのデバイスから出ません。"
 }

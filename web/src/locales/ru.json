@@ -8469,5 +8469,16 @@
   "This habit is in a shared project. Its members already see it.": "Эта привычка в общем проекте. Его участники уже видят её.",
   "You already waved today.": "Сегодня вы уже помахали.",
   "You are done today": "У вас на сегодня готово",
-  "Use one of mine": "Выбрать из моих"
+  "Use one of mine": "Выбрать из моих",
+  "Nearby|tasks": "Рядом",
+  "Go to Nearby": "Перейти в «Рядом»",
+  "Distance": "Расстояние",
+  "Nothing within {distance}.": "Ничего в радиусе {distance}.",
+  "Open Locations": "Открыть «Места»",
+  "See what you can do around you.": "Посмотрите, что можно сделать поблизости.",
+  "The position was not shared.": "Местоположение не передано.",
+  "Update position": "Обновить местоположение",
+  "Use my position": "Использовать моё местоположение",
+  "Widen to {distance}": "Расширить до {distance}",
+  "Your position stays on this device.": "Ваше местоположение остаётся на этом устройстве."
 }

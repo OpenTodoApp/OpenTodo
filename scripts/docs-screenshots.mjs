@@ -35,6 +35,7 @@ let completedCalendarFixture = null
 let repeatingCalendarFixture = null
 let spansCalendarFixture = null
 let locationReminderFixture = null
+let nearbyFixture = false
 const BIN = process.env.OPENTODO_BIN ?? 'bin/opentodo'
 const only = process.argv[2] ? new Set(process.argv[2].split(',')) : null
 const want = (name) => !only || only.has(name)
@@ -1107,6 +1108,23 @@ const shots = [
     await editor.getByRole('tab', { name: /^Reminders/ }).click(); await editor.locator('[data-location-chip]').first().waitFor(); await settle(p, 400)
     return clipOf(p, editor, 16)
   }, async after(p) { await p.keyboard.press('Escape') } },
+  // Nearby (nearby-tasks): errands within 2 km of a position in central Milan, nearest first.
+  { name: 'nearby', server: P, async run(p, { ctx }) {
+    if (!nearbyFixture) {
+      const api = async (method, path, body) => {
+        const r = await ctx.request.fetch(plainBase + path, { method, headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: JSON.stringify(body) })
+        if (!r.ok()) throw new Error(`${method} ${path} → ${r.status()} ${await r.text()}`)
+        return r.json()
+      }
+      const at = { gym: { name: 'Sport Center', lat: 45.466, lon: 9.1915 }, pharmacy: { name: 'Pharmacy', lat: 45.4688, lon: 9.1979 }, friend: { name: 'Via Roma 12', lat: 45.4552, lon: 9.2071 } }
+      for (const [title, location] of [['Pick up the sportswear', at.gym], ['Ask about size 42 shoes', at.gym], ['Prescription for Mum', at.pharmacy], ['Return the drill to Luca', at.friend]]) {
+        await api('POST', '/api/v1/tasks', { title, location })
+      }
+      nearbyFixture = true
+    }
+    await ctx.grantPermissions(['geolocation'], { origin: plainBase }); await ctx.setGeolocation({ latitude: 45.4642, longitude: 9.19 })
+    await go(p, plainBase, '/nearby', () => p.locator('[data-nearby-distance]').first().waitFor()); await settle(p, 400)
+  }, async after(p, { ctx }) { await ctx.clearPermissions() } },
   // Habits (habits-home): the Habits screen, and a habit's page with its numbers and month.
   { name: 'habits', server: P, async run(p, { ctx }) {
     await habitsScene(ctx)
