@@ -8469,5 +8469,6 @@
   "{name}, last seven days": "{name}，最近七天",
   "{name}’s habit is not shared right now.": "{name} 的习惯目前未共享。",
   "You are done today": "你今天已完成",
-  "Use one of mine": "用我已有的习惯"
+  "Use one of mine": "用我已有的习惯",
+  "Use an https link with {lat} and {lon}.": "请使用包含 {lat} 和 {lon} 的 https 链接。"
 }
