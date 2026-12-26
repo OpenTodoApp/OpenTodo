@@ -870,6 +870,9 @@ export type NewTaskInput = {
    * task, 'bottom' (the default) appended. Subtasks always append.
    */
   placement?: Placement
+  /** The calendar event the task follows and the event's start (event-linked-tasks D2); only sent when set. */
+  event_link?: string | null
+  event_at?: string | null
 }
 
 /** Where a new task lands in its manual list (add-position). */
@@ -908,6 +911,7 @@ export async function planTask(input: NewTaskInput, position?: number, id = uuid
   // Only captured, mailed or imported tasks carry the field (task-origin).
   if (input.origin) extra.origin = input.origin
   if (input.location) extra.location = input.location
+  if (input.event_link && input.event_at) Object.assign(extra, { event_link: input.event_link, event_at: input.event_at })
   // A task without a project or parent lands in the current workspace's Inbox (workspaces).
   if (!input.project_id && !input.parent_id) Object.assign(extra, await workspaceFields())
   // The fields' default values where the task lands (field-defaults D1); fields.ts imports this module.

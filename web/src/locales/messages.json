@@ -1444,6 +1444,7 @@
   "Add task": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/TabBar.tsx",
+    "web/src/app/calendar/EventTasks.tsx",
     "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/surfaces/quickAddView.ts"
   ],
@@ -3090,6 +3091,7 @@
     "web/src/app/calendar/eventActions.ts",
     "web/src/app/surfaces/useListView.ts",
     "web/src/app/surfaces/useTodayView.ts",
+    "web/src/app/task-detail/EventLine.tsx",
     "web/src/lib/calendarEventEdits.ts"
   ],
   "Busy calendar events add to each day in Day, Week and Month.": [
@@ -5203,6 +5205,9 @@
   "Day after tomorrow": [
     "web/src/app/RuleEditor.tsx"
   ],
+  "Day before": [
+    "web/src/app/task-detail/EventLine.tsx"
+  ],
   "Day calendar": [
     "web/src/app/CalendarView.tsx"
   ],
@@ -6854,7 +6859,11 @@
   ],
   "Event": [
     "web/src/app/AuditPanel.tsx",
-    "web/src/app/CalendarEvents.tsx"
+    "web/src/app/CalendarEvents.tsx",
+    "web/src/app/task-detail/EventLine.tsx"
+  ],
+  "Event not found": [
+    "web/src/app/task-detail/EventLine.tsx"
   ],
   "Events": [
     "web/src/app/CaldavPanel.tsx",
@@ -17010,6 +17019,9 @@
   "Safety copy from {instant}, {size}": [
     "web/src/app/RestoreSection.tsx"
   ],
+  "Same day": [
+    "web/src/app/task-detail/EventLine.tsx"
+  ],
   "Same name as a field from “{project}”. Rename one of them.": [
     "web/src/app/FieldsDialog.tsx"
   ],
@@ -19568,6 +19580,7 @@
     "web/src/app/PublicListScreen.tsx",
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/assistant/blocks/TasksBlock.tsx",
+    "web/src/app/calendar/EventTasks.tsx",
     "web/src/app/display/DisplayColumn.tsx",
     "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/palette/entries.ts",
@@ -22869,7 +22882,8 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Unlink": [
-    "web/src/app/SsoPanel.tsx"
+    "web/src/app/SsoPanel.tsx",
+    "web/src/app/task-detail/EventLine.tsx"
   ],
   "Unlink from {place}": [
     "web/src/app/locations/LocationEditor.tsx"
@@ -24737,6 +24751,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "a calendar app (CalDAV)": [
+    "web/src/lib/history.ts"
+  ],
+  "a calendar event": [
     "web/src/lib/history.ts"
   ],
   "a comment needs some text": [

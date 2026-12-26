@@ -1543,6 +1543,8 @@ export interface CalendarEvent {
   end: CalendarWhen
   allDay: boolean
   free: boolean
+  /** Names the event to a task that follows it; stays the same when the event moves (event-linked-tasks D1). Absent from older servers. */
+  link?: string
   /** The version to send with a change: events of connected calendars only (calendar-event-edits). */
   rev?: string
   /** Whether OpenTodo may change or delete the event, and why not; absent for subscribed calendars. */

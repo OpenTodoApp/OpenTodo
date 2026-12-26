@@ -27,6 +27,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/demo"
 	"github.com/OpenTodoApp/opentodo/internal/digest"
 	"github.com/OpenTodoApp/opentodo/internal/email"
+	"github.com/OpenTodoApp/opentodo/internal/eventlink"
 	"github.com/OpenTodoApp/opentodo/internal/importer"
 	"github.com/OpenTodoApp/opentodo/internal/issues"
 	"github.com/OpenTodoApp/opentodo/internal/jobs"
@@ -251,6 +252,13 @@ func Build(ctx context.Context, cfg config.Config, db, reader *sql.DB, o Options
 	// Calendar subscriptions (calendar-feeds) and issue connections
 	// (issue-import), fetched under the webhooks' private-network policy.
 	s.Calendar = &calfeed.Worker{Store: calfeed.NewStore(db), Fetcher: calfeed.NewFetcher(s.Hooks.AllowPrivate, o.Version), Base: poll.Base{Log: log}}
+	// Tasks linked to a calendar's events follow them when the calendar is
+	// stored, from a subscription or a connection (event-linked-tasks D3).
+	follow := &eventlink.Follower{Sync: s.Sync, Feeds: calfeed.NewStore(db), Now: o.Now, Log: log}
+	s.Calendar.Store.Changed = follow.Run
+	if s.CalSync != nil {
+		s.CalSync.Feeds.Changed = follow.Run
+	}
 	s.Issues = issues.NewWorker(db, cfg.DataDir, s.Sync, s.Hooks.AllowPrivate, o.Version, log)
 	if o.Now != nil {
 		s.Issues.SetClock(o.Now)

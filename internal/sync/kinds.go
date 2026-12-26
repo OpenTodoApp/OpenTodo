@@ -186,6 +186,10 @@ const (
 	kFormBrand
 	kFormIntro
 	kFormAccent
+	// kEventAt is null or a calendar event's start as wall time, "YYYY-MM-DD"
+	// for an all-day event or "YYYY-MM-DDTHH:MM" (task.event_at, OpenSpec
+	// change event-linked-tasks, design D2).
+	kEventAt
 )
 
 // MaxObjectiveTitle is the longest objective title in characters (plan-objectives D2).
@@ -247,6 +251,7 @@ var kindChecks = map[kind]func(raw json.RawMessage) error{
 	kFormBrand:       checkFormBrand,
 	kFormIntro:       checkFormIntro,
 	kFormAccent:      orNull(checkFormAccent),
+	kEventAt:         orNull(checkEventAt),
 }
 
 // MinReminderRepeat and MaxReminderRepeat bound a repeating reminder's interval
@@ -473,6 +478,23 @@ func checkWeekdays(raw json.RawMessage) error {
 			return errors.New(`must be "" or a comma list of distinct weekdays 1 to 7`)
 		}
 		seen[d] = true
+	}
+	return nil
+}
+
+// checkEventAt accepts "YYYY-MM-DD" or "YYYY-MM-DDTHH:MM" naming a date that
+// exists and a time from 00:00 to 23:59 (event-linked-tasks D2).
+func checkEventAt(raw json.RawMessage) error {
+	var d string
+	if err := json.Unmarshal(raw, &d); err != nil {
+		return errors.New(`must be null or "YYYY-MM-DD" or "YYYY-MM-DDTHH:MM"`)
+	}
+	layout := "2006-01-02"
+	if len(d) == len("2006-01-02T15:04") {
+		layout = "2006-01-02T15:04"
+	}
+	if t, err := time.Parse(layout, d); err != nil || t.Format(layout) != d {
+		return errors.New(`must be null or "YYYY-MM-DD" or "YYYY-MM-DDTHH:MM" that exists`)
 	}
 	return nil
 }

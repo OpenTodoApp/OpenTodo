@@ -44,6 +44,7 @@ function EventDetails({ ev, sub, zone, onDone, actions }: { ev: CalendarEvent; s
       {ev.access
         ? <Suspense fallback={null}><EventEditor ev={ev} zone={zone} onDone={onDone} /></Suspense>
         : <p className="text-meta text-faint">{t('From a subscribed calendar. Edit it in its own app.')}</p>}
+      {ev.link && <Suspense fallback={null}><EventTasks ev={ev} onDone={onDone} /></Suspense>}
       {actions}
     </div>
   )
@@ -51,6 +52,9 @@ function EventDetails({ ev, sub, zone, onDone, actions }: { ev: CalendarEvent; s
 
 /** The editor of an event of a connected calendar (calendar-event-edits D7), loaded when a popover opens. */
 const EventEditor = lazy(() => import('./calendar/EventEditor'))
+
+/** The tasks that follow the event and Add task (event-linked-tasks D4), loaded when a popover opens. */
+const EventTasks = lazy(() => import('./calendar/EventTasks'))
 
 /** An event's details popover, anchored to the button that toggles it. */
 export function useEventDetails(ev: CalendarEvent, sub?: CalendarSubscription, zone?: string, actions?: (close: () => void) => ReactNode) {
