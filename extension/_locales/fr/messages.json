@@ -259,5 +259,13 @@
   "tokenAccess": {
     "message": "L’enregistrement direct a besoin d’accéder à l’adresse de votre serveur ; le navigateur ne l’a pas accordé.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Indiquez l’adresse de votre serveur pour voir vos listes ici.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

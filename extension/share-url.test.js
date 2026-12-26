@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { MAX_TEXT, MAX_TITLE, buildShareUrl, decodePending, encodePending, filesMessage, isWebUrl, normalizeServer, originPattern, screenshotName } from './share-url.js'
+import { MAX_TEXT, MAX_TITLE, buildShareUrl, decodePending, encodePending, filesMessage, isWebUrl, normalizeServer, originPattern, screenshotName, sidebarPanel } from './share-url.js'
 
 test('normalizeServer keeps only http(s) origins', () => {
   assert.equal(normalizeServer('https://todo.example.com'), 'https://todo.example.com')
@@ -108,4 +108,11 @@ test('Clip to note opens the capture screen on Note and keeps it through the fir
   assert.equal(new URL(buildShareUrl('https://todo.example.com', page)).searchParams.get('kind'), 'note')
   assert.equal(new URL(buildShareUrl('https://todo.example.com', { ...page, kind: undefined })).searchParams.get('kind'), null)
   assert.deepEqual(decodePending(encodePending(page)), page)
+})
+
+test('sidebarPanel: the app on the server, or none without a valid server', () => {
+  assert.equal(sidebarPanel('https://todo.example.com/some/path?x=1'), 'https://todo.example.com/')
+  assert.equal(sidebarPanel('todo.example.com'), 'https://todo.example.com/')
+  assert.equal(sidebarPanel('http://localhost:8080'), 'http://localhost:8080/')
+  for (const bad of ['', undefined, 'javascript:alert(1)', 'file:///etc/passwd', 'https://user:pw@todo.example.com']) assert.equal(sidebarPanel(bad), null, String(bad))
 })
