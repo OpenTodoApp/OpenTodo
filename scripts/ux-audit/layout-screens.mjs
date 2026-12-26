@@ -98,6 +98,8 @@ export function screens(ids, base) {
     ...(ids.habit ? [
       { name: 'habits', path: '/habits', ready: (p) => p.locator('[data-habit-row]').first().waitFor() },
       { name: 'habit', path: `/habits/${ids.habit}`, ready: (p) => p.locator('[data-habit-page]').waitFor() },
+      { name: 'partner', path: `/habits/with/${ids.partner}`, ready: (p) => p.locator('[data-cheer-bar]').waitFor() },
+      { name: 'cheering', path: `/habits/with/${ids.cheering}`, ready: (p) => p.locator('[data-cheer-bar]').waitFor() },
     ] : []),
     { name: 'focus', path: '/focus', ready: (p) => p.locator('[data-focus]').first().waitFor() },
     { name: 'trash', path: '/trash', ready: (p) => p.getByText('Old shopping list').first().waitFor(), overlays: ['trash-row-menu', 'trash-page-menu'] },
