@@ -330,3 +330,18 @@ On Android with Native screens on, the capture screen a share opens (`/share`) S
 #### Scenario: Share a link from Chrome
 - **WHEN** Native screens are on and the person shares a page from Chrome to OpenTodo while the app is closed
 - **THEN** the capture screen opens with the link, takes touches, and saving it adds the task
+
+### Requirement: Firefox sidebar
+The Firefox package of the browser extension SHALL declare a sidebar panel, not opened at install. With a valid server address stored, the sidebar SHALL show the app at that server's origin as a top-level page, following a change of the address without a restart; with none it SHALL show a line asking for the address and a button that opens the extension's settings. The sidebar SHALL need no new permission and make no request of its own. The Chrome package SHALL declare no sidebar.
+
+#### Scenario: Lists beside the page
+- **WHEN** the server `https://todo.example.com` is set and the user opens OpenTodo in Firefox's sidebar
+- **THEN** the sidebar shows the app at `https://todo.example.com/`, signed in as in a tab
+
+#### Scenario: No server yet
+- **WHEN** no server is set and the user opens the sidebar
+- **THEN** it asks for the server's address and its Settings button opens the extension's settings; once an address is saved the sidebar shows the app
+
+#### Scenario: Chrome package
+- **WHEN** the packages are built
+- **THEN** only the Firefox manifest declares `sidebar_action`

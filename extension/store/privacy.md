@@ -24,6 +24,8 @@ anyone else.
   page address and, on a mail message, its subject, sender and permalink to the
   user's server, with the user's token. Nothing is sent before the user opens
   the popup.
+- Firefox sidebar: when the user opens it, the sidebar loads the user's own
+  server, as a tab would; the extension itself sends nothing.
 
 Data use answers: no personally identifiable information, health, financial,
 authentication, personal communications, location, web history or user

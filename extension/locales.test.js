@@ -49,7 +49,7 @@ test('every key the manifest, pages and scripts use exists', () => {
   const keys = (f, re) => [...read2(f).matchAll(re)].map((m) => m[1])
   const used = [
     ...keys('./manifest.src.json', /__MSG_(\w+)__/g),
-    ...['./options.html', './popup.html'].flatMap((f) => keys(f, /data-i18n="(\w+)"/g)),
+    ...['./options.html', './popup.html', './sidebar.html'].flatMap((f) => keys(f, /data-i18n="(\w+)"/g)),
     ...['./options.js', './popup.js'].flatMap((f) => keys(f, /msg\('(\w+)'/g)),
     ...['./popup-state.js', './settings.js'].flatMap((f) => keys(f, /(?:key|reason): '(\w+)'/g)),
     ...keys('./background.js', /getMessage\('(\w+)'/g),

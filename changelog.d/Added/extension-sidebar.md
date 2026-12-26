@@ -1,0 +1,1 @@
+- **OpenTodo in Firefox's sidebar.** With the browser extension 0.8.0, open OpenTodo from Firefox's sidebar and your lists stay beside the page you are reading. Reminder cards now fit the narrowest sidebar.

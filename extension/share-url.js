@@ -98,3 +98,13 @@ export function screenshotName(now = new Date()) {
 export function filesMessage(dataUrl, name) {
   return { type: 'opentodo-files', files: [{ name, type: 'image/png', data: dataUrl }] }
 }
+
+/**
+ * The page Firefox's sidebar shows (OpenSpec change extension-sidebar): the app on
+ * the server, as a top-level page of the sidebar, or null with no valid server (the
+ * packaged sidebar.html then asks for one).
+ */
+export function sidebarPanel(server) {
+  const origin = normalizeServer(server)
+  return origin ? `${origin}/` : null
+}

@@ -2,6 +2,10 @@
 
 The browser extension versions on its own, independently of the app. `make extension` refuses a build whose manifest version is not the first entry here.
 
+## 0.8.0 - 2026-12-26
+
+- Firefox: **OpenTodo in the sidebar**. Open it from the sidebar's extension list (or View → Sidebar) and the app on your server stays beside the page you are reading; it is narrow enough for any sidebar width. Until a server is set, the sidebar asks for it (GitHub issue #3346).
+
 ## 0.7.0 - 2026-12-12
 
 - **Clip to note in OpenTodo** in the context menu of a page or a selection: the capture screen opens on Note, with the selected text as a quote and a link to the page. A later clip from the same page can join the same note.
