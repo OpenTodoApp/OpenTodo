@@ -75,6 +75,12 @@
             "state": "translated",
             "value": "%@ kl. %@"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ о %@"
+          }
         }
       }
     },
@@ -151,6 +157,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, klar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, виконано"
           }
         }
       }
@@ -229,6 +241,12 @@
             "state": "translated",
             "value": "%lld av %lld klara idag"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld з %lld виконано сьогодні"
+          }
         }
       }
     },
@@ -305,6 +323,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld av %lld klara · %lld kvar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld з %lld виконано · %lld потрібно виконати"
           }
         }
       }
@@ -383,6 +407,12 @@
             "state": "translated",
             "value": "%lld av %lld deluppgifter slutförda"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld з %lld підзавдань виконано"
+          }
         }
       }
     },
@@ -459,6 +489,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld uppgifter"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld завдань"
           }
         }
       }
@@ -537,6 +573,12 @@
             "state": "translated",
             "value": "%lld idag"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld сьогодні"
+          }
         }
       }
     },
@@ -613,6 +655,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld idag · %lld försenade"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld сьогодні · %lld прострочено"
           }
         }
       }
@@ -691,6 +739,12 @@
             "state": "translated",
             "value": "%lld d"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldd"
+          }
         }
       }
     },
@@ -767,6 +821,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld d över"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldd понад"
           }
         }
       }
@@ -922,6 +982,12 @@
             "state": "translated",
             "value": "1 uppgift"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 завдання"
+          }
         }
       }
     },
@@ -998,6 +1064,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De öppna uppgifterna i ett projekt eller en sparad vy"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриті завдання проєкту або збереженого подання"
           }
         }
       }
@@ -1076,6 +1148,12 @@
             "state": "translated",
             "value": "Lägg till uppgift"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати завдання"
+          }
         }
       }
     },
@@ -1152,6 +1230,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pausen är slut"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розбити"
           }
         }
       }
@@ -1230,6 +1314,12 @@
             "state": "translated",
             "value": "Avbryt"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасувати"
+          }
         }
       }
     },
@@ -1306,6 +1396,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Byta server?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінити сервер?"
           }
         }
       }
@@ -1384,6 +1480,12 @@
             "state": "translated",
             "value": "Ändringar som inte har nått servern går förlorade. Dina uppgifter finns kvar på servern."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зміни, які не надійшли на сервер, втрачаються. Ваші завдання залишаються на сервері."
+          }
         }
       }
     },
@@ -1460,6 +1562,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Slutför %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершено %@"
           }
         }
       }
@@ -1538,6 +1646,12 @@
             "state": "translated",
             "value": "Slutför en uppgift"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершити завдання"
+          }
         }
       }
     },
@@ -1614,6 +1728,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Slutför uppgift"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виконати завдання"
           }
         }
       }
@@ -1692,6 +1812,12 @@
             "state": "translated",
             "value": "Slutförda"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виконані"
+          }
         }
       }
     },
@@ -1768,6 +1894,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Slutförde %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершено %@."
           }
         }
       }
@@ -1846,6 +1978,12 @@
             "state": "translated",
             "value": "Slutförda per dag: %@"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виконано за день: %@"
+          }
         }
       }
     },
@@ -1922,6 +2060,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anslut"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підключити"
           }
         }
       }
@@ -2000,6 +2144,12 @@
             "state": "translated",
             "value": "Datum"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дата"
+          }
         }
       }
     },
@@ -2076,6 +2226,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deadline %@, %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кінцевий термін %@, %@"
           }
         }
       }
@@ -2154,6 +2310,12 @@
             "state": "translated",
             "value": "Stäng"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відхилити"
+          }
         }
       }
     },
@@ -2230,6 +2392,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Klar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
           }
         }
       }
@@ -2308,6 +2476,12 @@
             "state": "translated",
             "value": "Planerat datum"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Термін виконання"
+          }
         }
       }
     },
@@ -2384,6 +2558,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hitta uppgifter"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти завдання"
           }
         }
       }
@@ -2462,6 +2642,12 @@
             "state": "translated",
             "value": "Fokuspass"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фокус-сесія"
+          }
         }
       }
     },
@@ -2538,6 +2724,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hemma"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Головна"
           }
         }
       }
@@ -2616,6 +2808,12 @@
             "state": "translated",
             "value": "Hur många uppgifter du har slutfört den här veckan"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скільки завдань ви виконали цього тижня"
+          }
         }
       }
     },
@@ -2692,6 +2890,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inkorg"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вхідні"
           }
         }
       }
@@ -2776,6 +2980,12 @@
             "state": "translated",
             "value": "Inkorg"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вхідні"
+          }
         }
       }
     },
@@ -2852,6 +3062,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Låst. Öppna OpenTodo på din iPhone för att se dina uppgifter."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблоковано. Відкрийте OpenTodo на своєму iPhone, щоб переглянути свої завдання."
           }
         }
       }
@@ -2930,6 +3146,12 @@
             "state": "translated",
             "value": "Låst. Öppna OpenTodo för att se dina uppgifter."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблоковано. Відкрийте OpenTodo, щоб переглянути свої завдання."
+          }
         }
       }
     },
@@ -3006,6 +3228,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Låst: bara dagens antal"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблоковано: лише сьогоднішній підрахунок"
           }
         }
       }
@@ -3084,6 +3312,12 @@
             "state": "translated",
             "value": "Lång paus"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Довга перерва"
+          }
         }
       }
     },
@@ -3160,6 +3394,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flyttade %@ till %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переміщено %@ до %@."
           }
         }
       }
@@ -3238,6 +3478,12 @@
             "state": "translated",
             "value": "Ny anteckning"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова нотатка"
+          }
         }
       }
     },
@@ -3314,6 +3560,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ny röstanteckning"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова голосова нотатка"
           }
         }
       }
@@ -3392,6 +3644,12 @@
             "state": "translated",
             "value": "Nästa"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Далі"
+          }
         }
       }
     },
@@ -3468,6 +3726,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inget svar från den adressen. Kontrollera adressen och din anslutning."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає відповіді з цієї адреси. Перевірте адресу та ваше з’єднання."
           }
         }
       }
@@ -3546,6 +3810,12 @@
             "state": "translated",
             "value": "Ingen anslutning till din server."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає з’єднання з вашим сервером."
+          }
         }
       }
     },
@@ -3622,6 +3892,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hittar ingen matchande öppen uppgift."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідних відкритих завдань немає."
           }
         }
       }
@@ -3700,6 +3976,12 @@
             "state": "translated",
             "value": "Inget i Inkorgen."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У теці \"Вхідні\" нічого немає."
+          }
         }
       }
     },
@@ -3776,6 +4058,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inget kvar för idag."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На сьогодні нічого не залишилося."
           }
         }
       }
@@ -3854,6 +4142,12 @@
             "state": "translated",
             "value": "Inget kvar här."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тут нічого не залишилося."
+          }
         }
       }
     },
@@ -3930,6 +4224,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Öppna OpenTodo en gång för att se dagen här."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте OpenTodo один раз, щоб побачити сьогоднішній день тут."
           }
         }
       }
@@ -4008,6 +4308,12 @@
             "state": "translated",
             "value": "Öppna OpenTodo för att fylla den här widgeten."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте OpenTodo, щоб заповнити цей віджет."
+          }
         }
       }
     },
@@ -4084,6 +4390,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Öppna Idag"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити сьогодні"
           }
         }
       }
@@ -4162,6 +4474,12 @@
             "state": "translated",
             "value": "Öppna meny"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити меню"
+          }
         }
       }
     },
@@ -4238,6 +4556,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Öppna snabbinmatning"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити швидке додавання"
           }
         }
       }
@@ -4316,6 +4640,12 @@
             "state": "translated",
             "value": "OpenTodo svarade inte. Öppna appen och försök igen."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo не відповів. Відкрийте його та спробуйте ще раз."
+          }
         }
       }
     },
@@ -4392,6 +4722,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Påminnelse från OpenTodo"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo нагадування"
           }
         }
       }
@@ -4470,6 +4806,12 @@
             "state": "translated",
             "value": "OpenTodo körs på din egen server. Ange adressen som du använder i webbläsaren."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo працює на вашому власному сервері. Введіть адресу, яку ви використовуєте, у браузері."
+          }
         }
       }
     },
@@ -4546,6 +4888,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Försenade"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прострочені"
           }
         }
       }
@@ -4624,6 +4972,12 @@
             "state": "translated",
             "value": "Pausa"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пауза"
+          }
         }
       }
     },
@@ -4700,6 +5054,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pausad"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Призупинено"
           }
         }
       }
@@ -4778,6 +5138,12 @@
             "state": "translated",
             "value": "Välj projektet eller den sparade vyn som ska visas."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оберіть проєкт або збережене подання для відображення."
+          }
         }
       }
     },
@@ -4854,6 +5220,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Huvudnavigering"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Основні пункти призначення"
           }
         }
       }
@@ -4932,6 +5304,12 @@
             "state": "translated",
             "value": "Prioritet %lld"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пріоритет %lld"
+          }
         }
       }
     },
@@ -5008,6 +5386,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Projekt"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проєкт"
           }
         }
       }
@@ -5086,6 +5470,12 @@
             "state": "translated",
             "value": "Projekt"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проєкти"
+          }
         }
       }
     },
@@ -5162,6 +5552,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ta bort servern och dess data"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити сервер та його дані"
           }
         }
       }
@@ -5240,6 +5636,12 @@
             "state": "translated",
             "value": "Boka om en uppgift"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенести завдання"
+          }
         }
       }
     },
@@ -5316,6 +5718,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fortsätt"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продовжити"
           }
         }
       }
@@ -5394,6 +5802,12 @@
             "state": "translated",
             "value": "Sparad vy"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збережене подання"
+          }
         }
       }
     },
@@ -5470,6 +5884,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Säg en uppgift med dag och tid."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назвіть завдання, вказавши його дату та час."
           }
         }
       }
@@ -5548,6 +5968,12 @@
             "state": "translated",
             "value": "Sök"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук"
+          }
         }
       }
     },
@@ -5624,6 +6050,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serveradress"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адреса сервера"
           }
         }
       }
@@ -5702,6 +6134,12 @@
             "state": "translated",
             "value": "Passet är klart"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сеанс завершено"
+          }
         }
       }
     },
@@ -5778,6 +6216,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kort paus"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коротка перерва"
           }
         }
       }
@@ -5856,6 +6300,12 @@
             "state": "translated",
             "value": "Logga in här"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увійти тут"
+          }
         }
       }
     },
@@ -5932,6 +6382,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Snooza 10 min"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкласти на 10 хв"
           }
         }
       }
@@ -6010,6 +6466,12 @@
             "state": "translated",
             "value": "Stoppa"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зупинити"
+          }
         }
       }
     },
@@ -6086,6 +6548,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uppgift"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завдання"
           }
         }
       }
@@ -6164,6 +6632,12 @@
             "state": "translated",
             "value": "Den adressen svarar inte som en OpenTodo-server."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця адреса не відповідає, як сервер OpenTodo."
+          }
         }
       }
     },
@@ -6240,6 +6714,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Det är ingen användbar adress."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це непридатна для використання адреса."
           }
         }
       }
@@ -6318,6 +6798,12 @@
             "state": "translated",
             "value": "Den serverns certifikat är inte betrott."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сертифікат цього сервера не є надійним."
+          }
         }
       }
     },
@@ -6394,6 +6880,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Den uppgiften finns inte längre."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це завдання зникло."
           }
         }
       }
@@ -6472,6 +6964,12 @@
             "state": "translated",
             "value": "Appen kunde inte läsas in."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося завантажити програму."
+          }
         }
       }
     },
@@ -6548,6 +7046,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Den här enheten litar inte på den serverns certifikat."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей пристрій не довіряє сертифікату цього сервера."
           }
         }
       }
@@ -6626,6 +7130,12 @@
             "state": "translated",
             "value": "Den här adressen svarar med en webbsida, inte som en OpenTodo-server. Om din server ligger bakom en inloggningssida loggar du in på den här; annars kontrollerar du adressen."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця адреса відповідає веб-сторінкою, а не сервером OpenTodo. Якщо ваш сервер знаходиться за сторінкою входу, увійдіть на нього тут; в іншому випадку перевірте адресу."
+          }
         }
       }
     },
@@ -6702,6 +7212,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Den här anslutningen är inte krypterad."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це з’єднання не зашифроване."
           }
         }
       }
@@ -6780,6 +7296,12 @@
             "state": "translated",
             "value": "Så här ser en påminnelse ut."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ось як виглядає нагадування."
+          }
         }
       }
     },
@@ -6856,6 +7378,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Den här listan är från %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей список від %@."
           }
         }
       }
@@ -6934,6 +7462,12 @@
             "state": "translated",
             "value": "Projektet finns inte längre. Håll fingret på widgeten för att välja ett annat."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цього проєкту більше немає. Натисніть і утримуйте, щоб обрати інший."
+          }
         }
       }
     },
@@ -7010,6 +7544,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Den här servern ligger bakom en inloggningssida. Logga in på den här; appen ansluter så snart du är igenom."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей сервер знаходиться за сторінкою входу. Увійдіть до нього тут; програма підключиться, щойно ви завершите."
           }
         }
       }
@@ -7088,6 +7628,12 @@
             "state": "translated",
             "value": "Den här servern måste nås via https."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей сервер має бути доступний через https."
+          }
         }
       }
     },
@@ -7164,6 +7710,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Idag"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сьогодні"
           }
         }
       }
@@ -7319,6 +7871,12 @@
             "state": "translated",
             "value": "Dagens och försenade uppgifter från din egen server."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сьогоднішні та прострочені завдання з вашого власного сервера."
+          }
         }
       }
     },
@@ -7473,6 +8031,12 @@
             "state": "translated",
             "value": "Håll fingret på widgeten för att välja ett projekt."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Натисніть і утримуйте, щоб обрати проєкт."
+          }
         }
       }
     },
@@ -7549,6 +8113,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Försök igen"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спробувати знову"
           }
         }
       }
@@ -7627,6 +8197,12 @@
             "state": "translated",
             "value": "Lås upp OpenTodo först."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спочатку розблокуйте OpenTodo."
+          }
         }
       }
     },
@@ -7704,6 +8280,12 @@
             "state": "translated",
             "value": "Lås upp för att se dagen."
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розблокуйте, щоб побачити сьогоднішній день."
+          }
         }
       }
     },
@@ -7780,6 +8362,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kommande"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заплановані"
           }
         }
       }
@@ -7864,6 +8452,12 @@
             "state": "translated",
             "value": "Kommande"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заплановані"
+          }
         }
       }
     },
@@ -7940,6 +8534,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uppdaterad %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оновлено %@"
           }
         }
       }
@@ -8018,6 +8618,12 @@
             "state": "translated",
             "value": "Använd %@"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використати %@"
+          }
         }
       }
     },
@@ -8094,6 +8700,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vad som händer idag"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Що відбувається сьогодні"
           }
         }
       }
@@ -8172,6 +8784,12 @@
             "state": "translated",
             "value": "Sökord"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слова"
+          }
         }
       }
     },
@@ -8248,6 +8866,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arbete"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робота"
           }
         }
       }
@@ -8326,6 +8950,12 @@
             "state": "translated",
             "value": "Arbete · %lld av %lld"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робота · %lld з %lld"
+          }
         }
       }
     },
@@ -8402,6 +9032,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Din nästa uppgift och antalet uppgifter idag."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваше наступне завдання та підрахунок на сьогодні."
           }
         }
       }
@@ -8480,6 +9116,12 @@
             "state": "translated",
             "value": "Dina uppgifter utan projekt eller datum"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші завдання без проєкту чи дати"
+          }
         }
       }
     },
@@ -8556,6 +9198,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "klara idag"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "виконано сьогодні"
           }
         }
       }
@@ -8634,6 +9282,12 @@
             "state": "translated",
             "value": "om %lld tim %lld min"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "за %lld год %lld хв"
+          }
         }
       }
     },
@@ -8711,6 +9365,12 @@
             "state": "translated",
             "value": "om %lld min"
           }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "за %lld хв"
+          }
         }
       }
     },
@@ -8787,6 +9447,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "kvar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "завдання"
           }
         }
       }

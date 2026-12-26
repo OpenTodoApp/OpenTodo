@@ -9,7 +9,7 @@ order: 32
 ---
 # Translating OpenTodo
 
-The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish, Polish and Catalan, and in Russian, Japanese, Arabic, Czech, Swedish, Traditional Chinese (Taiwan) and Danish as community translations. People pick the language in **Settings → Account → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
+The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish, Polish and Catalan, and in Russian, Japanese, Arabic, Czech, Swedish, Traditional Chinese (Taiwan), Danish and Ukrainian as community translations. People pick the language in **Settings → Account → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
 
 ## How text is written
 
@@ -108,6 +108,7 @@ Every listed language has a reviewer who reads each catalog change. A language w
 | Svenska | `sv` | community, AI-assisted draft reviewed line by line by a native speaker | droidgren |
 | 繁體中文（台灣） | `zh-TW` | community, machine draft | [jwcsdy2001](https://github.com/jwcsdy2001) |
 | Dansk | `da` | community, AI-assisted draft reviewed line by line by its native Danish maintainer | simzdk |
+| Українська | `uk` | community, AI-assisted draft reviewed and corrected by a native speaker | [kryvets](https://github.com/kryvets) |
 
 ## Writing a quick-add vocabulary
 
@@ -179,3 +180,27 @@ Danish (Dansk) is a community language; its terms, reviewed by simzdk, are these
 | Weekly review | Ugentlig gennemgang |
 
 Danish addresses the user with *du*, capitalizes headings and button labels sentence-style (first word only), and keeps *deadline*, *note* and brand names in English. A password is *adgangskode*, a passkey *adgangsnøgle* (plural *adgangsnøgler*). The catalog was prepared with AI assistance and reviewed line by line by its native Danish maintainer, simzdk.
+
+### Ukrainian glossary
+
+| English | Українська |
+| --- | --- |
+| Task | Завдання |
+| Subtask | Підзавдання |
+| Project | Проєкт |
+| Section | Розділ |
+| Label | Мітка |
+| Inbox | Вхідні |
+| Today | Сьогодні |
+| Account | Обліковка |
+| Folder | Тека |
+| Routine | Сценарій |
+| View | Подання |
+| Assistant | Помічник |
+| Due date | Термін |
+| Deadline | Дедлайн |
+| Reminder | Нагадування |
+| Settings | Налаштування |
+| Weekly review | Тижневий огляд |
+
+Use the formal second person in sentences, concise infinitives on buttons, typographic apostrophes, and Ukrainian plural categories one, few, many and other. Native reviewer: Oleksandr Kryvets (@kryvets).
