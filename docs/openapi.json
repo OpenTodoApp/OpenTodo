@@ -96,6 +96,7 @@
                   "already_member",
                   "already_undone",
                   "already_uploaded",
+                  "already_waved",
                   "assistant_busy",
                   "assistant_disabled",
                   "assistant_edits_off",
@@ -150,6 +151,7 @@
                   "form_unavailable",
                   "google_not_configured",
                   "group_exists",
+                  "habit_shared",
                   "host_managed",
                   "idempotency_conflict",
                   "identity_taken",
@@ -196,6 +198,7 @@
                   "newer_schema",
                   "no_calendars",
                   "no_key",
+                  "not_a_habit",
                   "not_a_member",
                   "not_acceptable",
                   "not_an_occurrence",
@@ -207,6 +210,7 @@
                   "not_recurring",
                   "note_ahead",
                   "note_required",
+                  "nothing_to_do",
                   "oidc_disabled",
                   "oidc_email_unverified",
                   "oidc_failed",
@@ -15153,6 +15157,1621 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/habit-partners": {
+      "get": {
+        "description": "your invitations and partners with what each shares: `{partners: […]}`\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getHabitPartners",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "partners": [
+                    {
+                      "cheers": [
+                        {
+                          "created_at": 1794906000000,
+                          "id": "00000000-0000-4000-8000-000000000001",
+                          "kind": "example",
+                          "mine": false,
+                          "open": false,
+                          "opened_at": 1794906000000,
+                          "opens_in": 1,
+                          "text": "example",
+                          "thanked": false
+                        }
+                      ],
+                      "days_together": 1,
+                      "expires_at": 1794906000000,
+                      "habit": {
+                        "amount": 1,
+                        "color": "#3b82f6",
+                        "days": [
+                          {
+                            "date": "2026-11-20",
+                            "state": "example"
+                          }
+                        ],
+                        "kept_days": 1,
+                        "period": "example",
+                        "rule": "example",
+                        "streak": 1,
+                        "target": 1,
+                        "title": "Buy paint for the fence",
+                        "today": "example",
+                        "today_state": "example",
+                        "unit": "example"
+                      },
+                      "habit_id": "00000000-0000-4000-8000-000000000001",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "invited": {
+                        "color": "#3b82f6",
+                        "period": "example",
+                        "rule": "example",
+                        "target": 1,
+                        "title": "Buy paint for the fence"
+                      },
+                      "mode": "example",
+                      "person": {
+                        "avatar_version": 1,
+                        "email": "ada@example.com",
+                        "id": "00000000-0000-4000-8000-000000000001",
+                        "name": "Ada"
+                      },
+                      "status": "example",
+                      "waved_today": false
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "partners": {
+                      "items": {
+                        "properties": {
+                          "cheers": {
+                            "items": {
+                              "properties": {
+                                "created_at": {
+                                  "type": "number"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string"
+                                },
+                                "mine": {
+                                  "type": "boolean"
+                                },
+                                "open": {
+                                  "type": "boolean"
+                                },
+                                "opened_at": {
+                                  "type": "number"
+                                },
+                                "opens_in": {
+                                  "type": "number"
+                                },
+                                "text": {
+                                  "type": "string"
+                                },
+                                "thanked": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "created_at",
+                                "id",
+                                "kind",
+                                "mine",
+                                "open",
+                                "opens_in",
+                                "text",
+                                "thanked"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "days_together": {
+                            "type": "number"
+                          },
+                          "expires_at": {
+                            "type": "number"
+                          },
+                          "habit": {
+                            "properties": {
+                              "amount": {
+                                "type": "number"
+                              },
+                              "color": {
+                                "type": "string"
+                              },
+                              "days": {
+                                "items": {
+                                  "properties": {
+                                    "date": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "state"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "kept_days": {
+                                "type": "number"
+                              },
+                              "period": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "type": "string"
+                              },
+                              "streak": {
+                                "type": "number"
+                              },
+                              "target": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "today": {
+                                "type": "string"
+                              },
+                              "today_state": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "color",
+                              "days",
+                              "kept_days",
+                              "rule",
+                              "streak",
+                              "title",
+                              "today",
+                              "today_state"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "habit_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "invited": {
+                            "properties": {
+                              "color": {
+                                "type": "string"
+                              },
+                              "period": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "type": "string"
+                              },
+                              "target": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "color",
+                              "rule",
+                              "title"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "mode": {
+                            "type": "string"
+                          },
+                          "person": {
+                            "properties": {
+                              "avatar_version": {
+                                "type": "number"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "waved_today": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "cheers",
+                          "days_together",
+                          "habit",
+                          "habit_id",
+                          "id",
+                          "invited",
+                          "mode",
+                          "person",
+                          "status",
+                          "waved_today"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "partners"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List habit partners",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
+      }
+    },
+    "/api/v1/habit-partners/{id}": {
+      "delete": {
+        "description": "decline, withdraw or stop, either person → 200 `{partners: […]}`\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "deleteHabitPartnersById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "partners": [
+                    {
+                      "cheers": [
+                        {
+                          "created_at": 1794906000000,
+                          "id": "00000000-0000-4000-8000-000000000001",
+                          "kind": "example",
+                          "mine": false,
+                          "open": false,
+                          "opened_at": 1794906000000,
+                          "opens_in": 1,
+                          "text": "example",
+                          "thanked": false
+                        }
+                      ],
+                      "days_together": 1,
+                      "expires_at": 1794906000000,
+                      "habit": {
+                        "amount": 1,
+                        "color": "#3b82f6",
+                        "days": [
+                          {
+                            "date": "2026-11-20",
+                            "state": "example"
+                          }
+                        ],
+                        "kept_days": 1,
+                        "period": "example",
+                        "rule": "example",
+                        "streak": 1,
+                        "target": 1,
+                        "title": "Buy paint for the fence",
+                        "today": "example",
+                        "today_state": "example",
+                        "unit": "example"
+                      },
+                      "habit_id": "00000000-0000-4000-8000-000000000001",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "invited": {
+                        "color": "#3b82f6",
+                        "period": "example",
+                        "rule": "example",
+                        "target": 1,
+                        "title": "Buy paint for the fence"
+                      },
+                      "mode": "example",
+                      "person": {
+                        "avatar_version": 1,
+                        "email": "ada@example.com",
+                        "id": "00000000-0000-4000-8000-000000000001",
+                        "name": "Ada"
+                      },
+                      "status": "example",
+                      "waved_today": false
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "partners": {
+                      "items": {
+                        "properties": {
+                          "cheers": {
+                            "items": {
+                              "properties": {
+                                "created_at": {
+                                  "type": "number"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string"
+                                },
+                                "mine": {
+                                  "type": "boolean"
+                                },
+                                "open": {
+                                  "type": "boolean"
+                                },
+                                "opened_at": {
+                                  "type": "number"
+                                },
+                                "opens_in": {
+                                  "type": "number"
+                                },
+                                "text": {
+                                  "type": "string"
+                                },
+                                "thanked": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "created_at",
+                                "id",
+                                "kind",
+                                "mine",
+                                "open",
+                                "opens_in",
+                                "text",
+                                "thanked"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "days_together": {
+                            "type": "number"
+                          },
+                          "expires_at": {
+                            "type": "number"
+                          },
+                          "habit": {
+                            "properties": {
+                              "amount": {
+                                "type": "number"
+                              },
+                              "color": {
+                                "type": "string"
+                              },
+                              "days": {
+                                "items": {
+                                  "properties": {
+                                    "date": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "state"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "kept_days": {
+                                "type": "number"
+                              },
+                              "period": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "type": "string"
+                              },
+                              "streak": {
+                                "type": "number"
+                              },
+                              "target": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "today": {
+                                "type": "string"
+                              },
+                              "today_state": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "color",
+                              "days",
+                              "kept_days",
+                              "rule",
+                              "streak",
+                              "title",
+                              "today",
+                              "today_state"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "habit_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "invited": {
+                            "properties": {
+                              "color": {
+                                "type": "string"
+                              },
+                              "period": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "type": "string"
+                              },
+                              "target": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "color",
+                              "rule",
+                              "title"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "mode": {
+                            "type": "string"
+                          },
+                          "person": {
+                            "properties": {
+                              "avatar_version": {
+                                "type": "number"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "waved_today": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "cheers",
+                          "days_together",
+                          "habit",
+                          "habit_id",
+                          "id",
+                          "invited",
+                          "mode",
+                          "person",
+                          "status",
+                          "waved_today"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "partners"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete a habit partner",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
+      }
+    },
+    "/api/v1/habit-partners/{id}/accept": {
+      "post": {
+        "description": "accept an invitation, `{habit_id?}` for `together` → 200 `{partners: […]}`; 410 `invitation_stale` when the habit is gone\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postHabitPartnersByIdAccept",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "habit_id": "00000000-0000-4000-8000-000000000001"
+              },
+              "schema": {
+                "properties": {
+                  "habit_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "habit_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "partners": [
+                    {
+                      "cheers": [
+                        {
+                          "created_at": 1794906000000,
+                          "id": "00000000-0000-4000-8000-000000000001",
+                          "kind": "example",
+                          "mine": false,
+                          "open": false,
+                          "opened_at": 1794906000000,
+                          "opens_in": 1,
+                          "text": "example",
+                          "thanked": false
+                        }
+                      ],
+                      "days_together": 1,
+                      "expires_at": 1794906000000,
+                      "habit": {
+                        "amount": 1,
+                        "color": "#3b82f6",
+                        "days": [
+                          {
+                            "date": "2026-11-20",
+                            "state": "example"
+                          }
+                        ],
+                        "kept_days": 1,
+                        "period": "example",
+                        "rule": "example",
+                        "streak": 1,
+                        "target": 1,
+                        "title": "Buy paint for the fence",
+                        "today": "example",
+                        "today_state": "example",
+                        "unit": "example"
+                      },
+                      "habit_id": "00000000-0000-4000-8000-000000000001",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "invited": {
+                        "color": "#3b82f6",
+                        "period": "example",
+                        "rule": "example",
+                        "target": 1,
+                        "title": "Buy paint for the fence"
+                      },
+                      "mode": "example",
+                      "person": {
+                        "avatar_version": 1,
+                        "email": "ada@example.com",
+                        "id": "00000000-0000-4000-8000-000000000001",
+                        "name": "Ada"
+                      },
+                      "status": "example",
+                      "waved_today": false
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "partners": {
+                      "items": {
+                        "properties": {
+                          "cheers": {
+                            "items": {
+                              "properties": {
+                                "created_at": {
+                                  "type": "number"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string"
+                                },
+                                "mine": {
+                                  "type": "boolean"
+                                },
+                                "open": {
+                                  "type": "boolean"
+                                },
+                                "opened_at": {
+                                  "type": "number"
+                                },
+                                "opens_in": {
+                                  "type": "number"
+                                },
+                                "text": {
+                                  "type": "string"
+                                },
+                                "thanked": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "created_at",
+                                "id",
+                                "kind",
+                                "mine",
+                                "open",
+                                "opens_in",
+                                "text",
+                                "thanked"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "days_together": {
+                            "type": "number"
+                          },
+                          "expires_at": {
+                            "type": "number"
+                          },
+                          "habit": {
+                            "properties": {
+                              "amount": {
+                                "type": "number"
+                              },
+                              "color": {
+                                "type": "string"
+                              },
+                              "days": {
+                                "items": {
+                                  "properties": {
+                                    "date": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "state"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "kept_days": {
+                                "type": "number"
+                              },
+                              "period": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "type": "string"
+                              },
+                              "streak": {
+                                "type": "number"
+                              },
+                              "target": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "today": {
+                                "type": "string"
+                              },
+                              "today_state": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "color",
+                              "days",
+                              "kept_days",
+                              "rule",
+                              "streak",
+                              "title",
+                              "today",
+                              "today_state"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "habit_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "invited": {
+                            "properties": {
+                              "color": {
+                                "type": "string"
+                              },
+                              "period": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "type": "string"
+                              },
+                              "target": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "color",
+                              "rule",
+                              "title"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "mode": {
+                            "type": "string"
+                          },
+                          "person": {
+                            "properties": {
+                              "avatar_version": {
+                                "type": "number"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "waved_today": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "cheers",
+                          "days_together",
+                          "habit",
+                          "habit_id",
+                          "id",
+                          "invited",
+                          "mode",
+                          "person",
+                          "status",
+                          "waved_today"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "partners"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Habit partner accept",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
+      }
+    },
+    "/api/v1/habit-partners/{id}/cheers": {
+      "post": {
+        "description": "`{kind, text?, after_days?}` sends a `cheer`, a `wave` or a `sealed` note → 201 `{partners: […]}`; 409 `nothing_to_do`, `already_waved`\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postHabitPartnersByIdCheers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "after_days": 1,
+                "kind": "example",
+                "text": "example"
+              },
+              "schema": {
+                "properties": {
+                  "after_days": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "after_days",
+                  "kind",
+                  "text"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "partners": [
+                    {
+                      "cheers": [
+                        {
+                          "created_at": 1794906000000,
+                          "id": "00000000-0000-4000-8000-000000000001",
+                          "kind": "example",
+                          "mine": false,
+                          "open": false,
+                          "opened_at": 1794906000000,
+                          "opens_in": 1,
+                          "text": "example",
+                          "thanked": false
+                        }
+                      ],
+                      "days_together": 1,
+                      "expires_at": 1794906000000,
+                      "habit": {
+                        "amount": 1,
+                        "color": "#3b82f6",
+                        "days": [
+                          {
+                            "date": "2026-11-20",
+                            "state": "example"
+                          }
+                        ],
+                        "kept_days": 1,
+                        "period": "example",
+                        "rule": "example",
+                        "streak": 1,
+                        "target": 1,
+                        "title": "Buy paint for the fence",
+                        "today": "example",
+                        "today_state": "example",
+                        "unit": "example"
+                      },
+                      "habit_id": "00000000-0000-4000-8000-000000000001",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "invited": {
+                        "color": "#3b82f6",
+                        "period": "example",
+                        "rule": "example",
+                        "target": 1,
+                        "title": "Buy paint for the fence"
+                      },
+                      "mode": "example",
+                      "person": {
+                        "avatar_version": 1,
+                        "email": "ada@example.com",
+                        "id": "00000000-0000-4000-8000-000000000001",
+                        "name": "Ada"
+                      },
+                      "status": "example",
+                      "waved_today": false
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "partners": {
+                      "items": {
+                        "properties": {
+                          "cheers": {
+                            "items": {
+                              "properties": {
+                                "created_at": {
+                                  "type": "number"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string"
+                                },
+                                "mine": {
+                                  "type": "boolean"
+                                },
+                                "open": {
+                                  "type": "boolean"
+                                },
+                                "opened_at": {
+                                  "type": "number"
+                                },
+                                "opens_in": {
+                                  "type": "number"
+                                },
+                                "text": {
+                                  "type": "string"
+                                },
+                                "thanked": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "created_at",
+                                "id",
+                                "kind",
+                                "mine",
+                                "open",
+                                "opens_in",
+                                "text",
+                                "thanked"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "days_together": {
+                            "type": "number"
+                          },
+                          "expires_at": {
+                            "type": "number"
+                          },
+                          "habit": {
+                            "properties": {
+                              "amount": {
+                                "type": "number"
+                              },
+                              "color": {
+                                "type": "string"
+                              },
+                              "days": {
+                                "items": {
+                                  "properties": {
+                                    "date": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "state"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "kept_days": {
+                                "type": "number"
+                              },
+                              "period": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "type": "string"
+                              },
+                              "streak": {
+                                "type": "number"
+                              },
+                              "target": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "today": {
+                                "type": "string"
+                              },
+                              "today_state": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "color",
+                              "days",
+                              "kept_days",
+                              "rule",
+                              "streak",
+                              "title",
+                              "today",
+                              "today_state"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "habit_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "invited": {
+                            "properties": {
+                              "color": {
+                                "type": "string"
+                              },
+                              "period": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "type": "string"
+                              },
+                              "target": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "color",
+                              "rule",
+                              "title"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "mode": {
+                            "type": "string"
+                          },
+                          "person": {
+                            "properties": {
+                              "avatar_version": {
+                                "type": "number"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "waved_today": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "cheers",
+                          "days_together",
+                          "habit",
+                          "habit_id",
+                          "id",
+                          "invited",
+                          "mode",
+                          "person",
+                          "status",
+                          "waved_today"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "partners"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create a habit partner cheer",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
+      }
+    },
+    "/api/v1/habit-partners/{id}/cheers/{cheerId}/thanks": {
+      "post": {
+        "description": "thank for a message you received → 200 `{partners: […]}`\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postHabitPartnersByIdCheersByCheerIdThanks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "cheerId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "partners": [
+                    {
+                      "cheers": [
+                        {
+                          "created_at": 1794906000000,
+                          "id": "00000000-0000-4000-8000-000000000001",
+                          "kind": "example",
+                          "mine": false,
+                          "open": false,
+                          "opened_at": 1794906000000,
+                          "opens_in": 1,
+                          "text": "example",
+                          "thanked": false
+                        }
+                      ],
+                      "days_together": 1,
+                      "expires_at": 1794906000000,
+                      "habit": {
+                        "amount": 1,
+                        "color": "#3b82f6",
+                        "days": [
+                          {
+                            "date": "2026-11-20",
+                            "state": "example"
+                          }
+                        ],
+                        "kept_days": 1,
+                        "period": "example",
+                        "rule": "example",
+                        "streak": 1,
+                        "target": 1,
+                        "title": "Buy paint for the fence",
+                        "today": "example",
+                        "today_state": "example",
+                        "unit": "example"
+                      },
+                      "habit_id": "00000000-0000-4000-8000-000000000001",
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "invited": {
+                        "color": "#3b82f6",
+                        "period": "example",
+                        "rule": "example",
+                        "target": 1,
+                        "title": "Buy paint for the fence"
+                      },
+                      "mode": "example",
+                      "person": {
+                        "avatar_version": 1,
+                        "email": "ada@example.com",
+                        "id": "00000000-0000-4000-8000-000000000001",
+                        "name": "Ada"
+                      },
+                      "status": "example",
+                      "waved_today": false
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "partners": {
+                      "items": {
+                        "properties": {
+                          "cheers": {
+                            "items": {
+                              "properties": {
+                                "created_at": {
+                                  "type": "number"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string"
+                                },
+                                "mine": {
+                                  "type": "boolean"
+                                },
+                                "open": {
+                                  "type": "boolean"
+                                },
+                                "opened_at": {
+                                  "type": "number"
+                                },
+                                "opens_in": {
+                                  "type": "number"
+                                },
+                                "text": {
+                                  "type": "string"
+                                },
+                                "thanked": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "created_at",
+                                "id",
+                                "kind",
+                                "mine",
+                                "open",
+                                "opens_in",
+                                "text",
+                                "thanked"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "days_together": {
+                            "type": "number"
+                          },
+                          "expires_at": {
+                            "type": "number"
+                          },
+                          "habit": {
+                            "properties": {
+                              "amount": {
+                                "type": "number"
+                              },
+                              "color": {
+                                "type": "string"
+                              },
+                              "days": {
+                                "items": {
+                                  "properties": {
+                                    "date": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "state"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "kept_days": {
+                                "type": "number"
+                              },
+                              "period": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "type": "string"
+                              },
+                              "streak": {
+                                "type": "number"
+                              },
+                              "target": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "today": {
+                                "type": "string"
+                              },
+                              "today_state": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "color",
+                              "days",
+                              "kept_days",
+                              "rule",
+                              "streak",
+                              "title",
+                              "today",
+                              "today_state"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "habit_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "invited": {
+                            "properties": {
+                              "color": {
+                                "type": "string"
+                              },
+                              "period": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "type": "string"
+                              },
+                              "target": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "color",
+                              "rule",
+                              "title"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "mode": {
+                            "type": "string"
+                          },
+                          "person": {
+                            "properties": {
+                              "avatar_version": {
+                                "type": "number"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "waved_today": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "cheers",
+                          "days_together",
+                          "habit",
+                          "habit_id",
+                          "id",
+                          "invited",
+                          "mode",
+                          "person",
+                          "status",
+                          "waved_today"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "partners"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create a habit partner cheer thank",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
+      }
+    },
     "/api/v1/habits": {
       "get": {
         "description": "your open habits with their numbers (`list_habits`' shape); `graduated=true`, `timezone`; see [Habits](https://open-todo.app/docs/api/#habits)",
@@ -15320,6 +16939,90 @@
           "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/habits/{id}/partners": {
+      "post": {
+        "description": "`{email, mode}` invites a partner to your habit, `mode` `watch` or `together` → 202 `{pending: true}` whether or not the address has an account; 409 `habit_shared`, `encryption_enabled`, `limit_reached`, `already_member`; see [Habit partners](https://open-todo.app/docs/api/#habit-partners)\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postHabitsByIdPartners",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "email": "ada@example.com",
+                "mode": "example"
+              },
+              "schema": {
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "mode"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "pending": false
+                },
+                "schema": {
+                  "properties": {
+                    "pending": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "pending"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create a habit partner",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
       }
     },
     "/api/v1/health": {
