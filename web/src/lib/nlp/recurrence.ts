@@ -192,6 +192,18 @@ function leadingMonthDayAt(tokens: readonly Token[], i: number, v: Vocabulary, c
   return ofm ? { n: j + md.n + ofm - i, day: md.day } : null
 }
 
+/**
+ * A leading ordinal with a recurring "of every month" tail ("last friday of every month",
+ * "le dernier jour de chaque mois"): the pattern "every" would take. "of the month" is one date.
+ */
+function leadingOrdinalAt(tokens: readonly Token[], i: number, v: Vocabulary, ctx: DateContext): { n: number; pattern: string } | null {
+  let j = i + monthDayOnAt(tokens, i, v)
+  j += phraseAt(tokens, j, v.ordinalArticles, `${v.code}:ordart`)
+  const p = patternAt(tokens, j, v, ctx)
+  const ofm = p?.monthly ? phraseAt(tokens, j + p.n, recurringOfMonthList(v), `${v.code}:recofmonth`) : 0
+  return p && ofm ? { n: j + p.n + ofm - i, pattern: p.pattern } : null
+}
+
 /** An ordinal at i: a day number with a suffix ("2nd", "15.", "3º", "15e", "15-го", "15'inde") or an ordinal word. */
 function ordinalAt(tokens: readonly Token[], i: number, v: Vocabulary): { n: number; value: number } | null {
   const t = tokens[i]
@@ -434,6 +446,8 @@ function ruleAt(tokens: readonly Token[], i: number, ctx: DateContext): Recurren
     if (other) consider(other.pattern, i + other.n)
     const lead = leadingMonthDayAt(tokens, i, v, ctx)
     if (lead) consider(dayPattern(lead.day), i + lead.n)
+    const ordinal = leadingOrdinalAt(tokens, i, v, ctx)
+    if (ordinal) consider(ordinal.pattern, i + ordinal.n)
     const one = lookupAt(tokens, i, v.everyOne, `${v.code}:every1`)
     if (one) {
       const tail = one.value === 'month' ? monthDayTailAt(tokens, i + one.n, v, ctx) : null
