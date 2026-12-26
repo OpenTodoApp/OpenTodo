@@ -74,6 +74,21 @@ function refuse(label: string): void {
   showActionToast(label)
 }
 
+/**
+ * A new day for a series that repeats on calendar dates and is overdue (GitHub issue 3650):
+ * only the late occurrence moves, so the series keeps its dates. False when the task is not
+ * such a series, or its occurrence cannot move; the caller then writes the due as usual.
+ */
+export async function moveLateOccurrenceWithUndo(task: Pick<Task, 'id' | 'recurrence' | 'completed_at' | 'deleted_at' | 'due'>, due: NonNullable<Task['due']>, today: string): Promise<boolean> {
+  if (!task.recurrence || task.completed_at || task.deleted_at || !task.due || task.due.date >= today) return false
+  const [{ seriesRule }, { actsOnFuture }, { actOnOccurrenceUndoable }] = await Promise.all([import('../lib/recurring'), import('../lib/seriesPlan'), import('../lib/occurrenceActions')])
+  if (!actsOnFuture(seriesRule(task as Task))) return false
+  const r = await actOnOccurrenceUndoable(task.id, null, { kind: 'move', due }, { today })
+  if (!r) return false
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+  return true
+}
+
 export async function setDueWithUndo(id: string, due: Task['due']): Promise<void> {
   const r = await withListTransition(1, () => dueUndoable(id, due))
   if (r.refused) refuse(r.label)
