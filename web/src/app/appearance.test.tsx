@@ -180,14 +180,15 @@ describe('AppearanceProvider', () => {
 })
 
 describe('Appearance → Sidebar', () => {
-  it('one switch per destination of the More group, each written as the synced list', async () => {
+  it('one switch per destination, defaulting primary items on and More items off, written as the synced list', async () => {
     const r = await render(<SidebarSection />)
-    await waitFor(() => document.querySelectorAll('[data-destination-row] [role="switch"]').length === 6, 'the switches')
+    await waitFor(() => document.querySelectorAll('[data-destination-row] [role="switch"]').length === 12, 'all twelve switches')
     const ids = [...document.querySelectorAll('[data-destination-row]')].map((e) => e.getAttribute('data-destination-row'))
     expect(ids).toEqual(['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'views', 'completed', 'feed', 'trash', 'filter', 'focus', 'review'])
-    // The fixed six have no switch (fewer-destinations D7); the promotable ones keep their setting row ids for links.
-    expect(document.querySelector('[data-destination-row="inbox"] [role="switch"]')).toBeNull()
-    expect(document.querySelector('[data-destination-row="anytime"] [role="switch"]')).toBeNull()
+    // The default-primary six start on; the six More destinations start off (sidebar-hide-all-items, #3292).
+    for (const id of ['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'views']) {
+      expect(document.querySelector(`#sidebar-switch-${id}`)?.getAttribute('aria-checked')).toBe('true')
+    }
     expect(document.querySelector('[data-setting-row="sidebar-completed"]')?.getAttribute('data-destination-row')).toBe('completed')
     const completed = document.querySelector<HTMLButtonElement>('#sidebar-switch-completed')!
     expect(completed.getAttribute('aria-checked')).toBe('false')
@@ -201,6 +202,15 @@ describe('Appearance → Sidebar', () => {
     await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-completed')!)
     await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash', 'completed removed')
     expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('trash')
+    // Turning off Anytime and Views hides them via -anytime and -views; turning Anytime back on restores it.
+    await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-anytime')!)
+    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash,-anytime' && document.querySelector('#sidebar-switch-anytime')?.getAttribute('aria-checked') === 'false', 'anytime hidden')
+    expect(document.querySelector('#sidebar-switch-anytime')?.getAttribute('aria-checked')).toBe('false')
+    await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-views')!)
+    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash,-anytime,-views' && document.querySelector('#sidebar-switch-views')?.getAttribute('aria-checked') === 'false', 'views hidden')
+    await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-anytime')!)
+    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash,-views' && document.querySelector('#sidebar-switch-anytime')?.getAttribute('aria-checked') === 'true', 'anytime restored')
+    expect(document.querySelector('#sidebar-switch-anytime')?.getAttribute('aria-checked')).toBe('true')
     await r.unmount()
   })
 })

@@ -109,6 +109,25 @@ export async function setPromoted(row: Partial<UserPrefs> | null | undefined, id
 }
 
 /**
+ * Default-primary destinations hidden by the user (sidebar-hide-all-items, GitHub issue 3292),
+ * stored in `sidebar_destinations` with a `-` prefix (e.g. `-anytime`, `-views`) so older clients
+ * ignore and preserve them without an op schema change.
+ */
+export function readHiddenDestinations(row: Partial<UserPrefs> | null | undefined): FixedDestination[] {
+  const wanted = new Set(splitIds(row?.sidebar_destinations))
+  return FIXED_DESTINATIONS.filter((id) => wanted.has(`-${id}`))
+}
+
+/** Shows or hides any destination among the primary sidebar items; unknown stored entries are kept. */
+export async function setDestinationShown(row: Partial<UserPrefs> | null | undefined, id: DestinationId, shown: boolean): Promise<void> {
+  if ((PROMOTABLE as readonly string[]).includes(id)) return setPromoted(row, id as Promotable, shown)
+  const token = `-${id}`
+  const current = splitIds(row?.sidebar_destinations)
+  const next = shown ? current.filter((x) => x !== token) : (current.includes(token) ? current : [...current, token])
+  await mutate('user_prefs', USER_PREFS_ID, { sidebar_destinations: next.join(',') })
+}
+
+/**
  * Sidebar counts (sidebar-polish D1, appearance-preferences "Sidebar counts
  * preference"): `today` shows numbers at rest on Inbox and Today only (the quiet
  * sidebar, stored as ''), `all` on every project, label and saved-view row.
@@ -126,9 +145,10 @@ export function setSidebarCounts(value: SidebarCounts): Promise<void> {
   return mutate('user_prefs', USER_PREFS_ID, { sidebar_counts: value === 'all' ? 'all' : '' })
 }
 
-/** The destinations that are always primary, in the default order (app-shell "Sidebar structure", fewer-destinations D7). */
+/** The destinations that are primary by default, in the default order (app-shell "Sidebar structure", fewer-destinations D7). */
 export const FIXED_DESTINATIONS = ['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'views'] as const
-export type DestinationId = (typeof FIXED_DESTINATIONS)[number] | Promotable
+export type FixedDestination = (typeof FIXED_DESTINATIONS)[number]
+export type DestinationId = FixedDestination | Promotable
 
 const splitIds = (s: string | null | undefined) => (s ?? '').split(',').map((x) => x.trim()).filter(Boolean)
 

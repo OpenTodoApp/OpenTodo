@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { BUILTIN_THEMES, readThemeChoices, setDefaultThemeChoice, setInstanceThemeChoice, setThemeChoice } from './theme/choice'
 import { NO_INSTANCE_THEMES, parseInstanceThemes, type InstanceThemes } from './theme/choice'
 import type { AppliedTheme } from './theme/apply'
-import { applyAppearance, setAppearanceThemes, CACHE_KEY, cachedCustom, deriveCustom, setCustomAccent, destinationOrder, destinationsIn, lightBar, moveDestination, orderDestinations, readAppearance, readSidebarCounts, setAppearance, setSidebarCounts, tabBarDestinations } from './appearance'
+import { applyAppearance, setAppearanceThemes, CACHE_KEY, cachedCustom, deriveCustom, setCustomAccent, destinationOrder, destinationsIn, lightBar, moveDestination, orderDestinations, readAppearance, readHiddenDestinations, readSidebarCounts, setAppearance, setDestinationShown, setSidebarCounts, tabBarDestinations } from './appearance'
 import { db } from './db'
 import { applyOps, resetDeviceId } from './ops'
 import { DARK_BAR, DEFAULT_ACCENT, LIGHT_BAR } from '../ui/tokens/accents'
@@ -372,5 +372,24 @@ describe('Review among the promotable destinations', () => {
     expect(order.at(-1)).toBe('review')
     expect(destinationsIn(order, (f) => f !== 'reviews')).not.toContain('review')
     expect(destinationsIn(order, () => true)).toContain('review')
+  })
+})
+
+// GitHub issue 3292 (sidebar-hide-all-items): any default-primary destination can be hidden via -<id> in sidebar_destinations.
+describe('hiding default-primary sidebar destinations', () => {
+  it('reads -<id> entries as hidden without affecting promoted destinations or unknown entries', async () => {
+    expect(readHiddenDestinations(null)).toEqual([])
+    expect(readHiddenDestinations({ sidebar_destinations: '-anytime,trash,-views,bogus' } as never)).toEqual(['anytime', 'views'])
+    expect(readAppearance({ sidebar_destinations: '-anytime,trash,-views,bogus' } as never).sidebar).toEqual(['trash'])
+
+    await applyOps([{ id: 'h1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_destinations', value: 'completed,future-id', ts: Date.now(), device: 'other' }] as never)
+    await setDestinationShown(await db.userPrefs.get('me'), 'anytime', false)
+    await setDestinationShown(await db.userPrefs.get('me'), 'views', false)
+    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('completed,future-id,-anytime,-views')
+    expect(readHiddenDestinations(await db.userPrefs.get('me'))).toEqual(['anytime', 'views'])
+
+    await setDestinationShown(await db.userPrefs.get('me'), 'anytime', true)
+    expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('completed,future-id,-views')
+    expect(readHiddenDestinations(await db.userPrefs.get('me'))).toEqual(['views'])
   })
 })

@@ -34,6 +34,6 @@ A folded project counts its sub-projects too; unfolded, each shows its own. A pr
 - choose **Move up** or **Move down** in its **⋯** menu;
 - or press <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> on its handle.
 
-Switch one of them on to show it next to Inbox and Today; it takes its place in the list. Review keeps its dot while a review is due. Focus and Review are left out while the workspace has their feature off.
+Switch any destination on to show it among the primary sidebar items, or switch it off to move it into **More** so it stays out of the way while still reachable. Review keeps its dot while a review is due. Focus, Review and Calendar are left out while the workspace has their feature off.
 
 Unless you [choose its places](tab-bar.md), on a phone the tab bar shows Inbox, Today and Upcoming in this same order, with Projects last; Search is at the top-left of the screen. The drawer lists the other destinations in that order and does not repeat the three. With nothing reordered, the bar is Inbox, Today, Upcoming, Projects, and the drawer lists Anytime, Calendar and Views. The order is the same in every [How you work](method/set-up.md) choice. When two devices change the order offline, the one written last wins, whole.

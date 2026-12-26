@@ -4,7 +4,7 @@
 // at the bottom, and the destinations, views, projects and labels share one scroller.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { setPromoted } from '../lib/appearance'
+import { setDestinationShown, setPromoted } from '../lib/appearance'
 import { rememberCalendarMode } from '../lib/calendarMode'
 import { db } from '../lib/db'
 import { ensureFeedBaselines } from '../lib/feed'
@@ -138,6 +138,20 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     await r.unmount()
   })
 
+  it('hidden default-primary destinations leave primary and appear in More (sidebar-hide-all-items, #3292)', async () => {
+    await setDestinationShown(null, 'anytime', false)
+    await setDestinationShown(await db.userPrefs.get('me'), 'views', false)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => !primaryOf(r.container).includes('anytime') && !primaryOf(r.container).includes('views'), 'Anytime and Views hidden')
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'day'])
+    await click(moreToggle(r.container))
+    expect(moreItems(r.container).slice(0, 2)).toEqual(['anytime', 'views'])
+    await setDestinationShown(await db.userPrefs.get('me'), 'anytime', true)
+    await waitFor(() => primaryOf(r.container).includes('anytime'), 'Anytime restored')
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'anytime', 'day'])
+    await r.unmount()
+  })
+
   it('a promoted destination leaves More for the primary list, and Calendar opens the mode last used', async () => {
     await setPromoted(null, 'completed', true)
     rememberCalendarMode('week')
@@ -265,6 +279,23 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
     // While a More destination is open, the More heading is marked as the current place.
     await r.rerender(<Sidebar route={{ view: 'completed' }} user={user} />)
     expect(moreButton(r.container).getAttribute('aria-current')).toBe('true')
+    await r.unmount()
+  })
+
+  it('hiding Anytime and Views moves them into the desktop More menu, where clicking navigates and marks More current (sidebar-hide-all-items, #3292)', async () => {
+    await setDestinationShown(null, 'anytime', false)
+    await setDestinationShown(await db.userPrefs.get('me'), 'views', false)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => !primaryOf(r.container).includes('anytime') && !primaryOf(r.container).includes('views'), 'hidden from primary')
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'day'])
+    await click(moreButton(r.container))
+    await waitFor(() => menuItems().includes('Anytime') && menuItems().includes('Views'), 'shown in desktop More menu')
+    await click(document.querySelector<HTMLElement>('[data-menu-label="Anytime"]')!)
+    await waitFor(() => window.location.pathname === '/anytime')
+    await r.rerender(<Sidebar route={{ view: 'anytime' }} user={user} />)
+    expect(moreButton(r.container).getAttribute('aria-current')).toBe('true')
+    await setDestinationShown(await db.userPrefs.get('me'), 'anytime', true)
+    await waitFor(() => primaryOf(r.container).includes('anytime'), 'Anytime restored to primary')
     await r.unmount()
   })
 

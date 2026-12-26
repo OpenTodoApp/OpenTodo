@@ -125,7 +125,7 @@ Each user SHALL have a density preference, `comfortable` (default) or `compact`,
 - **THEN** a row with a one-line title is 44 px tall, as in 1.0, and its check and its open control are each at least 44 px tall
 
 ### Requirement: Sidebar destinations preference
-Each user SHALL have a synced list of promoted destinations, shown after the six primary sidebar items. Any of these can be promoted: Completed, Updates, Trash, New view, Focus and Review. A promoted Review SHALL keep its due marker and tooltip (`weekly-review` "Rhythm markers") among the primary items, and SHALL be left out of the primary items and of the Appearance list while the workspace has the Reviews feature off, as Focus is with Focus off; the stored entry SHALL be kept. The default is empty. Settings → Appearance SHALL offer one switch per destination, in every "How you work" mode. A client SHALL ignore unknown entries and keep the stored value unchanged. An entry written before this version for a place that is no longer a destination (Loop home, Next, Anytime, Waiting, Someday, Assigned to me, Habits) SHALL be ignored the same way and kept; Anytime is a primary destination, Habits is a sidebar space (`app-shell` "Sidebar spaces"), and a promoted Waiting, Someday or Assigned to me SHALL be shown in the Favourites group as a pinned built-in view (`custom-views` "Built-in views") until it is unpinned, which removes that entry from the list.
+Each user SHALL have a synced list of promoted and hidden sidebar destinations stored in `sidebar_destinations`. Any of the six default-primary destinations (Inbox, Today, Upcoming, Anytime, Calendar and Views) starts shown in the primary sidebar items and MAY be hidden; any of the six More destinations (Completed, Updates, Trash, New view, Focus and Review) starts in More and MAY be promoted to the primary items. A hidden default-primary destination SHALL leave the primary items and appear in More instead, so it stays reachable. A promoted Review SHALL keep its due marker and tooltip (`weekly-review` "Rhythm markers") among the primary items, and SHALL be left out of the primary items and of the Appearance list while the workspace has the Reviews feature off, as Focus is with Focus off and Calendar is with Calendar off; the stored entry SHALL be kept. The default is empty (the six default-primary destinations shown, none promoted, none hidden). Settings → Appearance SHALL offer one switch per destination in the Sidebar destinations list, in every "How you work" mode. Changes SHALL be written offline through the op log and converge by last-writer-wins on `sidebar_destinations`. A client SHALL ignore unknown entries and keep the stored value unchanged. An entry written before this version for a place that is no longer a destination (Loop home, Next, Anytime, Waiting, Someday, Assigned to me, Habits) SHALL be ignored the same way and kept; Anytime is a default-primary destination, Habits is a sidebar space (`app-shell` "Sidebar spaces"), and a promoted Waiting, Someday or Assigned to me SHALL be shown in the Favourites group as a pinned built-in view (`custom-views` "Built-in views") until it is unpinned, which removes that entry from the list.
 
 #### Scenario: Promote Someday
 - **WHEN** the user opens Settings → Appearance after this change
@@ -162,6 +162,18 @@ Each user SHALL have a synced list of promoted destinations, shown after the six
 #### Scenario: Reviews off
 - **WHEN** Review is promoted and the workspace turns the Reviews feature off
 - **THEN** Review is neither among the primary items nor in the Appearance list, and the stored promotion is kept for when Reviews is on again
+
+#### Scenario: Hide Anytime and Views
+- **WHEN** the user turns off Anytime and Views in Settings → Appearance → Sidebar destinations
+- **THEN** Anytime and Views leave the primary sidebar items and appear in More on this device at once and on the user's other devices after sync, and turning either back on returns it to the primary items
+
+#### Scenario: Hide offline and converge
+- **WHEN** device A hides Anytime while offline and device B later syncs
+- **THEN** device A hides Anytime immediately through the outbox and device B hides Anytime after sync without a reload; concurrent edits to `sidebar_destinations` converge by last-writer-wins
+
+#### Scenario: Older client receives a hidden destination
+- **WHEN** a client that predates this change receives `-anytime` in `sidebar_destinations`
+- **THEN** it ignores `-anytime`, keeps showing Anytime as before, and keeps `-anytime` in the stored value unchanged
 
 ### Requirement: Favourites preference
 Each user SHALL have a synced, ordered list of favourites, each an entry naming a kind (project, label, saved filter or standalone note) and an id, stored and synced like the promoted destinations as an additive preference; the default is empty. A client SHALL ignore entries of an unknown kind or whose item is missing, archived or deleted, and keep the stored value unchanged. A saved filter whose own pinned flag is set SHALL be treated as a favourite even when the list does not name it, after the listed entries.
@@ -304,13 +316,13 @@ Each user SHALL have a synced sidebar counts preference: "Inbox and Today" (the 
 - **THEN** this client shows the default and keeps the stored value unchanged
 
 ### Requirement: Primary destination order
-Each user SHALL have a synced order of the primary sidebar destinations. Settings → Appearance SHALL list the destinations that can be primary in that order: Inbox, Today, Upcoming, Anytime, Calendar and Views, and the promotable ones with their "Show in sidebar" switch. Each row SHALL have a drag handle and Move up and Move down in its menu, and Alt+↑ and Alt+↓ SHALL move the focused row.
+Each user SHALL have a synced order of the primary sidebar destinations. Settings → Appearance SHALL list every destination that can be primary in that order: Inbox, Today, Upcoming, Anytime, Calendar, Views, Completed, Updates, Trash, New view, Focus and Review, each with its switch to show or hide it among the primary items. Each row SHALL have a drag handle and Move up and Move down in its menu, and Alt+↑ and Alt+↓ SHALL move the focused row.
 
 The sidebar SHALL list the primary destinations that are shown in this order:
 - destinations missing from it follow in the default order;
 - ids a client does not know, and ids of places that are no longer destinations, are ignored and kept.
 
-The order is an additive field of the user's preferences row, separate from the promotion list: written offline through the outbox, converging by last-writer-wins on the whole order, and included in the export. It SHALL apply in every "How you work" mode. Unless the person chose the tab bar's places ("Tab bar places"), on a phone the tab bar lists Inbox, Today and Upcoming in this order, then Projects. The drawer lists the primary destinations in the stored order and does not repeat those the bar holds. The bar reads the stored order from the local preferences row, so it is right offline and follows a reorder from another device after sync.
+The order is an additive field of the user's preferences row, separate from the promotion and hide list: written offline through the outbox, converging by last-writer-wins on the whole order, and included in the export. It SHALL apply in every "How you work" mode. Unless the person chose the tab bar's places ("Tab bar places"), on a phone the tab bar lists Inbox, Today and Upcoming in this order, then Projects. The drawer lists the primary destinations in the stored order and does not repeat those the bar holds. The bar reads the stored order from the local preferences row, so it is right offline and follows a reorder from another device after sync.
 
 #### Scenario: Move Today first
 - **WHEN** the user moves Today above Inbox with Move up in Settings → Appearance
@@ -339,6 +351,10 @@ The order is an additive field of the user's preferences row, separate from the 
 #### Scenario: Older client
 - **WHEN** a client that predates this change syncs a stored order
 - **THEN** it shows its default order and keeps the field unchanged, and a later promotion from that client does not remove it
+
+#### Scenario: All twelve destinations have switches in Settings
+- **WHEN** the user opens Settings → Appearance → Layout
+- **THEN** every row in Sidebar destinations has a switch, with Inbox, Today, Upcoming, Anytime, Calendar and Views on by default and the six More destinations off by default
 
 ### Requirement: Custom accent colour
 The user SHALL be able to pick one colour as their accent from the Custom tile of Settings › Appearance, in a picker that offers curated swatches as a keyboard-operable radio group and a field for a hex colour (`rgb` or `rrggbb`, with or without `#`, stored as lowercase `#rrggbb`), with no native colour input. The picker SHALL preview the result in light and in dark (a primary button, a link, a selected row and a soft chip) while the user chooses, without writing anything. Picking a swatch, or committing a valid hex with Enter or by leaving the field, SHALL write the theme `custom` and the custom colour in one batch and apply at once; an invalid hex SHALL show an inline error and write nothing. Choosing a built-in theme afterwards SHALL keep the stored custom colour, and the Custom tile SHALL show it. The device SHALL derive from the picked colour the light accent, the dark-mode accent text, the text colour on the accent (white) and, when needed, a dark-mode button value, keeping the picked hue and moving only its lightness (and its chroma to stay displayable) until every contrast pair the design system measures for an accent passes in both modes. It SHALL also keep the accent at least as far from the danger and priority-1 colours as the built-in Rose theme is, turning the hue away by the least amount when needed. When the colour was adjusted, the picker SHALL say so and show the picked and the used colour together. The derivation SHALL be deterministic, so every device of the user shows the same accent from the same stored colour, and SHALL run on the device only. The theme SHALL change only the accent, as every theme does; under the high-contrast presentation the accent SHALL be that presentation's black or white, as for every theme.

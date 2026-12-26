@@ -15,7 +15,7 @@
 import { type DragEvent, type KeyboardEvent, type ReactNode, Suspense, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useFeatures } from '../lib/features'
-import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, moveDestination, PROMOTABLE, type Promotable, readAppearance, readSidebarCounts, setAppearance, setCustomAccent, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
+import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, type FixedDestination, moveDestination, PROMOTABLE, type Promotable, readAppearance, readHiddenDestinations, readSidebarCounts, setAppearance, setCustomAccent, setDestinationShown, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
 import { useUserPrefsRow } from '../lib/localData'
 import type { ThemeModePref, UserPrefs } from '../lib/types'
 import { Badge, Button, ErrorText, Icon, IconButton, LazyAccentPicker, Popover, Select, SettingRow, SettingsSection, Skeleton, Switch, ActionMenu } from '../ui'
@@ -283,6 +283,10 @@ const COUNTS_LABEL = translatedMap<SidebarCounts>({ today: msg('Inbox and Today'
 export interface SidebarViewProps {
   promoted: readonly Promotable[]
   onPromote: (id: Promotable, on: boolean) => void
+  /** Default-primary destinations hidden into More (sidebar-hide-all-items, #3292). */
+  hidden?: readonly FixedDestination[]
+  /** Shows or hides any destination in the list; falls back to `onPromote` for promotable ones. */
+  onToggle?: (id: DestinationId, on: boolean) => void
   /** Open Loops first: the method fixes the sidebar, so the list is disabled and kept. */
   arranged?: boolean
   /** The sidebar counts preference (appearance-preferences "Sidebar counts preference"). */
@@ -295,12 +299,11 @@ export interface SidebarViewProps {
 }
 
 /**
- * The sidebar card (app-shell "Sidebar structure", sidebar-polish D1, D3): the counts
- * choice, then every destination that can be primary in the user's order, each with a
- * drag handle (Alt+↑ and Alt+↓ on it), Move up and Move down in its menu, and the
- * promotion switch on the promotable ones.
+ * The sidebar card (app-shell "Sidebar structure", sidebar-polish D1, D3, sidebar-hide-all-items):
+ * the counts choice, then every destination that can be primary in the user's order, each with a
+ * drag handle (Alt+↑ and Alt+↓ on it), a show/hide switch, and Move up / Move down in its menu.
  */
-export function SidebarView({ promoted, onPromote, arranged = false, counts = 'today', onCounts, order = [...FIXED_DESTINATIONS, ...PROMOTABLE], onMove }: SidebarViewProps) {
+export function SidebarView({ promoted, onPromote, hidden = [], onToggle, arranged = false, counts = 'today', onCounts, order = [...FIXED_DESTINATIONS, ...PROMOTABLE], onMove }: SidebarViewProps) {
   const [announce, setAnnounce] = useState('')
   const [dragId, setDragId] = useState<DestinationId | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -342,21 +345,19 @@ export function SidebarView({ promoted, onPromote, arranged = false, counts = 't
           {order.map((id, i) => {
             const name = destinationLabel(id)
             const promotable = (PROMOTABLE as readonly string[]).includes(id)
+            const shown = promotable ? promoted.includes(id as Promotable) : !hidden.includes(id as FixedDestination)
+            const toggle = (on: boolean) => (onToggle ? onToggle(id, on) : promotable ? onPromote(id as Promotable, on) : undefined)
             const ghost = dragId === id ? 'opacity-50' : '' // tone-lint-allow: the dragged destination's ghost
             return (
-              <li data-drag-id="nav-destination" key={id} id={promotable ? `sidebar-${id}` : undefined} data-setting-row={promotable ? `sidebar-${id}` : undefined} data-destination-row={id}
-                tabIndex={promotable ? -1 : undefined} draggable={!arranged && !!onMove} onDragStart={() => setDragId(id)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, id)}
+              <li data-drag-id="nav-destination" key={id} id={`sidebar-${id}`} data-setting-row={`sidebar-${id}`} data-destination-row={id}
+                tabIndex={-1} draggable={!arranged && !!onMove} onDragStart={() => setDragId(id)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, id)}
                 className={`flex items-center gap-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-focus ${ghost}`}>
                 {onMove && (
                   <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name })} size="sm" className="shrink-0 cursor-grab" data-destination-handle disabled={arranged} onKeyDown={(e) => onHandleKey(e, id)} />
                 )}
-                {promotable
-                  ? <label htmlFor={`sidebar-switch-${id}`} className="min-w-0 flex-1 truncate text-body text-default">{name}</label>
-                  : <span className="min-w-0 flex-1 truncate text-body text-default">{name}</span>}
-                {promotable && (
-                  <Switch id={`sidebar-switch-${id}`} checked={promoted.includes(id as Promotable)} disabled={arranged} onChange={(on) => onPromote(id as Promotable, on)}
-                    label={t('Show {name} among the primary items', { name })} hideLabel />
-                )}
+                <label htmlFor={`sidebar-switch-${id}`} className="min-w-0 flex-1 truncate text-body text-default">{name}</label>
+                <Switch id={`sidebar-switch-${id}`} checked={shown} disabled={arranged} onChange={toggle}
+                  label={t('Show {name} among the primary items', { name })} hideLabel />
                 {onMove && !arranged && (
                   <ActionMenu label={t('Menu for {name}', { name })} title={name} groups={[{ items: [
                     { kind: 'action', id: 'up', label: t('Move up'), icon: 'arrow-up', disabled: i === 0, reason: t('Already first'), onSelect: () => act(move(id, -1, false)) },
@@ -424,7 +425,8 @@ export function SidebarSection() {
   const value = readAppearance(row)
   // No destination of a feature the current workspace has off (workspace-feature-switches D4).
   const on = useFeatures()
-  return <SidebarView promoted={value.sidebar ?? []} onPromote={(id, on) => act(setPromoted(row, id, on))}
+  return <SidebarView promoted={value.sidebar ?? []} hidden={readHiddenDestinations(row)}
+    onPromote={(id, on) => act(setPromoted(row, id, on))} onToggle={(id, on) => act(setDestinationShown(row, id, on))}
     counts={readSidebarCounts(row)} onCounts={(v) => act(setSidebarCounts(v))}
     order={destinationsIn(destinationOrder(row), on)} onMove={loaded ? (id, delta) => moveDestination(row, id, delta) : undefined} />
 }

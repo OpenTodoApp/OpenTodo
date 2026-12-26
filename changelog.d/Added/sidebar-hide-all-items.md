@@ -1,0 +1,1 @@
+- **Hide or show any sidebar destination.** In Settings → Appearance → Layout → Sidebar destinations, every destination (including Inbox, Today, Upcoming, Anytime, Calendar and Views) now has a switch. Turning a default-primary destination off moves it into **More** so it stays reachable, synced across devices.
