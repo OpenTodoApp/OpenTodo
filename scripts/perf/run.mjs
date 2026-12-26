@@ -222,6 +222,13 @@ async function session(browser, profileName) {
       const prev = await page.evaluate(() => document.querySelector('li[data-task-id][aria-current="true"]')?.getAttribute('data-task-id') ?? '')
       const r = await interaction(page, () => page.keyboard.press('j'), { present: `li[data-task-id][aria-current="true"]:not([data-task-id="${prev}"])` })
       if (i > 0 && r !== null) { moves.push(r.ms); settles.push(r.frame) } // the first press only selects
+      // The next press comes once the side panel shows this task, as a person's next tap does: otherwise it
+      // lands while the panel draws, and its input delay counts the panel's draw (cursor-settle) twice.
+      await page.waitForFunction(() => {
+        const q = new URLSearchParams(location.search).get('task')
+        return !q || q === document.querySelector('li[data-task-id][aria-current="true"]')?.getAttribute('data-task-id')
+      }, null, { timeout: 2000 }).catch(() => {})
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0))))
     }
     if (moves.length < 5) throw new Error('cursor moves: the selection did not move')
     out['cursor-move'] = p95(moves)
