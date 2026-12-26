@@ -8469,5 +8469,19 @@
   "This habit is in a shared project. Its members already see it.": "Vanan ligger i ett delat projekt. Medlemmarna ser den redan.",
   "You already waved today.": "Du har redan vinkat i dag.",
   "You are done today": "Du är klar för i dag",
-  "Use one of mine": "Använd en av mina"
+  "Use one of mine": "Använd en av mina",
+  "Called from its address": "Anropad via sin adress",
+  "Create address": "Skapa adress",
+  "Made {ago} · last called {used}": "Skapad {ago} · senast anropad {used}",
+  "Made {ago} · never called": "Skapad {ago} · aldrig anropad",
+  "Only a routine started by its address can have one.": "Bara en rutin som startas via sin adress kan ha en.",
+  "Routine address created": "Adress till en rutin skapad",
+  "Routine address removed": "Adress till en rutin borttagen",
+  "Routine address replaced": "Adress till en rutin ersatt",
+  "Save the routine to get its address.": "Spara rutinen för att få dess adress.",
+  "The address stops working at once.": "Adressen slutar fungera direkt.",
+  "The current address stops working at once. Apps that call it need the new one.": "Den nuvarande adressen slutar fungera direkt. Appar som anropar den behöver den nya.",
+  "This routine is off. Turn it on first.": "Den här rutinen är avstängd. Slå på den först.",
+  "When an app calls its address": "När en app anropar dess adress",
+  "when an app calls its address": "när en app anropar dess adress"
 }

@@ -8469,5 +8469,19 @@
   "{name}, last seven days": "{name}，最近七天",
   "{name}’s habit is not shared right now.": "{name} 的习惯目前未共享。",
   "You are done today": "你今天已完成",
-  "Use one of mine": "用我已有的习惯"
+  "Use one of mine": "用我已有的习惯",
+  "Called from its address": "通过其地址调用",
+  "Create address": "创建地址",
+  "Made {ago} · last called {used}": "创建于 {ago} · 最近调用 {used}",
+  "Made {ago} · never called": "创建于 {ago} · 从未调用",
+  "Only a routine started by its address can have one.": "只有通过地址启动的例行流程才能有地址。",
+  "Routine address created": "已创建例行流程地址",
+  "Routine address removed": "已移除例行流程地址",
+  "Routine address replaced": "已替换例行流程地址",
+  "Save the routine to get its address.": "保存例行流程以获取其地址。",
+  "The address stops working at once.": "该地址会立即失效。",
+  "The current address stops working at once. Apps that call it need the new one.": "当前地址会立即失效。调用它的应用需要新地址。",
+  "This routine is off. Turn it on first.": "此例行流程已关闭。请先开启。",
+  "When an app calls its address": "当应用调用其地址时",
+  "when an app calls its address": "当应用调用其地址时"
 }

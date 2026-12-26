@@ -71,6 +71,7 @@ func (s *Server) registerRuleRoutes(mux *routes) {
 	s.wireRoutines()
 	s.registerRoutineRoutes(mux)
 	s.registerRoutineEmailRoutes(mux)
+	s.registerRoutineHookRoutes(mux)
 	s.switchRoutes(mux, "/api/v1/settings/automations", switchRoute{sw: s.ruleSwitch,
 		get: ownerOnly("see the automations setting").DemoDenied(), put: ownerOnly("manage the automations setting").DemoDenied(),
 		more: s.automationsLock, putMore: s.automationsLock})

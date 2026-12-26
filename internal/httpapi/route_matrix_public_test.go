@@ -94,6 +94,7 @@ var publicRouteClasses = map[string]publicClass{
 	"GET /feeds/{secret}/tasks.ics":                             pubSecret,
 	"GET /api/v1/routine-emails/{token}":                        pubSecret,
 	"POST /api/v1/routine-emails/{token}/stop":                  pubSecret,
+	"POST /api/v1/hooks/{secret}":                               pubSecret,
 	"GET /api/v1/pages/{secret}":                                pubSecret,
 	"POST /api/v1/pages/{secret}/replies":                       pubSecret,
 	"POST /api/v1/pages/{secret}/tick":                          pubSecret,

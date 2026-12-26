@@ -8469,5 +8469,19 @@
   "{name}, last seven days": "{name}, ostatnie siedem dni",
   "{name}’s habit is not shared right now.": "{name}: nawyk nie jest teraz udostępniony.",
   "You are done today": "U ciebie dziś zrobione",
-  "Use one of mine": "Użyj jednego z moich"
+  "Use one of mine": "Użyj jednego z moich",
+  "Called from its address": "Wywołana przez swój adres",
+  "Create address": "Utwórz adres",
+  "Made {ago} · last called {used}": "Utworzono {ago} · ostatnie wywołanie {used}",
+  "Made {ago} · never called": "Utworzono {ago} · nigdy nie wywołano",
+  "Only a routine started by its address can have one.": "Tylko rutyna uruchamiana przez swój adres może go mieć.",
+  "Routine address created": "Utworzono adres rutyny",
+  "Routine address removed": "Usunięto adres rutyny",
+  "Routine address replaced": "Zastąpiono adres rutyny",
+  "Save the routine to get its address.": "Zapisz rutynę, aby dostać jej adres.",
+  "The address stops working at once.": "Adres od razu przestaje działać.",
+  "The current address stops working at once. Apps that call it need the new one.": "Obecny adres od razu przestaje działać. Aplikacje, które go wywołują, potrzebują nowego.",
+  "This routine is off. Turn it on first.": "Ta rutyna jest wyłączona. Najpierw ją włącz.",
+  "When an app calls its address": "Gdy aplikacja wywoła jej adres",
+  "when an app calls its address": "gdy aplikacja wywoła jej adres"
 }

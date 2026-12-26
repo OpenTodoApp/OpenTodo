@@ -8469,5 +8469,19 @@
   "This habit is in a shared project. Its members already see it.": "此習慣在共享專案中，專案成員已經能看到它。",
   "You already waved today.": "你今天已經揮過手了。",
   "You are done today": "你今天已完成",
-  "Use one of mine": "用我已有的習慣"
+  "Use one of mine": "用我已有的習慣",
+  "Called from its address": "透過其地址呼叫",
+  "Create address": "建立地址",
+  "Made {ago} · last called {used}": "建立於{ago} · 最近呼叫{used}",
+  "Made {ago} · never called": "建立於{ago} · 從未呼叫",
+  "Only a routine started by its address can have one.": "只有透過地址啟動的例行程序才能有地址。",
+  "Routine address created": "已建立例行程序地址",
+  "Routine address removed": "已移除例行程序地址",
+  "Routine address replaced": "已替換例行程序地址",
+  "Save the routine to get its address.": "儲存例行程序以取得其地址。",
+  "The address stops working at once.": "該地址會立即失效。",
+  "The current address stops working at once. Apps that call it need the new one.": "目前的地址會立即失效。呼叫它的應用程式需要新地址。",
+  "This routine is off. Turn it on first.": "此例行程序已關閉。請先開啟。",
+  "When an app calls its address": "當應用程式呼叫其地址時",
+  "when an app calls its address": "當應用程式呼叫其地址時"
 }

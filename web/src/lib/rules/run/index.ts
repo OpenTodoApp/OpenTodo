@@ -26,6 +26,7 @@ export type { MergedChange, RunOptions, RunPlan, RunRoutine, RunWorld, SideSpec,
 /** The trigger's output for an occurrence (internal/rules triggerValue). */
 export function triggerValue(st: RunState, taskId?: string): StepValue {
   const r = st.r
+  if (r.trigger.kind === 'webhook') return { type: 'date', date: st.w.today }
   if (r.trigger.kind === 'schedule') {
     if (!r.condition) return { type: 'date', date: st.w.today }
     const scope = new Map<string, boolean>()

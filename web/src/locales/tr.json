@@ -8469,5 +8469,19 @@
   "{name}, last seven days": "{name}, son yedi gün",
   "{name}’s habit is not shared right now.": "{name} alışkanlığını şu anda paylaşmıyor.",
   "You are done today": "Siz bugün yaptınız",
-  "Use one of mine": "Benimkilerden birini kullan"
+  "Use one of mine": "Benimkilerden birini kullan",
+  "Called from its address": "Adresinden çağrıldı",
+  "Create address": "Adres oluştur",
+  "Made {ago} · last called {used}": "{ago} oluşturuldu · son çağrı {used}",
+  "Made {ago} · never called": "{ago} oluşturuldu · hiç çağrılmadı",
+  "Only a routine started by its address can have one.": "Yalnızca adresinden başlatılan bir rutinin adresi olabilir.",
+  "Routine address created": "Bir rutinin adresi oluşturuldu",
+  "Routine address removed": "Bir rutinin adresi kaldırıldı",
+  "Routine address replaced": "Bir rutinin adresi değiştirildi",
+  "Save the routine to get its address.": "Adresini almak için rutini kaydet.",
+  "The address stops working at once.": "Adres hemen çalışmayı bırakır.",
+  "The current address stops working at once. Apps that call it need the new one.": "Geçerli adres hemen çalışmayı bırakır. Onu çağıran uygulamaların yenisine ihtiyacı var.",
+  "This routine is off. Turn it on first.": "Bu rutin kapalı. Önce aç.",
+  "When an app calls its address": "Bir uygulama adresini çağırdığında",
+  "when an app calls its address": "bir uygulama adresini çağırdığında"
 }

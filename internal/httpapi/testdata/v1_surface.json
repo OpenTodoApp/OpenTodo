@@ -2204,6 +2204,10 @@
       "400",
       "listed"
     ],
+    "not_webhook": [
+      "400",
+      "listed"
+    ],
     "note_ahead": [
       "409",
       "listed"
@@ -2326,6 +2330,10 @@
       "listed"
     ],
     "routine_changed": [
+      "409",
+      "listed"
+    ],
+    "routine_off": [
       "409",
       "listed"
     ],
@@ -4632,6 +4640,9 @@
       "statuses": [
         "200"
       ]
+    },
+    "DELETE /api/v1/rules/{id}/hook": {
+      "policy": "signed-in.full-tokens.recent"
     },
     "DELETE /api/v1/sections/{id}": {
       "policy": "signed-in"
@@ -7176,6 +7187,17 @@
         "mode.blocked.step": "string",
         "mode.blocked.what": "string",
         "mode.reason": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/rules/{id}/hook": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "hook": "object|null",
+        "hook.created_at": "number",
+        "hook.last_used_at": "number|null"
       },
       "statuses": [
         "200"
@@ -10702,6 +10724,16 @@
         "202"
       ]
     },
+    "POST /api/v1/hooks/{secret}": {
+      "policy": "public",
+      "response": {
+        "outcome": "string",
+        "run_id": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "POST /api/v1/import": {
       "policy": "signed-in",
       "response": {
@@ -12417,6 +12449,18 @@
       },
       "statuses": [
         "200"
+      ]
+    },
+    "POST /api/v1/rules/{id}/hook": {
+      "policy": "signed-in.full-tokens.recent",
+      "response": {
+        "hook": "object|null",
+        "hook.created_at": "number",
+        "hook.last_used_at": "number|null",
+        "url": "string"
+      },
+      "statuses": [
+        "201"
       ]
     },
     "POST /api/v1/rules/{id}/run": {

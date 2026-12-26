@@ -56,6 +56,7 @@ export function sourceText(run: Pick<RoutineRun, 'source' | 'run_as' | 'test'>, 
     case 'schedule': return t('Scheduled')
     case 'manual': return run.run_as === me ? t('You ran it') : t('Run by hand')
     case 'mcp': return t('An AI assistant ran it')
+    case 'webhook': return t('Called from its address')
   }
   const phrase = rule ? triggerText(rule.trigger, names) : ''
   return phrase ? phrase.charAt(0).toLocaleUpperCase() + phrase.slice(1) : t('By its trigger')

@@ -8469,5 +8469,19 @@
   "This habit is in a shared project. Its members already see it.": "Эта привычка в общем проекте. Его участники уже видят её.",
   "You already waved today.": "Сегодня вы уже помахали.",
   "You are done today": "У вас на сегодня готово",
-  "Use one of mine": "Выбрать из моих"
+  "Use one of mine": "Выбрать из моих",
+  "Called from its address": "Вызвана по своему адресу",
+  "Create address": "Создать адрес",
+  "Made {ago} · last called {used}": "Создан {ago} · последний вызов {used}",
+  "Made {ago} · never called": "Создан {ago} · ни разу не вызывался",
+  "Only a routine started by its address can have one.": "Адрес может быть только у рутины, которая запускается по своему адресу.",
+  "Routine address created": "Адрес рутины создан",
+  "Routine address removed": "Адрес рутины удалён",
+  "Routine address replaced": "Адрес рутины заменён",
+  "Save the routine to get its address.": "Сохраните рутину, чтобы получить её адрес.",
+  "The address stops working at once.": "Адрес сразу перестаёт работать.",
+  "The current address stops working at once. Apps that call it need the new one.": "Текущий адрес сразу перестаёт работать. Приложениям, которые его вызывают, нужен новый.",
+  "This routine is off. Turn it on first.": "Эта рутина выключена. Сначала включите её.",
+  "When an app calls its address": "Когда приложение вызывает её адрес",
+  "when an app calls its address": "когда приложение вызывает её адрес"
 }

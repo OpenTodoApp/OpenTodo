@@ -8469,5 +8469,19 @@
   "This habit is in a shared project. Its members already see it.": "Vanen er i et delt projekt. Medlemmerne kan allerede se den.",
   "You already waved today.": "Du har allerede vinket i dag.",
   "You are done today": "Du er færdig for i dag",
-  "Use one of mine": "Brug en af mine"
+  "Use one of mine": "Brug en af mine",
+  "Called from its address": "Kaldt via sin adresse",
+  "Create address": "Opret adresse",
+  "Made {ago} · last called {used}": "Oprettet {ago} · sidst kaldt {used}",
+  "Made {ago} · never called": "Oprettet {ago} · aldrig kaldt",
+  "Only a routine started by its address can have one.": "Kun en rutine, der startes via sin adresse, kan have en.",
+  "Routine address created": "Adresse til en rutine oprettet",
+  "Routine address removed": "Adresse til en rutine fjernet",
+  "Routine address replaced": "Adresse til en rutine erstattet",
+  "Save the routine to get its address.": "Gem rutinen for at få dens adresse.",
+  "The address stops working at once.": "Adressen holder op med at virke med det samme.",
+  "The current address stops working at once. Apps that call it need the new one.": "Den nuværende adresse holder op med at virke med det samme. Apps, der kalder den, skal have den nye.",
+  "This routine is off. Turn it on first.": "Denne rutine er slået fra. Slå den til først.",
+  "When an app calls its address": "Når en app kalder dens adresse",
+  "when an app calls its address": "når en app kalder dens adresse"
 }

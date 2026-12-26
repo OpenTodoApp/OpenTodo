@@ -15,6 +15,7 @@ func TestParseTrigger(t *testing.T) {
 		`{"kind":"task.moved","project_id":"p","section_id":"s"}`, `{"kind":"due.reached"}`, `{"kind":"overdue"}`,
 		`{"kind":"schedule","at":"18:00","weekdays":[7]}`, `{"kind":"schedule","at":"00:05","weekdays":[1,2,3,4,5,6,7]}`,
 		`{"kind":"task.changed","fields":["due"]}`, `{"kind":"task.changed","fields":["due","deadline","start","project","section","priority","assignee"]}`,
+		`{"kind":"webhook"}`,
 	}
 	for _, s := range ok {
 		if _, err := ParseTrigger(json.RawMessage(s)); err != nil {
@@ -35,6 +36,7 @@ func TestParseTrigger(t *testing.T) {
 		"changed title":          `{"kind":"task.changed","fields":["title"]}`,
 		"changed repeated":       `{"kind":"task.changed","fields":["due","due"]}`,
 		"changed extra member":   `{"kind":"task.changed","fields":["due"],"project_id":"p"}`,
+		"webhook on a note":      `{"kind":"webhook","on":"note"}`,
 		"not an object":          `"task.created"`,
 		"null":                   `null`,
 	}
@@ -42,6 +44,10 @@ func TestParseTrigger(t *testing.T) {
 		if _, err := ParseTrigger(json.RawMessage(s)); err == nil {
 			t.Errorf("%s: accepted %s", name, s)
 		}
+	}
+	// A webhook's trigger is the day of the call, with or without a condition.
+	if got := TriggerOutput(Trigger{Kind: Webhook}, true); got != TDate {
+		t.Errorf("webhook output = %v", got)
 	}
 }
 

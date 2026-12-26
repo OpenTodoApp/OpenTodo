@@ -208,6 +208,7 @@
                   "not_in_workspace",
                   "not_opted_in",
                   "not_recurring",
+                  "not_webhook",
                   "note_ahead",
                   "note_required",
                   "nothing_to_do",
@@ -240,6 +241,7 @@
                   "relay-unreachable",
                   "reset_invalid",
                   "routine_changed",
+                  "routine_off",
                   "run_closed",
                   "scope_change",
                   "self_action",
@@ -17047,6 +17049,62 @@
         "summary": "Get health",
         "tags": [
           "Health and authentication"
+        ],
+        "x-opentodo-policy": "public"
+      }
+    },
+    "/api/v1/hooks/{secret}": {
+      "post": {
+        "description": "runs the routine now as the person who made the address, source `webhook` → `200 {run_id, outcome}`. The body is not read; `Idempotency-Key` (at most 64 characters) answers a repeated call with the first run. `404 not_found` for an unknown address, a deleted routine or one whose trigger is no longer `webhook`, `409 routine_off`, `409 paused`, `409 automations_off`, `429 rate_limited` past 60 calls an hour, or 10 wrong addresses a minute from one IP address\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#routines"
+        },
+        "operationId": "postHooksBySecret",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "secret",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "outcome": "example",
+                  "run_id": "00000000-0000-4000-8000-000000000001"
+                },
+                "schema": {
+                  "properties": {
+                    "outcome": {
+                      "type": "string"
+                    },
+                    "run_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "run_id"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Hook",
+        "tags": [
+          "Routines"
         ],
         "x-opentodo-policy": "public"
       }
@@ -40345,6 +40403,190 @@
           "Routines"
         ],
         "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/rules/{id}/hook": {
+      "delete": {
+        "description": "→ `204`: removes the address; recorded as `routine_hook.removed`\n\nRefuses read and agent tokens. Needs a recently confirmed session or second factor.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#routines"
+        },
+        "operationId": "deleteRulesByIdHook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete rule hook",
+        "tags": [
+          "Routines"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens.recent"
+      },
+      "get": {
+        "description": "`{hook: {created_at, last_used_at} | null}`: the address of a routine triggered by `webhook` ([its address](https://open-todo.app/docs/api/#a-routines-address))\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#routines"
+        },
+        "operationId": "getRulesByIdHook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "hook": {
+                    "created_at": 1794906000000,
+                    "last_used_at": 1794906000000
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "hook": {
+                      "properties": {
+                        "created_at": {
+                          "type": "number"
+                        },
+                        "last_used_at": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "created_at",
+                        "last_used_at"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "hook"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get rule hook",
+        "tags": [
+          "Routines"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "post": {
+        "description": "→ `201 {hook, url}`: makes or replaces the routine's address, the only time `url` is shown; the old address stops at once. `400 not_webhook` when the trigger is not `webhook`; recorded as `routine_hook.created` or `routine_hook.rotated`\n\nRefuses read and agent tokens. Needs a recently confirmed session or second factor.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#routines"
+        },
+        "operationId": "postRulesByIdHook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "hook": {
+                    "created_at": 1794906000000,
+                    "last_used_at": 1794906000000
+                  },
+                  "url": "https://todo.example.com/"
+                },
+                "schema": {
+                  "properties": {
+                    "hook": {
+                      "properties": {
+                        "created_at": {
+                          "type": "number"
+                        },
+                        "last_used_at": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "created_at",
+                        "last_used_at"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "hook",
+                    "url"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Rule hook",
+        "tags": [
+          "Routines"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens.recent"
       }
     },
     "/api/v1/rules/{id}/run": {

@@ -699,7 +699,7 @@ export interface OnDropRule {
 }
 
 /** Trigger kinds of an automation rule (automation-rules "Rule validation"). */
-export const RULE_TRIGGERS = ['task.created', 'task.completed', 'task.reopened', 'label.added', 'label.removed', 'assigned.to_me', 'task.moved', 'task.changed', 'due.reached', 'overdue', 'schedule', 'manual',
+export const RULE_TRIGGERS = ['task.created', 'task.completed', 'task.reopened', 'label.added', 'label.removed', 'assigned.to_me', 'task.moved', 'task.changed', 'due.reached', 'overdue', 'schedule', 'manual', 'webhook',
   'note.created', 'note.edited', 'note.label.added'] as const
 /** The fields a `task.changed` trigger can watch (task-changed-trigger D2), in display order. */
 export const TASK_CHANGE_FIELDS = ['due', 'deadline', 'start', 'project', 'section', 'priority', 'assignee'] as const
@@ -804,7 +804,7 @@ export interface RoutineRun {
   at: number
   outcome: RuleRun['outcome'] | 'ended' | 'proposal' | 'waiting_device' | 'missed'
   reason?: string
-  source: 'event' | 'schedule' | 'due' | 'manual' | 'mcp' | 'test'
+  source: 'event' | 'schedule' | 'due' | 'manual' | 'webhook' | 'mcp' | 'test'
   run_as: string
   test: boolean
   steps_count: number
@@ -1805,6 +1805,12 @@ export interface IssueActionResult {
 }
 
 /** The user's task feed URL, without the secret. */
+/** A routine's address (routine-webhook-trigger): never its secret. */
+export interface RoutineHook {
+  created_at: number
+  last_used_at: number | null
+}
+
 export interface CalendarFeed {
   createdAt: number
   lastUsedAt: number | null
@@ -2254,6 +2260,7 @@ export const AUDIT_EVENT_NAMES = [
   'passkey.registered', 'passkey.deleted',
   'token.created', 'token.revoked', 'app_password.created', 'app_password.revoked',
   'calendar_feed.created', 'calendar_feed.rotated', 'calendar_feed.revoked',
+  'routine_hook.created', 'routine_hook.rotated', 'routine_hook.removed',
   'email_inbox.created', 'email_inbox.rotated', 'email_inbox.updated',
   'issue_connection.created', 'issue_connection.updated', 'issue_connection.deleted',
   'agent_connection.created', 'agent_connection.updated', 'agent_connection.deleted', 'agent_delegation.closed',

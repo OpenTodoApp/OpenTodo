@@ -8469,5 +8469,19 @@
   "This habit is in a shared project. Its members already see it.": "Tento návyk je ve sdíleném projektu. Jeho členové ho už vidí.",
   "You already waved today.": "Dnes už jste zamávali.",
   "You are done today": "Dnes máte splněno",
-  "Use one of mine": "Použít jeden z mých"
+  "Use one of mine": "Použít jeden z mých",
+  "Called from its address": "Spuštěno přes její adresu",
+  "Create address": "Vytvořit adresu",
+  "Made {ago} · last called {used}": "Vytvořeno {ago} · naposledy voláno {used}",
+  "Made {ago} · never called": "Vytvořeno {ago} · nikdy nevoláno",
+  "Only a routine started by its address can have one.": "Adresu může mít jen rutina spouštěná přes svou adresu.",
+  "Routine address created": "Adresa rutiny vytvořena",
+  "Routine address removed": "Adresa rutiny odstraněna",
+  "Routine address replaced": "Adresa rutiny nahrazena",
+  "Save the routine to get its address.": "Uložte rutinu, abyste získali její adresu.",
+  "The address stops working at once.": "Adresa okamžitě přestane fungovat.",
+  "The current address stops working at once. Apps that call it need the new one.": "Současná adresa okamžitě přestane fungovat. Aplikace, které ji volají, potřebují novou.",
+  "This routine is off. Turn it on first.": "Tato rutina je vypnutá. Nejdřív ji zapněte.",
+  "When an app calls its address": "Když aplikace zavolá její adresu",
+  "when an app calls its address": "když aplikace zavolá její adresu"
 }
