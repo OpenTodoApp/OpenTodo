@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"maps"
 	"os"
 	"testing"
 	"time"
@@ -77,12 +78,8 @@ func TestOpsLeaveAlone(t *testing.T) {
 		"aligned":     {"event_at": `"2026-12-11"`},
 	} {
 		f := map[string]string{}
-		for k, v := range base {
-			f[k] = v
-		}
-		for k, v := range extra {
-			f[k] = v
-		}
+		maps.Copy(f, base)
+		maps.Copy(f, extra)
 		if ops := Ops("s1", task(f), "2026-12-11", 1); len(ops) != 0 {
 			t.Errorf("%s: ops = %v, want none", name, values(ops))
 		}
