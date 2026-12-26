@@ -143,7 +143,7 @@ func CheckFieldValue(def Entity, raw json.RawMessage) string {
 		}
 		allowed := FieldOptions(options)
 		seen := map[string]bool{}
-		for _, l := range strings.Split(str, "\n") {
+		for l := range strings.SplitSeq(str, "\n") {
 			if !slices.Contains(allowed, l) || seen[l] {
 				return msg
 			}
