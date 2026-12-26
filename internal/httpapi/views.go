@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -14,6 +13,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/iconset"
 	"github.com/OpenTodoApp/opentodo/internal/rules"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
+	"github.com/OpenTodoApp/opentodo/internal/viewopts"
 )
 
 // Saved views (OpenSpec `custom-views`) use the generic collection handlers; this file
@@ -25,21 +25,9 @@ import (
 const maxPanels = 6
 
 var (
-	viewKinds   = []string{"list", "dashboard"}
-	viewGroupBy = []string{"project", "due", "deadline", "priority", "label", "assignee", "workspace", "none"}
-	viewSortBy  = []string{"due", "priority", "position", "created", "title", "deadline", "urgency"}
-	viewSortDir = []string{"asc", "desc"}
-	viewLayouts = []string{"list", "board"}
-	// viewRowLayouts: one line or detailed rows; "" follows the account's choice (row-layouts D1).
-	viewRowLayouts = []string{"", "line", "detailed"}
-	// viewSubtasks: Nest subtasks in the List layout, or the flat list (GitHub issue 1108).
-	viewSubtasks = []string{"", "nested"}
-	// viewUndated: tasks without a value first or last under a date order (GitHub issue 3264).
-	viewUndated  = []string{"", "first", "last"}
-	viewEnumSets = map[string][]string{"kind": viewKinds, "group_by": viewGroupBy, "sort_dir": viewSortDir, "layout": viewLayouts, "row_layout": viewRowLayouts, "subtasks": viewSubtasks, "undated": viewUndated}
-	// viewRowProps are the row properties a view can hide (views-and-display D3), and
-	// "+workspace", which shows the opt-in Workspace property (row-workspace-chip D1).
-	viewRowProps = []string{"date", "project", "labels", "estimate", "assignee", "deadline", "start", "origin", "energy", "notes", "priority_details", "+workspace"}
+	viewSortBy   = viewopts.SortBy
+	viewEnumSets = map[string][]string{"kind": viewopts.Kinds, "group_by": viewopts.GroupBy, "sort_dir": viewopts.SortDir, "layout": viewopts.Layouts, "row_layout": viewopts.RowLayouts, "subtasks": viewopts.Subtasks, "undated": viewopts.Undated}
+	viewRowProps = viewopts.RowProps
 	// viewDefaults are written on create for every field the caller leaves out.
 	viewDefaults = map[string]json.RawMessage{
 		"kind":     json.RawMessage(`"list"`),
@@ -192,12 +180,8 @@ func (s *Server) checkView(ctx context.Context, uid, id string, body map[string]
 	return nil
 }
 
-// fieldSortID is a field sort's definition id: a canonical UUID (versions 1 to 8, the RFC 9562 variant), so
-// sort_by never carries a field's name, which is encrypted content on an encrypted account.
-var fieldSortID = regexp.MustCompile(`^field:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
-
 // validViewSortBy accepts a field sort by definition id, beside the built-in sort options.
-func validViewSortBy(value string) bool { return fieldSortID.MatchString(value) }
+func validViewSortBy(value string) bool { return viewopts.ValidSortBy(value) }
 
 // checkOnDrop validates a view's on-drop rule against current state (OpenSpec
 // change rule-boards, design D2): list views only, the shape of the op kind, label

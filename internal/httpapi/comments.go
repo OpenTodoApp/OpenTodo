@@ -248,13 +248,7 @@ type apiEvent struct {
 	ProjectName string `json:"projectName,omitempty"`
 }
 
-func toActivityOps(ops []opsync.Op) []activity.Op {
-	in := make([]activity.Op, len(ops))
-	for i, o := range ops {
-		in[i] = activity.Op{ID: o.ID, Seq: o.Seq, Actor: o.Actor, Entity: o.Entity, EntityID: o.EntityID, Field: o.Field, Value: o.Value, TS: o.TS, Device: o.Device}
-	}
-	return in
-}
+func toActivityOps(ops []opsync.Op) []activity.Op { return opsync.ActivityInput(ops) }
 
 // labelEvents resolves actor names and task titles for one page of events.
 func (s *Server) labelEvents(ctx context.Context, uid string, page []activity.Event) []apiEvent {

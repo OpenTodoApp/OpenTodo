@@ -1634,3 +1634,83 @@ Each `update_tasks` item SHALL accept a non-empty task ID as `parent_id` to set 
 #### Scenario: Wrong type
 - **WHEN** an assistant calls `search_tasks` with `"include_descriptions": "no"`
 - **THEN** the call fails as invalid input and nothing is returned
+
+### Requirement: Recent changes tool
+
+The MCP server SHALL offer every token the read tool `list_activity`, which returns the activity events of the user's tasks and projects (the events of the workspace activity log, derived the same way) newest first, across every workspace the user belongs to or the one named by `workspace`. It SHALL accept `since` and `until` (an RFC 3339 time, or a day `YYYY-MM-DD` in `timezone`, `until` reaching to the end of that day), `project_id` (`inbox` for the Inbox), `kinds` (feed categories, any of them), `by` (`anyone`, `me`, `others`), `limit` (at most 200) and `cursor`. Each event SHALL carry its id, time, kind, category, entity, task and project ids, author id and whether the author is the user; the task title, project name, author name and each changed field with its old and new value SHALL be inside `untrusted_text`, with ciphertext read as the encryption placeholder and strings longer than 500 characters cut. Comment bodies, standalone notes, opaque document fields and time-entry notes SHALL NOT be returned. Events of projects kept away from assistants SHALL never be returned, and a `project_id` naming one SHALL be a not-found tool error. Only scopes the user belongs to SHALL be read, whatever the filters. The tool SHALL write nothing; a device's offline changes appear once it has synced, and events converge with the op log as the activity routes' do. A token limited to workspaces SHALL get `token_restricted`.
+
+#### Scenario: What changed since yesterday
+- **WHEN** an assistant calls `list_activity` with `since` set to yesterday's date and the user renamed "Write report" to "Write the report" today
+- **THEN** the result lists an `edited` event for that task with the change of `title` from "Write report" to "Write the report" inside `untrusted_text`, and no event older than yesterday
+
+#### Scenario: A kept-away project
+- **WHEN** a task was created in a project kept away from assistants
+- **THEN** no event of that task or project is listed, and `project_id` naming that project is a not-found tool error
+
+#### Scenario: Another account's data
+- **WHEN** another account changes its own tasks
+- **THEN** none of those events is listed for the user
+
+#### Scenario: Paging
+- **WHEN** there are more events than `limit`
+- **THEN** the result has a `next_cursor`, and the next call with it returns the following events with no overlap
+
+#### Scenario: Invalid arguments
+- **WHEN** `since` is "yesterday", `kinds` holds "finished", `until` is before `since` or `cursor` was not returned by the tool
+- **THEN** the call is refused naming the argument and nothing is read
+
+#### Scenario: Encrypted values
+- **WHEN** an encrypted account's task is created
+- **THEN** its title in the event reads as the encryption placeholder, never as ciphertext
+
+### Requirement: Saved views through MCP
+
+The MCP server SHALL offer the read tool `list_views`, returning the user's live saved views in sidebar order with each view's id, kind, workspace, options and, inside `untrusted_text`, its name and query, optionally limited to one `workspace`. Behind the write permission gate it SHALL offer `create_view`, which saves a list view from a required `name` and `query` and optional `workspace_id`, `pinned`, `group_by`, `sort_by`, `sort_dir`, `layout`, `show_completed`, `color` and `icon`, with the defaults a REST create writes, and `update_view`, which changes those fields of one list view. Option values SHALL be checked against the same sets as the views API, the query SHALL parse with the filter grammar (ciphertext from an encrypted account's machine is stored as given), and a dashboard SHALL be refused by `update_view`. No tool SHALL create dashboards, set on-drop rules or delete a view. Writes SHALL go through the op log as the user with device `agent:<token-id>`, count against the write limits and be audited like every write tool; devices converge at their next sync by last writer wins per field. A token limited to workspaces SHALL get `token_restricted`. The in-app assistant SHALL be able to propose `create_view`, showing the view's name and query for review, and SHALL NOT offer `list_views` or `update_view`.
+
+#### Scenario: An assistant makes a view
+- **WHEN** an agent token with both switches on calls `create_view` with name "Urgent work", query `p1 & @work` and `pinned: true`
+- **THEN** a pinned list view "Urgent work" with that query exists, grouped by project and sorted by due date, and devices show it after their next sync
+
+#### Scenario: A query that does not parse
+- **WHEN** `create_view` gets the query `p1 & ((`
+- **THEN** the call is refused with `-32602` naming the query and nothing is written
+
+#### Scenario: Change a view
+- **WHEN** `update_view` sets a new query and `pinned: false` on that view
+- **THEN** the view has the new query and leaves the sidebar, and calling it again with the same values changes nothing
+
+#### Scenario: Out of reach
+- **WHEN** `update_view` names a dashboard or another account's view, or `create_view` carries an `on_drop` rule or a `group_by` outside the set
+- **THEN** the call is refused and nothing is written
+
+#### Scenario: A read-only token
+- **WHEN** a read-only token calls `create_view`
+- **THEN** the result is the `token_scope` tool error and nothing is written
+
+### Requirement: Undo one assistant write
+
+Every write tool result of an `agent` token whose call stored at least one change SHALL carry a `write_id`. Behind the write permission gate the MCP server SHALL offer `undo_write` with a required `write_id` and `confirm` (default false). Without `confirm` it SHALL write nothing and return, for each field the call set, the current value, the value it would restore and a status: `restore`, `trash` (an entity the call created, which goes to the Trash), `changed_since` (the field was written again after the call, by anyone, and keeps its value) or `not_undoable` (a note's collaborative text). With `confirm` it SHALL apply the restores as one write through the op log as the user with device `agent:<token-id>` and the current time, under the same gate, limits, roles and audit as every write tool, and return its own `write_id`. Only writes of the calling token, of the last 7 days, in scopes the user still reads SHALL be undoable; a write that touched a project kept away from assistants, another token's write or an unknown id SHALL be refused with nothing written. Undoing twice SHALL change nothing the second time. Devices converge on the restored values at their next sync by last writer wins. The tool SHALL NOT be offered to tokens limited to workspaces, to agent accounts or in the in-app assistant.
+
+#### Scenario: Undo that move
+- **WHEN** an assistant moved "Paint the hall" and "Fix the shelf" from Home to Work, the user then moved "Fix the shelf" by hand, and the assistant calls `undo_write` with the move's `write_id` and `confirm: true`
+- **THEN** "Paint the hall" is back in Home, "Fix the shelf" stays where the user put it and is reported `changed_since`
+
+#### Scenario: Preview first
+- **WHEN** the assistant calls `undo_write` without `confirm`
+- **THEN** the result lists what would be restored and nothing changes
+
+#### Scenario: A created task
+- **WHEN** the assistant undoes a `create_tasks` call
+- **THEN** the created task is in the Trash and can be restored
+
+#### Scenario: Not this token's write
+- **WHEN** another token, or a made-up id, is passed to `undo_write`
+- **THEN** the call is refused and nothing changes
+
+#### Scenario: Undo the undo
+- **WHEN** the assistant calls `undo_write` with the `write_id` an undo returned
+- **THEN** the original call's changes are back
+
+#### Scenario: Too old or kept away
+- **WHEN** the write is more than 7 days old, or its task is now in a project kept away from assistants
+- **THEN** the call is refused and nothing changes

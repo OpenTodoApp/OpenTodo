@@ -11879,6 +11879,9 @@
   "New view cleared": [
     "web/src/app/FilterView.tsx"
   ],
+  "New view: {name}": [
+    "web/src/lib/assistant.ts"
+  ],
   "New voice note": [
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
