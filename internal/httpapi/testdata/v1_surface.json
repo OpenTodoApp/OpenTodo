@@ -3128,6 +3128,24 @@
       },
       "kind": "write"
     },
+    "create_view": {
+      "arguments": {
+        "client_request_id": "string?",
+        "color": "string?",
+        "group_by": "string?",
+        "icon": "string|null?",
+        "id": "string?",
+        "layout": "string?",
+        "name": "string",
+        "pinned": "boolean?",
+        "query": "string",
+        "show_completed": "boolean?",
+        "sort_by": "string?",
+        "sort_dir": "string?",
+        "workspace_id": "string|null?"
+      },
+      "kind": "write"
+    },
     "find_free_time": {
       "arguments": {
         "day_end_hour": "integer?",
@@ -3189,6 +3207,36 @@
         "timezone": "string?"
       },
       "kind": "read"
+    },
+    "list_activity": {
+      "arguments": {
+        "by": "string?",
+        "cursor": "string?",
+        "kinds": "array?",
+        "limit": "integer?",
+        "project_id": "string?",
+        "since": "string?",
+        "timezone": "string?",
+        "until": "string?",
+        "workspace": "string?"
+      },
+      "kind": "read",
+      "result": {
+        "_notice": "string",
+        "events": "array",
+        "events[].actor_id": "string",
+        "events[].at": "string",
+        "events[].by_you": "boolean",
+        "events[].category": "string",
+        "events[].entity": "string",
+        "events[].entity_id": "string",
+        "events[].id": "string",
+        "events[].kind": "string",
+        "events[].project_id": "string",
+        "events[].task_id": "string",
+        "events[].untrusted_text": "object",
+        "server_time": "string"
+      }
     },
     "list_calendar_events": {
       "arguments": {
@@ -3403,6 +3451,17 @@
         "total_minutes": "number"
       }
     },
+    "list_views": {
+      "arguments": {
+        "workspace": "string?"
+      },
+      "kind": "read",
+      "result": {
+        "_notice": "string",
+        "server_time": "string",
+        "views": "array"
+      }
+    },
     "list_workspaces": {
       "kind": "read",
       "result": {
@@ -3608,6 +3667,13 @@
       },
       "kind": "write"
     },
+    "undo_write": {
+      "arguments": {
+        "confirm": "boolean?",
+        "write_id": "string"
+      },
+      "kind": "write"
+    },
     "update_calendar_event": {
       "arguments": {
         "all_day": "boolean?",
@@ -3758,6 +3824,22 @@
         "updates[].id": "string",
         "updates[].note": "string?",
         "updates[].started_at": "string?"
+      },
+      "kind": "write"
+    },
+    "update_view": {
+      "arguments": {
+        "color": "string?",
+        "group_by": "string?",
+        "icon": "string|null?",
+        "id": "string",
+        "layout": "string?",
+        "name": "string?",
+        "pinned": "boolean?",
+        "query": "string?",
+        "show_completed": "boolean?",
+        "sort_by": "string?",
+        "sort_dir": "string?"
       },
       "kind": "write"
     }

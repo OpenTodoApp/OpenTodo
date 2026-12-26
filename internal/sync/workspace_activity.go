@@ -29,11 +29,32 @@ func (s *Service) WorkspaceReader(ctx context.Context, userID, workspaceID strin
 	if workspaceID == "" || !p.Known[workspaceID] {
 		return nil, ErrNotFound
 	}
+	return s.placedReader(ctx, acc, p, func(ws string) bool { return ws == workspaceID }, projects, from, upTo)
+}
+
+// ActivityReader is a FeedReader over every workspace the user belongs to
+// (mcp-activity-changes D1): the union of each WorkspaceReader, read the same
+// way and never naming a scope the user is not a member of. projects, from and
+// upTo are as for WorkspaceReader.
+func (s *Service) ActivityReader(ctx context.Context, userID string, projects map[string]bool, from, upTo int64) (*FeedReader, error) {
+	acc, err := loadAccess(ctx, s.db, userID)
+	if err != nil {
+		return nil, err
+	}
+	p, err := s.buildPartition(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return s.placedReader(ctx, acc, p, func(string) bool { return true }, projects, from, upTo)
+}
+
+// placedReader reads the entities placed in the workspaces keepWS keeps.
+func (s *Service) placedReader(ctx context.Context, acc *access, p *Partition, keepWS func(string) bool, projects map[string]bool, from, upTo int64) (*FeedReader, error) {
 	keep := func(pid string) bool { return len(projects) == 0 || projects[pid] }
 	r := &FeedReader{s: s}
 	opaque, opaqueArgs := opaqueFilter()
 	for _, pid := range acc.projects {
-		if p.Project(pid) != workspaceID || !keep(pid) {
+		if !keepWS(p.Project(pid)) || !keep(pid) {
 			continue
 		}
 		ents, err := s.latestByEntity(ctx, ProjectScope(pid), from, upTo, opaque, opaqueArgs)
@@ -64,7 +85,7 @@ func (s *Service) WorkspaceReader(ctx context.Context, userID, workspaceID strin
 			tid := parents[e.entity+":"+e.id]
 			ws, pid = p.Task(tid), projectOfTask(p, tid)
 		}
-		if ws != workspaceID || !keep(pid) {
+		if !keepWS(ws) || !keep(pid) {
 			continue
 		}
 		e.project = pid

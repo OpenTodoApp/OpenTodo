@@ -29,11 +29,11 @@ func (s *Server) handleWorkspaceActivity(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	f := feedFilter{actor: q.Get("actor"), kinds: kinds, from: math.MinInt64, to: math.MaxInt64}
+	f := feedFilter{Actor: q.Get("actor"), Kinds: kinds, From: math.MinInt64, To: math.MaxInt64}
 	for _, b := range []struct {
 		name string
 		dst  *int64
-	}{{"from", &f.from}, {"to", &f.to}} {
+	}{{"from", &f.From}, {"to", &f.To}} {
 		if v := q.Get(b.name); v != "" {
 			n, err := strconv.ParseInt(v, 10, 64)
 			if err != nil || n < 0 {
@@ -43,7 +43,7 @@ func (s *Server) handleWorkspaceActivity(w http.ResponseWriter, r *http.Request)
 			*b.dst = n
 		}
 	}
-	if f.from > f.to {
+	if f.From > f.To {
 		writeError(w, http.StatusBadRequest, "invalid_input", "from must not be after to")
 		return
 	}
@@ -55,7 +55,7 @@ func (s *Server) handleWorkspaceActivity(w http.ResponseWriter, r *http.Request)
 	}
 	id := r.PathValue("id")
 	open := func(upTo int64) (*opsync.FeedReader, error) {
-		return s.sync.WorkspaceReader(ctx, uid, id, projects, f.from, upTo)
+		return s.sync.WorkspaceReader(ctx, uid, id, projects, f.From, upTo)
 	}
 	s.writeFeedPage(w, r, uid, open, f, limit)
 }

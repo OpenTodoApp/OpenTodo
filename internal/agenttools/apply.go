@@ -19,8 +19,15 @@ import (
 // validation and comment rules are checked per op exactly as for REST writes;
 // one refused op refuses the whole batch and nothing is stored.
 func (r *Registry) Apply(ctx context.Context, c Caller, cs ChangeSet) (opsync.ApplyResult, error) {
+	res, _, err := r.applyAt(ctx, c, cs)
+	return res, err
+}
+
+// applyAt is Apply that also answers the timestamp the batch was written
+// with, which with the device names the write (mcp-undo-write D1).
+func (r *Registry) applyAt(ctx context.Context, c Caller, cs ChangeSet) (opsync.ApplyResult, int64, error) {
 	if len(cs) == 0 {
-		return opsync.ApplyResult{}, nil
+		return opsync.ApplyResult{}, 0, nil
 	}
 	device := c.Device()
 	ts := r.opTS()
@@ -47,19 +54,19 @@ func (r *Registry) Apply(ctx context.Context, c Caller, cs ChangeSet) (opsync.Ap
 		if r.extraOps != nil {
 			extra, err := r.extraOps(ctx, c.UserID, ch, ts, device)
 			if err != nil {
-				return opsync.ApplyResult{}, err
+				return opsync.ApplyResult{}, 0, err
 			}
 			ops = append(ops, extra...)
 		}
 	}
 	res, err := r.sync.ApplyStrict(ctx, c.UserID, ops)
 	if err != nil {
-		return res, applyError(err)
+		return res, 0, applyError(err)
 	}
 	if res.Applied > 0 {
 		r.sync.NotifyApplied(res, device)
 	}
-	return res, nil
+	return res, ts, nil
 }
 
 // applyError maps a refused batch onto a tool error the assistant can explain.

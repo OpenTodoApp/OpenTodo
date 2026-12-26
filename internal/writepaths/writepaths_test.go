@@ -42,7 +42,6 @@ var allowApply = map[string]string{
 	"internal/importer/service.go:Service.writeBatch":      "an import job's batches (and the uploaded_at ops of its stored files): an op refused for authorization, such as a shared project whose role changed during the job, is counted as refused instead of failing the job; every op is still validated and authorized",
 	"internal/importer/service.go:Service.Undo":            "undoing an import job tombstones what it created and repairs references to it; an op the account can no longer write is refused alone, so the rest of the undo still applies",
 	"internal/push/service.go:Service.recordReminderField": "one server op recording that the user's reminder was delivered or dismissed: with a single op, Apply and ApplyStrict refuse the same thing",
-	"internal/agenttools/registry.go:Registry.write":       "agenttools.Registry.Apply, not sync's: it writes with ApplyStrict (internal/agenttools/apply.go)",
 	"internal/agenttools/rest.go:Registry.writeAll":        "agenttools.Registry.Apply, not sync's: it writes with ApplyStrict (internal/agenttools/apply.go)",
 	"internal/vault/exchange.go:engine.absorb":             "vault.Store.Apply, the CLI vault's own in-memory replica, not the server",
 	"internal/vault/engine.go:Sync":                        "vault.Store.Apply, the CLI vault's own in-memory replica, not the server",
