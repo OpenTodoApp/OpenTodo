@@ -6,4 +6,4 @@
 ## 2. Check
 
 - [x] 2.1 `src/lib/nlp/vocabLoad.test.ts`; the test setup loads every vocabulary in the bundled order; nlp and voice suites
-- [x] 2.2 `make web` and `make bundle-budget`: first load 606.0 → 595.2 KB; budget 604 KB
+- [x] 2.2 `make web` and `make bundle-budget`: first load 606.5 → 595.7 KB; budget 604 KB
