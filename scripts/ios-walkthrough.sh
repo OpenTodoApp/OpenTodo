@@ -57,8 +57,11 @@ seed() {
 }
 
 udid_of() {
-  xcrun simctl list devices available -j | jq -r --arg n "$1" \
-    '[.devices | to_entries | sort_by(.key)[] | select(.key | test("iOS")) | .value[] | select(.name == $n)] | last | .udid // empty'
+  # The first of the comma-separated names this runner has: the runner's images rename their iPhones.
+  echo "$1" | tr ',' '\n' | while read -r n; do
+    xcrun simctl list devices available -j | jq -r --arg n "$n" \
+      '[.devices | to_entries | sort_by(.key)[] | select(.key | test("iOS")) | .value[] | select(.name == $n)] | last | .udid // empty'
+  done | head -1
 }
 
 # The screenshots of one result bundle, named <label>-<step>.png.
@@ -85,11 +88,12 @@ xcodebuild -version
 
 # label|simulator|appearance|text size
 for run in \
-  "iphone-se|iPhone SE (3rd generation)|light|large" \
-  "iphone-16|iPhone 16|light|large" \
-  "iphone-16-pro-max|iPhone 16 Pro Max|light|large" \
-  "iphone-16-dark-xxxl|iPhone 16|dark|accessibility-extra-extra-extra-large" \
-  "ipad-pro-13|iPad Pro 13-inch (M4)|light|large"; do
+  "iphone-se|iPhone SE (3rd generation),iPhone 17e|light|large" \
+  "iphone-16|iPhone 16,iPhone 17|light|large" \
+  "iphone-16-pro-max|iPhone 16 Pro Max,iPhone 18 Pro Max|light|large" \
+  "iphone-16-dark|iPhone 16,iPhone 17|dark|large" \
+  "iphone-16-dark-xxxl|iPhone 16,iPhone 17|dark|accessibility-extra-extra-extra-large" \
+  "ipad-pro-13|iPad Pro 13-inch (M4),iPad Pro 13-inch (M5)|light|large"; do
   IFS='|' read -r label name appearance size <<EOF
 $run
 EOF
