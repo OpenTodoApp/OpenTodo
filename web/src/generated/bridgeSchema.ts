@@ -1297,7 +1297,7 @@ export const DEFS: Record<string, Node> = {
       "path"
     ],
     "additionalProperties": false,
-    "x-since": 3
+    "x-since": 4
   },
   "ShellQuickAddPresetDraft": {
     "type": "object",
@@ -1315,7 +1315,7 @@ export const DEFS: Record<string, Node> = {
       "text"
     ],
     "additionalProperties": false,
-    "x-since": 3
+    "x-since": 4
   },
   "ShellQuickAddRange": {
     "type": "object",
@@ -2891,7 +2891,7 @@ export const DEFS: Record<string, Node> = {
       "id"
     ],
     "additionalProperties": false,
-    "x-since": 3
+    "x-since": 4
   },
   "ShellWidgetLabel": {
     "type": "object",
@@ -2912,7 +2912,7 @@ export const DEFS: Record<string, Node> = {
       "id"
     ],
     "additionalProperties": false,
-    "x-since": 3
+    "x-since": 4
   },
   "ShellWidgetBadge": {
     "type": "object",
@@ -3132,7 +3132,7 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "data": "ShellIntentResult"
     },
     "quick-add-preset": {
-      "since": 3,
+      "since": 4,
       "args": "ShellQuickAddPresetRequest",
       "data": "ShellQuickAddPresetDraft"
     },
