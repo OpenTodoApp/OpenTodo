@@ -8417,5 +8417,12 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android 可能会在后台限制 OpenTodo，在其他设备上设置的提醒可能会延迟送达。请将 OpenTodo 的电池用量设为“无限制”。",
   "Go to start view": "前往起始视图",
   "Go to your start view: the screen this device opens on launch": "前往起始视图：此设备启动时打开的界面",
-  "{done}. Next: {when}": "{done}。下次：{when}"
+  "{done}. Next: {when}": "{done}。下次：{when}",
+  "Add a block": "添加时间块",
+  "Change the block of {day}, {from} to {to}": "更改 {day} {from}–{to} 的时间块",
+  "Enter a day and a start time": "请输入日期和开始时间",
+  "Remove this block": "移除此时间块",
+  "Time block": "时间块",
+  "Time blocks": "时间块",
+  "{n} of {count}": "第 {n} 个，共 {count} 个"
 }

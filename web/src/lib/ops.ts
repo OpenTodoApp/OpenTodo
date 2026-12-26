@@ -1,5 +1,6 @@
 // Every local mutation becomes field-level ops that are applied to IndexedDB
 // immediately (optimistic, offline-safe) and queued for the server.
+import { blocksLeftAtCompletion } from './timeBlocks'
 import { OP_DEFAULTS } from '../generated/opSchema'
 import { db, entityTables, getMeta, localEpoch, setMeta, tableOf, type EntityRow, type OutboxOp } from './db'
 import { dueToInstant, hhmmOf, logicalToday, todayISO } from './dates'
@@ -1405,8 +1406,11 @@ export async function trackingStops(taskId: string, now: number): Promise<Change
  */
 export function planCompletePlain(id: string, all: Task[], now: number, keep = false): Change[] {
   // Completing a request writes resolved in the same batch (desk-forms D2).
-  const resolved = isRequest(all.find((x) => x.id === id)) ? { request_status: 'resolved' } : {}
-  const changes: Change[] = [{ entity: 'task', entityId: id, patch: { completed_at: now, ...resolved } }]
+  const own = all.find((x) => x.id === id)
+  const resolved = isRequest(own) ? { request_status: 'resolved' } : {}
+  // Blocks not yet started go with the completion; started ones stay as the record (task-time-blocks D5).
+  const left = own ? blocksLeftAtCompletion(own, now) : null
+  const changes: Change[] = [{ entity: 'task', entityId: id, patch: { completed_at: now, ...resolved, ...(left ? { time_blocks: left } : {}) } }]
   if (keep) return changes
   for (const d of descendants(id, all)) {
     const task = all.find((x) => x.id === d)

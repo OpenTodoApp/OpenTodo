@@ -186,6 +186,10 @@ const (
 	kFormBrand
 	kFormIntro
 	kFormAccent
+	// kTimeBlocks is a task's time blocks besides the one at its due (task.time_blocks,
+	// OpenSpec change task-time-blocks, design D1): an array of at most MaxTimeBlocks
+	// {date: "YYYY-MM-DD", time: "HH:MM", minutes: 1..MaxBlockMinutes}, nothing else.
+	kTimeBlocks
 )
 
 // MaxObjectiveTitle is the longest objective title in characters (plan-objectives D2).
@@ -247,6 +251,7 @@ var kindChecks = map[kind]func(raw json.RawMessage) error{
 	kFormBrand:       checkFormBrand,
 	kFormIntro:       checkFormIntro,
 	kFormAccent:      orNull(checkFormAccent),
+	kTimeBlocks:      checkTimeBlocks,
 }
 
 // MinReminderRepeat and MaxReminderRepeat bound a repeating reminder's interval

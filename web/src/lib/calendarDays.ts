@@ -11,6 +11,8 @@ import { isProjectionId, type Projection } from './occurrences'
 import { heldTaskIds, type SlotView } from './slots'
 import type { CalendarEvent, Task } from './types'
 import { daysBetweenISO } from './dates'
+import { allBlocks, hasTimeBlocks, timeBlockId } from './timeBlocks'
+import { blockSpan } from './timeBlockEdits'
 import { spanCovers, spanOf, type Span } from './span'
 
 export interface DayData {
@@ -24,6 +26,10 @@ export interface DayData {
   allDay: CalendarEvent[]
   /** Timed projections, keyed by projection id like their layout entries (series-occurrences D3). */
   projected: Map<string, { block: Block; projection: Projection }>
+  /** A task's other time blocks on this day, keyed `tb:<task id>:<index>` (task-time-blocks D4); `nth` of `of` in time order. */
+  timeBlocks: Map<string, { task: Task; block: Block; index: number; nth: number; of: number }>
+  /** The place of the due block of a task with several blocks, by task id. */
+  blockPlace: Map<string, { nth: number; of: number }>
   /** Date-only projections, drawn in the lane after its tasks. */
   laneProjected: Projection[]
   /**
@@ -75,6 +81,19 @@ export function calendarDays(dates: readonly string[], shown: readonly Task[], e
       else lane.push(task)
     }
     lane.sort((a, b) => a.priority - b.priority || compareByPosition(a, b))
+    // A task's other blocks on this day (task-time-blocks D4): drawn like its block, counted on their day.
+    const timeBlocks = new Map<string, { task: Task; block: Block; index: number; nth: number; of: number }>()
+    const blockPlace = new Map<string, { nth: number; of: number }>()
+    for (const task of shown) {
+      if (!hasTimeBlocks(task) || held.has(task.id) || spanIds.has(task.id)) continue
+      const all = allBlocks(task)
+      all.forEach((b, i) => {
+        if (b.date !== d) return
+        if (b.index < 0) { blockPlace.set(task.id, { nth: i + 1, of: all.length }); return }
+        const id = timeBlockId(task.id, b.index)
+        timeBlocks.set(id, { task, block: { id, ...blockSpan(b), estimated: true }, index: b.index, nth: i + 1, of: all.length })
+      })
+    }
     const evs = new Map(eventBlocks(events, d, zone).map((e) => [e.id, e]))
     const slotMap = new Map(views.map((v) => [v.key, v]))
     const projected = new Map<string, { block: Block; projection: Projection }>()
@@ -86,9 +105,9 @@ export function calendarDays(dates: readonly string[], shown: readonly Task[], e
       else laneProjected.push(p)
     }
     laneProjected.sort((a, b) => a.priority - b.priority || a.position - b.position)
-    const items = [...blocks.values(), ...evs.values(), ...views.map((v) => ({ id: v.key, start: v.start, end: v.end })), ...[...projected.values()].map((x) => x.block)]
+    const items = [...blocks.values(), ...[...timeBlocks.values()].map((x) => x.block), ...evs.values(), ...views.map((v) => ({ id: v.key, start: v.start, end: v.end })), ...[...projected.values()].map((x) => x.block)]
     const daySpans = spans.filter((x) => spanCovers(x.span, d))
-    return { date: d, lane, blocks, events: evs, slots: slotMap, allDay: allDayEvents(events, d), projected, laneProjected, spans: daySpans, layout: layoutDay(items, MAX_LANES, MIN_BLOCK_MINUTES) }
+    return { date: d, lane, blocks, timeBlocks, blockPlace, events: evs, slots: slotMap, allDay: allDayEvents(events, d), projected, laneProjected, spans: daySpans, layout: layoutDay(items, MAX_LANES, MIN_BLOCK_MINUTES) }
   })
 }
 
@@ -97,5 +116,5 @@ export function calendarOrder(days: readonly DayData[]): string[] {
   // A span task takes its place once, on its first shown day, before the day's lane (multi-day-tasks D4).
   const seen = new Set<string>()
   const spansOf = (d: DayData) => d.spans.flatMap((x) => (x.kind === 'task' && !seen.has(x.id) ? (seen.add(x.id), [x.id]) : []))
-  return days.flatMap((d) => [...spansOf(d), ...d.lane.map((task) => task.id), ...d.layout.blocks.filter((b) => !isEventId(b.id) && !isProjectionId(b.id) && !d.slots.has(b.id)).map((b) => b.id)])
+  return days.flatMap((d) => [...spansOf(d), ...d.lane.map((task) => task.id), ...d.layout.blocks.filter((b) => !isEventId(b.id) && !isProjectionId(b.id) && !d.slots.has(b.id) && !d.timeBlocks.has(b.id)).map((b) => b.id)])
 }

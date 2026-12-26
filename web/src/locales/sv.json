@@ -8417,5 +8417,12 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android kan hålla tillbaka OpenTodo i bakgrunden, så påminnelser från andra enheter kan komma sent. Ställ in OpenTodos batterianvändning på Obegränsad.",
   "Go to start view": "Gå till startvy",
   "Go to your start view: the screen this device opens on launch": "Gå till din startvy: skärmen som den här enheten öppnar vid start",
-  "{done}. Next: {when}": "{done}. Nästa: {when}"
+  "{done}. Next: {when}": "{done}. Nästa: {when}",
+  "Add a block": "Lägg till ett block",
+  "Change the block of {day}, {from} to {to}": "Ändra blocket {day}, {from} till {to}",
+  "Enter a day and a start time": "Ange en dag och en starttid",
+  "Remove this block": "Ta bort det här blocket",
+  "Time block": "Tidsblock",
+  "Time blocks": "Tidsblock",
+  "{n} of {count}": "{n} av {count}"
 }

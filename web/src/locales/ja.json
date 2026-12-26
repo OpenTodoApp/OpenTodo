@@ -8417,5 +8417,12 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android がバックグラウンドで OpenTodo を制限していると、他の端末で設定したリマインダーが遅れて届くことがあります。OpenTodo の電池の使用を「制限なし」にしてください。",
   "Go to start view": "開始ビューへ移動",
   "Go to your start view: the screen this device opens on launch": "開始ビューへ移動：このデバイスが起動時に開く画面",
-  "{done}. Next: {when}": "{done}。次回：{when}"
+  "{done}. Next: {when}": "{done}。次回：{when}",
+  "Add a block": "ブロックを追加",
+  "Change the block of {day}, {from} to {to}": "{day} {from}〜{to} のブロックを変更",
+  "Enter a day and a start time": "日付と開始時刻を入力してください",
+  "Remove this block": "このブロックを削除",
+  "Time block": "時間ブロック",
+  "Time blocks": "時間ブロック",
+  "{n} of {count}": "{n} / {count}"
 }

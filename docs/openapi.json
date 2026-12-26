@@ -1312,6 +1312,14 @@
               "null"
             ]
           },
+          "time_blocks": {
+            "description": "The task's time blocks besides the one at its due time and estimate (OpenSpec change task-time-blocks, design D1): [{date, time, minutes}], one whole-list register. Clients keep the latest block as the due (D2); readers draw the due block and every entry. Not content; additive.",
+            "items": {
+              "$ref": "#/components/schemas/TimeBlock"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
           "tiny": {
             "description": "An occurrence record logged as the habit's tiny version (habits-home D5): set in the completion batch, never copied from the series; a full completion writes false. Not content; additive.",
             "type": "boolean"
@@ -1329,6 +1337,34 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      },
+      "TimeBlock": {
+        "additionalProperties": false,
+        "description": "One time block of a task.",
+        "properties": {
+          "date": {
+            "description": "YYYY-MM-DD.",
+            "format": "date",
+            "type": "string"
+          },
+          "minutes": {
+            "description": "The length in minutes.",
+            "maximum": 1440,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "time": {
+            "description": "The start, HH:MM.",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "time",
+          "minutes"
         ],
         "type": "object"
       },
@@ -47801,6 +47837,14 @@
                       "null"
                     ]
                   },
+                  "time_blocks": {
+                    "description": "A task's time blocks besides the one at its due time and estimate (docs/api.md \"Task fields\"); [] for none.",
+                    "items": {
+                      "$ref": "#/components/schemas/TimeBlock"
+                    },
+                    "maxItems": 20,
+                    "type": "array"
+                  },
                   "tiny": {
                     "type": "boolean"
                   },
@@ -48449,6 +48493,14 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "time_blocks": {
+                    "description": "A task's time blocks besides the one at its due time and estimate (docs/api.md \"Task fields\"); [] for none.",
+                    "items": {
+                      "$ref": "#/components/schemas/TimeBlock"
+                    },
+                    "maxItems": 20,
+                    "type": "array"
                   },
                   "tiny": {
                     "type": "boolean"

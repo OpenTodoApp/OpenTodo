@@ -8417,5 +8417,12 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "قد يقيّد Android عمل OpenTodo في الخلفية، فتصل التذكيرات المضبوطة على أجهزة أخرى متأخرة. اضبط استخدام البطارية لـ OpenTodo على «غير مقيَّد».",
   "Go to start view": "الانتقال إلى طريقة العرض الافتراضية",
   "Go to your start view: the screen this device opens on launch": "الانتقال إلى طريقة العرض الافتراضية: الشاشة التي يفتحها هذا الجهاز عند التشغيل",
-  "{done}. Next: {when}": "{done}. التالي: {when}"
+  "{done}. Next: {when}": "{done}. التالي: {when}",
+  "Add a block": "إضافة كتلة",
+  "Change the block of {day}, {from} to {to}": "تغيير كتلة {day}، من {from} إلى {to}",
+  "Enter a day and a start time": "أدخل يومًا ووقت بدء",
+  "Remove this block": "إزالة هذه الكتلة",
+  "Time block": "كتلة زمنية",
+  "Time blocks": "الكتل الزمنية",
+  "{n} of {count}": "{n} من {count}"
 }

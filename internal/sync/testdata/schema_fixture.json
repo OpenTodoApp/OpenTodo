@@ -332,6 +332,7 @@
       "split_from",
       "start",
       "start_time",
+      "time_blocks",
       "tiny",
       "title",
       "workspace_id"

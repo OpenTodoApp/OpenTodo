@@ -76,6 +76,7 @@ var kindSchemas = map[string]schema{
 	"order_list":       {"type": "array", "items": schema{"type": "string"}, "description": "Ids in their display order."},
 	"reminder_kind":    {"type": "string", "enum": []any{"relative", "absolute", "deadline", "arrive", "leave"}},
 	"due":              nullable(ref("Due")),
+	"time_blocks":      {"type": "array", "maxItems": 20, "items": ref("TimeBlock"), "description": "A task's time blocks besides the one at its due time and estimate (docs/api.md \"Task fields\"); [] for none."},
 	"origin":           {"anyOf": []any{ref("Origin"), schema{"type": "string", "description": "Ciphertext on an end-to-end encrypted account."}, schema{"type": "null"}}},
 	"location":         {"anyOf": []any{ref("Location"), schema{"type": "string", "description": "Ciphertext on an end-to-end encrypted account."}, schema{"type": "null"}}},
 	"geo":              {"anyOf": []any{ref("Geo"), schema{"type": "string", "description": "Ciphertext on an end-to-end encrypted account."}, schema{"type": "null"}}},
@@ -99,6 +100,11 @@ var kindComponents = map[string]schema{
 		"date": schema{"type": "string", "format": "date", "description": "YYYY-MM-DD."},
 		"time": schema{"type": "string", "pattern": `^\d{2}:\d{2}$`, "description": "Optional wall-clock time, HH:MM."},
 		"tz":   schema{"type": "string", "description": "Optional IANA time zone, only with `time`: the due is then the instant `date time` in that zone."},
+	}},
+	"TimeBlock": {"type": "object", "required": []any{"date", "time", "minutes"}, "additionalProperties": false, "description": "One time block of a task.", "properties": schema{
+		"date":    schema{"type": "string", "format": "date", "description": "YYYY-MM-DD."},
+		"time":    schema{"type": "string", "pattern": `^\d{2}:\d{2}$`, "description": "The start, HH:MM."},
+		"minutes": schema{"type": "integer", "minimum": 1, "maximum": 1440, "description": "The length in minutes."},
 	}},
 	"Location": {"type": "object", "properties": schema{
 		"name": schema{"type": "string"}, "address": schema{"type": "string"},

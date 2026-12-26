@@ -83,6 +83,11 @@ export interface Task extends TaskFields {
   /** Duration estimate in minutes (positive integer, at most 10080) or null. */
   estimate_minutes: number | null
   /**
+   * The task's time blocks besides the one at its due (task-time-blocks D1). Optional:
+   * rows stored before the field read as undefined; read it with `timeBlocks()`.
+   */
+  time_blocks?: TimeBlock[]
+  /**
    * The day the task must be finished by, a bare "YYYY-MM-DD" with no time or zone,
    * separate from the planned `due` date (OpenSpec change `deadlines`). Optional:
    * rows stored before the field read as undefined; read it with `?? null`.
@@ -234,6 +239,16 @@ export interface Task extends TaskFields {
  * A task's location (task-locations D1): at least a name, an address or a
  * coordinate pair; `lat` and `lon` both present or both absent.
  */
+/** One of a task's time blocks besides the one at its due (task.time_blocks, task-time-blocks D1): a floating day, wall time and length. */
+export interface TimeBlock {
+  /** YYYY-MM-DD */
+  date: string
+  /** HH:MM */
+  time: string
+  /** 1 to 1440 */
+  minutes: number
+}
+
 /** A piece's link to the series it continues (task.split_from, series-split D2). */
 export interface SplitFrom {
   series: string
