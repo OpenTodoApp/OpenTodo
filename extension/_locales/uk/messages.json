@@ -4,7 +4,7 @@
     "description": "The extension name in the browser’s extension list."
   },
   "extDescription": {
-    "message": "Додайте сторінку, посилання, зображення, електронний лист або обраний текст на свій власний OpenTodo сервер. Він взаємодіє лише з сервером, який ви вводите.",
+    "message": "Додайте сторінку, посилання, зображення, лист або виділений текст на свій сервер OpenTodo. Зв’язок лише з вказаним вами сервером.",
     "description": "The description in the browser’s extension list."
   },
   "actionTitle": {
