@@ -6,6 +6,10 @@
 // variable written on <html>: by public/appearance.js before the first paint, then by
 // applyBackgroundPicture after each change here. Reading a chosen file is in backgroundPictureFile.ts, which
 // only Settings loads.
+// A workspace may have its own picture and mode on this device (workspace-look D3):
+// keys ending in `.ws.<id>`; no mode key there means Appearance's. The workspace
+// shown last is remembered so public/appearance.js paints its picture first.
+// Changing a workspace's picture is in backgroundPictureFile.ts, which only Settings loads.
 import { createStoredValue, readString, writeString } from './deviceStorage'
 
 export const BACKGROUND_PICTURE_MODE_KEY = 'opentodo.backgroundPicture'
@@ -28,6 +32,37 @@ const picture = createStoredValue<string | null>(BACKGROUND_PICTURE_DATA_KEY, {
 
 export const useBackgroundPictureMode = mode.use
 export const useBackgroundPicture = picture.use
+
+/** The workspace whose picture this device showed last (workspace-look D3), read by public/appearance.js. */
+export const BACKGROUND_PICTURE_WORKSPACE_KEY = 'opentodo.backgroundPictureWorkspace'
+export const WS_ID = /^[A-Za-z0-9_-]{1,64}$/
+export const wsModeKey = (id: string) => `${BACKGROUND_PICTURE_MODE_KEY}.ws.${id}`
+export const wsDataKey = (id: string) => `${BACKGROUND_PICTURE_DATA_KEY}.ws.${id}`
+const JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/
+
+let pictureWorkspace = ((v) => (v && WS_ID.test(v) ? v : ''))(readString(BACKGROUND_PICTURE_WORKSPACE_KEY))
+/** A workspace's own mode on this device, or null when it follows Appearance. */
+export function workspacePictureMode(id: string): BackgroundPictureMode | null {
+  if (!WS_ID.test(id)) return null
+  const raw = readString(wsModeKey(id))
+  return BACKGROUND_PICTURE_MODES.find((m) => m === raw) ?? null
+}
+
+/** A workspace's own picture on this device, if any. */
+export function workspacePicture(id: string): string | null {
+  if (!WS_ID.test(id)) return null
+  const raw = readString(wsDataKey(id))
+  return raw && JPEG.test(raw) ? raw : null
+}
+
+/** The workspace shown now ('' for Appearance's picture, as in All workspaces). */
+export function setPictureWorkspace(id: string): void {
+  const next = WS_ID.test(id) ? id : ''
+  if (next === pictureWorkspace && readString(BACKGROUND_PICTURE_WORKSPACE_KEY) === (next || null)) return
+  pictureWorkspace = next
+  writeString(BACKGROUND_PICTURE_WORKSPACE_KEY, next || null)
+  applyBackgroundPicture()
+}
 
 export function setBackgroundPictureMode(next: BackgroundPictureMode): void {
   mode.set(next)
@@ -53,11 +88,12 @@ export function keepBackgroundPicture(url: string): PictureError | null {
   return null
 }
 
-/** Writes this device's picture on <html> (`data-bg-picture`, `--bg-picture-url`); public/appearance.js does the same before the first paint. */
+/** Writes this device's picture on <html>, the current workspace's when it has its own (`data-bg-picture`, `--bg-picture-url`); public/appearance.js does the same before the first paint. */
 export function applyBackgroundPicture(): void {
   const root = document.documentElement
-  const m = mode.get()
-  const url = picture.get()
+  const own = pictureWorkspace ? workspacePictureMode(pictureWorkspace) : null
+  const m = own ?? mode.get()
+  const url = own ? workspacePicture(pictureWorkspace) : picture.get()
   if (m === 'off' || !url) {
     root.removeAttribute('data-bg-picture')
     root.style.removeProperty('--bg-picture-url')

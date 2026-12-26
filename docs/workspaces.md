@@ -32,7 +32,7 @@ Choose **New workspace** in the switcher, name it and pick a colour. It needs a 
 
 Open **Settings → Workspaces** and pick a workspace: it opens beside the list, or as its own page on a phone. Its tabs:
 
-- **General**: the name, colour and icon, then **Transfer**, **Delete** or **Leave**.
+- **General**: the name, colour and icon, [your look in it](workspace-look.md), then **Transfer**, **Delete** or **Leave**.
 - **Features**: [what it shows](workspace-features.md).
 - **Members**: add people by their account's email as **member** or **admin**; someone new to you is [asked first](roles-and-assignments.md#when-someone-is-asked-first).
 - **Groups**: make groups such as **Adults**. Open a group to rename it, add people by name, or remove them. Deleting a group first tells you which projects lose access through it.
@@ -56,7 +56,7 @@ The project menu has **Move to workspace…** for projects you own. Its tasks, s
 
 ## Good to know
 
-- Preferences such as the theme and language are per account, not per workspace.
+- Your [look](workspace-look.md) can differ per workspace; other preferences are per account.
 - A [filter](filters.md#workspaces) such as `workspace: Home | workspace: Work` looks across workspaces.
 - With [end-to-end encryption](e2ee.md) you can create workspaces and move things, but not add members, groups or invite links yet.
 - An account owns at most 20 workspaces; a workspace has up to 200 members and 50 groups.

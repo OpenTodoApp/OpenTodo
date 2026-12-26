@@ -8417,5 +8417,11 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android 可能在背景限制 OpenTodo，在其他裝置設定的提醒可能會延遲送達。請將 OpenTodo 的電池用量設為「不受限制」。",
   "Go to start view": "前往起始檢視",
   "Go to your start view: the screen this device opens on launch": "前往起始檢視：此裝置啟動時開啟的畫面",
-  "{done}. Next: {when}": "{done}。下次：{when}"
+  "{done}. Next: {when}": "{done}。下次：{when}",
+  "Light theme": "淺色主題",
+  "Dark theme": "深色主題",
+  "Same as Appearance": "與外觀相同",
+  "Tab title": "分頁標題",
+  "Your look in {name}": "你在 {name} 的外觀",
+  "Only for you, on all your devices. What you leave as it is follows Appearance.": "只限你自己，套用到你的所有裝置。未變更的項目沿用外觀。"
 }

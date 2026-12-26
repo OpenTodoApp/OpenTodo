@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-26 | A workspace's own look (themes, background picture, tab title) is set in Settings → Workspaces → General, "Your look in …", each row starting as "Same as Appearance". A "For: workspace" switch on top of Appearance and an automatic look from the workspace colour were rejected. | `workspace-look`, #3478 |
 | 2026-12-25 | On a phone the tab bar holds four places the person chooses in Settings → Appearance → Layout → Tab bar (built-in places, a saved view or a project), with Move up/Move down and Reset; the drawer lists the rest. Adding a fifth tab from a view's menu and editing the bar by holding it (which would take the Inbox and Today holds) were not chosen. | `tab-bar-places` |
 | 2026-12-25 | The calendar keeps its views and gets quieter ("A · Ordinata"): Day, Week and Month in the switch with Quarter and Plan in the page menu; an all-day row only when a day uses it; hour lines only; a task block carries its completion circle, an event is an outline in its calendar's colour. "Striscia e lista" (mini month and a list beside the grid) and "Mese e agenda" (the chosen day always in a side list) were not chosen. | `calm-calendar` |
 | 2026-12-25 | On a phone the calendar's empty days fold into one quiet line, and the Month marks a day with dots under its number. | `calm-calendar` |

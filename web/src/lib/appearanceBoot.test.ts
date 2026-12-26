@@ -35,6 +35,25 @@ describe('appearance.js', () => {
     expect(root().hasAttribute('data-bg-picture')).toBe(false)
   })
 
+  it('draws the picture of the workspace shown last, when it has its own (workspace-look D3)', () => {
+    localStorage.setItem('opentodo.backgroundPicture', 'veil')
+    localStorage.setItem('opentodo.backgroundPictureData', 'data:image/jpeg;base64,AAAA')
+    localStorage.setItem('opentodo.backgroundPictureWorkspace', 'w1')
+    localStorage.setItem('opentodo.backgroundPicture.ws.w1', 'header')
+    localStorage.setItem('opentodo.backgroundPictureData.ws.w1', 'data:image/jpeg;base64,BBBB')
+    boot()
+    expect(root().getAttribute('data-bg-picture')).toBe('header')
+    expect(prop('--bg-picture-url')).toBe('url("data:image/jpeg;base64,BBBB")')
+    root().removeAttribute('data-bg-picture')
+    root().removeAttribute('style')
+    localStorage.setItem('opentodo.backgroundPicture.ws.w1', 'off')
+    boot()
+    expect(root().hasAttribute('data-bg-picture')).toBe(false)
+    localStorage.setItem('opentodo.backgroundPictureWorkspace', 'w2')
+    boot()
+    expect(root().getAttribute('data-bg-picture')).toBe('veil')
+  })
+
   it('applies a built-in theme and its bar', () => {
     localStorage.setItem('ot.appearance', JSON.stringify({ mode: 'light', accent: 'teal', bar: '#0f766e' }))
     boot()

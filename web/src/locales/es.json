@@ -8417,5 +8417,11 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android puede frenar OpenTodo en segundo plano y los recordatorios creados en otros dispositivos pueden llegar tarde. Pon el uso de batería de OpenTodo en Sin restricciones.",
   "Go to start view": "Ir a la vista inicial",
   "Go to your start view: the screen this device opens on launch": "Ir a tu vista inicial: la pantalla que abre este dispositivo al iniciarse",
-  "{done}. Next: {when}": "{done}. Siguiente: {when}"
+  "{done}. Next: {when}": "{done}. Siguiente: {when}",
+  "Light theme": "Tema claro",
+  "Dark theme": "Tema oscuro",
+  "Same as Appearance": "Igual que en Apariencia",
+  "Tab title": "Título de la pestaña",
+  "Your look in {name}": "Tu apariencia en {name}",
+  "Only for you, on all your devices. What you leave as it is follows Appearance.": "Solo para ti, en todos tus dispositivos. Lo que dejes como está sigue Apariencia."
 }

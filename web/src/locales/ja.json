@@ -8417,5 +8417,11 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android がバックグラウンドで OpenTodo を制限していると、他の端末で設定したリマインダーが遅れて届くことがあります。OpenTodo の電池の使用を「制限なし」にしてください。",
   "Go to start view": "開始ビューへ移動",
   "Go to your start view: the screen this device opens on launch": "開始ビューへ移動：このデバイスが起動時に開く画面",
-  "{done}. Next: {when}": "{done}。次回：{when}"
+  "{done}. Next: {when}": "{done}。次回：{when}",
+  "Light theme": "ライトテーマ",
+  "Dark theme": "ダークテーマ",
+  "Same as Appearance": "外観と同じ",
+  "Tab title": "タブのタイトル",
+  "Your look in {name}": "{name} でのあなたの外観",
+  "Only for you, on all your devices. What you leave as it is follows Appearance.": "あなただけの設定で、すべてのデバイスに適用されます。変更しない項目は外観に従います。"
 }

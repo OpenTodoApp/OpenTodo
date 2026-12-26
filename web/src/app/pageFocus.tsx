@@ -10,14 +10,25 @@ import { isTypingTarget } from './shortcuts'
 import { stripIsolates, t } from '../lib/i18n'
 import { getBranding } from '../lib/branding'
 
+/** The current workspace's tab title (workspace-look D4), '' for none; set by the appearance provider. */
+let workspaceTabTitle = ''
+const titleListeners = new Set<() => void>()
+
+/** Names the current workspace in the tab title instead of the instance; '' for none. */
+export function setWorkspaceTabTitle(title: string): void {
+  if (title === workspaceTabTitle) return
+  workspaceTabTitle = title
+  for (const fn of titleListeners) fn()
+}
+
 /** Elements that own focus over the page: dialogs, overlays (menus, sheets) and the task panel. */
 const OWNERS = '[role="dialog"], [role="alertdialog"], [data-overlay], [data-overlay-root], [data-detail-for]'
 
 /** The tab title for a page heading. */
 export function pageTitle(heading: string | null | undefined): string {
   const page = heading && stripIsolates(heading).replace(/\s+/g, ' ').trim()
-  // A branded instance (instance-branding) names itself in the tab.
-  const app = getBranding().name
+  // The workspace's own title (workspace-look D4), else a branded instance's name (instance-branding).
+  const app = workspaceTabTitle || getBranding().name
   if (app) return page ? `${page} – ${app}` : app
   return page ? t.plain('{page} – OpenTodo', { page }) : 'OpenTodo'
 }
@@ -93,7 +104,10 @@ export function usePageFocus(routeKey: unknown, frame: RefObject<HTMLElement | n
       if (!raf) raf = requestAnimationFrame(update)
     })
     obs.observe(root, { childList: true, subtree: true, characterData: true })
+    const retitle = () => { if (!raf) raf = requestAnimationFrame(update) }
+    titleListeners.add(retitle)
     return () => {
+      titleListeners.delete(retitle)
       obs.disconnect()
       if (raf) cancelAnimationFrame(raf)
     }
