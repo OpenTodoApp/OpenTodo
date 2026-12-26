@@ -8417,5 +8417,16 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android 可能会在后台限制 OpenTodo，在其他设备上设置的提醒可能会延迟送达。请将 OpenTodo 的电池用量设为“无限制”。",
   "Go to start view": "前往起始视图",
   "Go to your start view: the screen this device opens on launch": "前往起始视图：此设备启动时打开的界面",
-  "{done}. Next: {when}": "{done}。下次：{when}"
+  "{done}. Next: {when}": "{done}。下次：{when}",
+  "Nearby|tasks": "附近",
+  "Go to Nearby": "前往“附近”",
+  "Distance": "距离",
+  "Nothing within {distance}.": "{distance} 内没有任务。",
+  "Open Locations": "打开“地点”",
+  "See what you can do around you.": "看看你身边可以做什么。",
+  "The position was not shared.": "未共享位置。",
+  "Update position": "更新位置",
+  "Use my position": "使用我的位置",
+  "Widen to {distance}": "扩大到 {distance}",
+  "Your position stays on this device.": "你的位置只保留在此设备上。"
 }

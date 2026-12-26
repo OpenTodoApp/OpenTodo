@@ -8417,5 +8417,16 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android kan OpenTodo op de achtergrond afremmen, waardoor herinneringen van andere apparaten te laat kunnen komen. Zet het batterijgebruik van OpenTodo op Onbeperkt.",
   "Go to start view": "Naar startweergave",
   "Go to your start view: the screen this device opens on launch": "Naar je startweergave: het scherm dat dit apparaat bij het starten opent",
-  "{done}. Next: {when}": "{done}. Volgende: {when}"
+  "{done}. Next: {when}": "{done}. Volgende: {when}",
+  "Nearby|tasks": "In de buurt",
+  "Go to Nearby": "Ga naar In de buurt",
+  "Distance": "Afstand",
+  "Nothing within {distance}.": "Niets binnen {distance}.",
+  "Open Locations": "Locaties openen",
+  "See what you can do around you.": "Zie wat je hier in de buurt kunt doen.",
+  "The position was not shared.": "De locatie is niet gedeeld.",
+  "Update position": "Locatie bijwerken",
+  "Use my position": "Mijn locatie gebruiken",
+  "Widen to {distance}": "Uitbreiden naar {distance}",
+  "Your position stays on this device.": "Je locatie blijft op dit apparaat."
 }

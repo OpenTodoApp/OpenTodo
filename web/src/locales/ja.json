@@ -8417,5 +8417,16 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android がバックグラウンドで OpenTodo を制限していると、他の端末で設定したリマインダーが遅れて届くことがあります。OpenTodo の電池の使用を「制限なし」にしてください。",
   "Go to start view": "開始ビューへ移動",
   "Go to your start view: the screen this device opens on launch": "開始ビューへ移動：このデバイスが起動時に開く画面",
-  "{done}. Next: {when}": "{done}。次回：{when}"
+  "{done}. Next: {when}": "{done}。次回：{when}",
+  "Nearby|tasks": "近く",
+  "Go to Nearby": "近くへ移動",
+  "Distance": "距離",
+  "Nothing within {distance}.": "{distance} 以内には何もありません。",
+  "Open Locations": "場所を開く",
+  "See what you can do around you.": "周りでできることを見てみましょう。",
+  "The position was not shared.": "位置情報が共有されませんでした。",
+  "Update position": "位置情報を更新",
+  "Use my position": "現在地を使う",
+  "Widen to {distance}": "{distance} に広げる",
+  "Your position stays on this device.": "位置情報はこのデバイスから出ません。"
 }

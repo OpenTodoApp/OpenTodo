@@ -118,12 +118,12 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     expect(moreToggle(r.container).getAttribute('aria-expanded')).toBe('false')
     expect(moreItems(r.container)).toEqual([])
     await click(moreToggle(r.container))
-    expect(moreItems(r.container)).toEqual(['completed', 'review', 'stats', 'focus', 'places', 'rules', 'trash', 'filter'])
+    expect(moreItems(r.container)).toEqual(['completed', 'review', 'stats', 'focus', 'places', 'nearby', 'rules', 'trash', 'filter'])
     expect(localStorage.getItem('ot.sidebar.more')).toBe('1')
     // A shared project brings Updates; Assigned to me is a built-in view on the Views page now.
     await db.memberships.put({ projectId: 'p1', role: 'editor', ownerId: 'alice', members: [] } as Membership)
     await waitFor(() => moreItems(r.container).includes('feed'))
-    expect(moreItems(r.container)).toEqual(['completed', 'review', 'stats', 'focus', 'feed', 'places', 'rules', 'trash', 'filter'])
+    expect(moreItems(r.container)).toEqual(['completed', 'review', 'stats', 'focus', 'feed', 'places', 'nearby', 'rules', 'trash', 'filter'])
     await r.unmount()
   })
 
@@ -254,7 +254,7 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
     await click(trigger)
     // The review state arrives on its own: wait for its marker on the Review entry.
     await waitFor(() => menuItems().length > 0 && !!document.querySelector('[data-menu-label="Review"]')?.textContent?.includes('Review due'), 'the More menu with Review due')
-    expect(menuItems()).toEqual(['Completed', 'Review', 'Statistics', 'Focus', 'Locations', 'Routines', 'Trash', 'New view'])
+    expect(menuItems()).toEqual(['Completed', 'Review', 'Statistics', 'Focus', 'Locations', 'Nearby', 'Routines', 'Trash', 'New view'])
     // Never reviewed: the dot and the words are on the Review entry.
     const reviewItem = document.querySelector('[data-menu-label="Review"]')!
     expect(reviewItem.textContent).toContain('Review due')

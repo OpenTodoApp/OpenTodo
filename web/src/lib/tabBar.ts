@@ -10,7 +10,7 @@ import type { UserPrefs } from './types'
 import { USER_PREFS_ID } from './userPrefs'
 
 /** The places that are not a saved view or a project, in the order the picker lists them. */
-export const BUILTIN_PLACES = ['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'projects', 'notes', 'habits'] as const
+export const BUILTIN_PLACES = ['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'projects', 'notes', 'habits', 'nearby'] as const
 export type BuiltinPlace = (typeof BUILTIN_PLACES)[number]
 /** A place: a built-in one, `view:<id>` for a saved view or `project:<id>` for a project. */
 export type TabPlace = BuiltinPlace | `view:${string}` | `project:${string}`
@@ -19,11 +19,12 @@ export type TabPlace = BuiltinPlace | `view:${string}` | `project:${string}`
 export const TAB_BAR_PLACES = 4
 
 /** The feature a built-in place needs on in the workspace (workspace-feature-switches). */
-const PLACE_FEATURE: Partial<Record<BuiltinPlace, 'calendar' | 'notes' | 'habits'>> = { calendar: 'calendar', notes: 'notes', habits: 'habits' }
+const PLACE_FEATURE: Partial<Record<BuiltinPlace, PlaceFeature>> = { calendar: 'calendar', notes: 'notes', habits: 'habits', nearby: 'locations' }
+type PlaceFeature = 'calendar' | 'notes' | 'habits' | 'locations'
 
 export interface PlaceContext {
   /** Whether a workspace feature is on. */
-  on: (feature: 'calendar' | 'notes' | 'habits') => boolean
+  on: (feature: PlaceFeature) => boolean
   /** Ids of the saved views that exist. */
   views: ReadonlySet<string>
   /** Ids of the projects shown in the sidebar (neither deleted nor archived). */

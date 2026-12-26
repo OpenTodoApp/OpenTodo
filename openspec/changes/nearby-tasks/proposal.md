@@ -8,7 +8,7 @@ Issue #3022 asks for errands without a date: "pick up the sportswear next time I
 
 - A **Nearby** list: the open tasks whose location has coordinates (the linked saved location's, else the task's own) within a radius of the device's position, nearest first, each with its distance. Radius 500 m, 2 km (default) or 5 km, kept on the device.
 - The position is asked for only when the person opens the list and taps "Use my position"; it is read on the device, used there, and never sent to the server or stored in synced data.
-- Where the list lives is chosen from the prototype (canvas variants A inside Locations, B a view of its own, C a row on Today); see design.md.
+- A view of its own, **Nearby** at `/nearby`: in the sidebar's More group after Locations, in the command palette, and a place the phone's tab bar can hold (variant B of the prototype; design.md D4).
 
 Out of scope: notifications when coming near (arrive reminders already do that, per task); route or travel distance (straight-line distance only); watching the position in the background; a server route; tasks whose location is encrypted and unreadable on this device.
 
@@ -24,4 +24,4 @@ Roadmap: none (an evolution of task locations, asked for by a user; pixari appro
 
 ## Impact
 
-`web/src/lib/locations.ts` (distance and the nearby query), a new list screen in `web/src/app/locations/`, router and command palette, `web/src/locales`, docs `docs/` user guide for locations.
+`web/src/lib/locations.ts` (distance and the nearby query), `web/src/lib/nearby.ts`, `web/src/app/locations/NearbyView.tsx`, router, sidebar More group, command palette, tab bar places, `web/src/locales`, docs `docs/` user guide for locations.

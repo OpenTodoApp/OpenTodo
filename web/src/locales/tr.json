@@ -8417,5 +8417,16 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android, OpenTodo'yu arka planda kısıtlayabilir; bu yüzden diğer cihazlarda ayarlanan hatırlatıcılar geç gelebilir. OpenTodo'nun pil kullanımını Kısıtlanmamış olarak ayarlayın.",
   "Go to start view": "Başlangıç görünümüne git",
   "Go to your start view: the screen this device opens on launch": "Başlangıç görünümüne git: bu cihazın açılışta gösterdiği ekran",
-  "{done}. Next: {when}": "{done}. Sonraki: {when}"
+  "{done}. Next: {when}": "{done}. Sonraki: {when}",
+  "Nearby|tasks": "Yakında",
+  "Go to Nearby": "Yakında’ya git",
+  "Distance": "Mesafe",
+  "Nothing within {distance}.": "{distance} içinde hiçbir şey yok.",
+  "Open Locations": "Konumlar’ı aç",
+  "See what you can do around you.": "Çevrende neler yapabileceğini gör.",
+  "The position was not shared.": "Konum paylaşılmadı.",
+  "Update position": "Konumu güncelle",
+  "Use my position": "Konumumu kullan",
+  "Widen to {distance}": "{distance} olarak genişlet",
+  "Your position stays on this device.": "Konumun bu cihazda kalır."
 }

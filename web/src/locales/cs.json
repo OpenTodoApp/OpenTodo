@@ -8417,5 +8417,16 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android může OpenTodo na pozadí brzdit, takže připomenutí nastavená na jiných zařízeních mohou přijít pozdě. Nastavte využití baterie OpenTodo na Neomezeno.",
   "Go to start view": "Přejít na úvodní zobrazení",
   "Go to your start view: the screen this device opens on launch": "Přejít na úvodní zobrazení: obrazovku, kterou toto zařízení otevře po spuštění",
-  "{done}. Next: {when}": "{done}. Další: {when}"
+  "{done}. Next: {when}": "{done}. Další: {when}",
+  "Nearby|tasks": "Poblíž",
+  "Go to Nearby": "Přejít na Poblíž",
+  "Distance": "Vzdálenost",
+  "Nothing within {distance}.": "Nic do {distance}.",
+  "Open Locations": "Otevřít Místa",
+  "See what you can do around you.": "Podívejte se, co můžete udělat ve svém okolí.",
+  "The position was not shared.": "Poloha nebyla sdílena.",
+  "Update position": "Aktualizovat polohu",
+  "Use my position": "Použít moji polohu",
+  "Widen to {distance}": "Rozšířit na {distance}",
+  "Your position stays on this device.": "Vaše poloha zůstává v tomto zařízení."
 }

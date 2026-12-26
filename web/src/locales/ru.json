@@ -8417,5 +8417,16 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android может ограничивать OpenTodo в фоне, поэтому напоминания, заданные на других устройствах, могут приходить с опозданием. Установите для OpenTodo использование батареи «Без ограничений».",
   "Go to start view": "Перейти к начальному виду",
   "Go to your start view: the screen this device opens on launch": "Перейти к начальному виду: экран, который это устройство открывает при запуске",
-  "{done}. Next: {when}": "{done}. Следующий раз: {when}"
+  "{done}. Next: {when}": "{done}. Следующий раз: {when}",
+  "Nearby|tasks": "Рядом",
+  "Go to Nearby": "Перейти в «Рядом»",
+  "Distance": "Расстояние",
+  "Nothing within {distance}.": "Ничего в радиусе {distance}.",
+  "Open Locations": "Открыть «Места»",
+  "See what you can do around you.": "Посмотрите, что можно сделать поблизости.",
+  "The position was not shared.": "Местоположение не передано.",
+  "Update position": "Обновить местоположение",
+  "Use my position": "Использовать моё местоположение",
+  "Widen to {distance}": "Расширить до {distance}",
+  "Your position stays on this device.": "Ваше местоположение остаётся на этом устройстве."
 }
