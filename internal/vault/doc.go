@@ -30,6 +30,8 @@ type Doc struct {
 	// `opentodo-id` (merge.go mapFiles); it carries no front-matter edits.
 	byPath bool
 	Blocks []*Block
+	// format is how the file's task lines are read and printed.
+	format Format
 }
 
 // Block is the part of a file before the first section heading (Section "")
@@ -83,6 +85,11 @@ func unquote(v string) string {
 // does or when task lines follow it before the next heading, otherwise it is
 // prose.
 func ParseDoc(text string, isSection func(name string) bool) *Doc {
+	return parseDoc(text, isSection, FormatObsidian)
+}
+
+// parseDoc parses a project file written in format f.
+func parseDoc(text string, isSection func(name string) bool, f Format) *Doc {
 	// A lone carriage return (old Mac line ends) is a line end too; kept, a run
 	// of them would shrink by one on every print and read.
 	text = strings.ReplaceAll(strings.ReplaceAll(text, "\r\n", "\n"), "\r", "\n")
@@ -90,7 +97,7 @@ func ParseDoc(text string, isSection func(name string) bool) *Doc {
 	if len(lines) > 0 && lines[len(lines)-1] == "" {
 		lines = lines[:len(lines)-1]
 	}
-	d := &Doc{}
+	d := &Doc{format: f}
 	i := 0
 	if len(lines) > 0 && strings.TrimSpace(lines[0]) == "---" {
 		for j := 1; j < len(lines); j++ {
@@ -147,7 +154,7 @@ func ParseDoc(text string, isSection func(name string) bool) *Doc {
 		line := body[k]
 		if m := headingRe.FindStringSubmatch(line); m != nil {
 			name := strings.TrimSpace(m[1])
-			if isSection != nil && isSection(name) || tasksFollow(body[k+1:]) {
+			if isSection != nil && isSection(name) || tasksFollow(body[k+1:], f) {
 				flushProse()
 				stack = nil
 				block = &Block{Heading: true, Section: name}
@@ -155,12 +162,12 @@ func ParseDoc(text string, isSection func(name string) bool) *Doc {
 				continue
 			}
 		}
-		if indent, done, content, ok := isTaskLine(line); ok {
-			w := widthOf(indent)
+		if h, content, ok := f.taskHead(line); ok {
+			w := widthOf(h.indent)
 			for len(stack) > 0 && stack[len(stack)-1].width >= w {
 				stack = stack[:len(stack)-1]
 			}
-			n := &Node{Line: ParseLine(indent, done, content), Raw: line}
+			n := &Node{Line: f.parseLine(h, content), Raw: line}
 			if len(stack) == 0 {
 				flushProse()
 				block.Items = append(block.Items, Item{Task: n})
@@ -174,7 +181,7 @@ func ParseDoc(text string, isSection func(name string) bool) *Doc {
 		// A line indented under an open task (or a blank line followed by one)
 		// belongs to the deepest task it is indented under: that task's note.
 		if len(stack) > 0 {
-			target, skip := noteTarget(line, body[k+1:], stack)
+			target, skip := noteTarget(line, body[k+1:], stack, f)
 			if skip {
 				continue
 			}
@@ -192,7 +199,7 @@ func ParseDoc(text string, isSection func(name string) bool) *Doc {
 	for _, b := range d.Blocks {
 		for _, it := range b.Items {
 			if it.Task != nil {
-				finishNotes(it.Task)
+				finishNotes(it.Task, f)
 			}
 		}
 	}
@@ -200,12 +207,12 @@ func ParseDoc(text string, isSection func(name string) bool) *Doc {
 }
 
 // tasksFollow reports whether a task line comes before the next heading.
-func tasksFollow(rest []string) bool {
+func tasksFollow(rest []string, f Format) bool {
 	for _, l := range rest {
 		if anyHeadingRe.MatchString(l) {
 			return false
 		}
-		if _, _, _, ok := isTaskLine(l); ok {
+		if f.isTask(l) {
 			return true
 		}
 	}
@@ -222,7 +229,7 @@ type frame struct {
 // of, or -1 when it is not indented under any. A blank line belongs to the
 // note when the next non-blank line does; a blank line before an indented
 // subtask is layout and skipped.
-func noteTarget(line string, rest []string, stack []frame) (int, bool) {
+func noteTarget(line string, rest []string, stack []frame, f Format) (int, bool) {
 	probe := line
 	if strings.TrimSpace(line) == "" {
 		probe = ""
@@ -235,7 +242,7 @@ func noteTarget(line string, rest []string, stack []frame) (int, bool) {
 		if probe == "" {
 			return -1, false
 		}
-		if _, _, _, ok := isTaskLine(probe); ok {
+		if f.isTask(probe) {
 			// A blank line between subtasks is layout, kept out of notes.
 			pw := widthOf(leadingSpace(probe))
 			return -1, pw > 0 && pw > stack[0].width
@@ -257,7 +264,7 @@ func leadingSpace(s string) string {
 // finishNotes trims each note's blank edges, removes the indentation the
 // printer adds and turns `* [ ]` back into `- [ ]` (the printer writes a note's
 // checklist with `*` so it is never read as subtasks).
-func finishNotes(n *Node) {
+func finishNotes(n *Node, f Format) {
 	for len(n.Note) > 0 && strings.TrimSpace(n.Note[len(n.Note)-1]) == "" {
 		n.Note = n.Note[:len(n.Note)-1]
 	}
@@ -267,10 +274,10 @@ func finishNotes(n *Node) {
 			n.Note[i] = "" // the printer writes a blank note line empty
 			continue
 		}
-		n.Note[i] = noteFromFile(dedent(l, width))
+		n.Note[i] = f.noteFromFile(dedent(l, width))
 	}
 	for _, c := range n.Children {
-		finishNotes(c)
+		finishNotes(c, f)
 	}
 }
 
@@ -347,7 +354,7 @@ func (d *Doc) Print() string {
 				// A top-level task keeps its own indentation: prose indented
 				// like it after a blank line must stay prose, not become its
 				// note on the next read.
-				run = append(run, printNode(it.Task, it.Task.Line.Indent)...)
+				run = append(run, printNode(it.Task, it.Task.Line.Indent, d.format)...)
 				continue
 			}
 			flushRun()
@@ -368,19 +375,19 @@ func (d *Doc) Print() string {
 }
 
 // printNode writes a task line, its note and its subtasks.
-func printNode(n *Node, indent string) []string {
+func printNode(n *Node, indent string, f Format) []string {
 	l := n.Line
 	l.Indent = indent
-	out := []string{PrintLine(l)}
+	out := []string{f.printLine(l)}
 	for _, nl := range n.Note {
 		if strings.TrimSpace(nl) == "" {
 			out = append(out, "")
 			continue
 		}
-		out = append(out, indent+"  "+noteToFile(nl))
+		out = append(out, indent+"  "+f.noteToFile(nl))
 	}
 	for _, c := range n.Children {
-		out = append(out, printNode(c, indent+"  ")...)
+		out = append(out, printNode(c, indent+"  ", f)...)
 	}
 	return out
 }

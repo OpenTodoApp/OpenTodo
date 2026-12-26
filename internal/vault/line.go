@@ -66,8 +66,14 @@ var (
 type Line struct {
 	// Indent is the line's indentation: two spaces or one tab per nesting level.
 	Indent string
-	Done   bool
-	Title  string
+	// Bullet is the list marker when it is not `-`: `*` in the SilverBullet
+	// format, kept as written (vault-silverbullet).
+	Bullet string
+	// State is a custom checkbox state of the SilverBullet format (`DOING` in
+	// `- [DOING]`), kept as written while the task is open; "" otherwise.
+	State string
+	Done  bool
+	Title string
 	// Trailing is the text the vault does not understand (`⏳ 2026-10-24`,
 	// `[[links]]`, unknown inline fields), kept on the line after the title.
 	Trailing string
@@ -251,9 +257,13 @@ func recurText(s string) string {
 	return s
 }
 
+// fieldFunc recognises a field at the start of a string: fieldAt for the
+// Obsidian format, sbFieldAt for SilverBullet.
+type fieldFunc func(s string) (token, int, bool)
+
 // tokenize splits a task line's content into text, unknown and field tokens.
 // A backslash before a marker keeps it as text (the printer escapes titles).
-func tokenize(s string) []token {
+func tokenize(s string, fieldAt fieldFunc) []token {
 	var out []token
 	var text strings.Builder
 	flush := func() {
@@ -292,10 +302,15 @@ func tokenize(s string) []token {
 
 // ParseLine parses the content of a task line (after `- [ ] `).
 func ParseLine(indent string, done bool, content string) Line {
+	return parseTokens(indent, done, content, fieldAt)
+}
+
+// parseTokens parses a task line's content with the fields fieldAt knows.
+func parseTokens(indent string, done bool, content string, fieldAt fieldFunc) Line {
 	l := Line{Indent: indent, Done: done, ReadOnly: map[string]string{}, Has: map[string]bool{}}
 	var title, trailing []string
 	unknown := false
-	for _, tok := range tokenize(content) {
+	for _, tok := range tokenize(content, fieldAt) {
 		switch tok.kind {
 		case "text":
 			if t := strings.TrimSpace(tok.text); t != "" {
@@ -377,14 +392,15 @@ func ParseLine(indent string, done bool, content string) Line {
 
 // escapeTitle puts a backslash before every word of a title that the parser
 // would read as a field, so a printed title always parses back to itself.
-func escapeTitle(title string) string { return escapeFields(title, false) }
+func escapeTitle(title string) string { return escapeWith(title, false, fieldAt) }
 
 // escapeTrailing escapes the fields that the pieces of unknown text form when
 // they are joined ("[tz::0" and "]" around a field read back as a time zone),
 // and keeps the unknown text itself as it is.
-func escapeTrailing(text string) string { return escapeFields(text, true) }
+func escapeTrailing(text string) string { return escapeWith(text, true, fieldAt) }
 
-func escapeFields(title string, keepUnknown bool) string {
+// escapeWith escapes the fields fieldAt knows.
+func escapeWith(title string, keepUnknown bool, fieldAt fieldFunc) string {
 	var b strings.Builder
 	boundary := true
 	for i := 0; i < len(title); {

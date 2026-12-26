@@ -377,3 +377,38 @@ func TestVaultWhole(t *testing.T) {
 	}
 	h.mustRun("vault", "sync", dir, "--allow-trash")
 }
+
+// TestVaultInitSilverBullet: `--format silverbullet` writes SilverBullet
+// attributes and keeps a project's page beside its sub-projects' folder; a
+// whole vault and a TaskNotes folder stay Obsidian's (vault-silverbullet).
+func TestVaultInitSilverBullet(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.put("project", "work0001", map[string]any{"name": "Work", "color": "#10b981", "archived": false})
+	h.put("project", "laun0001", map[string]any{"name": "Launch", "color": "#10b981", "archived": false, "parent_id": "work0001"})
+	h.put("task", "stat0001", map[string]any{"title": "Submit statistics", "project_id": "work0001", "priority": 1})
+	if code, _, errb := h.run("vault", "init", t.TempDir(), "--format", "logseq"); code != ExitUsage || !strings.Contains(errb, "obsidian or silverbullet") {
+		t.Fatalf("unknown format: %d %q", code, errb)
+	}
+	whole := t.TempDir()
+	if code, _, errb := h.run("vault", "init", whole, "--whole", "--format", "silverbullet"); code != ExitUsage || !strings.Contains(errb, "Obsidian format only") {
+		t.Fatalf("whole: %d %q", code, errb)
+	}
+	if _, err := os.Stat(filepath.Join(whole, ".opentodo")); err == nil {
+		t.Fatal("refused init created state")
+	}
+	dir := filepath.Join(t.TempDir(), "Tasks")
+	h.mustRun("vault", "init", dir, "--format", "silverbullet")
+	if got := readFile(t, filepath.Join(dir, "Work.md")); !strings.Contains(got, `- [ ] Submit statistics [priority: 1] [ot: "stat0001"]`) {
+		t.Fatalf("Work.md:\n%s", got)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "Work", "Launch.md")); err != nil {
+		t.Fatalf("Work/Launch.md: %v", err)
+	}
+	if code, _, errb := h.run("vault", "tasknotes", t.TempDir(), "--vault", dir); code != ExitUsage || !strings.Contains(errb, "Obsidian format") {
+		t.Fatalf("tasknotes: %d %q", code, errb)
+	}
+	if code, _, errb := h.run("vault", "watch", dir, "--quiet", "-1s"); code != ExitUsage || !strings.Contains(errb, "--quiet") {
+		t.Fatalf("quiet: %d %q", code, errb)
+	}
+}

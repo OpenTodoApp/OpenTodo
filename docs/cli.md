@@ -547,13 +547,16 @@ The note tools work through the bridge too: `create_note`, `update_note` and `ap
 ```bash
 ot vault init ~/Notes/Tasks [--adopt]
 ot vault init ~/Notes --whole        # a whole Obsidian vault: folders are projects
+ot vault init ~/space/Tasks --format silverbullet   # SilverBullet attributes and pages
 ot vault sync [<dir>] [--dry-run] [--read-only] [--take-over] [--allow-trash] [--json]
 ot vault status [<dir>] [--json]
-ot vault watch [<dir>] [--take-over]
+ot vault watch [<dir>] [--take-over] [--quiet <duration>]
 ot vault notes on|off [--vault <dir>]
 ```
 
 A whole vault changes only task lines in your notes. A sync that would trash more than 20 tasks at once, or take out more than 20 lines of tasks deleted in the app, stops with `vault_trash`, exit 2, and changes nothing; `--allow-trash` runs it. See [Markdown vault](vault.md#a-whole-obsidian-vault).
+
+`--format silverbullet` writes SilverBullet attributes (`[due: "2026-12-21"]`, the id as `[ot: "…"]`) and keeps a project's page beside its sub-projects' folder; it can't be combined with `--whole`. `watch --quiet` reads a changed file only once it has not been saved for that long (1s, 10s in a SilverBullet vault). See [Markdown vault](vault.md#in-silverbullet).
 
 `ot vault notes` works offline and only changes the folder's state: `on` (the default for a new vault) writes every note on the next sync, `off` stops syncing `Notes/` and leaves its files. See [Markdown vault](vault.md#notes).
 

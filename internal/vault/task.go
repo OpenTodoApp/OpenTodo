@@ -127,7 +127,7 @@ func (e *engine) fileProj(m *mergeRun, pl place, baseP map[string]string) map[st
 	l := pl.node.Line
 	id := l.ID
 	bad := func(format string, args ...any) {
-		e.rep.warn("%s: %q: %s", pl.path, l.Title, fmt.Sprintf(format, args...))
+		e.rep.warn("%s: %q: %s", pl.path, l.Title, e.st.Format.names(fmt.Sprintf(format, args...)))
 	}
 	p, problems := LineFields(l)
 	for _, msg := range problems {
@@ -239,6 +239,14 @@ func (e *engine) mergeTask(m *mergeRun, pl place) error {
 		e.st.Extra[id] = pl.node.Line.Trailing
 	} else {
 		delete(e.st.Extra, id)
+	}
+	if l := pl.node.Line; l.Bullet != "" || l.State != "" {
+		if e.st.Marks == nil {
+			e.st.Marks = map[string]string{}
+		}
+		e.st.Marks[id] = l.Bullet + "|" + l.State
+	} else {
+		delete(e.st.Marks, id)
 	}
 	if e.fresh["task:"+id] {
 		e.createTask(m, pl)
