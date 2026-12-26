@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { applyLanguagePreference } from './i18n'
 import {
   customPriorityName, defaultPriorityName, PRIORITY_NAME_MAX, priorityAccessibleName, priorityKeysText, priorityName,
-  priorityShort, readPriorityNames, readWorkspacePriorityNames, resolvePriorityNames, setPriorityNames,
+  priorityShort, readPriorityNames, readWorkspacePriorityNames, resolvePriorityNames, setPriorityNames, workspaceNamesHidden,
 } from './priority'
 import { priorityNameValue, workspacePriorityNamesValue } from './priorityWrites'
 
@@ -95,6 +95,19 @@ describe('names per workspace (priority-names-per-workspace D1, D2)', () => {
     const row = { priority_name_1: 'Urgent', workspace_priority_names: stored }
     expect(resolvePriorityNames(row, 'orders', true)).toEqual(['', '', '', ''])
     expect(readWorkspacePriorityNames({ ...row, _e2ee: { raw: { workspace_priority_names: 'x' } } })).toEqual({})
+  })
+
+  it('"__proto__" and "constructor" are plain keys; inherited members are no workspace', () => {
+    const all = readWorkspacePriorityNames({ workspace_priority_names: '{"__proto__":["A"],"w":["B"]}' })
+    expect(Object.keys(all).sort()).toEqual(['__proto__', 'w'])
+    expect(resolvePriorityNames({ workspace_priority_names: '{"w":["B"]}' }, 'constructor')).toEqual(['', '', '', ''])
+    expect(resolvePriorityNames({ workspace_priority_names: '{"__proto__":["A"]}' }, '__proto__')).toEqual(['A', '', '', ''])
+  })
+
+  it('hidden from this device when locked or not decryptable', () => {
+    expect(workspaceNamesHidden({}, true)).toBe(true)
+    expect(workspaceNamesHidden({ _e2ee: { raw: { workspace_priority_names: 'x' } } }, false)).toBe(true)
+    expect(workspaceNamesHidden({ workspace_priority_names: '{}' }, false)).toBe(false)
   })
 
   it('the stored value: keys sorted, all-empty workspaces dropped, "" when none is left', () => {

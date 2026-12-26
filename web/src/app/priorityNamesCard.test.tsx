@@ -124,9 +124,11 @@ describe('a workspace\'s Priorities card (priority-names-per-workspace)', () => 
     expect(wsField(3).placeholder).toBe('Priority 3')
     expect(wsField(4).placeholder).toBe('No priority')
 
+    // Two fields typed in a row: both names kept (writes are queued on the stored row).
     await typeInto(wsField(1), 'Paid')
-    await waitFor(() => probe() === 'Paid|Important|Priority 3|No priority', 'orders names')
-    expect(JSON.parse((await db.userPrefs.get('me'))!.workspace_priority_names!)).toEqual({ orders: ['Paid', '', '', ''], other: ['Kept', '', '', ''] })
+    await typeInto(wsField(2), 'Deposit')
+    await waitFor(() => probe() === 'Paid|Deposit|Priority 3|No priority', 'orders names')
+    expect(JSON.parse((await db.userPrefs.get('me'))!.workspace_priority_names!)).toEqual({ orders: ['Paid', 'Deposit', '', ''], other: ['Kept', '', '', ''] })
     expect((await db.userPrefs.get('me'))?.priority_name_1).toBe('Urgent')
 
     await act(async () => { await switchTo('personal') })
@@ -135,7 +137,7 @@ describe('a workspace\'s Priorities card (priority-names-per-workspace)', () => 
     await waitFor(() => probe() === 'Urgent|Important|Priority 3|No priority', 'all workspaces')
 
     await act(async () => { await switchTo('orders') })
-    await waitFor(() => probe() === 'Paid|Important|Priority 3|No priority', 'back in orders')
+    await waitFor(() => probe() === 'Paid|Deposit|Priority 3|No priority', 'back in orders')
     await click(document.querySelector<HTMLButtonElement>('[data-testid="workspace-priorities"] [data-priority-names-reset]')!)
     await waitFor(async () => (await db.userPrefs.get('me'))?.workspace_priority_names === JSON.stringify({ other: ['Kept', '', '', ''] }), 'reset')
     await waitFor(() => probe() === 'Urgent|Important|Priority 3|No priority', 'inherited again')

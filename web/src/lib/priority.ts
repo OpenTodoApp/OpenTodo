@@ -78,11 +78,26 @@ export function readWorkspacePriorityNames(row: Row | null | undefined, locked =
     return {}
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
-  const out: Record<string, string[]> = {}
+  // No prototype: a stored "__proto__" or "constructor" key stays a plain entry.
+  const out: Record<string, string[]> = Object.create(null) as Record<string, string[]>
   for (const [ws, list] of Object.entries(parsed)) {
     if (Array.isArray(list)) out[ws] = [0, 1, 2, 3].map((i) => (typeof list[i] === 'string' ? list[i] as string : ''))
   }
   return out
+}
+
+/** A workspace's own names, or undefined; only its own key counts. */
+export function workspaceNamesOf(all: WorkspacePriorityNames, workspace: string): readonly string[] | undefined {
+  return Object.hasOwn(all, workspace) ? all[workspace] : undefined
+}
+
+/**
+ * Whether the stored names per workspace are hidden from this device: locked, or a
+ * value it cannot decrypt. Then nothing may be written, or the names of every other
+ * workspace would be replaced by this device's guess.
+ */
+export function workspaceNamesHidden(row: Row | null | undefined, locked: boolean): boolean {
+  return locked || !!row?._e2ee?.raw?.workspace_priority_names
 }
 
 /**
@@ -92,7 +107,7 @@ export function readWorkspacePriorityNames(row: Row | null | undefined, locked =
  */
 export function resolvePriorityNames(row: Row | null | undefined, workspace: string | null, locked = false): Names {
   const general = readPriorityNames(row, locked)
-  const own = workspace ? readWorkspacePriorityNames(row, locked)[workspace] : undefined
+  const own = workspace ? workspaceNamesOf(readWorkspacePriorityNames(row, locked), workspace) : undefined
   if (!own) return general
   const one = (i: number): string => shown(own[i]) || general[i]
   return [one(0), one(1), one(2), one(3)]

@@ -9,7 +9,7 @@
 import { useState } from 'react'
 import { useUserPrefsRow, useWorkspaceState } from '../lib/localData'
 import { useEncryption } from '../lib/e2ee'
-import { defaultPriorityName, PRIORITY_NAME_MAX, readPriorityNames, readWorkspacePriorityNames } from '../lib/priority'
+import { defaultPriorityName, PRIORITY_NAME_MAX, readPriorityNames, readWorkspacePriorityNames, workspaceNamesHidden, workspaceNamesOf } from '../lib/priority'
 import { priorityNameValue, resetPriorityNames, resetWorkspacePriorityNames, setPriorityName, setWorkspacePriorityName } from '../lib/priorityWrites'
 import { cardCopy, noticeCopy } from '../lib/settingsCopy'
 import { t } from '../lib/i18n'
@@ -40,19 +40,20 @@ export function PrioritiesSection() {
 
 /**
  * A workspace's own names (priority-names-per-workspace D3), with the general names
- * as placeholders; only with two or more workspaces, like Show in All workspaces.
+ * as placeholders; only with two or more workspaces, like Show in All workspaces, and
+ * not while the stored names are hidden from this device.
  */
 export function WorkspacePrioritiesSection({ workspace }: { workspace: string }) {
   const row = useUserPrefsRow()
   const state = useWorkspaceState()
   const enc = useEncryption()
-  if (state.list.length < 2 || row === undefined) return null
-  const locked = enc.enabled && !enc.unlocked
-  const own = locked ? undefined : readWorkspacePriorityNames(row)[workspace]
-  const general = readPriorityNames(row, locked)
+  // Hidden while the stored names are (locked, or not decryptable here): what the card shows is what it writes.
+  if (state.list.length < 2 || row === undefined || workspaceNamesHidden(row, enc.enabled && !enc.unlocked)) return null
+  const own = workspaceNamesOf(readWorkspacePriorityNames(row), workspace)
+  const general = readPriorityNames(row)
   return (
     <PrioritiesView copy="workspace-priorities" names={own ?? ['', '', '', '']} placeholders={LEVELS.map((n) => general[n - 1] || defaultPriorityName(n))}
-      onChange={(n, text) => act(setWorkspacePriorityName(row, workspace, n, text))} onReset={() => act(resetWorkspacePriorityNames(row, workspace))} />
+      onChange={(n, text) => act(setWorkspacePriorityName(workspace, n, text))} onReset={() => act(resetWorkspacePriorityNames(workspace))} />
   )
 }
 
