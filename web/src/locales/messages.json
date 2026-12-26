@@ -24583,6 +24583,9 @@
   "Your name, email and profile picture are account data and are never encrypted.": [
     "web/src/app/EncryptionPanel.tsx"
   ],
+  "Your names for the levels in this workspace. Only you see them.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Your new recovery codes": [
     "web/src/app/TwoFactorPanel.tsx"
   ],

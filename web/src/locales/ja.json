@@ -8469,5 +8469,6 @@
   "This habit is in a shared project. Its members already see it.": "この習慣は共有プロジェクトにあります。メンバーはすでに見られます。",
   "You already waved today.": "今日はもう手を振りました。",
   "You are done today": "あなたは今日達成",
-  "Use one of mine": "自分の習慣を使う"
+  "Use one of mine": "自分の習慣を使う",
+  "Your names for the levels in this workspace. Only you see them.": "このワークスペースでの優先度の名前です。あなただけに表示されます。"
 }

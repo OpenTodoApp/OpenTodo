@@ -8469,5 +8469,6 @@
   "{name}, last seven days": "{name}, últimos siete días",
   "{name}’s habit is not shared right now.": "El hábito de {name} no se comparte ahora mismo.",
   "You are done today": "Tú ya has cumplido hoy",
-  "Use one of mine": "Usar uno de los míos"
+  "Use one of mine": "Usar uno de los míos",
+  "Your names for the levels in this workspace. Only you see them.": "Tus nombres para los niveles en este espacio de trabajo. Solo tú los ves."
 }

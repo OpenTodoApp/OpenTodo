@@ -8469,5 +8469,6 @@
   "{name}, last seven days": "{name}, últims set dies",
   "{name}’s habit is not shared right now.": "L’hàbit de {name} no es comparteix ara mateix.",
   "You are done today": "Tu ja ho has fet avui",
-  "Use one of mine": "Fes servir un dels meus"
+  "Use one of mine": "Fes servir un dels meus",
+  "Your names for the levels in this workspace. Only you see them.": "Els teus noms per als nivells en aquest espai de treball. Només els veus tu."
 }

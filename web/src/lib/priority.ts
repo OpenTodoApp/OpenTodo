@@ -8,7 +8,9 @@
 // during render (setPriorityNames) and bumps the resolved date-time version, so
 // every list, row and menu that follows the date format follows the names too.
 // Every place that shows a level to a person reads it here (ui-lint keeps the raw
-// "Priority {n}" message in this file).
+// "Priority {n}" message in this file). A workspace may rename levels for the
+// person (OpenSpec change priority-names-per-workspace): the snapshot then holds
+// the current workspace's names, resolved by resolvePriorityNames.
 import { t } from './i18n'
 import { resettable } from './moduleState'
 import type { UserPrefs } from './types'
@@ -44,11 +46,71 @@ export function readPriorityNames(row: Row | null | undefined, locked = false): 
   const one = (n: 1 | 2 | 3 | 4): string => {
     const f = `priority_name_${n}` as const
     const v = row?.[f]
-    if (locked || typeof v !== 'string' || row?._e2ee?.raw?.[f]) return ''
-    const chars = [...v.replace(/\s+/g, ' ').trim()]
-    return chars.length > PRIORITY_NAME_MAX ? `${chars.slice(0, PRIORITY_NAME_MAX).join('')}…` : chars.join('')
+    if (locked || row?._e2ee?.raw?.[f]) return ''
+    return shown(v)
   }
   return [one(1), one(2), one(3), one(4)]
+}
+
+/** One stored name as shown: one line, trimmed, cut to 24 characters with an ellipsis. */
+function shown(v: unknown): string {
+  if (typeof v !== 'string') return ''
+  const chars = [...v.replace(/\s+/g, ' ').trim()]
+  return chars.length > PRIORITY_NAME_MAX ? `${chars.slice(0, PRIORITY_NAME_MAX).join('')}…` : chars.join('')
+}
+
+/** The names a workspace gives the levels, by workspace id; '' in a slot inherits the general name. */
+export type WorkspacePriorityNames = Readonly<Record<string, readonly string[]>>
+
+/**
+ * The stored names per workspace (priority-names-per-workspace D1), as stored (not
+ * trimmed): anything but an object of lists reads as none, a slot that is not a
+ * string as empty. A value this device cannot decrypt, or any value while
+ * `locked`, reads as none.
+ */
+export function readWorkspacePriorityNames(row: Row | null | undefined, locked = false): WorkspacePriorityNames {
+  const v = row?.workspace_priority_names
+  if (locked || typeof v !== 'string' || !v || row?._e2ee?.raw?.workspace_priority_names) return {}
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(v)
+  } catch {
+    return {}
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+  // No prototype: a stored "__proto__" or "constructor" key stays a plain entry.
+  const out: Record<string, string[]> = Object.create(null) as Record<string, string[]>
+  for (const [ws, list] of Object.entries(parsed)) {
+    if (Array.isArray(list)) out[ws] = [0, 1, 2, 3].map((i) => (typeof list[i] === 'string' ? list[i] as string : ''))
+  }
+  return out
+}
+
+/** A workspace's own names, or undefined; only its own key counts. */
+export function workspaceNamesOf(all: WorkspacePriorityNames, workspace: string): readonly string[] | undefined {
+  return Object.hasOwn(all, workspace) ? all[workspace] : undefined
+}
+
+/**
+ * Whether the stored names per workspace are hidden from this device: locked, or a
+ * value it cannot decrypt. Then nothing may be written, or the names of every other
+ * workspace would be replaced by this device's guess.
+ */
+export function workspaceNamesHidden(row: Row | null | undefined, locked: boolean): boolean {
+  return locked || !!row?._e2ee?.raw?.workspace_priority_names
+}
+
+/**
+ * The four names that apply in `workspace` (D2): for each level the workspace's
+ * own name, else the general one, else '' (the default). `null` (All workspaces,
+ * or a workspace not known yet) applies the general names.
+ */
+export function resolvePriorityNames(row: Row | null | undefined, workspace: string | null, locked = false): Names {
+  const general = readPriorityNames(row, locked)
+  const own = workspace ? workspaceNamesOf(readWorkspacePriorityNames(row, locked), workspace) : undefined
+  if (!own) return general
+  const one = (i: number): string => shown(own[i]) || general[i]
+  return [one(0), one(1), one(2), one(3)]
 }
 
 /** Replaces the snapshot (DateTimePrefsProvider; tests). */

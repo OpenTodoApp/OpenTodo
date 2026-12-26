@@ -8469,5 +8469,6 @@
   "{name}, last seven days": "{name}，最近七天",
   "{name}’s habit is not shared right now.": "{name} 的习惯目前未共享。",
   "You are done today": "你今天已完成",
-  "Use one of mine": "用我已有的习惯"
+  "Use one of mine": "用我已有的习惯",
+  "Your names for the levels in this workspace. Only you see them.": "你在此工作区中为各级别起的名称。只有你能看到。"
 }

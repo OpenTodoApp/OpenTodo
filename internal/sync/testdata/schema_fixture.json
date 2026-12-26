@@ -464,7 +464,8 @@
       "upcoming_subtasks",
       "upcoming_today",
       "week_start",
-      "welcome"
+      "welcome",
+      "workspace_priority_names"
     ],
     "view": [
       "card_notes",
@@ -596,7 +597,8 @@
       "priority_name_2",
       "priority_name_3",
       "priority_name_4",
-      "quick_queries"
+      "quick_queries",
+      "workspace_priority_names"
     ],
     "view": [
       "name",

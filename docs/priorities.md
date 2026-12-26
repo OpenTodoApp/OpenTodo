@@ -21,6 +21,10 @@ Every task starts at the fourth level, and while that level has no name of yours
 
 Open **Settings → Tasks → Priorities** and type a name beside each level's colour. It applies as you type, on all your devices, offline too. A name is one line of up to 24 characters. Leave a field empty for the default, or choose **Reset** to bring back all four.
 
+## Other names in a workspace
+
+A workspace can give the levels its own words: in *Orders*, priority 1 can be *Paid* and priority 2 *Deposit*, while your personal workspace keeps *Urgent* and *Important*. Open **Settings → Workspaces**, choose the workspace, and in **General** type the names under **Priorities**. An empty field keeps the name from Settings → Tasks → Priorities, shown in grey; **Reset** brings that workspace back to them. The names follow the workspace you are in; **All workspaces** shows the names from Settings → Tasks → Priorities. The card shows once you have two workspaces, and the names there are yours alone, like the others.
+
 ## Where the names show
 
 Wherever a priority does: the task's facts and the priority menus, the quick-add chips, list groups and board columns grouped by priority, the filter builder ("Priority is Must"), bulk actions, the command bar, the shortcut sheet and the assistant's proposals. A screen reader hears the name and the number ("Must, priority 1"). Colours and order stay the same, and no task changes: a task's priority is still the number.
