@@ -9,6 +9,7 @@ import { habitGoal, habitStep, habitTarget, threadDays, type HabitOptions, type 
 import { targetThread } from '../../lib/habitTargets'
 import { noteDatesOf } from '../../lib/habitNotes'
 import { t } from '../../lib/i18n'
+import { keysOf } from '../../lib/shortcuts'
 import type { Task } from '../../lib/types'
 import { Icon, Tooltip, type HueName, ActionMenu, type ActionItem } from '../../ui'
 import { formatDate } from '../../lib/dates'
@@ -58,7 +59,7 @@ export function checkInItems(series: Task, state: CheckState, today: string): Ac
   if (state === 'kept') return []
   return [
     { kind: 'action', id: 'done', label: t('Check in'), icon: 'check', shortcut: 'Space', onSelect: () => checkInWithUndo(series.id, false) },
-    { kind: 'action', id: 'tiny', label: series.habit_tiny ? t('Log the tiny version: {tiny}', { tiny: series.habit_tiny }) : t('Log the tiny version'), icon: 'circle', shortcut: 'Shift+Space', onSelect: () => checkInWithUndo(series.id, true) },
+    { kind: 'action', id: 'tiny', label: series.habit_tiny ? t('Log the tiny version: {tiny}', { tiny: series.habit_tiny }) : t('Log the tiny version'), icon: 'circle', shortcut: keysOf('habits.tiny'), onSelect: () => checkInWithUndo(series.id, true) },
     ...(state === 'due' && !habitTarget(series) ? [{ kind: 'action' as const, id: 'skip', label: t('Skip this day'), icon: 'arrow-right' as const, onSelect: () => skipWithUndo(series.id) }] : []),
   ]
 }

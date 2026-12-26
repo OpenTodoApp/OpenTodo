@@ -4,6 +4,9 @@
 import { createContext, useContext, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
 import { Kbd } from './Kbd'
+import { composing } from '../lib/composeKey'
+import { isTypingTarget } from '../lib/shortcuts'
+import { useMenuShortcuts } from './menuShortcuts'
 
 /** Set by the overlay Menu (kind="menu"): closes it and returns focus to the trigger. */
 export const MenuCloseContext = createContext<(() => void) | null>(null)
@@ -20,7 +23,7 @@ export interface MenuItemProps {
   label: string
   onSelect: () => void
   icon?: IconName
-  /** Keyboard shortcut hint, e.g. "R" or "Shift+D"; shown right-aligned and announced. */
+  /** Keyboard shortcut, e.g. "r" or "Shift+D"; activates the item in the menu and is shown and announced. */
   shortcut?: string
   /** Secondary text, e.g. why the item is unavailable. */
   description?: string
@@ -98,21 +101,31 @@ export function nextIndex(key: string, current: number, count: number): number |
 }
 
 /**
- * Keyboard model for menus: ↑/↓ wrap, Home/End, type-ahead (500 ms buffer),
- * disabled items skipped. Returns the keydown handler for the menu's container.
+ * Keyboard model for menus: advertised shortcuts, ↑/↓ wrap, Home/End, type-ahead (500 ms buffer),
+ * disabled items skipped. Returns the keyboard and focus handlers for the menu overlay.
  */
 export function useRovingMenu() {
   const buffer = useRef({ text: '', at: 0 })
-  return (e: KeyboardEvent<HTMLElement>) => {
+  const shortcuts = useMenuShortcuts()
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.defaultPrevented || composing(e) || isTypingTarget(e.target)) { shortcuts.clear(); return }
     const items = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)')]
+    const commandModifier = e.ctrlKey || e.altKey || e.metaKey
+    const modified = commandModifier || e.shiftKey
     const current = items.indexOf(document.activeElement as HTMLButtonElement)
-    const step = nextIndex(e.key, current, items.length)
+    const step = modified ? null : nextIndex(e.key, current, items.length)
     if (step !== null) {
+      shortcuts.clear()
       e.preventDefault()
       items[step].focus()
       return
     }
-    if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.key === 'Tab' || e.key === 'Escape' || (!modified && (e.key === 'Enter' || e.key === ' '))) {
+      shortcuts.clear()
+      return
+    }
+    if (shortcuts.handle(e, items)) { buffer.current = { text: '', at: 0 }; return }
+    if (e.key.length === 1 && /\S/.test(e.key) && !commandModifier) {
       const now = Date.now()
       buffer.current = { text: now - buffer.current.at > 500 ? e.key.toLowerCase() : buffer.current.text + e.key.toLowerCase(), at: now }
       const q = buffer.current.text
@@ -125,4 +138,5 @@ export function useRovingMenu() {
       }
     }
   }
+  return { onKeyDown, onBlur: shortcuts.clear }
 }
