@@ -692,12 +692,12 @@ describe('workspace-scoped widget publication (android-view-widget)', () => {
       platform: 'android', bridge: 1, capabilities: ['widgets'], app: '1.28.0',
       publishWidget: json => sent.push(JSON.parse(json)),
     }
-    for (const props of [{}, { schema: 2 }, { schema: 3, platform: 'ios' as const }, { schema: 3 }, { clearWidgets: () => {} }]) {
+    for (const props of [{}, { schema: 2 }, { schema: 3 }, { schema: 4, platform: 'ios' as const }, { schema: 4 }, { clearWidgets: () => {} }]) {
       window.opentodoShell = { ...receiver, ...props }
       await publishToday(NOW)
     }
-    expect(sent.map(w => w.workspaceInboxes?.length)).toEqual([undefined, undefined, undefined, 2, 2])
-    expect(sent.map(w => w.workspaces?.length)).toEqual([undefined, undefined, undefined, 2, 2])
+    expect(sent.map(w => w.workspaceInboxes?.length)).toEqual([undefined, undefined, undefined, undefined, 2, 2])
+    expect(sent.map(w => w.workspaces?.length)).toEqual([undefined, undefined, undefined, undefined, 2, 2])
   })
 
   it('rechecks lock and sign-out after reading the widget lists', async () => {
@@ -705,7 +705,7 @@ describe('workspace-scoped widget publication (android-view-widget)', () => {
     await db.workspaces.bulkPut([...wsState.list])
     const sent: ShellWidgetData[] = []
     window.opentodoShell = {
-      platform: 'android', bridge: 1, schema: 3, capabilities: ['widgets'], app: '1.28.0',
+      platform: 'android', bridge: 1, schema: 4, capabilities: ['widgets'], app: '1.30.0',
       publishWidget: json => sent.push(JSON.parse(json)),
     }
     const locking = publishToday(NOW)

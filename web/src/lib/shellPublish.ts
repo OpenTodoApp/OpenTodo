@@ -738,9 +738,9 @@ export async function publishToday(now = Date.now()): Promise<void> {
   const inboxDisplay = listDisplayOf('inbox', prefs)
   // The rows' subtask counts, over every stored row as the app's lists count them (widget-rows-like-app D1).
   const progress = progressMap(tasks)
-  // Only Android displays workspace slices (contract 3). Hidden runs omit schema but expose clearWidgets.
+  // Only Android displays workspace slices (contract 4). Hidden runs omit schema but expose clearWidgets.
   const receiver = shell()
-  const scoped = receiver?.platform === 'android' && (receiver.schema == null ? !!receiver.clearWidgets : receiver.schema >= 3)
+  const scoped = receiver?.platform === 'android' && (receiver.schema == null ? !!receiver.clearWidgets : receiver.schema >= 4)
   const partition = scoped && workspaces.list.length > 0 ? new Partition(workspaces.defaultId, workspaces.list.map((w) => w.id), projects, tasks) : undefined
   const scoreOf = (pool: readonly Task[]) => inboxUrgency(pool, today, viewerZone(), currentDayStart())
   const liveLabels = labels.filter((l) => !l.deleted_at)

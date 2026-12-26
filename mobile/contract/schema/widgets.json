@@ -392,7 +392,7 @@
         "id"
       ],
       "additionalProperties": false,
-      "x-since": 3
+      "x-since": 4
     },
     "ShellWidgetWorkspaceInbox": {
       "description": "One workspace's Inbox slice for workspace-scoped widgets (android-view-widget D1). Locked: workspaceId and count, no rows.",
@@ -444,7 +444,7 @@
         "tasks"
       ],
       "additionalProperties": false,
-      "x-since": 3
+      "x-since": 4
     },
     "ShellWidgetBadge": {
       "description": "The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge.",

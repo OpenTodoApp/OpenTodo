@@ -2771,7 +2771,7 @@ export const DEFS: Record<string, Node> = {
       "id"
     ],
     "additionalProperties": false,
-    "x-since": 3
+    "x-since": 4
   },
   "ShellWidgetWorkspaceInbox": {
     "type": "object",
@@ -2820,7 +2820,7 @@ export const DEFS: Record<string, Node> = {
       "tasks"
     ],
     "additionalProperties": false,
-    "x-since": 3
+    "x-since": 4
   },
   "ShellWidgetBadge": {
     "type": "object",
