@@ -2275,6 +2275,10 @@ export const DEFS: Record<string, Node> = {
       "project": {
         "type": "string"
       },
+      "workspaceId": {
+        "type": "string",
+        "maxLength": 200
+      },
       "priority": {
         "type": "integer"
       },
@@ -2317,6 +2321,10 @@ export const DEFS: Record<string, Node> = {
       },
       "project": {
         "type": "string"
+      },
+      "workspaceId": {
+        "type": "string",
+        "maxLength": 200
       },
       "priority": {
         "type": "integer"
@@ -2555,6 +2563,10 @@ export const DEFS: Record<string, Node> = {
       "name": {
         "type": "string"
       },
+      "workspaceId": {
+        "type": "string",
+        "maxLength": 200
+      },
       "count": {
         "type": "integer"
       },
@@ -2573,6 +2585,78 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 0
+  },
+  "ShellWidgetWorkspace": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string"
+      },
+      "default": {
+        "type": "boolean"
+      },
+      "hidden": {
+        "const": true
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellWidgetWorkspaceInbox": {
+    "type": "object",
+    "properties": {
+      "workspaceId": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "count": {
+        "type": "integer"
+      },
+      "tasks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetInboxRow"
+        },
+        "maxItems": 50
+      },
+      "todayCount": {
+        "type": "integer"
+      },
+      "doneToday": {
+        "type": "integer"
+      },
+      "todayTasks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetTodayRow"
+        },
+        "maxItems": 50
+      },
+      "upcoming": {
+        "$ref": "#/$defs/ShellWidgetUpcoming"
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetProject"
+        },
+        "maxItems": 50
+      }
+    },
+    "required": [
+      "workspaceId",
+      "count",
+      "tasks"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
   },
   "ShellWidgetBadge": {
     "type": "object",
@@ -2657,6 +2741,20 @@ export const DEFS: Record<string, Node> = {
         "type": "array",
         "items": {
           "$ref": "#/$defs/ShellWidgetProject"
+        },
+        "maxItems": 50
+      },
+      "workspaces": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetWorkspace"
+        },
+        "maxItems": 50
+      },
+      "workspaceInboxes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetWorkspaceInbox"
         },
         "maxItems": 50
       },

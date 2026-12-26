@@ -148,4 +148,11 @@
     <string name="widget_menu_refreshing">Widget wird aktualisiert…</string>
     <string name="widget_menu_configure">Widget-Einstellungen</string>
     <string name="widget_menu_open">In OpenTodo öffnen</string>
+    <string name="widget_view">Ansicht</string>
+    <string name="widget_view_description">Aufgaben aus Arbeitsbereichen und Ansichten kombinieren</string>
+    <string name="widget_view_choose">Ansichten wählen</string>
+    <string name="widget_view_workspace">Arbeitsbereiche</string>
+    <string name="widget_view_all_workspaces">Alle Arbeitsbereiche</string>
+    <string name="widget_view_save">Speichern</string>
+    <string name="widget_view_empty">Keine passenden Aufgaben.</string>
 </resources>

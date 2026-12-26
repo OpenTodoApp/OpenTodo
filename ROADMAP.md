@@ -429,6 +429,7 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | [`native-list-move`](openspec/changes/native-list-move/) | Drag a task to another day, part of the day, project group or section in the native lists, written as the web list's drop | [#3363](https://github.com/OpenTodoApp/opentodo/issues/3363) |
 | [`native-list-menus`](openspec/changes/native-list-menus/) | More options opens the web list's whole menu over a native list; Today's Display options; a section's menu and Add a section | [#3364](https://github.com/OpenTodoApp/opentodo/issues/3364), [#3365](https://github.com/OpenTodoApp/opentodo/issues/3365), [#3368](https://github.com/OpenTodoApp/opentodo/issues/3368) |
 | [`native-default`](openspec/changes/archive/2026-12-18-native-default/) | **Shipped.** Native screens on by default in the Android and iOS apps; the switch stays as the way back | |
+| [`view-workspace-picker`](openspec/changes/archive/2026-12-24-view-workspace-picker/) | **Shipped.** The Android View widget combines lists with separate workspace choices for Today, Upcoming and Inbox and a shared progress ring. | |
 | [`native-row-details`](openspec/changes/native-row-details/) | Native rows follow Show on rows (start, estimate, energy, assignee, origin) and the row layout: Detailed rows show every fact and the start of the notes | #3344, #3367 |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | |
 

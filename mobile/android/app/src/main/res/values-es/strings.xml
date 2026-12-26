@@ -148,4 +148,11 @@
     <string name="widget_menu_refreshing">Actualizando widget…</string>
     <string name="widget_menu_configure">Ajustes del widget</string>
     <string name="widget_menu_open">Abrir en OpenTodo</string>
+    <string name="widget_view">Vista</string>
+    <string name="widget_view_description">Combina tareas de varios espacios y vistas</string>
+    <string name="widget_view_choose">Elegir vistas</string>
+    <string name="widget_view_workspace">Espacios de trabajo</string>
+    <string name="widget_view_all_workspaces">Todos los espacios</string>
+    <string name="widget_view_save">Guardar</string>
+    <string name="widget_view_empty">No hay tareas coincidentes.</string>
 </resources>

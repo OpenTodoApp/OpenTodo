@@ -2,8 +2,11 @@
 // What the web app hands a native shell (OpenSpec change native-shells, "Reminders
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { installShellLinks, type OpenTodoShell } from './shell'
-import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellViews, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, widgetTasks } from './shellPublish'
+import { bumpLocalEpoch, useDatabase } from './db'
+import { publishEncryption } from './e2ee'
+import { installShellLinks, type OpenTodoShell, type ShellWidgetData } from './shell'
+import { inboxUrgency, publishToday, shellCalendar, shellCompleted, shellInbox, shellProjects, shellViews, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, shellWorkspaceInboxes, shellWorkspaces, widgetTasks } from './shellPublish'
+import { Partition } from './workspaces'
 import { progressMap } from './subtasks'
 import type { Label, Project, Reminder, Task, View, Workspace } from './types'
 import type { WorkspaceState } from './workspaces'
@@ -616,10 +619,11 @@ describe('external links in a shell', () => {
   })
 })
 
+const view = (id: string, query: string, position: number, extra: Partial<View> = {}) =>
+  ({ id, name: `View ${id}`, query, kind: 'list', position, created_at: 0, deleted_at: null, panels: [], ...extra }) as unknown as View
+
 // widget-saved-view (GitHub issue #3272): saved list views for the Project widget.
 describe('the Project widget\'s saved views (widget-saved-view)', () => {
-  const view = (id: string, query: string, position: number, extra: Partial<View> = {}) =>
-    ({ id, name: `View ${id}`, query, kind: 'list', position, created_at: 0, deleted_at: null, panels: [], ...extra }) as unknown as View
   const label = { id: 'l-today', name: 'today', color: '#000', position: 0, created_at: 0, deleted_at: null } as unknown as Label
   const tasks = [
     task('picked', { labels: ['l-today'], priority: 1 } as Partial<Task>),
@@ -643,5 +647,180 @@ describe('the Project widget\'s saved views (widget-saved-view)', () => {
 
   it('locked: ids and counts only', () => {
     expect(shellViews(tasks, [view('b', '@today', 0)], ctx, true)).toEqual([{ id: 'b', count: 1, tasks: [] }])
+  })
+})
+
+describe('workspace-scoped widget publication (android-view-widget)', () => {
+  const wsState: WorkspaceState = {
+    current: 'w-personal',
+    defaultId: 'w-personal',
+    list: [
+      { id: 'w-personal', name: 'Personal', default: true, role: 'owner', icon: '', color: '', ownerId: 'owner' },
+      { id: 'w-work', name: 'Work', default: false, role: 'owner', icon: '', color: '', ownerId: 'owner' },
+    ],
+  }
+
+  afterEach(() => {
+    delete window.opentodoShell
+    publishEncryption({ enabled: false, unlocked: false })
+  })
+
+  it('sends workspace data only to Android shells that support the View widget, including background runs', async () => {
+    const db = useDatabase('widget-bridge')
+    await db.workspaces.bulkPut([...wsState.list])
+    const sent: ShellWidgetData[] = []
+    const receiver: OpenTodoShell = {
+      platform: 'android', bridge: 1, capabilities: ['widgets'], app: '1.28.0',
+      publishWidget: json => sent.push(JSON.parse(json)),
+    }
+    for (const props of [{}, { schema: 2 }, { schema: 3, platform: 'ios' as const }, { schema: 3 }, { clearWidgets: () => {} }]) {
+      window.opentodoShell = { ...receiver, ...props }
+      await publishToday(NOW)
+    }
+    expect(sent.map(w => w.workspaceInboxes?.length)).toEqual([undefined, undefined, undefined, 2, 2])
+    expect(sent.map(w => w.workspaces?.length)).toEqual([undefined, undefined, undefined, 2, 2])
+  })
+
+  it('rechecks lock and sign-out after reading the widget lists', async () => {
+    const db = useDatabase('widget-session')
+    await db.workspaces.bulkPut([...wsState.list])
+    const sent: ShellWidgetData[] = []
+    window.opentodoShell = {
+      platform: 'android', bridge: 1, schema: 3, capabilities: ['widgets'], app: '1.28.0',
+      publishWidget: json => sent.push(JSON.parse(json)),
+    }
+    const locking = publishToday(NOW)
+    publishEncryption({ enabled: true, unlocked: false })
+    await locking
+    expect(sent[0].locked).toBe(true)
+    expect(sent[0].workspaces).toEqual([{ id: 'w-personal' }, { id: 'w-work' }])
+    const signingOut = publishToday(NOW)
+    bumpLocalEpoch()
+    await signingOut
+    expect(sent).toHaveLength(1)
+  })
+
+  it('publishes workspaceId on Today, Upcoming, Projects, and per-workspace Inboxes when unlocked', () => {
+    const projects = [
+      { id: 'p-work', name: 'Roadmap', parent_id: null, position: 1, archived: false, deleted_at: null, workspace_id: 'w-work' } as Project,
+    ]
+    const tasks = [
+      task('t-personal', { title: 'Buy milk', due: { date: '2026-04-20' } }),
+      task('t-work', { title: 'Ship feature', project_id: 'p-work', due: { date: '2026-04-20' } }),
+      task('t-up', { title: 'Review', project_id: 'p-work', due: { date: '2026-04-22' } }),
+      task('i-personal', { title: 'Sort mail' }),
+      task('i-work', { title: 'Triage PR', workspace_id: 'w-work' }),
+    ]
+    const partition = new Partition(wsState.defaultId, wsState.list.map((w) => w.id), projects, tasks)
+
+    const today = shellWidget(tasks, '2026-04-20', 1000, false, null, projects, undefined, [], partition)
+    expect(today.tasks.find((r) => r.id === 't-personal')?.workspaceId).toBe('w-personal')
+    expect(today.tasks.find((r) => r.id === 't-work')?.workspaceId).toBe('w-work')
+
+    const up = shellUpcoming(tasks, '2026-04-20', false, null, projects, undefined, {}, partition)
+    expect(up.tasks.find((r) => r.id === 't-up')?.workspaceId).toBe('w-work')
+
+    const projs = shellProjects(tasks, projects, false, undefined, undefined, partition)
+    expect(projs[0].workspaceId).toBe('w-work')
+
+    expect(shellWorkspaces(wsState, false)).toEqual([
+      { id: 'w-personal', name: 'Personal', default: true },
+      { id: 'w-work', name: 'Work' },
+    ])
+    const inboxes = shellWorkspaceInboxes(tasks, tasks, false, { workspaces: wsState, projects })
+    expect(inboxes).toEqual([
+      { workspaceId: 'w-personal', count: 1, tasks: [{ id: 'i-personal', title: 'Sort mail', priority: 4 }] },
+      { workspaceId: 'w-work', count: 1, tasks: [{ id: 'i-work', title: 'Triage PR', priority: 4 }] },
+    ])
+  })
+
+  it('publishes the Statistics count for each workspace without exposing progress while locked', () => {
+    const today = '2026-10-22'
+    const now = new Date(2026, 9, 22, 12).getTime()
+    const projects = [{ id: 'shared', name: 'Launch', workspace_id: 'w-work' } as Project]
+    const memberships = [{ projectId: 'shared' }]
+    const tasks = [
+      task('personal', { completed_at: now }),
+      task('work', { workspace_id: 'w-work', completed_at: now }),
+      task('mine', { project_id: 'shared', completed_by: 'me', completed_at: now }),
+      task('theirs', { project_id: 'shared', completed_by: 'other', completed_at: now }),
+      task('skipped', { completed_at: now, skipped: true }),
+      task('sample', { completed_at: now, sample: true }),
+      task('yesterday', { completed_at: now - 24 * HOUR }),
+    ]
+    const partition = new Partition(wsState.defaultId, wsState.list.map(w => w.id), projects, tasks)
+    const slices = (locked: boolean) => shellWorkspaceInboxes([], tasks, locked, {
+      workspaces: wsState, projects, memberships, schedule: { today, now, me: 'me', partition },
+    })
+    expect(slices(false).map(s => s.doneToday)).toEqual([1, 2])
+    expect(shellCompleted(tasks, projects, memberships, 'me', today, false).today).toBe(3)
+    expect(slices(true).every(s => !('doneToday' in s))).toBe(true)
+  })
+
+  it('uses the account’s All workspaces exclusions even while one workspace is open', () => {
+    const prefs = { all_workspaces_hidden: '["w-work","gone"]' }
+    expect(shellWorkspaces(wsState, false, prefs)).toEqual([
+      { id: 'w-personal', name: 'Personal', default: true },
+      { id: 'w-work', name: 'Work', hidden: true },
+    ])
+    expect(shellWorkspaces(wsState, true, prefs)).toEqual([{ id: 'w-personal' }, { id: 'w-work' }])
+    expect(shellWorkspaces({ ...wsState, current: 'w-work' }, false, { all_workspaces_hidden: '[]' }).some(w => w.hidden)).toBe(false)
+  })
+
+  it('evaluates saved lists inside their workspace before limiting rows, without changing the Project widget', () => {
+    const tasks = Array.from({ length: 25 }, (_, i) => task('a' + i, { priority: 1 }))
+    tasks.push(task('work', { priority: 1, workspace_id: 'w-work' }))
+    const views = [
+      view('work-list', 'p1', 0, { workspace_id: 'w-work' }),
+      view('home-list', 'p1', 1),
+      view('board', '', 2, { kind: 'dashboard', workspace_id: 'w-work' }),
+    ]
+    const partition = new Partition(wsState.defaultId, wsState.list.map((w) => w.id), [], tasks)
+    const schedule = { today: '2026-04-20', now: NOW, partition, views, labels: [] }
+    const slices = (locked: boolean) => shellWorkspaceInboxes(tasks, tasks, locked, { workspaces: wsState, schedule })
+    const [personal, work] = slices(false)
+    expect(personal.views?.map(v => [v.id, v.count, v.tasks.length])).toEqual([['home-list', 25, 20]])
+    expect(work.views?.map(v => [v.id, v.count, v.tasks.map(t => t.id)])).toEqual([['work-list', 1, ['work']]])
+    expect(slices(true).every(s => !s.views)).toBe(true)
+    expect(shellViews(tasks, views, { today: schedule.today, labels: [], projects: [] }, false)[0].count).toBe(26)
+  })
+
+  it('counts a multi-label task once before capping a workspace’s saved list', () => {
+    const labels = ['a', 'b'].map((id, position) => ({ id, name: id, position } as Label))
+    const tasks = Array.from({ length: 11 }, (_, i) => task('t' + i, { priority: 1, labels: ['a', 'b'] }))
+    const views = [view('both', 'p1', 0, { group_by: 'label' })]
+    const partition = new Partition(wsState.defaultId, wsState.list.map(w => w.id), [], tasks)
+    const [personal] = shellWorkspaceInboxes(tasks, tasks, false, {
+      workspaces: wsState, schedule: { today: '2026-04-20', now: NOW, partition, views, labels },
+    })
+    expect(personal.views?.[0].count).toBe(11)
+    expect(new Set(personal.views?.[0].tasks.map(t => t.id)).size).toBe(11)
+    expect(personal.views?.[0].tasks).toHaveLength(11)
+  })
+
+  it('keeps a small workspace visible when another fills the global Today list', () => {
+    const tasks = Array.from({ length: 60 }, (_, i) => task('busy-' + i, { due: { date: '2026-04-20' } }))
+    tasks.push(task('work-only', { workspace_id: 'w-work', due: { date: '2026-04-20' } }))
+    const picked = task('picked', { workspace_id: 'w-work' })
+    tasks.push(picked)
+    const partition = new Partition(wsState.defaultId, wsState.list.map((w) => w.id), [], tasks)
+    const scopes = shellWorkspaceInboxes(tasks, tasks, false, {
+      workspaces: wsState, schedule: { today: '2026-04-20', now: NOW, partition, picked: [picked] },
+    })
+    expect(scopes[0].todayCount).toBe(60)
+    expect(scopes[0].todayTasks).toHaveLength(50)
+    expect(scopes[1].todayTasks?.map((row) => row.id)).toEqual(['picked', 'work-only'])
+  })
+
+  it('omits names and rows while locked', () => {
+    const tasks = [task('i-work', { title: 'Secret', workspace_id: 'w-work' })]
+    expect(shellWorkspaces(wsState, true)).toEqual([
+      { id: 'w-personal' },
+      { id: 'w-work' },
+    ])
+    expect(shellWorkspaceInboxes(tasks, tasks, true, { workspaces: wsState })).toEqual([
+      { workspaceId: 'w-personal', count: 0, tasks: [] },
+      { workspaceId: 'w-work', count: 1, tasks: [] },
+    ])
   })
 })

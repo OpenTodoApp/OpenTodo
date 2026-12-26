@@ -147,4 +147,11 @@
     <string name="widget_menu_refreshing">S’està actualitzant el widget…</string>
     <string name="widget_menu_configure">Configuració del widget</string>
     <string name="widget_menu_open">Obre a OpenTodo</string>
+    <string name="widget_view">Vista</string>
+    <string name="widget_view_description">Combina tasques de diversos espais de treball i vistes</string>
+    <string name="widget_view_choose">Tria les vistes</string>
+    <string name="widget_view_workspace">Espais de treball</string>
+    <string name="widget_view_all_workspaces">Tots els espais de treball</string>
+    <string name="widget_view_save">Desa</string>
+    <string name="widget_view_empty">No hi ha cap tasca que coincideixi.</string>
 </resources>
