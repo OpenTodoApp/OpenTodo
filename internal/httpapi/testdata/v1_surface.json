@@ -988,6 +988,7 @@
         },
         "flags": {
           "adopt": "bool",
+          "format": "string",
           "whole": "bool"
         },
         "output": {
@@ -1043,6 +1044,7 @@
           "dir": "optional"
         },
         "flags": {
+          "quiet": "string",
           "take-over": "bool"
         },
         "output": {
