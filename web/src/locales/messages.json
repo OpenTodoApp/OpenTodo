@@ -2695,6 +2695,7 @@
   "Automatic": [
     "web/src/app/OutgoingEmailPanel.tsx",
     "web/src/app/habits/HabitForm.tsx",
+    "web/src/app/locations/MapsSettings.tsx",
     "web/src/app/menus/projectAppearance.tsx"
   ],
   "Automations": [
@@ -5014,6 +5015,7 @@
   "Custom": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/ClosedListSettings.tsx",
+    "web/src/app/locations/MapsSettings.tsx",
     "web/src/app/task-list/ListFilter.tsx",
     "web/src/app/themes/EditorSections.tsx",
     "web/src/ui/AccentPicker.tsx"
@@ -10337,6 +10339,7 @@
     "web/src/app/desk/FormShareDialog.tsx",
     "web/src/app/editorCommands.ts",
     "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/locations/MapsSettings.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/lib/fields.ts",
@@ -13989,6 +13992,7 @@
   "Open in maps": [
     "web/src/app/locations/LocationEditor.tsx",
     "web/src/app/locations/LocationPreview.tsx",
+    "web/src/app/locations/MapsSettings.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
   "Open in the editor": [
@@ -23321,6 +23325,9 @@
   ],
   "Use an app code instead": [
     "web/src/app/ReauthDialogView.tsx"
+  ],
+  "Use an https link with {lat} and {lon}.": [
+    "web/src/app/locations/MapsSettings.tsx"
   ],
   "Use as template": [
     "web/src/app/notes/NoteRow.tsx"

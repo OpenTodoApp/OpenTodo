@@ -8469,5 +8469,6 @@
   "{name}, last seven days": "{name}, sept derniers jours",
   "{name}’s habit is not shared right now.": "L’habitude de {name} n’est pas partagée en ce moment.",
   "You are done today": "C’est fait pour vous aujourd’hui",
-  "Use one of mine": "Utiliser une des miennes"
+  "Use one of mine": "Utiliser une des miennes",
+  "Use an https link with {lat} and {lon}.": "Utilise un lien https avec {lat} et {lon}."
 }

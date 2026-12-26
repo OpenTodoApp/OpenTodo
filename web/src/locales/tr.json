@@ -8469,5 +8469,6 @@
   "{name}, last seven days": "{name}, son yedi gün",
   "{name}’s habit is not shared right now.": "{name} alışkanlığını şu anda paylaşmıyor.",
   "You are done today": "Siz bugün yaptınız",
-  "Use one of mine": "Benimkilerden birini kullan"
+  "Use one of mine": "Benimkilerden birini kullan",
+  "Use an https link with {lat} and {lon}.": "{lat} ve {lon} içeren bir https bağlantısı kullanın."
 }

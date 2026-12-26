@@ -3,10 +3,11 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useDatabase } from './db'
 import {
   createPlace, deletePlace, formatCoordinates, locationFromPlace, locationLabel, locationOf, makeLocation, mapsPrefOn,
-  openInMapsHref, parseCoordinates, reorderPlaces, setMapsPref, setTaskLocation, shownLocation, sortedPlaces, updatePlace,
+  openInMapsHref, parseCoordinates, validMapsTemplate, reorderPlaces, setMapsPref, setTaskLocation, shownLocation, sortedPlaces, updatePlace,
 } from './locations'
 import { applyOps, createTask, resetDeviceId } from './ops'
 import type { Op, Place } from './types'
+import type { MapsChoice } from './locations'
 
 let n = 0
 beforeEach(() => {
@@ -41,6 +42,20 @@ describe('makeLocation and parsing', () => {
     expect(openInMapsHref(45.4642, 9.19, true, true)).toBe('https://maps.apple.com/?ll=45.4642,9.19&q=45.4642,9.19')
     expect(openInMapsHref(45.4642, 9.19, false, true)).toBe('https://www.openstreetmap.org/?mlat=45.4642&mlon=9.19#map=17/45.4642/9.19')
     expect(openInMapsHref(45.4642, 9.19, false)).toBe('https://www.openstreetmap.org/?mlat=45.4642&mlon=9.19#map=17/45.4642/9.19')
+  })
+
+  it('opens the provider this device chose, or a custom https link (#3553)', () => {
+    const at = (app: MapsChoice['app'], template = '', phone = true) => openInMapsHref(45.4642, 9.19, phone, false, { app, template })
+    expect(at('google')).toBe('https://www.google.com/maps/search/?api=1&query=45.4642,9.19')
+    expect(at('apple', '', false)).toBe('https://maps.apple.com/?ll=45.4642,9.19&q=45.4642,9.19')
+    expect(at('osm')).toBe('https://www.openstreetmap.org/?mlat=45.4642&mlon=9.19#map=17/45.4642/9.19')
+    expect(at('custom', 'https://yandex.com/maps/?pt={lon},{lat}&z=16')).toBe('https://yandex.com/maps/?pt=9.19,45.4642&z=16')
+    // Not https, or a coordinate missing: Automatic.
+    expect(at('custom', 'javascript:alert({lat},{lon})')).toBe('geo:45.4642,9.19?q=45.4642,9.19')
+    expect(at('custom', 'http://maps.example/?q={lat},{lon}')).toBe('geo:45.4642,9.19?q=45.4642,9.19')
+    expect(at('custom', 'https://maps.example/?q={lat}')).toBe('geo:45.4642,9.19?q=45.4642,9.19')
+    expect(validMapsTemplate(' https://2gis.ru/geo/{lon},{lat} ')).toBe(true)
+    expect(validMapsTemplate('https:///{lat}{lon}')).toBe(false)
   })
 })
 

@@ -1,0 +1,1 @@
+- **Open in maps** can open Google Maps, Apple Maps, OpenStreetMap or a link of your own, chosen per device in Settings → Features → Maps (#3553).

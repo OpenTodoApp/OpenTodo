@@ -144,7 +144,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   tasks: { section: 'general', page: 'tasks', keywords: 'subtask subtasks parent complete keep open done cascade' },
   'daily-notes': { section: 'features', page: 'notes', keywords: 'daily note journal diary day template g j' },
   'resurface': { section: 'features', page: 'notes', keywords: 'resurface older notes per day bring back remember g b' },
-  'maps-user': { section: 'features', page: 'maps', keywords: 'map location address places' },
+  'maps-user': { section: 'features', page: 'maps', keywords: 'map location address places open in maps google apple openstreetmap link' },
   // Language and region
   language: { section: 'account', page: 'language', keywords: 'language locale translation sprache langue idioma lingua' },
   'date-time': { section: 'account', page: 'language', keywords: 'time zone timezone clock week start monday sunday day start night owl midnight' },
