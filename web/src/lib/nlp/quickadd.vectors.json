@@ -2877,6 +2877,279 @@
    }
   },
   {
+   "name": "Spaced hour and minutes (fr)",
+   "line": "Dentiste demain à 14 h 30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentiste",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour and minutes with no-break spaces (fr)",
+   "line": "Dentiste demain à 14 h 30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentiste",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour without minutes (fr)",
+   "line": "Dentiste demain à 14 h",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentiste",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour before a one-digit number (fr)",
+   "line": "Dîner demain à 20 h 6 personnes",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dîner 6 personnes",
+    "due": {
+     "date": "2026-10-10",
+     "time": "20:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour before a number over 59 (fr)",
+   "line": "Concert demain à 20 h 75 places",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Concert 75 places",
+    "due": {
+     "date": "2026-10-10",
+     "time": "20:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hours without an at word stay text (fr)",
+   "line": "Courir 1 h 30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Courir 1 h 30",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour and minutes (pt)",
+   "line": "Dentista amanhã às 14 h 30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "pt",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentista",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour and minutes (es)",
+   "line": "Dentista mañana a las 14 h 30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "es",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentista",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour and minutes (ca)",
+   "line": "Dentista demà a les 14 h 30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentista",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Reminder at a spaced hour (fr)",
+   "line": "Dentiste demain à 14 h 30 rappelle-moi à 8 h 15",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentiste",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "moment",
+      "date": null,
+      "time": "08:15"
+     }
+    ]
+   }
+  },
+  {
    "name": "Spent and estimate (es)",
    "line": "Redactar la oferta 45min/2h",
    "ctx": {
