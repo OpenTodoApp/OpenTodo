@@ -296,6 +296,8 @@ type task struct {
 	ParentID *string `json:"parent_id"`
 	Priority int     `json:"priority"`
 	Due      *due    `json:"due"`
+	// Recurrence is the task's rule, null without one; `ot done --completed-at` leaves a series alone.
+	Recurrence *string `json:"recurrence"`
 	// Start is a date, "someday" or null (start-dates); it decides Inbox membership.
 	Start *string `json:"start"`
 	// Planning fields (agent-planning-fields): deadline, This Evening, the tasks

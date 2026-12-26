@@ -10,7 +10,7 @@ import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 import { Dialog, Icon } from '../../ui'
 import { act } from '../actionError'
-import { calendarEditWithUndo, parkWithUndo } from '../undoable'
+import { calendarEditWithUndo, moveLateOccurrenceWithUndo, parkWithUndo } from '../undoable'
 import { DateField } from '../datetime/DateField'
 import { prefersReducedMotion, tick } from '../motion'
 import { beginSwipe, revealed, SWIPE, type SwipeDir } from '../rowSwipe'
@@ -145,6 +145,8 @@ type Choice = ScheduleChoice
  * history with the Undo toast, as a drop on a calendar day (undo-row-schedule).
  */
 async function schedule(task: Task, date: string): Promise<void> {
+  // An overdue series on calendar dates: only the late occurrence moves (#3650).
+  if (task.start !== 'someday' && await moveLateOccurrenceWithUndo(task, task.due ? { ...task.due, date } : { date }, logicalToday())) return
   const patch: Partial<Task> = { due: task.due ? { ...task.due, date } : { date } }
   if (task.start === 'someday') patch.start = null
   await calendarEditWithUndo(task.id, patch)

@@ -52,7 +52,7 @@ The client SHALL read a configuration file from the platform's user configuratio
 - **THEN** the command exits with code 3, prints the server's error message and stores nothing
 
 ### Requirement: List tasks
-`ot list` SHALL print open tasks sorted like the web views, with `--inbox` (the Inbox tasks of OpenSpec `project-organization`: no project and not scheduled), `--today` (due today or earlier, overdue first), `--upcoming`, `--project <name-or-id>`, `--completed` and `--all` filters, plus `--limit`. Human output SHALL show an id prefix, priority, due date and time, project and title; dates SHALL be evaluated in the local time zone. Aliases `ot today`, `ot inbox` and `ot upcoming` SHALL exist.
+`ot list` SHALL print open tasks sorted like the web views, with `--inbox` (the Inbox tasks of OpenSpec `project-organization`: no project and not scheduled), `--today` (due today or earlier, overdue first), `--upcoming`, `--project <name-or-id>`, `--completed` and `--all` filters, plus `--limit`. `--project` SHALL combine with `--completed` (that project's completed tasks, most recent first) or with `--all` (its open and completed tasks); `--limit` SHALL count after the filters. Human output SHALL show an id prefix, priority, due date and time, project and title; dates SHALL be evaluated in the local time zone. Aliases `ot today`, `ot inbox` and `ot upcoming` SHALL exist.
 
 #### Scenario: Today view
 - **WHEN** the user runs `ot today` with one overdue and one task due today
@@ -65,6 +65,10 @@ The client SHALL read a configuration file from the platform's user configuratio
 #### Scenario: Inbox leaves out planned tasks
 - **WHEN** the user has two tasks without a project, one undated and one due Friday, and runs `ot inbox`
 - **THEN** only the undated task is printed
+
+#### Scenario: A project's completed tasks
+- **WHEN** the user runs `ot list --project Work --completed --limit 5`
+- **THEN** the five most recently completed tasks of Work are printed, most recent first
 
 ### Requirement: Add and edit tasks
 `ot add <title>` SHALL create a task with optional `--project`, `--due`, `--time`, `--priority 1..4`, repeatable `--label`, `--note`, `--repeat <rule>`, repeatable `--remind <phrase>`, `--origin-url <url>`, `--deadline <date>`, `--start <date|someday>`, `--evening`, repeatable `--blocked-by <ref>` and `--location <where>`, and print its id. `ot edit <ref>` SHALL change the same fields except `--remind`; `none` (or `--note ""`, `--evening=false`) clears one, and `--blocked-by` on edit replaces the whole list. `--due`, `--deadline` and `--start` SHALL accept `YYYY-MM-DD`, `today`, `tomorrow` and weekdays, `--start` also `someday`; a value that is not one of these SHALL exit with code 2 before any request. `--blocked-by` SHALL take a task id or an unambiguous id prefix of a task the account can see and send the resolved ids; `--location` SHALL take the name or id of one of the account's saved locations (sent as a link to it with its current values), a `lat,lon` pair (sent as coordinates), or `none`, and an unknown name SHALL exit with code 1 naming it before the task is written. `--repeat` SHALL send the canonical rule; `--remind` SHALL resolve a phrase like `30 min before`, `at due time`, `at 9` or `tomorrow at 9` against the due date. `--origin-url` SHALL accept only an `http` or `https` URL or an app link (OpenSpec `app-links`), derive the provider and issue id for a recognised host on the client, and send the origin with the task (an app link as `kind: "url"`); `ot list` and its siblings SHALL carry `origin` in `--json` output and print the origin's id, host or app (an app link's scheme, capitalised) as a column of the table when any listed task has one.
@@ -162,7 +166,7 @@ The client SHALL read a configuration file from the platform's user configuratio
 - **THEN** the write succeeds through the agent content routes, is attributed to the assistant in the task's history, and is recorded as `agent.write`
 
 ### Requirement: Complete, reopen and delete
-`ot done`, `ot reopen` and `ot rm` SHALL act on one or more `<ref>`s, each a full id or a prefix matching exactly one non-deleted task. With `--json` each task SHALL carry the additive fields `ref` and `status`. A task already in the requested state SHALL be reported as `unchanged` without a write. `ot rm` SHALL soft-delete, SHALL ask on a terminal unless `--yes`, and without a terminal or with `--json` SHALL refuse without `--yes` (exit 2). Writes converge like web edits.
+`ot done`, `ot reopen` and `ot rm` SHALL act on one or more `<ref>`s, each a full id or a prefix matching exactly one non-deleted task. With `--json` each task SHALL carry the additive fields `ref` and `status`. A task already in the requested state SHALL be reported as `unchanged` without a write. `ot done --completed-at <when>` (a local date, keeping the time of day of the stored completion or of now and never later than now, or an RFC 3339 time) SHALL complete an open task at that time and SHALL correct a completed task's time, reported as `changed`, keeping who completed it; a moment still to come and an open repeating task SHALL be usage errors, and an agent token SHALL be refused with exit 5 before anything is sent. `ot rm` SHALL soft-delete, SHALL ask on a terminal unless `--yes`, and without a terminal or with `--json` SHALL refuse without `--yes` (exit 2). Writes converge like web edits.
 
 #### Scenario: Prefix reference
 - **WHEN** exactly one open task id starts with `8c2a` and the user runs `ot done 8c2a`
@@ -179,6 +183,10 @@ The client SHALL read a configuration file from the platform's user configuratio
 #### Scenario: Agent forgets --yes
 - **WHEN** an agent runs `ot rm 8c2a --json` without a terminal and without `--yes`
 - **THEN** nothing is deleted, the envelope says `--yes` is required, and the exit code is 2
+
+#### Scenario: Recording a task done days ago
+- **WHEN** the user runs `ot done 8c2a --completed-at 2026-10-04` on an open task at 12:00 on 10 October
+- **THEN** the task is completed at 12:00 on 4 October, local time, and shows under that day in Completed
 
 ### Requirement: Project and token commands
 `ot project list|add|rename|archive|rm` SHALL manage projects, `ot label list|add|rename|rm` SHALL manage labels (a label named by its name ignoring case and a leading `@`, its id or a unique id prefix; `rm` confirming like `ot project rm`) and `ot token list|create|revoke` SHALL manage API tokens of the signed-in account, with the same output conventions as task commands. `ot token create <name> [--scope full|read|agent]` SHALL default to `full`, print the secret exactly once, and `ot token list` SHALL show each scope. `ot export` SHALL write the server's JSON export to stdout or `--out <file>`.
@@ -502,7 +510,7 @@ Each release SHALL ship `opentodo-agent-skill.zip` containing `SKILL.md`, and `o
 - **THEN** the command exits with a usage error and creates nothing
 
 ### Requirement: Today limit and logged wins in the CLI
-While the user's Today limit is on, `ot today` SHALL print the tasks in the slots, then a "Waiting for a slot" heading with the waiting tasks in fill order (OpenSpec `today-closed-list`); the heading SHALL carry the number of waiting tasks and, when some are due today with a time or have a deadline today, the soonest of them whose time has not passed with its time (or, when every one has passed, "time passed: <title>, <time>" for one and "<n> past their time" for more), followed by those tasks soonest first with their time and "(time passed)" on those whose time is before now (OpenSpec `today-waiting-time-sensitive`, `today-waiting-time-passed`). `--all` SHALL print every task without the heading, and `--json` SHALL carry `waiting_for_slot` on each task, `time_sensitive` on each waiting task and `time_passed` on each time-sensitive waiting task. `ot add --done <title>` SHALL create the task already completed now by the user, in one request, refusing `--repeat` and `--remind` with a usage error.
+While the user's Today limit is on, `ot today` SHALL print the tasks in the slots, then a "Waiting for a slot" heading with the waiting tasks in fill order (OpenSpec `today-closed-list`); the heading SHALL carry the number of waiting tasks and, when some are due today with a time or have a deadline today, the soonest of them whose time has not passed with its time (or, when every one has passed, "time passed: <title>, <time>" for one and "<n> past their time" for more), followed by those tasks soonest first with their time and "(time passed)" on those whose time is before now (OpenSpec `today-waiting-time-sensitive`, `today-waiting-time-passed`). `--all` SHALL print every task without the heading, and `--json` SHALL carry `waiting_for_slot` on each task, `time_sensitive` on each waiting task and `time_passed` on each time-sensitive waiting task. `ot add --done <title>` SHALL create the task already completed now by the user, in one request, refusing `--repeat` and `--remind` with a usage error. With an agent token, which may not create a task already completed, it SHALL create the task open and complete it in a second request (with an idempotency key K, the second request sends K.done), and the printed task SHALL be the completed one.
 
 #### Scenario: Waiting section
 - **WHEN** the limit is 2 and Today has three tasks
@@ -523,6 +531,10 @@ While the user's Today limit is on, `ot today` SHALL print the tasks in the slot
 #### Scenario: Win that repeats
 - **WHEN** the user runs `ot add --done "Stretch" --repeat "every day"`
 - **THEN** the command exits with a usage error and creates nothing
+
+#### Scenario: Win logged with an agent token
+- **WHEN** an assistant with a writable agent token runs `ot add --done "Logged by the agent" --json`
+- **THEN** the task is created and then completed, the printed task has its completion time, and no request is refused
 
 ### Requirement: Task note command
 `ot task note <ref>` SHALL print a task's note as Markdown (its projection followed by pending appends), with `--json` carrying the task id, the text, the pending appends and `body_version`. `--set <text>` and `--file <path>` (`-` for standard input) SHALL replace the note through `PATCH /api/v1/tasks/{id}` with `If-Match` set to the version the command read; `--clear` SHALL replace it with empty text the same way; `--append <text>` SHALL add text at the end through `POST /api/v1/tasks/{id}/note/append` without replacing anything. Only one of these options SHALL be accepted per call (otherwise exit 2). Writes honour `--dry-run` and `--read-only`. On an encrypted account the command SHALL decrypt and encrypt with an unlocked profile and otherwise refuse text writes with `encryption_enabled` (exit 5). The CLI is online-only; devices receive the change on their next sync and fold it into the document.

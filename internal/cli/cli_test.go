@@ -1133,3 +1133,61 @@ func TestAddNatural(t *testing.T) {
 		t.Fatalf("plan = %s", out)
 	}
 }
+
+// TestListProjectState (GitHub issue 3649): the project is the scope, --completed
+// and --all its state, and --limit counts after the project's filter.
+func TestListProjectState(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.seedViews()
+	h.mustRun("done", "plant001")
+	for _, c := range []struct {
+		args []string
+		want []string
+	}{
+		{[]string{"list", "--project", "home", "--json"}, []string{"rent0001"}},
+		{[]string{"list", "--project", "home", "--completed", "--json"}, []string{"plant001"}},
+		{[]string{"list", "--project", "home", "--completed", "--limit", "1", "--json"}, []string{"plant001"}},
+	} {
+		if got := idsOf(t, h.mustRun(c.args...)); !equalStrings(got, c.want) {
+			t.Errorf("ot %s = %v, want %v", strings.Join(c.args, " "), got, c.want)
+		}
+	}
+	if got := idsOf(t, h.mustRun("list", "--project", "home", "--all", "--json")); len(got) != 2 {
+		t.Errorf("ot list --project home --all = %v", got)
+	}
+	if code, _, errb := h.run("list", "--project", "home", "--completed", "--all"); code != ExitUsage || !strings.Contains(errb, "choose one") {
+		t.Fatalf("--completed with --all: exit %d %q", code, errb)
+	}
+}
+
+// TestDoneCompletedAt (GitHub issue 3646): `ot done --completed-at` completes a
+// task on a past day or at a time, corrects a completed task's time, and refuses
+// a moment still to come, a repeating task and an agent token.
+func TestDoneCompletedAt(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.seedViews()
+	h.mustRun("done", "plant001", "--completed-at", "2026-10-04")
+	got := time.UnixMilli(int64(h.task("plant001")["completed_at"].(float64))).In(time.Local)
+	if got.Format("2006-01-02 15:04") != "2026-10-04 12:00" {
+		t.Fatalf("completed at %v", got)
+	}
+	out := h.mustRun("done", "plant001", "--completed-at", "2026-10-03T15:30:00Z")
+	if !strings.Contains(out, "changed") || int64(h.task("plant001")["completed_at"].(float64)) != time.Date(2026, 10, 3, 15, 30, 0, 0, time.UTC).UnixMilli() {
+		t.Fatalf("correction: %q %v", out, h.task("plant001")["completed_at"])
+	}
+	if code, _, errb := h.run("done", "rent0001", "--completed-at", "2026-10-11"); code != ExitUsage || !strings.Contains(errb, "passed") {
+		t.Fatalf("future: exit %d %q", code, errb)
+	}
+	daily := strings.TrimSpace(h.mustRun("add", "Stretch", "--repeat", "every day", "--due", "today"))
+	if code, _, errb := h.run("done", daily, "--completed-at", "2026-10-09"); code != ExitUsage || !strings.Contains(errb, "repeats") {
+		t.Fatalf("repeating: exit %d %q", code, errb)
+	}
+	h.enableAgentWrites()
+	_, secret := h.apiToken2("agent")
+	h.setToken(secret)
+	if code, _, errb := h.run("done", "rent0001", "--completed-at", "2026-10-09"); code != ExitNotPermitted || !strings.Contains(errb, "agent token") {
+		t.Fatalf("agent: exit %d %q", code, errb)
+	}
+}

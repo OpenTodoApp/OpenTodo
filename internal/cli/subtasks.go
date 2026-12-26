@@ -163,7 +163,7 @@ func treeTitles(tasks []task, depth map[string]int, all []task) map[string]strin
 // listTree nests the table of the lists the app nests, the position-ordered
 // project and Inbox lists (design D4); every other list is printed flat.
 func listTree(view string, byScore bool, tasks []task, all []task) ([]task, map[string]string) {
-	if byScore || (view != "project" && view != "inbox") {
+	if byScore || (view != "project" && view != "project-all" && view != "inbox") {
 		return tasks, nil
 	}
 	rows, depth := nestTasks(tasks)
