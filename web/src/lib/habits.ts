@@ -435,11 +435,19 @@ export function habitStats(series: Task, tasks: Iterable<Task>, today: string, o
  */
 function targetStats(m: Measure, dueDate: string, today: string, target: number, period: TargetPeriod, weekStart: number): HabitStats {
   const count = new Map<string, number>()
-  for (const [d, r] of m.records) if (kept(r)) count.set(periodStart(d, period, weekStart), (count.get(periodStart(d, period, weekStart)) ?? 0) + 1)
+  const skips = new Set<string>()
+  for (const [d, r] of m.records) {
+    if (kept(r)) count.set(periodStart(d, period, weekStart), (count.get(periodStart(d, period, weekStart)) ?? 0) + 1)
+    else if (r === 'skipped') skips.add(periodStart(d, period, weekStart))
+  }
   const now = periodStart(today, period, weekStart)
-  const past: string[] = []
-  for (let p = periodStart(firstDay(dueDate < today ? dueDate : today, m.records), period, weekStart); p < now; p = addDays(periodEnd(p, period, weekStart), 1)) past.push(p)
   const met = (p: string) => (count.get(p) ?? 0) >= target
+  // A past period with a skipped day (Away, GitHub issue 3603) whose target was
+  // not met is left out: it neither breaks nor extends the streak, nor moves strength.
+  const past: string[] = []
+  for (let p = periodStart(firstDay(dueDate < today ? dueDate : today, m.records), period, weekStart); p < now; p = addDays(periodEnd(p, period, weekStart), 1)) {
+    if (met(p) || !skips.has(p)) past.push(p)
+  }
   const nowCount = count.get(now) ?? 0
   const nowMet = nowCount >= target
   let best = 0
