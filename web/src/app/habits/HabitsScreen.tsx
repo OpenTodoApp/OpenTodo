@@ -19,6 +19,9 @@ import { useToday } from '../useViews'
 import { openHabitForm } from './habitFormStore'
 import { HabitPage } from './HabitPage'
 import { HabitRow } from './HabitRow'
+import { PartnerPage } from './partners/PartnerPage'
+import { CheeringSection, InvitationsSection, TogetherSection, togetherIds } from './partners/PartnerSections'
+import { usePartners } from './partners/usePartners'
 import { DayNoteHost } from './DayNoteDialog'
 import { AmountHost } from './AmountDialog'
 import { GROUP_TITLE, progressText, useHabitsModel } from './useHabitsModel'
@@ -44,21 +47,26 @@ export function HabitsOff() {
   )
 }
 
-export default function HabitsScreen({ id }: { id?: string } = {}) {
+export default function HabitsScreen({ id, partner }: { id?: string; partner?: string } = {}) {
   const on = useHabitsEnabled()
   const today = useToday()
   const model = useHabitsModel(today, today)
   const opts = model.opts
   // From 640 px the habits are a week board under the week's tiles (habits-board D1); below, the rows.
   const board = useMediaQuery('(min-width: 40rem)')
+  const views = usePartners() ?? []
+  // An invitation is answered here while Habits is still off (habit-partners).
+  if (partner) return <PartnerPage key={partner} id={partner} />
   if (!on) return model.loaded ? <HabitsOff /> : null
   if (id) return <HabitPage key={id} id={id} />
   const hue = model.hue
+  const together = togetherIds(views, model.open)
+  const groups = model.groups.map(({ g, items }) => ({ g, items: items.filter((x) => !together.has(x.id)) })).filter((x) => x.items.length > 0)
   return (
     <PageBody width={board ? 'wide' : 'form'} data-habits-page>
       <PageHeader title={t('Habits')} help="habits" meta={progressText(model.progress, true)}
         actions={<Button variant="primary" size="sm" icon="plus" onClick={() => openHabitForm()} data-new-habit>{t('New habit')}</Button>} />
-      {model.count === 0 && model.graduated.length === 0 && (
+      {model.count === 0 && model.graduated.length === 0 && views.length === 0 && (
         <section className="py-8" data-habit-starters>
           <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
             <div>
@@ -93,7 +101,9 @@ export default function HabitsScreen({ id }: { id?: string } = {}) {
       )}
       {board && model.count > 0 && <HabitsOverview habits={model.open} rowsOf={model.rowsOf} today={today} opts={opts} progress={model.progress} />}
       <GoalTrackerStrip today={today} scope="habits" />
-      {board ? <HabitBoard groups={model.groups} rowsOf={model.rowsOf} hue={hue} today={today} opts={opts} /> : model.groups.map(({ g, items }) => (
+      <InvitationsSection views={views} />
+      {!board && <TogetherSection views={views} together={together} rowsOf={model.rowsOf} hue={hue} today={today} opts={opts} />}
+      {board ? groups.length > 0 && <HabitBoard groups={groups} rowsOf={model.rowsOf} hue={hue} today={today} opts={opts} /> : groups.map(({ g, items }) => (
         <section key={g} aria-label={GROUP_TITLE[g]()} data-habit-group={g}>
           <ListGroupHeader title={GROUP_TITLE[g]()} />
           <ul className="space-y-0.5">
@@ -104,6 +114,9 @@ export default function HabitsScreen({ id }: { id?: string } = {}) {
           </ul>
         </section>
       ))}
+      {/* The board's days stay under the week's tiles; the cards follow it. */}
+      {board && <TogetherSection views={views} together={together} rowsOf={model.rowsOf} hue={hue} today={today} opts={opts} />}
+      <CheeringSection views={views} />
       <GraduatedGroup habits={model.graduated} rowsOf={model.rowsOf} hue={hue} />
       <DayNoteHost />
       <AmountHost />

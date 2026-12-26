@@ -42,10 +42,10 @@ export function CalendarRangeSwitch({ mode, date }: { mode: CalendarRangeMode; d
   const shown = MODES.filter((m) => SWITCHED.includes(m.mode))
   if (!desktop) {
     return (
-      <span className="flex rounded-control bg-sunken p-0.5 text-meta dark:bg-raised" role="group" aria-label={t('Calendar range')} onKeyDown={arrows}>
+      <span className="flex min-w-0 rounded-control bg-sunken p-0.5 text-meta dark:bg-raised" role="group" aria-label={t('Calendar range')} onKeyDown={arrows}>
         {shown.map((m) => (
           <button key={m.mode} type="button" aria-pressed={mode === m.mode} data-calendar-range-part={m.mode} onClick={() => go(m.mode, date)}
-            className={`min-h-11 rounded-control px-3 ${mode === m.mode ? 'bg-surface font-medium text-strong' : 'text-muted'}`}>
+            className={`min-h-11 min-w-0 truncate rounded-control px-3 ${mode === m.mode ? 'bg-surface font-medium text-strong' : 'text-muted'}`}>
             {m.label}
           </button>
         ))}

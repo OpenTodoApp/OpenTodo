@@ -472,3 +472,29 @@ func (m Multi) ListChanged(ctx context.Context, e ListChanged) {
 
 // ListChanged implements ListSink.
 func (Nop) ListChanged(context.Context, ListChanged) {}
+
+// Habit partners (OpenSpec change habit-partners): an invitation to be a
+// partner, a cheer (or wave, or sealed note left or opened), and a thank you.
+const (
+	KindHabitInvitation = "habit_invitation"
+	KindHabitCheer      = "habit_cheer"
+	KindHabitThanks     = "habit_thanks"
+)
+
+// HabitPartnerEvent is what a habit partner notification carries. Cheer is the
+// kind of message ("cheer", "wave", "sealed"); a sealed note's text never
+// travels before it opens. HabitID is the recipient's own habit, empty for one
+// who only watches.
+type HabitPartnerEvent struct {
+	Kind          string `json:"-"`
+	RecipientID   string `json:"-"`
+	PartnershipID string `json:"partnershipId"`
+	ActorID       string `json:"actorId"`
+	ActorName     string `json:"actorName"`
+	HabitID       string `json:"habitId,omitempty"`
+	HabitTitle    string `json:"habitTitle"`
+	Mode          string `json:"mode,omitempty"`
+	Cheer         string `json:"cheer,omitempty"`
+	Text          string `json:"text,omitempty"`
+	At            int64  `json:"at"`
+}

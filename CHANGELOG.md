@@ -8,12 +8,13 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 
 ## [1.30.0] - 2026-12-26
 
-**Your own tab bar, a calmer calendar, and news from shared projects.** Choose the four places of the phone's tab bar, see a quieter calendar with a new phone layout, and turn on alerts when someone changes a shared project. The Calendar widget lists task names and comes to the iPhone, Android reminders follow changes made on other devices, and the native sidebar on a tablet changes workspace.
+**Habits with a partner, your own tab bar and a calmer calendar.** Invite someone on your server to cheer you on or do a habit with you, choose the four places of the phone's tab bar, see a quieter calendar with a new phone layout, and turn on alerts when someone changes a shared project. The Calendar widget lists task names and comes to the iPhone, Android reminders follow changes made on other devices, and the native sidebar on a tablet changes workspace.
 
-**Upgrade notes.** No database migration and no new server settings. Two new synced fields: a shared project's "Notify me of changes" and the phone's tab bar choice; apps older than 1.30 ignore them and keep the default bar. The iPhone Calendar widget needs the 1.30 iPhone app.
+**Upgrade notes.** One database migration (habit partners and their cheers, applied on start) and no new server settings. Two new synced fields: a shared project's "Notify me of changes" and the phone's tab bar choice; apps older than 1.30 ignore them and keep the default bar. The iPhone Calendar widget needs the 1.30 iPhone app.
 
 ### Added
 
+- **Do a habit with someone, or let them cheer you on.** **Invite a partner** on a habit’s page shares it with a person on your server. Either they see your days and send emoji, words or a wave, or you both do it, each with your own habit: two rings join when both are done. Sealed notes open after more kept days, and nobody is ever told about a missed one. See [Habit partners](docs/habit-partners.md).
 - **Choose what the phone's tab bar shows.** **Settings → Appearance → Layout → Tab bar** picks its four places and their order: Calendar, Notes, Habits, a saved view or a project can sit beside Inbox and Today. The iPhone and Android apps draw the same bar, and the drawer lists the rest.
 - **Task names in the Calendar widget, and the Calendar widget on the iPhone.** Each day of the month lists its first tasks on their project's colour, then "+N" for the rest; choose **Show completed** in the widget's settings to list the ones you completed too. On the iPhone it comes in medium (two weeks) and large (the month) sizes. On Android every widget also gets a **Background** setting that lets the wallpaper show through.
 - **Notify me of changes in a shared project.** Turn it on in a shared project's menu to hear when someone else adds, edits, completes or deletes a task there, or comments on one: one entry in the bell per project, such as "Anna changed 3 tasks in Groceries", and one push to your devices a couple of minutes after the first change. Off until you turn it on, and only for you.
