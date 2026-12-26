@@ -474,10 +474,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <Suspense fallback={SCREEN_LOADING}><ImportScreen /></Suspense>
           ) : route.view === 'labels' ? (
             <Suspense fallback={SCREEN_LOADING}><LabelsView route={route} /></Suspense>
-          ) : route.view === 'places' ? (
-            <Suspense fallback={SCREEN_LOADING}><PlacesView /></Suspense>
-          ) : route.view === 'nearby' ? (
-            <Suspense fallback={SCREEN_LOADING}><NearbyView /></Suspense>
+          ) : route.view === 'places' || route.view === 'nearby' ? (
+            <Suspense fallback={SCREEN_LOADING}>{route.view === 'nearby' ? <NearbyView /> : <PlacesView />}</Suspense>
           ) : route.view === 'rules' ? (
             <Suspense fallback={null}>{route.id || route.create ? <RoutinePage route={route} /> : <RoutinesView route={route} />}</Suspense>
           ) : route.view === 'projects' ? (
