@@ -216,9 +216,10 @@ async function session(browser, profileName) {
     // Cursor moves in that list.
     // As INP measures it (the press to the paint that shows the moved cursor), and the timer to the
     // frame after the move and a task, which also counts the side panel catching up (#3660).
+    // 21 moves: with 11 the 95th percentile was the slowest one, and one garbage collection on the runner failed it.
     const moves = []
     const settles = []
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 22; i++) {
       const prev = await page.evaluate(() => document.querySelector('li[data-task-id][aria-current="true"]')?.getAttribute('data-task-id') ?? '')
       const r = await interaction(page, () => page.keyboard.press('j'), { present: `li[data-task-id][aria-current="true"]:not([data-task-id="${prev}"])` })
       if (i > 0 && r !== null) { moves.push(r.ms); settles.push(r.frame) } // the first press only selects
