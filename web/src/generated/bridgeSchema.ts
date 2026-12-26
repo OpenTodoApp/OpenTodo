@@ -2631,6 +2631,9 @@ export const DEFS: Record<string, Node> = {
         "type": "string",
         "maxLength": 10
       },
+      "snoozeUntil": {
+        "type": "boolean"
+      },
       "dayStart": {
         "type": "integer"
       },

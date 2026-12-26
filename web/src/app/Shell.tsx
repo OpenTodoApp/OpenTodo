@@ -26,7 +26,7 @@ import { preloadSubtaskInput } from './task-list/TaskListRow'
 import { ReminderToasts } from './ReminderToasts'
 import { WorkspaceHost } from './NewWorkspaceDialog'
 import { AppLinkConfirm } from './AppLinkConfirm'
-import { pendingCompleteLink } from '../lib/shellActions'
+import { pendingCompleteLink, pendingSnooze } from '../lib/shellActions'
 import { FramesHost } from './calendar/framesRequest'
 import { FocusPickerHost } from './focus/focusRequest'
 import { useConsentPending } from './OAuthConsentHost'
@@ -160,6 +160,12 @@ const GoalsScreen = lazy(() => import('./goals/GoalsScreen'))
 const HabitFormHost = lazy(() => import('./habits/HabitForm'))
 // The question of a complete link (complete-link D2), loaded when a link asks.
 const CompleteLinkConfirm = lazy(() => import('./CompleteLinkConfirm'))
+const SnoozeLink = lazy(() => import('./SnoozeLink'))
+function SnoozeLinkHost() {
+  const request = pendingSnooze.use()
+  return request ? <PanelBoundary><Suspense fallback={null}><SnoozeLink key={request.id + request.at} {...request} /></Suspense></PanelBoundary> : null
+}
+
 function CompleteLinkHost() {
   const id = pendingCompleteLink.use()
   return id ? <PanelBoundary><Suspense fallback={null}><CompleteLinkConfirm key={id} id={id} /></Suspense></PanelBoundary> : null
@@ -549,7 +555,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <BreakReminder />
       <ActionToasts />
       <TemplateDialogHost />
-      <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm /><CompleteLinkHost />
+      <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm /><CompleteLinkHost /><SnoozeLinkHost />
       <FramesHost /><FocusPickerHost />
     </div>
   )

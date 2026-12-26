@@ -7,6 +7,13 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
 import android.service.notification.StatusBarNotification
+import androidx.test.core.app.ActivityScenario
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import org.json.JSONArray
@@ -22,6 +29,7 @@ import org.junit.runner.RunWith
 /** Task 4.5: the handed-over schedule fires as notifications, with Snooze, Dismiss and a tap (native-shells D4). */
 @RunWith(AndroidJUnit4::class)
 class ReminderTest {
+    @get:Rule val compose = createEmptyComposeRule()
     @get:Rule val notifications: GrantPermissionRule =
         if (Build.VERSION.SDK_INT >= 33) GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS) else GrantPermissionRule.grant()
 
@@ -146,6 +154,36 @@ class ReminderTest {
         waitUntil("the notification to go") { shown("r3") == null }
         // #2183: the address names the firing the notification answered.
         assertEquals("/?reminder=r3&action=snooze&at=${r.fireAt}", server.waitForPath("/?reminder=", timeoutMs = 60_000))
+    }
+
+    @Test fun pickerKeepsTheNotificationUntilConfirmedAndIgnoresAReplacedFiring() {
+        val picker = ReminderNotificationAction.SNOOZE_UNTIL
+        NotificationActions.save(context, listOf(ReminderNotificationAction.DONE, ReminderNotificationAction.SNOOZE_30M, picker))
+        assertEquals(listOf(ReminderNotificationAction.DONE), NotificationActions.configured(context))
+        Prefs(context).widget = """{"snoozeUntil":true}"""
+        ActivityScenario.launch(NotificationActionsActivity::class.java)
+        Scheduler.replace(context, schedule("pick", 60 * 60_000))
+        val r = Scheduler.find(context, "pick")!!
+        assertTrue(Notifier.reminder(context, r))
+        val button = waitForNotification("pick").notification.actions[2]
+        assertEquals(context.getString(R.string.action_snooze_until), button.title.toString())
+        assertTrue(Notifier.isActive(context, r.id, r.fireAt))
+        assertEquals(r.fireAt, Scheduler.find(context, r.id)?.fireAt)
+
+        val later = r.copy(fireAt = r.fireAt + 120_000L)
+        assertTrue(Notifier.reminder(context, later))
+        waitUntil("new firing") { Notifier.isActive(context, r.id, later.fireAt) }
+        ReminderActions.run(context, r.id, picker.wire, r.fireAt, r.fireAt + 600_000L)
+        assertTrue(Notifier.isActive(context, r.id, later.fireAt))
+        assertEquals(r.fireAt, Scheduler.find(context, r.id)?.fireAt)
+
+        val target = later.fireAt + 600_000L
+        ReminderActions.run(context, r.id, picker.wire, later.fireAt, target)
+        waitUntil("confirmed snooze") { shown("pick") == null }
+        assertEquals(target, Scheduler.find(context, r.id)!!.fireAt)
+        // WorkManager may also deliver a previous run's retry to this test server.
+        val firing = "/?reminder=pick&action=snooze&at=${later.fireAt}"
+        assertEquals("$firing&until=$target", server.waitForPath(firing, timeoutMs = 60_000))
     }
 
     @Test fun dismissAppliesInTheBackgroundAtTheActionAddress() {

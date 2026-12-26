@@ -392,6 +392,7 @@ data class ShellWidgetData(
     val tasks: List<ShellWidgetTodayRow>,
     val actions: List<ShellWidgetAction>? = null,
     val today: String? = null,
+    val snoozeUntil: Boolean? = null,
     val dayStart: Long? = null,
     val completed: ShellWidgetCompleted? = null,
     val upcoming: ShellWidgetUpcoming? = null,
@@ -410,6 +411,7 @@ data class ShellWidgetData(
         put("tasks", org.json.JSONArray().also { a -> tasks.forEach { a.put(it.toJson()) } })
         actions?.let { put("actions", org.json.JSONArray().also { a -> it.forEach { a.put(it.wire) } }) }
         today?.let { put("today", it) }
+        snoozeUntil?.let { put("snoozeUntil", it) }
         dayStart?.let { put("dayStart", it) }
         completed?.let { put("completed", it.toJson()) }
         upcoming?.let { put("upcoming", it.toJson()) }
@@ -431,6 +433,7 @@ data class ShellWidgetData(
             tasks = ContractJson.list(ContractJson.need(o, "tasks", "ShellWidgetData.tasks"), "ShellWidgetData.tasks", 200) { v, a -> ShellWidgetTodayRow.fromJson(ContractJson.obj(v, a)) },
             actions = o.opt("actions")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.actions", 10) { v, a -> ShellWidgetAction.fromWire(ContractJson.str(v, a)) }.filterNotNull() },
             today = o.opt("today")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetData.today", 0, 10) },
+            snoozeUntil = o.opt("snoozeUntil")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellWidgetData.snoozeUntil") },
             dayStart = o.opt("dayStart")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellWidgetData.dayStart") },
             completed = o.opt("completed")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetCompleted.fromJson(ContractJson.obj(it, "ShellWidgetData.completed")) },
             upcoming = o.opt("upcoming")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetUpcoming.fromJson(ContractJson.obj(it, "ShellWidgetData.upcoming")) },
