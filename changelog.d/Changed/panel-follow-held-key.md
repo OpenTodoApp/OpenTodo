@@ -1,0 +1,1 @@
+- **Holding j or k beside the side panel moves the cursor at the keyboard's pace.** The panel waits until you let go, then shows the task you stopped on.
