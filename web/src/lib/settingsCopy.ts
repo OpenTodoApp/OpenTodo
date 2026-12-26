@@ -1122,7 +1122,7 @@ export const SETTINGS_COPY = {
   },
   'workspace-identity': { title: msg('Name and colour'), icon: 'palette' },
   // The person's own look in a workspace (workspace-look D1); the title names the workspace.
-  'workspace-look': { title: msg('Your look in a workspace'), icon: 'palette', description: msg('Only for you, on all your devices. What you leave as it is follows Appearance.') },
+  'workspace-look': { title: msg('Look per workspace'), icon: 'palette', description: msg('Only for you, on all your devices. What you leave as it is follows Appearance.') },
   'workspace-members': {
     title: msg('Members'),
     icon: 'users',

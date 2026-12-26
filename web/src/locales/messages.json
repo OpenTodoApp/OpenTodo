@@ -10670,6 +10670,9 @@
   "Look over the whole system on a rhythm, so you can trust it.": [
     "web/src/lib/method/vocabulary.json"
   ],
+  "Look per workspace": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Looks good": [
     "web/src/app/review/ProjectWalk.tsx"
   ],
@@ -24432,9 +24435,6 @@
   ],
   "Your key is stored only in this browser. Like any page that calls a provider itself, this app’s page can read it.": [
     "web/src/app/assistant/AssistantDevice.tsx"
-  ],
-  "Your look in a workspace": [
-    "web/src/lib/settingsCopy.ts"
   ],
   "Your look in {name}": [
     "web/src/app/WorkspaceLook.tsx"
