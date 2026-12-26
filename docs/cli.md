@@ -151,6 +151,7 @@ ot list                        # every open task, soonest first
 ot list --project Home         # one project (name or id), subtasks under their parent
 ot list --parent 3f1d          # the direct subtasks of a task
 ot list --completed            # most recently completed first
+ot list --project Home --completed   # that project's, most recent first (--all: open and completed)
 ot list --all --limit 20       # open and completed
 ot list --completed-after 2026-10-05 --completed-before 2026-10-12   # completed that week
 ot list --someday              # parked in Someday

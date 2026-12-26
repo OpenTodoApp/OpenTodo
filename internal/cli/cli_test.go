@@ -1133,3 +1133,30 @@ func TestAddNatural(t *testing.T) {
 		t.Fatalf("plan = %s", out)
 	}
 }
+
+// TestListProjectState (GitHub issue 3649): the project is the scope, --completed
+// and --all its state, and --limit counts after the project's filter.
+func TestListProjectState(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.seedViews()
+	h.mustRun("done", "plant001")
+	for _, c := range []struct {
+		args []string
+		want []string
+	}{
+		{[]string{"list", "--project", "home", "--json"}, []string{"rent0001"}},
+		{[]string{"list", "--project", "home", "--completed", "--json"}, []string{"plant001"}},
+		{[]string{"list", "--project", "home", "--completed", "--limit", "1", "--json"}, []string{"plant001"}},
+	} {
+		if got := idsOf(t, h.mustRun(c.args...)); !equalStrings(got, c.want) {
+			t.Errorf("ot %s = %v, want %v", strings.Join(c.args, " "), got, c.want)
+		}
+	}
+	if got := idsOf(t, h.mustRun("list", "--project", "home", "--all", "--json")); len(got) != 2 {
+		t.Errorf("ot list --project home --all = %v", got)
+	}
+	if code, _, errb := h.run("list", "--project", "home", "--completed", "--all"); code != ExitUsage || !strings.Contains(errb, "choose one") {
+		t.Fatalf("--completed with --all: exit %d %q", code, errb)
+	}
+}

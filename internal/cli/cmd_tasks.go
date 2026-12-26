@@ -115,6 +115,14 @@ func (o *listOptions) view() (string, error) {
 		return "open", nil
 	case 1:
 		return strings.TrimPrefix(views[0], "--"), nil
+	case 2:
+		// A project is the scope, --completed and --all its state (GitHub issue 3649).
+		switch strings.Join(views, " ") {
+		case "--completed --project":
+			return "project-completed", nil
+		case "--all --project":
+			return "project-all", nil
+		}
 	}
 	return "", usageErr("choose one of %s", strings.Join(views, ", "))
 }
@@ -201,7 +209,7 @@ func runList(a *App, ctx context.Context, g *globalFlags, o *listOptions) error 
 		return err
 	}
 	var selected *project
-	if view == "project" {
+	if strings.HasPrefix(view, "project") {
 		if selected, err = findProject(projects, o.project); err != nil {
 			return err
 		}
@@ -221,6 +229,8 @@ func runList(a *App, ctx context.Context, g *globalFlags, o *listOptions) error 
 			return err
 		}
 		tasks = completedBetween(all, projects, selected, after, before)
+	} else if view == "project-completed" {
+		tasks = completedBetween(all, projects, selected, 0, 0)
 	} else {
 		me := ""
 		if view == "today" || view == "upcoming" {
@@ -257,7 +267,7 @@ func runList(a *App, ctx context.Context, g *globalFlags, o *listOptions) error 
 		tasks = withoutKept(tasks, all)
 	}
 	// One workspace's tasks (workspaces); a named project is shown wherever it is.
-	if view != "project" {
+	if !strings.HasPrefix(view, "project") {
 		tasks = scope.filterTasks(projects, all, tasks)
 	}
 	// Today's closed list (today-closed-list D7): the slots first, then the waiting tasks.
