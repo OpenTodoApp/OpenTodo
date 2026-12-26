@@ -162,17 +162,23 @@ internal fun BoxScope.DragLayer(drag: ListDrag, list: LazyListState, items: List
     val edge = with(density) { 72.dp.toPx() }
     val fastest = with(density) { 16.dp.toPx() }
     val low = with(density) { bottom.toPx() }
-    LaunchedEffect(drag, list) {
+    val speed = { y: Float ->
+        val height = list.layoutInfo.viewportSize.height
+        when {
+            y < top + edge -> -fastest * ((top + edge - y) / edge).coerceIn(0f, 1f)
+            y > height - low - edge -> fastest * ((y - (height - low - edge)) / edge).coerceIn(0f, 1f)
+            else -> 0f
+        }
+    }
+    // Frames are asked for only while the finger is at an edge the list can still scroll past, so the list rests otherwise.
+    val toward by remember(list) { derivedStateOf { speed(drag.finger).let { if (it < 0f && list.canScrollBackward) -1 else if (it > 0f && list.canScrollForward) 1 else 0 } } }
+    LaunchedEffect(toward) {
+        if (toward == 0) return@LaunchedEffect
         while (true) {
             withFrameNanos { }
-            val y = drag.finger
-            val height = list.layoutInfo.viewportSize.height
-            val v = when {
-                y < top + edge -> -fastest * ((top + edge - y) / edge).coerceIn(0f, 1f)
-                y > height - low - edge -> fastest * ((y - (height - low - edge)) / edge).coerceIn(0f, 1f)
-                else -> 0f
-            }
-            if (v != 0f) list.scrollBy(v)
+            val v = speed(drag.finger)
+            if ((v < 0f && !list.canScrollBackward) || (v > 0f && !list.canScrollForward) || v == 0f) break
+            list.scrollBy(v)
         }
     }
     val accent = kit.color("accent")
