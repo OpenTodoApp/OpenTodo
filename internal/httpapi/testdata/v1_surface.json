@@ -29,6 +29,7 @@
           "project": "string",
           "remind": "string_list",
           "repeat": "string",
+          "section": "string",
           "sector": "string",
           "span": "bool",
           "start": "string",
@@ -157,6 +158,7 @@
           "project": "string",
           "repeat": "string",
           "rotate": "string",
+          "section": "string",
           "sector": "string",
           "span": "bool",
           "start": "string",
@@ -764,6 +766,26 @@
       "schema": {
         "output": {
           "(type)": "object"
+        }
+      },
+      "section add": {
+        "args": {
+          "name": "required"
+        },
+        "flags": {
+          "idempotency-key": "string",
+          "project": "string"
+        },
+        "output": {
+          "(type)": "ref:section"
+        }
+      },
+      "section list": {
+        "flags": {
+          "project": "string"
+        },
+        "output": {
+          "(type)": "array"
         }
       },
       "skill": {
@@ -1530,6 +1552,15 @@
         "reason": "string",
         "rule_id": "string",
         "task_id": "string"
+      },
+      "section": {
+        "(type)": "object",
+        "created_at": "number",
+        "deleted_at": "number|null",
+        "id": "string",
+        "name": "string",
+        "position": "number",
+        "project_id": "string"
       },
       "skill": {
         "(type)": "object",
