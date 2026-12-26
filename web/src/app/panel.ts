@@ -16,6 +16,7 @@ import { taskOpening } from './taskOpenHooks'
 import { resettable } from '../lib/moduleState'
 import { captureFocus } from '../ui'
 import { readString, writeString } from '../lib/deviceStorage'
+import { watchKeys } from './shortcuts/dispatch'
 
 export type PanelOccupant =
   | { kind: 'task'; id: string; path: string }
@@ -218,9 +219,10 @@ let pendingFollow: { id: string; frame: number; timer: number } | null = null
 
 // A held j or k repeats about thirty times a second: the panel waits until the key is let go,
 // so the cursor moves at the keyboard's pace and the panel draws once, the task it stopped on.
+// The dispatcher's keydown (the one window listener) says whether the key repeats, before the j or k runs.
 let keyHeld = false
+watchKeys((e) => { keyHeld = e.repeat })
 if (typeof window !== 'undefined') {
-  window.addEventListener('keydown', (e) => { keyHeld = e.repeat }, true)
   window.addEventListener('keyup', () => {
     if (!keyHeld) return
     keyHeld = false
