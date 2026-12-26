@@ -1,0 +1,1 @@
+- **Import every issue of chosen repositories.** A GitHub, GitLab or Gitea/Forgejo connection can now take all issues in its listed repositories, not only those assigned to you, under **Which issues**.

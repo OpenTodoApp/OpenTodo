@@ -22,7 +22,7 @@ type run struct {
 }
 
 func (r *run) streams() []string {
-	if r.c.Filter.Scope == ScopeRepositories {
+	if r.c.Filter.InPlaces() {
 		return r.c.Filter.Repositories
 	}
 	return []string{""}
@@ -72,6 +72,9 @@ func (r *run) stream(ctx context.Context, i int, repo string, page int, since in
 			return false, nil
 		}
 		req := Request{Repo: repo, Page: page, Since: since, All: since > 0, Labels: r.c.Filter.Labels, Login: r.c.AccountLogin}
+		if r.c.Filter.Scope == ScopeAll {
+			req.Login = "" // every issue of the repository, whoever it is assigned to
+		}
 		if cursor && page == 1 {
 			req.ETag = r.prog.ETags[repo]
 		}

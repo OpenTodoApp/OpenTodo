@@ -1736,7 +1736,8 @@ export interface SyncScope {
 
 /** The filter of an issue connection (OpenSpec issue-connections "Filter"). */
 export interface IssueFilter {
-  scope: 'assigned' | 'repositories'
+  /** `all`: every issue of the listed repositories, whoever it is assigned to (GitHub, GitLab, Gitea; #3613). */
+  scope: 'assigned' | 'repositories' | 'all'
   repositories: string[]
   labels: string[]
 }
