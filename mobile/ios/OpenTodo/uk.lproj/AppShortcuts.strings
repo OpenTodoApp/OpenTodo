@@ -7,3 +7,5 @@
 "Complete a task in ${applicationName}" = "Виконати завдання в ${applicationName}";
 "Reschedule a task in ${applicationName}" = "Перенести завдання в ${applicationName}";
 "Find tasks in ${applicationName}" = "Знайти завдання в ${applicationName}";
+"Add a task in ${applicationName}" = "Додати завдання в ${applicationName}";
+"Add a task to ${applicationName}" = "Нове завдання в ${applicationName}";

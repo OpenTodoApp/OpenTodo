@@ -671,7 +671,6 @@
   "Apply without asking was turned off because an AI assistant changed this routine": "Функцію «Застосувати без запиту» вимкнено, оскільки помічник зі ШІ змінив цей сценарій.",
   "Apps such as Claude or ChatGPT that use your tasks, and what they may do.": "Такі програми, як Claude або ChatGPT, які використовують ваші завдання, та що вони можуть робити.",
   "Apps such as DAVx⁵ sync right after a change, through their own push service.": "Такі програми, як DAVx⁵, синхронізуються одразу після зміни через власну службу push-повідомлень.",
-  "Apps such as OpenTodoFamily find this server from a code.": "Такі програми, як OpenTodoFamily, знаходять цей сервер за кодом.",
   "Apps that sign in with OAuth": "Програми, що входять за допомогою OAuth",
   "Archive": "Архів",
   "Archive <strong>{name}</strong>? {kbd}": "Архів <strong>{name}</strong>? {kbd}",
@@ -7991,7 +7990,6 @@
   "{n, plural, one {# more deadline} other {# more deadlines}}": "{n, plural, one {ще # крайній термін} few {ще # крайніх строку} many {ще # крайніх термінів} other {ще # крайніх строку}}",
   "{n, plural, one {# more feature} other {# more features}}": "{n, plural, one {ще # функція} few {ще # функції} many {ще # функцій} other {ще # функції}}",
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": "{n, plural, one {Ще # файл не додано: до одного надсилання входить не більше 10.} few {Ще # файлу не додано: в одну відправку входить не більше 10.} many {Ще # файлів не додано: до одного надсилання входить не більше 10.} other {Ще # файлу не додано: в одну відправку входить не більше 10.}}",
-  "{n, plural, one {# more habit} other {# more habits}}": "{n, plural, one {ще # звичка} few {ще # звички} many {ще # звичок} other {ще # звички}}",
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": "{n, plural, one {ще # збіг, продовжуйте вводити} few {ще # збіги, продовжуйте вводити} many {ще # збігів, продовжуйте вводити} other {ще # збіги, продовжуйте вводити}}",
   "{n, plural, one {# more routine} other {# more routines}}": "{n, plural, one {ще # сценарій} few {ще # сценарії} many {ще # сценаріїв} other {ще # сценарію}}",
   "{n, plural, one {# more task} other {# more tasks}}": "{n, plural, one {ще # завдання} few {ще # завдання} many {ще # завдань} other {ще # завдання}}",
@@ -8394,5 +8392,6 @@
   "“{title}” completed": "“{title}” завершено",
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "“{title}” знаходиться в проєкті, до якого надано інший доступ; Завдання може чекати лише на завдання, до яких поділилися таким самим чином",
   "“{title}” reopened": "“{title}” знову відкрито",
-  "⤼ Skip": "⤼ Пропустити"
+  "⤼ Skip": "⤼ Пропустити",
+  "Apps such as OpenTodo Family find this server from a code.": "Такі програми, як OpenTodo Family, знаходять цей сервер за кодом."
 }

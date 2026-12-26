@@ -148,5 +148,15 @@
   "{n, plural, one {# linked task} other {# linked tasks}} could not be updated while offline. Run \"Fix task links in this note\" again later.": "{n, plural, one {# пов’язане завдання} other {# пов’язаних завдань}} не вдалося оновити в автономному режимі. Запустіть «Виправити посилання на завдання в цій нотатці» пізніше.",
   "{n, plural, one {# task is still waiting and is discarded} other {# tasks are still waiting and are discarded}}. The token, the cached projects and labels and any remembered key are removed from this device.": "{n, plural, one {# завдання все ще очікує та буде відхилено} other {# завдань все ще очікують та будуть відхилені}}. Токен, кешовані проєкти та мітки, а також будь-який запам’ятований ключ видаляються з цього пристрою.",
   "{n, plural, one {# task sent to OpenTodo} other {# tasks sent to OpenTodo}}": "{n, plural, one {# завдання надіслано на OpenTodo} other {# завдань надіслано на OpenTodo}}",
-  "{server} does not look like an OpenTodo server.": "{server} не схоже на сервер OpenTodo."
+  "{server} does not look like an OpenTodo server.": "{server} не схоже на сервер OpenTodo.",
+  "Move them to the Trash": "Перемістити їх у кошик",
+  "Only task lines change: {notes, plural, one {# note gets} other {# notes get}} an id at the end of each task line, and tasks made in OpenTodo go to OpenTodo.md. A copy of each note is kept in .opentodo/backup before its first change.": "Змінюються лише рядки завдань: {notes, plural, one {# нотатка отримує} few {# нотатки отримують} many {# нотаток отримують} other {# нотатки отримують}} id в кінці кожного рядка завдання, а завдання, створені в OpenTodo, потрапляють до OpenTodo.md. Перед першою зміною копія кожної нотатки зберігається в .opentodo/backup.",
+  "Sync the whole vault": "Синхронізувати все сховище",
+  "Sync the whole vault?": "Синхронізувати все сховище?",
+  "Take them out": "Прибрати їх",
+  "The whole vault": "Усе сховище",
+  "The whole vault: folders become projects": "Усе сховище: теки стають проєктами",
+  "{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.": "{n} рядків завдань зникли з ваших нотаток, тож ця синхронізація перемістила б {n} завдань у кошик. Нічого не змінено.",
+  "{n} tasks deleted in OpenTodo still have lines in your notes, so this sync would take those {n} lines out. Nothing was changed.": "{n} завдань, видалених в OpenTodo, досі мають рядки у ваших нотатках, тож ця синхронізація прибрала б ці {n} рядків. Нічого не змінено.",
+  "{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is.": "{tasks, plural, one {# рядок завдання} few {# рядки завдань} many {# рядків завдань} other {# рядка завдань}} у ваших нотатках стають завданнями, а {projects, plural, one {# тека стає проєктом} few {# теки стають проєктами} many {# тек стають проєктами} other {# теки стають проєктами}}. Кожен рядок лишається на своєму місці."
 }
