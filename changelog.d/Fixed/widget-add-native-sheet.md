@@ -1,0 +1,1 @@
+- **Android: a widget's "+" opens the native sheet** where native screens are on, also from a cold start, instead of the web composer over the Inbox (#3643).
