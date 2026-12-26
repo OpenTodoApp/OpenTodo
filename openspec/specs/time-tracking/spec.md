@@ -93,7 +93,7 @@ While the user has a running entry the sidebar footer (the bar below 768 px) SHA
 - **THEN** the footer and the bar show no tracking control
 
 ### Requirement: Time tab and manual entries
-The task panel SHALL have a Time tab listing the task's entries, newest first, each with its day, start and end times, duration, note and, in a shared project, who tracked it; a total; and Start or Stop. The user SHALL add an entry by duration (`45m`, `1h30`, `90`) ending now or on a chosen day, or by start and end; edit the start, end and note of their own entries; and delete them. An end before the start SHALL be refused in the form. Entries SHALL be written offline and converge per field.
+The task panel SHALL have a Time tab listing the task's entries, newest first, each with its day, start and end times, duration, note and, in a shared project, who tracked it; a total; when any subtask at any depth (completed ones included, deleted ones not) has entries, a line "With subtasks" with the task's total plus theirs, which changes no other total, statistic or filter; and Start or Stop. The user SHALL add an entry by duration (`45m`, `1h30`, `90`) ending now or on a chosen day, or by start and end; edit the start, end and note of their own entries; and delete them. An end before the start SHALL be refused in the form. Entries SHALL be written offline and converge per field.
 
 #### Scenario: Log past work
 - **WHEN** the user opens the Time tab, enters `1h30` and saves
@@ -110,6 +110,10 @@ The task panel SHALL have a Time tab listing the task's entries, newest first, e
 #### Scenario: Who tracked what
 - **WHEN** two members tracked a task of a shared project
 - **THEN** each entry names its author and the total sums both; only the author's entries carry Edit and Delete
+
+#### Scenario: Time of the subtasks
+- **WHEN** "Prepare monthly report" has 30 minutes of its own and its subtasks have 45, 20 (a subtask of a subtask) and 10 minutes (completed)
+- **THEN** its Time entries show "Total 30m" and under it "With subtasks 1h 45m", and Statistics still count each entry once
 
 ### Requirement: Tracked time on rows and in Today
 When a task has entries its row SHALL show the tracked total in the estimate chip as `tracked / estimate` (`35m / 1h`), or `35m tracked` without an estimate; a running entry SHALL count to the current minute. Today's page header SHALL show the day's tracked total (the user's entries that started on the local day, running ones to now) beside the planned total (the estimates of the open tasks listed), both computed on the device and both live; a total that is zero SHALL be left out, and with both zero the header shows neither. The tracked total SHALL be a link that opens Statistics on Today (statistics "Opening Statistics on a period"), on every screen size, the phone screens included; the planned total SHALL stay plain text. The link SHALL be told apart from the text around it by more than colour, SHALL be reachable by keyboard in the header's reading order, and SHALL have a touch target of at least 44 px tall on a touch screen that takes its own room in the line and overlaps nothing around it. Nothing SHALL be stored or sent for these figures or for the link, which works offline like Statistics.

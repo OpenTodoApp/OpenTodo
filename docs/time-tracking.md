@@ -28,7 +28,7 @@ If you stop the entry on another device, the indicator disappears here after tha
 
 ## Time entries
 
-Choose **Time entries** in a task's **⋯** menu, or select the time tracked on its How line in the side panel. It lists the task's entries, newest first, with their day, times, duration and note, and in a shared project who tracked each one. It shows the total, **Start tracking** or **Stop tracking**, and **Add time**:
+Choose **Time entries** in a task's **⋯** menu, or select the time tracked on its How line in the side panel. It lists the task's entries, newest first, with their day, times, duration and note, and in a shared project who tracked each one. It shows the total (and, when its subtasks have time too, **With subtasks**: the task's time plus theirs at every depth, completed ones included), **Start tracking** or **Stop tracking**, and **Add time**:
 
 - Type a duration, `45m`, `1h30` or `90` (minutes). On today it ends now; on another day it ends at 17:00.
 - Or choose **Enter a start and an end** and type both times.
