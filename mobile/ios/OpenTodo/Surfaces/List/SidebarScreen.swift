@@ -185,7 +185,7 @@ struct SidebarScreen: View {
         "clock": "clock", "hash": "number", "tag": "tag", "filter": "line.3.horizontal.decrease",
         "folder": "folder", "settings": "gearshape", "circle-check-big": "checkmark.circle",
         "clipboard-check": "checklist", "chart-column": "chart.bar", "newspaper": "newspaper",
-        "map-pin": "mappin.and.ellipse", "zap": "bolt", "trash-2": "trash", "message-circle": "message",
+        "map-pin": "mappin.and.ellipse", "locate-fixed": "location.circle", "zap": "bolt", "trash-2": "trash", "message-circle": "message",
         "sliders-horizontal": "slider.horizontal.3", "hourglass": "hourglass", "archive": "archivebox",
         "user-check": "person.crop.circle.badge.checkmark", "notebook-pen": "note.text", "leaf": "leaf",
         "layers": "square.3.layers.3d", "circle": "circle",

@@ -183,6 +183,7 @@ The automated gate runs on every pull request; "not toured" screens are only rea
 | `import` | rare | pass | not in the manual audit |
 | `places` | rare | pass | not in the manual audit |
 | `place` | rare | pass | not in the manual audit |
+| `nearby` | rare | pass | not in the manual audit |
 | `rules` | rare | pass | not in the manual audit |
 | `routine-page` | rare | pass | not in the manual audit |
 | `routine-new` | rare | pass | not in the manual audit |
