@@ -75,19 +75,25 @@ func PeriodEnd(date, period string, weekStart int) string {
 
 // targetStats is a target habit's numbers (web targetStats).
 func targetStats(m *measure, due, today string, target int, period string, ws int) *Stats {
-	count := map[string]int{}
+	count, skips := map[string]int{}, map[string]bool{}
 	for d, r := range m.records {
 		if kept(r) {
 			count[PeriodStart(d, period, ws)]++
+		} else if r == Skipped {
+			skips[PeriodStart(d, period, ws)] = true
 		}
 	}
 	now := PeriodStart(today, period, ws)
 	from := min(today, due)
+	met := func(p string) bool { return count[p] >= target }
+	// A past period with a skipped day (Away, GitHub issue 3603) whose target was
+	// not met is left out: it neither breaks nor extends the streak, nor moves strength.
 	var past []string
 	for p := PeriodStart(firstDay(from, m.records), period, ws); p < now; p = AddDays(PeriodEnd(p, period, ws), 1) {
-		past = append(past, p)
+		if met(p) || !skips[p] {
+			past = append(past, p)
+		}
 	}
-	met := func(p string) bool { return count[p] >= target }
 	nowMet := count[now] >= target
 	best, run := 0, 0
 	for _, p := range past {

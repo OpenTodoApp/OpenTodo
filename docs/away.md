@@ -30,7 +30,7 @@ It works offline; your other devices catch up when they sync.
 Each occurrence in the period is skipped, exactly like [Skip this occurrence](recurrence.md#one-occurrence-alone):
 
 - A task that is due in the period moves on to its next date after it.
-- A habit's skipped days count as kept for its [streak](habits.md), and never as done.
+- A habit's skipped days count as kept for its [streak](habits.md), and never as done. For a habit with a weekly or monthly target, a week or month you were away for and did not meet is left out of its streak.
 - A task that repeats *after completion* and is due in the period moves to the day after it.
 - Tasks that do not repeat keep their dates.
 - In a shared project where you are a viewer, nothing changes.
