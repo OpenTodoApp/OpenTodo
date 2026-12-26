@@ -67,6 +67,7 @@ var (
 	limitFlag  = flagSpec{Name: "limit", Type: "int", Description: "print at most n tasks"}
 	taskFields = []flagSpec{
 		{Name: "project", Type: "string", Description: "project name or id (edit: none moves to the Inbox)"},
+		{Name: "section", Type: "string", Description: "section of the task's project: name or id (edit: none takes it out of its section)"},
 		{Name: "parent", Type: "string", Description: "the parent task, an open task: id or unique id prefix; without --project the task takes the parent's project (edit: none moves to the top level)"},
 		{Name: "due", Type: "string", Description: "YYYY-MM-DD, today, tomorrow or a weekday (edit: none clears)"},
 		{Name: "time", Type: "string", Description: "due time HH:MM"},
@@ -163,6 +164,9 @@ var cmdSpecs = []cmdSpec{
 	{Name: "project archive", Summary: "archive a project, or restore it with --undo", Args: []argSpec{{Name: "ref", Required: true}},
 		Flags: []flagSpec{{Name: "undo", Type: "bool", Description: "restore an archived project"}}, Writes: true, DryRun: true, Output: ref("project")},
 	{Name: "project rm", Aliases: []string{"project delete"}, Summary: "delete a project (soft delete)", Args: []argSpec{{Name: "ref", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("project")},
+	{Name: "section list", Aliases: []string{"section ls"}, Summary: "list the sections of a project, in order", Flags: []flagSpec{{Name: "project", Type: "string", Description: "project name or id (required)"}}, Output: arrayOf("section")},
+	{Name: "section add", Aliases: []string{"section create"}, Summary: "add a section at the end of a project and print its id", Args: []argSpec{{Name: "name", Required: true, Repeatable: true}},
+		Flags: []flagSpec{{Name: "project", Type: "string", Description: "project name or id (required)"}, idemFlag}, Writes: true, DryRun: true, Output: ref("section")},
 	{Name: "label list", Aliases: []string{"label ls"}, Summary: "list labels", Output: arrayOf("label")},
 	{Name: "label add", Aliases: []string{"label create"}, Summary: "create a label and print its id", Args: []argSpec{{Name: "name", Required: true, Repeatable: true}},
 		Flags: []flagSpec{{Name: "color", Type: "string", Description: "colour as #rrggbb"}}, Writes: true, DryRun: true, Output: ref("label")},

@@ -1,0 +1,1 @@
+- **Sections in the command line.** `ot section list --project Work` and `ot section add "Testing" --project Work` list and add a project's sections, and `--section` on `ot add` and `ot edit` puts a task in one (`--section none` takes it out).

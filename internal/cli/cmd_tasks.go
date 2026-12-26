@@ -431,9 +431,11 @@ func findProject(ps []project, ref string) (*project, error) {
 
 type taskFlags struct {
 	title, project, dueWord, clock, note string
-	priority                             int
-	labels                               stringList
-	repeat                               string
+	// section is --section (GitHub issue 3647): a section of the task's project, or none on edit.
+	section  string
+	priority int
+	labels   stringList
+	repeat   string
 	// originURL is --origin-url (task-origin): the page or issue the task comes from.
 	originURL string
 	plan      planningFlags
@@ -467,6 +469,7 @@ func (f *taskFlags) bind(fs *flag.FlagSet, edit bool) {
 	}
 	fs.StringVar(&f.parent, "parent", "", "parent task: id or unique id prefix (edit: `none` moves to the top level)")
 	fs.StringVar(&f.project, "project", "", "project name or id (edit: `none` moves to Inbox)")
+	fs.StringVar(&f.section, "section", "", "section of the task's project: name or id (edit: `none` takes it out of its section)")
 	fs.StringVar(&f.dueWord, "due", "", "YYYY-MM-DD, today, tomorrow or a weekday (edit: `none` clears)")
 	fs.StringVar(&f.clock, "time", "", "due time HH:MM")
 	fs.IntVar(&f.priority, "priority", 0, "1 (highest) to 4 (lowest)")
@@ -656,10 +659,8 @@ func cmdAdd(a *App, ctx context.Context, g *globalFlags, args []string) error {
 		}
 		body["labels"] = ids
 	}
-	if set["parent"] {
-		if err := addParent(ctx, c, f.parent, body); err != nil {
-			return err
-		}
+	if err := a.placeNew(ctx, c, &f, set, body); err != nil {
+		return err
 	}
 	// A task without a project goes to the chosen workspace's Inbox (workspaces).
 	_, inWorkspace := body["workspace_id"]
@@ -820,8 +821,8 @@ func cmdEdit(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	if set["rotate"] && set["no-rotate"] {
 		return usageErr("pass --rotate or --no-rotate, not both")
 	}
-	if !set["title"] && !set["priority"] && !set["label"] && !set["note"] && !set["due"] && !set["time"] && !set["project"] && !set["repeat"] && !set["origin-url"] && !set["rotate"] && !set["no-rotate"] && !set["parent"] && !f.plan.any(set) {
-		return usageErr("nothing to change; pass at least one of --title, --project, --parent, --due, --time, --priority, --label, --note, --repeat, --origin-url, --deadline, --start, --evening, --span, --no-span, --part, --energy, --sector, --blocked-by, --location, --rotate, --no-rotate")
+	if !set["title"] && !set["priority"] && !set["label"] && !set["note"] && !set["due"] && !set["time"] && !set["project"] && !set["section"] && !set["repeat"] && !set["origin-url"] && !set["rotate"] && !set["no-rotate"] && !set["parent"] && !f.plan.any(set) {
+		return usageErr("nothing to change; pass at least one of --title, --project, --section, --parent, --due, --time, --priority, --label, --note, --repeat, --origin-url, --deadline, --start, --evening, --span, --no-span, --part, --energy, --sector, --blocked-by, --location, --rotate, --no-rotate")
 	}
 	c, _, err := a.connect(g)
 	if err != nil {
@@ -889,6 +890,11 @@ func cmdEdit(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	}
 	if set["parent"] {
 		if err := editParent(all, t, f.parent, set["project"], patch); err != nil {
+			return err
+		}
+	}
+	if set["section"] {
+		if err := a.fillSection(ctx, c, f.section, t, patch); err != nil {
 			return err
 		}
 	}

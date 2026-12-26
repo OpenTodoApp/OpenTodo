@@ -198,6 +198,7 @@ ot edit bins --no-rotate                             # stop taking turns
 | Flag | Meaning |
 | --- | --- |
 | `--project <name-or-id>` | Project; `none` (edit) takes the task out of its project (into the Inbox while it has no date) |
+| `--section <name-or-id>` | Section of the task's project (the `--project` given, or the one it is in); `none` (edit) takes it out of its section |
 | `--parent <ref>` | Make the task a [subtask](#subtasks) of an open task, by id or unique id prefix; `none` (edit) moves it back to the top level |
 | `--due <when>` | `YYYY-MM-DD`, `today`, `tomorrow` or an English weekday name (next occurrence; `monday` on a Monday means next week); `none` (edit) clears the date |
 | `--time HH:MM` | Due time, 24-hour; with `ot add` and no `--due` the date is today |
@@ -307,6 +308,17 @@ ot project rm Garden [--yes]
 In a [reusable list](reusable-lists.md), `ot add Milk --project Groceries` reopens a ticked-off Milk instead of adding a second one, or finds it already open; it prints the item's id and says "reopened" or "already on the list" on stderr. `--new` always adds a new task.
 
 Projects are referenced by name (case-insensitive), full id or unique id prefix. `ot project list` shows every workspace's projects with a WORKSPACE column and each project's FLOW (`parallel`, `sequential` or `area`, see [Sequential projects and areas](project-flows.md)), and STATUS `archived` or `maintenance` ([Review intervals and maintenance](review-intervals.md)); `--workspace` narrows it to one. `--parent` makes a [sub-project](projects.md#sub-projects): it takes an open project, follows that project's workspace and goes last among its sub-projects; a project can't move under itself or one of its own sub-projects. `--json` output carries `parent_id`.
+
+### Sections
+
+```bash
+ot section list --project Work           # in their order; --json for scripts
+ot section add "Testing" --project Work  # last in the project; prints its id
+ot add "Write tests" --project Work --section "To do"
+ot edit 3f1d --section Testing           # --section none takes it out
+```
+
+A section is named by its name (case-insensitive), full id or unique id prefix, and only among the sections of the task's project: a section of another project is not found, two sections with the same name ask for the id, and the Inbox has none. `--dry-run` shows the resolved `section_id`. Moving a task to another project without `--section` takes it out of its section.
 
 ## Labels
 
