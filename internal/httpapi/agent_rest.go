@@ -442,6 +442,13 @@ func agentPatchTaskCalls(id string, body map[string]json.RawMessage, existing op
 	if v, ok := body["deleted_at"]; ok && string(v) == "null" {
 		return nil, "task.deleted_at: an agent token cannot restore tasks from the Trash"
 	}
+	// complete_tasks completes now; on a completed task it would do nothing, so a new
+	// completion time is refused rather than dropped (GitHub issue 3646).
+	if v, ok := body["completed_at"]; ok && string(v) != "null" {
+		if c, ok := existing["completed_at"]; ok && len(c) > 0 && string(c) != "null" {
+			return nil, "task.completed_at: an agent token cannot change when a task was completed"
+		}
+	}
 	if len(update) > 0 {
 		update["id"] = mustJSON(id)
 		calls = append(calls, agenttools.ToolCall{Name: "update_tasks", Args: mustJSON(map[string]any{"updates": []any{update}})})

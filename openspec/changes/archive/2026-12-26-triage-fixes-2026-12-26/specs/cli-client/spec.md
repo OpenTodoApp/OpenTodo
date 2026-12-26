@@ -45,3 +45,27 @@ While the user's Today limit is on, `ot today` SHALL print the tasks in the slot
 #### Scenario: A project's completed tasks
 - **WHEN** the user runs `ot list --project Work --completed --limit 5`
 - **THEN** the five most recently completed tasks of Work are printed, most recent first
+
+### Requirement: Complete, reopen and delete
+`ot done`, `ot reopen` and `ot rm` SHALL act on one or more `<ref>`s, each a full id or a prefix matching exactly one non-deleted task. With `--json` each task SHALL carry the additive fields `ref` and `status`. A task already in the requested state SHALL be reported as `unchanged` without a write. `ot done --completed-at <when>` (a local date, keeping the time of day of the stored completion or of now and never later than now, or an RFC 3339 time) SHALL complete an open task at that time and SHALL correct a completed task's time, reported as `changed`, keeping who completed it; a moment still to come and an open repeating task SHALL be usage errors, and an agent token SHALL be refused with exit 5 before anything is sent. `ot rm` SHALL soft-delete, SHALL ask on a terminal unless `--yes`, and without a terminal or with `--json` SHALL refuse without `--yes` (exit 2). Writes converge like web edits.
+
+#### Scenario: Prefix reference
+- **WHEN** exactly one open task id starts with `8c2a` and the user runs `ot done 8c2a`
+- **THEN** that task gets a completion time and the command exits 0
+
+#### Scenario: Ambiguous prefix
+- **WHEN** two tasks share the given prefix
+- **THEN** nothing changes, the command exits with code 2 and shows both candidates
+
+#### Scenario: Already completed
+- **WHEN** `ot done --json 8c2a` is run for a task completed yesterday
+- **THEN** the result lists it with `status: "unchanged"`, its completion time is unchanged, no write is sent and the exit code is 0
+
+#### Scenario: Agent forgets --yes
+- **WHEN** an agent runs `ot rm 8c2a --json` without a terminal and without `--yes`
+- **THEN** nothing is deleted, the envelope says `--yes` is required, and the exit code is 2
+
+#### Scenario: Recording a task done days ago
+- **WHEN** the user runs `ot done 8c2a --completed-at 2026-10-04` on an open task at 12:00 on 10 October
+- **THEN** the task is completed at 12:00 on 4 October, local time, and shows under that day in Completed
+

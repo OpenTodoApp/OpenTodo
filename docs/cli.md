@@ -234,6 +234,7 @@ ot edit bins --no-rotate                             # stop taking turns
 
 ```bash
 ot done 8c2a 3f1d          # one or more references
+ot done 8c2a --completed-at 2026-10-04   # done that day; on a completed task, corrects its time
 ot reopen 8c2a
 ot rm 8c2a                 # asks on a terminal
 ot rm 8c2a --yes           # required off a terminal and with --json
