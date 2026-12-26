@@ -13,4 +13,4 @@
 
 - [x] 3.1 "Your look in …" section in Settings → Workspaces → General (`WorkspaceLook.tsx`), strings in every locale (`npm run i18n-check`), test in `workspaceLook.test.tsx`.
 - [x] 3.2 Docs: new guide `docs/workspace-look.md` with its screenshot, links from the workspaces and themes guides; design-decisions row; changelog fragment `changelog.d/Added/workspace-look.md`.
-- [ ] 3.3 Shots at 1280 and 390 px, light and dark; `make check`.
+- [x] 3.3 Shots at 1280 and 390 px, light and dark; `make check`.
