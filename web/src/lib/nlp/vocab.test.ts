@@ -45,6 +45,8 @@ describe('quick-add vocabulary shared with the Go port', () => {
     }
     expect(languageName('nl')).toBe('Nederlands')
     expect(languageName('lv')).toBe('Latviešu')
+    expect(languageName('uk')).toBe('Українська')
+    expect(activeLanguages(['uk-UA', 'uk', 'en-US'])).toEqual(['uk', 'en'])
     expect(SHIPPED.map((l) => l.code)).not.toContain('lv')
     expect(activeLanguages(['lv-LV', 'lv', 'en-US'])).toEqual(['lv', 'en'])
   })

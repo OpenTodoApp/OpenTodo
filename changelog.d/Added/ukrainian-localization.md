@@ -1,0 +1,1 @@
+Add Ukrainian (Українська) as a community interface language, with Ukrainian notifications, native app strings, browser extension, Obsidian plugin and email translations. Reviewed by Ukrainian native speaker @kryvets.

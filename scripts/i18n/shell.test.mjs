@@ -93,6 +93,6 @@ test('parseStrings reads pairs, skips comments and refuses anything else', () =>
 test('every language folder of the iOS app has every phrase', () => {
   const c = readAppShortcutsCatalog()
   for (const [key, entry] of Object.entries(c.strings)) {
-    assert.deepEqual(Object.keys(entry.localizations).sort(), ['ca', 'de', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'sv', 'tr', 'zh'], key)
+    assert.deepEqual(Object.keys(entry.localizations).sort(), ['ca', 'de', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'sv', 'tr', 'uk', 'zh'], key)
   }
 })

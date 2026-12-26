@@ -13,7 +13,7 @@ const section = (id: string, aisle: string | null, position: number, extra: Part
 describe('aisle vocabularies (reusable-lists D5)', () => {
   const files = readdirSync(dir).filter((f) => f.endsWith('.json'))
   it('has one file per app language', () => {
-    expect(files.sort()).toEqual(['de.json', 'en.json', 'es.json', 'fr.json', 'it.json', 'pt.json'])
+    expect(files.sort()).toEqual(['de.json', 'en.json', 'es.json', 'fr.json', 'it.json', 'pt.json', 'uk.json'])
   })
   for (const f of files) {
     it(`${f}: normalized keys of at most four words, known aisles only`, () => {
