@@ -2376,6 +2376,9 @@ export const DEFS: Record<string, Node> = {
       "title": {
         "type": "string"
       },
+      "project": {
+        "type": "string"
+      },
       "due": {
         "type": "string"
       },

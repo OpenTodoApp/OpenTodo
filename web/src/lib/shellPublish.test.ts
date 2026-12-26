@@ -644,4 +644,11 @@ describe('the Project widget\'s saved views (widget-saved-view)', () => {
   it('locked: ids and counts only', () => {
     expect(shellViews(tasks, [view('b', '@today', 0)], ctx, true)).toEqual([{ id: 'b', count: 1, tasks: [] }])
   })
+
+  it('names each row\'s project, since a view mixes them (widget-view-project, #3586)', () => {
+    const home = { id: 'p-home', name: 'Home', position: 0, created_at: 0, deleted_at: null } as unknown as Project
+    const rows = [task('in-home', { labels: ['l-today'], project_id: 'p-home' } as Partial<Task>), task('loose', { labels: ['l-today'] } as Partial<Task>)]
+    const [out] = shellViews(rows, [view('b', '@today', 0)], { ...ctx, projects: [home] }, false)
+    expect(Object.fromEntries(out.tasks.map((x) => [x.id, x.project ?? null]))).toEqual({ 'in-home': 'Home', loose: null })
+  })
 })

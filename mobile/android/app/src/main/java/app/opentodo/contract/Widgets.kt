@@ -146,10 +146,11 @@ data class ShellWidgetInboxRow(
     }
 }
 
-/** A row of the Project widget. */
+/** A row of the Project widget. `project`: the task's project name, on a saved view's rows only (widget-view-project, #3586). */
 data class ShellWidgetProjectRow(
     val id: String,
     val title: String? = null,
+    val project: String? = null,
     val due: String? = null,
     val time: String? = null,
     val priority: Long,
@@ -159,6 +160,7 @@ data class ShellWidgetProjectRow(
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
         title?.let { put("title", it) }
+        project?.let { put("project", it) }
         due?.let { put("due", it) }
         time?.let { put("time", it) }
         put("priority", priority)
@@ -171,6 +173,7 @@ data class ShellWidgetProjectRow(
         fun fromJson(o: JSONObject): ShellWidgetProjectRow = ShellWidgetProjectRow(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetProjectRow.id"), "ShellWidgetProjectRow.id", 0, 200),
             title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.title", 0, Int.MAX_VALUE) },
+            project = o.opt("project")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.project", 0, Int.MAX_VALUE) },
             due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.due", 0, Int.MAX_VALUE) },
             time = o.opt("time")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.time", 0, Int.MAX_VALUE) },
             priority = ContractJson.long(ContractJson.need(o, "priority", "ShellWidgetProjectRow.priority"), "ShellWidgetProjectRow.priority"),

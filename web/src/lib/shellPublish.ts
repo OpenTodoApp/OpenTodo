@@ -389,6 +389,7 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
  */
 export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: { today: string; labels: readonly Label[]; projects: readonly Project[]; me?: string | null }, locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS): NonNullable<ShellWidgetData['views']> {
   const out: NonNullable<ShellWidgetData['views']> = []
+  const projectName = new Map(ctx.projects.filter((p) => !p.deleted_at).map((p) => [p.id, p.name]))
   for (const view of activeViews([...views])) {
     if (isDashboard(view)) continue
     const r = runView(view, { today: ctx.today, labels: ctx.labels, projects: ctx.projects, tasks, me: ctx.me ?? null })
@@ -400,7 +401,9 @@ export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: 
         id: view.id, name: view.name, count: list.length,
         tasks: list.slice(0, PROJECT_ROWS).map((task) => {
           const due = localDueOf(task.due)
-          return { id: task.id, title: task.title, ...(due ? { due: due.date } : {}), ...(due?.time ? { time: due.time } : {}), ...widgetDetails(task, progress), priority: task.priority }
+          // A view mixes projects, so each row names its own (widget-view-project, #3586).
+          const project = task.project_id ? projectName.get(task.project_id) : undefined
+          return { id: task.id, title: task.title, ...(project ? { project } : {}), ...(due ? { due: due.date } : {}), ...(due?.time ? { time: due.time } : {}), ...widgetDetails(task, progress), priority: task.priority }
         }),
       })
     }

@@ -137,7 +137,7 @@
       "x-since": 0
     },
     "ShellWidgetProjectRow": {
-      "description": "A row of the Project widget.",
+      "description": "A row of the Project widget. `project`: the task's project name, on a saved view's rows only (widget-view-project, #3586).",
       "type": "object",
       "properties": {
         "id": {
@@ -145,6 +145,9 @@
           "maxLength": 200
         },
         "title": {
+          "type": "string"
+        },
+        "project": {
           "type": "string"
         },
         "due": {
