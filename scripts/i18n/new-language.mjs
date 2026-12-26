@@ -171,7 +171,7 @@ Next, by hand:
      with community: true for a community language (90 % of the web catalog and a maintainer).
      A maintained language also goes into mail.Languages (internal/mail/message.go), with its
      plural units and role names, and every surface must be complete.
-  4. Quick add, optional: fill web/src/lib/nlp/vocab/${code}.ts, add it to VOCABULARIES,
+  4. Quick add, optional: fill web/src/lib/nlp/vocab/${code}.ts, add a loader for it to LOADERS in vocab/index.ts,
      run \`npm run nlp:vocab\`, add "${code}" to quickadd.Bundled and rows to quickadd.vectors.json.
   5. The iOS shell (mobile/ios/Shared/Localizable.xcstrings) and the Obsidian plugin
      (obsidian/locales/) are translated in their own catalogs.
