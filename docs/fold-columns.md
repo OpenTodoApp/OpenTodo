@@ -35,7 +35,7 @@ The choice is yours alone for that project: other members of a shared project ch
 
 On an [encrypted account](e2ee.md) the preview comes from the notes this device has decrypted, also offline; notes it can't decrypt show nothing.
 
-Cards can also show a picture: see [Covers on board cards](board-covers.md).
+Cards can also show a picture: see [Covers on board cards](card-covers.md).
 
 ## A column per person
 
