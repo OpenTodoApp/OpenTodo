@@ -184,14 +184,14 @@ describe('Projected occurrences in the calendar', () => {
 })
 
 describe('Projected occurrences in the Month', () => {
-  it('A habit on the month: the 14th lists the habit, every later Monday, Wednesday and Friday of the grid a projected row', async () => {
+  it('A habit on the month: the 14th lists the habit, and no later cell lists a projection (calm-calendar)', async () => {
     const id = await createTask({ title: 'Swim', due: { date: '2026-10-14' }, recurrence: 'every mon, wed, fri' })
     await updateTask(id, { habit: true })
     const r = await render(<MonthView date="2026-10-12" />)
-    await waitFor(() => r.container.querySelector('[data-month-day="2026-11-08"]') !== null && r.container.querySelectorAll('[data-month-grid] [data-projected]').length > 0)
-    expect(r.container.querySelector('[data-month-day="2026-10-14"] [data-month-task]')).toBeTruthy()
-    const days = [...r.container.querySelectorAll('[data-month-grid] [data-projected]')].map((e) => e.closest('[data-month-day]')!.getAttribute('data-month-day'))
-    expect(days).toEqual(['2026-10-16', '2026-10-19', '2026-10-21', '2026-10-23', '2026-10-26', '2026-10-28', '2026-10-30', '2026-11-02', '2026-11-04', '2026-11-06'])
+    await waitFor(() => r.container.querySelector('[data-month-day="2026-10-14"] [data-month-task]') !== null)
+    // eslint-disable-next-line test-hygiene/no-fixed-wait -- it proves that nothing appears, and no event marks "nothing"
+    await flush(30)
+    expect(r.container.querySelectorAll('[data-month-grid] [data-projected]')).toHaveLength(0)
     await r.unmount()
   })
 

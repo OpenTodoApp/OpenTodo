@@ -25,7 +25,7 @@ import { canEditTasks, roleOf } from '../lib/sharing'
 import type { Task } from '../lib/types'
 import { t } from '../lib/i18n'
 import { act, reportActionError } from './actionError'
-import { CalendarRangeMenuItems, CalendarRangeSwitch } from './CalendarRange'
+import { CalendarRangeMenuItems, useCalendarRangeRow } from './CalendarRange'
 import { CalendarPageHeader, useCalendarChrome, useCalendarSidePanel } from './calendar/useCalendarChrome'
 import { useCalendarGo } from './calendar/scope'
 import { CalendarCompletedToggle } from './calendar/CalendarCompletedToggle'
@@ -250,20 +250,16 @@ export function PlanView({ date }: { date?: string }) {
     <MenuItem label={planOpen ? t('Hide the planning list') : t('Plan from a list')} icon="list" description={t('Drag tasks onto a day, or press s on one')} onSelect={() => chrome.plan(planOpen, togglePlan)} />
     {chrome.overflow}
   </>
-  const rangeActions = <>
-          <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />
-          <span className="flex items-center" role="group" aria-label={t('Range')}>
-            <Button variant="ghost" size="sm" icon="chevron-left" aria-label={t('Previous week')} onClick={() => goTo(addDaysISO(anchor, -7))} />
-            <Button variant="ghost" size="sm" onClick={() => goTo(today)}>{t('Today')}</Button>
-            <Button variant="ghost" size="sm" icon="chevron-right" aria-label={t('Next week')} onClick={() => goTo(addDaysISO(anchor, 7))} />
-          </span>
-          <CalendarRangeSwitch mode="plan" date={date} />
-  </>
+  const range = useCalendarRangeRow({
+    mode: 'plan', date, inProject: !!chrome.scope, calendars: <CalendarsToggle shown={feeds.eventsShown} subs={feeds.subs} />,
+    prev: t('Previous week'), next: t('Next week'),
+    onPrev: () => goTo(addDaysISO(anchor, -7)), onNext: () => goTo(addDaysISO(anchor, 7)), onToday: () => goTo(today),
+  })
 
   return (
     <PageBody width="full" className="flex min-h-full flex-col" data-calendar-page="plan" onContextMenu={taskMenu.onContextMenu}>
       {taskMenu.element}
-      <CalendarPageHeader chrome={chrome} title={title} meta={meta} actions={rangeActions} overflow={overflow} />
+      <CalendarPageHeader chrome={chrome} title={title} meta={meta} actions={range.actions} today={range.today} overflow={overflow} />
       {/* Inside the content, above the columns; Tab reaches it before the first column (plan-objectives D3). */}
       {objectivesOn && <Suspense fallback={null}><ObjectivesStrip today={today} spanStart={dates[0]} /></Suspense>}
       {/* Until the local database answers: the skeleton, so the days do not jump as their tasks arrive (motion-polish D2). */}

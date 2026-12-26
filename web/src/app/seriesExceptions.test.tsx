@@ -13,7 +13,7 @@ import { bulkToast, hideBulkToast } from './bulk/toastStore'
 import type { Projection } from '../lib/occurrences'
 import { ProjectedRow } from './calendar/PlanRow'
 import { ProjectedItem } from './calendar/projections'
-import { MonthView } from './MonthView'
+import { PlanView } from './PlanView'
 import { panelTaskId, resetPanel, setPanelTaskId, setTaskSplit } from './panel'
 import { TaskDetail } from './task-detail/TaskDetail'
 
@@ -37,12 +37,13 @@ afterEach(() => {
   resetPanel()
 })
 
-const projectionOn = (root: ParentNode, date: string) => root.querySelector<HTMLElement>(`[data-month-day="${date}"] [data-projected]`)
+// The Plan draws coming occurrences; the Month no longer does (calm-calendar).
+const projectionOn = (root: ParentNode, date: string) => root.querySelector<HTMLElement>(`[data-plan-day="${date}"] [data-plan-projected]`)
 const menuItem = (action: string) => document.querySelector<HTMLElement>(`[data-occurrence-action="${action}"]`)
 
 async function month() {
-  const r = await render(<MonthView date="2026-10-12" />)
-  await waitFor(() => r.container.querySelectorAll('[data-month-grid] [data-projected]').length > 0, 'the projections')
+  const r = await render(<PlanView date="2026-10-13" />)
+  await waitFor(() => r.container.querySelectorAll('[data-plan-day] [data-plan-projected]').length > 0, 'the projections')
   return r
 }
 
@@ -69,7 +70,7 @@ describe('Act on one occurrence', () => {
   it('Shift+F10 opens the menu; a completion-relative series offers Open only', async () => {
     await createTask({ title: 'Water plants', due: { date: '2026-10-12' }, recurrence: 'every 3 days after completion' })
     const r = await month()
-    const p = r.container.querySelector<HTMLElement>('[data-month-grid] [data-projected]')!
+    const p = r.container.querySelector<HTMLElement>('[data-plan-day] [data-plan-projected]')!
     p.focus()
     await key(p, 'F10', { shiftKey: true })
     await waitFor(() => menuItem('open') !== null, 'the menu')
@@ -87,7 +88,7 @@ describe('Act on one occurrence', () => {
     const r = await month()
     const p = projectionOn(r.container, '2026-10-19')!
     expect(p.hasAttribute('data-projection-movable')).toBe(true)
-    document.elementFromPoint = () => r.container.querySelector('[data-month-day="2026-10-20"]')
+    document.elementFromPoint = () => r.container.querySelector('[data-plan-day="2026-10-20"]')
     await act(async () => {
       p.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, clientX: 10, clientY: 10 }))
       window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, pointerType: 'mouse', clientX: 200, clientY: 120 }))
@@ -95,7 +96,7 @@ describe('Act on one occurrence', () => {
     })
     await waitFor(async () => (await db.tasks.get(occurrenceId(id, '2026-10-19')))?.due?.date === '2026-10-20', 'the moved record')
     expect(await db.tasks.get(occurrenceId(id, '2026-10-19'))).toMatchObject({ completed_at: null, occurrence_date: '2026-10-19', series_id: id })
-    await waitFor(() => projectionOn(r.container, '2026-10-19') === null && !!r.container.querySelector(`[data-month-day="2026-10-20"] [data-month-task="${occurrenceId(id, '2026-10-19')}"]`), 'the record on the 20th')
+    await waitFor(() => projectionOn(r.container, '2026-10-19') === null && !!r.container.querySelector(`[data-plan-day="2026-10-20"] [data-plan-task="${occurrenceId(id, '2026-10-19')}"]`), 'the record on the 20th')
     expect(projectionOn(r.container, '2026-10-26')).toBeTruthy()
     expect((await db.tasks.get(id))?.due).toEqual({ date: '2026-10-12' })
     await waitFor(() => bulkToast()?.label === 'Occurrence moved', 'the toast')

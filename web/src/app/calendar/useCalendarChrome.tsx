@@ -39,7 +39,7 @@ export interface CalendarChrome {
 /** The calendar's page header, or the project page's header in a project's Calendar layout (design D5). */
 export function CalendarPageHeader({ chrome, ...parts }: { chrome: Pick<CalendarChrome, 'scope'> } & CalendarHeaderParts) {
   if (chrome.scope) return <>{chrome.scope.header(parts)}</>
-  return <PageHeader title={parts.title} help="calendar" meta={parts.meta ?? undefined} actions={parts.actions} overflow={parts.overflow} />
+  return <PageHeader title={parts.title} help="calendar" meta={parts.meta ?? undefined} actions={parts.actions} barAction={parts.today} overflow={parts.overflow} />
 }
 
 /**
