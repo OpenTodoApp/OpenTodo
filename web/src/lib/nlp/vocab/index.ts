@@ -28,12 +28,11 @@ const loading = new Map<string, Promise<void>>()
 
 /** Load the vocabularies of these languages once; quick add reads them from the next keystroke on. */
 export function loadVocabularies(languages: readonly string[]): Promise<void> {
-  return Promise.all(languages.map((code) => {
-    const load = LOADERS[code]
-    if (!load || code in VOCABULARIES) return undefined
+  const wanted = languages.filter((code) => code in LOADERS && !(code in VOCABULARIES))
+  return Promise.all(wanted.map((code) => {
     let p = loading.get(code)
     if (!p) {
-      p = load().then((v) => { VOCABULARIES[code] = v }, () => { loading.delete(code) })
+      p = LOADERS[code]().then((v) => { VOCABULARIES[code] = v }, () => { loading.delete(code) })
       loading.set(code, p)
     }
     return p
