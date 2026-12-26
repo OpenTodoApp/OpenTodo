@@ -5,6 +5,7 @@
 import { mutate } from './ops'
 import { PRIORITY_NAME_MAX, readWorkspacePriorityNames, workspaceNamesHidden, workspaceNamesOf, type WorkspacePriorityNames } from './priority'
 import { db } from './db'
+import { resettable } from './moduleState'
 import { USER_PREFS_ID } from './userPrefs'
 
 /** What is stored for a typed name: one line, trimmed, at most 24 characters; '' is the default. */
@@ -42,6 +43,7 @@ export function workspacePriorityNamesValue(names: WorkspacePriorityNames): stri
  * quickly keeps both names.
  */
 let queue: Promise<void> = Promise.resolve()
+resettable('workspacePriorityNamesQueue', () => { queue = Promise.resolve() })
 function rewrite(workspace: string, change: (own: string[] | undefined) => string[] | undefined): Promise<void> {
   const run = async () => {
     const row = await db.userPrefs.get(USER_PREFS_ID)
