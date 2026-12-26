@@ -1,3 +1,0 @@
-- **Change workspace on a tablet with native screens.** The native sidebar lists your other workspaces, and All workspaces, under the current one (#3537).
-- **Icons in the Android tablet's sidebar**, as on the web and the iPad.
-- **iPad pages reach the screen's edge under the rail**, as the native lists do.

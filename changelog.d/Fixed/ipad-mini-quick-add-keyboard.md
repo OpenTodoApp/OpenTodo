@@ -1,1 +1,0 @@
-- **Quick add above the keyboard on an iPad mini.** Under 768 px wide, with native screens off, the add button opens quick add as a bottom sheet over the keyboard, not a panel under it (#3537).

@@ -1,1 +1,0 @@
-- **Choose what the phone's tab bar shows.** **Settings → Appearance → Layout → Tab bar** picks its four places and their order: Calendar, Notes, Habits, a saved view or a project can sit beside Inbox and Today. The iPhone and Android apps draw the same bar, and the drawer lists the rest.

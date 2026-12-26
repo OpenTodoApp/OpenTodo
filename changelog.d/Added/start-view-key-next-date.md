@@ -1,2 +1,0 @@
-- **Back to your start view with <kbd>g</kbd> then <kbd>Shift</kbd>+<kbd>V</kbd>.** The screen your device opens on launch, a saved view included, is one key sequence away from anywhere; the command palette has **Go to start view** too.
-- **The next date when you complete a repeating task.** The confirmation says when it comes back: “Bins out” completed. Next: 4 Jan.

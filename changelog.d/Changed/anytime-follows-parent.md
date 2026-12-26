@@ -1,1 +1,0 @@
-- **Subtasks follow their parent in Anytime.** While a task is in Someday, starts later, is planned for a time sector that hasn't begun or waits for another task, its subtasks wait out of Anytime too, and come back by themselves. Their own dates don't change. The assistant tools and `ot list --anytime` list the same.
