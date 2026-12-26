@@ -8469,5 +8469,12 @@
   "This habit is in a shared project. Its members already see it.": "هذه العادة في مشروع مشترك، وأعضاؤه يرونها بالفعل.",
   "You already waved today.": "لقد لوّحت اليوم بالفعل.",
   "You are done today": "أنجزتها أنت اليوم",
-  "Use one of mine": "استخدام إحدى عاداتي"
+  "Use one of mine": "استخدام إحدى عاداتي",
+  "Add a block": "إضافة كتلة",
+  "Change the block of {day}, {from} to {to}": "تغيير كتلة {day}، من {from} إلى {to}",
+  "Enter a day and a start time": "أدخل يومًا ووقت بدء",
+  "Remove this block": "إزالة هذه الكتلة",
+  "Time block": "كتلة زمنية",
+  "Time blocks": "الكتل الزمنية",
+  "{n} of {count}": "{n} من {count}"
 }

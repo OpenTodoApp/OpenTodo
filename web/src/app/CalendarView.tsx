@@ -55,6 +55,8 @@ import { useNowMinutes } from './calendar/useNowMinutes'
 import { useReplanPreview, type ReplanPreviewState } from './calendar/useReplanPreview'
 import type { ProjectionHue, ReplanGhosts } from './calendar/DayColumn'
 import { commitProjectionDrop, useCalendarProjections } from './calendar/projections'
+import { commitTimeBlockDrop, timeBlockAsTask } from './calendar/timeBlockDrop'
+import { blockTaskId } from '../lib/timeBlockEdits'
 import { useCalendarTaskMenu } from './calendar/taskMenu'
 import { bandLayout, startExtend, uniqueSpans, usePreloadSpanDrag, useSpanEditable } from './calendar/spanModel'
 import { ALL_DAY_CAP, useAllDayExpanded } from './calendar/allDayExpanded'
@@ -213,8 +215,9 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   // After a placement from the list: focus back on it, or for a tap placement the list itself back (D2).
   usePlacementReturn(placing, placeFrom, scroller, tap.end)
 
-  const { drag, start } = useCalendarDrag({ pxPerMinute: zoom.pxPerMin, scroller, onDrop: (id, target) => {
+  const { drag, start } = useCalendarDrag({ pxPerMinute: zoom.pxPerMin, scroller, onDrop: (id, target, copy) => {
     if (isEventDrag(id)) commitEvent(id, target)
+    else if (commitTimeBlockDrop(id, target, copy, rawMap)) setSelectedId(blockTaskId(id))
     else if (!commitProjectionDrop(id, target, toHHMM)) commit(id, target)
   } })
   const startDrag = useCallback<typeof start>((event, info) => {
@@ -268,7 +271,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   const title = mode === 'day'
     ? formatDate(anchor, 'heading', resolved)
     : `${formatShort(dates[0])} – ${formatShort(dates[dates.length - 1])}`
-  const dragTask = drag ? taskMap.get(drag.taskId) : undefined
+  const dragTask = drag ? taskMap.get(drag.taskId) ?? timeBlockAsTask(drag.taskId, taskMap) : undefined
   const dragSlot = drag ? slotIndex.get(drag.taskId) : undefined
   // Placing over a slot: Shift+Enter adds the task to it (calendar-slots D7).
   const placingSlot = placing ? slotAt(slotViews.get(placing.date), placing.start) : null
@@ -297,7 +300,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   }
   const select = (id: string) => setSelectedId(id), open = (id: string) => { setSelectedId(id); setOpenId(id) }
   // A task's right-click menu, as in a list (calendar-task-menu); a lifted drag keeps the right-click.
-  const taskMenu = useCalendarTaskMenu(useCallback((id: string) => rawMap.has(id), [rawMap]), setOpenId, !!drag)
+  const taskMenu = useCalendarTaskMenu(useCallback((id: string) => rawMap.has(blockTaskId(id)), [rawMap]), setOpenId, !!drag)
   const step = (dir: 1 | -1) => goTo(addDaysISO(anchor, span * dir))
   const swipeHandlers = useSwipeDays(phoneGrid, !!drag || !!placing, step)
   const { color: { hueOf } } = chrome, gestures: AddGestures | undefined = previewing ? undefined : chrome.add
@@ -469,7 +472,7 @@ function CalendarGrid({ mode, days, today, nowMinutes, prefs, shown, meetings, f
     if (drag && dragTask && drag.target?.type === 'slot' && drag.target.date === d.date) {
       return { id: 'drag-ghost', start: drag.target.start, length: dragTask.estimate_minutes ?? 30, title: dragTask.title }
     }
-    const resized = drag && dragTask && drag.target?.type === 'resize' && dragTask.due?.date === d.date ? d.blocks.get(dragTask.id) : undefined
+    const resized = drag && dragTask && drag.target?.type === 'resize' && dragTask.due?.date === d.date ? d.blocks.get(dragTask.id) ?? d.timeBlocks.get(dragTask.id)?.block : undefined
     if (drag?.target?.type === 'resize' && dragTask && resized) return { id: 'drag-ghost', start: resized.start, length: drag.target.estimate, title: dragTask.title, resize: true }
     if (drag?.target?.type === 'resize-start' && dragTask && drag.target.date === d.date) return { id: 'drag-ghost', start: drag.target.start, length: drag.target.estimate, title: dragTask.title, resize: true }
     if (placing && placingTask && placing.date === d.date) return { id: 'placement-ghost', start: placing.start, length: placingTask.estimate_minutes ?? 30, title: placingTask.title }

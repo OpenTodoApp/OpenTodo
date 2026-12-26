@@ -8469,5 +8469,12 @@
   "This habit is in a shared project. Its members already see it.": "この習慣は共有プロジェクトにあります。メンバーはすでに見られます。",
   "You already waved today.": "今日はもう手を振りました。",
   "You are done today": "あなたは今日達成",
-  "Use one of mine": "自分の習慣を使う"
+  "Use one of mine": "自分の習慣を使う",
+  "Add a block": "ブロックを追加",
+  "Change the block of {day}, {from} to {to}": "{day} {from}〜{to} のブロックを変更",
+  "Enter a day and a start time": "日付と開始時刻を入力してください",
+  "Remove this block": "このブロックを削除",
+  "Time block": "時間ブロック",
+  "Time blocks": "時間ブロック",
+  "{n} of {count}": "{n} / {count}"
 }

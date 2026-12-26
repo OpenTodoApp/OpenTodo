@@ -8469,5 +8469,12 @@
   "This habit is in a shared project. Its members already see it.": "此習慣在共享專案中，專案成員已經能看到它。",
   "You already waved today.": "你今天已經揮過手了。",
   "You are done today": "你今天已完成",
-  "Use one of mine": "用我已有的習慣"
+  "Use one of mine": "用我已有的習慣",
+  "Add a block": "新增時間區塊",
+  "Change the block of {day}, {from} to {to}": "變更 {day} {from}–{to} 的時間區塊",
+  "Enter a day and a start time": "請輸入日期和開始時間",
+  "Remove this block": "移除此時間區塊",
+  "Time block": "時間區塊",
+  "Time blocks": "時間區塊",
+  "{n} of {count}": "第 {n} 個，共 {count} 個"
 }

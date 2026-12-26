@@ -23,6 +23,7 @@ import { PartEditor, type PropertiesProps } from '../../app/task-detail/Facets'
 import { FieldsGroup } from '../../app/task-detail/FieldsGroup'
 import { useFollowing, useOccurrenceView } from '../../app/task-detail/occurrenceView'
 import { RotationLine } from '../../app/task-detail/RotationLine'
+import { TimeBlocksLine } from '../../app/task-detail/TimeBlocksLine'
 import { Subtasks } from '../../app/task-detail/Subtasks'
 import { TaskActionsMenu } from '../../app/task-detail/TaskActionsMenu'
 import { ReadOnlyNote, TaskRelations } from '../../app/task-detail/TaskHead'
@@ -149,7 +150,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
             <TaskNotes task={task} readOnly={locked} outline="auto" />
           </div>
         )}
-        extra={<><RotationLine as="div" className="px-1" task={task} userId={userId} /><LocationPreview shown={f.shownLocation} /></>}
+        extra={<><RotationLine as="div" className="px-1" task={task} userId={userId} /><TimeBlocksLine task={task} readOnly={readOnly} className="px-1" /><LocationPreview shown={f.shownLocation} /></>}
         rest={(
           <div className="min-w-0 space-y-4" data-task-rest>
             <FieldsGroup task={task} readOnly={locked} />

@@ -22,6 +22,9 @@ import { isZoned, zoneCity } from '../../lib/dates'
 import { ComboboxPanel, ErrorText, Icon, type IconName, Menu, MenuGroup, MenuItem, MenuSeparator } from '../../ui'
 import { AssigneeEditor } from './AssigneeEditor'
 import { RotationLine } from './RotationLine'
+import { addNextBlock, TimeBlocksLine } from './TimeBlocksLine'
+import { hasTimeBlocks } from '../../lib/timeBlocks'
+import { canAddBlock } from '../../lib/timeBlockEdits'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { EstimateField } from '../EstimateField'
 import { LabelChip, LabelPicker } from '../LabelPicker'
@@ -185,6 +188,7 @@ export function Facets(props: PropertiesProps) {
       {facets.labels.length > 0 && line('labels', 'tag', t('Labels'), facets.labels)}
       {facets.who.length > 0 && line('who', 'users', t('Who'), facets.who)}
       <RotationLine task={task} userId={userId} />
+      <TimeBlocksLine task={task} readOnly={readOnly} />
       <LocationPreview shown={shownLocation} />
       {!readOnly && <AddMenu task={task} userId={userId} m={m} />}
       {!readOnly && pe.open && (
@@ -312,7 +316,7 @@ function AddMenu({ task, userId, m }: { task: Task; userId?: string; m: Properti
   const energyOn = energyLevelsOn(useUserPrefsRow())
   // A location is offered only while the current workspace has Locations on (workspace-feature-switches D4).
   const locationsOn = useFeature('locations')
-  type Offer = { id: Optional; label: string; icon: IconName; shortcut?: string; when?: boolean; run?: () => void }
+  type Offer = { id: Optional | 'time-block'; label: string; icon: IconName; shortcut?: string; when?: boolean; run?: () => void }
   const groups: { title: string; offers: Offer[] }[] = [
     { title: t('Where'), offers: [
       { id: 'section', label: t('Section'), icon: 'kanban', when: offerSection },
@@ -325,6 +329,8 @@ function AddMenu({ task, userId, m }: { task: Task; userId?: string; m: Properti
       { id: 'evening', label: t('This Evening'), icon: 'moon', shortcut: keysOf('list.evening'), run: () => act(eveningUndoable(task.id, true)) },
       { id: 'reminders', label: t('Reminder'), icon: 'alarm-clock' },
       { id: 'repeat', label: t('Repeat'), icon: 'repeat' },
+      // A second block of the same work (task-time-blocks D6); with several, the panel lists them.
+      { id: 'time-block', label: t('Time block'), icon: 'calendar-clock', when: canAddBlock(task) && !hasTimeBlocks(task), run: () => addNextBlock(task) },
     ] },
     { title: t('How'), offers: [
       { id: 'estimate', label: t('Estimate'), icon: 'clock', shortcut: keysOf('list.estimate') },
@@ -336,7 +342,7 @@ function AddMenu({ task, userId, m }: { task: Task; userId?: string; m: Properti
       { id: 'blocked-by', label: t('Blocked by'), icon: 'lock', shortcut: keysOf('list.blocked-by') },
     ] },
   ]
-  const shown = groups.map((g) => ({ ...g, offers: g.offers.filter((o) => (o.when ?? true) && !ed.visible(o.id)) })).filter((g) => g.offers.length > 0)
+  const shown = groups.map((g) => ({ ...g, offers: g.offers.filter((o) => (o.when ?? true) && (o.id === 'time-block' || !ed.visible(o.id))) })).filter((g) => g.offers.length > 0)
   return (
     <div className="ps-7" data-add-property>
       <Menu kind="menu" label={t('Add a property')} title={t('Add')} width="sm:w-64" align="start"
@@ -344,7 +350,7 @@ function AddMenu({ task, userId, m }: { task: Task; userId?: string; m: Properti
         triggerClassName="inline-flex min-h-8 items-center rounded-control px-1 text-muted pointer-coarse:min-h-11 hover:bg-sunken hover:text-default dark:hover:bg-raised">
         {shown.map((g) => (
           <MenuGroup key={g.title} label={g.title}>
-            {g.offers.map((o) => <MenuItem key={o.id} label={o.label} icon={o.icon} shortcut={o.shortcut} onSelect={() => (o.run ? o.run() : ed.reveal(o.id))} />)}
+            {g.offers.map((o) => <MenuItem key={o.id} label={o.label} icon={o.icon} shortcut={o.shortcut} onSelect={() => (o.run ? o.run() : ed.reveal(o.id as Optional))} />)}
           </MenuGroup>
         ))}
         {shown.length > 0 && <MenuSeparator />}

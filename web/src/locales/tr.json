@@ -8469,5 +8469,12 @@
   "{name}, last seven days": "{name}, son yedi gün",
   "{name}’s habit is not shared right now.": "{name} alışkanlığını şu anda paylaşmıyor.",
   "You are done today": "Siz bugün yaptınız",
-  "Use one of mine": "Benimkilerden birini kullan"
+  "Use one of mine": "Benimkilerden birini kullan",
+  "Add a block": "Blok ekle",
+  "Change the block of {day}, {from} to {to}": "{day} bloğunu değiştir, {from}–{to}",
+  "Enter a day and a start time": "Bir gün ve başlangıç saati girin",
+  "Remove this block": "Bu bloğu kaldır",
+  "Time block": "Zaman bloğu",
+  "Time blocks": "Zaman blokları",
+  "{n} of {count}": "{n}/{count}"
 }

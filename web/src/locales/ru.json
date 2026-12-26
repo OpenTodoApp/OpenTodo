@@ -8469,5 +8469,12 @@
   "This habit is in a shared project. Its members already see it.": "Эта привычка в общем проекте. Его участники уже видят её.",
   "You already waved today.": "Сегодня вы уже помахали.",
   "You are done today": "У вас на сегодня готово",
-  "Use one of mine": "Выбрать из моих"
+  "Use one of mine": "Выбрать из моих",
+  "Add a block": "Добавить блок",
+  "Change the block of {day}, {from} to {to}": "Изменить блок: {day}, с {from} до {to}",
+  "Enter a day and a start time": "Укажите день и время начала",
+  "Remove this block": "Удалить этот блок",
+  "Time block": "Блок времени",
+  "Time blocks": "Блоки времени",
+  "{n} of {count}": "{n} из {count}"
 }

@@ -1096,6 +1096,9 @@
   "Add OAuth app…": [
     "web/src/app/OAuthClients.tsx"
   ],
+  "Add a block": [
+    "web/src/app/task-detail/TimeBlocksLine.tsx"
+  ],
   "Add a blocker": [
     "web/src/app/task-detail/useTaskFacts.tsx"
   ],
@@ -3325,6 +3328,7 @@
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/Composer.tsx",
+    "web/src/app/task-detail/TimeBlocksLine.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/ZoneControl.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
@@ -3434,6 +3438,9 @@
   ],
   "Change tasks": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Change the block of {day}, {from} to {to}": [
+    "web/src/app/task-detail/TimeBlocksLine.tsx"
   ],
   "Change the details": [
     "web/src/app/routines/StepCard.tsx"
@@ -5197,6 +5204,7 @@
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/task-detail/CompletedAtField.tsx",
+    "web/src/app/task-detail/TimeBlocksLine.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -6695,6 +6703,9 @@
   "Enter a date.": [
     "web/src/app/assistant/ItemEditor.tsx",
     "web/src/lib/fields.ts"
+  ],
+  "Enter a day and a start time": [
+    "web/src/app/task-detail/TimeBlocksLine.tsx"
   ],
   "Enter a duration instead": [
     "web/src/app/task-detail/TimeTab.tsx"
@@ -10231,6 +10242,7 @@
     "web/src/ui/icons/catalogue.ts"
   ],
   "Length": [
+    "web/src/app/task-detail/TimeBlocksLine.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
   "Length in minutes": [
@@ -16100,6 +16112,9 @@
   "Remove the skill {name}": [
     "web/src/app/assistant/AssistantComposer.tsx"
   ],
+  "Remove this block": [
+    "web/src/app/task-detail/TimeBlocksLine.tsx"
+  ],
   "Remove this group": [
     "web/src/app/filter/FilterBuilder.tsx"
   ],
@@ -17065,6 +17080,7 @@
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
+    "web/src/app/task-detail/TimeBlocksLine.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/task-list/QuickQueryForm.tsx",
@@ -18828,6 +18844,7 @@
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/TimeBlocksLine.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/WhenControl.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -21931,6 +21948,13 @@
   "Time and focus": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "Time block": [
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
+  ],
+  "Time blocks": [
+    "web/src/app/task-detail/TimeBlocksLine.tsx"
+  ],
   "Time entries": [
     "web/src/app/review/StatsView.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
@@ -23314,6 +23338,7 @@
     "web/src/app/habits/HabitForm.tsx"
   ],
   "Use a duration such as 45m, 1h30 or 90": [
+    "web/src/app/task-detail/TimeBlocksLine.tsx",
     "web/src/app/task-detail/TimeTab.tsx"
   ],
   "Use a recovery code": [
@@ -28719,6 +28744,9 @@
   ],
   "{n} of 3 done": [
     "web/src/app/FirstDay.tsx"
+  ],
+  "{n} of {count}": [
+    "web/src/app/calendar/DayColumn.tsx"
   ],
   "{n} of {max}": [
     "web/src/app/CalendarSyncPanel.tsx",

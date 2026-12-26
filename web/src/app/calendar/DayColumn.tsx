@@ -361,11 +361,17 @@ export function DayColumn({ day, prefs, isToday, isPast = false, nowMinutes, tas
           return <SlotBlock key={b.id} view={sv} b={b} past={isPast} selected={selectedId === b.id} dragging={draggingId === b.id}
             dropTarget={slotDrop === sv.slot.id} onSelect={onSelect} onOpen={onOpen} onDragStart={onDragStart} />
         }
+        const tb = day.timeBlocks.get(b.id)
+        if (tb) {
+          // One of the task's other time blocks (task-time-blocks D4): drawn like its block, selected and opened as the task.
+          return <TaskBlock key={b.id} b={b} block={tb.block} task={tb.task} date={day.date} past={isPast} hue={hueOf(tb.task)} selected={selectedId === tb.task.id}
+            dragging={draggingId === b.id} place={tb} minutes={tb.block.end - tb.block.start} onSelect={onSelect} onOpen={onOpen} onDragStart={onDragStart} />
+        }
         const task = taskMap.get(b.id)
         const block = day.blocks.get(b.id)
         if (!task || !block) return null
         return <TaskBlock key={b.id} b={b} block={block} task={task} date={day.date} past={isPast} hue={hueOf(task)} selected={selectedId === b.id}
-          dragging={draggingId === b.id} movesTo={replan?.movesTo.get(b.id)} onSelect={onSelect} onOpen={onOpen} onDragStart={onDragStart} />
+          dragging={draggingId === b.id} movesTo={replan?.movesTo.get(b.id)} place={day.blockPlace.get(b.id)} onSelect={onSelect} onOpen={onOpen} onDragStart={onDragStart} />
       })}
 
       {replan?.ghosts.map((g) => (
@@ -389,8 +395,12 @@ export function DayColumn({ day, prefs, isToday, isPast = false, nowMinutes, tas
 }
 
 /** One task block: drag to move, drag its upper edge to change the start or its lower edge the end, double-click to open. */
-function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesTo, onSelect, onOpen, onDragStart }: {
+function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesTo, place, minutes, onSelect, onOpen, onDragStart }: {
   b: PlacedBlock
+  /** Its place among the task's blocks when it has several (task-time-blocks D4): "2 of 3". */
+  place?: { nth: number; of: number }
+  /** A listed block's own length; the due block reads the task's estimate. */
+  minutes?: number
   block: NonNullable<ReturnType<DayData['blocks']['get']>>
   task: Task
   date: string
@@ -411,6 +421,10 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
   const height = Math.max(MIN_BLOCK_MINUTES * pxPerMin, (b.end - b.start) * pxPerMin)
   const ghost = dragging ? 'opacity-40' : '' // tone-lint-allow: the dragged block's ghost
   const lines = blockTitleLines(height)
+  const length = minutes ?? task.estimate_minutes
+  // The task's id for selection and opening; a listed block's own id (b.id) for dragging it.
+  const taskId = task.id
+  const nth = place ? t('{n} of {count}', { n: place.nth, count: place.of }) : ''
   return (
     <div data-drag-id="calendar-block"
       data-cal-id={b.id}
@@ -427,11 +441,12 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
         const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
         const zone = resizeZone(rect.height, e.pointerType)
         if (e.clientY >= rect.bottom - zone) onDragStart(e, { taskId: b.id, kind: 'resize', blockStart: block.start, blockDate: date })
-        else if (e.clientY <= rect.top + zone) onDragStart(e, { taskId: b.id, kind: 'resize-start', blockEnd: block.start + (task.estimate_minutes || DEFAULT_BLOCK_MINUTES), blockDate: date })
-        else onDragStart(e, { taskId: b.id, kind: 'move', grabOffset: e.clientY - rect.top })
+        else if (e.clientY <= rect.top + zone) onDragStart(e, { taskId: b.id, kind: 'resize-start', blockEnd: block.start + (length || DEFAULT_BLOCK_MINUTES), blockDate: date })
+        // Alt (Option) drags a copy: a new block of the task where it is dropped (task-time-blocks D6).
+        else onDragStart(e, { taskId: b.id, kind: 'move', grabOffset: e.clientY - rect.top, copy: e.altKey })
       }}
-      onClick={(e) => tapTask(e, b.id, onSelect, onOpen)}
-      onDoubleClick={() => onOpen(b.id)}
+      onClick={(e) => tapTask(e, taskId, onSelect, onOpen)}
+      onDoubleClick={() => onOpen(taskId)}
       // Filled, not outlined (surfaces-v2 D1): the project's soft fill, a hue edge, strong text; dashed edge without an estimate.
       className={`ui-block absolute z-raised ${task.completed_at ? '' : 'cursor-grab'} touch-manipulation overflow-hidden px-1.5 ${height < 20 ? 'py-0 text-hint leading-[10px]' : 'py-0.5 text-meta'} ${block.estimated ? '' : 'ui-block--dashed'} ${past || task.completed_at || movesTo !== undefined ? 'ui-block--past' : ''} ${selected ? 'ring-2 ring-accent' : ''} ${ghost}`}
       style={{
@@ -441,7 +456,7 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
       }}
     >
       {/* Named by its content (WCAG 2.5.3 Label in Name): the spoken text is visually hidden, the visible one is not read twice. */}
-      <span className="sr-only">{[task.title || t('Untitled'), task.completed_at ? (task.skipped ? t('Skipped') : t('(completed)')) : '', block.estimated ? t('{time} for {duration}', { time: formatTime(block.start), duration: formatMinutes(task.estimate_minutes!) }) : t('{time}, no estimate', { time: formatTime(block.start) }), b.overlap ? t('overlaps another item') : '', movesTo !== undefined ? t('moves to {time}', { time: formatTime(movesTo) }) : '', task.completed_at ? '' : deadlineMark(task, date)].filter(Boolean).join(', ')}</span>
+      <span className="sr-only">{[task.title || t('Untitled'), task.completed_at ? (task.skipped ? t('Skipped') : t('(completed)')) : '', block.estimated ? t('{time} for {duration}', { time: formatTime(block.start), duration: formatMinutes(length!) }) : t('{time}, no estimate', { time: formatTime(block.start) }), nth, b.overlap ? t('overlaps another item') : '', movesTo !== undefined ? t('moves to {time}', { time: formatTime(movesTo) }) : '', task.completed_at ? '' : deadlineMark(task, date)].filter(Boolean).join(', ')}</span>
       <div aria-hidden className="flex items-start gap-1">
         {/* As much of the title as the block's height holds, then an ellipsis (rows-one-system D7). */}
         <span dir="auto" className={`min-w-0 flex-1 font-medium ${lines > 1 ? 'break-words' : 'truncate'} ${task.completed_at && !task.skipped ? 'line-through' : ''}`}
@@ -452,9 +467,10 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
       {height >= BLOCK_TIME_LINE_FROM && (
         <div aria-hidden dir="ltr" className="truncate text-hint tabular-nums rtl:text-end">
           <span className="tabular-nums">{formatTime(block.start)}–{formatTime(block.end === DAY_MINUTES ? DAY_MINUTES - 1 : block.end)}</span>
-          {block.estimated && <span className="ms-1">{formatMinutes(task.estimate_minutes!)}</span>}
+          {block.estimated && <span className="ms-1">{formatMinutes(length!)}</span>}
         </div>
       )}
+      {place && height >= BLOCK_TIME_LINE_FROM + 16 && <div aria-hidden data-block-place className="truncate text-hint text-muted">{nth}</div>}
       {!task.completed_at && <div
         data-resize-start-handle
         aria-hidden

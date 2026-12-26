@@ -8469,5 +8469,12 @@
   "This habit is in a shared project. Its members already see it.": "Vanen er i et delt projekt. Medlemmerne kan allerede se den.",
   "You already waved today.": "Du har allerede vinket i dag.",
   "You are done today": "Du er færdig for i dag",
-  "Use one of mine": "Brug en af mine"
+  "Use one of mine": "Brug en af mine",
+  "Add a block": "Tilføj en blok",
+  "Change the block of {day}, {from} to {to}": "Skift blokken {day}, {from} til {to}",
+  "Enter a day and a start time": "Angiv en dag og et starttidspunkt",
+  "Remove this block": "Fjern denne blok",
+  "Time block": "Tidsblok",
+  "Time blocks": "Tidsblokke",
+  "{n} of {count}": "{n} af {count}"
 }

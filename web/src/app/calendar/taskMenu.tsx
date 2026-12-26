@@ -5,6 +5,7 @@
 // loads on first use, so the calendar's first load carries none of it.
 import { Suspense, useCallback, useState, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
+import { blockTaskId } from '../../lib/timeBlockEdits'
 import { fromTouch, nativeMenuWins } from '../task-list/useListBindings'
 
 const BulkActionsMenu = lazy(() => import('../bulk/BulkActions').then((m) => ({ default: m.BulkActionsMenu })))
@@ -16,7 +17,9 @@ const TASK = '[data-cal-id],[data-month-task],[data-plan-task]'
 export function calendarTaskAt(target: EventTarget | null): string | null {
   const el = target instanceof Element ? target.closest<HTMLElement>(TASK) : null
   if (!el) return null
-  return el.dataset.calId ?? el.dataset.monthTask ?? el.dataset.planTask ?? null
+  const id = el.dataset.calId ?? el.dataset.monthTask ?? el.dataset.planTask ?? null
+  // A task's other time block stands for its task (task-time-blocks D4).
+  return id && blockTaskId(id)
 }
 
 export interface CalendarTaskMenu {

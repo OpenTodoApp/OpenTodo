@@ -38,7 +38,7 @@ For work that spans weeks, switch the project to **Timeline**. Each task is a ba
 
 ## Place a task on the calendar
 
-Drag a task from the Unscheduled lane onto a time slot, or select it in any list and press <kbd>s</kbd> to place it with the keyboard. Drag a block's top or bottom edge to change its start or end. See [Place tasks on the calendar](place-tasks-on-the-calendar.md#place-a-task-on-the-calendar).
+Drag a task from the Unscheduled lane onto a time slot, or select it in any list and press <kbd>s</kbd> to place it with the keyboard. Drag its edges to change its start or end, or give long work [several blocks](several-time-blocks.md). See [Place tasks on the calendar](place-tasks-on-the-calendar.md#place-a-task-on-the-calendar).
 
 ## See whether the day fits
 
@@ -56,7 +56,7 @@ In **Settings → Account → Language and region → Calendar grid** set when t
 
 ## Tips
 
-- Estimate generously at first. After a week you'll know how long "quick" things really take.
+- Estimate generously at first. After a week you'll know how long "quick" things take.
 - Leave gaps. When the morning slips anyway, [re-plan the rest of the day](replan-the-day.md).
 - Keep weekday mornings for deep work with [frames](frames.md).
 - Batch small tasks into one [slot](slots.md).

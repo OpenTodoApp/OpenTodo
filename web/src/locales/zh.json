@@ -8469,5 +8469,12 @@
   "{name}, last seven days": "{name}，最近七天",
   "{name}’s habit is not shared right now.": "{name} 的习惯目前未共享。",
   "You are done today": "你今天已完成",
-  "Use one of mine": "用我已有的习惯"
+  "Use one of mine": "用我已有的习惯",
+  "Add a block": "添加时间块",
+  "Change the block of {day}, {from} to {to}": "更改 {day} {from}–{to} 的时间块",
+  "Enter a day and a start time": "请输入日期和开始时间",
+  "Remove this block": "移除此时间块",
+  "Time block": "时间块",
+  "Time blocks": "时间块",
+  "{n} of {count}": "第 {n} 个，共 {count} 个"
 }

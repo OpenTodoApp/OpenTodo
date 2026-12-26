@@ -8469,5 +8469,12 @@
   "{name}, last seven days": "{name}, ostatnie siedem dni",
   "{name}’s habit is not shared right now.": "{name}: nawyk nie jest teraz udostępniony.",
   "You are done today": "U ciebie dziś zrobione",
-  "Use one of mine": "Użyj jednego z moich"
+  "Use one of mine": "Użyj jednego z moich",
+  "Add a block": "Dodaj blok",
+  "Change the block of {day}, {from} to {to}": "Zmień blok z {day}, od {from} do {to}",
+  "Enter a day and a start time": "Podaj dzień i godzinę rozpoczęcia",
+  "Remove this block": "Usuń ten blok",
+  "Time block": "Blok czasu",
+  "Time blocks": "Bloki czasu",
+  "{n} of {count}": "{n} z {count}"
 }

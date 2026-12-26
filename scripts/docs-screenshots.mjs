@@ -34,6 +34,7 @@ let eisenhowerPath = null
 let completedCalendarFixture = null
 let repeatingCalendarFixture = null
 let spansCalendarFixture = null
+let timeBlocksFixture = null
 let locationReminderFixture = null
 const BIN = process.env.OPENTODO_BIN ?? 'bin/opentodo'
 const only = process.argv[2] ? new Set(process.argv[2].split(',')) : null
@@ -1251,6 +1252,33 @@ const shots = [
     await p.setViewportSize({ width: 1280, height: 800 })
     await p.clock.setFixedTime(new Date(`${fixture.date}T09:00:00`))
     await go(p, plainBase, `/week/${fixture.date}`, () => p.locator(`[data-span-bar="${fixture.trip}"]`).waitFor())
+    await p.mouse.move(0, 0)
+  } },
+  // One task in three time blocks (task-time-blocks 5.3): a nine-hour proofread on Monday,
+  // Wednesday and Friday of next week, open in the task panel with its list of blocks.
+  { name: 'several-time-blocks', server: P, async run(p, { ctx }) {
+    const api = async (method, path, body) => {
+      const r = await ctx.request.fetch(plainBase + path, { method, headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: body === undefined ? undefined : JSON.stringify(body) })
+      if (!r.ok()) throw new Error(`${method} ${path} → ${r.status()} ${await r.text()}`)
+      return r.json()
+    }
+    if (!timeBlocksFixture) {
+      const d = new Date()
+      d.setUTCDate(d.getUTCDate() + ((8 - d.getUTCDay()) % 7 || 7))
+      const day = (n) => new Date(d.getTime() + n * 86400000).toISOString().slice(0, 10)
+      const books = await api('POST', '/api/v1/projects', { name: 'Book', color: '#0d9488' })
+      const task = await api('POST', '/api/v1/tasks', { title: 'Proofread the manuscript', project_id: books.id, due: { date: day(4), time: '13:00' }, estimate_minutes: 180 })
+      await api('PATCH', `/api/v1/tasks/${task.id}`, { time_blocks: [{ date: day(0), time: '09:00', minutes: 180 }, { date: day(2), time: '09:00', minutes: 180 }] })
+      await api('POST', '/api/v1/tasks', { title: 'Call the publisher', project_id: books.id, due: { date: day(1), time: '11:00' }, estimate_minutes: 30 })
+      timeBlocksFixture = { date: day(0), task: task.id }
+    }
+    const fixture = timeBlocksFixture
+    await p.setViewportSize({ width: 1280, height: 800 })
+    await p.clock.setFixedTime(new Date(`${fixture.date}T08:00:00`))
+    await go(p, plainBase, `/week/${fixture.date}`, () => p.locator(`[data-block="tb:${fixture.task}:0"]`).waitFor())
+    await p.locator(`[data-block="tb:${fixture.task}:0"]`).dblclick()
+    await p.locator('[data-time-blocks]').first().waitFor()
+    await p.locator(`[data-block="tb:${fixture.task}:0"]`).scrollIntoViewIfNeeded()
     await p.mouse.move(0, 0)
   } },
   // Frames (calendar-frames 5.2): "Deep work" on weekday mornings and "Admin" late in the afternoon behind the Week's blocks.

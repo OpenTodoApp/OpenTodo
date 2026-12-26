@@ -8469,5 +8469,12 @@
   "{name}, last seven days": "{name}, laatste zeven dagen",
   "{name}’s habit is not shared right now.": "De gewoonte van {name} wordt nu niet gedeeld.",
   "You are done today": "Jij bent klaar voor vandaag",
-  "Use one of mine": "Een van mij gebruiken"
+  "Use one of mine": "Een van mij gebruiken",
+  "Add a block": "Blok toevoegen",
+  "Change the block of {day}, {from} to {to}": "Blok van {day} wijzigen, {from} tot {to}",
+  "Enter a day and a start time": "Vul een dag en een begintijd in",
+  "Remove this block": "Dit blok verwijderen",
+  "Time block": "Tijdblok",
+  "Time blocks": "Tijdblokken",
+  "{n} of {count}": "{n} van {count}"
 }
