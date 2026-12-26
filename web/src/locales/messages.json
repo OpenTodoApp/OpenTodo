@@ -1786,6 +1786,7 @@
   "All workspaces": [
     "web/src/app/WorkspaceChoice.tsx",
     "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/features.ts"
   ],
   "All-day events on {date}": [
@@ -14666,6 +14667,7 @@
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspaceMark.tsx",
     "web/src/app/routines/Starters.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/templateLibrary.ts",
     "web/src/lib/workspaces.ts"
   ],
@@ -15601,11 +15603,8 @@
     "web/src/app/themes/tokenNames.ts"
   ],
   "Range": [
-    "web/src/app/CalendarView.tsx",
-    "web/src/app/MonthView.tsx",
-    "web/src/app/PlanView.tsx",
-    "web/src/app/TimelineView.tsx",
-    "web/src/app/calendar/MonthsSpanView.tsx"
+    "web/src/app/CalendarRange.tsx",
+    "web/src/app/TimelineView.tsx"
   ],
   "Re-enable": [
     "web/src/app/NotificationsSettings.tsx"
@@ -17985,6 +17984,9 @@
   "Show connections of {title}": [
     "web/src/app/palette/registry.ts"
   ],
+  "Show covers on cards": [
+    "web/src/app/task-list/listExtras.tsx"
+  ],
   "Show deadlines as dates": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
@@ -19026,6 +19028,9 @@
   ],
   "Stop using as template": [
     "web/src/app/notes/NoteRow.tsx"
+  ],
+  "Stop using {name} as cover": [
+    "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
   "Stopped": [
     "web/src/app/CalendarSyncPanel.tsx",
@@ -22023,12 +22028,10 @@
   "Today": [
     "web/src/app/AppBadge.tsx",
     "web/src/app/AppearanceSection.tsx",
-    "web/src/app/CalendarView.tsx",
+    "web/src/app/CalendarRange.tsx",
     "web/src/app/FeedView.tsx",
-    "web/src/app/MonthView.tsx",
     "web/src/app/NotesEditor.tsx",
     "web/src/app/ParseChips.tsx",
-    "web/src/app/PlanView.tsx",
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/TabBar.tsx",
@@ -22041,7 +22044,6 @@
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
     "web/src/app/auditFormat.ts",
     "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/calendar/MonthsSpanView.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -23280,6 +23282,9 @@
   "Use {name}": [
     "web/src/lib/rules/fixes.ts"
   ],
+  "Use {name} as cover": [
+    "web/src/app/task-detail/AttachmentsRow.tsx"
+  ],
   "Use “{name}”": [
     "web/src/app/locations/LocationEditor.tsx"
   ],
@@ -23972,7 +23977,8 @@
     "web/src/app/auditFormat.ts"
   ],
   "Workspace: {name}": [
-    "web/src/app/WorkspaceControl.tsx"
+    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts"
   ],
   "Workspace: {name}, {updates}": [
     "web/src/app/WorkspaceControl.tsx"

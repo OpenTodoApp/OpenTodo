@@ -79,6 +79,8 @@ import { startWords } from '../lib/startWords'
 const RowDetails = lazy(() => import('./task-list/RowDetails'))
 // The notes preview of a board card (board-polish D6) and of a detailed row (detailed-row-notes D1): loaded with the first one shown.
 const CardNotes = lazy(() => import('./CardNotes'))
+// The picture cover of a board card (board-covers D5): loaded with the first board that shows covers.
+const CardCover = lazy(() => import('./CardCover'))
 const OneLineLabels = lazy(() => import('./OneLineLabels'))
 
 /** The project's name; in All workspaces after its workspace's mark, read out as "Family: House" (all-workspaces D8). */
@@ -593,6 +595,8 @@ export interface TaskRowProps {
   edge?: HueName
   /** A board card shows two lines of its notes as plain text (board-polish "Notes preview on cards"). */
   notes?: boolean
+  /** A board card shows its task's picture cover above the title (board-covers). */
+  cover?: boolean
   /** The urgency order's score chip (urgency-sort D4), leading the trailing group; list rows only. */
   score?: ReactNode
 }
@@ -801,7 +805,7 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
-function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
+function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, cover = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
   const accountLayout = useAccountRowLayout()
@@ -968,7 +972,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       style={depth ? { paddingInlineStart: rowIndent(depth) } : undefined}
       data-expanded={showDetails || undefined}
       data-row-layout={detailed ? 'detailed' : undefined} {...(card && edge ? { 'data-hue': edge, 'data-card-edge': '' } : {})}
-      className={`group relative flex items-start gap-2 rounded-control px-2 ${showDetails ? 'flex-wrap' : ''} ${card ? '' : '@container/row'} ${card && edge ? 'border-s-3 border-s-hue-solid' : ''} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform,box-shadow] duration-(--duration-emphasis) ease-calm ${card ? 'py-2.5 border border-default bg-surface shadow-1 dark:bg-raised' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
+      className={`group relative flex items-start gap-2 rounded-control px-2 ${showDetails || (card && cover) ? 'flex-wrap' : ''} ${card ? '' : '@container/row'} ${card && edge ? 'border-s-3 border-s-hue-solid' : ''} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform,box-shadow] duration-(--duration-emphasis) ease-calm ${card ? 'py-2.5 border border-default bg-surface shadow-1 dark:bg-raised' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
     >
       {(dropIndicator === 'before' || dropIndicator === 'after') && (
         // The drop position: a line with a dot at its start (task-list-presentation "Drag feedback").
@@ -980,8 +984,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       {dropIndicator && dropNote && (
         <span data-drop-note className={`pointer-events-none absolute end-2 z-raised rounded-control bg-accent px-1.5 text-meta text-on-accent ${dropIndicator === 'after' ? '-bottom-2.5' : '-top-2.5'}`}>{dropNote}</span>
       )}
-      {!card && (
-        // The leading slot ("One row anatomy", list-alignment D1): no width before the checkbox
+      {card ? cover && <Suspense fallback={null}><CardCover task={task} /></Suspense> : (
+        // A card's picture cover above its title (board-covers D5); a row's leading slot ("One row anatomy", list-alignment D1): no width before the checkbox
         // on a fine pointer, so checkboxes line up with the group bar in tree and flat views;
         // the chevron of a row with children hangs before the checkbox.
         <span className="row-lead flex h-5" data-leading-slot>

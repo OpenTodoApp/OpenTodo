@@ -1029,6 +1029,10 @@
               "null"
             ]
           },
+          "cover": {
+            "description": "The task's cover on a board with covers on (OpenSpec change board-covers, design D2): \"\" for its first image attachment, an attachment id, or \"none\". An id that names no image of the task reads as \"\". Not user text, so not content; additive.",
+            "type": "string"
+          },
           "created_at": {
             "type": "number"
           },
@@ -47541,6 +47545,9 @@
                       "null"
                     ]
                   },
+                  "cover": {
+                    "type": "string"
+                  },
                   "created_at": {
                     "type": "number"
                   },
@@ -48189,6 +48196,9 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "cover": {
+                    "type": "string"
                   },
                   "created_at": {
                     "type": "number"

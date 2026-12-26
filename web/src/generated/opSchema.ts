@@ -250,6 +250,13 @@ export interface TaskFields {
    */
   habit_color?: string
   /**
+   * The task's cover on a board with covers on (OpenSpec change board-covers,
+   * design D2): "" for its first image attachment, an attachment id, or
+   * "none". An id that names no image of the task reads as "". Not user
+   * text, so not content; additive.
+   */
+  cover?: string
+  /**
    * habit-targets D1: check-ins a period needs (0 none, at most 31) and
    * the period ("", "week", "month"). Not content.
    */
@@ -994,6 +1001,12 @@ export interface ProjectPrefsFields {
    */
   card_notes?: boolean
   /**
+   * The project board's picture covers (OpenSpec change board-covers, design
+   * D1): "Show covers on cards" in the board's page menu. Personal like
+   * card_notes, also on a shared project; missing reads as off.
+   */
+  card_covers?: boolean
+  /**
    * Include sub-projects (OpenSpec change project-include-subprojects,
    * GitHub issue #3102): the project's List also shows the open tasks of
    * every sub-project at any depth. Personal like the row; missing reads as off.
@@ -1729,7 +1742,7 @@ export const OP_DEFAULTS = {
     name: '', color: '#64748b', position: 0, archived: false, parent_id: null, created_at: 0, deleted_at: null, icon: null, description: '', notes_doc: '', workspace_id: null, flow_mode: '', status: '', reusable: false, aisles: false, no_next_action: false, billable: false, desk: false,
   } satisfies Omit<Project, 'id' | '_clock'>,
   task: {
-    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, start_time: null, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', habit_ask: false, tiny: false, reopen_subtasks: false, completed_by: null, created_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
+    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, start_time: null, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', cover: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', habit_ask: false, tiny: false, reopen_subtasks: false, completed_by: null, created_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
   } satisfies Omit<Task, 'id' | '_clock'>,
   section: {
     name: '', project_id: '', position: 0, created_at: 0, deleted_at: null, color: null, icon: null, flow_mode: '', aisle: null, archived_at: null,
@@ -1780,7 +1793,7 @@ export const OP_DEFAULTS = {
     name: '', address: '', geo: null, managed_by: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Place, 'id' | '_clock'>,
   project_prefs: {
-    feed_seen_at: 0, reviewed_at: 0, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], undated: '', review_every: '', card_notes: false, sub_projects: false, notify_changes: false,
+    feed_seen_at: 0, reviewed_at: 0, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], undated: '', review_every: '', card_notes: false, card_covers: false, sub_projects: false, notify_changes: false,
   } satisfies Omit<ProjectPrefs, 'id' | '_clock'>,
   user_prefs: {
     date_format: 'system', time_format: 'system', week_start: 'system', day_start: '', theme_mode: 'system', theme_accent: 'emerald', theme_accent_custom: '', theme_light: '', theme_dark: '', sidebar_destinations: '', density: '', row_detail: '', favourites: '', first_run: '', welcome: '', method_mode: '', time_sectors: '', start_checklist: '', tips: '', language: 'system', focus_mode: '', focus_auto_start: '', focus_sound: '', focus_work_minutes: 0, focus_short_break_minutes: 0, focus_long_break_minutes: 0, focus_long_break_every: 0, focus_break_after_minutes: 0, maps: '', haptics: '', completion_sound: '', reminder_sound: '', complete_subtasks: '', briefing: '', task_open: '', row_click: '', panel_page: '', today_view: '', start_time_hold: '', row_layout: '', today_events: '', today_assignees: '', upcoming_events: '', add_position: '', reminder_default_timed: '', reminder_default_dated: '', sidebar_counts: '', sidebar_order: '', tab_bar: '', focus_presets: '', focus_noise: '', focus_alert: '', focus_flow_ratio: 0, focus_run: '', day_parts: '', today_limit: 0, today_done: '', focus_style: '', energy: '', bento_order: '', formatting_toggle: '', routines_seen_at: 0, routines_hide_successes: '', upcoming_today: '', objectives: '', habits: '', goals: '', full_titles: '', priority_circle_style: '', deadline_dates: '', today_group_by: '', today_sort_by: '', today_manual_order: [], today_sort_dir: '', today_row_layout: '', today_hidden_props: [], today_subtasks: '', upcoming_sort_by: '', upcoming_sort_dir: '', upcoming_row_layout: '', upcoming_hidden_props: [], upcoming_subtasks: '', upcoming_later: '', inbox_group_by: '', inbox_sort_by: '', inbox_sort_dir: '', inbox_row_layout: '', inbox_hidden_props: [], inbox_undated: '', anytime_subtasks: '', someday_subtasks: '', assigned_subtasks: '', priority_name_1: '', priority_name_2: '', priority_name_3: '', priority_name_4: '', notes_per_day: 5, daily_notes: false, daily_notes_project: '', daily_notes_template: '', app_link_schemes: '', calendars_hidden: '', all_workspaces_hidden: '', away: '', quick_filters: '', quick_queries: '', billing: '', billing_snippets: '', unlinked_mentions: '',

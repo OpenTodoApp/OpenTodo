@@ -4,7 +4,7 @@
 // Enter opens, Delete removes, F2 renames.
 import { type KeyboardEvent, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  AttachmentError, contentUrl, formatBytes, isImage, parentNote, parseAttachmentLink, queueFiles, queueLink, removeAttachment, renameAttachment,
+  AttachmentError, contentUrl, coverId, formatBytes, isImage, parentNote, parseAttachmentLink, queueFiles, queueLink, removeAttachment, renameAttachment,
   retryUpload, stateOf, useAttachmentLimits, useUploadProgress, type AttachmentState,
 } from '../../lib/attachments'
 import { openAttachment } from '../../lib/attachmentOpen'
@@ -12,6 +12,9 @@ import { appLinkScheme } from '../../lib/appLinkGrammar'
 import { useAttachmentBlobs, useTask, useTaskAttachments, type AttachmentBlob } from '../../lib/localData'
 import { embeddedIds } from '../../lib/markdown'
 import { useDemo } from '../../lib/demo'
+import { useProjectPrefsRow } from '../../lib/liveData'
+import { mutate } from '../../lib/ops'
+import { act } from '../actionError'
 import type { Attachment, ProjectRole } from '../../lib/types'
 import { Button, ConfirmDialog, Icon, IconButton, MenuItem, Menu, ErrorText } from '../../ui'
 import { Tooltip } from '../../ui'
@@ -74,6 +77,10 @@ export function AttachmentsRow({ taskId, userId, role, dropTarget, note }: {
   const canAdd = !!userId && !demo && limits?.enabled !== false
   const canRemove = (a: Attachment) => !!userId && (a.author_id === userId || role === 'owner' || role === 'admin')
   const canRename = (a: Attachment) => !!userId && a.author_id === userId
+  // The cover choice (board-covers D4): only where this user shows covers on the project's board, for those who can edit the task.
+  const covers = useProjectPrefsRow(task?.project_id ?? null)?.card_covers === true && !!task && role !== 'viewer'
+  const cover = covers ? coverId(task?.cover, rows) : null
+  const chooseCover = (a: Attachment) => act(mutate('task', taskId, { cover: cover === a.id ? 'none' : a.id }))
 
   async function add(files: File[]) {
     if (files.length === 0 || !canAdd) return
@@ -188,6 +195,7 @@ export function AttachmentsRow({ taskId, userId, role, dropTarget, note }: {
           {rows.map((a, i) => (
             <AttachmentItem key={a.id} a={a} blob={blobs.get(a.id)} selected={i === active} missing={missing.has(a.id)} note={notes[a.id]}
               renaming={renaming === a.id} canRename={canRename(a)} canRemove={canRemove(a)}
+              cover={covers && !a.url && isImage(a.mime) ? cover === a.id : undefined} onCover={() => chooseCover(a)}
               onSelect={() => setActive(i)} onOpen={(download) => void open(a, download)} onRename={() => setRenaming(a.id)}
               onRenamed={async (name) => { setRenaming(null); if (name && name !== a.name) await renameAttachment(a.id, name); focusItem(i) }}
               onRemove={() => setRemoving(a)} onMissing={() => setMissing((m) => new Set(m).add(a.id))} />
@@ -249,7 +257,7 @@ function LinkForm({ onAdd, onCancel }: { onAdd: (url: string) => Promise<void>; 
   )
 }
 
-export function AttachmentItem({ a, blob, selected, missing, note, renaming, canRename, canRemove, onSelect, onOpen, onRename, onRenamed, onRemove, onMissing }: {
+export function AttachmentItem({ a, blob, selected, missing, note, renaming, canRename, canRemove, cover, onCover, onSelect, onOpen, onRename, onRenamed, onRemove, onMissing }: {
   a: Attachment
   blob: AttachmentBlob | undefined
   selected: boolean
@@ -258,6 +266,9 @@ export function AttachmentItem({ a, blob, selected, missing, note, renaming, can
   renaming: boolean
   canRename: boolean
   canRemove: boolean
+  /** Whether this image is the task's board cover; undefined offers no cover choice (board-covers D4). */
+  cover?: boolean
+  onCover?: () => void
   onSelect: () => void
   onOpen: (download: boolean) => void
   onRename: () => void
@@ -295,6 +306,7 @@ export function AttachmentItem({ a, blob, selected, missing, note, renaming, can
       <div className="flex shrink-0 items-center">
         <IconButton icon={a.url ? 'external-link' : 'eye'} label={a.url ? t('Open link {name}', { name: a.name }) : t('Open {name}', { name: a.name })} size="sm" tabIndex={selected ? 0 : -1} onClick={() => onOpen(false)} />
         {!a.url && <IconButton icon="download" label={t('Download {name}', { name: a.name })} size="sm" tabIndex={selected ? 0 : -1} onClick={() => onOpen(true)} />}
+        {cover !== undefined && <IconButton icon="image" label={cover ? t('Stop using {name} as cover', { name: a.name }) : t('Use {name} as cover', { name: a.name })} aria-pressed={cover} size="sm" tabIndex={selected ? 0 : -1} onClick={onCover} data-attachment-cover="" />}
         {canRename && <IconButton icon="pencil" label={t('Rename {name}', { name: a.name })} size="sm" tabIndex={selected ? 0 : -1} onClick={onRename} />}
         {canRemove && <IconButton icon="trash-2" label={t('Remove {name}', { name: a.name })} size="sm" tabIndex={selected ? 0 : -1} onClick={onRemove} />}
       </div>

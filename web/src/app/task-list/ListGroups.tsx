@@ -107,6 +107,8 @@ export interface RowContext {
   edgeOf?: (task: Task) => HueName
   /** A project board's notes preview is on (board-polish): cards show two lines of their notes. */
   cardNotes?: boolean
+  /** A project board's picture covers are on (board-covers): cards show their task's cover. */
+  cardCovers?: boolean
 }
 
 /**
@@ -230,6 +232,7 @@ export function rowRenderer(c: RowContext): RenderRow {
           editInPlace={!!c.editInPlace && !c.board}
           edge={c.board ? c.edgeOf?.(r.task) : undefined}
           notes={c.board && !!c.cardNotes}
+          cover={c.board && !!c.cardCovers}
         />
         {c.addingUnder === r.task.id && !c.board && (
           <li>

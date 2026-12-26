@@ -35,6 +35,8 @@ The choice is yours alone for that project: other members of a shared project ch
 
 On an [encrypted account](e2ee.md) the preview comes from the notes this device has decrypted, also offline; notes it can't decrypt show nothing.
 
+Cards can also show a picture: see [Covers on board cards](board-covers.md).
+
 ## A column per person
 
 On the board of a [shared project](sharing.md), choose **Columns** › **Assignee** in the project's **⋯** menu: **Unassigned** comes first, then a column for each member. Drag a card to a person's column, or press <kbd>Shift</kbd>+<kbd>→</kbd>, to assign the task; **Unassigned** takes the assignee off, and **Undo** puts it back. The cards keep their sections, and **Columns** › **Sections** brings those columns back. The choice is kept per project on this device.

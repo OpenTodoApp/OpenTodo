@@ -1,0 +1,1 @@
+- **Picture covers on board cards.** Turn on **Show covers on cards** in a board's **⋯** menu and each card shows its task's attached picture above the title. The first picture is used unless you pick another in the task's attachments. Off by default and personal to each member.

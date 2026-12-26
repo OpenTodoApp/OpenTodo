@@ -283,6 +283,20 @@ export function isImage(mime: string): boolean {
   return /^image\/(png|jpeg|gif|webp|avif|svg\+xml)$/.test(mime)
 }
 
+/**
+ * The attachment a board card shows as its task's cover (OpenSpec change board-covers,
+ * design D2, D3), or null: `choice` is the task's `cover` field, `rows` its attachments.
+ * Candidates are the task's own image files, not removed and not on a comment; "none"
+ * means no cover, and an id that names no candidate reads as "" (the first by creation).
+ */
+export function coverId(choice: string | undefined, rows: readonly Attachment[]): string | null {
+  if (choice === 'none') return null
+  const images = rows.filter((a) => !a.deleted_at && !a.url && !a.comment_id && !a.note_id && isImage(a.mime))
+  if (images.length === 0) return null
+  if (choice && images.some((a) => a.id === choice)) return choice
+  return images.reduce((first, a) => (a.created_at < first.created_at || (a.created_at === first.created_at && a.id < first.id) ? a : first)).id
+}
+
 /** Audio types a note plays in place (voice-notes D3). */
 export function isAudio(mime: string): boolean {
   return /^audio\/(webm|ogg|mp4|mpeg|aac|wav|x-wav|x-m4a)$/.test(mime)

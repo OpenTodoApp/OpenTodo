@@ -1,0 +1,16 @@
+## Context
+
+A board card (`TaskRow` with `shape="card"`) shows a checkbox, the title, optionally two lines of notes (`card_notes`, board-polish D4) and one property row. Attachments are synced rows; the task detail shows image thumbnails for plain files, and images embedded in notes are shown through `useEmbeddedImage` (`web/src/lib/embeds.ts`), which uses the bytes on the device, the authenticated content route, or decrypts an encrypted file with the account key.
+
+## Decisions
+
+- D1 Switch: `project_prefs.card_covers`, `kBool`, default false, personal like `card_notes` (each member of a shared project, viewers too, chooses for themselves). It is a check item "Show covers on cards" in the board's page menu after "Show notes on cards". Offline: a local op; concurrent changes converge by last-writer-wins.
+- D2 Which picture: `task.cover`, `kString`, default "", not content (an id or a keyword, never user text). "" means the task's first image attachment by creation time, then id; an attachment id means that attachment; "none" means no cover. An id that names no image attachment of the task (removed, a link, another task's, a comment's) reads as "", so a removed cover falls back to the next image and never leaves a broken card. Sync checks the kind only. Offline: a local task op; concurrent choices converge by last-writer-wins on the field.
+- D3 Candidates: the task's own file attachments with an image type (`isImage`), not removed, not on a comment. Images on comments stay in the conversation.
+- D4 Choosing: in the task's Attachments list, only while the project's covers are on for this user and the user can edit the task, each image gets one more icon button with `aria-pressed`: "Use {name} as cover" when it is not the cover (writes its id), "Stop using {name} as cover" when it is (writes "none"). Outside boards with covers nothing changes in the list.
+- D5 Look (variant A, chosen 2026-12-26 by the maintainer from three prototypes at 1280 and 390 px, light and dark: A full cover about 130 px high, B a 56 px strip, C a 44 px thumbnail beside the title; shots in the project's `copertine/` files): the image spans the card's inner width at the top, 128 px high, `object-fit: cover`, top corners following the card's radius, then the card as today. It is decorative (`alt=""`): the title names the card. Loaded lazily; it appears when its bytes are ready and nothing is reserved before, so a missing or locked image leaves the card unchanged.
+- D6 Bytes: the cover reuses `useEmbeddedImage(id, taskId)`, so local bytes show offline, uploaded plain files come from `/api/v1/attachments/{id}/content` (same origin, session cookie) and encrypted files are decrypted on the device; no other address is ever loaded, and the server computes nothing.
+
+## Impact and interface budget
+
+No chrome row, sidebar destination, scroll region or shortcut is added; the menu item sits in the existing board menu and the cover is part of the card, not a task property. The card component loads `CardCover` lazily only when covers are on, so the first-load budget is unchanged. No dependency, no container size or memory change. Design pattern: the card keeps "Board card" anatomy (`docs/design-patterns.md`); a decision row records the cover in `docs/design-decisions.md`.

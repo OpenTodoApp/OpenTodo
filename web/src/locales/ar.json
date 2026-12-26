@@ -8417,5 +8417,8 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "قد يقيّد Android عمل OpenTodo في الخلفية، فتصل التذكيرات المضبوطة على أجهزة أخرى متأخرة. اضبط استخدام البطارية لـ OpenTodo على «غير مقيَّد».",
   "Go to start view": "الانتقال إلى طريقة العرض الافتراضية",
   "Go to your start view: the screen this device opens on launch": "الانتقال إلى طريقة العرض الافتراضية: الشاشة التي يفتحها هذا الجهاز عند التشغيل",
-  "{done}. Next: {when}": "{done}. التالي: {when}"
+  "{done}. Next: {when}": "{done}. التالي: {when}",
+  "Show covers on cards": "عرض الأغلفة على البطاقات",
+  "Use {name} as cover": "استخدام {name} غلافًا",
+  "Stop using {name} as cover": "التوقف عن استخدام {name} غلافًا"
 }
