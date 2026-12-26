@@ -1420,7 +1420,7 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
   border-radius: 9999px;
   border: 1.5px solid var(--ot-muted);
 }
-/* A thing planned on a Quarter day or a phone Month day (calendar-quarter-and-plan-polish D2, phone-month-glance D1): Month's chip,
+/* A thing planned on a Quarter day (calendar-quarter-and-plan-polish D2): Month's chip,
    the block recipe itself (.ui-block, --past, --projected and their high-contrast
    outline), with its title. Where the day is too narrow for a title (its marks' box under
    3.5 rem) the chip is seen from afar: a short bar in the hue, a projected one a lighter
@@ -1434,6 +1434,13 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
   .ui-day-mark.ui-block.ui-block--past { background: color-mix(in oklab, var(--hue-solid) 50%, var(--ot-surface)); }
   .ui-day-mark.ui-block.ui-block--projected { height: 0.5rem; border: 1.5px dashed var(--hue-solid); background: color-mix(in oklab, var(--hue-solid) 30%, var(--ot-surface)); }
 }
+/* A phone's Month day at a glance (calm-calendar, Month on narrow screens): up to three
+   round dots under its number, a task's in its hue, an event's a ring in its calendar's
+   colour; lighter on a past day or for a completed task. */
+.ui-month-dot { height: 0.4375rem; width: 0.4375rem; flex-shrink: 0; border-radius: 9999px; background: var(--hue-solid, var(--ot-muted)); }
+.ui-month-dot--event { background: transparent; border: 1.5px solid var(--hue-solid, var(--ot-muted)); }
+.ui-month-dot--past { background: color-mix(in oklab, var(--hue-solid, var(--ot-muted)) 45%, var(--ot-surface)); }
+.ui-month-dot--event.ui-month-dot--past { background: transparent; border-color: color-mix(in oklab, var(--hue-solid, var(--ot-muted)) 45%, var(--ot-surface)); }
 /* The chosen day of Month (phone-month-glance D3): its number in an ink circle, the
    strongest mark of the grid and apart from both today's accent and the focus ring. */
 .ui-chosen-day { background: var(--ot-text-strong); color: var(--ot-surface); font-weight: 600; }

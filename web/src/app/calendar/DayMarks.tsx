@@ -16,12 +16,11 @@ export function DayMarks({ marks, rest, view, className = '' }: {
   marks: readonly DayMark[]
   /** The things past the marks, shown as "+N". */
   rest: number
-  /** Names the data attributes the view's tests and scripts read: `data-quarter-mark` and `-more`, or `data-month-mark` and `-marks-more` (Month's `data-month-more` is its desktop control). */
-  view: 'quarter' | 'month'
-  /** Month's phone cell insets the marks to its date number. */
+  /** Names the data attributes the view's tests and scripts read: `data-quarter-mark` and `-more`. */
+  view: 'quarter'
   className?: string
 }) {
-  const more = view === 'quarter' ? 'data-quarter-more' : 'data-month-marks-more'
+  const more = `data-${view}-more`
   if (marks.length === 0 && rest <= 0) return null
   return (
     <div aria-hidden className={`@container/day-marks flex min-w-0 flex-col gap-0.5 ${className}`}>

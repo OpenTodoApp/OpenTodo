@@ -44,7 +44,7 @@ See also [Add and colour](calendar-add-and-colour.md) and [Filter the calendar](
 - With no task selected, the arrows move between days. <kbd>q</kbd> adds a task due on the day you're on.
 - <kbd>[</kbd> and <kbd>]</kbd> go to the previous and next month, and <kbd>t</kbd> comes back to today.
 
-Switching views keeps the date you're looking at. The day you choose is filled in. On a phone, tasks are bars in their [colour](calendar-add-and-colour.md#colour-by-project-label-or-priority), and the day you tap is listed under the month. Tasks in projects you only view can't be moved.
+Switching views keeps the date. The chosen day is filled in. On a phone, days show up to three dots in their tasks' [colour](calendar-add-and-colour.md#colour-by-project-label-or-priority), events as rings; the day you tap is listed under the month. Tasks in projects you only view can't be moved.
 
 ## Plan the next two weeks
 

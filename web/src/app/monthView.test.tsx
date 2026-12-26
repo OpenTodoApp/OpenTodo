@@ -250,7 +250,7 @@ describe('several months (year-view)', () => {
       await waitFor(() => cell(r.container, '2026-11-20').querySelector('[data-month-mark]') !== null, 'the marks')
       const day = cell(r.container, '2026-11-20')
       expect([...day.querySelectorAll('[data-month-mark]')].map((m) => m.getAttribute('data-hue'))).toEqual(['blue', 'blue', 'green'])
-      expect(day.querySelector('[data-month-marks-more]')!.textContent).toBe('+1')
+      expect(day.querySelector('[data-month-dots]')!.children).toHaveLength(3)
       expect(day.querySelector('.sr-only')!.textContent).toContain('4 tasks')
       // Today (the 18th), chosen, is an accent circle; tapping the 20th gives it the ink circle.
       expect(cell(r.container, '2026-11-18').querySelector('[data-month-number="chosen"]')!.className).toContain('bg-accent')

@@ -4,7 +4,7 @@
 // its time and zone; `q` adds a task due on the focused day. Works offline. A device
 // may stack 2, 3 or 6 months (year-view D1); a phone always shows one. Loads on first use.
 import { use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { EmptyState, MenuItem, MenuSeparator, PageBody, useMediaQuery } from '../ui'
+import { EmptyState, hueFor, MenuItem, MenuSeparator, PageBody, useMediaQuery } from '../ui'
 import { calendarTasks, eventsByDay, nudgeDue, type DayEvents, type EventBlock } from '../lib/calendar'
 import { MONTHS_SHOWN, monthsShown, rememberCalendarMode } from '../lib/calendarMode'
 import { addDaysISO, dueFromView, viewedTask, formatDateParts, formatDateRange, monthName } from '../lib/dates'
@@ -282,7 +282,7 @@ export function MonthView({ date }: { date?: string }) {
     today, focused, expanded, narrow, selectedId, cells, spans, projected, shownViewed, dayLength: prefs.dayLength, meetings, slotViews,
     outside: (d) => !stacked && d.slice(0, 7) !== month, add: chrome.add,
     entries: (d) => cellEntries(cells.get(d) ?? [], deadlines.get(d) ?? [], NO_PROJECTIONS, d, zone, dayEvents.get(d)),
-    row, deadlineRow, events: dayEvents, eventRow: (e) => eventRow(e, 'cell'), hueOf: chrome.color.hueOf, projectionHue, stored: (id) => rawMap.get(id),
+    row, deadlineRow, events: dayEvents, eventRow: (e) => eventRow(e, 'cell'), eventHue: (ev) => hueFor(feeds.subMap.get(ev.subscriptionId)?.color), hueOf: chrome.color.hueOf, projectionHue, stored: (id) => rawMap.get(id),
     focus: setFocused, expand: setExpanded, select: setSelectedId, open: setPanelTaskId,
   }
   // The focused day's list on a phone: the spans covering it first, with their range (multi-day-tasks D8).
