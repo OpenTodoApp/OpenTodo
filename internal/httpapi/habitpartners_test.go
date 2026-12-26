@@ -87,6 +87,18 @@ func notificationsOf(c *env, kind string) []map[string]any {
 	return got
 }
 
+// A habit kept some days a week is offered as such, not as "every day".
+func TestHabitPartnerInvitationSaysItsTarget(t *testing.T) {
+	pe := newPartnerEnv(t)
+	resp, out := pe.alice.do("PATCH", "/api/v1/tasks/"+pe.run, map[string]any{"habit_target": 3, "habit_period": "week"})
+	pe.alice.mustStatus(resp, 200, out)
+	pe.invite("together")
+	invited := partnersOf(pe.bob)[0]["invited"].(map[string]any)
+	if invited["target"] != float64(3) || invited["period"] != "week" {
+		t.Fatalf("invited = %v", invited)
+	}
+}
+
 func TestHabitPartnerWatch(t *testing.T) {
 	pe := newPartnerEnv(t)
 	pe.invite("watch")

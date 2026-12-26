@@ -122,3 +122,29 @@ With demo mode on, every habit partner route SHALL answer 403 `demo_restricted`,
 #### Scenario: Demo visitor
 - **WHEN** a demo sandbox invites a partner
 - **THEN** the response is 403 `demo_restricted`
+
+### Requirement: Partners on the Habits screen
+A habit done together SHALL be one card on the Habits screen instead of a row: two rings, mine and my partner's, apart while either is to do and joined once both are done, the days together, and the last seven days of both, where a day both kept is one shape. My ring SHALL check in and undo as a row's does. A habit I cheer for SHALL be a row under **Cheering for** with the partner's days, and Wave while its day is to do. A `together` habit whose partner's habit cannot be shown SHALL stay an ordinary row. A missed day SHALL be an empty mark, never red and never named as missed to the partner in a message.
+
+#### Scenario: The rings join
+- **WHEN** Ben has kept "Run" today and Ana checks in on her ring
+- **THEN** the rings join with a check at once, also offline, and today is one shape in the week
+
+#### Scenario: A phone
+- **WHEN** Ana opens Habits on the phone screens
+- **THEN** the cards, invitations and habits to cheer for are there too
+
+### Requirement: A partner's page
+`/habits/with/<id>` SHALL show one partnership: accepting or declining an invitation, the rings and week, the messages and sealed notes, sending a cheer, a wave or a sealed note where the partner does a habit, and stopping, which asks first and says what is deleted. Changes SHALL be disabled offline. An id that is not the reader's SHALL say so, with a way back. A notification about a partner SHALL open this page.
+
+#### Scenario: A closed note
+- **WHEN** Ana opens the page while Ben's note needs two more kept days
+- **THEN** it says who left it and "Opens after 2 more days", without the text
+
+#### Scenario: From the bell
+- **WHEN** Ana chooses "Ben cheered for Run" in the bell
+- **THEN** the page of that partnership opens
+
+#### Scenario: Over
+- **WHEN** Ana opens the page after Ben stopped
+- **THEN** it says they are not partners any more

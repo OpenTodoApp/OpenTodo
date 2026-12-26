@@ -54,7 +54,7 @@ Two tables, `habit_partners` and `habit_cheers`, both `ON DELETE CASCADE` from `
 
 ## Screens
 
-Proposals in the workbench, `Proposals/habit-partners` (`web/src/proposals/habit-partners.stories.tsx`): **A Side by side**, **B Two rings**, **C Postcards**. The maintainer's choice is recorded here before the screens are built. All three stay within the interface budget: no new sidebar destination, no new row of chrome above the first habit, no new shortcut.
+Proposals in the workbench, `Proposals/habit-partners` (`web/src/proposals/habit-partners.stories.tsx`): **A Side by side**, **B Two rings**, **C Postcards**. The maintainer chose **B Two rings** on 2026-12-26: a ring each, apart while one is still to do, joined with a check once both are done, and a week where a day both kept is one shape. All three stay within the interface budget: no new sidebar destination, no new row of chrome above the first habit, no new shortcut.
 
 ## Risks
 

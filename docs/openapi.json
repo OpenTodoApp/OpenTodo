@@ -15179,7 +15179,9 @@
                       "id": "00000000-0000-4000-8000-000000000001",
                       "invited": {
                         "color": "#3b82f6",
+                        "period": "example",
                         "rule": "example",
+                        "target": 1,
                         "title": "Buy paint for the fence"
                       },
                       "mode": "example",
@@ -15333,8 +15335,14 @@
                               "color": {
                                 "type": "string"
                               },
+                              "period": {
+                                "type": "string"
+                              },
                               "rule": {
                                 "type": "string"
+                              },
+                              "target": {
+                                "type": "number"
                               },
                               "title": {
                                 "type": "string"
@@ -15484,7 +15492,9 @@
                       "id": "00000000-0000-4000-8000-000000000001",
                       "invited": {
                         "color": "#3b82f6",
+                        "period": "example",
                         "rule": "example",
+                        "target": 1,
                         "title": "Buy paint for the fence"
                       },
                       "mode": "example",
@@ -15638,8 +15648,14 @@
                               "color": {
                                 "type": "string"
                               },
+                              "period": {
+                                "type": "string"
+                              },
                               "rule": {
                                 "type": "string"
+                              },
+                              "target": {
+                                "type": "number"
                               },
                               "title": {
                                 "type": "string"
@@ -15810,7 +15826,9 @@
                       "id": "00000000-0000-4000-8000-000000000001",
                       "invited": {
                         "color": "#3b82f6",
+                        "period": "example",
                         "rule": "example",
+                        "target": 1,
                         "title": "Buy paint for the fence"
                       },
                       "mode": "example",
@@ -15964,8 +15982,14 @@
                               "color": {
                                 "type": "string"
                               },
+                              "period": {
+                                "type": "string"
+                              },
                               "rule": {
                                 "type": "string"
+                              },
+                              "target": {
+                                "type": "number"
                               },
                               "title": {
                                 "type": "string"
@@ -16146,7 +16170,9 @@
                       "id": "00000000-0000-4000-8000-000000000001",
                       "invited": {
                         "color": "#3b82f6",
+                        "period": "example",
                         "rule": "example",
+                        "target": 1,
                         "title": "Buy paint for the fence"
                       },
                       "mode": "example",
@@ -16300,8 +16326,14 @@
                               "color": {
                                 "type": "string"
                               },
+                              "period": {
+                                "type": "string"
+                              },
                               "rule": {
                                 "type": "string"
+                              },
+                              "target": {
+                                "type": "number"
                               },
                               "title": {
                                 "type": "string"
@@ -16459,7 +16491,9 @@
                       "id": "00000000-0000-4000-8000-000000000001",
                       "invited": {
                         "color": "#3b82f6",
+                        "period": "example",
                         "rule": "example",
+                        "target": 1,
                         "title": "Buy paint for the fence"
                       },
                       "mode": "example",
@@ -16613,8 +16647,14 @@
                               "color": {
                                 "type": "string"
                               },
+                              "period": {
+                                "type": "string"
+                              },
                               "rule": {
                                 "type": "string"
+                              },
+                              "target": {
+                                "type": "number"
                               },
                               "title": {
                                 "type": "string"

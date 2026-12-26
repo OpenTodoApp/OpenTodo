@@ -99,9 +99,11 @@ type habitPartner struct {
 }
 
 type invitedHabit struct {
-	Title string `json:"title"`
-	Rule  string `json:"rule"`
-	Color string `json:"color"`
+	Title  string `json:"title"`
+	Rule   string `json:"rule"`
+	Target int    `json:"target,omitempty"`
+	Period string `json:"period,omitempty"`
+	Color  string `json:"color"`
 }
 
 func (s *Server) handleListHabitPartners(w http.ResponseWriter, r *http.Request) {
@@ -184,7 +186,7 @@ func (s *Server) habitPartnersOf(ctx context.Context, uid string) ([]habitPartne
 				if h == nil {
 					continue // nothing left to accept; the invitation expires
 				}
-				v.Status, v.Invited = "received", &invitedHabit{Title: h.Title, Rule: h.Rule, Color: h.Color}
+				v.Status, v.Invited = "received", &invitedHabit{Title: h.Title, Rule: h.Rule, Target: h.Target, Period: h.Period, Color: h.Color}
 				if v.Person, err = s.partnerPerson(ctx, other); err != nil {
 					return nil, err
 				}

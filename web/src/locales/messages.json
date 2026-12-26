@@ -229,7 +229,27 @@
   "<b>{inviter}</b> invited you to the workspace <b2>{name}</b2> as {role}": [
     "web/src/app/InvitationAnswer.tsx"
   ],
+  "<b>{name}</b> cheered for <b2>{habit}</b2>": [
+    "web/src/app/NotificationBell.tsx"
+  ],
+  "<b>{name}</b> invites you to cheer for <b2>{habit}</b2>": [
+    "web/src/app/NotificationBell.tsx",
+    "web/src/app/habits/partners/PartnerSections.tsx"
+  ],
+  "<b>{name}</b> invites you to do <b2>{habit}</b2> together": [
+    "web/src/app/NotificationBell.tsx",
+    "web/src/app/habits/partners/PartnerSections.tsx"
+  ],
+  "<b>{name}</b> left you a sealed note on <b2>{habit}</b2>": [
+    "web/src/app/NotificationBell.tsx"
+  ],
   "<b>{name}</b> replied on <b2>{task}</b2>": [
+    "web/src/app/NotificationBell.tsx"
+  ],
+  "<b>{name}</b> thanks you for cheering on <b2>{habit}</b2>": [
+    "web/src/app/NotificationBell.tsx"
+  ],
+  "<b>{name}</b> waved at you: <b2>{habit}</b2>": [
     "web/src/app/NotificationBell.tsx"
   ],
   "<b>{routine}</b> failed": [
@@ -494,6 +514,9 @@
   ],
   "A note becomes a task": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "A note from {name}": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
   ],
   "A note gets a label": [
     "web/src/app/rules/RuleFields.tsx"
@@ -898,7 +921,8 @@
     "web/src/app/themes/tokenNames.ts"
   ],
   "Accept": [
-    "web/src/app/InvitationAnswer.tsx"
+    "web/src/app/InvitationAnswer.tsx",
+    "web/src/app/habits/partners/PartnerSections.tsx"
   ],
   "Accept and continue": [
     "web/src/app/assistant/AssistantConsent.tsx"
@@ -2072,7 +2096,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Answering needs a connection to your server.": [
-    "web/src/app/InvitationAnswer.tsx"
+    "web/src/app/InvitationAnswer.tsx",
+    "web/src/app/habits/partners/PartnerSections.tsx"
   ],
   "Answering {token}: {tool}": [
     "web/src/app/RelayIndicator.tsx"
@@ -2966,6 +2991,12 @@
   "Border": [
     "web/src/app/themes/tokenNames.ts"
   ],
+  "Both done today": [
+    "web/src/app/habits/partners/PartnerSections.tsx"
+  ],
+  "Both of us": [
+    "web/src/app/habits/partners/HabitPartnersRow.tsx"
+  ],
   "Branding": [
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
@@ -3282,6 +3313,8 @@
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/AmountDialog.tsx",
     "web/src/app/habits/HabitForm.tsx",
+    "web/src/app/habits/partners/HabitPartnersRow.tsx",
+    "web/src/app/habits/partners/PartnerMessages.tsx",
     "web/src/app/locations/LocationEditor.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/noteCommentsView.tsx",
@@ -3317,7 +3350,8 @@
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
   "Cancel the invitation of {email}": [
-    "web/src/app/PendingInvitations.tsx"
+    "web/src/app/PendingInvitations.tsx",
+    "web/src/app/habits/partners/HabitPartnersRow.tsx"
   ],
   "Canvas": [
     "web/src/app/themes/tokenNames.ts"
@@ -3535,6 +3569,7 @@
   "Check in {title}": [
     "web/src/app/habits/HabitRow.tsx",
     "web/src/app/habits/TodayStrip.tsx",
+    "web/src/app/habits/partners/PartnerSections.tsx",
     "web/src/lib/assistant.ts",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
@@ -3595,6 +3630,9 @@
     "web/src/app/EditorChrome.tsx",
     "web/src/app/editorCommands.ts",
     "web/src/page/TaskPageScreen.tsx"
+  ],
+  "Cheering for": [
+    "web/src/app/habits/partners/PartnerSections.tsx"
   ],
   "Chips": [
     "web/src/app/themes/EditorSections.tsx"
@@ -5311,7 +5349,8 @@
   ],
   "Decline": [
     "web/src/app/InvitationAnswer.tsx",
-    "web/src/app/RelayConfirm.tsx"
+    "web/src/app/RelayConfirm.tsx",
+    "web/src/app/habits/partners/PartnerSections.tsx"
   ],
   "Declined": [
     "web/src/app/RelaySettings.tsx"
@@ -5764,6 +5803,9 @@
   "Dictation through a speech service you run; members choose it in Capture.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Dinner is on me": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
+  ],
   "Direction": [
     "web/src/app/views/DisplayOptionsBody.tsx",
     "web/src/lib/rules/sentence.ts"
@@ -6181,6 +6223,9 @@
   "Each field is restored as its own change, recorded in the history.": [
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
+  "Each has their own, and you see each other’s days.": [
+    "web/src/app/habits/partners/HabitPartnersRow.tsx"
+  ],
   "Each item gets one decision, the first time you look at it.": [
     "web/src/lib/method/vocabulary.json"
   ],
@@ -6389,6 +6434,7 @@
     "web/src/app/EmailScreens.tsx",
     "web/src/app/ShareDialog.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx",
+    "web/src/app/habits/partners/HabitPartnersRow.tsx",
     "web/src/lib/originText.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -8472,7 +8518,8 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Habit actions": [
-    "web/src/app/habits/HabitPage.tsx"
+    "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/habits/partners/PartnerPage.tsx"
   ],
   "Habit created": [
     "web/src/lib/habitActions.ts"
@@ -8492,6 +8539,7 @@
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/habits/TodayStrip.tsx",
+    "web/src/app/habits/partners/PartnerPage.tsx",
     "web/src/app/review/ReviewHabits.tsx",
     "web/src/app/surfaces/todayView.ts",
     "web/src/app/tabBarPlaces.ts",
@@ -8886,7 +8934,8 @@
     "web/src/lib/method/vocabulary.json"
   ],
   "If {email} has an account on this server, they get an invitation to accept.": [
-    "web/src/app/WorkspaceMembers.tsx"
+    "web/src/app/WorkspaceMembers.tsx",
+    "web/src/app/habits/partners/HabitPartnersRow.tsx"
   ],
   "If {email} has an account on this server, they get an invitation to accept. For someone without an account, create an invite link.": [
     "web/src/app/ShareDialog.tsx"
@@ -9463,6 +9512,12 @@
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Invite": [
+    "web/src/app/habits/partners/HabitPartnersRow.tsx"
+  ],
+  "Invite a partner": [
+    "web/src/app/habits/partners/HabitPartnersRow.tsx"
+  ],
   "Invite link": [
     "web/src/app/InviteLinksSection.tsx",
     "web/src/app/WorkspaceInvites.tsx"
@@ -10033,6 +10088,9 @@
     "web/src/app/habits/DayStrip.tsx",
     "web/src/app/habits/Thread.tsx"
   ],
+  "Last seven days, you and {name}": [
+    "web/src/app/habits/partners/TwoRings.tsx"
+  ],
   "Last sync: {moved} tasks moved, {renamed} renamed, {unscheduled} unscheduled; {written} events written, {removed} removed": [
     "web/src/app/CalendarSyncPanel.tsx"
   ],
@@ -10117,6 +10175,9 @@
   "Leave": [
     "web/src/app/ShareDialog.tsx",
     "web/src/app/WorkspaceGeneral.tsx"
+  ],
+  "Leave a sealed note": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
   ],
   "Leave as it is": [
     "web/src/app/review/CarryOver.tsx"
@@ -10445,7 +10506,8 @@
     "web/src/app/AuditPanel.tsx"
   ],
   "Loading habit": [
-    "web/src/app/habits/HabitPage.tsx"
+    "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/habits/partners/PartnerPage.tsx"
   ],
   "Loading help…": [
     "web/src/app/Shell.tsx"
@@ -11043,6 +11105,9 @@
   "Message to the assistant": [
     "web/src/app/assistant/AssistantComposer.tsx"
   ],
+  "Messages": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
+  ],
   "Messages to answer": [
     "web/src/lib/review.ts"
   ],
@@ -11217,6 +11282,7 @@
     "web/src/app/habits/HabitBoard.tsx",
     "web/src/app/habits/HabitCardMenu.tsx",
     "web/src/app/habits/HabitRow.tsx",
+    "web/src/app/habits/partners/PartnerSections.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
   "Morning": [
@@ -11657,7 +11723,9 @@
     "web/src/app/routines/RunHistory.tsx"
   ],
   "Needs a connection.": [
-    "web/src/app/DataSettings.tsx"
+    "web/src/app/DataSettings.tsx",
+    "web/src/app/habits/partners/HabitPartnersRow.tsx",
+    "web/src/app/habits/partners/PartnerMessages.tsx"
   ],
   "Needs a next action": [
     "web/src/app/menus/reviewMenu.ts",
@@ -11893,6 +11961,9 @@
     "web/src/app/WorkspaceControl.tsx",
     "web/src/app/WorkspacesSettings.tsx",
     "web/src/app/palette/registry.ts"
+  ],
+  "New: {title}": [
+    "web/src/app/habits/partners/PartnerSections.tsx"
   ],
   "Newest": [
     "web/src/app/completed/CompletedOptionsBody.tsx",
@@ -12867,6 +12938,7 @@
     "web/src/app/TrashView.tsx",
     "web/src/app/editor/InsertBar.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/habits/partners/PartnerMessages.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NotesHome.tsx",
@@ -13761,6 +13833,9 @@
   "Only items in the Trash can be deleted permanently. Delete it first.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "Only me": [
+    "web/src/app/habits/partners/HabitPartnersRow.tsx"
+  ],
   "Only on this device. Push and system notifications still arrive.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -13825,6 +13900,7 @@
     "web/src/app/TriageBar.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/habits/HabitRow.tsx",
+    "web/src/app/habits/partners/PartnerPage.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/addFromBar.ts",
     "web/src/app/review/ProjectWalk.tsx",
@@ -14131,6 +14207,9 @@
   ],
   "Opens the source {text}": [
     "web/src/app/OriginChip.tsx"
+  ],
+  "Opens when {name} keeps the habit": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
   ],
   "Open|count": [
     "web/src/app/ProjectsTable.tsx"
@@ -17108,6 +17187,12 @@
     "web/src/app/ShareCapture.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
+  "Say something kind": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
+  ],
+  "Say thank you": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
+  ],
   "Scan": [
     "web/src/app/noteScanCommand.ts"
   ],
@@ -17177,6 +17262,12 @@
   ],
   "Scripts, apps and assistants using this token stop working at once. You cannot undo this.": [
     "web/src/app/TokensSection.tsx"
+  ],
+  "Seal": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
+  ],
+  "Sealed note": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
   ],
   "Search": [
     "web/src/app/TabBar.tsx",
@@ -17441,6 +17532,7 @@
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/app/assistant/AssistantComposer.tsx",
     "web/src/app/desk/FormPreview.tsx",
+    "web/src/app/habits/partners/PartnerMessages.tsx",
     "web/src/page/FormPageScreen.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
@@ -17504,6 +17596,9 @@
   ],
   "Send with {keys}": [
     "web/src/app/task-detail/Composer.tsx"
+  ],
+  "Send {emoji}": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
   ],
   "Sending a test push through the server…": [
     "web/src/app/NotificationsSettings.tsx"
@@ -18587,6 +18682,7 @@
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/assistant/blocks/TaskBlock.tsx",
+    "web/src/app/habits/partners/usePartners.ts",
     "web/src/app/noteCommentsView.tsx",
     "web/src/app/notePresenceView.tsx",
     "web/src/app/task-detail/ActivityTab.tsx",
@@ -18972,7 +19068,11 @@
     "web/src/app/TrackingIndicator.tsx",
     "web/src/app/assistant/AssistantComposer.tsx",
     "web/src/app/assistant/ComposerCapture.tsx",
+    "web/src/app/habits/partners/PartnerPage.tsx",
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Stop being partners": [
+    "web/src/app/habits/partners/PartnerPage.tsx"
   ],
   "Stop dictating": [
     "web/src/lib/shortcuts.ts"
@@ -19686,6 +19786,9 @@
   ],
   "Text written on this device.": [
     "web/src/app/ImportScreen.tsx"
+  ],
+  "Thank you": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
   ],
   "Thank you for keeping OpenTodo running.": [
     "web/src/app/AboutSection.tsx"
@@ -20915,6 +21018,9 @@
   "They leave the sidebar with their sub-projects. You can unarchive them from Settings → Data.": [
     "web/src/app/projectBulk.tsx"
   ],
+  "They see your days and cheer.": [
+    "web/src/app/habits/partners/HabitPartnersRow.tsx"
+  ],
   "Things 3 database": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -21288,6 +21394,9 @@
   "This is not an OpenTodo template.": [
     "web/src/app/TemplateDialogs.tsx",
     "web/src/lib/templates.ts"
+  ],
+  "This is not an open habit any more.": [
+    "web/src/lib/i18n/errors.ts"
   ],
   "This is not available on this server.": [
     "web/src/lib/i18n/errors.ts"
@@ -22120,6 +22229,9 @@
   "Todoist project (CSV)": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "Together": [
+    "web/src/app/habits/partners/PartnerSections.tsx"
+  ],
   "Together and connected": [
     "web/src/app/settingsSections.ts"
   ],
@@ -22880,6 +22992,7 @@
   "Untitled": [
     "web/src/app/CalendarView.tsx",
     "web/src/app/CompleteLinkConfirm.tsx",
+    "web/src/app/NotificationBell.tsx",
     "web/src/app/PlanView.tsx",
     "web/src/app/PublicListScreen.tsx",
     "web/src/app/ReminderToasts.tsx",
@@ -22927,6 +23040,9 @@
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/habits/HabitsSidebar.tsx",
     "web/src/app/habits/TodayStrip.tsx",
+    "web/src/app/habits/partners/HabitPartnersRow.tsx",
+    "web/src/app/habits/partners/PartnerPage.tsx",
+    "web/src/app/habits/partners/PartnerSections.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NoteTasks.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
@@ -23236,6 +23352,9 @@
   ],
   "Use my password instead": [
     "web/src/app/ReauthDialogView.tsx"
+  ],
+  "Use one of mine": [
+    "web/src/app/habits/partners/PartnerSections.tsx"
   ],
   "Use one to sign in if you lose your phone. Each works once.": [
     "web/src/lib/settingsCopy.ts"
@@ -23553,6 +23672,17 @@
   "Watches the places of your location reminders, even with the app closed.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Wave": [
+    "web/src/app/habits/partners/PartnerSections.tsx"
+  ],
+  "Wave to {name}": [
+    "web/src/app/habits/partners/PartnerMessages.tsx",
+    "web/src/app/habits/partners/PartnerSections.tsx"
+  ],
+  "Waved": [
+    "web/src/app/habits/partners/PartnerMessages.tsx",
+    "web/src/app/habits/partners/PartnerSections.tsx"
+  ],
   "We send a link to the new address; the change happens when you open it.": [
     "web/src/app/profile/ProfileSection.tsx"
   ],
@@ -23826,6 +23956,9 @@
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-list/RowDetails.tsx"
   ],
+  "Who does {habit}?": [
+    "web/src/app/habits/partners/HabitPartnersRow.tsx"
+  ],
   "Who must use two-factor authentication. API tokens are never affected.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -23859,6 +23992,10 @@
   ],
   "With end-to-end encryption, messages never name a task or a person.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "With {name}": [
+    "web/src/app/habits/partners/PartnerPage.tsx",
+    "web/src/app/habits/partners/PartnerSections.tsx"
   ],
   "Withdraw consent": [
     "web/src/app/assistant/AssistantDevice.tsx",
@@ -24114,6 +24251,8 @@
     "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/assistant/blocks/TaskBlock.tsx",
+    "web/src/app/habits/partners/PartnerMessages.tsx",
+    "web/src/app/habits/partners/TwoRings.tsx",
     "web/src/app/noteCommentsView.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/app/surfaces/useRowDetails.ts",
@@ -24142,6 +24281,9 @@
   "You already waved today.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "You and {name} no longer see each other’s habit here, and your messages are deleted. The habits stay.": [
+    "web/src/app/habits/partners/PartnerPage.tsx"
+  ],
   "You are a member of this workspace already.": [
     "web/src/app/WorkspaceInviteScreen.tsx"
   ],
@@ -24153,11 +24295,17 @@
     "web/src/app/InviteScreen.tsx",
     "web/src/app/ResetScreen.tsx"
   ],
+  "You are done today": [
+    "web/src/app/habits/partners/PartnerSections.tsx"
+  ],
   "You are not a member of this project.": [
     "web/src/lib/i18n/errors.ts"
   ],
   "You are not allowed to do this: {detail}": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "You are not partners any more.": [
+    "web/src/app/habits/partners/PartnerPage.tsx"
   ],
   "You are offline. Changing your password needs a connection to your server.": [
     "web/src/lib/settingsCopy.ts"
@@ -24405,6 +24553,9 @@
   ],
   "Your first day": [
     "web/src/app/FirstRun.tsx"
+  ],
+  "Your habit": [
+    "web/src/app/habits/partners/PartnerSections.tsx"
   ],
   "Your issue connections were stopped, because their polls would write issue text unencrypted: {names}.": [
     "web/src/app/EncryptionPanel.tsx"
@@ -25061,7 +25212,8 @@
     "web/src/app/AuditPanel.tsx",
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/DefaultRemindersSettings.tsx",
-    "web/src/app/RemindersField.tsx"
+    "web/src/app/RemindersField.tsx",
+    "web/src/app/habits/partners/PartnerMessages.tsx"
   ],
   "deactivated": [
     "web/src/app/UsersPanel.tsx"
@@ -27189,6 +27341,9 @@
   "{day} {hour}: {n} completed": [
     "web/src/app/review/StatsView.tsx"
   ],
+  "{day}. {name}: {state}": [
+    "web/src/app/habits/partners/TwoRings.tsx"
+  ],
   "{done, plural, one {# completed} other {# completed}} and {created, plural, one {# created} other {# created}} today.": [
     "web/src/app/review/StatsView.tsx"
   ],
@@ -27227,6 +27382,9 @@
   ],
   "{email} · via {groups}": [
     "web/src/app/ShareDialog.tsx"
+  ],
+  "{email}, invited": [
+    "web/src/app/habits/partners/HabitPartnersRow.tsx"
   ],
   "{enter} applies, {esc} discards. Each change shows in its task’s history.": [
     "web/src/app/assistant/ChangeSetReview.tsx"
@@ -27545,6 +27703,10 @@
   ],
   "{n, plural, one {# day over} other {# days over}}": [
     "web/src/lib/facets.ts"
+  ],
+  "{n, plural, one {# day together} other {# days together}}": [
+    "web/src/app/habits/partners/PartnerPage.tsx",
+    "web/src/app/habits/partners/PartnerSections.tsx"
   ],
   "{n, plural, one {# day with events} other {# days with events}}": [
     "web/src/app/calendar/MonthsSpanView.tsx"
@@ -28112,6 +28274,9 @@
   "{n, plural, one {One thing matters today.} =2 {Two things matter today.} =3 {Three things matter today.} other {# things matter today.}}": [
     "web/src/app/Briefing.tsx"
   ],
+  "{n, plural, one {Opens after # more day} other {Opens after # more days}}": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
+  ],
   "{n, plural, one {Pasted text, # line: used as material, not as instructions.} other {Pasted text, # lines: used as material, not as instructions.}}": [
     "web/src/app/assistant/AssistantComposer.tsx"
   ],
@@ -28270,6 +28435,9 @@
   "{name} changed this project": [
     "web/src/push-sw.js"
   ],
+  "{name} cheers for you": [
+    "web/src/app/habits/partners/PartnerPage.tsx"
+  ],
   "{name} cleared": [
     "web/src/lib/assistant.ts"
   ],
@@ -28296,6 +28464,9 @@
   ],
   "{name} is deactivated.": [
     "web/src/app/UsersPanel.tsx"
+  ],
+  "{name} is done": [
+    "web/src/app/habits/partners/PartnerSections.tsx"
   ],
   "{name} is empty": [
     "web/src/app/filter/conditionText.ts"
@@ -28356,6 +28527,9 @@
   "{name} settings": [
     "web/src/app/WorkspacesSettings.tsx"
   ],
+  "{name} waved": [
+    "web/src/app/habits/partners/PartnerMessages.tsx"
+  ],
   "{name} will be attached": [
     "web/src/app/quickadd/PendingFiles.tsx"
   ],
@@ -28373,6 +28547,9 @@
   ],
   "{name}, hex value": [
     "web/src/ui/ColourField.tsx"
+  ],
+  "{name}, last seven days": [
+    "web/src/app/habits/partners/TwoRings.tsx"
   ],
   "{name}, new notes": [
     "web/src/app/SidebarBrandLine.tsx"
@@ -28438,6 +28615,9 @@
   ],
   "{name}: {n, plural, one {# item written} other {# items written}}": [
     "web/src/app/palette/routineCommand.ts"
+  ],
+  "{name}’s habit is not shared right now.": [
+    "web/src/app/habits/partners/PartnerPage.tsx"
   ],
   "{notes} moved out of their projects": [
     "web/src/lib/noteBulk.ts"

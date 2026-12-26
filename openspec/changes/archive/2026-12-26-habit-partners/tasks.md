@@ -8,15 +8,15 @@
 
 ## 2. Choosing the design
 - [x] 2.1 Three proposals with shots at 1280 and 390 px, light and dark (`make proposal-shots NAME=habit-partners`)
-- [ ] 2.2 The maintainer's choice recorded in `design.md` and `docs/design-decisions.md`
+- [x] 2.2 The maintainer's choice recorded in `design.md` and `docs/design-decisions.md`
 
 ## 3. App
-- [ ] 3.1 The partners list cached on the device and refreshed after a sync (`npm test`)
-- [ ] 3.2 Invite, accept, decline and stop (`npm test`)
-- [ ] 3.3 The partner's habit, cheers, waves, sealed notes, thank you, days together (`npm test`)
-- [ ] 3.4 Notifications in the bell (`npm test`)
-- [ ] 3.5 Stories and baselines (`make ui-check`)
+- [x] 3.1 The partners list cached on the device and refreshed after a sync (`npm test`)
+- [x] 3.2 Invite, accept, decline and stop (`npm test`)
+- [x] 3.3 The partner's habit, cheers, waves, sealed notes, thank you, days together (`npm test`)
+- [x] 3.4 Notifications in the bell (`npm test`)
+- [x] 3.5 Stories and baselines (`make ui-check`)
 
 ## 4. Docs
-- [ ] 4.1 A guide page, the changelog fragment and translations (`make docs-check i18n-check`)
-- [ ] 4.2 `make check`
+- [x] 4.1 A guide page, the changelog fragment and translations (`make docs-check i18n-check`)
+- [x] 4.2 `make check`
