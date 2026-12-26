@@ -2,6 +2,7 @@ package app.opentodo
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -10,10 +11,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
+import android.view.View
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.activity.OnBackPressedCallback
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,7 +31,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -41,11 +44,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -53,7 +58,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -62,7 +69,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.core.view.WindowCompat
+import androidx.core.view.doOnPreDraw
 import app.opentodo.kit.Kit
 import app.opentodo.kit.KitTheme
 import app.opentodo.kit.ProvideKit
@@ -109,9 +118,7 @@ object WidgetMenu {
         val maxY = (screenHeight - bottomInset - menuHeight - margin).coerceAtLeast(minY)
         val hasAnchor = anchorRight > anchorLeft && anchorBottom > anchorTop
         if (!hasAnchor) {
-            val cx = ((screenWidth - menuWidth) / 2).coerceIn(minX, maxX)
-            val cy = (screenHeight / 3).coerceIn(minY, maxY)
-            return cx to cy
+            return maxX to minY
         }
         val x = (anchorRight - menuWidth).coerceIn(minX, maxX)
         val belowY = anchorBottom + gap
@@ -133,7 +140,13 @@ object WidgetMenu {
 class WidgetMenuActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        noTransition(open = true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
         val widgetId = intent?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
             ?: AppWidgetManager.INVALID_APPWIDGET_ID
         val title = intent?.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotBlank() }
@@ -157,67 +170,59 @@ class WidgetMenuActivity : ComponentActivity() {
             override fun save(json: String) { prefs.theme = json }
         })
 
-        setContentView(
-            ComposeView(this).apply {
-                setContent {
-                    ProvideKit(theme) {
-                        WidgetMenuPopover(
-                            title = title,
-                            subtitle = updatedText,
-                            actions = WidgetMenu.actions(configureComponent != null),
-                            anchor = anchorBounds,
-                            onDismiss = { finish() },
-                            onAction = { action ->
-                                when (action) {
-                                    WidgetMenu.Action.REFRESH -> {
-                                        if (prefs.server != null) {
-                                            HiddenRun.enqueueOnce(applicationContext, refreshPath)
-                                            Toast.makeText(applicationContext, R.string.widget_menu_refreshing, Toast.LENGTH_SHORT).show()
-                                        } else {
-                                            startActivity(WidgetStore.openIntent(this@WidgetMenuActivity, openPath).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                        }
-                                        finish()
-                                    }
-                                    WidgetMenu.Action.CONFIGURE -> {
-                                        configureComponent?.let { cmp ->
-                                            startActivity(
-                                                Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
-                                                    .setComponent(cmp)
-                                                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                            )
-                                        }
-                                        finish()
-                                    }
-                                    WidgetMenu.Action.OPEN -> {
-                                        startActivity(
-                                            WidgetStore.openIntent(this@WidgetMenuActivity, openPath)
-                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                        )
-                                        finish()
-                                    }
-                                }
-                            },
-                        )
-                    }
+        val menu = ComposeView(this)
+        fun dismiss(action: WidgetMenu.Action? = null) {
+            if (menu.visibility != View.VISIBLE) return
+            menu.visibility = View.INVISIBLE
+            val destination = when (action) {
+                WidgetMenu.Action.REFRESH -> if (prefs.server != null) {
+                    HiddenRun.enqueueOnce(applicationContext, refreshPath)
+                    Toast.makeText(applicationContext, R.string.widget_menu_refreshing, Toast.LENGTH_SHORT).show()
+                    null
+                } else WidgetStore.openIntent(this, openPath)
+                WidgetMenu.Action.CONFIGURE -> configureComponent?.let {
+                    Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
+                        .setComponent(it)
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                 }
-            },
-        )
+                WidgetMenu.Action.OPEN -> WidgetStore.openIntent(this, openPath)
+                null -> null
+            }
+            // Android can animate the entire task back to the launcher despite the activity
+            // overrides. Give it a transparent last frame, including when opening another screen.
+            val close = Runnable {
+                if (isFinishing || isDestroyed) return@Runnable
+                destination?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                finish()
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && menu.isHardwareAccelerated) {
+                menu.viewTreeObserver.registerFrameCommitCallback(close)
+            } else {
+                menu.doOnPreDraw { it.post(close) }
+            }
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = dismiss()
+        })
+        menu.setContent {
+            ProvideKit(theme) {
+                WidgetMenuPopover(
+                    title = title,
+                    subtitle = updatedText,
+                    actions = WidgetMenu.actions(configureComponent != null),
+                    anchor = anchorBounds,
+                    onDismiss = { dismiss() },
+                    onAction = ::dismiss,
+                )
+            }
+        }
+        setContentView(menu)
     }
 
     override fun finish() {
         super.finish()
-        noTransition(open = false)
-    }
-
-    private fun noTransition(open: Boolean) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            overrideActivityTransition(
-                if (open) OVERRIDE_TRANSITION_OPEN else OVERRIDE_TRANSITION_CLOSE,
-                0,
-                0,
-            )
-        } else {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             @Suppress("DEPRECATION")
             overridePendingTransition(0, 0)
         }
@@ -234,16 +239,37 @@ class WidgetMenuActivity : ComponentActivity() {
             title: String,
             openPath: String,
             refreshPath: String = "/",
-        ): PendingIntent = PendingIntent.getActivity(
+        ): PendingIntent = PendingIntent.getBroadcast(
             context,
             5000 + widgetId,
-            Intent(context, WidgetMenuActivity::class.java)
+            Intent(context, WidgetMenuLauncher::class.java)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                 .putExtra(EXTRA_TITLE, title)
                 .putExtra(EXTRA_OPEN_PATH, openPath)
                 .putExtra(EXTRA_REFRESH_PATH, refreshPath)
                 .setData(Uri.parse("opentodo-widget-menu:$widgetId")),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            // RemoteViews fills in the tapped button’s sourceBounds when the launcher sends this intent.
+            PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0,
+        )
+    }
+}
+
+/**
+ * Starts the menu without the launcher’s RemoteViews activity animation. The visible widget
+ * host sends this private, explicit PendingIntent on a user tap and supplies the button bounds.
+ */
+class WidgetMenuLauncher : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        context.startActivity(
+            Intent(context, WidgetMenuActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                .putExtra(WidgetMenuActivity.EXTRA_TITLE, intent.getStringExtra(WidgetMenuActivity.EXTRA_TITLE))
+                .putExtra(WidgetMenuActivity.EXTRA_OPEN_PATH, intent.getStringExtra(WidgetMenuActivity.EXTRA_OPEN_PATH))
+                .putExtra(WidgetMenuActivity.EXTRA_REFRESH_PATH, intent.getStringExtra(WidgetMenuActivity.EXTRA_REFRESH_PATH))
+                .apply { sourceBounds = intent.sourceBounds },
         )
     }
 }
@@ -262,6 +288,7 @@ private fun WidgetMenuPopover(
     val cardShape = RoundedCornerShape(16.dp)
     val iconColor = kit.color("text")
 
+    var screenOrigin by remember { mutableStateOf(IntOffset.Zero) }
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
     var menuSize by remember { mutableStateOf(IntSize.Zero) }
 
@@ -270,13 +297,14 @@ private fun WidgetMenuPopover(
     val marginPx = with(density) { 12.dp.roundToPx() }
     val gapPx = with(density) { 6.dp.roundToPx() }
 
-    val measured = containerSize.width > 0 && menuSize.width > 0
+    val widthPx = (containerSize.width - 2 * marginPx).coerceIn(1, with(density) { 232.dp.roundToPx() })
+    val measured = containerSize.width > 0 && menuSize.width == widthPx && menuSize.height > 0
     val (xPx, yPx) = if (measured) {
         WidgetMenu.popoverOrigin(
-            anchorLeft = anchor?.left ?: 0,
-            anchorTop = anchor?.top ?: 0,
-            anchorRight = anchor?.right ?: 0,
-            anchorBottom = anchor?.bottom ?: 0,
+            anchorLeft = (anchor?.left ?: 0) - screenOrigin.x,
+            anchorTop = (anchor?.top ?: 0) - screenOrigin.y,
+            anchorRight = (anchor?.right ?: 0) - screenOrigin.x,
+            anchorBottom = (anchor?.bottom ?: 0) - screenOrigin.y,
             menuWidth = menuSize.width,
             menuHeight = menuSize.height,
             screenWidth = containerSize.width,
@@ -289,28 +317,31 @@ private fun WidgetMenuPopover(
     } else {
         0 to 0
     }
-    val alpha by animateFloatAsState(
-        targetValue = if (measured) 1f else 0f,
-        animationSpec = tween(durationMillis = 110),
-        label = "widget-menu-alpha",
-    )
 
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.16f * alpha))
-            .onSizeChanged { containerSize = it }
+            .onGloballyPositioned { layout ->
+                containerSize = layout.size
+                val origin = layout.positionOnScreen()
+                if (origin.isSpecified) screenOrigin = origin.round()
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onDismiss,
             ),
+        contentAlignment = AbsoluteAlignment.TopLeft,
     ) {
         Column(
             Modifier
-                .offset { IntOffset(xPx, yPx) }
-                .alpha(alpha)
-                .width(232.dp)
+                .absoluteOffset { IntOffset(xPx, yPx) }
+                // The first visible frame already sits at the final, clamped anchor.
+                .alpha(if (measured) 1f else 0f)
+                .width(with(density) { widthPx.toDp() })
+                .heightIn(max = with(density) {
+                    (containerSize.height - topInset - bottomInset - 2 * marginPx).coerceAtLeast(1).toDp()
+                })
                 .onSizeChanged { menuSize = it }
                 .shadow(14.dp, cardShape, ambientColor = Color.Black.copy(alpha = 0.28f), spotColor = Color.Black.copy(alpha = 0.28f))
                 .clip(cardShape)
@@ -320,7 +351,8 @@ private fun WidgetMenuPopover(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = {},
-                ),
+                )
+                .verticalScroll(rememberScrollState()),
         ) {
             Column(
                 Modifier
