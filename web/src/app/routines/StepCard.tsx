@@ -324,8 +324,10 @@ function defaultArg(step: RoutineStep, name: string): RoutineArg | undefined {
 }
 
 /** The When card: the trigger and its conditions as words (D2), edited with the rule dialog's controls. */
-export function WhenCard({ trigger, condition, ctx, me, workspace, onTrigger, onCondition, onWorkspace }: {
+export function WhenCard({ trigger, condition, ctx, me, workspace, address, onTrigger, onCondition, onWorkspace }: {
   trigger: RuleTrigger; condition: RuleCondition | null; ctx: WordContext; me: string
+  /** A webhook trigger's details: the routine's address (routine-webhook-trigger D6). */
+  address?: ReactNode
   /** The routine's workspace (null: every workspace); undefined hides the word (a shared routine). */
   workspace?: string | null
   onTrigger: (t: RuleTrigger) => void; onCondition: (c: RuleCondition | null) => void
@@ -355,6 +357,8 @@ export function WhenCard({ trigger, condition, ctx, me, workspace, onTrigger, on
   const shared = new Set<string>()
   const back = (to: RefObject<HTMLButtonElement | null>) => { setOpen(''); requestAnimationFrame(() => to.current?.focus()) }
   const onNote = isNoteTrigger(trigger)
+  // A manual or webhook routine runs on no task event, so it takes no condition.
+  const conditional = trigger.kind !== 'manual' && trigger.kind !== 'webhook'
   const choose = (kind: RuleTriggerKind, on?: 'note') => {
     if (kind !== trigger.kind || on !== trigger.on) onTrigger(on ? { kind, on } : triggerOf(kind))
     toDetails.current = triggerHasDetails(kind)
@@ -389,7 +393,7 @@ export function WhenCard({ trigger, condition, ctx, me, workspace, onTrigger, on
               haspopup="listbox" expanded={open === 'workspace'} onClick={() => setOpen('workspace')} />
           </>
         )}
-        {trigger.kind !== 'manual' && (
+        {conditional && (
           <>
             <span> {t('if')} </span>
             <WordButton ref={condRef} label={t('Condition')} value={cond} placeholder={onNote ? t('any note') : t('any task')} action={t('change')}
@@ -397,13 +401,13 @@ export function WhenCard({ trigger, condition, ctx, me, workspace, onTrigger, on
           </>
         )}
       </p>
-      {trigger.kind !== 'manual' && !onNote && (
+      {conditional && !onNote && (
         <p className="text-meta text-muted" data-rule-count>{t('{n, plural, one {# open task matches now} other {# open tasks match now}}', { n: count })}</p>
       )}
       <ChoicePopover open={open === 'trigger'} onClose={closeList} anchor={triggerRef} label={t('When')} choices={choices} />
       {showWorkspace && <ChoicePopover open={open === 'workspace'} onClose={() => back(wsRef)} anchor={wsRef} label={t('Workspace')} choices={wsChoices} />}
       {open === 'details' && triggerHasDetails(trigger.kind) && (
-        <TriggerDetailsPanel trigger={trigger} names={picker} shared={shared} onTrigger={onTrigger} onDone={() => back(triggerRef)} />
+        <TriggerDetailsPanel trigger={trigger} names={picker} shared={shared} address={address} onTrigger={onTrigger} onDone={() => back(triggerRef)} />
       )}
       {/* The condition rows: inside this card from 1024 px, a bottom sheet below, as on a step's card. */}
       <div data-card-inspector="when" />
@@ -415,15 +419,15 @@ export function WhenCard({ trigger, condition, ctx, me, workspace, onTrigger, on
 }
 
 /** A trigger's details inside the When card: focus moves to its first control, Escape and Done put it back on the word. */
-function TriggerDetailsPanel({ trigger, names, shared, onTrigger, onDone }: {
-  trigger: RuleTrigger; names: WordContext['names']; shared: Set<string>; onTrigger: (t: RuleTrigger) => void; onDone: () => void
+function TriggerDetailsPanel({ trigger, names, shared, address, onTrigger, onDone }: {
+  trigger: RuleTrigger; names: WordContext['names']; shared: Set<string>; address?: ReactNode; onTrigger: (t: RuleTrigger) => void; onDone: () => void
 }) {
   const panel = useRef<HTMLElement>(null)
   useLayoutEffect(() => { panel.current?.querySelector<HTMLElement>('input, select, button')?.focus() }, [])
   return (
     <section ref={panel} className="mt-2 space-y-2 rounded-control border border-default bg-sunken p-3" aria-label={t('{when}: details', { when: TRIGGER_LABEL[trigger.kind] })}
       data-trigger-details data-overlay="inline" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onDone() } }}>
-      <TriggerDetails value={trigger} onChange={onTrigger} names={names} sharedProjects={shared} />
+      {trigger.kind === 'webhook' ? address : <TriggerDetails value={trigger} onChange={onTrigger} names={names} sharedProjects={shared} />}
       <div className="flex justify-end"><Button size="sm" variant="primary" onClick={onDone}>{t('Done')}</Button></div>
     </section>
   )

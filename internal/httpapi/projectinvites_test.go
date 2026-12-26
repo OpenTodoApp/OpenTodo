@@ -614,6 +614,8 @@ func TestRedactPath(t *testing.T) {
 		// Task feeds (calendar-feeds): the secret is the only credential.
 		"/feeds/otfeed_secret/tasks.ics": "/feeds/[redacted]/tasks.ics",
 		"/x/otfeed_secret":               "/x/[redacted]",
+		// A routine's address (routine-webhook-trigger).
+		"/api/v1/hooks/oth_secret": "/api/v1/hooks/[redacted]",
 	} {
 		if got := redactPath(in); got != want {
 			t.Errorf("redactPath(%q) = %q, want %q", in, got, want)

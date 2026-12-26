@@ -71,6 +71,7 @@ func allConstructors() []Event {
 		AppPasswordCreated("u", "a1", "iPhone"),
 		AppPasswordRevoked("u", "a1", "iPhone"),
 		CalendarFeedCreated("u"), CalendarFeedRotated("u"), CalendarFeedRevoked("u"),
+		RoutineHookCreated("u", "r1"), RoutineHookRotated("u", "r1"), RoutineHookRemoved("u", "r1"),
 		EmailInboxCreated("u"),
 		EmailInboxRotated("u"),
 		EmailInboxUpdated("u", "enabled", "true", "false"),

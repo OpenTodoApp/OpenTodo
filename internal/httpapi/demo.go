@@ -197,6 +197,8 @@ var demoRules = []demoRule{
 	{"Speech to text", false, prefix("/api/v1/voice")},
 	// A routine email's stop link (routines-shared-email): a demo never sends email.
 	{"Routine emails", false, prefix("/api/v1/routine-emails")},
+	// A routine's address runs it from outside (routine-webhook-trigger D4).
+	{"Routine addresses", false, prefix("/api/v1/hooks")},
 	// The weekly digest sends mail (stats-and-review): changing it is refused.
 	{"Email digest", true, exact("/api/v1/me/email-digest")},
 	// An away period plans over every series of the account (away-periods):

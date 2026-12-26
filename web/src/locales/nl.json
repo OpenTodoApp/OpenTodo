@@ -8417,5 +8417,19 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android kan OpenTodo op de achtergrond afremmen, waardoor herinneringen van andere apparaten te laat kunnen komen. Zet het batterijgebruik van OpenTodo op Onbeperkt.",
   "Go to start view": "Naar startweergave",
   "Go to your start view: the screen this device opens on launch": "Naar je startweergave: het scherm dat dit apparaat bij het starten opent",
-  "{done}. Next: {when}": "{done}. Volgende: {when}"
+  "{done}. Next: {when}": "{done}. Volgende: {when}",
+  "Called from its address": "Aangeroepen via het adres",
+  "Create address": "Adres maken",
+  "Made {ago} · last called {used}": "Aangemaakt {ago} · laatst aangeroepen {used}",
+  "Made {ago} · never called": "Aangemaakt {ago} · nooit aangeroepen",
+  "Only a routine started by its address can have one.": "Alleen een routine die via haar adres start, kan er een hebben.",
+  "Routine address created": "Adres van een routine aangemaakt",
+  "Routine address removed": "Adres van een routine verwijderd",
+  "Routine address replaced": "Adres van een routine vervangen",
+  "Save the routine to get its address.": "Sla de routine op om haar adres te krijgen.",
+  "The address stops working at once.": "Het adres werkt meteen niet meer.",
+  "The current address stops working at once. Apps that call it need the new one.": "Het huidige adres werkt meteen niet meer. Apps die het aanroepen, hebben het nieuwe nodig.",
+  "This routine is off. Turn it on first.": "Deze routine staat uit. Zet haar eerst aan.",
+  "When an app calls its address": "Als een app het adres aanroept",
+  "when an app calls its address": "als een app het adres aanroept"
 }

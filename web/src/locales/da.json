@@ -8417,5 +8417,19 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android kan holde OpenTodo tilbage i baggrunden, så påmindelser sat på andre enheder kan komme for sent. Sæt OpenTodos batteriforbrug til Ubegrænset.",
   "Go to start view": "Gå til startvisning",
   "Go to your start view: the screen this device opens on launch": "Gå til din startvisning: den skærm, denne enhed åbner ved start",
-  "{done}. Next: {when}": "{done}. Næste: {when}"
+  "{done}. Next: {when}": "{done}. Næste: {when}",
+  "Called from its address": "Kaldt via sin adresse",
+  "Create address": "Opret adresse",
+  "Made {ago} · last called {used}": "Oprettet {ago} · sidst kaldt {used}",
+  "Made {ago} · never called": "Oprettet {ago} · aldrig kaldt",
+  "Only a routine started by its address can have one.": "Kun en rutine, der startes via sin adresse, kan have en.",
+  "Routine address created": "Adresse til en rutine oprettet",
+  "Routine address removed": "Adresse til en rutine fjernet",
+  "Routine address replaced": "Adresse til en rutine erstattet",
+  "Save the routine to get its address.": "Gem rutinen for at få dens adresse.",
+  "The address stops working at once.": "Adressen holder op med at virke med det samme.",
+  "The current address stops working at once. Apps that call it need the new one.": "Den nuværende adresse holder op med at virke med det samme. Apps, der kalder den, skal have den nye.",
+  "This routine is off. Turn it on first.": "Denne rutine er slået fra. Slå den til først.",
+  "When an app calls its address": "Når en app kalder dens adresse",
+  "when an app calls its address": "når en app kalder dens adresse"
 }

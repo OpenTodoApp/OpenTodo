@@ -8417,5 +8417,19 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "قد يقيّد Android عمل OpenTodo في الخلفية، فتصل التذكيرات المضبوطة على أجهزة أخرى متأخرة. اضبط استخدام البطارية لـ OpenTodo على «غير مقيَّد».",
   "Go to start view": "الانتقال إلى طريقة العرض الافتراضية",
   "Go to your start view: the screen this device opens on launch": "الانتقال إلى طريقة العرض الافتراضية: الشاشة التي يفتحها هذا الجهاز عند التشغيل",
-  "{done}. Next: {when}": "{done}. التالي: {when}"
+  "{done}. Next: {when}": "{done}. التالي: {when}",
+  "Called from its address": "استُدعي من عنوانه",
+  "Create address": "إنشاء عنوان",
+  "Made {ago} · last called {used}": "أُنشئ {ago} · آخر استدعاء {used}",
+  "Made {ago} · never called": "أُنشئ {ago} · لم يُستدعَ قط",
+  "Only a routine started by its address can have one.": "لا يكون عنوان إلا للروتين الذي يبدأ من عنوانه.",
+  "Routine address created": "أُنشئ عنوان روتين",
+  "Routine address removed": "أُزيل عنوان روتين",
+  "Routine address replaced": "استُبدل عنوان روتين",
+  "Save the routine to get its address.": "احفظ الروتين للحصول على عنوانه.",
+  "The address stops working at once.": "يتوقف العنوان عن العمل فورًا.",
+  "The current address stops working at once. Apps that call it need the new one.": "يتوقف العنوان الحالي عن العمل فورًا. تحتاج التطبيقات التي تستدعيه إلى العنوان الجديد.",
+  "This routine is off. Turn it on first.": "هذا الروتين متوقف. شغّله أولًا.",
+  "When an app calls its address": "عندما يستدعي تطبيق عنوانه",
+  "when an app calls its address": "عندما يستدعي تطبيق عنوانه"
 }

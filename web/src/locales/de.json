@@ -8417,5 +8417,19 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android kann OpenTodo im Hintergrund bremsen, sodass Erinnerungen von anderen Geräten verspätet ankommen. Stelle die Akkunutzung von OpenTodo auf „Nicht eingeschränkt“.",
   "Go to start view": "Zur Startansicht",
   "Go to your start view: the screen this device opens on launch": "Zur Startansicht: der Bildschirm, den dieses Gerät beim Start öffnet",
-  "{done}. Next: {when}": "{done}. Nächstes Mal: {when}"
+  "{done}. Next: {when}": "{done}. Nächstes Mal: {when}",
+  "Called from its address": "Über ihre Adresse aufgerufen",
+  "Create address": "Adresse erstellen",
+  "Made {ago} · last called {used}": "Erstellt {ago} · zuletzt aufgerufen {used}",
+  "Made {ago} · never called": "Erstellt {ago} · nie aufgerufen",
+  "Only a routine started by its address can have one.": "Nur eine Routine, die über ihre Adresse startet, kann eine haben.",
+  "Routine address created": "Adresse einer Routine erstellt",
+  "Routine address removed": "Adresse einer Routine entfernt",
+  "Routine address replaced": "Adresse einer Routine ersetzt",
+  "Save the routine to get its address.": "Speichere die Routine, um ihre Adresse zu bekommen.",
+  "The address stops working at once.": "Die Adresse funktioniert sofort nicht mehr.",
+  "The current address stops working at once. Apps that call it need the new one.": "Die aktuelle Adresse funktioniert sofort nicht mehr. Apps, die sie aufrufen, brauchen die neue.",
+  "This routine is off. Turn it on first.": "Diese Routine ist aus. Schalte sie zuerst ein.",
+  "When an app calls its address": "Wenn eine App ihre Adresse aufruft",
+  "when an app calls its address": "wenn eine App ihre Adresse aufruft"
 }

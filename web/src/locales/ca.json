@@ -8417,5 +8417,19 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android pot frenar OpenTodo en segon pla, i els recordatoris creats en altres dispositius poden arribar tard. Posa l'ús de la bateria d'OpenTodo a Sense restriccions.",
   "Go to start view": "Ves a la vista inicial",
   "Go to your start view: the screen this device opens on launch": "Ves a la vista inicial: la pantalla que obre aquest dispositiu en iniciar-se",
-  "{done}. Next: {when}": "{done}. Següent: {when}"
+  "{done}. Next: {when}": "{done}. Següent: {when}",
+  "Called from its address": "Cridada des de la seva adreça",
+  "Create address": "Crea l’adreça",
+  "Made {ago} · last called {used}": "Creada {ago} · última crida {used}",
+  "Made {ago} · never called": "Creada {ago} · no s’ha cridat mai",
+  "Only a routine started by its address can have one.": "Només una rutina que s’inicia des de la seva adreça en pot tenir una.",
+  "Routine address created": "Adreça d’una rutina creada",
+  "Routine address removed": "Adreça d’una rutina eliminada",
+  "Routine address replaced": "Adreça d’una rutina substituïda",
+  "Save the routine to get its address.": "Desa la rutina per obtenir-ne l’adreça.",
+  "The address stops working at once.": "L’adreça deixa de funcionar a l’instant.",
+  "The current address stops working at once. Apps that call it need the new one.": "L’adreça actual deixa de funcionar a l’instant. Les apps que la criden necessiten la nova.",
+  "This routine is off. Turn it on first.": "Aquesta rutina està desactivada. Activa-la primer.",
+  "When an app calls its address": "Quan una app crida la seva adreça",
+  "when an app calls its address": "quan una app crida la seva adreça"
 }

@@ -1786,6 +1786,7 @@
   "All workspaces": [
     "web/src/app/WorkspaceChoice.tsx",
     "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/features.ts"
   ],
   "All-day events on {date}": [
@@ -3205,6 +3206,9 @@
   "Calendars unavailable offline for this day": [
     "web/src/app/calendar/CapacityLine.tsx"
   ],
+  "Called from its address": [
+    "web/src/app/routines/RunHistory.tsx"
+  ],
   "Callout": [
     "web/src/app/editorCommands.ts",
     "web/src/app/notes/NotesHome.tsx"
@@ -3287,6 +3291,7 @@
     "web/src/app/notes/TranscribeDialog.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/DescribeIt.tsx",
+    "web/src/app/routines/RoutineAddress.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
@@ -4754,6 +4759,9 @@
   "Create account and join": [
     "web/src/app/AuthScreen.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx"
+  ],
+  "Create address": [
+    "web/src/app/routines/RoutineAddress.tsx"
   ],
   "Create an account": [
     "web/src/app/ProjectInviteScreen.tsx",
@@ -10692,6 +10700,12 @@
   "Made with a newer version of OpenTodo": [
     "web/src/app/ThemeRow.tsx"
   ],
+  "Made {ago} · last called {used}": [
+    "web/src/app/routines/RoutineAddress.tsx"
+  ],
+  "Made {ago} · never called": [
+    "web/src/app/routines/RoutineAddress.tsx"
+  ],
   "Mail sent to your current address will no longer create tasks. Update anything that forwards to it.": [
     "web/src/app/EmailInboxPanel.tsx"
   ],
@@ -11651,6 +11665,7 @@
   "Needs a connection": [
     "web/src/app/palette/routineCommand.ts",
     "web/src/app/routines/ProposalReview.tsx",
+    "web/src/app/routines/RoutineAddress.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/RunHistory.tsx"
@@ -11712,7 +11727,8 @@
     "web/src/app/SsoPanel.tsx"
   ],
   "New address": [
-    "web/src/app/EmailInboxPanel.tsx"
+    "web/src/app/EmailInboxPanel.tsx",
+    "web/src/app/routines/RoutineAddress.tsx"
   ],
   "New agent": [
     "web/src/app/AgentAccountsSection.tsx"
@@ -13715,6 +13731,9 @@
   "Only a recurring task in a project shared with others can take turns, with up to 20 different people.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "Only a routine started by its address can have one.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "Only a signed-in device can run a routine itself.": [
     "web/src/lib/i18n/errors.ts"
   ],
@@ -14666,6 +14685,7 @@
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspaceMark.tsx",
     "web/src/app/routines/Starters.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/templateLibrary.ts",
     "web/src/lib/workspaces.ts"
   ],
@@ -15601,11 +15621,8 @@
     "web/src/app/themes/tokenNames.ts"
   ],
   "Range": [
-    "web/src/app/CalendarView.tsx",
-    "web/src/app/MonthView.tsx",
-    "web/src/app/PlanView.tsx",
-    "web/src/app/TimelineView.tsx",
-    "web/src/app/calendar/MonthsSpanView.tsx"
+    "web/src/app/CalendarRange.tsx",
+    "web/src/app/TimelineView.tsx"
   ],
   "Re-enable": [
     "web/src/app/NotificationsSettings.tsx"
@@ -15935,6 +15952,7 @@
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/routines/RoutineAddress.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/page/FormPageScreen.tsx"
@@ -16739,6 +16757,15 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/RunHistory.tsx"
   ],
+  "Routine address created": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "Routine address removed": [
+    "web/src/app/auditFormat.ts"
+  ],
+  "Routine address replaced": [
+    "web/src/app/auditFormat.ts"
+  ],
   "Routine editor": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -17052,6 +17079,9 @@
   ],
   "Save the query as a view, pinned to the sidebar": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Save the routine to get its address.": [
+    "web/src/app/routines/RoutineAddress.tsx"
   ],
   "Save the routine to see its runs.": [
     "web/src/app/routines/RoutineEditor.tsx"
@@ -19809,6 +19839,9 @@
   "The address stops working at once and calendar apps stop showing your tasks.": [
     "web/src/app/CalendarFeedsPanel.tsx"
   ],
+  "The address stops working at once.": [
+    "web/src/app/routines/RoutineAddress.tsx"
+  ],
   "The agent signs in with a token. It sees only the projects above.": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
@@ -19966,6 +19999,9 @@
   ],
   "The code is not valid. Check that your device’s clock is set automatically and try again.": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "The current address stops working at once. Apps that call it need the new one.": [
+    "web/src/app/routines/RoutineAddress.tsx"
   ],
   "The current address stops working at once. Calendar apps subscribed to it need the new one.": [
     "web/src/app/CalendarFeedsPanel.tsx"
@@ -21523,6 +21559,9 @@
   "This restore is no longer prepared. Choose the archive again.": [
     "web/src/lib/restore.ts"
   ],
+  "This routine is off. Turn it on first.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "This routine no longer exists.": [
     "web/src/app/routines/RoutinePage.tsx"
   ],
@@ -22023,12 +22062,10 @@
   "Today": [
     "web/src/app/AppBadge.tsx",
     "web/src/app/AppearanceSection.tsx",
-    "web/src/app/CalendarView.tsx",
+    "web/src/app/CalendarRange.tsx",
     "web/src/app/FeedView.tsx",
-    "web/src/app/MonthView.tsx",
     "web/src/app/NotesEditor.tsx",
     "web/src/app/ParseChips.tsx",
-    "web/src/app/PlanView.tsx",
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/TabBar.tsx",
@@ -22041,7 +22078,6 @@
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
     "web/src/app/auditFormat.ts",
     "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/calendar/MonthsSpanView.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -23762,6 +23798,9 @@
     "web/src/app/LocationReminderEditor.tsx",
     "web/src/app/LocationReminders.tsx"
   ],
+  "When an app calls its address": [
+    "web/src/app/rules/RuleFields.tsx"
+  ],
   "When do I get things done?": [
     "web/src/app/review/StatsView.tsx"
   ],
@@ -23972,7 +24011,8 @@
     "web/src/app/auditFormat.ts"
   ],
   "Workspace: {name}": [
-    "web/src/app/WorkspaceControl.tsx"
+    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts"
   ],
   "Workspace: {name}, {updates}": [
     "web/src/app/WorkspaceControl.tsx"
@@ -24706,7 +24746,8 @@
     "web/src/app/assistant/blocks/ProposalShapes.tsx"
   ],
   "address": [
-    "web/src/app/CalendarFeedsPanel.tsx"
+    "web/src/app/CalendarFeedsPanel.tsx",
+    "web/src/app/routines/RoutineAddress.tsx"
   ],
   "adds a comment": [
     "web/src/lib/rules/summary.ts"
@@ -26957,6 +26998,9 @@
     "web/src/lib/rules/summary.ts"
   ],
   "when a task’s date passes": [
+    "web/src/lib/rules/summary.ts"
+  ],
+  "when an app calls its address": [
     "web/src/lib/rules/summary.ts"
   ],
   "when it starts": [

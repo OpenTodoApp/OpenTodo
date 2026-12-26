@@ -195,6 +195,7 @@ type Server struct {
 	calWorker       *calfeed.Worker
 	calFetchLimiter *rateLimiter
 	feedLimiter     *rateLimiter
+	hookLimiter     *rateLimiter
 	davLimiter      *rateLimiter
 	// Issue import (issue-import): the switch, the poller and the
 	// shared limit of hand-triggered checks and syncs.

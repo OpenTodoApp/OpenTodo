@@ -8417,5 +8417,19 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android がバックグラウンドで OpenTodo を制限していると、他の端末で設定したリマインダーが遅れて届くことがあります。OpenTodo の電池の使用を「制限なし」にしてください。",
   "Go to start view": "開始ビューへ移動",
   "Go to your start view: the screen this device opens on launch": "開始ビューへ移動：このデバイスが起動時に開く画面",
-  "{done}. Next: {when}": "{done}。次回：{when}"
+  "{done}. Next: {when}": "{done}。次回：{when}",
+  "Called from its address": "アドレスから呼び出し",
+  "Create address": "アドレスを作成",
+  "Made {ago} · last called {used}": "{ago}に作成 · 最終呼び出し {used}",
+  "Made {ago} · never called": "{ago}に作成 · 未呼び出し",
+  "Only a routine started by its address can have one.": "アドレスから起動するルーティンだけがアドレスを持てます。",
+  "Routine address created": "ルーティンのアドレスを作成",
+  "Routine address removed": "ルーティンのアドレスを削除",
+  "Routine address replaced": "ルーティンのアドレスを置き換え",
+  "Save the routine to get its address.": "ルーティンを保存するとアドレスを取得できます。",
+  "The address stops working at once.": "アドレスはすぐに使えなくなります。",
+  "The current address stops working at once. Apps that call it need the new one.": "現在のアドレスはすぐに使えなくなります。呼び出しているアプリには新しいアドレスが必要です。",
+  "This routine is off. Turn it on first.": "このルーティンはオフです。先にオンにしてください。",
+  "When an app calls its address": "アプリがアドレスを呼び出したとき",
+  "when an app calls its address": "アプリがアドレスを呼び出したとき"
 }
