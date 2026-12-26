@@ -7,25 +7,7 @@
 import { dueToInstant } from './dates'
 import type { Task, TimeBlock } from './types'
 
-/** The most blocks a task holds: the due block and MAX_TIME_BLOCKS listed ones (sync.MaxTimeBlocks). */
-export const MAX_TIME_BLOCKS = 20
-/** The longest block, one day (sync.MaxBlockMinutes). */
-export const MAX_BLOCK_MINUTES = 1440
-
 type Blocked = Pick<Task, 'due' | 'estimate_minutes'> & { time_blocks?: TimeBlock[] | null }
-
-/** The id of a listed block on the grid: `tb:<task id>:<index in time_blocks>` (design D4). */
-export const timeBlockId = (taskId: string, index: number): string => `tb:${taskId}:${index}`
-export const isTimeBlockId = (id: string): boolean => id.startsWith('tb:')
-/** The task and the list index a grid id stands for, or null for any other id. */
-export function parseTimeBlockId(id: string): { taskId: string; index: number } | null {
-  if (!isTimeBlockId(id)) return null
-  const at = id.lastIndexOf(':')
-  const index = Number(id.slice(at + 1))
-  return at > 3 && Number.isInteger(index) ? { taskId: id.slice(3, at), index } : null
-}
-/** The task id behind a grid id: a listed block's task, or the id itself. */
-export const blockTaskId = (id: string): string => parseTimeBlockId(id)?.taskId ?? id
 
 /** The listed blocks of a task, those that are valid, never null. */
 export function timeBlocks(task: { time_blocks?: TimeBlock[] | null }): TimeBlock[] {

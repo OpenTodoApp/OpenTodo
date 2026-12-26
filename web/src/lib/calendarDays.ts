@@ -11,8 +11,8 @@ import { isProjectionId, type Projection } from './occurrences'
 import { heldTaskIds, type SlotView } from './slots'
 import type { CalendarEvent, Task } from './types'
 import { daysBetweenISO } from './dates'
-import { allBlocks, hasTimeBlocks, timeBlockId } from './timeBlocks'
-import { blockSpan } from './timeBlockEdits'
+import { allBlocks, hasTimeBlocks } from './timeBlocks'
+import { blockSpan, timeBlockId } from './timeBlockEdits'
 import { spanCovers, spanOf, type Span } from './span'
 
 export interface DayData {

@@ -5,7 +5,7 @@
 // loads on first use, so the calendar's first load carries none of it.
 import { Suspense, useCallback, useState, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
-import { blockTaskId } from '../../lib/timeBlocks'
+import { blockTaskId } from '../../lib/timeBlockEdits'
 import { fromTouch, nativeMenuWins } from '../task-list/useListBindings'
 
 const BulkActionsMenu = lazy(() => import('../bulk/BulkActions').then((m) => ({ default: m.BulkActionsMenu })))

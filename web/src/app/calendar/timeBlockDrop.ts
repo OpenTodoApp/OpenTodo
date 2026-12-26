@@ -2,8 +2,8 @@
 // task-time-blocks, design D3, D6): a listed block moved or resized alone, an
 // Alt-drag adding a block, and the due block of a task with several blocks moved
 // so that the latest block stays the due (D2). One change with Undo each.
-import { allBlocks, hasTimeBlocks, parseTimeBlockId } from '../../lib/timeBlocks'
-import { addBlockPatch, canAddBlock, moveBlockPatch, resizeBlockPatch } from '../../lib/timeBlockEdits'
+import { allBlocks, hasTimeBlocks } from '../../lib/timeBlocks'
+import { addBlockPatch, canAddBlock, moveBlockPatch, parseTimeBlockId, resizeBlockPatch } from '../../lib/timeBlockEdits'
 import type { Task } from '../../lib/types'
 import type { DropTarget } from '../calendarDrag'
 import { act } from '../actionError'

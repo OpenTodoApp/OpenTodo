@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { allBlocks, blocksLeftAtCompletion, blockTaskId, parseTimeBlockId, plannedMinutes, timeBlockId } from './timeBlocks'
-import { addBlockPatch, blocksPatch, canAddBlock, editBlockPatch, moveBlockPatch, nextBlock, removeBlockPatch, resizeBlockPatch } from './timeBlockEdits'
+import { allBlocks, blocksLeftAtCompletion, plannedMinutes } from './timeBlocks'
+import { addBlockPatch, blockTaskId, blocksPatch, canAddBlock, editBlockPatch, moveBlockPatch, nextBlock, parseTimeBlockId, removeBlockPatch, resizeBlockPatch, timeBlockId } from './timeBlockEdits'
 import type { TimeBlock } from './types'
 
 const mon: TimeBlock = { date: '2027-01-11', time: '09:00', minutes: 180 }

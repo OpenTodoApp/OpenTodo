@@ -56,7 +56,7 @@ import { useReplanPreview, type ReplanPreviewState } from './calendar/useReplanP
 import type { ProjectionHue, ReplanGhosts } from './calendar/DayColumn'
 import { commitProjectionDrop, useCalendarProjections } from './calendar/projections'
 import { commitTimeBlockDrop, timeBlockAsTask } from './calendar/timeBlockDrop'
-import { blockTaskId } from '../lib/timeBlocks'
+import { blockTaskId } from '../lib/timeBlockEdits'
 import { useCalendarTaskMenu } from './calendar/taskMenu'
 import { bandLayout, startExtend, uniqueSpans, usePreloadSpanDrag, useSpanEditable } from './calendar/spanModel'
 import { ALL_DAY_CAP, useAllDayExpanded } from './calendar/allDayExpanded'
