@@ -6,6 +6,11 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.widget.FrameLayout
 import android.widget.TextView
+import android.content.Intent
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
@@ -13,6 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -24,6 +30,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ProjectWidgetTest {
     private lateinit var host: AppWidgetHost
+    @get:Rule val compose = createEmptyComposeRule()
     private val ids = IntArray(2)
     private val views = arrayOfNulls<AppWidgetHostView>(2)
 
@@ -105,6 +112,21 @@ class ProjectWidgetTest {
         waitForWidget("the switched title") { text(1, R.id.pick) == "Garden" }
         assertEquals(listOf("Buy seeds", "Plan the beds", context.getString(R.string.widget_more, 1)), lines(1))
         assertEquals("Garden", text(0, R.id.pick))
+    }
+
+    /** Discord report 2026-12-20: picking another project from the widget's title changed the list but kept the first title. */
+    @Test fun pickingFromTheTitleRedrawsTheTitle() {
+        WidgetStore.publish(context, publication)
+        choose(0, "work")
+        waitForWidget("the first title") { text(0, R.id.pick) == "Work" }
+        val pick = Intent(context, ProjectPickActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, ids[0])
+        ActivityScenario.launch<ProjectPickActivity>(pick).use {
+            compose.onNodeWithText("Garden").performClick()
+            waitUntil("the picker closed") { it.state == androidx.lifecycle.Lifecycle.State.DESTROYED }
+        }
+        assertEquals("garden", Prefs(context).widgetProject(ids[0]))
+        waitForWidget("the picked title", missAfterMs = 60_000) { text(0, R.id.pick) == "Garden" && text(0, R.id.count) == "3" }
+        assertEquals(listOf("Buy seeds", "Plan the beds", context.getString(R.string.widget_more, 1)), lines(0))
     }
 
     @Test fun aProjectNoLongerPublishedAsksAgain() {
