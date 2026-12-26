@@ -309,6 +309,37 @@ export function useTaskTracked(taskId: string): number | undefined {
 }
 
 /**
+ * The ids of a task's subtasks at every depth, completed ones included, deleted ones
+ * left out (GitHub issue 3607): the panel adds their tracked time to the parent's.
+ */
+export function subtreeIds(tasks: readonly Pick<Task, 'id' | 'parent_id' | 'deleted_at'>[], taskId: string): Set<string> {
+  const children = new Map<string, string[]>()
+  for (const t of tasks) {
+    if (t.deleted_at || !t.parent_id) continue
+    children.set(t.parent_id, [...(children.get(t.parent_id) ?? []), t.id])
+  }
+  const out = new Set<string>()
+  const stack = [...(children.get(taskId) ?? [])]
+  while (stack.length) {
+    const id = stack.pop() as string
+    if (out.has(id) || id === taskId) continue
+    out.add(id)
+    stack.push(...(children.get(id) ?? []))
+  }
+  return out
+}
+
+/** The live time entries of a task's subtasks at every depth (subtreeIds). */
+export function useSubtaskEntries(taskId: string): TimeEntry[] {
+  const tasks = useTasksOfEveryWorkspace()
+  const entries = useLiveEntries()
+  return useMemo(() => {
+    const ids = tasks ? subtreeIds(tasks, taskId) : new Set<string>()
+    return ids.size ? entries.filter((e) => ids.has(e.task_id)) : []
+  }, [tasks, entries, taskId])
+}
+
+/**
  * When a repeating task's current occurrence began (time.ts occurrenceStarts):
  * the panel counts the entries from then against the estimate. Undefined for
  * any other task, and for a series not yet completed or skipped.

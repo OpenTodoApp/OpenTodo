@@ -11,7 +11,7 @@ import { hhmmOf, logicalToday, todayISO } from '../../lib/dates'
 import { memberName } from '../../lib/sharing'
 import { isRunning, minutesOf } from '../../lib/time'
 import { entryParts } from './EntryLine'
-import { deleteTimeEntry, logTime, TimeRangeError, toggleTracking, updateTimeEntry, useMe, useMinuteNow, useOccurrenceStart, useRunningEntry, useTaskEntries } from '../../lib/timeEntries'
+import { deleteTimeEntry, logTime, TimeRangeError, toggleTracking, updateTimeEntry, useMe, useMinuteNow, useOccurrenceStart, useRunningEntry, useSubtaskEntries, useTaskEntries } from '../../lib/timeEntries'
 import type { Task, TimeEntry } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import { act } from '../actionError'
@@ -158,12 +158,15 @@ export function TimeTab({ task, readOnly }: { task: Task; readOnly: boolean }) {
   const running = useRunningEntry()
   const memberships = useMembershipMap()
   const shared = !!task.project_id && memberships.has(task.project_id)
-  const now = useMinuteNow(entries.some(isRunning))
+  const subtaskEntries = useSubtaskEntries(task.id)
+  const now = useMinuteNow(entries.some(isRunning) || subtaskEntries.some(isRunning))
   // A repeating task's total is its current occurrence's; the list keeps every
   // occurrence's entries and the line below sums them (fix-recurring-tracked-time).
   const since = useOccurrenceStart(task.id)
   const total = useMemo(() => sumFrom(entries, now, since), [entries, now, since])
   const all = useMemo(() => (since === undefined ? total : sumFrom(entries, now)), [entries, now, since, total])
+  // With subtasks (GitHub issue 3607): every entry of the task and of its subtasks at any depth.
+  const subtasks = useMemo(() => sumFrom(subtaskEntries, now), [subtaskEntries, now])
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
   const stop = running?.task_id === task.id
@@ -182,6 +185,7 @@ export function TimeTab({ task, readOnly }: { task: Task; readOnly: boolean }) {
         <span className="ms-auto flex flex-col items-end text-meta tabular-nums text-muted">
           <span data-time-total>{t('Total {duration}', { duration: formatMinutes(total) })}</span>
           {all !== total && <span className="text-faint" data-time-total-all>{t('All occurrences {duration}', { duration: formatMinutes(all) })}</span>}
+          {subtaskEntries.length > 0 && <span className="text-faint" data-time-total-subtasks>{t('With subtasks {duration}', { duration: formatMinutes(all + subtasks) })}</span>}
         </span>
       </div>
       {adding && <AddTime taskId={task.id} onDone={() => setAdding(false)} />}

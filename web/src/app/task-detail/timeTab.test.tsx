@@ -83,6 +83,32 @@ describe('Time tab', () => {
     await v.unmount()
   })
 
+  it('With subtasks: the parent adds the time of its subtasks at every depth, completed ones included (#3607)', async () => {
+    const child = await createTask({ title: 'Gather data', parent_id: task.id })
+    const grandchild = await createTask({ title: 'Export the sheet', parent_id: child })
+    const done = await createTask({ title: 'Review', parent_id: task.id })
+    await logTime(task.id, at(8, 0), at(8, 30))
+    await logTime(child, at(9, 0), at(9, 45))
+    await logTime(grandchild, at(10, 0), at(10, 20))
+    await logTime(done, at(11, 0), at(11, 10))
+    await completeTask(done)
+    const v = await render(<TimeTab task={task} readOnly={false} />)
+    await waitFor(() => !!v.container.querySelector('[data-time-total-subtasks]'), 'the subtasks line')
+    expect(visibleText(v.container.querySelector('[data-time-total]')!)).toBe('Total 30m')
+    expect(visibleText(v.container.querySelector('[data-time-total-subtasks]')!)).toBe('With subtasks 1h 45m')
+    expect(rows(v.container)).toHaveLength(1)
+    await v.unmount()
+    // A subtask counts its own subtasks; one without any shows no such line.
+    const mid = await render(<TimeTab task={(await db.tasks.get(child))!} readOnly={false} />)
+    await waitFor(() => !!mid.container.querySelector('[data-time-total-subtasks]'), 'the child line')
+    expect(visibleText(mid.container.querySelector('[data-time-total-subtasks]')!)).toBe('With subtasks 1h 5m')
+    await mid.unmount()
+    const leaf = await render(<TimeTab task={(await db.tasks.get(grandchild))!} readOnly={false} />)
+    await waitFor(() => !!leaf.container.querySelector('[data-time-total]')?.textContent?.includes('20m'), 'the leaf total')
+    expect(leaf.container.querySelector('[data-time-total-subtasks]')).toBeNull()
+    await leaf.unmount()
+  })
+
   it('Repeating task: the total counts the current occurrence, the line below every occurrence (fix-recurring-tracked-time)', async () => {
     const id = await createTask({ title: 'Water the plants', recurrence: 'every day', due: { date: '2026-10-14' }, estimate_minutes: 30 })
     await logTime(id, at(8, 0), at(8, 40))
