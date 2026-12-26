@@ -7163,6 +7163,7 @@
   "{title} calendar": "{title} 日历",
   "{title} is already on the list": "“{title}”已在列表中",
   "{title} is back on the list": "“{title}”已回到列表",
+  "Changed to {title}": "已改为“{title}”",
   "{title} is in the {slot} slot.": "{title} 位于 {slot} 时段。",
   "{title} is in today’s focus.": "{title} 已加入今日专注。",
   "{title} left today’s focus.": "{title} 已移出今日专注。",

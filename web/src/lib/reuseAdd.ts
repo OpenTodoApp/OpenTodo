@@ -8,7 +8,7 @@ import { toProposed } from './bulk'
 import { getDeviceId, mutate, type Change, type NewTaskInput } from './ops'
 import { canEditTasks, membershipMap, roleOf } from './sharing'
 import { positionAtEnd } from './ordering'
-import { duplicateLosers, findMatch, isReusable, sortsIntoAisles, type ReuseMatch } from './reusable'
+import { duplicateLosers, findMatch, isReusable, retitle, sortsIntoAisles, type ReuseMatch } from './reusable'
 import { AISLE_ICONS, aisleForTitle, aisleName, loadVocabularies, missingAisles, sectionForAisle, type Aisle } from './aisles'
 import { currentLanguage, t } from './i18n'
 import { uuid } from './ids'
@@ -29,10 +29,13 @@ export async function reuseMatchFor(input: Pick<NewTaskInput, 'title' | 'project
 /**
  * Reopens a matched item in place as one undoable batch, with what the add typed
  * applied to it as edits (D3): a due date, a priority, labels (added to its own),
- * a deadline, a start, an energy, an estimate. Its section, notes and labels stay.
+ * a deadline, a start, an energy, an estimate, and its quantity (reusable-quantities
+ * D2). Its section, notes and labels stay.
  */
 export async function reopenItem(task: Task, input: NewTaskInput): Promise<AssistantUndo | null> {
   const patch: Record<string, unknown> = { completed_at: null, completed_by: null }
+  const title = retitle(task.title, input.title, 'completed')
+  if (title !== null) patch.title = title
   if (input.due !== undefined && input.due !== null) patch.due = input.due
   if (input.priority !== undefined && input.priority !== 4 && input.priority !== task.priority) patch.priority = input.priority
   const added = (input.labels ?? []).filter((l) => !task.labels.includes(l))
@@ -43,14 +46,36 @@ export async function reopenItem(task: Task, input: NewTaskInput): Promise<Assis
   if (input.estimate_minutes) patch.estimate_minutes = input.estimate_minutes
   await getDeviceId()
   const changes: Change[] = [{ entity: 'task', entityId: task.id, patch }]
-  return applyBatch(await toProposed(changes, await membershipMap()), { source: 'action', label: t('{title} is back on the list', { title: task.title }) })
+  return applyBatch(await toProposed(changes, await membershipMap()), { source: 'action', label: t('{title} is back on the list', { title: (title ?? task.title) }) })
 }
 
-/** Reopens several matched items as one undoable batch (a pasted list). */
-export async function reopenItems(tasks: readonly Task[]): Promise<AssistantUndo | null> {
-  if (!tasks.length) return null
+/**
+ * The title an open item takes when an add brings a different quantity
+ * (reusable-quantities D2), as one undoable edit; null when the add changes nothing.
+ */
+export async function requantifyItem(task: Task, typed: string): Promise<{ title: string; entry: AssistantUndo | null } | null> {
+  const title = retitle(task.title, typed, 'open')
+  if (title === null) return null
   await getDeviceId()
-  const changes: Change[] = tasks.map((task) => ({ entity: 'task', entityId: task.id, patch: { completed_at: null, completed_by: null } }))
+  const changes: Change[] = [{ entity: 'task', entityId: task.id, patch: { title } }]
+  return { title, entry: await applyBatch(await toProposed(changes, await membershipMap()), { source: 'action', label: t('Changed to {title}', { title }) }) }
+}
+
+/**
+ * Reopens several matched items as one undoable batch (a pasted list), each with
+ * the quantity its line typed, and gives the open ones a different quantity.
+ */
+export async function reopenItems(items: readonly { task: Task; typed: string }[]): Promise<AssistantUndo | null> {
+  const changes: Change[] = []
+  for (const { task, typed } of items) {
+    const reopen = task.completed_at != null
+    const patch: Record<string, unknown> = reopen ? { completed_at: null, completed_by: null } : {}
+    const title = retitle(task.title, typed, reopen ? 'completed' : 'open')
+    if (title !== null) patch.title = title
+    if (Object.keys(patch).length) changes.push({ entity: 'task', entityId: task.id, patch })
+  }
+  if (!changes.length) return null
+  await getDeviceId()
   return applyBatch(await toProposed(changes, await membershipMap()), { source: 'action', label: t('Reopened on the list') })
 }
 

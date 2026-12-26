@@ -15,6 +15,7 @@ import { t } from '../lib/i18n'
 import { energyName } from '../lib/energy'
 import { hueFor, Icon, useAnchored } from '../ui'
 import { useTickedItems, type TickedItem } from '../lib/tickedItems'
+import { splitQuantity, withTypedQuantity } from '../lib/reusable'
 import type { NextChoice } from '../lib/method/rules'
 import { useTickedSuggest } from './quickadd/TickedSuggest'
 import { choiceHint } from './method/chooseNext'
@@ -73,7 +74,8 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
   const tickedItems = useTickedItems(typed && !choices ? reuseProjectId : null)
   const ticked = useTickedSuggest<TickedItem | NextChoice>(choices
     ? { kind: 'next', items: choices.items, query: tickedQuery ?? value, enabled: !open && caret !== null, onPick: (item) => choices.onPick(item as NextChoice), hintOf: (item) => choiceHint(item as NextChoice) }
-    : { items: tickedItems, query: tickedQuery ?? value, enabled: !open && !!onTicked && caret !== null, onPick: (item) => onTicked?.(item.title) })
+    // Matched on the typed name; a typed quantity is kept on the picked item (reusable-quantities D3).
+    : { items: tickedItems, query: splitQuantity(tickedQuery ?? value).name, enabled: !open && !!onTicked && caret !== null, onPick: (item) => onTicked?.(withTypedQuantity(item.title, tickedQuery ?? value)) })
 
   const items = useMemo<Item[]>(() => {
     if (!at) return []

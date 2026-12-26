@@ -9,7 +9,7 @@ order: 19
 ---
 # Reusable lists
 
-<picture><source srcset="images/reusable-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/reusable-list-light.webp" alt="The Groceries project as a reusable list: open items in the Produce, Bakery, Dairy and eggs and Drinks sections, and at the end a Completed group, opened, holding the ticked-off Milk and Butter."></picture>
+<picture><source srcset="images/reusable-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/reusable-list-light.webp" alt="The Groceries project as a reusable list: open items in the Produce, Bakery, Dairy and eggs and Drinks sections, and at the end a Completed group, opened, holding the ticked-off Milk 1 l and Butter."></picture>
 
 Some lists come back every week: groceries, the pharmacy, packing. Make such a project a **reusable list**:
 
@@ -28,14 +28,16 @@ Turning it off changes no items; completed tasks follow your **Show completed ta
 
 When you add an item from [quick add](quick-add.md), the list looks for one with the same name:
 
-- **A ticked item** is reopened where it is, in its section, with its notes and labels. A date, priority or label you typed with it is added. The message reads "Milk is back on the list", with **Undo**.
-- **An open item** is left as it is and flashes once. The message reads "Milk is already on the list".
+- **A ticked item** is reopened in its section, with its notes and labels. A date, priority or label you typed with it is added. The message reads "Milk is back on the list", with **Undo**.
+- **An open item** flashes once. The message reads "Milk is already on the list".
 
 Either message stays for four seconds and offers **Add anyway**, which adds a new item.
 
 Typing a few letters, in the list or the phone's add sheet, lists the ticked items that match, newest first: <kbd>↓</kbd> and <kbd>Enter</kbd>, or a click, brings one back. <kbd>Enter</kbd> alone adds what you typed.
 
-Names match when they are the same apart from upper and lower case, accents, spaces at the ends, double spaces and one full stop at the end. So "CAFE" matches "Café", and "milk " matches "Milk". Nothing else matches: "Mlik" is a new item, and "Strasse" does not match "Straße". Subtasks never match.
+Names match when they are the same apart from upper and lower case, accents, spaces at the ends, double spaces and one full stop at the end: "CAFE" matches "Café", and "milk " matches "Milk". Nothing else matches: "Mlik" is a new item, and "Strasse" does not match "Straße". Subtasks never match.
+
+Names match without a [quantity](reusable-list-quantities.md) such as "6 dl".
 
 When you paste several lines, each line follows the same rule, and one message counts what came back, what was already there and what was added.
 

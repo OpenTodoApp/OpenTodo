@@ -7130,6 +7130,7 @@
   "{reopened, plural, one {# back on the list} other {# back on the list}}, {open, plural, one {# already there} other {# already there}}, {added, plural, one {# added} other {# added}}": "{reopened, plural, one {# di nuovo in lista} other {# di nuovo in lista}}, {open, plural, one {# già presente} other {# già presenti}}, {added, plural, one {# aggiunto} other {# aggiunti}}",
   "{title} is already on the list": "{title} è già in lista",
   "{title} is back on the list": "{title} è di nuovo in lista",
+  "Changed to {title}": "Cambiato in {title}",
   "Graduate": "Consolida",
   "Graduated": "Consolidata",
   "Stop sorting into aisles": "Non ordinare più per corsia",

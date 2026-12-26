@@ -7790,6 +7790,7 @@
   "{title} could not be saved to your calendar": "تعذّر حفظ {title} في تقويمك",
   "{title} is already on the list": "{title} في القائمة بالفعل",
   "{title} is back on the list": "عادت {title} إلى القائمة",
+  "Changed to {title}": "تغيّر إلى {title}",
   "{title} is in the {slot} slot.": "{title} في خانة {slot}.",
   "{title} is in today’s focus.": "{title} في تركيز اليوم.",
   "{title} is no longer in your calendar": "لم تعد {title} في تقويمك",

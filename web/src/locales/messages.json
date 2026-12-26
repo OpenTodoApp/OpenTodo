@@ -1786,6 +1786,7 @@
   "All workspaces": [
     "web/src/app/WorkspaceChoice.tsx",
     "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/features.ts"
   ],
   "All-day events on {date}": [
@@ -3441,6 +3442,10 @@
   ],
   "Changed since, left as is: {titles}": [
     "web/src/app/reopenDay.ts"
+  ],
+  "Changed to {title}": [
+    "web/src/app/reuseList.ts",
+    "web/src/lib/reuseAdd.ts"
   ],
   "Changed {title}": [
     "web/src/app/calendar/eventActions.ts"
@@ -14666,6 +14671,7 @@
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspaceMark.tsx",
     "web/src/app/routines/Starters.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/templateLibrary.ts",
     "web/src/lib/workspaces.ts"
   ],
@@ -15601,11 +15607,8 @@
     "web/src/app/themes/tokenNames.ts"
   ],
   "Range": [
-    "web/src/app/CalendarView.tsx",
-    "web/src/app/MonthView.tsx",
-    "web/src/app/PlanView.tsx",
-    "web/src/app/TimelineView.tsx",
-    "web/src/app/calendar/MonthsSpanView.tsx"
+    "web/src/app/CalendarRange.tsx",
+    "web/src/app/TimelineView.tsx"
   ],
   "Re-enable": [
     "web/src/app/NotificationsSettings.tsx"
@@ -22023,12 +22026,10 @@
   "Today": [
     "web/src/app/AppBadge.tsx",
     "web/src/app/AppearanceSection.tsx",
-    "web/src/app/CalendarView.tsx",
+    "web/src/app/CalendarRange.tsx",
     "web/src/app/FeedView.tsx",
-    "web/src/app/MonthView.tsx",
     "web/src/app/NotesEditor.tsx",
     "web/src/app/ParseChips.tsx",
-    "web/src/app/PlanView.tsx",
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/TabBar.tsx",
@@ -22041,7 +22042,6 @@
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
     "web/src/app/auditFormat.ts",
     "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/calendar/MonthsSpanView.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -23972,7 +23972,8 @@
     "web/src/app/auditFormat.ts"
   ],
   "Workspace: {name}": [
-    "web/src/app/WorkspaceControl.tsx"
+    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts"
   ],
   "Workspace: {name}, {updates}": [
     "web/src/app/WorkspaceControl.tsx"

@@ -8014,6 +8014,7 @@
   "{title} could not be saved to your calendar": "{title} nešlo uložit do tvého kalendáře",
   "{title} is already on the list": "{title} už je na seznamu",
   "{title} is back on the list": "{title} je zpět na seznamu",
+  "Changed to {title}": "Změněno na {title}",
   "{title} is in the {slot} slot.": "{title} je ve slotu {slot}.",
   "{title} is in today’s focus.": "{title} je v dnešním zaměření.",
   "{title} is no longer in your calendar": "{title} už v kalendáři není",
