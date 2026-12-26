@@ -178,7 +178,8 @@ export async function seed({ base, pw, lang = '', now = Date.now() }) {
   const run = await habitOf(A, 'Run', { habit_color: '#3b82f6' }, [6, 5, 3, 2, 1, 0])
   const partner = await partnerOf(A, B, 'bob@example.com', run, 'together')
   const bobRun = (await B('POST', `/api/v1/habit-partners/${partner}/accept`, {})).partners.find((p) => p.id === partner).habit_id
-  await B('POST', `/api/v1/habits/${bobRun}/log`, { state: 'done', date: today })
+  // No date: Bob's copy starts on the server's today, which a run at a fixed date (LAYOUT_DATE) is not.
+  await B('POST', `/api/v1/habits/${bobRun}/log`, { state: 'done' })
   await B('POST', `/api/v1/habit-partners/${partner}/cheers`, { text: 'Rain and you still went. Hero 🌧️' })
   await A('POST', `/api/v1/habit-partners/${partner}/cheers`, { text: 'See you out there tomorrow!' })
   await B('POST', `/api/v1/habit-partners/${partner}/cheers`, { kind: 'sealed', text: 'Dinner is on me', after_days: 3 })
