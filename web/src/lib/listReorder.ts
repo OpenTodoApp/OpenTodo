@@ -145,10 +145,11 @@ export async function dropInProjectGroup(host: OrderHost, order: readonly Task[]
 /**
  * A drop in another section of the Inbox or a project (native-list-move): the task leaves its
  * parent if it had one and goes beside its new top-level neighbour, or last in the section
- * when the section has none; a list sorted otherwise switches to manual order first. Undefined
- * when it stayed in its own section.
+ * when the section has none. A list sorted otherwise keeps its order, as the web list's drop on a
+ * section heading does (android-list-drag): the sort places the task in its new section.
+ * Undefined when it stayed in its own section.
  */
-export async function dropInSection(task: (id: string) => Task | undefined, section: { id: string | null; name: string }, drop: AcrossDrop, manual?: () => void): Promise<UndoableResult | null | undefined> {
+export async function dropInSection(task: (id: string) => Task | undefined, section: { id: string | null; name: string }, drop: AcrossDrop): Promise<UndoableResult | null | undefined> {
   const moved = task(drop.id)
   if (!moved) return null
   let root = moved
@@ -161,6 +162,5 @@ export async function dropInSection(task: (id: string) => Task | undefined, sect
   }
   const above = top(drop.above), below = above ? undefined : top(drop.below)
   const at: TaskTarget['at'] = above ? { after: above.id } : below ? { before: below.id } : 'bottom'
-  manual?.()
   return moveTaskUndoable(drop.id, { parent_id: null, section_id: section.id, at }, t('Moved to {target}', { target: section.name }))
 }
