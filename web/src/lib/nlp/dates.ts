@@ -251,10 +251,17 @@ export function countAt(tokens: readonly Token[], i: number, v: Vocabulary): { n
   const t = tokens[i]
   if (!t || t.quoted) return null
   if (/^\d{1,3}$/.test(t.norm)) return { n: 1, count: Number(t.norm) }
+  const spoken = v.countWords && lookupAt(tokens, i, v.countWords, `${v.code}:count`)
+  if (spoken && spoken.value > 0) return { n: spoken.n, count: spoken.value }
   const one = phraseAt(tokens, i, v.oneWords, `${v.code}:one`)
   if (one) return { n: one, count: 1 }
   for (const [word, count] of Object.entries(v.countWords)) if (normalize(word) === t.norm) return { n: 1, count }
   return null
+}
+
+/** Some languages omit the numeral one after a relative-date prefix. */
+function relativeCountAt(tokens: readonly Token[], i: number, v: Vocabulary): { n: number; count: number } | null {
+  return countAt(tokens, i, v) ?? (v.implicitOneUnits && phraseAt(tokens, i, v.implicitOneUnits, `${v.code}:implicitOne`) ? { n: 0, count: 1 } : null)
 }
 
 type Unit = 'hour' | 'day' | 'week' | 'month'
@@ -526,7 +533,7 @@ function nextPeriodAt(tokens: readonly Token[], j: number, v: Vocabulary, ctx: D
 function inPeriodAt(tokens: readonly Token[], j: number, v: Vocabulary, ctx: DateContext): { date: string; n: number } | null {
   const inN = phraseAt(tokens, j, v.inWords, `${v.code}:in`)
   if (!inN) return null
-  const count = countAt(tokens, j + inN, v)
+  const count = relativeCountAt(tokens, j + inN, v)
   if (!count) return null
   const unit = unitAt(tokens, j + inN + count.n, v)
   if (!unit || unit.unit === 'hour') return null
@@ -710,7 +717,7 @@ function inTimeAt(tokens: readonly Token[], i: number, v: Vocabulary, ctx: DateC
   if (!ctx.now) return null
   const inN = phraseAt(tokens, i, v.inWords, `${v.code}:in`)
   if (!inN) return null
-  const count = countAt(tokens, i + inN, v)
+  const count = relativeCountAt(tokens, i + inN, v)
   if (!count) return null
   const k = i + inN + count.n
   const unit = unitAt(tokens, k, v)
