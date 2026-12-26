@@ -12,6 +12,7 @@ import type { Change } from './ops'
 import { currentOccurrence, isOccurrenceRecord, moveDates, occurrenceFields, recordsOf, seriesRule } from './recurring'
 import { isActionable, planActOn } from './seriesPlan'
 import type { Task } from './types'
+import { assignedToOthersOnly } from './people'
 
 /**
  * What an away period covers (D2): every series, or those in the projects, with the labels or
@@ -38,7 +39,7 @@ export interface AwayWhose {
  * a shared project only when that project is chosen. The server's is AwayScope.covers.
  */
 export function covers(scope: AwayScope, task: Task, whose: AwayWhose = { me: null, shared: () => false }): boolean {
-  if (task.assignee_id && task.assignee_id !== whose.me) return false
+  if (assignedToOthersOnly(task, whose.me)) return false
   if (task.project_id && whose.shared(task.project_id)) return !scope.all && scope.projects.includes(task.project_id)
   if (scope.all) return true
   if (scope.workspaces?.length && whose.workspaceOf && scope.workspaces.includes(whose.workspaceOf(task))) return true

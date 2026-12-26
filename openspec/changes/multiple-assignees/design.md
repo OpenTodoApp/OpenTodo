@@ -14,7 +14,7 @@ Stories in `web/src/proposals/multiple-assignees.stories.tsx` (`Proposals/multip
 - **B: One person, and others.** The picker stays a single choice; an "Also" line under it adds others as chips. Row: "Ben with 1". Who line: "Ben · with You".
 - **C: Faces.** Picker as A. Row: only overlapping faces when more than one person (names in the tooltip and for screen readers). Who line: faces and "2 people".
 
-Patterns used: Combobox picker (design-patterns "Pickers"), the row's assignee cell, facet lines. Chosen alternative: pending the maintainer's choice.
+Patterns used: Combobox picker (design-patterns "Pickers"), the row's assignee cell, facet lines. Chosen alternative: **A: Checks** (maintainer, 2026-12-26). The picker is multiple except on a task with a rotation, in the personal scope and in the keyboard's inline picker; the first person picked is the assignee, and removing them makes the next one the assignee.
 
 Interface budget: no new row of chrome, no new task property (the people stay the one Assignee property), no new shortcut.
 

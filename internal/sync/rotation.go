@@ -25,6 +25,9 @@ func checkIDListOp(op Op, k kind) error {
 	if op.Entity == "task" && op.Field == "rotation" && len(idList(op.Value)) > MaxRotation {
 		return fmt.Errorf("%w: task.rotation may hold at most %d people", ErrInvalidOp, MaxRotation)
 	}
+	if op.Entity == "task" && op.Field == "co_assignees" && len(idList(op.Value)) > MaxCoAssignees {
+		return fmt.Errorf("%w: task.co_assignees may hold at most %d people", ErrInvalidOp, MaxCoAssignees)
+	}
 	return nil
 }
 
@@ -128,12 +131,15 @@ func departureRepairs(ctx context.Context, tx *sql.Tx, scope, departed string, r
 	if err != nil {
 		return nil, nil, err
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT a.entity_id, a.field, a.value, a.ts, COALESCE(r.value, '[]') FROM scope_fields a
+	like := "%" + likeEscape(string(want)) + "%"
+	rows, err := tx.QueryContext(ctx, `SELECT a.entity_id, a.field, a.value, a.ts, COALESCE(r.value, '[]'), COALESCE(c.value, '[]') FROM scope_fields a
 		LEFT JOIN scope_fields r ON r.scope_id = a.scope_id AND r.entity = 'task' AND r.entity_id = a.entity_id AND r.field = 'rotation'
+		LEFT JOIN scope_fields c ON c.scope_id = a.scope_id AND c.entity = 'task' AND c.entity_id = a.entity_id AND c.field = 'co_assignees'
 		WHERE a.scope_id = ? AND a.entity = 'task' AND (
 			(a.field = 'assignee_id' AND a.value = ?) OR
-			(a.field = 'rotation' AND a.value LIKE ? ESCAPE '\'))
-		ORDER BY a.entity_id, a.field`, scope, string(want), "%"+likeEscape(string(want))+"%")
+			(a.field = 'rotation' AND a.value LIKE ? ESCAPE '\') OR
+			(a.field = 'co_assignees' AND a.value LIKE ? ESCAPE '\'))
+		ORDER BY a.entity_id, a.field`, scope, string(want), like, like)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -141,17 +147,20 @@ func departureRepairs(ctx context.Context, tx *sql.Tx, scope, departed string, r
 		id, field string
 		ts        int64
 		rotation  []string
+		co        []string
 	}
 	var hits []hit
 	for rows.Next() {
 		var h hit
-		var value, rot string
-		if err := rows.Scan(&h.id, &h.field, &value, &h.ts, &rot); err != nil {
+		var value, rot, co string
+		if err := rows.Scan(&h.id, &h.field, &value, &h.ts, &rot, &co); err != nil {
 			rows.Close()
 			return nil, nil, err
 		}
 		h.rotation = idList(json.RawMessage(rot))
-		if h.field == "rotation" && !slices.Contains(h.rotation, departed) {
+		h.co = idList(json.RawMessage(co))
+		if h.field == "rotation" && !slices.Contains(h.rotation, departed) ||
+			h.field == "co_assignees" && !slices.Contains(h.co, departed) {
 			continue // the LIKE matched a longer id
 		}
 		hits = append(hits, h)
@@ -162,7 +171,18 @@ func departureRepairs(ctx context.Context, tx *sql.Tx, scope, departed string, r
 	}
 	var out []departureWrite
 	var held []string
+	// Tasks whose assignee departed and that hand it to a co-assignee: their
+	// co_assignees write is the promoted list, not a plain removal.
+	promoted := map[string]bool{}
 	for _, h := range hits {
+		if h.field == "co_assignees" {
+			if promoted[h.id] {
+				continue
+			}
+			kept := slices.DeleteFunc(slices.Clone(h.co), func(u string) bool { return u == departed })
+			out = append(out, departureWrite{task: h.id, field: "co_assignees", value: JSONOf(kept), ts: h.ts})
+			continue
+		}
 		if h.field == "rotation" {
 			kept := slices.DeleteFunc(slices.Clone(h.rotation), func(u string) bool { return u == departed })
 			out = append(out, departureWrite{task: h.id, field: "rotation", value: JSONOf(kept), ts: h.ts})
@@ -180,6 +200,17 @@ func departureRepairs(ctx context.Context, tx *sql.Tx, scope, departed string, r
 			next := NextAssignee(h.rotation, departed, func(u string) bool { return u == departed || remaining[u] })
 			if rotates && next != departed && next != "" {
 				value = JSONOf(next)
+			}
+		}
+		if string(value) == "null" {
+			// The first co-assignee who remains becomes the assignee, so a client
+			// that knows only assignee_id still sees someone (multiple-assignees D1).
+			kept := slices.DeleteFunc(slices.Clone(h.co), func(u string) bool { return u == departed || !remaining[u] })
+			if len(kept) > 0 {
+				value = JSONOf(kept[0])
+				rest := slices.DeleteFunc(slices.Clone(h.co), func(u string) bool { return u == departed || u == kept[0] })
+				out = append(out, departureWrite{task: h.id, field: "co_assignees", value: JSONOf(rest), ts: coStamp(ctx, tx, scope, h.id)})
+				promoted[h.id] = true
 			}
 		}
 		out = append(out, departureWrite{task: h.id, field: "assignee_id", value: value, ts: h.ts})
@@ -220,4 +251,11 @@ func likeEscape(s string) string {
 // MaxRotation distinct, non-empty account ids of at most MaxIDLen characters.
 func ValidRotation(list []string) bool {
 	return list != nil && checkIDs(JSONOf(list), MaxRotation) == nil
+}
+
+// coStamp is the stamp of a task's co_assignees value, 0 when it has none.
+func coStamp(ctx context.Context, tx *sql.Tx, scope, id string) int64 {
+	var ts int64
+	_ = tx.QueryRowContext(ctx, `SELECT ts FROM scope_fields WHERE scope_id = ? AND entity = 'task' AND entity_id = ? AND field = 'co_assignees'`, scope, id).Scan(&ts)
+	return ts
 }

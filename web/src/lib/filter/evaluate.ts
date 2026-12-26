@@ -17,6 +17,7 @@ import { dayPartOf } from '../dayParts'
 import { energyOf } from '../energy'
 import { requestStatusOf, type RequestStatus } from '../requests'
 import { isCarried, isSector, resolvePhrase } from '../sectors'
+import { hasPeople, isAssignedTo, taskPeople } from '../people'
 
 export interface FilterContext {
   /** The viewer's local calendar date, YYYY-MM-DD. */
@@ -247,7 +248,7 @@ function assignedTo(name: string, ctx: FilterContext, warn: (message: string) =>
   if (name.toLocaleLowerCase() === 'me') {
     const me = ctx.me
     if (!me) return NEVER
-    return (task) => task.assignee_id === me
+    return (task) => isAssignedTo(task, me)
   }
   const key = nameKey(name)
   const ids = (ctx.members ?? []).filter((m) => nameKey(m.name) === key || nameKey(m.email) === key).map((m) => m.userId)
@@ -256,7 +257,7 @@ function assignedTo(name: string, ctx: FilterContext, warn: (message: string) =>
     return NEVER
   }
   const set = new Set(ids)
-  return (task) => task.assignee_id !== null && set.has(task.assignee_id)
+  return (task) => taskPeople(task).some((id) => set.has(id))
 }
 
 export function compile(ast: Node, given: FilterContext): CompiledFilter {
@@ -483,7 +484,7 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
           case 'no energy': return (task) => energyOf(task) === null
           case 'sector': case 'no sector': { const want = n.keyword === 'sector'; return (task) => isSector(task.sector) === want }
           case 'carried': return (task) => isCarried(task.sector ?? '', today, weekStart)
-          case 'assigned': case 'unassigned': { const want = n.keyword === 'assigned'; return (task) => !!task.assignee_id === want }
+          case 'assigned': case 'unassigned': { const want = n.keyword === 'assigned'; return (task) => hasPeople(task) === want }
           case 'billable': return billableIn(ctx.projects)
           case 'request': return requestIs(null)
           // A note of only whitespace is no note (notes-overview D5).

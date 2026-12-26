@@ -1091,7 +1091,7 @@ export async function planTaskParent(id: string, parentId: string | null): Promi
  * different project, and changing a task's project clears its section (board-view).
  */
 // blocked_by stays behind: blockers live in one sharing scope (task-dependencies D5).
-const COPY_FIELDS = ['title', 'description', 'notes_doc', 'priority', 'due', 'labels', 'estimate_minutes', 'deadline', 'start', 'evening', 'span', 'day_part', 'energy', 'sector', 'recurrence', 'series_id', 'assignee_id', 'completed_at', 'completed_by', 'position', 'created_at', 'created_by', 'origin'] as const
+const COPY_FIELDS = ['title', 'description', 'notes_doc', 'priority', 'due', 'labels', 'estimate_minutes', 'deadline', 'start', 'evening', 'span', 'day_part', 'energy', 'sector', 'recurrence', 'series_id', 'assignee_id', 'co_assignees', 'completed_at', 'completed_by', 'position', 'created_at', 'created_by', 'origin'] as const
 
 /**
  * Copy tasks into `projectId` under new ids, keeping parent links between copied
@@ -1130,6 +1130,9 @@ function copyTasks(
     patch.created_by = patch.created_by ?? null
     if (typeof patch.assignee_id !== 'string') delete patch.assignee_id
     else if (!assignable.has(patch.assignee_id)) patch.assignee_id = null
+    // The co-assignees who can be assigned in the new project stay (multiple-assignees).
+    if (Array.isArray(patch.co_assignees)) patch.co_assignees = (patch.co_assignees as string[]).filter((id) => assignable.has(id))
+    else delete patch.co_assignees
     patch.project_id = projectId
     patch.parent_id = (tk.parent_id && ids.get(tk.parent_id)) ?? null
     patch.deleted_at = null

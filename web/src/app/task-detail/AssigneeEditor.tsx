@@ -5,7 +5,8 @@
 import { Suspense, useState, type RefObject } from 'react'
 import { lazy } from '../../lib/lazy'
 import { useMembershipMap } from '../../lib/localData'
-import { assigneeWithUndo } from '../undoable'
+import { assigneeWithUndo, peopleWithUndo } from '../undoable'
+import { taskPeople } from '../../lib/people'
 import { canRotate, memberSet } from '../../lib/rotation'
 import type { Task } from '../../lib/types'
 import { Button, Skeleton, Switch } from '../../ui'
@@ -39,7 +40,7 @@ export function AssigneeEditor({ task, userId, solo, readOnly, anchor, onClose, 
       </FacetEditor>
     )
   }
-  const clear = task.assignee_id ? () => act(assigneeWithUndo(task.id, null)) : undefined
+  const clear = taskPeople(task).length ? () => act(peopleWithUndo(task.id, [])) : undefined
   return (
     <FacetEditor anchor={anchor} icon="user-check" title={t('Assignee')} onClose={onClose} onClear={clear}>
       {solo && userId

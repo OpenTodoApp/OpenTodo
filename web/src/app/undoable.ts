@@ -2,7 +2,7 @@
 // task-list-presentation "Completion feedback", "Single-action undo"): the list,
 // the panel and the calendar call these instead of the plain ops, so every
 // complete, delete, move, date change and park shows the same toast.
-import { assigneeUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, unparkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
+import { assigneeUndoable, peopleUndoable, togglePersonUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, unparkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
 import type { Step, TaskTarget } from '../lib/move'
 import type { DoOnChoice } from '../lib/dayParts'
 import type { Task } from '../lib/types'
@@ -104,6 +104,18 @@ export async function deadlineWithUndo(id: string, deadline: string | null): Pro
 export async function assigneeWithUndo(id: string, assignee: string | null): Promise<void> {
   const r = await assigneeUndoable(id, assignee)
   if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** A task's people (multiple-assignees): the assignee and the co-assignees as one change with Undo. */
+export async function peopleWithUndo(id: string, people: readonly string[]): Promise<void> {
+  const r = await peopleUndoable(id, people)
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** A person picked in the people picker (multiple-assignees): added, or taken off; null clears everyone. */
+export async function togglePersonWithUndo(id: string, person: string | null): Promise<void> {
+  const r = await togglePersonUndoable(id, person)
+  if (r?.entry) showUndoToast(r.label, r.entry.id)
 }
 
 /** A calendar block's new length (its lower edge), as one change with Undo, like the block's other edits. */
