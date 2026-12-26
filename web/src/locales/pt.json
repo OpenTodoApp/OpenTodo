@@ -8469,5 +8469,8 @@
   "{name}, last seven days": "{name}, últimos sete dias",
   "{name}’s habit is not shared right now.": "O hábito de {name} não está partilhado neste momento.",
   "You are done today": "Você já fez hoje",
-  "Use one of mine": "Usar um dos meus"
+  "Use one of mine": "Usar um dos meus",
+  "Show covers on cards": "Mostrar capas nos cartões",
+  "Use {name} as cover": "Usar {name} como capa",
+  "Stop using {name} as cover": "Deixar de usar {name} como capa"
 }

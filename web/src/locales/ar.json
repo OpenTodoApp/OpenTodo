@@ -8469,5 +8469,8 @@
   "This habit is in a shared project. Its members already see it.": "هذه العادة في مشروع مشترك، وأعضاؤه يرونها بالفعل.",
   "You already waved today.": "لقد لوّحت اليوم بالفعل.",
   "You are done today": "أنجزتها أنت اليوم",
-  "Use one of mine": "استخدام إحدى عاداتي"
+  "Use one of mine": "استخدام إحدى عاداتي",
+  "Show covers on cards": "عرض الأغلفة على البطاقات",
+  "Use {name} as cover": "استخدام {name} غلافًا",
+  "Stop using {name} as cover": "التوقف عن استخدام {name} غلافًا"
 }

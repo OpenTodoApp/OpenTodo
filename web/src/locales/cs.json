@@ -8469,5 +8469,8 @@
   "This habit is in a shared project. Its members already see it.": "Tento návyk je ve sdíleném projektu. Jeho členové ho už vidí.",
   "You already waved today.": "Dnes už jste zamávali.",
   "You are done today": "Dnes máte splněno",
-  "Use one of mine": "Použít jeden z mých"
+  "Use one of mine": "Použít jeden z mých",
+  "Show covers on cards": "Zobrazit obálky na kartách",
+  "Use {name} as cover": "Použít {name} jako obálku",
+  "Stop using {name} as cover": "Přestat používat {name} jako obálku"
 }

@@ -8469,5 +8469,8 @@
   "This habit is in a shared project. Its members already see it.": "Vanen er i et delt projekt. Medlemmerne kan allerede se den.",
   "You already waved today.": "Du har allerede vinket i dag.",
   "You are done today": "Du er færdig for i dag",
-  "Use one of mine": "Brug en af mine"
+  "Use one of mine": "Brug en af mine",
+  "Show covers on cards": "Vis forsider på kort",
+  "Use {name} as cover": "Brug {name} som forside",
+  "Stop using {name} as cover": "Stop med at bruge {name} som forside"
 }

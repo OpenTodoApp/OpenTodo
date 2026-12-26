@@ -8469,5 +8469,8 @@
   "This habit is in a shared project. Its members already see it.": "Vanan ligger i ett delat projekt. Medlemmarna ser den redan.",
   "You already waved today.": "Du har redan vinkat i dag.",
   "You are done today": "Du är klar för i dag",
-  "Use one of mine": "Använd en av mina"
+  "Use one of mine": "Använd en av mina",
+  "Show covers on cards": "Visa omslag på kort",
+  "Use {name} as cover": "Använd {name} som omslag",
+  "Stop using {name} as cover": "Sluta använda {name} som omslag"
 }

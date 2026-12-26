@@ -8469,5 +8469,8 @@
   "{name}, last seven days": "{name}，最近七天",
   "{name}’s habit is not shared right now.": "{name} 的习惯目前未共享。",
   "You are done today": "你今天已完成",
-  "Use one of mine": "用我已有的习惯"
+  "Use one of mine": "用我已有的习惯",
+  "Show covers on cards": "在卡片上显示封面",
+  "Use {name} as cover": "将 {name} 设为封面",
+  "Stop using {name} as cover": "不再将 {name} 设为封面"
 }

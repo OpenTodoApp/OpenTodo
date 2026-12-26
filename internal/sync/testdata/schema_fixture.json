@@ -196,6 +196,7 @@
       "workspace_id"
     ],
     "project_prefs": [
+      "card_covers",
       "card_notes",
       "feed_seen_at",
       "group_by",
@@ -285,6 +286,7 @@
       "blocked_by",
       "completed_at",
       "completed_by",
+      "cover",
       "created_at",
       "created_by",
       "day_part",

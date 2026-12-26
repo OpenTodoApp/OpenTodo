@@ -195,6 +195,11 @@ var Schema = map[string]map[string]Field{
 		// colour, else one picked from the id). Not content, like project
 		// colours; additive.
 		"habit_color": {Kind: kString, Default: `""`},
+		// The task's cover on a board with covers on (OpenSpec change board-covers,
+		// design D2): "" for its first image attachment, an attachment id, or
+		// "none". An id that names no image of the task reads as "". Not user
+		// text, so not content; additive.
+		"cover": {Kind: kString, Default: `""`},
 		// habit-targets D1: check-ins a period needs (0 none, at most 31) and
 		// the period ("", "week", "month"). Not content.
 		"habit_target": {Kind: kNumber, Default: `0`},
@@ -742,6 +747,10 @@ var Schema = map[string]map[string]Field{
 		// D4): "Show notes on cards" in the board's page menu. Personal like the
 		// row, also on a shared project (a viewer chooses too); missing reads as off.
 		"card_notes": {Kind: kBool, Default: `false`},
+		// The project board's picture covers (OpenSpec change board-covers, design
+		// D1): "Show covers on cards" in the board's page menu. Personal like
+		// card_notes, also on a shared project; missing reads as off.
+		"card_covers": {Kind: kBool, Default: `false`},
 		// Include sub-projects (OpenSpec change project-include-subprojects,
 		// GitHub issue #3102): the project's List also shows the open tasks of
 		// every sub-project at any depth. Personal like the row; missing reads as off.

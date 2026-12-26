@@ -8469,5 +8469,8 @@
   "This habit is in a shared project. Its members already see it.": "此習慣在共享專案中，專案成員已經能看到它。",
   "You already waved today.": "你今天已經揮過手了。",
   "You are done today": "你今天已完成",
-  "Use one of mine": "用我已有的習慣"
+  "Use one of mine": "用我已有的習慣",
+  "Show covers on cards": "在卡片上顯示封面",
+  "Use {name} as cover": "將 {name} 設為封面",
+  "Stop using {name} as cover": "不再將 {name} 設為封面"
 }

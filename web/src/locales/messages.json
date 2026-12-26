@@ -18082,6 +18082,9 @@
   "Show connections of {title}": [
     "web/src/app/palette/registry.ts"
   ],
+  "Show covers on cards": [
+    "web/src/app/task-list/listExtras.tsx"
+  ],
   "Show deadlines as dates": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
@@ -19128,6 +19131,9 @@
   ],
   "Stop using as template": [
     "web/src/app/notes/NoteRow.tsx"
+  ],
+  "Stop using {name} as cover": [
+    "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
   "Stopped": [
     "web/src/app/CalendarSyncPanel.tsx",
@@ -23400,6 +23406,9 @@
   ],
   "Use {name}": [
     "web/src/lib/rules/fixes.ts"
+  ],
+  "Use {name} as cover": [
+    "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
   "Use “{name}”": [
     "web/src/app/locations/LocationEditor.tsx"

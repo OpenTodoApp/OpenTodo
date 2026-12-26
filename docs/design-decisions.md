@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-26 | A board card can show its task's picture as a full-width cover above the title ("A · Copertina piena"), opt-in per project and personal, from the board's menu; the first image is the cover unless one is chosen in the task's attachments. A 56 px strip and a 44 px thumbnail beside the title were not chosen. | `board-covers`, #3459 |
 | 2026-12-26 | Habit partners are drawn as two rings, one per person, that join with a check when both have kept the day. Side by side rows and postcards were not chosen. A partner is never told in a message that a day was missed. | `habit-partners`, #3662 |
 | 2026-12-25 | On a phone the tab bar holds four places the person chooses in Settings → Appearance → Layout → Tab bar (built-in places, a saved view or a project), with Move up/Move down and Reset; the drawer lists the rest. Adding a fifth tab from a view's menu and editing the bar by holding it (which would take the Inbox and Today holds) were not chosen. | `tab-bar-places` |
 | 2026-12-25 | The calendar keeps its views and gets quieter ("A · Ordinata"): Day, Week and Month in the switch with Quarter and Plan in the page menu; an all-day row only when a day uses it; hour lines only; a task block carries its completion circle, an event is an outline in its calendar's colour. "Striscia e lista" (mini month and a list beside the grid) and "Mese e agenda" (the chosen day always in a side list) were not chosen. | `calm-calendar` |
