@@ -161,6 +161,32 @@ export async function seed({ base, pw, lang = '', now = Date.now() }) {
   // A habit and a standalone note (phone-rest): the Habits screen and a habit's page, a note's page with a long
   // title, a long address and a code block wider than a phone.
   const habit = await T({ title: 'Read ten pages of a book every evening', due: { date: today }, recurrence: 'every day', habit: true })
+  // Habit partners (habit-partners): one done together with Bob, one of Bob's to cheer for, and an invitation to answer.
+  const daysAgo = (n) => new Date(now - n * 86400e3).toISOString().slice(0, 10)
+  const habitOf = async (call, title, extra, kept) => {
+    const h = await call('POST', '/api/v1/tasks', { title, due: { date: daysAgo(6) }, recurrence: 'every day', habit: true, ...extra })
+    for (const n of kept) {
+      // Today is logged on an occurrence due today: on an overdue habit the API's check-in keeps the overdue day.
+      if (n === 0) await call('PATCH', `/api/v1/tasks/${h.id}`, { due: { date: today } })
+      await call('POST', `/api/v1/habits/${h.id}/log`, { state: 'done', date: daysAgo(n) })
+    }
+    return h
+  }
+  const partnerOf = async (from, to, email, h, mode) => {
+    await from('POST', `/api/v1/habits/${h.id}/partners`, { email, mode })
+    return (await to('GET', '/api/v1/habit-partners')).partners.find((p) => p.status === 'received').id
+  }
+  const run = await habitOf(A, 'Run', { habit_color: '#3b82f6' }, [6, 5, 3, 2, 1, 0])
+  const partner = await partnerOf(A, B, 'bob@example.com', run, 'together')
+  const bobRun = (await B('POST', `/api/v1/habit-partners/${partner}/accept`, {})).partners.find((p) => p.id === partner).habit_id
+  await B('POST', `/api/v1/habits/${bobRun}/log`, { state: 'done', date: today })
+  await B('POST', `/api/v1/habit-partners/${partner}/cheers`, { text: 'Rain and you still went. Hero 🌧️' })
+  await A('POST', `/api/v1/habit-partners/${partner}/cheers`, { text: 'See you out there tomorrow!' })
+  await B('POST', `/api/v1/habit-partners/${partner}/cheers`, { kind: 'sealed', text: 'Dinner is on me', after_days: 3 })
+  const guitar = await habitOf(B, 'Practise the guitar', { habit_color: '#22c55e' }, [5, 4, 2, 1])
+  const cheering = await partnerOf(B, A, 'ada@example.com', guitar, 'watch')
+  await A('POST', `/api/v1/habit-partners/${cheering}/accept`, {})
+  await partnerOf(B, A, 'ada@example.com', await habitOf(B, 'Read before bed', { habit_color: '#8b5cf6' }, [1]), 'together')
   const note = await A('POST', '/api/v1/notes', { title: 'Meeting notes from the kitchen planning call with the fitters', description: `## Agenda\n\n- cabinets\n- counter top\n\nSee ${LONG_URL}\n\n\`\`\`\nconst quote = priceOf("cabinets and the counter top, fitted, with the old kitchen taken away")\n\`\`\`\n` })
   if (lang) {
     // The interface language is a synced preference (user_prefs.language); written
@@ -172,5 +198,5 @@ export async function seed({ base, pw, lang = '', now = Date.now() }) {
   // One session for every browser context: logging in per context trips the rate limit.
   const storageState = await ctx.storageState()
   await browser.close()
-  return { storageState, projectInvite: projectLink.split('/invite/p/')[1], publicLink: publicLink.split('/public/')[1], pageSecret, home: home.id, work: work.id, view: v1.id, dashboard: dash.id, label: L.errand, quotes: quotes.id, routine: routine.id, repeating: repeating.id, deep: deep.id, habit: habit.id, note: note.id, workspace, llm }
+  return { storageState, projectInvite: projectLink.split('/invite/p/')[1], publicLink: publicLink.split('/public/')[1], pageSecret, home: home.id, work: work.id, view: v1.id, dashboard: dash.id, label: L.errand, quotes: quotes.id, routine: routine.id, repeating: repeating.id, deep: deep.id, habit: habit.id, partner, cheering, note: note.id, workspace, llm }
 }

@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { getProject, useNotificationsRead, useProjectsOfEveryWorkspace, useTask } from '../lib/localData'
 import { markAllNotificationsRead, markNotificationRead, markTaskNotificationsRead } from '../lib/notifications'
 import { act } from './actionError'
-import type { AppNotification, ListAlertPayload, MemberInvitationPayload, MentionedPayload, PagePayload, RoutinePayload } from '../lib/types'
+import type { AppNotification, HabitPartnerPayload, ListAlertPayload, MemberInvitationPayload, MentionedPayload, PagePayload, RoutinePayload } from '../lib/types'
 import { navigate, routePath, type Route } from './router'
 import { notificationsOpen } from './signals'
 import { openTaskPage } from './taskTrail'
@@ -68,6 +68,19 @@ function ListAlertText({ payload: p }: { payload: ListAlertPayload }) {
   return <span className="block" data-kind="list_changed">{t.rich('<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>', { actors, n: p.count, list, b, b2: b })}</span>
 }
 
+/** A habit partner's invitation, cheer, wave, sealed note or thank you (habit-partners). */
+function HabitPartnerText({ kind, payload: p }: { kind: string; payload: HabitPartnerPayload }) {
+  const b = (chunks: ReactNode) => <strong>{chunks}</strong>
+  const v = { name: p.actorName || t('Someone'), habit: p.habitTitle || t('Untitled'), b, b2: b }
+  const text = kind === 'habit_invitation'
+    ? p.mode === 'together' ? t.rich('<b>{name}</b> invites you to do <b2>{habit}</b2> together', v) : t.rich('<b>{name}</b> invites you to cheer for <b2>{habit}</b2>', v)
+    : kind === 'habit_thanks' ? t.rich('<b>{name}</b> thanks you for cheering on <b2>{habit}</b2>', v)
+      : p.cheer === 'wave' ? t.rich('<b>{name}</b> waved at you: <b2>{habit}</b2>', v)
+        : p.cheer === 'sealed' ? t.rich('<b>{name}</b> left you a sealed note on <b2>{habit}</b2>', v)
+          : t.rich('<b>{name}</b> cheered for <b2>{habit}</b2>', v)
+  return <span className="block" data-kind={kind}>{text}{p.text && <span className="block text-meta text-muted">“{p.text}”</span>}</span>
+}
+
 const NONE: AppNotification[] = []
 
 /**
@@ -114,6 +127,12 @@ export function NotificationBell({ compact = false }: { compact?: boolean } = {}
       const only = n.payload.count === 1 ? n.payload.taskIds[0] : undefined
       return only ? openTaskPage(only, { from: routePath({ view: 'project', id: n.payload.projectId }) }) : navigate({ view: 'project', id: n.payload.projectId })
     }
+    // A habit partner's page, where an invitation is answered too (habit-partners).
+    if ('partnershipId' in n.payload) {
+      setOpen(false)
+      await markNotificationRead(n.id)
+      return navigate({ view: 'habits', partner: n.payload.partnershipId })
+    }
     if (!n.payload.taskId) return
     setOpen(false)
     await markTaskNotificationsRead(n.payload.taskId)
@@ -153,7 +172,9 @@ export function NotificationBell({ compact = false }: { compact?: boolean } = {}
                   className={`flex w-full items-start gap-2 px-3 py-2 text-start hover:bg-canvas dark:hover:bg-raised ${n.readAt === null ? '' : 'text-faint'}`}>
                   <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.readAt === null ? 'bg-accent' : 'bg-transparent'}`} />
                   <span className="user-text min-w-0 flex-1">
-                    {n.kind === 'list_changed' && 'taskIds' in n.payload ? (
+                    {'partnershipId' in n.payload ? (
+                      <HabitPartnerText kind={n.kind} payload={n.payload} />
+                    ) : n.kind === 'list_changed' && 'taskIds' in n.payload ? (
                       <ListAlertText payload={n.payload} />
                     ) : (n.kind === 'page_replied' || n.kind === 'page_completed') && 'pageId' in n.payload ? (
                       <PageNotification kind={n.kind} payload={n.payload} />

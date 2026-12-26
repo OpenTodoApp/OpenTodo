@@ -541,6 +541,26 @@
   "story": "Screens/Habits"
  },
  {
+  "id": "partner",
+  "route": "habits",
+  "kind": "screen",
+  "seed": "layout-check",
+  "frequency": "rare",
+  "core": false,
+  "layoutCheck": "partner",
+  "story": "Screens/Habit partners"
+ },
+ {
+  "id": "cheering",
+  "route": "habits",
+  "kind": "screen",
+  "seed": "layout-check",
+  "frequency": "rare",
+  "core": false,
+  "layoutCheck": "cheering",
+  "story": "Screens/Habit partners"
+ },
+ {
   "id": "goals",
   "route": "goals",
   "kind": "screen",

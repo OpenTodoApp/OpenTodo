@@ -1752,6 +1752,10 @@
       "409",
       "listed"
     ],
+    "already_waved": [
+      "409",
+      "listed"
+    ],
     "assistant_busy": [
       "503",
       "listed"
@@ -1968,6 +1972,10 @@
       "409",
       "listed"
     ],
+    "habit_shared": [
+      "409",
+      "listed"
+    ],
     "host_managed": [
       "403",
       "listed"
@@ -2155,6 +2163,10 @@
       "409",
       "listed"
     ],
+    "not_a_habit": [
+      "400",
+      "listed"
+    ],
     "not_a_member": [
       "400",
       "409",
@@ -2198,6 +2210,10 @@
     ],
     "note_required": [
       "400",
+      "listed"
+    ],
+    "nothing_to_do": [
+      "409",
       "listed"
     ],
     "oidc_disabled": [
@@ -4338,6 +4354,58 @@
     "DELETE /api/v1/goals/{id}": {
       "policy": "signed-in"
     },
+    "DELETE /api/v1/habit-partners/{id}": {
+      "policy": "signed-in.session-only",
+      "response": {
+        "partners": "array",
+        "partners[].cheers": "array",
+        "partners[].cheers[].created_at": "number",
+        "partners[].cheers[].id": "string",
+        "partners[].cheers[].kind": "string",
+        "partners[].cheers[].mine": "boolean",
+        "partners[].cheers[].open": "boolean",
+        "partners[].cheers[].opened_at": "number",
+        "partners[].cheers[].opens_in": "number",
+        "partners[].cheers[].text": "string",
+        "partners[].cheers[].thanked": "boolean",
+        "partners[].days_together": "number",
+        "partners[].expires_at": "number",
+        "partners[].habit": "object|null",
+        "partners[].habit.amount": "number",
+        "partners[].habit.color": "string",
+        "partners[].habit.days": "array",
+        "partners[].habit.days[].date": "string",
+        "partners[].habit.days[].state": "string",
+        "partners[].habit.kept_days": "number",
+        "partners[].habit.period": "string",
+        "partners[].habit.rule": "string",
+        "partners[].habit.streak": "number",
+        "partners[].habit.target": "number",
+        "partners[].habit.title": "string",
+        "partners[].habit.today": "string",
+        "partners[].habit.today_state": "string",
+        "partners[].habit.unit": "string",
+        "partners[].habit_id": "string|null",
+        "partners[].id": "string",
+        "partners[].invited": "object|null",
+        "partners[].invited.color": "string",
+        "partners[].invited.period": "string",
+        "partners[].invited.rule": "string",
+        "partners[].invited.target": "number",
+        "partners[].invited.title": "string",
+        "partners[].mode": "string",
+        "partners[].person": "object",
+        "partners[].person.avatar_version": "number",
+        "partners[].person.email": "string",
+        "partners[].person.id": "string",
+        "partners[].person.name": "string",
+        "partners[].status": "string",
+        "partners[].waved_today": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "DELETE /api/v1/invitations/{id}": {
       "policy": "admins-only.credential"
     },
@@ -5597,6 +5665,58 @@
         "title": "objective_title",
         "weight": "number"
       }
+    },
+    "GET /api/v1/habit-partners": {
+      "policy": "signed-in.session-only",
+      "response": {
+        "partners": "array",
+        "partners[].cheers": "array",
+        "partners[].cheers[].created_at": "number",
+        "partners[].cheers[].id": "string",
+        "partners[].cheers[].kind": "string",
+        "partners[].cheers[].mine": "boolean",
+        "partners[].cheers[].open": "boolean",
+        "partners[].cheers[].opened_at": "number",
+        "partners[].cheers[].opens_in": "number",
+        "partners[].cheers[].text": "string",
+        "partners[].cheers[].thanked": "boolean",
+        "partners[].days_together": "number",
+        "partners[].expires_at": "number",
+        "partners[].habit": "object|null",
+        "partners[].habit.amount": "number",
+        "partners[].habit.color": "string",
+        "partners[].habit.days": "array",
+        "partners[].habit.days[].date": "string",
+        "partners[].habit.days[].state": "string",
+        "partners[].habit.kept_days": "number",
+        "partners[].habit.period": "string",
+        "partners[].habit.rule": "string",
+        "partners[].habit.streak": "number",
+        "partners[].habit.target": "number",
+        "partners[].habit.title": "string",
+        "partners[].habit.today": "string",
+        "partners[].habit.today_state": "string",
+        "partners[].habit.unit": "string",
+        "partners[].habit_id": "string|null",
+        "partners[].id": "string",
+        "partners[].invited": "object|null",
+        "partners[].invited.color": "string",
+        "partners[].invited.period": "string",
+        "partners[].invited.rule": "string",
+        "partners[].invited.target": "number",
+        "partners[].invited.title": "string",
+        "partners[].mode": "string",
+        "partners[].person": "object",
+        "partners[].person.avatar_version": "number",
+        "partners[].person.email": "string",
+        "partners[].person.id": "string",
+        "partners[].person.name": "string",
+        "partners[].status": "string",
+        "partners[].waved_today": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/habits": {
       "policy": "signed-in",
@@ -10407,10 +10527,187 @@
         "weight": "number"
       }
     },
+    "POST /api/v1/habit-partners/{id}/accept": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "habit_id": "string"
+      },
+      "response": {
+        "partners": "array",
+        "partners[].cheers": "array",
+        "partners[].cheers[].created_at": "number",
+        "partners[].cheers[].id": "string",
+        "partners[].cheers[].kind": "string",
+        "partners[].cheers[].mine": "boolean",
+        "partners[].cheers[].open": "boolean",
+        "partners[].cheers[].opened_at": "number",
+        "partners[].cheers[].opens_in": "number",
+        "partners[].cheers[].text": "string",
+        "partners[].cheers[].thanked": "boolean",
+        "partners[].days_together": "number",
+        "partners[].expires_at": "number",
+        "partners[].habit": "object|null",
+        "partners[].habit.amount": "number",
+        "partners[].habit.color": "string",
+        "partners[].habit.days": "array",
+        "partners[].habit.days[].date": "string",
+        "partners[].habit.days[].state": "string",
+        "partners[].habit.kept_days": "number",
+        "partners[].habit.period": "string",
+        "partners[].habit.rule": "string",
+        "partners[].habit.streak": "number",
+        "partners[].habit.target": "number",
+        "partners[].habit.title": "string",
+        "partners[].habit.today": "string",
+        "partners[].habit.today_state": "string",
+        "partners[].habit.unit": "string",
+        "partners[].habit_id": "string|null",
+        "partners[].id": "string",
+        "partners[].invited": "object|null",
+        "partners[].invited.color": "string",
+        "partners[].invited.period": "string",
+        "partners[].invited.rule": "string",
+        "partners[].invited.target": "number",
+        "partners[].invited.title": "string",
+        "partners[].mode": "string",
+        "partners[].person": "object",
+        "partners[].person.avatar_version": "number",
+        "partners[].person.email": "string",
+        "partners[].person.id": "string",
+        "partners[].person.name": "string",
+        "partners[].status": "string",
+        "partners[].waved_today": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "POST /api/v1/habit-partners/{id}/cheers": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "after_days": "number",
+        "kind": "string",
+        "text": "string"
+      },
+      "response": {
+        "partners": "array",
+        "partners[].cheers": "array",
+        "partners[].cheers[].created_at": "number",
+        "partners[].cheers[].id": "string",
+        "partners[].cheers[].kind": "string",
+        "partners[].cheers[].mine": "boolean",
+        "partners[].cheers[].open": "boolean",
+        "partners[].cheers[].opened_at": "number",
+        "partners[].cheers[].opens_in": "number",
+        "partners[].cheers[].text": "string",
+        "partners[].cheers[].thanked": "boolean",
+        "partners[].days_together": "number",
+        "partners[].expires_at": "number",
+        "partners[].habit": "object|null",
+        "partners[].habit.amount": "number",
+        "partners[].habit.color": "string",
+        "partners[].habit.days": "array",
+        "partners[].habit.days[].date": "string",
+        "partners[].habit.days[].state": "string",
+        "partners[].habit.kept_days": "number",
+        "partners[].habit.period": "string",
+        "partners[].habit.rule": "string",
+        "partners[].habit.streak": "number",
+        "partners[].habit.target": "number",
+        "partners[].habit.title": "string",
+        "partners[].habit.today": "string",
+        "partners[].habit.today_state": "string",
+        "partners[].habit.unit": "string",
+        "partners[].habit_id": "string|null",
+        "partners[].id": "string",
+        "partners[].invited": "object|null",
+        "partners[].invited.color": "string",
+        "partners[].invited.period": "string",
+        "partners[].invited.rule": "string",
+        "partners[].invited.target": "number",
+        "partners[].invited.title": "string",
+        "partners[].mode": "string",
+        "partners[].person": "object",
+        "partners[].person.avatar_version": "number",
+        "partners[].person.email": "string",
+        "partners[].person.id": "string",
+        "partners[].person.name": "string",
+        "partners[].status": "string",
+        "partners[].waved_today": "boolean"
+      },
+      "statuses": [
+        "201"
+      ]
+    },
+    "POST /api/v1/habit-partners/{id}/cheers/{cheerId}/thanks": {
+      "policy": "signed-in.session-only",
+      "response": {
+        "partners": "array",
+        "partners[].cheers": "array",
+        "partners[].cheers[].created_at": "number",
+        "partners[].cheers[].id": "string",
+        "partners[].cheers[].kind": "string",
+        "partners[].cheers[].mine": "boolean",
+        "partners[].cheers[].open": "boolean",
+        "partners[].cheers[].opened_at": "number",
+        "partners[].cheers[].opens_in": "number",
+        "partners[].cheers[].text": "string",
+        "partners[].cheers[].thanked": "boolean",
+        "partners[].days_together": "number",
+        "partners[].expires_at": "number",
+        "partners[].habit": "object|null",
+        "partners[].habit.amount": "number",
+        "partners[].habit.color": "string",
+        "partners[].habit.days": "array",
+        "partners[].habit.days[].date": "string",
+        "partners[].habit.days[].state": "string",
+        "partners[].habit.kept_days": "number",
+        "partners[].habit.period": "string",
+        "partners[].habit.rule": "string",
+        "partners[].habit.streak": "number",
+        "partners[].habit.target": "number",
+        "partners[].habit.title": "string",
+        "partners[].habit.today": "string",
+        "partners[].habit.today_state": "string",
+        "partners[].habit.unit": "string",
+        "partners[].habit_id": "string|null",
+        "partners[].id": "string",
+        "partners[].invited": "object|null",
+        "partners[].invited.color": "string",
+        "partners[].invited.period": "string",
+        "partners[].invited.rule": "string",
+        "partners[].invited.target": "number",
+        "partners[].invited.title": "string",
+        "partners[].mode": "string",
+        "partners[].person": "object",
+        "partners[].person.avatar_version": "number",
+        "partners[].person.email": "string",
+        "partners[].person.id": "string",
+        "partners[].person.name": "string",
+        "partners[].status": "string",
+        "partners[].waved_today": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "POST /api/v1/habits/{id}/log": {
       "policy": "signed-in",
       "statuses": [
         "200"
+      ]
+    },
+    "POST /api/v1/habits/{id}/partners": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "email": "string",
+        "mode": "string"
+      },
+      "response": {
+        "pending": "boolean"
+      },
+      "statuses": [
+        "202"
       ]
     },
     "POST /api/v1/import": {
