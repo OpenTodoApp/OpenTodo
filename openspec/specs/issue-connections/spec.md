@@ -86,7 +86,7 @@ A connection SHALL have a provider (one of the providers in "Providers"); a host
 - **THEN** the connection's host is `https://linear.app`
 
 ### Requirement: Filter
-A connection's filter SHALL have a `scope`: `assigned` (issues assigned to the token's account, the default) or `repositories` (issues assigned to the account in at most 20 listed entries, each in the provider's shape from "Providers"), and at most 10 label names that an issue must all carry to match; a provider without labels SHALL refuse a label filter. Pull requests and merge requests SHALL never match.
+A connection's filter SHALL have a `scope`: `assigned` (issues assigned to the token's account, the default) `repositories` (issues assigned to the account in at most 20 listed entries, each in the provider's shape from "Providers"), or `all` (every issue of at most 20 listed entries, whoever it is assigned to; only for `github`, `gitlab` and `gitea`, any other provider SHALL answer a 400 `invalid_input` error naming `scope`), and at most 10 label names that an issue must all carry to match; a provider without labels SHALL refuse a label filter. Pull requests and merge requests SHALL never match.
 
 #### Scenario: Repository scope with a label
 - **WHEN** the filter is `{"scope": "repositories", "repositories": ["acme/web"], "labels": ["bug"]}`
@@ -107,6 +107,14 @@ A connection's filter SHALL have a `scope`: `assigned` (issues assigned to the t
 #### Scenario: Label filter without labels
 - **WHEN** a user sets a label filter on a `redmine` or `openproject` connection
 - **THEN** the response is a 400 `invalid_input` error naming `labels`
+
+#### Scenario: Every issue of a repository
+- **WHEN** a GitHub connection's filter is `{"scope": "all", "repositories": ["acme/web"], "labels": []}` and `acme/web` has an open issue assigned to nobody
+- **THEN** that issue becomes a task, as do the open issues assigned to anyone else
+
+#### Scenario: Every issue where the provider cannot
+- **WHEN** a user sets the scope `all` on a `jira` connection
+- **THEN** the response is a 400 `invalid_input` error naming `scope`
 
 ### Requirement: Write-only token
 The token SHALL be accepted on create and as `token` on `PATCH`, SHALL never be returned by any route, command or resource, and SHALL be reported only as `token_set: true`. Replacing the token SHALL restart a connection stopped for a token reason.

@@ -195,6 +195,14 @@ describe('issues panel', () => {
     const bar = editor.querySelector('[data-issue-actions]')!
     expect(bar.className).toContain('sticky')
     expect(buttons(bar).map((b) => b.textContent)).toEqual(['Cancel', 'Test', 'Connect'])
+    // GitHub, GitLab and Gitea offer every issue of the listed repositories (#3613); Jira does not, and falls back.
+    const which = () => editor.querySelector<HTMLSelectElement>('select[aria-label="Which issues"]')!
+    await choose(which(), 'all')
+    expect(editor.querySelector('input[aria-label="Repositories or projects"]')).not.toBeNull()
+    await choose(service, 'jira')
+    expect([...which().options].map((o) => o.value)).toEqual(['assigned', 'repositories'])
+    expect(which().value).toBe('repositories')
+    await choose(service, 'github')
     // GitLab makes the host editable.
     await choose(service, 'gitlab')
     expect(editor.querySelector<HTMLInputElement>('input[aria-label="Host"]')!.readOnly).toBe(false)
@@ -215,6 +223,9 @@ describe('issues panel', () => {
     expect(stateLine({ ...healthy, state: 'stopped', stopped_reason: 'token_missing' }, NOW)).toBe('No token is stored, for example after a restore. Enter it again.')
     expect(stateLine({ ...healthy, state: 'pending', last_success_at: null }, NOW)).toBe('Waiting for the first poll')
     expect(filterText({ ...healthy, filter: { scope: 'assigned', repositories: [], labels: [] } })).toBe('Assigned to you')
+    // Every issue of the listed repositories (#3613).
+    expect(filterText({ ...healthy, filter: { scope: 'all', repositories: ['acme/web', 'acme/api'], labels: [] } })).toBe('All issues · 2 repositories')
+    expect(draftBody({ ...draftOf(healthy), scope: 'all', repositories: 'acme/web' }).filter).toMatchObject({ scope: 'all', repositories: ['acme/web'] })
     const edit = draftBody(draftOf(healthy))
     expect('token' in edit).toBe(false)
     expect(edit.filter).toEqual(healthy.filter)

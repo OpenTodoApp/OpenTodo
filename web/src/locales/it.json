@@ -8417,5 +8417,7 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android può frenare OpenTodo in background, quindi i promemoria impostati su altri dispositivi possono arrivare in ritardo. Imposta l'uso della batteria di OpenTodo su Senza restrizioni.",
   "Go to start view": "Vai alla vista iniziale",
   "Go to your start view: the screen this device opens on launch": "Vai alla tua vista iniziale: la schermata che questo dispositivo apre all’avvio",
-  "{done}. Next: {when}": "{done}. Prossima: {when}"
+  "{done}. Next: {when}": "{done}. Prossima: {when}",
+  "All issues": "Tutte le issue",
+  "All issues in these repositories": "Tutte le issue di questi repository"
 }

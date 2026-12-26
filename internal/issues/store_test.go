@@ -68,11 +68,20 @@ func TestIntervalAndFilterBounds(t *testing.T) {
 		{Filter{Scope: "everything"}, "scope"},
 		{Filter{Scope: ScopeRepositories}, "repositories"},
 		{Filter{Scope: ScopeRepositories, Repositories: []string{"no-slash"}}, "repositories"},
+		{Filter{Scope: ScopeAll}, "repositories"},
 	} {
 		err := c.f.Normalize().Validate(GitHub)
 		if !errors.As(err, &fe) || fe.Field != c.field {
 			t.Errorf("%+v: %v", c.f, err)
 		}
+	}
+	// Every issue of a repository (#3613): GitHub, GitLab and Gitea only.
+	all := Filter{Scope: ScopeAll, Repositories: []string{"acme/web"}}.Normalize()
+	if err := all.Validate(GitHub); err != nil {
+		t.Fatalf("all on GitHub = %v", err)
+	}
+	if err := (Filter{Scope: ScopeAll, Repositories: []string{"WEB"}}).Validate(Jira); !errors.As(err, &fe) || fe.Field != "scope" {
+		t.Fatalf("all on Jira = %v", err)
 	}
 	f := Filter{Scope: ScopeRepositories, Repositories: []string{" acme/web ", "", "ACME/web"}, Labels: []string{"bug"}}.Normalize()
 	if f.Validate(GitHub) != nil || len(f.Repositories) != 1 || f.Repositories[0] != "acme/web" {

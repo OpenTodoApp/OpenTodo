@@ -72,7 +72,9 @@ func (g *gitlabClient) List(ctx context.Context, r Request) (*Page, error) {
 		q.Set("scope", "assigned_to_me")
 	} else {
 		path = "/projects/" + url.PathEscape(r.Repo) + "/issues"
-		q.Set("assignee_username", r.Login)
+		if r.Login != "" {
+			q.Set("assignee_username", r.Login)
+		}
 	}
 	resp, err := g.api.get(ctx, path, q, r.ETag)
 	if err != nil {
