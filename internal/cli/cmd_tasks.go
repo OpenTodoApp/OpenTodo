@@ -675,12 +675,19 @@ func cmdAdd(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	if err := f.plan.fill(ctx, a, c, set, body, func() ([]task, error) { return c.tasks(ctx) }); err != nil {
 		return err
 	}
+	completeAfter := false
 	if f.done {
 		// Created completed now in the one request; the server records who completed it.
 		// Recurrence and reminder phrases a --natural title held stay out.
 		delete(body, "recurrence")
 		phrases = nil
-		body["completed_at"] = a.Now().UnixMilli()
+		// An agent token may not create a task already completed (GitHub issue 3648):
+		// it creates the task open and completes it right after, as `ot done` does.
+		if a.agentToken(ctx, c) {
+			completeAfter = true
+		} else {
+			body["completed_at"] = a.Now().UnixMilli()
+		}
 	}
 	if err := markReuse(ctx, c, body, f.fresh || f.done || len(f.links) > 0); err != nil {
 		return err
@@ -691,6 +698,15 @@ func cmdAdd(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	}
 	var created task
 	_ = json.Unmarshal(raw, &created)
+	if completeAfter {
+		var done map[string]string
+		if set["idempotency-key"] {
+			done = map[string]string{"Idempotency-Key": *key + ".done"}
+		}
+		if raw, _, err = c.do(ctx, "PATCH", "/tasks/"+created.ID, map[string]any{"completed_at": a.Now().UnixMilli()}, done); err != nil {
+			return err
+		}
+	}
 	waiting, err := a.createReminders(ctx, c, created.ID, body, phrases, set["idempotency-key"], *key)
 	if err != nil {
 		return err
@@ -710,6 +726,22 @@ func cmdAdd(a *App, ctx context.Context, g *globalFlags, args []string) error {
 		fmt.Fprintf(a.Stderr, "%d reminder(s) will fire once the task has a due date\n", waiting)
 	}
 	return nil
+}
+
+// agentToken reports whether this run authenticates with an agent token, learning
+// the scope from GET /api/v1/me once per run as the write gate does.
+func (a *App) agentToken(ctx context.Context, c *client) bool {
+	if a.gate == nil || c.token == "" {
+		return false
+	}
+	if !a.gate.scopeKnown {
+		_, cred, err := c.meAuth(ctx)
+		if err != nil {
+			return false
+		}
+		a.gate.cred, a.gate.scopeKnown = cred, true
+	}
+	return a.gate.cred.Scope == "agent"
 }
 
 // defaultReminderQuery asks the server to add the account's default reminder
