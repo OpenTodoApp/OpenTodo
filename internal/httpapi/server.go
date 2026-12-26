@@ -35,6 +35,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/mcpoauth"
 	"github.com/OpenTodoApp/opentodo/internal/notify"
 	"github.com/OpenTodoApp/opentodo/internal/oidc"
+	"github.com/OpenTodoApp/opentodo/internal/partners"
 	"github.com/OpenTodoApp/opentodo/internal/push"
 	"github.com/OpenTodoApp/opentodo/internal/relay"
 	"github.com/OpenTodoApp/opentodo/internal/rules"
@@ -259,6 +260,9 @@ type Server struct {
 	// per actor (memberAddsPerHour): an add answers whether an account exists
 	// and needs no consent, so it must not be usable to list accounts or spam.
 	memberAddLimiter *rateLimiter
+	// partners are the habit partners and their cheers (OpenSpec change
+	// habit-partners); see habitpartners.go.
+	partners *partners.Service
 	// demo is set on a demo instance (OpenSpec `demo-mode`); see demo.go.
 	demo *demo.Service
 	// assistant is the in-app assistant (OpenSpec `in-app-assistant`); see

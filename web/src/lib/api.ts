@@ -1,3 +1,4 @@
+import type { HabitMessage, HabitPartnerMode, HabitPartners } from './habitPartners'
 import { errorMessage } from './i18n/errors'
 import { t } from './i18n/catalog'
 import { fetchWithTimeout, FileReadError, NetworkError, RequestTimeoutError, timeouts } from './http'
@@ -372,6 +373,16 @@ export const api = {
   cancelProjectInvitation: (projectId: string, invitationId: string) =>
     request<void>('DELETE', `/api/v1/projects/${encodeURIComponent(projectId)}/member-invitations/${encodeURIComponent(invitationId)}`),
   // Membership invitations sent to this account (member-add-consent).
+  // Habit partners (habit-partners): server state, every answer the caller's whole list.
+  listHabitPartners: () => request<HabitPartners>('GET', '/api/v1/habit-partners'),
+  inviteHabitPartner: (habitId: string, email: string, mode: HabitPartnerMode) =>
+    request<{ pending: true }>('POST', `/api/v1/habits/${encodeURIComponent(habitId)}/partners`, { email, mode }),
+  acceptHabitPartner: (id: string, habitId?: string) =>
+    request<HabitPartners>('POST', `/api/v1/habit-partners/${encodeURIComponent(id)}/accept`, habitId ? { habit_id: habitId } : {}),
+  endHabitPartner: (id: string) => request<HabitPartners>('DELETE', `/api/v1/habit-partners/${encodeURIComponent(id)}`),
+  sendHabitCheer: (id: string, message: HabitMessage) => request<HabitPartners>('POST', `/api/v1/habit-partners/${encodeURIComponent(id)}/cheers`, message),
+  thankHabitCheer: (id: string, cheerId: string) =>
+    request<HabitPartners>('POST', `/api/v1/habit-partners/${encodeURIComponent(id)}/cheers/${encodeURIComponent(cheerId)}/thanks`),
   listMemberInvitations: () => request<{ invitations: MemberInvitation[] }>('GET', '/api/v1/me/member-invitations'),
   acceptMemberInvitation: (id: string) =>
     request<{ kind: MemberInvitation['kind']; targetId: string; role: MemberInvitation['role'] }>('POST', `/api/v1/me/member-invitations/${encodeURIComponent(id)}/accept`, {}),

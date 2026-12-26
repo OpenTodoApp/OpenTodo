@@ -163,6 +163,20 @@ func notePage(p string) bool {
 	return len(parts) >= 2 && parts[1] == "page"
 }
 
+// habitPartners matches /api/v1/habit-partners[/...] and
+// /api/v1/habits/{id}/partners (OpenSpec change habit-partners).
+func habitPartners(p string) bool {
+	if prefix("/api/v1/habit-partners")(p) {
+		return true
+	}
+	rest, ok := strings.CutPrefix(p, "/api/v1/habits/")
+	if !ok {
+		return false
+	}
+	parts := strings.Split(rest, "/")
+	return len(parts) >= 2 && parts[1] == "partners"
+}
+
 // demoRules is the lock-down list of design D4. Everything not listed (tasks,
 // projects, labels, views, sections, reminders, comments, sync, export, trash,
 // history, notifications) works as usual; rate limits stay in place.
@@ -204,6 +218,8 @@ var demoRules = []demoRule{
 	// An away period plans over every series of the account (away-periods):
 	// heavy on purpose and of no use in a sandbox.
 	{"Away periods", true, exact("/api/v1/away")},
+	// Partners join two accounts (habit-partners): every method.
+	{"Habit partners", false, habitPartners},
 	// Public links publish data to anyone (public-links D9): every method.
 	{"Public links", false, projectPublicLinks},
 	{"Public links", false, prefix("/api/v1/public")},
