@@ -1121,6 +1121,12 @@ export const SETTINGS_COPY = {
     description: msg('Each workspace has its own projects, labels and views, and its own people.'),
   },
   'workspace-identity': { title: msg('Name and colour'), icon: 'palette' },
+  // A workspace's own priority names (priority-names-per-workspace D3): personal, synced user_prefs.
+  'workspace-priorities': {
+    title: msg('Priorities'),
+    icon: 'flag',
+    description: msg('Your names for the levels in this workspace. Only you see them.'),
+  },
   'workspace-members': {
     title: msg('Members'),
     icon: 'users',

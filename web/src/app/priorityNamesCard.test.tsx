@@ -12,7 +12,8 @@ import { priorityAccessibleName, priorityName } from '../lib/priority'
 import type { User } from '../lib/types'
 import { click, render, waitFor } from '../ui/test-utils'
 import { DateTimePrefsProvider, useDateTimeFormat } from './DateTimePrefsProvider'
-import { PrioritiesSection, PrioritiesView } from './PrioritiesSettings'
+import { PrioritiesSection, PrioritiesView, WorkspacePrioritiesSection } from './PrioritiesSettings'
+import { ALL_WORKSPACES, switchTo } from '../lib/workspaces'
 import { searchSettingsRanked } from './settingsIndex'
 
 const member: User = { id: 'u1', email: 'sam@example.com', name: 'Sam', role: 'member', createdAt: 1 }
@@ -105,5 +106,49 @@ describe('the Priorities card', () => {
       const general = searchSettingsRanked(q, member).filter((h) => h.section.id === 'general')
       expect(general.map((h) => h.entry.anchor), q).toContain('priorities-heading')
     }
+  })
+})
+
+describe('a workspace\'s Priorities card (priority-names-per-workspace)', () => {
+  const ws = (id: string, name: string, isDefault = false) => ({ id, name, icon: '', color: '', default: isDefault, role: 'member' as const, ownerId: 'u2' })
+  const wsField = (n: number) => document.querySelector<HTMLInputElement>(`#workspace-priority-name-${n}`)!
+  const probe = () => document.querySelector('[data-probe]')?.textContent
+
+  it('names follow the current workspace, inherit the general ones, All workspaces uses the general ones; Reset clears this workspace only', async () => {
+    await db.workspaces.bulkPut([ws('personal', 'Personal', true), ws('orders', 'Orders')])
+    await db.userPrefs.put({ id: 'me', priority_name_1: 'Urgent', priority_name_2: 'Important', workspace_priority_names: JSON.stringify({ other: ['Kept', '', '', ''] }) } as never)
+    await switchTo('orders')
+    const r = await render(<DateTimePrefsProvider><WorkspacePrioritiesSection workspace="orders" /><Probe /></DateTimePrefsProvider>)
+    await waitFor(() => !!wsField(1), 'fields')
+    expect(wsField(1).placeholder).toBe('Urgent')
+    expect(wsField(3).placeholder).toBe('Priority 3')
+    expect(wsField(4).placeholder).toBe('No priority')
+
+    await typeInto(wsField(1), 'Paid')
+    await waitFor(() => probe() === 'Paid|Important|Priority 3|No priority', 'orders names')
+    expect(JSON.parse((await db.userPrefs.get('me'))!.workspace_priority_names!)).toEqual({ orders: ['Paid', '', '', ''], other: ['Kept', '', '', ''] })
+    expect((await db.userPrefs.get('me'))?.priority_name_1).toBe('Urgent')
+
+    await act(async () => { await switchTo('personal') })
+    await waitFor(() => probe() === 'Urgent|Important|Priority 3|No priority', 'personal names')
+    await act(async () => { await switchTo(ALL_WORKSPACES) })
+    await waitFor(() => probe() === 'Urgent|Important|Priority 3|No priority', 'all workspaces')
+
+    await act(async () => { await switchTo('orders') })
+    await waitFor(() => probe() === 'Paid|Important|Priority 3|No priority', 'back in orders')
+    await click(document.querySelector<HTMLButtonElement>('[data-testid="workspace-priorities"] [data-priority-names-reset]')!)
+    await waitFor(async () => (await db.userPrefs.get('me'))?.workspace_priority_names === JSON.stringify({ other: ['Kept', '', '', ''] }), 'reset')
+    await waitFor(() => probe() === 'Urgent|Important|Priority 3|No priority', 'inherited again')
+    await r.unmount()
+  })
+
+  it('One workspace: no card', async () => {
+    await db.workspaces.bulkPut([ws('personal', 'Personal', true), ws('orders', 'Orders')])
+    await db.userPrefs.put({ id: 'me' } as never)
+    const r = await render(<WorkspacePrioritiesSection workspace="personal" />)
+    await waitFor(() => !!document.querySelector('[data-testid="workspace-priorities"]'), 'two workspaces: the card')
+    await act(async () => { await db.workspaces.delete('orders') })
+    await waitFor(() => !document.querySelector('[data-testid="workspace-priorities"]'), 'one workspace: no card')
+    await r.unmount()
   })
 })

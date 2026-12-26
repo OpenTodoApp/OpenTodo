@@ -1121,6 +1121,13 @@ var Schema = map[string]map[string]Field{
 		// Workspaces left out of All workspaces (all-workspaces D3): a JSON
 		// array of ids, "" for none. Malformed reads as none. Not content.
 		"all_workspaces_hidden": {Kind: kString, Default: `""`},
+		// Priority names per workspace (OpenSpec change
+		// priority-names-per-workspace, design D1): a JSON object from workspace
+		// id to the four names ["p1","p2","p3","p4"]; "" in a slot inherits
+		// priority_name_<n>, "" for none. Clients read a malformed value as none,
+		// keep the ids they do not know and drop all-empty entries. User-written
+		// text (e2ee.ContentFields).
+		"workspace_priority_names": {Kind: kString, Default: `""`, Content: true},
 		// The away period (OpenSpec change away-periods, design D3): "" or
 		// "YYYY-MM-DD..YYYY-MM-DD", inclusive, followed by " quiet" when
 		// reminders and the digest are paused. One value, so two devices never

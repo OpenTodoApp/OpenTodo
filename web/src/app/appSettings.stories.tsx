@@ -56,6 +56,8 @@ export const DateAndTime: StoryObj = {
 // Priorities (priority-names): the defaults, then two names and one at the 24-character stop (a phone stacks the fields).
 export const Priorities: StoryObj = { render: () => <PrioritiesView names={['', '', '', '']} onChange={noop} onReset={noop} /> }
 export const PrioritiesNamed: StoryObj = { render: () => <PrioritiesView names={['Must', 'Should', 'Could, when there’s time', '']} onChange={noop} onReset={noop} /> }
+// A workspace's own names (priority-names-per-workspace): one named, the others empty with the general name as placeholder.
+export const PrioritiesWorkspace: StoryObj = { render: () => <PrioritiesView copy="workspace-priorities" names={['Paid', '', '', '']} placeholders={['Must', 'Should', 'Priority 3', 'No priority']} onChange={noop} onReset={noop} /> }
 export const NotificationsOn: StoryObj = { render: () => notif(push) }
 export const NotificationsBlocked: StoryObj = { render: () => notif({ ...push, enabled: false, permission: 'denied', subscription: null }) }
 export const NotificationsRenew: StoryObj = { render: () => notif({ ...push, needsRenewal: true, subscription: { ...push.subscription!, failures: 5, lastError: 'push service answered 410' } }, { kind: 'error', text: 'The push service refused the subscription.' }) }

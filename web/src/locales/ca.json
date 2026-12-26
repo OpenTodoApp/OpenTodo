@@ -8417,5 +8417,6 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android pot frenar OpenTodo en segon pla, i els recordatoris creats en altres dispositius poden arribar tard. Posa l'ús de la bateria d'OpenTodo a Sense restriccions.",
   "Go to start view": "Ves a la vista inicial",
   "Go to your start view: the screen this device opens on launch": "Ves a la vista inicial: la pantalla que obre aquest dispositiu en iniciar-se",
-  "{done}. Next: {when}": "{done}. Següent: {when}"
+  "{done}. Next: {when}": "{done}. Següent: {when}",
+  "Your names for the levels in this workspace. Only you see them.": "Els teus noms per als nivells en aquest espai de treball. Només els veus tu."
 }

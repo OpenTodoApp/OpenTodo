@@ -33,7 +33,7 @@ Encrypted, in your personal data (Inbox, your own projects, labels, saved views)
 | review | `tomorrow_note` (the line for tomorrow you leave when you [close the day](method/rhythms.md#close-the-day)) |
 | objective | `title` (a quarterly or weekly [objective](objectives.md)) |
 | memory | `text` (a fact the [assistant remembers](assistant-memory.md)) |
-| preferences | `priority_name_1` to `priority_name_4` (your [names for the priority levels](priorities.md); a task's priority itself stays a plaintext number) |
+| preferences | `priority_name_1` to `priority_name_4` and `workspace_priority_names` (your [names for the priority levels](priorities.md), also per workspace; a task's priority itself stays a plaintext number) |
 | note | `title`, `description` and `notes_doc` of a [standalone note](notes.md), and text appended to a note or a task (`appends.<id>`) |
 | routine | `name` of a [routine](routines.md) of your own (a routine of a shared project stays plaintext) |
 | calendar frame | `title` of a [frame](frames.md) |
