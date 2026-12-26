@@ -8417,5 +8417,17 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android, OpenTodo'yu arka planda kısıtlayabilir; bu yüzden diğer cihazlarda ayarlanan hatırlatıcılar geç gelebilir. OpenTodo'nun pil kullanımını Kısıtlanmamış olarak ayarlayın.",
   "Go to start view": "Başlangıç görünümüne git",
   "Go to your start view: the screen this device opens on launch": "Başlangıç görünümüne git: bu cihazın açılışta gösterdiği ekran",
-  "{done}. Next: {when}": "{done}. Sonraki: {when}"
+  "{done}. Next: {when}": "{done}. Sonraki: {when}",
+  "Avoid": "Kaçın",
+  "Build": "Oluştur",
+  "Clear slip": "İhlali kaldır",
+  "Clear slip for {title}": "{title} için ihlali kaldır",
+  "Habit type": "Alışkanlık türü",
+  "Log slip": "İhlal kaydet",
+  "Log slip for {title}": "{title} için ihlal kaydet",
+  "Slip cleared": "İhlal kaldırıldı",
+  "Slip logged": "İhlal kaydedildi",
+  "Slipped today": "Bugün ihlal edildi",
+  "e.g. No soda": "örn. Gazlı içecek yok",
+  "slipped": "ihlal edildi"
 }

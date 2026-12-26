@@ -789,6 +789,10 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 			continue
 		}
 		date, _ := localDue(d, loc)
+		// An avoidance habit's due date is its first-day anchor, never a task to do or late.
+		if habits.IsAvoid(t) {
+			continue
+		}
 		// A habit is never late (#2948, #3482): a day not kept is missed, and the
 		// habit is today's. A target habit is today's while its period's target is open.
 		if date < today && isTargetHabit(t) {

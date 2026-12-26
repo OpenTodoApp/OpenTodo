@@ -13,7 +13,7 @@ import type { Task } from '../../lib/types'
 import { Heatmap, type HeatDay } from '../review/charts'
 import { dayLabel } from './habitText'
 
-const LEVEL: Record<DayState, number> = { blank: 0, upcoming: 0, rest: 0, missed: 1, skipped: 2, tiny: 3, partial: 3, done: 4, pending: 5 }
+const LEVEL: Record<DayState, number> = { blank: 0, upcoming: 0, rest: 0, missed: 1, slipped: 1, skipped: 2, tiny: 3, partial: 3, done: 4, pending: 5 }
 const LEVELS = [
   'bg-sunken',
   'border border-dashed border-strong',
@@ -44,7 +44,7 @@ export function HabitYear({ series, rows, today, opts }: { series: Task; rows: r
     let kept = 0
     let of = 0
     for (const d of days) {
-      if (d.state === 'done' || d.state === 'tiny' || d.state === 'partial') { kept++; of++ } else if (d.state === 'missed') of++
+      if (d.state === 'done' || d.state === 'tiny' || d.state === 'partial') { kept++; of++ } else if (d.state === 'missed' || d.state === 'slipped') of++
     }
     return { weeks, states, kept, of }
   }, [series, rows, today, weekStart, opts])

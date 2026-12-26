@@ -8417,5 +8417,17 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android může OpenTodo na pozadí brzdit, takže připomenutí nastavená na jiných zařízeních mohou přijít pozdě. Nastavte využití baterie OpenTodo na Neomezeno.",
   "Go to start view": "Přejít na úvodní zobrazení",
   "Go to your start view: the screen this device opens on launch": "Přejít na úvodní zobrazení: obrazovku, kterou toto zařízení otevře po spuštění",
-  "{done}. Next: {when}": "{done}. Další: {when}"
+  "{done}. Next: {when}": "{done}. Další: {when}",
+  "Avoid": "Vyhnout se",
+  "Build": "Budovat",
+  "Clear slip": "Zrušit přešlap",
+  "Clear slip for {title}": "Zrušit přešlap pro {title}",
+  "Habit type": "Typ návyku",
+  "Log slip": "Zapsat přešlap",
+  "Log slip for {title}": "Zapsat přešlap pro {title}",
+  "Slip cleared": "Přešlap zrušen",
+  "Slip logged": "Přešlap zapsán",
+  "Slipped today": "Dnes přešlap",
+  "e.g. No soda": "např. Žádná limonáda",
+  "slipped": "přešlap"
 }

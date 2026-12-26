@@ -37,7 +37,7 @@ Under the month, the page shows the last 53 weeks as [Statistics](statistics.md)
 
 ## Fix a past day
 
-A past scheduled day in the thread or month grid opens **Done**, **Tiny version**, **Skipped** and **Clear**; for an overdue habit, every day up to yesterday. They record the day without moving the habit, except its overdue day, which moves it on. Clear removes the record: the day reads as missed. Each has one Undo and works offline. Days before the habit started and after today cannot be changed.
+A past scheduled day in the thread or month grid opens **Done**, **Tiny version**, **Skipped** and **Clear** (**Slipped**, **Skipped**, **Clear** when avoiding); for an overdue habit, every day up to yesterday. Only the overdue day moves the habit on. Clear removes the record: missed, or clean on an avoidance habit. Each has Undo and works offline. Days before the start or after today cannot change.
 
 ## Graduate a habit
 

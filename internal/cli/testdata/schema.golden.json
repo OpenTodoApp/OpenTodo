@@ -799,7 +799,7 @@
     },
     {
       "name": "habits log",
-      "summary": "log a habit for today or an earlier day (done unless --tiny, --skip or --clear) and print its new kept and strength",
+      "summary": "log a habit for today or an earlier day (done unless --tiny, --skip, --slipped or --clear) and print its new kept and strength",
       "args": [
         {
           "name": "ref",
@@ -824,9 +824,14 @@
           "description": "skip the day (keeps the streak)"
         },
         {
+          "name": "slipped",
+          "type": "bool",
+          "description": "log a slip on an avoidance habit (resets the streak)"
+        },
+        {
           "name": "clear",
           "type": "bool",
-          "description": "clear the day (reads as missed)"
+          "description": "clear the day (reads as missed, or clean for an avoidance habit)"
         },
         {
           "name": "note",
@@ -4146,6 +4151,13 @@
         },
         "encrypted": {
           "type": "boolean"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "avoid"
+          ],
+          "description": "present as \"avoid\" for an avoidance habit"
         }
       }
     },
@@ -4182,6 +4194,7 @@
                   "done",
                   "tiny",
                   "skipped",
+                  "slipped",
                   "missed",
                   "pending",
                   "upcoming"

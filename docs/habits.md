@@ -52,6 +52,6 @@ A day's note is an ordinary task note: formatted, [linked](note-links.md), searc
 
 ## Start a habit
 
-**New habit**, **Make it a habit** (in a task's menu) and **Edit** (on a habit's page) open one side panel: the title, how often (any rule as under **Repeat**), the tiny version, the routine trigger, the part of the day, **Remind me** (up to six times a day; a reminder's **Done** checks in) and the colour. A task without a rule gets `every day`; one repeating after completion asks for a calendar rule. **Make habits** turns a note's check-list lines into habits ([Notes to tasks](notes-to-tasks.md)).
+**New habit**, **Make it a habit** (in a task's menu) and **Edit** (on a habit's page) open one side panel: the title, **Habit type** (**Build** or **Avoid**), how often, the tiny version, the routine trigger, the part of the day, **Remind me** (up to six times a day) and the colour. **Avoid** habits count unlogged scheduled days as clean and only log slips (**Log slip** / **Clear slip**), never going overdue. **Make habits** turns a note's check-list lines into habits ([Notes to tasks](notes-to-tasks.md)).
 
 More in [A habit's days](habit-days.md), [Targets and amounts](habit-targets.md) and [Habits on a phone](habits-phone.md).

@@ -8417,5 +8417,17 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android 可能在背景限制 OpenTodo，在其他裝置設定的提醒可能會延遲送達。請將 OpenTodo 的電池用量設為「不受限制」。",
   "Go to start view": "前往起始檢視",
   "Go to your start view: the screen this device opens on launch": "前往起始檢視：此裝置啟動時開啟的畫面",
-  "{done}. Next: {when}": "{done}。下次：{when}"
+  "{done}. Next: {when}": "{done}。下次：{when}",
+  "Avoid": "戒除",
+  "Build": "養成",
+  "Clear slip": "清除失誤",
+  "Clear slip for {title}": "清除「{title}」的失誤",
+  "Habit type": "習慣類型",
+  "Log slip": "記錄失誤",
+  "Log slip for {title}": "記錄「{title}」的失誤",
+  "Slip cleared": "已清除失誤",
+  "Slip logged": "已記錄失誤",
+  "Slipped today": "今天失誤",
+  "e.g. No soda": "例如：不喝汽水",
+  "slipped": "失誤"
 }

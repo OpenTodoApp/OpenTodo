@@ -8417,5 +8417,17 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android pot frenar OpenTodo en segon pla, i els recordatoris creats en altres dispositius poden arribar tard. Posa l'ús de la bateria d'OpenTodo a Sense restriccions.",
   "Go to start view": "Ves a la vista inicial",
   "Go to your start view: the screen this device opens on launch": "Ves a la vista inicial: la pantalla que obre aquest dispositiu en iniciar-se",
-  "{done}. Next: {when}": "{done}. Següent: {when}"
+  "{done}. Next: {when}": "{done}. Següent: {when}",
+  "Avoid": "Evitar",
+  "Build": "Construir",
+  "Clear slip": "Esborra la relliscada",
+  "Clear slip for {title}": "Esborra la relliscada de {title}",
+  "Habit type": "Tipus d’hàbit",
+  "Log slip": "Anota una relliscada",
+  "Log slip for {title}": "Anota una relliscada de {title}",
+  "Slip cleared": "Relliscada esborrada",
+  "Slip logged": "Relliscada anotada",
+  "Slipped today": "Relliscada avui",
+  "e.g. No soda": "p. ex. Sense refrescos",
+  "slipped": "relliscada"
 }
