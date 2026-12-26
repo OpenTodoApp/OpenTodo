@@ -8417,5 +8417,17 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "O Android pode travar o OpenTodo em segundo plano, e os lembretes definidos noutros dispositivos podem chegar atrasados. Defina a utilização da bateria do OpenTodo como Sem restrições.",
   "Go to start view": "Ir para a vista inicial",
   "Go to your start view: the screen this device opens on launch": "Ir para a sua vista inicial: o ecrã que este dispositivo abre ao iniciar",
-  "{done}. Next: {when}": "{done}. Próxima: {when}"
+  "{done}. Next: {when}": "{done}. Próxima: {when}",
+  "Avoid": "Evitar",
+  "Build": "Criar",
+  "Clear slip": "Remover deslize",
+  "Clear slip for {title}": "Remover deslize de {title}",
+  "Habit type": "Tipo de hábito",
+  "Log slip": "Registar deslize",
+  "Log slip for {title}": "Registar deslize em {title}",
+  "Slip cleared": "Deslize removido",
+  "Slip logged": "Deslize registado",
+  "Slipped today": "Deslize hoje",
+  "e.g. No soda": "ex. Sem refrigerante",
+  "slipped": "deslize"
 }

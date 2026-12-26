@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Icon, IconButton, type IconName } from '../ui'
 import { addDaysISO, daysInMonth, logicalToday, weekday, weekdayLabel, monthName } from '../lib/dates'
-import { editableDay, monthGrid, shownState, type DayState, type HabitOptions } from '../lib/habits'
+import { editableDay, isAvoidHabit, monthGrid, shownState, type DayState, type HabitOptions } from '../lib/habits'
 import { noteDatesOf } from '../lib/habitNotes'
 import type { DayChoice } from '../lib/habitActions'
 import type { Task } from '../lib/types'
@@ -31,6 +31,8 @@ const CELL: Record<DayState, string> = {
   // Part of an amount (habit-targets D3): filled from the bottom, a dotted outline so it differs by shape.
   partial: 'border border-dotted border-success bg-[linear-gradient(0deg,var(--color-success-soft)_50%,transparent_50%)] text-default',
   skipped: 'border border-input bg-sunken text-muted',
+  // Avoidance habit slip (habit-avoidance D4): calm bordered cell with an x glyph.
+  slipped: 'border border-strong bg-sunken text-muted',
   // No danger colour for a missed day (habits-home "Forgiving measure"): a dashed outline.
   missed: 'border border-dashed border-strong bg-surface text-muted',
   // A target habit's day without a check-in (habit-targets D1): never missed, so no outline.
@@ -46,7 +48,7 @@ const HUED: Partial<Record<DayState, string>> = {
   partial: 'border border-dotted border-hue-solid bg-[linear-gradient(0deg,var(--hue-soft)_50%,transparent_50%)] text-default',
   pending: 'bg-hue-soft text-default',
 }
-const GLYPH: Partial<Record<DayState, IconName>> = { done: 'check', skipped: 'minus', pending: 'circle' }
+const GLYPH: Partial<Record<DayState, IconName>> = { done: 'check', skipped: 'minus', slipped: 'x', pending: 'circle' }
 
 function monthOf(iso: string): { year: number; month: number } {
   const [y, m] = iso.split('-').map(Number)
@@ -166,7 +168,7 @@ export function HabitHistory({ series, records, today = logicalToday(), onPick, 
                   ${cellOf(shownState(c, today))} ${c.today ? 'ring-1 ring-focus' : ''}`}
               >
                 {onPick && editableDay(c, today)
-                  ? <DayMenu cell={c} label={dayLabel(c.date, shownState(c, today), notes.has(c.date))} onPick={(choice) => onPick(c.date, choice)}
+                  ? <DayMenu cell={c} avoid={isAvoidHabit(series)} label={dayLabel(c.date, shownState(c, today), notes.has(c.date))} onPick={(choice) => onPick(c.date, choice)}
                     onNote={onNote ? () => onNote(c.date) : undefined}
                     trigger={<Glyph state={shownState(c, today)} date={c.date} />} triggerClassName={`flex ${hued ? 'h-full w-full' : 'h-6 w-6'} items-center justify-center rounded-chip`} />
                   : <Glyph state={shownState(c, today)} date={c.date} />}

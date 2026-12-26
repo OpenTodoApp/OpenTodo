@@ -10,18 +10,25 @@ import type { DayChoice } from '../../lib/habitActions'
 import { t } from '../../lib/i18n'
 import { ActionMenu, type ActionItem } from '../../ui'
 
-export function DayMenu({ cell, label, onPick, onNote, trigger, triggerClassName }: {
+export function DayMenu({ cell, label, onPick, onNote, avoid = false, trigger, triggerClassName }: {
   cell: Pick<DayCell, 'date' | 'state'>
   label: string
   onPick: (choice: DayChoice) => void
   /** Note (habit-notes D2): add or change the day's note; a day without a record asks for its state first. */
   onNote?: () => void
+  /** Avoidance habit (habit-avoidance D4): offers Slipped, Skipped, Clear (back to clean) and Note. */
+  avoid?: boolean
   trigger?: ReactNode
   triggerClassName?: string
 }) {
   const item = (id: Exclude<DayChoice, 'clear'>, text: string, state: string): ActionItem =>
     ({ kind: 'check', id, label: text, checked: cell.state === state, onSelect: () => onPick(cell.state === state ? 'clear' : id) })
-  const items: ActionItem[] = [
+  const items: ActionItem[] = avoid ? [
+    item('slipped', t('Slipped'), 'slipped'),
+    item('skipped', t('Skipped'), 'skipped'),
+    ...(cell.state === 'slipped' || cell.state === 'skipped' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear', { context: 'value' }), icon: 'x' as const, onSelect: () => onPick('clear') }] : []),
+    ...(onNote ? [{ kind: 'action' as const, id: 'note', label: t('Note…'), icon: 'pencil' as const, onSelect: onNote }] : []),
+  ] : [
     item('done', t('Done'), 'done'),
     item('tiny', t('Tiny version'), 'tiny'),
     item('skipped', t('Skipped'), 'skipped'),

@@ -47,6 +47,7 @@ describe('briefing facts', () => {
       view: 'today', today: fixtures.today, projects: [], dayLength: 480, notifications: [], closed: false, dayStart: 0,
       tasks: [
         task({ title: 'Gym', habit: true, habit_target: 2, habit_period: 'week', recurrence: 'every day', due: { date: '2026-10-15' } }),
+        task({ title: 'No soda', habit: true, habit_mode: 'avoid', recurrence: 'every day', due: { date: '2026-10-15' } }),
         task({ title: 'Read', habit: true, recurrence: 'every day', due: { date: '2026-10-15' } }),
         task({ title: 'Water', habit: true, habit_amount: 8, recurrence: 'every day', due: { date: '2026-10-15' } }),
         task({ title: 'Call the bank', due: { date: '2026-10-15' } }),

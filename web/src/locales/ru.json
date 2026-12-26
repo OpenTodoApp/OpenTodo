@@ -8417,5 +8417,17 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android может ограничивать OpenTodo в фоне, поэтому напоминания, заданные на других устройствах, могут приходить с опозданием. Установите для OpenTodo использование батареи «Без ограничений».",
   "Go to start view": "Перейти к начальному виду",
   "Go to your start view: the screen this device opens on launch": "Перейти к начальному виду: экран, который это устройство открывает при запуске",
-  "{done}. Next: {when}": "{done}. Следующий раз: {when}"
+  "{done}. Next: {when}": "{done}. Следующий раз: {when}",
+  "Avoid": "Избегать",
+  "Build": "Выработать",
+  "Clear slip": "Убрать срыв",
+  "Clear slip for {title}": "Убрать срыв для «{title}»",
+  "Habit type": "Тип привычки",
+  "Log slip": "Отметить срыв",
+  "Log slip for {title}": "Отметить срыв для «{title}»",
+  "Slip cleared": "Срыв убран",
+  "Slip logged": "Срыв отмечен",
+  "Slipped today": "Сегодня срыв",
+  "e.g. No soda": "напр. Без газировки",
+  "slipped": "срыв"
 }

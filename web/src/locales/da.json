@@ -8417,5 +8417,17 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android kan holde OpenTodo tilbage i baggrunden, så påmindelser sat på andre enheder kan komme for sent. Sæt OpenTodos batteriforbrug til Ubegrænset.",
   "Go to start view": "Gå til startvisning",
   "Go to your start view: the screen this device opens on launch": "Gå til din startvisning: den skærm, denne enhed åbner ved start",
-  "{done}. Next: {when}": "{done}. Næste: {when}"
+  "{done}. Next: {when}": "{done}. Næste: {when}",
+  "Avoid": "Undgå",
+  "Build": "Opbyg",
+  "Clear slip": "Ryd tilbagefald",
+  "Clear slip for {title}": "Ryd tilbagefald for {title}",
+  "Habit type": "Vanetype",
+  "Log slip": "Registrér tilbagefald",
+  "Log slip for {title}": "Registrér tilbagefald for {title}",
+  "Slip cleared": "Tilbagefald ryddet",
+  "Slip logged": "Tilbagefald registreret",
+  "Slipped today": "Tilbagefald i dag",
+  "e.g. No soda": "f.eks. Ingen sodavand",
+  "slipped": "tilbagefald"
 }

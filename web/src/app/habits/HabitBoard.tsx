@@ -4,7 +4,7 @@
 // the day. Today's mark checks in as the check button does; an earlier day's mark sets
 // or clears that day; every write is the one the rows and the habit's page make.
 import { useMemo, type KeyboardEvent } from 'react'
-import { editableDay, habitGoal, habitStats, shownState, threadDays, type DayCell, type HabitOptions } from '../../lib/habits'
+import { editableDay, habitGoal, habitStats, isAvoidHabit, shownState, threadDays, type DayCell, type HabitOptions } from '../../lib/habits'
 import { noteDatesOf } from '../../lib/habitNotes'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
@@ -53,9 +53,11 @@ function Day({ series, cell, today, check, goal, unit, note }: { series: Task; c
     return <span role="img" aria-label={name} data-board-cell={cell.date} data-state={cell.state} className="flex justify-center"><span className="h-1.5 w-1.5 rounded-full bg-(--border-color-strong)" /></span>
   }
   const share = goal > 0 ? Math.min(1, (cell.amount ?? 0) / goal) : undefined
+  const avoid = isAvoidHabit(series)
   const tap = () => {
-    if (isToday) return act(onCheck(series, check))
+    if (isToday) return act(onCheck(series, check, today))
     if (goal > 0) return openSetAmount(series.id, cell.date)
+    if (avoid) return act(pickDay(series.id, cell.date, cell.state === 'slipped' ? 'clear' : 'slipped'))
     act(pickDay(series.id, cell.date, kept ? 'clear' : 'done'))
   }
   return (
@@ -84,8 +86,9 @@ function BoardRow({ series, rows, today, opts, hue }: { series: Task; rows: read
     if (e.key === 'Enter') { e.preventDefault(); openHabit(series.id); return }
     if (e.key !== ' ') return
     e.preventDefault()
+    if (isAvoidHabit(series)) { act(onCheck(series, check, today)); return }
     if (check === 'kept' && e.shiftKey) return
-    act(check === 'kept' || !e.shiftKey ? onCheck(series, check) : checkInWithUndo(series.id, true))
+    act(check === 'kept' || !e.shiftKey ? onCheck(series, check, today) : checkInWithUndo(series.id, true))
   }
   return (
     <li tabIndex={0} onKeyDown={onKey} data-hue={hue} data-habit-row={series.id} data-board-row={series.id}

@@ -6,7 +6,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import { lazy } from '../../lib/lazy'
 import { graduate, resume } from '../../lib/habitActions'
-import { habitStats, isGraduated, keptDays } from '../../lib/habits'
+import { habitStats, isAvoidHabit, isGraduated, keptDays } from '../../lib/habits'
 import { trackAsHabit, useHabitsChoice, useHabitsEnabled } from '../../lib/habitPrefs'
 import { t } from '../../lib/i18n'
 import { mutate } from '../../lib/ops'
@@ -61,7 +61,7 @@ export function HabitSection({ task, related, today }: { task: Task; related: re
       )}
       {enabled && task.habit && graduated && (
         <div className="flex items-center gap-2" data-habit-graduated>
-          <p className="min-w-0 flex-1 text-meta text-muted">{t('Graduated')} · {t('{n, plural, one {Kept for # day} other {Kept for # days}}', { n: keptDays(task, related) })}</p>
+          <p className="min-w-0 flex-1 text-meta text-muted">{t('Graduated')} · {t('{n, plural, one {Kept for # day} other {Kept for # days}}', { n: keptDays(task, related, undefined, today) })}</p>
           <Button size="sm" variant="secondary" onClick={() => undo(resume(task.id))} data-resume>{t('Resume')}</Button>
         </div>
       )}
@@ -71,7 +71,7 @@ export function HabitSection({ task, related, today }: { task: Task; related: re
             {t('Strength {strength}', { strength: stats.strength })} · {t('{kept} of last {of}', { kept: stats.kept, of: stats.keptOf })} · {t('Streak {current} · Best {best}', { current: stats.current, best: stats.best })}
             {stats.backOnTrack ? ` · ${t('Back on track')}` : stats.overdue ? ` · ${t('at risk')}` : ''}
           </p>
-          <HabitText task={task} field="habit_tiny" label={t('Tiny version')} placeholder={t('One page')} />
+          {!isAvoidHabit(task) && <HabitText task={task} field="habit_tiny" label={t('Tiny version')} placeholder={t('One page')} />}
           <HabitText task={task} field="habit_anchor" label={t('After')} placeholder={t('After dinner')} />
         </>
       )}

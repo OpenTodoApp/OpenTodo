@@ -23,7 +23,7 @@ func init() {
 			object([]string{"id"}, map[string]any{
 				"id":         map[string]any{"type": "string", "description": "Habit id (see list_habits)."},
 				"date":       map[string]any{"type": "string", "format": "date", "description": "Local day, YYYY-MM-DD. Default: today in timezone."},
-				"state":      map[string]any{"type": "string", "enum": []string{habits.LogDone, habits.LogTiny, habits.LogSkipped, habits.LogClear}, "description": "Required unless amount or set_amount is given."},
+				"state":      map[string]any{"type": "string", "enum": []string{habits.LogDone, habits.LogTiny, habits.LogSkipped, habits.LogSlipped, habits.LogClear}, "description": "Required unless amount or set_amount is given. Use slipped on an avoidance habit."},
 				"amount":     map[string]any{"type": "number", "exclusiveMinimum": 0, "description": "An amount habit only: how much to add to the day (1 glass)."},
 				"set_amount": map[string]any{"type": "number", "minimum": 0, "description": "An amount habit only: the day's exact amount."},
 				"note":       map[string]any{"type": "string", "maxLength": 2000, "description": "The day's check-in note (Markdown)."},
@@ -37,6 +37,7 @@ func init() {
 // habitProps are the schema properties of a habit's fields.
 func habitProps(props map[string]any) map[string]any {
 	props["habit"] = map[string]any{"type": "boolean", "description": "true tracks the task as a habit: needs a calendar recurrence (not after completion); a task without a due date gets its first date."}
+	props["habit_mode"] = map[string]any{"type": "string", "enum": []string{"avoid"}, "description": "Avoidance habit when \"avoid\": unlogged scheduled days count as clean and slips are logged with state \"slipped\". Empty string (default) is a build habit."}
 	props["habit_tiny"] = map[string]any{"type": "string", "maxLength": 200, "description": "The habit's tiny version, the smallest form that still counts (\"One page\")."}
 	props["habit_anchor"] = map[string]any{"type": "string", "maxLength": 200, "description": "The moment the habit follows (\"After dinner\")."}
 	props["habit_target"] = map[string]any{"type": "integer", "minimum": 0, "maximum": 31, "description": "A target habit: check-ins per habit_period (\"3 times a week\"), any day; the recurrence becomes every day. 0 removes the target."}
@@ -129,6 +130,11 @@ func habitPatch(p string, it args, c Caller, patch map[string]json.RawMessage, c
 			patch[f] = raw(v)
 		}
 	}
+	if mode, err := it.str("habit_mode"); err != nil || (mode != "" && mode != habits.ModeAvoid) {
+		return argErr(p + "habit_mode: must be empty or avoid")
+	} else if _, has := it["habit_mode"]; has {
+		patch["habit_mode"] = raw(mode)
+	}
 	v, ok := it["habit"]
 	if !ok {
 		return nil
@@ -185,9 +191,9 @@ func (r *Registry) planLogHabit(ctx context.Context, c Caller, a args, overlay C
 	case amount != nil && state != "":
 		return Plan{}, argErr("state: give state, amount or set_amount, not more than one")
 	case amount != nil:
-	case state == habits.LogDone, state == habits.LogTiny, state == habits.LogSkipped, state == habits.LogClear:
+	case state == habits.LogDone, state == habits.LogTiny, state == habits.LogSkipped, state == habits.LogSlipped, state == habits.LogClear:
 	default:
-		return Plan{}, argErr("state: must be done, tiny, skipped or clear (or give amount or set_amount)")
+		return Plan{}, argErr("state: must be done, tiny, skipped, slipped or clear (or give amount or set_amount)")
 	}
 	note, _, err := a.contentText(c, "note", false, 2000)
 	if err != nil {
@@ -224,6 +230,8 @@ func (r *Registry) planLogHabit(ctx context.Context, c Caller, a args, overlay C
 		return Plan{}, toolErr("invalid_input", "date: a day after today cannot be logged; nothing was changed")
 	case errors.Is(err, habits.ErrNotADay):
 		return Plan{}, toolErr("invalid_input", "date: not a scheduled day of the habit from its first one to today; nothing was changed")
+	case errors.Is(err, habits.ErrInvalidState):
+		return Plan{}, toolErr("invalid_input", "state: does not match the habit mode (use slipped, skipped or clear on an avoidance habit); nothing was changed")
 	case errors.Is(err, habits.ErrNotAHabit):
 		return Plan{}, toolErr("not_a_habit", "the task is not an open habit; nothing was changed")
 	case err != nil:

@@ -25,8 +25,8 @@ const isMark = (s: DayState) => s !== 'blank' && s !== 'upcoming'
 
 /** The line between two consecutive marked days. */
 export function linkOf(a: DayState, b: DayState): Link {
-  if (a === 'missed' && b === 'missed') return 'thin'
-  if (a === 'missed' || b === 'missed' || a === 'pending' || b === 'pending') return null
+  if ((a === 'missed' || a === 'slipped') && (b === 'missed' || b === 'slipped')) return 'thin'
+  if (a === 'missed' || b === 'missed' || a === 'slipped' || b === 'slipped' || a === 'pending' || b === 'pending') return null
   if (a === 'skipped' || b === 'skipped') return 'dotted'
   return isKept(a) && isKept(b) ? 'solid' : null
 }
@@ -64,6 +64,16 @@ function Mark({ cell, x, goal, step }: { cell: DayCell; x: number; goal?: number
       )
     case 'skipped':
       return <line x1={x - R} y1={y} x2={x + R} y2={y} strokeWidth={2} strokeLinecap="round" className="stroke-muted" data-mark="skipped" />
+    case 'slipped': {
+      const k = R * 0.55
+      return (
+        <g data-mark="slipped">
+          <circle cx={x} cy={y} r={R - 0.75} fill="none" strokeWidth={1.5} className="stroke-(--border-color-strong)" />
+          <line x1={x - k} y1={y - k} x2={x + k} y2={y + k} strokeWidth={1.5} strokeLinecap="round" className="stroke-muted" />
+          <line x1={x + k} y1={y - k} x2={x - k} y2={y + k} strokeWidth={1.5} strokeLinecap="round" className="stroke-muted" />
+        </g>
+      )
+    }
     case 'missed':
       return <circle cx={x} cy={y} r={R - 0.75} fill="none" strokeWidth={1.5} className="stroke-(--border-color-strong)" data-mark="missed" />
     case 'pending':
@@ -76,10 +86,10 @@ function Mark({ cell, x, goal, step }: { cell: DayCell; x: number; goal?: number
 /** A mark's radius: 5 at the thread's 24 px a day, in step below (the phone row's week, habits-complete D1). */
 const radius = (step: number) => Math.max(2.5, Math.round(step * 10 / 24) / 2)
 
-export function Thread({ days, today, onPick, onNote, notes, label, goal, unit, step: size = STEP }: {
+export function Thread({ days, today, onPick, onNote, notes, label, goal, unit, avoid = false, step: size = STEP }: {
   days: readonly DayCell[]
   today: string
-  /** Done, Tiny, Skipped or Clear chosen on a past scheduled day (D6); omitted where days are not editable (the strip). */
+  /** Done, Tiny, Skipped, Slipped or Clear chosen on a past scheduled day (D6); omitted where days are not editable (the strip). */
   onPick?: (date: string, choice: DayChoice) => void
   /** Note on a past day (habit-notes D2). */
   onNote?: (date: string) => void
@@ -89,6 +99,8 @@ export function Thread({ days, today, onPick, onNote, notes, label, goal, unit, 
   /** An amount habit's goal and unit (habit-targets D3): days fill by their share and read "5 of 8 glasses". */
   goal?: number
   unit?: string
+  /** Avoidance habit (habit-avoidance D4): day menu offers Slipped / Skipped / Clear. */
+  avoid?: boolean
   /** Pixels a day: 24, or smaller for a read-only week (the phone row). */
   step?: number
 }) {
@@ -118,7 +130,7 @@ export function Thread({ days, today, onPick, onNote, notes, label, goal, unit, 
           const name = threadDayLabel(d.date, shownState(d, today), !!notes?.has(d.date), goal && d.amount ? { amount: d.amount, goal, unit } : undefined)
           const editable = !!onPick && editableDay(d, today)
           return editable ? (
-            <DayMenu key={d.date} cell={d} label={name} onPick={(c) => onPick!(d.date, c)} onNote={onNote ? () => onNote(d.date) : undefined}
+            <DayMenu key={d.date} cell={d} avoid={avoid} label={name} onPick={(c) => onPick!(d.date, c)} onNote={onNote ? () => onNote(d.date) : undefined}
               triggerClassName="h-6 w-6 rounded-chip focus-visible:outline-2 focus-visible:outline-focus" />
           ) : (
             <span key={d.date} role="img" aria-label={name} data-day={d.date} data-state={d.state} aria-current={d.today ? 'date' : undefined} style={{ width: size }} />
