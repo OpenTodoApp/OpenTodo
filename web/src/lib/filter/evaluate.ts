@@ -230,9 +230,16 @@ function fieldPred(def: FieldDef, n: Extract<Node, { kind: 'field' }>, today: st
       }
     }
     default: {
-      if (n.op !== '=') throw new FilterSyntaxError(t('{type, select, link {Link} choice {Choice} other {Text}} fields support "=" only, at position {pos}', { type: def.type, pos: at + 1 }), at, ['"="'])
+      if (n.op !== '=') throw new FilterSyntaxError(t('{type, select, link {Link} choice {Choice} other {Text}} fields support "=" only, at position {pos}', { type: def.type === 'choices' ? 'choice' : def.type, pos: at + 1 }), at, ['"="'])
       // A bare word that reads as a date (`client = today`) still compares as its text.
       const want = fieldValueText(n.value).toLocaleLowerCase()
+      // A multiple choice matches when one of its options is the value (multiple-choice-fields).
+      if (def.type === 'choices') {
+        return (task) => {
+          const v = value(task)
+          return typeof v === 'string' && v.split('\n').some((o) => o.toLocaleLowerCase() === want)
+        }
+      }
       return (task) => {
         const v = value(task)
         return typeof v === 'string' && v.toLocaleLowerCase() === want

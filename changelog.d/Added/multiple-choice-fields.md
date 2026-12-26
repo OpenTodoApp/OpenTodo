@@ -1,0 +1,1 @@
+- **Multiple choice fields.** A custom field can now hold more than one of its options, such as Anna and Luca in a field "For": pick **Multiple choice** as its type in **Fields…**. A filter `for = Anna` finds every task that holds Anna. ([#3502](https://github.com/OpenTodoApp/opentodo/issues/3502))

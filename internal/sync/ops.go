@@ -283,9 +283,10 @@ var Schema = map[string]map[string]Field{
 	// field: a custom field definition of one project (OpenSpec change
 	// custom-fields, design D1). Like a section it lives in its project's sharing
 	// scope and project_id never changes after creation; type is fixed too (the
-	// REST API refuses a change). type is text|number|date|choice|link|checkbox,
+	// REST API refuses a change). type is text|number|date|choice|choices|link|checkbox,
 	// carried as a string so a later type is additive; options holds a choice
-	// field's options, one per line. Values live on the task as `fields.<id>`.
+	// or multiple choice field's options, one per line. Values live on the task
+	// as `fields.<id>`; a multiple choice value is its chosen options, one per line.
 	"field": {
 		"name":       {Kind: kString, Default: `""`, Content: true},
 		"project_id": {Kind: kID, Default: `""`},

@@ -457,17 +457,17 @@ export interface Origin {
   title?: string
 }
 
-/** A custom field value: text, link, date (YYYY-MM-DD) and choice are strings; null clears. */
+/** A custom field value: text, link, date (YYYY-MM-DD) and choice are strings, a multiple choice its options one per line; null clears. */
 export type FieldValue = string | number | boolean | null
 
 /** A custom field definition's type; carried as a string so a later type is additive. */
-export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'link' | 'checkbox'
+export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'choices' | 'link' | 'checkbox'
 
 /**
  * A custom field definition of one project (OpenSpec `custom-fields`, design D1),
  * or of a workspace when `project_id` is empty (`workspace-fields`, D1).
  * `project_id`, `workspace_id` and `type` never change after creation; `options` holds a choice
- * field's options, one per line, in display order (`""` otherwise).
+ * or multiple choice field's options, one per line, in display order (`""` otherwise).
  */
 export interface FieldDef extends FieldDefFields {
   id: string
