@@ -184,11 +184,13 @@ Add `?complete` to a task's link (**Copy link** in the task's **⋯** menu, then
 
 ## Back
 
-Back closes what is open (a dialog, a sheet, a task), then goes back through the app. On the screen the app started on, Back opens the sidebar; Back again, with that sidebar still open, leaves the app. A sidebar you opened with the menu button closes with Back, as before. On a tablet, where the sidebar is always shown, Back on the first screen leaves the app.
+On a phone with Android gesture navigation, swipe in from the left edge to open the sidebar on the current screen. Swipe from the left again to close it. You can also open it with the menu button.
+
+The Back button or a swipe from the right closes an open dialog, sheet or sidebar first. With those closed, Back goes to the previous screen or leaves the app from its first screen. On a tablet with Native screens on, the rail’s menu opens the sidebar and Back closes it before leaving the screen.
 
 ## Native screens
 
-**Settings → Appearance → Theme → Native screens** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back, the back gesture with its preview, and a swipe from the left edge slide it away again. At Inbox, Today or Upcoming the swipe from the left edge opens the menu. The other pages, their sheets and their menus stay the same.
+**Settings → Appearance → Theme → Native screens** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back slides it away again, with a preview during the system Back gesture. The system left-edge swipe follows the sidebar rules above. A swipe started just inside a native list can open the menu at a tab or go back from a pushed screen. The other pages, their sheets and their menus stay the same.
 
 It is on at first and applies to this device only, at once. To go back to the web app's own look, turn the switch off.
 
