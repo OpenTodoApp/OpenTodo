@@ -105,7 +105,7 @@ function TogetherCard({ task, partners, rowsOf, hue, today, opts }: { task: Task
   const state = checkStateOf(task, rows, today, opts)
   const measure = habitGoal(task) > 0 ? measureText(habitStats(task, rows, today, opts), task.habit_unit) : null
   return (
-    <li data-hue={hue(task)} data-habit-row={task.id} data-together={task.id} className="surface-card p-4">
+    <li data-hue={hue(task)} data-habit-row={task.id} data-together={task.id} className="surface-card min-w-0 p-4">
       <div className="flex items-center gap-3">
         <RingsButton task={task} rows={rows} p={first} today={today} opts={opts} />
         <button type="button" onClick={() => openPartner(first.id)} data-partner-open={first.id}
