@@ -22,7 +22,7 @@ export function EventLine({ task, readOnly, as: Tag = 'div', className = '' }: {
     <Tag className={`min-w-0 space-y-1 text-meta text-muted ${className}`} data-event-line>
       <span className="flex min-w-0 items-center gap-2">
         <span className="flex h-5 w-5 shrink-0 items-center justify-center text-faint" aria-hidden="true"><Icon name="calendar-clock" size="xs" /></span>
-        <span className="min-w-0 flex-1 truncate" data-event-line-name title={ev?.summary || undefined}>
+        <span className="min-w-0 flex-1 truncate" data-event-line-name>
           {ev ? `${ev.summary || t('Busy')} · ${formatShort(ev.start.date)}, ${eventTimeText(ev)}` : t('Event not found')}
         </span>
       </span>
