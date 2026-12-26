@@ -63,6 +63,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private var loaded = false
     /** An Add task from outside the app (the launcher shortcut, the tile) waiting for the web app (#3596). */
     private var addPending = false
+    /** The web app sent its first `chrome`; the cold start's placeholder chrome is not it (#3643). */
+    private var chromeSeen = false
     private val stack = NavStack<Bitmap>(PICTURES)
     /** The picture under the page (the screen below, while it slides). */
     private val under = layer()
@@ -278,6 +280,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         bridge = b
         webPage = web
         loaded = false
+        chromeSeen = false
         stack.clear()
         val ch = b.channel ?: return
         // `ready` comes once the tasks are loaded, after the first `navigated`: the stack stays.
@@ -294,7 +297,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         ch.on("covered") { d -> covered = d?.optBoolean("covered") == true; showToday() }
         ch.on("frame-setting") { d -> d?.let { prefs.nativeScreens = it.optBoolean("on"); update() } }
         // A web app that says nothing of `projects` is from before calm-mobile: its bar ends with Search.
-        ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; ui.projects = it.projects == true; showChrome(); addFromOutsideNow() } }
+        ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; chromeSeen = true; ui.projects = it.projects == true; showChrome(); addFromOutsideNow() } }
         ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
         // A locked or signed-out account leaves no picture of its pages behind (D5).
         ch.on("locked") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; quickAdd.forget(); showToday() }
@@ -547,10 +550,12 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     private fun addFromOutsideNow() {
         if (!addPending || !loaded || channel() == null) return
-        // `chrome` comes with the first screen; until it does, the next event decides.
-        if (hosted && chrome.addTask == null && chrome.shown == false) return
+        // `chrome` comes with the first screen; until it does, the next event decides. The
+        // cold start's placeholder chrome (shown, no `addTask`) must not decide early (#3643).
+        val decision = addOutside(hosted, chromeSeen, chrome.addTask)
+        if (decision == AddOutside.WAIT) return
         addPending = false
-        if (hosted && chrome.addTask == true) openQuickAdd(stack.top?.route ?: "/") else intent("open-quick-add")
+        if (decision == AddOutside.NATIVE) openQuickAdd(stack.top?.route ?: "/") else intent("open-quick-add")
     }
 
     private fun openQuickAdd(route: String, section: String? = null) {
@@ -873,6 +878,19 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private inline fun <T> read(d: JSONObject?, parse: (JSONObject) -> T): T? = try { d?.let(parse) } catch (e: ContractException) { null }
 
     companion object {
+        /** What an outside Add task does once the web app is ready (#3596, #3643). */
+        enum class AddOutside { WAIT, NATIVE, WEB }
+
+        /**
+         * Hosted, the native sheet waits for the web app's first `chrome` (its `addTask`);
+         * a `chrome` without one (an older web app) opens the web sheet, as does not hosted.
+         */
+        internal fun addOutside(hosted: Boolean, chromeSeen: Boolean, addTask: Boolean?): AddOutside = when {
+            hosted && !chromeSeen -> AddOutside.WAIT
+            hosted && addTask == true -> AddOutside.NATIVE
+            else -> AddOutside.WEB
+        }
+
         /** Every this many views, the native list's view is kept (2.4). */
         const val KEEP_EVERY = 10
         /** A task's page, which the detail pane shows (D3). */
