@@ -104,6 +104,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   // Workspaces
   'workspaces-list': { section: 'workspaces', keywords: 'workspace team' },
   'workspace-identity': { section: 'workspaces', keywords: 'workspace name colour color' },
+  'workspace-look': { section: 'workspaces', keywords: 'workspace theme background picture wallpaper tab title' },
   'workspace-members': { section: 'workspaces' },
   'workspace-groups': { section: 'workspaces' },
   'workspace-invites': { section: 'workspaces' },

@@ -1,0 +1,1 @@
+- **Your own look in each workspace.** Settings → Workspaces → a workspace → General → **Your look in …** sets a light and a dark theme, a background picture and the browser tab title ("Today – Work") for that workspace only, for you alone. Everything starts as Same as Appearance. (#3478)

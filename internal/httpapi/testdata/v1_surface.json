@@ -2912,7 +2912,9 @@
         "upcoming_subtasks": "string",
         "upcoming_today": "string",
         "week_start": "string",
-        "welcome": "string"
+        "welcome": "string",
+        "workspace_themes": "string",
+        "workspace_titles": "string"
       },
       "views": {
         "card_notes": "bool",
@@ -4242,7 +4244,9 @@
       "upcoming_subtasks": "string",
       "upcoming_today": "string",
       "week_start": "string",
-      "welcome": "string"
+      "welcome": "string",
+      "workspace_themes": "string",
+      "workspace_titles": "string"
     },
     "view": {
       "card_notes": "bool",

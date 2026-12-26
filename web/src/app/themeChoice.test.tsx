@@ -14,6 +14,9 @@ import { deriveTheme } from '../lib/theme/derive'
 import { toApplied } from '../lib/theme/load'
 import type { ThemeDocument } from '../lib/theme/format'
 import { click, key, render, waitFor } from '../ui/test-utils'
+import { ALL_WORKSPACES, switchTo } from '../lib/workspaces'
+import { mutate } from '../lib/ops'
+import { act } from 'react'
 import { AppearanceProvider } from './AppearanceProvider'
 import { AppearanceSection } from './AppearanceSection'
 
@@ -119,6 +122,28 @@ describe('Settings › Appearance › Theme', () => {
     expect(root().getAttribute('data-accent')).toBe('teal')
     await waitFor(() => !!document.querySelector('[data-theme-tile="teal"]'), 'the accent tiles')
     expect(localStorage.getItem('ot.theme')).toBeNull()
+    await r.unmount()
+  })
+
+  it('a workspace with its own dark theme shows it while it is current, Appearance elsewhere and in All workspaces (workspace-look)', async () => {
+    await setAppearance('theme_mode', 'dark')
+    await db.workspaces.bulkPut([
+      { id: 'w-p', name: 'Personal', icon: '', color: '', default: true, role: 'owner', ownerId: 'u1' },
+      { id: 'w-work', name: 'Work', icon: '', color: '', default: false, role: 'member', ownerId: 'u2' },
+    ] as never)
+    await mutate('user_prefs', 'me', { workspace_themes: JSON.stringify({ 'w-work': { dark: 'builtin:test-night' } }) })
+    await switchTo('w-p')
+    const r = await render(<AppearanceProvider><p>app</p></AppearanceProvider>)
+    await waitFor(() => root().getAttribute('data-theme') === 'dark', 'dark mode')
+    expect(root().hasAttribute('data-ot-theme')).toBe(false)
+    await act(async () => { await switchTo('w-work') })
+    await waitFor(() => root().getAttribute('data-ot-theme') === 'test-night', "Work's theme")
+    await act(async () => { await switchTo(ALL_WORKSPACES) })
+    await waitFor(() => !root().hasAttribute('data-ot-theme'), 'Appearance in All workspaces')
+    await act(async () => { await switchTo('w-p') })
+    expect(root().hasAttribute('data-ot-theme')).toBe(false)
+    // Choosing it never writes Appearance's own choice.
+    expect((await fields()).filter((f) => f.startsWith('theme_dark='))).toEqual([])
     await r.unmount()
   })
 

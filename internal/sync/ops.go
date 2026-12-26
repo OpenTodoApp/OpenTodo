@@ -1121,6 +1121,15 @@ var Schema = map[string]map[string]Field{
 		// Workspaces left out of All workspaces (all-workspaces D3): a JSON
 		// array of ids, "" for none. Malformed reads as none. Not content.
 		"all_workspaces_hidden": {Kind: kString, Default: `""`},
+		// The person's look per workspace (OpenSpec change workspace-look, design
+		// D2): workspace_themes is a JSON object from workspace id to
+		// {"light","dark"} theme choices (values as theme_light/theme_dark), a
+		// side left out following Appearance; not content, like the theme
+		// choices. workspace_titles maps a workspace id to the browser tab
+		// title; not content either, like the workspace names it stands for, which
+		// the server holds in plain text. "" or malformed reads as none.
+		"workspace_themes": {Kind: kString, Default: `""`},
+		"workspace_titles": {Kind: kString, Default: `""`},
 		// The away period (OpenSpec change away-periods, design D3): "" or
 		// "YYYY-MM-DD..YYYY-MM-DD", inclusive, followed by " quiet" when
 		// reminders and the digest are paused. One value, so two devices never

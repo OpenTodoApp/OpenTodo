@@ -464,7 +464,9 @@
       "upcoming_subtasks",
       "upcoming_today",
       "week_start",
-      "welcome"
+      "welcome",
+      "workspace_themes",
+      "workspace_titles"
     ],
     "view": [
       "card_notes",
