@@ -45,6 +45,18 @@ class HiddenRunTest {
         assertFalse(runFailed("not json"))
     }
 
+    @Test fun habitWorkSurvivesAnOfflinePeriodLongerThanTheNormalRetryLimit() {
+        val late = HiddenRunWorker.ACTION_ATTEMPTS + 3
+        val failed = """{"added":[],"failed":true}"""
+        val saved = """{"added":[],"habits":[{"id":"a","date":"2026-12-19","op":"check"}]}"""
+        assertTrue(retriesHabit(null, late, offline = true))
+        assertTrue(retriesHabit(failed, late, offline = true))
+        assertFalse(retriesHabit(saved, late, offline = true))
+        assertFalse(retriesHabit(saved, late, offline = false))
+        assertTrue(retriesHabit(failed, 0, offline = false))
+        assertFalse(retriesHabit(failed, late, offline = false))
+    }
+
     @Test fun aNotificationActionThatWasNotStoredRunsAgainAFewTimes() {
         val done = ReminderSchedule.actionPath("r 1", "done", 1_800_000_000_000)
         val failed = "{\"added\":[],\"failed\":true}"

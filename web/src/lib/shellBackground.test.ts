@@ -3,12 +3,18 @@
 // native-shells "A background run ends when the app is done", design D4).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { db } from './db'
+import { bumpLocalEpoch, db } from './db'
+import { publishEncryption } from './e2ee'
 import { resetModuleState } from './moduleState'
 import type { OpenTodoShell } from './shell'
 import { addReminder } from './reminders'
+import { checkIn, createHabit, setPastDay } from './habitActions'
+import { addDaysISO, logicalToday } from './dates'
+import { occurrenceId } from './ids'
 import { createTask, mutate } from './ops'
 import { handleShellUrl } from './shellActions'
+import { publishToday } from './shellPublish'
+import { applyWidgetHabit } from './shellWidgetHabit'
 import { BACKGROUND_LIMIT_MS, BACKGROUND_NO_SYNC_MS, backgroundSettled, startBackgroundRun, type BackgroundState } from './shellBackground'
 
 const state = (over: Partial<BackgroundState> = {}): BackgroundState => ({ elapsed: 1000, sync: { state: 'idle', lastSyncedAt: 1 }, actionPending: false, outbox: 0, ...over })
@@ -101,6 +107,107 @@ describe('startBackgroundRun', () => {
     await startBackgroundRun({ ...c, search: '?complete=t1' })
     expect(done).toHaveBeenCalledTimes(1)
     expect(c.at()).toBeGreaterThanOrEqual(BACKGROUND_LIMIT_MS)
+  })
+
+  it('ignores a replayed amount after a newer check-in', async () => {
+    const habit = await createHabit({ title: 'Water', rule: 'every day', tiny: '', anchor: '', part: null, amount: { goal: 8, unit: 'cups', step: 1 } })
+    const today = logicalToday()
+    const check = (amount: number) => applyWidgetHabit(habit!.id, today, 'check', Date.now(), amount)
+    await check(4)
+    const before = await db.outbox.count()
+    await check(2)
+    await check(4)
+    expect(await db.outbox.count()).toBe(before)
+  })
+
+  it('stores the tick when the first sync brings the habit into a cold background run', async () => {
+    const publish = vi.fn()
+    window.opentodoShell!.publishWidget = publish
+    const date = logicalToday()
+    const id = '1c5fdd0f-2c39-4ebd-a76c-d45cb3b22cf8'
+    const search = `?habit=${id}@${date}:check`
+    const sync = async () => {
+      await createTask({ title: 'Read', due: { date }, recurrence: 'every day' }, new Date(), id)
+      await mutate('task', id, { habit: true })
+    }
+    const location = { pathname: '/habits', search, hash: '' } as Location
+    await Promise.all([startBackgroundRun({ ...clock(), search }), handleShellUrl(() => false, location, history, sync)])
+    expect(JSON.parse(done.mock.calls[0][0])).toMatchObject({ habits: [{ id, date, op: 'check' }] })
+    expect(await db.tasks.where('series_id').equals(id).toArray()).toMatchObject([{ occurrence_date: date, completed_at: expect.any(Number) }])
+    // The usual debounced publication may still be waiting when the WebView closes.
+    expect(publish).toHaveBeenCalledBefore(done)
+    expect(JSON.parse(publish.mock.lastCall![0]).habits).toMatchObject([{ id, checked: true }])
+  })
+
+  it('respects a lock or sign-out during the final widget read', async () => {
+    const { id } = (await createHabit({ title: 'Private', rule: 'every day', tiny: '', anchor: '', part: null }))!
+    const publish = vi.fn()
+    window.opentodoShell!.publishWidget = publish
+    try {
+      const locking = publishToday()
+      publishEncryption({ enabled: true, unlocked: false })
+      await locking
+      expect(JSON.parse(publish.mock.lastCall![0]).habits).toEqual([{ id, checked: false, streak: 0 }])
+      const leaving = publishToday()
+      bumpLocalEpoch()
+      await leaving
+      expect(publish).toHaveBeenCalledTimes(1)
+    } finally {
+      publishEncryption({ enabled: false, unlocked: false })
+    }
+  })
+
+  it('checking a cleared day from the widget restores that day without ticking tomorrow', async () => {
+    const { id } = (await createHabit({ title: 'Read', rule: 'every day', tiny: '', anchor: '', part: null }))!
+    const date = logicalToday()
+    const tomorrow = addDaysISO(date, 1)
+    await checkIn(id)
+    await setPastDay(id, date, 'clear')
+    expect((await db.tasks.get(id))?.due?.date).toBe(tomorrow)
+    const search = `?habit=${id}@${date}:check`
+    await handleShellUrl(() => false, { pathname: '/habits', search, hash: '' } as Location, history, async () => undefined)
+    expect(await db.tasks.get(occurrenceId(id, date))).toMatchObject({ deleted_at: null, completed_at: expect.any(Number) })
+    expect(await db.tasks.get(occurrenceId(id, tomorrow))).toBeUndefined()
+    expect((await db.tasks.get(id))?.due?.date).toBe(tomorrow)
+  })
+
+  it('acknowledges only habits stored by the dated action handler', async () => {
+    const created = await createHabit({ title: 'Water', rule: 'every day', tiny: '', anchor: '', part: null, amount: { goal: 8, unit: 'cups', step: 1 } })
+    const date = logicalToday()
+    const search = `?habit=${created!.id}@${date}:check~1.0&habit=${created!.id}@${date}:check~2.0&habit=missing@${date}:check`
+    const hist = { state: null, replaceState: () => undefined } as unknown as History
+    const location = { pathname: '/habits', search, hash: '' } as Location
+    await Promise.all([startBackgroundRun({ ...clock(), search }), handleShellUrl(() => false, location, hist, async () => undefined)])
+    expect(JSON.parse(done.mock.calls[0][0])).toEqual({ added: [], habits: [{ id: created!.id, date, op: 'check', amount: 2 }], syncPending: true, failed: true })
+  })
+
+  it('asks the shell to sync a saved offline tick without replaying it', async () => {
+    const { id } = (await createHabit({ title: 'Read', rule: 'every day', tiny: '', anchor: '', part: null }))!
+    const date = logicalToday()
+    const search = `?habit=${id}@${date}:check`
+    const location = { pathname: '/habits', search, hash: '' } as Location
+    await Promise.all([startBackgroundRun({ ...clock(), search }), handleShellUrl(() => false, location, history, async () => undefined)])
+    expect(JSON.parse(done.mock.calls[0][0])).toEqual({ added: [], habits: [{ id, date, op: 'check' }], syncPending: true })
+
+    // The page can load on the next attempt while the sync endpoint is still down.
+    resetModuleState()
+    done.mockClear()
+    await startBackgroundRun({ ...clock(), search: '' })
+    expect(done).toHaveBeenCalledWith('{"added":[],"syncPending":true}')
+  })
+
+  it('leaves a timed-out widget tap to the retry when the first sync finishes late', async () => {
+    const { id } = (await createHabit({ title: 'Read', rule: 'every day', tiny: '', anchor: '', part: null }))!
+    const date = logicalToday()
+    const search = `?habit=${id}@${date}:check`
+    let release = () => {}
+    const synced = new Promise<void>((resolve) => { release = resolve })
+    const late = handleShellUrl(() => false, { pathname: '/habits', search, hash: '' } as Location, history, () => synced)
+    await startBackgroundRun({ ...clock(), search })
+    expect(JSON.parse(done.mock.calls[0][0])).toMatchObject({ failed: true })
+    release()
+    await late
+    expect(await db.tasks.get(occurrenceId(id, date))).toBeUndefined()
   })
 
   it('a Done still waiting when the run says it failed does not write afterwards (#2183)', async () => {

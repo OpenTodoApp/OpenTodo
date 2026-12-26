@@ -54,6 +54,7 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         val addText = inputData.getString(QUICK_ADD_TEXT)
         val addId = inputData.getString(QUICK_ADD_ID)
         val origin = Prefs(applicationContext).server ?: return Result.success().also { addFailed(addText, addId, emptySet()) }
+        if (inputData.getString(HABIT_SERVER)?.let { it != origin } == true) return Result.success()
         // android-widget-list D2: a widget run takes every tick queued so far; a later run of the
         // chain that finds the queue empty has nothing to do.
         val widgetRun = inputData.getBoolean(WIDGET_RUN, false)
@@ -70,6 +71,7 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         var result: String? = null
         var heard = false
         var loadFailed = false
+        var networkFailed = false
         withContext(Dispatchers.Main) {
             val web = WebView(applicationContext)
             val timer = Handler(Looper.getMainLooper())
@@ -106,7 +108,8 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 // A network failure opens the copy once, when the phone has one.
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                     if (!request.isForMainFrame) return
-                    if (!fromCopy.get() && ShellCache.networkError(error.errorCode) && store.hasShell()) timer.post { openCopy() }
+                    if (ShellCache.networkError(error.errorCode)) networkFailed = true
+                    if (!fromCopy.get() && networkFailed && store.hasShell()) timer.post { openCopy() }
                     else loadFailed = true
                 }
 
@@ -125,6 +128,19 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
             // A server that never answers (a home address seen from another network) opens the copy too.
             timer.postDelayed({ if (!answered.get() && !fromCopy.get() && store.hasShell()) openCopy() }, COPY_DEADLINE_MS)
             try { heard = awaitBackgroundDone(done, LIMIT_MS) } finally { timer.removeCallbacksAndMessages(null); web.stopLoading(); web.destroy() }
+        }
+        // A saved check-in needs only a sync. Replaying its tap could undo a later change.
+        val syncOnly = inputData.getBoolean(HABIT_SYNC, false)
+        if (syncOnly || path.startsWith("/habits?habit=")) {
+            val offline = networkFailed || fromCopy.get()
+            val pending = runCatching { JSONObject(result ?: "{}").optBoolean("syncPending") }.getOrDefault(false)
+            if (syncOnly) {
+                val incomplete = pending || !heard || loadFailed || runFailed(result)
+                return if (offline || (incomplete && runAttemptCount + 1 < ACTION_ATTEMPTS)) Result.retry() else Result.success()
+            }
+            if (retriesHabit(result, runAttemptCount, offline)) return Result.retry()
+            if (offline || pending) HiddenRun.enqueueHabitSync(applicationContext, origin)
+            return Result.success()
         }
         addFailed(addText, addId, QuickAddNotification.added(result))
         // #2795: ticks the run did not store go back to the queue, for this run's next try or the next tick.
@@ -163,6 +179,8 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         /** Runs of one notification action at most, the first included (#2183). */
         const val ACTION_ATTEMPTS = 5
         const val WIDGET_RUN = "widget"
+        const val HABIT_SERVER = "habitServer"
+        const val HABIT_SYNC = "habitSync"
         const val QUICK_ADD_TEXT = "quickAddText"
         const val QUICK_ADD_ID = "quickAddId"
         private const val SYNC_CHANNEL = "sync"
@@ -183,6 +201,16 @@ internal suspend fun awaitBackgroundDone(done: Deferred<Unit>, limitMs: Long): B
  */
 internal fun retriesAction(path: String, heard: Boolean, loadFailed: Boolean, result: String?, attempt: Int): Boolean =
     path.startsWith("/?reminder=") && notStored(heard, loadFailed, result) && attempt + 1 < HiddenRunWorker.ACTION_ATTEMPTS
+
+/**
+ * A cached engine can save a check-in offline. If it cannot, keep the dated work in
+ * order until the server is reachable. Bound failures from a reachable engine so
+ * one invalid action cannot permanently stall later check-ins.
+ */
+internal fun retriesHabit(result: String?, attempt: Int, offline: Boolean): Boolean {
+    val saved = runCatching { JSONObject(result ?: "{}").optJSONArray("habits")?.length() == 1 }.getOrDefault(false)
+    return !saved && (offline || attempt + 1 < HiddenRunWorker.ACTION_ATTEMPTS)
+}
 
 /** #2795: a widget run whose ticks were not stored puts them back in the queue and runs again, as a notification action does. */
 internal fun retriesWidget(heard: Boolean, loadFailed: Boolean, result: String?, attempt: Int): Boolean =
@@ -247,6 +275,36 @@ object HiddenRun {
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(WIDGET, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
+    }
+
+    private const val HABITS = "habit-check-ins"
+
+    fun enqueueHabit(context: Context, entry: String) {
+        val origin = Prefs(context).server ?: return
+        val path = "/habits?habit=" + java.net.URLEncoder.encode(entry, "UTF-8")
+        val request = OneTimeWorkRequestBuilder<HiddenRunWorker>()
+            .setInputData(workDataOf("path" to path, HiddenRunWorker.HABIT_SERVER to origin))
+            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(HABITS, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+    }
+
+    // Keep this separate from both taps (they must run offline) and push refreshes
+    // (a refresh already running can have synced before this tap reached the outbox).
+    internal suspend fun enqueueHabitSync(context: Context, origin: String) {
+        val request = OneTimeWorkRequestBuilder<HiddenRunWorker>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setInputData(workDataOf(HiddenRunWorker.HABIT_SYNC to true, HiddenRunWorker.HABIT_SERVER to origin))
+            .build()
+        // Persist the follow-up before the worker that saved the check-in exits.
+        withContext(Dispatchers.IO) {
+            WorkManager.getInstance(context).enqueueUniqueWork(HiddenRunWorker.HABIT_SYNC, ExistingWorkPolicy.REPLACE, request).result.get()
+        }
+    }
+
+    fun clearHabits(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(HABITS)
+        WorkManager.getInstance(context).cancelUniqueWork(HiddenRunWorker.HABIT_SYNC)
     }
 
     /**
