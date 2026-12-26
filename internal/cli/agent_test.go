@@ -595,6 +595,7 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 		{"reopen", "done0001"},
 		{"rm", "book"},
 		{"label", "add", "Dry label"},
+		{"section", "add", "Dry section", "--project", "Home"},
 		{"label", "rename", "errands", "chores"},
 		{"label", "rm", "errands"},
 		{"project", "add", "Dry project"},

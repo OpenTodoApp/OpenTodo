@@ -18,6 +18,11 @@
           "description": "project name or id (edit: none moves to the Inbox)"
         },
         {
+          "name": "section",
+          "type": "string",
+          "description": "section of the task's project: name or id (edit: none takes it out of its section)"
+        },
+        {
           "name": "parent",
           "type": "string",
           "description": "the parent task, an open task: id or unique id prefix; without --project the task takes the parent's project (edit: none moves to the top level)"
@@ -463,6 +468,11 @@
           "name": "project",
           "type": "string",
           "description": "project name or id (edit: none moves to the Inbox)"
+        },
+        {
+          "name": "section",
+          "type": "string",
+          "description": "section of the task's project: name or id (edit: none takes it out of its section)"
         },
         {
           "name": "parent",
@@ -2391,6 +2401,64 @@
       "output_schema": {
         "description": "this document",
         "type": "object"
+      }
+    },
+    {
+      "name": "section add",
+      "aliases": [
+        "section create"
+      ],
+      "summary": "add a section at the end of a project and print its id",
+      "args": [
+        {
+          "name": "name",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [
+        {
+          "name": "project",
+          "type": "string",
+          "description": "project name or id (required)"
+        },
+        {
+          "name": "idempotency-key",
+          "type": "string",
+          "description": "1-128 characters of [A-Za-z0-9._:-]; running again with the same key returns the same entity instead of creating another"
+        }
+      ],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/section"
+      }
+    },
+    {
+      "name": "section list",
+      "aliases": [
+        "section ls"
+      ],
+      "summary": "list the sections of a project, in order",
+      "args": [],
+      "flags": [
+        {
+          "name": "project",
+          "type": "string",
+          "description": "project name or id (required)"
+        }
+      ],
+      "writes": false,
+      "destructive": false,
+      "dry_run": false,
+      "idempotency_key": false,
+      "output_schema": {
+        "items": {
+          "$ref": "#/schemas/section"
+        },
+        "type": "array"
       }
     },
     {
@@ -5421,6 +5489,40 @@
         },
         "depth": {
           "type": "integer"
+        }
+      }
+    },
+    "section": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "section",
+      "description": "A section of a project exactly as the REST API returns it.",
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "project_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "position": {
+          "type": "number"
+        },
+        "created_at": {
+          "type": "number"
+        },
+        "deleted_at": {
+          "type": [
+            "number",
+            "null"
+          ]
         }
       }
     },
