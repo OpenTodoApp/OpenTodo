@@ -69,6 +69,10 @@ type Subscription struct {
 type Store struct {
 	db  *sql.DB
 	now func() time.Time
+	// Changed, when set, is called after a calendar's stored events changed
+	// (a replacing fetch or one managed event's swap), outside the
+	// transaction: tasks linked to its events follow them (event-linked-tasks D3).
+	Changed func(ctx context.Context, subscriptionID string)
 }
 
 // NewStore wires a store on the server database.
@@ -295,6 +299,9 @@ func (s *Store) Success(ctx context.Context, id string, r *Result) error {
 		if err := writeRefs(ctx, tx, id, r); err != nil {
 			return err
 		}
+		if err := writeSeries(ctx, tx, id, r.Occurrences); err != nil {
+			return err
+		}
 	}
 	var refresh any
 	if r.RefreshSeconds != nil {
@@ -322,7 +329,20 @@ func (s *Store) Success(ctx context.Context, id string, r *Result) error {
 			return err
 		}
 	}
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	if r.Replaced {
+		s.changed(ctx, id)
+	}
+	return nil
+}
+
+// changed calls Changed, when set.
+func (s *Store) changed(ctx context.Context, subscriptionID string) {
+	if s.Changed != nil {
+		s.Changed(ctx, subscriptionID)
+	}
 }
 
 // Failure records a failed fetch: the interval doubles from BackoffStart up to
@@ -399,6 +419,9 @@ type EventRow struct {
 	End            When   `json:"end"`
 	AllDay         bool   `json:"allDay"`
 	Free           bool   `json:"free"`
+	// Link names the event to a task that follows it, and stays the same when
+	// the event moves (event-linked-tasks D1).
+	Link string `json:"link"`
 	// Rev, Access and ChangedBy are served for an event of a connected
 	// calendar only (calendar-event-edits D3, D12).
 	Rev       string       `json:"rev,omitempty"`
@@ -495,8 +518,9 @@ func (s *Store) EventsOf(ctx context.Context, reader Reader, from, to string, fe
 // and an assistant's undo while it still matches the event's version.
 const eventSelect = `SELECT e.subscription_id, e.uid, e.instance, e.summary, e.location, e.start_date, e.start_time, e.start_tz,
 		e.end_date, e.end_time, e.end_tz, e.all_day, e.free,
-		m.connection_id, m.calendar_url, r.href, r.etag, r.locked, u.etag, u.token_name
+		m.connection_id, m.calendar_url, r.href, r.etag, r.locked, u.etag, u.token_name, sr.uid IS NOT NULL
 		FROM calendar_events e JOIN calendar_subscriptions cs ON cs.id = e.subscription_id
+		LEFT JOIN calendar_event_series sr ON sr.subscription_id = e.subscription_id AND sr.uid = e.uid
 		LEFT JOIN calsync_calendars m ON m.subscription_id = e.subscription_id
 		LEFT JOIN calendar_event_remote r ON r.subscription_id = e.subscription_id AND r.uid = e.uid AND r.instance = e.instance
 		LEFT JOIN calendar_event_undo u ON u.connection_id = m.connection_id AND u.event_id = r.event_id`
@@ -506,10 +530,12 @@ func scanEvent(row interface{ Scan(...any) error }) (EventRow, error) {
 	var instance string
 	var st, sz, et, ez, conn, cal, href, etag, locked, undoETag, undoBy sql.NullString
 	var allDay, free int
+	var repeats bool
 	if err := row.Scan(&r.SubscriptionID, &r.UID, &instance, &r.Summary, &r.Location, &r.Start.Date, &st, &sz, &r.End.Date, &et, &ez, &allDay, &free,
-		&conn, &cal, &href, &etag, &locked, &undoETag, &undoBy); err != nil {
+		&conn, &cal, &href, &etag, &locked, &undoETag, &undoBy, &repeats); err != nil {
 		return r, err
 	}
+	r.Link = LinkID(r.SubscriptionID, r.UID, instance, repeats)
 	r.AllDay, r.Free = allDay == 1, free == 1
 	r.Start.Time, r.Start.TZ = nullPtr(st), nullPtr(sz)
 	r.End.Time, r.End.TZ = nullPtr(et), nullPtr(ez)

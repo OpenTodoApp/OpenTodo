@@ -77,6 +77,12 @@ func IsAgentDevice(device string) bool { return strings.HasPrefix(device, AgentD
 // account. Reserved like issues:.
 const A2ADevicePrefix = "a2a:"
 
+// EventDevicePrefix marks the ops that move a task with the calendar event it
+// is linked to (OpenSpec change event-linked-tasks, design D3):
+// event:<subscription-id>, applied by the server as a user who sees the task.
+// Reserved like calsync:.
+const EventDevicePrefix = "event:"
+
 // A2ADevice is the device id of an agent account's A2A connection writes.
 func A2ADevice(connectionID string) string { return A2ADevicePrefix + connectionID }
 
@@ -87,7 +93,8 @@ func ReservedDevice(device string) bool {
 	return IsServerDevice(device) || strings.HasPrefix(device, AgentDevicePrefix) || strings.HasPrefix(device, CaldavDevicePrefix) ||
 		IsPublicDevice(device) || strings.HasPrefix(device, IssuesDevicePrefix) ||
 		IsPageDevice(device) || strings.HasPrefix(device, FormDevicePrefix) || strings.HasPrefix(device, RuleDevicePrefix) ||
-		strings.HasPrefix(device, CalsyncDevicePrefix) || strings.HasPrefix(device, A2ADevicePrefix)
+		strings.HasPrefix(device, CalsyncDevicePrefix) || strings.HasPrefix(device, A2ADevicePrefix) ||
+		strings.HasPrefix(device, EventDevicePrefix)
 }
 
 // CreatedBy returns the device of the first stored created_at op of an entity

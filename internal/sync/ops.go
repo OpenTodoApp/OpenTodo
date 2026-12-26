@@ -138,6 +138,13 @@ var Schema = map[string]map[string]Field{
 		// task-dependencies): one whole-list register; the resolver refuses ids of
 		// other scopes and lists that close a cycle.
 		"blocked_by": {Kind: kIDList, Default: `[]`},
+		// The calendar event the task follows (OpenSpec change event-linked-tasks,
+		// design D1, D2): the event's opaque link id served with each cached event,
+		// and the event's start as wall time ("YYYY-MM-DD" or "YYYY-MM-DDTHH:MM")
+		// when the task's dates were last aligned with it. The server moves the
+		// task when the event moves (internal/eventlink). Not content; additive.
+		"event_link": {Kind: kNullableString, Default: `null`},
+		"event_at":   {Kind: kEventAt, Default: `null`},
 		// The members an @mention in the notes names (OpenSpec change
 		// editor-everywhere, design D7): written with notes_doc, filtered to
 		// current members of the task's shared project at receipt, plaintext.

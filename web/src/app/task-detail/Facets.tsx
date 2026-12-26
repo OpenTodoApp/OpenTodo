@@ -22,6 +22,7 @@ import { isZoned, zoneCity } from '../../lib/dates'
 import { ComboboxPanel, ErrorText, Icon, type IconName, Menu, MenuGroup, MenuItem, MenuSeparator } from '../../ui'
 import { AssigneeEditor } from './AssigneeEditor'
 import { RotationLine } from './RotationLine'
+import { EventLine } from './EventLine'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { EstimateField } from '../EstimateField'
 import { LabelChip, LabelPicker } from '../LabelPicker'
@@ -181,6 +182,7 @@ export function Facets(props: PropertiesProps) {
     <section ref={m.section} aria-label={t('Properties')} className="space-y-0.5" data-facets>
       {line('where', 'folder', t('Where'), where)}
       {line('when', 'calendar-days', t('When'), facets.when)}
+      <EventLine task={task} readOnly={readOnly} />
       {line('how', 'flag', t('How'), facets.how)}
       {facets.labels.length > 0 && line('labels', 'tag', t('Labels'), facets.labels)}
       {facets.who.length > 0 && line('who', 'users', t('Who'), facets.who)}

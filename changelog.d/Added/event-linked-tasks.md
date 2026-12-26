@@ -1,0 +1,1 @@
+- **Tasks that follow a calendar event.** Open an event in the calendar and add a task from it: "Prepare the slides" is linked to the meeting and moves by itself when the meeting moves to another day or time. In the task, choose Same day or Day before, or Unlink it. Works with subscribed and connected calendars, not with calendars only on a phone.

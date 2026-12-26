@@ -1420,6 +1420,7 @@
   "Add task": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/TabBar.tsx",
+    "web/src/app/calendar/EventTasks.tsx",
     "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/surfaces/quickAddView.ts"
   ],
@@ -1786,6 +1787,7 @@
   "All workspaces": [
     "web/src/app/WorkspaceChoice.tsx",
     "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/features.ts"
   ],
   "All-day events on {date}": [
@@ -3058,6 +3060,7 @@
     "web/src/app/calendar/eventActions.ts",
     "web/src/app/surfaces/useListView.ts",
     "web/src/app/surfaces/useTodayView.ts",
+    "web/src/app/task-detail/EventLine.tsx",
     "web/src/lib/calendarEventEdits.ts"
   ],
   "Busy calendar events add to each day in Day, Week and Month.": [
@@ -5164,6 +5167,9 @@
   "Day after tomorrow": [
     "web/src/app/RuleEditor.tsx"
   ],
+  "Day before": [
+    "web/src/app/task-detail/EventLine.tsx"
+  ],
   "Day calendar": [
     "web/src/app/CalendarView.tsx"
   ],
@@ -6807,7 +6813,11 @@
   ],
   "Event": [
     "web/src/app/AuditPanel.tsx",
-    "web/src/app/CalendarEvents.tsx"
+    "web/src/app/CalendarEvents.tsx",
+    "web/src/app/task-detail/EventLine.tsx"
+  ],
+  "Event not found": [
+    "web/src/app/task-detail/EventLine.tsx"
   ],
   "Events": [
     "web/src/app/CaldavPanel.tsx",
@@ -14666,6 +14676,7 @@
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspaceMark.tsx",
     "web/src/app/routines/Starters.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/templateLibrary.ts",
     "web/src/lib/workspaces.ts"
   ],
@@ -15601,11 +15612,8 @@
     "web/src/app/themes/tokenNames.ts"
   ],
   "Range": [
-    "web/src/app/CalendarView.tsx",
-    "web/src/app/MonthView.tsx",
-    "web/src/app/PlanView.tsx",
-    "web/src/app/TimelineView.tsx",
-    "web/src/app/calendar/MonthsSpanView.tsx"
+    "web/src/app/CalendarRange.tsx",
+    "web/src/app/TimelineView.tsx"
   ],
   "Re-enable": [
     "web/src/app/NotificationsSettings.tsx"
@@ -16928,6 +16936,9 @@
   ],
   "Safety copy from {instant}, {size}": [
     "web/src/app/RestoreSection.tsx"
+  ],
+  "Same day": [
+    "web/src/app/task-detail/EventLine.tsx"
   ],
   "Same name as a field from “{project}”. Rename one of them.": [
     "web/src/app/FieldsDialog.tsx"
@@ -19466,6 +19477,7 @@
     "web/src/app/PublicListScreen.tsx",
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/assistant/blocks/TasksBlock.tsx",
+    "web/src/app/calendar/EventTasks.tsx",
     "web/src/app/display/DisplayColumn.tsx",
     "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/palette/entries.ts",
@@ -22023,12 +22035,10 @@
   "Today": [
     "web/src/app/AppBadge.tsx",
     "web/src/app/AppearanceSection.tsx",
-    "web/src/app/CalendarView.tsx",
+    "web/src/app/CalendarRange.tsx",
     "web/src/app/FeedView.tsx",
-    "web/src/app/MonthView.tsx",
     "web/src/app/NotesEditor.tsx",
     "web/src/app/ParseChips.tsx",
-    "web/src/app/PlanView.tsx",
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/TabBar.tsx",
@@ -22041,7 +22051,6 @@
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
     "web/src/app/auditFormat.ts",
     "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/calendar/MonthsSpanView.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -22755,7 +22764,8 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Unlink": [
-    "web/src/app/SsoPanel.tsx"
+    "web/src/app/SsoPanel.tsx",
+    "web/src/app/task-detail/EventLine.tsx"
   ],
   "Unlink from {place}": [
     "web/src/app/locations/LocationEditor.tsx"
@@ -23972,7 +23982,8 @@
     "web/src/app/auditFormat.ts"
   ],
   "Workspace: {name}": [
-    "web/src/app/WorkspaceControl.tsx"
+    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts"
   ],
   "Workspace: {name}, {updates}": [
     "web/src/app/WorkspaceControl.tsx"
@@ -24580,6 +24591,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "a calendar app (CalDAV)": [
+    "web/src/lib/history.ts"
+  ],
+  "a calendar event": [
     "web/src/lib/history.ts"
   ],
   "a comment needs some text": [

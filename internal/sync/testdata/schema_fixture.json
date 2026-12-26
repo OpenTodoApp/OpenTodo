@@ -295,6 +295,8 @@
       "energy",
       "estimate_minutes",
       "evening",
+      "event_at",
+      "event_link",
       "flow_mode",
       "habit",
       "habit_amount",
