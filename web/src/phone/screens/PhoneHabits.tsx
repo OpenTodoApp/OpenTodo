@@ -16,7 +16,7 @@ import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 import { Button, EmptyState, ListGroupHeader, PageBody, PageHeader, type HueName } from '../../ui'
 import { act } from '../../app/actionError'
-import { ActionMenu, AmountHost, DayMark, CheckInNote, DayNoteHost, DayStrip, GraduatedGroup, GROUP_TITLE, HabitPage, HabitsOff, STARTERS, TargetBar, Thread, checkInItems, checkStateOf, measureText, onCheck, openDayNote, openHabit, openHabitForm, openSetAmount, pickDay, progressText, useHabitsModel, type ActionItem, type CheckState } from '../../app/habits/shared'
+import { ActionMenu, AmountHost, CheeringSection, DayMark, CheckInNote, DayNoteHost, DayStrip, GraduatedGroup, GROUP_TITLE, HabitPage, HabitsOff, InvitationsSection, PartnerPage, STARTERS, TargetBar, Thread, TogetherSection, checkInItems, checkStateOf, measureText, onCheck, openDayNote, openHabit, openHabitForm, openSetAmount, pickDay, progressText, togetherIds, useHabitsModel, usePartners, type ActionItem, type CheckState } from '../../app/habits/shared'
 import { holdForRow } from '../../app/task-list/rowHold'
 import { useToday } from '../../app/useViews'
 
@@ -89,7 +89,7 @@ function PhoneHabitRow({ series, rows, day, today, opts, hue }: { series: Task; 
   )
 }
 
-export function PhoneHabits({ id }: { id?: string }) {
+export function PhoneHabits({ id, partner }: { id?: string; partner?: string }) {
   const on = useHabitsEnabled()
   const today = useToday()
   const [chosen, setChosen] = useState(today)
@@ -99,19 +99,23 @@ export function PhoneHabits({ id }: { id?: string }) {
   const model = useHabitsModel(day, today)
   const strip = useMemo(() => Array.from({ length: 7 }, (_, i) => addDaysISO(today, i - 6)), [today])
   const progress = useMemo(() => new Map(strip.map((d) => [d, dayProgress(model.open, model.rowsOf, d, today, model.opts)])), [strip, model.open, model.rowsOf, today, model.opts])
+  const views = usePartners() ?? []
+  if (partner) return <PartnerPage key={partner} id={partner} />
   if (!on) return model.loaded ? <HabitsOff /> : null
   if (id) return <HabitPage key={id} id={id} />
   const past = day !== today
+  // The cards of habits done together show today; an earlier day lists them as rows (habit-partners).
+  const together = togetherIds(views, model.open)
   // An earlier day lists the habits with that day in their history (D2).
   const groups = past
     ? model.groups.map((g) => ({ ...g, items: g.items.filter((x) => editableDay({ date: day, state: dayStateOf(x, model.rowsOf(x), day, today, model.opts) }, today)) })).filter((g) => g.items.length > 0)
-    : model.groups
+    : model.groups.map((g) => ({ ...g, items: g.items.filter((x) => !together.has(x.id)) })).filter((g) => g.items.length > 0)
   return (
     <PageBody width="form" data-habits-page data-phone-habits>
       {/* The round add button starts a habit here (phone-steady-places D1): the header has no add of its own. */}
       <PageHeader title={t('Habits')} help="habits" meta={progressText(model.progress, !past)} barActions />
       {model.count > 0 && <DayStrip days={strip} chosen={day} today={today} progressOf={(d) => progress.get(d) ?? { kept: 0, due: 0 }} onChoose={setChosen} />}
-      {model.count === 0 && model.graduated.length === 0 && (
+      {model.count === 0 && model.graduated.length === 0 && views.length === 0 && (
         <EmptyState title={t('Start with something small')}
           control={(
             <div className="flex flex-wrap justify-center gap-2" data-habit-starters>
@@ -119,6 +123,8 @@ export function PhoneHabits({ id }: { id?: string }) {
             </div>
           )} />
       )}
+      {!past && <InvitationsSection views={views} />}
+      {!past && <TogetherSection views={views} together={together} rowsOf={model.rowsOf} hue={model.hue} today={today} opts={model.opts} />}
       {groups.map(({ g, items }) => (
         <section key={g} aria-label={GROUP_TITLE[g]()} data-habit-group={g} className="mb-2">
           <ListGroupHeader title={GROUP_TITLE[g]()} />
@@ -129,6 +135,7 @@ export function PhoneHabits({ id }: { id?: string }) {
           </ul>
         </section>
       ))}
+      {!past && <CheeringSection views={views} />}
       {!past && <GraduatedGroup habits={model.graduated} rowsOf={model.rowsOf} hue={model.hue} />}
       <DayNoteHost />
       <AmountHost />
