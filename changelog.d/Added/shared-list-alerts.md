@@ -1,1 +1,0 @@
-- **Notify me of changes in a shared project.** Turn it on in a shared project's menu to hear when someone else adds, edits, completes or deletes a task there, or comments on one: one entry in the bell per project, such as "Anna changed 3 tasks in Groceries", and one push to your devices a couple of minutes after the first change. Off until you turn it on, and only for you.

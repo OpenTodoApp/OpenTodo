@@ -20,6 +20,9 @@
   "intents:back": {
     "type": "data ShellIntentResult"
   },
+  "intents:item": {
+    "type": "args ShellBarPress, data ShellIntentResult"
+  },
   "intents:navigate": {
     "type": "args ShellNavigate, data ShellIntentResult"
   },
@@ -89,6 +92,40 @@
   "events:visible": {
     "type": "shell, data none"
   },
+  "ShellBarIcon": {
+    "enum": [
+      "inbox",
+      "today",
+      "upcoming",
+      "anytime",
+      "calendar",
+      "projects",
+      "notes",
+      "habits",
+      "view",
+      "project"
+    ]
+  },
+  "ShellBarItem": {
+    "fields": {
+      "id": "string",
+      "icon": "ShellBarIcon",
+      "name": "string"
+    },
+    "required": [
+      "id",
+      "name"
+    ]
+  },
+  "ShellBarPress": {
+    "fields": {
+      "id": "string",
+      "hold": "boolean"
+    },
+    "required": [
+      "id"
+    ]
+  },
   "ShellCapability": {
     "enum": [
       "reminders",
@@ -122,7 +159,8 @@
       "list-reorder",
       "list-move",
       "row-details",
-      "capture"
+      "capture",
+      "battery-settings"
     ]
   },
   "ShellCapture": {
@@ -219,7 +257,8 @@
       "nextTimedToday": "ShellNextTimed",
       "locked": "boolean",
       "tabs": "ShellTab[]",
-      "encrypted": "boolean"
+      "encrypted": "boolean",
+      "bar": "ShellBarItem[]"
     },
     "required": [
       "inbox",
@@ -340,7 +379,9 @@
       "setting": "boolean",
       "hosted": "boolean",
       "insetBottom": "integer",
-      "sidebar": "boolean"
+      "sidebar": "boolean",
+      "insetStart": "integer",
+      "insetEnd": "integer"
     },
     "required": [
       "hosted",
@@ -607,7 +648,8 @@
       "step": "ShellNavStep",
       "painted": "boolean",
       "launch": "boolean",
-      "list": "boolean"
+      "list": "boolean",
+      "barItem": "string"
     },
     "required": [
       "canGoBack",
@@ -1146,11 +1188,25 @@
     "fields": {
       "weekStart": "integer",
       "dayView": "boolean",
-      "days": "{integer}"
+      "days": "{integer}",
+      "items": "{ShellWidgetCalendarItem[]}",
+      "done": "{integer}"
     },
     "required": [
       "dayView",
       "weekStart"
+    ]
+  },
+  "ShellWidgetCalendarItem": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "color": "string",
+      "done": "const true"
+    },
+    "required": [
+      "id",
+      "title"
     ]
   },
   "ShellWidgetCompleted": {

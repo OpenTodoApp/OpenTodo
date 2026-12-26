@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.30.0",
+   "date": "2026-12-26",
+   "body": "Choose the four places of your phone's tab bar, from Calendar and Notes to a saved view or a project. The calendar is calmer, with a new phone layout and dots in the Month. Turn on \"Notify me of changes\" in a shared project to hear when someone else changes it. The Calendar widget now shows task names and comes to the iPhone."
+  },
+  {
    "version": "1.29.0",
    "date": "2026-12-25",
    "body": "Add a task with Siri, from an Add task button on the iPhone's Home Screen, Lock Screen and Control Center, from Android's quick settings, or with a double tap on the Apple Watch. A new Today list widget on iPhone lets you tick today's tasks off right on the Home Screen. On a computer each task is one line, tasks open beside the list, and reminders sit at the foot of the page. Catalan, Russian and Swedish now cover every surface, from emails to the phone apps."

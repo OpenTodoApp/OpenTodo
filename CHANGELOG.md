@@ -6,6 +6,47 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.30.0] - 2026-12-26
+
+**Your own tab bar, a calmer calendar, and news from shared projects.** Choose the four places of the phone's tab bar, see a quieter calendar with a new phone layout, and turn on alerts when someone changes a shared project. The Calendar widget lists task names and comes to the iPhone, Android reminders follow changes made on other devices, and the native sidebar on a tablet changes workspace.
+
+**Upgrade notes.** No database migration and no new server settings. Two new synced fields: a shared project's "Notify me of changes" and the phone's tab bar choice; apps older than 1.30 ignore them and keep the default bar. The iPhone Calendar widget needs the 1.30 iPhone app.
+
+### Added
+
+- **Choose what the phone's tab bar shows.** **Settings → Appearance → Layout → Tab bar** picks its four places and their order: Calendar, Notes, Habits, a saved view or a project can sit beside Inbox and Today. The iPhone and Android apps draw the same bar, and the drawer lists the rest.
+- **Task names in the Calendar widget, and the Calendar widget on the iPhone.** Each day of the month lists its first tasks on their project's colour, then "+N" for the rest; choose **Show completed** in the widget's settings to list the ones you completed too. On the iPhone it comes in medium (two weeks) and large (the month) sizes. On Android every widget also gets a **Background** setting that lets the wallpaper show through.
+- **Notify me of changes in a shared project.** Turn it on in a shared project's menu to hear when someone else adds, edits, completes or deletes a task there, or comments on one: one entry in the bell per project, such as "Anna changed 3 tasks in Groceries", and one push to your devices a couple of minutes after the first change. Off until you turn it on, and only for you.
+- **Back to your start view with <kbd>g</kbd> then <kbd>Shift</kbd>+<kbd>V</kbd>.** The screen your device opens on launch, a saved view included, is one key sequence away from anywhere; the command palette has **Go to start view** too.
+- **The next date when you complete a repeating task.** The confirmation says when it comes back: “Bins out” completed. Next: 4 Jan.
+
+### Changed
+
+- **A calmer calendar.** The switch holds Day, Week and Month; Quarter and Plan are in the More actions menu, with the same shortcuts. Month cells show each task as a quiet line with a coloured dot and today's date in a filled circle. Repeating tasks show their coming dates as quiet dashed outlines in Day and Week, and no longer fill the Month. On a phone, the row under the title is Previous, Day/Week/Month and Next, with Today in the top bar, and days in a row with nothing planned fold into one line in the Week; tap it to add a task. The phone's Month shows each day's tasks as up to three dots, and its events as rings.
+- **Android reminders follow changes made elsewhere.** The Android app refreshes its reminders about ten minutes before each one and right after one rings, so a reminder moved or completed on another device no longer rings late or by mistake. When Android holds the app back in the background, Settings → Notifications says so and offers **Allow** to set its battery use to Unrestricted.
+- **Subtasks follow their parent in Anytime.** While a task is in Someday, starts later, is planned for a time sector that hasn't begun or waits for another task, its subtasks wait out of Anytime too, and come back by themselves. Their own dates don't change. The assistant tools and `ot list --anytime` list the same.
+- **Clearer words in Swedish.** Someday is now *Senare*, Unscheduled *Ej schemalagd*, Estimate *Tidsuppskattning* and Desk *Servicedesk*, and a project in maintenance is *på sparlåga*.
+
+### Fixed
+
+- **"After completion" tasks keep the same due date when completed again the same day.** Completing an `every 3 days after completion` task a few times in one day pushed its due date further ahead each time instead of leaving it three days from that day.
+- **The Android app shows every push you chose, not only reminders.** Assignments, completed or reopened tasks, mentions, tasks ready to start, task page replies, routine notices and changes to a shared project now appear on the phone, each kind switchable in Settings → Notifications under "Deliver instantly through UnifiedPush", in their own Android category "Activity from others".
+- **A calendar app's high and low priorities arrive as high and low.** `PRIORITY` 4 over CalDAV or in an `.ics` file is now priority 1 and 6 is priority 3, as the iCalendar standard defines them; both used to become priority 2.
+- **Quick add above the keyboard on an iPad mini.** Under 768 px wide, with native screens off, the add button opens quick add as a bottom sheet over the keyboard, not a panel under it (#3537).
+- **Change workspace on a tablet with native screens.** The native sidebar lists your other workspaces, and All workspaces, under the current one (#3537).
+- **Icons in the Android tablet's sidebar**, as on the web and the iPad.
+- **iPad pages reach the screen's edge under the rail**, as the native lists do.
+- **The next-action field lists every open task.** ↓ in the empty field, or focusing it on a touch screen, no longer stops at 8.
+- **Turning on whole-vault sync in the Obsidian plugin works.** Confirming **Sync the whole vault** went back to the folder picker without a message and synced nothing, because Obsidian does not keep the empty folder name the plugin stored (#3595).
+- **The time field of quick add follows your Time format.** With 24-hour set, its date picker could still show a 12-hour clock, the browser's own.
+- **Quick add reads counts written as words.** "dans deux semaines", "in two weeks" and "alle zwei Wochen" work as their digits do (#3625).
+- **Clear takes a task out of Someday.** The date sheet and Do on offer it, and Someday picked again brings the task back too (#3606).
+- **Android: Add task from the app icon or the quick settings tile opens the native sheet** with the keyboard up, where native screens are on (#3596).
+- **A reusable list suggests its ticked items again on Android and iOS** with native screens on (#3602).
+- **Moving the cursor beside the side panel is quick again.** The panel shows the task once the move is drawn (#3629).
+- **The guides name Shift+K for Skip.**
+- **Screen readers read a phone week's empty days as shown**, then with each date they cover.
+
 ## [1.29.0] - 2026-12-25
 
 **Capture from anywhere, and a calmer list on a computer.** Add a task with Siri, from an Add task button on the iPhone's Home Screen, Lock Screen and Control Center, from Android's quick settings or with a double tap on the Apple Watch, and tick today's tasks off a new iPhone Today list widget. On a computer each task is one line, tasks open beside the list, and reminders and search no longer get in the way. Catalan, Russian and Swedish now cover every surface.
@@ -3121,7 +3162,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.29.0...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.30.0...HEAD
+[1.30.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.29.0...v1.30.0
 [1.29.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.28.0...v1.29.0
 [1.28.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.27.0...v1.28.0
 [1.27.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.26.0...v1.27.0

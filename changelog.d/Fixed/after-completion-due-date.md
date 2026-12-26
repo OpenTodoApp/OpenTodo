@@ -1,1 +1,0 @@
-- **"After completion" tasks keep the same due date when completed again the same day.** Completing an `every 3 days after completion` task a few times in one day pushed its due date further ahead each time instead of leaving it three days from that day.
