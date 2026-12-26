@@ -974,7 +974,7 @@
                   "type": "boolean"
                 },
                 "fields": {
-                  "description": "Custom field values to set (see list_projects for the fields of the task's project, their ids and types). Each value is text read by the field's type: a number for number fields, true or false for checkbox, YYYY-MM-DD for date, one of the options for choice, an http(s) URL for link; null clears the value. An object keyed by field id with typed values is accepted too.",
+                  "description": "Custom field values to set (see list_projects for the fields of the task's project, their ids and types). Each value is text read by the field's type: a number for number fields, true or false for checkbox, YYYY-MM-DD for date, one of the options for choice, one or more of the options one per line for choices (multiple choice), an http(s) URL for link; null clears the value. An object keyed by field id with typed values is accepted too.",
                   "items": {
                     "additionalProperties": false,
                     "properties": {
@@ -1243,7 +1243,7 @@
                   "type": "boolean"
                 },
                 "fields": {
-                  "description": "Custom field values to set (see list_projects for the fields of the task's project, their ids and types). Each value is text read by the field's type: a number for number fields, true or false for checkbox, YYYY-MM-DD for date, one of the options for choice, an http(s) URL for link; null clears the value. An object keyed by field id with typed values is accepted too.",
+                  "description": "Custom field values to set (see list_projects for the fields of the task's project, their ids and types). Each value is text read by the field's type: a number for number fields, true or false for checkbox, YYYY-MM-DD for date, one of the options for choice, one or more of the options one per line for choices (multiple choice), an http(s) URL for link; null clears the value. An object keyed by field id with typed values is accepted too.",
                   "items": {
                     "additionalProperties": false,
                     "properties": {

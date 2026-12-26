@@ -155,3 +155,27 @@ describe('field terms: inherited fields (inherited-custom-fields)', () => {
     expect(run('no wsjf')).toEqual(['empty'])
   })
 })
+
+// OpenSpec multiple-choice-fields: `name = option` matches a value holding that option.
+describe('field terms: multiple choice', () => {
+  const fields = [def('t-for', 'For', 'choices', 'team', { options: 'Anna\nLuca\nSara' })]
+  const tasks = [
+    task('a', { project_id: 'team', fields: { 't-for': 'Anna' } }),
+    task('al', { project_id: 'team', fields: { 't-for': 'Anna\nLuca' } }),
+    task('l', { project_id: 'team', fields: { 't-for': 'Luca' } }),
+    task('none', { project_id: 'team' }),
+  ]
+  const ctx: FilterContext = { today: TODAY, labels: [], projects: [project('team', 'Team')], fields, weekStart: 1 }
+  const run = (q: string) => {
+    const r = runFilter(q, tasks, ctx)
+    if (!r.ok) throw new Error(r.error)
+    return r.tasks.map((t) => t.id).sort()
+  }
+
+  it('matches a task holding the option among others, ignoring case', () => {
+    expect(run('for = anna')).toEqual(['a', 'al'])
+    expect(run('for = Luca')).toEqual(['al', 'l'])
+    expect(run('no for')).toEqual(['none'])
+    expect(runFilter('for > anna', tasks, ctx).ok).toBe(false)
+  })
+})

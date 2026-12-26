@@ -292,8 +292,8 @@ func (s *Server) checkField(ctx context.Context, uid, id string, body map[string
 		}
 		list := opsync.FieldOptions(options)
 		switch {
-		case typ != "choice" && len(list) > 0:
-			return "field.options are only for choice fields", nil
+		case !opsync.HasOptions(typ) && len(list) > 0:
+			return "field.options are only for choice and multiple choice fields", nil
 		case len(list) > maxFieldOptions:
 			return fmt.Sprintf("field.options: at most %d options", maxFieldOptions), nil
 		}

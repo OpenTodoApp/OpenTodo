@@ -23,6 +23,7 @@ Open the project, open the **⋯** menu and choose **Fields…** (or press <kbd>
 | Number | any number, shown with your language's digit grouping |
 | Date | a calendar day |
 | Choice | one of the options you list, one per line |
+| Multiple choice | one or more of those options |
 | Link | an `http` or `https` address |
 | Checkbox | on or off |
 
@@ -55,4 +56,4 @@ Renaming a choice option in place updates the tasks holding it.
 ## Filter by a field
 
 Use a field's name in a [filter query](filters.md#custom-fields): `cost > 100`, `client = "Acme"`, `"Order date" <= friday`, `paid = true`, or `no client` for tasks without a value.
-See [Group and order](group-and-order.md) for field sorting. The setting stores definition IDs, keeping encrypted names out of sync operations.
+See [Group and order](group-and-order.md) for field sorting.

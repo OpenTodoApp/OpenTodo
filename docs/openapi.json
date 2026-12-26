@@ -294,7 +294,7 @@
         "type": "object"
       },
       "Field": {
-        "description": "field: a custom field definition of one project (OpenSpec change custom-fields, design D1). Like a section it lives in its project's sharing scope and project_id never changes after creation; type is fixed too (the REST API refuses a change). type is text|number|date|choice|link|checkbox, carried as a string so a later type is additive; options holds a choice field's options, one per line. Values live on the task as `fields.\u003cid\u003e`.",
+        "description": "field: a custom field definition of one project (OpenSpec change custom-fields, design D1). Like a section it lives in its project's sharing scope and project_id never changes after creation; type is fixed too (the REST API refuses a change). type is text|number|date|choice|choices|link|checkbox, carried as a string so a later type is additive; options holds a choice or multiple choice field's options, one per line. Values live on the task as `fields.\u003cid\u003e`; a multiple choice value is its chosen options, one per line.",
         "properties": {
           "created_at": {
             "type": "number"

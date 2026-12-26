@@ -734,7 +734,7 @@ func (snap *snapshot) renderFields(pid string) []fieldOut {
 		} else if owner := d.String("project_id"); owner != pid {
 			f.InheritedFrom = owner
 		}
-		if f.Type == "choice" {
+		if opsync.HasOptions(f.Type) {
 			if opts := rawStr(d, "options"); e2ee.IsCiphertext(opts) {
 				f.Untrusted.Options = []string{e2ee.Placeholder}
 			} else {

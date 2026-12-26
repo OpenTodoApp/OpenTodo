@@ -379,9 +379,10 @@ export interface SectionFields {
  * field: a custom field definition of one project (OpenSpec change
  * custom-fields, design D1). Like a section it lives in its project's sharing
  * scope and project_id never changes after creation; type is fixed too (the
- * REST API refuses a change). type is text|number|date|choice|link|checkbox,
+ * REST API refuses a change). type is text|number|date|choice|choices|link|checkbox,
  * carried as a string so a later type is additive; options holds a choice
- * field's options, one per line. Values live on the task as `fields.<id>`.
+ * or multiple choice field's options, one per line. Values live on the task
+ * as `fields.<id>`; a multiple choice value is its chosen options, one per line.
  * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
  */
 export interface FieldDefFields {

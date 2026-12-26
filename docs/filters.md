@@ -151,6 +151,7 @@ A [custom field](custom-fields.md) is named like a project or label, ignoring ca
 | Number | `cost > 100`, `cost <= 99.5`, `cost = 0` |
 | Date | `"Order date" <= friday`, `"Order date" = this week`: the date grammar above |
 | Text, link, choice | `client = "Acme"` only, ignoring case; `client > "A"` is an error |
+| Multiple choice | `for = Anna` only, ignoring case: a task holding Anna among other options matches |
 | Checkbox | `paid = true`, `paid = false` (an unset box is unchecked) |
 
 `no client` lists the tasks of projects that define Client and have no value for it. A value is only compared while its task is in a project that defines the field. A name that no project defines is not an error: the view warns `No field named "budget"` and the term matches nothing.

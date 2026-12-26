@@ -11627,6 +11627,9 @@
   "Multi-day: {range}": [
     "web/src/app/task-detail/WhenControl.tsx"
   ],
+  "Multiple choice": [
+    "web/src/lib/fields.ts"
+  ],
   "Must include openid; email is needed to match existing accounts.": [
     "web/src/app/SsoPanel.tsx"
   ],

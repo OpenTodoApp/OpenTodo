@@ -2,6 +2,7 @@
 // as a visitor sees it, drawn from the draft: its name, the fields with their help,
 // then the requester's name and email, which every form asks for. Nothing in it is
 // sent; the fields are inert.
+import { hasOptions, parseOptions } from '../../lib/fields'
 import { t } from '../../lib/i18n'
 import { priorityName } from '../../lib/priority'
 import type { FieldDef, FormField } from '../../lib/types'
@@ -17,7 +18,9 @@ function kindOf(f: FormField, defs: ReadonlyMap<string, FieldDef>): { kind: stri
     case 'due': case 'deadline': return { kind: 'date' }
   }
   const def = defs.get(f.target.slice('field:'.length))
-  return { kind: def?.type ?? 'text', options: def?.type === 'choice' ? (def.options ?? '').split('\n').map((o) => o.trim()).filter(Boolean) : undefined }
+  // A multiple choice is served as a choice: the visitor picks one option (multiple-choice-fields).
+  if (def && hasOptions(def.type)) return { kind: 'choice', options: parseOptions(def.options) }
+  return { kind: def?.type ?? 'text' }
 }
 
 function Control({ f, defs }: { f: FormField; defs: ReadonlyMap<string, FieldDef> }) {

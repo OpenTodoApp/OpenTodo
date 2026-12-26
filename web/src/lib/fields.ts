@@ -20,6 +20,7 @@ export const FIELD_TYPES: readonly { type: FieldType; label: string }[] = transl
   { type: 'number', label: msg('Number') },
   { type: 'date', label: msg('Date') },
   { type: 'choice', label: msg('Choice') },
+  { type: 'choices', label: msg('Multiple choice') },
   { type: 'link', label: msg('Link') },
   { type: 'checkbox', label: msg('Checkbox') },
 ], 'label')
@@ -44,6 +45,31 @@ export function parseOptions(options: string | null | undefined): string[] {
   return (options ?? '').split('\n').map((o) => o.trim()).filter(Boolean)
 }
 
+/** Whether a type lists options: a choice and a multiple choice (multiple-choice-fields). */
+export const hasOptions = (type: string): boolean => type === 'choice' || type === 'choices'
+
+/** The options a multiple choice value holds, one per line (multiple-choice-fields). */
+export function pickedOptions(value: FieldValue | undefined): string[] {
+  return typeof value === 'string' && value ? value.split('\n') : []
+}
+
+/**
+ * A multiple choice value from a set of options: those of the field that are
+ * picked, in the field's order, one per line; null when none is.
+ */
+export function joinOptions(def: Pick<FieldDef, 'options'>, picked: readonly string[]): string | null {
+  const on = new Set(picked)
+  const out = parseOptions(def.options).filter((o) => on.has(o))
+  return out.length ? out.join('\n') : null
+}
+
+/** Whether every line of a multiple choice value is an option, each once. */
+function validChoices(def: Pick<FieldDef, 'options'>, value: string): boolean {
+  const options = new Set(parseOptions(def.options))
+  const lines = value.split('\n')
+  return lines.every((l) => options.has(l)) && new Set(lines).size === lines.length
+}
+
 
 /** A task's values (rows synced before the change hold none). */
 export function taskFields(task: Pick<Task, 'fields'>): Record<string, FieldValue> {
@@ -57,7 +83,7 @@ export function matchesType(def: Pick<FieldDef, 'type' | 'options'>, value: Fiel
     case 'number': return typeof value === 'number' && Number.isFinite(value)
     case 'checkbox': return typeof value === 'boolean'
     case 'date': return typeof value === 'string' && validDate(value)
-    case 'text': case 'link': case 'choice': return typeof value === 'string'
+    case 'text': case 'link': case 'choice': case 'choices': return typeof value === 'string'
     default: return true
   }
 }
@@ -122,6 +148,8 @@ export function validateValue(def: Pick<FieldDef, 'type' | 'options'>, raw: stri
       return validDate(s) ? { ok: true, value: s } : { ok: false, message: t('Enter a date.') }
     case 'choice':
       return parseOptions(def.options).includes(s) ? { ok: true, value: s } : { ok: false, message: t('Pick one of the options.') }
+    case 'choices':
+      return validChoices(def, s) ? { ok: true, value: s } : { ok: false, message: t('Pick one of the options.') }
     case 'link': {
       if (s.length > MAX_FIELD_TEXT) return { ok: false, message: t('At most {n} characters.', { n: MAX_FIELD_TEXT }) }
       try {
@@ -144,6 +172,7 @@ export function formatValue(def: Pick<FieldDef, 'type'>, value: FieldValue | und
   if (def.type === 'number' && typeof value === 'number') return new Intl.NumberFormat(currentLocale(), { maximumFractionDigits: 20 }).format(value)
   if (def.type === 'date' && typeof value === 'string' && validDate(value)) return formatDate(value, 'compact', p)
   if (def.type === 'checkbox' && typeof value === 'boolean') return value ? t('Yes') : t('No')
+  if (def.type === 'choices' && typeof value === 'string') return pickedOptions(value).join(', ')
   return String(value)
 }
 
@@ -324,8 +353,8 @@ export async function createField(projectId: string, input: { name: string; type
   checkLimit(projectId, tree)
   const name = checkName(input.name, projectId, tree)
   if (!FIELD_TYPES.some((item) => item.type === input.type)) throw new FieldError(t('Choose a type.'), 'type')
-  const options = input.type === 'choice' ? checkOptions(input.options ?? '') : ''
-  if (input.type === 'choice' && !options) throw new FieldError(t('A choice field needs at least one option.'), 'options')
+  const options = hasOptions(input.type) ? checkOptions(input.options ?? '') : ''
+  if (hasOptions(input.type) && !options) throw new FieldError(t('A choice field needs at least one option.'), 'options')
   const id = uuid()
   await mutate('field', id, {
     name, project_id: projectId, type: input.type, options, position: positionAtEnd(siblings), created_at: Date.now(), deleted_at: null,
@@ -344,8 +373,8 @@ export async function createWorkspaceField(workspace: Pick<Workspace, 'id' | 'de
   checkWorkspaceLimit(workspace.id, tree)
   const name = checkWorkspaceName(input.name, workspace.id, tree)
   if (!FIELD_TYPES.some((item) => item.type === input.type)) throw new FieldError(t('Choose a type.'), 'type')
-  const options = input.type === 'choice' ? checkOptions(input.options ?? '') : ''
-  if (input.type === 'choice' && !options) throw new FieldError(t('A choice field needs at least one option.'), 'options')
+  const options = hasOptions(input.type) ? checkOptions(input.options ?? '') : ''
+  if (hasOptions(input.type) && !options) throw new FieldError(t('A choice field needs at least one option.'), 'options')
   const id = uuid()
   // No project_id op: an empty id is the default and the server refuses it written.
   await mutate('field', id, {
@@ -386,21 +415,33 @@ async function tasksHolding(def: FieldDef): Promise<Task[]> {
  */
 export async function setFieldOptions(id: string, options: string, renamed: Record<string, string> = {}): Promise<number> {
   const def = await db.fields.get(id)
-  if (!def || def.deleted_at || def.type !== 'choice') return 0
+  if (!def || def.deleted_at || !hasOptions(def.type)) return 0
   const next = checkOptions(options)
   if (!next) throw new FieldError(t('A choice field needs at least one option.'), 'options')
   const changes: Change[] = []
   const rename = new Map(Object.entries(renamed).filter(([from, to]) => from !== to && to.trim()))
   // A renamed option stays the default (field-defaults D1).
   const was = fieldDefault(def)
-  const renamedDefault = typeof was === 'string' && rename.has(was) ? { default_value: JSON.stringify(rename.get(was)!.trim()) } : {}
+  const renamedValue = (v: FieldValue | undefined): string | null => {
+    if (typeof v !== 'string') return null
+    if (def.type === 'choice') return rename.has(v) ? rename.get(v)!.trim() : null
+    // A multiple choice value renames each option it holds, in the new order (multiple-choice-fields).
+    // A line that is no longer an option stays, after the options.
+    const lines = pickedOptions(v)
+    if (!lines.some((l) => rename.has(l))) return null
+    const mapped = new Set(lines.map((l) => (rename.has(l) ? rename.get(l)!.trim() : l)))
+    const known = parseOptions(next)
+    return [...known.filter((o) => mapped.has(o)), ...[...mapped].filter((l) => !known.includes(l))].join('\n')
+  }
+  const nextDefault = renamedValue(was)
+  const renamedDefault = nextDefault !== null ? { default_value: JSON.stringify(nextDefault) } : {}
   if (next !== def.options) changes.push({ entity: 'field', entityId: id, patch: { options: next, ...renamedDefault } })
   if (rename.size) {
     // Values live in the defining project and in every sub-project that inherits
     // the field, or in every project of the defining workspace.
     for (const tk of await tasksHolding(def)) {
-      const v = tk.fields?.[id]
-      if (typeof v === 'string' && rename.has(v)) changes.push({ entity: 'task', entityId: tk.id, patch: { fields: { [id]: rename.get(v)!.trim() } } })
+      const v = renamedValue(tk.fields?.[id])
+      if (v !== null) changes.push({ entity: 'task', entityId: tk.id, patch: { fields: { [id]: v } } })
     }
   }
   if (changes.length) await mutateMany(changes)
@@ -431,7 +472,8 @@ export function fieldDefault(def: Pick<FieldDef, 'type' | 'options' | 'default_v
   // An unticked box is no default: a new task's box starts unticked anyway.
   if (v === null || v === false || !matchesType(def, value)) return undefined
   // A choice no longer among the options is no default.
-  return def.type === 'choice' && !parseOptions(def.options).includes(value as string) ? undefined : value
+  if (def.type === 'choice' && !parseOptions(def.options).includes(value as string)) return undefined
+  return def.type === 'choices' && !validChoices(def, value as string) ? undefined : value
 }
 
 /** Set a field's default value (null clears): one op on the definition, no task touched. */
