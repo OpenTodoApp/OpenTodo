@@ -81,7 +81,7 @@ export function CheerBar({ p }: { p: HabitPartner }) {
   }
   return (
     <div className="space-y-3" data-cheer-bar>
-      <div className="flex justify-between gap-2 sm:justify-center sm:gap-3" role="group" aria-label={t('Say something kind')}>
+      <div className="flex justify-between gap-1 sm:justify-center sm:gap-3" role="group" aria-label={t('Say something kind')}>
         {canWave && <button type="button" disabled={off} aria-label={t('Wave to {name}', { name: personName(p) })} onClick={() => void send({ kind: 'wave' })} data-wave={p.id} className={EMOJI}>{WAVE}</button>}
         {QUICK_CHEERS.map((e) => (
           <button key={e} type="button" disabled={off} aria-label={t('Send {emoji}', { emoji: e })} onClick={() => void send({ kind: 'cheer', text: e })} data-quick-cheer
