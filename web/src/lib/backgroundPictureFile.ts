@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from 'react'
 import { applyBackgroundPicture, keepBackgroundPicture, workspacePicture, workspacePictureMode, WS_ID, wsDataKey, wsModeKey, type BackgroundPictureMode, type PictureError } from './backgroundPicture'
 import { readString, removeItem, writeString } from './deviceStorage'
+import { resettable } from './moduleState'
 
 /** The longest side of the kept picture, in pixels: sharp on a large screen, small enough for device storage. */
 export const MAX_SIDE = 1600
@@ -51,6 +52,7 @@ export async function chooseBackgroundPicture(file: File, workspaceId?: string):
 
 // A workspace's own picture on this device (workspace-look D3).
 let wsVersion = 0
+resettable('workspacePictureVersion', () => { wsVersion = 0 })
 const wsListeners = new Set<() => void>()
 function wsChanged() {
   wsVersion++

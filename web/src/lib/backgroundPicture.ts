@@ -11,6 +11,7 @@
 // shown last is remembered so public/appearance.js paints its picture first.
 // Changing a workspace's picture is in backgroundPictureFile.ts, which only Settings loads.
 import { createStoredValue, readString, writeString } from './deviceStorage'
+import { resettable } from './moduleState'
 
 export const BACKGROUND_PICTURE_MODE_KEY = 'opentodo.backgroundPicture'
 export const BACKGROUND_PICTURE_DATA_KEY = 'opentodo.backgroundPictureData'
@@ -40,7 +41,9 @@ export const wsModeKey = (id: string) => `${BACKGROUND_PICTURE_MODE_KEY}.ws.${id
 export const wsDataKey = (id: string) => `${BACKGROUND_PICTURE_DATA_KEY}.ws.${id}`
 const JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/
 
-let pictureWorkspace = ((v) => (v && WS_ID.test(v) ? v : ''))(readString(BACKGROUND_PICTURE_WORKSPACE_KEY))
+const storedPictureWorkspace = () => ((v) => (v && WS_ID.test(v) ? v : ''))(readString(BACKGROUND_PICTURE_WORKSPACE_KEY))
+let pictureWorkspace = storedPictureWorkspace()
+resettable('pictureWorkspace', () => { pictureWorkspace = storedPictureWorkspace() })
 /** A workspace's own mode on this device, or null when it follows Appearance. */
 export function workspacePictureMode(id: string): BackgroundPictureMode | null {
   if (!WS_ID.test(id)) return null

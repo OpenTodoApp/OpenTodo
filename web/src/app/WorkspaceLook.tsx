@@ -17,6 +17,7 @@ import { Button, ErrorText, Input, Select, SettingRow, SettingsSection } from '.
 import { msg, t, translatedMap } from '../lib/i18n'
 import { act } from './actionError'
 import { composing } from '../lib/composeKey'
+import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { useCatalogue, type CatalogueModule } from './themeCatalogue'
 import { themeName } from './ThemeRow'
 
@@ -48,11 +49,10 @@ export default function WorkspaceLook({ ws }: { ws: Workspace }) {
   const own = workspaceThemes(row, ws.id)
   const title = workspaceTitle(row, ws.id)
   const pic = useWorkspacePicture(ws.id)
+  const copy = cardCopy('workspace-look')
   const changed = own.light !== undefined || own.dark !== undefined || !!title || pic.mode !== null
   return (
-    <SettingsSection level={3} id="workspace-look" testId="workspace-look"
-      title={t('Your look in {name}', { name: ws.name })}
-      description={t('Only for you, on all your devices. What you leave as it is follows Appearance.')}>
+    <SettingsSection {...copy} level={3} id="workspace-look" testId="workspace-look" title={t('Your look in {name}', { name: ws.name })}>
       {(['light', 'dark'] as const).map((side) => {
         const options = themeOptions(side, catalogue, custom, inst)
         const value = own[side]
@@ -93,7 +93,7 @@ function PictureRow({ ws, mode, picture }: { ws: Workspace; mode: BackgroundPict
   }
   const modes = picture ? BACKGROUND_PICTURE_MODES : (['off'] as const)
   return (
-    <SettingRow label={t('Background picture')} description={t('Stays on this device.')} htmlFor="workspace-look-picture" control={
+    <SettingRow {...rowCopy('appearance', 'backgroundPicture')} htmlFor="workspace-look-picture" control={
       <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
         <Select id="workspace-look-picture" value={mode ?? SAME} data-workspace-look="picture"
           onChange={(e) => setWorkspacePictureMode(ws.id, e.target.value === SAME ? null : e.target.value as BackgroundPictureMode)}>

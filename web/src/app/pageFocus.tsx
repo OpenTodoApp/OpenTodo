@@ -9,10 +9,12 @@ import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import { isTypingTarget } from './shortcuts'
 import { stripIsolates, t } from '../lib/i18n'
 import { getBranding } from '../lib/branding'
+import { resettable } from '../lib/moduleState'
 
 /** The current workspace's tab title (workspace-look D4), '' for none; set by the appearance provider. */
 let workspaceTabTitle = ''
 const titleListeners = new Set<() => void>()
+resettable('workspaceTabTitle', () => { workspaceTabTitle = '' })
 
 /** Names the current workspace in the tab title instead of the instance; '' for none. */
 export function setWorkspaceTabTitle(title: string): void {

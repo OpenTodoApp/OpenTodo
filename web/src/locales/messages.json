@@ -1786,6 +1786,7 @@
   "All workspaces": [
     "web/src/app/WorkspaceChoice.tsx",
     "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/features.ts"
   ],
   "All-day events on {date}": [
@@ -3389,6 +3390,7 @@
   ],
   "Change picture": [
     "web/src/app/AppearanceSection.tsx",
+    "web/src/app/WorkspaceLook.tsx",
     "web/src/app/profile/ProfileSection.tsx"
   ],
   "Change provider or key": [
@@ -3608,7 +3610,8 @@
     "web/src/app/palette/BarParts.tsx"
   ],
   "Choose a JPEG, PNG or WebP picture under 15 MB.": [
-    "web/src/app/AppearanceSection.tsx"
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/WorkspaceLook.tsx"
   ],
   "Choose a PNG or JPEG image.": [
     "web/src/app/BrandingPanel.tsx"
@@ -3757,7 +3760,8 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Choose picture": [
-    "web/src/app/AppearanceSection.tsx"
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/WorkspaceLook.tsx"
   ],
   "Choose read-only access or access that may make changes.": [
     "web/src/lib/i18n/errors.ts"
@@ -5076,6 +5080,9 @@
     "web/src/app/themes/EditorSections.tsx",
     "web/src/app/themes/YourThemes.tsx",
     "web/src/ui/AccentPicker.tsx"
+  ],
+  "Dark theme": [
+    "web/src/app/WorkspaceLook.tsx"
   ],
   "Dashboard": [
     "web/src/app/palette/index.ts"
@@ -8559,7 +8566,8 @@
     "web/src/app/rules/RuleFields.tsx"
   ],
   "Header": [
-    "web/src/app/AppearanceSection.tsx"
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/WorkspaceLook.tsx"
   ],
   "Header row on or off": [
     "web/src/app/editorCommands.ts"
@@ -10238,6 +10246,9 @@
   ],
   "Light or dark, colour theme, density, the sidebar and how tasks open": [
     "web/src/app/settingsSections.ts"
+  ],
+  "Light theme": [
+    "web/src/app/WorkspaceLook.tsx"
   ],
   "Lightness": [
     "web/src/ui/ColourField.tsx"
@@ -13325,6 +13336,7 @@
     "web/src/app/SsoPanel.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/WorkspaceFeatures.tsx",
+    "web/src/app/WorkspaceLook.tsx",
     "web/src/app/assistant/AssistantSettings.tsx",
     "web/src/app/focus/FocusSettings.tsx",
     "web/src/app/settingsStatus.ts",
@@ -13747,6 +13759,9 @@
   ],
   "Only for tasks that": [
     "web/src/app/rules/RuleFields.tsx"
+  ],
+  "Only for you, on all your devices. What you leave as it is follows Appearance.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Only future ones": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
@@ -14666,6 +14681,7 @@
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspaceMark.tsx",
     "web/src/app/routines/Starters.tsx",
+    "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/templateLibrary.ts",
     "web/src/lib/workspaces.ts"
   ],
@@ -15601,11 +15617,8 @@
     "web/src/app/themes/tokenNames.ts"
   ],
   "Range": [
-    "web/src/app/CalendarView.tsx",
-    "web/src/app/MonthView.tsx",
-    "web/src/app/PlanView.tsx",
-    "web/src/app/TimelineView.tsx",
-    "web/src/app/calendar/MonthsSpanView.tsx"
+    "web/src/app/CalendarRange.tsx",
+    "web/src/app/TimelineView.tsx"
   ],
   "Re-enable": [
     "web/src/app/NotificationsSettings.tsx"
@@ -15989,6 +16002,7 @@
   ],
   "Remove picture": [
     "web/src/app/AppearanceSection.tsx",
+    "web/src/app/WorkspaceLook.tsx",
     "web/src/app/profile/PictureDialog.tsx"
   ],
   "Remove sample tasks": [
@@ -16384,6 +16398,7 @@
   "Reset": [
     "web/src/app/PrioritiesSettings.tsx",
     "web/src/app/TabBarSettings.tsx",
+    "web/src/app/WorkspaceLook.tsx",
     "web/src/app/focus/FocusSettings.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
@@ -16928,6 +16943,9 @@
   ],
   "Safety copy from {instant}, {size}": [
     "web/src/app/RestoreSection.tsx"
+  ],
+  "Same as Appearance": [
+    "web/src/app/WorkspaceLook.tsx"
   ],
   "Same name as a field from “{project}”. Rename one of them.": [
     "web/src/app/FieldsDialog.tsx"
@@ -19296,6 +19314,9 @@
     "web/src/app/TabBarSettings.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Tab title": [
+    "web/src/app/WorkspaceLook.tsx"
+  ],
   "Table": [
     "web/src/app/EditorChrome.tsx",
     "web/src/app/editorCommands.ts",
@@ -21111,7 +21132,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "This device couldn't keep that picture. Try a smaller one.": [
-    "web/src/app/AppearanceSection.tsx"
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/WorkspaceLook.tsx"
   ],
   "This device does not answer AI connectors from this session.": [
     "web/src/lib/i18n/errors.ts"
@@ -22023,12 +22045,10 @@
   "Today": [
     "web/src/app/AppBadge.tsx",
     "web/src/app/AppearanceSection.tsx",
-    "web/src/app/CalendarView.tsx",
+    "web/src/app/CalendarRange.tsx",
     "web/src/app/FeedView.tsx",
-    "web/src/app/MonthView.tsx",
     "web/src/app/NotesEditor.tsx",
     "web/src/app/ParseChips.tsx",
-    "web/src/app/PlanView.tsx",
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/TabBar.tsx",
@@ -22041,7 +22061,6 @@
     "web/src/app/assistant/blocks/TimelineBlock.tsx",
     "web/src/app/auditFormat.ts",
     "web/src/app/bulk/BulkActions.tsx",
-    "web/src/app/calendar/MonthsSpanView.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -23335,7 +23354,8 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Veil": [
-    "web/src/app/AppearanceSection.tsx"
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/WorkspaceLook.tsx"
   ],
   "Verify": [
     "web/src/app/AuthScreen.tsx",
@@ -23972,7 +23992,8 @@
     "web/src/app/auditFormat.ts"
   ],
   "Workspace: {name}": [
-    "web/src/app/WorkspaceControl.tsx"
+    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts"
   ],
   "Workspace: {name}, {updates}": [
     "web/src/app/WorkspaceControl.tsx"
@@ -24411,6 +24432,12 @@
   ],
   "Your key is stored only in this browser. Like any page that calls a provider itself, this app’s page can read it.": [
     "web/src/app/assistant/AssistantDevice.tsx"
+  ],
+  "Your look in a workspace": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Your look in {name}": [
+    "web/src/app/WorkspaceLook.tsx"
   ],
   "Your loops, your server|method": [
     "web/src/lib/method/vocabulary.json"

@@ -8423,5 +8423,6 @@
   "Same as Appearance": "外観と同じ",
   "Tab title": "タブのタイトル",
   "Your look in {name}": "{name} でのあなたの外観",
-  "Only for you, on all your devices. What you leave as it is follows Appearance.": "あなただけの設定で、すべてのデバイスに適用されます。変更しない項目は外観に従います。"
+  "Only for you, on all your devices. What you leave as it is follows Appearance.": "あなただけの設定で、すべてのデバイスに適用されます。変更しない項目は外観に従います。",
+  "Your look in a workspace": "ワークスペースでのあなたの外観"
 }
