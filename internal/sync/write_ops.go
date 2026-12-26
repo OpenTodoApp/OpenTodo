@@ -51,3 +51,20 @@ func (s *Service) FieldOps(ctx context.Context, userID, entity, id, field string
 		AND s.scope_id IN (`+placeholders(len(scopes))+`) ORDER BY o.seq`,
 		append([]any{id, entity, field}, anys(scopes)...)...)
 }
+
+// EntityChangedAfter reports whether any op on the entity, in scopes the user can
+// read, came after the write (ts, device): a newer timestamp, or the same one
+// from another device. undo_write leaves such an entity out of the Trash.
+func (s *Service) EntityChangedAfter(ctx context.Context, userID, entity, id string, ts int64, device string) (bool, error) {
+	acc, err := loadAccess(ctx, s.db, userID)
+	if err != nil {
+		return false, err
+	}
+	scopes := acc.scopes()
+	var n int
+	err = s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM ops o JOIN op_scopes s ON s.seq = o.seq
+		WHERE o.entity_id = ? AND o.entity = ? AND (o.ts > ? OR (o.ts = ? AND o.device <> ?))
+		AND s.scope_id IN (`+placeholders(len(scopes))+`)`,
+		append([]any{id, entity, ts, ts, device}, anys(scopes)...)...).Scan(&n)
+	return n > 0, err
+}

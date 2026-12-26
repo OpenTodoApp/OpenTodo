@@ -4,7 +4,7 @@ A view is the user's own entity (`view` in the op schema), created over REST wit
 
 ## Decisions
 
-**D1. List views only.** `create_view` always writes `kind: list` with the defaults REST writes, and `update_view` refuses a dashboard. Dashboards (panels naming other views) and on-drop rules stay in the app: a rule writes to every task dropped on a column, which an assistant should not set up unseen. No tool deletes a view.
+**D1. List views only.** `create_view` always writes `kind: list` with the defaults REST writes, and `update_view` refuses a dashboard. Dashboards (panels naming other views) and on-drop rules stay in the app: a rule writes to every task dropped on a column, which an assistant should not set up unseen. No tool deletes a view; `undo_write` can take back an assistant's own `create_view` while nobody changed the view since (mcp-undo-write).
 
 **D2. The same checks as REST.** The option sets move to `internal/viewopts`; REST and the tools read them. The query must parse with `internal/filter` (the grammar devices use), unless it is ciphertext from an encrypted account's own machine, which the server cannot read and stores as given. `sort_by` takes the built-in sorts only (a custom-field sort needs a definition id the assistant has no tool to pick).
 

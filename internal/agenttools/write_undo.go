@@ -159,7 +159,13 @@ func (r *Registry) planUndoWrite(ctx context.Context, c Caller, a args, overlay 
 		}
 		patch := map[string]json.RawMessage{}
 		if created(byEntity[k]) {
-			if _, has := opsync.Schema[k.entity]["deleted_at"]; has {
+			busy, err := r.createdInUse(ctx, c, k.entity, k.id, w.TS)
+			if err != nil {
+				return Plan{}, err
+			}
+			if busy {
+				fields = append(fields, undoField{Entity: k.entity, EntityID: k.id, Field: "deleted_at", Status: "changed_since", Untrusted: undoValue{Current: shownValue(cur["deleted_at"])}})
+			} else if _, has := opsync.Schema[k.entity]["deleted_at"]; has {
 				f := undoField{Entity: k.entity, EntityID: k.id, Field: "deleted_at", Status: "trash", Untrusted: undoValue{Current: shownValue(cur["deleted_at"])}}
 				if string(cur["deleted_at"]) == "" || string(cur["deleted_at"]) == "null" {
 					patch["deleted_at"] = raw(stamp())
@@ -200,12 +206,23 @@ func (r *Registry) planUndoWrite(ctx context.Context, c Caller, a args, overlay 
 		if err := checkPatch("", k.entity, k.id, patch); err != nil {
 			return Plan{}, err
 		}
+		// A restored place must not be a kept-away project either (design D4).
+		if pid, err := r.placeOf(ctx, c.UserID, k.entity, patch); err != nil {
+			return Plan{}, err
+		} else if pid != "" && kept[pid] {
+			return Plan{}, undoErr("that write moved something out of a project now kept away from AI assistants")
+		}
 		cs = append(cs, Change{Entity: k.entity, EntityID: k.id, Patch: patch, Base: base(cur, patch)})
 	}
+	// Restores first, so a preview cut at MaxItems still shows every one of
+	// them when it can; a longer one is refused rather than half shown.
+	sort.SliceStable(fields, func(i, j int) bool { return fields[i].Status == "restore" && fields[j].Status != "restore" })
 	if len(fields) > MaxItems {
+		if fields[MaxItems].Status == "restore" {
+			return Plan{}, toolErr("too_large", fmt.Sprintf("that write changed more than %d fields, too many to preview here; restore it from the history in the app; nothing was changed", MaxItems))
+		}
 		fields = fields[:MaxItems]
 	}
-	sort.SliceStable(fields, func(i, j int) bool { return fields[i].Status == "restore" && fields[j].Status != "restore" })
 	out := map[string]any{"tool": "undo_write", "write_id": w.String(), "fields": fields, "changed": len(cs)}
 	if !confirm {
 		out["preview"] = true
@@ -267,9 +284,9 @@ func (r *Registry) projectOfEntity(ctx context.Context, uid, entity string, e op
 	switch entity {
 	case "project":
 		return e.String("id"), nil
-	case "task", "section":
+	case "task", "section", "note", "rule", "field":
 		return e.String("project_id"), nil
-	case "comment", "reminder", "time_entry":
+	case "comment", "reminder", "time_entry", "attachment":
 		t, err := r.get(ctx, uid, "task", e.String("task_id"))
 		if err != nil || t == nil {
 			return "", err
@@ -277,4 +294,57 @@ func (r *Registry) projectOfEntity(ctx context.Context, uid, entity string, e op
 		return t.String("project_id"), nil
 	}
 	return "", nil
+}
+
+// placeOf is the project a restore would put an entity in: a restored
+// project_id, or the project of a restored parent task or section ("" when
+// the restore names none).
+func (r *Registry) placeOf(ctx context.Context, uid, entity string, patch map[string]json.RawMessage) (string, error) {
+	str := func(f string) string {
+		var v string
+		_ = json.Unmarshal(patch[f], &v)
+		return v
+	}
+	if pid := str("project_id"); pid != "" && entity != "project" {
+		return pid, nil
+	}
+	for f, of := range map[string]string{"parent_id": entity, "section_id": "section"} {
+		id := str(f)
+		if id == "" || (f == "parent_id" && entity != "task" && entity != "project") {
+			continue
+		}
+		e, err := r.get(ctx, uid, of, id)
+		if err != nil {
+			return "", err
+		}
+		if e != nil {
+			if of == "project" {
+				return id, nil
+			}
+			return e.String("project_id"), nil
+		}
+	}
+	return "", nil
+}
+
+// createdInUse reports whether an entity a write created was changed since by
+// anyone, or (a project) holds tasks: then undo leaves it out of the Trash.
+func (r *Registry) createdInUse(ctx context.Context, c Caller, entity, id string, ts int64) (bool, error) {
+	changed, err := r.sync.EntityChangedAfter(ctx, c.UserID, entity, id, ts, c.Device())
+	if err != nil || changed {
+		return changed, err
+	}
+	if entity != "project" {
+		return false, nil
+	}
+	tasks, err := r.list(ctx, c.UserID, "task", false)
+	if err != nil {
+		return false, err
+	}
+	for _, t := range tasks {
+		if t.String("project_id") == id && !deleted(t) {
+			return true, nil
+		}
+	}
+	return false, nil
 }

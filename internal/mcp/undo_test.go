@@ -98,6 +98,29 @@ func TestUndoWrite(t *testing.T) {
 		t.Fatalf("created task not trashed: %v", v)
 	}
 
+	// A created task someone edited since stays out of the Trash.
+	made2 := ok(call(agent, "create_tasks", map[string]any{"items": []map[string]any{{"title": "Call the painter"}}}))
+	id2 := made2["results"].([]any)[0].(map[string]any)["id"].(string)
+	f.ts = time.Now().UnixMilli() + 20_000
+	f.put("u1", "task", id2, map[string]any{"title": "Call the painter on Monday"})
+	if res := ok(call(agent, "undo_write", map[string]any{"write_id": made2["write_id"], "confirm": true})); res["changed"] != float64(0) {
+		t.Fatalf("edited creation undone: %v", res)
+	}
+	if v, _ := f.sync.Get(t.Context(), "u1", "task", id2); v.Deleted() {
+		t.Fatal("a task edited since was trashed")
+	}
+
+	// Moved out of a project that is kept away since: undo would put it back there.
+	f.put("u1", "project", "old", map[string]any{"name": "Old", "color": "#2563eb", "position": 3, "created_at": 1})
+	f.task("u1", "t6", "Archive receipts", map[string]any{"project_id": "old"})
+	out := ok(call(agent, "move_tasks", map[string]any{"ids": []string{"t6"}, "project_id": "home"}))
+	if err := x.Set(t.Context(), "u1", "old", true, nil); err != nil {
+		t.Fatal(err)
+	}
+	if r := call(agent, "undo_write", map[string]any{"write_id": out["write_id"], "confirm": true}); !refused(r) || project("t6") != "home" {
+		t.Fatalf("undo into a kept-away project: %v", r)
+	}
+
 	// A project kept away since the write: refused.
 	pri := ok(call(agent, "update_tasks", map[string]any{"updates": []map[string]any{{"id": "t1", "priority": 1}}}))
 	if err := x.Set(t.Context(), "u1", "work", true, nil); err != nil {
