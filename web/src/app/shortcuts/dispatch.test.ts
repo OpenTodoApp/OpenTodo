@@ -6,7 +6,7 @@
 // layer, text fields keep single keys, a handler can fall through.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chordsOf, SHORTCUTS, type Shortcut, type ShortcutScope } from '../../lib/shortcuts'
-import { isCharacterKey, setSingleKeys } from './singleKeys'
+import { isCharacterKey, setSingleKeys } from '../../lib/singleKeys'
 import { armGPrefix, clearPrefix, dispatch, holdPrefix, installShortcutDispatcher, isActivationTarget, isPrefixPending, pendingContinuations, pendingPrefix, registerShortcutScope, resetShortcutScopes, runShortcut, type ScopeFrame, subscribePrefix } from './dispatch'
 
 type Mods = Pick<KeyboardEventInit, 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'code' | 'isComposing'>
