@@ -2823,11 +2823,27 @@ export interface ListAlertPayload {
   actorName?: undefined
 }
 
+/** A habit partner's invitation, cheer or thank you (habit-partners); a sealed note's text never travels here. */
+export interface HabitPartnerPayload {
+  partnershipId: string
+  actorId: string
+  actorName: string
+  habitId?: string
+  habitTitle: string
+  mode?: 'watch' | 'together'
+  cheer?: 'cheer' | 'wave' | 'sealed'
+  text?: string
+  at: number
+  taskId?: undefined
+  projectId?: undefined
+  projectName?: undefined
+}
+
 export interface AppNotification {
   id: string
   kind: string
-  /** AssignedPayload for kind `assigned`, MentionedPayload for `mentioned`, UnblockedPayload for `unblocked`, PagePayload for `page_replied` and `page_completed`, MemberInvitationPayload for `member_invitation`, RoutinePayload for `routine`. */
-  payload: AssignedPayload | MentionedPayload | UnblockedPayload | PagePayload | MemberInvitationPayload | RoutinePayload | RoutineAlertPayload | RoutinePausedSharedPayload | ListAlertPayload
+  /** AssignedPayload for kind `assigned`, MentionedPayload for `mentioned`, UnblockedPayload for `unblocked`, PagePayload for `page_replied` and `page_completed`, MemberInvitationPayload for `member_invitation`, RoutinePayload for `routine`, HabitPartnerPayload for `habit_invitation`, `habit_cheer` and `habit_thanks`. */
+  payload: AssignedPayload | MentionedPayload | UnblockedPayload | PagePayload | MemberInvitationPayload | RoutinePayload | RoutineAlertPayload | RoutinePausedSharedPayload | ListAlertPayload | HabitPartnerPayload
   createdAt: number
   readAt: number | null
   readPending?: boolean
