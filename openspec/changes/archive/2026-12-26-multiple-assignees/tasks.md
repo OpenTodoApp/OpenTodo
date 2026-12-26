@@ -15,4 +15,4 @@
 
 - [x] 3.1 Build the chosen picker, row and Who line. Verify: `npm test`, `npm run build`, `make shots` at 1280 and 390 in light and dark.
 - [x] 3.2 Docs, changelog fragment, `make docs`. Verify: `make docs-check`, `make check`.
-- [ ] 3.3 Before and after shots of the row, the picker and the Who line at 1280 and 390 px, light and dark, in the pull request; then archive the change. Verify: the shots attached, `make repo-check`.
+- [x] 3.3 Before and after shots of the row, the picker and the Who line at 1280 and 390 px, light and dark, in the pull request; then archive the change. Verify: the shots attached, `make repo-check`.

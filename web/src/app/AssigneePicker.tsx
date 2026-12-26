@@ -27,7 +27,8 @@ export function AssigneeChip({ id, name, me, turns = false, others = [] }: { id:
           <PersonAvatar id={id} name={name} size="xs" />
           {turns && <Icon name="rotate-ccw" size={10} className="text-faint" />}
         </span>
-        <span className="max-w-24 truncate">{shown}{others.length > 0 && <><span aria-hidden="true">{` +${others.length}`}</span><span className="sr-only">{`, ${others.join(', ')}`}</span></>}{turns && <span className="sr-only">{`, ${t('takes turns')}`}</span>}</span>
+        <span data-assignee-name="" className="max-w-24 truncate">{shown}{others.length > 0 && <span className="sr-only">{`, ${others.join(', ')}`}</span>}{turns && <span className="sr-only">{`, ${t('takes turns')}`}</span>}</span>
+        {others.length > 0 && <span data-assignee-more="" aria-hidden="true" className="shrink-0">{`+${others.length}`}</span>}
       </span>
     </Tooltip>
   )
