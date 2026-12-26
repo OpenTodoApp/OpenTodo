@@ -1,0 +1,1 @@
+- **The phone calendar's row fits with large text.** With a larger text size, Previous, Day/Week/Month and Next no longer push the calendar sideways on a narrow phone.
