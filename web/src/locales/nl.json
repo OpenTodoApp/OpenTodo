@@ -8417,5 +8417,8 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android kan OpenTodo op de achtergrond afremmen, waardoor herinneringen van andere apparaten te laat kunnen komen. Zet het batterijgebruik van OpenTodo op Onbeperkt.",
   "Go to start view": "Naar startweergave",
   "Go to your start view: the screen this device opens on launch": "Naar je startweergave: het scherm dat dit apparaat bij het starten opent",
-  "{done}. Next: {when}": "{done}. Volgende: {when}"
+  "{done}. Next: {when}": "{done}. Volgende: {when}",
+  "Nothing is left to do here today.": "Hier is vandaag niets meer te doen.",
+  "This habit is in a shared project. Its members already see it.": "Deze gewoonte zit in een gedeeld project. De leden zien haar al.",
+  "You already waved today.": "Je hebt vandaag al gezwaaid."
 }

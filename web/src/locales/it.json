@@ -8417,5 +8417,8 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android può frenare OpenTodo in background, quindi i promemoria impostati su altri dispositivi possono arrivare in ritardo. Imposta l'uso della batteria di OpenTodo su Senza restrizioni.",
   "Go to start view": "Vai alla vista iniziale",
   "Go to your start view: the screen this device opens on launch": "Vai alla tua vista iniziale: la schermata che questo dispositivo apre all’avvio",
-  "{done}. Next: {when}": "{done}. Prossima: {when}"
+  "{done}. Next: {when}": "{done}. Prossima: {when}",
+  "Nothing is left to do here today.": "Per oggi qui non resta niente da fare.",
+  "This habit is in a shared project. Its members already see it.": "Questa abitudine è in un progetto condiviso. I suoi membri la vedono già.",
+  "You already waved today.": "Hai già mandato un saluto oggi."
 }

@@ -8417,5 +8417,8 @@
   "Android may hold OpenTodo back in the background, so reminders set on other devices can arrive late. Set OpenTodo's battery use to Unrestricted.": "Android 可能会在后台限制 OpenTodo，在其他设备上设置的提醒可能会延迟送达。请将 OpenTodo 的电池用量设为“无限制”。",
   "Go to start view": "前往起始视图",
   "Go to your start view: the screen this device opens on launch": "前往起始视图：此设备启动时打开的界面",
-  "{done}. Next: {when}": "{done}。下次：{when}"
+  "{done}. Next: {when}": "{done}。下次：{when}",
+  "Nothing is left to do here today.": "今天这里没有要做的了。",
+  "This habit is in a shared project. Its members already see it.": "此习惯在共享项目中，项目成员已经能看到它。",
+  "You already waved today.": "你今天已经挥过手了。"
 }
