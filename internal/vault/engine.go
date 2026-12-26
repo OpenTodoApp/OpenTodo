@@ -168,6 +168,7 @@ type engine struct {
 func (e *engine) newView(s Store, shared map[string]bool) *view {
 	v := newView(s, e.o.Crypter, e.o.Loc, shared)
 	v.notesDir = e.st.notesFence() != ""
+	v.format, v.marks = e.st.Format, e.st.Marks
 	return v
 }
 
@@ -429,7 +430,7 @@ func (e *engine) scan() error {
 	if e.tn != nil {
 		fence = e.tn.fence
 	}
-	disk, err := scanFiles(e.o.Dir, fence, e.st.notesFence())
+	disk, err := scanFiles(e.o.Dir, fence, e.st.notesFence(), e.st.Format.fence())
 	if err != nil {
 		return err
 	}
@@ -484,7 +485,7 @@ func (e *engine) scan() error {
 		}
 		lines := 0
 		for l := range strings.SplitSeq(string(b), "\n") {
-			if _, _, _, ok := isTaskLine(l); ok {
+			if e.st.Format.isTask(l) {
 				lines++
 			}
 		}
@@ -602,14 +603,13 @@ func (e *engine) lostLines(p string, cur []byte) (missing int, elsewhere bool) {
 		if at != p {
 			continue
 		}
-		mark := []byte(markID + " " + id)
-		if bytes.Contains(cur, mark) {
+		if e.st.Format.holdsID(cur, id) {
 			continue
 		}
 		missing++
 		found := false
 		for q, b := range e.disk {
-			if q != p && bytes.Contains(b, mark) {
+			if q != p && e.st.Format.holdsID(b, id) {
 				found = true
 				break
 			}
@@ -774,7 +774,7 @@ func ReadStatus(dir string) (*Status, error) {
 			fence = filepath.ToSlash(rel)
 		}
 	}
-	disk, err := scanFiles(dir, fence, st.notesFence())
+	disk, err := scanFiles(dir, fence, st.notesFence(), st.Format.fence())
 	if err != nil {
 		return nil, err
 	}

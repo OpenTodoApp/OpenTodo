@@ -21,8 +21,15 @@ const StateDir = ".opentodo"
 const stateFile = "state.json"
 
 // StateVersion is the state file format: 2 adds the linked TaskNotes folder
-// (OpenSpec change vault-tasknotes). A version-1 file reads as "nothing linked".
-const StateVersion = 2
+// (OpenSpec change vault-tasknotes), and a version-1 file reads as "nothing
+// linked"; 3 adds the vault's format (vault-silverbullet). Only a vault in a
+// format other than Obsidian's is written as 3, so an older ot or the Obsidian
+// plugin refuses it rather than read its lines as Obsidian lines and lose
+// their ids; an Obsidian vault stays 2.
+const StateVersion = 3
+
+// obsidianStateVersion is the version an Obsidian vault's state is written as.
+const obsidianStateVersion = 2
 
 // State is what the vault remembers between syncs (design D6): its device, the
 // cursor and log generation, its clock, the last-synced value of every field it
@@ -54,6 +61,13 @@ type State struct {
 	Printed map[string]string `json:"printed"`
 	// Extra holds the text a task's line carries that the vault does not map.
 	Extra map[string]string `json:"extra,omitempty"`
+	// Format is how the vault writes its files, chosen when it was created:
+	// "" (Obsidian) or "silverbullet" (vault-silverbullet).
+	Format Format `json:"format,omitempty"`
+	// Marks holds a task line's bullet and custom checkbox state when they are
+	// not the default (`*`, `DOING`), as "<bullet>|<state>", so a line printed
+	// again from the app keeps them. SilverBullet format only.
+	Marks map[string]string `json:"marks,omitempty"`
 	// Initialized is false until the first sync wrote the files.
 	Initialized bool `json:"initialized"`
 	// TaskNotes is the linked TaskNotes folder, nil when none is linked.
@@ -158,6 +172,7 @@ func (st *State) takeOver() {
 	st.Files = map[string]FileState{}
 	st.Printed = map[string]string{}
 	st.Extra = map[string]string{}
+	st.Marks = nil
 	st.Initialized = false
 	st.Owner, st.LeaseUntil = nil, 0
 	st.NotesSeeded, st.NoteFiles, st.Viewing = false, nil, nil
@@ -282,6 +297,9 @@ func LoadState(dir string) (*State, error) {
 	if st.Extra == nil {
 		st.Extra = map[string]string{}
 	}
+	if _, err := ParseFormat(st.Format.String()); err != nil {
+		return nil, fmt.Errorf("%w (%v): update ot on this machine", ErrNewerState, err)
+	}
 	return &st, nil
 }
 
@@ -293,6 +311,9 @@ func (st *State) Save(dir string) error {
 	}
 	_ = os.Chmod(sd, 0o700)
 	st.Version = StateVersion
+	if st.Format == FormatObsidian {
+		st.Version = obsidianStateVersion
+	}
 	raw, err := json.Marshal(st)
 	if err != nil {
 		return err

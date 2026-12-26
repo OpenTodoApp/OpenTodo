@@ -253,6 +253,7 @@ var cmdSpecs = []cmdSpec{
 		Flags: []flagSpec{
 			{Name: "adopt", Type: "bool", Description: "accept a folder that already holds .md files; they become projects on the first sync"},
 			{Name: "whole", Type: "bool", Description: "sync a whole Obsidian vault: its folders become projects, task lines stay in their notes and only task lines change"},
+			{Name: "format", Type: "string", Enum: []string{"obsidian", "silverbullet"}, Default: "obsidian", Description: "how the files are written: obsidian or silverbullet"},
 		},
 		Writes: true, DryRun: true, Output: ref("vault_report")},
 	{Name: "vault sync", Summary: "two-way sync of a vault folder (default .): pull, merge, push the file edits, write the files; --read-only pushes nothing",
@@ -265,8 +266,11 @@ var cmdSpecs = []cmdSpec{
 	{Name: "vault status", Summary: "list the vault files changed since the last sync and the conflict files, without the server",
 		Args: []argSpec{{Name: "dir"}}, Output: ref("vault_status")},
 	{Name: "vault watch", Summary: "keep a vault in sync until interrupted: the server's live channel and a two-second file poll",
-		Args:   []argSpec{{Name: "dir"}},
-		Flags:  []flagSpec{{Name: "take-over", Type: "bool", Description: takeOverHelp}},
+		Args: []argSpec{{Name: "dir"}},
+		Flags: []flagSpec{
+			{Name: "take-over", Type: "bool", Description: takeOverHelp},
+			{Name: "quiet", Type: "string", Description: "a duration such as 10s: read a changed file only once it has not been saved for this long (default 1s, 10s in a SilverBullet vault)"},
+		},
 		Writes: true, Output: ref("vault_report")},
 	{Name: "vault tasknotes", Summary: "link a folder of Obsidian TaskNotes task notes to the vault in --vault (default .): each task note becomes one task, synced by the next vault sync; --off unlinks it",
 		Args: []argSpec{{Name: "folder"}},

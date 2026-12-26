@@ -1,7 +1,6 @@
 package vault
 
 import (
-	"bytes"
 	"fmt"
 	"path"
 	"regexp"
@@ -114,7 +113,7 @@ func (e *engine) mapFiles(m *mergeRun) {
 	var fresh, known []string
 	front := map[string]*Doc{}
 	for _, p := range paths {
-		pre := ParseDoc(string(e.disk[p]), func(string) bool { return false })
+		pre := parseDoc(string(e.disk[p]), func(string) bool { return false }, e.st.Format)
 		front[p] = pre
 		switch {
 		case p == InboxFile:
@@ -172,7 +171,7 @@ func (e *engine) mapFiles(m *mergeRun) {
 			continue
 		}
 		pid := e.fileOf[p]
-		doc := ParseDoc(string(e.disk[p]), e.isSection(m, pid))
+		doc := parseDoc(string(e.disk[p]), e.isSection(m, pid), e.st.Format)
 		doc.ID = pid
 		e.parsed[p] = doc
 	}
@@ -199,6 +198,10 @@ func (e *engine) folderProject(dir string) string {
 	name := path.Base(dir)
 	parent := path.Dir(dir)
 	cands := []string{path.Join(dir, name+".md"), path.Join(parent, name+".md")}
+	if e.st.Format.sb() {
+		// `Work/Work.md` is a sub-project named Work, not Work's own page.
+		cands = cands[1:]
+	}
 	for _, c := range cands {
 		c = strings.TrimPrefix(c, "./")
 		if pid, ok := e.fileOf[c]; ok {
@@ -214,13 +217,14 @@ func (e *engine) folderProject(dir string) string {
 }
 
 // parentDirOf is the folder whose project is a file's parent: the file's own
-// folder, or for a folder note `X/X.md` the folder holding X.
-func parentDirOf(p string) string {
+// folder, or for a folder note `X/X.md` the folder holding X. The SilverBullet
+// format has no folder notes.
+func (e *engine) parentDirOf(p string) string {
 	dir := path.Dir(p)
 	if dir == "." {
 		return ""
 	}
-	if path.Base(dir) == stem(p) {
+	if path.Base(dir) == stem(p) && !e.st.Format.sb() {
 		dir = path.Dir(dir)
 		if dir == "." {
 			return ""
@@ -251,7 +255,7 @@ func (e *engine) projectEdits(m *mergeRun, p string, d *Doc) {
 			e.rep.event("project", p, "", "renamed project %q to %q", appName, name)
 		}
 	}
-	fileParent := e.folderProject(parentDirOf(p))
+	fileParent := e.folderProject(e.parentDirOf(p))
 	baseParent, appParent := m.bv.parentOf(pid), m.av.parentOf(pid)
 	if fileParent != baseParent && fileParent != appParent {
 		switch {
@@ -321,7 +325,7 @@ func nullable(s string) any {
 func (e *engine) newProject(m *mergeRun, p string) {
 	id := e.newID("project", p)
 	name := stem(p)
-	parent := e.folderProject(parentDirOf(p))
+	parent := e.folderProject(e.parentDirOf(p))
 	pos := 0.0
 	for _, pid := range e.app.IDs("project") {
 		r := e.app.Get("project", pid)
@@ -456,7 +460,7 @@ func demote(d *Doc, unknown []string) {
 		kept := n.Children[:0]
 		for _, c := range n.Children {
 			if bad[c.Line.ID] {
-				out = append(out, rawLines(c, ""))
+				out = append(out, rawLines(c, "", d.format))
 				continue
 			}
 			out = append(out, prune(c)...)
@@ -473,7 +477,7 @@ func demote(d *Doc, unknown []string) {
 				continue
 			}
 			if bad[it.Task.Line.ID] {
-				items = append(items, Item{Prose: rawLines(it.Task, "")})
+				items = append(items, Item{Prose: rawLines(it.Task, "", d.format)})
 				continue
 			}
 			items = append(items, it)
@@ -486,17 +490,17 @@ func demote(d *Doc, unknown []string) {
 }
 
 // rawLines writes a node as it was in the file.
-func rawLines(n *Node, indent string) []string {
+func rawLines(n *Node, indent string, f Format) []string {
 	out := []string{indent + strings.TrimLeft(n.Raw, " \t")}
 	for _, l := range n.Note {
 		if strings.TrimSpace(l) == "" {
 			out = append(out, "")
 			continue
 		}
-		out = append(out, indent+"  "+noteToFile(l))
+		out = append(out, indent+"  "+f.noteToFile(l))
 	}
 	for _, c := range n.Children {
-		out = append(out, rawLines(c, indent+"  ")...)
+		out = append(out, rawLines(c, indent+"  ", f)...)
 	}
 	return out
 }
@@ -576,7 +580,7 @@ func (e *engine) copiedLine(p, id string) bool {
 		return false
 	}
 	b, onDisk := e.disk[q]
-	return onDisk && bytes.Contains(b, []byte(markID+" "+id))
+	return onDisk && e.st.Format.holdsID(b, id)
 }
 
 // appIDRe is the form of every id the app makes (internal/ids).

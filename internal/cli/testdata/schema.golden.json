@@ -3072,6 +3072,16 @@
           "name": "whole",
           "type": "bool",
           "description": "sync a whole Obsidian vault: its folders become projects, task lines stay in their notes and only task lines change"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "enum": [
+            "obsidian",
+            "silverbullet"
+          ],
+          "default": "obsidian",
+          "description": "how the files are written: obsidian or silverbullet"
         }
       ],
       "writes": true,
@@ -3208,6 +3218,11 @@
           "name": "take-over",
           "type": "bool",
           "description": "sync a folder another device owns from this machine: a new vault device, and a first sync that keeps the server's values and lists differing lines in conflict files"
+        },
+        {
+          "name": "quiet",
+          "type": "string",
+          "description": "a duration such as 10s: read a changed file only once it has not been saved for this long (default 1s, 10s in a SilverBullet vault)"
         }
       ],
       "writes": true,

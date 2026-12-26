@@ -52,7 +52,7 @@ func TestStateVersionTwo(t *testing.T) {
 		t.Fatalf("round trip: %v %+v", err, back)
 	}
 	// A newer state is refused rather than overwritten.
-	if err := os.WriteFile(StatePath(dir), []byte(`{"version":3,"device":"vault:abc"}`), 0o600); err != nil {
+	if err := os.WriteFile(StatePath(dir), []byte(`{"version":4,"device":"vault:abc"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := LoadState(dir); !errors.Is(err, ErrNewerState) {

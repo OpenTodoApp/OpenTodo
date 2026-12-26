@@ -39,6 +39,10 @@ var (
 	watchStable   = time.Second
 	watchFallback = 30 * time.Second
 	watchMaxWait  = time.Minute
+	// watchQuietSB is how long a SilverBullet vault's files must hold still
+	// before watch reads them: SilverBullet saves while the person types
+	// (vault-silverbullet).
+	watchQuietSB = 10 * time.Second
 )
 
 func cmdVault(a *App, ctx context.Context, g *globalFlags, args []string) error {
@@ -214,9 +218,17 @@ func vaultInit(a *App, ctx context.Context, g *globalFlags, args []string) error
 	set := a.flagSet("vault init", g)
 	adopt := set.Bool("adopt", false, "make the Markdown files already in the folder projects")
 	whole := set.Bool("whole", false, "sync a whole Obsidian vault: its folders become projects, task lines stay in their notes and only task lines change")
+	formatName := set.String("format", "obsidian", "how the files are written: obsidian or silverbullet")
 	dir, err := a.vaultParse(g, set, "vault init", args, true)
 	if err != nil {
 		return a.helpOr("vault", err)
+	}
+	format, err := vault.ParseFormat(*formatName)
+	if err != nil {
+		return usageErr("%v", err)
+	}
+	if *whole && format != vault.FormatObsidian {
+		return usageErr("%v; nothing was changed", vault.ErrWholeFormat)
 	}
 	switch err := vault.CheckInit(dir, *adopt || *whole); {
 	case errors.Is(err, vault.ErrAlreadyVault):
@@ -241,6 +253,7 @@ func vaultInit(a *App, ctx context.Context, g *globalFlags, args []string) error
 	// a whole vault leaves the notes to the person (obsidian-whole-vault).
 	s.opts.State.Notes = !*whole
 	s.opts.State.Whole = *whole
+	s.opts.State.Format = format
 	s.opts.Owner = a.vaultOwner()
 	rep, err := vault.Sync(ctx, s.opts)
 	if err != nil {
@@ -252,7 +265,7 @@ func vaultInit(a *App, ctx context.Context, g *globalFlags, args []string) error
 	if s.locked && !g.json {
 		fmt.Fprintln(a.Stderr, VaultPlaintextNotice)
 	}
-	if !g.json && vault.HasTaskNotes(dir) {
+	if !g.json && format == vault.FormatObsidian && vault.HasTaskNotes(dir) {
 		fmt.Fprintln(a.Stderr, TaskNotesHint)
 	}
 	if g.json {
@@ -415,9 +428,13 @@ func sameSnapshot(a, b map[string]string) bool {
 func vaultWatch(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	set := a.flagSet("vault watch", g)
 	takeOver := set.Bool("take-over", false, takeOverHelp)
+	quiet := set.Duration("quiet", 0, "read a changed file only once it has not been saved for this long (default 1s, 10s in a SilverBullet vault)")
 	dir, err := a.vaultParse(g, set, "vault watch", args, false)
 	if err != nil {
 		return a.helpOr("vault", err)
+	}
+	if *quiet < 0 || *quiet > 10*time.Minute {
+		return usageErr("--quiet takes a duration from 0s to 10m")
 	}
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -451,15 +468,21 @@ func vaultWatch(a *App, ctx context.Context, g *globalFlags, args []string) erro
 			}
 		}
 	}()
-	return a.watchLoop(ctx, g, dir, *takeOver, wake, streamUp)
+	if *quiet == 0 {
+		*quiet = watchStable
+		if st.Format == vault.FormatSilverBullet {
+			*quiet = watchQuietSB
+		}
+	}
+	return a.watchLoop(ctx, g, dir, *takeOver, *quiet, wake, streamUp)
 }
 
 // watchLoop syncs once, then on a wake from the live channel, on a changed
-// file stable for watchStable, and every watchFallback while the channel is
+// file stable for quiet, and every watchFallback while the channel is
 // down; a failed sync is printed and retried with a growing wait. takeOver
 // applies to the first sync; a folder another installation owns (or takes
 // over while this runs) stops the loop with vault_owned.
-func (a *App) watchLoop(ctx context.Context, g *globalFlags, dir string, takeOver bool, wake <-chan struct{}, streamUp <-chan bool) error {
+func (a *App) watchLoop(ctx context.Context, g *globalFlags, dir string, takeOver bool, quiet time.Duration, wake <-chan struct{}, streamUp <-chan bool) error {
 	up := false
 	fail := 0
 	var owned error
@@ -501,12 +524,12 @@ func (a *App) watchLoop(ctx context.Context, g *globalFlags, dir string, takeOve
 		}
 	}
 	// Editors save in steps (an empty file first, then its text): settled
-	// waits watchStable and reports whether the files held still meanwhile.
+	// waits quiet and reports whether the files held still meanwhile.
 	settled := func(cur map[string]string) bool {
 		select {
 		case <-ctx.Done():
 			return false
-		case <-time.After(watchStable):
+		case <-time.After(quiet):
 		}
 		return sameSnapshot(cur, snapshot(dir))
 	}
@@ -634,6 +657,8 @@ func vaultTaskNotes(a *App, ctx context.Context, g *globalFlags, args []string) 
 	switch {
 	case errors.Is(err, vault.ErrNotFolder):
 		return usageErr("%s is not a folder; nothing was changed", pos[0])
+	case errors.Is(err, vault.ErrTaskNotesFormat):
+		return usageErr("%v; nothing was changed", err)
 	case errors.Is(err, vault.ErrIsVault):
 		return usageErr("%s is the vault folder itself; link the folder TaskNotes keeps its task notes in", pos[0])
 	case errors.Is(err, vault.ErrInsideVault):
