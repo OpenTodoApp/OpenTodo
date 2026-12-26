@@ -195,7 +195,7 @@ export function useListView(path: string): LiveList {
       if (r !== undefined) return r
     } else if (into && into.section !== undefined && list !== 'label' && (list !== 'project' || m.projectEditable)) {
       const name = into.section ? into.section.name || t('Untitled section') : t('No section')
-      const r = await dropInSection((x) => m.taskMap.get(x), { id: into.section?.id ?? null, name }, { id, section: into.key, above, below }, m.listDisplay.onReorder)
+      const r = await dropInSection((x) => m.taskMap.get(x), { id: into.section?.id ?? null, name }, { id, section: into.key, above, below })
       if (r !== undefined) return r
     }
     if (!above && !below) return null
