@@ -60,3 +60,8 @@
 .opentodo-status-line .setting-item-description {
   user-select: text;
 }
+
+/* The short link of a sent line (#3547): the word OpenTodo instead of the address. */
+.opentodo-short-link {
+  white-space: nowrap;
+}

@@ -10,6 +10,8 @@ import { connect, serverAddress, type Account } from './connect'
 import { Keyring } from './crypt'
 import { devicePrefix } from './ops'
 import { Outbox, type PushResult } from './outbox'
+import { shortenRendered } from './shortLink'
+import { shortLinkEditor } from './shortLinkEditor'
 import { Sender, DEFAULT_SETTINGS, type Action, type Settings } from './send'
 import { OpenTodoSettingTab } from './settingsTab'
 import { confirmSend } from './sheet'
@@ -90,6 +92,8 @@ export default class OpenTodoPlugin extends Plugin {
     for (const name of ['modify', 'create', 'delete'] as const) {
       this.registerEvent(this.app.vault.on(name as 'modify', (file: TAbstractFile) => this.vault.fileChanged(file.path)))
     }
+    this.registerMarkdownPostProcessor((el) => shortenRendered(el))
+    this.registerEditorExtension(shortLinkEditor)
     if (!Platform.isMobile) {
       this.statusEl = this.addStatusBarItem()
       this.statusEl.addClass('opentodo-status')

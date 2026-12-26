@@ -47,6 +47,8 @@ By default the line keeps its text and gains a link to the task, a [Dataview](ht
 Call the plumber tomorrow 9am p2 [opentodo:: https://todo.example.com/?task=8c2a…]
 ```
 
+In reading view and Live Preview the field shows as a short **OpenTodo** link that opens the task; in Live Preview the full text comes back while the cursor is on that line, and the file always keeps it as above.
+
 **After sending** in the plugin's settings can instead **mark the line done** (`- [x]`, with Tasks' own `✅` date when the line uses Tasks fields) or **remove the line**. For ten seconds the notice **Sent to OpenTodo** offers **Undo**, which puts every line back exactly and moves the task to OpenTodo's [Trash](trash-and-history.md).
 
 A line that already carries an `[opentodo:: …]` link (or a vault `🆔`) is not sent again; the notice offers **Open in OpenTodo** instead. Ticking a sent line in Obsidian does not complete the task: the line is a capture, not a copy.
