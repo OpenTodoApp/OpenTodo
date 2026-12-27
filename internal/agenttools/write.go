@@ -38,7 +38,7 @@ var (
 	titleProp    = map[string]any{"type": "string", "minLength": 1, "maxLength": 500, "description": "Task title."}
 	descProp     = map[string]any{"type": "string", "maxLength": 20000, "description": "Task description (Markdown)."}
 	fieldsProp   = map[string]any{"type": "array", "maxItems": opsync.MaxFieldsPerProject,
-		"description": "Custom field values to set (see list_projects for the fields of the task's project, their ids and types). Each value is text read by the field's type: a number for number fields, true or false for checkbox, YYYY-MM-DD for date, one of the options for choice, an http(s) URL for link; null clears the value. An object keyed by field id with typed values is accepted too.",
+		"description": "Custom field values to set (see list_projects for the fields of the task's project, their ids and types). Each value is text read by the field's type: a number for number fields, true or false for checkbox, YYYY-MM-DD for date, one of the options for choice, one or more of the options one per line for choices (multiple choice), an http(s) URL for link; null clears the value. An object keyed by field id with typed values is accepted too.",
 		"items": map[string]any{"type": "object", "additionalProperties": false, "required": []string{"id", "value"},
 			"properties": map[string]any{
 				"id":    map[string]any{"type": "string", "description": "Field id."},

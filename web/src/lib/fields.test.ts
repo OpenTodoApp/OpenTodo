@@ -7,7 +7,7 @@ import { applyOps, completeTask, createProject, createTask, getDeviceId, mutate,
 import {
   countValues, createField, FieldError, fieldBadges, formatValue, liveFields, matchesType, MAX_FIELDS, parseLocaleNumber,
   parseOptions, renameField, reorderField, setFieldOptions, setFieldValue, validateValue, fieldDescendants,
-  createWorkspaceField, workspaceFieldsOf, createGlobalField, ALL_WORKSPACES, fieldDefault, setFieldDefault,
+  createWorkspaceField, workspaceFieldsOf, createGlobalField, ALL_WORKSPACES, fieldDefault, setFieldDefault, joinOptions, pickedOptions,
 } from './fields'
 import { applicableFields, fieldPlace, type FieldProject } from './fieldTree'
 import { deleteFieldUndoable as deleteField } from './undoActions'
@@ -245,6 +245,41 @@ describe('definition ops', () => {
       [[t1, `fields.${status}`, 'On order'], [t2, `fields.${status}`, 'On order']].sort())
     expect((await db.fields.get(status))?.options).toBe('Quote\nOn order\nDone')
     expect((await db.tasks.get(t3))?.fields?.[status]).toBe('Quote')
+  })
+})
+
+// Multiple choice fields (OpenSpec multiple-choice-fields): one or more options, one per line.
+describe('multiple choice fields', () => {
+  const people = def('for', { name: 'For', type: 'choices', options: 'Anna\nLuca\nSara' })
+
+  it('a value holds options in the field\'s order, each once, and reads joined by commas', () => {
+    expect(joinOptions(people, ['Sara', 'Anna'])).toBe('Anna\nSara')
+    expect(joinOptions(people, [])).toBeNull()
+    expect(pickedOptions('Anna\nSara')).toEqual(['Anna', 'Sara'])
+    expect(validateValue(people, 'Anna\nLuca')).toEqual({ ok: true, value: 'Anna\nLuca' })
+    expect(validateValue(people, 'Anna\nMarco').ok).toBe(false)
+    expect(validateValue(people, 'Anna\nAnna').ok).toBe(false)
+    expect(validateValue(people, '')).toEqual({ ok: true, value: null })
+    expect(formatValue(people, 'Anna\nLuca')).toBe('Anna, Luca')
+    expect(fieldBadges({ project_id: 'p', fields: { for: 'Anna\nLuca' } }, [people]).map((b) => b.value)).toEqual(['Anna, Luca'])
+  })
+
+  it('needs options; renaming one rewrites it inside each value; a default may hold several', async () => {
+    const pid = await createProject({ name: 'Team' })
+    await expect(createField(pid, { name: 'For', type: 'choices', options: '' })).rejects.toBeInstanceOf(FieldError)
+    const id = await createField(pid, { name: 'For', type: 'choices', options: 'Anna\nLuca\nSara' })
+    const t1 = await createTask({ title: 'Report', project_id: pid })
+    const t2 = await createTask({ title: 'Review', project_id: pid })
+    await setFieldValue(t1, id, 'Anna\nLuca')
+    await setFieldValue(t2, id, 'Sara')
+    await setFieldDefault(id, 'Anna\nLuca')
+    await db.outbox.clear()
+    expect(await setFieldOptions(id, 'Anna\nSara\nLuca B.', { Luca: 'Luca B.' })).toBe(1)
+    expect((await db.tasks.get(t1))?.fields?.[id]).toBe('Anna\nLuca B.')
+    expect((await db.tasks.get(t2))?.fields?.[id]).toBe('Sara')
+    expect(fieldDefault((await db.fields.get(id))!)).toBe('Anna\nLuca B.')
+    await setFieldOptions(id, 'Anna\nSara')
+    expect(fieldDefault((await db.fields.get(id))!)).toBeUndefined()
   })
 })
 
