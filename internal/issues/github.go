@@ -55,7 +55,8 @@ func (g *githubClient) Account(ctx context.Context) (Account, error) {
 }
 
 // List reads one page: GET /issues?filter=assigned for the assigned scope,
-// GET /repos/{owner}/{repo}/issues?assignee=<login> per repository, oldest
+// GET /repos/{owner}/{repo}/issues?assignee=<login> per repository (no
+// assignee for the all scope), oldest
 // change first. Pull requests are dropped.
 func (g *githubClient) List(ctx context.Context, r Request) (*Page, error) {
 	q := url.Values{"sort": {"updated"}, "direction": {"asc"}, "per_page": {strconv.Itoa(PerPage)}, "page": {strconv.Itoa(max(r.Page, 1))}}
@@ -75,7 +76,9 @@ func (g *githubClient) List(ctx context.Context, r Request) (*Page, error) {
 	} else {
 		owner, name, _ := strings.Cut(r.Repo, "/")
 		path = "/repos/" + url.PathEscape(owner) + "/" + url.PathEscape(name) + "/issues"
-		q.Set("assignee", r.Login)
+		if r.Login != "" {
+			q.Set("assignee", r.Login)
+		}
 	}
 	resp, err := g.api.get(ctx, path, q, r.ETag)
 	if err != nil {

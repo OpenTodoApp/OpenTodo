@@ -1,0 +1,3446 @@
+{
+  "name": "wont-do",
+  "description": "a [-] line closes its task as won't do on its ❌ date; [-] on a recurring line skips the occurrence; won't do in the app is written [-] with ❌; [x] makes it done, [ ] reopens it (OpenSpec change wont-do)",
+  "loc": "UTC",
+  "user": "user-1",
+  "steps": [
+    {
+      "name": "init",
+      "now": 1793610060000,
+      "init": true,
+      "server": [
+        {
+          "id": "app-p-home-archived-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "archived",
+          "value": false,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-home-color-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "color",
+          "value": "#22c55e",
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-home-created_at-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "created_at",
+          "value": 1793602800000,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-home-deleted_at-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "deleted_at",
+          "value": null,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-home-name-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "name",
+          "value": "Home",
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-home-parent_id-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "parent_id",
+          "value": null,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-home-position-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "position",
+          "value": 1000,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-t-water-completed_at-1793606400002",
+          "entity": "task",
+          "entityId": "t-water",
+          "field": "completed_at",
+          "value": null,
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-water-created_at-1793606400002",
+          "entity": "task",
+          "entityId": "t-water",
+          "field": "created_at",
+          "value": 1793602800000,
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-water-deleted_at-1793606400002",
+          "entity": "task",
+          "entityId": "t-water",
+          "field": "deleted_at",
+          "value": null,
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-water-labels-1793606400002",
+          "entity": "task",
+          "entityId": "t-water",
+          "field": "labels",
+          "value": [],
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-water-position-1793606400002",
+          "entity": "task",
+          "entityId": "t-water",
+          "field": "position",
+          "value": 1000,
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-water-priority-1793606400002",
+          "entity": "task",
+          "entityId": "t-water",
+          "field": "priority",
+          "value": 4,
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-water-project_id-1793606400002",
+          "entity": "task",
+          "entityId": "t-water",
+          "field": "project_id",
+          "value": "p-home",
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-water-title-1793606400002",
+          "entity": "task",
+          "entityId": "t-water",
+          "field": "title",
+          "value": "Water the plants",
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-rent-completed_at-1793606400003",
+          "entity": "task",
+          "entityId": "t-rent",
+          "field": "completed_at",
+          "value": null,
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-rent-created_at-1793606400003",
+          "entity": "task",
+          "entityId": "t-rent",
+          "field": "created_at",
+          "value": 1793602800000,
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-rent-deleted_at-1793606400003",
+          "entity": "task",
+          "entityId": "t-rent",
+          "field": "deleted_at",
+          "value": null,
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-rent-labels-1793606400003",
+          "entity": "task",
+          "entityId": "t-rent",
+          "field": "labels",
+          "value": [],
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-rent-position-1793606400003",
+          "entity": "task",
+          "entityId": "t-rent",
+          "field": "position",
+          "value": 2000,
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-rent-priority-1793606400003",
+          "entity": "task",
+          "entityId": "t-rent",
+          "field": "priority",
+          "value": 4,
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-rent-project_id-1793606400003",
+          "entity": "task",
+          "entityId": "t-rent",
+          "field": "project_id",
+          "value": "p-home",
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-rent-title-1793606400003",
+          "entity": "task",
+          "entityId": "t-rent",
+          "field": "title",
+          "value": "Pay rent",
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-call-completed_at-1793606400004",
+          "entity": "task",
+          "entityId": "t-call",
+          "field": "completed_at",
+          "value": null,
+          "ts": 1793606400004,
+          "device": "app"
+        },
+        {
+          "id": "app-t-call-created_at-1793606400004",
+          "entity": "task",
+          "entityId": "t-call",
+          "field": "created_at",
+          "value": 1793602800000,
+          "ts": 1793606400004,
+          "device": "app"
+        },
+        {
+          "id": "app-t-call-deleted_at-1793606400004",
+          "entity": "task",
+          "entityId": "t-call",
+          "field": "deleted_at",
+          "value": null,
+          "ts": 1793606400004,
+          "device": "app"
+        },
+        {
+          "id": "app-t-call-labels-1793606400004",
+          "entity": "task",
+          "entityId": "t-call",
+          "field": "labels",
+          "value": [],
+          "ts": 1793606400004,
+          "device": "app"
+        },
+        {
+          "id": "app-t-call-position-1793606400004",
+          "entity": "task",
+          "entityId": "t-call",
+          "field": "position",
+          "value": 3000,
+          "ts": 1793606400004,
+          "device": "app"
+        },
+        {
+          "id": "app-t-call-priority-1793606400004",
+          "entity": "task",
+          "entityId": "t-call",
+          "field": "priority",
+          "value": 4,
+          "ts": 1793606400004,
+          "device": "app"
+        },
+        {
+          "id": "app-t-call-project_id-1793606400004",
+          "entity": "task",
+          "entityId": "t-call",
+          "field": "project_id",
+          "value": "p-home",
+          "ts": 1793606400004,
+          "device": "app"
+        },
+        {
+          "id": "app-t-call-title-1793606400004",
+          "entity": "task",
+          "entityId": "t-call",
+          "field": "title",
+          "value": "Call the plumber",
+          "ts": 1793606400004,
+          "device": "app"
+        },
+        {
+          "id": "app-t-inbox-completed_at-1793606400005",
+          "entity": "task",
+          "entityId": "t-inbox",
+          "field": "completed_at",
+          "value": null,
+          "ts": 1793606400005,
+          "device": "app"
+        },
+        {
+          "id": "app-t-inbox-created_at-1793606400005",
+          "entity": "task",
+          "entityId": "t-inbox",
+          "field": "created_at",
+          "value": 1793602800000,
+          "ts": 1793606400005,
+          "device": "app"
+        },
+        {
+          "id": "app-t-inbox-deleted_at-1793606400005",
+          "entity": "task",
+          "entityId": "t-inbox",
+          "field": "deleted_at",
+          "value": null,
+          "ts": 1793606400005,
+          "device": "app"
+        },
+        {
+          "id": "app-t-inbox-labels-1793606400005",
+          "entity": "task",
+          "entityId": "t-inbox",
+          "field": "labels",
+          "value": [],
+          "ts": 1793606400005,
+          "device": "app"
+        },
+        {
+          "id": "app-t-inbox-position-1793606400005",
+          "entity": "task",
+          "entityId": "t-inbox",
+          "field": "position",
+          "value": 1000,
+          "ts": 1793606400005,
+          "device": "app"
+        },
+        {
+          "id": "app-t-inbox-priority-1793606400005",
+          "entity": "task",
+          "entityId": "t-inbox",
+          "field": "priority",
+          "value": 4,
+          "ts": 1793606400005,
+          "device": "app"
+        },
+        {
+          "id": "app-t-inbox-project_id-1793606400005",
+          "entity": "task",
+          "entityId": "t-inbox",
+          "field": "project_id",
+          "value": null,
+          "ts": 1793606400005,
+          "device": "app"
+        },
+        {
+          "id": "app-t-inbox-title-1793606400005",
+          "entity": "task",
+          "entityId": "t-inbox",
+          "field": "title",
+          "value": "Buy stamps",
+          "ts": 1793606400005,
+          "device": "app"
+        },
+        {
+          "id": "app-t-bins-completed_at-1793606400006",
+          "entity": "task",
+          "entityId": "t-bins",
+          "field": "completed_at",
+          "value": null,
+          "ts": 1793606400006,
+          "device": "app"
+        },
+        {
+          "id": "app-t-bins-created_at-1793606400006",
+          "entity": "task",
+          "entityId": "t-bins",
+          "field": "created_at",
+          "value": 1793602800000,
+          "ts": 1793606400006,
+          "device": "app"
+        },
+        {
+          "id": "app-t-bins-deleted_at-1793606400006",
+          "entity": "task",
+          "entityId": "t-bins",
+          "field": "deleted_at",
+          "value": null,
+          "ts": 1793606400006,
+          "device": "app"
+        },
+        {
+          "id": "app-t-bins-due-1793606400006",
+          "entity": "task",
+          "entityId": "t-bins",
+          "field": "due",
+          "value": {
+            "date": "2026-11-02"
+          },
+          "ts": 1793606400006,
+          "device": "app"
+        },
+        {
+          "id": "app-t-bins-labels-1793606400006",
+          "entity": "task",
+          "entityId": "t-bins",
+          "field": "labels",
+          "value": [],
+          "ts": 1793606400006,
+          "device": "app"
+        },
+        {
+          "id": "app-t-bins-position-1793606400006",
+          "entity": "task",
+          "entityId": "t-bins",
+          "field": "position",
+          "value": 1000,
+          "ts": 1793606400006,
+          "device": "app"
+        },
+        {
+          "id": "app-t-bins-priority-1793606400006",
+          "entity": "task",
+          "entityId": "t-bins",
+          "field": "priority",
+          "value": 4,
+          "ts": 1793606400006,
+          "device": "app"
+        },
+        {
+          "id": "app-t-bins-project_id-1793606400006",
+          "entity": "task",
+          "entityId": "t-bins",
+          "field": "project_id",
+          "value": null,
+          "ts": 1793606400006,
+          "device": "app"
+        },
+        {
+          "id": "app-t-bins-recurrence-1793606400006",
+          "entity": "task",
+          "entityId": "t-bins",
+          "field": "recurrence",
+          "value": "every week",
+          "ts": 1793606400006,
+          "device": "app"
+        },
+        {
+          "id": "app-t-bins-title-1793606400006",
+          "entity": "task",
+          "entityId": "t-bins",
+          "field": "title",
+          "value": "Bins",
+          "ts": 1793606400006,
+          "device": "app"
+        }
+      ],
+      "device": "vault:vectors",
+      "want": {
+        "pushed": [],
+        "files": {
+          "Home.md": "---\nopentodo-id: p-home\nopentodo-color: \"#22c55e\"\n---\n\n- [ ] Water the plants 🆔 t-water\n- [ ] Pay rent 🆔 t-rent\n- [ ] Call the plumber 🆔 t-call\n",
+          "Inbox.md": "- [ ] Bins 📅 2026-11-02 🔁 every week 🆔 t-bins\n- [ ] Buy stamps 🆔 t-inbox\n"
+        },
+        "report": {
+          "written": 2,
+          "created": 0,
+          "updated": 0,
+          "trashed": 0,
+          "conflicts": 0,
+          "warnings": [],
+          "cursor": 49,
+          "events": [
+            {
+              "kind": "written",
+              "file": "Inbox.md",
+              "text": "wrote Inbox.md"
+            },
+            {
+              "kind": "written",
+              "file": "Home.md",
+              "text": "wrote Home.md"
+            }
+          ],
+          "projects": 1,
+          "tasks": 5
+        },
+        "state": {
+          "version": 2,
+          "device": "vault:vectors",
+          "profile": "default",
+          "server": "https://todo.example.com",
+          "cursor": 49,
+          "clock": 1793606400006,
+          "offset": 0,
+          "store": {
+            "project": {
+              "p-home": {
+                "archived": {
+                  "v": false,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "color": {
+                  "v": "#22c55e",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "name": {
+                  "v": "Home",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400001,
+                  "d": "app"
+                }
+              }
+            },
+            "task": {
+              "t-bins": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "due": {
+                  "v": {
+                    "date": "2026-11-02"
+                  },
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "recurrence": {
+                  "v": "every week",
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Bins",
+                  "t": 1793606400006,
+                  "d": "app"
+                }
+              },
+              "t-call": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 3000,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Call the plumber",
+                  "t": 1793606400004,
+                  "d": "app"
+                }
+              },
+              "t-inbox": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Buy stamps",
+                  "t": 1793606400005,
+                  "d": "app"
+                }
+              },
+              "t-rent": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Pay rent",
+                  "t": 1793606400003,
+                  "d": "app"
+                }
+              },
+              "t-water": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Water the plants",
+                  "t": 1793606400002,
+                  "d": "app"
+                }
+              }
+            }
+          },
+          "files": {
+            "Home.md": {
+              "project": "p-home",
+              "hash": "1405921a44f10ccfc1fda6180d941db346c57feb766cd67614c6f4ae6247a1e3",
+              "size": 153,
+              "prefixes": [
+                "f52d711103d50a43",
+                "6f0dd9516d5da8c5",
+                "ca26f05c8159f208",
+                "1087a64bb47ccca8",
+                "60d8179fabd554d6",
+                "4dca984cb5e6eccf",
+                "372cd2c3a21e503e",
+                "1405921a44f10ccf"
+              ]
+            },
+            "Inbox.md": {
+              "project": "",
+              "hash": "d89f9f1eb41f397f9830f7313f6721ba9ef56f3cbd472ee7d7b297ff72bf2a07",
+              "size": 85,
+              "prefixes": [
+                "3f2d8536ced84a5f",
+                "d89f9f1eb41f397f"
+              ]
+            }
+          },
+          "printed": {
+            "t-bins": "Inbox.md",
+            "t-call": "Home.md",
+            "t-inbox": "Inbox.md",
+            "t-rent": "Home.md",
+            "t-water": "Home.md"
+          },
+          "initialized": true
+        }
+      }
+    },
+    {
+      "name": "cancelled in the file",
+      "now": 1793610120000,
+      "files": {
+        "Home.md": "---\nopentodo-id: p-home\nopentodo-color: \"#22c55e\"\n---\n\n- [-] Water the plants ❌ 2026-11-01 🆔 t-water\n- [ ] Pay rent 🆔 t-rent\n- [-] Call the plumber 🆔 t-call\n- [-] Old idea ❌ 2026-03-01\n",
+        "Inbox.md": "- [-] Bins 📅 2026-11-02 🔁 every week 🆔 t-bins\n- [ ] Buy stamps 🆔 t-inbox\n"
+      },
+      "want": {
+        "pushed": [
+          {
+            "id": "v-8db43714b23e875b2e2990f6e5d2a0834e3f7104",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "blocked_by",
+            "value": [],
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-ee43fa8ebe4b498941c6847f032be22555946e13",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "completed_at",
+            "value": 1772366400000,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-04cbda2f01737af5ff7d82adf0e2c5046c0e1bf1",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "completed_by",
+            "value": "user-1",
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-4a719f7aef0df60a849e203df8d07e1efdbf651a",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "created_at",
+            "value": 1793610120000,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-65c8f07f39fc7b25eec58557c7243344447171b0",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "deadline",
+            "value": null,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-eca066bb4bfd67b37904f0b97387429ff5fb3d3c",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5052b668cee6d3492dda22cc3e1f9628a8071f9b",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "description",
+            "value": "",
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-4377fa37038b68d29d48f25937ecca1319a7ad49",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "due",
+            "value": null,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-824582c886b1667eef5dcc13554bad79ae703041",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "estimate_minutes",
+            "value": null,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-df11e7f1467107b31129583294015007ee569e56",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "evening",
+            "value": false,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-69d4e5f2ea101590f3132ef3cb76f2bc2d700e03",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "labels",
+            "value": [],
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-789765d756eb972bcd14dc29626147153de44cd2",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-0a685697846ce3d55d03de67103c0b7e024eb875",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "position",
+            "value": 4000,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-30a81404c24df59dccd7b8f0f8c7ef7546a9e31e",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "priority",
+            "value": 4,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-fa7c1e75fe26c9c0c3d80ad8a060a608669b2b57",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "project_id",
+            "value": "p-home",
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-7a24b64aa81b2c149bff5e3a52fefddfc6d824ef",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-3e610258afaee73d1201d3eccbe3933eb091227a",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "section_id",
+            "value": null,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-103b30b74b849fa8e3d01c40574224a61157370c",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "skipped",
+            "value": true,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5490b34a2202e3dc8a476c3660d1e25758ce5c08",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "start",
+            "value": null,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-bde3d97a8f64e7e3c9e97570d669b28144fd0895",
+            "entity": "task",
+            "entityId": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+            "field": "title",
+            "value": "Old idea",
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-c47dd453ce2399aa4246ad3f21345f260a0d862f",
+            "entity": "task",
+            "entityId": "t-bins",
+            "field": "due",
+            "value": {
+              "date": "2026-11-09"
+            },
+            "ts": 1793610120001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-999887bcbf39369199cab7496ed8f9b2636baf7f",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "completed_at",
+            "value": 1793610120000,
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-1d32a4ecbc46243fc4ebadb0ff53a9418c5c21b0",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "completed_by",
+            "value": "user-1",
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-baabf3ab3c3d3bb2453649e3d4b665e22adab5d8",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "created_at",
+            "value": 1793610120000,
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5772231a78b14cd415cea0164cd283e4e90fd397",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-1efb8d89711a1eceac90ddb288ccd12c4ab46292",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "description",
+            "value": "",
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-15d519b6db0108b952ba3d8f65ea849054e3eae7",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "due",
+            "value": {
+              "date": "2026-11-02"
+            },
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-39fd2dc67bad83512182977e6d90edb6ca6317e4",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "labels",
+            "value": [],
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-f696696e6dadde94bfa821a4d7e6afb45608caf1",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "occurrence_date",
+            "value": "2026-11-02",
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-03b0f3789fa1ac43c74ff5e84df293323956ee7e",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "position",
+            "value": 1000,
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-12bf0c73929d9b09a22fbbb2d0aca0f60bcbf353",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "priority",
+            "value": 4,
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b38067cd32d78164292dab2452c314c692723407",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "project_id",
+            "value": null,
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-e4d9bbfbbff7166795ce611a46c6405269fd955c",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-a76f0b2a3f6dd336f334ed939b8cc628c32ac071",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "series_id",
+            "value": "t-bins",
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-010decc6ee731acb79fc6ba0e510b6395929bfdb",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "skipped",
+            "value": true,
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b7aac2def9385e7525e1625727f325d52550a518",
+            "entity": "task",
+            "entityId": "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d",
+            "field": "title",
+            "value": "Bins",
+            "ts": 1793610120002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-1cc8df6c4e0f44ae0f9577b9720091dc5c80067d",
+            "entity": "task",
+            "entityId": "t-call",
+            "field": "completed_at",
+            "value": 1793610120000,
+            "ts": 1793610120003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-7dbac0eaa843eb116208ee8133e72f55f60ae4a8",
+            "entity": "task",
+            "entityId": "t-call",
+            "field": "completed_by",
+            "value": "user-1",
+            "ts": 1793610120003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b515a50592c07bba54ab8f590000a858e51dab4c",
+            "entity": "task",
+            "entityId": "t-call",
+            "field": "skipped",
+            "value": true,
+            "ts": 1793610120003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-88ad82e3aa92b9182d6b76d94768f469671aa19e",
+            "entity": "task",
+            "entityId": "t-water",
+            "field": "completed_at",
+            "value": 1793534400000,
+            "ts": 1793610120004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-aac0d60765735954debf30cedf517caf629e526e",
+            "entity": "task",
+            "entityId": "t-water",
+            "field": "completed_by",
+            "value": "user-1",
+            "ts": 1793610120004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-54235f62206f48f67945695f9c8b25a5bd645cc4",
+            "entity": "task",
+            "entityId": "t-water",
+            "field": "skipped",
+            "value": true,
+            "ts": 1793610120004,
+            "device": "vault:vectors"
+          }
+        ],
+        "files": {
+          "Home.md": "---\nopentodo-id: p-home\nopentodo-color: \"#22c55e\"\n---\n\n- [-] Water the plants ❌ 2026-11-01 🆔 t-water\n- [ ] Pay rent 🆔 t-rent\n- [-] Call the plumber ❌ 2026-11-02 🆔 t-call\n",
+          "Inbox.md": "- [ ] Bins 📅 2026-11-09 🔁 every week 🆔 t-bins\n- [ ] Buy stamps 🆔 t-inbox\n"
+        },
+        "report": {
+          "written": 2,
+          "created": 1,
+          "updated": 3,
+          "trashed": 0,
+          "conflicts": 0,
+          "warnings": [],
+          "cursor": 91,
+          "events": [
+            {
+              "kind": "created",
+              "file": "Home.md",
+              "task": "a52ad6e3-a5d1-854f-b5f0-91534b7da702",
+              "text": "created \"Old idea\" in Home.md"
+            },
+            {
+              "kind": "completed",
+              "file": "Inbox.md",
+              "task": "t-bins",
+              "text": "skipped \"Bins\"; the next one is on the line"
+            },
+            {
+              "kind": "completed",
+              "file": "Home.md",
+              "task": "t-call",
+              "text": "closed \"Call the plumber\" as won't do"
+            },
+            {
+              "kind": "completed",
+              "file": "Home.md",
+              "task": "t-water",
+              "text": "closed \"Water the plants\" as won't do"
+            },
+            {
+              "kind": "written",
+              "file": "Inbox.md",
+              "text": "wrote Inbox.md"
+            },
+            {
+              "kind": "written",
+              "file": "Home.md",
+              "text": "wrote Home.md"
+            }
+          ],
+          "projects": 1,
+          "tasks": 5
+        },
+        "state": {
+          "version": 2,
+          "device": "vault:vectors",
+          "profile": "default",
+          "server": "https://todo.example.com",
+          "cursor": 91,
+          "clock": 1793610120004,
+          "offset": 0,
+          "store": {
+            "project": {
+              "p-home": {
+                "archived": {
+                  "v": false,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "color": {
+                  "v": "#22c55e",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "name": {
+                  "v": "Home",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400001,
+                  "d": "app"
+                }
+              }
+            },
+            "task": {
+              "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d": {
+                "completed_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": {
+                    "date": "2026-11-02"
+                  },
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "occurrence_date": {
+                  "v": "2026-11-02",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "series_id": {
+                  "v": "t-bins",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Bins",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                }
+              },
+              "a52ad6e3-a5d1-854f-b5f0-91534b7da702": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": 1772366400000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 4000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Old idea",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                }
+              },
+              "t-bins": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "due": {
+                  "v": {
+                    "date": "2026-11-09"
+                  },
+                  "t": 1793610120001,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "recurrence": {
+                  "v": "every week",
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Bins",
+                  "t": 1793606400006,
+                  "d": "app"
+                }
+              },
+              "t-call": {
+                "completed_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120003,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120003,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 3000,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610120003,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Call the plumber",
+                  "t": 1793606400004,
+                  "d": "app"
+                }
+              },
+              "t-inbox": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Buy stamps",
+                  "t": 1793606400005,
+                  "d": "app"
+                }
+              },
+              "t-rent": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Pay rent",
+                  "t": 1793606400003,
+                  "d": "app"
+                }
+              },
+              "t-water": {
+                "completed_at": {
+                  "v": 1793534400000,
+                  "t": 1793610120004,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120004,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610120004,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Water the plants",
+                  "t": 1793606400002,
+                  "d": "app"
+                }
+              }
+            }
+          },
+          "files": {
+            "Home.md": {
+              "project": "p-home",
+              "hash": "f32176b39480debeaf31eb4a44273e84a9dd347c899e91578db795db2cea8127",
+              "size": 183,
+              "prefixes": [
+                "f52d711103d50a43",
+                "6f0dd9516d5da8c5",
+                "ca26f05c8159f208",
+                "1087a64bb47ccca8",
+                "60d8179fabd554d6",
+                "790f6482296c32eb",
+                "d3e1652ea203d3bf",
+                "f32176b39480debe"
+              ]
+            },
+            "Inbox.md": {
+              "project": "",
+              "hash": "6d26ab39c5fe6190c07e048b7f7e41e955a5fdb6b2ffdae57748ca1446749791",
+              "size": 85,
+              "prefixes": [
+                "cdcb8c6a7ba45ecd",
+                "6d26ab39c5fe6190"
+              ]
+            }
+          },
+          "printed": {
+            "t-bins": "Inbox.md",
+            "t-call": "Home.md",
+            "t-inbox": "Inbox.md",
+            "t-rent": "Home.md",
+            "t-water": "Home.md"
+          },
+          "initialized": true
+        }
+      }
+    },
+    {
+      "name": "won't do in the app",
+      "now": 1793610180000,
+      "server": [
+        {
+          "id": "app-t-rent-completed_at-1793610130001",
+          "entity": "task",
+          "entityId": "t-rent",
+          "field": "completed_at",
+          "value": 1793610000000,
+          "ts": 1793610130001,
+          "device": "app"
+        },
+        {
+          "id": "app-t-rent-skipped-1793610130001",
+          "entity": "task",
+          "entityId": "t-rent",
+          "field": "skipped",
+          "value": true,
+          "ts": 1793610130001,
+          "device": "app"
+        }
+      ],
+      "want": {
+        "pushed": [],
+        "files": {
+          "Home.md": "---\nopentodo-id: p-home\nopentodo-color: \"#22c55e\"\n---\n\n- [-] Water the plants ❌ 2026-11-01 🆔 t-water\n- [-] Pay rent ❌ 2026-11-02 🆔 t-rent\n- [-] Call the plumber ❌ 2026-11-02 🆔 t-call\n",
+          "Inbox.md": "- [ ] Bins 📅 2026-11-09 🔁 every week 🆔 t-bins\n- [ ] Buy stamps 🆔 t-inbox\n"
+        },
+        "report": {
+          "written": 1,
+          "created": 0,
+          "updated": 0,
+          "trashed": 0,
+          "conflicts": 0,
+          "warnings": [],
+          "cursor": 93,
+          "events": [
+            {
+              "kind": "written",
+              "file": "Home.md",
+              "text": "wrote Home.md"
+            }
+          ],
+          "projects": 1,
+          "tasks": 5
+        },
+        "state": {
+          "version": 2,
+          "device": "vault:vectors",
+          "profile": "default",
+          "server": "https://todo.example.com",
+          "cursor": 93,
+          "clock": 1793610130001,
+          "offset": 0,
+          "store": {
+            "project": {
+              "p-home": {
+                "archived": {
+                  "v": false,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "color": {
+                  "v": "#22c55e",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "name": {
+                  "v": "Home",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400001,
+                  "d": "app"
+                }
+              }
+            },
+            "task": {
+              "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d": {
+                "completed_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": {
+                    "date": "2026-11-02"
+                  },
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "occurrence_date": {
+                  "v": "2026-11-02",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "series_id": {
+                  "v": "t-bins",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Bins",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                }
+              },
+              "a52ad6e3-a5d1-854f-b5f0-91534b7da702": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": 1772366400000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 4000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Old idea",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                }
+              },
+              "t-bins": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "due": {
+                  "v": {
+                    "date": "2026-11-09"
+                  },
+                  "t": 1793610120001,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "recurrence": {
+                  "v": "every week",
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Bins",
+                  "t": 1793606400006,
+                  "d": "app"
+                }
+              },
+              "t-call": {
+                "completed_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120003,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120003,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 3000,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610120003,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Call the plumber",
+                  "t": 1793606400004,
+                  "d": "app"
+                }
+              },
+              "t-inbox": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Buy stamps",
+                  "t": 1793606400005,
+                  "d": "app"
+                }
+              },
+              "t-rent": {
+                "completed_at": {
+                  "v": 1793610000000,
+                  "t": 1793610130001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610130001,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Pay rent",
+                  "t": 1793606400003,
+                  "d": "app"
+                }
+              },
+              "t-water": {
+                "completed_at": {
+                  "v": 1793534400000,
+                  "t": 1793610120004,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120004,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610120004,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Water the plants",
+                  "t": 1793606400002,
+                  "d": "app"
+                }
+              }
+            }
+          },
+          "files": {
+            "Home.md": {
+              "project": "p-home",
+              "hash": "9fad1656b3e50c96f1f5f801df33d1202cf64ad63d0312d5cadc9b1053886029",
+              "size": 198,
+              "prefixes": [
+                "f52d711103d50a43",
+                "6f0dd9516d5da8c5",
+                "ca26f05c8159f208",
+                "1087a64bb47ccca8",
+                "60d8179fabd554d6",
+                "790f6482296c32eb",
+                "7d1835c5d6c0790a",
+                "9fad1656b3e50c96"
+              ]
+            },
+            "Inbox.md": {
+              "project": "",
+              "hash": "6d26ab39c5fe6190c07e048b7f7e41e955a5fdb6b2ffdae57748ca1446749791",
+              "size": 85,
+              "prefixes": [
+                "cdcb8c6a7ba45ecd",
+                "6d26ab39c5fe6190"
+              ]
+            }
+          },
+          "printed": {
+            "t-bins": "Inbox.md",
+            "t-call": "Home.md",
+            "t-inbox": "Inbox.md",
+            "t-rent": "Home.md",
+            "t-water": "Home.md"
+          },
+          "initialized": true
+        }
+      }
+    },
+    {
+      "name": "done and reopened",
+      "now": 1793610240000,
+      "files": {
+        "Home.md": "---\nopentodo-id: p-home\nopentodo-color: \"#22c55e\"\n---\n\n- [x] Water the plants ✅ 2026-11-01 🆔 t-water\n- [-] Pay rent ❌ 2026-11-02 🆔 t-rent\n- [ ] Call the plumber ❌ 2026-11-02 🆔 t-call\n"
+      },
+      "want": {
+        "pushed": [
+          {
+            "id": "v-28cbb7f440f118b659b9db1b089199a41608b638",
+            "entity": "task",
+            "entityId": "t-call",
+            "field": "completed_at",
+            "value": null,
+            "ts": 1793610240000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-a62bd09ac0e5fc4f2082082e712a4ece53b867e2",
+            "entity": "task",
+            "entityId": "t-call",
+            "field": "completed_by",
+            "value": null,
+            "ts": 1793610240000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-fff2e2c3c8d3bf8b6bf14b209f1cafa3a67cfa63",
+            "entity": "task",
+            "entityId": "t-call",
+            "field": "skipped",
+            "value": false,
+            "ts": 1793610240000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-4f511dc1f0bbf1bc605b6aec240ba2982e8d43b4",
+            "entity": "task",
+            "entityId": "t-water",
+            "field": "skipped",
+            "value": false,
+            "ts": 1793610240001,
+            "device": "vault:vectors"
+          }
+        ],
+        "files": {
+          "Home.md": "---\nopentodo-id: p-home\nopentodo-color: \"#22c55e\"\n---\n\n- [x] Water the plants ✅ 2026-11-01 🆔 t-water\n- [-] Pay rent ❌ 2026-11-02 🆔 t-rent\n- [ ] Call the plumber 🆔 t-call\n",
+          "Inbox.md": "- [ ] Bins 📅 2026-11-09 🔁 every week 🆔 t-bins\n- [ ] Buy stamps 🆔 t-inbox\n"
+        },
+        "report": {
+          "written": 1,
+          "created": 0,
+          "updated": 2,
+          "trashed": 0,
+          "conflicts": 0,
+          "warnings": [],
+          "cursor": 97,
+          "events": [
+            {
+              "kind": "reopened",
+              "file": "Home.md",
+              "task": "t-call",
+              "text": "reopened \"Call the plumber\""
+            },
+            {
+              "kind": "updated",
+              "file": "Home.md",
+              "task": "t-water",
+              "text": "updated \"Water the plants\" (cancelled)"
+            },
+            {
+              "kind": "written",
+              "file": "Home.md",
+              "text": "wrote Home.md"
+            }
+          ],
+          "projects": 1,
+          "tasks": 5
+        },
+        "state": {
+          "version": 2,
+          "device": "vault:vectors",
+          "profile": "default",
+          "server": "https://todo.example.com",
+          "cursor": 97,
+          "clock": 1793610240001,
+          "offset": 0,
+          "store": {
+            "project": {
+              "p-home": {
+                "archived": {
+                  "v": false,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "color": {
+                  "v": "#22c55e",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "name": {
+                  "v": "Home",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400001,
+                  "d": "app"
+                }
+              }
+            },
+            "task": {
+              "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d": {
+                "completed_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": {
+                    "date": "2026-11-02"
+                  },
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "occurrence_date": {
+                  "v": "2026-11-02",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "series_id": {
+                  "v": "t-bins",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Bins",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                }
+              },
+              "a52ad6e3-a5d1-854f-b5f0-91534b7da702": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": 1772366400000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 4000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Old idea",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                }
+              },
+              "t-bins": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "due": {
+                  "v": {
+                    "date": "2026-11-09"
+                  },
+                  "t": 1793610120001,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "recurrence": {
+                  "v": "every week",
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Bins",
+                  "t": 1793606400006,
+                  "d": "app"
+                }
+              },
+              "t-call": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610240000,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610240000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 3000,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "skipped": {
+                  "v": false,
+                  "t": 1793610240000,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Call the plumber",
+                  "t": 1793606400004,
+                  "d": "app"
+                }
+              },
+              "t-inbox": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Buy stamps",
+                  "t": 1793606400005,
+                  "d": "app"
+                }
+              },
+              "t-rent": {
+                "completed_at": {
+                  "v": 1793610000000,
+                  "t": 1793610130001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610130001,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Pay rent",
+                  "t": 1793606400003,
+                  "d": "app"
+                }
+              },
+              "t-water": {
+                "completed_at": {
+                  "v": 1793534400000,
+                  "t": 1793610120004,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120004,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "skipped": {
+                  "v": false,
+                  "t": 1793610240001,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Water the plants",
+                  "t": 1793606400002,
+                  "d": "app"
+                }
+              }
+            }
+          },
+          "files": {
+            "Home.md": {
+              "project": "p-home",
+              "hash": "a87321254cbd2bc534839e45d9ffc27e523854d0327d797d64e7fdc7674d523a",
+              "size": 183,
+              "prefixes": [
+                "f52d711103d50a43",
+                "6f0dd9516d5da8c5",
+                "ca26f05c8159f208",
+                "1087a64bb47ccca8",
+                "60d8179fabd554d6",
+                "f5a099c9981cebed",
+                "3cdc7dc75dfb792b",
+                "a87321254cbd2bc5"
+              ]
+            },
+            "Inbox.md": {
+              "project": "",
+              "hash": "6d26ab39c5fe6190c07e048b7f7e41e955a5fdb6b2ffdae57748ca1446749791",
+              "size": 85,
+              "prefixes": [
+                "cdcb8c6a7ba45ecd",
+                "6d26ab39c5fe6190"
+              ]
+            }
+          },
+          "printed": {
+            "t-bins": "Inbox.md",
+            "t-call": "Home.md",
+            "t-inbox": "Inbox.md",
+            "t-rent": "Home.md",
+            "t-water": "Home.md"
+          },
+          "initialized": true
+        }
+      }
+    },
+    {
+      "name": "idle",
+      "now": 1793610300000,
+      "want": {
+        "pushed": [],
+        "files": {
+          "Home.md": "---\nopentodo-id: p-home\nopentodo-color: \"#22c55e\"\n---\n\n- [x] Water the plants ✅ 2026-11-01 🆔 t-water\n- [-] Pay rent ❌ 2026-11-02 🆔 t-rent\n- [ ] Call the plumber 🆔 t-call\n",
+          "Inbox.md": "- [ ] Bins 📅 2026-11-09 🔁 every week 🆔 t-bins\n- [ ] Buy stamps 🆔 t-inbox\n"
+        },
+        "report": {
+          "written": 0,
+          "created": 0,
+          "updated": 0,
+          "trashed": 0,
+          "conflicts": 0,
+          "warnings": [],
+          "cursor": 97,
+          "events": [],
+          "projects": 1,
+          "tasks": 5
+        },
+        "state": {
+          "version": 2,
+          "device": "vault:vectors",
+          "profile": "default",
+          "server": "https://todo.example.com",
+          "cursor": 97,
+          "clock": 1793610240001,
+          "offset": 0,
+          "store": {
+            "project": {
+              "p-home": {
+                "archived": {
+                  "v": false,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "color": {
+                  "v": "#22c55e",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "name": {
+                  "v": "Home",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400001,
+                  "d": "app"
+                }
+              }
+            },
+            "task": {
+              "a3c288cf-e37d-8dc1-a3bd-2a1c026c601d": {
+                "completed_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": {
+                    "date": "2026-11-02"
+                  },
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "occurrence_date": {
+                  "v": "2026-11-02",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "series_id": {
+                  "v": "t-bins",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Bins",
+                  "t": 1793610120002,
+                  "d": "vault:vectors"
+                }
+              },
+              "a52ad6e3-a5d1-854f-b5f0-91534b7da702": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": 1772366400000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 4000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Old idea",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                }
+              },
+              "t-bins": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "due": {
+                  "v": {
+                    "date": "2026-11-09"
+                  },
+                  "t": 1793610120001,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "recurrence": {
+                  "v": "every week",
+                  "t": 1793606400006,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Bins",
+                  "t": 1793606400006,
+                  "d": "app"
+                }
+              },
+              "t-call": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610240000,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610240000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 3000,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400004,
+                  "d": "app"
+                },
+                "skipped": {
+                  "v": false,
+                  "t": 1793610240000,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Call the plumber",
+                  "t": 1793606400004,
+                  "d": "app"
+                }
+              },
+              "t-inbox": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793606400005,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Buy stamps",
+                  "t": 1793606400005,
+                  "d": "app"
+                }
+              },
+              "t-rent": {
+                "completed_at": {
+                  "v": 1793610000000,
+                  "t": 1793610130001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "skipped": {
+                  "v": true,
+                  "t": 1793610130001,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Pay rent",
+                  "t": 1793606400003,
+                  "d": "app"
+                }
+              },
+              "t-water": {
+                "completed_at": {
+                  "v": 1793534400000,
+                  "t": 1793610120004,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120004,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "skipped": {
+                  "v": false,
+                  "t": 1793610240001,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Water the plants",
+                  "t": 1793606400002,
+                  "d": "app"
+                }
+              }
+            }
+          },
+          "files": {
+            "Home.md": {
+              "project": "p-home",
+              "hash": "a87321254cbd2bc534839e45d9ffc27e523854d0327d797d64e7fdc7674d523a",
+              "size": 183,
+              "prefixes": [
+                "f52d711103d50a43",
+                "6f0dd9516d5da8c5",
+                "ca26f05c8159f208",
+                "1087a64bb47ccca8",
+                "60d8179fabd554d6",
+                "f5a099c9981cebed",
+                "3cdc7dc75dfb792b",
+                "a87321254cbd2bc5"
+              ]
+            },
+            "Inbox.md": {
+              "project": "",
+              "hash": "6d26ab39c5fe6190c07e048b7f7e41e955a5fdb6b2ffdae57748ca1446749791",
+              "size": 85,
+              "prefixes": [
+                "cdcb8c6a7ba45ecd",
+                "6d26ab39c5fe6190"
+              ]
+            }
+          },
+          "printed": {
+            "t-bins": "Inbox.md",
+            "t-call": "Home.md",
+            "t-inbox": "Inbox.md",
+            "t-rent": "Home.md",
+            "t-water": "Home.md"
+          },
+          "initialized": true
+        }
+      }
+    }
+  ]
+}

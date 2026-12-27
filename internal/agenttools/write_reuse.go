@@ -41,16 +41,27 @@ func (snap *snapshot) reuseItems(c Caller, list []args, cs ChangeSet, out []map[
 		if tasks == nil {
 			tasks = reuse.FromRows(snap.tasks)
 		}
-		m, ok := reuse.FindMatch(pid, opsync.Entity(ch.Patch).String("title"), tasks)
+		typed := opsync.Entity(ch.Patch).String("title")
+		m, ok := reuse.FindMatch(pid, typed, tasks)
 		if !ok {
 			kept = append(kept, ch)
 			continue
 		}
+		newTitle, retitled := reuse.Retitle(m.Task.Title, typed, m.State)
 		if m.State == reuse.Open {
 			out[i] = map[string]any{"id": m.Task.ID, "status": "already_on_list"}
+			if retitled {
+				// A different quantity is the open item's new one (reusable-quantities D2).
+				patch := map[string]json.RawMessage{"title": json.RawMessage(opsync.QuoteJSON(newTitle))}
+				kept = append(kept, Change{Entity: "task", EntityID: m.Task.ID, Patch: patch, Base: base(snap.task(m.Task.ID), patch)})
+				out[i]["title"] = newTitle
+			}
 			continue
 		}
 		patch := map[string]json.RawMessage{"completed_at": nullRaw, "completed_by": nullRaw}
+		if retitled {
+			patch["title"] = json.RawMessage(opsync.QuoteJSON(newTitle))
+		}
 		kept = append(kept, Change{Entity: "task", EntityID: m.Task.ID, Patch: patch, Base: base(snap.task(m.Task.ID), patch)})
 		out[i] = map[string]any{"id": m.Task.ID, "status": "reopened"}
 	}

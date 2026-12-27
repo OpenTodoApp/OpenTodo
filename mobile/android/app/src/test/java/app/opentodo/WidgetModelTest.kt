@@ -415,6 +415,15 @@ class WidgetModelTest {
         assertEquals("/project/garden", WidgetAction.projectPath("garden"))
     }
 
+    /** widget-view-project (#3586): a saved view's row names its project, shown on the row's detail line. */
+    @Test fun savedViewRowsNameTheirProject() {
+        val json = withProjects(project("garden", pRow("a"))).removeSuffix("}") + ""","views":[${project("v1", pRow("b", ""","project":"Home""""), pRow("c"))}]}"""
+        val m = WidgetModel.parse(json)!!
+        assertEquals("Home", m.row("b", null)?.project)
+        assertNull(m.row("c", null)?.project)
+        assertNull(m.row("a", null)?.project)
+    }
+
     /** An older web app publishes no projects; bad entries are left out and the lists capped. */
     @Test fun projectsNeedTheirListAndTameBadEntries() {
         val none = WidgetModel.parse(publication(row("a")))!!

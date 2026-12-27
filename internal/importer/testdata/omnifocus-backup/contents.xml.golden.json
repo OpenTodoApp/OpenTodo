@@ -1,0 +1,221 @@
+{
+  "format": "omnifocus-backup",
+  "notes": [
+    "OmniFocus attachments, review intervals and perspectives are not imported; a sequential project arrives as an ordinary list"
+  ],
+  "totals": {
+    "rows": 20,
+    "create": 20,
+    "update": 0,
+    "skip": 0,
+    "error": 0,
+    "possibleDuplicates": 0,
+    "warnings": 4,
+    "newProjects": 7,
+    "newLabels": 3,
+    "newSections": 0,
+    "recurring": 3,
+    "reminders": 0,
+    "deadlines": 1,
+    "attachments": 0,
+    "fields": 0,
+    "timeEntries": 0,
+    "places": 0,
+    "notes": 0,
+    "comments": 0,
+    "entities": 23,
+    "written": 0,
+    "ops": 0
+  },
+  "viewHints": null,
+  "rows": [
+    {
+      "row": 1,
+      "sourceId": "omnifocus:fHome111aaa",
+      "kind": "project",
+      "title": "Home",
+      "outcome": "create"
+    },
+    {
+      "row": 2,
+      "sourceId": "omnifocus:pChores1aaa",
+      "kind": "project",
+      "title": "Chores",
+      "outcome": "create"
+    },
+    {
+      "row": 3,
+      "sourceId": "omnifocus:tBins111aaa",
+      "kind": "task",
+      "title": "Take out bins",
+      "project": "Chores",
+      "outcome": "create"
+    },
+    {
+      "row": 4,
+      "sourceId": "omnifocus:tPlants1aaa",
+      "kind": "task",
+      "title": "Water plants",
+      "project": "Chores",
+      "outcome": "create"
+    },
+    {
+      "row": 5,
+      "sourceId": "omnifocus:tFilter1aaa",
+      "kind": "task",
+      "title": "Change filter",
+      "project": "Chores",
+      "outcome": "create",
+      "warnings": [
+        "repeat rule \"FREQ=MONTHLY;BYDAY=-1FR;BYSETPOS=2\" cannot be expressed; imported without a repeat"
+      ]
+    },
+    {
+      "row": 6,
+      "sourceId": "omnifocus:tOldDone1aa",
+      "kind": "task",
+      "title": "Paint fence",
+      "project": "Chores",
+      "outcome": "create"
+    },
+    {
+      "row": 7,
+      "sourceId": "omnifocus:tDropped1aa",
+      "kind": "task",
+      "title": "Fix gate",
+      "project": "Chores",
+      "outcome": "create",
+      "warnings": [
+        "dropped in OmniFocus; imported as completed"
+      ]
+    },
+    {
+      "row": 8,
+      "sourceId": "omnifocus:pOld111aaaa",
+      "kind": "project",
+      "title": "Old move",
+      "outcome": "create",
+      "warnings": [
+        "done project imported as an archived project"
+      ]
+    },
+    {
+      "row": 9,
+      "sourceId": "omnifocus:fWork111aaa",
+      "kind": "project",
+      "title": "Work",
+      "outcome": "create"
+    },
+    {
+      "row": 10,
+      "sourceId": "omnifocus:fClient1aaa",
+      "kind": "project",
+      "title": "Clients",
+      "outcome": "create"
+    },
+    {
+      "row": 11,
+      "sourceId": "omnifocus:pAcme11aaaa",
+      "kind": "project",
+      "title": "Acme",
+      "outcome": "create",
+      "warnings": [
+        "project on hold in OmniFocus; imported as an active project"
+      ]
+    },
+    {
+      "row": 12,
+      "sourceId": "omnifocus:tInvoice1aa",
+      "kind": "task",
+      "title": "Send invoice",
+      "project": "Acme",
+      "outcome": "create"
+    },
+    {
+      "row": 13,
+      "sourceId": "omnifocus:pLaunch1aaa",
+      "kind": "project",
+      "title": "Launch",
+      "outcome": "create"
+    },
+    {
+      "row": 14,
+      "sourceId": "omnifocus:tCopy11aaaa",
+      "kind": "task",
+      "title": "Write copy",
+      "project": "Launch",
+      "outcome": "create"
+    },
+    {
+      "row": 15,
+      "sourceId": "omnifocus:tReview1aaa",
+      "kind": "task",
+      "title": "Review",
+      "project": "Launch",
+      "outcome": "create"
+    },
+    {
+      "row": 16,
+      "sourceId": "omnifocus:tReviewBaaa",
+      "kind": "task",
+      "title": "Ask design",
+      "project": "Launch",
+      "outcome": "create"
+    },
+    {
+      "row": 17,
+      "sourceId": "omnifocus:tReviewAaaa",
+      "kind": "task",
+      "title": "Ask legal",
+      "project": "Launch",
+      "outcome": "create"
+    },
+    {
+      "row": 18,
+      "sourceId": "omnifocus:tShip11aaaa",
+      "kind": "task",
+      "title": "Ship",
+      "project": "Launch",
+      "outcome": "create"
+    },
+    {
+      "row": 19,
+      "sourceId": "omnifocus:tInbox11aaa",
+      "kind": "task",
+      "title": "Call dentist",
+      "outcome": "create"
+    },
+    {
+      "row": 20,
+      "sourceId": "omnifocus:tGone111aaa",
+      "kind": "task",
+      "title": "Delete me",
+      "outcome": "create"
+    }
+  ],
+  "fields": [
+    "label id-0015: name=\"Errands\" created_at=1791979200000",
+    "label id-0019: name=\"Phone\" created_at=1791979200000",
+    "label id-0020: name=\"Waiting\" created_at=1791979200000",
+    "project id-0001: name=\"Home\" archived=false created_at=1791979200000",
+    "project id-0002: name=\"Chores\" archived=false created_at=1791979200000 parent_id=\"id-0001\"",
+    "project id-0003: name=\"Old move\" archived=true created_at=1791979200000",
+    "project id-0004: name=\"Work\" archived=false created_at=1791979200000",
+    "project id-0005: name=\"Clients\" archived=false created_at=1791979200000 parent_id=\"id-0004\"",
+    "project id-0006: name=\"Acme\" archived=false created_at=1791979200000 parent_id=\"id-0005\"",
+    "project id-0007: name=\"Launch\" archived=false created_at=1791979200000 description=\"Ship the new site.\\nAsk \\u0026 review first.\" parent_id=\"id-0004\"",
+    "task id-0008: title=\"Take out bins\" description=\"\" priority=4 created_at=1767517200000 project_id=\"id-0002\" due={\"date\":\"2026-01-06\",\"time\":\"19:00\"} recurrence=\"every 2 weeks\" origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tBins111aaa\"} labels=[]",
+    "task id-0009: title=\"Water plants\" description=\"\" priority=4 created_at=1767517200000 project_id=\"id-0002\" due={\"date\":\"2026-10-14\"} recurrence=\"every 3 days after completion\" start=\"2026-01-05\" origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tPlants1aaa\"} labels=[]",
+    "task id-0010: title=\"Change filter\" description=\"\" priority=4 created_at=1767517200000 project_id=\"id-0002\" due={\"date\":\"2026-03-01\"} origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tFilter1aaa\"} labels=[]",
+    "task id-0011: title=\"Paint fence\" description=\"\" priority=4 created_at=1767517200000 project_id=\"id-0002\" origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tOldDone1aa\"} completed_at=1768046400000 labels=[]",
+    "task id-0012: title=\"Fix gate\" description=\"\" priority=4 created_at=1767517200000 project_id=\"id-0002\" origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tDropped1aa\"} completed_at=1768132800000 labels=[]",
+    "task id-0013: title=\"Send invoice\" description=\"\" priority=4 created_at=1767517200000 project_id=\"id-0006\" due={\"date\":\"2026-01-31\"} recurrence=\"every month\" origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tInvoice1aa\"} labels=[]",
+    "task id-0014: title=\"Write copy\" description=\"\" priority=4 created_at=1767430800000 project_id=\"id-0007\" estimate_minutes=45 start=\"2026-02-01\" origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tCopy11aaaa\"} labels=[\"id-0015\"]",
+    "task id-0016: title=\"Review\" description=\"\" priority=4 created_at=1767430800000 project_id=\"id-0007\" origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tReview1aaa\"} labels=[]",
+    "task id-0017: title=\"Ask design\" description=\"\" priority=4 created_at=1767430800000 project_id=\"id-0007\" parent_id=\"id-0016\" origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tReviewBaaa\"} labels=[]",
+    "task id-0018: title=\"Ask legal\" description=\"\" priority=4 created_at=1767430800000 project_id=\"id-0007\" parent_id=\"id-0016\" origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tReviewAaaa\"} labels=[\"id-0019\",\"id-0015\",\"id-0020\"]",
+    "task id-0021: title=\"Ship\" description=\"\" priority=1 created_at=1767430800000 project_id=\"id-0007\" due={\"date\":\"2026-02-10\",\"time\":\"17:00\"} origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tShip11aaaa\"} labels=[]",
+    "task id-0022: title=\"Call dentist\" description=\"\" priority=4 created_at=1767603600000 due={\"date\":\"2026-01-07\",\"time\":\"09:30\"} deadline=\"2026-01-09\" origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tInbox11aaa\"} labels=[\"id-0019\"]",
+    "task id-0023: title=\"Delete me\" description=\"\" priority=4 created_at=1767603600000 origin={\"kind\":\"import\",\"provider\":\"omnifocus\",\"id\":\"tGone111aaa\"} labels=[]"
+  ]
+}

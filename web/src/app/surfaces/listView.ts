@@ -12,7 +12,7 @@ import { eventsItem, hueHex, intent, listWords, moreItem, SECTIONS_MAX, sectionO
 /** The lists the `list` view draws (design D5). */
 export type NativeList = 'inbox' | 'upcoming' | 'project' | 'label'
 
-/** The id of a project's completed tasks as a section (design D2). */
+/** The id of the list's completed tasks as a section (design D2). */
 export const COMPLETED_SECTION = 'completed'
 
 export interface ListInput extends SectionInput {
@@ -23,7 +23,7 @@ export interface ListInput extends SectionInput {
   groups: readonly ListGroup[]
   /** The list's colour (a project's or a label's). */
   color?: string | null
-  /** A project's completed tasks while it shows them: folded unless open. */
+  /** The list's completed tasks while it shows them: folded unless open. */
   completed?: { tasks: readonly Task[]; open: boolean }
   /** A project's note, as its first line, opening the project's page (absent: no note). */
   note?: { title: string; route: string }

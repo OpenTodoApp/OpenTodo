@@ -279,6 +279,8 @@ export function describe(c: ProposedChange, local: Record<string, unknown> | und
     switch (c.entity) {
       case 'project': return { title: t('New project: {name}', { name: String(p.name ?? '') }), lines: [] }
       case 'label': return { title: t('New label: {name}', { name: String(p.name ?? '') }), lines: [] }
+      // A saved view (mcp-views): its name, and its query to check before applying.
+      case 'view': return { title: t('New view: {name}', { name: String(p.name ?? '') }), lines: [clip(String(p.query ?? ''), 140)] }
       // assistant-memory D2: a fact to remember, applied like any other item.
       case 'memory': return { title: t('Remember: {text}', { text: String(p.text ?? '') }), lines: [] }
       case 'comment': {

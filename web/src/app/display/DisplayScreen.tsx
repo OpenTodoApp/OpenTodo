@@ -19,9 +19,11 @@ import { useSyncStatus } from '../../lib/sync'
 import { NO_TASKS, useLiveTasks } from '../../lib/liveTasks'
 import { flattenTree, type TreeNode } from '../../lib/tree'
 import type { Task } from '../../lib/types'
-import { isDashboard, runView, setStartView } from '../../lib/views'
+import { isDashboard, neverLate, runView, setStartView } from '../../lib/views'
 import { splitLater } from '../../lib/listGroups'
 import { useOnline } from '../../lib/online'
+import { restingHabitIds } from '../../lib/habits'
+import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { navigate, routePath, type Route } from '../router'
 import { useStartView, useViewData, useViewerZone } from '../useViews'
@@ -92,6 +94,7 @@ export function DisplayScreen({ route }: { route: DisplayRoute }) {
   const viewCtx = useViewData().ctx
   const projectId = target.kind === 'project' ? target.id : null
   const sections = useSectionRows(projectId)
+  const habitsOn = useHabitsEnabled()
   const memberMap = useMemo(() => new Map(memberships.map((m) => [m.projectId, m])), [memberships])
   const me = useMe()
   const taskMap = useMemo(() => new Map(tasks.map((task) => [task.id, task])), [tasks])
@@ -107,7 +110,8 @@ export function DisplayScreen({ route }: { route: DisplayRoute }) {
     const dueLabel = (tk: Task, day?: string): string | null => {
       if (!tk.due) return null
       const local = localDueOf(tk.due)
-      if (local.date === (day ?? today)) return local.time ? formatTime(local.time, dt.resolved) : null
+      // A habit's series date names the occurrence a check-in completes, never a late day (habit-rest-everywhere D4).
+      if (local.date === (day ?? today) || (neverLate(tk) && local.date < today)) return local.time ? formatTime(local.time, dt.resolved) : null
       return describeDue(tk.due, today, undefined, dt.resolved)?.label ?? null
     }
     const toRow = (task: Task, group: string, o: { day?: string; depth?: number } = {}): DisplayRowData => {
@@ -117,7 +121,7 @@ export function DisplayScreen({ route }: { route: DisplayRoute }) {
       const due = dueLabel(task, o.day)
       return {
         key: `${group}:${task.id}`, id: task.id, title: task.title, done: task.completed_at !== null, priority: task.priority, due,
-        overdue: !!task.due && localDueOf(task.due).date < today, context: [parent, assignee].filter(Boolean).join(' · ') || null,
+        overdue: !!task.due && localDueOf(task.due).date < today && !neverLate(task), context: [parent, assignee].filter(Boolean).join(' · ') || null,
         depth: o.depth, editable: canEditTask(task, memberMap),
       }
     }
@@ -127,11 +131,18 @@ export function DisplayScreen({ route }: { route: DisplayRoute }) {
 
     switch (target.kind) {
       case 'today': {
-        const g = groupToday(todayList(all, today, me), today, blocked)
+        // A target habit whose week or month is met rests, as in Today's habits (habit-rest-everywhere D4).
+        const resting = habitsOn ? restingHabitIds(tasks, today, { weekStart: dt.resolved.weekStart }) : null
+        const g = groupToday(todayList(resting?.size ? all.filter((task) => !resting.has(task.id)) : all, today, me), today, blocked)
+        // A habit is never late: one whose series date has passed is today's, not Earlier's.
+        const late = g.overdue.filter((task) => !neverLate(task))
+        const owed = g.overdue.filter(neverLate)
+        const day = [...owed.filter((task) => !task.evening), ...g.day]
+        const evening = [...owed.filter((task) => task.evening), ...g.evening]
         const groups: Group[] = [
-          { id: 'overdue', heading: t('Earlier'), rows: g.overdue.map((task) => toRow(task, 'overdue')) },
-          { id: 'today', heading: t('Today'), rows: g.day.map((task) => toRow(task, 'today')), empty: g.overdue.length || g.evening.length ? undefined : t('Nothing left for today') },
-          { id: 'evening', heading: t('This Evening'), rows: g.evening.map((task) => toRow(task, 'evening')) },
+          { id: 'overdue', heading: t('Earlier'), rows: late.map((task) => toRow(task, 'overdue')) },
+          { id: 'today', heading: t('Today'), rows: day.map((task) => toRow(task, 'today')), empty: late.length || evening.length ? undefined : t('Nothing left for today') },
+          { id: 'evening', heading: t('This Evening'), rows: evening.map((task) => toRow(task, 'evening')) },
           { id: 'blocked', heading: t('Blocked'), rows: g.blocked.map((task) => toRow(task, 'blocked')) },
           { id: 'done', heading: t('Done today'), rows: completedOn(all, today).map((task) => toRow(task, 'done')) },
         ]
@@ -170,7 +181,7 @@ export function DisplayScreen({ route }: { route: DisplayRoute }) {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- zone: a zone change re-groups zoned dues (absolute-datetimes)
-  }, [projects, liveTasks, tasks, views, labels, sections, memberMap, taskMap, blocked, target, projectId, today, zone, dt, options.days, me, viewCtx])
+  }, [projects, liveTasks, tasks, views, labels, sections, memberMap, taskMap, blocked, target, projectId, today, zone, dt, options.days, me, viewCtx, habitsOn])
 
   // ---- keyboard and focus (design D5): one roving focus across groups and columns ----
   const rows = useMemo(() => (content ? [...content.groups, ...content.columns].flatMap((g) => g.rows) : []), [content])

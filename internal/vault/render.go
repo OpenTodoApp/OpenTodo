@@ -56,7 +56,7 @@ func (v *view) sectionsOf(project string) []string {
 // order, tasks by (position, id) with subtasks nested under a parent shown in
 // the same file. Prose stays anchored after the task it followed.
 func (v *view) render(in renderInput) *Doc {
-	d := &Doc{}
+	d := &Doc{format: v.format}
 	if in.project != "" {
 		r := v.s.Get("project", in.project)
 		d.ID = in.project

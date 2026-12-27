@@ -6,7 +6,8 @@ import { lazy } from '../../lib/lazy'
 import { t, useLanguageVersion } from '../../lib/i18n'
 import { BLOCKED_OPEN_KEY, flatRow, SUB_PROJECTS, subProjectLead, type ListGroup, type ListRow as Row } from '../../lib/listGroups'
 import type { DropAt } from '../listDrop'
-import { memberName } from '../../lib/sharing'
+import { peopleNames } from '../../lib/sharing'
+import { taskPeople } from '../../lib/people'
 import type { Progress } from '../../lib/subtasks'
 import type { HabitStats } from '../../lib/habits'
 import type { RowLayout } from '../../lib/rowLayout'
@@ -107,6 +108,8 @@ export interface RowContext {
   edgeOf?: (task: Task) => HueName
   /** A project board's notes preview is on (board-polish): cards show two lines of their notes. */
   cardNotes?: boolean
+  /** A project board's picture covers are on (board-covers): cards show their task's cover. */
+  cardCovers?: boolean
 }
 
 /**
@@ -189,9 +192,9 @@ export function rowRenderer(c: RowContext): RenderRow {
           collapsed={r.collapsed}
           project={r.task.project_id ? c.projectMap.get(r.task.project_id) : undefined}
           labelMap={c.labelMap}
-          assignee={r.task.assignee_id && r.task.project_id && c.memberMap.has(r.task.project_id)
-            ? (r.task.assignee_id === c.userId ? t('You') : memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')) : null}
-          assignedToMe={!!c.userId && r.task.assignee_id === c.userId}
+          assignee={peopleNames(r.task, c.memberMap, c.userId)?.names[0] ?? null}
+          assigneeOthers={peopleNames(r.task, c.memberMap, c.userId)?.names.slice(1)}
+          assignedToMe={!!c.userId && taskPeople(r.task)[0] === c.userId}
           showProject={(c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project)
             || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf)}
           logbook={c.view === 'completed'}
@@ -230,6 +233,7 @@ export function rowRenderer(c: RowContext): RenderRow {
           editInPlace={!!c.editInPlace && !c.board}
           edge={c.board ? c.edgeOf?.(r.task) : undefined}
           notes={c.board && !!c.cardNotes}
+          cover={c.board && !!c.cardCovers}
         />
         {c.addingUnder === r.task.id && !c.board && (
           <li>
@@ -351,7 +355,7 @@ function sameForRow(a: RowContext, b: RowContext, r: Row): boolean {
   if (a.isReadOnly !== b.isReadOnly && a.isReadOnly(task) !== b.isReadOnly(task)) return false
   const pid = task.project_id
   if (pid && a.projectMap !== b.projectMap && a.projectMap.get(pid) !== b.projectMap.get(pid)) return false
-  if (pid && task.assignee_id && a.memberMap !== b.memberMap && a.memberMap.get(pid) !== b.memberMap.get(pid)) return false
+  if (pid && taskPeople(task).length && a.memberMap !== b.memberMap && a.memberMap.get(pid) !== b.memberMap.get(pid)) return false
   return !(is(b.inlineId) && a.renderInline !== b.renderInline)
 }
 
@@ -858,7 +862,7 @@ function LogWinAction() {
 function CompletedGroup({ c, rowList, renderRow, fieldColumns }: { c: NonNullable<GroupedListProps['completed']>; rowList: RowList; renderRow: RenderRow; fieldColumns: boolean }) {
   return (
     <section role={fieldColumns ? 'rowgroup' : undefined} className="mb-3" data-completed-group>
-      <ListGroupHeader title={t('Completed')} count={c.tasks.length} countLabel={completedCount} collapsed={!c.open} onToggle={c.onToggle} />
+      {inTable(fieldColumns, <ListGroupHeader title={t('Completed')} count={c.tasks.length} countLabel={completedCount} collapsed={!c.open} onToggle={c.onToggle} />)}
       {c.open && rowList(renderListRows(c.rows ?? c.tasks.map((task) => flatRow(task)), renderRow))}
     </section>
   )

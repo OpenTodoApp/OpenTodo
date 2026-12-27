@@ -35,7 +35,7 @@ Some projects never have a next step: a family list, a reference project. Unchec
 
 ## Waiting
 
-**Waiting** (<kbd>g</kbd> <kbd>Shift+W</kbd>, on the Views page) lists everything assigned to someone else, grouped by person, and everything blocked by another open task. Look at it in the weekly review and follow up where something has stalled.
+**Waiting** (<kbd>g</kbd> <kbd>Shift+W</kbd>, on the Views page) lists everything assigned to someone else, grouped by person, and everything blocked by another open task. It also lists tasks waiting on someone who doesn't use the app, under their name: type the name in the task's assignee picker and press <kbd>Enter</kbd>, or in a personal project choose **Waiting on someone** in the task's **Add** menu. The row reads "Marco · 3d"; assigning a member clears the name. Look at it in the weekly review and follow up where something has stalled.
 
 ## Hide what is not now
 

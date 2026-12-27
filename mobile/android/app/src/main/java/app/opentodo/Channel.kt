@@ -32,8 +32,11 @@ class SurfaceChannel(private val newId: () -> String = { UUID.randomUUID().toStr
     }
 
     private var send: ((String) -> Unit)? = null
-    private val queued = ArrayDeque<String>()
+    /** Messages waiting for the page, with the id of a query's or an intent's answer. */
+    private val queued = ArrayDeque<Pair<String?, String>>()
     private val pending = HashMap<String, (Answer) -> Unit>()
+    /** Queries and intents the page has, whose answers have not come yet. */
+    private val asked = HashSet<String>()
     private val subs = LinkedHashMap<String, Sub>()
     private val listeners = HashMap<String, MutableList<(JSONObject?) -> Unit>>()
     private val drops = LinkedHashMap<String, Int>()
@@ -50,12 +53,23 @@ class SurfaceChannel(private val newId: () -> String = { UUID.randomUUID().toStr
     /** The way to the page; sends what waited. Called with each page message's reply proxy. */
     fun connect(to: (String) -> Unit) {
         send = to
-        while (queued.isNotEmpty()) to(queued.removeFirst())
+        while (queued.isNotEmpty()) {
+            val (answer, json) = queued.removeFirst()
+            if (answer != null) asked += answer
+            to(json)
+        }
     }
 
-    /** The page went away (a new document); messages wait for the next one. */
+    /**
+     * The page went away (a new document, or its process ended); messages wait for the next one.
+     * What the old page was asked will never be answered: each ends as failed, so a pull to
+     * refresh stops spinning and a row hidden for its intent comes back, instead of waiting forever.
+     */
     fun disconnect() {
         send = null
+        val unanswered = asked.toList()
+        asked.clear()
+        for (id in unanswered) pending.remove(id)?.invoke(Answer.Failed(null, "page gone"))
     }
 
     /** A one-off read of view [name]. */
@@ -133,6 +147,7 @@ class SurfaceChannel(private val newId: () -> String = { UUID.randomUUID().toStr
     private fun answer(m: ShellChannelMessage) {
         val error = m.error
         pending.remove(m.id)?.let { done ->
+            asked -= m.id
             done(if (error != null) Answer.Failed(error.code, error.message) else Answer.Data(m.data))
             return
         }
@@ -157,11 +172,22 @@ class SurfaceChannel(private val newId: () -> String = { UUID.randomUUID().toStr
 
     private fun post(m: ShellChannelMessage) {
         val json = m.toJson().toString()
-        if (json.toByteArray().size > MAX_MESSAGE) return drop("size")
+        val answer = if (m.kind == ShellChannelKind.QUERY || m.kind == ShellChannelKind.INTENT) m.id else null
+        if (json.toByteArray().size > MAX_MESSAGE) {
+            answer?.let { pending.remove(it)?.invoke(Answer.Failed(null, "too large")) }
+            return drop("size")
+        }
         val to = send
-        if (to != null) return to(json)
-        if (queued.size >= MAX_QUEUED) queued.removeFirst().also { drop("queue") }
-        queued.addLast(json)
+        if (to != null) {
+            if (answer != null) asked += answer
+            return to(json)
+        }
+        if (queued.size >= MAX_QUEUED) {
+            // The oldest message goes; a query or an intent among them is told so.
+            queued.removeFirst().first?.let { pending.remove(it)?.invoke(Answer.Failed(null, "queue full")) }
+            drop("queue")
+        }
+        queued.addLast(answer to json)
     }
 
     private fun drop(reason: String) {

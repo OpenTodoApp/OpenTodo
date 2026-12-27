@@ -3,6 +3,7 @@
 // headings (dates, projects, sections, Later, Blocked, the logbook's days), and the
 // tree positions assistive technology announces. TaskListView only wires these to
 // the live data; tests call them directly.
+import { listedClosed } from './wontDo'
 import { REQUEST_STATUSES, requestStatusOf, type RequestStatus } from './requests'
 import { nextWaiting, waitingTimeSensitive } from './closedList'
 import { formatDateHeading, formatTime, type ResolvedDateTime } from './dates'
@@ -29,6 +30,7 @@ import { locateById, noteChanges, patchOrdered, patchSorted, type TaskChange } f
 import { heldBack, parentBlockers } from './heldBack'
 import { liveBlocked } from './dependencies'
 import { taskIndexOf } from './liveTasks'
+import { isAssignedTo } from './people'
 
 /** The list views TaskListView renders, as the router names them. */
 export type ListScope =
@@ -312,8 +314,9 @@ export function tasksForView(scope: ListScope, allTasks: readonly Task[], projec
     }
     case 'completed':
       // The logbook pages through every completion (completed-date-filters D4);
-      // a habit's skipped occurrence record is not a completion (habits D6).
-      return all.filter((task) => task.completed_at && !task.skipped).sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0))
+      // a habit's skipped occurrence record is not a completion (habits D6); a task closed as
+      // Won't do is listed, drawn apart (wont-do D1).
+      return all.filter(listedClosed).sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0))
     case 'project': {
       const ids = projectIdsOf(scope)
       return ids ? all.filter((task) => !task.completed_at && ids.has(task.project_id ?? '')) : projectOpenList(all, scope.id)
@@ -324,7 +327,7 @@ export function tasksForView(scope: ListScope, allTasks: readonly Task[], projec
     case 'place':
       return all.filter((task) => !task.completed_at && linkedPlaceId(task) === scope.id).sort(compareByPosition)
     case 'assigned':
-      return all.filter((task) => !task.completed_at && !!userId && task.assignee_id === userId).sort(compareDueThenPriority)
+      return all.filter((task) => !task.completed_at && isAssignedTo(task, userId)).sort(compareDueThenPriority)
   }
 }
 
@@ -384,7 +387,7 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
         && !heldBack(task, taskOf, today, blocked), compareByPosition)
     }
     case 'completed':
-      return patchOrdered(prev, changes, (task) => shown(task) && !!task.completed_at && !task.skipped, byDone)
+      return patchOrdered(prev, changes, (task) => shown(task) && listedClosed(task), byDone)
     case 'project': {
       const ids = projectIdsOf(scope)
       return linked(prev, patchSorted(prev, changes, (task) => shown(task) && !task.completed_at && (ids ? ids.has(task.project_id ?? '') : task.project_id === scope.id)))
@@ -394,7 +397,7 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
     case 'place':
       return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && linkedPlaceId(task) === scope.id, compareByPosition)
     case 'assigned':
-      return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && !!userId && task.assignee_id === userId, compareDueThenPriority)
+      return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && isAssignedTo(task, userId), compareDueThenPriority)
   }
 }
 
@@ -1306,8 +1309,47 @@ export function sectionOfRows(board: boolean, columns: readonly ListColumn[], gr
   return m
 }
 
-/** In the collapsed set when the project's Completed group is open on this device; closed by default (project-completed-section). */
-export const completedOpenKey = (projectId: string) => `project:${projectId}:completed:open`
+/** In the collapsed set when the Completed group of a project, a label, a place or a built-in list is open on this device; closed by default (project-completed-section). */
+export const completedOpenKey = (view: string, id = '') => `${view}${id && `:${id}`}:completed:open`
+
+type CompletedArgs = [scope: ListScope, projects: readonly Project[], today: string, userId: string | undefined, othersShown: boolean]
+
+/**
+ * Whether a completed task belongs to the list (completed-everywhere D4): the list would
+ * hold it if it were open. A project has its own by section, Today its Done today group
+ * and Completed is the logbook, so those hold none here.
+ */
+function completedTest(allTasks: readonly Task[], [scope, projects, today, userId, othersShown]: CompletedArgs): (task: Task) => boolean {
+  const me = othersShown ? undefined : userId
+  const archived = archivedIds(projects)
+  const parentOf = (id: string) => taskIndexOf(allTasks).get(id)
+  const wouldHold = (open: Task): boolean => {
+    switch (scope.view) {
+      case 'inbox': return isInboxTask(open, parentOf)
+      case 'upcoming': return inUpcoming(open, today) && !inToday(open, today) && !assignedToSomeoneElse(open, me)
+      case 'anytime': return inAnytime(open, today) && !assignedToSomeoneElse(open, me)
+      case 'someday': return isSomeday(open) && !assignedToSomeoneElse(open, me)
+      case 'assigned': return !!userId && open.assignee_id === userId
+      case 'label': return open.labels.includes(scope.id)
+      case 'place': return linkedPlaceId(open) === scope.id
+      default: return false
+    }
+  }
+  return (task) => listedClosed(task) && !task.deleted_at && listed(task, archived) && wouldHold({ ...task, completed_at: null })
+}
+
+const newestCompleted = (a: Task, b: Task) => (b.completed_at ?? 0) - (a.completed_at ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+
+/** The list's completed tasks, newest first, with the latest occurrence alone of a repeating one (completed-everywhere D4). */
+export function completedForView(allTasks: readonly Task[], ...args: CompletedArgs): Task[] {
+  return latestOccurrences(allTasks.filter(completedTest(allTasks, args)).sort(newestCompleted))
+}
+
+/** completedForView after `changes` (incremental-list-updates D2); null when they are not followed: a repeating task, or an Inbox task with subtasks. */
+export function patchCompletedForView(prev: Task[], changes: readonly TaskChange[], allTasks: readonly Task[], ...args: CompletedArgs): Task[] | null {
+  if (changes.some((c) => c.before?.series_id || c.after?.series_id || (args[0].view === 'inbox' && liveProgress(allTasks).has(c.id)))) return null
+  return patchOrdered(prev, changes, completedTest(allTasks, args), newestCompleted)
+}
 
 /** Every completed task of a project, most recently completed first, for its Completed group (project-completed-section). */
 export function completedNewestFirst(bySection: Map<string, Task[]>): Task[] {
@@ -1361,7 +1403,7 @@ export function completedRows(done: readonly Task[], taskMap: ReadonlyMap<string
  * filters. The open list itself when the project has no completed task to add.
  */
 export function withCompletedInPlace(open: readonly Task[], allTasks: readonly Task[], projectId: string, keep: ((task: Task) => boolean) | null): readonly Task[] {
-  const done = latestOccurrences(allTasks.filter((task) => task.project_id === projectId && !!task.completed_at && !task.skipped && !task.deleted_at
+  const done = latestOccurrences(allTasks.filter((task) => task.project_id === projectId && listedClosed(task) && !task.deleted_at
     && task.habit_graduated_at == null && (!keep || keep(task))))
   return done.length ? [...open, ...done] : open
 }
@@ -1388,7 +1430,7 @@ export function latestOccurrences(done: readonly Task[]): Task[] {
  */
 export function patchCompletedBySection(prev: Map<string, Task[]>, changes: readonly TaskChange[], _tasks: readonly Task[], projectId: string | null, sectionMap: Map<string, Section>): Map<string, Task[]> | null {
   if (!projectId) return prev
-  const counts = (task: Task | undefined): task is Task => !!task && task.project_id === projectId && !!task.completed_at && !task.skipped
+  const counts = (task: Task | undefined): task is Task => !!task && task.project_id === projectId && listedClosed(task)
   // A completed occurrence can hide or show another of its series: worked out in full.
   if (changes.some((c) => (counts(c.before) && !!c.before.series_id) || (counts(c.after) && !!c.after.series_id))) return null
   let next: Map<string, Task[]> | null = null
@@ -1413,7 +1455,7 @@ export function completedBySection(allTasks: readonly Task[], projectId: string 
   if (!projectId) return m
   let series = false
   for (const task of allTasks) {
-    if (task.project_id !== projectId || !task.completed_at || task.skipped) continue
+    if (task.project_id !== projectId || !listedClosed(task)) continue
     appendTo(m, effectiveSection(task, sectionMap) ?? '', task)
     series ||= !!task.series_id
   }

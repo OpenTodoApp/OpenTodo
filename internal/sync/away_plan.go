@@ -31,7 +31,7 @@ type AwayScope struct {
 }
 
 func (sc AwayScope) covers(row Entity) bool {
-	if a := StringOf(row["assignee_id"]); a != "" && a != sc.Me {
+	if AssignedToOthersOnly(row, sc.Me) {
 		return false
 	}
 	p := StringOf(row["project_id"])

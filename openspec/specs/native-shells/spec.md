@@ -1283,7 +1283,7 @@ The iPhone app SHALL offer Lock Screen widgets that draw today as a dial: a circ
 
 ### Requirement: Saved views in the Project widget
 
-The web app SHALL publish the saved list views, not dashboards, in the sidebar’s order, each with its open tasks in the view’s own order and the same rows as a project, and only ids and counts while an encrypted account is locked. The Android Project widget’s picker SHALL list them under a **Views** heading after the projects, the iPhone Project widget’s settings SHALL list them after the projects, and a widget showing a view SHALL open `/views/<id>`.
+The web app SHALL publish the saved list views, not dashboards, in the sidebar’s order, each with its open tasks in the view’s own order and the same rows as a project, and only ids and counts while an encrypted account is locked. The Android Project widget’s picker SHALL list them under a **Views** heading after the projects, the iPhone Project widget’s settings SHALL list them after the projects, and a widget showing a view SHALL open `/views/<id>`. Each of a view's rows SHALL carry the name of the task's project, none without one, and the Android Project widget SHALL show it on the row's detail line and say it, as the Today widget does.
 
 #### Scenario: Picking a saved view
 
@@ -1294,6 +1294,11 @@ The web app SHALL publish the saved list views, not dashboards, in the sidebar�
 
 - **WHEN** a saved view is a dashboard
 - **THEN** the picker does not list it
+
+#### Scenario: A view's rows name their project
+
+- **WHEN** a Project widget on Android shows a saved view with "Buy paint" in Home and "Call the bank" in no project
+- **THEN** "Buy paint" shows "Home" under its title and "Call the bank" shows no project
 
 ### Requirement: Project widget on the iPhone
 
@@ -1331,12 +1336,17 @@ When a widget's own sheet (the Android Project widget's picker or a widget's app
 
 ### Requirement: Add task from outside the app opens the native sheet
 
-On Android with native screens on, Add task from the launcher shortcut or the quick settings tile SHALL open the native quick add sheet, as the + does, also when the app was not running; where the web app has no native sheet for the screen, its own sheet SHALL open. With native screens off the web app's sheet SHALL open as before.
+On Android with native screens on, Add task from the launcher shortcut, the quick settings tile or a widget's "+" SHALL open the native quick add sheet, as the + does, also when the app was not running; where the web app has no native sheet for the screen, its own sheet SHALL open. With native screens off the web app's sheet SHALL open as before.
 
 #### Scenario: The shortcut from a closed app
 
 - **WHEN** native screens are on, the app is closed, and someone picks Add task from the app icon's shortcuts
 - **THEN** the app opens with the native quick add sheet and its title field focused
+
+#### Scenario: A widget's "+" from a closed app
+
+- **WHEN** native screens are on, the app is closed, and someone taps "+" on a widget
+- **THEN** the app opens with the native quick add sheet, not the web composer over the Inbox
 
 ### Requirement: Workspaces in the native sidebar
 

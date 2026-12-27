@@ -331,6 +331,8 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
   const members = shared ? d.memberships.get(shared)?.members ?? [] : []
   const run = (action: BulkAction) => () => runBulk(ids, action)
   const complete: ActionItem = { kind: 'action', id: 'complete', label: reopen ? t('Reopen') : t('Complete'), icon: 'check', shortcut: keysOf('list.complete'), onSelect: run({ kind: 'complete' }) }
+  // Won't do (wont-do D3): closed without counting as done, offered while a chosen task is open.
+  const wontDo: ActionItem[] = reopen || !d.tasks.some((task) => canEditTask(task, d.memberships)) ? [] : [{ kind: 'action', id: 'wont-do', label: t("Won't do"), icon: 'minus', onSelect: run({ kind: 'wont-do' }) }]
   // On touch, one task's menu starts with the two swipe actions (phone-v2 D3, WCAG 2.2 2.5.7).
   const swipeTwins = n === 1 && a.schedule
   const editTitle = n === 1 && a.editTitle && d.tasks[0] && canEditTask(d.tasks[0], d.memberships) ? a.editTitle : null
@@ -356,7 +358,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
   return [
     ...(swipeTwins ? [{ items: [complete, { kind: 'action', id: 'schedule', label: t('Schedule…'), icon: 'calendar-days', onSelect: a.schedule } as ActionItem] }] : []),
     ...(n === 1 ? [{ items: [...whyItem(a.why), ...slotItem(d.tasks[0], d.slot), ...todayFocusItem(d.tasks[0], d.focus), ...(d.trackingOff ? [] : trackingItem(d.tasks[0], d.runningTask, d.memberships)), ...(d.focusOff ? [] : focusItem(d.tasks[0], d.memberships)), ...makeHabitItem(d.tasks[0], d)] }] : []),
-    ...(swipeTwins ? [] : [{ items: [complete] }]),
+    ...(swipeTwins ? (wontDo.length ? [{ items: wontDo }] : []) : [{ items: [complete, ...wontDo] }]),
     ...(editItems.length ? [{ items: editItems }] : []),
     // Beside a row its own Priority and Schedule buttons already offer these.
     // Priority and Date are one row each (a submenu), so the menu fits on the screen;

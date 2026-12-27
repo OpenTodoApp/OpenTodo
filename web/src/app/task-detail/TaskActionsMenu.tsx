@@ -1,7 +1,7 @@
 // The task's header menu, shared by the docked panel and the task page (OpenSpec
 // change task-full-page): Copy link, Help, the parent and recurring task, Version
 // history and Time entries (task-panel-timeline D4), time tracking, Focus, the task page, Duplicate, Attach, Remove origin, the
-// assistant's Rewrite this, Find a slot and Break this down, and Delete. The page has no Expand: it already is the page.
+// assistant's Rewrite this, Find a slot and Break this down, Won't do and Delete. The page has no Expand: it already is the page.
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { keysOf } from '../../lib/shortcuts'
@@ -82,6 +82,9 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDe
       {!readOnly && !task.deleted_at && !!task.description?.trim() && <MenuItem label={t('Move note to a new note')} icon="notebook-pen"
         description={t('The note leaves the task; Undo puts it back')} onSelect={() => void import('../notes/noteActions').then((a) => a.moveNoteOut(task.id))} data-move-note-out />}
       {!readOnly && <MenuSeparator />}
+      {/* Won't do (wont-do D3): closed without counting as done; the bulk path gives its toast and Undo. */}
+      {!readOnly && !done && !task.deleted_at && <MenuItem label={t("Won't do")} icon="minus" description={t('Close it without counting it as done')}
+        onSelect={() => void import('../bulk/BulkActions').then((b) => b.runBulk([task.id], { kind: 'wont-do' }))} data-wont-do />}
       {!readOnly && <MenuItem label={t('Delete')} icon="trash-2" danger onSelect={m.remove} />}
     </Menu>
   )

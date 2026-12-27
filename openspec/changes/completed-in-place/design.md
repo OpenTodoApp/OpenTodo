@@ -10,6 +10,8 @@ The merged list is a new array, so the incremental tree patch (`patchTreeParts`)
 
 Stored as `list-completed-in-place:<project>` in the device's meta, read with a live query, like `list-completed:<project>`. It only applies while Show completed tasks is on, in the list layout, outside the timeline and outside reusable lists, so the board's Completed column and the reusable list's group are untouched. The menu offers it only where it applies.
 
+Superseded by `completed-everywhere` D1 and D3: both choices are synced and live in Display options; the device's old values are still read until a synced choice exists.
+
 ## D3. Sub-projects open in place
 
 `useSubProjectList` takes the page's choice and adds each open sub-project's completed tasks the same way, cached with the inputs it was made from. A sub-project's arrow still depends on its open count, so a sub-project with only completed tasks stays closed, as today.

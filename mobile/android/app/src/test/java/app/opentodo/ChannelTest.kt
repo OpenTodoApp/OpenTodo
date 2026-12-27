@@ -96,6 +96,24 @@ class ChannelTest {
         assertEquals(listOf("complete", "delete"), sent)
     }
 
+    /** A page that goes away never answers what it was asked: each ends as failed; what waits is kept for the next page. */
+    @Test fun whatAGonePageWasAskedFails() {
+        val answers = mutableListOf<SurfaceChannel.Answer>()
+        ch.intent("sync") { answers += it }
+        ch.disconnect()
+        assertEquals(listOf(SurfaceChannel.Answer.Failed(null, "page gone")), answers)
+        val later = mutableListOf<SurfaceChannel.Answer>()
+        ch.intent("sync") { later += it }
+        ch.disconnect()
+        assertTrue(later.isEmpty())
+        val out = mutableListOf<JSONObject>()
+        ch.connect { out += JSONObject(it) }
+        page("""{"v":2,"id":"${out.single().getString("id")}","kind":"answer","data":{"status":"applied"}}""")
+        assertTrue(later.single() is SurfaceChannel.Answer.Data)
+        ch.disconnect()
+        assertEquals(1, later.size)
+    }
+
     @Test fun pageEventsCarryTheirData() {
         var route: String? = null
         ch.on("navigated") { route = it?.getString("route") }

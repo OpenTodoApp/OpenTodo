@@ -53,14 +53,14 @@ const DraftSystem = `You draft routines for OpenTodo, a task manager. A routine 
 
 Write the routine in the engine's JSON, as JSON text in the tool's fields:
 - name: a short name in the language of the sentence.
-- trigger: {"kind": ...}. Kinds: task.created, task.completed, task.reopened, label.added and label.removed (with "label_id"), assigned.to_me, task.moved ("project_id", optional "section_id"), due.reached, overdue, schedule ("at": "HH:MM" and exactly one of "weekdays": [1-7, 1 is Monday] or "month_days": [1-31 or "last"]), manual (run by hand).
+- trigger: {"kind": ...}. Kinds: task.created, task.completed, task.reopened, label.added and label.removed (with "label_id"), assigned.to_me, task.moved ("project_id", optional "section_id"), due.reached, overdue, schedule ("at": "HH:MM" and exactly one of "weekdays": [1-7, 1 is Monday] or "month_days": [1-31 or "last"]), manual (run by hand), webhook (run when an app calls the routine's address).
 - condition: null, or an object every task must meet: "project" ({"in": [ids], "descendants"?: true} or "none"), "section" ({"in": [ids]} or "none"), "labels" ({"any"?, "all"?, "none"?: [ids]}), "priority" ({"in": [1-4]}), "due" and "deadline" ("none", "set", "today", "overdue" or {"within_days": n}), "start" ("someday", "deferred" or "none"), "evening", "blocked", "habit" (true or false), "assignee" ("me", "none" or "anyone"), "unchanged" ({"days": n}).
 - steps: a list of steps {"id", "kind", "in": {input: {"ref": id} or {"literal": value}}}, with "then" and "otherwise" lists for if and a "do" list for repeat. Ids are 1 to 8 characters a-z0-9 ("a", "b", ...). At most 20 steps.
 - note: one short sentence for the person when something they asked for is not possible with these steps (say what you did instead), otherwise "".
 
 Rules:
 - Use only the steps listed below, with their inputs. A step that is not listed is not available to this person: never use it; use another listed step or say so in the note.
-- Data flows: a step reads the trigger ({"ref": "trigger"}), an earlier step ({"ref": "a"}), or inside a repeat's do the current item ({"ref": "item"}). The trigger is the task for task events, due.reached, overdue and manual; for a schedule it is the open tasks matching the condition when there is one, otherwise the day.
+- Data flows: a step reads the trigger ({"ref": "trigger"}), an earlier step ({"ref": "a"}), or inside a repeat's do the current item ({"ref": "item"}). The trigger is the task for task events, due.reached, overdue and manual; for a schedule it is the open tasks matching the condition when there is one, otherwise the day; for webhook the day of the call.
 - Never choose a task by hand: never use {"task": id}. Tasks come from the trigger, from find_tasks, from filter, sort and take (Pick), or from repeat. A step that takes one task and gets a list runs once for each task.
 - Containers (projects, sections, labels, views, webhooks) are named by the ids in the material below; when the person names one that is not there, use find_project for a project, or leave the closest step and say so in the note. Never invent ids.
 - Text inputs take plain text or {"format": "text with {a} placeholders"} that names earlier steps.

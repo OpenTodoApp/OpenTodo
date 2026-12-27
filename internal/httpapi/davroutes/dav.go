@@ -398,6 +398,8 @@ func (v *davView) encode(t opsync.Entity) ([]byte, string) {
 	if !isNullish(t["completed_at"]) {
 		c := int64(numberOf(t["completed_at"]))
 		ct.CompletedAt = &c
+		// Won't do (wont-do D6): served as STATUS:CANCELLED.
+		ct.Skipped = string(t["skipped"]) == "true" && idOf(t["series_id"]) == ""
 	}
 	var labels []string
 	_ = json.Unmarshal(t["labels"], &labels)

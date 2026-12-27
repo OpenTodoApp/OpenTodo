@@ -23,6 +23,8 @@ struct RowModel: Equatable, Identifiable {
     let title: String
     let priority: Int
     var done = false
+    /// Closed as Won't do (wont-do D4): faint like done, without the strike.
+    var wontDo = false
     var facts: [RowFact] = []
     /// The name VoiceOver reads for the row, as the web app words it; the title when nil.
     var accessibleName: String?
@@ -95,7 +97,7 @@ struct TaskRow: View {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.title).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color(RowLook.titleRole(row)))
-                        .strikethrough(row.done).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                        .strikethrough(row.done && !row.wontDo).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
                     if let notes = row.notes, row.detailed {
                         Text(notes).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted"))
                             .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)

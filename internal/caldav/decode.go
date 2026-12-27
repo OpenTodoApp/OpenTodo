@@ -36,6 +36,7 @@ func Decode(body []byte) (*Inbound, error) {
 	}
 	in := d.in
 	in.Completed = d.status == "COMPLETED" || d.status == "CANCELLED" || (d.status == "" && in.CompletedAt != nil)
+	in.Cancelled = d.status == "CANCELLED"
 	if !in.Completed {
 		in.CompletedAt = nil
 	}

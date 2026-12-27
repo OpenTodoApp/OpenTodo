@@ -2,7 +2,7 @@
 // habits-assistant, design D2): Set a past day (habits-home D6) and the routine
 // step Log a habit on a device, the same writes as the server's log_habit
 // (internal/habits PlanLog). Pure functions of the local rows.
-import { habitDays, habitGoal, habitRule, habitTarget, isOpenHabit, pieceFor, editableDay } from './habits'
+import { habitDays, habitGoal, habitRule, habitTarget, isAvoidHabit, isOpenHabit, pieceFor, editableDay } from './habits'
 import { lineageOf } from './lineage'
 import { occurrenceId } from './ids'
 import type { Change } from './ops'
@@ -10,21 +10,21 @@ import { moveDates, occurrenceFields, recordDate } from './recurring'
 import { planActOn } from './seriesPlan'
 import type { Task } from './types'
 
-/** What a past day can be set to (habits-home D6). */
-export type DayChoice = 'done' | 'tiny' | 'skipped' | 'clear'
+/** What a past day (or an avoidance habit's day) can be set to (habits-home D6, habit-avoidance). */
+export type DayChoice = 'done' | 'tiny' | 'skipped' | 'slipped' | 'clear'
 
 /**
- * Setting a past scheduled day (D6): Done, Tiny and Skipped write that date's
+ * Setting a past scheduled day (D6): Done, Tiny, Skipped and Slipped write that date's
  * record (the derived id of the piece whose range holds it) without moving the
- * series; Clear tombstones it so the day reads as missed. Null when there is
- * nothing to write (Clear on a day without a record).
+ * series; Clear tombstones it so a build day reads as missed and an avoid day as clean.
+ * Null when there is nothing to write (Clear on a day without a record).
  */
 export function planPastDay(series: Task, tasks: readonly Task[], date: string, choice: DayChoice, now: number, today: string): Change[] | null {
   const piece = pieceFor(series, tasks, date)
   const id = occurrenceId(piece.id, date)
   const existing = tasks.find((x) => x.id === id && !x.deleted_at)
   if (choice === 'clear') return existing ? [{ entity: 'task', entityId: id, patch: { deleted_at: now } }] : null
-  const state = { completed_at: now, skipped: choice === 'skipped', tiny: choice === 'tiny' }
+  const state = { completed_at: now, skipped: choice === 'skipped', slipped: choice === 'slipped', tiny: choice === 'tiny' }
   if (existing) return [{ entity: 'task', entityId: id, patch: state }]
   return [{ entity: 'task', entityId: id, patch: { ...occurrenceFields(piece, date, now, today), ...state } }]
 }
@@ -53,17 +53,21 @@ export type LogRefusal = 'not_a_habit' | 'invalid_input'
 /**
  * Logs `date` of a habit as `state`, with an optional note (log_habit): its own
  * date, or today while it is overdue, completes or skips the current occurrence
- * and moves the series; an earlier scheduled day writes its record alone.
+ * and moves the series; an earlier scheduled day (or any day of an avoidance
+ * habit) writes its record alone.
  */
 export function planLog(series: Task, tasks: readonly Task[], date: string, state: Exclude<DayChoice, 'clear'>, note: string, now: number, today: string): Change[] | LogRefusal {
   if (!isOpenHabit(series) || !habitRule(series)) return 'not_a_habit'
   if (date > today) return 'invalid_input'
+  const avoid = isAvoidHabit(series)
+  if (avoid && (state === 'done' || state === 'tiny')) return 'invalid_input'
+  if (!avoid && state === 'slipped') return 'invalid_input'
   const due = series.due?.date
   const withNote = (cs: Change[], recordId: string) => {
     if (note) for (const c of cs) if (c.entityId === recordId) c.patch.description = note
     return cs
   }
-  if (due && (date === due || (date === today && due < today))) {
+  if (!avoid && due && (date === due || (date === today && due < today))) {
     // An overdue habit's own day is acted on as on that day, as planSetDay does (overdue-habit-past-days).
     const at = date === due && due < today && !habitTarget(series) ? date : today
     const plan = planActOn(series, null, state === 'skipped' ? { kind: 'skip' } : { kind: 'complete', tiny: state === 'tiny' }, tasks, now, at)

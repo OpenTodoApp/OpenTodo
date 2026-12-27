@@ -9,7 +9,7 @@ import { formatInstant } from '../../lib/dates'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { useTaskFeature } from '../../lib/allWorkspaces'
 import { useFeature } from '../../lib/features'
-import { stripHabits } from '../habits/TodayStrip'
+import { stripHabits, useHabitOptions } from '../habits/TodayStrip'
 import { dayOrderRows, dayOrderSiblings, isTodayProjectGroup, type ListGroup } from '../../lib/listGroups'
 import { useMembershipMap, useReviewRow } from '../../lib/localData'
 import { dayClosed } from '../../lib/review'
@@ -71,10 +71,11 @@ export function useTodayView(now: number): LiveToday {
   const byProject = m.display?.groupBy === 'project'
   const closed = dayClosed(review, today)
   // The same habits and count as the phone's Habits row (TodayHabitsRow).
+  const habitOpts = useHabitOptions()
   const habitsKept = useMemo(() => {
-    const kept = stripHabits(m.allTasks, today).filter((h) => taskOn(h.task, 'habits'))
+    const kept = stripHabits(m.allTasks, today, habitOpts).filter((h) => taskOn(h.task, 'habits'))
     return { done: kept.filter((h) => h.kept).length, total: kept.length }
-  }, [m.allTasks, today, taskOn])
+  }, [m.allTasks, today, habitOpts, taskOn])
   const agenda = useTodayAgenda(true, today, m.zone)
   const events = useMemo((): TodayEvent[] => (!agenda.toggle ? [] : [
     ...agenda.cal.allDay.map((e) => ({ id: e.id, title: e.summary || t('Busy'), when: t('All day') })),

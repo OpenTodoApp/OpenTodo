@@ -46,6 +46,19 @@ func TestReusableListTools(t *testing.T) {
 	if r := out["results"].([]map[string]any)[0]; r["id"] != milk || r["status"] != "already_on_list" {
 		t.Fatalf("open match = %v", r)
 	}
+	// A different quantity is the open item's new one (reusable-quantities D2).
+	out = f.mustCall(c, "create_tasks", map[string]any{"items": []any{map[string]any{"title": "milk 2 l", "project_id": pid}}, "client_request_id": "r-qty"})
+	if r := out["results"].([]map[string]any)[0]; r["id"] != milk || r["status"] != "already_on_list" || r["title"] != "Milk 2 l" {
+		t.Fatalf("open match with a quantity = %v", r)
+	}
+	if got := f.entity("u1", "task", milk).String("title"); got != "Milk 2 l" {
+		t.Fatalf("title = %q", got)
+	}
+	f.mustCall(c, "complete_tasks", map[string]any{"ids": []string{milk}})
+	out = f.mustCall(c, "create_tasks", map[string]any{"items": []any{map[string]any{"title": "Milk", "project_id": pid}}, "client_request_id": "r-noqty"})
+	if r := out["results"].([]map[string]any)[0]; r["id"] != milk || r["status"] != "reopened" || f.entity("u1", "task", milk).String("title") != "Milk" {
+		t.Fatalf("reopened without a quantity = %v, title %q", r, f.entity("u1", "task", milk).String("title"))
+	}
 	out = f.mustCall(c, "create_tasks", map[string]any{"items": []any{map[string]any{"title": "Milk", "project_id": pid, "new": true}}, "client_request_id": "r-new"})
 	if r := out["results"].([]map[string]any)[0]; r["id"] == milk || r["status"] != "created" {
 		t.Fatalf("new: true = %v", r)

@@ -50,6 +50,9 @@ func readRule(row opsync.Entity) (rule, bool) {
 // schedule the matching open tasks (with a condition; not of archived projects
 // or projects in the Trash, routines-find-scope D2) or the firing day.
 func (e *Engine) triggerValue(ctx context.Context, w *world, r *rule, taskID string) ruleval.Value {
+	if r.Trigger.Kind == ruleval.Webhook {
+		return ruleval.Value{Type: ruleval.TDate, Date: w.today}
+	}
 	if r.Trigger.Kind == ruleval.Schedule {
 		if !r.HasCondition {
 			return ruleval.Value{Type: ruleval.TDate, Date: w.today}

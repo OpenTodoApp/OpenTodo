@@ -195,6 +195,8 @@ export interface ShellRowView {
   id: string
   title: string
   done: boolean
+  /** The task was closed as Won't do (wont-do D4): drawn faint without a strike, a dash in its circle. Absent: a done row is completed. */
+  wontDo?: boolean
   priority: number
   depth?: number
   contextual?: boolean
@@ -761,10 +763,11 @@ export interface ShellWidgetInboxRow {
   subtasks?: ShellWidgetSubtasks
 }
 
-/** A row of the Project widget. */
+/** A row of the Project widget. `project`: the task's project name, on a saved view's rows only (widget-view-project, #3586). */
 export interface ShellWidgetProjectRow {
   id: string
   title?: string
+  project?: string
   due?: string
   time?: string
   priority: number

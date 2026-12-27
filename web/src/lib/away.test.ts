@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { formatAway, parseAway, quietOn, awayOn } from './away'
 import { endAway, planAwayLocal, setAway } from './awayActions'
 import { db, useDatabase } from './db'
+import { checkIn } from './habitActions'
 import { habitStats } from './habits'
 import { occurrenceId } from './ids'
 import { applyOps, completeTask, createProject, createTask, getDeviceId, resetDeviceId, updateTask } from './ops'
@@ -147,6 +148,19 @@ describe('Skipping inside the period', () => {
     const stats = habitStats(series, await db.tasks.toArray(), '2026-11-27')!
     expect(stats.overdue).toBe(false)
     expect(stats.current).toBeGreaterThanOrEqual(1)
+  })
+
+  it('after the fact: a week away keeps the streak of a habit with a weekly target (#3603)', async () => {
+    const gym = await habit('Gym', 'every day', '2026-11-02')
+    await updateTask(gym, { habit_target: 3, habit_period: 'week' })
+    for (const day of ['2026-11-02', '2026-11-04', '2026-11-06', '2026-11-09', '2026-11-11', '2026-11-13', '2026-11-23', '2026-11-25', '2026-11-27']) {
+      await checkIn(gym, false, { today: day })
+    }
+    const stats = () => db.tasks.get(gym).then(async (s) => habitStats(s!, await db.tasks.toArray(), '2026-12-03', { weekStart: 1 })!)
+    expect((await stats()).current).toBe(1)
+    await setAway({ from: '2026-11-16', to: '2026-11-22', scope: everything, quiet: true }, { today: '2026-12-03' })
+    expect(await skippedDates(gym)).toEqual(['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22'])
+    expect((await stats()).current).toBe(3)
   })
 
   it('a completion-relative rule due in the period moves to the day after it', async () => {

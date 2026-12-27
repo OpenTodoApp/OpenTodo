@@ -184,6 +184,10 @@ func TestGitHubRepositoryScopeAndOutcomes(t *testing.T) {
 	if last.URL.Path != "/api/v3/repos/acme/web/issues" || last.URL.Query().Get("assignee") != "octo" {
 		t.Fatalf("repository request = %s", last.URL)
 	}
+	// The all scope (#3613) asks without an assignee.
+	if _, err := p.List(ctx, Request{Repo: "acme/web"}); err != nil || last.URL.Query().Has("assignee") {
+		t.Fatalf("all issues request = %s %v", last.URL, err)
+	}
 	status = 304
 	if pg, err := p.List(ctx, Request{Repo: "acme/web", Page: 1, ETag: `"e1"`}); err != nil || !pg.NotModified {
 		t.Fatalf("304 = %+v %v", pg, err)
@@ -273,6 +277,9 @@ func TestGitLabListAndAccount(t *testing.T) {
 	last := seen[len(seen)-1]
 	if last.URL.EscapedPath() != "/api/v4/projects/group%2Fsub%2Fproject/issues" || last.URL.Query().Get("assignee_username") != "dana" {
 		t.Fatalf("project request = %s", last.URL.String())
+	}
+	if _, err := p.List(ctx, Request{Repo: "group/sub/project"}); err != nil || seen[len(seen)-1].URL.Query().Has("assignee_username") {
+		t.Fatalf("all issues request = %v", err)
 	}
 }
 

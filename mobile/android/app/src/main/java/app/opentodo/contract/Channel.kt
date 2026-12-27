@@ -617,6 +617,7 @@ data class ShellRowView(
     val id: String,
     val title: String,
     val done: Boolean,
+    val wontDo: Boolean? = null,
     val priority: Long,
     val depth: Long? = null,
     val contextual: Boolean? = null,
@@ -632,6 +633,7 @@ data class ShellRowView(
         put("id", id)
         put("title", title)
         put("done", done)
+        wontDo?.let { put("wontDo", it) }
         put("priority", priority)
         depth?.let { put("depth", it) }
         contextual?.let { put("contextual", it) }
@@ -650,6 +652,7 @@ data class ShellRowView(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellRowView.id"), "ShellRowView.id", 1, 200),
             title = ContractJson.str(ContractJson.need(o, "title", "ShellRowView.title"), "ShellRowView.title", 0, 2000),
             done = ContractJson.bool(ContractJson.need(o, "done", "ShellRowView.done"), "ShellRowView.done"),
+            wontDo = o.opt("wontDo")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.wontDo") },
             priority = ContractJson.long(ContractJson.need(o, "priority", "ShellRowView.priority"), "ShellRowView.priority"),
             depth = o.opt("depth")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellRowView.depth") },
             contextual = o.opt("contextual")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.contextual") },

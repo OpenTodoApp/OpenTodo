@@ -103,6 +103,13 @@ func (s *Server) reuseCreate(w http.ResponseWriter, r *http.Request, body map[st
 		writeError(w, http.StatusForbidden, "forbidden", "your role on this project does not allow adding tasks")
 		return r, true
 	}
+	newTitle, retitled := reuse.Retitle(m.Task.Title, title, m.State)
+	if m.State == reuse.Open && retitled {
+		// A different quantity is the open item's new one (reusable-quantities D2).
+		patch := map[string]json.RawMessage{"title": json.RawMessage(opsync.QuoteJSON(newTitle))}
+		s.writeFieldsAt(w, r.WithContext(context.WithValue(ctx, reusedKey{}, "open")), "task", m.Task.ID, patch, http.StatusOK, nil, s.opTS())
+		return r, true
+	}
 	if m.State == reuse.Open {
 		e, err := s.sync.Get(ctx, uid, "task", m.Task.ID)
 		if err == nil {
@@ -117,6 +124,9 @@ func (s *Server) reuseCreate(w http.ResponseWriter, r *http.Request, body map[st
 		return r, true
 	}
 	reopen := map[string]json.RawMessage{"completed_at": json.RawMessage("null"), "completed_by": json.RawMessage("null")}
+	if retitled {
+		reopen["title"] = json.RawMessage(opsync.QuoteJSON(newTitle))
+	}
 	s.writeFieldsAt(w, r.WithContext(context.WithValue(ctx, reusedKey{}, "reopened")), "task", m.Task.ID, reopen, http.StatusOK, nil, s.opTS())
 	return r, true
 }

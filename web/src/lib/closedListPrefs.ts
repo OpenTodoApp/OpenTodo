@@ -13,20 +13,9 @@ import { USER_PREFS_ID } from './userPrefs'
 /** The personal review row's id (the same row as today's focus). */
 const REVIEW_ID = 'me'
 
-/**
- * Whether Today ends with the Done today group (D5): the stored choice, else shown in
- * the method modes (companion, first) and hidden in Simple lists. Nothing is written.
- */
+/** Whether Today ends with the Done today group: shown in every mode unless hidden (completed-everywhere D2). Nothing is written. */
 export function doneTodayShown(prefs: Partial<UserPrefs> | null | undefined): boolean {
-  const v = prefs?.today_done
-  if (v === 'shown') return true
-  if (v === 'hidden') return false
-  return readMethodMode(prefs) !== 'lists'
-}
-
-/** Whether the Done today choice differs from the mode's default (today-show-completed D2): Reset is offered for it. */
-export function doneTodayChanged(prefs: Partial<UserPrefs> | null | undefined): boolean {
-  return doneTodayShown(prefs) !== (readMethodMode(prefs) !== 'lists')
+  return prefs?.today_done !== 'hidden'
 }
 
 /** Sets the Today limit (0 = off); refuses anything but a whole number from 0 to 20. */

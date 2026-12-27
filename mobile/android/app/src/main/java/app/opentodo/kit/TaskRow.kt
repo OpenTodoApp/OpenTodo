@@ -51,6 +51,8 @@ data class RowModel(
     val title: String,
     val priority: Int,
     val done: Boolean = false,
+    /** Closed as Won't do (wont-do D4): faint like done, without the strike. */
+    val wontDo: Boolean = false,
     val facts: List<RowFact> = emptyList(),
     /** The name a screen reader reads for the row, as the web app words it. */
     val accessibleName: String = title,
@@ -82,7 +84,7 @@ object RowLook {
     fun factLines(row: RowModel): List<List<RowFact>> =
         if (row.detailed) row.facts.chunked(MAX_FACTS) else facts(row).let { if (it.isEmpty()) emptyList() else listOf(it) }
 
-    /** The title's role: faint and struck through when done, strong otherwise. */
+    /** The title's role: faint when done (struck through unless Won't do), strong otherwise. */
     fun titleRole(row: RowModel): String = if (row.done) "faint" else "textStrong"
 
     /** A fact's role by its tone. */
@@ -149,7 +151,7 @@ fun TaskRow(
         ) {
             BasicText(
                 row.title,
-                style = kit.text(Tokens.Type.PROSE, RowLook.titleRole(row)).copy(textDecoration = if (row.done) TextDecoration.LineThrough else null),
+                style = kit.text(Tokens.Type.PROSE, RowLook.titleRole(row)).copy(textDecoration = if (row.done && !row.wontDo) TextDecoration.LineThrough else null),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
