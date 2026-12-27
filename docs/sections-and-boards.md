@@ -28,7 +28,7 @@ Select the **+** on a section heading and type, or choose a **Section** in a tas
 
 ## Rename, reorder or delete a section
 
-Use the **⋯** menu on a section heading (or press <kbd>.</kbd> with the heading focused):
+Use a section heading's **⋯** menu (or <kbd>Tab</kbd> to the heading and press <kbd>.</kbd>):
 
 - **Rename** (<kbd>F2</kbd>)
 - **Colour…** and **Icon…** mark the section before its name.
