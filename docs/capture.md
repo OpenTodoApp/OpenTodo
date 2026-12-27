@@ -119,6 +119,8 @@ To load it without a store, download `opentodo-browser-extension-chrome.zip` or 
 
 **Clip to note**: select text, right-click and choose **Clip to note in OpenTodo** (it is on the page's menu too). The capture screen opens on **Note** with the selection as a quote and a link to the page; clip more from the same page and each quote joins that note.
 
+**Firefox sidebar**: open the sidebar (the sidebar button, or View → Sidebar) and pick OpenTodo: your server's app stays beside the page you are reading, signed in as in a tab, at any sidebar width. Until the server's address is set, the sidebar asks for it. Chrome's side panel cannot show it.
+
 **Screenshot**: right-click a page and choose **Add screenshot to OpenTodo**. The visible part of the tab is handed to the capture screen as a PNG under **Files**; nothing is saved until you press Save. This needs access to your server's address, which the options page asks for.
 
 **Privacy**: the extension talks only to the server address you enter. It stores that address and the mode in the browser's extension sync storage, and the token, in Quick save mode, on this device only (browsers never synchronise it); a token travels only over `https` (or to `localhost`). It has no content scripts and opens no connections while idle. Permissions: `activeTab` (the clicked tab's address, title and selection), `contextMenus`, `scripting` (read the selection or a mail's sender, hand a screenshot over), `storage`, and, optional, access to your server's address only.

@@ -135,7 +135,7 @@ export function ReminderToasts() {
               <SnoozeUntil onSnooze={(at) => void act(d, at)} onCancel={() => setUntil(null)} />
             </Suspense>
           ) : compact ? (
-            <div className="mt-2 flex items-center gap-2">
+            <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
               <p className="min-w-0 flex-1 truncate text-meta text-muted">{more > 0 && moreText}</p>
               {/* Done first, as on a system notification; a new reminder's focus stays on harmless Snooze. */}
               <Button size="sm" icon="check" data-reminder-done onClick={() => void act(d, 'done')}>{t('Done')}</Button>
