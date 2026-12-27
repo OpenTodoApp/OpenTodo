@@ -309,7 +309,7 @@ func (st *State) Save(dir string) error {
 	if err := os.MkdirAll(sd, 0o700); err != nil {
 		return err
 	}
-	_ = os.Chmod(sd, 0o700)
+	_ = os.Chmod(sd, 0o700) // #nosec G302 -- a directory, owner only: it needs the x bit
 	st.Version = StateVersion
 	if st.Format == FormatObsidian {
 		st.Version = obsidianStateVersion
