@@ -48,11 +48,18 @@ class Opentodo < Formula
       #!/bin/sh
       # Starts the server for brew services, with the settings of #{etc}/opentodo/opentodo.env.
       umask 077
-      set -a
-      OPENTODO_DATA_DIR="#{var}/opentodo"
-      OPENTODO_ADDR=127.0.0.1:8080
-      if [ -f "#{etc}/opentodo/opentodo.env" ]; then . "#{etc}/opentodo/opentodo.env"; fi
-      set +a
+      export OPENTODO_DATA_DIR="#{var}/opentodo" OPENTODO_ADDR=127.0.0.1:8080
+      # Read, never run: a password may hold characters the shell would act on.
+      if [ -f "#{etc}/opentodo/opentodo.env" ]; then
+        while IFS= read -r line || [ -n "$line" ]; do
+          case "$line" in [A-Za-z_]*=*) ;; *) continue ;; esac
+          name="${line%%=*}"
+          value="${line#*=}"
+          case "$name" in *[!A-Za-z0-9_]*) continue ;; esac
+          case "$value" in '"'*'"' | "'"*"'") value="${value#?}"; value="${value%?}" ;; esac
+          export "$name=$value"
+        done < "#{etc}/opentodo/opentodo.env"
+      fi
       exec "#{opt_bin}/opentodo"
     EOS
     chmod 0555, libexec/"opentodo-service"

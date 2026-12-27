@@ -66,7 +66,7 @@ sudo journalctl -u opentodo | grep setup_code
 | Log | `journalctl -u opentodo` | `$(brew --prefix)/var/log/opentodo.log` |
 | After a change | `sudo systemctl restart opentodo` | `brew services restart opentodo` |
 
-Write one `NAME=value` per line, in quotes when the value has spaces. No setting is required: [configuration reference](configuration.md).
+Write one `NAME=value` per line. Put a value with spaces, quotes, `\` or `#` in single quotes. No setting is required: [configuration reference](configuration.md).
 
 The Linux service may write to its data directory only. Two settings need more, added with `sudo systemctl edit opentodo`:
 
@@ -98,10 +98,11 @@ An upgrade that changes the database keeps [a copy of it first](../backups.md#th
 
 ## Restore and other commands
 
-Run them as the service's user, with its data directory. For [a restore](../backups.md#restore-from-the-command-line), stop the service first. The user `opentodo` must be able to read the archive, so copy it to `/var/lib/opentodo` if it is in your home folder:
+Run them as the service's user, with its data directory. For [a restore](../backups.md#restore-from-the-command-line), stop the service first. The user `opentodo` must be able to read the archive, so the second line gives it a copy:
 
 ```sh
 sudo systemctl stop opentodo
+sudo install -o opentodo -g opentodo -m 600 backup.tar.gz /var/lib/opentodo/backup.tar.gz
 sudo -u opentodo opentodo restore --data-dir /var/lib/opentodo /var/lib/opentodo/backup.tar.gz
 sudo systemctl start opentodo
 ```

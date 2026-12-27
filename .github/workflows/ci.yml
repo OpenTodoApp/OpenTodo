@@ -782,15 +782,21 @@ jobs:
           cp artifacts/bin-linux-amd64/opentodo-linux-amd64 artifacts/bin-linux-arm64/opentodo-linux-arm64 server/
           case "$REF" in refs/tags/v*) version="${REF#refs/tags/v}" ;; *) version=0.0.0-dev ;; esac
           scripts/release/server-packages.sh "$version" server
-      # The latest release's own binary in this commit's packaging: what an upgrade starts from.
+      # What an upgrade starts from: the packages of the latest final release, never the one being
+      # built (a release made in the GitHub UI exists before its assets). 1.31.0 and earlier have no
+      # server packages, so its own binary goes into this commit's packaging.
       - name: The version before, to upgrade from
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
-          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p opentodo-linux-amd64 -p SHA256SUMS -D before
-          (cd before && grep -E ' opentodo-linux-amd64$' SHA256SUMS | sha256sum -c -)
-          ARCHES=amd64 scripts/release/server-packages.sh "$tag" before
+          tag=$(gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases --json tagName \
+            --jq 'map(select(.tagName != env.GITHUB_REF_NAME))[0].tagName')
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -D before -p SHA256SUMS -p opentodo-linux-amd64 \
+            -p 'opentodo_*_amd64.deb' -p 'opentodo-[0-9]*.x86_64.rpm'
+          (cd before && sha256sum -c --ignore-missing SHA256SUMS)
+          if ! ls before/opentodo_*_amd64.deb before/opentodo-[0-9]*.x86_64.rpm; then
+            ARCHES=amd64 scripts/release/server-packages.sh "$tag" before
+          fi
       - name: Install, upgrade and remove the server's .rpm in AlmaLinux
         run: |
           docker build -t systemd - <<'EOF'
@@ -799,6 +805,11 @@ jobs:
           CMD ["/sbin/init"]
           EOF
           docker run -d --name rpm --privileged --cgroupns=private --tmpfs /run --tmpfs /tmp -v "$PWD:/src:ro" -w /src systemd
+          # "degraded" is a running system with a failed unit, normal in a container.
+          for _ in $(seq 60); do
+            case "$(docker exec rpm systemctl is-system-running 2>/dev/null || true)" in running | degraded) break ;; esac
+            sleep 1
+          done
           docker exec rpm sh -c 'scripts/release/server-package-test.sh before/opentodo-[0-9]*.x86_64.rpm server/opentodo-[0-9]*.x86_64.rpm'
           docker rm -f rpm
       - name: Install, upgrade and remove the server's .deb here

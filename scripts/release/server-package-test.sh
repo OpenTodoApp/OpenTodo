@@ -27,7 +27,8 @@ pid() { systemctl show -p MainPID --value opentodo; }
 case "$new" in
   *.deb)
     kind=deb
-    put() { dpkg -i "$1"; }
+    # Keep the changed settings when the package brings new defaults, as an unattended upgrade does.
+    put() { dpkg --force-confold -i "$1"; }
     remove() { dpkg -r opentodo; } ;;
   *.rpm)
     kind=rpm

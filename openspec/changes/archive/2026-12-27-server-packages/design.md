@@ -28,11 +28,11 @@ An upgrade restarts the service only when it was meant to run: running, starting
 
 ### D5. Homebrew runs the same defaults through a small script
 
-launchd reads no settings file, so the formula installs a script that sets the defaults, reads `etc/opentodo/opentodo.env` and starts the server. Homebrew's upgrade does not restart a service, so the caveats and the guide say to.
+launchd reads no settings file, so the formula installs a script that sets the defaults, reads `etc/opentodo/opentodo.env` line by line, without running it, and starts the server. Homebrew's upgrade does not restart a service, so the caveats and the guide say to.
 
 ### D6. Tested as installed
 
-`scripts/release/server-package-test.sh` runs against a real systemd: install, use the settings, upgrade from the latest release's binary with an account in it, upgrade a stopped service, remove, install again, purge. It runs on every full run (nightly, tags, by hand), before the release job. After publishing, a check installs the formula on macOS and asks the running server.
+`scripts/release/server-package-test.sh` runs against a real systemd: install, use the settings, upgrade from the latest release with an account in it, upgrade a stopped service, remove, install again, purge. It runs on every full run (nightly, tags, by hand), before the release job. After publishing, a check installs the formula on macOS and asks the running server.
 
 ## Risks
 
