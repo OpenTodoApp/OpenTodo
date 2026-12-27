@@ -146,6 +146,8 @@ class Bridge(
         val answer = { value: Any? -> if (id > 0) main.post { reply.postMessage(JSONObject().put("id", id).put("result", value ?: JSONObject.NULL).toString()) } }
         when (msg.optString("method")) {
             "scheduleReminders" -> scheduleReminders(args.optString(0, "[]"), answer)
+            // android-withdraw-without-push: from either run, with every hand-over of the schedule.
+            "withdrawReminders" -> Notifier.withdraw(context, args.optString(0, "[]"))
             "scheduleGeofences" -> scheduleGeofences(args.optString(0, ""), answer)
             "testNotification" -> answer(Notifier.test(context))
             "publishWidget" -> WidgetStore.publish(context, args.optString(0, ""))
@@ -249,7 +251,7 @@ class Bridge(
          * what needs a screen only in the visible app, `background` only in the hidden run.
          */
         fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = true, appLock: Boolean = false): List<String> {
-            val caps = mutableListOf("reminders", "widgets")
+            val caps = mutableListOf("reminders", "widgets", "withdraw-reminders")
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
             caps += "push"
@@ -346,6 +348,7 @@ class Bridge(
                 capabilities: Object.freeze(${JSONArray(caps)}),
                 textScale: ${textScaleLiteral(textScale)},${if ("surfaces" in caps) "\n                schema: ${Contract.VERSION}," else ""}
                 scheduleReminders: function (json) { return call('scheduleReminders', [String(json)]) },
+                withdrawReminders: function (json) { send('withdrawReminders', [String(json)]) },
                 scheduleGeofences: function (json) { return call('scheduleGeofences', [String(json)]) },
                 testNotification: function () { return call('testNotification', []) },
                 publishWidget: function (json) { send('publishWidget', [String(json)]) },
