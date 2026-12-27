@@ -192,9 +192,9 @@ func copyBeforeUpgrade(ctx context.Context, dataDir string, db *sql.DB, current 
 	if probe == nil {
 		probe = FreeSpace
 	}
-	if free, known, err := probe(dataDir); err == nil && known && free < uint64(size+upgradeCopyMargin) {
+	if free, known, err := probe(dataDir); err == nil && known && free < uint64(size+upgradeCopyMargin) { // #nosec G115 -- a database's size, never negative
 		return fmt.Errorf("not enough free disk space: %s needed in %s, %s free",
-			textutil.HumanBytes(size+upgradeCopyMargin), dataDir, textutil.HumanBytes(int64(free)))
+			textutil.HumanBytes(size+upgradeCopyMargin), dataDir, textutil.HumanBytes(int64(free))) // #nosec G115 -- less than size, an int64
 	}
 
 	name := fmt.Sprintf("%s%d-%s", upgradeCopyPrefix, current, o.now().UTC().Format(upgradeCopyLayout))
@@ -238,7 +238,7 @@ func writeUpgradeCopy(ctx context.Context, db *sql.DB, partial, final string) er
 	}
 	if d, err := os.Open(filepath.Dir(final)); err == nil {
 		_ = d.Sync()
-		d.Close()
+		_ = d.Close()
 	}
 	return nil
 }
