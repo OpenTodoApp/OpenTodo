@@ -10,7 +10,7 @@ import { bumpLocalEpoch, db, entityTables, getMeta, localEpoch, setMeta, tableOf
 import { ensureFeedBaselines } from './feed'
 import { CLOCK_OFFSET_META, hlcObserveServerTime, hlcOffset } from './hlc'
 import { restampSkewed, splitClockSkew } from './clockSkew'
-import { applyOps, getDeviceId, onLocalMutation, readField } from './ops'
+import { applyOps, getDeviceId, onLocalMutation, readField, reconcileHeldNotes, type HeldNotes } from './ops'
 import { followSharedDueChanges } from './reminders'
 import { refreshNotifications } from './notifications'
 import { dropUnconfirmed, forgetRejected, storeMemberships, type RejectedNotice } from './sharing'
@@ -335,6 +335,8 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
     let received = needNotifications
     let skewRounds = 0
     let seriesOps: Op[] = []
+    // The notes of a long pull, reconciled after its last page (#3762).
+    const heldNotes: HeldNotes = new Map()
     // The requests still to send from one read of the outbox (sync-batch-groups):
     // each carries whole entities, since the server places an entity by the
     // request that first carries it. Ops queued meanwhile go in the next plan.
@@ -421,8 +423,14 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
       alive()
       if (res.memberships) await storeMemberships(res.memberships)
       alive()
-      await applyOps(incoming.ops, { wire: incoming.wire })
+      // A page of a long pull holds its notes; the last page reconciles them all.
+      const longPull = res.hasMore || heldNotes.size > 0
+      await applyOps(incoming.ops, { wire: incoming.wire, ...(longPull ? { holdNotes: heldNotes } : {}) })
       alive()
+      if (!res.hasMore && heldNotes.size > 0) {
+        await reconcileHeldNotes(heldNotes)
+        alive()
+      }
       if (res.ops.length > 0) {
         received = true
         perfMarkAfterPaint(REMOTE_APPLIED)

@@ -1,0 +1,1 @@
+- **German: Resurface is now called "Wiedervorlage".** It read "Wiedersehen", which sounds like a farewell.

@@ -1,0 +1,1 @@
+- **iPhone reminders set for a moment keep it when you change time zone.** A reminder scheduled before travelling fired at the same clock time in the new zone, hours early or late, until the app was opened again.

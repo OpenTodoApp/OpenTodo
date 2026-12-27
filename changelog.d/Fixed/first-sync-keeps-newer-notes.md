@@ -1,0 +1,1 @@
+- **Signing in on a new device no longer brings back older task notes.** When notes were changed through the API or by an assistant, a new device's first sync could publish the older text again, on every device. The newer text now stays; anything already lost is still in the task's Version history.

@@ -1000,7 +1000,8 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor li::marker { color: var(--ot-muted); }
 .notes-editor :is(p, li, h1, h2, h3, blockquote, td, th) { unicode-bidi: plaintext; }
 .notes-editor ul { @apply list-disc space-y-1 ps-5; }
-.notes-editor ol { @apply list-decimal space-y-1 ps-5; }
+/* Room for a two-digit marker ("10.") inside the field's border (#3714). */
+.notes-editor ol { @apply list-decimal space-y-1 ps-7; }
 .notes-editor li > * + * { @apply mt-1; }
 .notes-editor ul:has(> li.task-item):not(:has(> li:not(.task-item))) { @apply ps-0; }
 .notes-editor li.task-item { @apply relative list-none ps-6; }
@@ -1157,7 +1158,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-thread[data-resolved] { @apply opacity-70; }
 .note-thread__quote { @apply block w-full truncate border-s-2 ps-2 text-start text-meta text-muted; border-color: var(--ot-hue-yellow-solid); }
 .note-thread__comment { @apply grid items-center gap-x-1.5; grid-template-columns: auto auto 1fr; }
-.note-thread__body { @apply col-span-3 whitespace-pre-wrap text-body; }
+.note-thread__body { @apply col-span-3 min-w-0 break-words text-body; }
 /* Linked references (note-links D5): a calm section at the end, rows without boxes. */
 /* On the shelf every row is shelved: the per-row word goes (notes-shelve D2). */
 [data-shelf] [data-note-shelved] { display: none; }
@@ -2732,10 +2733,11 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
 
 /* The docked task's facts column (calm-precise-desktop D2, web-app "Task panel layout"): a
    panel at least 30 rem wide puts the facts in a column on its right, on the canvas tone with
-   a hairline, and the title's notes, subtasks and the rest on the left. */
+   a hairline, and the title's notes, subtasks and the rest on the left. The facts column is
+   11 rem at the default width and grows with a widened panel, so its lines stop truncating. */
 [data-detail-variant="panel"] [data-panel-body] { container: task-panel / inline-size; }
 @container task-panel (width >= 30rem) {
-  [data-panel-columns] { grid-template-columns: minmax(0, 1fr) 11rem; grid-template-rows: auto 1fr; column-gap: 1.25rem; row-gap: 0; }
+  [data-panel-columns] { grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.45fr); grid-template-rows: auto 1fr; column-gap: 1.25rem; row-gap: 0; }
   [data-panel-columns] > [data-panel-relations] { grid-column: 1; grid-row: 1; margin-block-end: 1rem; }
   [data-panel-columns] > [data-panel-main] { grid-column: 1; grid-row: 2; }
   [data-panel-columns] > [data-panel-facts] { grid-column: 2; grid-row: 1 / 3; align-self: start; padding-inline-start: 1rem; border-inline-start: 1px solid var(--ot-border-soft); }

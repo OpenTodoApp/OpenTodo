@@ -198,7 +198,27 @@ func chatError(name string, status int, body []byte) *ProviderError {
 		}
 		return &ProviderError{Code: CodeProviderNotFound, Status: status, Type: typ, Msg: msg}
 	}
-	return providerErr(status, typ)
+	pe := providerErr(status, typ)
+	// A refusal that names a parameter says which (#3768): a name made of
+	// identifier characters only, never the provider's message.
+	if param := paramName(refusedParam(status, body).param); param != "" && pe.Code == CodeProviderError {
+		pe.Msg += " (parameter " + param + ")"
+	}
+	return pe
+}
+
+// paramName is a refused parameter's name as the server repeats it: up to 64
+// letters, digits, '_', '.', '[' and ']', else empty.
+func paramName(s string) string {
+	if s == "" || len(s) > 64 {
+		return ""
+	}
+	for _, r := range s {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '_' || r == '.' || r == '[' || r == ']') {
+			return ""
+		}
+	}
+	return s
 }
 
 // AsProviderError unwraps a ProviderError.
