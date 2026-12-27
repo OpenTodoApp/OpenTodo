@@ -8489,5 +8489,12 @@
   "Your names for the levels in this workspace. Only you see them.": "Bu çalışma alanındaki düzeyler için adların. Yalnızca sen görürsün.",
   "Show covers on cards": "Kartlarda kapakları göster",
   "Use {name} as cover": "{name} öğesini kapak yap",
-  "Stop using {name} as cover": "{name} öğesini kapak olarak kullanma"
+  "Stop using {name} as cover": "{name} öğesini kapak olarak kullanma",
+  "Add a block": "Blok ekle",
+  "Change the block of {day}, {from} to {to}": "{day} bloğunu değiştir, {from}–{to}",
+  "Enter a day and a start time": "Bir gün ve başlangıç saati girin",
+  "Remove this block": "Bu bloğu kaldır",
+  "Time block": "Zaman bloğu",
+  "Time blocks": "Zaman blokları",
+  "{n} of {count}": "{n}/{count}"
 }

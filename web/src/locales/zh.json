@@ -8489,5 +8489,12 @@
   "Your names for the levels in this workspace. Only you see them.": "你在此工作区中为各级别起的名称。只有你能看到。",
   "Show covers on cards": "在卡片上显示封面",
   "Use {name} as cover": "将 {name} 设为封面",
-  "Stop using {name} as cover": "不再将 {name} 设为封面"
+  "Stop using {name} as cover": "不再将 {name} 设为封面",
+  "Add a block": "添加时间块",
+  "Change the block of {day}, {from} to {to}": "更改 {day} {from}–{to} 的时间块",
+  "Enter a day and a start time": "请输入日期和开始时间",
+  "Remove this block": "移除此时间块",
+  "Time block": "时间块",
+  "Time blocks": "时间块",
+  "{n} of {count}": "第 {n} 个，共 {count} 个"
 }

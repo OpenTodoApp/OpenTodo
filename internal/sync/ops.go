@@ -91,6 +91,11 @@ var Schema = map[string]map[string]Field{
 		"deleted_at":   {Kind: kNullableNumber, Default: `null`},
 		// Duration estimate in minutes (OpenSpec change nlp-quick-add); additive.
 		"estimate_minutes": {Kind: kPositiveInt, Default: `null`},
+		// The task's time blocks besides the one at its due time and estimate
+		// (OpenSpec change task-time-blocks, design D1): [{date, time, minutes}],
+		// one whole-list register. Clients keep the latest block as the due (D2);
+		// readers draw the due block and every entry. Not content; additive.
+		"time_blocks": {Kind: kTimeBlocks, Default: `[]`},
 		// The day the task must be finished by, separate from the planned due
 		// date (OpenSpec change deadlines); additive.
 		"deadline": {Kind: kDate, Default: `null`},

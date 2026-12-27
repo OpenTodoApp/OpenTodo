@@ -2816,6 +2816,7 @@
         "split_from": "split",
         "start": "start",
         "start_time": "nullable_clock",
+        "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -4239,6 +4240,7 @@
       "split_from": "split",
       "start": "start",
       "start_time": "nullable_clock",
+      "time_blocks": "time_blocks",
       "tiny": "bool",
       "title": "string",
       "workspace_id": "nullable_string"
@@ -7997,6 +7999,7 @@
         "tasks[].split_from": "split",
         "tasks[].start": "start",
         "tasks[].start_time": "nullable_clock",
+        "tasks[].time_blocks": "time_blocks",
         "tasks[].tiny": "bool",
         "tasks[].title": "string",
         "tasks[].workspace_id": "nullable_string"
@@ -8066,6 +8069,7 @@
         "split_from": "split",
         "start": "start",
         "start_time": "nullable_clock",
+        "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -9469,6 +9473,7 @@
         "split_from": "split?",
         "start": "start?",
         "start_time": "nullable_clock?",
+        "time_blocks": "time_blocks?",
         "tiny": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -9535,6 +9540,7 @@
         "split_from": "split",
         "start": "start",
         "start_time": "nullable_clock",
+        "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -13056,6 +13062,7 @@
         "split_from": "split?",
         "start": "start?",
         "start_time": "nullable_clock?",
+        "time_blocks": "time_blocks?",
         "tiny": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -13122,6 +13129,7 @@
         "split_from": "split",
         "start": "start",
         "start_time": "nullable_clock",
+        "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"

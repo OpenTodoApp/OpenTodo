@@ -8489,5 +8489,12 @@
   "Your names for the levels in this workspace. Only you see them.": "Dine navne til niveauerne i dette arbejdsområde. Kun du kan se dem.",
   "Show covers on cards": "Vis forsider på kort",
   "Use {name} as cover": "Brug {name} som forside",
-  "Stop using {name} as cover": "Stop med at bruge {name} som forside"
+  "Stop using {name} as cover": "Stop med at bruge {name} som forside",
+  "Add a block": "Tilføj en blok",
+  "Change the block of {day}, {from} to {to}": "Skift blokken {day}, {from} til {to}",
+  "Enter a day and a start time": "Angiv en dag og et starttidspunkt",
+  "Remove this block": "Fjern denne blok",
+  "Time block": "Tidsblok",
+  "Time blocks": "Tidsblokke",
+  "{n} of {count}": "{n} af {count}"
 }

@@ -6,6 +6,9 @@
 // this hook, so a fact is worded and ordered in one place. A fact is a row only with
 // a value or while its editor is open; the others are the Add menu's offers
 // (task-facts-set-only).
+import { hasTimeBlocks } from '../../lib/timeBlocks'
+import { canAddBlock } from '../../lib/timeBlockEdits'
+import { addNextBlock } from './TimeBlocksLine'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFeature } from '../../lib/features'
 import type { FacetPart } from '../../lib/facets'
@@ -114,12 +117,13 @@ export function useTaskFacts(props: PropertiesProps) {
   const offer = (fs: Fact[]): FactOffer[] => readOnly ? [] : fs.filter((f) => !f.onlySet && !shows(f)).map(({ id, label, icon }) => ({ id, label, icon }))
   const labelsShown = m.labels.length > 0 || (!readOnly && (pe.open === 'labels' || ed.revealed('labels')))
   const offers = [
-    { title: t('Schedule'), offers: offer(schedule) },
+    // A second block of the same work (task-time-blocks D6); with several, the facts list them.
+    { title: t('Schedule'), offers: [...offer(schedule), ...(!readOnly && canAddBlock(task) && !hasTimeBlocks(task) ? [{ id: 'time-block', label: t('Time block'), icon: 'calendar-clock' as const }] : [])] },
     { title: t('Details'), offers: [...offer(details), ...(readOnly || labelsShown ? [] : [{ id: 'labels', label: t('Labels'), icon: 'tag' as const }])] },
     { title: t('Project'), offers: offer(where) },
   ]
   /** Add › a fact: its row appears with its editor open; an optional one leaves again if closed empty. */
-  const add = (id: string) => (OPTIONAL.has(id) ? ed.reveal(id as Optional) : pe.activate(id))
+  const add = (id: string) => (id === 'time-block' ? addNextBlock(task) : OPTIONAL.has(id) ? ed.reveal(id as Optional) : pe.activate(id))
   // When an editor closes without a value its row goes; if focus went with it (a fact
   // that is not optional, such as Do or Priority, has no reveal to settle it), it goes back to Add.
   const last = useRef(pe.open)

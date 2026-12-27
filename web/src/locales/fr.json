@@ -8489,5 +8489,12 @@
   "Your names for the levels in this workspace. Only you see them.": "Vos noms pour les niveaux dans cet espace de travail. Vous seul les voyez.",
   "Show covers on cards": "Afficher les couvertures sur les cartes",
   "Use {name} as cover": "Utiliser {name} comme couverture",
-  "Stop using {name} as cover": "Ne plus utiliser {name} comme couverture"
+  "Stop using {name} as cover": "Ne plus utiliser {name} comme couverture",
+  "Add a block": "Ajouter un bloc",
+  "Change the block of {day}, {from} to {to}": "Modifier le bloc du {day}, de {from} à {to}",
+  "Enter a day and a start time": "Saisissez un jour et une heure de début",
+  "Remove this block": "Retirer ce bloc",
+  "Time block": "Bloc de temps",
+  "Time blocks": "Blocs de temps",
+  "{n} of {count}": "{n} sur {count}"
 }

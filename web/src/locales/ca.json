@@ -8489,5 +8489,12 @@
   "Your names for the levels in this workspace. Only you see them.": "Els teus noms per als nivells en aquest espai de treball. Només els veus tu.",
   "Show covers on cards": "Mostra les portades a les targetes",
   "Use {name} as cover": "Fes servir {name} com a portada",
-  "Stop using {name} as cover": "Deixa de fer servir {name} com a portada"
+  "Stop using {name} as cover": "Deixa de fer servir {name} com a portada",
+  "Add a block": "Afegeix un bloc",
+  "Change the block of {day}, {from} to {to}": "Canvia el bloc de {day}, de {from} a {to}",
+  "Enter a day and a start time": "Introdueix un dia i una hora d’inici",
+  "Remove this block": "Treu aquest bloc",
+  "Time block": "Bloc de temps",
+  "Time blocks": "Blocs de temps",
+  "{n} of {count}": "{n} de {count}"
 }

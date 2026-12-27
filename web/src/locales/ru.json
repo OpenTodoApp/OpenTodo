@@ -8489,5 +8489,12 @@
   "Your names for the levels in this workspace. Only you see them.": "Ваши названия уровней в этом рабочем пространстве. Их видите только вы.",
   "Show covers on cards": "Показывать обложки на карточках",
   "Use {name} as cover": "Сделать {name} обложкой",
-  "Stop using {name} as cover": "Не использовать {name} как обложку"
+  "Stop using {name} as cover": "Не использовать {name} как обложку",
+  "Add a block": "Добавить блок",
+  "Change the block of {day}, {from} to {to}": "Изменить блок: {day}, с {from} до {to}",
+  "Enter a day and a start time": "Укажите день и время начала",
+  "Remove this block": "Удалить этот блок",
+  "Time block": "Блок времени",
+  "Time blocks": "Блоки времени",
+  "{n} of {count}": "{n} из {count}"
 }

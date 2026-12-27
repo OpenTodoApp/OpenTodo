@@ -8489,5 +8489,12 @@
   "Day before": "Dagen före",
   "Event not found": "Händelsen hittades inte",
   "Same day": "Samma dag",
-  "a calendar event": "en kalenderhändelse"
+  "a calendar event": "en kalenderhändelse",
+  "Add a block": "Lägg till ett block",
+  "Change the block of {day}, {from} to {to}": "Ändra blocket {day}, {from} till {to}",
+  "Enter a day and a start time": "Ange en dag och en starttid",
+  "Remove this block": "Ta bort det här blocket",
+  "Time block": "Tidsblock",
+  "Time blocks": "Tidsblock",
+  "{n} of {count}": "{n} av {count}"
 }

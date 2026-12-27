@@ -8489,5 +8489,12 @@
   "Day before": "Den předem",
   "Event not found": "Událost nenalezena",
   "Same day": "Týž den",
-  "a calendar event": "událost v kalendáři"
+  "a calendar event": "událost v kalendáři",
+  "Add a block": "Přidat blok",
+  "Change the block of {day}, {from} to {to}": "Změnit blok {day}, {from}–{to}",
+  "Enter a day and a start time": "Zadejte den a čas začátku",
+  "Remove this block": "Odebrat tento blok",
+  "Time block": "Časový blok",
+  "Time blocks": "Časové bloky",
+  "{n} of {count}": "{n} z {count}"
 }

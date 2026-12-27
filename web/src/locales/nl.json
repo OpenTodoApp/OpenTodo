@@ -8489,5 +8489,12 @@
   "Your names for the levels in this workspace. Only you see them.": "Jouw namen voor de niveaus in deze werkruimte. Alleen jij ziet ze.",
   "Show covers on cards": "Omslagen op kaarten tonen",
   "Use {name} as cover": "{name} als omslag gebruiken",
-  "Stop using {name} as cover": "{name} niet meer als omslag gebruiken"
+  "Stop using {name} as cover": "{name} niet meer als omslag gebruiken",
+  "Add a block": "Blok toevoegen",
+  "Change the block of {day}, {from} to {to}": "Blok van {day} wijzigen, {from} tot {to}",
+  "Enter a day and a start time": "Vul een dag en een begintijd in",
+  "Remove this block": "Dit blok verwijderen",
+  "Time block": "Tijdblok",
+  "Time blocks": "Tijdblokken",
+  "{n} of {count}": "{n} van {count}"
 }

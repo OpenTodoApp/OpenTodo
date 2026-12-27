@@ -8489,5 +8489,12 @@
   "Your names for the levels in this workspace. Only you see them.": "أسماؤك للمستويات في مساحة العمل هذه. أنت وحدك تراها.",
   "Show covers on cards": "عرض الأغلفة على البطاقات",
   "Use {name} as cover": "استخدام {name} غلافًا",
-  "Stop using {name} as cover": "التوقف عن استخدام {name} غلافًا"
+  "Stop using {name} as cover": "التوقف عن استخدام {name} غلافًا",
+  "Add a block": "إضافة كتلة",
+  "Change the block of {day}, {from} to {to}": "تغيير كتلة {day}، من {from} إلى {to}",
+  "Enter a day and a start time": "أدخل يومًا ووقت بدء",
+  "Remove this block": "إزالة هذه الكتلة",
+  "Time block": "كتلة زمنية",
+  "Time blocks": "الكتل الزمنية",
+  "{n} of {count}": "{n} من {count}"
 }
