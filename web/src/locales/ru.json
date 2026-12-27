@@ -8557,5 +8557,8 @@
   "If set": "Если задано",
   "Hidden": "Скрыто",
   "Customise fields…": "Настроить поля…",
-  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "«Всегда» показывает поле в каждой задаче, «Скрыто» убирает его из «Добавить». Одинаково на всех ваших устройствах."
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "«Всегда» показывает поле в каждой задаче, «Скрыто» убирает его из «Добавить». Одинаково на всех ваших устройствах.",
+  "Outlook": "Outlook",
+  "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Превратите письмо в задачу. Скачайте надстройку этого сервера и добавьте её в Outlook из файла.",
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook загружает надстройки только по https. Откройте OpenTodo по https, чтобы скачать её."
 }

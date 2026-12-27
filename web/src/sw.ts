@@ -155,6 +155,10 @@ const SERVER_PAGES = [/^\/app\/sign-in$/]
 const TASK_PAGES = [/^\/t\//, /^\/n\//, /^\/routine-emails\//, /^\/f\//]
 // A form framed by a site (/f/<token>?embed=1) needs the server's own frame-ancestors.
 const FRAMED_FORM = (url: URL) => url.pathname.startsWith('/f/') && url.searchParams.get('embed') === '1'
+// The Outlook add-in's few pages, scripts and icons (outlook-add-in D3, D5), by name, are the server's own,
+// with the policy that lets Outlook frame them and load office.js: the browser asks
+// the server for them, never the app shell or the signed list.
+const OUTLOOK_PAGES = /^\/outlook\/(command|done)\.(html|js)$|^\/outlook\/icon-\d+\.png$/
 // A public list page (public-links D7) is the app, with the server's headers.
 const PUBLIC_LIST = /^\/public\//
 // A login wall's own addresses on the app's host (Cloudflare Access's
@@ -279,6 +283,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
   const path = url.pathname
+  if (request.method === 'GET' && OUTLOOK_PAGES.test(path)) return
   const navigate = request.mode === 'navigate'
   // A form's POST navigation (a cross-site one, or one from a sandboxed server page):
   // once refusal is on, its answer is the server's document, sandboxed like any other

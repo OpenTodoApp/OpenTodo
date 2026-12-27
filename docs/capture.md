@@ -9,13 +9,14 @@ order: 50
 ---
 # Capturing pages
 
-Many tasks start as "deal with this page later". OpenTodo can receive a page from three places, and all of them open the same **capture screen** at `/share` on your own server:
+Many tasks start as "deal with this page later". OpenTodo can receive a page from four places, and all of them open the same **capture screen** at `/share` on your own server:
 
 | From | How | Works offline |
 | --- | --- | --- |
 | Phone or desktop share sheet | Install the app, then choose **OpenTodo** in the share menu | Yes, once the app has been opened online |
 | Any desktop browser | The bookmarklet from **Settings → Capture → Bookmarklet and extension** | The popup opens from the app's offline cache once the app has been loaded in that browser |
 | Chromium and Firefox | The browser extension in [`extension/`](../extension/) | Same as the bookmarklet in Capture screen mode |
+| Outlook (web, Windows, Mac, phones) | The [Outlook add-in](outlook.md) from **Settings → Capture → Bookmarklet and extension** | No: Outlook needs the server |
 
 The capture screen proposes:
 

@@ -157,6 +157,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   owner_must_transfer: msg('The owner cannot leave the project. Transfer ownership to another member first.'),
   passkey_challenge_invalid: msg('The passkey request expired or was already used. Try again.'),
   passkeys_unavailable: msg('Passkeys are not available on this server: it must be served over HTTPS.'),
+  outlook_needs_https: msg('Outlook loads add-ins only from https. Open OpenTodo over https to download it.'),
   passphrase_invalid: msg('The passphrase does not open this archive.'),
   passphrase_required: msg('This archive is encrypted. Enter its passphrase.'),
   private_target: msg('This address is on a private network. The server owner can allow private targets.'),

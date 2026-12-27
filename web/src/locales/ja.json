@@ -8557,5 +8557,8 @@
   "If set": "設定時のみ",
   "Hidden": "非表示",
   "Customise fields…": "フィールドをカスタマイズ…",
-  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "「常に表示」はすべてのタスクに項目を表示し、「非表示」は「追加」から外します。すべてのデバイスで同じです。"
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "「常に表示」はすべてのタスクに項目を表示し、「非表示」は「追加」から外します。すべてのデバイスで同じです。",
+  "Outlook": "Outlook",
+  "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "メールをタスクにします。このサーバーのアドインをダウンロードし、Outlook でファイルから追加してください。",
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook は https からのみアドインを読み込みます。OpenTodo を https で開いてダウンロードしてください。"
 }

@@ -8557,5 +8557,8 @@
   "If set": "有值時顯示",
   "Hidden": "隱藏",
   "Customise fields…": "自訂欄位…",
-  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "「一律顯示」會在每個任務中顯示該欄位，「隱藏」則不在「新增」中提供。在你的所有裝置上相同。"
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "「一律顯示」會在每個任務中顯示該欄位，「隱藏」則不在「新增」中提供。在你的所有裝置上相同。",
+  "Outlook": "Outlook",
+  "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "把郵件變成任務。下載此伺服器的增益集，然後在 Outlook 中從檔案新增。",
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook 只透過 https 載入增益集。請用 https 開啟 OpenTodo 以下載。"
 }

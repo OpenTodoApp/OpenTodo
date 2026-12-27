@@ -33,7 +33,7 @@ export const SHARE_KIND_KEY = 'opentodo.share.kind'
 type Kind = 'task' | 'note'
 
 /** How files come with this share: the hand-over store, the extension's message, lost on the way, or refused by the service worker. */
-export type ShareFiles = { inbox?: string | null; mode?: 'extension' | 'denied' | 'lost' | 'unverified' | null }
+export type ShareFiles = { inbox?: string | null; mode?: 'extension' | 'denied' | 'lost' | 'unverified' | null; via?: 'outlook' | null }
 
 // The payload lives in memory only, read once from the address bar before the auth
 // gate renders. The query string is then removed from the address bar and history so
@@ -46,7 +46,7 @@ if (typeof location !== 'undefined' && location.pathname.replace(/\/+$/, '') ===
   const q = new URLSearchParams(location.search)
   pending = parseShare(q)
   const mode = q.get('files')
-  pendingFiles = { inbox: q.get('inbox'), mode: mode === '1' ? 'extension' : mode === 'denied' || mode === 'lost' || mode === 'unverified' ? mode : null }
+  pendingFiles = { inbox: q.get('inbox'), mode: mode === '1' ? 'extension' : mode === 'denied' || mode === 'lost' || mode === 'unverified' ? mode : null, via: q.get('via') === 'outlook' ? 'outlook' : null }
   if (location.search) history.replaceState(history.state, '', '/share')
 }
 
@@ -79,8 +79,15 @@ export function blobFromDataUrl(data: unknown, type: string): Blob | null {
  */
 function leave(to: Route) {
   const inbox = pendingFiles.inbox
+  const outlook = pendingFiles.via === 'outlook'
   setPendingShare(null)
   if (inbox) void deleteInboxEntry(indexedDB, inbox).catch(() => undefined)
+  // Opened by the Outlook add-in: its last page tells Outlook to close the window
+  // (outlook-add-in D3).
+  if (outlook) {
+    location.replace('/outlook/done.html')
+    return
+  }
   if (window.opener || history.length <= 1) window.close()
   // window.close() is ignored for windows a script did not open; then stay in the app.
   setTimeout(() => navigate(to, { replace: true }), 50)

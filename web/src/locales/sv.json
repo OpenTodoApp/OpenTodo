@@ -8557,5 +8557,8 @@
   "If set": "Om angivet",
   "Hidden": "Dold",
   "Customise fields…": "Anpassa fält…",
-  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Alltid visar ett fält på varje uppgift, Dold håller det borta från Lägg till. Samma på alla dina enheter."
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Alltid visar ett fält på varje uppgift, Dold håller det borta från Lägg till. Samma på alla dina enheter.",
+  "Outlook": "Outlook",
+  "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Gör ett mejl till en uppgift. Ladda ner serverns tillägg och lägg till det i Outlook från en fil.",
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook läser bara in tillägg via https. Öppna OpenTodo via https för att ladda ner det."
 }

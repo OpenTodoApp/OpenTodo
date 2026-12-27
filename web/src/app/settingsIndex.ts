@@ -166,7 +166,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'add-position': { section: 'capture', page: 'quick-add', anchor: 'add-position', keywords: 'new tasks top bottom first last order position insert' },
   'quick-add-notification': { section: 'capture', page: 'quick-add', keywords: 'android notification' },
   'voice-settings': { section: 'capture', page: 'voice', keywords: 'dictation microphone' },
-  capture: { section: 'capture', page: 'browser', keywords: 'browser bookmarklet extension' },
+  capture: { section: 'capture', page: 'browser', keywords: 'browser bookmarklet extension outlook add-in' },
   'email-inbox': { section: 'capture', page: 'email', keywords: 'mail inbox' },
   // About
   about: {

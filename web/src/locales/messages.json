@@ -6104,6 +6104,7 @@
     "web/src/app/palette/BarParts.tsx"
   ],
   "Download": [
+    "web/src/app/CaptureSettings.tsx",
     "web/src/app/DataSettings.tsx",
     "web/src/app/TemplateDialogs.tsx"
   ],
@@ -10911,6 +10912,9 @@
   "Make admin": [
     "web/src/app/UsersPanel.tsx"
   ],
+  "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Make another member the owner; you become an admin.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -14585,6 +14589,13 @@
   ],
   "Outline only": [
     "web/src/app/AppearanceSection.tsx"
+  ],
+  "Outlook": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": [
+    "web/src/lib/i18n/errors.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Outlook was not connected: Microsoft did not complete the sign-in. Try again.": [
     "web/src/app/CalendarSyncPanel.tsx"
