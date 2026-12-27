@@ -1103,6 +1103,8 @@ The Android shell SHALL offer an app lock, a setting of the phone that is off by
 ### Requirement: Withdrawn reminders close on Android
 When the Android shell receives a withdrawal through UnifiedPush (OpenSpec `reminders`, a completed task withdraws its reminder notifications), it SHALL close every reminder notification it shows for the task or series the withdrawal names, time and location reminders alike, including an urgent reminder's alarm and its alarm screen, and SHALL show nothing. Other notifications SHALL stay. When it closed one, the shell SHALL refresh in the background so its schedule and widgets follow the completion.
 
+A phone without UnifiedPush SHALL follow too: the Android shell SHALL list `withdraw-reminders`, in the visible app and in a background run, and SHALL close each time reminder's notification the web app names as completed ("Withdrawn reminders close on the iPhone") whose reminder fired at or before that completion, with its alarm. A reminder that fired after the completion, such as a repeating task's next occurrence, SHALL stay. Offline, a completion made on the phone closes its notification at once and one made elsewhere closes it once the phone has synced; handing the same completions again closes nothing more.
+
 #### Scenario: Completed on the computer
 - **WHEN** a reminder for "Call the dentist" shows on the phone and the user completes the task on a computer
 - **THEN** the phone's notification closes without a sound, and its Done can no longer complete the task again
@@ -1114,6 +1116,18 @@ When the Android shell receives a withdrawal through UnifiedPush (OpenSpec `remi
 #### Scenario: Nothing showing
 - **WHEN** the phone that completed the task receives the withdrawal and shows no notification for it
 - **THEN** nothing happens and no background run starts
+
+#### Scenario: Completed in the app without UnifiedPush
+- **WHEN** a reminder for "Call the dentist" shows on a phone without UnifiedPush and the user completes the task in the app, online or offline
+- **THEN** the notification closes
+
+#### Scenario: Completed elsewhere without UnifiedPush
+- **WHEN** the same task is completed on a computer while the phone's app is closed
+- **THEN** the notification closes at the phone's next background refresh, or when the app is opened
+
+#### Scenario: The next occurrence without UnifiedPush
+- **WHEN** yesterday's occurrence of a daily task was completed and today's reminder shows
+- **THEN** today's notification stays
 
 ### Requirement: Viewing images and PDFs on Android
 In the Android shell, a file the web app saves whose type is an image other than SVG, or a PDF, SHALL open in the app on the phone that views that type instead of the save dialog. That app SHALL get read access to a copy of that one file in the app's cache and to nothing else, and nothing SHALL be written to Downloads or another shared folder. The shell SHALL delete the copy when the app is in front again, before it shows another file, and at app start. When no app on the phone views the type, the save dialog SHALL open as before. A file the server sends as `application/octet-stream`, and a file the user chose to Download, SHALL get the save dialog. For a file the web app holds on the device, it SHALL hand Download to a shell as `application/octet-stream`.
@@ -1234,7 +1248,7 @@ The web app SHALL hand a shell that lists `withdraw-reminders` the reminders of 
 - **THEN** the alarm stops once the app has synced the completion
 
 #### Scenario: A shell without the capability
-- **WHEN** the web app runs in the Android app or a browser
+- **WHEN** the web app runs in a browser or in an app version that does not list the capability
 - **THEN** it hands over no withdrawals
 
 ### Requirement: The Today widget's ring
