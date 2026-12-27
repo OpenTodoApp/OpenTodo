@@ -8560,5 +8560,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Siempre muestra un campo en cada tarea; Oculto lo deja fuera de Añadir. Igual en todos tus dispositivos.",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Convierte un correo en tarea. Descarga el complemento de este servidor y añádelo en Outlook desde un archivo.",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook solo carga complementos por https. Abre OpenTodo por https para descargarlo."
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook solo carga complementos por https. Abre OpenTodo por https para descargarlo.",
+  "Add the email text": "Añadir el texto del correo"
 }

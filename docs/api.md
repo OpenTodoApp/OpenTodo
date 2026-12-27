@@ -1831,12 +1831,12 @@ Branding is refused on a demo instance like every server setting.
 
 ### Outlook add-in
 
-Each server offers its own Outlook add-in ([guide](outlook.md)): a manifest made for the server's origin and the static pages Outlook loads. The add-in opens the capture screen, `/share?title=…&text=…&url=…&via=outlook`; it calls no API.
+Each server offers its own Outlook add-in ([guide](outlook.md)): a manifest made for the server's origin and the static pages Outlook loads. The add-in opens the capture screen, `/outlook/open.html?title=…&text=…&url=…&via=outlook`, which goes on to `/share` with the same query; the message's text, when Outlook gives it, travels to that window by Outlook's messaging and session storage, never in the address. It calls no API.
 
 | Route | Does |
 | --- | --- |
 | `GET /outlook/manifest.xml` | Signed in. The add-in only (XML) manifest naming this server's origin for every page and icon, with an id derived from the origin (the same on every download). `Content-Disposition: attachment`. 409 `outlook_needs_https` when the origin is not https |
-| `GET /outlook/{file}`: `command.html`, `command.js`, `done.html`, `done.js`, `icon-{16,25,32,48,64,80,128}.png` | Public and static. Their own Content-Security-Policy allows Microsoft's `office.js` CDN and lets only Outlook on the web's origins frame them; any other name is 404 |
+| `GET /outlook/{file}`: `command.html`, `command.js`, `open.html`, `open.js`, `done.html`, `done.js`, `icon-{16,25,32,48,64,80,128}.png` | Public and static. Their own Content-Security-Policy allows Microsoft's `office.js` CDN and lets only Outlook on the web's origins frame them; any other name is 404 |
 
 ### Server themes
 
