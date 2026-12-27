@@ -139,6 +139,13 @@ export interface Task extends TaskFields {
    */
   assignee_id: string | null
   /**
+   * The other people assigned besides `assignee_id` (OpenSpec change
+   * multiple-assignees, design D1): member account ids, written as one whole list.
+   * Ask `taskPeople`/`isAssignedTo` in `lib/people.ts`, never `assignee_id` alone.
+   * Rows stored before the field read as undefined.
+   */
+  co_assignees?: string[]
+  /**
    * Section of the task's project or null (OpenSpec `board-view`). A reference to a
    * deleted section, a section of another project or one not received yet is shown
    * as "No section" and never repaired by a write (design D3).

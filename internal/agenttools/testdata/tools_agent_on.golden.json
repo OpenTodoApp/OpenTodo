@@ -903,6 +903,18 @@
                   "maxItems": 50,
                   "type": "array"
                 },
+                "co_assignees": {
+                  "description": "The other people the task is assigned to besides assignee, each named like assignee; the whole list. [] or null clears it.",
+                  "items": {
+                    "maxLength": 320,
+                    "type": "string"
+                  },
+                  "maxItems": 19,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
                 "day_part": {
                   "description": "The part of the day the task belongs to: morning, afternoon or evening (This Evening); null for any time. Sets evening too; wins over evening when both are sent.",
                   "enum": [
@@ -1232,6 +1244,18 @@
                   },
                   "maxItems": 50,
                   "type": "array"
+                },
+                "co_assignees": {
+                  "description": "The other people the task is assigned to besides assignee, each named like assignee; the whole list. [] or null clears it.",
+                  "items": {
+                    "maxLength": 320,
+                    "type": "string"
+                  },
+                  "maxItems": 19,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
                 },
                 "day_part": {
                   "description": "The part of the day the task belongs to: morning, afternoon or evening (This Evening); null for any time. Sets evening too; wins over evening when both are sent.",

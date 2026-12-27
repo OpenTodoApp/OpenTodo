@@ -450,8 +450,9 @@ func (r *resolver) resolve(op Op) (scope, reason string, err error) {
 			}
 		}
 	}
-	if op.Entity == "task" && op.Field == "rotation" {
-		// Every person who takes turns must be assignable (chore-rotation D1).
+	if op.Entity == "task" && (op.Field == "rotation" || op.Field == "co_assignees") {
+		// Every person who takes turns, and every co-assignee, must be assignable
+		// (chore-rotation D1, multiple-assignees D1).
 		for _, id := range idList(op.Value) {
 			ok, err := r.canBeAssigned(scope, id)
 			if err != nil {

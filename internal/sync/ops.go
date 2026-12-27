@@ -164,6 +164,11 @@ var Schema = map[string]map[string]Field{
 		// Account id of the assignee or null (OpenSpec change task-assignment);
 		// additive. Apply checks it against the task scope's membership at receipt.
 		"assignee_id": {Kind: kNullableString, Default: `null`},
+		// The other people assigned besides assignee_id (OpenSpec change
+		// multiple-assignees, design D1): plaintext member ids written as one whole
+		// list, checked against membership at receipt like the assignee. The task's
+		// people are the union; an older client that knows only assignee_id leaves it.
+		"co_assignees": {Kind: kIDList, Default: `[]`},
 		// Section of the task's project or null (OpenSpec change board-view);
 		// additive. A reference to a deleted, foreign or unknown section is a
 		// display rule on clients ("No section"), never rejected on the sync path.
