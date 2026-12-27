@@ -35,6 +35,12 @@ final class TaskSheetSurface: ObservableObject {
         self.later = later
     }
 
+    /// A sheet drawn as it is, with no channel: the kit gallery's photographs.
+    convenience init(showing sheet: ShellTaskSheet) {
+        self.init()
+        self.sheet = sheet
+    }
+
     func attach(_ ch: SurfaceChannel?) {
         if ch === channel { return }
         close()
@@ -121,7 +127,8 @@ import SwiftUI
 struct TaskSheetView: View {
     @ObservedObject var surface: TaskSheetSurface
     @Environment(\.kit) private var kit
-    @State private var title = ""
+    /// The title as typed; nil shows the view's.
+    @State private var title: String?
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -145,15 +152,14 @@ struct TaskSheetView: View {
                 }
                 .padding(.bottom, 12)
             }
-            .onAppear { title = s.title }
-            .onChange(of: s.id) { _ in title = s.title }
-            .onChange(of: s.title) { t in if !focused { title = t } }
+            .onChange(of: s.id) { _ in title = nil }
+            .onChange(of: s.title) { _ in if !focused { title = nil } }
         }
     }
 
     private func commit() {
         if focused { focused = false }
-        surface.rename(title)
+        if let title { surface.rename(title) }
     }
 
     @ViewBuilder
@@ -165,7 +171,7 @@ struct TaskSheetView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
             } else {
-                TextField(s.words.title, text: $title, axis: .vertical)
+                TextField(s.words.title, text: Binding(get: { title ?? s.title }, set: { title = $0 }), axis: .vertical)
                     .kitFont(Tokens.TypeScale.h2).foregroundColor(kit.color("textStrong"))
                     .lineLimit(1...4)
                     .focused($focused)
