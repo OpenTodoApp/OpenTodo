@@ -8510,5 +8510,16 @@
   "The current address stops working at once. Apps that call it need the new one.": "يتوقف العنوان الحالي عن العمل فورًا. تحتاج التطبيقات التي تستدعيه إلى العنوان الجديد.",
   "This routine is off. Turn it on first.": "هذا الروتين متوقف. شغّله أولًا.",
   "When an app calls its address": "عندما يستدعي تطبيق عنوانه",
-  "when an app calls its address": "عندما يستدعي تطبيق عنوانه"
+  "when an app calls its address": "عندما يستدعي تطبيق عنوانه",
+  "Nearby|tasks": "بالقرب",
+  "Go to Nearby": "الانتقال إلى بالقرب",
+  "Distance": "المسافة",
+  "Nothing within {distance}.": "لا شيء ضمن {distance}.",
+  "Open Locations": "فتح المواقع",
+  "See what you can do around you.": "اطّلع على ما يمكنك فعله من حولك.",
+  "The position was not shared.": "لم تتم مشاركة الموقع.",
+  "Update position": "تحديث الموقع",
+  "Use my position": "استخدام موقعي",
+  "Widen to {distance}": "التوسيع إلى {distance}",
+  "Your position stays on this device.": "يبقى موقعك على هذا الجهاز."
 }

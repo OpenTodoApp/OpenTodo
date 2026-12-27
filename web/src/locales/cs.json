@@ -8510,5 +8510,16 @@
   "The current address stops working at once. Apps that call it need the new one.": "Současná adresa okamžitě přestane fungovat. Aplikace, které ji volají, potřebují novou.",
   "This routine is off. Turn it on first.": "Tato rutina je vypnutá. Nejdřív ji zapněte.",
   "When an app calls its address": "Když aplikace zavolá její adresu",
-  "when an app calls its address": "když aplikace zavolá její adresu"
+  "when an app calls its address": "když aplikace zavolá její adresu",
+  "Nearby|tasks": "Poblíž",
+  "Go to Nearby": "Přejít na Poblíž",
+  "Distance": "Vzdálenost",
+  "Nothing within {distance}.": "Nic do {distance}.",
+  "Open Locations": "Otevřít Místa",
+  "See what you can do around you.": "Podívejte se, co můžete udělat ve svém okolí.",
+  "The position was not shared.": "Poloha nebyla sdílena.",
+  "Update position": "Aktualizovat polohu",
+  "Use my position": "Použít moji polohu",
+  "Widen to {distance}": "Rozšířit na {distance}",
+  "Your position stays on this device.": "Vaše poloha zůstává v tomto zařízení."
 }

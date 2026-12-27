@@ -8510,5 +8510,16 @@
   "The current address stops working at once. Apps that call it need the new one.": "現在のアドレスはすぐに使えなくなります。呼び出しているアプリには新しいアドレスが必要です。",
   "This routine is off. Turn it on first.": "このルーティンはオフです。先にオンにしてください。",
   "When an app calls its address": "アプリがアドレスを呼び出したとき",
-  "when an app calls its address": "アプリがアドレスを呼び出したとき"
+  "when an app calls its address": "アプリがアドレスを呼び出したとき",
+  "Nearby|tasks": "近く",
+  "Go to Nearby": "近くへ移動",
+  "Distance": "距離",
+  "Nothing within {distance}.": "{distance} 以内には何もありません。",
+  "Open Locations": "場所を開く",
+  "See what you can do around you.": "周りでできることを見てみましょう。",
+  "The position was not shared.": "位置情報が共有されませんでした。",
+  "Update position": "位置情報を更新",
+  "Use my position": "現在地を使う",
+  "Widen to {distance}": "{distance} に広げる",
+  "Your position stays on this device.": "位置情報はこのデバイスから出ません。"
 }

@@ -8510,5 +8510,16 @@
   "The current address stops working at once. Apps that call it need the new one.": "当前地址会立即失效。调用它的应用需要新地址。",
   "This routine is off. Turn it on first.": "此例行流程已关闭。请先开启。",
   "When an app calls its address": "当应用调用其地址时",
-  "when an app calls its address": "当应用调用其地址时"
+  "when an app calls its address": "当应用调用其地址时",
+  "Nearby|tasks": "附近",
+  "Go to Nearby": "前往“附近”",
+  "Distance": "距离",
+  "Nothing within {distance}.": "{distance} 内没有任务。",
+  "Open Locations": "打开“地点”",
+  "See what you can do around you.": "看看你身边可以做什么。",
+  "The position was not shared.": "未共享位置。",
+  "Update position": "更新位置",
+  "Use my position": "使用我的位置",
+  "Widen to {distance}": "扩大到 {distance}",
+  "Your position stays on this device.": "你的位置只保留在此设备上。"
 }

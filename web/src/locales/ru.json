@@ -8510,5 +8510,16 @@
   "The current address stops working at once. Apps that call it need the new one.": "Текущий адрес сразу перестаёт работать. Приложениям, которые его вызывают, нужен новый.",
   "This routine is off. Turn it on first.": "Эта рутина выключена. Сначала включите её.",
   "When an app calls its address": "Когда приложение вызывает её адрес",
-  "when an app calls its address": "когда приложение вызывает её адрес"
+  "when an app calls its address": "когда приложение вызывает её адрес",
+  "Nearby|tasks": "Рядом",
+  "Go to Nearby": "Перейти в «Рядом»",
+  "Distance": "Расстояние",
+  "Nothing within {distance}.": "Ничего в радиусе {distance}.",
+  "Open Locations": "Открыть «Места»",
+  "See what you can do around you.": "Посмотрите, что можно сделать поблизости.",
+  "The position was not shared.": "Местоположение не передано.",
+  "Update position": "Обновить местоположение",
+  "Use my position": "Использовать моё местоположение",
+  "Widen to {distance}": "Расширить до {distance}",
+  "Your position stays on this device.": "Ваше местоположение остаётся на этом устройстве."
 }

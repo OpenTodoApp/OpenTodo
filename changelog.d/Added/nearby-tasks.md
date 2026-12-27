@@ -1,0 +1,1 @@
+- **Nearby: what you can do around you.** A new list in More shows the open tasks whose location is within 500 m, 2 km or 5 km of you, nearest first and grouped by place, for errands without a date. Your position stays on the device. On a phone you can put it in the tab bar.

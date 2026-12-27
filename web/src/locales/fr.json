@@ -8510,5 +8510,16 @@
   "The current address stops working at once. Apps that call it need the new one.": "L’adresse actuelle cesse de fonctionner aussitôt. Les apps qui l’appellent ont besoin de la nouvelle.",
   "This routine is off. Turn it on first.": "Cette routine est désactivée. Active-la d’abord.",
   "When an app calls its address": "Quand une app appelle son adresse",
-  "when an app calls its address": "quand une app appelle son adresse"
+  "when an app calls its address": "quand une app appelle son adresse",
+  "Nearby|tasks": "À proximité",
+  "Go to Nearby": "Aller à À proximité",
+  "Distance": "Distance",
+  "Nothing within {distance}.": "Rien à moins de {distance}.",
+  "Open Locations": "Ouvrir les lieux",
+  "See what you can do around you.": "Voyez ce que vous pouvez faire autour de vous.",
+  "The position was not shared.": "La position n’a pas été partagée.",
+  "Update position": "Mettre à jour la position",
+  "Use my position": "Utiliser ma position",
+  "Widen to {distance}": "Élargir à {distance}",
+  "Your position stays on this device.": "Votre position reste sur cet appareil."
 }

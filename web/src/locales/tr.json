@@ -8510,5 +8510,16 @@
   "The current address stops working at once. Apps that call it need the new one.": "Geçerli adres hemen çalışmayı bırakır. Onu çağıran uygulamaların yenisine ihtiyacı var.",
   "This routine is off. Turn it on first.": "Bu rutin kapalı. Önce aç.",
   "When an app calls its address": "Bir uygulama adresini çağırdığında",
-  "when an app calls its address": "bir uygulama adresini çağırdığında"
+  "when an app calls its address": "bir uygulama adresini çağırdığında",
+  "Nearby|tasks": "Yakında",
+  "Go to Nearby": "Yakında’ya git",
+  "Distance": "Mesafe",
+  "Nothing within {distance}.": "{distance} içinde hiçbir şey yok.",
+  "Open Locations": "Konumlar’ı aç",
+  "See what you can do around you.": "Çevrende neler yapabileceğini gör.",
+  "The position was not shared.": "Konum paylaşılmadı.",
+  "Update position": "Konumu güncelle",
+  "Use my position": "Konumumu kullan",
+  "Widen to {distance}": "{distance} olarak genişlet",
+  "Your position stays on this device.": "Konumun bu cihazda kalır."
 }

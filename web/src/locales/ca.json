@@ -8510,5 +8510,16 @@
   "The current address stops working at once. Apps that call it need the new one.": "L’adreça actual deixa de funcionar a l’instant. Les apps que la criden necessiten la nova.",
   "This routine is off. Turn it on first.": "Aquesta rutina està desactivada. Activa-la primer.",
   "When an app calls its address": "Quan una app crida la seva adreça",
-  "when an app calls its address": "quan una app crida la seva adreça"
+  "when an app calls its address": "quan una app crida la seva adreça",
+  "Nearby|tasks": "A prop",
+  "Go to Nearby": "Ves a A prop",
+  "Distance": "Distància",
+  "Nothing within {distance}.": "Res a menys de {distance}.",
+  "Open Locations": "Obre Llocs",
+  "See what you can do around you.": "Mira què pots fer al teu voltant.",
+  "The position was not shared.": "No s’ha compartit la ubicació.",
+  "Update position": "Actualitza la ubicació",
+  "Use my position": "Utilitza la meva ubicació",
+  "Widen to {distance}": "Amplia a {distance}",
+  "Your position stays on this device.": "La teva ubicació es queda en aquest dispositiu."
 }

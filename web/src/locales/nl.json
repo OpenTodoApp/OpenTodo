@@ -8510,5 +8510,16 @@
   "The current address stops working at once. Apps that call it need the new one.": "Het huidige adres werkt meteen niet meer. Apps die het aanroepen, hebben het nieuwe nodig.",
   "This routine is off. Turn it on first.": "Deze routine staat uit. Zet haar eerst aan.",
   "When an app calls its address": "Als een app het adres aanroept",
-  "when an app calls its address": "als een app het adres aanroept"
+  "when an app calls its address": "als een app het adres aanroept",
+  "Nearby|tasks": "In de buurt",
+  "Go to Nearby": "Ga naar In de buurt",
+  "Distance": "Afstand",
+  "Nothing within {distance}.": "Niets binnen {distance}.",
+  "Open Locations": "Locaties openen",
+  "See what you can do around you.": "Zie wat je hier in de buurt kunt doen.",
+  "The position was not shared.": "De locatie is niet gedeeld.",
+  "Update position": "Locatie bijwerken",
+  "Use my position": "Mijn locatie gebruiken",
+  "Widen to {distance}": "Uitbreiden naar {distance}",
+  "Your position stays on this device.": "Je locatie blijft op dit apparaat."
 }

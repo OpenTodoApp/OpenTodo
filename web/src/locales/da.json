@@ -8510,5 +8510,16 @@
   "The current address stops working at once. Apps that call it need the new one.": "Den nuværende adresse holder op med at virke med det samme. Apps, der kalder den, skal have den nye.",
   "This routine is off. Turn it on first.": "Denne rutine er slået fra. Slå den til først.",
   "When an app calls its address": "Når en app kalder dens adresse",
-  "when an app calls its address": "når en app kalder dens adresse"
+  "when an app calls its address": "når en app kalder dens adresse",
+  "Nearby|tasks": "I nærheden",
+  "Go to Nearby": "Gå til I nærheden",
+  "Distance": "Afstand",
+  "Nothing within {distance}.": "Intet inden for {distance}.",
+  "Open Locations": "Åbn lokationer",
+  "See what you can do around you.": "Se, hvad du kan gøre omkring dig.",
+  "The position was not shared.": "Placeringen blev ikke delt.",
+  "Update position": "Opdater placering",
+  "Use my position": "Brug min placering",
+  "Widen to {distance}": "Udvid til {distance}",
+  "Your position stays on this device.": "Din placering bliver på denne enhed."
 }
