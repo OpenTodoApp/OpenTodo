@@ -156,17 +156,13 @@ describe('live channel lifecycle', () => {
     expect(FakeEventSource.instances).toHaveLength(1)
   })
 
-  it('does not connect while offline', async () => {
+  it('connects even when the browser says offline, and keeps trying', async () => {
     vi.stubGlobal('navigator', { onLine: false })
     startSync()
-    await settle(50)
-    expect(FakeEventSource.instances).toHaveLength(0)
-    await tick(30_000)
-    expect(FakeEventSource.instances).toHaveLength(0)
-    // The network returns: connect right away.
-    vi.stubGlobal('navigator', { onLine: true })
-    ;(globalThis.window as unknown as EventTarget).dispatchEvent(new Event('online'))
-    await until(() => FakeEventSource.instances.length === 1, 'a connection after online')
+    await until(() => FakeEventSource.instances.length === 1, 'a connection despite the hint')
+    FakeEventSource.last.fail()
+    await tick(1_100)
+    await until(() => FakeEventSource.instances.length === 2, 'the reconnection')
   })
 })
 
@@ -973,6 +969,34 @@ describe('what counts as offline (client-sync-robustness)', () => {
     await syncNow()
     expect(syncCalls).toHaveBeenCalledTimes(2)
     expect(syncSnapshot().state).toBe('idle')
+  })
+
+  it('syncs while navigator.onLine is stuck on false (Android WebView)', async () => {
+    vi.stubGlobal('navigator', { onLine: false })
+    await createTask({ title: 'made on the phone' })
+    expect(await db.outbox.count()).toBeGreaterThan(0)
+    await syncNow()
+    expect(syncCalls).toHaveBeenCalled()
+    expect(syncSnapshot()).toMatchObject({ state: 'idle', pending: 0 })
+    expect(await db.outbox.count()).toBe(0)
+  })
+
+  it('really offline: stays offline, keeps the change, and syncs without an online event', async () => {
+    vi.stubGlobal('navigator', { onLine: false })
+    await createTask({ title: 'made in a tunnel' })
+    const queued = await db.outbox.count()
+    syncCalls.mockImplementationOnce((async () => { throw new NetworkError() }) as never)
+    startSync()
+    await tick(300)
+    await until(() => syncCalls.mock.calls.length >= 1, 'the first attempt')
+    await settle()
+    expect(syncSnapshot().state).toBe('offline')
+    expect(await db.outbox.count()).toBe(queued)
+    await tick(1_100)
+    await until(() => syncCalls.mock.calls.length >= 2, 'the retry')
+    await until(() => syncSnapshot().state === 'idle', 'the retry to finish')
+    expect(syncSnapshot().pending).toBe(0)
+    expect(await db.outbox.count()).toBe(0)
   })
 })
 

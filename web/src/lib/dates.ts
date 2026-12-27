@@ -427,6 +427,8 @@ export interface ResolvedDateTime {
   date: 'system' | 'DM' | 'MD' | 'iso'
   /** Order used to read numeric dates such as 3/11 (the forced order, else the locale's). */
   order: 'DM' | 'MD' | 'YMD'
+  /** A forced day-month order's numeric separator: `.` for day-month-dots (27.12.2026, #3733), else `/`. */
+  sep?: '.' | '/'
   /** How times are written: due times stay `HH:MM` on `system`; instants follow the locale. */
   time: 'system' | '12h' | '24h'
   /** Whether a time is shown on a 12-hour clock (the locale's choice on `system`). */
@@ -484,10 +486,11 @@ let version = 0
 
 /** Fills in `system` values. Unknown values are read as `system` (lib/userPrefs). */
 export function resolveDateTime(prefs: DateTimePrefs, sys: SystemDateTime = systemDateTime()): ResolvedDateTime {
-  const date = prefs.date_format === 'day-month' ? 'DM' : prefs.date_format === 'month-day' ? 'MD' : prefs.date_format === 'iso' ? 'iso' : 'system'
+  const date = prefs.date_format === 'day-month' || prefs.date_format === 'day-month-dots' ? 'DM' : prefs.date_format === 'month-day' ? 'MD' : prefs.date_format === 'iso' ? 'iso' : 'system'
   return {
     date,
     order: date === 'DM' || date === 'MD' ? date : date === 'iso' ? 'YMD' : sys.order,
+    ...(prefs.date_format === 'day-month-dots' ? { sep: '.' as const } : {}),
     time: prefs.time_format === '12h' || prefs.time_format === '24h' ? prefs.time_format : 'system',
     hour12: prefs.time_format === '12h' ? true : prefs.time_format === '24h' ? false : sys.hour12,
     weekStart: WEEK_START[prefs.week_start] ?? sys.weekStart,
@@ -553,7 +556,7 @@ export function monthName(iso: string, style: 'long' | 'short' = 'long', withYea
 /**
  * A calendar date (`YYYY-MM-DD`) as text.
  * - compact: `14 Oct` / `Oct 14` (a year is added outside the current year)
- * - numeric: `14/10/2026` / `10/14/2026`
+ * - numeric: `14/10/2026` / `10/14/2026` (`14.10.2026` with day-month-dots)
  * - long: `Wed 14 Oct` / `Wed, Oct 14` (the reminder list)
  * - heading: `Wednesday 14 Oct` / `Wednesday, Oct 14` (date group headings; a year is added outside the current year, #3548)
  * - full: `Wednesday 14 October` / `Wednesday, October 14` (the display's date, display-mode)
@@ -582,7 +585,8 @@ export function formatDate(iso: string, style: DateStyle, p: ResolvedDateTime = 
   const longMonth = style === 'full' || style === 'dayMonth'
   const noYear = longMonth
   if (style === 'numeric') {
-    return p.date === 'DM' ? `${pad(day)}/${pad(dt.getMonth() + 1)}/${year}` : `${pad(dt.getMonth() + 1)}/${pad(day)}/${year}`
+    const sep = p.sep ?? '/'
+    return p.date === 'DM' ? `${pad(day)}${sep}${pad(dt.getMonth() + 1)}${sep}${year}` : `${pad(dt.getMonth() + 1)}/${pad(day)}/${year}`
   }
   // The forced order is the locale's own: let Intl write it, with the language's
   // punctuation ("3. Nov." in German, "3 nov." in French).

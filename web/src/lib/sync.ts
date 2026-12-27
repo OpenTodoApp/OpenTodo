@@ -10,7 +10,7 @@ import { bumpLocalEpoch, db, entityTables, getMeta, localEpoch, setMeta, tableOf
 import { ensureFeedBaselines } from './feed'
 import { CLOCK_OFFSET_META, hlcObserveServerTime, hlcOffset } from './hlc'
 import { restampSkewed, splitClockSkew } from './clockSkew'
-import { applyOps, getDeviceId, onLocalMutation, readField } from './ops'
+import { applyOps, getDeviceId, onLocalMutation, readField, reconcileHeldNotes, type HeldNotes } from './ops'
 import { followSharedDueChanges } from './reminders'
 import { refreshNotifications } from './notifications'
 import { dropUnconfirmed, forgetRejected, storeMemberships, type RejectedNotice } from './sharing'
@@ -219,6 +219,7 @@ export function syncNow(): Promise<void> {
   return current
 }
 
+/** What the browser says; it can be wrong, so it never decides whether to try. */
 function isOffline(): boolean {
   return !platform.network.online()
 }
@@ -306,10 +307,6 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
     const pending = (await db.outbox.count()) + (await heldCount())
     alive()
     publish({ pending })
-    if (isOffline()) {
-      publish({ state: 'offline' })
-      return
-    }
     // End-to-end encryption (OpenSpec e2ee, design D5): a device without the key
     // of an encrypted account neither pulls nor pushes.
     // The same while the server has lost the key record (encryption-state-integrity).
@@ -319,7 +316,10 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
       publish({ state: 'locked', error: null })
       return
     }
-    publish({ state: 'syncing', error: null })
+    // `navigator.onLine` is only a hint: an Android WebView can keep saying false after
+    // the network is back, and no `online` event follows. So the exchange always asks
+    // the server; the hint only keeps "Offline" on screen until an answer arrives.
+    publish({ state: isOffline() ? 'offline' : 'syncing', error: null })
     const device = await getDeviceId()
     alive()
     // Ops a server limit held back (multi-tenant-host D5) are offered again
@@ -335,6 +335,8 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
     let received = needNotifications
     let skewRounds = 0
     let seriesOps: Op[] = []
+    // The notes of a long pull, reconciled after its last page (#3762).
+    const heldNotes: HeldNotes = new Map()
     // The requests still to send from one read of the outbox (sync-batch-groups):
     // each carries whole entities, since the server places an entity by the
     // request that first carries it. Ops queued meanwhile go in the next plan.
@@ -421,8 +423,14 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
       alive()
       if (res.memberships) await storeMemberships(res.memberships)
       alive()
-      await applyOps(incoming.ops, { wire: incoming.wire })
+      // A page of a long pull holds its notes; the last page reconciles them all.
+      const longPull = res.hasMore || heldNotes.size > 0
+      await applyOps(incoming.ops, { wire: incoming.wire, ...(longPull ? { holdNotes: heldNotes } : {}) })
       alive()
+      if (!res.hasMore && heldNotes.size > 0) {
+        await reconcileHeldNotes(heldNotes)
+        alive()
+      }
       if (res.ops.length > 0) {
         received = true
         perfMarkAfterPaint(REMOTE_APPLIED)
@@ -579,7 +587,7 @@ function reportFailure(err: unknown): void {
     publish({ state: 'locked', error: null })
     return
   }
-  if (isTransientNetworkError(err) || isOffline()) {
+  if (isTransientNetworkError(err)) {
     // No answer (the network failed, or the request timed out): offline, and
     // the exchange is tried again with backoff. Any other TypeError is a bug
     // and shows as an error, not as "offline" (client-sync-robustness).
@@ -746,11 +754,9 @@ function connectLive(): void {
     clearTimeout(reconnectTimer)
     reconnectTimer = null
   }
-  // Pointless while offline; the `online` handler calls us again.
-  if (isOffline()) return
   void getDeviceId().then(
     (device) => {
-      if (!started || !leader || source || isOffline() || quiet()) return
+      if (!started || !leader || source || quiet()) return
       const es = new EventSource(`${EVENTS_PATH}?device=${encodeURIComponent(device)}`)
       source = es
       openTimer = setTimeout(() => failLive(es), OPEN_TIMEOUT_MS)
