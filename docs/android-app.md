@@ -235,7 +235,7 @@ Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Ca
 
 **Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace, in the order you chose for it, with the same circles; tap the header to open the Inbox.
 
-**Project** lists one [project's](projects.md) open tasks in the project's order, each with its date, and the same circles. When you add it, pick the project it shows; to switch, tap the project's name at the top of the widget and pick another, without opening the app. Each Project widget keeps its own project, so you can have one per project. The picker also lists your [saved views](saved-views.md) under **Views**. It shows the first 20 tasks; **+ N more** opens the project in the app.
+**Project** lists one [project's](projects.md) open tasks in the project's order, each with its date, and the same circles. When you add it, pick the project it shows; to switch, tap the project's name at the top of the widget and pick another, without opening the app. Each Project widget keeps its own project, so you can have one per project. The picker also lists your [saved views](saved-views.md) under **Views**; a view's tasks show their project under the title. It shows the first 20 tasks; **+ N more** opens the project in the app.
 
 In all four, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and under the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
 
