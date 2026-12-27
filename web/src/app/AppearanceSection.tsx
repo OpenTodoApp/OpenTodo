@@ -15,7 +15,7 @@
 import { type DragEvent, type KeyboardEvent, type ReactNode, Suspense, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useFeatures } from '../lib/features'
-import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, type FixedDestination, moveDestination, PROMOTABLE, type Promotable, readAppearance, readHiddenDestinations, readSidebarCounts, setAppearance, setCustomAccent, setDestinationShown, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
+import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, type HideablePrimary, moveDestination, PROMOTABLE, type Promotable, readAppearance, readHiddenDestinations, readSidebarCounts, readSidebarScheduleShown, setAppearance, setCustomAccent, setDestinationShown, setPromoted, setSidebarCounts, setSidebarScheduleShown, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
 import { useUserPrefsRow } from '../lib/localData'
 import type { ThemeModePref, UserPrefs } from '../lib/types'
 import { Badge, Button, ErrorText, Icon, IconButton, LazyAccentPicker, Popover, Select, SettingRow, SettingsSection, Skeleton, Switch, ActionMenu } from '../ui'
@@ -284,9 +284,11 @@ export interface SidebarViewProps {
   promoted: readonly Promotable[]
   onPromote: (id: Promotable, on: boolean) => void
   /** Default-primary destinations hidden into More (sidebar-hide-all-items, #3292). */
-  hidden?: readonly FixedDestination[]
-  /** Shows or hides any destination in the list; falls back to `onPromote` for promotable ones. */
+  hidden?: readonly HideablePrimary[]
+  /** Shows or hides any optional destination in the list; falls back to `onPromote` for promotable ones. */
   onToggle?: (id: DestinationId, on: boolean) => void
+  /** Whether the bottom Schedule box is shown in the sidebar (only while Calendar is on, #3292). */
+  schedule?: { on: boolean; onChange: (on: boolean) => void }
   /** Open Loops first: the method fixes the sidebar, so the list is disabled and kept. */
   arranged?: boolean
   /** The sidebar counts preference (appearance-preferences "Sidebar counts preference"). */
@@ -300,10 +302,11 @@ export interface SidebarViewProps {
 
 /**
  * The sidebar card (app-shell "Sidebar structure", sidebar-polish D1, D3, sidebar-hide-all-items):
- * the counts choice, then every destination that can be primary in the user's order, each with a
- * drag handle (Alt+↑ and Alt+↓ on it), a show/hide switch, and Move up / Move down in its menu.
+ * the counts choice, the optional bottom Schedule box switch, then every destination that can be
+ * primary in the user's order, each with a drag handle (Alt+↑ and Alt+↓ on it), Move up / Move down
+ * in its menu, and a show/hide switch on every optional destination (all except Inbox).
  */
-export function SidebarView({ promoted, onPromote, hidden = [], onToggle, arranged = false, counts = 'today', onCounts, order = [...FIXED_DESTINATIONS, ...PROMOTABLE], onMove }: SidebarViewProps) {
+export function SidebarView({ promoted, onPromote, hidden = [], onToggle, schedule, arranged = false, counts = 'today', onCounts, order = [...FIXED_DESTINATIONS, ...PROMOTABLE], onMove }: SidebarViewProps) {
   const [announce, setAnnounce] = useState('')
   const [dragId, setDragId] = useState<DestinationId | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -338,6 +341,10 @@ export function SidebarView({ promoted, onPromote, hidden = [], onToggle, arrang
         <SettingRow id="sidebar-counts" {...rowCopy('sidebar', 'counts')}
           control={<Segmented label={t('Sidebar counts')} items={SIDEBAR_COUNTS} labels={COUNTS_LABEL} value={counts} onChange={onCounts} testId="sidebar-counts" />} />
       )}
+      {schedule && (
+        <SettingRow id="sidebar-schedule" {...rowCopy('sidebar', 'schedule')} htmlFor="sidebar-schedule-switch"
+          control={<Switch id="sidebar-schedule-switch" checked={schedule.on} onChange={schedule.onChange} label={rowCopy('sidebar', 'schedule').label} hideLabel />} />
+      )}
       <div className="py-3" id="sidebar-destinations" tabIndex={-1} data-setting-row="sidebar-destinations">
         <p id="sidebar-destinations-label" className="text-body font-medium text-default">{rowCopy('sidebar', 'destinations').label}</p>
         <p className="mt-0.5 mb-2 text-meta text-muted">{rowCopy('sidebar', 'destinations').description}</p>
@@ -345,19 +352,24 @@ export function SidebarView({ promoted, onPromote, hidden = [], onToggle, arrang
           {order.map((id, i) => {
             const name = destinationLabel(id)
             const promotable = (PROMOTABLE as readonly string[]).includes(id)
-            const shown = promotable ? promoted.includes(id as Promotable) : !hidden.includes(id as FixedDestination)
+            const optional = id !== 'inbox'
+            const shown = promotable ? promoted.includes(id as Promotable) : !hidden.includes(id as HideablePrimary)
             const toggle = (on: boolean) => (onToggle ? onToggle(id, on) : promotable ? onPromote(id as Promotable, on) : undefined)
             const ghost = dragId === id ? 'opacity-50' : '' // tone-lint-allow: the dragged destination's ghost
             return (
-              <li data-drag-id="nav-destination" key={id} id={`sidebar-${id}`} data-setting-row={`sidebar-${id}`} data-destination-row={id}
-                tabIndex={-1} draggable={!arranged && !!onMove} onDragStart={() => setDragId(id)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, id)}
+              <li data-drag-id="nav-destination" key={id} id={optional ? `sidebar-${id}` : undefined} data-setting-row={optional ? `sidebar-${id}` : undefined} data-destination-row={id}
+                tabIndex={optional ? -1 : undefined} draggable={!arranged && !!onMove} onDragStart={() => setDragId(id)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, id)}
                 className={`flex items-center gap-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-focus ${ghost}`}>
                 {onMove && (
                   <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name })} size="sm" className="shrink-0 cursor-grab" data-destination-handle disabled={arranged} onKeyDown={(e) => onHandleKey(e, id)} />
                 )}
-                <label htmlFor={`sidebar-switch-${id}`} className="min-w-0 flex-1 truncate text-body text-default">{name}</label>
-                <Switch id={`sidebar-switch-${id}`} checked={shown} disabled={arranged} onChange={toggle}
-                  label={t('Show {name} among the primary items', { name })} hideLabel />
+                {optional
+                  ? <label htmlFor={`sidebar-switch-${id}`} className="min-w-0 flex-1 truncate text-body text-default">{name}</label>
+                  : <span className="min-w-0 flex-1 truncate text-body text-default">{name}</span>}
+                {optional && (
+                  <Switch id={`sidebar-switch-${id}`} checked={shown} disabled={arranged} onChange={toggle}
+                    label={t('Show {name} among the primary items', { name })} hideLabel />
+                )}
                 {onMove && !arranged && (
                   <ActionMenu label={t('Menu for {name}', { name })} title={name} groups={[{ items: [
                     { kind: 'action', id: 'up', label: t('Move up'), icon: 'arrow-up', disabled: i === 0, reason: t('Already first'), onSelect: () => act(move(id, -1, false)) },
@@ -427,6 +439,7 @@ export function SidebarSection() {
   const on = useFeatures()
   return <SidebarView promoted={value.sidebar ?? []} hidden={readHiddenDestinations(row)}
     onPromote={(id, on) => act(setPromoted(row, id, on))} onToggle={(id, on) => act(setDestinationShown(row, id, on))}
+    schedule={on('calendar') ? { on: readSidebarScheduleShown(row), onChange: (v) => act(setSidebarScheduleShown(row, v)) } : undefined}
     counts={readSidebarCounts(row)} onCounts={(v) => act(setSidebarCounts(v))}
     order={destinationsIn(destinationOrder(row), on)} onMove={loaded ? (id, delta) => moveDestination(row, id, delta) : undefined} />
 }

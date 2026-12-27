@@ -4,7 +4,7 @@
 // at the bottom, and the destinations, views, projects and labels share one scroller.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { setDestinationShown, setPromoted } from '../lib/appearance'
+import { setDestinationShown, setPromoted, setSidebarScheduleShown } from '../lib/appearance'
 import { rememberCalendarMode } from '../lib/calendarMode'
 import { db } from '../lib/db'
 import { ensureFeedBaselines } from '../lib/feed'
@@ -296,6 +296,12 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
     expect(moreButton(r.container).getAttribute('aria-current')).toBe('true')
     await setDestinationShown(await db.userPrefs.get('me'), 'anytime', true)
     await waitFor(() => primaryOf(r.container).includes('anytime'), 'Anytime restored to primary')
+    // Hiding the bottom Schedule box removes it completely instead of only collapsing it (#3292).
+    expect(r.container.querySelector('[data-sidebar-schedule]')).not.toBeNull()
+    await setSidebarScheduleShown(await db.userPrefs.get('me'), false)
+    await waitFor(() => r.container.querySelector('[data-sidebar-schedule]') === null, 'Schedule box hidden')
+    await setSidebarScheduleShown(await db.userPrefs.get('me'), true)
+    await waitFor(() => r.container.querySelector('[data-sidebar-schedule]') !== null, 'Schedule box restored')
     await r.unmount()
   })
 

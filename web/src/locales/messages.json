@@ -19216,6 +19216,9 @@
   "Show to AI apps": [
     "web/src/app/people/PersonPage.tsx"
   ],
+  "Show today's schedule at the bottom of the sidebar.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Show welcome note": [
     "web/src/app/AboutSection.tsx"
   ],
