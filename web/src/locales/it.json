@@ -8535,5 +8535,10 @@
   "Slipped today": "Passo falso oggi",
   "e.g. No soda": "es. Niente bibite",
   "slipped": "passo falso",
-  "Use an https link with {lat} and {lon}.": "Usa un link https con {lat} e {lon}."
+  "Use an https link with {lat} and {lon}.": "Usa un link https con {lat} e {lon}.",
+  "Always": "Sempre",
+  "If set": "Se impostato",
+  "Hidden": "Nascosto",
+  "Customise fields…": "Personalizza i campi…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "Sempre mostra un campo in ogni attività, Nascosto lo toglie da Aggiungi. Uguale su tutti i tuoi dispositivi."
 }

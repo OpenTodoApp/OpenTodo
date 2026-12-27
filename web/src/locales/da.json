@@ -8535,5 +8535,10 @@
   "Slipped today": "Tilbagefald i dag",
   "e.g. No soda": "f.eks. Ingen sodavand",
   "slipped": "tilbagefald",
-  "Use an https link with {lat} and {lon}.": "Brug et https-link med {lat} og {lon}."
+  "Use an https link with {lat} and {lon}.": "Brug et https-link med {lat} og {lon}.",
+  "Always": "Altid",
+  "If set": "Hvis udfyldt",
+  "Hidden": "Skjult",
+  "Customise fields…": "Tilpas felter…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "Altid viser et felt på hver opgave, Skjult holder det ude af Tilføj. Det samme på alle dine enheder."
 }

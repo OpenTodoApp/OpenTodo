@@ -8535,5 +8535,10 @@
   "Slipped today": "Heute ausgerutscht",
   "e.g. No soda": "z. B. Keine Limonade",
   "slipped": "ausgerutscht",
-  "Use an https link with {lat} and {lon}.": "Verwende einen https-Link mit {lat} und {lon}."
+  "Use an https link with {lat} and {lon}.": "Verwende einen https-Link mit {lat} und {lon}.",
+  "Always": "Immer",
+  "If set": "Wenn gesetzt",
+  "Hidden": "Ausgeblendet",
+  "Customise fields…": "Felder anpassen…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "Immer zeigt ein Feld bei jeder Aufgabe, Ausgeblendet hält es aus Hinzufügen heraus. Gleich auf all deinen Geräten."
 }

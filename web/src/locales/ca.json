@@ -8535,5 +8535,10 @@
   "Slipped today": "Relliscada avui",
   "e.g. No soda": "p. ex. Sense refrescos",
   "slipped": "relliscada",
-  "Use an https link with {lat} and {lon}.": "Fes servir un enllaç https amb {lat} i {lon}."
+  "Use an https link with {lat} and {lon}.": "Fes servir un enllaç https amb {lat} i {lon}.",
+  "Always": "Sempre",
+  "If set": "Si té valor",
+  "Hidden": "Amagat",
+  "Customise fields…": "Personalitza els camps…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "Sempre mostra un camp a cada tasca; Amagat el treu d’Afegeix. Igual a tots els teus dispositius."
 }

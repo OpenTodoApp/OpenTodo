@@ -8535,5 +8535,10 @@
   "Slipped today": "Wpadka dzisiaj",
   "e.g. No soda": "np. Bez napojów gazowanych",
   "slipped": "wpadka",
-  "Use an https link with {lat} and {lon}.": "Użyj linku https z {lat} i {lon}."
+  "Use an https link with {lat} and {lon}.": "Użyj linku https z {lat} i {lon}.",
+  "Always": "Zawsze",
+  "If set": "Gdy ustawione",
+  "Hidden": "Ukryte",
+  "Customise fields…": "Dostosuj pola…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "Zawsze pokazuje pole przy każdym zadaniu, Ukryte usuwa je z menu Dodaj. Tak samo na wszystkich Twoich urządzeniach."
 }

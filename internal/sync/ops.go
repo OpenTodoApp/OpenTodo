@@ -972,6 +972,14 @@ var Schema = map[string]map[string]Field{
 		// the default bar; clients show an unknown or unavailable entry as the
 		// first default place the bar lacks, and keep the stored value.
 		"tab_bar": {Kind: kString, Default: `""`},
+		// The fields of a task and how they show (OpenSpec change task-fields,
+		// design D1): a comma-separated list of do, sector, start, deadline,
+		// reminder, repeat, priority, estimate, energy, assignee, blocked-by,
+		// location, labels, project, section and parent in the person's order,
+		// each prefixed "+" (always shown), "-" (hidden from Add) or nothing (shown
+		// once set). Empty is the default layout; clients ignore and keep ids they
+		// do not know. Settings, never content: not encrypted.
+		"task_fields": {Kind: kString, Default: `""`},
 		// Countdown presets (OpenSpec change focus-everywhere, design D5): a
 		// comma-separated list of up to four whole minutes (5-180) shown as
 		// chips in the Countdown dialog; clients read an empty or unreadable

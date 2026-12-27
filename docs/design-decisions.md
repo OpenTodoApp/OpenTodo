@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-27 | A person lays out a task's fields in Settings → Appearance → Layout → Task details → Fields (each Always, If set or Hidden, in their order), reached from Customise fields… at the end of Add; with nothing chosen every surface is unchanged. Editing the layout in the panel itself and pins in the Add menu were not chosen. | `task-fields`, #3727 |
 | 2026-12-27 | Every list ends with a folded Completed group, shown until hidden in its Display options. One line "n completed · Show" at the end of a list that hides them was rejected as the default: the person who asked did not know there was something to turn on. A board's Completed column stays hidden until chosen. | `completed-everywhere` |
 | 2026-12-26 | A workspace's own look (themes, background picture, tab title) is set in Settings → Workspaces → General, "Your look in …", each row starting as "Same as Appearance". A "For: workspace" switch on top of Appearance and an automatic look from the workspace colour were rejected. | `workspace-look`, #3478 |
 | 2026-12-26 | A board card can show its task's picture as a full-width cover above the title ("A · Copertina piena"), opt-in per project and personal, from the board's menu; the first image is the cover unless one is chosen in the task's attachments. A 56 px strip and a 44 px thumbnail beside the title were not chosen. | `board-covers`, #3459 |

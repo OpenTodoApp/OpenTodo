@@ -8535,5 +8535,10 @@
   "Slipped today": "Vandaag uitgegleden",
   "e.g. No soda": "bijv. Geen frisdrank",
   "slipped": "uitgegleden",
-  "Use an https link with {lat} and {lon}.": "Gebruik een https-link met {lat} en {lon}."
+  "Use an https link with {lat} and {lon}.": "Gebruik een https-link met {lat} en {lon}.",
+  "Always": "Altijd",
+  "If set": "Indien ingesteld",
+  "Hidden": "Verborgen",
+  "Customise fields…": "Velden aanpassen…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "Altijd toont een veld bij elke taak, Verborgen houdt het uit Toevoegen. Hetzelfde op al je apparaten."
 }

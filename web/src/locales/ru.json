@@ -8535,5 +8535,10 @@
   "Slipped today": "Сегодня срыв",
   "e.g. No soda": "напр. Без газировки",
   "slipped": "срыв",
-  "Use an https link with {lat} and {lon}.": "Используйте ссылку https с {lat} и {lon}."
+  "Use an https link with {lat} and {lon}.": "Используйте ссылку https с {lat} и {lon}.",
+  "Always": "Всегда",
+  "If set": "Если задано",
+  "Hidden": "Скрыто",
+  "Customise fields…": "Настроить поля…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "«Всегда» показывает поле в каждой задаче, «Скрыто» убирает его из «Добавить». Одинаково на всех ваших устройствах."
 }

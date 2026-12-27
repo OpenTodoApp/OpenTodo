@@ -3,7 +3,9 @@ import { useState } from 'react'
 import { FIXED_DESTINATIONS, PROMOTABLE, type Appearance, type DestinationId, type Promotable, type SidebarCounts } from '../lib/appearance'
 import { deriveAccent } from '../lib/accentDerive'
 import type { TextSize } from '../lib/textSize'
-import { AppearanceView, SidebarView } from './AppearanceSection'
+import { AppearanceView, SidebarView, TaskDetailsView } from './AppearanceSection'
+import { TaskFieldsView } from './TaskFieldsSettings'
+import { defaultLayout, type FieldLayout, taskFieldsOf } from '../lib/taskFields'
 import { TabBarView, type PlaceOption } from './TabBarSettings'
 import type { TabPlace } from '../lib/tabBar'
 import type { IconName } from '../ui'
@@ -53,3 +55,12 @@ const OPTIONS: (PlaceOption & { icon: IconName })[] = [
 ]
 export const TabBarDefault: StoryObj = { render: () => <TabBarCard /> }
 export const TabBarChosen: StoryObj = { render: () => <TabBarCard chosen /> }
+
+/** Task details with Fields (task-fields D5): the layout as the person left it, Start, Do, Deadline and Labels always, Energy hidden. */
+function TaskDetailsCard({ chosen = false }: { chosen?: boolean }) {
+  const [layout, setLayout] = useState<FieldLayout>(chosen ? taskFieldsOf({ task_fields: '+start,+do,+deadline,+labels,reminder,project,-energy,-location' }) : defaultLayout())
+  return <TaskDetailsView value="panel" onChange={() => {}}
+    fields={<TaskFieldsView layout={layout} onChange={(l) => setLayout({ ...l, chosen: true })} onReset={() => setLayout(defaultLayout())} />} />
+}
+export const TaskFieldsDefault: StoryObj = { render: () => <TaskDetailsCard /> }
+export const TaskFieldsChosen: StoryObj = { render: () => <TaskDetailsCard chosen /> }

@@ -1900,6 +1900,7 @@
   "Already first": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/TabBarSettings.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/ui/MoveHandle.tsx"
   ],
@@ -1918,6 +1919,7 @@
   "Already last": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/TabBarSettings.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/ui/MoveHandle.tsx"
   ],
@@ -1959,6 +1961,12 @@
   ],
   "Alternative text": [
     "web/src/app/editorImage.tsx"
+  ],
+  "Always": [
+    "web/src/app/TaskFieldsSettings.tsx"
+  ],
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Always the same note, chosen by hand": [
     "web/src/lib/rules/sentence.ts"
@@ -2531,6 +2539,7 @@
   "Assignee": [
     "web/src/app/AssigneePicker.tsx",
     "web/src/app/ParseChips.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
@@ -2940,6 +2949,7 @@
     "web/src/lib/listGroups.ts"
   ],
   "Blocked by": [
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/lib/facets.ts"
@@ -5092,6 +5102,9 @@
   "Customise": [
     "web/src/app/ThemeRow.tsx"
   ],
+  "Customise fields…": [
+    "web/src/app/task-detail/CustomiseFields.tsx"
+  ],
   "Customize themes…": [
     "web/src/app/BrandingPanel.tsx",
     "web/src/app/ThemeRow.tsx"
@@ -5333,6 +5346,7 @@
   ],
   "Deadline": [
     "web/src/app/ParseChips.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/assistant/ItemEditor.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/calendar/DeadlineMarker.tsx",
@@ -5964,6 +5978,7 @@
     "web/src/app/locations/NearbyView.tsx"
   ],
   "Do": [
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Do date": [
@@ -6712,6 +6727,7 @@
   ],
   "Energy": [
     "web/src/app/ParseChips.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/TokenSuggest.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -6860,6 +6876,7 @@
   "Estimate": [
     "web/src/app/EstimateField.tsx",
     "web/src/app/ParseChips.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/review/BentoSlots.tsx",
@@ -7437,6 +7454,7 @@
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/FieldsGroup.tsx",
+    "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Fields every project of this workspace has, before its own. At most {max} fields.": [
@@ -8729,6 +8747,9 @@
     "web/src/ui/AccentPicker.tsx",
     "web/src/ui/ColourField.tsx"
   ],
+  "Hidden": [
+    "web/src/app/TaskFieldsSettings.tsx"
+  ],
   "Hidden from Today": [
     "web/src/app/calendar/HideEventActions.tsx"
   ],
@@ -9001,6 +9022,9 @@
   ],
   "If it is on your mind, it goes in the Inbox.": [
     "web/src/lib/method/vocabulary.json"
+  ],
+  "If set": [
+    "web/src/app/TaskFieldsSettings.tsx"
   ],
   "If {email} has an account on this server, they get an invitation to accept.": [
     "web/src/app/WorkspaceMembers.tsx",
@@ -9827,7 +9851,7 @@
     "web/src/app/AgentAccessRow.tsx"
   ],
   "Keep completed tasks in place": [
-    "web/src/app/ProjectHeader.tsx"
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Keep dates in titles": [
     "web/src/lib/settingsCopy.ts"
@@ -9999,6 +10023,7 @@
     "web/src/app/LabelPicker.tsx",
     "web/src/app/LabelsPage.tsx",
     "web/src/app/Sidebar.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/TokenSuggest.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
@@ -10681,6 +10706,7 @@
     "web/src/lib/push.ts"
   ],
   "Location": [
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/locations/LocationEditor.tsx",
     "web/src/app/task-detail/Facets.tsx",
@@ -11177,7 +11203,8 @@
   ],
   "Menu for {name}": [
     "web/src/app/AppearanceSection.tsx",
-    "web/src/app/TabBarSettings.tsx"
+    "web/src/app/TabBarSettings.tsx",
+    "web/src/app/TaskFieldsSettings.tsx"
   ],
   "Merge": [
     "web/src/app/LabelsView.tsx"
@@ -11414,6 +11441,7 @@
   "Move down": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/TabBarSettings.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/locations/PlacesView.tsx",
@@ -11567,6 +11595,7 @@
   "Move up": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/TabBarSettings.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/locations/PlacesView.tsx",
@@ -11591,6 +11620,7 @@
   "Move {name} (Alt+Up or Alt+Down)": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/FieldsDialog.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/task-detail/RotationEditor.tsx",
     "web/src/app/task-detail/subtaskOrder.ts"
   ],
@@ -14613,6 +14643,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Parent task": [
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/lib/rules/sentence.ts"
@@ -15231,6 +15262,7 @@
     "web/src/app/ImportScreen.tsx",
     "web/src/app/ParseChips.tsx",
     "web/src/app/RuleEditor.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/TokenSuggest.tsx",
     "web/src/app/assistant/ItemEditor.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
@@ -15347,6 +15379,7 @@
     "web/src/app/ParseChips.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/ShareCapture.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/ThemeAbout.tsx",
     "web/src/app/TrashView.tsx",
     "web/src/app/TriageView.tsx",
@@ -16073,6 +16106,7 @@
   "Reminder": [
     "web/src/app/ParseChips.tsx",
     "web/src/app/ReminderToasts.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/quickadd/LineReminderPanel.tsx",
     "web/src/app/task-detail/Facets.tsx",
@@ -16391,6 +16425,7 @@
   ],
   "Repeat": [
     "web/src/app/RemindersField.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/WhenControl.tsx",
@@ -16589,6 +16624,7 @@
   "Reset": [
     "web/src/app/PrioritiesSettings.tsx",
     "web/src/app/TabBarSettings.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/WorkspaceLook.tsx",
     "web/src/app/focus/FocusSettings.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
@@ -17523,6 +17559,7 @@
   ],
   "Section": [
     "web/src/app/RuleEditor.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -18216,7 +18253,6 @@
     "web/src/app/notes/NotePageDialog.tsx"
   ],
   "Show completed tasks": [
-    "web/src/app/ProjectHeader.tsx",
     "web/src/app/calendar/CalendarCompletedToggle.tsx"
   ],
   "Show connections": [
@@ -18980,6 +19016,7 @@
   "Start": [
     "web/src/app/ParseChips.tsx",
     "web/src/app/RuleEditor.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/assistant/ItemEditor.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/calendar/EventEditor.tsx",
@@ -22149,6 +22186,7 @@
   ],
   "Time sector": [
     "web/src/app/ParseChips.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/task-detail/SectorChoice.tsx",
     "web/src/app/task-detail/WhenControl.tsx",
@@ -28740,6 +28778,7 @@
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/LabelsView.tsx",
     "web/src/app/TabBarSettings.tsx",
+    "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/task-detail/RotationEditor.tsx",
     "web/src/app/task-detail/subtaskOrder.ts"
   ],

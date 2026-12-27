@@ -8535,5 +8535,10 @@
   "“{title}” completed": "“{title}” завершено",
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "“{title}” знаходиться в проєкті, до якого надано інший доступ; Завдання може чекати лише на завдання, до яких поділилися таким самим чином",
   "“{title}” reopened": "“{title}” знову відкрито",
-  "⤼ Skip": "⤼ Пропустити"
+  "⤼ Skip": "⤼ Пропустити",
+  "Always": "Завжди",
+  "If set": "Якщо задано",
+  "Hidden": "Приховано",
+  "Customise fields…": "Налаштувати поля…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "«Завжди» показує поле в кожному завданні, «Приховано» прибирає його з «Додати». Однаково на всіх ваших пристроях."
 }

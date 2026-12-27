@@ -8535,5 +8535,10 @@
   "Slipped today": "Snedsteg i dag",
   "e.g. No soda": "t.ex. ingen läsk",
   "slipped": "snedsteg",
-  "Use an https link with {lat} and {lon}.": "Använd en https-länk med {lat} och {lon}."
+  "Use an https link with {lat} and {lon}.": "Använd en https-länk med {lat} och {lon}.",
+  "Always": "Alltid",
+  "If set": "Om angivet",
+  "Hidden": "Dold",
+  "Customise fields…": "Anpassa fält…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "Alltid visar ett fält på varje uppgift, Dold håller det borta från Lägg till. Samma på alla dina enheter."
 }

@@ -8535,5 +8535,10 @@
   "Slipped today": "今日已破戒",
   "e.g. No soda": "例如：不喝汽水",
   "slipped": "破戒",
-  "Use an https link with {lat} and {lon}.": "请使用包含 {lat} 和 {lon} 的 https 链接。"
+  "Use an https link with {lat} and {lon}.": "请使用包含 {lat} 和 {lon} 的 https 链接。",
+  "Always": "始终显示",
+  "If set": "有值时显示",
+  "Hidden": "隐藏",
+  "Customise fields…": "自定义字段…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "“始终显示”会在每个任务中显示该字段，“隐藏”则不在“添加”中提供。在你的所有设备上相同。"
 }

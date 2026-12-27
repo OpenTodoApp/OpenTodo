@@ -8535,5 +8535,10 @@
   "Slipped today": "زلة اليوم",
   "e.g. No soda": "مثلاً: بلا مشروبات غازية",
   "slipped": "زلة",
-  "Use an https link with {lat} and {lon}.": "استخدم رابط https يحتوي على {lat} و{lon}."
+  "Use an https link with {lat} and {lon}.": "استخدم رابط https يحتوي على {lat} و{lon}.",
+  "Always": "دائمًا",
+  "If set": "عند التعيين",
+  "Hidden": "مخفي",
+  "Customise fields…": "تخصيص الحقول…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "«دائمًا» يُظهر الحقل في كل مهمة، و«مخفي» يُبقيه خارج «إضافة». الإعداد نفسه على كل أجهزتك."
 }

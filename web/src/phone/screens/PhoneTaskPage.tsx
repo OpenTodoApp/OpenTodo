@@ -109,17 +109,25 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
   const fixed = (x: Fact) => readOnly || (x.id === 'origin' && !!f.parts.get('origin')?.fixed)
   // What the task has, as rows (task-facts-set-only); a fact picked from Add is a row while its sheet is open.
   // Do, Reminder and Project are always rows on a phone (calm-mobile D3); the rest only once set, from Add details.
-  const always = (x: Fact) => !readOnly && ALWAYS.has(x.id)
-  const schedule = f.schedule.filter((x) => f.shows(x) || always(x) || (x.id === 'due' && dating)).map((x) => shown(x, fixed(x)))
-  // The desktop column's order: details, labels, then where the task is.
-  const details = f.details.filter(f.shows).map((x) => shown(x, fixed(x)))
+  // With the person's layout (task-fields D4) its Always fields replace these, in one card in their order.
+  const always = (x: Fact) => !readOnly && !f.ordered && ALWAYS.has(x.id)
   const labels = f.m.labels
-  if (f.labelsShown) {
-    details.push({ id: 'labels', label: t('Labels'), icon: 'tag', fixed: readOnly, tone: labels.length ? undefined : 'text-faint',
-      value: labels.length ? <span className="flex min-w-0 flex-wrap justify-end gap-1">{labels.map((l) => <LabelChip key={l.id} label={l} />)}</span> : t('Add labels') })
+  const labelFact: FactModel = { id: 'labels', label: t('Labels'), icon: 'tag', fixed: readOnly, tone: labels.length ? undefined : 'text-faint',
+    value: labels.length ? <span className="flex min-w-0 flex-wrap justify-end gap-1">{labels.map((l) => <LabelChip key={l.id} label={l} />)}</span> : t('Add labels') }
+  let schedule: FactModel[] = []
+  const details: FactModel[] = []
+  if (f.ordered) {
+    const rows = f.ordered.map((x) => (x === 'labels' ? labelFact : shown(x, fixed(x))))
+    if (dating && !rows.some((x) => x.id === 'due')) rows.unshift(shown(f.schedule.find((x) => x.id === 'due')!, false))
+    details.push(...rows)
+  } else {
+    schedule = f.schedule.filter((x) => f.shows(x) || always(x) || (x.id === 'due' && dating)).map((x) => shown(x, fixed(x)))
+    // The desktop column's order: details, labels, then where the task is.
+    details.push(...f.details.filter(f.shows).map((x) => shown(x, fixed(x))))
+    if (f.labelsShown) details.push(labelFact)
+    details.push(...f.where.filter((x) => f.shows(x) || always(x)).map((x) => shown(x, fixed(x))))
   }
-  details.push(...f.where.filter((x) => f.shows(x) || always(x)).map((x) => shown(x, fixed(x))))
-  const offers = f.offers.map((g) => ({ ...g, offers: g.offers.filter((o) => !ALWAYS.has(o.id)) }))
+  const offers = f.offers.map((g) => ({ ...g, offers: g.offers.filter((o) => f.ordered || !ALWAYS.has(o.id)) }))
 
   const openFact = (id: string) => {
     if (id === 'due' && !readOnly) { setDating(true); return }
@@ -140,7 +148,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
         backLabel={nav.backLabel}
         schedule={schedule} details={details} openFact={dating ? 'due' : f.pe.open} factAnchor={f.pe.partRef} factsRef={f.m.section}
         add={!locked && (
-          <AddFactMenu groups={offers} attachTo={task.id} label={t('Add details')} onPick={(id) => (id === 'due' ? setDating(true) : f.add(id))}
+          <AddFactMenu groups={offers} attachTo={task.id} customise label={t('Add details')} onPick={(id) => (id === 'due' ? setDating(true) : f.add(id))}
             trigger={<><Icon name="plus" size="md" className="text-muted" /><span>{t('Add details')}</span></>}
             triggerClassName={`${FACT_ROW} text-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus`} />
         )}

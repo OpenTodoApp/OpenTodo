@@ -8535,5 +8535,10 @@
   "Slipped today": "Écart aujourd’hui",
   "e.g. No soda": "p. ex. Pas de soda",
   "slipped": "écart",
-  "Use an https link with {lat} and {lon}.": "Utilise un lien https avec {lat} et {lon}."
+  "Use an https link with {lat} and {lon}.": "Utilise un lien https avec {lat} et {lon}.",
+  "Always": "Toujours",
+  "If set": "Si renseigné",
+  "Hidden": "Masqué",
+  "Customise fields…": "Personnaliser les champs…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "Toujours affiche un champ sur chaque tâche, Masqué le retire d’Ajouter. Le même réglage sur tous vos appareils."
 }

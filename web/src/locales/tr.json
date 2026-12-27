@@ -8535,5 +8535,10 @@
   "Slipped today": "Bugün ihlal edildi",
   "e.g. No soda": "örn. Gazlı içecek yok",
   "slipped": "ihlal edildi",
-  "Use an https link with {lat} and {lon}.": "{lat} ve {lon} içeren bir https bağlantısı kullanın."
+  "Use an https link with {lat} and {lon}.": "{lat} ve {lon} içeren bir https bağlantısı kullanın.",
+  "Always": "Her zaman",
+  "If set": "Ayarlıysa",
+  "Hidden": "Gizli",
+  "Customise fields…": "Alanları özelleştir…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "Her zaman, alanı her görevde gösterir; Gizli onu Ekle'nin dışında tutar. Tüm cihazlarınızda aynıdır."
 }

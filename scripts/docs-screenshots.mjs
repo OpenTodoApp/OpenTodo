@@ -996,6 +996,16 @@ const shots = [
     await go(p, demoBase, '/settings/general/tasks', () => p.locator('#tasks-complete-subtasks-switch').waitFor())
     await p.mouse.move(900, 600); await settle(p, 500)
   } },
+  // Task fields (task-fields): Settings → Appearance → Layout → Task details → Fields with Start and Deadline
+  // set to Always, as a person sets them. The layout syncs, so the scene resets it afterwards.
+  { name: 'task-fields', server: D, async run(p) {
+    await go(p, demoBase, '/settings/appearance/layout', () => p.locator('[data-task-fields]').waitFor())
+    for (const f of ['start', 'deadline']) await p.locator(`[data-task-field="${f}"] [role="radio"]`).first().click()
+    await p.locator('#task-fields').scrollIntoViewIfNeeded()
+    await p.mouse.move(900, 600); await settle(p, 500)
+  }, async after(p) {
+    await p.locator('[data-task-fields-reset]').click().catch(() => {})
+  } },
   { name: 'app-links', server: D, async run(p) {
     // Links to other apps (app-links): two schemes added through the page, as a person adds them.
     await go(p, demoBase, '/settings/integrations/app-links', () => p.locator('[data-app-link-input]').waitFor())

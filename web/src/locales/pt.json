@@ -8535,5 +8535,10 @@
   "Slipped today": "Deslize hoje",
   "e.g. No soda": "ex. Sem refrigerante",
   "slipped": "deslize",
-  "Use an https link with {lat} and {lon}.": "Usa um link https com {lat} e {lon}."
+  "Use an https link with {lat} and {lon}.": "Usa um link https com {lat} e {lon}.",
+  "Always": "Sempre",
+  "If set": "Se definido",
+  "Hidden": "Oculto",
+  "Customise fields…": "Personalizar campos…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "Sempre mostra um campo em cada tarefa; Oculto deixa-o fora de Adicionar. Igual em todos os seus dispositivos."
 }

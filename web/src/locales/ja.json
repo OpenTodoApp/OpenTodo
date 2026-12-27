@@ -8535,5 +8535,10 @@
   "Slipped today": "今日うっかり",
   "e.g. No soda": "例：炭酸飲料を飲まない",
   "slipped": "うっかり",
-  "Use an https link with {lat} and {lon}.": "{lat} と {lon} を含む https リンクを使ってください。"
+  "Use an https link with {lat} and {lon}.": "{lat} と {lon} を含む https リンクを使ってください。",
+  "Always": "常に表示",
+  "If set": "設定時のみ",
+  "Hidden": "非表示",
+  "Customise fields…": "フィールドをカスタマイズ…",
+  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": "「常に表示」はすべてのタスクに項目を表示し、「非表示」は「追加」から外します。すべてのデバイスで同じです。"
 }
