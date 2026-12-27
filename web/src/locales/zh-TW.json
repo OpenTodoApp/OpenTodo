@@ -8470,5 +8470,7 @@
   "You already waved today.": "你今天已經揮過手了。",
   "You are done today": "你今天已完成",
   "Use one of mine": "用我已有的習慣",
-  "With subtasks {duration}": "含子任務 {duration}"
+  "With subtasks {duration}": "含子任務 {duration}",
+  "All issues": "所有議題",
+  "All issues in these repositories": "這些儲存庫中的所有議題"
 }

@@ -8470,5 +8470,7 @@
   "You already waved today.": "لقد لوّحت اليوم بالفعل.",
   "You are done today": "أنجزتها أنت اليوم",
   "Use one of mine": "استخدام إحدى عاداتي",
-  "With subtasks {duration}": "مع المهام الفرعية {duration}"
+  "With subtasks {duration}": "مع المهام الفرعية {duration}",
+  "All issues": "كل المشكلات",
+  "All issues in these repositories": "كل المشكلات في هذه المستودعات"
 }

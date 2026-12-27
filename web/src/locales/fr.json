@@ -8470,5 +8470,7 @@
   "{name}’s habit is not shared right now.": "L’habitude de {name} n’est pas partagée en ce moment.",
   "You are done today": "C’est fait pour vous aujourd’hui",
   "Use one of mine": "Utiliser une des miennes",
-  "With subtasks {duration}": "Avec les sous-tâches {duration}"
+  "With subtasks {duration}": "Avec les sous-tâches {duration}",
+  "All issues": "Tous les tickets",
+  "All issues in these repositories": "Tous les tickets de ces dépôts"
 }

@@ -8470,5 +8470,7 @@
   "{name}’s habit is not shared right now.": "{name} alışkanlığını şu anda paylaşmıyor.",
   "You are done today": "Siz bugün yaptınız",
   "Use one of mine": "Benimkilerden birini kullan",
-  "With subtasks {duration}": "Alt görevlerle {duration}"
+  "With subtasks {duration}": "Alt görevlerle {duration}",
+  "All issues": "Tüm konular",
+  "All issues in these repositories": "Bu depolardaki tüm konular"
 }

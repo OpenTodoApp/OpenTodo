@@ -8470,5 +8470,7 @@
   "{name}’s habit is not shared right now.": "De gewoonte van {name} wordt nu niet gedeeld.",
   "You are done today": "Jij bent klaar voor vandaag",
   "Use one of mine": "Een van mij gebruiken",
-  "With subtasks {duration}": "Met subtaken {duration}"
+  "With subtasks {duration}": "Met subtaken {duration}",
+  "All issues": "Alle issues",
+  "All issues in these repositories": "Alle issues in deze repo’s"
 }

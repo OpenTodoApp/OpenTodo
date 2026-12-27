@@ -8470,5 +8470,7 @@
   "You already waved today.": "Сегодня вы уже помахали.",
   "You are done today": "У вас на сегодня готово",
   "Use one of mine": "Выбрать из моих",
-  "With subtasks {duration}": "С подзадачами {duration}"
+  "With subtasks {duration}": "С подзадачами {duration}",
+  "All issues": "Все задачи",
+  "All issues in these repositories": "Все задачи в этих репозиториях"
 }

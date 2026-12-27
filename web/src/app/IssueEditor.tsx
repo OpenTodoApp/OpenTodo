@@ -18,7 +18,7 @@ export interface IssueDraft {
   token: string
   name: string
   projectId: string | null
-  scope: 'assigned' | 'repositories'
+  scope: IssueConnection['filter']['scope']
   repositories: string
   labels: string
   mapLabels: boolean
@@ -34,6 +34,8 @@ export interface FieldErrorState {
 export const INTERVALS = [15, 30, 60, 360, 1440] as const
 const MAX_REPOSITORIES = 20
 const MAX_LABELS = 10
+/** Providers whose repositories can be listed whoever an issue is assigned to (issues.AllIssues). */
+const ALL_ISSUES: ReadonlySet<IssueProvider> = new Set<IssueProvider>(['github', 'gitlab', 'gitea'])
 
 export function newDraft(): IssueDraft {
   return { provider: 'github', host: providerInfo('github').host, token: '', name: '', projectId: null, scope: 'assigned', repositories: '', labels: '', mapLabels: false, interval: 30 }
@@ -54,7 +56,7 @@ export function draftError(d: IssueDraft): FieldErrorState | null {
     return { field: 'host', message: d.provider === 'github' || d.provider === 'gitlab' ? t('Enter the address of GitHub, GitLab or your own instance.') : t('Enter the address of your server.') }
   }
   if (!d.id && !d.token.trim()) return { field: 'token', message: t('Paste a personal access token.') }
-  if (d.scope === 'repositories' && list(d.repositories).length === 0) return { field: 'repositories', message: t('List at least one repository or project.') }
+  if (d.scope !== 'assigned' && list(d.repositories).length === 0) return { field: 'repositories', message: t('List at least one repository or project.') }
   if (list(d.repositories).length > MAX_REPOSITORIES) return { field: 'repositories', message: t('List at most {n} repositories or projects.', { n: MAX_REPOSITORIES }) }
   if (list(d.labels).length > MAX_LABELS) return { field: 'labels', message: t('List at most {n} labels.', { n: MAX_LABELS }) }
   return null
@@ -64,7 +66,7 @@ export function draftError(d: IssueDraft): FieldErrorState | null {
 export function draftBody(d: IssueDraft): IssueConnectionInput {
   const body: IssueConnectionInput = {
     host: d.host.trim(), name: d.name.trim(), project_id: d.projectId, map_labels: d.mapLabels, interval_minutes: d.interval,
-    filter: { scope: d.scope, repositories: d.scope === 'repositories' ? list(d.repositories) : [], labels: providerInfo(d.provider).labels ? list(d.labels) : [] },
+    filter: { scope: d.scope, repositories: d.scope !== 'assigned' ? list(d.repositories) : [], labels: providerInfo(d.provider).labels ? list(d.labels) : [] },
   }
   if (!providerInfo(d.provider).labels) body.map_labels = false
   if (!d.id) body.provider = d.provider
@@ -130,7 +132,7 @@ function WhereStep({ d, set, at }: { d: IssueDraft; set: (p: Partial<IssueDraft>
   const pick = (id: IssueProvider) => {
     const next = providerInfo(id)
     const keepHost = d.host.trim() !== '' && !PROVIDERS.some((p) => p.host === d.host)
-    set({ provider: id, host: next.fixed || !keepHost ? next.host : d.host, labels: next.labels ? d.labels : '', mapLabels: next.labels && d.mapLabels })
+    set({ provider: id, host: next.fixed || !keepHost ? next.host : d.host, labels: next.labels ? d.labels : '', mapLabels: next.labels && d.mapLabels, ...(d.scope === 'all' && !ALL_ISSUES.has(id) ? { scope: 'repositories' as const } : {}) })
   }
   const hostHint = d.provider === 'github' ? (fixedHost ? t('GitHub’s public service.') : t('gitlab.com or the address of your own instance.'))
     : d.provider === 'gitlab' ? t('gitlab.com or the address of your own instance.') : t('The address of your own server.')
@@ -159,9 +161,10 @@ function FilterFields({ d, set, at }: { d: IssueDraft; set: (p: Partial<IssueDra
         <Select aria-label={t('Which issues')} value={d.scope} onChange={(e) => set({ scope: e.target.value as IssueDraft['scope'] })}>
           <option value="assigned">{t('Assigned to you')}</option>
           <option value="repositories">{placesScopeLabel(info.places)}</option>
+          {ALL_ISSUES.has(d.provider) && <option value="all">{t('All issues in these repositories')}</option>}
         </Select>
       </Field>
-      {d.scope === 'repositories' && (
+      {d.scope !== 'assigned' && (
         <Field label={placesFieldLabel(info.places)} description={t('Comma-separated, up to {n}.', { n: MAX_REPOSITORIES })} error={at('repositories')}>
           <Input aria-label={placesFieldLabel(info.places)} placeholder={info.placesExample} value={d.repositories} onChange={(e) => set({ repositories: e.target.value })} />
         </Field>

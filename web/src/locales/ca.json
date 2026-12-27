@@ -8470,5 +8470,7 @@
   "{name}’s habit is not shared right now.": "L’hàbit de {name} no es comparteix ara mateix.",
   "You are done today": "Tu ja ho has fet avui",
   "Use one of mine": "Fes servir un dels meus",
-  "With subtasks {duration}": "Amb les subtasques {duration}"
+  "With subtasks {duration}": "Amb les subtasques {duration}",
+  "All issues": "Totes les incidències",
+  "All issues in these repositories": "Totes les incidències d'aquests repositoris"
 }

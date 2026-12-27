@@ -8470,5 +8470,7 @@
   "You already waved today.": "Du har redan vinkat i dag.",
   "You are done today": "Du är klar för i dag",
   "Use one of mine": "Använd en av mina",
-  "With subtasks {duration}": "Med deluppgifter {duration}"
+  "With subtasks {duration}": "Med deluppgifter {duration}",
+  "All issues": "Alla ärenden",
+  "All issues in these repositories": "Alla ärenden i de här repona"
 }

@@ -8470,5 +8470,7 @@
   "You already waved today.": "今日はもう手を振りました。",
   "You are done today": "あなたは今日達成",
   "Use one of mine": "自分の習慣を使う",
-  "With subtasks {duration}": "サブタスク込み {duration}"
+  "With subtasks {duration}": "サブタスク込み {duration}",
+  "All issues": "すべての Issue",
+  "All issues in these repositories": "これらのリポジトリのすべての Issue"
 }

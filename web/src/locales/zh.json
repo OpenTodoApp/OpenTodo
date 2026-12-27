@@ -8470,5 +8470,7 @@
   "{name}’s habit is not shared right now.": "{name} 的习惯目前未共享。",
   "You are done today": "你今天已完成",
   "Use one of mine": "用我已有的习惯",
-  "With subtasks {duration}": "含子任务 {duration}"
+  "With subtasks {duration}": "含子任务 {duration}",
+  "All issues": "所有议题",
+  "All issues in these repositories": "这些代码库中的所有议题"
 }
