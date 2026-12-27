@@ -8563,5 +8563,7 @@
   "Your apps": "Vaše aplikace",
   "Apps you connect to OpenTodo add themselves here.": "Aplikace, které připojíte k OpenTodo, se sem přidají samy.",
   "Use a web address, like https://read.example.com": "Použijte webovou adresu, například https://read.example.com",
-  "Only an app with its own API token can do this.": "To může udělat jen aplikace s vlastním tokenem API."
+  "Only an app with its own API token can do this.": "To může udělat jen aplikace s vlastním tokenem API.",
+  "{left} left of {total}": "Zbývá {left} z {total}",
+  "{total} estimated": "Odhad {total}"
 }

@@ -27901,6 +27901,9 @@
   "{label}: {kinds}": [
     "web/src/app/KindsMenu.tsx"
   ],
+  "{left} left of {total}": [
+    "web/src/app/task-detail/Subtasks.tsx"
+  ],
   "{mapped, plural, one {# colour was taken from the file} other {# colours were taken from the file}}; {derived, plural, one {# follows} other {# follow}} from them.": [
     "web/src/app/themes/ImportReport.tsx"
   ],
@@ -29400,6 +29403,9 @@
   ],
   "{total} completions by weekday and hour; most often on {day} at {hour}.": [
     "web/src/app/review/StatsView.tsx"
+  ],
+  "{total} estimated": [
+    "web/src/app/task-detail/Subtasks.tsx"
   ],
   "{tracked} tracked": [
     "web/src/lib/time.ts"
