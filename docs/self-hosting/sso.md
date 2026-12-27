@@ -74,10 +74,18 @@ Infrastructure-as-code setups can set these optional variables instead. Each one
 | `OPENTODO_OIDC_ISSUER` | Issuer URL (https) |
 | `OPENTODO_OIDC_CLIENT_ID` | Client id |
 | `OPENTODO_OIDC_CLIENT_SECRET` | Client secret |
+| `OPENTODO_OIDC_CLIENT_SECRET_FILE` | A file holding the client secret, such as a Docker secret, read at start; set only one of the two |
 | `OPENTODO_OIDC_DISPLAY_NAME` | Button label |
+| `OPENTODO_OIDC_SCOPES` | Scopes, separated by spaces; must include `openid` |
+| `OPENTODO_OIDC_ALLOW_PROVISION` | `true` or `false`: **Allow new accounts via SSO** |
 | `OPENTODO_OIDC_SSO_ONLY` | `true` or `false`; overrides the SSO-only switch (also the emergency switch, see below) |
+| `OPENTODO_OIDC_PROVIDER_LOGOUT` | `true` or `false`: [sign out of the provider too](#signing-out) |
+| `OPENTODO_OIDC_SYNC_PICTURES` | `true` or `false`: [profile pictures from the provider](#profile-pictures-from-the-provider) |
+| `OPENTODO_OIDC_TRUST_MISSING_EMAIL_VERIFIED` | `true` or `false`: **Accept new accounts without a confirmed email**. Set `true` only for a provider you control, where people cannot set their own address ([why](#providers-without-email_verified)) |
 
-The other switches (new accounts via SSO, provider sign-out, profile pictures, scopes) are set in the panel.
+An invalid value stops startup with a message naming the variable. When you remove a variable, the value last saved in Settings applies again.
+
+`OPENTODO_OIDC_ALLOW_PROVISION=false` does not close open sign-up: with `OPENTODO_ALLOW_SIGNUP=true`, new people can still get an account through the provider.
 
 ### Profile pictures from the provider
 
@@ -151,4 +159,4 @@ An installed app that signed in through the provider opens offline from its cach
 
 - The flow uses PKCE (S256), a single-use `state` and a `nonce`, kept in a signed, `HttpOnly`, `SameSite=Lax`, 10-minute cookie. The signing key is random per process.
 - Identity tokens are verified with the provider's published keys (refreshed when an unknown key id appears, at most every 10 seconds). Only RS256, RS384, RS512, PS256, PS384, PS512, ES256 and EdDSA are accepted; `none` and HMAC are refused; issuer, audience, expiry, issued-at and nonce are checked with 60 seconds of leeway.
-- The client secret is stored in `<data>/secrets/oidc.json` (mode 0600), not in the database, so database backups do not contain it. Backups exclude the secrets directory: after restoring onto a new host, enter the secret again (or set `OPENTODO_OIDC_CLIENT_SECRET`).
+- The client secret is stored in `<data>/secrets/oidc.json` (mode 0600), not in the database, so database backups do not contain it. Backups exclude the secrets directory: after restoring onto a new host, enter the secret again (or set `OPENTODO_OIDC_CLIENT_SECRET` or `OPENTODO_OIDC_CLIENT_SECRET_FILE`).

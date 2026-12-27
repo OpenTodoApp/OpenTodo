@@ -65,6 +65,16 @@ describe('SsoPanelView', () => {
     expect(formFrom({ ...settings, trustMissingEmailVerified: undefined }).trustMissingEmailVerified).toBe(false)
   })
 
+  it('locks the scopes and every switch managed by the environment', () => {
+    const keys = ['scopes', 'allowProvision', 'ssoOnly', 'providerLogout', 'syncPictures', 'trustMissingEmailVerified']
+    const s: OidcSettings = { ...settings, managedBy: { ...settings.managedBy, ...Object.fromEntries(keys.map((k) => [k, 'env' as const])) } }
+    const html = panel({ settings: s })
+    expect(html.match(/set by environment/g)?.length).toBe(keys.length)
+    expect(disabledCount(html) - disabledCount(panel())).toBe(5)
+    expect(Object.keys(saveInput(s, formFrom(s))).sort()).toEqual(['clientId', 'displayName', 'issuer'])
+    expect(Object.keys(saveInput(settings, formFrom(settings)))).toEqual(expect.arrayContaining(keys))
+  })
+
   it('warns when the redirect URI comes from the request', () => {
     expect(panel({ settings: { ...settings, baseUrlConfigured: false } })).toContain('set OPENTODO_BASE_URL')
   })

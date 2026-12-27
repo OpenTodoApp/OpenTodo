@@ -9,6 +9,7 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -170,7 +171,13 @@ type OIDCEnv struct {
 	ClientID     string
 	ClientSecret string
 	DisplayName  string
-	SSOOnly      *bool
+	Scopes       string
+
+	AllowProvision            *bool
+	SSOOnly                   *bool
+	ProviderLogout            *bool
+	SyncPictures              *bool
+	TrustMissingEmailVerified *bool
 }
 
 // DefaultTrashRetentionDays applies when OPENTODO_TRASH_RETENTION_DAYS is unset.
@@ -487,27 +494,51 @@ func (c *Config) loadTrashAndPush() error {
 	return nil
 }
 
-// loadOIDC reads the single sign-on overrides (OPENTODO_OIDC_*).
+// loadOIDC reads the single sign-on overrides (OPENTODO_OIDC_*). Only one of
+// the two client secret variables may be set.
 func (c *Config) loadOIDC() error {
 	c.OIDC = OIDCEnv{
 		Issuer:       strings.TrimRight(strings.TrimSpace(os.Getenv("OPENTODO_OIDC_ISSUER")), "/"),
 		ClientID:     strings.TrimSpace(os.Getenv("OPENTODO_OIDC_CLIENT_ID")),
 		ClientSecret: strings.TrimSpace(os.Getenv("OPENTODO_OIDC_CLIENT_SECRET")),
 		DisplayName:  strings.TrimSpace(os.Getenv("OPENTODO_OIDC_DISPLAY_NAME")),
+		Scopes:       strings.TrimSpace(os.Getenv("OPENTODO_OIDC_SCOPES")),
 	}
 	if c.OIDC.Issuer != "" {
 		if u, err := url.Parse(c.OIDC.Issuer); err != nil || u.Scheme != "https" || u.Host == "" {
 			return fmt.Errorf("OPENTODO_OIDC_ISSUER must be an https URL, got %q", c.OIDC.Issuer)
 		}
 	}
-	if v := strings.TrimSpace(os.Getenv("OPENTODO_OIDC_SSO_ONLY")); v != "" {
-		b, err := strconv.ParseBool(v)
-		if err != nil {
-			return fmt.Errorf("OPENTODO_OIDC_SSO_ONLY must be true or false, got %q", v)
+	if f := strings.TrimSpace(os.Getenv("OPENTODO_OIDC_CLIENT_SECRET_FILE")); f != "" {
+		if c.OIDC.ClientSecret != "" {
+			return fmt.Errorf("set only one of OPENTODO_OIDC_CLIENT_SECRET and OPENTODO_OIDC_CLIENT_SECRET_FILE")
 		}
-		c.OIDC.SSOOnly = &b
+		raw, err := os.ReadFile(f)
+		if err != nil {
+			return fmt.Errorf("OPENTODO_OIDC_CLIENT_SECRET_FILE: %w", err)
+		}
+		if c.OIDC.ClientSecret = strings.TrimSpace(string(raw)); c.OIDC.ClientSecret == "" {
+			return fmt.Errorf("OPENTODO_OIDC_CLIENT_SECRET_FILE: file %s is empty", f)
+		}
 	}
-	return nil
+	if s := c.OIDC.Scopes; s != "" && !slices.Contains(strings.Fields(s), "openid") {
+		return fmt.Errorf("OPENTODO_OIDC_SCOPES must be separated by spaces and include openid, got %q", s)
+	}
+	var err error
+	if c.OIDC.AllowProvision, err = optionalBool("OPENTODO_OIDC_ALLOW_PROVISION"); err != nil {
+		return err
+	}
+	if c.OIDC.SSOOnly, err = optionalBool("OPENTODO_OIDC_SSO_ONLY"); err != nil {
+		return err
+	}
+	if c.OIDC.ProviderLogout, err = optionalBool("OPENTODO_OIDC_PROVIDER_LOGOUT"); err != nil {
+		return err
+	}
+	if c.OIDC.SyncPictures, err = optionalBool("OPENTODO_OIDC_SYNC_PICTURES"); err != nil {
+		return err
+	}
+	c.OIDC.TrustMissingEmailVerified, err = optionalBool("OPENTODO_OIDC_TRUST_MISSING_EMAIL_VERIFIED")
+	return err
 }
 
 // loadDemo reads demo mode and its limits.
