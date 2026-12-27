@@ -29,7 +29,7 @@ Lists you used as a board (kanban) open as boards on this device.
 
 - Folders become parent projects; lists become projects inside them.
 - Board columns become sections.
-- Checklists become a task with one subtask per item; checked items are completed.
+- Checklists become a task with one subtask per item, and its text stays the description. Checked items are completed, and so are all items of a completed task.
 - Subtasks, tags, descriptions and priorities (high, medium, low, none become p1–p4).
 - Due dates and times as you saw them, all-day tasks as dates.
 - Reminders and repeat rules, when OpenTodo's [recurrence rules](../recurrence.md) can express them.
