@@ -921,7 +921,7 @@ jobs:
           working-directory: mobile/android
           # The kit gallery's photographs (native-kit 4.1): KitGalleryShots writes them on the emulator.
           script: |
-            adb logcat -c; (adb logcat -v time > /tmp/logcat.txt &) ; ./gradlew --no-daemon :app:connectedDebugAndroidTest; s=$?; adb pull /data/local/tmp/kit-gallery app/build/kit-gallery; mkdir -p app/build/kit-gallery; adb logcat -d -v time > app/build/kit-gallery/logcat-end.txt; cp /tmp/logcat.txt app/build/kit-gallery/logcat.txt || true; exit $s
+            adb logcat -c; (adb logcat -v time > /tmp/logcat.txt &) ; (while sleep 20; do date -u +%T; free -m | sed -n 2p; ps -eo rss,comm --sort=-rss | head -4 | tr '\\n' ' '; echo; done > /tmp/mem.txt &) ; ./gradlew --no-daemon :app:connectedDebugAndroidTest; s=$?; mkdir -p app/build/kit-gallery; timeout 60 adb pull /data/local/tmp/kit-gallery app/build/kit-gallery; cp /tmp/logcat.txt /tmp/mem.txt app/build/kit-gallery/ || true; sudo dmesg -T | tail -60 > app/build/kit-gallery/dmesg.txt || true; exit $s
       - name: Kit gallery contact sheet (Android)
         if: ${{ !cancelled() && hashFiles('mobile/android/app/build/kit-gallery/*.png') != '' }}
         run: |
