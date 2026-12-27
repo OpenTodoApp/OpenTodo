@@ -1,0 +1,157 @@
+// A person's page (OpenSpec change people, design D3 and D6, layout B): what is open
+// with them in the centre, who they are in a Details panel beside it. Where there is
+// no room for both, Open and Details switch.
+import { useMemo, useState, type ReactNode } from 'react'
+import { composing } from '../../lib/composeKey'
+import { t } from '../../lib/i18n'
+import { safeHref } from '../../lib/markdown'
+import { addTaskWith, deletePerson, pinPerson, setPersonRole } from '../../lib/personActions'
+import { openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
+import type { Person, PersonWay, Task } from '../../lib/types'
+import type { UndoableResult } from '../../lib/undoActions'
+import { Avatar, avatarHue, Button, DESKTOP_HEADER_QUERY, IconButton, Input, LinkButton, MenuItem, PageBody, PageHeader, SegmentedControl, type ActionItem, useMediaQuery } from '../../ui'
+import { act } from '../actionError'
+import { ListReorderContext, type ListReorder } from '../bulk/BulkActions'
+import { showUndoToast } from '../bulk/toastStore'
+import { TaskGroups, type TaskGroup } from '../method/TaskGroups'
+import { navigate } from '../router'
+import { PersonForm } from './PersonForm'
+import { openTasksWords, ROLE_LABEL } from './words'
+
+const NOTHING: OpenWith = { waiting: [], talk: [], about: [] }
+
+const run = (p: Promise<UndoableResult>) => act(p.then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))
+
+/** The line a task is added on: Enter adds it and keeps the line for the next one. */
+function AddLine({ label, onAdd, onClose }: { label: string; onAdd: (title: string) => void; onClose: () => void }) {
+  const [title, setTitle] = useState('')
+  const add = () => { if (title.trim()) { onAdd(title.trim()); setTitle('') } }
+  return (
+    <Input autoFocus value={title} aria-label={label} placeholder={t('Task name')} onChange={(e) => setTitle(e.target.value)} className="my-1" data-person-add-line
+      onBlur={() => { add(); onClose() }}
+      onKeyDown={(e) => {
+        if (composing(e)) return
+        if (e.key === 'Enter') { e.preventDefault(); add() }
+        if (e.key === 'Escape') { e.stopPropagation(); setTitle(''); onClose() }
+      }} />
+  )
+}
+
+function wayHref(w: PersonWay): string | null {
+  if (w.kind === 'phone') return `tel:${w.value.replace(/[^\d+*#,;]/g, '')}`
+  if (w.kind === 'email') return safeHref(`mailto:${w.value}`)
+  return w.kind === 'link' ? safeHref(/^[a-z][a-z\d+.-]*:/i.test(w.value) ? w.value : `https://${w.value}`) : null
+}
+
+const KIND_LABEL: Record<PersonWay['kind'], () => string> = { phone: () => t('Phone'), email: () => t('Email'), address: () => t('Address'), link: () => t('Link') }
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return <div><dt className="text-meta text-muted">{label}</dt><dd className="user-text whitespace-pre-line text-body text-default">{children}</dd></div>
+}
+
+/** Who this is: a band in the person's own colour, their face over it, their name, and one tap to call or write. */
+function Face({ person }: { person: Person }) {
+  const ways = waysOf(person)
+  const reach = (['phone', 'email'] as const).flatMap((kind) => ways.find((w) => w.kind === kind && wayHref(w)) ?? [])
+  return (
+    <section className="mb-6" data-hue={avatarHue(person.id)} aria-label={person.name}>
+      <div className="h-20 rounded-card bg-hue-soft" />
+      <div className="-mt-10 flex flex-col gap-3 px-4 @lg:flex-row @lg:items-end @lg:gap-4">
+        <Avatar id={person.id} name={person.name} size="hero" className="ring-4 ring-(--ot-surface)" />
+        <div className="min-w-0 @lg:flex-1" aria-hidden="true">
+          <p className="user-text text-display text-strong">{person.name}{person.nickname && <span className="ps-2 text-h2 font-normal text-muted">{person.nickname}</span>}</p>
+        </div>
+        {reach.length > 0 && <div className="flex gap-2">
+          {reach.map((w) => <LinkButton key={w.kind} href={wayHref(w)!} variant="secondary" size="sm" icon={w.kind === 'phone' ? 'phone' : 'mail'}>{w.kind === 'phone' ? t('Call') : t('Email')}</LinkButton>)}
+        </div>}
+      </div>
+    </section>
+  )
+}
+
+function Details({ person, onEdit }: { person: Person; onEdit: () => void }) {
+  const ways = waysOf(person)
+  const facts = !!(person.about || ways.length)
+  if (!facts && !person.remember) return <Button variant="ghost" size="sm" icon="plus" onClick={onEdit}>{t('Add details')}</Button>
+  return (
+    <div className="space-y-6">
+      {facts && (
+        <section>
+          <h2 className="pb-2 text-meta font-semibold text-muted">{t('About')}</h2>
+          <dl className="space-y-3">
+            {ways.map((w, i) => {
+              const href = wayHref(w)
+              return (
+                <Fact key={i} label={w.label || (KIND_LABEL[w.kind] ?? KIND_LABEL.link)()}>
+                  {href ? <a href={href} className="text-link hover:underline" {...(w.kind === 'link' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{w.value}</a> : w.value}
+                </Fact>
+              )
+            })}
+          </dl>
+          {person.about && <p className="user-text whitespace-pre-line pt-3 text-body text-default">{person.about}</p>}
+        </section>
+      )}
+      {person.remember && (
+        <section>
+          <h2 className="pb-2 text-meta font-semibold text-muted">{t('To remember')}</h2>
+          <p className="user-text whitespace-pre-line text-body text-default">{person.remember}</p>
+        </section>
+      )}
+    </div>
+  )
+}
+
+export function PersonPage({ person, open = NOTHING, tasks }: { person: Person; open?: OpenWith; tasks: readonly Task[] }) {
+  const [side, setSide] = useState<'open' | 'details'>('open')
+  const [adding, setAdding] = useState<PersonRole | null>(null)
+  const [editing, setEditing] = useState(false)
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
+
+  const groups = PERSON_ROLES.map((role): TaskGroup => ({
+    key: role, heading: ROLE_LABEL[role](), tasks: open[role],
+    actions: <IconButton icon="plus" size="sm" label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onClick={() => setAdding(role)} />,
+    after: adding === role && <AddLine label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onAdd={(title) => act(addTaskWith(person, role, title))} onClose={() => setAdding(null)} />,
+  }))
+
+  // A task's own menu moves it to another group, or takes it off the person (D3).
+  const menu = useMemo<ListReorder>(() => ({
+    move: () => {},
+    edges: async () => null,
+    contextActions: (task) => {
+      const now = PERSON_ROLES.find((role) => open[role].some((x) => x.id === task.id))
+      if (!now) return []
+      return [
+        ...PERSON_ROLES.filter((role) => role !== now).map((role): ActionItem => ({
+          kind: 'action', id: `person-${role}`, icon: 'arrow-right', label: t('Move to {name}', { name: ROLE_LABEL[role]() }), onSelect: () => run(setPersonRole(task.id, person, role)),
+        })),
+        { kind: 'action', id: 'person-off', icon: 'x', label: t('Remove from {name}', { name: person.name }), onSelect: () => run(setPersonRole(task.id, person, null)) },
+      ]
+    },
+  }), [open, person])
+
+  return (
+    <PageBody width="wide" className="@container" data-person-page={person.id}>
+      {/* The name is in the page, under the face; the bar takes it on a phone once it has scrolled away. */}
+      <PageHeader title={desktop ? <span className="sr-only">{person.name}</span> : person.name} titleInBody barActions help="people"
+        back={{ label: t('People'), onClick: () => navigate({ view: 'people' }) }}
+        actions={<Button size="sm" variant="secondary" onClick={() => setEditing(true)} data-person-edit>{t('Edit')}</Button>}
+        overflow={<>
+          <MenuItem icon={person.pinned ? 'pin-off' : 'pin'} label={person.pinned ? t('Unpin') : t('Pin')} onSelect={() => run(pinPerson(person, !person.pinned))} />
+          <MenuItem icon="trash-2" danger label={t('Delete')} onSelect={() => { navigate({ view: 'people' }); run(deletePerson(person)) }} />
+        </>} />
+      <Face person={person} />
+      <SegmentedControl label={t('Show')} value={side} onChange={setSide} className="mb-3 w-full @3xl:hidden" options={[{ id: 'open', label: t('Open'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'details', label: t('Details') }]} />
+      <div className="flex gap-6">
+        <div className={`min-w-0 flex-1 @3xl:block ${side === 'open' ? '' : 'hidden'}`}>
+          <ListReorderContext.Provider value={menu}>
+            <TaskGroups label={t('Open with {name}', { name: person.name })} groups={groups} tasks={tasks} countLabel={openTasksWords} />
+          </ListReorderContext.Provider>
+        </div>
+        <aside aria-label={t('Details')} className={`w-full @3xl:block @3xl:w-72 @3xl:shrink-0 @3xl:border-s @3xl:border-soft @3xl:ps-6 ${side === 'details' ? '' : 'hidden'}`}>
+          <Details person={person} onEdit={() => setEditing(true)} />
+        </aside>
+      </div>
+      {editing && <PersonForm person={person} onClose={() => setEditing(false)} />}
+    </PageBody>
+  )
+}

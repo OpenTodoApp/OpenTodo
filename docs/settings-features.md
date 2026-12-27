@@ -36,5 +36,6 @@ Some switches belong to the workspace you are in: Notes, Calendar, Routines, Rev
 
 - [Notes](notes.md): notes that are not tasks, whose lines can become tasks.
 - [Habits](habits.md): a Habits screen, cards in Today and the last seven days of each habit. One switch: turning it on also turns it on for the workspace when you own it, turning it off hides Habits for you only.
+- [People](people.md): the people in your life, and what is open with each of them.
 - [Unlinked mentions](note-links.md#unlinked-mentions): notes that name a task, note or project without linking it.
 - [Formatting button](formatting-row.md): a button beside notes and comments on a computer that shows bold, lists and links.

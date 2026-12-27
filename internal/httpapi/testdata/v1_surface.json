@@ -4140,6 +4140,7 @@
     "person_link": {
       "created_at": "number",
       "deleted_at": "nullable_number",
+      "name": "string",
       "person_id": "string",
       "role": "string",
       "task_id": "string"

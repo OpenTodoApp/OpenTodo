@@ -23,14 +23,16 @@ import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
 import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
 import { prepareCompletionSound } from '../completionSound'
-import type { Label, Membership, Priority, Project, Section, Task } from '../../lib/types'
-import { Button, DESKTOP_HEADER_QUERY, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
+import type { Persons } from '../../lib/persons'
+import { usePersons } from '../people/usePeopleModel'
+import type { Label, Membership, Person, Priority, Project, Section, Task } from '../../lib/types'
+import { Avatar, Button, DESKTOP_HEADER_QUERY, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
 import { Tooltip } from '../../ui'
 import { DateForTasksDialog } from './DateForTasksDialog'
 import { openRowSchedule } from '../task-list/RowSwipe'
 import { RowPreviewContext } from '../task-list/rowDraw'
 import { showBulkToast, showUndoToast } from './toastStore'
-import { moveToNewProjectWithUndo, unparkWithUndo } from '../undoable'
+import { moveToNewProjectWithUndo, personRoleWithUndo, unparkWithUndo } from '../undoable'
 import { navigate } from '../router'
 import { createStore } from '../../lib/store'
 import { startFocusOn } from '../focus/startFocus'
@@ -131,7 +133,9 @@ interface Data { tasks: Task[]; labels: Label[]; projects: Project[]; sections: 
   everyProject?: Project[]
   /** The current workspace has Time tracking and Focus off (workspace-feature-switches D4): no Start tracking or Start focus. */
   trackingOff?: boolean
-  focusOff?: boolean }
+  focusOff?: boolean
+  /** The people the user keeps and their links, while People is on (OpenSpec change people): Person. */
+  persons?: Persons }
 
 /**
  * Start or Stop tracking for one task (time-tracking D5): Stop while its entry runs,
@@ -401,6 +405,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
         // "Create “…”": a new project named as typed, with the tasks in it (move-to-new-project).
         onCreate: (name: string) => moveToNewProjectWithUndo(ids, name),
       } },
+      ...(n === 1 ? personItem(d.tasks[0], d.persons) : []),
       ...(d.subtasks ? [copySubtasksItem(ids, d)] : []),
       ...removeOriginItem(ids, d),
       { kind: 'picker', id: 'section', label: t('Move to section'), icon: 'kanban', disabled: !oneProject || !projectId, reason: t('The tasks must be in one project'), picker: {
@@ -417,6 +422,18 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
     ] },
     { items: [{ kind: 'action', id: 'trash', label: t('Move to Trash'), icon: 'trash-2', shortcut: keysOf('list.delete'), tone: 'danger', onSelect: run({ kind: 'trash' }) }] },
   ]
+}
+
+/** The people one task is linked to (OpenSpec change people, D3): picking one links them, picking a linked one takes the task off them. */
+function personItem(task: Task, persons: Persons | undefined): ActionItem[] {
+  if (!persons?.people.length) return []
+  const linked = persons.of(task)
+  return [{ kind: 'picker', id: 'person', label: t('Person'), icon: 'users', picker: {
+    title: t('Person'), placeholder: t('Find people'), source: persons.people, selected: [...linked.keys()], rankContext: 'person',
+    getKey: (p: Person) => p.id, getLabel: (p: Person) => p.name, getSecondary: (p: Person) => p.nickname || undefined,
+    renderLeading: (p: Person) => <Avatar id={p.id} name={p.name} size="sm" />,
+    onPick: (p: Person) => { act(personRoleWithUndo(task.id, p, linked.has(p.id) ? null : 'about')) },
+  } }]
 }
 
 /** The ticked tasks as text on the clipboard (#3472), said in a toast; the code loads on use. */
@@ -495,11 +512,12 @@ function useBulkData(ids: readonly string[]): Data {
   const slot = useSlotState(ids.length === 1 ? ids[0] : '')
   const review = useReviewRow()
   const today = useToday()
+  const persons = usePersons()
   const focus = tasks.length === 1 ? focusMenuState(tasks[0], review, prefs, today) : null
   // The one task's items (focus, tracking, slot, Energy, Day part) and the Labels item's
   // reason come from these reads: a menu shown before them grows under the pointer.
   const ready = read?.key === key && labelsLoaded && memberMap !== undefined && prefs !== undefined && review !== undefined
-  return { tasks, subtasks, labels, projects, everyProject, workspaces, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
+  return { tasks, subtasks, labels, projects, everyProject, workspaces, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, persons, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
 }
 
 /**

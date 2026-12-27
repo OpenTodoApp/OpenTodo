@@ -8,11 +8,12 @@ import { useGoalsEnabled } from './goalPrefs'
 import { useHabitsEnabled } from './habitPrefs'
 import { useWorkspaceState } from './localData'
 import { resettable } from './moduleState'
+import { usePeopleEnabled } from './peoplePrefs'
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 
-export type Space = 'tasks' | 'notes' | 'habits' | 'goals'
+export type Space = 'tasks' | 'notes' | 'habits' | 'goals' | 'people'
 
-const SPACES: readonly string[] = ['tasks', 'notes', 'habits', 'goals']
+const SPACES: readonly string[] = ['tasks', 'notes', 'habits', 'goals', 'people']
 
 export const SPACE_KEY = 'ot.sidebar.space'
 
@@ -21,7 +22,7 @@ const NEUTRAL = new Set(['settings', 'help', 'import', 'theme-editor', 'ask', 't
 
 /** The space a screen belongs to, or null for a neutral one (D3); the Habits screen and a habit's page are Habits (habits-space D4). */
 export function spaceOfView(view: string): Space | null {
-  return view === 'notes' ? 'notes' : view === 'habits' ? 'habits' : view === 'goals' ? 'goals' : NEUTRAL.has(view) ? null : 'tasks'
+  return view === 'notes' ? 'notes' : view === 'habits' ? 'habits' : view === 'goals' ? 'goals' : view === 'people' ? 'people' : NEUTRAL.has(view) ? null : 'tasks'
 }
 
 /** The stored space, or Tasks for anything else. */
@@ -61,15 +62,16 @@ export function useSpace(): Space {
 
 /**
  * The spaces that are on (habits-space D3): Tasks, then Notes with the workspace's
- * Notes on, then Habits with Habits on; none in All workspaces.
+ * Notes on, then Habits, Goals and People with each on; none in All workspaces.
  */
 export function useSpaces(): Space[] {
   const on = useFeatures()
   const habits = useHabitsEnabled()
   const goals = useGoalsEnabled()
+  const people = usePeopleEnabled()
   const all = !!useWorkspaceState().all
   const notes = on('notes')
-  return useMemo(() => all ? [] : (['tasks', notes && 'notes', habits && 'habits', goals && 'goals'] as const).filter((s): s is Space => !!s), [all, notes, habits, goals])
+  return useMemo(() => all ? [] : (['tasks', notes && 'notes', habits && 'habits', goals && 'goals', people && 'people'] as const).filter((s): s is Space => !!s), [all, notes, habits, goals, people])
 }
 
 /** The space shown with the screen `view`: its own, else the chosen one, read as Tasks when off; the choice follows the screen. */

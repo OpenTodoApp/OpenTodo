@@ -159,6 +159,7 @@ const FirstRunGuide = lazy(() => import('./FirstRun').then((m) => ({ default: m.
 // Habits (habits-home D9): the screen and the New habit form load on first use.
 const HabitsScreen = lazy(() => import('./habits/HabitsScreen'))
 const GoalsScreen = lazy(() => import('./goals/GoalsScreen'))
+const PeopleScreen = lazy(() => import('./people/PeopleScreen'))
 const HabitFormHost = lazy(() => import('./habits/HabitForm'))
 // The question of a complete link (complete-link D2), loaded when a link asks.
 const CompleteLinkConfirm = lazy(() => import('./CompleteLinkConfirm'))
@@ -503,7 +504,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <Suspense fallback={null}><NextActions /></Suspense>
           ) : route.view === 'waiting' ? (
             <Suspense fallback={null}><WaitingView /></Suspense>
-          ) : route.view === 'habits' ? <Suspense fallback={null}>{phoneUi ? <PhoneHabits id={route.id} partner={route.partner} /> : <HabitsScreen id={route.id} partner={route.partner} />}</Suspense> : route.view === 'goals' ? <Suspense fallback={null}><GoalsScreen id={route.id} /></Suspense> : route.view === 'stats' ? (
+          ) : route.view === 'habits' ? <Suspense fallback={null}>{phoneUi ? <PhoneHabits id={route.id} partner={route.partner} /> : <HabitsScreen id={route.id} partner={route.partner} />}</Suspense> : route.view === 'goals' ? <Suspense fallback={null}><GoalsScreen id={route.id} /></Suspense> : route.view === 'people' ? <Suspense fallback={SCREEN_LOADING}><PeopleScreen id={route.id} /></Suspense> : route.view === 'stats' ? (
             <Suspense fallback={<p className="px-4 py-6 text-body text-muted" role="status">{t('Loading statistics…')}</p>}><StatsView /></Suspense>
           ) : route.view === 'focus' ? (
             <Suspense fallback={null}><FocusView id={route.id} /></Suspense>

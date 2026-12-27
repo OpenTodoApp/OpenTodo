@@ -1788,6 +1788,11 @@ export interface PersonLinkFields {
   task_id?: string
   /** "waiting", "talk" or "about"; clients ignore any other value and keep it. */
   role?: string
+  /**
+   * The name the task waited on when a "waiting" link was made: the link
+   * counts only while the task still waits on that name (people D2).
+   */
+  name?: string
   created_at?: number
   deleted_at?: number | null
 }
@@ -1960,7 +1965,7 @@ export const OP_DEFAULTS = {
     name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, private: false, position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Person, 'id' | '_clock'>,
   person_link: {
-    person_id: '', task_id: '', role: '', created_at: 0, deleted_at: null,
+    person_id: '', task_id: '', role: '', name: '', created_at: 0, deleted_at: null,
   } satisfies Omit<PersonLink, 'id' | '_clock'>,
   memory: {
     text: '', position: 0, created_at: 0, deleted_at: null,
@@ -1995,6 +2000,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   goal: ['title', 'metric_unit'],
   goal_metric_entry: ['note'],
   person: ['name', 'nickname', 'ways', 'about', 'remember'],
+  person_link: ['name'],
   memory: ['text'],
   review: ['tomorrow_note'],
 }

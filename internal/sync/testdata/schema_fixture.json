@@ -182,6 +182,7 @@
     "person_link": [
       "created_at",
       "deleted_at",
+      "name",
       "person_id",
       "role",
       "task_id"
@@ -602,6 +603,9 @@
       "nickname",
       "remember",
       "ways"
+    ],
+    "person_link": [
+      "name"
     ],
     "place": [
       "address",

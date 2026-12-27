@@ -17,7 +17,7 @@
 ### D1. Two additive personal entities
 
 - `person`: `name`, `nickname`, `about`, `ways` (a JSON list of `{kind, label, value}` for phone, email, address and link) and `remember` (all content), `pinned`, `private`, `position`, `created_at`, `deleted_at`.
-- `person_link`: `person_id`, `task_id`, `role` (`waiting`, `talk` or `about`), `created_at`, `deleted_at`. Its id is `NameID("person-link", person_id:task_id)`, so two devices linking the same pair converge to one row.
+- `person_link`: `person_id`, `task_id`, `role` (`waiting`, `talk` or `about`), `name` (the name a waiting task held when it was linked; content), `created_at`, `deleted_at`. Its id is `NameID("person-link", person_id:task_id)`, so two devices linking the same pair converge to one row.
 - `user_prefs.people`: `"on"`, anything else reads as off and is kept.
 
 `ways` is one last-writer-wins value: two devices editing one person's numbers offline at once keep the later list. Rejected: a row per number, which multiplies rows for a rare conflict.
@@ -26,7 +26,7 @@ A link is its own personal row, not a field of the task, because a task of a sha
 
 ### D2. The typed name stays the truth of waiting
 
-Picking a saved person writes `waiting_on` and `waiting_since` as today, and a `waiting` link in the same undo step. The link counts only while the task still has a `waiting_on`; clearing the wait, also from a client that knows nothing of people, ends it. A task that waits on a name without a link is matched to the one person with that name or nickname, ignoring case; two matches match nobody. Renaming a person never rewrites tasks.
+Picking a saved person writes `waiting_on` and `waiting_since` as today, and a `waiting` link in the same undo step. The link keeps the name it was made with and counts only while the task waits on that name; clearing or changing the wait, also from a client that knows nothing of people, ends it, and renaming the person does not. A task that waits on a name without a link is matched to the one person with that name or nickname, ignoring case; two matches match nobody. Renaming a person never rewrites tasks.
 
 ### D3. Three groups, from tasks
 
@@ -34,7 +34,7 @@ Picking a saved person writes `waiting_on` and `waiting_since` as today, and a `
 - **To talk about**: open tasks linked as `talk`.
 - **To do**: open tasks linked as `about`.
 
-Adding in a group creates a task in the Inbox with that link. Completing is completing the task.
+Adding in a group creates a task in the Inbox with that link. A task's menu links it to a person (**Person…**, shown while People is on); on a person's page the same menu moves the task to another group or takes it off. Completing is completing the task.
 
 ### D4. Privacy
 
@@ -42,7 +42,7 @@ People are other people's data. `private` keeps a person out of anything but the
 
 ### D5. vCard on the device
 
-The file is read in the browser, so import works for encrypted accounts and the server never sees who was left out. Limits: 5 MB and 5,000 cards, with embedded photos skipped in this step.
+The file is read in the browser, so import works for encrypted accounts and the server never sees who was left out. Limits: 50 MB, because an address book exports its photos in the file, and 5,000 cards; photos are skipped in this step. Nobody is chosen at the start.
 
 ### D6. The page: alternatives
 
@@ -55,6 +55,8 @@ The file is read in the browser, so import works for encrypted accounts and the 
 "In a task" and "In a meeting" are the same in all three. "Together", dates and the meeting belong to later steps and are drawn so the page has room for them.
 
 Choice: **B**, by the maintainer on 2026-12-27. A buries who the person is under a long list; C is an address book, a second list beside the first.
+
+The maintainer also asked, on 2026-12-28, for the space to be as rich as the standalone People, with a character of its own, while the rest of OpenTodo stays calm. So a person's page opens with their face over a band in their own colour, and All people starts with the faces of those pinned. Orbit, places, the diary and custom fields come as changes of their own.
 
 Patterns used: Combobox for choosing a person, Settings rows for the switch, group headers for the three groups.
 

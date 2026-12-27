@@ -40,7 +40,7 @@ The system SHALL store personal `person_link` entities joining a person and a ta
 - **THEN** Ben's devices receive neither the person nor the link
 
 ### Requirement: What is open with a person
-A person's page SHALL list the user's open tasks with them in three groups: **Waiting on** (tasks waiting on them), **To talk about** and **To do**. A group without tasks SHALL not show rows. A task that waits on a name without a link SHALL count for the one person with that name or nickname, ignoring case, and for nobody when several match. The page SHALL work offline and reflect remote changes live.
+A person's page SHALL list the user's open tasks with them in three groups: **Waiting on** (tasks waiting on them), **To talk about** and **To do**. A group without tasks SHALL not show rows. A task that waits on a name without a link SHALL count for the one person with that name or nickname, ignoring case, and for nobody when several match. A task SHALL be linked to a person, moved to another group and taken off a person from its menu, each in one step of undo history. The page SHALL work offline and reflect remote changes live.
 
 #### Scenario: A name typed before the person was saved
 - **WHEN** "Boiler quote" waits on "marco" and the user saves a person named Marco
@@ -55,7 +55,7 @@ A person's page SHALL list the user's open tasks with them in three groups: **Wa
 - **THEN** the task is completed everywhere, and Undo reopens it
 
 ### Requirement: Import from a vCard file
-The People space SHALL import a vCard file of at most 5 MB and 5,000 cards, read on the device, by showing the people found and importing only those the user chose. A card whose name and an email or phone match a saved person SHALL be marked as already there and not be chosen by default. Import SHALL work offline and SHALL be undone as one step.
+The People space SHALL import a vCard file of at most 50 MB and 5,000 cards, read on the device, by showing the people found and importing only those the user chose. A card whose name and an email or phone match a saved person SHALL be marked as already there and be left out of choosing everybody. Import SHALL work offline and SHALL be undone as one step.
 
 #### Scenario: Choosing who comes across
 - **WHEN** a user opens a file of 300 cards and chooses 4

@@ -1,0 +1,130 @@
+// The people a user keeps and what is open with each (OpenSpec change people,
+// design D2, D3). Pure rules over local rows, so they work offline and on an
+// encrypted account. A task's assignees are in people.ts.
+import { nameId } from './ids'
+import type { Change } from './ops'
+import { taskPeople, waitingOn } from './people'
+import type { Person, PersonLink, PersonWay, Task } from './types'
+
+export type PersonRole = 'waiting' | 'talk' | 'about'
+export const PERSON_ROLES: readonly PersonRole[] = ['waiting', 'talk', 'about']
+
+/** The open tasks with one person, by group. */
+export type OpenWith = Record<PersonRole, Task[]>
+
+/** A name as names are compared: trimmed, whatever its case. */
+export const personKey = (name: string | null | undefined): string => (name ?? '').trim().toLocaleLowerCase()
+
+/** The ways to reach a person; none while this device cannot read them. */
+export const waysOf = (p: Pick<Person, 'ways'>): PersonWay[] => (Array.isArray(p.ways) ? p.ways : [])
+
+const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
+
+/** The saved people by name; a deleted one, or one whose name never arrived, is not listed. */
+export function livePeople(rows: readonly Person[]): Person[] {
+  return rows.filter((p) => !p.deleted_at && !!p.name).sort((a, b) => collator.compare(a.name, b.name) || (a.id < b.id ? -1 : 1))
+}
+
+/** Whose name is this: the one person with that name or nickname, null when nobody or several have it. */
+function byName(people: readonly Person[]): Map<string, Person | null> {
+  const out = new Map<string, Person | null>()
+  for (const p of people) {
+    if (p._e2ee?.raw?.name) continue
+    for (const key of new Set([personKey(p.name), p._e2ee?.raw?.nickname ? '' : personKey(p.nickname)])) {
+      if (key) out.set(key, out.has(key) ? null : p)
+    }
+  }
+  return out
+}
+
+/** Says who a task waits on and what is open with whom, over one set of rows. */
+export class Persons {
+  readonly people: Person[]
+  private readonly byId: Map<string, Person>
+  private readonly names: Map<string, Person | null>
+  private readonly links = new Map<string, PersonLink[]>()
+
+  constructor(people: readonly Person[], links: readonly PersonLink[]) {
+    this.people = livePeople(people)
+    this.byId = new Map(this.people.map((p) => [p.id, p]))
+    this.names = byName(this.people)
+    for (const l of links) {
+      if (l.deleted_at || !l.task_id || !this.byId.has(l.person_id ?? '')) continue
+      const list = this.links.get(l.task_id)
+      if (list) list.push(l)
+      else this.links.set(l.task_id, [l])
+    }
+    // The link made last comes first: two devices may each have picked a namesake.
+    for (const list of this.links.values()) list.sort((a, b) => (b.created_at ?? 0) - (a.created_at ?? 0) || (a.id < b.id ? -1 : 1))
+  }
+
+  /**
+   * The saved person a task waits on (D2): the one picked for the name it holds now,
+   * else the one person with that name or nickname; null for nobody or several.
+   */
+  waitingFor(task: Task): Person | null {
+    const name = taskPeople(task).length ? null : waitingOn(task)
+    if (!name) return null
+    const key = personKey(name)
+    const link = this.links.get(task.id)?.find((l) => l.role === 'waiting' && personKey(l.name) === key)
+    return link ? this.byId.get(link.person_id!)! : this.names.get(key) ?? null
+  }
+
+  /** The people a task is linked to, each with the group it is in. */
+  of(task: Task): Map<string, PersonRole> {
+    const out = new Map<string, PersonRole>()
+    for (const l of this.links.get(task.id) ?? []) if (l.role === 'talk' || l.role === 'about') out.set(l.person_id!, l.role)
+    // Waiting says more than a link: a task is in one group of a person.
+    const waiting = this.waitingFor(task)
+    if (waiting) out.set(waiting.id, 'waiting')
+    return out
+  }
+
+  /** What is open with each person (D3): the longest wait first, the rest in list order. */
+  open(tasks: Iterable<Task>): Map<string, OpenWith> {
+    const out = new Map<string, OpenWith>()
+    if (this.people.length === 0) return out
+    for (const task of tasks) {
+      if (task.completed_at || task.deleted_at || (!task.waiting_on && !this.links.has(task.id))) continue
+      for (const [id, role] of this.of(task)) {
+        const mine = out.get(id) ?? { waiting: [], talk: [], about: [] }
+        mine[role].push(task)
+        out.set(id, mine)
+      }
+    }
+    const position = (a: Task, b: Task) => a.position - b.position || (a.id < b.id ? -1 : 1)
+    for (const mine of out.values()) {
+      mine.waiting.sort((a, b) => (a.waiting_since ?? '9').localeCompare(b.waiting_since ?? '9') || position(a, b))
+      mine.talk.sort(position)
+      mine.about.sort(position)
+    }
+    return out
+  }
+}
+
+export const openCount = (open: OpenWith | undefined): number => (open ? open.waiting.length + open.talk.length + open.about.length : 0)
+
+/** The people whose name, nickname or a way to reach them holds the words. */
+export function findPeople(people: readonly Person[], query: string): Person[] {
+  const q = personKey(query)
+  if (!q) return [...people]
+  return people.filter((p) => [p.name, p.nickname, ...waysOf(p).map((w) => w.value)].some((s) => personKey(s).includes(q)))
+}
+
+/** Whether a person of a file is one already saved: the same name, and an email or phone in common. */
+export function alreadySaved(people: readonly Person[]): (who: { name: string; ways: readonly PersonWay[] }) => boolean {
+  const keys = (name: string, ways: readonly PersonWay[]) => ways.flatMap((w) => {
+    const value = w.kind === 'phone' ? w.value.replace(/\D/g, '') : w.kind === 'email' ? personKey(w.value) : ''
+    return value ? [`${personKey(name)}\n${value}`] : []
+  })
+  const saved = new Set(people.flatMap((p) => keys(p.name, waysOf(p))))
+  return (who) => keys(who.name, who.ways).some((k) => saved.has(k))
+}
+
+/** The change that puts a task in a person's group: one row per pair, whichever device writes it (D1). */
+export function linkChange(personId: string, taskId: string, role: PersonRole, name = '', now = Date.now()): Change {
+  return {
+    entity: 'person_link', entityId: nameId('person-link', `${personId}:${taskId}`),
+    patch: { person_id: personId, task_id: taskId, role, name: role === 'waiting' ? name : '', created_at: now, deleted_at: null },
+  }
+}
