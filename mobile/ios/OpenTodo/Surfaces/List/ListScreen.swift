@@ -11,6 +11,8 @@ struct ListScreen: View {
     var bottom: CGFloat = 0
     /// The header has the menu button when the view offers one (not on a tablet: the rail has it).
     var drawer = true
+    /// Search beside the menu on the tab bar's three lists (app-shell "Phone navigation", #3793); the frame gives it on a phone only.
+    var search: (() -> Void)?
     @Environment(\.kit) private var kit
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var titleShown = true
@@ -19,6 +21,9 @@ struct ListScreen: View {
     /// scrolled away, when it stays under the header.
     @State private var picked: String?
     @State private var stripGone = false
+
+    /// The lists whose header has Search: the three lists of the tab bar, as the web phone's bar.
+    static let headerSearch: Set<ShellTab?> = [.inbox, .today, .upcoming]
 
     var body: some View {
         let view = surface.view
@@ -114,6 +119,10 @@ struct ListScreen: View {
         PageHeader(title: view?.title ?? "", shown: barShown, leading: {
             if self.drawer, let drawer = view?.words.drawer {
                 HeaderButton(icon: "line.3.horizontal", label: drawer) { surface.drawer() }
+            }
+            if let search, Self.headerSearch.contains(FrameUi.tabOf(surface.route ?? "/today")) {
+                HeaderButton(icon: "magnifyingglass", label: String(localized: "Search"), action: search)
+                    .accessibilityIdentifier("list-header-search")
             }
         }, trailing: {
             // The header's own action before its menu: the Inbox's Process.
