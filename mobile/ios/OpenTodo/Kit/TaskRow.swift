@@ -35,6 +35,8 @@ struct RowModel: Equatable, Identifiable {
     var readOnly = false
     /// The list's rows are Detailed (native-row-details D2): every fact, over more lines.
     var detailed = false
+    /// Show full task titles is on (full-task-titles): the title takes as many lines as it needs.
+    var fullTitle = false
     /// The plain-text start of the task's notes, under the title in a Detailed row.
     var notes: String?
 }
@@ -97,7 +99,7 @@ struct TaskRow: View {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.title).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color(RowLook.titleRole(row)))
-                        .strikethrough(row.done && !row.wontDo).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                        .strikethrough(row.done && !row.wontDo).lineLimit(row.fullTitle ? nil : 2).frame(maxWidth: .infinity, alignment: .leading)
                     if let notes = row.notes, row.detailed {
                         Text(notes).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted"))
                             .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
