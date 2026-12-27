@@ -214,14 +214,26 @@ async function session(browser, profileName) {
 
     debug('Cursor moves in that list')
     // Cursor moves in that list.
+    // As INP measures it (the press to the paint that shows the moved cursor), and the timer to the
+    // frame after the move and a task, which also counts the side panel catching up (#3660).
+    // 21 moves: with 11 the 95th percentile was the slowest one, and one garbage collection on the runner failed it.
     const moves = []
-    for (let i = 0; i < 12; i++) {
+    const settles = []
+    for (let i = 0; i < 22; i++) {
       const prev = await page.evaluate(() => document.querySelector('li[data-task-id][aria-current="true"]')?.getAttribute('data-task-id') ?? '')
-      const ms = await toNextPaint(page, () => page.keyboard.press('j'), { present: `li[data-task-id][aria-current="true"]:not([data-task-id="${prev}"])` })
-      if (i > 0 && ms !== null) moves.push(ms) // the first press only selects
+      const r = await interaction(page, () => page.keyboard.press('j'), { present: `li[data-task-id][aria-current="true"]:not([data-task-id="${prev}"])` })
+      if (i > 0 && r !== null) { moves.push(r.ms); settles.push(r.frame) } // the first press only selects
+      // The next press comes once the side panel shows this task, as a person's next tap does: otherwise it
+      // lands while the panel draws, and its input delay counts the panel's draw (cursor-settle) twice.
+      await page.waitForFunction(() => {
+        const q = new URLSearchParams(location.search).get('task')
+        return !q || q === document.querySelector('li[data-task-id][aria-current="true"]')?.getAttribute('data-task-id')
+      }, null, { timeout: 2000 }).catch(() => {})
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0))))
     }
     if (moves.length < 5) throw new Error('cursor moves: the selection did not move')
     out['cursor-move'] = p95(moves)
+    out['cursor-settle'] = p95(settles)
 
     debug('Complete ten tasks in the list')
     // Complete ten tasks in the list.
@@ -241,7 +253,7 @@ async function session(browser, profileName) {
       completeFrames.push(r.frame)
     }
     // Every sample in order, in the log: the p95 of ten is their largest, and which one it is (the first, or one behind a sync) says where to look.
-    log(`${profileName} completions, interaction: ${completes.map(Math.round).join(', ')}; timer: ${completeFrames.map(Math.round).join(', ')}; cursor moves: ${moves.map(Math.round).join(', ')}`)
+    log(`${profileName} completions, interaction: ${completes.map(Math.round).join(', ')}; timer: ${completeFrames.map(Math.round).join(', ')}; cursor moves: ${moves.map(Math.round).join(', ')}; with the panel: ${settles.map(Math.round).join(', ')}`)
     out['complete-task'] = p95(completes)
     out['complete-task-frame'] = p95(completeFrames)
     if (enough(out)) return out

@@ -14,7 +14,7 @@ import { percentOf, projectProgressOf, shareOf, showsProgress } from '../../lib/
 import { inMaintenance } from '../../lib/reviewCadence'
 import { projectLine } from '../projectLine'
 import { t } from '../../lib/i18n'
-import { completedOpenKey, dayOrderRows, dayOrderSiblings, subProjectLead, type ListGroup } from '../../lib/listGroups'
+import { dayOrderRows, dayOrderSiblings, subProjectLead, type ListGroup } from '../../lib/listGroups'
 import type { UndoableResult } from '../../lib/undoActions'
 import type { ReorderList } from '../../lib/listReorder'
 import { has } from '../../lib/shell'
@@ -148,7 +148,7 @@ export function useListView(path: string): LiveList {
       eventsFor,
       ...(upcoming && cal.toggle !== undefined ? { eventsShown: cal.toggle } : {}),
       color: list === 'project' ? project?.color : list === 'label' ? m.currentLabel?.color : undefined,
-      ...(m.showCompleted && project ? { completed: { tasks: m.completedTasks, open: m.completedOpen } } : {}),
+      ...(m.showCompleted ? { completed: { tasks: m.completedTasks, open: m.completedOpen } } : {}),
       ...(note && project ? { note: { title: note.replace(/^#+\s*/, ''), route: routePath({ view: 'project', id: project.id }) } } : {}),
       ...(routines ? { routines } : {}),
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
@@ -157,8 +157,8 @@ export function useListView(path: string): LiveList {
   }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, reorderable, across, details])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
-    if (section === COMPLETED_SECTION && m.projectId) {
-      if (open !== m.completedOpen) m.toggleCollapsed(completedOpenKey(m.projectId))
+    if (section === COMPLETED_SECTION && m.showCompleted) {
+      if (open !== m.completedOpen) m.toggleCollapsed(m.completedKey)
       return true
     }
     const g = groups.find((x) => x.key === section)
@@ -195,7 +195,7 @@ export function useListView(path: string): LiveList {
       if (r !== undefined) return r
     } else if (into && into.section !== undefined && list !== 'label' && (list !== 'project' || m.projectEditable)) {
       const name = into.section ? into.section.name || t('Untitled section') : t('No section')
-      const r = await dropInSection((x) => m.taskMap.get(x), { id: into.section?.id ?? null, name }, { id, section: into.key, above, below }, m.listDisplay.onReorder)
+      const r = await dropInSection((x) => m.taskMap.get(x), { id: into.section?.id ?? null, name }, { id, section: into.key, above, below })
       if (r !== undefined) return r
     }
     if (!above && !below) return null

@@ -10,7 +10,7 @@ import { Button, Dialog, Icon, type IconName } from '../../ui'
 import { act } from '../../app/actionError'
 import { useDateTimeFormat } from '../../app/DateTimePrefsProvider'
 import { TimeOfDay } from '../../app/task-detail/WhenControl'
-import { calendarEditWithUndo, parkWithUndo, setDueWithUndo, unparkWithUndo } from '../../app/undoable'
+import { calendarEditWithUndo, moveLateOccurrenceWithUndo, parkWithUndo, setDueWithUndo, unparkWithUndo } from '../../app/undoable'
 import { useSlotChoices } from '../../app/task-list/slotChoices'
 import { useToday, useViewerZone } from '../../app/useViews'
 import { PhoneDatePanel, type DateChoice } from '../components/PhoneDateSheet'
@@ -45,7 +45,8 @@ export function TaskDateSheet({ task, schedule = false, readOnly = false, onClos
     if (date === 'someday') act(parked ? unparkWithUndo(task.id) : parkWithUndo(task.id))
     else {
       const due = dueFromView(task.due, { date, ...(view?.time ? { time: view.time } : {}) }, zone)
-      act(schedule ? calendarEditWithUndo(task.id, { due }) : setDueWithUndo(task.id, due))
+      // An overdue series on calendar dates: only the late occurrence moves (#3650).
+      act((due ? moveLateOccurrenceWithUndo(task, due, today) : Promise.resolve(false)).then((moved) => moved ? undefined : schedule ? calendarEditWithUndo(task.id, { due }) : setDueWithUndo(task.id, due)))
     }
     onClose()
   }

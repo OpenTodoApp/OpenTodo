@@ -10,7 +10,7 @@ order: 22
 
 <picture><source srcset="images/today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/today-light.webp" alt="The Today view with an Earlier group above today's tasks."></picture>
 
-**Display options**, the sliders button in the header (bottom bar on phones), arrange the list without changing its tasks or counts. [Projects and labels](group-and-order.md) use that panel; **Anytime**, **Someday** and **Assigned to me** offer only **Nest subtasks** and **Reset** there, keeping fixed grouping and orders.
+**Display options**, the sliders button in the header (bottom bar on phones), arrange the list without changing its tasks or counts. [Projects and labels](group-and-order.md) use that panel; **Anytime**, **Someday** and **Assigned to me** offer only **Completed tasks**, **Nest subtasks** and **Reset** there.
 
 ## What each view offers
 
@@ -20,7 +20,7 @@ order: 22
 | **Upcoming** | One group per day | Per day, as in Today | Off |
 | **Inbox** | **[Section](sections-and-boards.md#ideas-for-sections)**, None, Due date, Deadline, Priority or Label | **Manual order**, Priority, Due date, Created, Deadline, Title or [Urgency](urgency-order.md) | Always under their parent |
 
-Bold is the default. Each has **Rows** and, under **More options**, the direction; Today adds [**Completed tasks**](today-limit.md#done-today) and **Also show**, a [saved view](saved-views.md) listed under your focus, counted in your day.
+Bold is the default. Each has **Rows** and, under **More options**, the direction, and [**Completed tasks**](completed-in-projects.md); Today adds **Also show**, a [saved view](saved-views.md) listed under your focus, counted in your day.
 
 By **Project**, headers show project icons; by **Deadline**, Today names passed ones **Deadline passed**.
 

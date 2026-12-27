@@ -46,6 +46,9 @@ const (
 	Schedule    = "schedule"
 	// Manual fires only when the routine is run by hand (routines-engine D7).
 	Manual = "manual"
+	// Webhook fires only when the routine's address is called
+	// (routine-webhook-trigger D1).
+	Webhook = "webhook"
 	// Note triggers (notes-in-routines D2).
 	NoteCreated    = "note.created"
 	NoteEdited     = "note.edited"
@@ -53,7 +56,7 @@ const (
 )
 
 // TriggerKinds is the closed set of trigger kinds.
-var TriggerKinds = []string{TaskCreated, TaskCompleted, TaskReopened, LabelAdded, LabelRemoved, AssignedToMe, TaskMoved, DueReached, Overdue, Schedule, Manual,
+var TriggerKinds = []string{TaskCreated, TaskCompleted, TaskReopened, LabelAdded, LabelRemoved, AssignedToMe, TaskMoved, DueReached, Overdue, Schedule, Manual, Webhook,
 	NoteCreated, NoteEdited, NoteLabelAdded, TaskChanged}
 
 // ChangedFieldOrder lists the keys of ChangedFields in the order events name them.

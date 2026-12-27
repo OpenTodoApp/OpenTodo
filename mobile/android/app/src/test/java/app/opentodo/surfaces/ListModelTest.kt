@@ -229,6 +229,31 @@ class ListModelTest {
     }
 
     @Test
+    fun theLineFollowsTheItemUnderTheFingerAndAHeadingTakesTheRow() {
+        val items = ListModel.items(ShellListView.fromJson(across()))
+        val across = setOf("section:", "section:s-later")
+        val call = items.indexOfFirst { it.key == "row:call" }
+        val late = items.indexOfFirst { it.key == "row:late" }
+        val later = items.indexOfFirst { it.key == "head:section:s-later" }
+        // Over its own place: it stays.
+        assertEquals(null, ListModel.aim(items, call, call, lower = false, across))
+        assertEquals(null, ListModel.aim(items, call, call, lower = true, across))
+        // The lower half of the row below: the line under it, the row second in its section.
+        val under = ListModel.aim(items, call, late, lower = true, across)
+        assertEquals(ListModel.Aim.Line(late + 1), under)
+        assertEquals("section:" to listOf("late", "call"), ListModel.dropped(items, call, under!!, across))
+        // Later's folded heading takes it, last there (its rows are folded away).
+        val into = ListModel.aim(items, call, later, lower = true, across)
+        assertEquals(ListModel.Aim.Into("section:s-later"), into)
+        assertEquals("section:s-later" to listOf("call"), ListModel.dropped(items, call, into!!, across))
+        // A section that is not `across`: its own rows only, past them the line stays under its last.
+        assertEquals(ListModel.Aim.Line(late + 1), ListModel.aim(items, call, later, lower = false, emptySet()))
+        assertEquals("section:" to listOf("late", "call"), ListModel.dropped(items, call, ListModel.Aim.Line(late + 1), emptySet()))
+        // Upwards: the line above the first row.
+        assertEquals("section:" to listOf("late", "call"), ListModel.dropped(items, late, ListModel.Aim.Line(call), emptySet()))
+    }
+
+    @Test
     fun aRowDroppedInAnotherSectionShowsThereAndTheDropNamesIt() {
         val sent = ArrayList<JSONObject>()
         val ch = SurfaceChannel().apply { connect { sent += JSONObject(it) } }

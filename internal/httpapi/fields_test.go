@@ -283,3 +283,34 @@ func countEntityOps(t *testing.T, e *env, entityID string) int {
 }
 
 var _ = json.Marshal
+
+// OpenSpec multiple-choice-fields: a `choices` field takes options and a value
+// of one or more of them, one per line.
+func TestMultipleChoiceValues(t *testing.T) {
+	e := ownerEnv(t)
+	resp, out := e.do("POST", "/api/v1/projects", map[string]any{"name": "Team"})
+	e.mustStatus(resp, 201, out)
+	pid := out["id"].(string)
+	resp, out = e.do("POST", "/api/v1/fields", map[string]any{"name": "For", "type": "choices", "project_id": pid, "options": "Anna\nLuca\nSara"})
+	e.mustStatus(resp, 201, out)
+	who := out["id"].(string)
+
+	resp, out = e.do("POST", "/api/v1/tasks", map[string]any{"title": "Report", "project_id": pid, "fields": map[string]any{who: "Anna\nLuca"}})
+	e.mustStatus(resp, 201, out)
+	tid := out["id"].(string)
+	if v := out["fields"].(map[string]any)[who]; v != "Anna\nLuca" {
+		t.Fatalf("created value = %v", v)
+	}
+	for i, bad := range []any{"Anna\nMarco", "Anna\nAnna", "", "Anna\n", 3} {
+		resp, out = e.do("PATCH", "/api/v1/tasks/"+tid, map[string]any{"fields": map[string]any{who: bad}})
+		e.mustStatus(resp, 400, out)
+		if errCode(out) != "invalid_input" || !strings.Contains(out["error"].(map[string]any)["message"].(string), "fields") {
+			t.Fatalf("case %d: %v", i, out)
+		}
+	}
+	resp, out = e.do("PATCH", "/api/v1/tasks/"+tid, map[string]any{"fields": map[string]any{who: "Sara"}})
+	e.mustStatus(resp, 200, out)
+	if v := out["fields"].(map[string]any)[who]; v != "Sara" {
+		t.Fatalf("patched value = %v", v)
+	}
+}

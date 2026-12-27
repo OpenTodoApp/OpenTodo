@@ -64,7 +64,7 @@ export const trimIndent = (s: string) => s.replace(/^[ \t]+/, '')
 /** strings.TrimRight(s, "\n"). */
 export const trimNewlines = (s: string) => s.replace(/\n+$/, '')
 
-export function isTaskLine(s: string): { indent: string; done: boolean; content: string } | null {
+export function isTaskLine(s: string): { indent: string; done: boolean; cancelled: boolean; content: string } | null {
   return taskLineParts(s)
 }
 
@@ -229,7 +229,7 @@ export function parseDoc(text: string, isSection: ((name: string) => boolean) | 
     if (t) {
       const w = widthOf(t.indent)
       while (stack.length > 0 && stack[stack.length - 1].width >= w) stack.pop()
-      const n: Node = { line: parseLine(t.indent, t.done, t.content), note: [], children: [], raw: line }
+      const n: Node = { line: parseLine(t.indent, t.done, t.content, t.cancelled), note: [], children: [], raw: line }
       if (stack.length === 0) {
         flushProse()
         block.items.push({ task: n })

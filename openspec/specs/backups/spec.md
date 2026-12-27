@@ -100,7 +100,7 @@ Backup settings SHALL be manageable by the owner from Settings and through `GET`
 - **THEN** the response is a 409 `conflict` error and no second run starts
 
 ### Requirement: Restore procedure
-The binary SHALL offer `restore <archive>`, which verifies the manifest checksum, decrypts when needed, refuses newer schema versions, keeps a timestamped safety copy of the database, replaces it, writes each attachment file after checking its size and checksum (renamed into place) while keeping files the archive lacks, and migrates on the next start. It SHALL refuse to run while a server holds the database. The web app restore SHALL do the same. `docs/backups.md` SHALL document both.
+The binary SHALL offer `restore <archive>`, which verifies the manifest checksum, decrypts when needed, refuses newer schema versions, keeps a timestamped safety copy of the database, replaces it, writes each attachment file after checking its size and checksum (renamed into place) while keeping files the archive lacks, and migrates on the next start. It SHALL refuse to run while a server holds the database. The command SHALL also take a database copy the server made itself, before an upgrade or a restore, with the same integrity and schema checks. The web app restore SHALL do the same. `docs/backups.md` SHALL document both.
 
 #### Scenario: Successful restore
 - **WHEN** the operator stops the server, runs `opentodo restore backup.tar` and starts the server
@@ -121,6 +121,10 @@ The binary SHALL offer `restore <archive>`, which verifies the manifest checksum
 #### Scenario: Archive without attachments
 - **WHEN** an archive made before attachments existed is restored
 - **THEN** the database is restored as before and the attachment directory is left as it is
+
+#### Scenario: Copy made before an upgrade
+- **WHEN** the operator stops the server and runs `opentodo restore` with a `opentodo.db.pre-upgrade-<schema>-<timestamp>` file
+- **THEN** the database is the one from before the upgrade with a new log generation, the replaced database is kept as a safety copy, and the version that wrote it starts on it
 
 ### Requirement: Devices stay convergent after a restore
 The server SHALL carry a log generation identifier that changes on every restore and SHALL include it in sync responses. A client that sees a generation other than the one it stored SHALL reset its cursor, keep its outbox, re-emit every local field with its stored timestamp and device as new operations, then re-pull, so post-backup edits win by the ordinary last-writer-wins rule. Offline clients SHALL do this on their next successful exchange.

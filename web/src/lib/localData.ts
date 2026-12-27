@@ -29,6 +29,7 @@ import { REVIEW_ID } from './review'
 import { USER_PREFS_ID } from './userPrefs'
 import { ownIn, Partition, projectsIn, readWorkspaceState, tasksIn, type WorkspaceState } from './workspaces'
 import { pinnedNoteIds } from './favourites'
+import { outsideNames } from './people'
 import { dropKept } from './subtasks'
 import type {
   AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
@@ -390,6 +391,16 @@ export function useTask(id: string | null | undefined): Task | null | undefined 
   const read = useLiveQuery(async () => (id ? { id, task: (await db.tasks.get(id)) ?? null } : undefined), [id])
   return id && read?.id === id ? read.task : undefined
 }
+
+/**
+ * The names of people outside the app already used on tasks, most used first
+ * (people-outside-the-app D2): what the assignee picker suggests. Read while the
+ * picker is open, so the scan happens only then.
+ */
+export function useOutsideNames(): string[] {
+  return useLiveQuery(() => db.tasks.filter((tk) => !!tk.waiting_on && !tk.deleted_at).toArray().then(outsideNames), [], NO_OUTSIDE_NAMES)
+}
+const NO_OUTSIDE_NAMES: string[] = []
 
 /** The live (not deleted) subtasks of a task, in position order. */
 export function useSubtasks(parentId: string): Task[] {

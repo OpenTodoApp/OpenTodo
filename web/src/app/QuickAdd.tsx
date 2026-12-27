@@ -124,8 +124,10 @@ export function useAssignable(projects: readonly ProjectRef[]): MemberRef[] {
   return useMemo(() => projects.flatMap((p) => memberships.get(p.id)?.members.map((m) => ({ projectId: p.id, id: m.userId, name: m.name, email: m.email })) ?? []), [projects, memberships])
 }
 
+const NO_LABELS: readonly LabelRef[] = []
+
 /** The parse options of a line typed now (a time alone on `day` when given), or null while parsing is off. */
-export function useParseContext(settings: QuickAddSettings, projects: readonly ProjectRef[], projectId: string | null, members: readonly MemberRef[], day?: string): () => Omit<ParseContext, 'dismissed'> | null {
+export function useParseContext(settings: QuickAddSettings, projects: readonly ProjectRef[], projectId: string | null, members: readonly MemberRef[], day?: string, labels: readonly LabelRef[] = NO_LABELS): () => Omit<ParseContext, 'dismissed'> | null {
   // The user's date format fills the automatic numeric order, and their first day of
   // the week decides "next week" (date-time-preferences D5, D6).
   const { prefs: dtPrefs, resolved } = useDateTimeFormat()
@@ -147,6 +149,8 @@ export function useParseContext(settings: QuickAddSettings, projects: readonly P
       dayMonthOrder: resolveDayMonthOrder(settings, langs, dtPrefs),
       weekStart: resolved.weekStart,
       projects,
+      // A spoken "label urgent" names one of these (quick-add-spoken-tokens).
+      labels,
       dayParts,
       energy,
       sectors,
@@ -160,7 +164,7 @@ export function useParseContext(settings: QuickAddSettings, projects: readonly P
       // "Keep dates in the title" (#3432): the due date's words stay in the title.
       ...(settings.keepDates ? { keepDates: true } : {}),
     }
-  }, [settings, projects, dtPrefs, resolved, dayParts, energy, sectors, signedIn, projectId, members, day])
+  }, [settings, projects, labels, dtPrefs, resolved, dayParts, energy, sectors, signedIn, projectId, members, day])
 }
 
 /**
@@ -245,7 +249,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   const [settings, setSettings] = useState(loadQuickAddSettings)
   useEffect(() => onQuickAddSettingsChange(() => setSettings(loadQuickAddSettings())), [])
   const members = useAssignable(projects)
-  const context = useParseContext(settings, projects, projectId, members, day)
+  const context = useParseContext(settings, projects, projectId, members, day, labels)
   const { parsed, refused } = useMemo(() => parseLine(value, context(), dismissed, !!logDone), [value, dismissed, context, logDone])
   const chips = useMemo(() => parsed?.chips ?? [], [parsed])
   const emptyTitle = parsed !== null && parsed.title === ''

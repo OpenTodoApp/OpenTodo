@@ -198,7 +198,7 @@ func (e *engine) plan(dry bool) error {
 		if d, ok := e.parsed[src]; ok {
 			tmpl = d
 		} else if b, ok := e.disk[src]; ok {
-			tmpl = ParseDoc(string(b), e.sectionNames(v, pid))
+			tmpl = parseDoc(string(b), e.sectionNames(v, pid), e.st.Format)
 		}
 		doc := v.render(renderInput{project: pid, tmpl: tmpl, printed: printed, extra: e.st.Extra, labels: labels, skip: e.noteTaskIDs()})
 		out := []byte(doc.Print())
@@ -356,8 +356,8 @@ func (e *engine) giveFreshIDs(p, full string) error {
 		if keep != nil && i < len(keep) && !keep[i] {
 			continue
 		}
-		indent, done, content, ok := isTaskLine(strings.TrimSuffix(l, "\r"))
-		if !ok || ParseLine(indent, done, content).ID != "" {
+		h, content, ok := e.st.Format.taskHead(strings.TrimSuffix(l, "\r"))
+		if !ok || e.st.Format.parseLine(h, content).ID != "" {
 			continue
 		}
 		raw := strings.TrimSpace(l)
@@ -370,7 +370,7 @@ func (e *engine) giveFreshIDs(p, full string) error {
 		if strings.HasSuffix(l, "\r") {
 			cr = "\r"
 		}
-		lines[i] = strings.TrimRight(strings.TrimSuffix(l, "\r"), " \t") + " " + markID + " " + id + cr
+		lines[i] = strings.TrimRight(strings.TrimSuffix(l, "\r"), " \t") + " " + e.st.Format.idSuffix(id) + cr
 		given = true
 	}
 	if !given || !unchanged(full, cur, true) {

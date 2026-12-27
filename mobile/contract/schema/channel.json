@@ -399,6 +399,7 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 200 },
         "title": { "type": "string", "maxLength": 2000 },
         "done": { "type": "boolean" },
+        "wontDo": { "description": "The task was closed as Won't do (wont-do D4): drawn faint without a strike, a dash in its circle. Absent: a done row is completed.", "type": "boolean", "x-since": 3 },
         "priority": { "type": "integer" },
         "depth": { "type": "integer" },
         "contextual": { "type": "boolean" },

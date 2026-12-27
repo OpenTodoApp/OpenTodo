@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import vectors from './reusable.vectors.json'
-import { duplicateLosers, findMatch, isReusable, normalizeTitle, sortsIntoAisles, type ReusableTask } from './reusable'
+import { duplicateLosers, findMatch, isReusable, normalizeTitle, retitle, sortsIntoAisles, splitQuantity, withTypedQuantity, type ReusableTask } from './reusable'
 
 type Row = Partial<ReusableTask> & { id: string; title: string }
 
@@ -11,8 +11,12 @@ function rows(list: readonly Row[]): ReusableTask[] {
 describe('reusable lists (shared reusable.vectors.json with internal/reuse)', () => {
   it('has the same cases as the Go test', () => {
     // internal/reuse/reuse_test.go TestVectorCounts pins the same counts.
-    expect([vectors.normalize.length, vectors.match.length, vectors.duplicates.length]).toEqual([28, 15, 10])
+    expect([vectors.normalize.length, vectors.match.length, vectors.duplicates.length, vectors.quantity.length, vectors.retitle.length]).toEqual([28, 18, 10, 22, 10])
   })
+  for (const c of vectors.quantity)
+    it(`quantity ${JSON.stringify(c.in)}`, () => expect(splitQuantity(c.in)).toEqual({ name: c.name, quantity: c.quantity, lead: c.lead }))
+  for (const c of vectors.retitle)
+    it(`retitle ${JSON.stringify(c.current)} + ${JSON.stringify(c.typed)} (${c.state})`, () => expect(retitle(c.current, c.typed, c.state as 'open' | 'completed')).toBe(c.out))
   for (const c of vectors.normalize) it(`normalize ${JSON.stringify(c.in)}`, () => expect(normalizeTitle(c.in)).toBe(c.out))
   for (const c of vectors.match)
     it(`match: ${c.name}`, () => {
@@ -24,6 +28,12 @@ describe('reusable lists (shared reusable.vectors.json with internal/reuse)', ()
       const attached = new Set((c as { attached?: string[] }).attached ?? [])
       expect(duplicateLosers(c.project, rows(c.tasks as Row[]), attached)).toEqual(c.losers)
     })
+
+  it('keeps a typed quantity on a picked name, where it was typed', () => {
+    expect(withTypedQuantity('Cream', 'cre 6 dl')).toBe('Cream 6 dl')
+    expect(withTypedQuantity('Milk', '2x mil')).toBe('2x Milk')
+    expect(withTypedQuantity('Milk', 'mil')).toBe('Milk')
+  })
 
   it('every device picks the same survivor whatever order it holds the rows in', () => {
     const a = rows([

@@ -66,7 +66,7 @@ export function filterText(c: IssueConnection): string {
   const f = c.filter
   // Places other than repositories are short keys or ids, so they are listed as they are.
   const places = providerInfo(c.provider).places === 'repositories' ? t('{n, plural, one {# repository} other {# repositories}}', { n: f.repositories.length }) : f.repositories.join(', ')
-  const parts = [f.scope === 'repositories' ? places : t('Assigned to you')]
+  const parts = f.scope === 'assigned' ? [t('Assigned to you')] : f.scope === 'all' ? [t('All issues'), places] : [places]
   if (f.labels.length) parts.push(t('{n, plural, one {label} other {labels}} {labels}', { n: f.labels.length, labels: f.labels.join(', ') }))
   return parts.join(' · ')
 }

@@ -4,9 +4,10 @@
 // re-exports them.
 import type { Project, Task } from './types'
 import { keptIds } from './subtasks'
+import { hasPeople, isAssignedTo } from './people'
 
 export type StatTask = Pick<Task, 'id' | 'project_id' | 'created_at' | 'completed_at' | 'deleted_at' | 'due' | 'series_id' | 'assignee_id'>
-  & Partial<Pick<Task, 'skipped' | 'completed_by' | 'sample' | 'parent_id'>>
+  & Partial<Pick<Task, 'skipped' | 'completed_by' | 'sample' | 'parent_id' | 'co_assignees'>>
 export type StatProject = Pick<Project, 'id' | 'name' | 'archived' | 'deleted_at'>
 
 /**
@@ -17,7 +18,7 @@ export type StatProject = Pick<Project, 'id' | 'name' | 'archived' | 'deleted_at
 export function isMine(item: StatTask, shared: ReadonlySet<string>, me: string | null): boolean {
   if (!item.project_id || !shared.has(item.project_id)) return true
   if (item.completed_at !== null && item.completed_by) return item.completed_by === me
-  return !item.assignee_id || item.assignee_id === me
+  return !hasPeople(item) || isAssignedTo(item, me)
 }
 
 /**

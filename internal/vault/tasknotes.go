@@ -362,6 +362,9 @@ func LinkTaskNotes(vaultDir, folder string, inside bool) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if st.Format != FormatObsidian {
+		return "", ErrTaskNotesFormat
+	}
 	fi, err := os.Stat(folder)
 	if err != nil || !fi.IsDir() {
 		return "", fmt.Errorf("%s: %w", folder, ErrNotFolder)

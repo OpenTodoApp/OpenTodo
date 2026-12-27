@@ -91,6 +91,30 @@ final class ChannelTests: XCTestCase {
         XCTAssertEqual(out.last, out[0])
     }
 
+    /// A page that goes away never answers what it was asked: each ends as failed (a pull to
+    /// refresh stopped spinning only on an answer). What waits for the page is kept for the next one.
+    func testWhatAGonePageWasAskedFails() {
+        let page = SurfaceChannel()
+        var out: [String] = []
+        page.connect { out.append($0) }
+        var answers: [SurfaceChannel.Answer] = []
+        page.intent("sync") { answers.append($0) }
+        page.disconnect()
+        XCTAssertEqual(answers, [.failed(nil, "page gone")])
+        // Asked while no page is there: it waits, and the next page answers it.
+        var later: [SurfaceChannel.Answer] = []
+        page.intent("sync") { later.append($0) }
+        page.disconnect()
+        XCTAssertTrue(later.isEmpty)
+        page.connect { out.append($0) }
+        let id = (try? Contract.decode(ShellChannelMessage.self, from: out[1]))?.id ?? ""
+        page.receive(#"{"v":2,"id":"\#(id)","kind":"answer","data":{"status":"applied"}}"#)
+        XCTAssertEqual(later.count, 1)
+        guard case .data? = later.first else { return XCTFail("no answer") }
+        page.disconnect()
+        XCTAssertEqual(later.count, 1)
+    }
+
     func testPageEventsCarryTheirData() throws {
         var route: String?
         channel.on("navigated") { route = try? $0?.decode(ShellNavigated.self).route }

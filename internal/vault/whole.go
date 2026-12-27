@@ -705,6 +705,7 @@ func (e *engine) patchNote(v, bv *view, labels, printed map[string]string, p, te
 		}
 		indent, done, content, _ := isTaskLine(l)
 		cur := ParseLine(indent, done, content)
+		cur.Cancelled = isCancelled(l)
 		id, isFresh, old := cur.ID, false, cur.ID
 		// A line keeps its id unless the id was already taken (a copied
 		// line): then, like a line without one, it got a fresh id by its text.

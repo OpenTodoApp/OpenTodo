@@ -554,6 +554,10 @@ export const DEFS: Record<string, Node> = {
       "done": {
         "type": "boolean"
       },
+      "wontDo": {
+        "type": "boolean",
+        "x-since": 3
+      },
       "priority": {
         "type": "integer"
       },
@@ -2374,6 +2378,9 @@ export const DEFS: Record<string, Node> = {
         "maxLength": 200
       },
       "title": {
+        "type": "string"
+      },
+      "project": {
         "type": "string"
       },
       "due": {

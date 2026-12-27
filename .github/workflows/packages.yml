@@ -1,13 +1,14 @@
 name: Package managers
 
-# The `ot` command-line client in the package managers (OpenSpec change ot-package-managers).
+# The `ot` command-line client in the package managers (OpenSpec change ot-package-managers),
+# and the server in Homebrew (server-packages).
 # ci.yml calls this after the GitHub release of every final tag (v1.16.0, never v1.16.0-rc.1);
 # Actions → Package managers → Run workflow publishes a final tag again by hand (to repair a
 # channel) or only checks it; every night it checks what each channel serves.
 #
 # Publishing (D4): one job per channel, each from the release's own SHA256SUMS through
 # scripts/release/packages.mjs, never from a build of its own:
-#   homebrew     OpenTodoApp/homebrew-tap   (GitHub App token)
+#   homebrew     OpenTodoApp/homebrew-tap   (GitHub App token), opentodo-cli and opentodo
 #   scoop        OpenTodoApp/scoop-bucket   (GitHub App token)
 #   linux-repo   OpenTodoApp/packages, the signed APT and RPM repository on GitHub Pages (D5)
 #   aur          aur.archlinux.org/opentodo-cli-bin (SSH key, host key pinned; paused, no account yet)
@@ -20,7 +21,8 @@ name: Package managers
 # says who holds each account.
 #
 # Checking (D7): one leg per channel installs `ot` the way docs/cli.md says and compares
-# `ot version --json` with the release (scripts/release/packages-check.mjs). winget and
+# `ot version --json` with the release (scripts/release/packages-check.mjs); homebrew-server
+# starts the server with `brew services` and asks it for its version. winget and
 # Chocolatey review each version first, so for three days a missing version is only pending.
 on:
   workflow_call:
@@ -124,7 +126,7 @@ jobs:
           owner: OpenTodoApp
           repositories: homebrew-tap
           permission-contents: write
-      - name: Formula to OpenTodoApp/homebrew-tap
+      - name: Formulas to OpenTodoApp/homebrew-tap
         if: steps.secrets.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -133,7 +135,7 @@ jobs:
         run: |
           gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p SHA256SUMS -D release
           node scripts/release/packages.mjs "$TAG" release/SHA256SUMS out --channel homebrew
-          scripts/release/publish-repo.sh OpenTodoApp/homebrew-tap "opentodo-cli ${TAG#v}" scripts/release/copy-into.sh out/homebrew
+          scripts/release/publish-repo.sh OpenTodoApp/homebrew-tap "opentodo and opentodo-cli ${TAG#v}" scripts/release/copy-into.sh out/homebrew
 
   scoop:
     name: Publish (Scoop)
@@ -358,6 +360,7 @@ jobs:
       matrix:
         include:
           - { channel: homebrew, credential: homebrew, os: macos-15 }
+          - { channel: homebrew-server, credential: homebrew, os: macos-15 }
           - { channel: scoop, credential: scoop, os: windows-2025 }
           - { channel: winget, credential: winget, os: windows-2025 }
           - { channel: chocolatey, credential: chocolatey, os: windows-2025 }
@@ -399,6 +402,17 @@ jobs:
             homebrew)
               brew install opentodoapp/tap/opentodo-cli
               got=$(ot version --json) ;;
+            homebrew-server)
+              # The formula arrives with the first release after 1.31.0; the nightly check of an
+              # older release has nothing to install.
+              if [ "$(printf '%s\n' 1.31.0 "$VERSION" | sort -V | tail -n 1)" = 1.31.0 ]; then
+                echo "skipped=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              brew install opentodoapp/tap/opentodo && brew services start opentodo
+              curl -fsS --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/healthz \
+                && got=$(printf '{"version":"%s"}' "$(opentodo version | cut -d " " -f 2)")
+              tail -n 20 "$(brew --prefix)/var/log/opentodo.log" ;;
             scoop)
               pwsh -NoProfile -Command 'Invoke-RestMethod -Uri https://get.scoop.sh -OutFile install-scoop.ps1; ./install-scoop.ps1 -RunAsAdmin; $env:PATH = "$HOME\scoop\shims;$env:PATH"; scoop bucket add opentodo https://github.com/OpenTodoApp/scoop-bucket; scoop install opentodo-cli'
               got=$("$HOME/scoop/shims/ot.exe" version --json) ;;
@@ -432,7 +446,8 @@ jobs:
       - name: Verdict
         env:
           GOT: ${{ steps.install.outputs.got }}
+          SKIPPED: ${{ env.CONFIGURED != 'true' || steps.install.outputs.skipped == 'true' }}
         run: |
           set -- --channel "$CHANNEL" --expected "$VERSION" --released-at "$RELEASED_AT" --got "$GOT"
-          [ "$CONFIGURED" = true ] || set -- "$@" --skipped
+          [ "$SKIPPED" != true ] || set -- "$@" --skipped
           node scripts/release/packages-check.mjs "$@"

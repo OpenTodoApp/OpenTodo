@@ -66,7 +66,9 @@ func (g *giteaClient) List(ctx context.Context, r Request) (*Page, error) {
 	} else {
 		owner, name, _ := strings.Cut(r.Repo, "/")
 		path = "/repos/" + url.PathEscape(owner) + "/" + url.PathEscape(name) + "/issues"
-		q.Set("assigned_by", r.Login)
+		if r.Login != "" {
+			q.Set("assigned_by", r.Login)
+		}
 	}
 	resp, err := g.api.get(ctx, path, q, r.ETag)
 	if err != nil {

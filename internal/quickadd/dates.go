@@ -291,24 +291,6 @@ func yearAt(t *token) int {
 	return 0
 }
 
-func countAt(tokens []token, i int, v *Vocab) (n, count int, ok bool) {
-	t := tok(tokens, i)
-	if t == nil {
-		return 0, 0, false
-	}
-	if numRE.MatchString(t.norm) {
-		c, _ := strconv.Atoi(t.norm)
-		return 1, c, true
-	}
-	if one := phraseAt(tokens, i, v.OneWords); one > 0 {
-		return one, 1, true
-	}
-	if c, found := v.CountWords[t.norm]; found && !t.quoted {
-		return 1, c, true
-	}
-	return 0, 0, false
-}
-
 func unitAt(tokens []token, i int, v *Vocab) (int, string) {
 	for _, u := range []struct {
 		name  string
@@ -638,7 +620,7 @@ func inPeriodAt(tokens []token, j int, v *Vocab, ctx *dateCtx) (string, int, boo
 	if inN == 0 {
 		return "", 0, false
 	}
-	cn, count, ok := countAt(tokens, j+inN, v)
+	cn, count, ok := relativeCountAt(tokens, j+inN, v)
 	if !ok {
 		return "", 0, false
 	}
@@ -927,7 +909,7 @@ func inTimeAt(tokens []token, i int, v *Vocab, ctx *dateCtx) *timeMatch {
 	if inN == 0 {
 		return nil
 	}
-	cn, count, ok := countAt(tokens, i+inN, v)
+	cn, count, ok := relativeCountAt(tokens, i+inN, v)
 	if !ok {
 		return nil
 	}

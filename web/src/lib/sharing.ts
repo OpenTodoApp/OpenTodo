@@ -8,6 +8,7 @@ import { forgetEntities } from './activity'
 import { db, entityTables, getMeta, setMeta, syncedTables, tableOf } from './db'
 import type { Entity, Membership, Op, Project, ProjectMember, ProjectRole, Rejection, Task } from './types'
 import { t } from './i18n'
+import { taskPeople } from './people'
 
 /** The local scope label of a project: its own scope when shared, else the user's personal scope. */
 export function scopeOf(projectId: string | null | undefined, memberships: Map<string, Membership>): string {
@@ -252,6 +253,7 @@ export async function forgetRejected(sent: Op[], rejected: Rejection[]): Promise
         // field's default; the server's own value, when it has one, follows in res.ops.
         const defaults = (OP_DEFAULTS as Record<string, Record<string, unknown>>)[op.entity] ?? {}
         const reset = op.entity === 'task' && op.field === 'assignee_id' ? { assignee_id: null }
+          : op.entity === 'task' && op.field === 'co_assignees' ? { co_assignees: [] }
           : op.entity === 'task' && op.field === 'blocked_by' ? { blocked_by: [] }
             : r.reason === 'invalid' && op.field in defaults ? { [op.field]: defaults[op.field] } : {}
         await table.put({ ...row, ...reset, _clock: clock })
@@ -303,4 +305,15 @@ export function useCurrentUserId(): string | null | undefined {
 /** The signed-in account id, live; null until read or before the first sign-in. */
 export function useMe(): string | null {
   return useLiveQuery(() => currentUserId(), [], null)
+}
+
+/**
+ * The names of a task's people as rows and the panel say them (multiple-assignees):
+ * "You" for the user, "Former member" for someone who left, the assignee first;
+ * null outside a shared project or when nobody is assigned.
+ */
+export function peopleNames(task: Pick<Task, 'assignee_id' | 'co_assignees' | 'project_id'>, memberships: Map<string, Membership>, userId: string | null | undefined): { ids: string[]; names: string[] } | null {
+  const ids = taskPeople(task)
+  if (!ids.length || !task.project_id || !memberships.has(task.project_id)) return null
+  return { ids, names: ids.map((id) => (id === userId ? t('You') : memberName(id, memberships) ?? t('Former member'))) }
 }

@@ -9,13 +9,14 @@ order: 50
 ---
 # Capturing pages
 
-Many tasks start as "deal with this page later". OpenTodo can receive a page from three places, and all of them open the same **capture screen** at `/share` on your own server:
+Many tasks start as "deal with this page later". OpenTodo can receive a page from four places, and all of them open the same **capture screen** at `/share` on your own server:
 
 | From | How | Works offline |
 | --- | --- | --- |
 | Phone or desktop share sheet | Install the app, then choose **OpenTodo** in the share menu | Yes, once the app has been opened online |
 | Any desktop browser | The bookmarklet from **Settings → Capture → Bookmarklet and extension** | The popup opens from the app's offline cache once the app has been loaded in that browser |
 | Chromium and Firefox | The browser extension in [`extension/`](../extension/) | Same as the bookmarklet in Capture screen mode |
+| Outlook (web, Windows, Mac, phones) | The [Outlook add-in](outlook.md) from **Settings → Capture → Bookmarklet and extension** | No: Outlook needs the server |
 
 The capture screen proposes:
 
@@ -118,6 +119,8 @@ To load it without a store, download `opentodo-browser-extension-chrome.zip` or 
 **First use**: if no server is set, the extension opens its options page and asks for your server's address (for example `https://todo.example.com`); the capture you started continues once it is saved.
 
 **Clip to note**: select text, right-click and choose **Clip to note in OpenTodo** (it is on the page's menu too). The capture screen opens on **Note** with the selection as a quote and a link to the page; clip more from the same page and each quote joins that note.
+
+**Firefox sidebar**: open the sidebar (the sidebar button, or View → Sidebar) and pick OpenTodo: your server's app stays beside the page you are reading, signed in as in a tab, at any sidebar width. Until the server's address is set, the sidebar asks for it. Chrome's side panel cannot show it.
 
 **Screenshot**: right-click a page and choose **Add screenshot to OpenTodo**. The visible part of the tab is handed to the capture screen as a PNG under **Files**; nothing is saved until you press Save. This needs access to your server's address, which the options page asks for.
 

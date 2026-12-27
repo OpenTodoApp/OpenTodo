@@ -21,7 +21,11 @@ const MaxFieldText = 2000
 // FieldTypes are the definition types this server knows. A definition's type
 // is a plain string so a later type is additive: clients show an unknown type
 // read-only as text.
-var FieldTypes = map[string]bool{"text": true, "number": true, "date": true, "choice": true, "link": true, "checkbox": true}
+var FieldTypes = map[string]bool{"text": true, "number": true, "date": true, "choice": true, "choices": true, "link": true, "checkbox": true}
+
+// HasOptions reports whether a definition type lists options: a choice and a
+// multiple choice (multiple-choice-fields).
+func HasOptions(typ string) bool { return typ == "choice" || typ == "choices" }
 
 // Custom fields (OpenSpec change custom-fields, design D2/D3). A task's values
 // are stored as one op field per definition (`fields.<id>`); every reader that
@@ -126,6 +130,25 @@ func CheckFieldValue(def Entity, raw json.RawMessage) string {
 			return ""
 		}
 		return "must be one of the field's options"
+	case "choices":
+		// multiple-choice-fields: one or more options, one per line, each once.
+		const msg = "must be one or more of the field's options, one per line"
+		if !isStr || strings.TrimSpace(str) == "" {
+			return msg
+		}
+		var options string
+		_ = json.Unmarshal(def["options"], &options)
+		if e2ee.IsCiphertext(options) {
+			return ""
+		}
+		allowed := FieldOptions(options)
+		seen := map[string]bool{}
+		for l := range strings.SplitSeq(str, "\n") {
+			if !slices.Contains(allowed, l) || seen[l] {
+				return msg
+			}
+			seen[l] = true
+		}
 	case "link":
 		if !isStr || utf8.RuneCountInString(str) > MaxFieldText {
 			return fmt.Sprintf("must be an http or https link of at most %d characters", MaxFieldText)

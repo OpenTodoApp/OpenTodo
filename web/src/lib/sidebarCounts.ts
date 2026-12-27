@@ -12,6 +12,7 @@ import { liveProgress } from './subtasks'
 import type { TaskChange } from './taskDelta'
 import type { Task } from './types'
 import { inToday, openCount } from './views'
+import { isAssignedTo } from './people'
 
 export interface SidebarCounts {
   /** The top-level open tasks in the Inbox (its subtasks are under them). */
@@ -70,7 +71,7 @@ export function sidebarCounts(live: readonly Task[], today: string, userId: stri
     if (inboxRow(task, look)) inbox.add(task.id)
     if (inToday(task, today) && !assignedToSomeoneElse(task, userId)) todayN++
     if (!openCount(task, today)) continue
-    if (task.assignee_id === userId) assigned++
+    if (isAssignedTo(task, userId)) assigned++
     if (projectRow(task, today, look)) own.set(task.project_id!, (own.get(task.project_id!) ?? 0) + 1)
   }
   return { inbox, today: todayN, assigned, own }
@@ -102,7 +103,7 @@ export function patchSidebarCounts(prev: SidebarCounts, changes: readonly TaskCh
     if (!task || task.completed_at || !listed(task, look.archived)) return
     if (inToday(task, today) && !assignedToSomeoneElse(task, userId)) todayN += n
     if (!openCount(task, today)) return
-    if (task.assignee_id === userId) assigned += n
+    if (isAssignedTo(task, userId)) assigned += n
     if (projectRow(task, today, look)) {
       const v = (own.get(task.project_id!) ?? 0) + n
       if (v > 0) own.set(task.project_id!, v)

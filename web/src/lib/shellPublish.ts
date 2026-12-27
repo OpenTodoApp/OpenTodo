@@ -7,6 +7,7 @@
 import { liveQuery, type Subscription } from 'dexie'
 import { badgeMode, onBadgeModeChange, shellBadge } from './appBadge'
 import { calendarTasks } from './calendar'
+import { habitsEnabled, isOpenHabit, restingHabitIds } from './habits'
 import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, viewedTask, viewerZone } from './dates'
 import { reminderBody } from './reminderBody'
 import { groupToday, groupUpcoming, todayList, upcomingList, withPicked, withoutArchived } from './dayLists'
@@ -173,12 +174,14 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
 /**
  * The tasks every widget starts from (android-upcoming-calendar-widgets D2), as the app's
  * own lists: open, not deleted, not kept (keep-open-subtasks D3), outside archived and
- * trashed projects, no graduated habit. `tasks` must be every stored row (a kept task's
- * ancestors decide).
+ * trashed projects, no graduated habit and no avoidance habit (habit-avoidance: an
+ * avoidance habit's due date is its first-day anchor, never a next occurrence to do,
+ * so it would otherwise read as overdue in the Today widget). `tasks` must be every
+ * stored row (a kept task's ancestors decide).
  */
 export function widgetTasks(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived' | 'deleted_at'>[]): Task[] {
   const trashed = new Set(projects.filter((p) => p.deleted_at).map((p) => p.id))
-  const open = withoutKept(tasks).filter((task) => !task.deleted_at && !task.completed_at && !(task.project_id && trashed.has(task.project_id)))
+  const open = withoutKept(tasks).filter((task) => !task.deleted_at && !task.completed_at && task.habit_mode !== 'avoid' && !(task.project_id && trashed.has(task.project_id)))
   return withoutArchived(open, projects)
 }
 
@@ -388,6 +391,7 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
  */
 export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: { today: string; labels: readonly Label[]; projects: readonly Project[]; me?: string | null }, locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS): NonNullable<ShellWidgetData['views']> {
   const out: NonNullable<ShellWidgetData['views']> = []
+  const projectName = new Map(ctx.projects.filter((p) => !p.deleted_at).map((p) => [p.id, p.name]))
   for (const view of activeViews([...views])) {
     if (isDashboard(view)) continue
     const r = runView(view, { today: ctx.today, labels: ctx.labels, projects: ctx.projects, tasks, me: ctx.me ?? null })
@@ -399,7 +403,9 @@ export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: 
         id: view.id, name: view.name, count: list.length,
         tasks: list.slice(0, PROJECT_ROWS).map((task) => {
           const due = localDueOf(task.due)
-          return { id: task.id, title: task.title, ...(due ? { due: due.date } : {}), ...(due?.time ? { time: due.time } : {}), ...widgetDetails(task, progress), priority: task.priority }
+          // A view mixes projects, so each row names its own (widget-view-project, #3586).
+          const project = task.project_id ? projectName.get(task.project_id) : undefined
+          return { id: task.id, title: task.title, ...(project ? { project } : {}), ...(due ? { due: due.date } : {}), ...(due?.time ? { time: due.time } : {}), ...widgetDetails(task, progress), priority: task.priority }
         }),
       })
     }
@@ -630,6 +636,9 @@ async function publishToday(now = Date.now()): Promise<void> {
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
+  // A target habit whose week or month is met rests until the next one, as on Today (habit-rest-everywhere D3).
+  const resting = habitsEnabled(prefs, tasks.some(isOpenHabit)) ? restingHabitIds(tasks, today, { weekStart: currentDateTime().weekStart }) : new Set<string>()
+  const due = resting.size ? open.filter((task) => !resting.has(task.id)) : open
   // A tap on a calendar day opens Day only where the current workspace has Calendar on (workspace-feature-switches).
   const dayView = workspaces.list.find((w) => w.id === workspaces.current)?.features?.calendar !== false
   const inboxDisplay = listDisplayOf('inbox', prefs)
@@ -638,12 +647,12 @@ async function publishToday(now = Date.now()): Promise<void> {
   const liveLabels = labels.filter((l) => !l.deleted_at)
   const liveProjects = projects.filter((p) => !p.deleted_at)
   publishWidget({
-    ...shellWidget(open, today, now, locked, me, projects, progress, pickedForToday(prefs, views, { today, labels: liveLabels, projects: liveProjects, tasks: open, me })),
+    ...shellWidget(due, today, now, locked, me, projects, progress, pickedForToday(prefs, views, { today, labels: liveLabels, projects: liveProjects, tasks: due, me })),
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
     today,
     dayStart: currentDayStart(),
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
-    upcoming: shellUpcoming(open, today, locked, me, projects, progress, upcomingOptions(tasks, open, projects, prefs, today)),
+    upcoming: shellUpcoming(due, today, locked, me, projects, progress, upcomingOptions(tasks, due, projects, prefs, today)),
     calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView, widgetCompleted(tasks, projects)),
     // The current workspace's Inbox (workspaces: the Inbox is per workspace), in its own order
     // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).

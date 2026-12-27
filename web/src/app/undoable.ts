@@ -2,7 +2,7 @@
 // task-list-presentation "Completion feedback", "Single-action undo"): the list,
 // the panel and the calendar call these instead of the plain ops, so every
 // complete, delete, move, date change and park shows the same toast.
-import { assigneeUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, unparkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
+import { assigneeUndoable, peopleUndoable, togglePersonUndoable, waitingOnUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, unparkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
 import type { Step, TaskTarget } from '../lib/move'
 import type { DoOnChoice } from '../lib/dayParts'
 import type { Task } from '../lib/types'
@@ -74,6 +74,21 @@ function refuse(label: string): void {
   showActionToast(label)
 }
 
+/**
+ * A new day for a series that repeats on calendar dates and is overdue (GitHub issue 3650):
+ * only the late occurrence moves, so the series keeps its dates. False when the task is not
+ * such a series, or its occurrence cannot move; the caller then writes the due as usual.
+ */
+export async function moveLateOccurrenceWithUndo(task: Pick<Task, 'id' | 'recurrence' | 'completed_at' | 'deleted_at' | 'due'>, due: NonNullable<Task['due']>, today: string): Promise<boolean> {
+  if (!task.recurrence || task.completed_at || task.deleted_at || !task.due || task.due.date >= today) return false
+  const [{ seriesRule }, { actsOnFuture }, { actOnOccurrenceUndoable }] = await Promise.all([import('../lib/recurring'), import('../lib/seriesPlan'), import('../lib/occurrenceActions')])
+  if (!actsOnFuture(seriesRule(task as Task))) return false
+  const r = await actOnOccurrenceUndoable(task.id, null, { kind: 'move', due }, { today })
+  if (!r) return false
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+  return true
+}
+
 export async function setDueWithUndo(id: string, due: Task['due']): Promise<void> {
   const r = await withListTransition(1, () => dueUndoable(id, due))
   if (r.refused) refuse(r.label)
@@ -104,6 +119,24 @@ export async function deadlineWithUndo(id: string, deadline: string | null): Pro
 export async function assigneeWithUndo(id: string, assignee: string | null): Promise<void> {
   const r = await assigneeUndoable(id, assignee)
   if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** A task's people (multiple-assignees): the assignee and the co-assignees as one change with Undo. */
+export async function peopleWithUndo(id: string, people: readonly string[]): Promise<void> {
+  const r = await peopleUndoable(id, people)
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** Wait on someone outside the app (people-outside-the-app D2), or with null stop, as one change with Undo. */
+export async function waitingOnWithUndo(id: string, name: string | null): Promise<void> {
+  const r = await waitingOnUndoable(id, name)
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** A person picked in the people picker (multiple-assignees): added, or taken off; null clears everyone. */
+export async function togglePersonWithUndo(id: string, person: string | null): Promise<void> {
+  const r = await togglePersonUndoable(id, person)
+  if (r?.entry) showUndoToast(r.label, r.entry.id)
 }
 
 /** A calendar block's new length (its lower edge), as one change with Undo, like the block's other edits. */

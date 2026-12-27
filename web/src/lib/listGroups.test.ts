@@ -46,9 +46,11 @@ describe('tasksForView', () => {
   it('Completed is newest first and leaves out skipped habit occurrences; Assigned needs a user', () => {
     const older = task({ title: 'Older', completed_at: 1 })
     const newer = task({ title: 'Newer', completed_at: 2 })
-    const skipped = task({ title: 'Skipped', completed_at: 3, skipped: true })
+    const skipped = task({ title: 'Skipped', completed_at: 3, skipped: true, series_id: 'habit' })
+    // A task closed as Won't do is listed (wont-do D1); a skipped occurrence record is not.
+    const wontDo = task({ title: "Won't do", completed_at: 4, skipped: true })
     const mine = task({ title: 'Mine', assignee_id: 'u1' })
-    expect(tasksForView({ view: 'completed' }, [older, skipped, newer], [], TODAY).map((t) => t.title)).toEqual(['Newer', 'Older'])
+    expect(tasksForView({ view: 'completed' }, [older, skipped, newer, wontDo], [], TODAY).map((t) => t.title)).toEqual(["Won't do", 'Newer', 'Older'])
     expect(tasksForView({ view: 'assigned' }, [mine], [], TODAY, 'u1').map((t) => t.title)).toEqual(['Mine'])
     expect(tasksForView({ view: 'assigned' }, [mine], [], TODAY)).toEqual([])
   })
@@ -567,7 +569,7 @@ describe('row positions and section counts', () => {
   it('completedBySection buckets completed tasks of the project, not skipped occurrences', () => {
     const s1 = section('s1', 'p', 1)
     const done = task({ project_id: 'p', section_id: 's1', completed_at: 1 })
-    const skipped = task({ project_id: 'p', section_id: 's1', completed_at: 1, skipped: true })
+    const skipped = task({ project_id: 'p', section_id: 's1', completed_at: 1, skipped: true, series_id: 'series' })
     const elsewhere = task({ project_id: 'q', completed_at: 1 })
     const m = completedBySection([done, skipped, elsewhere], 'p', new Map([[s1.id, s1]]))
     expect([...m.keys()]).toEqual(['s1'])

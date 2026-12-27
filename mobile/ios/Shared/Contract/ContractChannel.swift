@@ -633,6 +633,8 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     public var id: String
     public var title: String
     public var done: Bool
+    /// The task was closed as Won't do (wont-do D4): drawn faint without a strike, a dash in its circle. Absent: a done row is completed.
+    public var wontDo: Bool?
     public var priority: Int
     public var depth: Int?
     public var contextual: Bool?
@@ -644,10 +646,11 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     public var route: String
     public var a11y: String
 
-    public init(id: String, title: String, done: Bool, priority: Int, depth: Int? = nil, contextual: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], detailed: Bool? = nil, notes: String? = nil, actions: [ShellRowAction], route: String, a11y: String) {
+    public init(id: String, title: String, done: Bool, wontDo: Bool? = nil, priority: Int, depth: Int? = nil, contextual: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], detailed: Bool? = nil, notes: String? = nil, actions: [ShellRowAction], route: String, a11y: String) {
         self.id = id
         self.title = title
         self.done = done
+        self.wontDo = wontDo
         self.priority = priority
         self.depth = depth
         self.contextual = contextual

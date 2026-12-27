@@ -243,6 +243,8 @@ export class Plugin {
     return c
   }
   registerEvent(): void {}
+  registerMarkdownPostProcessor(): void {}
+  registerEditorExtension(): void {}
   registerDomEvent(): void {}
   registerInterval(id: number): number {
     clearInterval(id)
@@ -372,3 +374,6 @@ export class Setting {
 export function debounce<T extends (...a: never[]) => unknown>(fn: T): T {
   return fn
 }
+
+/** Live Preview's state field; the editor extension only reads it in a real editor. */
+export const editorLivePreviewField = { id: 'editorLivePreviewField' }

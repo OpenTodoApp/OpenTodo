@@ -91,6 +91,11 @@ var Schema = map[string]map[string]Field{
 		"deleted_at":   {Kind: kNullableNumber, Default: `null`},
 		// Duration estimate in minutes (OpenSpec change nlp-quick-add); additive.
 		"estimate_minutes": {Kind: kPositiveInt, Default: `null`},
+		// The task's time blocks besides the one at its due time and estimate
+		// (OpenSpec change task-time-blocks, design D1): [{date, time, minutes}],
+		// one whole-list register. Clients keep the latest block as the due (D2);
+		// readers draw the due block and every entry. Not content; additive.
+		"time_blocks": {Kind: kTimeBlocks, Default: `[]`},
 		// The day the task must be finished by, separate from the planned due
 		// date (OpenSpec change deadlines); additive.
 		"deadline": {Kind: kDate, Default: `null`},
@@ -138,6 +143,13 @@ var Schema = map[string]map[string]Field{
 		// task-dependencies): one whole-list register; the resolver refuses ids of
 		// other scopes and lists that close a cycle.
 		"blocked_by": {Kind: kIDList, Default: `[]`},
+		// The calendar event the task follows (OpenSpec change event-linked-tasks,
+		// design D1, D2): the event's opaque link id served with each cached event,
+		// and the event's start as wall time ("YYYY-MM-DD" or "YYYY-MM-DDTHH:MM")
+		// when the task's dates were last aligned with it. The server moves the
+		// task when the event moves (internal/eventlink). Not content; additive.
+		"event_link": {Kind: kNullableString, Default: `null`},
+		"event_at":   {Kind: kEventAt, Default: `null`},
 		// The members an @mention in the notes names (OpenSpec change
 		// editor-everywhere, design D7): written with notes_doc, filtered to
 		// current members of the task's shared project at receipt, plaintext.
@@ -164,6 +176,18 @@ var Schema = map[string]map[string]Field{
 		// Account id of the assignee or null (OpenSpec change task-assignment);
 		// additive. Apply checks it against the task scope's membership at receipt.
 		"assignee_id": {Kind: kNullableString, Default: `null`},
+		// The other people assigned besides assignee_id (OpenSpec change
+		// multiple-assignees, design D1): plaintext member ids written as one whole
+		// list, checked against membership at receipt like the assignee. The task's
+		// people are the union; an older client that knows only assignee_id leaves it.
+		"co_assignees": {Kind: kIDList, Default: `[]`},
+		// Someone outside the app the task waits on (OpenSpec change
+		// people-outside-the-app, design D1): a name the user typed, "" for none.
+		// User-written text, so content (encrypted with the title); never a member,
+		// never contacted. waiting_since is the day it was set, for "waiting 3d";
+		// a date, not content. Both additive.
+		"waiting_on":    {Kind: kString, Default: `""`, Content: true},
+		"waiting_since": {Kind: kDate, Default: `null`},
 		// Section of the task's project or null (OpenSpec change board-view);
 		// additive. A reference to a deleted, foreign or unknown section is a
 		// display rule on clients ("No section"), never rejected on the sync path.
@@ -179,6 +203,10 @@ var Schema = map[string]map[string]Field{
 		// marks a record written by a skip. Additive booleans, not content.
 		"habit":   {Kind: kBool, Default: `false`},
 		"skipped": {Kind: kBool, Default: `false`},
+		// Avoidance habits (habit-avoidance D1): habit_mode is "" (build, default)
+		// or "avoid"; slipped marks an occurrence record logged as a slip. Not content; additive.
+		"habit_mode": {Kind: kString, Default: `""`},
+		"slipped":    {Kind: kBool, Default: `false`},
 		// The habit's tiny version and anchor (OpenSpec change habits-home,
 		// design D5): the two-minute version that still counts ("One page") and
 		// the moment it follows ("After dinner"). User-written text, so content;
@@ -195,6 +223,11 @@ var Schema = map[string]map[string]Field{
 		// colour, else one picked from the id). Not content, like project
 		// colours; additive.
 		"habit_color": {Kind: kString, Default: `""`},
+		// The task's cover on a board with covers on (OpenSpec change board-covers,
+		// design D2): "" for its first image attachment, an attachment id, or
+		// "none". An id that names no image of the task reads as "". Not user
+		// text, so not content; additive.
+		"cover": {Kind: kString, Default: `""`},
 		// habit-targets D1: check-ins a period needs (0 none, at most 31) and
 		// the period ("", "week", "month"). Not content.
 		"habit_target": {Kind: kNumber, Default: `0`},
@@ -283,9 +316,10 @@ var Schema = map[string]map[string]Field{
 	// field: a custom field definition of one project (OpenSpec change
 	// custom-fields, design D1). Like a section it lives in its project's sharing
 	// scope and project_id never changes after creation; type is fixed too (the
-	// REST API refuses a change). type is text|number|date|choice|link|checkbox,
+	// REST API refuses a change). type is text|number|date|choice|choices|link|checkbox,
 	// carried as a string so a later type is additive; options holds a choice
-	// field's options, one per line. Values live on the task as `fields.<id>`.
+	// or multiple choice field's options, one per line. Values live on the task
+	// as `fields.<id>`; a multiple choice value is its chosen options, one per line.
 	"field": {
 		"name":       {Kind: kString, Default: `""`, Content: true},
 		"project_id": {Kind: kID, Default: `""`},
@@ -404,6 +438,9 @@ var Schema = map[string]map[string]Field{
 		// Where tasks without a value go under a date order (GitHub issue #3264): "first",
 		// or "" and anything else for last. An enumeration as a string, like sort_dir.
 		"undated": {Kind: kString, Default: `""`},
+		// Completed tasks at the end of the label's page (completed-everywhere
+		// D1): "shown" or "hidden"; "" or an unknown value reads as shown.
+		"completed": {Kind: kString, Default: `""`},
 		// The label page's own manual order (OpenSpec change view-manual-order,
 		// design D1, D2): the ids of the tasks placed by hand, in order; tasks
 		// not listed follow by position. One whole-list register like
@@ -742,10 +779,20 @@ var Schema = map[string]map[string]Field{
 		// D4): "Show notes on cards" in the board's page menu. Personal like the
 		// row, also on a shared project (a viewer chooses too); missing reads as off.
 		"card_notes": {Kind: kBool, Default: `false`},
+		// The project board's picture covers (OpenSpec change board-covers, design
+		// D1): "Show covers on cards" in the board's page menu. Personal like
+		// card_notes, also on a shared project; missing reads as off.
+		"card_covers": {Kind: kBool, Default: `false`},
 		// Include sub-projects (OpenSpec change project-include-subprojects,
 		// GitHub issue #3102): the project's List also shows the open tasks of
 		// every sub-project at any depth. Personal like the row; missing reads as off.
 		"sub_projects": {Kind: kBool, Default: `false`},
+		// Completed tasks of the project's page (OpenSpec change
+		// completed-everywhere, design D1): "shown" or "hidden"; "" or an unknown
+		// value reads as shown in the list and hidden on the board.
+		"completed": {Kind: kString, Default: `""`},
+		// Keep completed tasks in place in the list: "on" or "off"; "" reads as off.
+		"completed_in_place": {Kind: kString, Default: `""`},
 		// Notify me of changes (OpenSpec change shared-list-alerts, design D1):
 		// the server tells this user when someone else changes the tasks of this
 		// shared project. Personal like the row; missing reads as off.
@@ -859,6 +906,9 @@ var Schema = map[string]map[string]Field{
 		// "keep" completes only the parent and leaves its open subtasks open
 		// (kept); empty or any other value completes them too.
 		"complete_subtasks": {Kind: kString, Default: `""`},
+		// complete_parent "auto" completes a parent with its last open subtask
+		// (complete-parent-with-last-subtask); anything else offers it.
+		"complete_parent": {Kind: kString, Default: `""`},
 		// The day pages' briefing (OpenSpec change briefing-links, design D4):
 		// "hidden" hides it on Today and Upcoming; clients read an empty or
 		// unknown value as shown.
@@ -932,6 +982,14 @@ var Schema = map[string]map[string]Field{
 		// the default bar; clients show an unknown or unavailable entry as the
 		// first default place the bar lacks, and keep the stored value.
 		"tab_bar": {Kind: kString, Default: `""`},
+		// The fields of a task and how they show (OpenSpec change task-fields,
+		// design D1): a comma-separated list of do, sector, start, deadline,
+		// reminder, repeat, priority, estimate, energy, assignee, blocked-by,
+		// location, labels, project, section and parent in the person's order,
+		// each prefixed "+" (always shown), "-" (hidden from Add) or nothing (shown
+		// once set). Empty is the default layout; clients ignore and keep ids they
+		// do not know. Settings, never content: not encrypted.
+		"task_fields": {Kind: kString, Default: `""`},
 		// Countdown presets (OpenSpec change focus-everywhere, design D5): a
 		// comma-separated list of up to four whole minutes (5-180) shown as
 		// chips in the Countdown dialog; clients read an empty or unreadable
@@ -973,6 +1031,15 @@ var Schema = map[string]map[string]Field{
 		// "hidden"; empty or unknown reads as shown in the method modes
 		// companion and first and as hidden in lists.
 		"today_done": {Kind: kString, Default: `""`},
+		// Completed tasks at the end of the other built-in lists and of every
+		// place's page (OpenSpec change completed-everywhere, design D1): "shown"
+		// or "hidden"; "" or an unknown value reads as shown. Never content.
+		"inbox_done":    {Kind: kString, Default: `""`},
+		"upcoming_done": {Kind: kString, Default: `""`},
+		"anytime_done":  {Kind: kString, Default: `""`},
+		"someday_done":  {Kind: kString, Default: `""`},
+		"assigned_done": {Kind: kString, Default: `""`},
+		"place_done":    {Kind: kString, Default: `""`},
 		// Today's focus style (OpenSpec change bento-daily-check, design D4):
 		// "bento" makes the focus a Large, a Medium and a Small slot; empty or
 		// unknown reads as Three tasks and is kept.
@@ -1121,6 +1188,22 @@ var Schema = map[string]map[string]Field{
 		// Workspaces left out of All workspaces (all-workspaces D3): a JSON
 		// array of ids, "" for none. Malformed reads as none. Not content.
 		"all_workspaces_hidden": {Kind: kString, Default: `""`},
+		// Priority names per workspace (OpenSpec change
+		// priority-names-per-workspace, design D1): a JSON object from workspace
+		// id to the four names ["p1","p2","p3","p4"]; "" in a slot inherits
+		// priority_name_<n>, "" for none. Clients read a malformed value as none,
+		// keep the ids they do not know and drop all-empty entries. User-written
+		// text (e2ee.ContentFields).
+		"workspace_priority_names": {Kind: kString, Default: `""`, Content: true},
+		// The person's look per workspace (OpenSpec change workspace-look, design
+		// D2): workspace_themes is a JSON object from workspace id to
+		// {"light","dark"} theme choices (values as theme_light/theme_dark), a
+		// side left out following Appearance; not content, like the theme
+		// choices. workspace_titles maps a workspace id to the browser tab
+		// title; not content either, like the workspace names it stands for, which
+		// the server holds in plain text. "" or malformed reads as none.
+		"workspace_themes": {Kind: kString, Default: `""`},
+		"workspace_titles": {Kind: kString, Default: `""`},
 		// The away period (OpenSpec change away-periods, design D3): "" or
 		// "YYYY-MM-DD..YYYY-MM-DD", inclusive, followed by " quiet" when
 		// reminders and the digest are paused. One value, so two devices never
