@@ -1,0 +1,1 @@
+- **Taps on native screens no longer get lost when the phone reloads the app's page.** When iOS ended the page in the background, a tap or a tick made right after coming back went to the old page and did nothing, a ticked task could come back, and a pull to refresh could keep spinning. Taps now wait for the reloaded page, and what the old page never answered ends at once.

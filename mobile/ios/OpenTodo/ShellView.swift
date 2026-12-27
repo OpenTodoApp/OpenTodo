@@ -666,6 +666,9 @@ extension ShellController {
     /// Opens the page again after its process ended. The pull to refresh is the shell's again,
     /// since a page that is gone cannot answer it (#2641).
     func reopenPage() {
+        // The page is gone now, not when the new one commits: a tap on a native screen meanwhile
+        // waits for the new page instead of going to the dead one, where it was lost.
+        channelPort.pageChanged()
         pull.pageLoaded()
         applyPull()
         if foreignHost != nil {
