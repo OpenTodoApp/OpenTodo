@@ -142,7 +142,7 @@ private fun Entry(e: ShellSidebarEntry, selected: Boolean, rail: Boolean, onFold
         // A project's, label's or view's colour stands for its icon, as on the web; else the web's icon.
         if (hue != null) {
             Box(Modifier.width(20.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(8.dp).background(hue, CircleShape)) }
-        } else if (!rail && SidebarIcon.known(e.icon)) {
+        } else if (false && !rail && SidebarIcon.known(e.icon)) {
             SidebarIconImage(e.icon!!, kit.color(if (selected) "accentText" else "muted"), Modifier.size(18.dp))
         }
         if (rail) {
