@@ -5,7 +5,7 @@ import { DisplayOptionsBody } from './DisplayOptionsBody'
 
 // The Display options panel of Today, Upcoming and the Inbox (OpenSpec change
 // builtin-view-options D2, D7): each view's own parts, Nest subtasks on Today and
-// Upcoming, Completed tasks on Today (today-show-completed), and Reset while an option
+// Upcoming, Completed tasks on each (completed-everywhere), and Reset while an option
 // differs from the view's default.
 const meta: Meta = { title: 'Screens/Built-in view display' }
 export default meta

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { completeTask, createProject, createTask, resetDeviceId } from '../lib/ops'
 import { createLabel } from '../lib/labels'
+import { setListDisplay } from '../lib/listDisplay'
 import { createSection } from '../lib/sections'
 import { click, render, mockFetch, noPublicLinks, spokenText, visibleText, waitFor } from '../ui/test-utils'
 import { resetCollapsedGroups } from './collapsedGroups'
@@ -121,6 +122,8 @@ describe('sections', () => {
     await createTask({ title: 'Quotes', project_id: home, section_id: backlog })
     const old = await createTask({ title: 'Old', project_id: home, section_id: done })
     await completeTask(old)
+    // The section offers them only while the project hides its Completed group (completed-everywhere D2).
+    await setListDisplay({ kind: 'project', id: home }, { showCompleted: false })
 
     const r = await render(<TaskListView route={{ view: 'project', id: home }} />)
     await waitFor(() => r.container.textContent!.includes('Quotes') && headers(r.container).length >= 2)

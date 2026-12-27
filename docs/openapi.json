@@ -524,6 +524,10 @@
           "color": {
             "type": "string"
           },
+          "completed": {
+            "description": "Completed tasks at the end of the label's page (completed-everywhere D1): \"shown\" or \"hidden\"; \"\" or an unknown value reads as shown.",
+            "type": "string"
+          },
           "created_at": {
             "type": "number"
           },
@@ -21126,6 +21130,9 @@
                   "color": {
                     "type": "string"
                   },
+                  "completed": {
+                    "type": "string"
+                  },
                   "created_at": {
                     "type": "number"
                   },
@@ -21326,6 +21333,9 @@
               "schema": {
                 "properties": {
                   "color": {
+                    "type": "string"
+                  },
+                  "completed": {
                     "type": "string"
                   },
                   "created_at": {
