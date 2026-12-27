@@ -105,3 +105,32 @@ func TestTodoistWeekdayFolded(t *testing.T) {
 		}
 	}
 }
+
+// Yearly rules on a fixed day (#3738) become "every year" from the next such
+// day, in the CSV and in the token import (whose due date Todoist sends).
+func TestTodoistYearlyOnAFixedDay(t *testing.T) {
+	ref := time.Date(2026, 12, 27, 0, 0, 0, 0, time.UTC)
+	for _, s := range []string{"every August 1", "every 1st August", "Every August 1st", "every year on August 1", "every 1 August", "every year on 1 August", "FREQ=YEARLY;BYMONTH=8;BYMONTHDAY=1"} {
+		due, rule, err := todoistDate(s, "en", ref)
+		if err != nil || rule != "every year" || due == nil || due.Date != "2027-08-01" {
+			t.Errorf("%q: %+v %q %v", s, due, rule, err)
+		}
+	}
+	if due, _, _ := todoistDate("every December 31", "en", ref); due == nil || due.Date != "2026-12-31" {
+		t.Errorf("this year's day: %+v", due)
+	}
+	if due, _, _ := todoistDate("every February 29", "en", ref); due == nil || due.Date != "2028-02-29" {
+		t.Errorf("leap day: %+v", due)
+	}
+	for _, s := range []string{"every monday 9", "every February 30", "FREQ=YEARLY;INTERVAL=2;BYMONTH=8;BYMONTHDAY=1"} {
+		if _, rule, _ := todoistDate(s, "en", ref); rule == "every year" {
+			t.Errorf("%q read as yearly", s)
+		}
+	}
+	if r, err := parseRecurrence("every September 20", "2027-09-20"); err != nil || r != "every year" {
+		t.Errorf("token import: %q %v", r, err)
+	}
+	if r, err := parseRecurrence("every 2 fridays", "2027-01-08"); err != nil || r != "every 2 weeks on friday" {
+		t.Errorf("token import weekdays: %q %v", r, err)
+	}
+}

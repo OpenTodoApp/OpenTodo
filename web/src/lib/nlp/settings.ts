@@ -66,7 +66,7 @@ export type DayMonthOrderSource = 'date-format' | 'language'
 export function dayMonthOrderSource(
   s: QuickAddSettings, browser: readonly string[], prefs?: { date_format?: string } | null,
 ): { order: DayMonthOrder; source: DayMonthOrderSource } {
-  if (prefs?.date_format === 'day-month') return { order: 'DM', source: 'date-format' }
+  if (prefs?.date_format === 'day-month' || prefs?.date_format === 'day-month-dots') return { order: 'DM', source: 'date-format' }
   if (prefs?.date_format === 'month-day') return { order: 'MD', source: 'date-format' }
   return { order: languageDayMonthOrder(s, browser), source: 'language' }
 }

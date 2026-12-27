@@ -1,0 +1,1 @@
+- **Compatible endpoints that refuse usage reporting work with the assistant.** A gateway that refuses `stream_options`, such as OpenCode's, is asked again without it. When a provider refuses a request, Test connection now shows the HTTP status and the parameter it named.

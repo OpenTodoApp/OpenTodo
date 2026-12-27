@@ -56,7 +56,7 @@ function Way({ way }: { way: PersonWay }) {
   const href = wayHref(way)
   const inner = <>
     <span className="block text-meta text-muted first-letter:uppercase">{way.label || (KIND_LABEL[way.kind] ?? KIND_LABEL.link)()}</span>
-    <span className={`user-text block whitespace-pre-line text-body ${href ? 'text-link group-hover:underline' : 'text-default'}`}>{way.value}</span>
+    <span className={`user-text block whitespace-pre-line text-body ${href ? 'text-accent group-hover:underline' : 'text-default'}`}>{way.value}</span>
   </>
   const row = 'group block min-w-0 py-1.5 @max-3xl:min-h-12 @max-3xl:px-4 @max-3xl:py-2'
   return href

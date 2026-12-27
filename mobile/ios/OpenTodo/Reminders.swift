@@ -168,7 +168,11 @@ final class Reminders {
                 if shown { continue }
                 trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
             } else {
-                trigger = UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate), repeats: false)
+                // fire_at is an instant: the components carry the zone they were read in, so a
+                // change of time zone before it fires does not move it (#3706).
+                var when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate)
+                when.timeZone = Calendar.current.timeZone
+                trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
             }
             let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
             try? await center.add(request)

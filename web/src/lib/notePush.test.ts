@@ -19,6 +19,7 @@ vi.mock('./api', async (orig) => ({
 }))
 
 import { db, useDatabase } from './db'
+import { NetworkError } from './http'
 import { createTask, mutate, onLocalMutation, resetDeviceId } from './ops'
 import { activeBody, encodeDoc, newDoc, updateBody } from './richtext'
 import { NOTE_MAX_WAIT_MS, NOTE_QUIET_MS, pushPendingNotes, startSync, stopSync, syncSnapshot } from './sync'
@@ -172,13 +173,17 @@ describe('note push cadence (1.2)', () => {
   it('offline: saves stay on the device and the next exchange sends one document with the latest text', async () => {
     const id = await connectedTask()
     vi.stubGlobal('navigator', { onLine: false })
+    const answer = syncCalls.getMockImplementation()!
+    syncCalls.mockImplementation(async () => { throw new NetworkError() })
     for (let i = 1; i <= 20; i++) {
       await save(id, `offline ${i}`)
       await tick(1000)
     }
     await tick(NOTE_MAX_WAIT_MS)
-    expect(syncCalls).not.toHaveBeenCalled()
+    expect(syncSnapshot().state).toBe('offline')
     expect((await db.outbox.toArray()).filter((o) => o.field === 'notes_doc')).toHaveLength(1)
+    syncCalls.mockClear()
+    syncCalls.mockImplementation(answer)
     vi.stubGlobal('navigator', { onLine: true })
     ;(globalThis.window as unknown as EventTarget).dispatchEvent(new Event('online'))
     await tick(0)

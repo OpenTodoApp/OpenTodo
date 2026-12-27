@@ -10,7 +10,7 @@ import type { DateFormatPref, LanguagePref, TimeFormatPref, UserPrefs, WeekStart
 
 export const USER_PREFS_ID = 'me'
 
-export const DATE_FORMATS: readonly DateFormatPref[] = ['system', 'day-month', 'month-day', 'iso']
+export const DATE_FORMATS: readonly DateFormatPref[] = ['system', 'day-month', 'day-month-dots', 'month-day', 'iso']
 export const TIME_FORMATS: readonly TimeFormatPref[] = ['system', '12h', '24h']
 export const WEEK_STARTS: readonly WeekStartPref[] = ['system', 'mon', 'sun', 'sat']
 

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   compareDue, currentDayStart, describeDue, notificationDue, logicalDay, logicalToday, setDayStart, todayISO, dueFromView, dueToInstant, fixDueToZone, instantToLocalDue, localDueOf, onViewerZoneChange,
   refreshViewerZone, releaseDue, viewerZone, watchViewerZone, zonedInstant, zoneHint, quickChoices, setDateTime,
+  formatDate, resolveDateTime,
 } from './dates'
 import vectors from './zoned.vectors.json'
 import { entryDay } from './time'
@@ -254,5 +255,16 @@ describe('quickChoices', () => {
 
   it('Start offers Someday', () => {
     expect(dates('start', '2026-10-21', monday)).toMatchObject({ today: '2026-10-21', someday: 'someday' })
+  })
+})
+
+describe('day-month with dots (#3733)', () => {
+  it('writes numeric dates with dots in any language, and reads numbers day first', () => {
+    const sys = { order: 'MD' as const, hour12: true, weekStart: 0 }
+    const dots = resolveDateTime({ date_format: 'day-month-dots', time_format: 'system', week_start: 'system' }, sys)
+    expect(dots.order).toBe('DM')
+    expect(formatDate('2026-12-27', 'numeric', dots, '2026-12-27')).toBe('27.12.2026')
+    const slash = resolveDateTime({ date_format: 'day-month', time_format: 'system', week_start: 'system' }, sys)
+    expect(formatDate('2026-12-27', 'numeric', slash, '2026-12-27')).toBe('27/12/2026')
   })
 })

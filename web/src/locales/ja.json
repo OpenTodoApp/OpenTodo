@@ -8563,5 +8563,7 @@
   "Your apps": "あなたのアプリ",
   "Apps you connect to OpenTodo add themselves here.": "OpenTodo に接続したアプリは、ここに自動で追加されます。",
   "Use a web address, like https://read.example.com": "ウェブアドレスを入力してください（例: https://read.example.com）",
-  "Only an app with its own API token can do this.": "この操作は、独自の API トークンを持つアプリだけが実行できます。"
+  "Only an app with its own API token can do this.": "この操作は、独自の API トークンを持つアプリだけが実行できます。",
+  "{left} left of {total}": "残り {left} / {total}",
+  "{total} estimated": "見積もり {total}"
 }

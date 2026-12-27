@@ -19,7 +19,7 @@ import { fillTemplate } from './noteTemplateFill'
 export function fillContextNow(now = Date.now()): FillContext {
   const p = currentDateTime()
   const d = new Date(now)
-  return { date: logicalToday(undefined, now), time: hhmmOf(d), order: p.order, hour12: p.hour12, lang: currentLanguage() }
+  return { date: logicalToday(undefined, now), time: hhmmOf(d), order: p.order === 'DM' && p.sep === '.' ? 'D.M' : p.order, hour12: p.hour12, lang: currentLanguage() }
 }
 
 /** A built-in note template of the library (templates/notes/), text per language. */

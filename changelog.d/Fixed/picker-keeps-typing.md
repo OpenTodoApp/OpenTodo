@@ -1,0 +1,1 @@
+- **Typing right after a pick in a multi-choice picker is kept.** In pickers that stay open (assignees, labels), the search box could empty itself a moment after a pick and drop what you had started typing.

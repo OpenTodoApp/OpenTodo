@@ -8564,6 +8564,8 @@
   "Apps you connect to OpenTodo add themselves here.": "Aplikacje połączone z OpenTodo dodają się tutaj same.",
   "Use a web address, like https://read.example.com": "Użyj adresu internetowego, np. https://read.example.com",
   "Only an app with its own API token can do this.": "Może to zrobić tylko aplikacja z własnym tokenem API.",
+  "{left} left of {total}": "Zostało {left} z {total}",
+  "{total} estimated": "Szacunek {total}",
   "Add a phone, email or address": "Dodaj telefon, e-mail lub adres",
   "Add to {group}": "Dodaj do: {group}",
   "All people": "Wszystkie osoby",

@@ -8563,5 +8563,7 @@
   "Your apps": "你的應用程式",
   "Apps you connect to OpenTodo add themselves here.": "連接到 OpenTodo 的應用程式會自動加入這裡。",
   "Use a web address, like https://read.example.com": "請使用網址，例如 https://read.example.com",
-  "Only an app with its own API token can do this.": "只有擁有自己 API 權杖的應用程式才能執行此操作。"
+  "Only an app with its own API token can do this.": "只有擁有自己 API 權杖的應用程式才能執行此操作。",
+  "{left} left of {total}": "剩餘 {left}，共 {total}",
+  "{total} estimated": "預估 {total}"
 }

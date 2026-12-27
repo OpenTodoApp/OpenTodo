@@ -104,7 +104,7 @@ func (s *Service) RecurringCompletion(ctx context.Context, uid, id string, body 
 	}
 	// The series' deadline and start move by the same days as its due date
 	// (OpenSpec changes deadlines D8, someday-and-evening D8).
-	maps.Copy(body, movedDates(at, date, next))
+	maps.Copy(body, MovedDates(at, date, next))
 	// A rotating series passes the turn; the record keeps who held it
 	// (chore-rotation D2).
 	if err := s.rotateOnCompletion(ctx, at, body); err != nil {
